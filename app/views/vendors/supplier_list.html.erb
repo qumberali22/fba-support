@@ -1,0 +1,79 @@
+<style type="text/css">
+.modal-dialog {
+    margin: 80px auto;
+  }
+
+  div.dataTables_wrapper {
+      margin: 0 auto;
+  }
+  
+  .modal-backdrop
+  {
+    display: none;
+  }
+
+  th input {
+    width: 90%;
+    min-width: 50px;
+  }
+  
+</style>
+<% content_for :page_scripts do %>
+  <script>
+    $(document).ready(function(){
+        editor = new $.fn.DataTable.Editor( {
+            ajax: "/vendors/update_supplier",
+            table: "#datable_vendor_supplier_list",
+            idSrc:  'id',
+            fields: [ {
+                    label: "Supplier",
+                    name: "supplier_prefix"
+                }
+            ]
+        } );
+        load_vendor_prefixtable();
+    });
+    </script>
+<% end %>
+<p id="notice"><%= notice %></p>
+
+<h1>Vendor Prefix</h1>
+<div id="content">
+  <div class="content-inner">
+
+
+    <div class="panel panel-default">
+      <div class="panel-heading col-lg-12">
+        <div class="panel-title col-lg-5">
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="row pv-lg">
+          <div class="col-lg-12">
+            <div class="table-responsive">
+                <table id="datable_vendor_supplier_list" class="display " style="width: 100%">
+                  <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Vendor</th>
+                        <th >Prefix</th>
+                    </tr>
+                    <tr id="filterrow">
+                        <th>Customer</th>
+                        <th>Vendor</th>
+                        <th >Prefix</th>  
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                  <tfoot>
+                    
+                  </tfoot>
+               </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div><!-- end content inner -->
+</div><!-- end content -->
+<%= render partial: "layouts/partials/useroption" %>

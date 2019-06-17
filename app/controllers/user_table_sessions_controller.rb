@@ -1,0 +1,2 @@
+class UserTableSessionsController < ApplicationController
+end

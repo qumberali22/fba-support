@@ -1,0 +1,22 @@
+<div class="row">
+   <div class="col-lg-6">
+      <%= form_for @vendor do |f| %>
+        <!-- START panel-->
+        <div class="panel panel-default">
+          <div class="panel-heading">
+              <div class="panel-title">Edit Supplier</div>
+          </div>
+          <div class="panel-body">
+              <div class="form-group has-feedback">
+                <%= f.label :supplier_prefix %><br />
+                <%= f.text_field :supplier_prefix, :class => 'form-control', autofocus: true %>
+              </div>
+              <div class="actions">
+                <%= f.submit "Update" ,:class => 'btn btn-lg btn-primary'%>
+            </div>
+          </div>
+        </div>
+        <!-- END panel-->
+    <% end %>
+  </div>
+</div>

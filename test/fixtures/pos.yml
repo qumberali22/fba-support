@@ -1,0 +1,29 @@
+# == Schema Information
+#
+# Table name: pos
+#
+#  id             :integer          not null, primary key
+#  order_quantity :integer          default(1)
+#  vendoritem_id  :integer
+#  created_at     :datetime         not null
+#  updated_at     :datetime         not null
+#  received_qty   :integer          default(0)
+#  po_status_id   :integer          default(0)
+#
+# Indexes
+#
+#  index_pos_on_po_status_id   (po_status_id)
+#  index_pos_on_vendoritem_id  (vendoritem_id)
+#
+
+# Read about fixtures at http://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+# This model initially had no columns defined. If you add columns to the
+# model remove the '{}' from the fixture names and add the columns immediately
+# below each fixture, per the syntax in the comments below
+#
+one: {}
+# column: value
+#
+two: {}
+# column: value

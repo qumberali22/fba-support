@@ -1,0 +1,17 @@
+<%= form_for(mws_order) do |f| %>
+  <% if mws_order.errors.any? %>
+    <div id="error_explanation">
+      <h2><%= pluralize(mws_order.errors.count, "error") %> prohibited this mws_order from being saved:</h2>
+
+      <ul>
+      <% mws_order.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="actions">
+    <%= f.submit %>
+  </div>
+<% end %>

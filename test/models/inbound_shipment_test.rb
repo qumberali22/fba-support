@@ -1,0 +1,40 @@
+# == Schema Information
+#
+# Table name: inbound_shipments
+#
+#  id                                :integer          not null, primary key
+#  postal_code                       :string(255)
+#  name                              :string(255)
+#  country_code                      :string(255)
+#  state_or_province_code            :string(255)
+#  address_line2                     :string(255)
+#  address_line1                     :string(255)
+#  city                              :string(255)
+#  are_cases_required                :boolean          default(FALSE)
+#  shipment_id                       :string(255)      not null
+#  shipment_name                     :string(255)
+#  destination_fulfillment_center_id :string(255)
+#  label_prep_type                   :string(255)
+#  checked_date                      :date
+#  partnered_estimate                :decimal(64, 2)   default(0.0)
+#  user_id                           :integer
+#  created_at                        :datetime         not null
+#  updated_at                        :datetime         not null
+#  shipment_status                   :string(255)      default("WORKING")
+#  invoice_name                      :string(255)      default("")
+#  invoice_status                    :boolean          default(FALSE)
+#  mix_label_charges                 :float(24)        default(0.0)
+#
+# Indexes
+#
+#  index_inbound_shipments_on_shipment_id  (shipment_id) UNIQUE
+#  index_inbound_shipments_on_user_id      (user_id)
+#
+
+require 'test_helper'
+
+class InboundShipmentTest < ActiveSupport::TestCase
+  # test "the truth" do
+  #   assert true
+  # end
+end

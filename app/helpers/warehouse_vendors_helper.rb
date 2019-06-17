@@ -1,0 +1,2 @@
+module WarehouseVendorsHelper
+end

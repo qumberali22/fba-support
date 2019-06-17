@@ -1,0 +1,34 @@
+# == Schema Information
+#
+# Table name: inventory_histories
+#
+#  id                         :integer          not null, primary key
+#  price                      :float(24)
+#  total_quantity             :integer
+#  fulfillable_quantity       :integer
+#  unsellable_quantity        :integer
+#  reserved_quantity          :integer
+#  per_unit_volume            :integer
+#  inbound_working_quantity   :integer
+#  inbound_shipped_quantity   :integer
+#  inbound_receiving_quantity :integer
+#  seller_sku_id              :integer
+#  created_at                 :datetime         not null
+#  updated_at                 :datetime         not null
+#
+# Indexes
+#
+#  index_inventory_histories_on_seller_sku_id  (seller_sku_id)
+#
+
+# Read about fixtures at http://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+# This model initially had no columns defined. If you add columns to the
+# model remove the '{}' from the fixture names and add the columns immediately
+# below each fixture, per the syntax in the comments below
+#
+one: {}
+# column: value
+#
+two: {}
+# column: value

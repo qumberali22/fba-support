@@ -1,0 +1,814 @@
+<style type="text/css">
+  .listing-select {
+    float: right;
+    margin-top: 20px;
+  }
+   #datatable_skynethistory_filter input::placeholder {
+   font-size: 17px;
+  }
+  .btn-color {
+    background-color: #e2e2e2
+  }
+  .catalogs-table-style .profitable-rows {
+    font-size: 15px !important;
+    margin-left: 30px;
+  }
+  .catalogs-table-style .dataTables_filter input {
+    width: 245px !important;
+  }
+  .catalogs-table-style .dataTables_wrapper .dt-buttons {
+    float: none;
+    text-align: center;
+    margin: 5px;
+  }
+  .catalogs-table-style .hidden-button {
+    display: none;
+  }
+  .catalogs-table-style .dataTables_info {
+    display: none;
+  }
+  .catalogs-table-style .modal-dialog {
+    margin: 80px auto;
+  }
+  .catalogs-table-style tfoot input {
+    width: 100%;
+    padding: 3px;
+    box-sizing: border-box;
+  }
+  .catalogs-table-style div.dataTables_wrapper {
+    margin: 0 auto;
+  }
+  .catalogs-table-style th input {
+    width: 90%;
+    min-width: 50px;
+  }
+  .catalogs-table-style tfoot input {
+    width: 100%;
+    padding: 3px;
+    box-sizing: border-box;
+  }
+  .catalogs-table-style .modal-backdrop {
+    display: none;
+  }
+  .catalogs-table-style tfoot {
+    display: table-header-group;
+  }
+  /*****/
+  .catalogs-table-style .top-step-style {
+    margin: 20px 0px;
+  }
+  .catalogs-table-style .top-step-style .box-style .inner_box {
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    padding: 10px;
+  }
+  .catalogs-table-style .top-step-style .box-style {
+    text-align: center;
+  }
+  .catalogs-table-style .top-step-style .box-style h4 {
+    color: #a4adb9;
+  }
+  .catalogs-table-style .top-step-style .box-style a {
+      text-decoration: none;
+      color: #8c8c8c;
+  }
+  .catalogs-table-style .top-step-style .box-style a i {
+      font-size: 2.1em;
+      padding: 5px;
+      color: #a4adb9;
+  }
+  .catalogs-table-style .top-step-style .select .inner_box {
+      background-color: #fff;
+  }
+  .catalogs-table-style .top-step-style .select {
+  /*border: 1px solid #ccc;*/
+  }
+  .catalogs-table-style .top-step-style .select a {
+    color: #000;
+  }
+  .catalogs-table-style .top-step-style .select a i {
+    color: #000;
+  }
+  .catalogs-table-style .top-step-style .middle-box {
+  /*margin: 0 2% 0 2%;*/
+  }
+  .catalogs-table-style .top-step-style .reg-step .step_3 {
+    font-size: 16px;
+    display: block;
+    margin: 0 auto;
+    position: relative;
+    top: -13px;
+    width: 30px;
+    padding: 2px;
+    border-radius: 100px;
+    background-color: #fff;
+    border: 1px solid #a4adb9;
+  }
+
+  .catalogs-table-style .top-step-style .reg-step .step_3 i {
+    color: #a4adb9;
+  }
+
+  .catalogs-table-style .top-step-style .reg-step .step {
+    font-size: 16px;
+    display: block;
+    margin: 0 auto;
+    position: relative;
+    top: -13px;
+    width: 30px;
+    padding: 2px;
+    border-radius: 100px;
+    background-color: #f5f7fa;
+    border: 1px solid #a4adb9;
+  }
+  .catalogs-table-style .top-step-style .reg-step .step i {
+    color: #a4adb9;
+  }
+
+  .catalogs-table-style .upload-section .upload_inner_box {
+    border: 1px solid #a4adb9;
+    padding: 20px;
+    border-radius: 10px;
+    border-style: dashed;
+  }
+
+  .catalogs-table-style .upload-section h4 {
+    margin: 7px 0px 27px;
+    font-size: 1.1em;
+    text-align: center;
+    color: #9097a2;
+    font-weight: 400;
+  }
+
+  .catalogs-table-style .upload-section h3 {
+    text-align: center;
+    font-size: 18px;
+    margin: 0px;
+    color: #3a3b3c;
+  }
+
+  .catalogs-table-style .upload-section span {
+    display: block;
+    text-align: center;
+  }
+
+  .catalogs-table-style .upload-section span i {
+    font-size: 3em;
+    color: #39bde7;
+    padding: 20px 0px 0px;
+  }
+  .catalogs-table-style .parameters-section .parameters_inner_box {
+    border: 1px solid #a4adb9;
+    padding: 10px;
+    border-radius: 10px;
+    text-align: center;
+  }
+
+  .catalogs-table-style .parameters-section h3 {
+    text-align: center;
+    font-size: 18px;
+    margin: 10px 0px 10px;
+    color: #3a3b3c;
+  }
+
+  .catalogs-table-style .parameters-section .csv-btn-finish {
+    background-color: #a4adb9;
+    padding: 5px;
+    color: #fff;
+    width: 100%;
+    margin: 10px 0px 7px;
+    border-radius: 5px;
+    font-size: 16px;
+  }
+
+  .catalogs-table-style .parameters-section .parameters-option {
+    background-color: transparent;
+    margin: 0px 10px;
+  }
+
+  .catalogs-table-style .select-style:after {
+    content: "\f0d7";
+    font: normal normal normal 16px/1 FontAwesome;
+    color: #9097a2;
+    left: 43px;
+    top: -30px;
+    position: relative;
+    pointer-events: none;
+  }
+  #datatable_skynethistory_filter {
+    margin-top: 16px;
+    margin-bottom: 30px;
+  }
+
+  /* IE11 hide native button (thanks Matt!) */
+  select::-ms-expand {
+  display: none;
+  }
+
+  .catalogs-table-style .select-style select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    display: block;
+    -ms-word-break: normal;
+    word-break: normal;
+    border-color: #ccc;
+    padding: 10px 10px 10px 10px;
+    background-color: transparent;
+    width: 129px;
+    color: #9097a2;
+  }
+
+  .catalogs-table-style .select-style {
+    float: left;
+    padding: 5px;
+    height: 50px;
+  }
+
+  .catalogs-table-style table.dataTable.no-footer {
+    border: none;
+  }
+
+  .catalogs-table-style table.dataTable thead th.sorting:after {
+    padding-top: 0.5em;
+    color: #000;
+    left: 40%;
+    font-size: 14px;
+  }
+
+  .catalogs-table-style .dataTables_filter .form-control {
+    height: 40px;
+    padding: 5px 10px;
+    margin-right: 30px;
+    border-color: #e2e2e2;
+    border-radius: 10px;
+  }
+
+  #custom-search-input {
+    margin: 10px 10px;
+  }
+
+  #custom-search-input .search-query {
+    padding-right: 3px;
+    padding-left: 30px;
+    margin-bottom: 0;
+    -webkit-border-radius: 3px;
+    -moz-border-radius: 3px;
+    border-radius: 30px;
+  }
+
+  #custom-search-input button {
+    z-index: 11;
+    border: 0;
+    background: none;
+    padding: 2px 5px;
+    margin-top: -55px;
+    position: relative;
+    left: 5px;
+    margin-bottom: 0;
+    -webkit-border-radius: 3px;
+    -moz-border-radius: 3px;
+    border-radius: 3px;
+    color: #ccc;
+  }
+
+  .catalogs-table-style .search-query:focus + button {
+    z-index: 3;
+  }
+
+  .catalogs-table-style table.dataTable.no-footer {
+    margin-bottom: 0px !important;
+  }
+
+  .catalogs-table-style .table-nav ul li.Select a {
+    background-color: #23b7e5;
+    color: #fff;
+  }
+
+  .catalogs-table-style .page-show-sorting .dropdown {
+    border: 1px solid;
+  }
+
+  .catalogs-table-style .catalogs-style .csv-download-btn {
+    border: 1px solid #ccc;
+    padding: 10px 20px;
+    color: #3a3b3c;
+    font-size: 15px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+
+  .catalogs-table-style .catalogs-style span i {
+    font-size: 16px;
+    padding: 5px 10px;
+    color: #fff;
+    vertical-align: middle;
+    background-color: #000;
+    border-radius: 100px;
+    height: 25px;
+    width: 25px;
+    margin-right: 20px;
+  }
+
+  .catalogs-table-style .listing-heading-style {
+    margin-top: 10px;
+  }
+
+  .catalogs-table-style .listing-heading-style button.btn.btn-secondary {
+    border: 1px solid;
+    border-radius: 0px;
+    margin: 0px 5px;
+  }
+
+  .catalogs-table-style .panel.panel-default {
+    border-top-width: 1px;
+    border-radius: 10px;
+  }
+
+  .catalogs-table-style .custom-search-style .input-group {
+    width: 255px;
+    margin-left: auto;
+  }
+
+  .catalogs-table-style .custom-search-style #custom-search-input button i {
+    font-size: 22px;
+    padding: 7px;
+    color: #e2e2e2;
+  }
+
+  .catalogs-table-style .custom-search-style #custom-search-input input {
+    height: 40px;
+    padding: 5px 10px;
+    border-color: #e2e2e2;
+  }
+  .catalogs-table-style .custom-search-style #custom-search-input button {
+    margin-top: 0px;
+    left: 0px;
+    height: 37px;
+  }
+
+  .catalogs-table-style .custom-search-style .input-group-btn {
+    border: 1px solid #e2e2e2;
+    border-radius: 0px 10px 10px 0px;
+  }
+
+  .catalogs-table-style .mytable {
+    padding: 0px;
+  }
+
+  .catalogs-table-style .top_table_style {
+    padding: 30px;
+  }
+
+  .catalogs-table-style .top_table_style nav ul li a:hover {
+    background-color: #fff;
+    border-color: #3bbde7;
+    color: #3bbde7;
+  }
+
+  .catalogs-table-style .top_table_style nav ul li a:active {
+    background-color: #fff;
+    border-color: #3bbde7;
+    color: #3bbde7;
+  }
+
+  .catalogs-table-style .top_table_style nav ul {
+    margin: 0px;
+  }
+
+  .catalogs-table-style .top_table_style nav ul li a {
+    padding: 5px 15px;
+    font-size: 18px;
+  }
+
+  .dataTables_wrapper .dataTables_length select {
+    width: 95px !important;
+    display: inline-block;
+  }
+
+  .catalogs-table-style .table_sorting .chosen-select {
+    display: none;
+  }
+
+  .catalogs-table-style .table_sorting {
+    padding: 30px;
+  }
+
+  .modal-backdrop {
+    z-index: -1;
+  }
+
+  
+
+  .dataTables_wrapper .dataTables_paginate .paginate_button {
+    padding: 0px;
+    margin: 0px;
+    border: 0px;
+  }
+
+  .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+    border-color: #5d9cec;
+    border: 0px;
+    background-color: #5d9cec;
+  }
+
+  .pagination > li:first-child > a, .pagination > li:first-child > span {
+    border-bottom-left-radius: 0px;
+    border-top-left-radius: 0px;
+  }
+
+  div.dataTables_wrapper div.dataTables_paginate ul.pagination {
+    margin: 15px 30px;
+  }
+
+  .dataTables_wrapper .dt-buttons {
+    margin-left: 20px;
+  }
+
+  .buttons-create {
+    padding: 10px 25px;
+    border-radius: 10px !important;
+    margin: 0px 10px;
+  }
+
+  .buttons-select-all {
+    padding: 10px 25px;
+    border-radius: 10px !important;
+    margin: 0px 10px;
+  }
+
+  #grid_vendor_id {
+    height: 40px;
+    margin: 5px;
+    width: 90px;
+    border-radius: 10px !important;
+  }
+
+  table.dataTable tbody>tr.selected, table.dataTable tbody>tr>.selected {
+    background-color: #fff !important;
+    border: 1px solid #f00 !important; 
+  }
+
+  table.dataTable.display tbody tr.odd.selected > .sorting_1 {
+    background-color: #f1f1f1 !important;
+  }
+
+
+  #listing-id {
+    font-size: 26px;
+    color: #444;
+    padding-left: 20px;
+    vertical-align: middle;
+  }
+
+  .top {
+    margin: 10px 10px 20px;
+  }
+  .catalogs-table-style table.dataTable thead th.sorting:after {
+    display: none;
+  }
+
+  .panel-heading{
+    border-radius: 10px;
+  } 
+
+  .dataTables_wrapper .dt-buttons{
+    margin-left:20px;
+  }
+
+  .buttons-create{    
+    padding: 10px 25px;
+    border-radius: 10px !important;
+    margin: 0px 10px;
+  }
+
+  .buttons-select-all{
+    padding: 10px 25px;
+    border-radius: 10px !important;
+    margin: 0px 10px;
+  }
+
+  #grid_vendor_id{
+    height: 40px;
+    width: 100px;
+    border-radius: 10px !important;
+  }
+
+
+  #listing-id{
+   font-size: 26px;
+    color: #444;
+    padding-left: 20px;
+    vertical-align: middle; 
+  }
+
+  .top{
+    margin: 10px 10px 20px;
+  }
+
+
+  .catalogs-table-style table.dataTable thead th.sorting:after{
+    display: none;
+  }
+
+  .hidden-button{
+    padding: 10px 25px;
+    border-radius: 10px !important;
+    margin: 0px 10px;
+  }
+
+  #datatable4_length label{
+    float:right;
+  }
+
+  #datatable4_length{
+    float: none;
+  }
+
+  #datatable_skynethistory_length label{
+    float:right;
+  }
+
+  #datatable_skynethistory_length{
+    float:none;
+    padding: 0px 10px;
+  }
+  @media only screen and (min-width: 1366px) {
+    .catalogs-table-style .select-style select {
+      width: 110px;
+    }
+      #datatable_skynethistory_filter h3{
+      margin-right: 700px;
+    }
+  }
+
+  @media only screen and (min-width: 375px) {
+   .catalogs-table-style .upload-section .upload_inner_box{
+    margin-bottom: 10px;
+   }
+   .catalogs-table-style .parameters-section .csv-btn-finish{
+    font-size: 14px;
+   }
+    #datatable_skynethistory_filter h3{
+    margin-left: 0px !important;
+    margin-top: 10px;
+    }
+    #listing-id{
+      padding: 0px;
+    }
+    .dataTables_wrapper .dt-buttons{
+      margin: 0px;
+    }
+    .dataTables_wrapper .dt-buttons a{
+      margin: 5px;
+    }
+    .catalogs-table-style .select-style select{
+      width: 117px;
+    }
+  }
+
+ @media only screen and (min-width: 1533px) {
+    #datatable_skynethistory_filter h3{
+       margin-right: 850px;
+    }
+  }
+
+  @media only screen and (min-width: 1493px) {
+    .catalogs-table-style .select-style select {
+      width: 126px;
+    }
+  }
+
+  @media only screen and (min-width: 1920px) {
+    .catalogs-table-style .select-style select {
+      width: 179px;
+    }
+    .catalogs-table-style .parameters-section .csv-btn-finish {
+      padding: 5px 42%;
+    }
+     #datatable_skynethistory_filter h3{
+      margin-right: 1250px;
+    }
+  }
+</style>
+
+<% unless !@name || @name.blank? %>
+  <style type="text/css">
+  .boldspan {
+    font-weight: bolder;
+    font-size: 18px;
+  }
+  </style>
+<% end %>
+
+<div class="row catalogs-table-style">
+  <div class="col-md-12 top-step-style my-4">
+    <div class="col-md-4 box-style divider reg-step first-step">
+      <div class="inner_box"> <span class="step"><i class="fa fa-check"></i></span> <a href="#"> <%= image_tag 'shop-icon.png', style: "padding: 3px;"%>
+        <h4 class="list-group-item-heading">Add Marketplace</h4>
+        <p class="list-group-item-text"></p>
+        </a> </div>
+    </div>
+    <div class="col-md-4 box-style divider middle-box reg-step first-step">
+      <div class="inner_box"> <span class="step"><i class="fa fa-check"></i> </span> <a href="#"> <i class="fa fa-globe"></i>
+        <h4 class="list-group-item-heading">Add Vendor List first</h4>
+        <p class="list-group-item-text"></p>
+        </a> 
+      </div>
+    </div>
+    <div class="col-md-4 box-style select reg-step first-step">
+      <div class="inner_box"> <span class="step_3">3</span> <a href="#"> <i class="fa fa-tags"></i>
+        <h4 class="list-group-item-heading" style="color:#3a3b3c;">Upload Catalogs of Products</h4>
+        <p class="list-group-item-text"></p>
+        </a> 
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row catalogs-table-style">
+  <div class="col-md-12">
+    <div class="panel panel-default">
+      <div class="panel-body">
+        <div class="text-center">
+      
+    </div>
+        <div class="row  catalogs-style">
+          <div class="col-md-12">
+            <h3 style="float: left; color: #3a3b3c; margin: 10px 20px;" class="csv_heading">CSV Catalogs Uploader</h3>
+            <span class="pull-right" style="margin-right: 20px;"> <i class="fa fa-info" data-toggle="tooltip" data-placement="bottom" title="We prepared for you a special CSV template to simplify the process"></i> <a href="/template/sample_template.csv" target="_blank" class='btn csv-download-btn'> Download CSV Template </a> </span> 
+          </div>
+        </div>
+        <div class="row" style="padding: 10px 18px 10px;">
+          <div class="col-md-6 upload-section" id="holder">
+            <div class="upload_inner_box"> <span><%= form_tag('/skynets', multipart: true, id: 'filefeed') do %> <%= hidden_field_tag 'form_type' ,'fileupload' %>
+              <label class="btn btn-primary" style="background-color: #ffff"> <i class="fa fa-upload files_field" id="fsiles_field"></i> <span style="display:none;"> <%= file_field_tag 'file_field' , accept: '.csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', class: 'fileinput-button choosespan' %> 
+                </span> </label>
+              <% end %>
+              </span>
+              <h3 class="files_field">Drag CSV file to upload, or click here</h3>
+              <h4 class="files_field">Only CSV and Tab-Separated files are supported</h4>
+              <div style="display: none; text-align: center; padding: 4px; " id="uploading-image"> <%= image_tag 'ajax-loader.gif'%>
+                <h3 style="text-align: center;color: #000; margin: 20px 20px;">File is Uploading</h3>
+              </div>
+              <div style="display: none; text-align: center;" id="display_successfull"> <i class="fa fa-check-circle" style="font-size:36px; color: #32d56f;"></i>
+                <h3 id="uploaded-file"> is uploaded successfully</h3>
+                <!-- <button class="btn-default">Upload another file</button> -->
+                <button class="btn btn-primary" style=" border-radius: 5px; background-color: transparent; color: #444; border: 1px solid #ccc;      padding: 10px 40px; margin: 12px;" id="uploaded-another">Upload another file</button>
+              </div>
+              <div style="display: none; margin-top: -12px; text-align: center;" id="display_warning"> <i class="fa fa-exclamation-triangle" style="font-size:36px; color: #f05050; margin: 10px;"></i>
+                <h3>Something went wrong, retry to upload files</h3>
+                <button class="btn btn-primary" style="background-color: #23b7e5; padding: 5px 50px; margin: 10px 10px 18px; font-size: 14px;
+    border-radius: 5px;" id="retry-button">Retry</button>
+                <button class="btn btn-danger" style="background-color: #fff; border-color: #444; color: #444; padding: 5px 50px; margin: 10px 10px 18px; font-size: 14px;
+    border-radius: 5px;" id="cancle-button">Cancle</button>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6 parameters-section">
+            <div class="parameters_inner_box">
+              <div class="skyent-id-types">
+        Search by <span class="tabs tab1">UPC</span> enabled, Change to <span class="tabs tab2">ASIN</span>, <span class="tabs tab3">ISBN</span>, or <span class="tabs tab4">EAN</span>
+      </div>
+              <h3>Select Parameters to finish uploading</h3>
+              <%= form_for @skynet, html: {class: 'form-signin'} do |f| %>
+              <div class="select-style"> <%= hidden_field_tag 'form_type' ,'selectheader' %> <%= hidden_field_tag 'file_path' ,@tempfile %> <%= hidden_field_tag 'file_name' ,@name %>
+                <input type="hidden" name="skynet[skynet_id_type_id]" id="skynet_id_type_id">
+                <%= select_tag(:vendor_id, options_from_collection_for_select(current_user.get_vendors, :id, :name), {:prompt => 'Vendor'}) %> 
+              </div>
+              <!---->
+              <div class="select-style"> <%= select_tag :index_header, options_for_select(@row), {prompt: 'Column',:class => 'csvheader'} %> </div>
+              <!---->
+              <div class="select-style"> <%= select_tag :cost_header, options_for_select(@row), {prompt: 'Cost',:class => 'csvheader'} %> </div>
+              
+              <!---->
+              <div class="select-style"> <%= select_tag :vendorsku_header, options_for_select(@row), {prompt: 'Vendor SKU',:class => 'csvheader'} %> </div>
+              <!---->
+              <button class="btn btn-large csv-btn-finish" type="submit" disabled="true" id="uploading-finish">Finish Uploading</button>
+              <% end %>
+            </div>
+          </div>
+        </div>
+        
+        <div class="row pv-lg" style="padding-top: 0px !important;">
+          <div class="table-responsive mytable">
+            <table id="datatable_skynethistory" class="table table-striped" data-sort-name="created_at" data-sort-order="desc" style="border-top: 1px solid #ccc;">
+              <thead>
+                <tr style="background-color: #f5f7fa;">
+                  <th style="width:10%; color: #000; text-align: left; padding-left: 2.5%;">FileName</th>
+                  <th style="width:10%; color: #000; text-align: left; padding-left: 2.5%;">Vendor</th>
+                  <th style="width:10%; color: #000; text-align: left; padding-left: 2.5%;"></th>
+                  <th style="width:10%; color: #000; text-align: left; padding-left: 2.5%;">OutPut</th>
+                  <th style="width:10%; color: #000; text-align: left; padding-left: 2.5%;">Created At</th>
+                  <th style="width:10%; color: #000; text-align: left; padding-left: 2.5%;"></th>
+                </tr>
+              </thead>
+              <tbody>
+              </tbody>
+            </table>
+            <div class="col-md-4"></div>
+            <div class="col-md-4" style="text-align: center; margin-top: 20px"> <%= link_to 'See Older Files', new_skynet_path(:vendors_all => 'all') %> </div>
+
+            
+            <div class="col-md-4"></div>
+          
+          </div>
+          <span id="skynet-paginations"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row catalogs-table-style">
+  <div class="col-md-12">
+    <div id="content">
+      <div class="content-inner">
+        <div class="panel panel-default">
+          <div class="panel-heading col-lg-12"> <span id='all_vendors'><%= select_tag(:grid_vendor_id, options_from_collection_for_select(current_user.get_vendors.all.where(:inactive => false), :id, :name), :class => 'form-control chosen-select', style: ' ') %></span> 
+          </div>
+          <div class="panel-body">
+            <div class="row pv-lg">
+              <div class="col-lg-12">
+                <div class="table-responsive">
+                  <table id="datatable4" class="display " style="width: 100%">
+                    <thead>
+                      <tr>
+                        <th></th>
+                        <th >ID</th>
+                        <th style="min-width:200px; max-width: 350px;">NAME</th>
+                        <th>SKU</th>
+                        <th >ASIN</th>
+                        <th>VendorSKU</th>
+                        <th >UPC</th>
+                        <th>COST</th>
+                        <th>Packcount</th>
+                        <th>PackCost</th>
+                        <th >BBP</th>
+                        <th >SalesRank</th>
+                        <th>BBS</th>
+                        <th>Profit</th>
+                        <th>Margin</th>
+                        <th>FBAfee</th>
+                        <th>ComPCT</th>
+                        <th>ComFee</th>
+                        <th>EST</th>
+                        <th>Review</th>
+                      </tr>
+                      <tr id="filterrow" class="datatable_filter_header">
+                        <th></th>
+                        <th >ID</th>
+                        <th style="min-width:200px; max-width: 350px;">NAME</th>
+                        <th>SKU</th>
+                        <th >ASIN</th>
+                        <th>VendorSKU</th>
+                        <th >UPC</th>
+                        <th>COST</th>
+                        <th>Packcount</th>
+                        <th>PackCost</th>
+                        <th >BBP</th>
+                        <th >SalesRank</th>
+                        <th>BBS</th>
+                        <th>Profit</th>
+                        <th>Margin</th>
+                        <th>FBAfee</th>
+                        <th>ComPCT</th>
+                        <th>ComFee</th>
+                        <th>EST</th>
+                        <th>Review</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                    <tfoot>
+                    </tfoot>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div id="datatable4-paginations"></div>
+            <div id="datatable4-list"></div>
+          </div>    
+        </div>
+      </div>
+      <!-- end content inner --> 
+    </div>
+  </div>
+</div>
+<!-- end content -->
+
+<div class="modal" id="myModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog " style="margin-top: 20%;"> 
+    <div class="modal-content" style="width: 500px; margin-left: 50px;"> 
+      <div class="modal-body" style="text-align: center;"> <i class="fa fa-upload" style="font-size: 44px; color: #444;"></i>
+        <h4 style="color: #444;"> Are You Sure you want to cancel uploading?</h4>
+        <button class="btn btn-primary" style="padding: 5px 70px; margin: 5px; background-color: #fff; color: #444; border-color: #444;" id="yes-modal-button">Yes</button>
+        <button class="btn btn-danger" style="padding: 5px 70px; margin: 5px; background-color: #23b7e5;" id="no-modal-button">No</button>
+      </div>
+    </div>
+  </div>
+</div>
+<%= render partial: "layouts/partials/multifilter" %> 
+
+<%= javascript_tag do %> window.vendor_id = "<%= @vendor_id %>";
+<% end %>

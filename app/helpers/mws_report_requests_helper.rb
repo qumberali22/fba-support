@@ -1,0 +1,2 @@
+module MwsReportRequestsHelper
+end

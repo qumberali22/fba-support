@@ -1,0 +1,17 @@
+<%= form_for(pending_po_index) do |f| %>
+  <% if pending_po_index.errors.any? %>
+    <div id="error_explanation">
+      <h2><%= pluralize(pending_po_index.errors.count, "error") %> prohibited this pending_po_index from being saved:</h2>
+
+      <ul>
+      <% pending_po_index.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="actions">
+    <%= f.submit %>
+  </div>
+<% end %>

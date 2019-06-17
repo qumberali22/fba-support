@@ -1,0 +1,17 @@
+<%= form_for(mws_report_request) do |f| %>
+  <% if mws_report_request.errors.any? %>
+    <div id="error_explanation">
+      <h2><%= pluralize(mws_report_request.errors.count, "error") %> prohibited this mws_report_request from being saved:</h2>
+
+      <ul>
+      <% mws_report_request.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="actions">
+    <%= f.submit %>
+  </div>
+<% end %>
