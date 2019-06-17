@@ -39,7 +39,15 @@ gem 'stripe', :git => 'https://github.com/stripe/stripe-ruby'
 # gem 'unicorn'
 
 # Use Capistrano for deployment
-# gem 'capistrano-rails', group: :development
+
+group :development do
+  gem "capistrano", "~> 3.7"
+  gem "capistrano-rails", "~> 1.2"
+  gem "capistrano-passenger", "~> 0.2.0"
+  gem "capistrano-yarn"
+  #Add this if you"re using rbenv
+  gem "capistrano-rbenv", "~> 2.1"
+end
 
 # Use debugger
 # gem 'debugger', group: [:development, :test]
