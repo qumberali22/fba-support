@@ -21,15 +21,24 @@ set :deploy_to, "/home/ubuntu/apps/fba_support"
 # set :pty, true
 
 # Default value for :linked_files is []
-# append :linked_files, "config/database.yml"
-set :passenger_restart_with_touch, true
+append :linked_files, "config/database.yml"
+append :linked_files, "config/secrets.yml"
+
+namespace :deploy do
+  desc "Update crontab with whenever"
+  task :update_cron do
+    on roles(:app) do
+      within current_path do
+        execute :bundle, :exec, "whenever --update-crontab #{fetch(:application)}"
+      end
+    end
+  end
+
+  after :finishing, :'deploy:update_cron'
+  after :finishing, :'passenger:restart'
+end
 
 set :pty, true
-set :ssh_options, {
-  forward_agent: true,
-  auth_methods: %w[publickey],
-  keys: %w[/Users/mac/Desktop/fba_support.pem]
-}
 
 # Default value for linked_dirs is []
 # append :linked_dirs, "log", "tmp/pids", "tmp/cache", "tmp/sockets", "public/system"

@@ -41,12 +41,17 @@ gem 'stripe', :git => 'https://github.com/stripe/stripe-ruby'
 # Use Capistrano for deployment
 
 group :development do
-  gem "capistrano", "~> 3.7"
-  gem "capistrano-rails", "~> 1.2"
-  gem "capistrano-passenger", "~> 0.2.0"
+  gem 'web-console', '>= 3.3.0'
+  gem 'listen', '>= 3.0.5', '< 3.2'
+  gem 'spring'
+  gem 'spring-watcher-listen', '~> 2.0.0'
+  gem "letter_opener"
+  gem 'capistrano'
+  gem "capistrano-rails", "~> 1.4"
+  gem "capistrano-passenger"
   gem "capistrano-yarn"
-  #Add this if you"re using rbenv
-  gem "capistrano-rbenv", "~> 2.1"
+  gem 'capistrano-rvm'
+  gem 'capistrano-sidekiq'
 end
 
 # Use debugger

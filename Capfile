@@ -4,6 +4,16 @@ require "capistrano/setup"
 # Include default deployment tasks
 require "capistrano/deploy"
 
+
+# This will add tasks to your deploy process
+require "capistrano/rails"
+require "capistrano/passenger"
+require 'capistrano/rvm'
+require "capistrano/yarn"
+require "capistrano/bundler"
+require 'capistrano/sidekiq'
+require "whenever/capistrano"
+
 # Load the SCM plugin appropriate to your project:
 #
 # require "capistrano/scm/hg"
