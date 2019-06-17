@@ -23,7 +23,7 @@
 class InboundShipmentItem < ApplicationRecord
   belongs_to  :inbound_shipment
   belongs_to  :pending_po
-  
+
   def prep_fee_summary
     prep_fee_summary = ""
     sku = pending_po&.vendoritem&.seller_sku
@@ -78,6 +78,11 @@ class InboundShipmentItem < ApplicationRecord
     else
       0
     end
+  end
+
+
+  def item_name
+    SellerSku.find_by(sku: seller_sku).item_name.presence || "N/A"
   end
 
   private

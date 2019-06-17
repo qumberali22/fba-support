@@ -22,6 +22,7 @@
       <thead>
         <tr>
           <th scope="col">#</th>
+          <th scope="col" width="30%">Item</th>
           <th scope="col">Seller SKU</th>
           <th scope="col">Quantity Shipped</th>
           <th scope="col">Quantity Recieved</th>
@@ -31,11 +32,12 @@
       <tbody>
         <% @inbound_shipment.inbound_shipment_items.each_with_index do |item, index| %>
           <tr>
-            <th scope="row"><%= index + 1 %></th>
-            <td><%= item.seller_sku %></td>
-            <td><%= item.quantity_shipped %></td>
-            <td><%= item.quantity_received %></td>
-            <td><%= item.quantity_in_case %></td>
+            <th class="text-center" scope="row"><%= index + 1 %></th>
+            <td class="text-center"><%= item.item_name %></td>
+            <td class="text-center"><%= item.seller_sku %></td>
+            <td class="text-center"><%= item.quantity_shipped %></td>
+            <td class="text-center"><%= item.quantity_received %></td>
+            <td class="text-center"><%= item.quantity_in_case %></td>
           </tr>
         <% end %>
       </tbody>
