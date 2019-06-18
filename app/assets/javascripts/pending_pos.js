@@ -325,9 +325,9 @@ function initComplete () {
             $("#txt_invoice_name").val("");
         }
         
-        if (data['invoice_item'] != null){
-            $("#txt_invoice_qty").val(data['invoice_item']['quantity']);
-            $("#txt_invoice_cost").val(data['invoice_item']['cost']);
+        if (data['invoice_items'].length > 0){
+            $("#txt_invoice_qty").val(data['invoice_items'][0]['quantity']);
+            $("#txt_invoice_cost").val(data['invoice_items'][0]['cost']);
         }else{
             $("#txt_invoice_qty").val(data['received_quantity']);
             $("#txt_invoice_cost").val(data['cost']);
