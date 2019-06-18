@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20190618110222) do
+ActiveRecord::Schema.define(version: 20190618143959) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string  "seller_id"
@@ -715,13 +715,13 @@ ActiveRecord::Schema.define(version: 20190618110222) do
     t.text     "vendortitle",     limit: 65535
     t.integer  "vendorasin_id"
     t.integer  "vendor_id"
-    t.string   "asin"
-    t.string   "upc"
+    t.string   "asin",            limit: 11
+    t.string   "upc",             limit: 20
     t.string   "isbn"
     t.string   "ean"
     t.datetime "created_at",                                                             null: false
     t.datetime "updated_at",                                                             null: false
-    t.string   "vendorsku",                                              default: ""
+    t.string   "vendorsku",       limit: 120,                            default: ""
     t.integer  "packcount",                                              default: 1
     t.integer  "seller_sku_id"
     t.string   "pre_defined_sku"
