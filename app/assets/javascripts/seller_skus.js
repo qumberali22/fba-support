@@ -119,10 +119,10 @@ function loaddatatable(){
            { mData: 'last60daysales'},
            { mData: 'last90daysales'},
            { mData: 'last360daysales' },
-           { mData: 'days_of_sale' },
-           { mData: 'sales_velocity_for' },
-           { mData: 'already_ordered_amount' },
-           { mData: 'reorder_quantity', render: function (data, type, full, meta) {
+           { mData: 'days_of_sale', orderable: false },
+           { mData: 'sales_velocity_for', orderable: false },
+           { mData: 'already_ordered_amount', orderable: false },
+           { mData: 'reorder_quantity', orderable: false, render: function (data, type, full, meta) {
                 return '<span title="' + data + '" class = "' + (data < 0 ? "negative" : "positive") + '">' + data + '</span>';
            } },
 
