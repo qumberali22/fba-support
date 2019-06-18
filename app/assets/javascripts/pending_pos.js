@@ -324,10 +324,10 @@ function initComplete () {
         }else{
             $("#txt_invoice_name").val("");
         }
-        
-        if (data['invoice_item'] != null){
-            $("#txt_invoice_qty").val(data['invoice_item']['quantity']);
-            $("#txt_invoice_cost").val(data['invoice_item']['cost']);
+        var invoice_count = data['invoice_items'].length;
+        if (invoice_count > 0){
+            $("#txt_invoice_qty").val(data['invoice_items'][invoice_count - 1]['quantity']);
+            $("#txt_invoice_cost").val(data['invoice_items'][invoice_count - 1]['cost']);
         }else{
             $("#txt_invoice_qty").val(data['received_quantity']);
             $("#txt_invoice_cost").val(data['cost']);
