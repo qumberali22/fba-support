@@ -64,4 +64,4 @@ set :stage, :production
 set :rails_env, :production
 set :branch, "master"
 
-server "34.213.103.229", user: "ubuntu", roles: %w{ubuntu}
+server "34.213.103.229", user: "ubuntu", roles: %w{app web db}
