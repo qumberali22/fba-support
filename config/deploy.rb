@@ -20,6 +20,10 @@ set :deploy_to, "/home/ubuntu/apps/fba_support"
 # Default value for :pty is false
 # set :pty, true
 
+
+# Default value for linked_dirs is []
+set :linked_dirs, fetch(:linked_dirs, []).push('log', 'tmp/pids', 'tmp/cache', 'tmp/sockets', 'vendor/bundle', 'tmp/files''public/images', 'public/packs','public/skynets', 'public/temp', 'public/template')
+
 # Default value for :linked_files is []
 append :linked_files, "config/database.yml"
 append :linked_files, "config/secrets.yml"
