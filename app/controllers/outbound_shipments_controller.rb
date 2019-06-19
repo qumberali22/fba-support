@@ -156,7 +156,11 @@ class OutboundShipmentsController < ApplicationController
   def list_pending_all
     vendor = params[:vendor]
     name = params[:name]
-    render json: {'aaData'=>PendingPo.search_all(vendor, name).as_json(:include => { :pending_po_index => {:only => :po_name}})}
+    render json: {'aaData'=>PendingPo.search_all(vendor, name).as_json(
+      methods: [:shipped_packs, :missing],
+      include: [{vendoritem: {include: [:vendorasin, :vendor, seller_sku: {include: {user: {methods: :full_name}}} ]}}, :pending_po_index]
+      )
+    }
   end
 
   def check_shipplan
