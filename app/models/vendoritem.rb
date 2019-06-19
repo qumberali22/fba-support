@@ -7,13 +7,13 @@
 #  vendortitle     :text(65535)
 #  vendorasin_id   :integer
 #  vendor_id       :integer
-#  asin            :string(255)
-#  upc             :string(255)
+#  asin            :string(11)
+#  upc             :string(20)
 #  isbn            :string(255)
 #  ean             :string(255)
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
-#  vendorsku       :string(255)      default("")
+#  vendorsku       :string(120)      default("")
 #  packcount       :integer          default(1)
 #  seller_sku_id   :integer
 #  pre_defined_sku :string(255)
@@ -38,8 +38,9 @@ class Vendoritem < ApplicationRecord
   has_one :po, dependent: :destroy
   has_many  :pending_pos, dependent: :destroy
   has_many  :outbound_shipments, through:  :pending_pos
-  accepts_nested_attributes_for :vendorasin, reject_if: proc { |attributes| attributes['name'].blank? }
 
+  accepts_nested_attributes_for :vendorasin, reject_if: proc { |attributes| attributes['name'].blank? }
+  validates :packcount, numericality: { greater_than: 0 }
   
 
   belongs_to :vendor
