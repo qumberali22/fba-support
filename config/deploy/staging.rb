@@ -59,3 +59,9 @@
 #     auth_methods: %w(publickey password)
 #     # password: "please use keys"
 #   }
+
+set :stage, :staging
+set :rails_env, :staging
+set :branch, "staging"
+
+server "54.184.212.98", user: "ubuntu", roles: %w{ubuntu}
