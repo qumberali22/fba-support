@@ -2,7 +2,7 @@ require 'peddler'
 module SellerSkusHelper
   $mws_developer_id = "AKIAIB5ZWGDEZQZFMISA"
   $mws_developer_secret = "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"
-  
+
   def remove_sku_from_vendor(ids)
     success = true
     result = {
@@ -16,7 +16,7 @@ module SellerSkusHelper
       return result
     end
     feed = ""
-      
+
     user = vendoritems.first.vendor.user
 
     unless user.mws_key_valid
@@ -39,7 +39,7 @@ module SellerSkusHelper
         sku_title = vendoritem.seller_sku.sku
 
         delete_list << {sku_title: sku_title, asin_id: vendoritem.vendorasin.id}
-        
+
         bbp = vendoritem.vendorasin.buyboxprice
         if bbp == 0
             bbp = 9999.99
@@ -51,19 +51,19 @@ module SellerSkusHelper
     if Rails.env.production? || true
       client = MWS.feeds(marketplace: user.mws_market_place_id,
       merchant_id: user.seller_id,
-      aws_access_key_id: "AKIAIB5ZWGDEZQZFMISA",
+      aws_access_key_id: ENV["AWS_ACCESS_KEY_ID"],
       auth_token: user.mws_access_token,
-      aws_secret_access_key: "L2P4I5DPK99Ta/xWYgmZ4nnZvzE960FQbAZyIxjd")
+      aws_secret_access_key: ENV["AWS_SECRET_ACCESS_KEY"])
       begin
         submit_result = client.submit_feed(feed, '_POST_FLAT_FILE_INVLOADER_DATA_').parse
       rescue Peddler::Errors::AccessDenied => error
         result[:status] = false;
         result[:error_message] = "Access to Feeds.SubmitFeed is denied."
-        return result 
+        return result
       rescue Exception => error
         result[:status] = false;
         result[:error_message] = error.to_s
-        return result 
+        return result
       end
 
       feed_submission_id = submit_result["FeedSubmissionInfo"]["FeedSubmissionId"]
@@ -83,13 +83,13 @@ module SellerSkusHelper
             success = true
             summary = feed_result.summary
             lines = summary.split("\n")
-            
+
             records = lines[1].split("\t")
             total = records.last.to_i
 
             records = lines[2].split("\t")
             successful = records.last.to_i
-            
+
             if total > successful
               contents = feed_result.content
               lines = contents.split("\n")
@@ -126,7 +126,7 @@ module SellerSkusHelper
     else
         error_list = []
     end
-    
+
     puts "DELETED_LIST"
     puts delete_list
     puts "ERROR_LIST"
@@ -145,7 +145,7 @@ module SellerSkusHelper
     result[:error_message] = error_message
     return result
   end
-  
+
   def set_offer_of_sku(sku_id_list)
     puts "set_offer_of_sku__start"
     if sku_id_list.kind_of?(Array)
@@ -196,11 +196,11 @@ module SellerSkusHelper
     rescue Peddler::Errors::AccessDenied => error
       result[:status] = false
       result[:error_message] = "Access to Feeds.SubmitFeed is denied."
-      return result 
+      return result
     rescue Exception => error
       result[:status] = false
       result[:error_message] = error.to_s
-      return result 
+      return result
     end
     return result
   end
@@ -223,19 +223,19 @@ module SellerSkusHelper
           if feed_type == "sku"
             summary = feed_result.summary
             lines = summary.split("\n")
-            
+
             records = lines[1].split("\t")
             total = records.last.to_i
 
             records = lines[2].split("\t")
             successful = records.last.to_i
-            
+
             if total > successful
               contents = feed_result.content
               lines = contents.split("\n")
               lines[1..-1].each do |line|
                 records = line.split("\t")
-                
+
                 sku = records[1].to_s
                 error_type = records[3].toa_s
                 error_msg = records[4].to_s
@@ -285,7 +285,7 @@ module SellerSkusHelper
       return result
     end
     feed = ""
-    
+
     user = vendoritems.first.vendor.user
 
     unless user.mws_key_valid
@@ -307,7 +307,7 @@ module SellerSkusHelper
     vendoritems.each do |vendoritem|
       sku_title = "#{user.first_name[0..2]}_#{vendoritem.vendorsku}"
       sku_title = vendoritem.pre_defined_sku unless vendoritem.pre_defined_sku.blank?
-      
+
       sku_title = "#{sku_title}_#{[*('a'..'z'),*('0'..'9')].shuffle[0,3].join}" if recreate
       sku = user.seller_skus.where(:vendorasin_id => vendoritem.vendorasin.id).first
       unless sku.nil?
@@ -327,7 +327,7 @@ module SellerSkusHelper
 
 
       creating_list << {sku_title: sku_title, asin_id: vendoritem.vendorasin.id}
-      
+
       bbp = vendoritem.vendorasin.buyboxprice
       if bbp == 0
           bbp = 9999.99
@@ -352,11 +352,11 @@ module SellerSkusHelper
       rescue Peddler::Errors::AccessDenied => error
         result[:status] = false;
         result[:error_message] = "Access to Feeds.SubmitFeed is denied."
-        return result 
+        return result
       rescue Exception => error
         result[:status] = false;
         result[:error_message] = error.to_s
-        return result 
+        return result
       end
 
       feed_submission_id = submit_result["FeedSubmissionInfo"]["FeedSubmissionId"]
@@ -376,13 +376,13 @@ module SellerSkusHelper
                   success = true
                   summary = feed_result.summary
                   lines = summary.split("\n")
-                  
+
                   records = lines[1].split("\t")
                   total = records.last.to_i
 
                   records = lines[2].split("\t")
                   successful = records.last.to_i
-                  
+
                   if total > successful
                       contents = feed_result.content
                       lines = contents.split("\n")
@@ -398,7 +398,7 @@ module SellerSkusHelper
                           error_list << sku
                       end
                   end
-                  
+
                   break
               else
                   sleep tried*30
@@ -420,7 +420,7 @@ module SellerSkusHelper
     else
         error_list = []
     end
-    
+
     if success
       creating_list.each do |item|
         unless error_list.include? item[:sku_title]
@@ -435,7 +435,7 @@ module SellerSkusHelper
     result[:error_message] = error_message
     return result
   end
-  
+
     # seller_sku id list Array<Integer>
   def update_prepinstructions(sku_id_list, first_time_try=true)
     puts "update_prepinstructions__start"
@@ -483,7 +483,7 @@ module SellerSkusHelper
                   puts prep
                   if prep[1].kind_of?(Array)
                     prep[1].each do |p|
-                      prep_instructions = prep_instructions + p + "," 
+                      prep_instructions = prep_instructions + p + ","
                     end
                   else
                     prep_instructions = prep_instructions + prep[1] + ","
@@ -504,7 +504,7 @@ module SellerSkusHelper
           else
             list = result["InvalidSKUList"]["InvalidSKU"]
           end
-          
+
           sku_offer_list = []
           list.each do |item|
             seller_sku = item["SellerSKU"]
@@ -518,7 +518,7 @@ module SellerSkusHelper
 
           if sku_offer_list.count > 0 && first_time_try
             result = set_offer_of_sku(sku_offer_list)
-            puts "request_offer_#{sku_offer_list}" 
+            puts "request_offer_#{sku_offer_list}"
             if result[:status]
               result = update_prepinstructions(sku_offer_list, false)
             end
@@ -543,7 +543,7 @@ module SellerSkusHelper
     end
     seller_sku_list = SellerSku.where(:id => sku_id_list).distinct.pluck(:sku)
 
-    
+
     user = sku.user
     unless user.mws_key_valid
       return
@@ -581,7 +581,7 @@ module SellerSkusHelper
       aws_access_key_id: $mws_developer_id,
       auth_token: user.mws_access_token,
       aws_secret_access_key: $mws_developer_secret)
-    
+
     begin
       result = client.create_inbound_shipment_plan(user.warehouse_address, inbound_shipment_plan_request_items,opts).parse
     rescue Peddler::Errors::InvalidRequestException => error
@@ -648,9 +648,9 @@ module SellerSkusHelper
             sku.save
           end
         end
-        
+
       end
     end
   end
-    
+
 end

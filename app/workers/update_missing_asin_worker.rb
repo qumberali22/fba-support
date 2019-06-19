@@ -18,7 +18,7 @@ class UpdateMissingAsinWorker
     end
 
     missings.update_all(fetched: 2)
-    
+
     restored_filename = Digest::SHA1.hexdigest Time.now.to_s
     obj = S3_BUCKET.put_object({
         key: "uploads/#{restored_filename}",
@@ -32,26 +32,26 @@ class UpdateMissingAsinWorker
     end
     skynetparams = {
       "InputfileUrl"                => "https://fba-skynets-csvs.s3.amazonaws.com/uploads/#{restored_filename}",
-      "InputfileName"               => "MissingAsin.csv", 
+      "InputfileName"               => "MissingAsin.csv",
       "IdType"                      => 0,  #asin
-      "IdHeaderName"                => "ASIN", 
-      "CostHeaderName"              => "COST", 
-      "VendorSKUHeaderName"         => "SKU", 
+      "IdHeaderName"                => "ASIN",
+      "CostHeaderName"              => "COST",
+      "VendorSKUHeaderName"         => "SKU",
       "ShippingCostPerLb"           => 0,
       "VendorId"                    => -1,
       "VendorName"                  => "Missing",
       "GetEstimatedSales"           => true,
       "GetIsAmazonSelling"          => true,
-      "WebhookForProgress"          => "#{server_url}updateskynetstatus", 
-      "NeedBuyboxEligibleOffers"    => true, 
+      "WebhookForProgress"          => "#{server_url}updateskynetstatus",
+      "NeedBuyboxEligibleOffers"    => true,
       "WebhookForComplete"          => "#{server_url}updatemissingasin"
     }
     result = HTTParty.post(
-      'http://skynet2.azurewebsites.net/api/ProfitSourcing/CreateTask', 
+      'http://skynet2.azurewebsites.net/api/ProfitSourcing/CreateTask',
       :body => skynetparams.to_json,
       :headers => {
         'Content-Type' => 'application/json',
-        'apikey'       => 'BC6418E5-D86D-4822-BFEE-E154CB145EB5'
+        'apikey'       => ENV["CREATE_TASK_KEY"]
       }
     )
     puts result['Message']

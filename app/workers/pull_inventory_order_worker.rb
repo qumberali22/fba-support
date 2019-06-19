@@ -4,8 +4,8 @@ class PullInventoryOrderWorker
   sidekiq_options :retry => false, :backtrace => true, :queue => :default
 
   def perform()
-    mws_developer_id = "AKIAIB5ZWGDEZQZFMISA"
-    mws_developer_secret = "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"
+    mws_developer_id = ENV["AWS_ACCESS_KEY_ID"]
+    mws_developer_secret = ENV["AWS_SECRET_ACCESS_KEY"]
 
     User.where(mws_key_valid: true).find_each do |user|
       user.mws_report_requests.readable_listed.where(report_type: '_GET_FLAT_FILE_ALL_ORDERS_DATA_BY_LAST_UPDATE_').each do |report|
@@ -26,7 +26,7 @@ class PullInventoryOrderWorker
             unless order_status == 'Shipped' || order_status == 'Pending'
               next
             end
-            
+
             fulfillment_channel = line["fulfillment-channel"].to_s
             sales_channel = line["sales-channel"].to_s
             order_channel = line["order-channel"].to_s
@@ -36,7 +36,7 @@ class PullInventoryOrderWorker
             sku = line["sku"].to_s
             asin = line["asin"].to_s
             item_status = line["item-status"].to_s
-            
+
             quantity = line["quantity"].to_i
             currency = line["currency"].to_s
             item_price = line["item-price"].to_f

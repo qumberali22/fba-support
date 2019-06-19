@@ -17,6 +17,7 @@
 /config/local_env.yml
 /config/secrets.yml
 /config/initializers/wicked_pdf.rb
+/config/application.yml
 # /config/schedule.rb
 /config/database.yml
 #  Node module

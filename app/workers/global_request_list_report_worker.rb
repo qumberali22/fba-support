@@ -3,8 +3,8 @@ class GlobalRequestListReportWorker
   include Sidekiq::Worker
   sidekiq_options :retry => false, :backtrace => true, :queue => :default
   def perform()
-    mws_developer_id = "AKIAIB5ZWGDEZQZFMISA"
-    mws_developer_secret = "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"
+    mws_developer_id = ENV["AWS_ACCESS_KEY_ID"]
+    mws_developer_secret = ENV["AWS_SECRET_ACCESS_KEY"]
 
     User.where(mws_key_valid: true).find_each do |user|
       user.mws_report_requests.not_listed.each do |report|
@@ -14,7 +14,7 @@ class GlobalRequestListReportWorker
             aws_access_key_id: mws_developer_id,
             auth_token: user.mws_access_token,
             aws_secret_access_key: mws_developer_secret)
-          
+
           opt = {
             report_request_id_list: [report.report_request_id],
           }

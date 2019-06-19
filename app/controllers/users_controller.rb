@@ -12,7 +12,7 @@ class UsersController < ApplicationController
 
   def plans
   end
-  
+
   def new
     @user = User.new
     @company = Company.find(params[:company])
@@ -23,7 +23,7 @@ class UsersController < ApplicationController
     updated = @user.key_changed(params[:user])
     if params[:user][:password].blank?
       if @user.update(user_params_without_password)
-        
+
         if updated
           CheckUserMwsValidWorker.perform_async(@user.id)
         end
@@ -50,7 +50,7 @@ class UsersController < ApplicationController
     # if @user.update(user_params)
     #   redirect_to company_path(@user.company_id)
     # else
-    #   flash[:notice] = 'User data is not updated'     
+    #   flash[:notice] = 'User data is not updated'
     # end
   end
 
@@ -79,7 +79,7 @@ class UsersController < ApplicationController
         UserMailer.send_signin_notification(@email).deliver_later
       end
     end
-    UserMailer.send_signin_notification('daniel.parker989@gmail.com').deliver_later
+    UserMailer.send_signin_notification(ENV["ADMIN_EMAIL"]).deliver_later
     render :nothing => true
   end
 
@@ -105,7 +105,7 @@ class UsersController < ApplicationController
     else
       params.require(:user).permit(:email, :password, :password_confirmation, :seller_id, :mws_access_token,  :first_name, :last_name)
     end
-    
+
   end
 
   def user_params_without_password
@@ -115,7 +115,7 @@ class UsersController < ApplicationController
     else
       params.require(:user).permit(:email, :seller_id, :mws_access_token, :first_name, :last_name)
     end
-    
+
   end
 
 

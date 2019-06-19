@@ -3,12 +3,12 @@ require 'peddler'
 
 class CheckUserMwsValidWorker
   include Sidekiq::Worker
-  
+
   sidekiq_options :retry => false, :backtrace => true, :queue => :critical
 
   def perform(user_id)
-    mws_developer_id = "AKIAIB5ZWGDEZQZFMISA"
-    mws_developer_secret = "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"
+    mws_developer_id = ENV["AWS_ACCESS_KEY_ID"]
+    mws_developer_secret =  ENV["AWS_SECRET_ACCESS_KEY"]
 
     user = User.find(user_id)
     puts(user_id)
@@ -24,8 +24,8 @@ class CheckUserMwsValidWorker
         user.mws_key_valid = true
       else
         user.mws_key_valid = false
-      end    
-      
+      end
+
     rescue Exception => error
       user.mws_key_valid = false
       puts error

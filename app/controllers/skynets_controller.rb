@@ -557,7 +557,7 @@ class SkynetsController < ApplicationController
       else
         user.skynet_api_user_id = "#{user.id}"
       end
-      api_account = create_api_account(user)    
+      api_account = create_api_account(user)
     end
 
     unless user.skynet_api_enabled
@@ -573,7 +573,7 @@ class SkynetsController < ApplicationController
           else
             user.skynet_api_user_id = "#{user.id}"
           end
-          create_api_account(user)    
+          create_api_account(user)
         end
       end
     end
@@ -583,7 +583,7 @@ class SkynetsController < ApplicationController
       :body => params,
       :headers => {
         'Content-Type' => 'application/json',
-        'apikey'       => user.skynet_key.presence || 'BC6418E5-D86D-4822-BFEE-E154CB145EB5'
+        'apikey'       => user.skynet_key.presence || ENV["CREATE_API_ACCOUNT_KEY"]
       }
     )
   end
@@ -593,7 +593,7 @@ class SkynetsController < ApplicationController
   end
 
   def s3_bucket_url
-    @bucket_url = 'https://fba-skynets-csvs.s3.amazonaws.com/uploads/'
+    @bucket_url =  ENV["S3_BUCKET_URL"]
   end
 
   def csv_content(sheet = nil, separator = ",")

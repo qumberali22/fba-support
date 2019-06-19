@@ -821,6 +821,8 @@ GEM
     faraday (0.15.4)
       multipart-post (>= 1.2, < 3)
     ffi (1.10.0)
+    figaro (1.1.1)
+      thor (~> 0.14)
     filesize (0.1.1)
     globalid (0.4.2)
       activesupport (>= 4.2.0)
@@ -1052,6 +1054,7 @@ DEPENDENCIES
   devise
   ed25519 (>= 1.2, < 2.0)
   exception_notification
+  figaro
   filesize (~> 0.1.1)
   httparty
   jbuilder (~> 2.5)
