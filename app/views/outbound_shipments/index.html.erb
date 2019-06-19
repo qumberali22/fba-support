@@ -15,22 +15,13 @@
       if((e.which <= 90 && e.which >= 48 ) || e.which == 8){
         var vendor = $('#txt_search_vendor').val();
         var name = $('#txt_search_product').val();
-        if (vendor.length > 1 && name.length > 2) {
+        if (vendor.length > 0 && name.length > 2) {
           load_outbound_vendor(vendor, name);
         }
       }
 
     });
 
-    // $('#txt_search_upc').keyup(function (e) {
-    //   if((e.which <= 90 && e.which >= 48 ) || e.which == 8){
-    //     var upc = $('#txt_search_upc').val();
-    //     if (upc.length > 1) {
-    //       load_outbound_stage(upc);
-    //     }
-    //   }
-
-    // });
     $('#txt_search_upc').keyup(delay(function (e) {
         // if((e.which <= 90 && e.which >= 48 ) || e.which == 8){
         var upc = $('#txt_search_upc').val();
@@ -364,14 +355,14 @@
           bFilter: false,
           sAjaxSource: '/outbound_shipments/list_pending_all?vendor='+vendor+'&name='+name,
           aoColumns: [
-            { mData: 'vendoritem.full_name'},
+            { mData: 'vendoritem.seller_sku.user.full_name'},
             { mData: 'pending_po_index.po_name'},
-            { mData: 'vendoritem.vendor' },
+            { mData: 'vendoritem.vendor.name' },
             { mData: 'vendoritem.vendorasin.name', render: function (data, type, full, meta) {
               return '<span data-toggle="tooltip" title="' + data + '">' + data + '</span>';
             } },
             { mData: 'vendoritem.vendorsku' },
-            { mData: 'vendoritem.asin' },
+            { mData: 'vendoritem.vendorasin.asin' },
             { mData: 'vendoritem.seller_sku.sku' },
             { mData: 'vendoritem.upc' },
             { mData: 'received_quantity' },
