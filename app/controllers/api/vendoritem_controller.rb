@@ -12,25 +12,25 @@ class Api::VendoritemController < ActionController::Base
   before_action :authenticate_user!
 
   # Your Access Key ID, as taken from the Your Account page
-    ACCESS_KEY_ID = "AKIAJZCOY2OOAUS72CGA"
+    ACCESS_KEY_ID = ENV['ACCESS_KEY_ID']
 
     # Your Secret Key corresponding to the above ID, as taken from the Your Account page
-    SECRET_KEY = "hLITVfSaMfagHI/dBDxgkh/avrY+qgxFVzYmH1mz"
+    SECRET_KEY = ENV['SECRET_KEY']
 
     # The region you are interested in
-    ENDPOINT = "webservices.amazon.com"
+    ENDPOINT = ENV['ENDPOINT']
 
     REQUEST_URI = "/onca/xml"
 
-    AWS_ACCESS_KEY_ID = "AKIAIB5ZWGDEZQZFMISA"
+    AWS_ACCESS_KEY_ID = ENV['AWS_ACCESS_KEY_ID']
 
-    AWS_SECRET_ACCESS_KEY = "L2P4I5DPK99Ta/xWYgmZ4nnZvzE960FQbAZyIxjd"
+    AWS_SECRET_ACCESS_KEY = ENV['AWS_SECRET_ACCESS_KEY']
 
-    MWSAuthToken = "amzn.mws.eea7a818-be78-8ebe-1adf-7800e3c7b942"
+    MWSAuthToken = ENV['MWS_AUTH_TOKEN']
 
-    MERCHANT_ID = "A2DVKAFYE38NFL"
+    MERCHANT_ID = ENV['MERCHANT_ID']
 
-    MARKETPLACE_ID = "ATVPDKIKX0DER"
+    MARKETPLACE_ID = ENV['MARKETPLACE_ID']
 
   def getitemlist
     vendoritem_columns = ['id','cost','upc','created_at','vendorsku','packcount','vendortitle']
@@ -46,8 +46,8 @@ class Api::VendoritemController < ActionController::Base
     inventories = Vendor.find(vendor_id).vendoritems.joins(:vendorasin)
     # inventories = Vendoritem.all
     total = inventories.count
-    
-    
+
+
 
     sort_columnIndex = params[:iSortCol_0].to_i;
     sort_columnName = params["mDataProp_#{sort_columnIndex}"]
@@ -296,7 +296,7 @@ class Api::VendoritemController < ActionController::Base
         data = {
           "Service" => "AWSECommerceService",
           "Operation" => "ItemLookup",
-          "AWSAccessKeyId" => "AKIAJZCOY2OOAUS72CGA",
+          "AWSAccessKeyId" => ENV["ACCESS_KEY_ID"],
           "AssociateTag" => "wraithco-20",
           "ItemId" => asin_string,
           "IdType" => "ASIN",

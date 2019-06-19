@@ -377,9 +377,9 @@ class TransportContentService
     mws_access_token = user.try(:mws_access_token).try(:presence)
     @client = MWS.fulfillment_inbound_shipment(
       merchant_id: merchant_id,
-      aws_secret_access_key: "L2P4I5DPK99Ta/xWYgmZ4nnZvzE960FQbAZyIxjd",
-      marketplace: "ATVPDKIKX0DER",
-      aws_access_key_id: "AKIAIB5ZWGDEZQZFMISA",
+      aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'],
+      marketplace: ENV['MARKETPLACE_ID'],
+      aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
       auth_token: mws_access_token)
   end
 

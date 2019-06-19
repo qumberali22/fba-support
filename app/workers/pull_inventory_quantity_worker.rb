@@ -3,19 +3,19 @@ class PullInventoryQuantityWorker
   sidekiq_options :retry => false, :backtrace => true, :queue => :default
 
   def perform()
-    mws_developer_id = "AKIAIB5ZWGDEZQZFMISA"
-    mws_developer_secret = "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"
+    mws_developer_id = ENV["AWS_ACCESS_KEY_ID"]
+    mws_developer_secret = ENV["AWS_SECRET_ACCESS_KEY"]
 
     User.where(mws_key_valid: true).find_each do |user|
       user.mws_report_requests.readable_listed.where(report_type: '_GET_FBA_MYI_ALL_INVENTORY_DATA_').each do |report|
         begin
-          
+
           client = MWS.reports(marketplace: user.mws_market_place_id,
             merchant_id: user.seller_id,
             aws_access_key_id: mws_developer_id,
             auth_token: user.mws_access_token,
             aws_secret_access_key: mws_developer_secret)
-         
+
           response = client.get_report(report.report_id).parse
           response.each  do |line|
             sku = line[0].to_s

@@ -9,8 +9,8 @@ class GlobalRequestReportWorker
   include Sidekiq::Worker
   sidekiq_options :retry => false, :backtrace => true, :queue => :critical
   def perform()
-    mws_developer_id = "AKIAIB5ZWGDEZQZFMISA"
-    mws_developer_secret = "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"
+    mws_developer_id = ENV["AWS_ACCESS_KEY_ID"]
+    mws_developer_secret = ENV["AWS_SECRET_ACCESS_KEY"]
 
     User.where(mws_key_valid: true).find_each do |user|
       begin
@@ -21,7 +21,7 @@ class GlobalRequestReportWorker
           aws_secret_access_key: mws_developer_secret)
         start_date =  1.day.ago
         end_date =  Time.current
-        
+
         opt = {
           marketplace_id_list: user.mws_market_place_id,
           start_date: start_date.iso8601,
@@ -30,7 +30,7 @@ class GlobalRequestReportWorker
         @@report_list.each do |report|
           response = client.request_report(report, opt).parse
           response = response["ReportRequestInfo"]
-          
+
           unless response["ReportRequestId"].empty?
             user.mws_report_requests.create([{report_request_id: response["ReportRequestId"], report_type: report, start_date: start_date, end_date: end_date, report_read_status: 'not_yet', report_processing_status: response["ReportProcessingStatus"], attempt:0}])
             puts response["ReportRequestId"]
@@ -38,7 +38,7 @@ class GlobalRequestReportWorker
         end
         # response = client.request_report(@@report_list[0], opt).parse
         # response = response["ReportRequestInfo"]
-        
+
         # unless response["ReportRequestId"].empty?
         #   user.mws_report_requests.create([{report_request_id: response["ReportRequestId"], report_type: @@report_list[0], start_date: start_date, end_date: end_date, report_read_status: 'not_yet', report_processing_status: response["ReportProcessingStatus"], attempt:0}])
         #   puts response["ReportRequestId"]

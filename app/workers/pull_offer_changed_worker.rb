@@ -7,14 +7,14 @@ class PullOfferChangedWorker
     begin
       client = Aws::SQS::Client.new(
         region: 'us-west-2',
-        credentials: Aws::Credentials.new('AKIAJN3UNSPYMYI2462Q', 'wrLrMXIvkJEt/Wb7sOGNUin0+gc9ZG+L43fATekw'),
+        credentials: Aws::Credentials.new(ENV["SQS_ACCESS_KEY"], ENV["SQS_ACCESS_SECRET"]),
       )
 
       resp = client.receive_message(queue_url: "https://sqs.us-west-2.amazonaws.com/568804649181/fba_support_mws_change_offer", max_number_of_messages: 10)
 
       resp.messages.each do |m|
         doc = Nokogiri::XML(m.body)
-        
+
         doc.xpath("//AnyOfferChangedNotification").each do |any_offer_change_notification|
           offer_change_trigger = any_offer_change_notification.xpath("OfferChangeTrigger")
           asin_string = offer_change_trigger.xpath("ASIN").text
@@ -27,15 +27,15 @@ class PullOfferChangedWorker
 
           summary = any_offer_change_notification.xpath("Summary")
           number_of_offers = summary.xpath("NumberOfOffers")
-          
+
           number_of_offers.xpath("OfferCount").each do |offer_count|
             fulfillment_channel = offer_count.attribute("fulfillmentChannel").to_s
-            
+
             condition = offer_count.attribute("condition").to_s
             if condition != "new"
               next
             end
-            
+
             if fulfillment_channel == "Amazon"
               fba_offer = offer_count.text.to_i
             elsif fulfillment_channel == "Merchant"
@@ -91,7 +91,7 @@ class PullOfferChangedWorker
               is_featured_merchant: is_featured_merchant,
               ships_domestically: ships_domestically
             }
-            
+
             asin_seller = AsinSeller.where(:seller_id => item[:seller_id]).where(:asin_str => asin_string).first_or_create
             asin_seller.update(item)
 
@@ -112,7 +112,7 @@ class PullOfferChangedWorker
 
           puts asin.id
         end
-        
+
       end
     rescue Exception => e
       puts e

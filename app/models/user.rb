@@ -160,7 +160,6 @@ class User < ApplicationRecord
     end
 
 
-    # UserMailer.send_signin_notification('daniel.parker989@gmail.com').deliver_later
   end
 
   def self.test_worker

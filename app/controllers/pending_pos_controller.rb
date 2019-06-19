@@ -118,9 +118,9 @@ class PendingPosController < ApplicationController
       # user = seller_sku.user
       # client = MWS.feeds(marketplace: user.mws_market_place_id,
       #   merchant_id: user.seller_id,
-      #   aws_access_key_id: "AKIAIB5ZWGDEZQZFMISA",
+      #   aws_access_key_id: ENV["AWS_ACCESS_KEY_ID"],
       #   auth_token: user.mws_access_token,
-      #   aws_secret_access_key: "L2P4I5DPK99Ta/xWYgmZ4nnZvzE960FQbAZyIxjd")
+      #   aws_secret_access_key: ENV["AWS_SECRET_ACCESS_KEY"])
       # result = set_offer_of_sku(seller_sku.id)
 		end
 		render json: {'status' => true}
@@ -316,7 +316,7 @@ class PendingPosController < ApplicationController
       end
       i = i + 1
     end
-    
+
     pending_pos = pending_pos.per_status(filter_status)
 
     if po_columns.include? sort_columnName
@@ -326,17 +326,17 @@ class PendingPosController < ApplicationController
     filtered = pending_pos.load.size
     pending_pos = pending_pos.limit(limit).offset(start).joins(vendoritem: [:vendorasin, :vendor, {seller_sku: :user}]).includes({vendoritem: [:vendorasin, :vendor, {seller_sku: :user}]}, :customer_invoice, :pending_po_index, {invoice_items: :invoice}, :invoices)
     # render json: {'aaData'=>pending_pos,"iTotalRecords": total,"iTotalDisplayRecords": filtered}
-    render json: 
+    render json:
     {
       aaData: pending_pos.as_json(
-          methods: [:status_date_string, :order_cost, :remained, :missing, :shipped_packs, :confirmed_cost, :confiremd_pack_qty, :labeling_fee, :bubble_fee, :polybag_fee, :bundle_fee, :box_fee, :invoice_names], 
+          methods: [:status_date_string, :order_cost, :remained, :missing, :shipped_packs, :confirmed_cost, :confiremd_pack_qty, :labeling_fee, :bubble_fee, :polybag_fee, :bundle_fee, :box_fee, :invoice_names],
           include: [
             {
               vendoritem: {
                 include: [:vendor, :vendorasin, seller_sku: {include: {user: {methods: :full_name}}}]
               }
-            }, 
-            :pending_po_index, 
+            },
+            :pending_po_index,
             { invoice_items: {include:  :invoice } },
             :invoices
           ]
@@ -478,10 +478,10 @@ class PendingPosController < ApplicationController
     # render json: {'aaData'=>inventories,"iTotalRecords": total,"iTotalDisplayRecords": filtered}
 
     inventories = inventories.includes({vendoritem: [:vendorasin, :seller_sku]}, :pending_po_index).limit(limit).offset(start)
-    render json: 
+    render json:
     {
       aaData: inventories.as_json(
-          methods: [:status_date_string, :order_cost, :remained, :missing, :shipped_packs, :confirmed_cost, :confiremd_pack_qty], 
+          methods: [:status_date_string, :order_cost, :remained, :missing, :shipped_packs, :confirmed_cost, :confiremd_pack_qty],
           include: [{vendoritem: {include: [:vendorasin, :seller_sku], methods: [:profit, :margin, :packcost]}}, :pending_po_index]
         ),
       iTotalRecords: total,
