@@ -45,7 +45,7 @@ class PoController < ApplicationController
         when ".csv" then
 					begin
 						start_index = 0
-						CSV.new(open('https://fba-skynets-csvs.s3.amazonaws.com/uploads/'+restored_filename)).each do |row|
+						CSV.new(open(ENV['S3_BUCKET_URL']+restored_filename)).each do |row|
 							if start_index == 0
 								start_index = start_index + 1
 								next
@@ -263,7 +263,7 @@ class PoController < ApplicationController
 		vendors = vendors.includes({pos: {vendoritem: [:vendorasin, :seller_sku, {vendor: :warehouse_vendor}]}})
 		# pos = pos.includes(:warehouse_vendor, vendoritems: [:po, vendor: :user])
 		# render json: {'aaData'=>current_user.vendors.as_json(:methods => [:po_order_costs, :po_order_skus, :po_order_qty, :po_order_profit])}
-		render json: 
+		render json:
 		{
 			aaData: vendors.as_json(
 				methods: [:po_order_costs, :po_order_skus, :po_order_qty, :po_order_profit],

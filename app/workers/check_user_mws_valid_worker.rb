@@ -64,7 +64,7 @@ class CheckUserMwsValidWorker
           :body => params.to_json,
           :headers => {
             'Content-Type' => 'application/json',
-            'apikey' => '9A38277F-721A-4473-90B9-9780BC02996A',
+            'apikey' => ENV['CREATE_API_ACCOUNT_KEY'],
           }
         )
         api_key = created_api['UserApiKey']

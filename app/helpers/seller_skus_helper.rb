@@ -1,7 +1,7 @@
 require 'peddler'
 module SellerSkusHelper
-  $mws_developer_id = "AKIAIB5ZWGDEZQZFMISA"
-  $mws_developer_secret = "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"
+  $mws_developer_id = ENV['AWS_ACCESS_KEY_ID']
+  $mws_developer_secret = ENV['AWS_SECRET_ACCESS_KEY']
 
   def remove_sku_from_vendor(ids)
     success = true
@@ -344,9 +344,9 @@ module SellerSkusHelper
     if Rails.env.production? || 1
       client = MWS.feeds(marketplace: user.mws_market_place_id,
       merchant_id: user.seller_id,
-      aws_access_key_id: "AKIAIB5ZWGDEZQZFMISA",
+      aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
       auth_token: user.mws_access_token,
-      aws_secret_access_key: "L2P4I5DPK99Ta/xWYgmZ4nnZvzE960FQbAZyIxjd")
+      aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'])
       begin
         submit_result = client.submit_feed(feed, '_POST_FLAT_FILE_INVLOADER_DATA_').parse
       rescue Peddler::Errors::AccessDenied => error

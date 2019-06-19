@@ -310,7 +310,7 @@ class SkynetsController < ApplicationController
           return
         end
         skynetparams = {
-            "InputfileUrl"                => 'https://fba-skynets-csvs.s3.amazonaws.com/uploads/'+restored_filename,
+            "InputfileUrl"                => ENV['S3_BUCKET_URL']+restored_filename,
             "InputfileName"               => filename,
             "IdType"                      => params[:skynet][:skynet_id_type_id],
             "IdHeaderName"                => id_header,

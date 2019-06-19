@@ -9,7 +9,7 @@ class PullAsinSellerWorker
     begin
       client = Aws::SQS::Client.new(
         region: 'us-west-2',
-        credentials: Aws::Credentials.new('AKIAJN3UNSPYMYI2462Q', 'wrLrMXIvkJEt/Wb7sOGNUin0+gc9ZG+L43fATekw'),
+        credentials: Aws::Credentials.new(ENV["SQS_ACCESS_KEY"], ENV["SQS_ACCESS_SECRET"]),
       )
 
       resp = client.receive_message(queue_url: "https://sqs.us-west-2.amazonaws.com/568804649181/fba_support_mws_change_offer", max_number_of_messages: 10)
@@ -127,7 +127,7 @@ class PullAsinSellerWorker
   #   begin
   #     client = Aws::SQS::Client.new(
   #       region: 'us-west-2',
-  #       credentials: Aws::Credentials.new('AKIAJN3UNSPYMYI2462Q', 'wrLrMXIvkJEt/Wb7sOGNUin0+gc9ZG+L43fATekw'),
+  #       credentials: Aws::Credentials.new(ENV["SQS_ACCESS_KEY"], ENV["SQS_ACCESS_SECRET"]),
   #     )
 
   #     resp = client.receive_message(queue_url: "https://sqs.us-west-2.amazonaws.com/568804649181/fba_support_mws_change_offer", max_number_of_messages: 10)

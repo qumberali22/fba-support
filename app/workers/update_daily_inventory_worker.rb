@@ -1,13 +1,13 @@
 class UpdateDailyInventoryWorker
   include Sidekiq::Worker
-  
+
   sidekiq_options :retry => true, :backtrace => true, :queue => :default
-  
+
 
   def perform
     User.where(mws_key_valid: true).find_each do |user|
-      mws_developer_id = "AKIAIB5ZWGDEZQZFMISA"
-      mws_developer_secret = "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"
+      mws_developer_id = ENV['AWS_ACCESS_KEY_ID']
+      mws_developer_secret = ENV['AWS_SECRET_ACCESS_KEY']
       user.mws_report_requests.readable_listed.where(report_type: '_GET_FBA_MYI_UNSUPPRESSED_INVENTORY_DATA_').each do |report|
         p user.as_json, report.as_json
         begin

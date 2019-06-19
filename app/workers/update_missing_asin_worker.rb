@@ -31,7 +31,7 @@ class UpdateMissingAsinWorker
       server_url = "https://fba.support/"
     end
     skynetparams = {
-      "InputfileUrl"                => "https://fba-skynets-csvs.s3.amazonaws.com/uploads/#{restored_filename}",
+      "InputfileUrl"                => "#{ENV['S3_BUCKET_URL']}#{restored_filename}",
       "InputfileName"               => "MissingAsin.csv",
       "IdType"                      => 0,  #asin
       "IdHeaderName"                => "ASIN",
