@@ -127,7 +127,7 @@
                     <td style="text-align:right" colspan="7"><%= ship_item.prep_fee_summary %></td>
                 </tr>
             <% end %>
-            <% if @shipment.latest_transport_plan.truck_and_not_partnered? %>
+            <% unless @shipment.latest_transport_plan.delivery_by_amazon %>
               <% subtotal += @shipment.latest_transport_plan.shipping_fee.to_f %>
               <tr>
                   <td width="50%">SHIPPING FEE</td>

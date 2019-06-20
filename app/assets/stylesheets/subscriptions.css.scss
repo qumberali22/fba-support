@@ -262,7 +262,7 @@ body{
 #pricing-table {
 	margin: 100px auto;
 	text-align: center;
-	width: 1114px; /* total computed width = 222 x 3 + 226 */
+	/*width: 1114px; /* total computed width = 222 x 3 + 226 */
 }
 
 #pricing-table .plan {
@@ -276,8 +276,10 @@ body{
 
 	/*float: left;*/
 	position: relative;
-	margin-left:10px;
+	/*margin-left:10px;*/
 	height:400px;
+	max-width:400px;
+	margin:auto;
 }
 
 #pricing-table #most-popular {
