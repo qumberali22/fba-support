@@ -111,7 +111,17 @@ class SellerSku < ApplicationRecord
         hash["sales_velocity_for"] = (sales_velocity_for 30).round(2)
         hash["reorder_quantity"] = re_order_amount - already_ordered_amount
         hash["already_ordered_amount"] = already_ordered_amount
+        hash["min_price"] = "$#{current_min_price}"
+        hash["max_price"] = "$#{current_max_price}"
       end
+    end
+
+    def current_min_price
+      vendoritems.joins(:vendor).where(vendors: {user_id: self.user_id}).first.min_price rescue "0.0"
+    end
+
+    def current_max_price
+      vendoritems.joins(:vendor).where(vendors: {user_id: self.user_id}).first.max_price rescue "0.0"
     end
 
     def already_ordered_amount
