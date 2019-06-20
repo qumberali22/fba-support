@@ -551,39 +551,40 @@ class SkynetsController < ApplicationController
   end
 
   def create_skynet_task(params, user)
-    if user.skynet_key.blank?
-      unless Rails.env.production?
-        user.skynet_api_user_id = "1000#{user.id}"
-      else
-        user.skynet_api_user_id = "#{user.id}"
-      end
-      api_account = create_api_account(user)
-    end
+    # if user.skynet_key.blank?
+    #   unless Rails.env.production?
+    #     user.skynet_api_user_id = "1000#{user.id}"
+    #   else
+    #     user.skynet_api_user_id = "#{user.id}"
+    #   end
+    #   api_account = create_api_account(user)
+    # end
 
-    unless user.skynet_api_enabled
-      if user.mws_key_valid
-        skynet_status = get_api_account(user.skynet_api_user_id)
-        if skynet_status == "Disabled"
-          if enable_api_account(user.skynet_api_user_id)
-            user.skynet_api_enabled = true
-          end
-        elsif skynet_status == "NO"
-          unless Rails.env.production?
-            user.skynet_api_user_id = "1000#{user.id}"
-          else
-            user.skynet_api_user_id = "#{user.id}"
-          end
-          create_api_account(user)
-        end
-      end
-    end
+    # unless user.skynet_api_enabled
+    #   if user.mws_key_valid
+    #     skynet_status = get_api_account(user.skynet_api_user_id)
+    #     if skynet_status == "Disabled"
+    #       if enable_api_account(user.skynet_api_user_id)
+    #         user.skynet_api_enabled = true
+    #       end
+    #     elsif skynet_status == "NO"
+    #       unless Rails.env.production?
+    #         user.skynet_api_user_id = "1000#{user.id}"
+    #       else
+    #         user.skynet_api_user_id = "#{user.id}"
+    #       end
+    #       create_api_account(user)
+    #     end
+    #   end
+    # end
 
     @created = HTTParty.post(
       'http://skynet2.azurewebsites.net/api/ProfitSourcing/CreateTask',
       :body => params,
       :headers => {
         'Content-Type' => 'application/json',
-        'apikey'       => user.skynet_key.presence || ENV["CREATE_API_ACCOUNT_KEY"]
+        # 'apikey'       => user.skynet_key.presence || ENV["CREATE_TASK_KEY"]
+        'apikey'       =>  ENV["CREATE_TASK_KEY"]
       }
     )
   end
