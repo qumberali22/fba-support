@@ -43,7 +43,11 @@ Rails.application.routes.draw do
   resources :user_market_places
   resources :mws_report_requests
   # resources :outbound_shipments
-  resources :seller_skus
+  resources :seller_skus do
+    collection do
+      get :download_valid_skus, defaults: { format: :csv }
+    end
+  end
   get '/sellerskus/load' => 'seller_skus#load'
 
   devise_scope :user do

@@ -119,6 +119,8 @@ function loaddatatable(){
            { mData: 'last60daysales'},
            { mData: 'last90daysales'},
            { mData: 'last360daysales' },
+           { mData: 'min_price', orderable: false },
+           { mData: 'max_price', orderable: false },
            { mData: 'days_of_sale', orderable: false },
            { mData: 'sales_velocity_for', orderable: false },
            { mData: 'already_ordered_amount', orderable: false },
@@ -205,6 +207,14 @@ function loaddatatable(){
                     var data = {sku_data: sIds};
                     window.location.href = "/api/send_to_po?" + $.param(data)
 
+                }
+
+            },
+
+            {
+                text: 'Export for Repricer',
+                action: function ( e, dt, node, config ) {
+                    window.location.href = "/seller_skus/download_valid_skus"
                 }
 
             },

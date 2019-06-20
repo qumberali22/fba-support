@@ -5,7 +5,7 @@ class SellerSkusController < ApplicationController
   # GET /seller_skus
   # GET /seller_skus.json
   def index
-    
+
   end
 
   def load
@@ -16,26 +16,26 @@ class SellerSkusController < ApplicationController
     sku_columns = ['sku','item_name']
 		start = params[:iDisplayStart].to_i
 		limit = params[:iDisplayLength].to_i
-		
+
 		inventories = current_user.seller_skus.joins(:vendorasin)
-		
+
 		total = inventories.count
-    
+
 		sort_columnIndex = params[:iSortCol_0].to_i;
 		sort_columnName = params["mDataProp_#{sort_columnIndex}"]
-	
+
 		sort_order = params[:sSortDir_0]
-		
+
 		iColumns = params[:iColumns].to_i
-	
+
 		i=0
-		
-		
+
+
 		while i < iColumns do
 		  search = params["sSearch_#{i}"]
 		  unless search.nil? || search == ''
 			search_column = params["mDataProp_#{i}"]
-	
+
 			unless notsearch_columns.include? search_column
 			  if vendorasin_columns.include? search_column
           inventories = inventories.where("vendorasins.#{search_column} LIKE :l_name",{:l_name => "%#{search}%"}) unless search.blank?
@@ -68,12 +68,12 @@ class SellerSkusController < ApplicationController
 				  inventories = inventories.where("seller_skus.#{search_column} LIKE :l_name",{:l_name => "%#{search}%"}) unless search.blank?
 			  end
 			end
-		   
+
 		  end
 		  i = i + 1
     end
-    
-    
+
+
 
     if vendorasin_columns.include? sort_columnName
       inventories = inventories.order("vendorasins.#{sort_columnName} #{sort_order}")
@@ -84,7 +84,7 @@ class SellerSkusController < ApplicationController
       filtered = inventories.count
       inventories =inventories.limit(limit).offset(start)
     end
-    
+
     filtered = inventories.count
     inventories =inventories.limit(limit).offset(start).includes(:vendorasin)
     # inventories = inventories
@@ -143,6 +143,21 @@ class SellerSkusController < ApplicationController
       format.html { redirect_to seller_skus_url, notice: 'Seller sku was successfully destroyed.' }
       format.json { head :no_content }
     end
+  end
+
+  def download_valid_skus
+    seller_skus = current_user.seller_skus
+    header = ["SKU", "FNSKU", "Min Price", "Max Price"]
+    current_csv = CSV.generate(headers: true) do |csv|
+      csv << header
+      seller_skus.each do |sku| 
+        csv << [sku.sku, sku.fnsku, sku.current_min_price, sku.current_max_price] if sku.try(:current_min_price).present? and sku.try(:current_max_price).present?
+      end
+    end
+    respond_to do |format|
+      format.csv { send_data current_csv, filename: "exported-#{Date.today}.csv" }
+    end
+
   end
 
   private
