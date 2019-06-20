@@ -1,6 +1,6 @@
 <div class="subscription_plan">
-    <div id="pricing-table" class="clear">     
-        <div class="col-md-4 col-sm-6 col-md-offset-4 col-sm-offset-3" >
+    <div id="pricing-table" class="clear row">     
+        <div class="col-md-4 col-sm-6 col-xs-12 col-md-offset-4 col-sm-offset-3" >
             <% flash.each do |key, value| %>
                <% if key=="coupon_error" %>
                   <div style="font-size:30px;color:red">
@@ -9,7 +9,7 @@
                 <% end %>
             <% end %>
             <%= form_tag('/stripe_charge_check',{method: :post, autocomplete: :"off"})  do  %>
-                <div class="plan">
+                <div class="plan" >
                     <%= hidden_field_tag "plan_id", "Enterprise" %>
                     <%= hidden_field_tag "amount", 3900 %>
                     <%= hidden_field_tag "charge", 1 %>
