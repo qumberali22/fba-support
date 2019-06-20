@@ -2,8 +2,8 @@ class PullInboundShipmentWorker
   include Sidekiq::Worker
   sidekiq_options :retry => false, :backtrace => true, :queue => :critical
   def perform()
-    mws_developer_id = "AKIAIB5ZWGDEZQZFMISA"
-    mws_developer_secret = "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"
+    mws_developer_id = ENV['AWS_ACCESS_KEY_ID']
+    mws_developer_secret = ENV['AWS_SECRET_ACCESS_KEY']
     User.where(mws_key_valid: true).find_each do |user|
       begin
         client = MWS.fulfillment_inbound_shipment(marketplace: user.mws_market_place_id,
@@ -21,21 +21,21 @@ class PullInboundShipmentWorker
           :last_updated_before => end_date
         }).parse
         unless response["ShipmentData"].nil?
-          parse_shipment(response["ShipmentData"], user.id)  
+          parse_shipment(response["ShipmentData"], user.id)
         end
         token = response["NextToken"]
         while token
           response = client.list_inbound_shipments_by_next_token(token).parse
           unless response["ShipmentData"].nil?
-            parse_shipment(response["ShipmentData"], user.id)  
+            parse_shipment(response["ShipmentData"], user.id)
           end
-          
+
           token = response["NextToken"]
         end
       rescue Exception => exception
         puts exception
       end
-      
+
     end
   end
 
@@ -75,8 +75,8 @@ class PullInboundShipmentWorker
   end
 
   def add_inbound_shipment_item(inbound_shipment, user)
-    mws_developer_id = "AKIAIB5ZWGDEZQZFMISA"
-    mws_developer_secret = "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"
+    mws_developer_id = ENV['AWS_ACCESS_KEY_ID']
+    mws_developer_secret = ENV['AWS_SECRET_ACCESS_KEY']
 
     client = MWS.fulfillment_inbound_shipment(marketplace: user.mws_market_place_id,
       merchant_id: user.seller_id,

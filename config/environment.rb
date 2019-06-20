@@ -23,8 +23,8 @@ ActionMailer::Base.smtp_settings = {
 	:port           => '587',
 	:domain         => 'fba.support',
 	:authentication => 'login',
-	:user_name      => 'AKIAYI33GFDOUWV3ZDFE',
-	:password       => 'BIuozL5g6hBYKvhoBKpTFFD7lIXdVcskzOI4H79coX4h',
+	:user_name      => ENV["MAILER_USER_NAME"],
+	:password       => ENV["MAILER_PASSWORD"],
 	:enable_starttls_auto => true,
 	:from           => "info@fba.support"
 }

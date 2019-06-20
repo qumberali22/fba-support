@@ -9,14 +9,14 @@ class PullAsinSellerWorker
     begin
       client = Aws::SQS::Client.new(
         region: 'us-west-2',
-        credentials: Aws::Credentials.new('AKIAJN3UNSPYMYI2462Q', 'wrLrMXIvkJEt/Wb7sOGNUin0+gc9ZG+L43fATekw'),
+        credentials: Aws::Credentials.new(ENV["SQS_ACCESS_KEY"], ENV["SQS_ACCESS_SECRET"]),
       )
 
       resp = client.receive_message(queue_url: "https://sqs.us-west-2.amazonaws.com/568804649181/fba_support_mws_change_offer", max_number_of_messages: 10)
 
       resp.messages.each do |m|
         doc = Nokogiri::XML(m.body)
-        
+
         doc.xpath("//AnyOfferChangedNotification").each do |any_offer_change_notification|
           offer_change_trigger = any_offer_change_notification.xpath("OfferChangeTrigger")
           asin_string = offer_change_trigger.xpath("ASIN").text
@@ -29,15 +29,15 @@ class PullAsinSellerWorker
 
           summary = any_offer_change_notification.xpath("Summary")
           number_of_offers = summary.xpath("NumberOfOffers")
-          
+
           number_of_offers.xpath("OfferCount").each do |offer_count|
             fulfillment_channel = offer_count.attribute("fulfillmentChannel").to_s
-            
+
             condition = offer_count.attribute("condition").to_s
             if condition != "new"
               next
             end
-            
+
             if fulfillment_channel == "Amazon"
               fba_offer = offer_count.text.to_i
             elsif fulfillment_channel == "Merchant"
@@ -93,13 +93,13 @@ class PullAsinSellerWorker
               is_featured_merchant: is_featured_merchant,
               ships_domestically: ships_domestically
             }
-            
+
             asin_seller = AsinSeller.where(:seller_id => item[:seller_id]).where(:asin_str => asin_string).first_or_create
             asin_seller.update(item)
 
             if is_buy_box_winner
               bbp_seller = item[:seller_id]
-              if item[:seller_id] == "ATVPDKIKX0DER"
+              if item[:seller_id] == ENV["MARKETPLACE_ID"]
                 amazon_selling = true
               end
             end
@@ -116,7 +116,7 @@ class PullAsinSellerWorker
 
           puts asin.id
         end
-        
+
       end
     rescue Exception => e
       puts e
@@ -127,13 +127,13 @@ class PullAsinSellerWorker
   #   begin
   #     client = Aws::SQS::Client.new(
   #       region: 'us-west-2',
-  #       credentials: Aws::Credentials.new('AKIAJN3UNSPYMYI2462Q', 'wrLrMXIvkJEt/Wb7sOGNUin0+gc9ZG+L43fATekw'),
+  #       credentials: Aws::Credentials.new(ENV["SQS_ACCESS_KEY"], ENV["SQS_ACCESS_SECRET"]),
   #     )
 
   #     resp = client.receive_message(queue_url: "https://sqs.us-west-2.amazonaws.com/568804649181/fba_support_mws_change_offer", max_number_of_messages: 10)
 
   #     resp.messages.each do |m|
-        
+
   #       parser = Saxerator.parser(m.body)
   #       parser.for_tag("AnyOfferChangedNotification").each do |any_offer_changed_notification|
   #         offer_change_trigger = any_offer_changed_notification["OfferChangeTrigger"]
@@ -155,7 +155,7 @@ class PullAsinSellerWorker
 
   #         buy_box_prices = summary["BuyBoxPrices"]["BuyBoxPrice"]
   #         unless buy_box_prices.nil?
-            
+
   #           if buy_box_prices.kind_of?(Saxerator::Builder::ArrayElement)
   #             buy_box_prices.each do |buy_box_price|
   #               if buy_box_price["LandedPrice"]["Amount"].to_f > bbp
@@ -189,7 +189,7 @@ class PullAsinSellerWorker
   #         unless offers.nil?
   #           if offers.kind_of?(Saxerator::Builder::ArrayElement)
   #             offers.each do |offer|
-                
+
   #               if offer["IsBuyBoxWinner"] == "true"
   #                 if offer["SellerId"] == "ATVPDKIKX0DER"
   #                   amazon_selling = true
@@ -227,13 +227,13 @@ class PullAsinSellerWorker
   #                 is_featured_merchant: is_featured_merchant,
   #                 ships_domestically: ships_domestically
   #               }
-                
+
   #               items << item
   #               asin_seller = AsinSeller.where(:seller_id => offer["SellerId"].to_s).where(:asin_str => asin_string).first_or_create
   #               asin_seller.update(item)
   #             end
   #           else
-              
+
   #             offer = offers
   #             if offer["IsBuyBoxWinner"] == "true"
   #               if offer["SellerId"] == "ATVPDKIKX0DER"
@@ -277,7 +277,7 @@ class PullAsinSellerWorker
   #             asin_seller.update(item)
   #           end
   #         end
-          
+
 
   #         asin = Vendorasin.where(:asin => asin_string).first_or_create
   #         asin.buyboxprice = bbp

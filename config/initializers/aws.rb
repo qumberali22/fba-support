@@ -8,10 +8,10 @@ if Rails.env == 'production'
 
 	Aws.config.update({
 	  region: 'us-east-1',
-	  credentials: Aws::Credentials.new('AKIAI73YRADNUJIC4L7Q', 'V1WNLB07QtuQfSPhq96QUbnOJRivpvuYb5MV2hqt'),
+	  credentials: Aws::Credentials.new(ENV["AWS_BUCKET_KEY"], ENV["AWS_BUCKET_SECRET"]),
 	})
-	
-	S3_BUCKET = Aws::S3::Resource.new.bucket('fba-skynets-csvs')
+
+	S3_BUCKET = Aws::S3::Resource.new.bucket(ENV["AWS_BUCKET_NAME"])
 else
 	# Aws.config.update({
 	#   region: 'us-east-1',
@@ -24,8 +24,8 @@ else
 
 	Aws.config.update({
 	  region: 'us-east-1',
-	  credentials: Aws::Credentials.new('AKIAI73YRADNUJIC4L7Q', 'V1WNLB07QtuQfSPhq96QUbnOJRivpvuYb5MV2hqt'),
+	  credentials: Aws::Credentials.new(ENV["AWS_BUCKET_KEY"], ENV["AWS_BUCKET_SECRET"]),
 	})
-	
-	S3_BUCKET = Aws::S3::Resource.new.bucket('fba-skynets-csvs')
+
+	S3_BUCKET = Aws::S3::Resource.new.bucket(ENV["AWS_BUCKET_NAME"])
 end

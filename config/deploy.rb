@@ -27,6 +27,7 @@ set :linked_dirs, fetch(:linked_dirs, []).push('log', 'tmp/pids', 'tmp/cache', '
 # Default value for :linked_files is []
 append :linked_files, "config/database.yml"
 append :linked_files, "config/secrets.yml"
+append :linked_files, "config/application.yml"
 
 namespace :deploy do
   desc "Update crontab with whenever"

@@ -8,8 +8,8 @@ require 'barby/outputter/html_outputter'
 require 'peddler'
 
 
-$mws_developer_id = "AKIAIB5ZWGDEZQZFMISA"
-$mws_developer_secret = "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"
+$mws_developer_id = ENV['AWS_ACCESS_KEY_ID']
+$mws_developer_secret = ENV['AWS_SECRET_ACCESS_KEY']
 
 class OutboundShipmentsController < ApplicationController
   include SellerSkusHelper
