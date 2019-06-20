@@ -20,7 +20,7 @@
     <div class="col-md-3">
       <span class="text-success"><strong>Estimate:</strong> <%= number_to_currency(@transport_plan.amazon_estimate).presence || "N/A" %></span>
     </div>
-    
+
   </div>
   <div class="clear20"></div>
   <hr>
@@ -260,7 +260,7 @@
         <% end %>
       </div>
     <% end %>
-    <% if @transport_plan.truck_and_not_partnered? %>
+    <% unless @transport_plan.delivery_by_amazon %>
       <div class="add-extra-charges-section">
         <%= form_for @transport_plan, url: update_shipping_fee_transport_plan_path(@transport_plan.id), method: :post do |f| %>
           <div class="col-md-1">
