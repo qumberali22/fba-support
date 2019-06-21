@@ -60,15 +60,16 @@ class OutboundShipment < ApplicationRecord
             # hash["pending_po_index"] = pending_po.pending_po_index
             # hash["vendoritem"] = pending_po.vendoritem
 
-            # hash["received_quantity"] = received_quantity
-            # hash["shipped_packs"] = received_quantity_pack
 
             # hash["mispick_qty"] = pending_po.mispick_qty
             # hash["damaged_qty"] = pending_po.damaged_qty
             # hash["confirmed_qty"] = pending_po.confirmed_qty
             # hash["order_quantity"] = pending_po.order_quantity
 
-            # hash["vendoritem"] = pending_po.vendoritem
+            hash["vendoritem"] = pending_po.vendoritem
+            hash["shipped_packs"] = received_quantity_pack
+            hash["received_quantity"] = received_quantity
+
             hash["datatype"] =  'stage_item'
             # hash["item_id"] =  pending_po.vendoritem.id
         end

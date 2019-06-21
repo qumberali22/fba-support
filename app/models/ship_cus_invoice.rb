@@ -32,7 +32,5 @@ class ShipCusInvoice < ApplicationRecord
     end
   end
 
-  def new_box_total
-    new_box_count.to_i * 2
-  end
+  
 end

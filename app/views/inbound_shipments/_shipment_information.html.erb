@@ -37,25 +37,4 @@
 <div class="clear20">
 
 </div>
-<% if @inbound_shipment.try(:ship_cus_invoice).try(:new_box_count).to_i > 0 %>
-  <div class="col-md-6">
-    <u><span><strong>WAREHOUSE TOTAL :</strong> (<%= "(#{ @inbound_shipment.ship_cus_invoice.new_box_count} NEW BOXES) x $2 " %>) = <strong><%= number_to_currency(@inbound_shipment.ship_cus_invoice.new_box_total) %></strong></span></u>
-  </div>
-<% end %>
-<% if @inbound_shipment.total_pallete_count > 0 %>
-  <div class="col-md-6">
-    <u><span><strong>PALLETE CHARGES:</strong> (<%= "(#{ @inbound_shipment.total_pallete_count} PALLETES) x $15 " %>) = <strong><%= number_to_currency(@inbound_shipment.pallete_charges) %></strong></span></u>
-  </div>
-<% end %>
-<div class="clear20">
-
-</div>
-<% if (@inbound_shipment.mix_label_charges / 0.22).to_i > 0 %>
-  <div class="col-md-6">
-    <u><span><strong>MIX 2D LABEL CHARGES:</strong> (<%= "(#{ (@inbound_shipment.mix_label_charges / 0.22).to_i} LABELS) x $.022 " %>) =  <strong><%= number_to_currency(@inbound_shipment.mix_label_charges) %></strong></span></u>
-  </div>
-<% end %>
-<div class="clear20">
-
-</div>
 <hr>

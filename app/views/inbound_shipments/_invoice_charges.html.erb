@@ -1,0 +1,55 @@
+<hr>
+<h2 class="text-center">Invoice Charges</h2>
+<div class="clear20"></div>
+<div class="col-md-6">
+  <u><span><strong>WAREHOUSE TOTAL :</strong> (<%= "(#{ @inbound_shipment.new_box_count} NEW BOXES) x $2 " %>) = <strong><%= number_to_currency(@inbound_shipment.new_box_total) %></strong></span></u>
+</div>
+<div class="col-md-6">
+  <u><span><strong>BOX LABEL CHARGES :</strong> (<%= "(#{ @inbound_shipment.total_box_count} BOX LABELS) x $0.18 " %>) = <strong><%= number_to_currency(@inbound_shipment.box_label_charges) %></strong></span></u>
+</div>
+<div class="clear20"></div>
+
+<div class="col-md-6">
+  <u><span><strong>PALLETE LABEL CHARGES:</strong> (<%= "(#{ @inbound_shipment.total_pallete_count} PALLETES) x 4 X $0.18 " %>) = <strong><%= number_to_currency(@inbound_shipment.pallete_label_charges) %></strong></span></u>
+</div>
+<div class="col-md-6">
+  <u><span><strong>MIX 2D LABEL CHARGES:</strong> (<%= "(#{ (@inbound_shipment.mix_label_count).to_i} LABELS) x $0.18 " %>) =  <strong><%= number_to_currency(@inbound_shipment.mix_labels_total) %></strong></span></u>
+</div>
+<div class="clear20"></div>
+<div class="col-md-6">
+  <u><span><strong>PALLETE CHARGES:</strong> (<%= "(#{ @inbound_shipment.total_pallete_count} PALLETES) x $15 " %>) = <strong><%= number_to_currency(@inbound_shipment.pallete_charges) %></strong></span></u>
+</div>
+<div class="col-md-6">
+  <u><span><strong>SOLD AS SET CHARGES: </strong><strong><%= number_to_currency(@inbound_shipment.sold_as_set_charges) %></strong></span></u>
+</div>
+<div class="clear20"></div>
+
+<div class="text-center">
+  <button type="button" name="button" class="btn btn-success btn-lg text-center" onclick="$('.new-box-section').removeClass('hidden')">Edit Invoice Charges</button>
+</div>
+
+<div class="clear20"></div>
+
+
+<div class="col-md-12" style="width: 95%;">
+  <div class="new-box-section hidden">
+    <%= form_for @inbound_shipment, url: update_invoice_charges_inbound_shipment_path(@inbound_shipment), method: :post do |f| %>
+      <div class="col-md-4">
+        <%= f.label :new_boxes %>
+        <%= f.text_field :new_box_count, class: "form-control" %>
+        <u><span><strong>WAREHOUSE TOTAL :</strong> (<%= "(#{ @inbound_shipment.new_box_count} NEW BOXES) x $2 " %>) = <strong><%= number_to_currency(@inbound_shipment.new_box_total) %></strong></span></u>
+      </div>
+      <div class="col-md-4">
+        <%= f.label :sold_as_set_charges %>
+        <%= f.text_field :sold_as_set_charges, class: "form-control" %>
+      </div>
+      <div class="col-md-4">
+        <%= f.label :mix_2d_labels %>
+        <%= f.text_field :mix_label_count, class: "form-control" %>
+        <u><span><strong>MIX 2D LABEL CHARGES:</strong> (<%= "(#{ (@inbound_shipment.mix_label_count).to_i} LABELS) x $0.18 " %>) =  <strong><%= number_to_currency(@inbound_shipment.mix_labels_total) %></strong></span></u>
+      </div>
+      <div class="clear20"></div>
+      <%= f.submit "Save", class: "btn btn-success", style: "margin-top: 25px;" %>
+    <% end %>
+  </div>
+</div>

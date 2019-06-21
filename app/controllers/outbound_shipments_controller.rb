@@ -620,7 +620,7 @@ class OutboundShipmentsController < ApplicationController
         shipment.update(boxed_quantity: @outbound_shipment_data[index][:quantity_to_be_boxed].to_i + already_boxed_quantity)
         if inbound_shipment
           @customer_name = inbound_shipment.try(:user).try(:full_name)
-          inbound_shipment.update(mix_label_charges: inbound_shipment.mix_label_charges + 0.22)
+          inbound_shipment.update(mix_label_count: inbound_shipment.mix_label_count + 1)
         end
         shipment_str = "AMZN,PO:#{shipment.shipment_id},"
         @label_data += shipment_str
@@ -631,7 +631,7 @@ class OutboundShipmentsController < ApplicationController
     end
     p @label_data, @asin_info, @customer_name
     if @asin_info.length == 0
-      redirect_to outbound_shipments_path, notice: "Please enter quantities to be boxed!"
+      redirect_to outbound_shipments_path, notice: "Information not enough to print 2D labels. Make sure the ASIN/FNSKU is attached to an inbound shipment and quantities are valid!"
     else
       pdf = WickedPdf.new.pdf_from_string(
         render_to_string(:template => 'outbound_shipments/2d_label_v1.html.erb', :layout => 'layouts/pdf.html.erb'),
