@@ -218,8 +218,8 @@
               <td style="text-align:center" width="10%">--</td>
               <td style="text-align:center" width="10%">--</td>
               <td style="text-align:center" width="16%">--</td>
-              <td style="text-align:center" width="16%">--</td>
-              <td style="text-align:center" width="16%">--</td>
+              <td style="text-align:center" width="16%"><%= @shipment.sold_as_set_count %></td>
+              <td style="text-align:center" width="16%">$0.18</td>
               <td style="text-align:right" width="12%"><%= number_to_currency(@shipment.sold_as_set_charges) %></td>
             </tr>
         </tbody>
