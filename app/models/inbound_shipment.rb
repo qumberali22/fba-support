@@ -26,8 +26,8 @@
 #  mix_label_charges                 :float(24)        default(0.0)
 #  invoice_sent                      :boolean          default(FALSE)
 #  mix_label_count                   :integer          default(0)
-#  sold_as_set_charges               :float(24)        default(0.0)
 #  new_box_count                     :integer          default(0)
+#  sold_as_set_count                 :integer          default(0)
 #
 # Indexes
 #
@@ -160,5 +160,9 @@ class InboundShipment < ApplicationRecord
 
   def new_box_total
     new_box_count.to_i * 2
+  end
+
+  def sold_as_set_charges
+    sold_as_set_count.to_i * 0.18
   end
 end

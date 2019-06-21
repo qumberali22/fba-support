@@ -20,7 +20,7 @@
   <u><span><strong>PALLETE CHARGES:</strong> (<%= "(#{ @inbound_shipment.total_pallete_count} PALLETES) x $15 " %>) = <strong><%= number_to_currency(@inbound_shipment.pallete_charges) %></strong></span></u>
 </div>
 <div class="col-md-6">
-  <u><span><strong>SOLD AS SET CHARGES: </strong><strong><%= number_to_currency(@inbound_shipment.sold_as_set_charges) %></strong></span></u>
+  <u><span><strong>SOLD AS SET CHARGES:</strong> (<%= "(#{ @inbound_shipment.sold_as_set_count}) x $0.18 " %>) = <strong><%= number_to_currency(@inbound_shipment.sold_as_set_charges) %></strong></span></u>
 </div>
 <div class="clear20"></div>
 
@@ -40,8 +40,9 @@
         <u><span><strong>WAREHOUSE TOTAL :</strong> (<%= "(#{ @inbound_shipment.new_box_count} NEW BOXES) x $2 " %>) = <strong><%= number_to_currency(@inbound_shipment.new_box_total) %></strong></span></u>
       </div>
       <div class="col-md-4">
-        <%= f.label :sold_as_set_charges %>
-        <%= f.text_field :sold_as_set_charges, class: "form-control" %>
+        <%= f.label :sold_as_set_count %>
+        <%= f.text_field :sold_as_set_count, class: "form-control" %>
+        <u><span><strong>SOLD AS SET CHARGES:</strong> (<%= "(#{ @inbound_shipment.sold_as_set_count}) x $0.18 " %>) = <strong><%= number_to_currency(@inbound_shipment.sold_as_set_charges) %></strong></span></u>
       </div>
       <div class="col-md-4">
         <%= f.label :mix_2d_labels %>

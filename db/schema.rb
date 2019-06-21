@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20190621095239) do
+ActiveRecord::Schema.define(version: 20190621141736) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string  "seller_id"
@@ -127,8 +127,8 @@ ActiveRecord::Schema.define(version: 20190621095239) do
     t.float    "mix_label_charges",                 limit: 24,                          default: 0.0
     t.boolean  "invoice_sent",                                                          default: false
     t.integer  "mix_label_count",                                                       default: 0
-    t.float    "sold_as_set_charges",               limit: 24,                          default: 0.0
     t.integer  "new_box_count",                                                         default: 0
+    t.integer  "sold_as_set_count",                                                     default: 0
     t.index ["shipment_id"], name: "index_inbound_shipments_on_shipment_id", unique: true, using: :btree
     t.index ["user_id"], name: "index_inbound_shipments_on_user_id", using: :btree
   end

@@ -420,7 +420,7 @@ class InboundShipmentsController < ApplicationController
     # Never trust parameters from the scary internet, only allow the white list through.
     def inbound_shipment_params
       # .permit(ship_cus_invoice_attributes: [:invoice_name])
-      params.fetch(:inbound_shipment, {}).permit(:new_box_count, :sold_as_set_charges, :mix_label_count)
+      params.fetch(:inbound_shipment, {}).permit(:new_box_count, :sold_as_set_count, :mix_label_count)
     end
 
     def inbound_shipment_invoice_params
