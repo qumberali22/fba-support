@@ -5,8 +5,8 @@ class GlobalReadReportWorker
   def perform()
     mws_developer_id = ENV["AWS_ACCESS_KEY_ID"]
     mws_developer_secret = ENV["AWS_SECRET_ACCESS_KEY"]
-    return
     User.where(mws_key_valid: true).find_each do |user|
+      vendor_ids =  Vendor.where(user_id: user.id).pluck(:id)
       user.mws_report_requests.readable_listed.where(report_type: '_GET_MERCHANT_LISTINGS_DATA_').each do |report|
         begin
           puts "Repport ID: #{report.id}"
@@ -21,14 +21,13 @@ class GlobalReadReportWorker
           #   aws_access_key_id: user.mws_access_key_id,
           #   auth_token: user.mws_access_token,
           #   aws_secret_access_key: user.mws_access_acces_key)
-
+          
           response = client.get_report(report.report_id).parse
           if report.report_type == '_GET_MERCHANT_LISTINGS_DATA_'
-
+            sku_ids = []
+            new_asin_ids = []
             response.each  do |line|
-
               seller_sku=line[3].to_s
-              # new_sku = user.seller_skus.where(:sku => seller_sku).first
               new_sku = user.seller_skus.where(:sku => seller_sku).first
               newly_created = false
               if new_sku.nil?
@@ -84,10 +83,11 @@ class GlobalReadReportWorker
               # zshop_browse_path=line[14]
               # zshop_storefront_feature=line[15]
               asin1=line[16].to_s
-              asin =  Vendorasin.where(:asin => asin1).first_or_create
-              if asin.name.nil? || asin.name.empty?
-                asin.fetched = 0
-                asin.save
+              asin =  Vendorasin.where(:asin => asin1).first
+              if asin.nil?
+                asin = Vendorasin.create({asin: asin1, fetched: 0})
+                # asin.fetched = 0
+                # asin.save
               end
               new_sku.vendorasin_id = asin.id
               # asin2=line[17]
@@ -105,16 +105,19 @@ class GlobalReadReportWorker
               # merchant_shipping_group=line[27]
 
               new_sku.save
-
+              sku_ids << new_sku.id
               if newly_created
                 puts "#{new_sku.sku} newly added"
-                user.vendoritems.where(:asin => asin1).update_all(:seller_sku_id => new_sku.id)
-              end
+                new_asin_ids << asin.id
+                # Vendoritem.where(vendor_id: vendor_ids).where(:asin => asin1).update_all(:seller_sku_id => new_sku.id)
 
-              # puts new_sku.id
+              end
             end
             report.report_read_status = "read"
             report.save
+            Vendoritem.where(vendor_id: vendor_ids).where.not(seller_sku_id: sku_ids).update_all(:seller_sku_id => nil)
+            SellerSku.where(user_id: user.id).where.not(id: sku_ids).delete_all
+            Vendoritem.where(vendor_id: vendor_ids).where(vendorasin_id: new_asin_ids).joins("INNER JOIN seller_skus on vendoritems.vendorasin_id = seller_skus.vendorasin_id").update_all("vendoritems.seller_sku_id = seller_skus.id")
         end
 
         rescue Exception => error
