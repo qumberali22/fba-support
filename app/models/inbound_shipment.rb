@@ -24,6 +24,10 @@
 #  invoice_name                      :string(255)      default("")
 #  invoice_status                    :boolean          default(FALSE)
 #  mix_label_charges                 :float(24)        default(0.0)
+#  invoice_sent                      :boolean          default(FALSE)
+#  mix_label_count                   :integer          default(0)
+#  new_box_count                     :integer          default(0)
+#  sold_as_set_count                 :integer          default(0)
 #
 # Indexes
 #
@@ -140,5 +144,25 @@ class InboundShipment < ApplicationRecord
 
   def pallete_charges
     total_pallete_count * 15
+  end
+
+  def pallete_label_charges
+    total_pallete_count * 4 * 0.18
+  end
+
+  def box_label_charges
+    total_box_count.to_i * 0.18
+  end
+
+  def mix_labels_total
+    mix_label_count.to_i * 0.18
+  end
+
+  def new_box_total
+    new_box_count.to_i * 2
+  end
+
+  def sold_as_set_charges
+    sold_as_set_count.to_i * 0.18
   end
 end

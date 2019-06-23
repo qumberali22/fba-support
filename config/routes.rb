@@ -37,6 +37,7 @@ Rails.application.routes.draw do
       get :mark_as_shipped
       get :send_invoice
       post :add_invoice
+      post :update_invoice_charges
     end
   end
   resources :mws_orders

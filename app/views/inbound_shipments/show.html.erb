@@ -25,23 +25,12 @@
       <% unless @inbound_shipment.ship_cus_invoice.id.nil? %>
         <%= link_to "Download Invoice", ship_cus_invoice_path(@inbound_shipment.ship_cus_invoice, :format => 'pdf'), class: "btn btn-success btn-lg", target: :_blank  %>
         <%= link_to "Send Invoice", send_invoice_ship_cus_invoice_path(@inbound_shipment.ship_cus_invoice), remote: true, method: :get, class: "btn btn-primary btn-lg send_email" %>
-        <button type="button" name="button" class="btn btn-success btn-lg" onclick="$('.new-box-section').removeClass('hidden')">Add New Boxes</button>
-        <div class="clear20"></div>
-        <br>
-        <div class="new-box-section hidden">
-          <%= form_for @inbound_shipment, url: add_invoice_inbound_shipment_path(@inbound_shipment), method: :post do |f| %>
-            <%= f.fields_for :ship_cus_invoice do |j| %>
-              <div class="col-md-3">
-                <%= j.label :new_boxes %>
-                <%= j.text_field :new_box_count, class: "form-control", style: "max-width: 250px;" %>
-              </div>
-              <%= f.submit "Save", class: "btn btn-success", style: "margin-top: 25px;" %>
-            <% end %>
-          <% end %>
-        </div>
+
       <% end %>
       <div class="clear20"></div>
       <%= render 'downloadable_links' %>
+      <div class="clear20"></div>
+      <%= render 'invoice_charges' %>
     <% else %>
       <%= render "transport_form" %>
     <% end  %>
