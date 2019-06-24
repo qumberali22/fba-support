@@ -11,10 +11,10 @@
             'info':     true,  // Bottom left status text
             "iDisplayLength" : 25,
             deferRender: true,
-            orderCellsTop: true,  
+            orderCellsTop: true,
             sAjaxSource: '/po/listpo',
             aoColumns: [
-            
+
             { mData: 'name' },
             { mData: 'po_order_skus', render: function (data, type, full, meta) {
                     return '<span data-toggle="tooltip" title="' + data + '">' + data + '</span>';
@@ -22,11 +22,11 @@
             { mData: 'po_order_qty' },
             { mData: 'po_order_costs' },
             { mData: 'po_order_profit' },
-            
+
             ],
             rowId: 'id',
-            aoColumnDefs: [ 
-                { className:"number_cell", "targets":"_all"} 
+            aoColumnDefs: [
+                { className:"number_cell", "targets":"_all"}
             ],
             initComplete: function () {
               this.api().columns().every( function (i) {
@@ -36,17 +36,17 @@
                       .appendTo(  $("#datatable_po_list thead tr:eq(1) th").eq(column.index()).empty() )
                       .on( 'change', function () {
                           var val = $(this).val();
-  
+
                           column
                               .search( val ? '^'+val+'$' : '', true, false )
                               .draw();
                       } );
-  
+
                   column.data().unique().sort().each( function ( d, j ) {
                       select.append( '<option value="'+d+'">'+d+'</option>' )
                   } );
                 }
-                  
+
               } );
             },
             order: [[1, 'asc']]
@@ -55,10 +55,10 @@
         $('#datatable_po_list thead tr#filterrow th').each( function (i) {
             if(i!=0){
               var title = $(this).text();
-              $(this).html('' );    
+              $(this).html('' );
             }
             // var title = $(this).text();
-            // $(this).html( '<input type="text" onclick="stopPropagation(event);" data-toggle="tooltip" data-placement="top" title="Search '+title+'" data-index="'+i+'" />' );  
+            // $(this).html( '<input type="text" onclick="stopPropagation(event);" data-toggle="tooltip" data-placement="top" title="Search '+title+'" data-index="'+i+'" />' );
         } );
 
         // Pending PO
@@ -70,10 +70,10 @@
             'info':     true,  // Bottom left status text
             "iDisplayLength" : 25,
             deferRender: true,
-            orderCellsTop: true,  
+            orderCellsTop: true,
             sAjaxSource: '/pending_po_indices/list',
             aoColumns: [
-            
+
             { mData: 'vendor.name' },
             { mData: 'po_name', render: function (data, type, full, meta) {
                     return '<span data-toggle="tooltip" title="' + data + '">' + data + '</span>';
@@ -84,11 +84,11 @@
             { mData: 'order_qty' },
             { mData: 'order_e_cost' },
             {mData: 'pending_status'},
-            
+
             ],
             rowId: 'id',
-            aoColumnDefs: [ 
-                { className:"number_cell", "targets":"_all"} 
+            aoColumnDefs: [
+                { className:"number_cell", "targets":"_all"}
             ],
             initComplete: function () {
               this.api().columns().every( function (i) {
@@ -102,12 +102,12 @@
                               .search( val ? '^'+val+'$' : '', true, false )
                               .draw();
                       } );
-  
+
                   column.data().unique().sort().each( function ( d, j ) {
                       select.append( '<option value="'+d+'">'+d+'</option>' )
                   } );
                 }
-                  
+
               } );
             },
             order: [[1, 'asc']]
@@ -116,10 +116,10 @@
         $('#datable_pending_po_list thead tr#filterrow th').each( function (i) {
             if(i!=0){
               var title = $(this).text();
-              $(this).html('' );    
+              $(this).html('' );
             }
             // var title = $(this).text();
-            // $(this).html( '<input type="text" onclick="stopPropagation(event);" data-toggle="tooltip" data-placement="top" title="Search '+title+'" data-index="'+i+'" />' );  
+            // $(this).html( '<input type="text" onclick="stopPropagation(event);" data-toggle="tooltip" data-placement="top" title="Search '+title+'" data-index="'+i+'" />' );
         } );
 
         $('#datable_pending_po_list tbody').on('dblclick', 'tr', function () {
@@ -146,7 +146,7 @@ tfoot input {
     div.dataTables_wrapper {
         margin: 0 auto;
     }
-    
+
 
     th input {
         width: 90%;
@@ -170,7 +170,7 @@ tfoot input {
 </style>
 <% unless !@name || @name.blank? %>
   <style type="text/css">
-    .boldspan{ 
+    .boldspan{
       font-weight: bolder;
       font-size: 18px;
     }
@@ -185,6 +185,8 @@ tfoot input {
           Upload PO
         </div>
       </div>
+      <p class="po-list-explanation">Download Template Here. Paste your PO details into this sheet then upload it here. Choose your identity column such as asin. These choose the column which contains your asin. Please map out the remaining header so the system contains the correct information</p>
+
       <div class="panel-body">
         <div class="row pv-lg">
           <div class="col-lg-3 col-md-4 col-sm-6">
@@ -235,7 +237,7 @@ tfoot input {
                 </div>
               </div>
               <!-- end SKU -->
-              
+
               <!-- Vendor -->
               <div class="row">
                 <div class="col-lg-2  col-md-4 col-sm-6 form-group" style="padding-right:30px">
@@ -274,6 +276,7 @@ tfoot input {
           PO
         </div>
       </div>
+      <p class="po-list-explanation">Once you finish your upload, click on the vendor name below to view your PO. You can review here your PO before submitting to verify BuyBox information has not changed. Once you verify all information, click <strong>Send</strong>  </p>
       <div class="panel-body">
         <div class="row pv-lg">
           <div class="col-lg-12">
@@ -297,7 +300,7 @@ tfoot input {
                   </thead>
                   <tbody></tbody>
                   <tfoot>
-                    
+
                   </tfoot>
                </table>
             </div>
@@ -312,6 +315,7 @@ tfoot input {
           Pending
         </div>
       </div>
+      <p class="po-list-explanation">This is the confirmed PO. Once you have clicked <strong>Send</strong> in previous table, it will show here. Now your products can be processed within Inbound Pgae by FBA.support warehouse or your own warehouse. </p>
       <div class="panel-body">
         <div class="row pv-lg">
           <div class="col-lg-12">
@@ -339,7 +343,7 @@ tfoot input {
                   </thead>
                   <tbody></tbody>
                   <tfoot>
-                    
+
                   </tfoot>
                </table>
             </div>
@@ -350,7 +354,7 @@ tfoot input {
   </div><!-- end content inner -->
 </div><!-- end content -->
 <%= render partial: "layouts/partials/multifilter" %>
- 
+
 <%= javascript_tag do %>
   window.vendor_id = "<%= @vendor_id %>";
 <% end %>
