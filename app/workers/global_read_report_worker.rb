@@ -28,7 +28,7 @@ class GlobalReadReportWorker
             new_asin_ids = []
             response.each  do |line|
               seller_sku=line[3].to_s
-              new_sku = user.seller_skus.where(:sku => seller_sku).first
+              new_sku = user.seller_skus.find_by(:sku => seller_sku)
               newly_created = false
               if new_sku.nil?
                 puts "new SKU #{seller_sku}"
@@ -83,7 +83,7 @@ class GlobalReadReportWorker
               # zshop_browse_path=line[14]
               # zshop_storefront_feature=line[15]
               asin1=line[16].to_s
-              asin =  Vendorasin.where(:asin => asin1).first
+              asin =  Vendorasin.find_by(:asin => asin1)
               if asin.nil?
                 asin = Vendorasin.create({asin: asin1, fetched: 0})
                 # asin.fetched = 0
@@ -116,7 +116,7 @@ class GlobalReadReportWorker
             report.report_read_status = "read"
             report.save
             Vendoritem.where(vendor_id: vendor_ids).where.not(seller_sku_id: sku_ids).update_all(:seller_sku_id => nil)
-            SellerSku.where(user_id: user.id).where.not(id: sku_ids).delete_all
+            user.seller_skus.where.not(id: sku_ids).delete_all
             Vendoritem.where(vendor_id: vendor_ids).where(vendorasin_id: new_asin_ids).joins("INNER JOIN seller_skus on vendoritems.vendorasin_id = seller_skus.vendorasin_id").update_all("vendoritems.seller_sku_id = seller_skus.id")
         end
 
