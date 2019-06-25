@@ -18,7 +18,11 @@ class UpdateDailyInventoryWorker
             aws_secret_access_key: mws_developer_secret)
           response = client.get_report(report.report_id).parse
           response.each  do |row|
-            seller_sku = user.seller_skus.where(sku: row[0]).first_or_create
+            seller_sku = user.seller_skus.where(sku: row[0]).first
+            #ignore adding inactive sku
+            if seller_sku.nil?
+              next
+            end
             inventory_history = seller_sku.inventory_histories.create(
                                             price: row[5],
                                             fulfillable_quantity: row[10],
