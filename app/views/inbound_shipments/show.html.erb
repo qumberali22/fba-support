@@ -25,6 +25,43 @@
       <% unless @inbound_shipment.ship_cus_invoice.id.nil? %>
         <%= link_to "Download Invoice", ship_cus_invoice_path(@inbound_shipment.ship_cus_invoice, :format => 'pdf'), class: "btn btn-success btn-lg", target: :_blank  %>
         <%= link_to "Send Invoice", send_invoice_ship_cus_invoice_path(@inbound_shipment.ship_cus_invoice), remote: true, method: :get, class: "btn btn-primary btn-lg send_email" %>
+        <div class="clear20"></div>
+      <% end %>
+      <% if @transport_plan.truck_and_not_partnered? %>
+        <div class="col-md-12">
+          <div class="col-md-6">
+            <%= form_for :pallete_labels, url: print_pallete_labels_transport_plans_path, method: :get do |f| %>
+              <%= hidden_field_tag :id, @transport_plan.id %>
+              <div class="col-md-3 col-xs-3 col-sm-3">
+                <h4>Pallete Labels</h4>
+              </div>
+              <div class="col-md-2 col-xs-2 col-sm-2">
+                <%= f.number_field :pallete_count, value: (@transport_plan.pallete_count > 0 ? @transport_plan.pallete_count : 1), class: "form-control", min: 0 %>
+              </div>
+              <div class="col-md-4 col-xs-4 col-sm-4">
+                <%= button_tag "<i class='fa fa-tags'></i> Download Pallete Labels".html_safe, class: "btn btn-success " %>
+              </div>
+            <% end %>
+          </div>
+          <div class="col-md-6">
+            <%= form_for :transport_information, url: print_box_labels_for_ltl_transport_plans_path, method: :get do |f| %>
+              <%= hidden_field_tag :id, @transport_plan.id %>
+              <div class="col-md-3 col-xs-3 col-sm-3">
+                <h4>Box Labels</h4>
+              </div>
+              <div class="col-md-2 col-xs-2 col-sm-2">
+                <%= f.number_field :box_count, value: @transport_plan.box_count.to_i, class: "form-control", min: 0 %>
+              </div>
+              <div class="col-md-4 col-xs-4 col-sm-4">
+                <%= button_tag "<i class='fa fa-tags'></i> Download Box Labels".html_safe, class: "btn btn-success " %>
+              </div>
+            <% end %>
+          </div>
+          <div class="clear20">
+
+          </div>
+          <span>Note: (<u>In order to charge user for palletes/boxes in Invoice for <b> Non Partnered Less Than Truckload/Full Truckload Shipment</b>, you need to download that number of pallete/box labels.</u>) </span>
+        </div>
 
       <% end %>
       <div class="clear20"></div>

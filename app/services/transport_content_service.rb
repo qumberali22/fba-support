@@ -262,6 +262,16 @@ class TransportContentService
     end
   end
 
+  def get_package_labels_for_NPLTL(label_type = "PackageLabel_Plain_Paper", number_of_packages = 1)
+    begin
+      shipment_id = @transport_content.inbound_shipment.shipment_id
+      response = @client.get_package_labels(shipment_id, label_type, {number_of_packages: number_of_packages})
+      return {success: true, base64_pdf: response.data["TransportDocument"]["PdfDocument"]}
+    rescue => e
+      {success: false, error: e}
+    end
+  end
+
   def get_bill_of_lading
     begin
       shipment_id = @shipment_id.presence || @transport_content.inbound_shipment.shipment_id
