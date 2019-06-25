@@ -31,6 +31,7 @@ class TransportPlansController < ApplicationController
 
   def create
     @transport_content = TransportContent.create(transport_content_params)
+    @transport_content.update(frieght_read_date: (parse_frieght_date transport_content_params[:frieght_read_date]))
     error_message  = @transport_content.check_plan_structure
     if @transport_content.save and error_message.nil?
       response = TransportContentService.new(@transport_content.id).upload_to_amazon
