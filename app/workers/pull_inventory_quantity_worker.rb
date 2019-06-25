@@ -23,9 +23,11 @@ class PullInventoryQuantityWorker
             seller_sku = user.seller_skus.where(:sku => sku).first
 
             newly_created = false
+            #ignore adding inactive sku
             if seller_sku.nil?
               newly_created = true
-              seller_sku = user.seller_skus.create(:sku => sku)
+              next
+              # seller_sku = user.seller_skus.create(:sku => sku)
             else
               if seller_sku.user_id != user.id
                 next
@@ -48,10 +50,10 @@ class PullInventoryQuantityWorker
 
             seller_sku.save
 
-            if newly_created
-              puts "#{seller_sku.sku} newly added"
-              user.vendoritems.where(:asin => asin1).update_all(:seller_sku_id => seller_sku.id)
-            end
+            # if newly_created
+            #   puts "#{seller_sku.sku} newly added"
+            #   user.vendoritems.where(:asin => asin1).update_all(:seller_sku_id => seller_sku.id)
+            # end
             puts seller_sku.id
           end
           report.report_read_status = "read"
