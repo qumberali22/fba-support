@@ -611,16 +611,17 @@ class OutboundShipmentsController < ApplicationController
     @asin_info = []
     @quantity = 0
     @outbound_shipment_data = params[:outbound_shipment]
+    @box_count = params["box_count"].to_i
     @outbound_shipment_data.keys.each do |index|
       next if @outbound_shipment_data[index][:quantity_to_be_boxed].to_i < 1
       shipment = OutboundShipment.find_by(shipment_id: @outbound_shipment_data[index][:shipment_id])
       inbound_shipment = InboundShipment.find_by(shipment_id: @outbound_shipment_data[index][:shipment_id])
       if shipment
         already_boxed_quantity = shipment.boxed_quantity
-        shipment.update(boxed_quantity: @outbound_shipment_data[index][:quantity_to_be_boxed].to_i + already_boxed_quantity)
+        shipment.update(boxed_quantity: (@outbound_shipment_data[index][:quantity_to_be_boxed].to_i * @box_count) + already_boxed_quantity)
         if inbound_shipment
           @customer_name = inbound_shipment.try(:user).try(:full_name)
-          inbound_shipment.update(mix_label_count: inbound_shipment.mix_label_count + 1)
+          inbound_shipment.update(mix_label_count: inbound_shipment.mix_label_count + (@box_count * @outbound_shipment_data[index][:quantity_to_be_boxed].to_i))
         end
         shipment_str = "AMZN,PO:#{shipment.shipment_id},"
         @label_data += shipment_str

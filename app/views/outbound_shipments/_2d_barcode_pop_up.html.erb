@@ -1,9 +1,15 @@
 <div class="modal fade" id="2dBarcodePopUp" tabindex="1" role="dialog" aria-labelledby="shipmentModal" aria-hidden="true">
     <div class="modal-dialog" >
         <div class="modal-content" style="width: 110%;">
-            <%= form_for :outbound_shipment, url: print_mix_2d_barcode_outbound_shipments_path, id: "2DLabelsForm" do |f| %>
+            <%= form_for :outbound_shipment, url: print_mix_2d_barcode_outbound_shipments_path, html: {id: '2DLabelsForm'} do |f| %>
               <div class="modal-header">
-                <%= f.button "Get Labels", class: "btn btn-sm btn-success pull-right mix2DLabelFormSubmit", formtarget: "_blank" %>
+                <div class="pull-left">
+                  <%= label_tag "Number of boxes" %> <i class="fa fa-archive"></i>
+                  <%= number_field_tag :box_count, 1, class: "boxCount form-control", min: 1 %>
+                </div>
+                <div class="pull-right">
+                  <%= f.button "Get Labels", class: "btn btn-sm btn-success  mix2DLabelFormSubmit", type: "button" %>
+                </div>
               </div>
               <div class="modal-body" style="padding: 20px;">
                   <div class="row">

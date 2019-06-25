@@ -596,7 +596,7 @@ module SellerSkusHelper
           break
         end
       end
-      unless error_sku.nil?
+      unless error_sku.present?
         if error_message.downcase.include? "reason HAZMAT".downcase
           error_sku.sku_status = "HAZMAT"
           error_sku.save

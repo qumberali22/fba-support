@@ -3,11 +3,11 @@
  * listed below.
  *
  * --- Wraith Main Stylesheet
- * 
+ *
  *= require wraith/app
  *
- * --- Assets paths redefinition 
- * 
+ * --- Assets paths redefinition
+ *
  *= require fonts
  *= require vendor.assets
  *
@@ -70,21 +70,21 @@ form .clearfix:before, form .clearfix:after {
 
 /*
 @-webkit-keyframes expandAndFade{
-  
+
   100%{
     -webkit-transform: scale(2);
     opacity: 0.5;
   }
-  
+
 }
 
 @keyframes expandAndFade{
-  
+
   100%{
     transform: scale(2);
     opacity: 0;
   }
-  
+
 }
 .myhover{
   width: 35px;
@@ -107,19 +107,19 @@ form .clearfix:before, form .clearfix:after {
     bottom: 0px;
     border-radius: 50%;
     border: 1px solid #5d9cec;
-  } 
-  
+  }
+
   &:after,
-  &:before{  
+  &:before{
     -webkit-animation: expandAndFade 2s infinite;
     animation: expandAndFade 2s infinite;
   }
-  
+
   &:after{
     -webkit-animation: expandAndFade 2s 0.7s infinite;
     animation: expandAndFade 2s 0.7s infinite;
   }
-  
+
 }
 
 */
@@ -252,7 +252,7 @@ form .clearfix:before, form .clearfix:after {
     margin: 0 auto;
 }
 
-.mymodal{  
+.mymodal{
   top: 100px;
 }
 .mymodal .modal-content{
@@ -353,17 +353,17 @@ form .clearfix:before, form .clearfix:after {
   padding: 0 5px;
   & .col-sm-12{
     padding: 0;
-  }  
+  }
 }
 
 .wipeclean{
-  padding-right: 10px; 
+  padding-right: 10px;
   color:red;
 }
 
 .progress{
-  border: 1px solid lightgray; 
-  height: 13px; 
+  border: 1px solid lightgray;
+  height: 13px;
   width: 320px;
 }
 
@@ -407,7 +407,7 @@ form .clearfix:before, form .clearfix:after {
     padding-right: 35px;
 }
 
-.firstheader th{  
+.firstheader th{
   padding-bottom: 0 !important;
 }
 .secondheader th{
@@ -419,7 +419,7 @@ form .clearfix:before, form .clearfix:after {
   padding: 0;
 }
 .inlineblock span{
-  padding-right: 5px; 
+  padding-right: 5px;
   padding-top: 7px;
 }
 
@@ -457,7 +457,7 @@ form .clearfix:before, form .clearfix:after {
   width: 50px;
 }
 .minmax{
-  display: inline-flex; 
+  display: inline-flex;
   width: 130px;
 }
 .salesranking{
@@ -511,7 +511,7 @@ form .clearfix:before, form .clearfix:after {
 .pinkback1{
   background-color: #B7B8FF;
 }
-.pinkback1 .inputstl{  
+.pinkback1 .inputstl{
   background-color: #B7B8FF;
   border: 0;
 }
@@ -574,7 +574,7 @@ form .clearfix:before, form .clearfix:after {
 //     .inputstl, .greenback select{width: 100%;}
 // }
 // @media only screen and (min-width: 768px) {
-//     /* For desktop: */    
+//     /* For desktop: */
 //     .col-md-1 {width: 8.33%;}
 //     .col-md-2 {width: 14.285714%;}
 //     .col-md-3 {width: 25%;}
@@ -594,7 +594,7 @@ form .clearfix:before, form .clearfix:after {
 //     .pinkback3{width:33.333%;}
 // }
 // @media only screen and (min-width: 1300px) {
-//     /* For desktop: */    
+//     /* For desktop: */
 //     .col-md-1 {width: 8.33%;}
 //     .col-md-2 {width: 14.285714%;}
 //     .col-md-3 {width: 25%;}
@@ -614,7 +614,7 @@ form .clearfix:before, form .clearfix:after {
 //     .upend h2{padding-top: 20px;}
 //   }
 //   @media only screen and (min-width: 1548px) {
-//     /* For desktop: */    
+//     /* For desktop: */
 //     .col-md-1 {width: 8.33%;}
 //     .col-md-2 {width: 14.285714%;}
 //     .col-md-3 {width: 25%;}
@@ -657,7 +657,7 @@ form .clearfix:before, form .clearfix:after {
   color: #656565;
 }
 
-#datatable_itemlist thead th{    
+#datatable_itemlist thead th{
   border-bottom: 35px solid rgba(12, 12, 12, 0);
 }
 #datatable_itemlist tfoot{
@@ -747,4 +747,12 @@ form .clearfix:before, form .clearfix:after {
 
 .dataTable tbody tr .highlight_cell{
   background-color: yellow;
+}
+
+.po-list-explanation {
+  margin: 0 auto;
+  font-size: 12px;
+  text-align: center;
+  width: 70%;
+  text-decoration: underline;
 }

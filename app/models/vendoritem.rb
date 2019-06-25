@@ -39,7 +39,7 @@ class Vendoritem < ApplicationRecord
 
   accepts_nested_attributes_for :vendorasin, reject_if: proc { |attributes| attributes['name'].blank? }
   validates :packcount, numericality: { greater_than: 0 }
-  
+
 
   belongs_to :vendor
 
@@ -49,23 +49,23 @@ class Vendoritem < ApplicationRecord
 
   scope :missing_asin, -> {where("vendorasin_id = 0")}
   def profit
-    if vendorasin.buyboxprice.nil? || cost.nil? || vendorasin.totalfbafee.nil?
-      return 0      
+    if vendorasin.nil? || vendorasin.buyboxprice.nil? || cost.nil? || vendorasin.totalfbafee.nil?
+      return 0
     else
       return (vendorasin.buyboxprice-cost*packcount-vendorasin.totalfbafee - prep_fee).to_f.round(2)
     end
   end
 
   def margin
-    if vendorasin.buyboxprice.nil? || cost.nil? || vendorasin.totalfbafee.nil?
-      return 0      
+    if vendorasin.nil? || vendorasin.buyboxprice.nil? || cost.nil? || vendorasin.totalfbafee.nil?
+      return 0
     else
       return (profit / cost / packcount * 100).to_f.round(2)
     end
   end
 
   def packcost
-    (packcount || 1) *cost  
+    (packcount || 1) *cost
   end
 
   def self.sorted_by_margin
@@ -90,32 +90,32 @@ class Vendoritem < ApplicationRecord
       vendor_id: vendor_id,
       upc: upc,
       cost: cost,
-      buyboxprice: vendorasin.buyboxprice,
-      fbafee: vendorasin.fbafee,
-      storagefee: vendorasin.storagefee,
-      variableclosingfee: vendorasin.variableclosingfee,
-      commissionpct: vendorasin.commissionpct,
-      commissiionfee: vendorasin.commissiionfee,
-      salespermonth: vendorasin.salespermonth,
-      review: vendorasin.review,
-      packagequantity: vendorasin.packagequantity,
-      totaloffers: vendorasin.totaloffers,
-      fbaoffers: vendorasin.fbaoffers,
-      fbmoffers: vendorasin.fbmoffers,
-      salesrank: vendorasin.salesrank,
+      buyboxprice: try(:vendorasin).try(:buyboxprice),
+      fbafee: try(:vendorasin).try(:fbafee),
+      storagefee: try(:vendorasin).try(:storagefee),
+      variableclosingfee: try(:vendorasin).try(:variableclosingfee),
+      commissionpct: try(:vendorasin).try(:commissionpct),
+      commissiionfee: try(:vendorasin).try(:commissiionfee),
+      salespermonth: try(:vendorasin).try(:salespermonth),
+      review: try(:vendorasin).try(:review),
+      packagequantity: try(:vendorasin).try(:packagequantity),
+      totaloffers: try(:vendorasin).try(:totaloffers),
+      fbaoffers: try(:vendorasin).try(:fbaoffers),
+      fbmoffers: try(:vendorasin).try(:fbmoffers),
+      salesrank: try(:vendorasin).try(:salesrank),
       margin: margin,
       profit: profit,
       packcount: packcount,
       packcost: packcost,
       vendorsku: vendorsku,
-      product_groups_id: vendorasin.product_groups_id,
+      product_groups_id: try(:vendorasin).try(:product_groups_id),
       sku: sellersku,
       bbs: bbs,
       vendorasin_id: vendorasin_id,
 
       vendorasin: vendorasin,
       seller_sku: seller_sku,
-      full_name: vendor.user.full_name
+      full_name: try(:vendor).try(:user).try(:full_name)
     }
   end
 
@@ -126,6 +126,7 @@ class Vendoritem < ApplicationRecord
   end
 
   def bbs
+    return unless vendorasin
     if vendorasin.amazon_selling
         "AMZ"
     elsif vendorasin.fbaoffers > 0
@@ -142,18 +143,18 @@ class Vendoritem < ApplicationRecord
           joins(:vendorasin).where("vendorasins.amazon_selling = false and vendorasins.fbaoffers > 0")
       else
           joins(:vendorasin).where("vendorasins.amazon_selling = false and vendorasins.fbaoffers = 0 and vendorasins.fbmoffers > 0")
-      end 
+      end
   end
 
   def self.profit()
     # if op == '='
     #   where("(vendorasins.buyboxprice-cost*packcount-vendorasins.totalfbafee) = #{value}")
     # elsif op == '<'
-      
+
     #   where("(vendorasins.buyboxprice-cost*packcount-vendorasins.totalfbafee) < #{value}")
     # end
     # if vendorasin.buyboxprice.nil? || cost.nil? || vendorasin.totalfbafee.nil?
-    #   return 0      
+    #   return 0
     # else
     #   return (profit / cost / packcount * 100).to_f.round(2)
     # end
@@ -190,7 +191,7 @@ class Vendoritem < ApplicationRecord
           fee += 0.48
         end
       end
-    end  
+    end
     fee
-  end  
+  end
 end
