@@ -1,40 +1,51 @@
+<div class="col-md-12">
+  <h4>Summary</h4>
+  <div class="col-md-3">
+    <span><strong>ID:</strong> <%= @inbound_shipment.shipment_id %></span>
+  </div>
+  <div class="col-md-3">
+    <span><strong>Label Prep type:</strong> <%= @inbound_shipment.label_prep_type.presence || "N/A" %></span>
+  </div>
+  <div class="col-md-3">
+    <span><strong>Name:</strong> <%= @inbound_shipment.name.presence || "N/A" %></span>
+  </div>
+  <div class="col-md-3">
+    <span><strong>Shipment Name:</strong> <%= @inbound_shipment.shipment_name.presence || "N/A" %></span>
+  </div>
 
-<div class="col-md-3">
-  <span><strong>ID:</strong> <%= @inbound_shipment.shipment_id %></span>
-</div>
-<div class="col-md-3">
-  <span><strong>Postal Code:</strong><%= @inbound_shipment.postal_code.presence || "N/A" %></span>
-</div>
-<div class="col-md-3">
-  <span><strong>Name:</strong> <%= @inbound_shipment.name.presence || "N/A" %></span>
-</div>
-<div class="col-md-3">
-  <span><strong>Country Code:</strong> <%= @inbound_shipment.country_code.presence || "N/A" %></span>
-</div>
-<div class="clear20"></div>
-<div class="col-md-3">
-  <span><strong>State/Province Code:</strong> <%= @inbound_shipment.state_or_province_code.presence || "N/A" %></span>
-</div>
-<div class="col-md-3">
-  <span><strong>Address 1:</strong> <%= @inbound_shipment.address_line1.presence || "N/A" %></span>
-</div>
-<div class="col-md-3">
-  <span><strong>Address 2:</strong> <%= @inbound_shipment.address_line2.presence || "N/A" %></span>
-</div>
-<div class="col-md-3">
-  <span><strong>City:</strong> <%= @inbound_shipment.city.presence || "N/A" %></span>
-</div>
-<div class="clear20"></div>
-<div class="col-md-3">
-  <span><strong>Shipment Name:</strong> <%= @inbound_shipment.shipment_name.presence || "N/A" %></span>
-</div>
-<div class="col-md-3">
-  <span><strong>Destination Center:</strong> <%= @inbound_shipment.destination_fulfillment_center_id.presence || "N/A" %></span>
-</div>
-<div class="col-md-3">
-  <span><strong>Label Prep type:</strong> <%= @inbound_shipment.label_prep_type.presence || "N/A" %></span>
-</div>
-<div class="clear20">
+  <div class="clear20"></div>
 
+  <h4>Ship From Address</h4>
+  <div class="col-md-3">
+    <span><strong>Address 1:</strong> <%= @inbound_shipment.address_line1.presence || "N/A" %></span>
+  </div>
+  <div class="col-md-3">
+    <span><strong>Address 2:</strong> <%= @inbound_shipment.address_line2.presence || "N/A" %></span>
+  </div>
+  <div class="col-md-3">
+    <span><strong>State/Province Code:</strong> <%= @inbound_shipment.state_or_province_code.presence || "N/A" %></span>
+  </div>
+  <div class="col-md-3">
+    <span><strong>City:</strong> <%= @inbound_shipment.city.presence || "N/A" %></span>
+  </div>
+
+  <div class="clear20"></div>
+
+  <div class="col-md-3">
+    <span><strong>Postal Code:</strong><%= @inbound_shipment.postal_code.presence || "N/A" %></span>
+  </div>
+  <div class="col-md-3">
+    <span><strong>Country Code:</strong> <%= @inbound_shipment.country_code.presence || "N/A" %></span>
+  </div>
+
+  <div class="clear20"></div>
+
+  <h4>Ship To Address</h4>
+  <div class="col-md-3">
+    <span><strong>Destination Center:</strong> <%= @inbound_shipment.destination_fulfillment_center_id.presence || "N/A" %></span>
+  </div>
+
+  <div class="clear20"></div>
+
+  <hr>
 </div>
-<hr>
