@@ -28,6 +28,12 @@
 #  mix_label_count                   :integer          default(0)
 #  new_box_count                     :integer          default(0)
 #  sold_as_set_count                 :integer          default(0)
+#  ship_to_city                      :string(255)
+#  ship_to_postal_code               :string(255)
+#  ship_to_name                      :string(255)
+#  ship_to_address1                  :string(255)
+#  ship_to_address2                  :string(255)
+#  ship_to_state                     :string(255)
 #
 # Indexes
 #
@@ -111,7 +117,12 @@ class InboundShipment < ApplicationRecord
     self.destination_fulfillment_center_id = plan_data.destination_fulfillment_center_id
     self.label_prep_type = plan_data.label_prep_type
     self.partnered_estimate = plan_data.partnered_estimate
-
+    self.ship_to_city = plan_data.ship_to_city
+    self.ship_to_postal_code = plan_data.ship_to_postal_code
+    self.ship_to_name = plan_data.ship_to_name
+    self.ship_to_address1 = plan_data.ship_to_address1
+    self.ship_to_address2 = plan_data.ship_to_address2
+    self.ship_to_state = plan_data.ship_to_state
     self.save
   end
 
@@ -129,7 +140,7 @@ class InboundShipment < ApplicationRecord
     return box_count unless latest_transport_plan.present?
     if latest_transport_plan.small_package_and_partnered?
         box_count = latest_transport_plan.packages.count
-    elsif latest_transport_plan.truck_and_partnered? or latest_transport_plan.small_package_and_not_partnered?
+    else
         box_count = latest_transport_plan.box_count.to_i
     end
     box_count

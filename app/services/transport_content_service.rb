@@ -26,7 +26,7 @@ class TransportContentService
           partnered_ltl_data["PalletList"]["member"][index + 1]["Dimensions"]["Unit"] = pallete.dimension_unit == "IN" ? "inches" : pallete.dimension_unit
           partnered_ltl_data["PalletList"]["member"][index + 1]["Dimensions"]["Length"] = pallete.length
           partnered_ltl_data["PalletList"]["member"][index + 1]["Dimensions"]["Width"] = pallete.width
-          partnered_ltl_data["PalletList"]["member"][index + 1]["Dimensions"]["Height"] = pallete.width
+          partnered_ltl_data["PalletList"]["member"][index + 1]["Dimensions"]["Height"] = pallete.height
 
           partnered_ltl_data["PalletList"]["member"][index + 1]["Weight"] = {}
           partnered_ltl_data["PalletList"]["member"][index + 1]["Weight"]["Unit"] = pallete.weight_unit
@@ -256,6 +256,16 @@ class TransportContentService
     begin
       shipment_id = @transport_content.inbound_shipment.shipment_id
       response = @client.get_package_labels(shipment_id, label_type)
+      return {success: true, base64_pdf: response.data["TransportDocument"]["PdfDocument"]}
+    rescue => e
+      {success: false, error: e}
+    end
+  end
+
+  def get_package_labels_for_NPLTL(label_type = "PackageLabel_Plain_Paper", number_of_packages = 1)
+    begin
+      shipment_id = @transport_content.inbound_shipment.shipment_id
+      response = @client.get_package_labels(shipment_id, label_type, {number_of_packages: number_of_packages})
       return {success: true, base64_pdf: response.data["TransportDocument"]["PdfDocument"]}
     rescue => e
       {success: false, error: e}

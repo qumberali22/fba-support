@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20190621141736) do
+ActiveRecord::Schema.define(version: 20190625135554) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string  "seller_id"
@@ -129,6 +129,12 @@ ActiveRecord::Schema.define(version: 20190621141736) do
     t.integer  "mix_label_count",                                                       default: 0
     t.integer  "new_box_count",                                                         default: 0
     t.integer  "sold_as_set_count",                                                     default: 0
+    t.string   "ship_to_city"
+    t.string   "ship_to_postal_code"
+    t.string   "ship_to_name"
+    t.string   "ship_to_address1"
+    t.string   "ship_to_address2"
+    t.string   "ship_to_state"
     t.index ["shipment_id"], name: "index_inbound_shipments_on_shipment_id", unique: true, using: :btree
     t.index ["user_id"], name: "index_inbound_shipments_on_user_id", using: :btree
   end
@@ -164,6 +170,12 @@ ActiveRecord::Schema.define(version: 20190621141736) do
     t.integer  "user_id"
     t.datetime "created_at",                                                                  null: false
     t.datetime "updated_at",                                                                  null: false
+    t.string   "ship_to_city"
+    t.string   "ship_to_postal_code"
+    t.string   "ship_to_name"
+    t.string   "ship_to_address1"
+    t.string   "ship_to_address2"
+    t.string   "ship_to_state"
     t.index ["shipplan_id"], name: "index_inbound_shipplans_on_shipplan_id", unique: true, using: :btree
     t.index ["user_id"], name: "index_inbound_shipplans_on_user_id", using: :btree
   end

@@ -21,6 +21,12 @@
 #  user_id                           :integer
 #  created_at                        :datetime         not null
 #  updated_at                        :datetime         not null
+#  ship_to_city                      :string(255)
+#  ship_to_postal_code               :string(255)
+#  ship_to_name                      :string(255)
+#  ship_to_address1                  :string(255)
+#  ship_to_address2                  :string(255)
+#  ship_to_state                     :string(255)
 #
 # Indexes
 #
