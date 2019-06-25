@@ -140,7 +140,7 @@ class InboundShipment < ApplicationRecord
     return box_count unless latest_transport_plan.present?
     if latest_transport_plan.small_package_and_partnered?
         box_count = latest_transport_plan.packages.count
-    elsif latest_transport_plan.truck_and_partnered? or latest_transport_plan.small_package_and_not_partnered?
+    else
         box_count = latest_transport_plan.box_count.to_i
     end
     box_count
