@@ -26,7 +26,7 @@ class TransportContentService
           partnered_ltl_data["PalletList"]["member"][index + 1]["Dimensions"]["Unit"] = pallete.dimension_unit == "IN" ? "inches" : pallete.dimension_unit
           partnered_ltl_data["PalletList"]["member"][index + 1]["Dimensions"]["Length"] = pallete.length
           partnered_ltl_data["PalletList"]["member"][index + 1]["Dimensions"]["Width"] = pallete.width
-          partnered_ltl_data["PalletList"]["member"][index + 1]["Dimensions"]["Height"] = pallete.width
+          partnered_ltl_data["PalletList"]["member"][index + 1]["Dimensions"]["Height"] = pallete.height
 
           partnered_ltl_data["PalletList"]["member"][index + 1]["Weight"] = {}
           partnered_ltl_data["PalletList"]["member"][index + 1]["Weight"]["Unit"] = pallete.weight_unit
