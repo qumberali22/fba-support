@@ -24,6 +24,15 @@
 #  invoice_name                      :string(255)      default("")
 #  invoice_status                    :boolean          default(FALSE)
 #  mix_label_charges                 :float(24)        default(0.0)
+#  mix_label_count                   :integer          default(0)
+#  new_box_count                     :integer          default(0)
+#  sold_as_set_count                 :integer          default(0)
+#  ship_to_city                      :string(255)
+#  ship_to_postal_code               :string(255)
+#  ship_to_name                      :string(255)
+#  ship_to_address1                  :string(255)
+#  ship_to_address2                  :string(255)
+#  ship_to_state                     :string(255)
 #
 # Indexes
 #

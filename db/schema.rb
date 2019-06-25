@@ -125,7 +125,6 @@ ActiveRecord::Schema.define(version: 20190625135554) do
     t.string   "invoice_name",                                                          default: ""
     t.boolean  "invoice_status",                                                        default: false
     t.float    "mix_label_charges",                 limit: 24,                          default: 0.0
-    t.boolean  "invoice_sent",                                                          default: false
     t.integer  "mix_label_count",                                                       default: 0
     t.integer  "new_box_count",                                                         default: 0
     t.integer  "sold_as_set_count",                                                     default: 0
@@ -197,10 +196,12 @@ ActiveRecord::Schema.define(version: 20190625135554) do
   end
 
   create_table "invoice_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
-    t.integer "invoice_id"
-    t.integer "pending_po_id"
-    t.integer "invoice_received_qty",                          default: 0
-    t.decimal "paid_amount",          precision: 15, scale: 2, default: "0.0"
+    t.integer  "invoice_id"
+    t.integer  "pending_po_id"
+    t.integer  "quantity",                               default: 0,     null: false
+    t.decimal  "cost",          precision: 11, scale: 2, default: "0.0"
+    t.datetime "created_at",                                             null: false
+    t.datetime "updated_at",                                             null: false
     t.index ["invoice_id"], name: "index_invoice_items_on_invoice_id", using: :btree
     t.index ["pending_po_id"], name: "index_invoice_items_on_pending_po_id", using: :btree
   end
@@ -506,6 +507,14 @@ ActiveRecord::Schema.define(version: 20190625135554) do
     t.index ["inbound_shipment_id"], name: "index_ship_cus_invoices_on_inbound_shipment_id", using: :btree
   end
 
+  create_table "ship_cust_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+    t.integer  "inbound_shipment_id"
+    t.string   "invoice_name",        null: false
+    t.datetime "created_at",          null: false
+    t.datetime "updated_at",          null: false
+    t.index ["inbound_shipment_id"], name: "index_ship_cust_invoices_on_inbound_shipment_id", using: :btree
+  end
+
   create_table "skynet_id_types", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string "name"
   end
@@ -735,9 +744,11 @@ ActiveRecord::Schema.define(version: 20190625135554) do
     t.decimal  "max_price",                     precision: 10, scale: 2, default: "0.0"
     t.index ["asin", "upc"], name: "index_vendoritems_on_asin_and_upc", using: :btree
     t.index ["seller_sku_id"], name: "index_vendoritems_on_seller_sku_id", using: :btree
+    t.index ["vendor_id", "asin"], name: "index_vendoritems_on_vendor_id_and_asin", unique: true, using: :btree
     t.index ["vendor_id"], name: "index_vendoritems_on_vendor_id", using: :btree
+    t.index ["vendorasin_id", "vendor_id"], name: "index_vendoritems_on_vendorasin_id_and_vendor_id", unique: true, using: :btree
     t.index ["vendorasin_id"], name: "index_vendoritems_on_vendorasin_id", using: :btree
-    t.index ["vendorsku", "vendor_id"], name: "index_vendoritems_on_vendorsku_and_vendor_id", unique: true, using: :btree
+    t.index ["vendorsku"], name: "index_vendoritems_on_vendorsku", using: :btree
   end
 
   create_table "vendors", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
