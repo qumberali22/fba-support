@@ -258,7 +258,9 @@ class TransportPlansController < ApplicationController
 
   def update_box_information
     @transport_content = TransportContent.find_by(id: params[:id])
-    @transport_content.update(box_count: transport_content_params[:box_count], frieght_read_date: (parse_frieght_date transport_content_params[:frieght_read_date]))
+    @transport_content.update(box_count: transport_content_params[:box_count],
+                              frieght_read_date: (parse_frieght_date transport_content_params[:frieght_read_date]),
+                              frieght_class: transport_content_params[:frieght_class])
     if @transport_content.save
       response = TransportContentService.new(@transport_content.id).upload_to_amazon
       if response[:success]

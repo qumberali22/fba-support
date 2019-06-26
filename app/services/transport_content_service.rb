@@ -12,6 +12,7 @@ class TransportContentService
       partnered_ltl_data = request_hash["PartneredLtlData"] = {}
       partnered_ltl_data["BoxCount"] = @transport_content.box_count
       partnered_ltl_data["FreightReadyDate"] = @transport_content.frieght_read_date if @transport_content.frieght_read_date.present?
+      partnered_ltl_data["SellerFreightClass"] = @transport_content.frieght_class if @transport_content.frieght_class.present?
       partnered_ltl_data["Contact"] = {}
       partnered_ltl_data["Contact"]["Name"] = @transport_content.name
       partnered_ltl_data["Contact"]["Phone"] = @transport_content.phone
