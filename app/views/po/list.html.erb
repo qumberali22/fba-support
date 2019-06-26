@@ -218,7 +218,7 @@ tfoot input {
                   <%= select_tag(:id_type_col,  options_for_select({"ASIN"=>"ASIN", "UPC"=>"UPC"}), :class => 'form-control chosen-select') %>
                 </div>
                 <div class="col-lg-2 col-md-4 col-sm-6 form-group" style="padding-right:30px">
-                  <label>Identity Column <span style="color: red;">*</span></label>
+                  <label>Identity Column <span class="text-danger">*</span></label>
                   <%= select_tag(:id_col,  options_for_select({"None"=>-1}), :class => 'form-control chosen-select csvheader') %>
                 </div>
                 <div class="col-lg-2 col-md-4 col-sm-6 form-group" style="padding-right:30px">
@@ -230,7 +230,7 @@ tfoot input {
                   <%= select_tag(:buy_qty_col, options_for_select({"None"=>-1}), :class => 'form-control chosen-select csvheader') %>
                 </div>
                 <div class="col-lg-2  col-md-4 col-sm-6 form-group" style="padding-right:30px">
-                  <label>Packcount <span style="color: red;">*</span> </label>
+                  <label>Packcount <span class="text-danger">*</span> </label>
                   <%= select_tag(:packcount_col, options_for_select({"None"=>-1}), :class => 'form-control chosen-select csvheader') %>
                 </div>
                 <div class="col-lg-2  col-md-4 col-sm-6 form-group" style="padding-right:30px">
