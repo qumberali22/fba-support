@@ -13,7 +13,11 @@
                         </div>
                         <div class="col-md-6">
                             <%= f.label "Frieght Ready Date" %>
-                            <%= f.text_field :frieght_read_date, class: "form-control frieght-date-field" %>
+                            <%= f.text_field :frieght_read_date, class: "form-control frieght-date-field", value: (@transport_plan.frieght_read_date.strftime("%m/%d/%Y") if @transport_plan.frieght_read_date) %>
+                        </div>
+                        <div class="col-md-6">
+                            <%= f.label "Frieght Class" %>
+                            <%= f.text_field :frieght_class, class: "form-control" %>
                         </div>
                         <div class="clear20"></div>
                         <div class="col-md-4">
