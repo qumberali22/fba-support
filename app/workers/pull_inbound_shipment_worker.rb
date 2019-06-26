@@ -1,5 +1,7 @@
 class PullInboundShipmentWorker
   include Sidekiq::Worker
+  include Sidekiq::Status::Worker
+  
   sidekiq_options :retry => false, :backtrace => true, :queue => :critical
   def perform()
     mws_developer_id = ENV['AWS_ACCESS_KEY_ID']
