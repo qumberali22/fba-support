@@ -25,6 +25,8 @@ en:
     file_upload:
       attributes:
         id_column: Id Column
+        pack_count_column: Pack Count Column
+        asin_column: Asin Column
         vendor_id: Vendor Id
       errors:
         messages:
