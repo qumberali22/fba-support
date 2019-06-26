@@ -7,7 +7,8 @@ require 'aws-sdk'
 
 class ProcessXmlWorker
   include Sidekiq::Worker
-  
+  include Sidekiq::Status::Worker
+
   sidekiq_options :retry => false, :backtrace => true, :queue => :default
 
   def perform(xml_str)
@@ -29,15 +30,15 @@ class ProcessXmlWorker
         vendor_id = items.to_i
       end
 
-      # Much faster way to find the VendorId 
-      # output = `"grep #{xml_str} " | awk -F">" '{print $2}' | awk -F"<" '{print $1}'` 
+      # Much faster way to find the VendorId
+      # output = `"grep #{xml_str} " | awk -F">" '{print $2}' | awk -F"<" '{print $1}'`
       # output = system "grep #{xml_str} 'VendorId' | awk -F\">\" '{print $2}' | awk -F\"<\" '{print $1}'"
       # output = output.to_i
       # vendor_id = output.to_id
       # asd = asd + vendor_id.to_s
 
       puts "Found vendor id #{vendor_id} from xml file"
-    
+
 
       if vendor_id > 0
 
@@ -46,7 +47,7 @@ class ProcessXmlWorker
 
         if !vendor.blank?
           user = vendor.user
-          
+
           parser.for_tag("OutputRowInProcess").each do |item|
             asintext = item['ASIN'].to_s
             if asintext.empty?
@@ -64,7 +65,7 @@ class ProcessXmlWorker
 
             # puts bbp
 
-            
+
             amazonoffers = item['AmazonOffers'].to_s
             productgroup_text = item['ProductGroup'].to_s
             producttype_text = item['ProductTypeName'].to_s
@@ -125,7 +126,7 @@ class ProcessXmlWorker
             asin.fbmoffers= numfbmoffer.to_i                     # vendorasin fbmoffers : FBM
             asin.lowestfbaoffer= lowestfbaoffer.to_i
             asin.lowestfbmoffer= lowestfbmoffer.to_i
-            
+
             asin.product_type_id= producttype.id
             asin.ranked_category_id= rankcategory.id
             asin.product_groups_id= productgroup.id
@@ -185,7 +186,7 @@ class ProcessXmlWorker
               vendor.save
             end
           end
-        else 
+        else
           puts "Vendor not found in database"
         end
       end
@@ -202,5 +203,3 @@ class ProcessXmlWorker
     end
   end
 end
-
-  

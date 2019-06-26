@@ -2,7 +2,8 @@
 
 class ProcessDeletevendorWorker
   include Sidekiq::Worker
-  
+  include Sidekiq::Status::Worker
+
   sidekiq_options :retry => false, :backtrace => true, :queue => :default
 
   def perform(vendor_id)
@@ -16,10 +17,8 @@ class ProcessDeletevendorWorker
       puts "PendingPO deleted"
       Po.joins(:vendoritem).where(:vendoritems => {:vendor_id => @vendor.id}).delete_all
       puts "PO deleted"
-      
+
       @vendor.delete
     end
   end
 end
-
-  

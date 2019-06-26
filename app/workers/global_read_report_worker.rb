@@ -1,6 +1,8 @@
 require 'peddler'
 class GlobalReadReportWorker
   include Sidekiq::Worker
+  include Sidekiq::Status::Worker
+  
   sidekiq_options :retry => false, :backtrace => true, :queue => :default
   def perform(user_id = nil)
     mws_developer_id = ENV["AWS_ACCESS_KEY_ID"]
@@ -15,7 +17,7 @@ class GlobalReadReportWorker
       if report.nil?
         next
       end
-      
+
       begin
         puts "Repport ID: #{report.id}"
         client = MWS.reports(marketplace: user.mws_market_place_id,
@@ -29,7 +31,7 @@ class GlobalReadReportWorker
         #   aws_access_key_id: user.mws_access_key_id,
         #   auth_token: user.mws_access_token,
         #   aws_secret_access_key: user.mws_access_acces_key)
-        
+
         response = client.get_report(report.report_id).parse
         if report.report_type == '_GET_MERCHANT_LISTINGS_DATA_'
           sku_ids = []

@@ -154,6 +154,8 @@ Rails.application.routes.draw do
   post 'updatemissingasin' => 'skynets#updatemissingasin'
 
   require 'sidekiq/web'
+  require 'sidekiq-status/web'
+  
   authenticate :user do
     mount Sidekiq::Web => '/sidekiq'
   end

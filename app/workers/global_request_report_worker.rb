@@ -8,9 +8,11 @@ class GlobalRequestReportWorker
     "_GET_STRANDED_INVENTORY_UI_DATA_",
   ]
   include Sidekiq::Worker
+  include Sidekiq::Status::Worker
+  
   sidekiq_options :retry => false, :backtrace => true, :queue => :critical
   def perform()
-    
+
     mws_developer_id = ENV["AWS_ACCESS_KEY_ID"]
     mws_developer_secret = ENV["AWS_SECRET_ACCESS_KEY"]
 
