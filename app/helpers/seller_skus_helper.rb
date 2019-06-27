@@ -539,14 +539,14 @@ module SellerSkusHelper
       sku = SellerSku.find_by id: sku_id_list
     end
     if sku.nil?
-      return
+      return {message: "SellerSku is not invalid on Fba.Support", status: false}
     end
     seller_sku_list = SellerSku.where(:id => sku_id_list).distinct.pluck(:sku)
 
 
     user = sku.user
     unless user.mws_key_valid
-      return
+      return {message: "User dosn't input the valid MWS key", status: false} 
     end
     inbound_shipment_plan_request_items = []
     user.seller_skus.where(id: sku_id_list).where.not(prepinstruction: nil).each do |item|
@@ -569,8 +569,7 @@ module SellerSkusHelper
     end
 
     if inbound_shipment_plan_request_items.count == 0
-      puts "No valid SKUs"
-      return
+      return {message: "SellerSku is not invalid on Fba.Support", status: false}
     end
     opts = {
       ship_to_country_code: "US",
@@ -596,23 +595,25 @@ module SellerSkusHelper
           break
         end
       end
-      unless error_sku.present?
+      if error_sku.present?
         if error_message.downcase.include? "reason HAZMAT".downcase
           error_sku.sku_status = "HAZMAT"
           error_sku.save
         elsif error_message.downcase.include? "reason ITEM_INELIGIBLE".downcase
           error_sku.sku_status = "ITEM_INELIGIBLE"
           error_sku.save
+        elsif error_message.downcase.include? "reason ITEM_STRANDED".downcase
+          error_sku.sku_status = "ITEM_STRANDED"
+          error_sku.save
         else
           error_sku.sku_status = error_message
           error_sku.save
         end
-        return
       end
+      return {message: error_message, status: false}
     rescue Exception => error
-      return
+      return {message: error.message, status: false}
     end
-
     unless result["InboundShipmentPlans"]["member"].nil?
       members = []
       if result["InboundShipmentPlans"]["member"].kind_of?(Array)
@@ -648,9 +649,9 @@ module SellerSkusHelper
             sku.save
           end
         end
-
       end
     end
+    return {message: "OK", status: true}
   end
 
 end
