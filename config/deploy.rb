@@ -28,6 +28,7 @@ set :linked_dirs, fetch(:linked_dirs, []).push('log', 'tmp/pids', 'tmp/cache', '
 append :linked_files, "config/database.yml"
 append :linked_files, "config/secrets.yml"
 append :linked_files, "config/application.yml"
+append :linked_files, "public/template/sample_po_template.csv"
 
 namespace :deploy do
   desc "Update crontab with whenever"

@@ -15,10 +15,12 @@
             sAjaxSource: '/po/listpo',
             aoColumns: [
 
-            { mData: 'name' },
+            { mData: 'name', render: function (data, type, full, meta) {
+                return '<span data-toggle="tooltip" title="' + data + '"><a href="/pos/' + full.id +'">' + data + '</a></span>';
+            } },
             { mData: 'po_order_skus', render: function (data, type, full, meta) {
-                    return '<span data-toggle="tooltip" title="' + data + '">' + data + '</span>';
-                } },
+                return '<span data-toggle="tooltip" title="' + data + '">' + data + '</span>';
+            } },
             { mData: 'po_order_qty' },
             { mData: 'po_order_costs' },
             { mData: 'po_order_profit' },
@@ -76,7 +78,7 @@
 
             { mData: 'vendor.name' },
             { mData: 'po_name', render: function (data, type, full, meta) {
-                    return '<span data-toggle="tooltip" title="' + data + '">' + data + '</span>';
+                    return '<span data-toggle="tooltip" title="' + data + '"><a href="/pending_po_indices/' + full.id +'">' + data + '</a></span>';
                 } },
             { mData: 'created_at',
              },
@@ -185,7 +187,7 @@ tfoot input {
           Upload PO
         </div>
       </div>
-      <p class="po-list-explanation">Download Template Here. Paste your PO details into this sheet then upload it here. Choose your identity column such as asin. These choose the column which contains your asin. Please map out the remaining header so the system contains the correct information</p>
+      <p class="po-list-explanation">Download Template <strong><a href="/template/sample_po_template.csv" target="_blank"> Here</a></strong>. Paste your PO details into this sheet then upload it here. Choose your identity column such as asin. These choose the column which contains your asin. Please map out the remaining header so the system contains the correct information</p>
 
       <div class="panel-body">
         <div class="row pv-lg">
@@ -216,7 +218,7 @@ tfoot input {
                   <%= select_tag(:id_type_col,  options_for_select({"ASIN"=>"ASIN", "UPC"=>"UPC"}), :class => 'form-control chosen-select') %>
                 </div>
                 <div class="col-lg-2 col-md-4 col-sm-6 form-group" style="padding-right:30px">
-                  <label>Identity Column</label>
+                  <label>Identity Column <span class="text-danger">*</span></label>
                   <%= select_tag(:id_col,  options_for_select({"None"=>-1}), :class => 'form-control chosen-select csvheader') %>
                 </div>
                 <div class="col-lg-2 col-md-4 col-sm-6 form-group" style="padding-right:30px">
@@ -228,7 +230,7 @@ tfoot input {
                   <%= select_tag(:buy_qty_col, options_for_select({"None"=>-1}), :class => 'form-control chosen-select csvheader') %>
                 </div>
                 <div class="col-lg-2  col-md-4 col-sm-6 form-group" style="padding-right:30px">
-                  <label>Packcount</label>
+                  <label>Packcount <span class="text-danger">*</span> </label>
                   <%= select_tag(:packcount_col, options_for_select({"None"=>-1}), :class => 'form-control chosen-select csvheader') %>
                 </div>
                 <div class="col-lg-2  col-md-4 col-sm-6 form-group" style="padding-right:30px">

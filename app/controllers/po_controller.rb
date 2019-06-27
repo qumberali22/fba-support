@@ -28,6 +28,13 @@ class PoController < ApplicationController
 			return
 		end
 
+		if packcount_col == -1
+			attribute = I18n.t 'po.file_upload.attributes.pack_count_column'
+			flash[:error] = I18n.t 'po.file_upload.errors.messages.not_selected', :attribute => attribute
+			redirect_to :back
+			return
+		end
+
 		if vendor_id.nil?
 			attribute = I18n.t 'po.file_upload.attributes.vendor_id'
 			flash[:error] = I18n.t 'po.file_upload.errors.messages.not_selected', :attribute => attribute
@@ -461,6 +468,7 @@ class PoController < ApplicationController
 
 	def send_vendoritem_to_po(ids, sku_data={}, buy_qty_data={})
 		set_defined_sku(ids, sku_data)
+
 		vendoritems = Vendoritem.where(id: ids)
 		vendor_id = 0;
 		if vendoritems.length > 0
