@@ -550,6 +550,12 @@ class OutboundShipmentsController < ApplicationController
           address_line1: user.warehouse_address[:address_line1],
           are_cases_required: false,
           destination_fulfillment_center_id:  destination_fulfillment_center_id,
+          ship_to_city: ship_address["City"],
+          ship_to_postal_code: ship_address["PostalCode"],
+          ship_to_name: ship_address["Name"],
+          ship_to_address1: ship_address["AddressLine1"],
+          ship_to_address2: ship_address["AddressLine2"],
+          ship_to_state: ship_address["StateOrProvinceCode"],
           label_prep_type: "SELLER_LABEL")
         if shipplan.nil?
           next

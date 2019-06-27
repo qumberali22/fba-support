@@ -4,6 +4,8 @@ require 'saxerator'
 require 'nokogiri'
 class PullAsinSellerWorker
   include Sidekiq::Worker
+  include Sidekiq::Status::Worker
+  
   sidekiq_options :retry => false, :backtrace => true, :queue => :critical
   def perform()
     begin

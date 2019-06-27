@@ -154,6 +154,8 @@ Rails.application.routes.draw do
   post 'updatemissingasin' => 'skynets#updatemissingasin'
 
   require 'sidekiq/web'
+  require 'sidekiq-status/web'
+  
   authenticate :user do
     mount Sidekiq::Web => '/sidekiq'
   end
@@ -223,6 +225,7 @@ Rails.application.routes.draw do
       post :confirm
       get :print_box_labels
       get :print_pallete_labels
+      get :print_box_labels_for_ltl
       post :remove_package
       post :remove_pallete
       post :remove_tracking

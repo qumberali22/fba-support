@@ -7,6 +7,7 @@ require 'aws-sdk'
 
 class ProcessXmlMissingAsinWorker
   include Sidekiq::Worker
+  include Sidekiq::Status::Worker
 
   sidekiq_options :retry => false, :backtrace => true, :queue => :default
 
@@ -36,7 +37,7 @@ class ProcessXmlMissingAsinWorker
 
         puts bbp
 
-        
+
         amazonoffers = item['AmazonOffers'].to_s
         productgroup_text = item['ProductGroup'].to_s
         producttype_text = item['ProductTypeName'].to_s
@@ -94,7 +95,7 @@ class ProcessXmlMissingAsinWorker
         asin.fbmoffers= numfbmoffer.to_i                     # vendorasin fbmoffers : FBM
         asin.lowestfbaoffer= lowestfbaoffer.to_i
         asin.lowestfbmoffer= lowestfbmoffer.to_i
-        
+
         asin.product_type_id= producttype.id
         asin.ranked_category_id= rankcategory.id
         asin.product_groups_id= productgroup.id

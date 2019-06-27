@@ -1,14 +1,17 @@
 require 'peddler'
 class GlobalRequestReportWorker
   @@report_list = [
-    # "_GET_MERCHANT_LISTINGS_DATA_",
+    "_GET_MERCHANT_LISTINGS_DATA_",
     "_GET_FLAT_FILE_ALL_ORDERS_DATA_BY_LAST_UPDATE_",
     "_GET_FBA_MYI_ALL_INVENTORY_DATA_",
     "_GET_FBA_MYI_UNSUPPRESSED_INVENTORY_DATA_"
   ]
   include Sidekiq::Worker
+  include Sidekiq::Status::Worker
+  
   sidekiq_options :retry => false, :backtrace => true, :queue => :critical
   def perform()
+
     mws_developer_id = ENV["AWS_ACCESS_KEY_ID"]
     mws_developer_secret = ENV["AWS_SECRET_ACCESS_KEY"]
 
