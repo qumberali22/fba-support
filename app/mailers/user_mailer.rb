@@ -65,30 +65,15 @@ class UserMailer < ApplicationMailer
 	end
 
 	def send_invoice(email, pdf)
-		# @shipment = shipment
-		# @logo = Rails.root.join('app/assets/images/dd_logo.png')
-		# attachments.inline['invoice.pdf'] = WickedPdf.new.pdf_from_string(
-		# 	render_to_string(
-		# 		disposition: 'attachment',
-		# 			template: "transport_plans/_invoice_pdf.html.erb",
-		# 			layout: 'pdf_email.html.erb',
-		# 			dpi: 300,
-		# 			margin:  {
-		# 									top: 15,
-		# 									bottom: 10
-		# 							},
-		# 			footer:
-		# 			{
-		# 				html: {
-		# 					template:'transport_plans/invoice_pdf_footer',
-		# 					layout:  'pdf_plain',
-		# 				},
-		# 			}
-		# 	)
-		# )
 		attachments.inline['Invoice.pdf'] = pdf
 		@message = "Invoice is sent from FBA.Support"
 		mail(to: email, subject: @message)
+	end
+
+	def send_error_message(email, action_request, message)
+		@action_request = action_request
+		@message = message
+		mail(to: email, subject: "Actioan failed")
 	end
 
 end
