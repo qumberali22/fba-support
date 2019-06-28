@@ -2,6 +2,8 @@ require 'aws-sdk'
 require 'nokogiri'
 class PullOfferChangedWorker
   include Sidekiq::Worker
+  include Sidekiq::Status::Worker
+  
   sidekiq_options :retry => false, :backtrace => true, :queue => :critical
   def perform()
     begin
