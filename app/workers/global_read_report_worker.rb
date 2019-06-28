@@ -112,20 +112,22 @@ class GlobalReadReportWorker
 
             # merchant_shipping_group=line[27]
 
+            new_sku.sku_status = "OK"
             new_sku.save
             sku_ids << new_sku.id
             if newly_created
               puts "#{new_sku.sku} newly added"
               new_asin_ids << asin.id
               # Vendoritem.where(vendor_id: vendor_ids).where(:asin => asin1).update_all(:seller_sku_id => new_sku.id)
-
             end
           end
           report.report_read_status = "read"
           report.save
-          Vendoritem.where(vendor_id: vendor_ids).where.not(seller_sku_id: sku_ids).update_all(:seller_sku_id => nil)
-          user.seller_skus.where.not(id: sku_ids).delete_all
-          Vendoritem.where(vendor_id: vendor_ids).where(vendorasin_id: new_asin_ids).joins("INNER JOIN seller_skus on vendoritems.vendorasin_id = seller_skus.vendorasin_id").update_all("vendoritems.seller_sku_id = seller_skus.id")
+          # Not remove the archived sku for stranded item
+          # Vendoritem.where(vendor_id: vendor_ids).where.not(seller_sku_id: sku_ids).update_all(:seller_sku_id => nil)
+          # user.seller_skus.where.not(id: sku_ids).delete_all
+          # Vendoritem.where(vendor_id: vendor_ids).where(vendorasin_id: new_asin_ids).joins("INNER JOIN seller_skus on vendoritems.vendorasin_id = seller_skus.vendorasin_id").update_all("vendoritems.seller_sku_id = seller_skus.id")
+          Vendoritem.where(vendor_id: vendor_ids).joins("INNER JOIN seller_skus on vendoritems.vendorasin_id = seller_skus.vendorasin_id").update_all("vendoritems.seller_sku_id = seller_skus.id")
       end
 
       rescue Exception => error

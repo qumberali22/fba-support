@@ -399,17 +399,17 @@
             "serverSide": true,
             sAjaxSource: '/outbound_shipments/get_box_information?asin=' + asin,
             aoColumns: [
-            { mData: 'shipment_id', sClass: "text-center", render: function (data, type, full, meta) {
+            { mData: 'shipment_id', sClass: "text-center shipmentId", render: function (data, type, full, meta) {
                 return data + '<input type="hidden" name="outbound_shipment['+ meta.row +'][shipment_id]" value="' + data + '">'
             } },
-            { mData: 'asin', sClass: "text-center", render: function (data, type, full, meta) {
+            { mData: 'asin', sClass: "text-center asinValue", render: function (data, type, full, meta) {
                 return data + '<input type="hidden" name="outbound_shipment['+ meta.row +'][asin]" value="' + data + '">'
             } },
             { mData: 'boxable_quantity', sClass: "text-center", render: function (data, type, full, meta) {
-                return '<input type="text" class="form-control" name="outbound_shipment['+ meta.row +'][boxable_quantity]" style="width: 50%" value="' + data + '">'
+                return '<input type="text" class="form-control boxableQuantity" name="outbound_shipment['+ meta.row +'][boxable_quantity]" style="width: 50%" value="' + data + '">'
             } },
             { mData: 'quantity_to_be_boxed', sClass: "text-center", render: function (data, type, full, meta) {
-                return '<input type="number" min="0" class="form-control" name="outbound_shipment['+ meta.row +'][quantity_to_be_boxed]" style="width: 50%" value="">'
+                return '<input type="number" min="0" class="form-control quantityToBox" name="outbound_shipment['+ meta.row +'][quantity_to_be_boxed]" style="width: 50%" value="">'
             } },
 
             ],
@@ -424,8 +424,23 @@
       // window.open(url);
     });
     $(".mix2DLabelFormSubmit").click(function(){
+
+      rows = $('#2dBarcodeTable tbody tr')
+      for(var i = 0; i < rows.length; i++) {
+          boxableQuantity = $(rows[i]).find(".boxableQuantity").val()
+          quantityToBox = $(rows[i]).find(".quantityToBox").val()
+          boxCount = $(".boxCount").val()
+          console.log(boxableQuantity, quantityToBox, boxCount)
+          if (boxableQuantity < quantityToBox * boxCount) {
+            alert("Not enough quantity available to be boxed for " + $(rows[i]).find(".asinValue input").val() + ". Please add box quantity less that boxable quantity!")
+            return false;
+          } else {
+            console.log("Okay");
+          }
+      }
       $("#2DLabelsForm").submit();
       $("#2dBarcodePopUp").modal('hide')
+      return;
     });
   </script>
 

@@ -343,7 +343,28 @@ class OutboundShipmentsController < ApplicationController
     end
 
     if sku.fnsku.nil? || sku.inbound_destination.nil?
-      update_shipplaninformation(sku.id)
+      result = update_shipplaninformation(sku.id)
+      unless result[:status]
+        begin
+          UserMailer.send_error_message(current_user.email,"Print Sticker", result[:message]).deliver_now
+        rescue Exception => error
+          puts error.message
+        end
+        pdf = WickedPdf.new.pdf_from_string(
+          render_to_string(:template => 'outbound_shipments/error.html.erb', :locals => {:error => "Can't print the invalid SKU."}, :layout => 'layouts/pdf.html.erb'),
+          page_size: 'Letter',
+          :page_height => 30,
+          :page_width => 60,
+          :margin => {
+            top: 1,
+              bottom:0,
+              left:0,
+              right:0
+            },
+        )
+        send_data pdf, type: 'application/pdf', filename: "sticker.pdf"
+        return
+      end
     end
     sku.reload
 
@@ -550,6 +571,12 @@ class OutboundShipmentsController < ApplicationController
           address_line1: user.warehouse_address[:address_line1],
           are_cases_required: false,
           destination_fulfillment_center_id:  destination_fulfillment_center_id,
+          ship_to_city: ship_address["City"],
+          ship_to_postal_code: ship_address["PostalCode"],
+          ship_to_name: ship_address["Name"],
+          ship_to_address1: ship_address["AddressLine1"],
+          ship_to_address2: ship_address["AddressLine2"],
+          ship_to_state: ship_address["StateOrProvinceCode"],
           label_prep_type: "SELLER_LABEL")
         if shipplan.nil?
           next
@@ -611,16 +638,17 @@ class OutboundShipmentsController < ApplicationController
     @asin_info = []
     @quantity = 0
     @outbound_shipment_data = params[:outbound_shipment]
+    @box_count = params["box_count"].to_i
     @outbound_shipment_data.keys.each do |index|
       next if @outbound_shipment_data[index][:quantity_to_be_boxed].to_i < 1
       shipment = OutboundShipment.find_by(shipment_id: @outbound_shipment_data[index][:shipment_id])
       inbound_shipment = InboundShipment.find_by(shipment_id: @outbound_shipment_data[index][:shipment_id])
       if shipment
         already_boxed_quantity = shipment.boxed_quantity
-        shipment.update(boxed_quantity: @outbound_shipment_data[index][:quantity_to_be_boxed].to_i + already_boxed_quantity)
+        shipment.update(boxed_quantity: (@outbound_shipment_data[index][:quantity_to_be_boxed].to_i * @box_count) + already_boxed_quantity)
         if inbound_shipment
           @customer_name = inbound_shipment.try(:user).try(:full_name)
-          inbound_shipment.update(mix_label_count: inbound_shipment.mix_label_count + 1)
+          inbound_shipment.update(mix_label_count: inbound_shipment.mix_label_count + (@box_count * @outbound_shipment_data[index][:quantity_to_be_boxed].to_i))
         end
         shipment_str = "AMZN,PO:#{shipment.shipment_id},"
         @label_data += shipment_str

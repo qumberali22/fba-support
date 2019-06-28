@@ -144,7 +144,7 @@ class TransportContent < ApplicationRecord
   end
 
   def shipable?
-    shipable = delivery_by_amazon ? (status == "CONFIRMED" and inbound_shipment.shipment_status == "WORKING") : (status == "WORKING")
+    shipable = delivery_by_amazon ? (status == "CONFIRMED" and inbound_shipment.shipment_status == "WORKING") : (status == "WORKING" and inbound_shipment.shipment_status == "WORKING")
     return shipable
   end
 
