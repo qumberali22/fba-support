@@ -343,7 +343,28 @@ class OutboundShipmentsController < ApplicationController
     end
 
     if sku.fnsku.nil? || sku.inbound_destination.nil?
-      update_shipplaninformation(sku.id)
+      result = update_shipplaninformation(sku.id)
+      unless result[:status]
+        begin
+          UserMailer.send_error_message(current_user.email,"Print Sticker", result[:message]).deliver_now
+        rescue Exception => error
+          puts error.message
+        end
+        pdf = WickedPdf.new.pdf_from_string(
+          render_to_string(:template => 'outbound_shipments/error.html.erb', :locals => {:error => "Can't print the invalid SKU."}, :layout => 'layouts/pdf.html.erb'),
+          page_size: 'Letter',
+          :page_height => 30,
+          :page_width => 60,
+          :margin => {
+            top: 1,
+              bottom:0,
+              left:0,
+              right:0
+            },
+        )
+        send_data pdf, type: 'application/pdf', filename: "sticker.pdf"
+        return
+      end
     end
     sku.reload
 

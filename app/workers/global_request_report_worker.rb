@@ -4,7 +4,8 @@ class GlobalRequestReportWorker
     "_GET_MERCHANT_LISTINGS_DATA_",
     "_GET_FLAT_FILE_ALL_ORDERS_DATA_BY_LAST_UPDATE_",
     "_GET_FBA_MYI_ALL_INVENTORY_DATA_",
-    "_GET_FBA_MYI_UNSUPPRESSED_INVENTORY_DATA_"
+    "_GET_FBA_MYI_UNSUPPRESSED_INVENTORY_DATA_",
+    "_GET_STRANDED_INVENTORY_UI_DATA_",
   ]
   include Sidekiq::Worker
   include Sidekiq::Status::Worker
