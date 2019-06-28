@@ -5,7 +5,7 @@ class VendoritemsController < ApplicationController
   before_action :authenticate_user!
   before_action :set_vendoritem, only: [:show, :edit, :update, :destroy]
 
-  
+
   def index
     # @clean_vendor = params[:delete_vendor]
     # if (@clean_vendor)
@@ -23,8 +23,8 @@ class VendoritemsController < ApplicationController
     #     redirect_to vendors_path(:user => current_user.id)
     #   end
     # end
-    
-   
+
+
   end
 
 
@@ -47,14 +47,18 @@ class VendoritemsController < ApplicationController
           @vendoritem.vendorasin[title.to_sym] = value
           # @vendoritem.vendorasin.updatetotalfee
           @vendoritem.vendorasin['totalfbafee'] = @vendoritem.vendorasin['fbafee'] + @vendoritem.vendorasin['commissiionfee'] + @vendoritem.vendorasin['storagefee'] + @vendoritem.vendorasin['variableclosingfee']
+        elsif title == "upc"
+          @vendoritem.upc = value.first(20)
+        elsif title == "vendorsku"
+          @vendoritem.vendorsku = value.first(120)
         else
-          @vendoritem[title.to_sym] = value  
+          @vendoritem[title.to_sym] = value
         end
-        
+
       end
       @vendoritem.save
     end
-    
+
     render json: {'data'=>@vendoritem}
   end
 
@@ -82,7 +86,7 @@ class VendoritemsController < ApplicationController
       if !asin_text.empty?
         asin = Vendorasin.where(:asin => asin_text).first_or_create
       end
-      
+
     end
   end
 
