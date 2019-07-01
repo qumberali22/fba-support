@@ -351,5 +351,8 @@ Rails.application.routes.draw do
 
   # # the rest goes to root
   # get '*path' => redirect('/')
+  namespace :react do
+    resources :seller_skus
+  end
 
 end
