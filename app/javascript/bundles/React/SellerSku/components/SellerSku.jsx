@@ -3,7 +3,7 @@ import React from 'react';
 
 export default class SellerSku extends React.Component {
   static propTypes = {
-    name: PropTypes.string.isRequired, // this is passed from the Rails view
+    // inventories: PropTypes.string.isRequired,
   };
 
   /**
@@ -14,7 +14,7 @@ export default class SellerSku extends React.Component {
 
     // How to set initial state in ES6 class syntax
     // https://reactjs.org/docs/state-and-lifecycle.html#adding-local-state-to-a-class
-    this.state = { name: this.props.name };
+    this.state = { inventories: this.props.inventories };
   }
 
   updateName = (name) => {
@@ -25,7 +25,7 @@ export default class SellerSku extends React.Component {
     return (
       <div>
         <h3>
-          Hello, {this.state.name}!
+          Hello, {this.state.inventories}!
         </h3>
         <hr />
         <form >
