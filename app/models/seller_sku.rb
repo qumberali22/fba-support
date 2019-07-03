@@ -113,6 +113,10 @@ class SellerSku < ApplicationRecord
         hash["already_ordered_amount"] = already_ordered_amount
         hash["min_price"] = "$#{current_min_price}"
         hash["max_price"] = "$#{current_max_price}"
+        hash["unsellable_quantity"] = inventory_histories.last.unsellable_quantity.presence || "N/A"
+        hash["buy_box_price"] = vendorasin.try(:buyboxprice)
+        hash["lowest_fba_offer"] = vendorasin.try(:lowestfbaoffer)
+        hash["lowest_fbm_offer"] = vendorasin.try(:lowestfbmoffer)
       end
     end
 
