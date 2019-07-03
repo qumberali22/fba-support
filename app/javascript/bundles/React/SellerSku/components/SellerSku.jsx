@@ -11,13 +11,13 @@ export default class SellerSku extends React.Component {
    */
   constructor(props) {
     super(props);
-
     // How to set initial state in ES6 class syntax
     // https://reactjs.org/docs/state-and-lifecycle.html#adding-local-state-to-a-class
     this.state = { inventories: this.props.inventories };
   }
 
   updateName = (name) => {
+    console.log(name)
     this.setState({ name });
   };
 
@@ -35,7 +35,7 @@ export default class SellerSku extends React.Component {
           <input
             id="name"
             type="text"
-            value={this.state.name + ",,,"}
+            value={this.state.inventories + ",,,"}
             onChange={(e) => this.updateName(e.target.value)}
           />
         </form>
