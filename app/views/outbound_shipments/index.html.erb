@@ -319,7 +319,9 @@
             { mData: null, render: function (data, type, full, meta) {
               return '<button class="btn btn-info btn-sm add_shipment" >' + 'Add Shipment' + '</button>';
             } },
-            { mData: ''},
+            { mData: null, render: function (data, type, full, meta) {
+              return '<button class="btn btn-info btn-sm get2DLabels" >' + 'Get 2D Label' + '</button>';
+            } },
           ],
           select: true,
           rowId: 'id',
