@@ -628,6 +628,7 @@ class OutboundShipmentsController < ApplicationController
       render json: {'status'=>false}
     end
   end
+
   def get_box_information
     shipments = OutboundShipment.pending_box_info(params[:asin])
     render json: {'aaData' => shipments.presence || []}
@@ -676,6 +677,50 @@ class OutboundShipmentsController < ApplicationController
       send_data pdf, type: 'application/pdf', filename: "#{'sticker'}.pdf"
     end
 
+  end
+
+  def get_2d_label
+    @label_data = ""
+    @asin_info = []
+    shipment = OutboundShipment.find_by(id: params[:id])
+    box_quantity = params[:box_qty].to_i
+    @box_count = params[:how_many_boxes].to_i
+    how_many_in_boxes = params[:how_many_in_boxes].to_i
+    received_quantity = params[:received_quantity].to_i
+    if shipment.shipment_id.nil?
+      redirect_to outbound_shipments_path, flash: {notice: "Shipment ID not present! Please try again later!"}
+      return
+    end
+    already_boxed_quantity = shipment.boxed_quantity
+    # shipment.update(boxed_quantity: (received_quantity * @box_count) + already_boxed_quantity)
+    # inbound_shipment = InboundShipment.find_by(shipment_id: shipment.shipment_id)
+    # if inbound_shipment
+    #   @customer_name = inbound_shipment.try(:user).try(:full_name)
+    #   inbound_shipment.update(mix_label_count: inbound_shipment.mix_label_count + (@box_count * received_quantity))
+    # end
+    shipment_str = "AMZN,PO:#{shipment.shipment_id},"
+    @label_data += shipment_str
+    asin = shipment.pending_po.vendoritem.seller_sku.vendorasin.asin rescue nil
+    if asin.nil?
+      redirect_to outbound_shipments_path, flash: {notice: "ASIN information was not found. Please try again later!"}
+      return
+    end
+    @label_data += "ASIN:#{asin},QTY:#{how_many_in_boxes}"
+    @asin_info << {asin: asin, quantity: how_many_in_boxes}
+    @quantity = how_many_in_boxes
+    pdf = WickedPdf.new.pdf_from_string(
+      render_to_string(:template => 'outbound_shipments/2d_label_v1.html.erb', :layout => 'layouts/pdf.html.erb'),
+      page_size: 'Letter',
+      :page_height => 60,
+      :page_width => 60,
+      :margin => {
+        top: 1,
+          bottom:0,
+          left:0,
+          right:0
+        },
+    )
+    send_data pdf, type: 'application/pdf', filename: "#{'sticker'}.pdf"
   end
 
   private

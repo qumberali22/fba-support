@@ -64,6 +64,26 @@ $('#datatable_outbound_start_table tbody').on( 'click', '.add_shipment', functio
       $("#dlg_list_updatable_shipment").modal();
 } );
 
+$('#datatable_outbound_start_table tbody').on( 'click', '.get2DLabels', function () {
+    var data = po_list.row( $(this).parents('tr') ).data();
+    var item_type = data['datatype'];
+    if (item_type != "stage_item"){
+        alert("Cannot print labels.");
+        return;
+    }
+    var id = data['id'];
+    var box_qty = data['box_qty'];
+    var received_quantity = data['pending_po']['received_quantity']
+    var how_many_boxes = parseInt($("#txt_box_qty").val())
+    var how_many_in_boxes = parseInt($("#txt_case_qty").val())
+    if (isNaN(how_many_boxes) || isNaN(how_many_in_boxes)) {
+      alert("Please add How Many Boxes and How many in Box.");
+      return;
+    }
+    var url = "/outbound_shipments/get_2d_label?id=" + id + "&box_qty=" + box_qty + "&how_many_boxes=" + how_many_boxes + "&how_many_in_boxes=" + how_many_in_boxes + "&received_quantity=" + received_quantity
+    window.open(url, '_blank')
+} );
+
 function additemtoShipment(shipment_id){
 
   $.ajax({
@@ -240,7 +260,7 @@ function show_user_warehouse(){
                 $("#dlg_shipment_address").modal();
             }else{
                 alert("Customer information is not correct.");
-            }            
+            }
         },
         error: function(jqXHR){
             alert("Customer information is not correct.");
@@ -248,7 +268,7 @@ function show_user_warehouse(){
     });
 }
 $("#frm_warehouse_address").submit(function (e){
-    e.preventDefault();    
+    e.preventDefault();
     var formData = new FormData(this);
     $.ajax({
         url: 'users/update_warehouse',
@@ -263,7 +283,7 @@ $("#frm_warehouse_address").submit(function (e){
         },
         cache: false,
         contentType: false,
-        processData: false  
+        processData: false
     });
 });
 $("#btn_inbound_create").click(function(){
@@ -495,8 +515,8 @@ $('#datatable_outbound_start_table tbody').on('click', '.click_cell', function (
   // }else{
     item_id = data['pending_po']['vendoritem']['id'];
   // }
-  
-  
+
+
   $.ajax({
     url: '/vendoritems/getvendoritem?id='+item_id,
     method: 'get', // This also could be PUT or PATCH
