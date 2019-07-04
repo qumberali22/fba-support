@@ -88,7 +88,7 @@ class OutboundShipment < ApplicationRecord
         shipments.each do |shipment|
             outbound_shipment = OutboundShipment.find_by(shipment_id: shipment["shipment_id"])
             next if outbound_shipment.shipment_id.nil?
-            next if (data_array.select{|elem| elem[:asin] == shipment["vendoritem"]["asin"] }) != []
+            # next if (data_array.select{|elem| elem[:asin] == shipment["vendoritem"]["asin"] }) != []
             data_array << {shipment_id: shipment["shipment_id"].presence || "No Shipment Assosiated!",
                         asin: shipment["vendoritem"]["asin"],
                         boxable_quantity: outbound_shipment.boxable_quantity,
