@@ -67,8 +67,8 @@ export default class SellerSku extends React.Component {
           <TableHead>
             <TableRow>
               <TableCell>SKU</TableCell>
-              <TableCell align="right">price</TableCell>
-              <TableCell align="right">fnsku</TableCell>
+              <TableCell align="right">Price</TableCell>
+              <TableCell align="right">Fnsku</TableCell>
               <TableCell align="right">Total Quantity</TableCell>
               <TableCell align="right">Reserved Quantity</TableCell>
               <TableCell align="right">Amazon Selling</TableCell>
@@ -97,7 +97,7 @@ export default class SellerSku extends React.Component {
               <TableCell align="right">{inventory.lowest_fbm_offer}</TableCell>
             </TableRow>
           ))}
-          </TableBody>
+        </TableBody>
       </Table>
     </Paper>
     );
