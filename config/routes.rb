@@ -155,7 +155,7 @@ Rails.application.routes.draw do
 
   require 'sidekiq/web'
   require 'sidekiq-status/web'
-  
+
   authenticate :user do
     mount Sidekiq::Web => '/sidekiq'
   end
@@ -211,7 +211,9 @@ Rails.application.routes.draw do
       post :generate_shipment_hash
       get :get_box_information
       post :print_mix_2d_barcode
+      get :get_2d_label
     end
+    
     member do
       get :finalize_shipment
     end

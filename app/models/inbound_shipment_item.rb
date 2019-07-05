@@ -82,7 +82,7 @@ class InboundShipmentItem < ApplicationRecord
 
 
   def item_name
-    SellerSku.find_by(sku: seller_sku).item_name.presence || "N/A"
+    SellerSku.find_by(sku: seller_sku).try(:item_name).presence || "N/A"
   end
 
   private
