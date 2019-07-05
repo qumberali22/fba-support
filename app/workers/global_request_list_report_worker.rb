@@ -1,6 +1,8 @@
 require 'peddler'
 class GlobalRequestListReportWorker
   include Sidekiq::Worker
+  include Sidekiq::Status::Worker
+  
   sidekiq_options :retry => false, :backtrace => true, :queue => :default
   def perform()
     mws_developer_id = ENV["AWS_ACCESS_KEY_ID"]

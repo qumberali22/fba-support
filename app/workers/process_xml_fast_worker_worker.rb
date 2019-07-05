@@ -1,7 +1,9 @@
 class ProcessXmlFastWorkerWorker
   include Sidekiq::Worker
-  sidekiq_options :retry => false, :backtrace => true, :queue => :default
+  include Sidekiq::Status::Worker
   
+  sidekiq_options :retry => false, :backtrace => true, :queue => :default
+
   def perform(xml_str)
     puts "Processing xml data in ProcessXmlWorker"
 
@@ -13,15 +15,15 @@ class ProcessXmlFastWorkerWorker
         vendor_id = items.to_i
       end
 
-      # Much faster way to find the VendorId 
-      # output = `"grep #{xml_str} " | awk -F">" '{print $2}' | awk -F"<" '{print $1}'` 
+      # Much faster way to find the VendorId
+      # output = `"grep #{xml_str} " | awk -F">" '{print $2}' | awk -F"<" '{print $1}'`
       # output = system "grep #{xml_str} 'VendorId' | awk -F\">\" '{print $2}' | awk -F\"<\" '{print $1}'"
       # output = output.to_i
       # vendor_id = output.to_id
       # asd = asd + vendor_id.to_s
 
       puts "Found vendor id #{vendor_id} from xml file"
-    
+
 
       if vendor_id > 0
 
@@ -36,7 +38,7 @@ class ProcessXmlFastWorkerWorker
           vendor_values = []
           i = 0
           parser.for_tag("OutputRowInProcess").each do |item|
-            
+
             i += 1
             asintext = item['ASIN'].to_s
             if asintext.empty?
@@ -140,7 +142,7 @@ class ProcessXmlFastWorkerWorker
               vendor.save
             end
           end
-        else 
+        else
           puts "Vendor not found in database"
         end
       end

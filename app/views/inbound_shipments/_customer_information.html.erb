@@ -31,14 +31,16 @@
       </thead>
       <tbody>
         <% @inbound_shipment.inbound_shipment_items.each_with_index do |item, index| %>
-          <tr>
-            <th class="text-center" scope="row"><%= index + 1 %></th>
-            <td class="text-center"><%= item.item_name %></td>
-            <td class="text-center"><%= item.seller_sku %></td>
-            <td class="text-center"><%= item.quantity_shipped %></td>
-            <td class="text-center"><%= item.quantity_received %></td>
-            <td class="text-center"><%= item.quantity_in_case %></td>
-          </tr>
+          <% if item %>
+            <tr>
+              <th class="text-center" scope="row"><%= index + 1 %></th>
+              <td class="text-center"><%= item.item_name %></td>
+              <td class="text-center"><%= item.seller_sku %></td>
+              <td class="text-center"><%= item.quantity_shipped %></td>
+              <td class="text-center"><%= item.quantity_received %></td>
+              <td class="text-center"><%= item.quantity_in_case %></td>
+            </tr>
+          <% end %>
         <% end %>
       </tbody>
     </table>

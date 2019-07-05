@@ -41,7 +41,6 @@ class PoController < ApplicationController
 			redirect_to :back
 			return
 		end
-
     extension = File.extname(file_name)
 		vendoritem_ids = []
 		sku_data = {}
@@ -53,6 +52,7 @@ class PoController < ApplicationController
 					begin
 						start_index = 0
 						CSV.new(open(ENV['S3_BUCKET_URL']+restored_filename)).each do |row|
+							
 							if start_index == 0
 								start_index = start_index + 1
 								next
@@ -60,7 +60,7 @@ class PoController < ApplicationController
 							if get_col_data_row(row,id_col).blank? || get_col_data_row(row,buy_qty_col).blank?
 								next
 							end
-							vendoritem_id = get_vendoritem(get_col_data_row(row,id_col), id_type, get_col_data_row(row,cost_col,true), get_col_data_row(row,vendor_sku_col), get_col_data_row(row,vendor_product_title_col), vendor_id,get_col_data_row(row,packcount_col), get_col_data_row(row,seller_sku_col), get_col_data_row(row,min_price_col, true), get_col_data_row(row, max_price_col, true))
+							vendoritem_id = get_vendoritem(get_col_data_row(row,id_col), id_type, get_col_data_row(row,cost_col,{:cost_col => true}), get_col_data_row(row,vendor_sku_col), get_col_data_row(row,vendor_product_title_col), vendor_id,get_col_data_row(row,packcount_col), get_col_data_row(row,seller_sku_col), get_col_data_row(row,min_price_col, {:cost_col => true}), get_col_data_row(row, max_price_col, {:cost_col => true}))
 							unless vendoritem_id.nil?
 								sku_data[vendoritem_id] = get_col_data_row(row,seller_sku_col)
 								buy_qty_data[vendoritem_id] = get_col_data_row(row,buy_qty_col)
@@ -88,14 +88,18 @@ class PoController < ApplicationController
             end
           end
 
-				when ".xls" then
-					begin
+				when ".xls", ".xlsx" then
+					if extension == ".xls"
 						data = Roo::Excel.new(temp_path)
+					else
+						data = Roo::Excelx.new(temp_path)
+					end
+					begin
 						data.each_row_streaming(offset: 1) do |row|
 							if get_excel_col_data_row(row,id_col).blank? || get_excel_col_data_row(row,buy_qty_col).blank?
 								next
 							end
-							vendoritem_id = get_vendoritem(get_excel_col_data_row(row,id_col), id_type, get_excel_col_data_row(row,cost_col,true), get_excel_col_data_row(row,vendor_sku_col), get_excel_col_data_row(row,vendor_product_title_col), vendor_id,get_excel_col_data_row(row,packcount_col), get_excel_col_data_row(row,seller_sku_col), get_excel_col_data_row(row,min_price_col, true), get_excel_col_data_row(row, max_price_col, true))
+							vendoritem_id = get_vendoritem(get_excel_col_data_row(row,id_col), id_type, get_excel_col_data_row(row,cost_col,{:cost_col => true}), get_excel_col_data_row(row,vendor_sku_col), get_excel_col_data_row(row,vendor_product_title_col, {:no_specific_char => false}), vendor_id,get_excel_col_data_row(row,packcount_col), get_excel_col_data_row(row,seller_sku_col), get_excel_col_data_row(row,min_price_col, {:cost_col => true}), get_excel_col_data_row(row, max_price_col, {:cost_col => true}))
 							unless vendoritem_id.nil?
 								vendoritem_ids << vendoritem_id
 								sku_data[vendoritem_id] = get_excel_col_data_row(row,seller_sku_col)
@@ -105,24 +109,6 @@ class PoController < ApplicationController
 						result = send_vendoritem_to_po(vendoritem_ids, sku_data,buy_qty_data)
 					rescue Exception => e
 						result = {'result'=>false, 'msg'=>e.message.force_encoding("ISO-8859-1").encode("UTF-8")}
-					end
-				when ".xlsx" then
-					begin
-						data = Roo::Excelx.new(temp_path)
-						data.each_row_streaming(offset: 1) do |row|
-							if get_excel_col_data_row(row,id_col).blank? || get_excel_col_data_row(row,buy_qty_col).blank?
-								next
-							end
-							vendoritem_id = get_vendoritem( get_excel_col_data_row(row,id_col), id_type, get_excel_col_data_row(row,cost_col,true), get_excel_col_data_row(row,vendor_sku_col), get_excel_col_data_row(row,vendor_product_title_col), vendor_id,get_excel_col_data_row(row,packcount_col), get_excel_col_data_row(row,seller_sku_col), get_excel_col_data_row(row,min_price_col, true), get_excel_col_data_row(row, max_price_col, true))
-							unless vendoritem_id.nil?
-								vendoritem_ids << vendoritem_id
-								sku_data[vendoritem_id] = get_excel_col_data_row(row,seller_sku_col)
-								buy_qty_data[vendoritem_id] = get_excel_col_data_row(row,buy_qty_col)
-							end
-						end
-						result = send_vendoritem_to_po(vendoritem_ids, sku_data,buy_qty_data)
-					rescue => e
-						result = {'result'=>false, 'msg'=> e.message.force_encoding("ISO-8859-1").encode("UTF-8")}
 					end
         else result = {'result'=>false, 'msg'=>'Invalid file format.'}
       end
@@ -432,32 +418,49 @@ class PoController < ApplicationController
 	end
 
 	private
-
-	def get_col_data_row(row, col_index, cost_col=false)
+	#option cost_col=false, no_specific_char=false
+	def get_col_data_row(row, col_index, option={})
+		cost_col = option[:cost_col].nil? ? false : option[:cost_col]
+		no_specific_char = option[:no_specific_char].nil? ? true : option[:no_specific_char]
 		value = nil
 		begin
 			unless col_index.nil? || col_index == -1
 				value =  row[col_index].force_encoding("ISO-8859-1").encode("UTF-8")
 			end
 
-			unless value.nil? || cost_col == false
-				value = value.to_s.gsub(/[$,]/,'').to_f
+			unless value.nil?
+				if cost_col
+					value = value.to_s.gsub(/[$,]/,'').to_f
+				elsif no_specific_char
+					value = value.gsub(/[^0-9a-z-]/i, '')
+				else
+					value = value.strip
+				end
 			end
+			
 		rescue Exception => exception
 
 		end
 		value
 	end
 
-	def get_excel_col_data_row(row, col_index, cost_col=false)
+	def get_excel_col_data_row(row, col_index, option={})
+		cost_col = option[:cost_col].nil? ? false : option[:cost_col]
+		no_specific_char = option[:no_specific_char].nil? ? true : option[:no_specific_char]
 		value = nil
 		begin
 			unless col_index.nil? || col_index == -1
 				value =  row[col_index].cell_value.force_encoding("ISO-8859-1").encode("UTF-8")
 			end
 
-			unless value.nil? || cost_col == false
-				value = value.to_s.gsub(/[$,]/,'').to_f
+			unless value.nil?
+				if cost_col
+					value = value.to_s.gsub(/[$,]/,'').to_f
+				elsif no_specific_char
+					value = value.gsub(/[^0-9a-z-]/i, '')
+				else
+					value = value.strip
+				end
 			end
 		rescue Exception => exception
 		end

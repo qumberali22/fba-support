@@ -64,6 +64,7 @@ gem 'aws-sdk'
 
 # Gem for background workers
 gem 'sidekiq'
+gem 'sidekiq-status'
 
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem

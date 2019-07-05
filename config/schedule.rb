@@ -24,16 +24,20 @@ when 'production'
     runner "User.send_notification", :environment => :production
   end
 
-  every 4.hours do
+  every 6.hours do
     runner "GlobalRequestReportWorker.perform_async()", :environment => :production
   end
 
-  every 3.hours do
+  every 4.hours do
     runner "GlobalRequestListReportWorker.perform_async()", :environment => :production
   end
 
   every 1.day, at: '7:00 am' do
     runner "GlobalReadReportWorker.perform_async()", :environment => :production
+  end
+
+  every 1.day, at: '9:00 am' do
+    runner "PullStrandedInventoryWorker.perform_async()", :environment => :production
   end
 
   every 4.hours do

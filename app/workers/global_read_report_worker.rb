@@ -1,6 +1,8 @@
 require 'peddler'
 class GlobalReadReportWorker
   include Sidekiq::Worker
+  include Sidekiq::Status::Worker
+  
   sidekiq_options :retry => false, :backtrace => true, :queue => :default
   def perform(user_id = nil)
     mws_developer_id = ENV["AWS_ACCESS_KEY_ID"]
@@ -15,7 +17,7 @@ class GlobalReadReportWorker
       if report.nil?
         next
       end
-      
+
       begin
         puts "Repport ID: #{report.id}"
         client = MWS.reports(marketplace: user.mws_market_place_id,
@@ -29,7 +31,7 @@ class GlobalReadReportWorker
         #   aws_access_key_id: user.mws_access_key_id,
         #   auth_token: user.mws_access_token,
         #   aws_secret_access_key: user.mws_access_acces_key)
-        
+
         response = client.get_report(report.report_id).parse
         if report.report_type == '_GET_MERCHANT_LISTINGS_DATA_'
           sku_ids = []
@@ -112,20 +114,23 @@ class GlobalReadReportWorker
 
             # merchant_shipping_group=line[27]
 
+            new_sku.sku_status = "OK"
             new_sku.save
             sku_ids << new_sku.id
             if newly_created
               puts "#{new_sku.sku} newly added"
               new_asin_ids << asin.id
               # Vendoritem.where(vendor_id: vendor_ids).where(:asin => asin1).update_all(:seller_sku_id => new_sku.id)
-
             end
           end
           report.report_read_status = "read"
           report.save
-          Vendoritem.where(vendor_id: vendor_ids).where.not(seller_sku_id: sku_ids).update_all(:seller_sku_id => nil)
-          user.seller_skus.where.not(id: sku_ids).delete_all
-          Vendoritem.where(vendor_id: vendor_ids).where(vendorasin_id: new_asin_ids).joins("INNER JOIN seller_skus on vendoritems.vendorasin_id = seller_skus.vendorasin_id").update_all("vendoritems.seller_sku_id = seller_skus.id")
+          # Not remove the archived sku for stranded item
+          # Vendoritem.where(vendor_id: vendor_ids).where.not(seller_sku_id: sku_ids).update_all(:seller_sku_id => nil)
+          # user.seller_skus.where.not(id: sku_ids).delete_all
+          # Vendoritem.where(vendor_id: vendor_ids).where(vendorasin_id: new_asin_ids).joins("INNER JOIN seller_skus on vendoritems.vendorasin_id = seller_skus.vendorasin_id").update_all("vendoritems.seller_sku_id = seller_skus.id")
+
+          Vendoritem.where(vendor_id: vendor_ids).joins("INNER JOIN seller_skus on vendoritems.vendorasin_id = seller_skus.vendorasin_id").where("seller_skus.user_id = #{user.id}").update_all("vendoritems.seller_sku_id = seller_skus.id")
       end
 
       rescue Exception => error
