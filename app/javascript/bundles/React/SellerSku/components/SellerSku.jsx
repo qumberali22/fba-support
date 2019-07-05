@@ -41,62 +41,62 @@ export default class SellerSku extends React.Component {
               <TableCell>Title</TableCell>
               <TableCell>SKU</TableCell>
               <TableCell>ASIN</TableCell>
-              <TableCell align="right">Price</TableCell>
-              <TableCell align="right">Fnsku</TableCell>
-              <TableCell align="right">Item Quantity</TableCell>
-              <TableCell align="right">Reserved Quantity</TableCell>
-              <TableCell align="right">Amazon Selling</TableCell>
-              <TableCell align="right">BBS</TableCell>
-              <TableCell align="right">Inbound Quantity</TableCell>
-              <TableCell align="right">Unsellable Qauntity</TableCell>
-              <TableCell align="right">Buy Box Price</TableCell>
-              <TableCell align="right">Sales Rank</TableCell>
-              <TableCell align="right">Cost</TableCell>
-              <TableCell align="right">Sales Velocity</TableCell>
-              <TableCell align="right">Total FBA Fee</TableCell>
-              <TableCell align="right">Lowest FBA Offer</TableCell>
-              <TableCell align="right">Lowest FBM Offer</TableCell>
-              <TableCell align="right">LAST 1 DAY SALES</TableCell>
-              <TableCell align="right">LAST 7 DAY SALES</TableCell>
-              <TableCell align="right">LAST 30 DAY SALES</TableCell>
-              <TableCell align="right">LAST 60 DAY SALES</TableCell>
-              <TableCell align="right">LAST 90 DAY SALES</TableCell>
-              <TableCell align="right">LAST 360 DAY SALES</TableCell>
-              <TableCell align="right">Available Stock</TableCell>
-              <TableCell align="right">SDR</TableCell>
+              <TableCell>Price</TableCell>
+              <TableCell>Fnsku</TableCell>
+              <TableCell>Item Quantity</TableCell>
+              <TableCell>Reserved Quantity</TableCell>
+              <TableCell>Amazon Selling</TableCell>
+              <TableCell>BBS</TableCell>
+              <TableCell>Inbound Quantity</TableCell>
+              <TableCell>Unsellable Qauntity</TableCell>
+              <TableCell>Buy Box Price</TableCell>
+              <TableCell>Sales Rank</TableCell>
+              <TableCell>Cost</TableCell>
+              <TableCell>Sales Velocity</TableCell>
+              <TableCell>Total FBA Fee</TableCell>
+              <TableCell>Lowest FBA Offer</TableCell>
+              <TableCell>Lowest FBM Offer</TableCell>
+              <TableCell>LAST 1 DAY SALES</TableCell>
+              <TableCell>LAST 7 DAY SALES</TableCell>
+              <TableCell>LAST 30 DAY SALES</TableCell>
+              <TableCell>LAST 60 DAY SALES</TableCell>
+              <TableCell>LAST 90 DAY SALES</TableCell>
+              <TableCell>LAST 360 DAY SALES</TableCell>
+              <TableCell>Available Stock</TableCell>
+              <TableCell>SDR</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
           { this.state.inventories.map((inventory, index) => (
             <TableRow key={index}>
-              <TableCell align="right">{inventory.id}</TableCell>
-              <TableCell align="right"><img src ={inventory.small_image}/></TableCell>
-              <TableCell align="right">{inventory.item_name}</TableCell>
-              <TableCell align="right">{inventory.sku}</TableCell>
-              <TableCell align="right">{inventory.asin}</TableCell>
-              <TableCell align="right">{inventory.price}</TableCell>
-              <TableCell align="right">{inventory.fnsku}</TableCell>
-              <TableCell align="right">{inventory.item_quantity}</TableCell>
-              <TableCell align="right">{inventory.reserved_quantity}</TableCell>
-              <TableCell align="right">{String(inventory.amazon_selling)}</TableCell>
-              <TableCell align="right">{inventory.bbs}</TableCell>
-              <TableCell align="right">{inventory.inbound_quantity}</TableCell>
-              <TableCell align="right">{inventory.unsellable_quantity}</TableCell>
-              <TableCell align="right">{inventory.buy_box_price}</TableCell>
-              <TableCell align="right">{inventory.sales_rank}</TableCell>
-              <TableCell align="right">{inventory.cost}</TableCell>
-              <TableCell align="right">{inventory.sales_velocity_for}</TableCell>
-              <TableCell align="right">{inventory.total_fba_fee}</TableCell>
-              <TableCell align="right">{inventory.lowest_fba_offer}</TableCell>
-              <TableCell align="right">{inventory.lowest_fbm_offer}</TableCell>
-              <TableCell align="right">{inventory.last1daysales}</TableCell>
-              <TableCell align="right">{inventory.last7daysales}</TableCell>
-              <TableCell align="right">{inventory.last30daysales}</TableCell>
-              <TableCell align="right">{inventory.last60daysales}</TableCell>
-              <TableCell align="right">{inventory.last90daysales}</TableCell>
-              <TableCell align="right">{inventory.last360daysales}</TableCell>
-              <TableCell align="right">AVAILABLE STOCK HERE</TableCell>
-              <TableCell align="right">SDR HERE</TableCell>
+              <TableCell>{inventory.id}</TableCell>
+              <TableCell><img src ={inventory.small_image}/></TableCell>
+              <TableCell>{inventory.item_name}</TableCell>
+              <TableCell>{inventory.sku}</TableCell>
+              <TableCell>{inventory.asin}</TableCell>
+              <TableCell>{inventory.price}</TableCell>
+              <TableCell>{inventory.fnsku}</TableCell>
+              <TableCell>{inventory.item_quantity}</TableCell>
+              <TableCell>{inventory.reserved_quantity}</TableCell>
+              <TableCell>{String(inventory.amazon_selling)}</TableCell>
+              <TableCell>{inventory.bbs}</TableCell>
+              <TableCell>{inventory.inbound_quantity}</TableCell>
+              <TableCell>{inventory.unsellable_quantity}</TableCell>
+              <TableCell>{inventory.buy_box_price}</TableCell>
+              <TableCell>{inventory.sales_rank}</TableCell>
+              <TableCell>{inventory.cost}</TableCell>
+              <TableCell>{inventory.sales_velocity_for}</TableCell>
+              <TableCell>{inventory.total_fba_fee}</TableCell>
+              <TableCell>{inventory.lowest_fba_offer}</TableCell>
+              <TableCell>{inventory.lowest_fbm_offer}</TableCell>
+              <TableCell>{inventory.last1daysales}</TableCell>
+              <TableCell>{inventory.last7daysales}</TableCell>
+              <TableCell>{inventory.last30daysales}</TableCell>
+              <TableCell>{inventory.last60daysales}</TableCell>
+              <TableCell>{inventory.last90daysales}</TableCell>
+              <TableCell>{inventory.last360daysales}</TableCell>
+              <TableCell>AVAILABLE STOCK HERE</TableCell>
+              <TableCell>SDR HERE</TableCell>
             </TableRow>
           ))}
         </TableBody>
