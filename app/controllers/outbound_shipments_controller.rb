@@ -685,7 +685,7 @@ class OutboundShipmentsController < ApplicationController
     shipment = OutboundShipment.find_by(id: params[:id])
     box_quantity = params[:box_qty].to_i
     @box_count = params[:how_many_boxes].to_i
-    expiry_date ||= Date.strptime(params[:expiration_date], '%m/%d/%Y') if params[:expiration_date]
+    expiry_date ||= Date.strptime(params[:expiration_date], '%m/%d/%Y') if params[:expiration_date].present?
     how_many_in_boxes = params[:how_many_in_boxes].to_i
     received_quantity = params[:received_quantity].to_i
     if shipment.shipment_id.nil?
@@ -697,7 +697,7 @@ class OutboundShipmentsController < ApplicationController
     inbound_shipment = InboundShipment.find_by(shipment_id: shipment.shipment_id)
     if inbound_shipment
       @customer_name = inbound_shipment.try(:user).try(:full_name)
-      inbound_shipment.update(mix_label_count: inbound_shipment.mix_label_count + (@box_count * how_many_in_boxes))
+      inbound_shipment.update(mix_label_count: inbound_shipment.mix_label_count + @box_count)
     end
     shipment_str = "AMZN,PO:#{shipment.shipment_id},"
     @label_data += shipment_str
