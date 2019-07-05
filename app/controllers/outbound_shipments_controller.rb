@@ -685,6 +685,7 @@ class OutboundShipmentsController < ApplicationController
     shipment = OutboundShipment.find_by(id: params[:id])
     box_quantity = params[:box_qty].to_i
     @box_count = params[:how_many_boxes].to_i
+    expiry_date ||= Date.strptime(params[:expiration_date], '%m/%d/%Y') if params[:expiration_date]
     how_many_in_boxes = params[:how_many_in_boxes].to_i
     received_quantity = params[:received_quantity].to_i
     if shipment.shipment_id.nil?
@@ -692,12 +693,12 @@ class OutboundShipmentsController < ApplicationController
       return
     end
     already_boxed_quantity = shipment.boxed_quantity
-    # shipment.update(boxed_quantity: (received_quantity * @box_count) + already_boxed_quantity)
-    # inbound_shipment = InboundShipment.find_by(shipment_id: shipment.shipment_id)
-    # if inbound_shipment
-    #   @customer_name = inbound_shipment.try(:user).try(:full_name)
-    #   inbound_shipment.update(mix_label_count: inbound_shipment.mix_label_count + (@box_count * received_quantity))
-    # end
+    shipment.update(boxed_quantity: (how_many_in_boxes * @box_count) + already_boxed_quantity)
+    inbound_shipment = InboundShipment.find_by(shipment_id: shipment.shipment_id)
+    if inbound_shipment
+      @customer_name = inbound_shipment.try(:user).try(:full_name)
+      inbound_shipment.update(mix_label_count: inbound_shipment.mix_label_count + (@box_count * how_many_in_boxes))
+    end
     shipment_str = "AMZN,PO:#{shipment.shipment_id},"
     @label_data += shipment_str
     asin = shipment.pending_po.vendoritem.seller_sku.vendorasin.asin rescue nil
@@ -706,6 +707,7 @@ class OutboundShipmentsController < ApplicationController
       return
     end
     @label_data += "ASIN:#{asin},QTY:#{how_many_in_boxes}"
+    @label_data += ",EXP:#{expiry_date.strftime('%Y%m%d')}" if expiry_date.present?
     @asin_info << {asin: asin, quantity: how_many_in_boxes}
     @quantity = how_many_in_boxes
     pdf = WickedPdf.new.pdf_from_string(
