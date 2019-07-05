@@ -117,15 +117,33 @@ class SellerSku < ApplicationRecord
         hash["buy_box_price"] = vendorasin.try(:buyboxprice)
         hash["lowest_fba_offer"] = vendorasin.try(:lowestfbaoffer)
         hash["lowest_fbm_offer"] = vendorasin.try(:lowestfbmoffer)
+        hash["cost"] = sku_cost
+        hash["price"] = price
+        hash["sales_rank"] = vendorasin.try(:salesrank)
+        hash["total_fba_fee"] = vendorasin.try(:totalfbafee)
+        hash["margin"] = vendorasin.try(:totalfbafee)
+        hash["small_image"] = vendorasin.try(:small_image)
       end
     end
 
     def current_min_price
-      vendoritems.joins(:vendor).where(vendors: {user_id: self.user_id}).first.min_price rescue "0.0"
+      related_vendor_items.first.min_price rescue "0.0"
     end
 
     def current_max_price
-      vendoritems.joins(:vendor).where(vendors: {user_id: self.user_id}).first.max_price rescue "0.0"
+      related_vendor_items.first.max_price rescue "0.0"
+    end
+
+    def sku_cost
+      related_vendor_items.first.cost rescue "0.0"
+    end
+
+    def margin
+      related_vendor_items.first.margin rescue "0.0"
+    end
+
+    def related_vendor_items
+      vendoritems.joins(:vendor).where(vendors: {user_id: self.user_id})
     end
 
     def already_ordered_amount

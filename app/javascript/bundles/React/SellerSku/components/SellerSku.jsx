@@ -10,12 +10,12 @@ import Paper from '@material-ui/core/Paper';
 
 const useStyles = makeStyles(theme => ({
   root: {
-    width: '100%',
-    marginTop: theme.spacing(3),
-    overflowX: 'auto',
+    // width: '100%',
+    // marginTop: theme.spacing(3),
+    // overflowX: 'auto',
   },
   table: {
-    minWidth: 650,
+    // minWidth: 650,
   },
 }));
 
@@ -24,77 +24,79 @@ export default class SellerSku extends React.Component {
     // inventories: PropTypes.string.isRequired,
   };
 
-  /**
-   * @param props - Comes from your rails view.
-   */
   constructor(props) {
     super(props);
-    // How to set initial state in ES6 class syntax
-    // https://reactjs.org/docs/state-and-lifecycle.html#adding-local-state-to-a-class
     console.log(this.props.inventories)
     this.state = { inventories: this.props.inventories };
   }
 
-  // updateName = (name) => {
-  //   console.log(name)
-  //   this.setState({ name });
-  // };
-
   render() {
     return (
-
-      // <div>
-      //   Hello, { this.state.inventories.map((inventory, index) =>
-      //     (<div key={index}>
-      //       <strong>sku</strong>: {inventory.sku} ------------
-      //       <strong>price</strong>: {inventory.price} ------------
-      //       <strong>fnsku</strong>: {inventory.fnsku} ------------
-      //       <strong>Amazon Selling</strong>: {inventory.amazon_selling} ------------
-      //       <strong>bbs</strong>: {inventory.bbs} ------------
-      //       <strong>Inbound</strong>: {inventory.inbound_quantity} ------------
-      //       <strong>Reserved Quantity</strong>: {inventory.reserved_quantity} ------------
-      //       <strong>Total Quantity</strong>: {inventory.total_quantity} ------------
-      //       <strong>Unsellable Qauntity</strong>: {inventory.unsellable_quantity} ------------
-      //       <strong>Buy Box Price</strong>: {inventory.buy_box_price} ------------
-      //       <strong>Lowest FBA Offer </strong>: {inventory.lowest_fba_offer} ------------
-      //       <strong>Lowest FBM Offer </strong>: {inventory.lowest_fbm_offer} ------------
-      //       </div>))
-      //     }
-      //   <hr />
-      // </div>
       <Paper>
         <Table>
           <TableHead>
             <TableRow>
+              <TableCell>ID</TableCell>
+              <TableCell>Image</TableCell>
+              <TableCell>Title</TableCell>
               <TableCell>SKU</TableCell>
+              <TableCell>ASIN</TableCell>
               <TableCell align="right">Price</TableCell>
               <TableCell align="right">Fnsku</TableCell>
-              <TableCell align="right">Total Quantity</TableCell>
+              <TableCell align="right">Item Quantity</TableCell>
               <TableCell align="right">Reserved Quantity</TableCell>
               <TableCell align="right">Amazon Selling</TableCell>
               <TableCell align="right">BBS</TableCell>
               <TableCell align="right">Inbound Quantity</TableCell>
               <TableCell align="right">Unsellable Qauntity</TableCell>
               <TableCell align="right">Buy Box Price</TableCell>
+              <TableCell align="right">Sales Rank</TableCell>
+              <TableCell align="right">Cost</TableCell>
+              <TableCell align="right">Sales Velocity</TableCell>
+              <TableCell align="right">Total FBA Fee</TableCell>
               <TableCell align="right">Lowest FBA Offer</TableCell>
               <TableCell align="right">Lowest FBM Offer</TableCell>
+              <TableCell align="right">LAST 1 DAY SALES</TableCell>
+              <TableCell align="right">LAST 7 DAY SALES</TableCell>
+              <TableCell align="right">LAST 30 DAY SALES</TableCell>
+              <TableCell align="right">LAST 60 DAY SALES</TableCell>
+              <TableCell align="right">LAST 90 DAY SALES</TableCell>
+              <TableCell align="right">LAST 360 DAY SALES</TableCell>
+              <TableCell align="right">Available Stock</TableCell>
+              <TableCell align="right">SDR</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
           { this.state.inventories.map((inventory, index) => (
-            <TableRow key={inventory.sku}>
+            <TableRow key={index}>
+              <TableCell align="right">{inventory.id}</TableCell>
+              <TableCell align="right"><img src ={inventory.small_image}/></TableCell>
+              <TableCell align="right">{inventory.item_name}</TableCell>
               <TableCell align="right">{inventory.sku}</TableCell>
+              <TableCell align="right">{inventory.asin}</TableCell>
               <TableCell align="right">{inventory.price}</TableCell>
               <TableCell align="right">{inventory.fnsku}</TableCell>
-              <TableCell align="right">{inventory.total_quantity}</TableCell>
+              <TableCell align="right">{inventory.item_quantity}</TableCell>
               <TableCell align="right">{inventory.reserved_quantity}</TableCell>
-              <TableCell align="right">{inventory.amazon_selling}</TableCell>
+              <TableCell align="right">{String(inventory.amazon_selling)}</TableCell>
               <TableCell align="right">{inventory.bbs}</TableCell>
               <TableCell align="right">{inventory.inbound_quantity}</TableCell>
               <TableCell align="right">{inventory.unsellable_quantity}</TableCell>
               <TableCell align="right">{inventory.buy_box_price}</TableCell>
+              <TableCell align="right">{inventory.sales_rank}</TableCell>
+              <TableCell align="right">{inventory.cost}</TableCell>
+              <TableCell align="right">{inventory.sales_velocity_for}</TableCell>
+              <TableCell align="right">{inventory.total_fba_fee}</TableCell>
               <TableCell align="right">{inventory.lowest_fba_offer}</TableCell>
               <TableCell align="right">{inventory.lowest_fbm_offer}</TableCell>
+              <TableCell align="right">{inventory.last1daysales}</TableCell>
+              <TableCell align="right">{inventory.last7daysales}</TableCell>
+              <TableCell align="right">{inventory.last30daysales}</TableCell>
+              <TableCell align="right">{inventory.last60daysales}</TableCell>
+              <TableCell align="right">{inventory.last90daysales}</TableCell>
+              <TableCell align="right">{inventory.last360daysales}</TableCell>
+              <TableCell align="right">AVAILABLE STOCK HERE</TableCell>
+              <TableCell align="right">SDR HERE</TableCell>
             </TableRow>
           ))}
         </TableBody>
