@@ -27,7 +27,7 @@ export default class SellerSku extends React.Component {
   constructor(props) {
     super(props);
     console.log(this.props.inventories)
-    this.state = { inventories: this.props.inventories };
+    this.state = { inventories: this.props.inventories.inventories, meme: this.props.inventories.meme };
   }
 
   render() {
@@ -54,6 +54,11 @@ export default class SellerSku extends React.Component {
               <TableCell>Cost</TableCell>
               <TableCell>Sales Velocity</TableCell>
               <TableCell>Total FBA Fee</TableCell>
+              <TableCell>Profit</TableCell>
+              <TableCell>Min Price</TableCell>
+              <TableCell>Max Price</TableCell>
+              <TableCell>Stock Available in last 30 days(days)</TableCell>
+              <TableCell>Re-Order Units</TableCell>
               <TableCell>Lowest FBA Offer</TableCell>
               <TableCell>Lowest FBM Offer</TableCell>
               <TableCell>LAST 1 DAY SALES</TableCell>
@@ -62,6 +67,15 @@ export default class SellerSku extends React.Component {
               <TableCell>LAST 60 DAY SALES</TableCell>
               <TableCell>LAST 90 DAY SALES</TableCell>
               <TableCell>LAST 360 DAY SALES</TableCell>
+              <TableCell>ESTIMATED PROFIT FOR 7 DAYS</TableCell>
+              <TableCell>ESTIMATED PROFIT FOR 10 DAYS</TableCell>
+              <TableCell>ESTIMATED PROFIT FOR 360 DAYS</TableCell>
+              <TableCell>ESTIMATED FULFILLMENT FEE</TableCell>
+              <TableCell>ESTIMATED ORDER HANDLING FEE</TableCell>
+              <TableCell>ESTIMATED WEIGHT HANDLING</TableCell>
+              <TableCell>ESTIMATED PICK PACK FEE</TableCell>
+              <TableCell>ESTIMATED REFERRAL FEE</TableCell>
+              <TableCell>BREAK EVEN</TableCell>
               <TableCell>Available Stock</TableCell>
               <TableCell>SDR</TableCell>
             </TableRow>
@@ -87,6 +101,11 @@ export default class SellerSku extends React.Component {
               <TableCell>{inventory.cost}</TableCell>
               <TableCell>{inventory.sales_velocity_for}</TableCell>
               <TableCell>{inventory.total_fba_fee}</TableCell>
+              <TableCell>{inventory.profit}</TableCell>
+              <TableCell>{inventory.min_price}</TableCell>
+              <TableCell>{inventory.max_price}</TableCell>
+              <TableCell>{inventory.days_of_sale}</TableCell>
+              <TableCell>{inventory.reorder_quantity}</TableCell>
               <TableCell>{inventory.lowest_fba_offer}</TableCell>
               <TableCell>{inventory.lowest_fbm_offer}</TableCell>
               <TableCell>{inventory.last1daysales}</TableCell>
@@ -95,6 +114,15 @@ export default class SellerSku extends React.Component {
               <TableCell>{inventory.last60daysales}</TableCell>
               <TableCell>{inventory.last90daysales}</TableCell>
               <TableCell>{inventory.last360daysales}</TableCell>
+              <TableCell>{inventory.estimated_profit_for_7_days}</TableCell>
+              <TableCell>{inventory.estimated_profit_for_10_days}</TableCell>
+              <TableCell>{inventory.estimated_profit_for_30_days}</TableCell>
+              <TableCell>{inventory.expected_fullfillment_fee}</TableCell>
+              <TableCell>{inventory.expected_order_handling_fee}</TableCell>
+              <TableCell>{inventory.expected_weight_handling_fee}</TableCell>
+              <TableCell>{inventory.expected_pick_pack_fee}</TableCell>
+              <TableCell>{inventory.expected_referral_fee}</TableCell>
+              <TableCell>{inventory.break_even}</TableCell>
               <TableCell>AVAILABLE STOCK HERE</TableCell>
               <TableCell>SDR HERE</TableCell>
             </TableRow>

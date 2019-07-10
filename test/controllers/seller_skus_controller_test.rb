@@ -2,51 +2,56 @@
 #
 # Table name: seller_skus
 #
-#  id                      :integer          not null, primary key
-#  sku                     :string(255)
-#  price                   :decimal(64, 2)
-#  fnsku                   :string(255)
-#  inbound_destination     :string(255)
-#  prepinstruction         :string(255)
-#  age                     :string(255)
-#  age_0_90                :integer          default(0)
-#  age_91_180              :integer          default(0)
-#  age_181_270             :integer          default(0)
-#  age_271_360             :integer          default(0)
-#  age_365_plus            :integer          default(0)
-#  snl                     :boolean          default(FALSE)
-#  last1daysales           :integer          default(0)
-#  last7daysales           :integer          default(0)
-#  last30daysales          :integer          default(0)
-#  last60daysales          :integer          default(0)
-#  last90daysales          :integer          default(0)
-#  last360daysales         :integer          default(0)
-#  item_quantity           :integer          default(0)
-#  inbound_quantity        :integer          default(0)
-#  reserved_quantity       :integer          default(0)
-#  reserved_fc_processing  :integer          default(0)
-#  reserved_fc_transfers   :integer          default(0)
-#  reserved_customerorders :integer          default(0)
-#  instock_date            :date
-#  outstock_date           :date
-#  days_instock            :integer
-#  vendorasin_id           :integer
-#  user_id                 :integer
-#  created_at              :datetime         not null
-#  updated_at              :datetime         not null
-#  item_name               :text(65535)
-#  item_description        :text(65535)
-#  open_date               :date
-#  image_url               :string(255)
-#  product_id_type         :string(255)
-#  item_note               :text(65535)
-#  item_condition          :string(255)
-#  fulfillment_channel     :string(255)
-#  listing_id              :string(255)
-#  is_invalid              :boolean          default(FALSE), not null
-#  bagger_number           :integer          default(0)
-#  sku_status              :string(255)      default("")
-#  sales_velocity          :float(24)
+#  id                           :integer          not null, primary key
+#  sku                          :string(255)
+#  price                        :decimal(64, 2)
+#  fnsku                        :string(255)
+#  inbound_destination          :string(255)
+#  prepinstruction              :string(255)
+#  age                          :string(255)
+#  age_0_90                     :integer          default(0)
+#  age_91_180                   :integer          default(0)
+#  age_181_270                  :integer          default(0)
+#  age_271_360                  :integer          default(0)
+#  age_365_plus                 :integer          default(0)
+#  snl                          :boolean          default(FALSE)
+#  last1daysales                :integer          default(0)
+#  last7daysales                :integer          default(0)
+#  last30daysales               :integer          default(0)
+#  last60daysales               :integer          default(0)
+#  last90daysales               :integer          default(0)
+#  last360daysales              :integer          default(0)
+#  item_quantity                :integer          default(0)
+#  inbound_quantity             :integer          default(0)
+#  reserved_quantity            :integer          default(0)
+#  reserved_fc_processing       :integer          default(0)
+#  reserved_fc_transfers        :integer          default(0)
+#  reserved_customerorders      :integer          default(0)
+#  instock_date                 :date
+#  outstock_date                :date
+#  days_instock                 :integer
+#  vendorasin_id                :integer
+#  user_id                      :integer
+#  created_at                   :datetime         not null
+#  updated_at                   :datetime         not null
+#  item_name                    :text(65535)
+#  item_description             :text(65535)
+#  open_date                    :date
+#  image_url                    :string(255)
+#  product_id_type              :string(255)
+#  item_note                    :text(65535)
+#  item_condition               :string(255)
+#  fulfillment_channel          :string(255)
+#  listing_id                   :string(255)
+#  is_invalid                   :boolean          default(FALSE), not null
+#  bagger_number                :integer          default(0)
+#  sku_status                   :string(255)      default("")
+#  sales_velocity               :float(24)
+#  expected_fullfillment_fee    :float(24)        default(0.0)
+#  expected_order_handling_fee  :float(24)        default(0.0)
+#  expected_pick_pack_fee       :float(24)        default(0.0)
+#  expected_referral_fee        :float(24)        default(0.0)
+#  expected_weight_handling_fee :float(24)        default(0.0)
 #
 # Indexes
 #
