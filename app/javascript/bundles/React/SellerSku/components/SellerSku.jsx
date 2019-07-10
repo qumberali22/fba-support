@@ -26,13 +26,33 @@ export default class SellerSku extends React.Component {
 
   constructor(props) {
     super(props);
-    console.log(this.props.inventories)
-    this.state = { inventories: this.props.inventories.inventories, meme: this.props.inventories.meme };
+    console.log(this.props.data_hash)
+    this.state = { inventories: this.props.data_hash.inventories,
+                  order_handling_total: this.props.data_hash.order_handling_total,
+                  weight_handling_total: this.props.data_hash.weight_handling_total,
+                  break_even: this.props.data_hash.break_even,
+                  referral_fee: this.props.data_hash.referral_fee,
+                  pick_pack: this.props.data_hash.pick_pack,
+                  net_total: this.props.data_hash.net_total,
+                  margin: this.props.data_hash.margin};
   }
 
   render() {
     return (
       <Paper>
+        <span className="menu navigation-menu" style={{ fontWeight: 'bold' } }> Order Handling Fee: {this.state.order_handling_total}</span>
+        <br/>
+        <span className="anotherclass" style={{ fontWeight: 'bold' } }> Weight Handling Fee: {this.state.weight_handling_total}</span>
+        <br/>
+        <span className="anotherclass" style={{ fontWeight: 'bold' } }> Break Even: {this.state.break_even}</span>
+        <br/>
+        <span className="anotherclass" style={{ fontWeight: 'bold' } }> Referral Fee: {this.state.referral_fee}</span>
+        <br/>
+        <span className="anotherclass" style={{ fontWeight: 'bold' } }> Pick Pack : {this.state.pick_pack}</span>
+        <br/>
+        <span className="anotherclass" style={{ fontWeight: 'bold' } }> Net Total : {this.state.net_total}</span>
+        <br/>
+        <span className="anotherclass" style={{ fontWeight: 'bold' } }> Net Total : {this.state.margin}</span>
         <Table>
           <TableHead>
             <TableRow>

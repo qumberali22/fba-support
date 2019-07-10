@@ -139,6 +139,7 @@ class SellerSku < ApplicationRecord
         hash["expected_pick_pack_fee"] = expected_pick_pack_fee
         hash["expected_referral_fee"] = expected_referral_fee
         hash["break_even"] = break_even.round(2)
+        hash["net"] = net.round(2)
       end
     end
 
@@ -259,6 +260,10 @@ class SellerSku < ApplicationRecord
 
   def break_even
     sku_cost + vendorasin.try(:totalfbafee).to_f
+  end
+
+  def net
+    price - sku_cost - vendorasin.try(:totalfbafee).to_f
   end
 
 end
