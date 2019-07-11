@@ -115,7 +115,7 @@ class SellerSku < ApplicationRecord
         hash["bbs"] = bbs
         hash["days_of_sale"] = days_of_sale
         hash["sales_velocity_for"] = (sales_velocity_for 30).round(2)
-        hash["reorder_quantity"] = re_order_amount - already_ordered_amount
+        hash["reorder_quantity"] = re_order_quantity
         hash["already_ordered_amount"] = already_ordered_amount
         hash["min_price"] = "$#{current_min_price}"
         hash["max_price"] = "$#{current_max_price}"
@@ -142,6 +142,7 @@ class SellerSku < ApplicationRecord
         hash["net"] = net.round(2)
         hash["lowest_offer_price"] = lowest_offer_price.round(2)
         hash["excess_units"] = excess_units
+        hash["stock_days_remaining"] = stock_days_remaining
       end
     end
 
@@ -272,8 +273,17 @@ class SellerSku < ApplicationRecord
     AsinSeller.find_by(asin_str: vendorasin.try(:asin)).listing_price.to_f rescue 0.0
   end
 
+  def re_order_quantity
+    re_order_amount - already_ordered_amount
+  end
+
   def excess_units
-    re_order_amount < 0 ? -re_order_amount : 0
+    re_order_quantity < 0 ? -re_order_quantity : 0
+  end
+
+  def stock_days_remaining
+    sdr = (item_quantity / sales_velocity_for(30))
+    ((sdr).nan? or (sdr).infinite?) ? 0 : sdr
   end
 
 end

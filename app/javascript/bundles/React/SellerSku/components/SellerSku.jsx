@@ -34,7 +34,8 @@ export default class SellerSku extends React.Component {
                   referral_fee: this.props.data_hash.referral_fee,
                   pick_pack: this.props.data_hash.pick_pack,
                   net_total: this.props.data_hash.net_total,
-                  margin: this.props.data_hash.margin};
+                  margin: this.props.data_hash.margin,
+                  cogs: this.props.data_hash.cogs};
   }
 
   render() {
@@ -53,6 +54,8 @@ export default class SellerSku extends React.Component {
         <span className="anotherclass" style={{ fontWeight: 'bold' } }> Net Total : {this.state.net_total}</span>
         <br/>
         <span className="anotherclass" style={{ fontWeight: 'bold' } }> Net Total : {this.state.margin}</span>
+        <br/>
+        <span className="anotherclass" style={{ fontWeight: 'bold' } }> COGS : {this.state.cogs}</span>
         <Table>
           <TableHead>
             <TableRow>
@@ -98,8 +101,7 @@ export default class SellerSku extends React.Component {
               <TableCell>ESTIMATED PICK PACK FEE</TableCell>
               <TableCell>ESTIMATED REFERRAL FEE</TableCell>
               <TableCell>BREAK EVEN</TableCell>
-              <TableCell>Available Stock</TableCell>
-              <TableCell>SDR</TableCell>
+              <TableCell>Stock Days Remaining</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -147,8 +149,7 @@ export default class SellerSku extends React.Component {
               <TableCell>{inventory.expected_pick_pack_fee}</TableCell>
               <TableCell>{inventory.expected_referral_fee}</TableCell>
               <TableCell>{inventory.break_even}</TableCell>
-              <TableCell>AVAILABLE STOCK HERE</TableCell>
-              <TableCell>SDR HERE</TableCell>
+              <TableCell>{inventory.stock_days_remaining}</TableCell>
             </TableRow>
           ))}
         </TableBody>

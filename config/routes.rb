@@ -214,7 +214,7 @@ Rails.application.routes.draw do
       post :print_mix_2d_barcode
       get :get_2d_label
     end
-    
+
     member do
       get :finalize_shipment
     end
@@ -356,7 +356,11 @@ Rails.application.routes.draw do
   # # the rest goes to root
   # get '*path' => redirect('/')
   namespace :react do
-    resources :seller_skus
+    resources :seller_skus do
+      collection do
+        get :info
+      end
+    end
   end
 
 end
