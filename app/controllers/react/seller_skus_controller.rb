@@ -2,7 +2,7 @@ class React::SellerSkusController < ApplicationController
   layout "hello_world"
 
   def index
-    inventories = current_user.seller_skus.joins(:vendorasin)
+    inventories = current_user.seller_skus.joins(:vendorasin).limit(100)
     order_handling_total = inventories.sum(:expected_order_handling_fee)
     weight_handling_total = inventories.sum(:expected_weight_handling_fee)
     break_even = inventories.map(&:break_even).sum.round(2)

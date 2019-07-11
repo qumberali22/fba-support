@@ -140,6 +140,8 @@ class SellerSku < ApplicationRecord
         hash["expected_referral_fee"] = expected_referral_fee
         hash["break_even"] = break_even.round(2)
         hash["net"] = net.round(2)
+        hash["lowest_offer_price"] = lowest_offer_price.round(2)
+        hash["excess_units"] = excess_units
       end
     end
 
@@ -264,6 +266,14 @@ class SellerSku < ApplicationRecord
 
   def net
     price - sku_cost - vendorasin.try(:totalfbafee).to_f
+  end
+
+  def lowest_offer_price
+    AsinSeller.find_by(asin_str: vendorasin.try(:asin)).listing_price.to_f rescue 0.0
+  end
+
+  def excess_units
+    re_order_amount < 0 ? -re_order_amount : 0
   end
 
 end

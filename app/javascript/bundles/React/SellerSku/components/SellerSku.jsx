@@ -77,8 +77,10 @@ export default class SellerSku extends React.Component {
               <TableCell>Profit</TableCell>
               <TableCell>Min Price</TableCell>
               <TableCell>Max Price</TableCell>
+              <TableCell>Lowest Offer Price</TableCell>
               <TableCell>Stock Available in last 30 days(days)</TableCell>
               <TableCell>Re-Order Units</TableCell>
+              <TableCell>Excess Units</TableCell>
               <TableCell>Lowest FBA Offer</TableCell>
               <TableCell>Lowest FBM Offer</TableCell>
               <TableCell>LAST 1 DAY SALES</TableCell>
@@ -124,8 +126,10 @@ export default class SellerSku extends React.Component {
               <TableCell>{inventory.profit}</TableCell>
               <TableCell>{inventory.min_price}</TableCell>
               <TableCell>{inventory.max_price}</TableCell>
+              <TableCell>{inventory.lowest_offer_price}</TableCell>
               <TableCell>{inventory.days_of_sale}</TableCell>
               <TableCell>{inventory.reorder_quantity}</TableCell>
+              <TableCell>{inventory.excess_units}</TableCell>
               <TableCell>{inventory.lowest_fba_offer}</TableCell>
               <TableCell>{inventory.lowest_fbm_offer}</TableCell>
               <TableCell>{inventory.last1daysales}</TableCell>
