@@ -174,6 +174,9 @@ Rails.application.routes.draw do
     get 'getitemlist' => 'vendoritem#getitemlist'
     post 'refreshitems' => 'vendoritem#refreshitems'
     get 'send_to_po' => 'vendoritem#send_to_po'
+    namespace :v2 do
+      resources :seller_skus
+    end
   end
 
   post 'po'=> 'po#upload'
