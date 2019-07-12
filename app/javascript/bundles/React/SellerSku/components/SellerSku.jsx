@@ -64,7 +64,8 @@ export default class SellerSku extends React.Component {
               <TableCell>Title</TableCell>
               <TableCell>SKU</TableCell>
               <TableCell>ASIN</TableCell>
-              <TableCell>Price</TableCell>
+              <TableCell>List Price</TableCell>
+              <TableCell>My Price</TableCell>
               <TableCell>Fnsku</TableCell>
               <TableCell>Item Quantity</TableCell>
               <TableCell>Reserved Quantity</TableCell>
@@ -112,7 +113,8 @@ export default class SellerSku extends React.Component {
               <TableCell>{inventory.item_name}</TableCell>
               <TableCell>{inventory.sku}</TableCell>
               <TableCell>{inventory.asin}</TableCell>
-              <TableCell>{inventory.price}</TableCell>
+              <TableCell>{inventory.list_price}</TableCell>
+              <TableCell>{inventory.my_price}</TableCell>
               <TableCell>{inventory.fnsku}</TableCell>
               <TableCell>{inventory.item_quantity}</TableCell>
               <TableCell>{inventory.reserved_quantity}</TableCell>

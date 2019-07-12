@@ -144,6 +144,8 @@ class SellerSku < ApplicationRecord
         hash["lowest_offer_price"] = lowest_offer_price.round(2)
         hash["excess_units"] = excess_units
         hash["stock_days_remaining"] = stock_days_remaining
+        hash["list_price"] = price
+        hash["my_price"] = my_price
       end
     end
 
