@@ -1,4 +1,4 @@
-class EstimateFbaFeeService
+class EstimatedFbaFeeService
 
   def initialize
 
@@ -19,7 +19,7 @@ class EstimateFbaFeeService
             row = row.to_h
             seller_sku = SellerSku.find_by(sku: row["sku"])
             if seller_sku
-              seller_sku.update(price: row["your-price"].to_f,
+              seller_sku.update(my_price: row["your-price"].to_f,
                                 expected_fullfillment_fee: row["expected-fulfillment-fee-per-unit"].to_f,
                                 expected_order_handling_fee: row["estimated-order-handling-fee-per-order"].to_f,
                                 expected_pick_pack_fee: row["estimated-pick-pack-fee-per-unit"].to_f,
@@ -32,7 +32,7 @@ class EstimateFbaFeeService
         rescue => e
           puts e
         end
-        # report.update(report_read_status: "read")
+        report.update(report_read_status: "read")
       end
     end
   end

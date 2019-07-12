@@ -1,8 +1,8 @@
 {
-  "application.js": "/packs/application-2b2b80c0e24db16b69c4.js",
-  "application.js.map": "/packs/application-2b2b80c0e24db16b69c4.js.map",
-  "hello-world-bundle.js": "/packs/hello-world-bundle-7ad813f8e79357056f2a.js",
-  "hello-world-bundle.js.map": "/packs/hello-world-bundle-7ad813f8e79357056f2a.js.map",
-  "hello_react.js": "/packs/hello_react-ffad8ddf859086ce70c3.js",
-  "hello_react.js.map": "/packs/hello_react-ffad8ddf859086ce70c3.js.map"
+  "application.js": "/packs/application-91cd4791b700ba089f74.js",
+  "application.js.map": "/packs/application-91cd4791b700ba089f74.js.map",
+  "hello-world-bundle.js": "/packs/hello-world-bundle-17b892c4e4f634bef8e2.js",
+  "hello-world-bundle.js.map": "/packs/hello-world-bundle-17b892c4e4f634bef8e2.js.map",
+  "hello_react.js": "/packs/hello_react-7560de622cc767765674.js",
+  "hello_react.js.map": "/packs/hello_react-7560de622cc767765674.js.map"
 }
