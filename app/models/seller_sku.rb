@@ -269,7 +269,7 @@ class SellerSku < ApplicationRecord
   end
 
   def net
-    price - sku_cost - vendorasin.try(:totalfbafee).to_f
+    price.to_f - sku_cost.to_f - vendorasin.try(:totalfbafee).to_f
   end
 
   def lowest_offer_price
