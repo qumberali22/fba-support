@@ -245,10 +245,10 @@ class Api::VendoritemController < ActionController::Base
             asin_list << asin.asin
           end
           result = client.get_competitive_pricing_for_asin(MARKETPLACE_ID, asin_list).parse
-          unless result.kind_of?(Array)
-            competive_prices << result
-          else
+          if result.kind_of?(Array)
             competive_prices = result
+          else
+            competive_prices << result
           end
           competive_prices.each do |competive_price|
             unless competive_price["status"].to_s == "Success"
