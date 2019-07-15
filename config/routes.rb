@@ -364,6 +364,8 @@ Rails.application.routes.draw do
         get :info
       end
     end
+
+    resources :products
   end
 
 end

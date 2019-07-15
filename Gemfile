@@ -129,6 +129,6 @@ gem 'bcrypt_pbkdf', '>= 1.0', '< 2.0'
 gem "figaro"
 
 gem "react_on_rails", "11.1.4" # Update to the current version
-gem "webpacker", "~> 3" # Newer versions might be supported
+gem "webpacker", "~> 4" # Newer versions might be supported
 
 gem 'mini_racer', platforms: :ruby
