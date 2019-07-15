@@ -71,6 +71,9 @@ class SellerSku < ApplicationRecord
     has_many    :financial_events
 
     VALID_DAYS = [1, 7, 30, 60, 90, 360]
+    CONDITIONS = {"1" => "UsedLikeNew", "2" => "UsedVeryGood", "3" => "UsedGood", "4" => "UsedAcceptable",
+                  "5" => "CollectibleLikeNew", "6" => "CollectibleVeryGood", "7" => "CollectibleGood", "8" => "CollectibleAcceptable",
+                  "9" => "UsedRefurbished", "10" => "Refurbished", "11" => "New" }
 
     # has_and_belongs_to_many :vendoritems, association_foreign_key: 'vendorasin_id', join_table: 'vendorasins'
     # has_many    :vendoritems, -> { joins(:vendors).where('vendors.user_id = ?', 2 )}, through: :vendorasin
@@ -146,6 +149,7 @@ class SellerSku < ApplicationRecord
         hash["stock_days_remaining"] = stock_days_remaining
         hash["list_price"] = price
         hash["my_price"] = my_price
+        hash["formatted_condition"] = formatted_condition
       end
     end
 
@@ -287,6 +291,11 @@ class SellerSku < ApplicationRecord
   def stock_days_remaining
     sdr = (item_quantity / sales_velocity_for(30))
     ((sdr).nan? or (sdr).infinite?) ? 0 : sdr
+  end
+
+  def formatted_condition
+    return unless item_condition.present?
+    CONDITIONS[item_condition]
   end
 
 end

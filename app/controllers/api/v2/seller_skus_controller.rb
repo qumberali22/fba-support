@@ -2,19 +2,21 @@ class Api::V2::SellerSkusController < ApplicationController
 
   def index
     set_params
+    @all_skus = current_user.seller_skus
     @inventories = current_user.seller_skus.joins(:vendorasin)
     filter_records
     @inventories = @inventories.page(params[:filters_hash][:skip] || 1).per(params[:filters_hash][:limit] || 10)
-    order_handling_total = current_user.seller_skus.sum(:expected_order_handling_fee)
-    weight_handling_total = current_user.seller_skus.sum(:expected_weight_handling_fee)
-    break_even = current_user.seller_skus.map(&:break_even).sum.round(2)
-    pick_pack = current_user.seller_skus.sum(:expected_pick_pack_fee).round(2)
-    referral_fee = current_user.seller_skus.sum(:expected_referral_fee).round(2)
-    net = current_user.seller_skus.map(&:net).sum.round(2)
-    margin = current_user.seller_skus.map(&:margin).sum.round(2)
-    cogs = current_user.seller_skus.map(&:sku_cost).sum.round(2)
+    order_handling_total = @all_skus.sum(:expected_order_handling_fee)
+    weight_handling_total = @all_skus.sum(:expected_weight_handling_fee)
+    break_even = @all_skus.map(&:break_even).sum.round(2)
+    pick_pack = @all_skus.sum(:expected_pick_pack_fee).round(2)
+    referral_fee = @all_skus.sum(:expected_referral_fee).round(2)
+    net = @all_skus.map(&:net).sum.round(2)
+    margin = @all_skus.map(&:margin).sum.round(2)
+    cogs = @all_skus.map(&:sku_cost).sum.round(2)
     render json: {
                           data_hash: {
+                                     total_records: @inventories.count,
                                      inventories: @inventories.as_json,
                                      order_handling_total: order_handling_total,
                                      weight_handling_total: weight_handling_total,
@@ -29,19 +31,20 @@ class Api::V2::SellerSkusController < ApplicationController
   end
 
   def filter_records
-    return if params[:filters_hash][:filters].count > 0
+    return if params[:filters_hash][:filters].count == 0
     params[:filters_hash][:filters].each do |filter|
-      if filter[:field] == "keyword" and filter[:value].present?
-        @inventories = @inventories.where('lower(Vendorasins.asin) LIKE :search_term OR lower(item_name) LIKE :search_term OR lower(fnsku) LIKE :search_term OR lower(sku) LIKE :search_term', search_term: "%#{filter[:value].downcase}%")
-      end
+      @inventories = @inventories.where('lower(Vendorasins.asin) LIKE :search_term OR lower(item_name) LIKE :search_term OR lower(fnsku) LIKE :search_term OR lower(sku) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "keyword" and filter[:value].present?
+      @inventories = @inventories.where(sku_status: filter[:value]) if filter[:field] == "status" and filter[:value].present?
+      @inventories = @inventories.where(item_condition: filter[:value]) if filter[:field] == "condition" and filter[:value].present?
     end
   end
 
   def set_params
     params[:filters_hash] = { skip: 1, limit: 10,
                               filters: [
-                                        { field: 'keyword', operator: 'contains', value: 'B01B' },
-                                        { field: 'status', operator: 'in', value: [] }
+                                        { field: 'keyword', operator: 'contains', value: 'Ltd In The' },
+                                        { field: 'status', operator: 'in', value: "" },
+                                        { field: 'condition', operator: 'in', value: "2" }
                                         ],
                               sortOptions: { sku: 1 }
                             }
