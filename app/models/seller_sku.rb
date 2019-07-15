@@ -227,7 +227,7 @@ class SellerSku < ApplicationRecord
   end
 
   def sales_velocity_for days = 30
-    return unless VALID_DAYS.include? days
+    return 0.0 unless VALID_DAYS.include? days
     (send("last#{days}daysales").to_f) / (days - (30 - days_of_sale))
   end
 
