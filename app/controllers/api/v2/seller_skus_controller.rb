@@ -1,7 +1,7 @@
 class Api::V2::SellerSkusController < ApplicationController
 
   def index
-    set_params
+    # set_params
     @all_skus = current_user.seller_skus.limit(1000) #TODO: PROBLEM TO BE FIXED WITH LARGE DATA ACCOUNTS
     @inventories = current_user.seller_skus.joins(:vendorasin)
     total = @inventories.count
@@ -23,10 +23,13 @@ class Api::V2::SellerSkusController < ApplicationController
   end
 
   def filter_records
-    return if params[:filters_hash][:filters].count == 0
-    # params[:filters_hash] = JSON.parse(params[:filters_hash])
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    filters = params[:filters_hash][:filters] || [];
+    return if filters.count <= 0
+
     format_filters
-    params[:filters_hash][:filters].each do |filter|
+
+    filters.each do |filter|
       @inventories = @inventories.where('lower(Vendorasins.asin) LIKE :search_term OR lower(item_name) LIKE :search_term OR lower(fnsku) LIKE :search_term OR lower(sku) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "keyword" and filter[:value].present?
       @inventories = @inventories.where(sku_status: filter[:value]) if filter[:field] == "sku_status" and filter[:value].present?
       @inventories = @inventories.where(item_condition: filter[:value]) if filter[:field] == "item_condition" and filter[:value].present?
