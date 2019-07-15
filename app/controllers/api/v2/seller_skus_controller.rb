@@ -18,7 +18,7 @@ class Api::V2::SellerSkusController < ApplicationController
     render json: {
                           data_hash: {
                                      total_records: total_records,
-                                     inventories: @inventories.as_json,
+                                     inventories: @inventories.as_json(days_of_sale: params[:filters_hash][:days_of_sale]),
                                      order_handling_total: order_handling_total,
                                      weight_handling_total: weight_handling_total,
                                      break_even: break_even,
@@ -52,7 +52,7 @@ class Api::V2::SellerSkusController < ApplicationController
   end
 
   def set_params
-    params[:filters_hash] = { skip: 1, limit: 10,
+    params[:filters_hash] = { skip: 1, limit: 10, days_of_sale: 10,
                               filters: [
                                         { field: 'keyword', operator: 'contains', value: "" },
                                         { field: 'status', operator: 'in', value: [""] },
