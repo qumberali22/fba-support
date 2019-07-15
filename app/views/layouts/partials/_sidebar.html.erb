@@ -51,6 +51,9 @@
                 <li class="<%= 'active' if controller?('seller_skus') && action?('index') %>">
                   <%= link_to 'Reorder', seller_skus_path %>
                 </li>
+                <li class="<%= 'active' if controller?('products') && action?('index') %>">
+                  <%= link_to 'Products', react_products_path %>
+                </li>
             </ul>
          </li>
 
@@ -72,7 +75,7 @@
                      <%= link_to 'All Orders', pending_pos_path %>
                   </li>
                <% end %>
-               
+
             </ul>
          </li>
 
