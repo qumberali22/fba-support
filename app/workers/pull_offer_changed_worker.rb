@@ -3,7 +3,7 @@ require 'nokogiri'
 class PullOfferChangedWorker
   include Sidekiq::Worker
   include Sidekiq::Status::Worker
-  
+
   sidekiq_options :retry => false, :backtrace => true, :queue => :critical
   def perform()
     begin
@@ -61,26 +61,12 @@ class PullOfferChangedWorker
 
           offers = any_offer_change_notification.xpath("Offers")
           offers.xpath("Offer").each do |offer|
-            if offer.xpath("IsFulfilledByAmazon").text == "true"
-              is_fulfilled_by_amazon = true
-            else
-              is_fulfilled_by_amazon =  false
-            end
-            if offer.xpath("IsBuyBoxWinner").text == "true"
-              is_buy_box_winner = true
-            else
-              is_buy_box_winner =  false
-            end
-            if offer.xpath("IsFeaturedMerchant").text == "true"
-              is_featured_merchant = true
-            else
-              is_featured_merchant =  false
-            end
-            if offer.xpath("ShipsDomestically").text == "true"
-              ships_domestically = true
-            else
-              ships_domestically =  false
-            end
+
+            is_fulfilled_by_amazon = (offer.xpath("IsFulfilledByAmazon").text == "true")
+            is_buy_box_winner = (offer.xpath("IsBuyBoxWinner").text == "true")
+            is_featured_merchant = (offer.xpath("IsFeaturedMerchant").text == "true")
+            ships_domestically = (offer.xpath("ShipsDomestically").text == "true")
+
             item = {
               seller_id: offer.xpath("SellerId").text,
               sub_condition: offer.xpath("SubCondition").text,

@@ -1,0 +1,24 @@
+# == Schema Information
+#
+# Table name: financial_events
+#
+#  id               :integer          not null, primary key
+#  amazon_order_id  :string(255)
+#  amount_type      :string(255)
+#  posted_date      :datetime
+#  seller_sku_id    :integer
+#  transaction_type :string(255)
+#  quantity         :string(255)
+#  amount           :float(24)
+#  currency_code    :string(255)
+#  created_at       :datetime         not null
+#  updated_at       :datetime         not null
+#
+# Indexes
+#
+#  index_financial_events_on_seller_sku_id  (seller_sku_id)
+#
+
+class FinancialEvent < ApplicationRecord
+  belongs_to :seller_sku
+end

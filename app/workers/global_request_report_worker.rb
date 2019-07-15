@@ -6,10 +6,11 @@ class GlobalRequestReportWorker
     "_GET_FBA_MYI_ALL_INVENTORY_DATA_",
     "_GET_FBA_MYI_UNSUPPRESSED_INVENTORY_DATA_",
     "_GET_STRANDED_INVENTORY_UI_DATA_",
+    "_GET_FBA_ESTIMATED_FBA_FEES_TXT_DATA_"
   ]
   include Sidekiq::Worker
   include Sidekiq::Status::Worker
-  
+
   sidekiq_options :retry => false, :backtrace => true, :queue => :critical
   def perform()
 

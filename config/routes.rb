@@ -1,5 +1,6 @@
 Rails.application.routes.draw do
 
+  get 'hello_world', to: 'hello_world#index'
   resources :user_table_sessions
   resources :warehouse_vendors do
     collection do
@@ -173,6 +174,9 @@ Rails.application.routes.draw do
     get 'getitemlist' => 'vendoritem#getitemlist'
     post 'refreshitems' => 'vendoritem#refreshitems'
     get 'send_to_po' => 'vendoritem#send_to_po'
+    namespace :v2 do
+      resources :seller_skus
+    end
   end
 
   post 'po'=> 'po#upload'
@@ -213,7 +217,7 @@ Rails.application.routes.draw do
       post :print_mix_2d_barcode
       get :get_2d_label
     end
-    
+
     member do
       get :finalize_shipment
     end
@@ -354,5 +358,14 @@ Rails.application.routes.draw do
 
   # # the rest goes to root
   # get '*path' => redirect('/')
+  namespace :react do
+    resources :seller_skus do
+      collection do
+        get :info
+      end
+    end
+
+    resources :products
+  end
 
 end

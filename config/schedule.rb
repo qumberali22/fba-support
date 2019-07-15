@@ -52,6 +52,10 @@ when 'production'
     runner "UpdateMissingAsinWorker.perform_async()", :environment => :production
   end
 
+  every 8.hours do
+    runner "SyncEstimatedFeesWorker.perform_async()", :environment => :production
+  end
+
   every 15.minutes do
     rake "amazon:sync_shipments"
   end
