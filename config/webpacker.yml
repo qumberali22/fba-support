@@ -4,6 +4,7 @@ default: &default
   source_path: app/javascript
   source_entry_path: packs
   public_output_path: packs
+  public_root_path: public
   cache_path: tmp/cache/webpacker
   webpack_compile_output: false
   extract_css: true
@@ -84,16 +85,19 @@ staging:
   <<: *default
 
   # Production depends on precompilation of packs prior to booting for performance.
+
   compile: true
 
   # Cache manifest.json for performance
   cache_manifest: true
+
 
 production:
   <<: *default
 
   # Production depends on precompilation of packs prior to booting for performance.
-  compile: true
+  compile: false
 
   # Cache manifest.json for performance
   cache_manifest: true
+  public_output_path: packs

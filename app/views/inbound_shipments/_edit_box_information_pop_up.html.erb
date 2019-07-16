@@ -11,6 +11,7 @@
                             <%= f.label "Box Count" %>
                             <%= f.text_field :box_count, class: "form-control" %>
                         </div>
+
                         <div class="col-md-6">
                             <%= f.label "Frieght Ready Date" %>
                             <%= f.text_field :frieght_read_date, class: "form-control frieght-date-field", value: (@transport_plan.frieght_read_date.strftime("%m/%d/%Y") if @transport_plan.frieght_read_date) %>
