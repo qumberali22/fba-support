@@ -59,8 +59,8 @@ staging:
   dev_server:
     https: false
     host: 54.184.212.98
-    port: 3035
-    public: 54.184.212.98:3035
+    port: 80
+    public: 54.184.212.98:80
     hmr: false
     # Inline should be set to true if using HMR
     inline: true
