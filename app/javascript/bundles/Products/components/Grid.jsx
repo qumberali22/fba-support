@@ -25,7 +25,7 @@ const columnDefinitions = [{
   width: 300,
   cellRenderer: ({ data, value }) => {
     const { small_image } = data;
-    return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/images/no-image.png'}' />${value}`;
+    return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${value}`;
   }
 }, {
   headerName: 'ASIN',
