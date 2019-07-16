@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { findIndex, find } from 'lodash';
+import { notification } from 'antd';
 
 export const getProducts = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().products.pagination;
@@ -19,6 +20,13 @@ export const getProducts = () => (dispatch, getState) => {
     }
   }).then(({ data }) => {
     return dispatch({ type: 'GET_PRODUCTS_SUCCESS', payload: data });
+  }).catch((error) => {
+    notification['error']({
+      message: 'Get Products',
+      description: error.message,
+    });
+
+    dispatch({ type: 'GET_PRODUCTS_FAILED' });
   });
 };
 

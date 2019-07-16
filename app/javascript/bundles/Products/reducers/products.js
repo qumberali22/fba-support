@@ -31,6 +31,12 @@ const products = (state = initialState, action) => {
         ...action.payload
       };
     }
+    case 'GET_PRODUCTS_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
     case 'SET_PAGINATION_PRODUCTS': {
       return {
         ...state,

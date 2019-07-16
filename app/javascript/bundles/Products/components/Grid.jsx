@@ -481,7 +481,7 @@ class Grid extends React.Component {
                 columnDefs={columnDefinitions}
                 rowData={items}
                 rowHeight={30}
-                getRowNodeId={({ _id }) => _id}
+                getRowNodeId={({ id }) => id}
                 pagination={false}
                 suppressRowClickSelection={true}
                 suppressPaginationPanel={true}
