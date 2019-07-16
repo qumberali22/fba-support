@@ -7,12 +7,11 @@ class Api::V2::SellerSkusController < ApplicationController
     total = @inventories.count
     filter_records
     sort_records
-    @inventories = @inventories.page(params[:filters_hash][:skip] || 1).per(params[:filters_hash][:limit] || 10)
     net = @all_skus.map(&:net).sum.round(2)
     margin = @all_skus.map(&:margin).sum.round(2)
     cogs = @all_skus.map(&:sku_cost).sum.round(2)
     total_records = @inventories.count
-    @inventories = @inventories.page(params[:filters_hash][:skip] || 1).per(params[:filters_hash][:limit] || 10)
+    @inventories = @inventories.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10)
     render json: {
                          total: total,
                          items: @inventories.as_json(days_of_sale: params[:filters_hash][:days_of_sale]),
@@ -61,7 +60,7 @@ class Api::V2::SellerSkusController < ApplicationController
   end
 
   def set_params
-    params[:filters_hash] = { skip: 1, limit: 10, days_of_sale: 10,
+    params[:filters_hash] = { pageNumber: 1, limit: 10, days_of_sale: 10,
                               filters: [
                                         { field: 'keyword', operator: 'contains', value: "s" },
                                         { field: 'status', operator: 'in', value: [""] },
