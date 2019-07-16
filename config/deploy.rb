@@ -44,6 +44,16 @@ namespace :deploy do
   after :finishing, :'passenger:restart'
 end
 
+namespace :flock_assets do
+  desc "npm install"
+  task "install" do
+    on roles(:app) do
+      execute "cd #{release_path} && npm install"
+    end
+  end
+end
+after "bundler:install", "flock_assets:install"
+
 set :pty, true
 
 # Default value for linked_dirs is []
