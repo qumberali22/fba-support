@@ -2,8 +2,8 @@ class Api::V2::SellerSkusController < ApplicationController
 
   def index
     # set_params
-    @all_skus = current_user.seller_skus.limit(1000) #TODO: PROBLEM TO BE FIXED WITH LARGE DATA ACCOUNTS
     @inventories = current_user.seller_skus.joins(:vendorasin)
+    @all_skus = @inventories.limit(1000) #TODO: PROBLEM TO BE FIXED WITH LARGE DATA ACCOUNTS
     total = @inventories.count
     filter_records
     sort_records
@@ -30,7 +30,7 @@ class Api::V2::SellerSkusController < ApplicationController
     format_filters
 
     filters.each do |filter|
-      @inventories = @inventories.where('lower(Vendorasins.asin) LIKE :search_term OR lower(item_name) LIKE :search_term OR lower(fnsku) LIKE :search_term OR lower(sku) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "keyword" and filter[:value].present?
+      @inventories = @inventories.where('lower(vendorasins.asin) LIKE :search_term OR lower(item_name) LIKE :search_term OR lower(fnsku) LIKE :search_term OR lower(sku) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "keyword" and filter[:value].present?
       @inventories = @inventories.where(sku_status: filter[:value]) if filter[:field] == "sku_status" and filter[:value].present?
       @inventories = @inventories.where(item_condition: filter[:value]) if filter[:field] == "item_condition" and filter[:value].present?
     end
@@ -63,7 +63,7 @@ class Api::V2::SellerSkusController < ApplicationController
   def set_params
     params[:filters_hash] = { skip: 1, limit: 10, days_of_sale: 10,
                               filters: [
-                                        { field: 'keyword', operator: 'contains', value: "" },
+                                        { field: 'keyword', operator: 'contains', value: "s" },
                                         { field: 'status', operator: 'in', value: [""] },
                                         { field: 'condition', operator: 'in', value: "2" }
                                         ],
