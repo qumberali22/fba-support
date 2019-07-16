@@ -63,5 +63,33 @@
 set :stage, :staging
 set :rails_env, :staging
 set :branch, "staging"
+# 
+# set :nvm_type, :user
+# set :use_sudo, true
+# set :nvm_node, 'v7.10.0'
+# set :nvm_map_bins, %w{node npm yarn}
+#
+#
+# # Yarn
+# set :yarn_target_path, -> { release_path.join('client') } #
+# set :yarn_flags, '--production --silent --no-progress'    # default
+# set :yarn_roles, :all                                     # default
+# set :yarn_env_variables, {}
+#
+# namespace :webpacker do
+#   task :install do
+#     on roles(:web) do
+#       within release_path.join('client') do
+#         with rails_env: fetch(:rails_env) do
+#           rake 'react_on_rails:locale'
+#           execute :yarn, :run, 'build:production'
+#         end
+#       end
+#     end
+#   end
+# end
+
+# after 'webpacker:install'# 'npm:install',
+
 
 server "54.184.212.98", user: "ubuntu", roles: %w{app web db}

@@ -106,7 +106,8 @@ class SellerSku < ApplicationRecord
     # }
     # end
 
-    def as_json(*)
+    def as_json(attrs = {})
+      days_for_data = attrs[:days_of_sale].presence || 30
       super.tap do |hash|
         hash["asin"] = vendorasin.try(:asin)
         hash["amazon_selling"] = vendorasin.try(:amazon_selling)
@@ -117,8 +118,8 @@ class SellerSku < ApplicationRecord
         hash["bundle"] = is_type_of_prep("Bundle")
         hash["box"] = is_type_of_prep("Box")
         hash["bbs"] = bbs
-        hash["days_of_sale"] = days_of_sale
-        hash["sales_velocity_for"] = (sales_velocity_for 30).round(2)
+        hash["days_of_sale"] = days_of_sale(days_for_data)
+        hash["sales_velocity_for"] = (sales_velocity_for(days_for_data)).to_f.round(2)
         hash["reorder_quantity"] = re_order_quantity
         hash["already_ordered_amount"] = already_ordered_amount
         hash["min_price"] = "$#{current_min_price}"
@@ -145,7 +146,7 @@ class SellerSku < ApplicationRecord
         hash["break_even"] = break_even.round(2)
         hash["net"] = net.round(2)
         hash["lowest_offer_price"] = lowest_offer_price.round(2)
-        hash["excess_units"] = excess_units
+        hash["excess_units"] = excess_units(days_for_data)
         hash["stock_days_remaining"] = stock_days_remaining
         hash["list_price"] = price
         hash["my_price"] = my_price
@@ -226,17 +227,17 @@ class SellerSku < ApplicationRecord
   end
 
   def sales_velocity_for days = 30
-    return unless VALID_DAYS.include? days
+    return 0.0 unless VALID_DAYS.include? days
     (send("last#{days}daysales").to_f) / (days - (30 - days_of_sale))
   end
 
-  def formatted_sales_velocity
-    current_sales_velocity = sales_velocity_for 30
+  def formatted_sales_velocity days = 30
+    current_sales_velocity = sales_velocity_for days
     ((current_sales_velocity).nan? or (current_sales_velocity).infinite?) ? 0 : (current_sales_velocity)
   end
 
   def re_order_quantity_for days = 30
-    ((sales_velocity_for 30) * days) - item_quantity
+    ((sales_velocity_for days) * days) - item_quantity
   end
 
   def calculate_quantity_and_days
@@ -253,14 +254,14 @@ class SellerSku < ApplicationRecord
     p quantity, days
   end
 
-  def days_of_sale
-    30 - (inventory_histories.with_stock.within_one_month
+  def days_of_sale days = 30
+    days - (inventory_histories.with_stock.within_days(days)
                                         .order("DATE(created_at)")
                                         .group("DATE(created_at)").count.count)
   end
 
-  def re_order_amount
-    re_order_amount = re_order_quantity_for 30
+  def re_order_amount days = 30
+    re_order_amount = re_order_quantity_for days
     ((re_order_amount).nan? or (re_order_amount).infinite?) ? 0 : (re_order_amount).to_i
   end
 
@@ -269,7 +270,7 @@ class SellerSku < ApplicationRecord
   end
 
   def break_even
-    sku_cost + vendorasin.try(:totalfbafee).to_f
+    sku_cost.to_f + vendorasin.try(:totalfbafee).to_f
   end
 
   def net
@@ -280,12 +281,12 @@ class SellerSku < ApplicationRecord
     AsinSeller.find_by(asin_str: vendorasin.try(:asin)).listing_price.to_f rescue 0.0
   end
 
-  def re_order_quantity
-    re_order_amount - already_ordered_amount
+  def re_order_quantity days = 30
+    re_order_amount(days) - already_ordered_amount
   end
 
-  def excess_units
-    re_order_quantity < 0 ? -re_order_quantity : 0
+  def excess_units days = 30
+    re_order_quantity(days) < 0 ? -re_order_quantity(days) : 0
   end
 
   def stock_days_remaining
