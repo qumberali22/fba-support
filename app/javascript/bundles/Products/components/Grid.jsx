@@ -24,8 +24,8 @@ const columnDefinitions = [{
   field: 'item_name',
   width: 300,
   cellRenderer: ({ data, value }) => {
-    const { image_url } = data;
-    return `<img style='margin-right:10px' width='30px' height='30px' src='${image_url ? `https://images-na.ssl-images-amazon.com/images/I/${image_url}` : '/images/no-image.png'}' />${value}`;
+    const { small_image } = data;
+    return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/images/no-image.png'}' />${value}`;
   }
 }, {
   headerName: 'ASIN',
