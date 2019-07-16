@@ -52,27 +52,27 @@ development:
     watch_options:
       ignored: '**/node_modules/**'
 
-# staging:
-#   <<: *default
-#   compile: true
-#
-#   dev_server:
-#     https: false
-#     host: 54.184.212.98
-#     port: 80
-#     public: 54.184.212.98:80
-#     hmr: false
-#     # Inline should be set to true if using HMR
-#     inline: true
-#     overlay: true
-#     compress: true
-#     disable_host_check: true
-#     use_local_ip: false
-#     quiet: false
-#     headers:
-#       'Access-Control-Allow-Origin': '*'
-#     watch_options:
-#       ignored: '**/node_modules/**'
+staging:
+  <<: *default
+  compile: false
+
+  # dev_server:
+  #   https: false
+  #   host: 54.184.212.98
+  #   port: 80
+  #   public: 54.184.212.98:80
+  #   hmr: false
+  #   # Inline should be set to true if using HMR
+  #   inline: true
+  #   overlay: true
+  #   compress: true
+  #   disable_host_check: true
+  #   use_local_ip: false
+  #   quiet: false
+  #   headers:
+  #     'Access-Control-Allow-Origin': '*'
+  #   watch_options:
+  #     ignored: '**/node_modules/**'
 
 test:
   <<: *default
