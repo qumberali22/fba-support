@@ -33,6 +33,7 @@
       <%= stylesheet_link_tag params[:controller] %>
    <% end %>
 
+
    <!-- =============== APP STYLES ===============-->
    <%= stylesheet_link_tag 'application', media: 'all', id: "maincss" %>
    <%= stylesheet_link_tag('wraith/themes/theme-a.css') %>
@@ -40,6 +41,7 @@
    <%= javascript_tag "window._token = '#{form_authenticity_token}'" %>
 
    <%= javascript_pack_tag 'products-bundle' %>
+   <%= stylesheet_pack_tag 'products-bundle' %>
 </head>
 <body>
    <div class="wrapper">
