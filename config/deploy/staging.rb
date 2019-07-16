@@ -89,7 +89,7 @@ namespace :webpacker do
   end
 end
 
-after 'webpacker:install'# 'npm:install', 
+# after 'webpacker:install'# 'npm:install',
 
 
 server "54.184.212.98", user: "ubuntu", roles: %w{app web db}
