@@ -56,7 +56,6 @@ staging:
   <<: *default
   compile: true
 
-  # Reference: https://webpack.js.org/configuration/dev-server/
   dev_server:
     https: false
     host: 54.184.212.98
