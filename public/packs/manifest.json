@@ -1,14 +1,22 @@
 {
   "entrypoints": {
     "products-bundle": {
+      "css": [
+        "/packs/css/products-bundle-f6044d95.css"
+      ],
       "js": [
-        "/packs/js/products-bundle-55b394b83fe29be5bde3.js"
+        "/packs/js/products-bundle-6a1e053ac19d192989d8.js"
+      ],
+      "css.map": [
+        "/packs/css/products-bundle-f6044d95.css.map"
       ],
       "js.map": [
-        "/packs/js/products-bundle-55b394b83fe29be5bde3.js.map"
+        "/packs/js/products-bundle-6a1e053ac19d192989d8.js.map"
       ]
     }
   },
-  "products-bundle.js": "/packs/js/products-bundle-55b394b83fe29be5bde3.js",
-  "products-bundle.js.map": "/packs/js/products-bundle-55b394b83fe29be5bde3.js.map"
+  "products-bundle.css": "/packs/css/products-bundle-f6044d95.css",
+  "products-bundle.css.map": "/packs/css/products-bundle-f6044d95.css.map",
+  "products-bundle.js": "/packs/js/products-bundle-6a1e053ac19d192989d8.js",
+  "products-bundle.js.map": "/packs/js/products-bundle-6a1e053ac19d192989d8.js.map"
 }

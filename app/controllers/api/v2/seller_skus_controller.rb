@@ -2,22 +2,45 @@ class Api::V2::SellerSkusController < ApplicationController
 
   def index
     # set_params
-    @inventories = current_user.seller_skus.joins(:vendorasin)
-    @all_skus = @inventories.limit(1000) #TODO: PROBLEM TO BE FIXED WITH LARGE DATA ACCOUNTS
-    total = @inventories.count
+    @inventories = current_user.seller_skus.valid.joins(:vendorasin)
     filter_records
     sort_records
-    net = @all_skus.map(&:net).sum.round(2)
-    margin = @all_skus.map(&:margin).sum.round(2)
-    cogs = @all_skus.map(&:sku_cost).sum.round(2)
+    last1daysales = @inventories.sum(:last1daysales)
+    last7daysales = @inventories.sum(:last7daysales)
+    last30daysales = @inventories.sum(:last30daysales)
+    last60daysales = @inventories.sum(:last60daysales)
+    last90daysales = @inventories.sum(:last90daysales)
+    last360daysales = @inventories.sum(:last360daysales)
+
+    order_items = MwsOrderItem.where(sku: @inventories.map(&:sku))
+
+    last1dayincome = order_items.records_within(1).sum(:item_price).to_f
+    last7dayincome = order_items.records_within(7).sum(:item_price).to_f
+    last30dayincome = order_items.records_within(30).sum(:item_price).to_f
+    last60dayincome = order_items.records_within(60).sum(:item_price).to_f
+    last90dayincome = order_items.records_within(90).sum(:item_price).to_f
+    last360dayincome = order_items.records_within(360).sum(:item_price).to_f
+
     total_records = @inventories.count
+
     @inventories = @inventories.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10)
     render json: {
-                         total: total,
+                         total: total_records,
                          items: @inventories.as_json(days_of_sale: params[:filters_hash][:days_of_sale]),
-                         net_total: net,
-                         margin: margin,
-                         cogs: cogs
+
+                         last1daysales: last1daysales,
+                         last7daysales: last7daysales,
+                         last30daysales: last30daysales,
+                         last60daysales: last60daysales,
+                         last90daysales: last90daysales,
+                         last360daysales: last360daysales,
+
+                         last1dayincome: last1dayincome,
+                         last7dayincome: last7dayincome,
+                         last30dayincome: last30dayincome,
+                         last60dayincome: last60dayincome,
+                         last90dayincome: last90dayincome,
+                         last360dayincome: last360dayincome
     }
   end
 
@@ -30,7 +53,7 @@ class Api::V2::SellerSkusController < ApplicationController
 
     filters.each do |filter|
       @inventories = @inventories.where('lower(vendorasins.asin) LIKE :search_term OR lower(item_name) LIKE :search_term OR lower(fnsku) LIKE :search_term OR lower(sku) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "keyword" and filter[:value].present?
-      @inventories = @inventories.where(sku_status: filter[:value]) if filter[:field] == "sku_status" and filter[:value].present?
+      @inventories = @inventories.where(status: filter[:value]) if filter[:field] == "status" and filter[:value].present?
       @inventories = @inventories.where(item_condition: filter[:value]) if filter[:field] == "item_condition" and filter[:value].present?
     end
   end

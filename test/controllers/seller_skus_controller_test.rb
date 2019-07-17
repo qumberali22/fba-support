@@ -53,9 +53,11 @@
 #  expected_referral_fee        :float(24)        default(0.0)
 #  expected_weight_handling_fee :float(24)        default(0.0)
 #  my_price                     :float(24)        default(0.0)
+#  status                       :string(255)
 #
 # Indexes
 #
+#  index_seller_skus_on_status           (status)
 #  index_seller_skus_on_user_id          (user_id)
 #  index_seller_skus_on_user_id_and_sku  (user_id,sku) UNIQUE
 #  index_seller_skus_on_vendorasin_id    (vendorasin_id)

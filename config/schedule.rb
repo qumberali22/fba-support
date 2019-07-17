@@ -15,6 +15,7 @@
 #
 
 case @environment
+
 when 'production'
   every 5.minutes do
     runner "PullAsinSellerWorker.perform_async()", :environment => :production
@@ -70,6 +71,43 @@ when 'production'
 
   every 1.day, at: '5:30 am' do
     runner "ClearDatabaseWorker.perform_async()", :environment => :production
+  end
+
+when 'staging'
+
+  every 6.hours do
+    runner "GlobalRequestReportWorker.perform_async()", :environment => :staging
+  end
+
+  every 4.hours do
+    runner "GlobalRequestListReportWorker.perform_async()", :environment => :staging
+  end
+
+  every 1.day, at: '7:00 am' do
+    runner "GlobalReadReportWorker.perform_async()", :environment => :staging
+  end
+
+  every 1.day, at: '9:00 am' do
+    runner "PullStrandedInventoryWorker.perform_async()", :environment => :staging
+  end
+
+  every 4.hours do
+    runner "PullInventoryOrderWorker.perform_async()", :environment => :staging
+  end
+
+  every 4.hours do
+    rake "re_order:build_inventory", :environment => :staging
+  end
+
+  every 8.hours do
+    runner "SyncEstimatedFeesWorker.perform_async()", :environment => :staging
+  end
+  every 1.day, at: '8:00 am' do
+    runner "PullInboundShipmentWorker.perform_async()", :environment => :staging
+  end
+
+  every 1.day, at: '9:00 am' do
+    runner "UpdateDailyInventoryWorker.perform_async()", :environment => :staging
   end
 
 when 'development'
