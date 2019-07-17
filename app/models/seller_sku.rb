@@ -53,6 +53,7 @@
 #  expected_referral_fee        :float(24)        default(0.0)
 #  expected_weight_handling_fee :float(24)        default(0.0)
 #  my_price                     :float(24)        default(0.0)
+#  status                       :string(255)
 #
 # Indexes
 #
@@ -75,6 +76,7 @@ class SellerSku < ApplicationRecord
                   "5" => "CollectibleLikeNew", "6" => "CollectibleVeryGood", "7" => "CollectibleGood", "8" => "CollectibleAcceptable",
                   "9" => "UsedRefurbished", "10" => "Refurbished", "11" => "New" }
 
+    scope :valid, -> {where(status: ["Active", "Inactive"])}
     # has_and_belongs_to_many :vendoritems, association_foreign_key: 'vendorasin_id', join_table: 'vendorasins'
     # has_many    :vendoritems, -> { joins(:vendors).where('vendors.user_id = ?', 2 )}, through: :vendorasin
 

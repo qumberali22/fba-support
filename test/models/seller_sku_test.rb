@@ -53,6 +53,7 @@
 #  expected_referral_fee        :float(24)        default(0.0)
 #  expected_weight_handling_fee :float(24)        default(0.0)
 #  my_price                     :float(24)        default(0.0)
+#  status                       :string(255)
 #
 # Indexes
 #

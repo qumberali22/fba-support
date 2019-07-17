@@ -70,7 +70,7 @@ const columnDefinitions = [{
   }
 }, {
   headerName: 'Status',
-  field: 'sku_status',
+  field: 'status',
   width: 100,
   filter: true,
   filterParams: {

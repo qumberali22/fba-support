@@ -37,12 +37,13 @@ class MwsOrderItem < ApplicationRecord
     belongs_to :mws_order
     belongs_to  :seller_sku, foreign_key: :sku, primary_key: :sku
 
-    scope :last_day_sales, -> (n) {joins(:mws_order).where(mws_orders: {purchase_date: n.day.ago..Date.today}).sum(:quantity)}
+    scope :records_within, -> (n) {joins(:mws_order).where(mws_orders: {purchase_date: n.day.ago..Date.today})}
+    scope :last_day_sales, -> (n) {records_within(n).sum(:quantity)}
     scope :within_month, -> { joins(:mws_order).where(mws_orders: {purchase_date: 30.day.ago..Date.today}) }
     after_save  :set_sku_sales
 
     def set_sku_sales
-        
+
         self.seller_sku.last1daysales = self.seller_sku.mws_order_items.last_day_sales(1)
         self.seller_sku.last7daysales = self.seller_sku.mws_order_items.last_day_sales(7)
         self.seller_sku.last30daysales = self.seller_sku.mws_order_items.last_day_sales(30)
@@ -53,5 +54,5 @@ class MwsOrderItem < ApplicationRecord
         self.seller_sku.save
     end
 
-    
+
 end
