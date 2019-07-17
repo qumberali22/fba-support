@@ -17,7 +17,7 @@ class EstimatedFbaFeeService
           response = @client.get_report(report.report_id).parse
           response.each do |row|
             row = row.to_h
-            seller_sku = SellerSku.find_by(sku: row["sku"])
+            seller_sku = user.seller_skus.find_by(sku: row["sku"])
             if seller_sku
               seller_sku.update(my_price: row["your-price"].to_f,
                                 expected_fullfillment_fee: row["expected-fulfillment-fee-per-unit"].to_f,
