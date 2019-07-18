@@ -66,6 +66,7 @@ $('#datatable_outbound_start_table tbody').on( 'click', '.add_shipment', functio
 
 $('#datatable_outbound_start_table tbody').on( 'click', '.get2DLabels', function () {
     var data = po_list.row( $(this).parents('tr') ).data();
+    $("#txt_box_qty").val(data["box_qty"])
     var item_type = data['datatype'];
     if (item_type != "stage_item"){
         alert("Cannot print labels.");
@@ -516,7 +517,7 @@ $('#datatable_outbound_start_table tbody').on('click', '.click_cell', function (
   // }else{
     item_id = data['pending_po']['vendoritem']['id'];
   // }
-
+  $("#txt_box_qty").val(data["box_qty"])
 
   $.ajax({
     url: '/vendoritems/getvendoritem?id='+item_id,
@@ -531,6 +532,12 @@ $('#datatable_outbound_start_table tbody').on('click', '.click_cell', function (
       $("#dlg_image").modal();
     },
   });
+});
+
+$('#datatable_outbound_start_table tbody').on('click', '.set_box_count', function () {
+  var data = po_list.row( $(this).parents('tr') ).data();
+  $("#txt_box_qty").val(data["box_qty"])
+
 });
 
 $(".shipment-selects select").on('change', function() {
