@@ -20,13 +20,13 @@ class EstimatedFbaFeeService
             seller_sku = user.seller_skus.find_by(sku: row["sku"])
             if seller_sku
               seller_sku.update(my_price: row["your-price"].to_f,
+                                total_fba_fee: row["estimated-fee-total"].to_f,
                                 expected_fullfillment_fee: row["expected-fulfillment-fee-per-unit"].to_f,
                                 expected_order_handling_fee: row["estimated-order-handling-fee-per-order"].to_f,
                                 expected_pick_pack_fee: row["estimated-pick-pack-fee-per-unit"].to_f,
                                 expected_referral_fee: row["estimated-referral-fee-per-unit"].to_f,
                                 expected_weight_handling_fee: row["estimated-weight-handling-fee-per-unit"].to_f)
               puts seller_sku.price.to_f, row["your-price"], row["expected-fulfillment-fee-per-unit"].to_f, row["estimated-order-handling-fee-per-order"].to_f, row["estimated-referral-fee-per-unit"].to_f, row["estimated-weight-handling-fee-per-unit"].to_f
-              seller_sku.vendorasin.update(totalfbafee: row["estimated-fee-total"].to_f) if seller_sku.vendorasin.present?
             end
           end
         rescue => e

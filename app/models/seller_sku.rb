@@ -54,6 +54,7 @@
 #  expected_weight_handling_fee :float(24)        default(0.0)
 #  my_price                     :float(24)        default(0.0)
 #  status                       :string(255)
+#  total_fba_fee                :float(24)        default(0.0)
 #
 # Indexes
 #
@@ -134,7 +135,6 @@ class SellerSku < ApplicationRecord
         hash["cost"] = sku_cost
         hash["price"] = price
         hash["sales_rank"] = vendorasin.try(:salesrank)
-        hash["total_fba_fee"] = vendorasin.try(:totalfbafee)
         hash["margin"] = margin
         hash["small_image"] = vendorasin.try(:small_image)
         hash["profit"] = profit
