@@ -34,7 +34,7 @@ namespace :deploy do
   task :update_cron do
     on roles(:app) do
       within current_path do
-        execute :bundle, :exec, "whenever --update-crontab #{fetch(:application)}"
+        execute :bundle, :exec, "whenever --update-crontab --set environment=#{fetch(:rails_env)} #{fetch(:application)}"
       end
     end
   end
