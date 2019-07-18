@@ -329,7 +329,8 @@
               { "visible": false, "targets": [0,1] },
 
               { className:"number_cell click_cell", "targets":[0,1,2,3,4,5,6,7,8,9,10]},
-              { className:"number_cell", "targets":"_all"},
+              { className:"number_cell set_box_count", "targets": "_all"},
+              { className:"number_cell", "targets": "_all"},
           ],
           "createdRow": function ( row, data, index ) {
             if ( data['stage_status'] == "SHIPMENT" ) {
