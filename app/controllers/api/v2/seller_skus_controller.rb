@@ -5,6 +5,7 @@ class Api::V2::SellerSkusController < ApplicationController
     @inventories = current_user.seller_skus.valid.joins(:vendorasin)
     filter_records
     sort_records
+
     last1daysales = @inventories.sum(:last1daysales)
     last7daysales = @inventories.sum(:last7daysales)
     last30daysales = @inventories.sum(:last30daysales)
@@ -27,20 +28,23 @@ class Api::V2::SellerSkusController < ApplicationController
     render json: {
                          total: total_records,
                          items: @inventories.as_json(days_of_sale: params[:filters_hash][:days_of_sale]),
+                         sales_data: {
+                           last1daysales:   last1daysales,
+                           last7daysales:   last7daysales,
+                           last30daysales:  last30daysales,
+                           last60daysales:  last60daysales,
+                           last90daysales:  last90daysales,
+                           last360daysales: last360daysales,
+                         },
+                         income_data: {
+                           last1dayincome:   last1dayincome,
+                           last7dayincome:   last7dayincome,
+                           last30dayincome:  last30dayincome,
+                           last60dayincome:  last60dayincome,
+                           last90dayincome:  last90dayincome,
+                           last360dayincome: last360dayincome
+                         }
 
-                         last1daysales: last1daysales,
-                         last7daysales: last7daysales,
-                         last30daysales: last30daysales,
-                         last60daysales: last60daysales,
-                         last90daysales: last90daysales,
-                         last360daysales: last360daysales,
-
-                         last1dayincome: last1dayincome,
-                         last7dayincome: last7dayincome,
-                         last30dayincome: last30dayincome,
-                         last60dayincome: last60dayincome,
-                         last90dayincome: last90dayincome,
-                         last360dayincome: last360dayincome
     }
   end
 
