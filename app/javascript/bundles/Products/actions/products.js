@@ -30,6 +30,30 @@ export const getProducts = () => (dispatch, getState) => {
   });
 };
 
+export const getAggregateDataForProducts = () => (dispatch, getState) => {
+  const { filters } = getState().products;
+  dispatch({ type: 'GET_AGGREGATE_DATA_REQUEST' });
+
+  axios({
+    method: 'get',
+    url: '/api/v2/seller_skus/aggregate_records',
+    params: {
+      filters_hash: {
+        filters: (filters || [])
+      }
+    }
+  }).then(({ data }) => {
+    return dispatch({ type: 'GET_AGGREGATE_DATA_SUCCESS', payload: data });
+  }).catch((error) => {
+    notification['error']({
+      message: 'Get aggregate data for products',
+      description: error.message,
+    });
+
+    dispatch({ type: 'GET_AGGREGATE_DATA_FAILED' });
+  });
+};
+
 export const setPageNumber = (pageNumber) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_PRODUCTS', payload: { pageNumber } });
 }
