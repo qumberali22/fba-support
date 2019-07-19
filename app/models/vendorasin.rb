@@ -83,4 +83,12 @@ class Vendorasin < ApplicationRecord
   def self.updatetotalfee
     self.update_attribute(:totalfbafee, fbafee + commissiionfee + storagefee + variableclosingfee)
   end
+
+  def buyboxprice
+    return super if super.to_f > 0.0
+    asin_seller = AsinSeller.find_by(asin_str: asin)
+    buy_box_price ||= 0.0
+    buy_box_price = asin_seller.listing_price.to_f + asin_seller.shipping.to_f if asin_seller
+  end
+
 end
