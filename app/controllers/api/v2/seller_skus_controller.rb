@@ -5,6 +5,21 @@ class Api::V2::SellerSkusController < ApplicationController
     @inventories = current_user.seller_skus.valid.joins(:vendorasin)
     filter_records
     sort_records
+
+    total_records = @inventories.count
+
+    @inventories = @inventories.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10)
+    render json: {
+                 total: total_records,
+                 items: @inventories.as_json(days_of_sale: params[:filters_hash][:days_of_sale])
+    }
+  end
+
+  def aggregate_records
+    @inventories = current_user.seller_skus.valid.joins(:vendorasin)
+    filter_records
+    sort_records
+
     last1daysales = @inventories.sum(:last1daysales)
     last7daysales = @inventories.sum(:last7daysales)
     last30daysales = @inventories.sum(:last30daysales)
@@ -21,26 +36,24 @@ class Api::V2::SellerSkusController < ApplicationController
     last90dayincome = order_items.records_within(90).sum(:item_price).to_f
     last360dayincome = order_items.records_within(360).sum(:item_price).to_f
 
-    total_records = @inventories.count
-
-    @inventories = @inventories.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10)
     render json: {
-                         total: total_records,
-                         items: @inventories.as_json(days_of_sale: params[:filters_hash][:days_of_sale]),
+                 sales_data: {
+                   last1daysales:   last1daysales,
+                   last7daysales:   last7daysales,
+                   last30daysales:  last30daysales,
+                   last60daysales:  last60daysales,
+                   last90daysales:  last90daysales,
+                   last360daysales: last360daysales,
+                 },
+                 income_data: {
+                   last1dayincome:   last1dayincome,
+                   last7dayincome:   last7dayincome,
+                   last30dayincome:  last30dayincome,
+                   last60dayincome:  last60dayincome,
+                   last90dayincome:  last90dayincome,
+                   last360dayincome: last360dayincome
+                 }
 
-                         last1daysales: last1daysales,
-                         last7daysales: last7daysales,
-                         last30daysales: last30daysales,
-                         last60daysales: last60daysales,
-                         last90daysales: last90daysales,
-                         last360daysales: last360daysales,
-
-                         last1dayincome: last1dayincome,
-                         last7dayincome: last7dayincome,
-                         last30dayincome: last30dayincome,
-                         last60dayincome: last60dayincome,
-                         last90dayincome: last90dayincome,
-                         last360dayincome: last360dayincome
     }
   end
 
@@ -57,6 +70,23 @@ class Api::V2::SellerSkusController < ApplicationController
       @inventories = @inventories.where(item_condition: filter[:value]) if filter[:field] == "item_condition" and filter[:value].present?
     end
   end
+
+  def get_vendor_items
+    @seller_sku = current_user.seller_skus.find_by(id: params[:id])
+    if @seller_sku
+      render json: {
+        vendor_items: @seller_sku.vendoritems
+      }
+    else
+      render json: {
+        status: 404,
+        message: "Cannot find SKU with id: #{params[:id]}"
+      }
+    end
+
+  end
+
+  private
 
   def sort_records
     sortOptions = params[:filters_hash][:sortOptions] || {};

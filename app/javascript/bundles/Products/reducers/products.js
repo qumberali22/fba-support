@@ -2,6 +2,7 @@ import { combineReducers } from 'redux';
 
 const initialState = {
   fetching: false,
+  fetchingAggregateData: false,
   items: [],
   total: 0,
   filters: [],
@@ -13,7 +14,8 @@ const initialState = {
   },
   net_total: 0,
   margin: 0,
-  cogs: 0
+  cogs: 0,
+  aggregateData: {}
 };
 
 const products = (state = initialState, action) => {
@@ -24,11 +26,30 @@ const products = (state = initialState, action) => {
         fetching: true
       };
     }
+    case 'GET_AGGREGATE_DATA_REQUEST': {
+      return {
+        ...state,
+        fetchingAggregateData: true
+      };
+    }
+    case 'GET_AGGREGATE_DATA_SUCCESS': {
+      return {
+        ...state,
+        fetchingAggregateData: false,
+        aggregateData: action.payload
+      };
+    }
     case 'GET_PRODUCTS_SUCCESS': {
       return {
         ...state,
         fetching: false,
         ...action.payload
+      };
+    }
+    case 'GET_AGGREGATE_DATA_FAILED': {
+      return {
+        ...state,
+        fetchingAggregateData: false
       };
     }
     case 'GET_PRODUCTS_FAILED': {
