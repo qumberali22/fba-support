@@ -71,6 +71,23 @@ class Api::V2::SellerSkusController < ApplicationController
     end
   end
 
+  def get_vendor_items
+    @seller_sku = current_user.seller_skus.find_by(id: params[:id])
+    if @seller_sku
+      render json: {
+        vendor_items: @seller_sku.vendoritems
+      }
+    else
+      render json: {
+        status: 404,
+        message: "Cannot find SKU with id: #{params[:id]}"
+      }
+    end
+
+  end
+
+  private
+
   def sort_records
     sortOptions = params[:filters_hash][:sortOptions] || {};
     return if sortOptions.length <= 0

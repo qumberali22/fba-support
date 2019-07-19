@@ -179,6 +179,9 @@ Rails.application.routes.draw do
         collection do
           get :aggregate_records
         end
+        member do
+          get :get_vendor_items
+        end
       end
     end
   end
