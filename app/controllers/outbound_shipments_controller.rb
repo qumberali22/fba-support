@@ -698,7 +698,7 @@ class OutboundShipmentsController < ApplicationController
     inbound_shipment = InboundShipment.find_by(shipment_id: shipment.shipment_id)
     if inbound_shipment
       @customer_name = inbound_shipment.try(:user).try(:full_name)
-      inbound_shipment.update(mix_label_count: inbound_shipment.mix_label_count + @box_count)
+      inbound_shipment.update(mix_label_count: inbound_shipment.mix_label_count + box_quantity)
     end
     shipment_str = "AMZN,PO:#{shipment.shipment_id},"
     @label_data += shipment_str
