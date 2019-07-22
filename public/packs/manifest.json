@@ -2,21 +2,21 @@
   "entrypoints": {
     "products-bundle": {
       "css": [
-        "/packs/css/products-bundle-f6044d95.css"
+        "/packs/css/products-bundle-af73cca0.css"
       ],
       "js": [
-        "/packs/js/products-bundle-6a1e053ac19d192989d8.js"
+        "/packs/js/products-bundle-9daa03e57e5f3a09a65c.js"
       ],
       "css.map": [
-        "/packs/css/products-bundle-f6044d95.css.map"
+        "/packs/css/products-bundle-af73cca0.css.map"
       ],
       "js.map": [
-        "/packs/js/products-bundle-6a1e053ac19d192989d8.js.map"
+        "/packs/js/products-bundle-9daa03e57e5f3a09a65c.js.map"
       ]
     }
   },
-  "products-bundle.css": "/packs/css/products-bundle-f6044d95.css",
-  "products-bundle.css.map": "/packs/css/products-bundle-f6044d95.css.map",
-  "products-bundle.js": "/packs/js/products-bundle-6a1e053ac19d192989d8.js",
-  "products-bundle.js.map": "/packs/js/products-bundle-6a1e053ac19d192989d8.js.map"
+  "products-bundle.css": "/packs/css/products-bundle-af73cca0.css",
+  "products-bundle.css.map": "/packs/css/products-bundle-af73cca0.css.map",
+  "products-bundle.js": "/packs/js/products-bundle-9daa03e57e5f3a09a65c.js",
+  "products-bundle.js.map": "/packs/js/products-bundle-9daa03e57e5f3a09a65c.js.map"
 }
