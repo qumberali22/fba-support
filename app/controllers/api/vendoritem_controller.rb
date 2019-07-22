@@ -160,6 +160,7 @@ class Api::VendoritemController < ActionController::Base
         auth_token: MWSAuthToken,
         aws_secret_access_key: AWS_SECRET_ACCESS_KEY)
       start = 0
+      i = 0
       begin
         while start < count
           asins = Vendorasin.where(id: ids).distinct(:asin).offset(start).limit(20)
@@ -185,10 +186,9 @@ class Api::VendoritemController < ActionController::Base
               }
             }
             fee_params << fee_param
+            i += 1
           end
-
           result = client.get_my_fees_estimate(fee_params).parse
-
           if result['FeesEstimateResultList']['FeesEstimateResult']
             fees_estimates = result['FeesEstimateResultList']['FeesEstimateResult']
 
@@ -220,6 +220,7 @@ class Api::VendoritemController < ActionController::Base
           start += 20
         end
       rescue Exception=>error
+        puts error
       end
     end
 
@@ -228,6 +229,7 @@ class Api::VendoritemController < ActionController::Base
       if count == 0
         return
       end
+      
       client = MWS.products(marketplace: MARKETPLACE_ID,
         merchant_id: MERCHANT_ID,
         aws_access_key_id: AWS_ACCESS_KEY_ID,
@@ -237,14 +239,18 @@ class Api::VendoritemController < ActionController::Base
       begin
         while start < count
           asin_list = []
+          competive_prices = []
           asins = Vendorasin.where(id: ids).distinct(:asin).offset(start).limit(20)
           asins.each do |asin|
             asin_list << asin.asin
           end
-          competive_prices = client.get_competitive_pricing_for_asin(MARKETPLACE_ID, asin_list).parse
-
+          result = client.get_competitive_pricing_for_asin(MARKETPLACE_ID, asin_list).parse
+          if result.kind_of?(Array)
+            competive_prices = result
+          else
+            competive_prices << result
+          end
           competive_prices.each do |competive_price|
-
             unless competive_price["status"].to_s == "Success"
               next
             end
@@ -254,6 +260,7 @@ class Api::VendoritemController < ActionController::Base
             product = competive_price["Product"]
             competitive_pricing = product["CompetitivePricing"]
             competitive_prices = competitive_pricing["CompetitivePrices"]
+            
             if competitive_prices.nil?
               next
             end
@@ -353,10 +360,11 @@ class Api::VendoritemController < ActionController::Base
 
     def refres_estimated_sales(ids)
       headers = {
-        "Referer"  => "http://www.junglescout.com/estimator/",
+        "User-Agent" => "Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/49.0.2623.87 Safari/537.36",
+        "Referer"  => "http://www.junglescout.com/estimator/"
       }
       Vendoritem.where(id: ids).joins(:vendorasin).where.not("vendorasins.outer_category is null or vendorasins.outer_category = ''").all.each do |item|
-        url = "https://junglescoutpro.herokuapp.com/api/v1/sales_estimator?store=us&rank=#{item.vendorasin.salesrank}&category=#{item.vendorasin.outer_category}"
+        url = "https://api.junglescout.com/api/v1/sales_estimator?store=us&rank=#{item.vendorasin.salesrank}&category=#{item.vendorasin.outer_category}"
         result = HTTParty.get(url, :headers => headers).parsed_response
         if result["status"]
           if result["estSalesResult"] == "N.A."
