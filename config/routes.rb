@@ -183,6 +183,11 @@ Rails.application.routes.draw do
           get :get_vendor_items
         end
       end
+      resources :fba_removal_shipments do
+        collection do
+          get :get_records
+        end
+      end
     end
   end
 
@@ -373,6 +378,7 @@ Rails.application.routes.draw do
     end
 
     resources :products
+    resources :fba_removal_shipments
   end
 
 end
