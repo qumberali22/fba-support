@@ -69,6 +69,10 @@ when 'production'
     runner "UpdateDailyInventoryWorker.perform_async()", :environment => :production
   end
 
+  every 1.day, at: '10:00 am' do
+    runner "InventoryHealthWorker.perform_async()", :environment => :production
+  end
+
   every 1.day, at: '5:30 am' do
     runner "ClearDatabaseWorker.perform_async()", :environment => :production
   end
