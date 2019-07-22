@@ -51,12 +51,14 @@
                 <li class="<%= 'active' if controller?('seller_skus') && action?('index') %>">
                   <%= link_to 'Reorder', seller_skus_path %>
                 </li>
-                <li class="<%= 'active' if controller?('products') && action?('index') %>">
-                  <%= link_to 'Products', react_products_path %>
-                </li>
             </ul>
          </li>
 
+        <li class="<%= 'active' if controller?('products') && action?('index') %>">
+          <%= link_to react_products_path do %>
+            <em class="fa fa-list"></em> Products
+          <% end %>
+        </li>
 
          <li class="<%= 'active' if controller?('po') || controller?('pending_po_indices') || controller?('pos') %>">
             <a href='#pos' data-toggle="collapse">
