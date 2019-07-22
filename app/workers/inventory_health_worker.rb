@@ -1,0 +1,35 @@
+class InventoryHealthWorker
+  include Sidekiq::Worker
+  include Sidekiq::Status::Worker
+
+  sidekiq_options :retry => false, :backtrace => true, :queue => :default
+
+  def perform()
+    mws_developer_id = ENV["AWS_ACCESS_KEY_ID"]
+    mws_developer_secret = ENV["AWS_SECRET_ACCESS_KEY"]
+
+    User.where(mws_key_valid: true).find_each do |user|
+      user.mws_report_requests.readable_listed.where(report_type: '_GET_FBA_FULFILLMENT_INVENTORY_HEALTH_DATA_').each do |report|
+        client = MWS.reports(marketplace: user.mws_market_place_id,
+          merchant_id: user.seller_id,
+          aws_access_key_id: mws_developer_id,
+          auth_token: user.mws_access_token,
+          aws_secret_access_key: mws_developer_secret)
+
+        response = client.get_report(report.report_id).parse
+        response.each  do |line|
+          seller_sku = user.seller_skus.find_by(sku: line["sku"])
+          next if seller_sku.nil?
+          seller_sku.update(
+                            age_0_90: line["inv-age-0-to-90-days"],
+                            age_91_180: line["inv-age-91-to-180-days"],
+                            age_181_270: line["inv-age-181-to-270-days"],
+                            age_271_360: line["inv-age-271-to-365-days"],
+                            age_365_plus: line["inv-age-365-plus-days"]
+          )
+        end
+      end
+    end
+
+  end
+end
