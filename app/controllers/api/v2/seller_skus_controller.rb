@@ -1,0 +1,126 @@
+class Api::V2::SellerSkusController < ApplicationController
+
+  def index
+    # set_params
+    @inventories = current_user.seller_skus.valid.joins(:vendorasin)
+    filter_records
+    sort_records
+
+    total_records = @inventories.count
+
+    @inventories = @inventories.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10)
+    render json: {
+                 total: total_records,
+                 items: @inventories.as_json(days_of_sale: params[:filters_hash][:days_of_sale])
+    }
+  end
+
+  def aggregate_records
+    @inventories = current_user.seller_skus.valid.joins(:vendorasin)
+    filter_records
+    sort_records
+
+    last1daysales = @inventories.sum(:last1daysales)
+    last7daysales = @inventories.sum(:last7daysales)
+    last30daysales = @inventories.sum(:last30daysales)
+    last60daysales = @inventories.sum(:last60daysales)
+    last90daysales = @inventories.sum(:last90daysales)
+    last360daysales = @inventories.sum(:last360daysales)
+
+    order_items = MwsOrderItem.where(sku: @inventories.map(&:sku))
+
+    last1dayincome = order_items.records_within(1).sum(:item_price).to_f
+    last7dayincome = order_items.records_within(7).sum(:item_price).to_f
+    last30dayincome = order_items.records_within(30).sum(:item_price).to_f
+    last60dayincome = order_items.records_within(60).sum(:item_price).to_f
+    last90dayincome = order_items.records_within(90).sum(:item_price).to_f
+    last360dayincome = order_items.records_within(360).sum(:item_price).to_f
+
+    render json: {
+                 sales_data: {
+                   last1daysales:   last1daysales,
+                   last7daysales:   last7daysales,
+                   last30daysales:  last30daysales,
+                   last60daysales:  last60daysales,
+                   last90daysales:  last90daysales,
+                   last360daysales: last360daysales,
+                 },
+                 income_data: {
+                   last1dayincome:   last1dayincome,
+                   last7dayincome:   last7dayincome,
+                   last30dayincome:  last30dayincome,
+                   last60dayincome:  last60dayincome,
+                   last90dayincome:  last90dayincome,
+                   last360dayincome: last360dayincome
+                 }
+
+    }
+  end
+
+  def filter_records
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    filters = params[:filters_hash][:filters] || [];
+    return if filters.count <= 0
+
+    format_filters
+
+    filters.each do |filter|
+      @inventories = @inventories.where('lower(vendorasins.asin) LIKE :search_term OR lower(item_name) LIKE :search_term OR lower(fnsku) LIKE :search_term OR lower(sku) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "keyword" and filter[:value].present?
+      @inventories = @inventories.where(status: filter[:value]) if filter[:field] == "status" and filter[:value].present?
+      @inventories = @inventories.where(item_condition: filter[:value]) if filter[:field] == "item_condition" and filter[:value].present?
+    end
+  end
+
+  def get_vendor_items
+    @seller_sku = current_user.seller_skus.find_by(id: params[:id])
+    if @seller_sku
+      render json: {
+        vendor_items: @seller_sku.vendoritems
+      }
+    else
+      render json: {
+        status: 404,
+        message: "Cannot find SKU with id: #{params[:id]}"
+      }
+    end
+
+  end
+
+  private
+
+  def sort_records
+    sortOptions = params[:filters_hash][:sortOptions] || {};
+    return if sortOptions.length <= 0
+
+    order_string = '';
+    sortOptions.each do |key, value|
+      order_string += "#{key} #{value.upcase}";
+    end
+
+    if order_string != ''
+      @inventories = @inventories.order(order_string)
+    end
+  end
+
+  def format_filters
+    params[:filters_hash][:filters].each do |filter|
+      if filter[:field] == "status" or filter[:field] == "condition"
+        next unless filter[:value].present?
+        filter[:value] = [filter[:value]] if !(filter[:value].kind_of?(Array))#converting single string search to array to make search uniform with IN Operator for queries
+        filter[:value] = filter[:value].select{|val| val.present? }
+      end
+    end
+  end
+
+  def set_params
+    params[:filters_hash] = { pageNumber: 1, limit: 10, days_of_sale: 10,
+                              filters: [
+                                        { field: 'keyword', operator: 'contains', value: "s" },
+                                        { field: 'status', operator: 'in', value: [""] },
+                                        { field: 'condition', operator: 'in', value: "2" }
+                                        ],
+                              sortOptions: { sku: "desc" }
+                            }
+  end
+
+end

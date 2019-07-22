@@ -2,54 +2,63 @@
 #
 # Table name: seller_skus
 #
-#  id                      :integer          not null, primary key
-#  sku                     :string(255)
-#  price                   :decimal(64, 2)
-#  fnsku                   :string(255)
-#  inbound_destination     :string(255)
-#  prepinstruction         :string(255)
-#  age                     :string(255)
-#  age_0_90                :integer          default(0)
-#  age_91_180              :integer          default(0)
-#  age_181_270             :integer          default(0)
-#  age_271_360             :integer          default(0)
-#  age_365_plus            :integer          default(0)
-#  snl                     :boolean          default(FALSE)
-#  last1daysales           :integer          default(0)
-#  last7daysales           :integer          default(0)
-#  last30daysales          :integer          default(0)
-#  last60daysales          :integer          default(0)
-#  last90daysales          :integer          default(0)
-#  last360daysales         :integer          default(0)
-#  item_quantity           :integer          default(0)
-#  inbound_quantity        :integer          default(0)
-#  reserved_quantity       :integer          default(0)
-#  reserved_fc_processing  :integer          default(0)
-#  reserved_fc_transfers   :integer          default(0)
-#  reserved_customerorders :integer          default(0)
-#  instock_date            :date
-#  outstock_date           :date
-#  days_instock            :integer
-#  vendorasin_id           :integer
-#  user_id                 :integer
-#  created_at              :datetime         not null
-#  updated_at              :datetime         not null
-#  item_name               :text(65535)
-#  item_description        :text(65535)
-#  open_date               :date
-#  image_url               :string(255)
-#  product_id_type         :string(255)
-#  item_note               :text(65535)
-#  item_condition          :string(255)
-#  fulfillment_channel     :string(255)
-#  listing_id              :string(255)
-#  is_invalid              :boolean          default(FALSE), not null
-#  bagger_number           :integer          default(0)
-#  sku_status              :string(255)      default("")
-#  sales_velocity          :float(24)
+#  id                           :integer          not null, primary key
+#  sku                          :string(255)
+#  price                        :decimal(64, 2)
+#  fnsku                        :string(255)
+#  inbound_destination          :string(255)
+#  prepinstruction              :string(255)
+#  age                          :string(255)
+#  age_0_90                     :integer          default(0)
+#  age_91_180                   :integer          default(0)
+#  age_181_270                  :integer          default(0)
+#  age_271_360                  :integer          default(0)
+#  age_365_plus                 :integer          default(0)
+#  snl                          :boolean          default(FALSE)
+#  last1daysales                :integer          default(0)
+#  last7daysales                :integer          default(0)
+#  last30daysales               :integer          default(0)
+#  last60daysales               :integer          default(0)
+#  last90daysales               :integer          default(0)
+#  last360daysales              :integer          default(0)
+#  item_quantity                :integer          default(0)
+#  inbound_quantity             :integer          default(0)
+#  reserved_quantity            :integer          default(0)
+#  reserved_fc_processing       :integer          default(0)
+#  reserved_fc_transfers        :integer          default(0)
+#  reserved_customerorders      :integer          default(0)
+#  instock_date                 :date
+#  outstock_date                :date
+#  days_instock                 :integer
+#  vendorasin_id                :integer
+#  user_id                      :integer
+#  created_at                   :datetime         not null
+#  updated_at                   :datetime         not null
+#  item_name                    :text(65535)
+#  item_description             :text(65535)
+#  open_date                    :date
+#  image_url                    :string(255)
+#  product_id_type              :string(255)
+#  item_note                    :text(65535)
+#  item_condition               :string(255)
+#  fulfillment_channel          :string(255)
+#  listing_id                   :string(255)
+#  is_invalid                   :boolean          default(FALSE), not null
+#  bagger_number                :integer          default(0)
+#  sku_status                   :string(255)      default("")
+#  sales_velocity               :float(24)
+#  expected_fullfillment_fee    :float(24)        default(0.0)
+#  expected_order_handling_fee  :float(24)        default(0.0)
+#  expected_pick_pack_fee       :float(24)        default(0.0)
+#  expected_referral_fee        :float(24)        default(0.0)
+#  expected_weight_handling_fee :float(24)        default(0.0)
+#  my_price                     :float(24)        default(0.0)
+#  status                       :string(255)
+#  total_fba_fee                :float(24)        default(0.0)
 #
 # Indexes
 #
+#  index_seller_skus_on_status           (status)
 #  index_seller_skus_on_user_id          (user_id)
 #  index_seller_skus_on_user_id_and_sku  (user_id,sku) UNIQUE
 #  index_seller_skus_on_vendorasin_id    (vendorasin_id)
@@ -62,9 +71,14 @@ class SellerSku < ApplicationRecord
     has_many    :pending_pos, through: :vendoritems
     has_many    :mws_order_items, foreign_key: :sku, primary_key: :sku
     has_many    :inventory_histories, dependent: :destroy
+    has_many    :financial_events
 
     VALID_DAYS = [1, 7, 30, 60, 90, 360]
+    CONDITIONS = {"1" => "UsedLikeNew", "2" => "UsedVeryGood", "3" => "UsedGood", "4" => "UsedAcceptable",
+                  "5" => "CollectibleLikeNew", "6" => "CollectibleVeryGood", "7" => "CollectibleGood", "8" => "CollectibleAcceptable",
+                  "9" => "UsedRefurbished", "10" => "Refurbished", "11" => "New" }
 
+    scope :valid, -> {where(status: ["Active", "Inactive"])}
     # has_and_belongs_to_many :vendoritems, association_foreign_key: 'vendorasin_id', join_table: 'vendorasins'
     # has_many    :vendoritems, -> { joins(:vendors).where('vendors.user_id = ?', 2 )}, through: :vendorasin
 
@@ -96,32 +110,75 @@ class SellerSku < ApplicationRecord
     # }
     # end
 
-    def as_json(*)
+    def as_json(attrs = {})
+      days_for_data = attrs[:days_of_sale].presence || 30
       super.tap do |hash|
-        hash["asin"] = vendorasin.asin
-        hash["amazon_selling"] = vendorasin.amazon_selling
-        hash["item_name"] = item_name || vendorasin.name
+        hash["asin"] = vendorasin.try(:asin)
+        hash["amazon_selling"] = vendorasin.try(:amazon_selling)
+        hash["item_name"] = item_name || vendorasin.try(:name)
         hash["labeling"] = is_type_of_prep("labeling")
         hash["bubble"] = is_type_of_prep("Bubble")
         hash["polybag"] = is_type_of_prep("Polybag")
         hash["bundle"] = is_type_of_prep("Bundle")
         hash["box"] = is_type_of_prep("Box")
         hash["bbs"] = bbs
-        hash["days_of_sale"] = days_of_sale
-        hash["sales_velocity_for"] = (sales_velocity_for 30).round(2)
-        hash["reorder_quantity"] = re_order_amount - already_ordered_amount
+        hash["days_of_sale"] = days_of_sale(days_for_data)
+        hash["sales_velocity_for"] = (sales_velocity_for(days_for_data)).to_f.round(2)
+        hash["reorder_quantity"] = re_order_quantity
         hash["already_ordered_amount"] = already_ordered_amount
         hash["min_price"] = "$#{current_min_price}"
         hash["max_price"] = "$#{current_max_price}"
+        hash["unsellable_quantity"] = inventory_histories.last.try(:unsellable_quantity).presence || "N/A"
+        hash["buy_box_price"] = vendorasin.try(:buyboxprice)
+        hash["lowest_fba_offer"] = vendorasin.try(:lowestfbaoffer)
+        hash["lowest_fbm_offer"] = vendorasin.try(:lowestfbmoffer)
+        hash["cost"] = sku_cost
+        hash["price"] = price
+        hash["sales_rank"] = vendorasin.try(:salesrank)
+        hash["margin"] = margin
+        hash["small_image"] = vendorasin.try(:small_image)
+        hash["profit"] = profit
+        hash["estimated_profit_for_7_days"] = estimated_profit_for(7)
+        hash["estimated_profit_for_10_days"] = estimated_profit_for(10)
+        hash["estimated_profit_for_30_days"] = estimated_profit_for(30)
+        hash["expected_fullfillment_fee"] = expected_fullfillment_fee
+        hash["expected_order_handling_fee"] = expected_order_handling_fee
+        hash["expected_weight_handling_fee"] = expected_weight_handling_fee
+        hash["expected_pick_pack_fee"] = expected_pick_pack_fee
+        hash["expected_referral_fee"] = expected_referral_fee
+        hash["break_even"] = break_even.round(2)
+        hash["net"] = net.round(2)
+        hash["lowest_offer_price"] = lowest_offer_price.round(2)
+        hash["excess_units"] = excess_units(days_for_data)
+        hash["stock_days_remaining"] = stock_days_remaining
+        hash["list_price"] = price
+        hash["my_price"] = my_price
+        hash["formatted_condition"] = formatted_condition
       end
     end
 
     def current_min_price
-      vendoritems.joins(:vendor).where(vendors: {user_id: self.user_id}).first.min_price rescue "0.0"
+      related_vendor_items.first.min_price rescue 0.0
     end
 
     def current_max_price
-      vendoritems.joins(:vendor).where(vendors: {user_id: self.user_id}).first.max_price rescue "0.0"
+      related_vendor_items.first.max_price rescue 0.0
+    end
+
+    def sku_cost
+      related_vendor_items.first.cost rescue 0.0
+    end
+
+    def margin
+      related_vendor_items.first.margin rescue 0.0
+    end
+
+    def related_vendor_items
+      vendoritems.joins(:vendor).where(vendors: {user_id: self.user_id})
+    end
+
+    def profit
+      related_vendor_items.first.profit rescue 0.0
     end
 
     def already_ordered_amount
@@ -148,6 +205,7 @@ class SellerSku < ApplicationRecord
     end
 
     def bbs
+      return "N/A" unless vendorasin
       if vendorasin.amazon_selling
         "AMZ"
       elsif vendorasin.fbaoffers > 0
@@ -172,17 +230,17 @@ class SellerSku < ApplicationRecord
   end
 
   def sales_velocity_for days = 30
-    return unless VALID_DAYS.include? days
+    return 0.0 unless VALID_DAYS.include? days
     (send("last#{days}daysales").to_f) / (days - (30 - days_of_sale))
   end
 
-  def formatted_sales_velocity
-    current_sales_velocity = sales_velocity_for 30
+  def formatted_sales_velocity days = 30
+    current_sales_velocity = sales_velocity_for days
     ((current_sales_velocity).nan? or (current_sales_velocity).infinite?) ? 0 : (current_sales_velocity)
   end
 
   def re_order_quantity_for days = 30
-    ((sales_velocity_for 30) * days) - item_quantity
+    ((sales_velocity_for days) * days) - item_quantity
   end
 
   def calculate_quantity_and_days
@@ -199,14 +257,49 @@ class SellerSku < ApplicationRecord
     p quantity, days
   end
 
-  def days_of_sale
-    30 - (inventory_histories.with_stock.within_one_month
+  def days_of_sale days = 30
+    days - (inventory_histories.with_stock.within_days(days)
                                         .order("DATE(created_at)")
                                         .group("DATE(created_at)").count.count)
   end
 
-  def re_order_amount
-    re_order_amount = re_order_quantity_for 30
+  def re_order_amount days = 30
+    re_order_amount = re_order_quantity_for days
     ((re_order_amount).nan? or (re_order_amount).infinite?) ? 0 : (re_order_amount).to_i
   end
+
+  def estimated_profit_for days = 30
+    sales_velocity_for(days).to_f * days * profit
+  end
+
+  def break_even
+    sku_cost.to_f + vendorasin.try(:totalfbafee).to_f
+  end
+
+  def net
+    price.to_f - sku_cost.to_f - vendorasin.try(:totalfbafee).to_f
+  end
+
+  def lowest_offer_price
+    AsinSeller.find_by(asin_str: vendorasin.try(:asin)).listing_price.to_f rescue 0.0
+  end
+
+  def re_order_quantity days = 30
+    re_order_amount(days) - already_ordered_amount
+  end
+
+  def excess_units days = 30
+    re_order_quantity(days) < 0 ? -re_order_quantity(days) : 0
+  end
+
+  def stock_days_remaining
+    sdr = (item_quantity / sales_velocity_for(30))
+    ((sdr).nan? or (sdr).infinite?) ? 0 : sdr
+  end
+
+  def formatted_condition
+    return unless item_condition.present?
+    CONDITIONS[item_condition]
+  end
+
 end

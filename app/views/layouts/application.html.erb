@@ -6,8 +6,8 @@
    <meta name="keywords" content="FBA, Amazon, Sale, Profit">
    <meta property="og:url" content="<%= request.protocol + request.host %>"/>
    <meta property="og:title" content="Amazon FBA Support "/>
-   <meta property="og:description"   content="Looking for more FBA inventory? 
-   FBA.support can help you filter through mile long distributor lists and follow them on a daily basis giving you real time insight as trends happen. 
+   <meta property="og:description"   content="Looking for more FBA inventory?
+   FBA.support can help you filter through mile long distributor lists and follow them on a daily basis giving you real time insight as trends happen.
    Try out 14 day trial offer today!" />
    <meta property="og:type" content="website"/>
    <meta property="og:image" content="<%= image_path('angle/logo.png') %>"/>
@@ -16,8 +16,8 @@
    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/select/1.2.7/css/select.dataTables.min.css">
    <!-- Global site tag (gtag.js) - Google AdWords: 935748330 -->
    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-935748330"></script>
-   
-   
+
+
    <script>
      window.dataLayer = window.dataLayer || [];
      function gtag(){dataLayer.push(arguments);}
@@ -25,19 +25,23 @@
 
      gtag('config', 'AW-935748330');
    </script>
-   
+
    <!-- =============== VENDOR STYLES ===============-->
    <%= stylesheet_link_tag 'base' %>
    <!-- =============== VIEW VENDOR STYLES ===============-->
    <% unless controller?('users') && action?('edit')%>
       <%= stylesheet_link_tag params[:controller] %>
    <% end %>
-   
+
+
    <!-- =============== APP STYLES ===============-->
    <%= stylesheet_link_tag 'application', media: 'all', id: "maincss" %>
    <%= stylesheet_link_tag('wraith/themes/theme-a.css') %>
    <%= csrf_meta_tags %>
    <%= javascript_tag "window._token = '#{form_authenticity_token}'" %>
+
+   <%= javascript_pack_tag 'products-bundle' %>
+   <%= stylesheet_pack_tag 'products-bundle' %>
 </head>
 <body>
    <div class="wrapper">
@@ -77,7 +81,7 @@
    <%= javascript_include_tag 'application' %>
    <!-- =============== VIEW VENDOR SCRIPTS ===============-->
    <%= javascript_include_tag params[:controller] %>
-   
+
    <%= yield :page_scripts %>
    <%= yield :body_area %>
 </body>
