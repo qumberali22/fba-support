@@ -10,7 +10,6 @@ class InventoryHealthWorker
 
     User.where(mws_key_valid: true).find_each do |user|
       user.mws_report_requests.readable_listed.where(report_type: '_GET_FBA_FULFILLMENT_INVENTORY_HEALTH_DATA_').each do |report|
-        puts report, user
         client = MWS.reports(marketplace: user.mws_market_place_id,
           merchant_id: user.seller_id,
           aws_access_key_id: mws_developer_id,
