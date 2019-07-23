@@ -28,8 +28,8 @@ class InventoryHealthWorker
                             age_365_plus: line["inv-age-365-plus-days"]
           )
         end
+        report.update(report_read_status: "read")
       end
     end
-
   end
 end
