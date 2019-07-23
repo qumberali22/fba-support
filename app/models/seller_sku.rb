@@ -55,9 +55,15 @@
 #  my_price                     :float(24)        default(0.0)
 #  status                       :string(255)
 #  total_fba_fee                :float(24)        default(0.0)
+#  cost                         :float(24)        default(0.0)
+#  profit                       :float(24)        default(0.0)
+#  margin                       :float(24)        default(0.0)
 #
 # Indexes
 #
+#  index_seller_skus_on_cost             (cost)
+#  index_seller_skus_on_margin           (margin)
+#  index_seller_skus_on_profit           (profit)
 #  index_seller_skus_on_status           (status)
 #  index_seller_skus_on_user_id          (user_id)
 #  index_seller_skus_on_user_id_and_sku  (user_id,sku) UNIQUE
@@ -132,12 +138,9 @@ class SellerSku < ApplicationRecord
         hash["buy_box_price"] = vendorasin.try(:buyboxprice)
         hash["lowest_fba_offer"] = vendorasin.try(:lowestfbaoffer)
         hash["lowest_fbm_offer"] = vendorasin.try(:lowestfbmoffer)
-        hash["cost"] = sku_cost
         hash["price"] = price
         hash["sales_rank"] = vendorasin.try(:salesrank)
-        hash["margin"] = margin
         hash["small_image"] = vendorasin.try(:small_image)
-        hash["profit"] = profit
         hash["estimated_profit_for_7_days"] = estimated_profit_for(7)
         hash["estimated_profit_for_10_days"] = estimated_profit_for(10)
         hash["estimated_profit_for_30_days"] = estimated_profit_for(30)
@@ -165,21 +168,21 @@ class SellerSku < ApplicationRecord
       related_vendor_items.first.max_price rescue 0.0
     end
 
-    def sku_cost
-      related_vendor_items.first.cost rescue 0.0
-    end
-
-    def margin
-      related_vendor_items.first.margin rescue 0.0
-    end
+    # def cost
+    #   related_vendor_items.first.cost rescue 0.0
+    # end
+    #
+    # def margin
+    #   related_vendor_items.first.margin rescue 0.0
+    # end
 
     def related_vendor_items
       vendoritems.joins(:vendor).where(vendors: {user_id: self.user_id})
     end
 
-    def profit
-      related_vendor_items.first.profit rescue 0.0
-    end
+    # def profit
+    #   related_vendor_items.first.profit rescue 0.0
+    # end
 
     def already_ordered_amount
       return 0 if vendoritems.count == 0
@@ -273,11 +276,11 @@ class SellerSku < ApplicationRecord
   end
 
   def break_even
-    sku_cost.to_f + vendorasin.try(:totalfbafee).to_f
+    cost.to_f + vendorasin.try(:totalfbafee).to_f
   end
 
   def net
-    price.to_f - sku_cost.to_f - vendorasin.try(:totalfbafee).to_f
+    price.to_f - cost.to_f - vendorasin.try(:totalfbafee).to_f
   end
 
   def lowest_offer_price

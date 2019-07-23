@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20190718121632) do
+ActiveRecord::Schema.define(version: 20190723151309) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string  "seller_id"
@@ -512,6 +512,12 @@ ActiveRecord::Schema.define(version: 20190718121632) do
     t.float    "my_price",                     limit: 24,                             default: 0.0
     t.string   "status"
     t.float    "total_fba_fee",                limit: 24,                             default: 0.0
+    t.float    "cost",                         limit: 24,                             default: 0.0
+    t.float    "profit",                       limit: 24,                             default: 0.0
+    t.float    "margin",                       limit: 24,                             default: 0.0
+    t.index ["cost"], name: "index_seller_skus_on_cost", using: :btree
+    t.index ["margin"], name: "index_seller_skus_on_margin", using: :btree
+    t.index ["profit"], name: "index_seller_skus_on_profit", using: :btree
     t.index ["status"], name: "index_seller_skus_on_status", using: :btree
     t.index ["user_id", "sku"], name: "index_seller_skus_on_user_id_and_sku", unique: true, using: :btree
     t.index ["user_id"], name: "index_seller_skus_on_user_id", using: :btree
