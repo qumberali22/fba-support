@@ -124,7 +124,7 @@ class SellerSku < ApplicationRecord
         hash["bbs"] = bbs
         hash["days_of_sale"] = days_of_sale(days_for_data)
         hash["sales_velocity_for"] = (sales_velocity_for(days_for_data)).to_f.round(2)
-        hash["reorder_quantity"] = re_order_quantity
+        hash["reorder_quantity"] = [re_order_quantity(days_for_data), 0].max
         hash["already_ordered_amount"] = already_ordered_amount
         hash["min_price"] = "$#{current_min_price}"
         hash["max_price"] = "$#{current_max_price}"
