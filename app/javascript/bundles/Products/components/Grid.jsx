@@ -19,6 +19,14 @@ const formatAmount = (amount) => {
   return value;
 }
 
+const formatValue = (data) => {
+  let value = 'N/A';
+  if (data || data === 0) {
+    value = data;
+  }
+  return value;
+}
+
 
 const columnsForPO = [
   {
@@ -37,6 +45,7 @@ const columnsForPO = [
 const columnsForAggregateData = [
   {
     dataIndex: 'Headers',
+    title: 'Sales'
   },
   {
     title: 'Last 1 Day',
@@ -731,12 +740,12 @@ class Grid extends React.Component {
       {
         key: '1',
         Headers: <h5>Units</h5>,
-        day1: formatAmount(sales_data && sales_data.last1daysales),
-        day7: formatAmount(sales_data && sales_data.last7daysales),
-        day30: formatAmount(sales_data && sales_data.last30daysales),
-        day60: formatAmount(sales_data && sales_data.last60daysales),
-        day90: formatAmount(sales_data && sales_data.last90daysales),
-        day360: formatAmount(sales_data && sales_data.last360daysales)
+        day1: formatValue(sales_data && sales_data.last1daysales),
+        day7: formatValue(sales_data && sales_data.last7daysales),
+        day30: formatValue(sales_data && sales_data.last30daysales),
+        day60: formatValue(sales_data && sales_data.last60daysales),
+        day90: formatValue(sales_data && sales_data.last90daysales),
+        day360: formatValue(sales_data && sales_data.last360daysales)
       },
       {
         key: '2',
