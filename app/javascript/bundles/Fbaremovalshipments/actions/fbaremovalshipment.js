@@ -1,10 +1,10 @@
 import axios from 'axios';
 import { findIndex, find } from 'lodash';
 
-export const getProducts = () => (dispatch, getState) => {
+export const getFbaremovalshipments = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().fbaremovalshipments.pagination;
   const { filters, sortOptions } = getState().fbaremovalshipments;
-  dispatch({ type: 'GET_PRODUCTS_REQUEST' });
+  dispatch({ type: 'GET_FBA_REMOVAL_SHIPMENT_REQUEST' });
 
   axios({
     method: 'get',
@@ -18,16 +18,16 @@ export const getProducts = () => (dispatch, getState) => {
       }
     }
   }).then(({ data }) => {
-    return dispatch({ type: 'GET_PRODUCTS_SUCCESS', payload: data });
+    return dispatch({ type: 'GET_FBA_REMOVAL_SHIPMENT_SUCCESS', payload: data });
   });
 };
 
 export const setPageNumber = (pageNumber) => (dispatch) => {
-  dispatch({ type: 'SET_PAGINATION_PRODUCTS', payload: { pageNumber } });
+  dispatch({ type: 'SET_PAGINATION_FBA_REMOVAL_SHIPMENTS', payload: { pageNumber } });
 }
 
 export const setPageSize = (pageSize) => (dispatch) => {
-  dispatch({ type: 'SET_PAGINATION_PRODUCTS', payload: { pageSize } });
+  dispatch({ type: 'SET_PAGINATION_FBA_REMOVAL_SHIPMENTS', payload: { pageSize } });
 }
 
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
@@ -50,7 +50,7 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
     }
   }
 
-  dispatch({ type: 'SET_FILTERS_PRODUCTS', payload: { filters } });
+  dispatch({ type: 'SET_FILTERS_FBA_REMOVAL_SHIPMENTS', payload: { filters } });
 }
 
 export const setGridFilters = (gridfilters) => (dispatch, getState) => {
@@ -60,9 +60,9 @@ export const setGridFilters = (gridfilters) => (dispatch, getState) => {
     gridfilters.push(keywordFilter)
   }
 
-  dispatch({ type: 'SET_FILTERS_PRODUCTS', payload: { filters: gridfilters } });
+  dispatch({ type: 'SET_FILTERS_FBA_REMOVAL_SHIPMENTS', payload: { filters: gridfilters } });
 }
 
 export const setSortOptions = (sortOptions) => (dispatch) => {
-  dispatch({ type: 'SET_SORT_OPTIONS_PRODUCTS', payload: { sortOptions } });
+  dispatch({ type: 'SET_SORT_OPTIONS_FBA_REMOVAL_SHIPMENTS', payload: { sortOptions } });
 }

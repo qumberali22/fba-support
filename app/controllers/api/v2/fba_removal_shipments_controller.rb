@@ -2,18 +2,18 @@ class Api::V2::FbaRemovalShipmentsController < ApplicationController
 
   def get_records
     if current_user.is_warehouse
-      @inventories = FbaRemovalShipment.all.includes(:seller_sku)
+      @fba_removal_shipments = FbaRemovalShipment.all.includes(:seller_sku)
     else
-      @inventories = current_user.fba_removal_shipments.includes(:seller_sku)
+      @fba_removal_shipments = current_user.fba_removal_shipments.includes(:seller_sku)
     end
     
-    total = @inventories.count
+    total = @fba_removal_shipments.count
     filter_records
     sort_records
-    @inventories = @inventories.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10)
+    @fba_removal_shipments = @fba_removal_shipments.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10).includes(seller_sku: :user)
     render json: {
       total: total,
-      items: @inventories.as_json(include: [:seller_sku, {user: {methods: :full_name}}])
+      items: @fba_removal_shipments.as_json(include: {seller_sku: {include: {user: {methods: :full_name}}}})
     }
   end
 
@@ -25,13 +25,13 @@ class Api::V2::FbaRemovalShipmentsController < ApplicationController
     format_filters
 
     filters.each do |filter|
-      @inventories = @inventories.where('lower(seller_skus.fnsku) LIKE :search_term OR lower(seller_skus.sku) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "keyword" and filter[:value].present?
+      @fba_removal_shipments = @fba_removal_shipments.where('lower(seller_skus.fnsku) LIKE :search_term OR lower(seller_skus.sku) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "keyword" and filter[:value].present?
     end
   end
 
   def sort_records
     sortOptions = params[:filters_hash][:sortOptions] || {};
-    return if sortOptions.length <= 0
+    return if sortOptions.empty?
 
     order_string = '';
     sortOptions.each do |key, value|
@@ -43,7 +43,7 @@ class Api::V2::FbaRemovalShipmentsController < ApplicationController
     end
 
     if order_string != ''
-      @inventories = @inventories.order(order_string)
+      @fba_removal_shipments = @fba_removal_shipments.order(order_string)
     end
   end
 
@@ -58,7 +58,7 @@ class Api::V2::FbaRemovalShipmentsController < ApplicationController
   end
 
   def set_params
-    params[:filters_hash] = { skip: 1, limit: 10, days_of_sale: 10,
+    params[:filters_hash] = { skip: 1, limit: 10,
                               filters: [
                                         { field: 'keyword', operator: 'contains', value: "" },
                                         { field: 'status', operator: 'in', value: [""] },

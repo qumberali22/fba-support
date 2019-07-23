@@ -7,7 +7,6 @@ import ReactOnRails from 'react-on-rails';
 import axios from 'axios';
 import { AgGridReact } from 'ag-grid-react';
 
-import { CONDITION_TYPE } from '../constants/fbaremovalshipments'
 
 const formatAmount = (amount) => {
   let value = 'N/A';
@@ -95,35 +94,35 @@ const sideBar ={
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getProducts } = this.props;
-    getProducts();
+    const { getFbaremovalshipments } = this.props;
+    getFbaremovalshipments();
   }
 
   onPageSizeChange = (current, pageSize) => {
-    const { setPageNumber, setPageSize, getProducts } = this.props;
+    const { setPageNumber, setPageSize, getFbaremovalshipments } = this.props;
 
     setPageNumber(1);
     setPageSize(pageSize);
-    getProducts();
+    getFbaremovalshipments();
   }
 
   onPageChange = (pageNumber) => {
-    const { setPageNumber, getProducts } = this.props;
+    const { setPageNumber, getFbaremovalshipments } = this.props;
     setPageNumber(pageNumber);
-    getProducts();
+    getFbaremovalshipments();
   }
 
   onKeywordFilterChange = (event) => {
-    const { setKeywordFilter, setPageNumber, getProducts } = this.props;
+    const { setKeywordFilter, setPageNumber, getFbaremovalshipments } = this.props;
     const keyword = event.target.value;
 
     setKeywordFilter(keyword);
     setPageNumber(1);
-    getProducts();
+    getFbaremovalshipments();
   }
 
   onSortChange = (params) => {
-    const { setSortOptions, getProducts } = this.props;
+    const { setSortOptions, getFbaremovalshipments } = this.props;
     const sort = params.api.getSortModel();
     let sortOptions = {};
     if (sort.length > 0){
@@ -133,11 +132,11 @@ class Grid extends React.Component {
     }
 
     setSortOptions(sortOptions);
-    getProducts();
+    getFbaremovalshipments();
   }
 
   onFilterChange = (params) => {
-    const { setPageNumber, setGridFilters, getProducts } = this.props;
+    const { setPageNumber, setGridFilters, getFbaremovalshipments } = this.props;
     let filters = params.api.getFilterModel();
 
     filters = Object.keys(filters).map((key) => {
@@ -152,12 +151,12 @@ class Grid extends React.Component {
 
     setGridFilters(filters);
     setPageNumber(1);
-    getProducts();
+    getFbaremovalshipments();
   }
 
   refreshGrid = () => {
-    const { getProducts } = this.props;
-    getProducts();
+    const { getFbaremovalshipments } = this.props;
+    getFbaremovalshipments();
   }
 
   defaultColDef = {

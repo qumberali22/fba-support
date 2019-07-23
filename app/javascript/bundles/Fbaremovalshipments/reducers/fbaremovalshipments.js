@@ -18,20 +18,20 @@ const initialState = {
 
 const fbaremovalshipments = (state = initialState, action) => {
   switch (action.type) {
-    case 'GET_PRODUCTS_REQUEST': {
+    case 'GET_FBA_REMOVAL_SHIPMENT_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
-    case 'GET_PRODUCTS_SUCCESS': {
+    case 'GET_FBA_REMOVAL_SHIPMENT_SUCCESS': {
       return {
         ...state,
         fetching: false,
         ...action.payload
       };
     }
-    case 'SET_PAGINATION_PRODUCTS': {
+    case 'SET_PAGINATION_FBA_REMOVAL_SHIPMENTS': {
       return {
         ...state,
         pagination: {
@@ -40,13 +40,13 @@ const fbaremovalshipments = (state = initialState, action) => {
         }
       }
     }
-    case 'SET_FILTERS_PRODUCTS': {
+    case 'SET_FILTERS_FBA_REMOVAL_SHIPMENTS': {
       return {
         ...state,
         ...action.payload
       };
     }
-    case 'SET_SORT_OPTIONS_PRODUCTS': {
+    case 'SET_SORT_OPTIONS_FBA_REMOVAL_SHIPMENTS': {
       return {
         ...state,
         ...action.payload
