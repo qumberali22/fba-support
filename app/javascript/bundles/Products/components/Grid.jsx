@@ -758,7 +758,7 @@ class Grid extends React.Component {
         day360: formatAmount(income_data && income_data.last360dayincome)
       },
     ];
-    const dataForPO = poData.items ? poData.items.map((item, index) => {
+    const dataForPO = (poData && poData.items) ? poData.items.map((item, index) => {
       return {
         key: index,
         name: items && item.sku,
