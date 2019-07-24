@@ -663,7 +663,7 @@ class Grid extends React.Component {
             <Button
               size='small'
               onClick={() => {
-                if (reorder_quantity >= 0) {
+                if (reorder_quantity > 0) {
                   this.setState({ isModalVisible: true, reorder_quantity });
                   getDataForOrderPlacement(Number(id));
                 } else {
