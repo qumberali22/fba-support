@@ -11,13 +11,13 @@ class UpdateSellerSkusFromPo
   def self.processes_orders orders
     orders.each do |purchase_order|
       next if purchase_order.vendoritem.seller_sku.nil?
-
       vendor_item = purchase_order.vendoritem
       seller_sku = purchase_order.vendoritem.seller_sku
       vendor = vendor_item.vendor
-      seller_sku.update(cost: vendor_item.cost, profit: vendor_item.profit, margin: vendor_item.margin)
+      formatted_margin = vendor_item.margin.infinite? ? 0.0 : vendor_item.margin
+      seller_sku.update(cost: vendor_item.cost, profit: vendor_item.profit, margin: formatted_margin)
       vendor.update(seller_sku_id: seller_sku.id) if vendor
-
     end
   end
+
 end
