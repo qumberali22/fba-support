@@ -55,9 +55,15 @@
 #  my_price                     :float(24)        default(0.0)
 #  status                       :string(255)
 #  total_fba_fee                :float(24)        default(0.0)
+#  cost                         :float(24)        default(0.0)
+#  profit                       :float(24)        default(0.0)
+#  margin                       :float(24)        default(0.0)
 #
 # Indexes
 #
+#  index_seller_skus_on_cost             (cost)
+#  index_seller_skus_on_margin           (margin)
+#  index_seller_skus_on_profit           (profit)
 #  index_seller_skus_on_status           (status)
 #  index_seller_skus_on_user_id          (user_id)
 #  index_seller_skus_on_user_id_and_sku  (user_id,sku) UNIQUE

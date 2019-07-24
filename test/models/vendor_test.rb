@@ -35,10 +35,12 @@
 #  vendor_category_id :integer
 #  inactive           :boolean          default(FALSE)
 #  supplier_prefix    :string(255)      default("")
+#  seller_sku_id      :integer
 #
 # Indexes
 #
 #  index_vendors_on_name                (name) UNIQUE
+#  index_vendors_on_seller_sku_id       (seller_sku_id)
 #  index_vendors_on_user_id             (user_id)
 #  index_vendors_on_vendor_category_id  (vendor_category_id)
 #
