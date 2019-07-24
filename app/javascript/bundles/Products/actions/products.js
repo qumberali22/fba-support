@@ -1,4 +1,5 @@
 import axios from 'axios';
+import ReactOnRails from 'react-on-rails';
 import { findIndex, find } from 'lodash';
 import { notification } from 'antd';
 
@@ -27,6 +28,58 @@ export const getProducts = () => (dispatch, getState) => {
     });
 
     dispatch({ type: 'GET_PRODUCTS_FAILED' });
+  });
+};
+
+export const placeOrder = ({ id, reorder_quantity }) => (dispatch, getState) => {
+  dispatch({ type: 'PLACE_ORDER_REQUEST' });
+
+  axios({
+    method: 'post',
+    url: '/api/v2/seller_skus/add_to_po',
+    headers: {
+      'X-CSRF-Token': ReactOnRails.authenticityToken()
+    },
+    params: {
+      vendor_item_id: id,
+      quantity: reorder_quantity
+    }
+  }).then(({ data }) => {
+    return dispatch({ type: 'PLACE_ORDER_SUCCESS', payload: data });
+  }).catch((error) => {
+    notification['error']({
+      message: 'Place Order',
+      description: error.message,
+    });
+
+    dispatch({ type: 'PLACE_ORDER_FAILED' });
+  });
+  notification['success']({
+    message: 'Order placed successfully!',
+    duration:3,
+    top: 65
+  });
+};
+
+export const clearPOData = () => (dispatch, getState) => {
+  dispatch({ type: 'CLEAR_PO_DATA' });
+};
+
+export const getDataForOrderPlacement = (sellerSkuId) => (dispatch, getState) => {
+  dispatch({ type: 'GET_DATA_FOR_PO_REQUEST' });
+
+  axios({
+    method: 'get',
+    url: `/api/v2/seller_skus/${sellerSkuId}/get_vendor_items`,
+  }).then(({ data }) => {
+    return dispatch({ type: 'GET_DATA_FOR_PO_SUCCESS', payload: data });
+  }).catch((error) => {
+    notification['error']({
+      message: 'Get data for Order Placement',
+      description: error.message,
+    });
+
+    dispatch({ type: 'GET_DATA_FOR_PO_FAILED' });
   });
 };
 

@@ -15,7 +15,9 @@ const initialState = {
   net_total: 0,
   margin: 0,
   cogs: 0,
-  aggregateData: {}
+  fetchingDataForPO: false,
+  aggregateData: {},
+  vendor_items: []
 };
 
 const products = (state = initialState, action) => {
@@ -24,6 +26,12 @@ const products = (state = initialState, action) => {
       return {
         ...state,
         fetching: true
+      };
+    }
+    case 'GET_DATA_FOR_PO_REQUEST': {
+      return {
+        ...state,
+        fetchingDataForPO: true
       };
     }
     case 'GET_AGGREGATE_DATA_REQUEST': {
@@ -46,10 +54,35 @@ const products = (state = initialState, action) => {
         ...action.payload
       };
     }
+    case 'GET_DATA_FOR_PO_SUCCESS': {
+      return {
+        ...state,
+        fetchingDataForPO: false,
+        ...action.payload
+      };
+    }
+    case 'CLEAR_PO_DATA': {
+      return {
+        ...state,
+        vendor_items: []
+      };
+    }
     case 'GET_AGGREGATE_DATA_FAILED': {
       return {
         ...state,
         fetchingAggregateData: false
+      };
+    } 
+    case 'CLEAR_PO_DATA_FAILED': {
+      return {
+        ...state,
+        fetchingDataForPO: false
+      };
+    }
+    case 'GET_DATA_FOR_PO_FAILED': {
+      return {
+        ...state,
+        fetchingDataForPO: false
       };
     }
     case 'GET_PRODUCTS_FAILED': {

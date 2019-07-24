@@ -83,7 +83,24 @@ class Api::V2::SellerSkusController < ApplicationController
         message: "Cannot find SKU with id: #{params[:id]}"
       }
     end
+  end
 
+  def add_to_po
+    # params = {vendor_item_id: 156983, quantity: 1}
+    vendor_item = Vendoritem.find_by(id: params[:vendor_item_id])
+    if vendor_item
+      purchase_order = Po.find_or_create_by(vendoritem_id: vendor_item.id)
+      purchase_order.update(order_quantity: params[:quantity].to_i)
+      render json: {
+        status: 200,
+        message: "Item #{vendor_item.title} has been successfully added to PO."
+      }
+    else
+      render json: {
+        status: 404,
+        message: "Cannot find any item with id: #{params[:vendor_item_id]}"
+      }
+    end
   end
 
   private
