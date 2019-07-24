@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20190723151309) do
+ActiveRecord::Schema.define(version: 20190724144534) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string  "seller_id"
@@ -802,7 +802,9 @@ ActiveRecord::Schema.define(version: 20190723151309) do
     t.integer "vendor_category_id"
     t.boolean "inactive",           default: false
     t.string  "supplier_prefix",    default: ""
+    t.integer "seller_sku_id"
     t.index ["name"], name: "index_vendors_on_name", unique: true, using: :btree
+    t.index ["seller_sku_id"], name: "index_vendors_on_seller_sku_id", using: :btree
     t.index ["user_id"], name: "index_vendors_on_user_id", using: :btree
     t.index ["vendor_category_id"], name: "index_vendors_on_vendor_category_id", using: :btree
   end

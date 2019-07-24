@@ -35,10 +35,12 @@
 #  vendor_category_id :integer
 #  inactive           :boolean          default(FALSE)
 #  supplier_prefix    :string(255)      default("")
+#  seller_sku_id      :integer
 #
 # Indexes
 #
 #  index_vendors_on_name                (name) UNIQUE
+#  index_vendors_on_seller_sku_id       (seller_sku_id)
 #  index_vendors_on_user_id             (user_id)
 #  index_vendors_on_vendor_category_id  (vendor_category_id)
 #
@@ -51,11 +53,12 @@ class Vendor < ApplicationRecord
   has_many  :customer_invoices, dependent: :delete_all
   has_many  :pending_po_indices, dependent: :delete_all
 
-  belongs_to  :warehouse_vendor, foreign_key: :supplier_prefix, primary_key: :supplier_code
-  
+  belongs_to :warehouse_vendor, foreign_key: :supplier_prefix, primary_key: :supplier_code
+  belongs_to :seller_sku
+
   # has_many  :vendorasins, through: :vendoritems
   has_many :pos, through: :vendoritems
-  
+
   validates :name, presence: true, uniqueness: true
 
   accepts_nested_attributes_for :skynets, allow_destroy: true
@@ -70,7 +73,7 @@ class Vendor < ApplicationRecord
     pos.sum(&:order_cost)
   end
 
-  
+
   def po_order_profit
     pos.sum(&:order_profit)
   end

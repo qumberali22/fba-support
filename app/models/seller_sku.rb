@@ -79,6 +79,8 @@ class SellerSku < ApplicationRecord
     has_many    :inventory_histories, dependent: :destroy
     has_many    :financial_events
 
+    has_one     :recent_vendor, class_name: "Vendor"
+
     VALID_DAYS = [1, 7, 30, 60, 90, 360]
     CONDITIONS = {"1" => "UsedLikeNew", "2" => "UsedVeryGood", "3" => "UsedGood", "4" => "UsedAcceptable",
                   "5" => "CollectibleLikeNew", "6" => "CollectibleVeryGood", "7" => "CollectibleGood", "8" => "CollectibleAcceptable",
@@ -156,6 +158,7 @@ class SellerSku < ApplicationRecord
         hash["list_price"] = price
         hash["my_price"] = my_price
         hash["formatted_condition"] = formatted_condition
+        hash["recent_vendor"] = recent_vendor
       end
     end
 
