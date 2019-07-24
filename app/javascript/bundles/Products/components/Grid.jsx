@@ -667,11 +667,11 @@ class Grid extends React.Component {
                   this.setState({ isModalVisible: true, reorder_quantity });
                   getDataForOrderPlacement(Number(id));
                 } else {
-                    notification['warning']({
-                      message: 'Cannot place order with negative quantity',
-                      duration:3,
-                      top: 65
-                    });
+                  notification['warning']({
+                    message: 'Please place an order with quantity greater than zero',
+                    duration: 3,
+                    top: 65
+                  });
                 }
               }}>
 
@@ -708,14 +708,14 @@ class Grid extends React.Component {
     getProducts();
   }
 
-  onKeywordFilterChange = (event) => {
+  onKeywordFilterChange = _.debounce(function (event) {
     const { setKeywordFilter, setPageNumber, getProducts } = this.props;
     const keyword = event.target.value;
 
     setKeywordFilter(keyword);
     setPageNumber(1);
     getProducts();
-  }
+  }, 500)
 
   onSortChange = (params) => {
     const { setSortOptions, getProducts } = this.props;
@@ -732,7 +732,7 @@ class Grid extends React.Component {
   }
 
   saveReorderQuantity = (value) => {
-    this.setState({reorder_quantity: value});
+    this.setState({ reorder_quantity: value });
   }
 
   onFilterChange = (params) => {
@@ -774,7 +774,7 @@ class Grid extends React.Component {
     type: 'radio',
     onChange: (selectedRowKeys, selectedRows) => {
       this.setState({ selectedVendor: selectedRows[0] });
-    },        
+    },
     getCheckboxProps: record => ({
       disabled: record.name === 'Disabled User', // Column configuration not to be checked
       name: record.name,
@@ -792,7 +792,7 @@ class Grid extends React.Component {
 
   renderGridForRestocks = () => {
     this.setState({ isInventoryRendered: false, isSalesRendered: false, isReStockRendered: true });
-    const columnsListForRestocks = this.completeColumnsList.filter(columns => columns.colId === 'actions'|| columns.colId === 'estimated_profit_for_7_days' || columns.colId === 'estimated_profit_for_10_days' || columns.colId === 'estimated_profit_for_30_days' || columns.colId === 'inbound_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'item_quantity' || columns.colId === 'unsellable_quantity' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'sales_velocity_for' || columns.colId === 'stock_days_remaining' || columns.colId === 'excess_units' || columns.colId === 'reorder_quantity' || columns.colId === 'days_of_sale')
+    const columnsListForRestocks = this.completeColumnsList.filter(columns => columns.colId === 'actions' || columns.colId === 'estimated_profit_for_7_days' || columns.colId === 'estimated_profit_for_10_days' || columns.colId === 'estimated_profit_for_30_days' || columns.colId === 'inbound_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'item_quantity' || columns.colId === 'unsellable_quantity' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'sales_velocity_for' || columns.colId === 'stock_days_remaining' || columns.colId === 'excess_units' || columns.colId === 'reorder_quantity' || columns.colId === 'days_of_sale')
     this.columnApi.setColumnState(columnsListForRestocks);
     this.columnApi.setColumnsPinned(['estimated_profit_for_7_days', 'estimated_profit_for_10_days', 'estimated_profit_for_30_days'], 'right');
   }
@@ -827,12 +827,12 @@ class Grid extends React.Component {
   }
 
   placeOrder = e => {
-    const { selectedVendor, reorder_quantity } = this.state;
-    console.log(reorder_quantity,'\n\n\n\n')
-    const { placeOrder, clearPOData, vendor_items } = this.props;
+    const { reorder_quantity } = this.state;
+    const { placeOrder, clearPOData, vendor_items, getProducts } = this.props;
     const { id } = vendor_items[0];
     placeOrder({ id, reorder_quantity });
     clearPOData();
+    getProducts();
     this.setState({
       isModalVisible: false,
       selectedVendor: {},
@@ -874,7 +874,7 @@ class Grid extends React.Component {
         day90: formatAmount(income_data && income_data.last90dayincome),
         day360: formatAmount(income_data && income_data.last360dayincome)
       },
-    ]; 
+    ];
     const dataForPO = (vendor_items && vendor_items.length !== 0) ? vendor_items.map((vendor_item, index) => {
       return {
         key: index,
@@ -912,55 +912,55 @@ class Grid extends React.Component {
             <Button key="1" onClick={this.renderGridForRestocks} style={{ marginRight: 10 }} type={isReStockRendered ? "primary" : "default"}>Restock</Button>,
             <Button key="2" onClick={this.renderGridForSales} style={{ marginRight: 10 }} type={isSalesRendered ? "primary" : "default"}>Sales</Button>,
             <Button key="3" onClick={this.renderGridForInventory} style={{ marginRight: 10 }} type={isInventoryRendered ? "primary" : "default"}>Inventory</Button>,
-            <Input key="4" onChange={this.onKeywordFilterChange} placeholder="Search by Title/ASIN/SKU/FNSKU" style={{ width: 310 }} />
+            <Input key="4"  onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder="Search by Title/ASIN/SKU/FNSKU" style={{ width: 310 }} />
           ]}
         />
         <Spin tip="Loading..." spinning={fetching} style={{ height: '100%' }}>
           <div className='ag-theme-balham' style={{ height: '431px', padding: '10px' }}>
-            <AgGridReact
-              reactNext={true}
-              onGridReady={this.gridReady}
-              rowSelection='multiple'
-              deltaRowDataMode={false}
-              animateRows={true}
-              columnDefs={this.columnDefinitions}
-              rowData={items}
-              rowHeight={30}
-              getRowNodeId={({ id }) => id}
-              pagination={false}
-              suppressRowClickSelection={true}
-              suppressPaginationPanel={true}
-              suppressScrollOnNewData={true}
-              sideBar={sideBar}
-              onSelectionChanged={this.handleSelectionChange}
-              defaultColDef={this.defaultColDef}
-              onSortChanged={this.onSortChange}
-              onFilterChanged={this.onFilterChange}
-            />
+          <AgGridReact
+            reactNext={true}
+            onGridReady={this.gridReady}
+            rowSelection='multiple'
+            deltaRowDataMode={false}
+            animateRows={true}
+            columnDefs={this.columnDefinitions}
+            rowData={items}
+            rowHeight={30}
+            getRowNodeId={({ id }) => id}
+            pagination={false}
+            suppressRowClickSelection={true}
+            suppressPaginationPanel={true}
+            suppressScrollOnNewData={true}
+            sideBar={sideBar}
+            onSelectionChanged={this.handleSelectionChange}
+            defaultColDef={this.defaultColDef}
+            onSortChanged={this.onSortChange}
+            onFilterChanged={this.onFilterChange}
+          />
         </div>
-          <div style={{ marginTop: '5px', marginBottom: '5px', height: '32px' }}>
-            <Row gutter={24}>
-              <Col span={22}>
-                <Pagination
-                  style={{ float: 'right' }}
-                  current={pagination.pageNumber}
-                  defaultPageSize={pagination.pageSize}
-                  pageSizeOptions={['25', '50', '100']}
-                  showSizeChanger
-                  onShowSizeChange={this.onPageSizeChange}
-                  showQuickJumper
-                  total={total}
-                  onChange={this.onPageChange}
-                  showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
-                />
-              </Col>
-              <Col span={1}>
-                <div>
-                  <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
-                </div>
-              </Col>
-            </Row>
-          </div>
+        <div style={{ marginTop: '5px', marginBottom: '5px', height: '32px' }}>
+          <Row gutter={24}>
+            <Col span={22}>
+              <Pagination
+                style={{ float: 'right' }}
+                current={pagination.pageNumber}
+                defaultPageSize={pagination.pageSize}
+                pageSizeOptions={['25', '50', '100']}
+                showSizeChanger
+                onShowSizeChange={this.onPageSizeChange}
+                showQuickJumper
+                total={total}
+                onChange={this.onPageChange}
+                showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+              />
+            </Col>
+            <Col span={1}>
+              <div>
+                <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+              </div>
+            </Col>
+          </Row>
+        </div>
         </Spin>
         <Spin tip="Loading..." spinning={fetchingAggregateData} style={{ height: '100%' }}>
           <div style={{ height: '116px', backgroundColor: '#FAFAFA', borderTop: '1px', solid: '#DDDDDD', boxShadow: '0px 2px 3px rgba(0, 0, 0, 0.08) inset' }}>
@@ -970,7 +970,7 @@ class Grid extends React.Component {
 
         <Modal
           width="70%"
-          bodyStyle={{height:350}}  
+          bodyStyle={{ height: 350 }}
           title="Purchase Order"
           visible={isModalVisible}
           okText='Place order'
@@ -984,7 +984,7 @@ class Grid extends React.Component {
           <Spin tip="Loading..." spinning={fetchingDataForPO} style={{ height: '100%' }}>
             <div>
               <InputNumber style={{ marginBottom: 40 }} min={1} defaultValue={reorder_quantity} onChange={this.saveReorderQuantity} /> Reorder Quantity
-              <Table scroll={{ x:'max-content', y: 240 }} rowSelection={this.rowSelection} pagination={false} columns={columnsForPO} dataSource={dataForPO} size="small" />
+              <Table scroll={{ x: 'max-content', y: 240 }} rowSelection={this.rowSelection} pagination={false} columns={columnsForPO} dataSource={dataForPO} size="small" />
             </div>
           </Spin>
         </Modal>
@@ -994,4 +994,5 @@ class Grid extends React.Component {
 }
 
 export default Grid;
+
 
