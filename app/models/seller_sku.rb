@@ -138,7 +138,6 @@ class SellerSku < ApplicationRecord
         hash["buy_box_price"] = vendorasin.try(:buyboxprice)
         hash["lowest_fba_offer"] = vendorasin.try(:lowestfbaoffer)
         hash["lowest_fbm_offer"] = vendorasin.try(:lowestfbmoffer)
-        hash["price"] = price
         hash["sales_rank"] = vendorasin.try(:salesrank)
         hash["small_image"] = vendorasin.try(:small_image)
         hash["estimated_profit_for_7_days"] = estimated_profit_for(7)
