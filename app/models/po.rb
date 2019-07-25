@@ -16,24 +16,30 @@
 #
 
 class Po < ApplicationRecord
-    belongs_to :vendoritem
-    belongs_to :vendorasin
+  belongs_to :vendoritem
+  belongs_to :vendorasin
 
-    def order_cost
-      order_quantity * vendoritem.cost
-    end
+  after_save :update_related_seller_sku
 
-    def order_profit
-      order_quantity * vendoritem.profit
-    end
-    
-    # def as_json(*)
-    #   super.except("created_at", "updated_at").tap do |hash|
-    #     hash["item_id"] = vendoritem.id
-    #     hash["vendoritem"] = vendoritem
-    #   end
-    # end
-    def as_json(options={})
+  def update_related_seller_sku
+    vendoritem.update_seller_sku if vendoritem
+  end
+
+  def order_cost
+    order_quantity * vendoritem.cost
+  end
+
+  def order_profit
+    order_quantity * vendoritem.profit
+  end
+
+  # def as_json(*)
+  #   super.except("created_at", "updated_at").tap do |hash|
+  #     hash["item_id"] = vendoritem.id
+  #     hash["vendoritem"] = vendoritem
+  #   end
+  # end
+  def as_json(options={})
     {
       id: id,
       created_at: created_at.strftime("%B %d, %Y"),
@@ -77,7 +83,7 @@ class Po < ApplicationRecord
     if op == '='
       where("(vendorasins.buyboxprice-cost*vendoritems.packcount-vendorasins.totalfbafee) = #{value}")
     elsif op == '<'
-      
+
       where("(vendorasins.buyboxprice-cost*vendoritems.packcount-vendorasins.totalfbafee) < #{value}")
     end
   end
@@ -88,7 +94,7 @@ class Po < ApplicationRecord
     elsif field == 'margin'
       where("(vendorasins.buyboxprice-cost*vendoritems.packcount-vendorasins.totalfbafee)/cost/vendoritems.packcount*100 #{op} #{value}")
     else
-        where("#{field} #{op} #{value}")
+      where("#{field} #{op} #{value}")
     end
   end
 end
