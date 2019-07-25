@@ -1,22 +1,25 @@
 class UpdateSellerSkusFromPo
 
-  def self.update_skus
-    purchase_orders = Po.joins(:vendoritem)
-    pending_purchase_orders = PendingPo.joins(:vendoritem)
-    pos = []
-    processes_orders purchase_orders
-    processes_orders pending_purchase_orders
+  def initialize
+    @purchase_orders = Po.joins(:vendoritem)
+    @pending_purchase_orders = PendingPo.joins(:vendoritem)
   end
 
-  def self.processes_orders orders
+  def processes_orders
+    copy_data @purchase_orders
+    copy_data @pending_purchase_orders
+  end
+
+  private
+
+  def copy_data orders
     orders.each do |purchase_order|
-      next if purchase_order.vendoritem.seller_sku.nil?
-      vendor_item = purchase_order.vendoritem
-      seller_sku = purchase_order.vendoritem.seller_sku
-      vendor = vendor_item.vendor
-      formatted_margin = vendor_item.margin.infinite? ? 0.0 : vendor_item.margin
-      seller_sku.update(cost: vendor_item.cost, profit: vendor_item.profit, margin: formatted_margin)
-      vendor.update(seller_sku_id: seller_sku.id) if vendor
+      begin
+        next if purchase_order.vendoritem.seller_sku.nil?
+        purchase_order.update_related_seller_sku
+      rescue => e
+        puts "AN ERROR HAS OCCURED #{e}"
+      end
     end
   end
 

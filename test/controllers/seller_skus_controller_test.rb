@@ -58,6 +58,9 @@
 #  cost                         :float(24)        default(0.0)
 #  profit                       :float(24)        default(0.0)
 #  margin                       :float(24)        default(0.0)
+#  min_price                    :float(24)        default(0.0)
+#  max_price                    :float(24)        default(0.0)
+#  vendor_id                    :integer
 #
 # Indexes
 #
