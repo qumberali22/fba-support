@@ -311,25 +311,25 @@ module SellerSkusHelper
       sku_title = "#{sku_title}_#{[*('a'..'z'),*('0'..'9')].shuffle[0,3].join}" if recreate
       sku = user.seller_skus.where(:vendorasin_id => vendoritem.vendorasin.id).first
       unless sku.nil?
-          vendoritem.seller_sku_id = sku.id
-          vendoritem.save
-          next
+        vendoritem.seller_sku_id = sku.id
+        vendoritem.save
+        next
       end
       count = SellerSku.where('sku like ? or sku = ?', "#{sku_title}-%","#{sku_title}").count + sku_titles.count(sku_title)
       sku_titles << sku_title
 
       if count > 0
-          sku_title = "#{sku_title}-#{count}"
-          unless SellerSku.where(" sku = ?", sku_title).first.nil?
-              sku_title = "#{sku_title}-#{[*('a'..'z'),*('0'..'9')].shuffle[0,4].join}"
-          end
+        sku_title = "#{sku_title}-#{count}"
+        unless SellerSku.where(" sku = ?", sku_title).first.nil?
+          sku_title = "#{sku_title}-#{[*('a'..'z'),*('0'..'9')].shuffle[0,4].join}"
+        end
       end
 
 
       creating_list << {sku_title: sku_title, asin_id: vendoritem.vendorasin.id}
 
       bbp = vendoritem.vendorasin.buyboxprice
-      if bbp == 0
+      if bbp == 0 or bbp == nil
           bbp = 9999.99
       end
       weight = vendoritem.vendorasin.packageweight.nil? ? 0 : vendoritem.vendorasin.packageweight
