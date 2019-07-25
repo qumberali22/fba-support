@@ -26,7 +26,11 @@ when 'production'
   end
 
   every 6.hours do
-    runner "GlobalRequestReportWorker.perform_async()", :environment => :production
+    rake "reports:run_real_time", :environment => :production
+  end
+
+  every 1.day, at: "01:00 am" do
+    rake "reports:run_daily", :environment => :production
   end
 
   every 4.hours do
