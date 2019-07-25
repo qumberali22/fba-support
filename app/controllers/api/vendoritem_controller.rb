@@ -282,9 +282,41 @@ class Api::VendoritemController < ActionController::Base
               end
             end
           end
+          
+          # lowest_offers = []
+          # result = client.get_lowest_offer_listings_for_asin(MARKETPLACE_ID, asin_list, {:item_condition => "New"}).parse
+          # byebug
+          # if result.kind_of?(Array)
+          #   lowest_offers = result
+          # else
+          #   lowest_offers << result
+          # end
+
+          # lowest_offers.each do |lowest_offer|
+          #   byebug
+          #   asin_str = lowest_offer["ASIN"].to_s
+          #   asin = Vendorasin.where(:asin => asin_str).first
+
+          #   product = lowest_offer["Product"]
+          #   lowest_offer_listings = product["LowestOfferListings"]
+          #   if lowest_offer_listings.nil?
+          #     next
+          #   end
+          #   offers = []
+          #   if lowest_offer_listings["LowestOfferListing"].kind_of?(Array)
+          #     offers = lowest_offer_listings["LowestOfferListing"]
+          #   else
+          #     offers << lowest_offer_listings["LowestOfferListing"]
+          #   end
+
+          #   bbp = 0
+          #   offers.each do |offer|
+          #   end
+          end
           start += 20
         end
       rescue Exception => error
+        byebug
         puts error
       end
     end
