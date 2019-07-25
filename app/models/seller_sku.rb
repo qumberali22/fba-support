@@ -134,7 +134,7 @@ class SellerSku < ApplicationRecord
         hash["bbs"] = bbs
         hash["days_of_sale"] = days_of_sale(days_for_data)
         hash["sales_velocity_for"] = (sales_velocity_for(days_for_data)).to_f.round(2)
-        hash["reorder_quantity"] = [re_order_quantity(days_for_data), 0].max
+        hash["reorder_quantity"] = re_order_quantity
         hash["already_ordered_amount"] = already_ordered_amount
         hash["unsellable_quantity"] = inventory_histories.last.try(:unsellable_quantity).presence || "N/A"
         hash["buy_box_price"] = vendorasin.try(:buyboxprice)
