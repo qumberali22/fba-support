@@ -34,7 +34,7 @@ namespace :deploy do
   task :update_cron do
     on roles(:app) do
       within current_path do
-        execute :bundle, :exec, "whenever --update-crontab --set environment=#{fetch(:rails_env)} #{fetch(:application)}"
+        execute :bundle, :exec, "whenever --update-crontab --set environment=#{fetch(:rails_env)}"
       end
     end
   end
@@ -42,6 +42,7 @@ namespace :deploy do
   after :finishing, :'deploy:update_cron'
   after :finishing, :'passenger:restart'
 end
+
 
 set :pty, true
 
