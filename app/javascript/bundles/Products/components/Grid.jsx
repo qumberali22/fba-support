@@ -709,12 +709,13 @@ class Grid extends React.Component {
   }
 
   onKeywordFilterChange = _.debounce(function (event) {
-    const { setKeywordFilter, setPageNumber, getProducts } = this.props;
+    const { setKeywordFilter, setPageNumber, getProducts, getAggregateDataForProducts } = this.props;
     const keyword = event.target.value;
 
     setKeywordFilter(keyword);
     setPageNumber(1);
     getProducts();
+    getAggregateDataForProducts();
   }, 500)
 
   onSortChange = (params) => {
@@ -736,7 +737,7 @@ class Grid extends React.Component {
   }
 
   onFilterChange = (params) => {
-    const { setPageNumber, setGridFilters, getProducts } = this.props;
+    const { setPageNumber, setGridFilters, getProducts, getAggregateDataForProducts } = this.props;
     let filters = params.api.getFilterModel();
     filters = Object.keys(filters).map((key) => {
       let { values } = filters[key];
@@ -756,6 +757,7 @@ class Grid extends React.Component {
     });
     setGridFilters(filters);
     setPageNumber(1);
+    getAggregateDataForProducts();
     getProducts();
   }
 
@@ -844,6 +846,13 @@ class Grid extends React.Component {
     const { vendor_items, fetchingDataForPO, items, fetching, fetchingAggregateData, pagination, total, net_total, margin, aggregateData } = this.props;
     const { income_data, sales_data } = aggregateData;
     const { isInventoryRendered, isReStockRendered, isSalesRendered, isModalVisible, selectedVendor, reorder_quantity } = this.state;
+
+    if (this.gridApi && (items && items.length === 0)) {
+      fetching ? this.gridApi.showLoadingOverlay() : this.gridApi.showNoRowsOverlay();
+    } else {
+      fetching ? this.gridApi && this.gridApi.showLoadingOverlay() : this.gridApi && this.gridApi.hideOverlay();
+    }
+    
     let headerTitle = '';
     if (isInventoryRendered) {
       headerTitle = 'Inventory';
@@ -905,18 +914,18 @@ class Grid extends React.Component {
       }
     }) : []
     return (
-      <div style={{ height: '560px', marginLeft: '-20px', marginRight: '-20px' }}>
+      <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
+          style={{ height: '54px' }}
           title={headerTitle}
           extra={[
             <Button key="1" onClick={this.renderGridForRestocks} style={{ marginRight: 10 }} type={isReStockRendered ? "primary" : "default"}>Restock</Button>,
             <Button key="2" onClick={this.renderGridForSales} style={{ marginRight: 10 }} type={isSalesRendered ? "primary" : "default"}>Sales</Button>,
             <Button key="3" onClick={this.renderGridForInventory} style={{ marginRight: 10 }} type={isInventoryRendered ? "primary" : "default"}>Inventory</Button>,
-            <Input key="4"  onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder="Search by Title/ASIN/SKU/FNSKU" style={{ width: 310 }} />
+            <Input key="4" onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder="Search by Title/ASIN/SKU/FNSKU" style={{ width: 310 }} />
           ]}
         />
-        <Spin tip="Loading..." spinning={fetching} style={{ height: '100%' }}>
-          <div className='ag-theme-balham' style={{ height: '431px', padding: '10px' }}>
+        <div className='ag-theme-balham' style={{ height: 'calc(100% - 54px - 32px - 115px)', padding: '10px' }}>
           <AgGridReact
             reactNext={true}
             onGridReady={this.gridReady}
@@ -961,9 +970,8 @@ class Grid extends React.Component {
             </Col>
           </Row>
         </div>
-        </Spin>
         <Spin tip="Loading..." spinning={fetchingAggregateData} style={{ height: '100%' }}>
-          <div style={{ height: '116px', backgroundColor: '#FAFAFA', borderTop: '1px', solid: '#DDDDDD', boxShadow: '0px 2px 3px rgba(0, 0, 0, 0.08) inset' }}>
+          <div style={{ height: '115px', backgroundColor: '#FAFAFA', borderTop: '1px', solid: '#DDDDDD', boxShadow: '0px 2px 3px rgba(0, 0, 0, 0.08) inset' }}>
             <Table bordered={true} pagination={false} columns={columnsForAggregateData} dataSource={data} size="small" />
           </div>
         </Spin>
