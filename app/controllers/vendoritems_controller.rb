@@ -109,7 +109,7 @@ class VendoritemsController < ApplicationController
     ids = params[:ids]
     begin
       result = create_skus_from_vendor(ids)
-      sku_list = Vendoritem.where(id: ids).distinct.pluck("seller_sku_id")
+      sku_list = Vendoritem.where(id: ids).where.not(:seller_sku_id => nil).distinct.pluck("seller_sku_id")
       if sku_list.count < ids.count
         result[:status] = 400
       end
