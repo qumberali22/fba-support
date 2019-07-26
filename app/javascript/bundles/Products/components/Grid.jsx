@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round } from 'lodash';
 import moment from 'moment';
-import { Spin, Pagination, Modal, Icon, PageHeader, Input, Row, Col, Checkbox, Button, Table } from 'antd';
+import { notification, Spin, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Checkbox, Button, Table } from 'antd';
 import ReactOnRails from 'react-on-rails';
 import axios from 'axios';
 import { AgGridReact } from 'ag-grid-react';
@@ -27,19 +27,121 @@ const formatValue = (data) => {
   return value;
 }
 
-
 const columnsForPO = [
   {
-    title: 'Name',
-    dataIndex: 'name'
+    title: 'Vendor',
+    dataIndex: 'vendor_name',
+    width: 100
   },
   {
-    title: 'Age',
-    dataIndex: 'age',
+    title: 'Vendor Title',
+    dataIndex: 'vendor_title',
+    width: 200
   },
   {
-    title: 'Address',
-    dataIndex: 'address',
+    title: 'Full name',
+    dataIndex: 'full_name',
+    width: 100
+  },
+  {
+    title: 'ASIN',
+    dataIndex: 'asin',
+    width: 120
+  },
+  {
+    title: 'Cost',
+    dataIndex: 'cost',
+    width: 80
+  },
+  {
+    title: 'Profit',
+    dataIndex: 'profit',
+    width: 100
+  },
+  {
+    title: 'Margin',
+    dataIndex: 'margin',
+    width: 100
+  },
+  {
+    title: 'Fulfilment By',
+    dataIndex: 'bbs',
+    width: 120
+  },
+  {
+    title: 'Buy box price',
+    dataIndex: 'buyboxprice',
+    width: 130
+  },
+  {
+    title: 'Commission Fee',
+    dataIndex: 'commissiionfee',
+    width: 150
+  },
+  {
+    title: 'FBA fee',
+    dataIndex: 'fbafee',
+    width: 100
+  },
+  {
+    title: 'Pack cost',
+    dataIndex: 'packcost',
+    width: 100
+  },
+  {
+    title: 'Break even',
+    dataIndex: 'break_even',
+    width: 100
+  },
+  {
+    title: 'List Price',
+    dataIndex: 'list_price',
+    width: 100
+  },
+  {
+    title: 'Lowest FBA offer',
+    dataIndex: 'lowest_fba_offer',
+    width: 130
+  },
+  {
+    title: 'Lowest FBM offer',
+    dataIndex: 'lowest_fbm_offer',
+    width: 140
+  },
+  {
+    title: 'Lowest offer price',
+    dataIndex: 'lowest_offer_price',
+    width: 140
+  },
+  {
+    title: 'Max price',
+    dataIndex: 'max_price',
+    width: 100
+  },
+  {
+    title: 'Min price',
+    dataIndex: 'min_price',
+    width: 100
+  },
+  {
+    title: 'Net',
+    dataIndex: 'net',
+    width: 100
+  },
+  {
+    title: 'Sales per month',
+    dataIndex: 'salespermonth',
+    width: 150
+  },
+  {
+    title: 'SKU',
+    dataIndex: 'sku',
+    width: 150
+  },
+  {
+    title: 'Storage Fee',
+    dataIndex: 'storagefee',
+    width: 100
   },
 ];
 const columnsForAggregateData = [
@@ -552,18 +654,25 @@ class Grid extends React.Component {
       headerName: 'Actions',
       field: 'actions',
       width: 150,
-      hide: true,
       pinned: 'right',
       cellRendererFramework: ({ data }) => {
         const { getDataForOrderPlacement } = this.props;
-        const { asin } = data;
+        const { id, reorder_quantity } = data;
         return (
           <div>
             <Button
               size='small'
               onClick={() => {
-                this.setState({ isModalVisible: true });
-                getDataForOrderPlacement(asin);
+                if (reorder_quantity > 0) {
+                  this.setState({ isModalVisible: true, reorder_quantity });
+                  getDataForOrderPlacement(Number(id));
+                } else {
+                  notification['warning']({
+                    message: 'Please place an order with quantity greater than zero',
+                    duration: 3,
+                    top: 65
+                  });
+                }
               }}>
 
               <Icon type="shopping" />
@@ -576,6 +685,7 @@ class Grid extends React.Component {
 
 
   state = {
+    reorder_quantity: -1,
     selectedVendor: {},
     isModalVisible: false,
     isInventoryRendered: false,
@@ -598,14 +708,14 @@ class Grid extends React.Component {
     getProducts();
   }
 
-  onKeywordFilterChange = (event) => {
+  onKeywordFilterChange = _.debounce(function (event) {
     const { setKeywordFilter, setPageNumber, getProducts } = this.props;
     const keyword = event.target.value;
 
     setKeywordFilter(keyword);
     setPageNumber(1);
     getProducts();
-  }
+  }, 500)
 
   onSortChange = (params) => {
     const { setSortOptions, getProducts } = this.props;
@@ -619,6 +729,10 @@ class Grid extends React.Component {
 
     setSortOptions(sortOptions);
     getProducts();
+  }
+
+  saveReorderQuantity = (value) => {
+    this.setState({ reorder_quantity: value });
   }
 
   onFilterChange = (params) => {
@@ -660,7 +774,6 @@ class Grid extends React.Component {
     type: 'radio',
     onChange: (selectedRowKeys, selectedRows) => {
       this.setState({ selectedVendor: selectedRows[0] });
-      console.log(`selectedRowKeys: ${selectedRowKeys}`, 'selectedRows: ', selectedRows);
     },
     getCheckboxProps: record => ({
       disabled: record.name === 'Disabled User', // Column configuration not to be checked
@@ -679,20 +792,20 @@ class Grid extends React.Component {
 
   renderGridForRestocks = () => {
     this.setState({ isInventoryRendered: false, isSalesRendered: false, isReStockRendered: true });
-    const columnsListForRestocks = this.completeColumnsList.filter(columns => columns.colId === 'checkboxColumn' || columns.colId === 'estimated_profit_for_7_days' || columns.colId === 'estimated_profit_for_10_days' || columns.colId === 'estimated_profit_for_30_days' || columns.colId === 'inbound_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'item_quantity' || columns.colId === 'unsellable_quantity' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'sales_velocity_for' || columns.colId === 'stock_days_remaining' || columns.colId === 'excess_units' || columns.colId === 'reorder_quantity' || columns.colId === 'days_of_sale')
+    const columnsListForRestocks = this.completeColumnsList.filter(columns => columns.colId === 'actions' || columns.colId === 'estimated_profit_for_7_days' || columns.colId === 'estimated_profit_for_10_days' || columns.colId === 'estimated_profit_for_30_days' || columns.colId === 'inbound_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'item_quantity' || columns.colId === 'unsellable_quantity' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'sales_velocity_for' || columns.colId === 'stock_days_remaining' || columns.colId === 'excess_units' || columns.colId === 'reorder_quantity' || columns.colId === 'days_of_sale')
     this.columnApi.setColumnState(columnsListForRestocks);
     this.columnApi.setColumnsPinned(['estimated_profit_for_7_days', 'estimated_profit_for_10_days', 'estimated_profit_for_30_days'], 'right');
   }
 
   renderGridForSales = () => {
     this.setState({ isInventoryRendered: false, isSalesRendered: true, isReStockRendered: false });
-    const columnsListForRestocks = this.completeColumnsList.filter(columns => columns.colId === 'checkboxColumn' || columns.colId === 'break_even' || columns.colId === 'profit' || columns.colId === 'margin' || columns.colId === 'net' || columns.colId === 'estimated_profit_for_7_days' || columns.colId === 'estimated_profit_for_10_days' || columns.colId === 'estimated_profit_for_30_days' || columns.colId === 'max_price' || columns.colId === 'min_price' || columns.colId === 'lowest_fbm_offer' || columns.colId === 'lowest_fba_offer' || columns.colId === 'buy_box_price' || columns.colId === 'price' || columns.colId === 'cost' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'last1daysales' || columns.colId === 'last7daysales' || columns.colId === 'last30daysales' || columns.colId === 'last90daysales' || columns.colId === 'sales_rank' || columns.colId === 'last360daysales')
+    const columnsListForRestocks = this.completeColumnsList.filter(columns => columns.colId === 'break_even' || columns.colId === 'profit' || columns.colId === 'margin' || columns.colId === 'net' || columns.colId === 'estimated_profit_for_7_days' || columns.colId === 'estimated_profit_for_10_days' || columns.colId === 'estimated_profit_for_30_days' || columns.colId === 'max_price' || columns.colId === 'min_price' || columns.colId === 'lowest_fbm_offer' || columns.colId === 'lowest_fba_offer' || columns.colId === 'buy_box_price' || columns.colId === 'price' || columns.colId === 'cost' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'last1daysales' || columns.colId === 'last7daysales' || columns.colId === 'last30daysales' || columns.colId === 'last90daysales' || columns.colId === 'sales_rank' || columns.colId === 'last360daysales')
     this.columnApi.setColumnState(columnsListForRestocks);
   }
 
   renderGridForInventory = () => {
     this.setState({ isInventoryRendered: true, isSalesRendered: false, isReStockRendered: false });
-    const columnsListForRestocks = this.completeColumnsList.filter(columns => columns.colId === 'checkboxColumn' || columns.colId === 'actions' || columns.colId === 'amazon_selling' || columns.colId === 'total_fba_fee' || columns.colId === 'expected_weight_handling_fee' || columns.colId === 'expected_referral_fee' || columns.colId === 'expected_pick_pack_fee' || columns.colId === 'expected_order_handling_fee' || columns.colId === 'expected_fullfillment_fee' || columns.colId === 'fulfillment_channel' || columns.colId === 'item_condition' || columns.colId === 'status' || columns.colId === 'updated_at' || columns.colId === 'created_at' || columns.colId === 'open_date' || columns.colId === 'outstock_date' || columns.colId === 'instock_date' || columns.colId === 'unsellable_quantity' || columns.colId === 'break_even' || columns.colId === 'item_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'inbound_quantity' || columns.colId === 'profit' || columns.colId === 'margin' || columns.colId === 'net' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'age_365_plus' || columns.colId === 'age_271_360' || columns.colId === 'age_181_270' || columns.colId === 'age_91_180' || columns.colId === 'age_0_90')
+    const columnsListForRestocks = this.completeColumnsList.filter(columns => columns.colId === 'amazon_selling' || columns.colId === 'total_fba_fee' || columns.colId === 'expected_weight_handling_fee' || columns.colId === 'expected_referral_fee' || columns.colId === 'expected_pick_pack_fee' || columns.colId === 'expected_order_handling_fee' || columns.colId === 'expected_fullfillment_fee' || columns.colId === 'fulfillment_channel' || columns.colId === 'item_condition' || columns.colId === 'status' || columns.colId === 'updated_at' || columns.colId === 'created_at' || columns.colId === 'open_date' || columns.colId === 'outstock_date' || columns.colId === 'instock_date' || columns.colId === 'unsellable_quantity' || columns.colId === 'break_even' || columns.colId === 'item_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'inbound_quantity' || columns.colId === 'profit' || columns.colId === 'margin' || columns.colId === 'net' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'age_365_plus' || columns.colId === 'age_271_360' || columns.colId === 'age_181_270' || columns.colId === 'age_91_180' || columns.colId === 'age_0_90')
     this.columnApi.setColumnState(columnsListForRestocks);
   }
 
@@ -706,27 +819,31 @@ class Grid extends React.Component {
   closeModal = () => {
     this.setState({
       isModalVisible: false,
-      selectedVendor: {}
+      selectedVendor: {},
+      reorder_quantity: -1
     });
     const { clearPOData } = this.props;
     clearPOData();
   }
 
   placeOrder = e => {
-    console.log('ORDER HAS BEEN PLACED');
-    const { selectedVendor } = this.state;
-    const { placeOrder } = this.props;
-    placeOrder(selectedVendor);
+    const { reorder_quantity } = this.state;
+    const { placeOrder, clearPOData, vendor_items, getProducts } = this.props;
+    const { id } = vendor_items[0];
+    placeOrder({ id, reorder_quantity });
+    clearPOData();
+    getProducts();
     this.setState({
       isModalVisible: false,
-      selectedVendor: {}
+      selectedVendor: {},
+      reorder_quantity: -1
     });
   };
 
   render() {
-    const { poData, fetchingDataForPO, items, fetching, fetchingAggregateData, pagination, total, net_total, margin, aggregateData } = this.props;
+    const { vendor_items, fetchingDataForPO, items, fetching, fetchingAggregateData, pagination, total, net_total, margin, aggregateData } = this.props;
     const { income_data, sales_data } = aggregateData;
-    const { isInventoryRendered, isReStockRendered, isSalesRendered, isModalVisible, selectedVendor } = this.state;
+    const { isInventoryRendered, isReStockRendered, isSalesRendered, isModalVisible, selectedVendor, reorder_quantity } = this.state;
     let headerTitle = '';
     if (isInventoryRendered) {
       headerTitle = 'Inventory';
@@ -758,12 +875,33 @@ class Grid extends React.Component {
         day360: formatAmount(income_data && income_data.last360dayincome)
       },
     ];
-    const dataForPO = (poData && poData.items) ? poData.items.map((item, index) => {
+    const dataForPO = (vendor_items && vendor_items.length !== 0) ? vendor_items.map((vendor_item, index) => {
       return {
         key: index,
-        name: items && item.sku,
-        age: items && item.price,
-        address: items && item.fnsku,
+        vendor_name: vendor_item && vendor_item.vendor,
+        vendor_title: vendor_item && vendor_item.vendortitle,
+        full_name: vendor_item && vendor_item.full_name,
+        asin: vendor_item && vendor_item.asin,
+        bbs: vendor_item && vendor_item.bbs,
+        buyboxprice: vendor_item && vendor_item.buyboxprice,
+        commissiionfee: vendor_item && vendor_item.commissiionfee,
+        cost: vendor_item && vendor_item.cost,
+        fbafee: vendor_item && vendor_item.fbafee,
+        packcost: vendor_item && vendor_item.packcost,
+        profit: vendor_item && vendor_item.profit,
+        margin: vendor_item && vendor_item.margin,
+        salespermonth: vendor_item && vendor_item.salespermonth,
+        storagefee: vendor_item && vendor_item.storagefee,
+        sku: vendor_item && vendor_item.sku,
+        break_even: vendor_item && vendor_item.seller_sku.break_even,
+        list_price: vendor_item && vendor_item.seller_sku.list_price,
+        lowest_fba_offer: vendor_item && vendor_item.seller_sku.lowest_fba_offer,
+        lowest_fbm_offer: vendor_item && vendor_item.seller_sku.lowest_fbm_offer,
+        lowest_offer_price: vendor_item && vendor_item.seller_sku.lowest_offer_price,
+        max_price: vendor_item && vendor_item.seller_sku.max_price,
+        min_price: vendor_item && vendor_item.seller_sku.min_price,
+        net: vendor_item && vendor_item.seller_sku.net,
+        lowest_offer_price: vendor_item && vendor_item.seller_sku.lowest_offer_price
       }
     }) : []
     return (
@@ -774,55 +912,55 @@ class Grid extends React.Component {
             <Button key="1" onClick={this.renderGridForRestocks} style={{ marginRight: 10 }} type={isReStockRendered ? "primary" : "default"}>Restock</Button>,
             <Button key="2" onClick={this.renderGridForSales} style={{ marginRight: 10 }} type={isSalesRendered ? "primary" : "default"}>Sales</Button>,
             <Button key="3" onClick={this.renderGridForInventory} style={{ marginRight: 10 }} type={isInventoryRendered ? "primary" : "default"}>Inventory</Button>,
-            <Input key="4" onChange={this.onKeywordFilterChange} placeholder="Search by Title/ASIN/SKU/FNSKU" style={{ width: 310 }} />
+            <Input key="4"  onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder="Search by Title/ASIN/SKU/FNSKU" style={{ width: 310 }} />
           ]}
         />
         <Spin tip="Loading..." spinning={fetching} style={{ height: '100%' }}>
           <div className='ag-theme-balham' style={{ height: '431px', padding: '10px' }}>
-            <AgGridReact
-              reactNext={true}
-              onGridReady={this.gridReady}
-              rowSelection='multiple'
-              deltaRowDataMode={false}
-              animateRows={true}
-              columnDefs={this.columnDefinitions}
-              rowData={items}
-              rowHeight={30}
-              getRowNodeId={({ id }) => id}
-              pagination={false}
-              suppressRowClickSelection={true}
-              suppressPaginationPanel={true}
-              suppressScrollOnNewData={true}
-              sideBar={sideBar}
-              onSelectionChanged={this.handleSelectionChange}
-              defaultColDef={this.defaultColDef}
-              onSortChanged={this.onSortChange}
-              onFilterChanged={this.onFilterChange}
-            />
+          <AgGridReact
+            reactNext={true}
+            onGridReady={this.gridReady}
+            rowSelection='multiple'
+            deltaRowDataMode={false}
+            animateRows={true}
+            columnDefs={this.columnDefinitions}
+            rowData={items}
+            rowHeight={30}
+            getRowNodeId={({ id }) => id}
+            pagination={false}
+            suppressRowClickSelection={true}
+            suppressPaginationPanel={true}
+            suppressScrollOnNewData={true}
+            sideBar={sideBar}
+            onSelectionChanged={this.handleSelectionChange}
+            defaultColDef={this.defaultColDef}
+            onSortChanged={this.onSortChange}
+            onFilterChanged={this.onFilterChange}
+          />
         </div>
-          <div style={{ marginTop: '5px', marginBottom: '5px', height: '32px' }}>
-            <Row gutter={24}>
-              <Col span={22}>
-                <Pagination
-                  style={{ float: 'right' }}
-                  current={pagination.pageNumber}
-                  defaultPageSize={pagination.pageSize}
-                  pageSizeOptions={['25', '50', '100']}
-                  showSizeChanger
-                  onShowSizeChange={this.onPageSizeChange}
-                  showQuickJumper
-                  total={total}
-                  onChange={this.onPageChange}
-                  showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
-                />
-              </Col>
-              <Col span={1}>
-                <div>
-                  <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
-                </div>
-              </Col>
-            </Row>
-          </div>
+        <div style={{ marginTop: '5px', marginBottom: '5px', height: '32px' }}>
+          <Row gutter={24}>
+            <Col span={22}>
+              <Pagination
+                style={{ float: 'right' }}
+                current={pagination.pageNumber}
+                defaultPageSize={pagination.pageSize}
+                pageSizeOptions={['25', '50', '100']}
+                showSizeChanger
+                onShowSizeChange={this.onPageSizeChange}
+                showQuickJumper
+                total={total}
+                onChange={this.onPageChange}
+                showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+              />
+            </Col>
+            <Col span={1}>
+              <div>
+                <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+              </div>
+            </Col>
+          </Row>
+        </div>
         </Spin>
         <Spin tip="Loading..." spinning={fetchingAggregateData} style={{ height: '100%' }}>
           <div style={{ height: '116px', backgroundColor: '#FAFAFA', borderTop: '1px', solid: '#DDDDDD', boxShadow: '0px 2px 3px rgba(0, 0, 0, 0.08) inset' }}>
@@ -831,7 +969,9 @@ class Grid extends React.Component {
         </Spin>
 
         <Modal
-          title="Order placement"
+          width="70%"
+          bodyStyle={{ height: 350 }}
+          title="Purchase Order"
           visible={isModalVisible}
           okText='Place order'
           cancelText='Close'
@@ -843,7 +983,8 @@ class Grid extends React.Component {
           onCancel={this.closeModal}>
           <Spin tip="Loading..." spinning={fetchingDataForPO} style={{ height: '100%' }}>
             <div>
-              <Table rowSelection={this.rowSelection} pagination={false} columns={columnsForPO} dataSource={dataForPO} size="small" />
+              <InputNumber style={{ marginBottom: 40 }} min={1} defaultValue={reorder_quantity} onChange={this.saveReorderQuantity} /> Reorder Quantity
+              <Table scroll={{ x: 'max-content', y: 240 }} rowSelection={this.rowSelection} pagination={false} columns={columnsForPO} dataSource={dataForPO} size="small" />
             </div>
           </Spin>
         </Modal>
@@ -853,4 +994,5 @@ class Grid extends React.Component {
 }
 
 export default Grid;
+
 

@@ -178,6 +178,7 @@ Rails.application.routes.draw do
       resources :seller_skus do
         collection do
           get :aggregate_records
+          post :add_to_po
         end
         member do
           get :get_vendor_items

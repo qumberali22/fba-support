@@ -20,7 +20,6 @@
 /config/application.yml
 # /config/schedule.rb
 /config/database.yml
-/public/packs/manifest.json
 #  Node module
 node_modules/
 

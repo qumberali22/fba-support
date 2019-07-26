@@ -35,7 +35,7 @@ namespace :deploy do
   task :update_cron do
     on roles(:app) do
       within current_path do
-        execute :bundle, :exec, "whenever --update-crontab --set environment=#{fetch(:rails_env)}"
+        execute :bundle, :exec, :whenever, "--update-crontab #{fetch(:application)} --set environment=#{fetch(:rails_env)}", "/home/ubuntu/apps/fba_support/current/config/schedule.rb"
       end
     end
   end
@@ -53,7 +53,6 @@ end
 #   end
 # end
 # after "bundler:install", "flock_assets:install"
-
 
 set :pty, true
 

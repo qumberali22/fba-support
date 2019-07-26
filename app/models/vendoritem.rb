@@ -195,4 +195,16 @@ class Vendoritem < ApplicationRecord
     end
     fee
   end
+
+  def update_seller_sku
+    if seller_sku.present?
+      formatted_margin = margin.infinite? ? 0.0 : margin
+      seller_sku.update(cost: cost,
+                        profit: profit,
+                        margin: formatted_margin,
+                        min_price: min_price.to_f,
+                        max_price: max_price.to_f,
+                        vendor_id: vendor.try(:id).presence)
+    end
+  end
 end

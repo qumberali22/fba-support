@@ -36,7 +36,7 @@ class PendingPo < ApplicationRecord
   belongs_to  :customer_invoice
 
   # changed to through pending_po
-  # belongs_to  :invoice 
+  # belongs_to  :invoice
 
   has_many  :invoice_items
   has_many  :invoices, through: :invoice_items
@@ -60,6 +60,13 @@ class PendingPo < ApplicationRecord
       where(:status => PendingPo.statuses[status.to_sym])
     end
   }
+
+  after_save :update_related_seller_sku
+
+  def update_related_seller_sku
+    vendoritem.update_seller_sku  if vendoritem
+  end
+
   def order_cost
     order_quantity * cost
   end
@@ -159,7 +166,7 @@ class PendingPo < ApplicationRecord
 
       # hash["invoice_item"] = invoice_items&.last
 
-      
+
       # hash["status_date"] = status == "Backorder" || status == "Confirmed"? status_date&.strftime("%B %d, %Y") : ""
       # hash["customer_invoice"] = customer_invoice
       # hash["pending_po_index"] = pending_po_index.po_name
