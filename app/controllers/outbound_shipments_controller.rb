@@ -642,7 +642,7 @@ class OutboundShipmentsController < ApplicationController
     @box_count = params["box_count"].to_i
     @outbound_shipment_data.keys.each do |index|
       next if @outbound_shipment_data[index][:quantity_to_be_boxed].to_i < 1
-      shipment = OutboundShipment.find_by(shipment_id: @outbound_shipment_data[index][:shipment_id])
+      shipment = OutboundShipment.find_by(id: @outbound_shipment_data[index][:id])
       inbound_shipment = InboundShipment.find_by(shipment_id: @outbound_shipment_data[index][:shipment_id])
       if shipment
         already_boxed_quantity = shipment.boxed_quantity
