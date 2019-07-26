@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 {
   "entrypoints": {
     "products-bundle": {
@@ -20,3 +21,5 @@
   "products-bundle.js": "/packs/js/products-bundle-aabfc88610cd3cadcd7c.js",
   "products-bundle.js.map": "/packs/js/products-bundle-aabfc88610cd3cadcd7c.js.map"
 }
+=======
+>>>>>>> 60801a09f205f986a903824ad9633c8da7ad52e9
