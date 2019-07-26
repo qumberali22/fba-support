@@ -329,7 +329,8 @@
               { "visible": false, "targets": [0,1] },
 
               { className:"number_cell click_cell", "targets":[0,1,2,3,4,5,6,7,8,9,10]},
-              { className:"number_cell", "targets":"_all"},
+              { className:"number_cell set_box_count", "targets": "_all"},
+              { className:"number_cell", "targets": "_all"},
           ],
           "createdRow": function ( row, data, index ) {
             if ( data['stage_status'] == "SHIPMENT" ) {
@@ -402,7 +403,7 @@
             sAjaxSource: '/outbound_shipments/get_box_information?asin=' + asin,
             aoColumns: [
             { mData: 'shipment_id', sClass: "text-center shipmentId", render: function (data, type, full, meta) {
-                return data + '<input type="hidden" name="outbound_shipment['+ meta.row +'][shipment_id]" value="' + data + '">'
+                return data + '<input type="hidden" name="outbound_shipment['+ meta.row +'][shipment_id]" value="' + data + '"><input type="hidden" name="outbound_shipment['+ meta.row +'][id]" value="' + full["id"] + '">'
             } },
             { mData: 'asin', sClass: "text-center asinValue", render: function (data, type, full, meta) {
                 return data + '<input type="hidden" name="outbound_shipment['+ meta.row +'][asin]" value="' + data + '">'
@@ -534,11 +535,11 @@ tfoot input {
             </div>
             <div class="col-sm-2">
               <input type="text" class="form-control" id="txt_box_qty"/>
-              <span class="help-block m-b-none">How many Box?</span>
+              <span class="help-block m-b-none">How many Boxes?</span>
             </div>
             <div class="col-sm-2">
               <input type="text" class="form-control" id="txt_case_qty"/>
-              <span class="help-block m-b-none">How many in Box?</span>
+              <span class="help-block m-b-none">How many in Boxes?</span>
             </div>
             <div class="col-sm-2">
                   <input type="text" class="form-control" id="txt_expired_date">

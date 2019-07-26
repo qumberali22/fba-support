@@ -86,15 +86,19 @@ class OutboundShipment < ApplicationRecord
         shipments = JSON.parse(OutboundShipment.all.search_exact_fnsku(fnsku).to_json)
         next if shipments.count == 0
         shipments.each do |shipment|
-            outbound_shipment = OutboundShipment.find_by(shipment_id: shipment["shipment_id"])
+            outbound_shipment = OutboundShipment.find_by(id: shipment["id"])
             next if outbound_shipment.shipment_id.nil?
             # next if (data_array.select{|elem| elem[:asin] == shipment["vendoritem"]["asin"] }) != []
-            data_array << {shipment_id: shipment["shipment_id"].presence || "No Shipment Assosiated!",
-                        asin: shipment["vendoritem"]["asin"],
-                        boxable_quantity: outbound_shipment.boxable_quantity,
-                        received_quantity: shipment["received_quantity"],
-                        packed_quantity: shipment["vendoritem"]["packcount"],
-                        case_quantity: shipment["shipped_packs"]}
+            data_array << {
+                          id: shipment["id"],
+                          shipment_id: shipment["shipment_id"].presence || "No Shipment Assosiated!",
+                          asin: shipment["vendoritem"]["asin"],
+                          boxable_quantity: outbound_shipment.boxable_quantity,
+                          received_quantity: shipment["received_quantity"],
+                          packed_quantity: shipment["vendoritem"]["packcount"],
+                          case_quantity: shipment["shipped_packs"],
+                          vendor: shipment["vendoritem"]["vendor"],
+                          vendoritem: shipment["vendoritem"]}
         end
       end
       data_array
