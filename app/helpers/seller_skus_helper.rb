@@ -280,7 +280,7 @@ module SellerSkusHelper
     }
     vendoritems = Vendoritem.where(id: ids).left_outer_joins(:seller_sku).where("seller_skus.id is null")
     if vendoritems.count  == 0
-      result[:status] = 400
+      result[:status] = 200
       result[:error_message] = "Please select the valid items."
       return result
     end
