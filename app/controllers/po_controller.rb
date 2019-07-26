@@ -213,11 +213,11 @@ class PoController < ApplicationController
 		ids = params[:ids]
 		po_items = Po.where(id: ids)
 		if po_items.count == 0
-			render json: {'result'=>false, 'msg'=>'Selected items are invalid'}
+			render json: {'result'=>400, 'msg'=>'Selected items are invalid'}
 			return
 		end
 		unless current_user.mws_key_valid
-			render json: {'result'=>false, 'msg'=>'Please input MWS keys to send Po.'}
+			render json: {'result'=>400, 'msg'=>'Please input MWS keys to send Po.'}
 			return
 		end
 		vendoritem_ids = po_items.pluck(:vendoritem_id)
@@ -227,7 +227,7 @@ class PoController < ApplicationController
 
 		po_items = po_items.joins(:vendoritem).where("vendoritems.seller_sku_id is not null")
 		if po_items.count == 0
-			render json: {'result'=>false, 'msg'=>error_sku_create}
+			render json: {'result'=>400, 'msg'=>error_sku_create}
 			return
 		end
 
@@ -238,7 +238,7 @@ class PoController < ApplicationController
 			pending_po_index.pending_pos.create([{vendoritem_id: x.vendoritem_id, order_quantity: x.order_quantity, cost: x.vendoritem.cost}])
 		end
 		po_items.destroy_all
-		render json: {'result'=>true, 'vendor_id'=>vendor_id,'msg'=>'Selected items are added to Pending'}
+		render json: {'result'=>500, 'vendor_id'=>vendor_id,'msg'=>'Selected items are added to Pending'}
 	end
 
 	def index

@@ -109,9 +109,9 @@ class VendoritemsController < ApplicationController
     ids = params[:ids]
     begin
       result = create_skus_from_vendor(ids)
-      sku_list = Vendoritem.where(id: ids).joins(:seller_sku).distinct.pluck("seller_skus.id")
+      sku_list = Vendoritem.where(id: ids).distinct.pluck("seller_sku_id")
       if sku_list.count < ids.count
-        result[:status] = false
+        result[:status] = 400
       end
       update_prepinstructions(sku_list)
       sku_list.each do |sku|
@@ -121,7 +121,7 @@ class VendoritemsController < ApplicationController
     rescue Exception => exception
       puts exception.to_s
       render json: result = {
-        :status => false,
+        :status => 500,
         :error_message => "Internal Server Error",
         :msg => "OK"
       }
