@@ -403,7 +403,7 @@
             sAjaxSource: '/outbound_shipments/get_box_information?asin=' + asin,
             aoColumns: [
             { mData: 'shipment_id', sClass: "text-center shipmentId", render: function (data, type, full, meta) {
-                return data + '<input type="hidden" name="outbound_shipment['+ meta.row +'][shipment_id]" value="' + data + '">'
+                return data + '<input type="hidden" name="outbound_shipment['+ meta.row +'][shipment_id]" value="' + data + '"><input type="hidden" name="outbound_shipment['+ meta.row +'][id]" value="' + full["id"] + '">'
             } },
             { mData: 'asin', sClass: "text-center asinValue", render: function (data, type, full, meta) {
                 return data + '<input type="hidden" name="outbound_shipment['+ meta.row +'][asin]" value="' + data + '">'
