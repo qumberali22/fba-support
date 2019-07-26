@@ -256,7 +256,7 @@ class Api::VendoritemController < ActionController::Base
               next
             end
             asin_str = competive_price["ASIN"].to_s
-            asin = Vendorasin.where(:asin => asin_str).first
+            asin = Vendorasin.find_by(asin: asin_str)
 
             product = competive_price["Product"]
             competitive_pricing = product["CompetitivePricing"]
@@ -302,9 +302,7 @@ class Api::VendoritemController < ActionController::Base
 
               product = lowest_offer["Product"]
               lowest_offer_listings = product["LowestOfferListings"]
-              if lowest_offer_listings.nil?
-                next
-              end
+              next if lowest_offer_listings.nil?
               
               offers = []
               if lowest_offer_listings["LowestOfferListing"].kind_of?(Array)
@@ -313,26 +311,22 @@ class Api::VendoritemController < ActionController::Base
                 offers << lowest_offer_listings["LowestOfferListing"]
               end
 
+              offers = [lowest_offer_listings["LowestOfferListing"]].flatten(1)
+
               bbp = 999999.99
               offers.each do |offer|
                 list_price = offer["Price"]
-                if list_price.nil?
-                  next
-                end
+                next if list_price.nil?
+                
                 list_price = list_price["LandedPrice"]["Amount"].to_f
-                if bbp > list_price
-                  bbp = list_price
-                end
+                bbp = list_price if bbp > list_price
               end
-              if bbp > 0
-                asin.buyboxprice = bbp
-                asin.save
+              asin.update(buyboxprice: bbp) if bbp < 999999.99
               end
             end
           end
         end
       rescue Exception => error
-        byebug
         puts error
       end
     end
