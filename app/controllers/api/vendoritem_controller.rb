@@ -294,23 +294,17 @@ class Api::VendoritemController < ActionController::Base
 
             lowest_offers.each do |lowest_offer|
               asin_str = lowest_offer["ASIN"].to_s
-              asin = Vendorasin.where(:asin => asin_str).first
-
+              asin = Vendorasin.find_by(asin: asin_str)
               product = lowest_offer["Product"]
               lowest_offer_listings = product["LowestOfferListings"]
               next if lowest_offer_listings.nil?
-              
-
               offers = [lowest_offer_listings["LowestOfferListing"]].flatten(1)
-
               bbp = 999999.99
               offers.each do |offer|
                 list_price = offer["Price"]
                 next if list_price.nil?
-                
                 list_price = list_price["LandedPrice"]["Amount"].to_f
                 bbp = list_price if bbp > list_price
-                
                 asin.update(buyboxprice: bbp) if bbp < 999999.99
               end
             end
@@ -364,7 +358,7 @@ class Api::VendoritemController < ActionController::Base
                 unless error["Message"].to_s.index("not a valid value").nil?
                   arr = error["Message"].to_s.split(" ")
                   invalid_asin = arr[0]
-                  asin = Vendorasin.where(:asin => invalid_asin).first
+                  asin = Vendorasin.find_by(asin: invalid_asin)
                   unless asin.nil?
                     asin.invalidid = true
                     asin.save
