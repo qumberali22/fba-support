@@ -17,6 +17,20 @@
   <div class="col-md-12">
     <h3>Shipment Items</h3>
   </div>
+  <div class="col-md-2">
+    <h4><u>Total SKUs</u>: <%= @inbound_shipment.inbound_shipment_items.count %></h4>
+  </div>
+  <div class="col-md-3">
+    <h4><u>Total Quantity Shipped</u>: <%= @inbound_shipment.inbound_shipment_items.sum(:quantity_shipped) %></h4>
+  </div>
+  <div class="col-md-3">
+    <h4><u>Total Quantity Received</u>: <%= @inbound_shipment.inbound_shipment_items.sum(:quantity_received) %></h4>
+  </div>
+  <div class="col-md-3">
+    <h4><u>Total Quantity In Case</u>: <%= @inbound_shipment.inbound_shipment_items.sum(:quantity_in_case) %></h4>
+  </div>
+  <div class="clear20"></div>
+  <hr>
   <div class="col-md-12">
     <table class="display">
       <thead>

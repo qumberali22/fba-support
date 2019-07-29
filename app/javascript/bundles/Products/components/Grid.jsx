@@ -15,7 +15,6 @@ const formatAmount = (amount) => {
     value = round(amount, 2).toFixed(2);
     value = `$${value}`;
   }
-
   return value;
 }
 
@@ -312,6 +311,20 @@ class Grid extends React.Component {
           suppressMenu: true,
           headerTooltip: "Cost",
           cellRenderer: (params) => formatAmount(params.value),
+          // cellEditor: CostEditor,
+          // cellRendererFramework: (params) => {
+          //   let { value } = params;
+          //   if (value) {
+          //     value = formatAmount(value);
+          //   }
+
+          //   return (
+          //     <div>
+          //       {value}
+          //       <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+          //     </div>
+          //   );
+          // }
         },
         {
           headerName: 'List',
@@ -348,14 +361,7 @@ class Grid extends React.Component {
           suppressMenu: true,
           headerTooltip: "Minimum",
           sortable: false,
-          cellRenderer: (params) => {
-            let value = null;
-            if (params.value) {
-              value = params.value.split('$')[1];
-            }
-
-            return formatAmount(value);
-          }
+          cellRenderer: (params) => formatAmount(params.value),
         }, {
           headerName: 'Maximum',
           field: 'max_price',
@@ -363,14 +369,7 @@ class Grid extends React.Component {
           suppressMenu: true,
           headerTooltip: "Maximum",
           sortable: false,
-          cellRenderer: (params) => {
-            let value = null;
-            if (params.value) {
-              value = params.value.split('$')[1];
-            }
-
-            return formatAmount(value);
-          }
+          cellRenderer: (params) => formatAmount(params.value),
         }
       ]
     }, {
@@ -760,7 +759,6 @@ class Grid extends React.Component {
     getAggregateDataForProducts();
     getProducts();
   }
-
   refreshGrid = () => {
     const { getProducts } = this.props;
     getProducts();
@@ -925,7 +923,7 @@ class Grid extends React.Component {
             <Input key="4" onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder="Search by Title/ASIN/SKU/FNSKU" style={{ width: 310 }} />
           ]}
         />
-        <div className='ag-theme-balham' style={{ height: 'calc(100% - 54px - 32px - 115px)', padding: '10px' }}>
+        <div className='ag-theme-balham' style={{ height: 'calc(100% - 54px - 50px - 105px)', padding: '10px' }}>
           <AgGridReact
             reactNext={true}
             onGridReady={this.gridReady}
@@ -947,7 +945,7 @@ class Grid extends React.Component {
             onFilterChanged={this.onFilterChange}
           />
         </div>
-        <div style={{ marginTop: '5px', marginBottom: '5px', height: '32px' }}>
+        <div style={{ marginTop: '5px', marginBottom: '3px', height: '50px' }}>
           <Row gutter={24}>
             <Col span={22}>
               <Pagination
@@ -971,7 +969,7 @@ class Grid extends React.Component {
           </Row>
         </div>
         <Spin tip="Loading..." spinning={fetchingAggregateData} style={{ height: '100%' }}>
-          <div style={{ height: '115px', backgroundColor: '#FAFAFA', borderTop: '1px', solid: '#DDDDDD', boxShadow: '0px 2px 3px rgba(0, 0, 0, 0.08) inset' }}>
+          <div style={{ height: '105px', backgroundColor: '#FAFAFA', borderTop: '1px', solid: '#DDDDDD', boxShadow: '0px 2px 3px rgba(0, 0, 0, 0.08) inset' }}>
             <Table bordered={true} pagination={false} columns={columnsForAggregateData} dataSource={data} size="small" />
           </div>
         </Spin>
