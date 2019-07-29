@@ -55,9 +55,18 @@
 #  my_price                     :float(24)        default(0.0)
 #  status                       :string(255)
 #  total_fba_fee                :float(24)        default(0.0)
+#  cost                         :float(24)        default(0.0)
+#  profit                       :float(24)        default(0.0)
+#  margin                       :float(24)        default(0.0)
+#  min_price                    :float(24)        default(0.0)
+#  max_price                    :float(24)        default(0.0)
+#  vendor_id                    :integer
 #
 # Indexes
 #
+#  index_seller_skus_on_cost             (cost)
+#  index_seller_skus_on_margin           (margin)
+#  index_seller_skus_on_profit           (profit)
 #  index_seller_skus_on_status           (status)
 #  index_seller_skus_on_user_id          (user_id)
 #  index_seller_skus_on_user_id_and_sku  (user_id,sku) UNIQUE
@@ -72,6 +81,7 @@ class SellerSku < ApplicationRecord
     has_many    :mws_order_items, foreign_key: :sku, primary_key: :sku
     has_many    :inventory_histories, dependent: :destroy
     has_many    :financial_events
+
 
     VALID_DAYS = [1, 7, 30, 60, 90, 360]
     CONDITIONS = {"1" => "UsedLikeNew", "2" => "UsedVeryGood", "3" => "UsedGood", "4" => "UsedAcceptable",
@@ -126,18 +136,12 @@ class SellerSku < ApplicationRecord
         hash["sales_velocity_for"] = (sales_velocity_for(days_for_data)).to_f.round(2)
         hash["reorder_quantity"] = re_order_quantity
         hash["already_ordered_amount"] = already_ordered_amount
-        hash["min_price"] = "$#{current_min_price}"
-        hash["max_price"] = "$#{current_max_price}"
         hash["unsellable_quantity"] = inventory_histories.last.try(:unsellable_quantity).presence || "N/A"
         hash["buy_box_price"] = vendorasin.try(:buyboxprice)
         hash["lowest_fba_offer"] = vendorasin.try(:lowestfbaoffer)
         hash["lowest_fbm_offer"] = vendorasin.try(:lowestfbmoffer)
-        hash["cost"] = sku_cost
-        hash["price"] = price
         hash["sales_rank"] = vendorasin.try(:salesrank)
-        hash["margin"] = margin
         hash["small_image"] = vendorasin.try(:small_image)
-        hash["profit"] = profit
         hash["estimated_profit_for_7_days"] = estimated_profit_for(7)
         hash["estimated_profit_for_10_days"] = estimated_profit_for(10)
         hash["estimated_profit_for_30_days"] = estimated_profit_for(30)
@@ -154,32 +158,33 @@ class SellerSku < ApplicationRecord
         hash["list_price"] = price
         hash["my_price"] = my_price
         hash["formatted_condition"] = formatted_condition
+        hash["recent_vendor"] = recent_vendor
       end
     end
 
-    def current_min_price
-      related_vendor_items.first.min_price rescue 0.0
-    end
+    # def current_min_price
+    #   related_vendor_items.first.min_price rescue 0.0
+    # end
+    #
+    # def current_max_price
+    #   related_vendor_items.first.max_price rescue 0.0
+    # end
 
-    def current_max_price
-      related_vendor_items.first.max_price rescue 0.0
-    end
-
-    def sku_cost
-      related_vendor_items.first.cost rescue 0.0
-    end
-
-    def margin
-      related_vendor_items.first.margin rescue 0.0
-    end
+    # def cost
+    #   related_vendor_items.first.cost rescue 0.0
+    # end
+    #
+    # def margin
+    #   related_vendor_items.first.margin rescue 0.0
+    # end
 
     def related_vendor_items
       vendoritems.joins(:vendor).where(vendors: {user_id: self.user_id})
     end
 
-    def profit
-      related_vendor_items.first.profit rescue 0.0
-    end
+    # def profit
+    #   related_vendor_items.first.profit rescue 0.0
+    # end
 
     def already_ordered_amount
       return 0 if vendoritems.count == 0
@@ -273,11 +278,11 @@ class SellerSku < ApplicationRecord
   end
 
   def break_even
-    sku_cost.to_f + vendorasin.try(:totalfbafee).to_f
+    cost.to_f + vendorasin.try(:totalfbafee).to_f
   end
 
   def net
-    price.to_f - sku_cost.to_f - vendorasin.try(:totalfbafee).to_f
+    price.to_f - cost.to_f - vendorasin.try(:totalfbafee).to_f
   end
 
   def lowest_offer_price
@@ -300,6 +305,10 @@ class SellerSku < ApplicationRecord
   def formatted_condition
     return unless item_condition.present?
     CONDITIONS[item_condition]
+  end
+
+  def recent_vendor
+    Vendor.find_by(id: vendor_id) if vendor_id
   end
 
 end

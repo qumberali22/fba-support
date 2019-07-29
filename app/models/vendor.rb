@@ -51,11 +51,11 @@ class Vendor < ApplicationRecord
   has_many  :customer_invoices, dependent: :delete_all
   has_many  :pending_po_indices, dependent: :delete_all
 
-  belongs_to  :warehouse_vendor, foreign_key: :supplier_prefix, primary_key: :supplier_code
-  
+  belongs_to :warehouse_vendor, foreign_key: :supplier_prefix, primary_key: :supplier_code
+
   # has_many  :vendorasins, through: :vendoritems
   has_many :pos, through: :vendoritems
-  
+
   validates :name, presence: true, uniqueness: true
 
   accepts_nested_attributes_for :skynets, allow_destroy: true
@@ -70,7 +70,7 @@ class Vendor < ApplicationRecord
     pos.sum(&:order_cost)
   end
 
-  
+
   def po_order_profit
     pos.sum(&:order_profit)
   end
