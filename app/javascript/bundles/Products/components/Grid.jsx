@@ -6,7 +6,6 @@ import { notification, Spin, Pagination, Modal, Icon, PageHeader, InputNumber, I
 import ReactOnRails from 'react-on-rails';
 import axios from 'axios';
 import { AgGridReact } from 'ag-grid-react';
-
 import { CONDITION_TYPE } from '../constants/products'
 
 const formatAmount = (amount) => {
@@ -201,6 +200,67 @@ class Grid extends React.Component {
     getProducts();
     getAggregateDataForProducts();
   }
+  
+  maxPriceSetter = (params) => {
+    if (params.newValue !== params.oldValue) {
+      if (!(isNaN(params.newValue)) && params.newValue > 0) {
+        const { data } = params;
+        const { updateProductInformation } = this.props;
+        const { id, cost, min_price } = data;
+        updateProductInformation(id, { cost, min_price, max_price: params.newValue });
+        return true;
+      } else {
+        notification['warning']({
+          message: 'Please enter a valid amount!',
+          duration: 3,
+          top: 65
+        });
+        return false;
+      }
+    }
+
+    return false;
+  }
+  minPriceSetter = (params) => {
+    if (params.newValue !== params.oldValue) {
+      if (!(isNaN(params.newValue)) && params.newValue > 0) {
+        const { data } = params;
+        const { updateProductInformation } = this.props;
+        const { id, cost, max_price } = data;
+        updateProductInformation(id, { cost, min_price: params.newValue, max_price });
+        return true;
+      } else {
+        notification['warning']({
+          message: 'Please enter a valid amount!',
+          duration: 3,
+          top: 65
+        });
+        return false;
+      }
+    }
+
+    return false;
+  }
+  costPriceSetter = (params) => {
+    if (params.newValue !== params.oldValue){
+      if (!(isNaN(params.newValue)) && params.newValue>0){
+        const { data } = params;
+        const { updateProductInformation } = this.props;
+        const { id, min_price, max_price } = data;
+        updateProductInformation(id, { cost: params.newValue, min_price, max_price });
+        return true;
+      }else{
+        notification['warning']({
+          message: 'Please enter a valid amount!',
+          duration: 3,
+          top: 65
+        }); 
+        return false;
+      }
+    }
+
+    return false;
+  }
 
   columnDefinitions = [
     {
@@ -308,23 +368,23 @@ class Grid extends React.Component {
           headerName: 'Cost',
           field: 'cost',
           width: 85,
+          editable: true,
           suppressMenu: true,
           headerTooltip: "Cost",
-          cellRenderer: (params) => formatAmount(params.value),
-          // cellEditor: CostEditor,
-          // cellRendererFramework: (params) => {
-          //   let { value } = params;
-          //   if (value) {
-          //     value = formatAmount(value);
-          //   }
+          valueSetter: this.costPriceSetter,
+          cellRendererFramework: (params) => {
+            let { value } = params;
+            if (value) {
+              value = formatAmount(value);
+            }
 
-          //   return (
-          //     <div>
-          //       {value}
-          //       <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-          //     </div>
-          //   );
-          // }
+            return (
+              <div>
+                {value}
+                <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+              </div>
+            );
+          }
         },
         {
           headerName: 'List',
@@ -358,18 +418,46 @@ class Grid extends React.Component {
           headerName: 'Minimum',
           field: 'min_price',
           width: 85,
+          editable: true,
           suppressMenu: true,
           headerTooltip: "Minimum",
           sortable: false,
-          cellRenderer: (params) => formatAmount(params.value),
+          valueSetter: this.minPriceSetter,
+          cellRendererFramework: (params) => {
+            let { value } = params;
+            if (value) {
+              value = formatAmount(value);
+            }
+
+            return (
+              <div>
+                {value}
+                <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+              </div>
+            );
+          }
         }, {
           headerName: 'Maximum',
           field: 'max_price',
           width: 85,
+          editable: true,
           suppressMenu: true,
           headerTooltip: "Maximum",
           sortable: false,
-          cellRenderer: (params) => formatAmount(params.value),
+          valueSetter: this.maxPriceSetter,
+          cellRendererFramework: (params) => {
+            let { value } = params;
+            if (value) {
+              value = formatAmount(value);
+            }
+
+            return (
+              <div>
+                {value}
+                <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+              </div>
+            );
+          }
         }
       ]
     }, {

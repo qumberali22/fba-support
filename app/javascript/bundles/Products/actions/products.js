@@ -31,6 +31,37 @@ export const getProducts = () => (dispatch, getState) => {
   });
 };
 
+export const updateProductInformation = (sellerSkuId, productInformation) => (dispatch, getState) => {
+  dispatch({ type: 'UPDATE_PRODUCT_INFO_REQUEST' });
+  let {cost, min_price, max_price } = productInformation;
+
+  axios({
+    method: 'put',
+    url: `/api/v2/seller_skus/${sellerSkuId}`,
+    headers: {
+      'X-CSRF-Token': ReactOnRails.authenticityToken()
+    },
+    params: {
+      seller_sku: {
+        cost: Number(cost),
+        min_price: Number(min_price),
+        max_price: Number(max_price)
+      }
+    }
+  }).then(({ data }) => {
+    const { seller_sku } = data;
+    return dispatch({ type: 'UPDATE_PRODUCT_INFO_SUCCESS', payload: seller_sku });
+  }).catch((error) => {
+    notification['error']({
+      message: 'Update Product Information',
+      description: error.message,
+      top: 65
+    });
+
+    dispatch({ type: 'UPDATE_PRODUCT_INFO_FAILED' });
+  });
+};
+
 export const placeOrder = ({ id, reorder_quantity }) => (dispatch, getState) => {
   dispatch({ type: 'PLACE_ORDER_REQUEST' });
 
