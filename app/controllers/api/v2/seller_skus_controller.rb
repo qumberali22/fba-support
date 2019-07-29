@@ -15,6 +15,23 @@ class Api::V2::SellerSkusController < ApplicationController
     }
   end
 
+  def update
+    seller_sku = current_user.seller_skus.find_by(id: params[:id])
+    if seller_sku.present?
+      seller_sku.update(seller_sku_params)
+      render json: {
+        seller_sku: seller_sku,
+        status: 200
+      }
+    else
+      render json: {
+        message: "SKU not found! Please try again later!",
+        status: 404
+      }
+    end
+
+  end
+
   def aggregate_records
     @inventories = current_user.seller_skus.valid.joins(:vendorasin)
     filter_records
@@ -138,6 +155,16 @@ class Api::V2::SellerSkusController < ApplicationController
                                         ],
                               sortOptions: { sku: "desc" }
                             }
+  end
+
+  def set_sku_params
+    params[:seller_sku] = {cost: 9.9, min_price: 9.9, max_price: 9.9}
+  end
+
+  private
+
+  def seller_sku_params
+    params.require(:seller_sku).permit(:id, :cost, :min_price, :max_price)
   end
 
 end
