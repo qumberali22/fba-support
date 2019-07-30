@@ -380,9 +380,9 @@ function loaddatatable(vendor_id){
     ],
     "createdRow": function ( row, data, index ) {
       if ( data['profit'] > 0 ) {
-        $('td', row).eq(13).addClass('positive_profit');
+        $('td', row).eq(14).addClass('positive_profit');
       }else{
-        $('td', row).eq(13).addClass('negative_profit');
+        $('td', row).eq(14).addClass('negative_profit');
       }
       $('td', row).eq(2).addClass('abbr_cell');
       $(row).addClass("created-row");
