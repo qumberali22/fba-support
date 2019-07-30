@@ -236,6 +236,7 @@ class Api::VendoritemController < ActionController::Base
         auth_token: MWSAuthToken,
         aws_secret_access_key: AWS_SECRET_ACCESS_KEY)
       start = 0
+      missing_asin_list = []
       begin
         while start < count
           asin_list = []
@@ -255,13 +256,14 @@ class Api::VendoritemController < ActionController::Base
               next
             end
             asin_str = competive_price["ASIN"].to_s
-            asin = Vendorasin.where(:asin => asin_str).first
+            asin = Vendorasin.find_by(asin: asin_str)
 
             product = competive_price["Product"]
             competitive_pricing = product["CompetitivePricing"]
             competitive_prices = competitive_pricing["CompetitivePrices"]
             
             if competitive_prices.nil?
+              missing_asin_list << asin_str
               next
             end
             competitive_price = competitive_prices["CompetitivePrice"]
@@ -283,6 +285,30 @@ class Api::VendoritemController < ActionController::Base
             end
           end
           start += 20
+        end
+        if missing_asin_list.size > 0
+          missing_asin_list.each_slice (20) do |asin_list|
+            lowest_offers = []
+            result = client.get_lowest_offer_listings_for_asin(MARKETPLACE_ID, asin_list, {:item_condition => "New"}).parse
+            lowest_offers = [result].flatten(1)
+
+            lowest_offers.each do |lowest_offer|
+              asin_str = lowest_offer["ASIN"].to_s
+              asin = Vendorasin.find_by(asin: asin_str)
+              product = lowest_offer["Product"]
+              lowest_offer_listings = product["LowestOfferListings"]
+              next if lowest_offer_listings.nil?
+              offers = [lowest_offer_listings["LowestOfferListing"]].flatten(1)
+              bbp = 999999.99
+              offers.each do |offer|
+                list_price = offer["Price"]
+                next if list_price.nil?
+                list_price = list_price["LandedPrice"]["Amount"].to_f
+                bbp = list_price if bbp > list_price
+                asin.update(buyboxprice: bbp) if bbp < 999999.99
+              end
+            end
+          end
         end
       rescue Exception => error
         puts error
@@ -332,7 +358,7 @@ class Api::VendoritemController < ActionController::Base
                 unless error["Message"].to_s.index("not a valid value").nil?
                   arr = error["Message"].to_s.split(" ")
                   invalid_asin = arr[0]
-                  asin = Vendorasin.where(:asin => invalid_asin).first
+                  asin = Vendorasin.find_by(asin: invalid_asin)
                   unless asin.nil?
                     asin.invalidid = true
                     asin.save
