@@ -318,7 +318,7 @@ class SellerSku < ApplicationRecord
   end
 
   def buy_box_profit
-    vendorasin.buyboxprice - cost - total_fba_fee
+    vendorasin.buyboxprice.to_f - cost - total_fba_fee
   end
 
 end
