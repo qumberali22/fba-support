@@ -683,22 +683,24 @@ class OutboundShipmentsController < ApplicationController
     @label_data = ""
     @asin_info = []
     shipment = OutboundShipment.find_by(id: params[:id])
-    box_quantity = params[:box_qty].to_i
     @box_count = params[:how_many_boxes].to_i
     expiry_date ||= Date.strptime(params[:expiration_date], '%m/%d/%Y') if params[:expiration_date].present?
-    quantity_to_be_boxed = params[:how_many_in_boxes].to_i
-    per_box_quantity = quantity_to_be_boxed / box_quantity
-    boxed_quantity = per_box_quantity * box_quantity
+    per_box_quantity = params[:how_many_in_boxes].to_i
+    boxed_quantity = per_box_quantity * @box_count
     received_quantity = params[:received_quantity].to_i
     if shipment.shipment_id.nil?
       redirect_to outbound_shipments_path, flash: {notice: "Shipment ID not present! Please try again later!"}
+      return
+    end
+    if per_box_quantity < 1
+      redirect_to outbound_shipments_path, flash: {notice: "Cannot print labels for this shipment! Reason: Negative Per Box Quantity"}
       return
     end
     shipment.update(boxed_quantity: boxed_quantity)
     inbound_shipment = InboundShipment.find_by(shipment_id: shipment.shipment_id)
     if inbound_shipment
       @customer_name = inbound_shipment.try(:user).try(:full_name)
-      inbound_shipment.update(mix_label_count: inbound_shipment.mix_label_count + box_quantity)
+      inbound_shipment.update(mix_label_count: inbound_shipment.mix_label_count + @box_count)
     end
     shipment_str = "AMZN,PO:#{shipment.shipment_id},"
     @label_data += shipment_str

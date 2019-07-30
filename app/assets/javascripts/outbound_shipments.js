@@ -83,7 +83,7 @@ $('#datatable_outbound_start_table tbody').on( 'click', '.get2DLabels', function
       alert("Please add How Many Boxes and How many in Box.");
       return;
     }
-    var url = "/outbound_shipments/get_2d_label?id=" + id + "&box_qty=" + box_qty + "&how_many_boxes=" + how_many_boxes + "&how_many_in_boxes=" + how_many_in_boxes + "&received_quantity=" + received_quantity + "&expiration_date=" + expiration_date
+    var url = "/outbound_shipments/get_2d_label?id=" + id + "&how_many_boxes=" + how_many_boxes + "&how_many_in_boxes=" + how_many_in_boxes + "&received_quantity=" + received_quantity + "&expiration_date=" + expiration_date
     window.open(url, '_blank')
 } );
 
