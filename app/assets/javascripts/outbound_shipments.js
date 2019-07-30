@@ -521,6 +521,7 @@ $('#datatable_outbound_start_table tbody').on('click', '.click_cell', function (
   $("#txt_box_qty").val(data["box_qty"])
   $("#txt_case_qty").val(data["case_qty"])
 
+
   $.ajax({
     url: '/vendoritems/getvendoritem?id='+item_id,
     method: 'get', // This also could be PUT or PATCH
