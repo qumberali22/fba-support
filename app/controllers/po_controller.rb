@@ -238,7 +238,7 @@ class PoController < ApplicationController
 			pending_po_index.pending_pos.create([{vendoritem_id: x.vendoritem_id, order_quantity: x.order_quantity, cost: x.vendoritem.cost}])
 		end
 		po_items.destroy_all
-		render json: {'result'=>500, 'vendor_id'=>vendor_id,'msg'=>'Selected items are added to Pending'}
+		render json: {'result'=>200, 'vendor_id'=>vendor_id,'msg'=>'Selected items are added to Pending'}
 	end
 
 	def index
