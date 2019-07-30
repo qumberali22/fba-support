@@ -31,7 +31,7 @@ class OutboundShipment < ApplicationRecord
 
     scope :search_bagger, ->(search) {joins(:pending_po).joins("INNER JOIN vendoritems on pending_pos.vendoritem_id = vendoritems.id").joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('outbound_shipments.bagger = 1').where('seller_skus.fnsku LIKE ? or seller_skus.sku = ? ', "%#{search}%", "%#{search}%")}
 
-    scope :search_exact_fnsku, ->(fnsku) {joins(:pending_po).joins("INNER JOIN vendoritems on pending_pos.vendoritem_id = vendoritems.id").joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('seller_skus.fnsku = ?', "#{fnsku}")}
+    scope :search_exact_fnsku, ->(fnsku) {joins(:pending_po).joins("INNER JOIN vendoritems on pending_pos.vendoritem_id = vendoritems.id").joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('seller_skus.fnsku = :fnsku OR seller_skus.sku = :fnsku', fnsku: "#{fnsku}")}
 
     def shipplan_creatable
         if stage_status == "SHIPMENT"
@@ -93,6 +93,8 @@ class OutboundShipment < ApplicationRecord
                           id: shipment["id"],
                           shipment_id: shipment["shipment_id"].presence || "No Shipment Assosiated!",
                           asin: shipment["vendoritem"]["asin"],
+                          box_qty: outbound_shipment.box_qty,
+                          case_qty: outbound_shipment.case_qty,
                           boxable_quantity: outbound_shipment.boxable_quantity,
                           received_quantity: shipment["received_quantity"],
                           packed_quantity: shipment["vendoritem"]["packcount"],
