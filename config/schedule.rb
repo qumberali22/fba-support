@@ -41,6 +41,10 @@ when 'production'
     runner "GlobalReadReportWorker.perform_async()", :environment => :production
   end
 
+  every 1.day, at: '7:30 am' do
+    runner "GlobalReadFbaRemovalWorker.perform_async()", :environment => :production
+  end
+
   every 1.day, at: '9:00 am' do
     runner "PullStrandedInventoryWorker.perform_async()", :environment => :production
   end
@@ -77,10 +81,6 @@ when 'production'
     runner "InventoryHealthWorker.perform_async()", :environment => :production
   end
 
-  every 1.day, at: '5:30 am' do
-    runner "ClearDatabaseWorker.perform_async()", :environment => :production
-  end
-
 when 'staging'
 
   every 6.hours do
@@ -93,6 +93,10 @@ when 'staging'
 
   every 1.day, at: '7:00 am' do
     runner "GlobalReadReportWorker.perform_async()", :environment => :staging
+  end
+
+  every 1.day, at: '7:30 am' do
+    runner "GlobalReadFbaRemovalWorker.perform_async()", :environment => :staging
   end
 
   every 1.day, at: '9:00 am' do
