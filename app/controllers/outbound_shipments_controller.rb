@@ -642,7 +642,7 @@ class OutboundShipmentsController < ApplicationController
     @box_count = params["box_count"].to_i
     @outbound_shipment_data.keys.each do |index|
       next if @outbound_shipment_data[index][:quantity_to_be_boxed].to_i < 1
-      shipment = OutboundShipment.find_by(shipment_id: @outbound_shipment_data[index][:shipment_id])
+      shipment = OutboundShipment.find_by(id: @outbound_shipment_data[index][:id])
       inbound_shipment = InboundShipment.find_by(shipment_id: @outbound_shipment_data[index][:shipment_id])
       if shipment
         already_boxed_quantity = shipment.boxed_quantity
@@ -683,21 +683,25 @@ class OutboundShipmentsController < ApplicationController
     @label_data = ""
     @asin_info = []
     shipment = OutboundShipment.find_by(id: params[:id])
-    box_quantity = params[:box_qty].to_i
     @box_count = params[:how_many_boxes].to_i
     expiry_date ||= Date.strptime(params[:expiration_date], '%m/%d/%Y') if params[:expiration_date].present?
-    how_many_in_boxes = params[:how_many_in_boxes].to_i
+    per_box_quantity = params[:how_many_in_boxes].to_i
+    boxed_quantity = per_box_quantity * @box_count
     received_quantity = params[:received_quantity].to_i
     if shipment.shipment_id.nil?
       redirect_to outbound_shipments_path, flash: {notice: "Shipment ID not present! Please try again later!"}
       return
     end
-    already_boxed_quantity = shipment.boxed_quantity
-    shipment.update(boxed_quantity: (how_many_in_boxes * @box_count) + already_boxed_quantity)
+    if per_box_quantity < 1
+      redirect_to outbound_shipments_path, flash: {notice: "Cannot print labels for this shipment! Reason: Negative Per Box Quantity"}
+      return
+    end
+
+    shipment.update(boxed_quantity: boxed_quantity)
     inbound_shipment = InboundShipment.find_by(shipment_id: shipment.shipment_id)
     if inbound_shipment
       @customer_name = inbound_shipment.try(:user).try(:full_name)
-      inbound_shipment.update(mix_label_count: inbound_shipment.mix_label_count + @box_count)
+      inbound_shipment.update(mix_label_count: inbound_shipment.mix_label_count + box_quantity)
     end
     shipment_str = "AMZN,PO:#{shipment.shipment_id},"
     @label_data += shipment_str
@@ -706,10 +710,10 @@ class OutboundShipmentsController < ApplicationController
       redirect_to outbound_shipments_path, flash: {notice: "ASIN information was not found. Please try again later!"}
       return
     end
-    @label_data += "ASIN:#{asin},QTY:#{how_many_in_boxes}"
+    @label_data += "ASIN:#{asin},QTY:#{per_box_quantity}"
     @label_data += ",EXP:#{expiry_date.strftime('%Y%m%d')}" if expiry_date.present?
-    @asin_info << {asin: asin, quantity: how_many_in_boxes}
-    @quantity = how_many_in_boxes
+    @asin_info << {asin: asin, quantity: per_box_quantity}
+    @quantity = per_box_quantity
     pdf = WickedPdf.new.pdf_from_string(
       render_to_string(:template => 'outbound_shipments/2d_label_v1.html.erb', :layout => 'layouts/pdf.html.erb'),
       page_size: 'Letter',
