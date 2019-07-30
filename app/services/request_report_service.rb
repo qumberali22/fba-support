@@ -1,0 +1,58 @@
+require 'peddler'
+
+class RequestReportService
+  #REAL_TIME = Reports to be run every 6 Hours
+  #DAILY = Reports to be run once in a day
+  def initialize(reports_type = "REAL_TIME")
+    @reports_type = reports_type
+    if @reports_type == "DAILY"
+      @report_list = [
+        "_GET_FBA_ESTIMATED_FBA_FEES_TXT_DATA_",
+        "_GET_FBA_FULFILLMENT_INVENTORY_HEALTH_DATA_"
+      ]
+    else
+      @report_list = [
+        "_GET_MERCHANT_LISTINGS_ALL_DATA_",
+        "_GET_FLAT_FILE_ALL_ORDERS_DATA_BY_LAST_UPDATE_",
+        "_GET_FBA_MYI_ALL_INVENTORY_DATA_",
+        "_GET_FBA_MYI_UNSUPPRESSED_INVENTORY_DATA_",
+        "_GET_STRANDED_INVENTORY_UI_DATA_",
+      ]
+    end
+  end
+
+  def schedule_reports
+    mws_developer_id = ENV["AWS_ACCESS_KEY_ID"]
+    mws_developer_secret = ENV["AWS_SECRET_ACCESS_KEY"]
+
+    User.where(mws_key_valid: true).find_each do |user|
+      begin
+        client = MWS.reports(marketplace: user.mws_market_place_id,
+          merchant_id: user.seller_id,
+          aws_access_key_id: mws_developer_id,
+          auth_token: user.mws_access_token,
+          aws_secret_access_key: mws_developer_secret)
+        start_date =  1.day.ago
+        end_date =  Time.current
+
+        opt = {
+          marketplace_id_list: user.mws_market_place_id,
+          start_date: start_date.iso8601,
+          end_date: end_date.iso8601,
+        }
+        @report_list.each do |report|
+          response = client.request_report(report, opt).parse
+          response = response["ReportRequestInfo"]
+
+          unless response["ReportRequestId"].empty?
+            user.mws_report_requests.create([{report_request_id: response["ReportRequestId"], report_type: report, start_date: start_date, end_date: end_date, report_read_status: 'not_yet', report_processing_status: response["ReportProcessingStatus"], attempt:0}])
+            puts response["ReportRequestId"]
+          end
+        end
+      rescue Exception => error
+        puts error
+      end
+    end
+  end
+
+end

@@ -236,6 +236,7 @@ class Api::VendoritemController < ActionController::Base
         auth_token: MWSAuthToken,
         aws_secret_access_key: AWS_SECRET_ACCESS_KEY)
       start = 0
+      missing_asin_list = []
       begin
         while start < count
           asin_list = []
@@ -262,6 +263,7 @@ class Api::VendoritemController < ActionController::Base
             competitive_prices = competitive_pricing["CompetitivePrices"]
             
             if competitive_prices.nil?
+              missing_asin_list << asin_str
               next
             end
             competitive_price = competitive_prices["CompetitivePrice"]
@@ -284,7 +286,53 @@ class Api::VendoritemController < ActionController::Base
           end
           start += 20
         end
+        if missing_asin_list.size > 0
+          missing_asin_list.each_slice (20) do |asin_list|
+            lowest_offers = []
+            result = client.get_lowest_offer_listings_for_asin(MARKETPLACE_ID, asin_list, {:item_condition => "New"}).parse
+            if result.kind_of?(Array)
+              lowest_offers = result
+            else
+              lowest_offers << result
+            end
+
+            lowest_offers.each do |lowest_offer|
+              asin_str = lowest_offer["ASIN"].to_s
+              asin = Vendorasin.where(:asin => asin_str).first
+
+              product = lowest_offer["Product"]
+              lowest_offer_listings = product["LowestOfferListings"]
+              if lowest_offer_listings.nil?
+                next
+              end
+              
+              offers = []
+              if lowest_offer_listings["LowestOfferListing"].kind_of?(Array)
+                offers = lowest_offer_listings["LowestOfferListing"]
+              else
+                offers << lowest_offer_listings["LowestOfferListing"]
+              end
+
+              bbp = 999999.99
+              offers.each do |offer|
+                list_price = offer["Price"]
+                if list_price.nil?
+                  next
+                end
+                list_price = list_price["LandedPrice"]["Amount"].to_f
+                if bbp > list_price
+                  bbp = list_price
+                end
+              end
+              if bbp > 0
+                asin.buyboxprice = bbp
+                asin.save
+              end
+            end
+          end
+        end
       rescue Exception => error
+        byebug
         puts error
       end
     end
