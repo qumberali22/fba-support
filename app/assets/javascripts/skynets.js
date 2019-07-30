@@ -352,6 +352,7 @@ function loaddatatable(vendor_id){
           return '<span data-toggle="tooltip" title="Edit">' + data + '</span>';
         }, className: 'editable'
       },
+      { mData: 'vendor' },
       { mData: 'sku', className: 'editable number_cell' },
       { mData: 'asin', className: 'number_cell' , render: function (data, type, full, meta) {
         return asin_link(data);
