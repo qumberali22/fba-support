@@ -398,7 +398,7 @@
     z-index: -1;
   }
 
-  
+
 
   .dataTables_wrapper .dataTables_paginate .paginate_button {
     padding: 0px;
@@ -446,7 +446,7 @@
 
   table.dataTable tbody>tr.selected, table.dataTable tbody>tr>.selected {
     background-color: #fff !important;
-    border: 1px solid #f00 !important; 
+    border: 1px solid #f00 !important;
   }
 
   table.dataTable.display tbody tr.odd.selected > .sorting_1 {
@@ -470,13 +470,13 @@
 
   .panel-heading{
     border-radius: 10px;
-  } 
+  }
 
   .dataTables_wrapper .dt-buttons{
     margin-left:20px;
   }
 
-  .buttons-create{    
+  .buttons-create{
     padding: 10px 25px;
     border-radius: 10px !important;
     margin: 0px 10px;
@@ -499,7 +499,7 @@
    font-size: 26px;
     color: #444;
     padding-left: 20px;
-    vertical-align: middle; 
+    vertical-align: middle;
   }
 
   .top{
@@ -613,14 +613,14 @@
       <div class="inner_box"> <span class="step"><i class="fa fa-check"></i> </span> <a href="#"> <i class="fa fa-globe"></i>
         <h4 class="list-group-item-heading">Add Vendor List first</h4>
         <p class="list-group-item-text"></p>
-        </a> 
+        </a>
       </div>
     </div>
     <div class="col-md-4 box-style select reg-step first-step">
       <div class="inner_box"> <span class="step_3">3</span> <a href="#"> <i class="fa fa-tags"></i>
         <h4 class="list-group-item-heading" style="color:#3a3b3c;">Upload Catalogs of Products</h4>
         <p class="list-group-item-text"></p>
-        </a> 
+        </a>
       </div>
     </div>
   </div>
@@ -631,18 +631,18 @@
     <div class="panel panel-default">
       <div class="panel-body">
         <div class="text-center">
-      
+
     </div>
         <div class="row  catalogs-style">
           <div class="col-md-12">
             <h3 style="float: left; color: #3a3b3c; margin: 10px 20px;" class="csv_heading">CSV Catalogs Uploader</h3>
-            <span class="pull-right" style="margin-right: 20px;"> <i class="fa fa-info" data-toggle="tooltip" data-placement="bottom" title="We prepared for you a special CSV template to simplify the process"></i> <a href="/template/sample_template.csv" target="_blank" class='btn csv-download-btn'> Download CSV Template </a> </span> 
+            <span class="pull-right" style="margin-right: 20px;"> <i class="fa fa-info" data-toggle="tooltip" data-placement="bottom" title="We prepared for you a special CSV template to simplify the process"></i> <a href="/template/sample_template.csv" target="_blank" class='btn csv-download-btn'> Download CSV Template </a> </span>
           </div>
         </div>
         <div class="row" style="padding: 10px 18px 10px;">
           <div class="col-md-6 upload-section" id="holder">
             <div class="upload_inner_box"> <span><%= form_tag('/skynets', multipart: true, id: 'filefeed') do %> <%= hidden_field_tag 'form_type' ,'fileupload' %>
-              <label class="btn btn-primary" style="background-color: #ffff"> <i class="fa fa-upload files_field" id="fsiles_field"></i> <span style="display:none;"> <%= file_field_tag 'file_field' , accept: '.csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', class: 'fileinput-button choosespan' %> 
+              <label class="btn btn-primary" style="background-color: #ffff"> <i class="fa fa-upload files_field" id="fsiles_field"></i> <span style="display:none;"> <%= file_field_tag 'file_field' , accept: '.csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', class: 'fileinput-button choosespan' %>
                 </span> </label>
               <% end %>
               </span>
@@ -674,13 +674,13 @@
               <%= form_for @skynet, html: {class: 'form-signin'} do |f| %>
               <div class="select-style"> <%= hidden_field_tag 'form_type' ,'selectheader' %> <%= hidden_field_tag 'file_path' ,@tempfile %> <%= hidden_field_tag 'file_name' ,@name %>
                 <input type="hidden" name="skynet[skynet_id_type_id]" id="skynet_id_type_id">
-                <%= select_tag(:vendor_id, options_from_collection_for_select(current_user.get_vendors, :id, :name), {:prompt => 'Vendor'}) %> 
+                <%= select_tag(:vendor_id, options_from_collection_for_select(current_user.get_vendors, :id, :name), {:prompt => 'Vendor'}) %>
               </div>
               <!---->
               <div class="select-style"> <%= select_tag :index_header, options_for_select(@row), {prompt: 'Column',:class => 'csvheader'} %> </div>
               <!---->
               <div class="select-style"> <%= select_tag :cost_header, options_for_select(@row), {prompt: 'Cost',:class => 'csvheader'} %> </div>
-              
+
               <!---->
               <div class="select-style"> <%= select_tag :vendorsku_header, options_for_select(@row), {prompt: 'Vendor SKU',:class => 'csvheader'} %> </div>
               <!---->
@@ -689,7 +689,7 @@
             </div>
           </div>
         </div>
-        
+
         <div class="row pv-lg" style="padding-top: 0px !important;">
           <div class="table-responsive mytable">
             <table id="datatable_skynethistory" class="table table-striped" data-sort-name="created_at" data-sort-order="desc" style="border-top: 1px solid #ccc;">
@@ -709,9 +709,9 @@
             <div class="col-md-4"></div>
             <div class="col-md-4" style="text-align: center; margin-top: 20px"> <%= link_to 'See Older Files', new_skynet_path(:vendors_all => 'all') %> </div>
 
-            
+
             <div class="col-md-4"></div>
-          
+
           </div>
           <span id="skynet-paginations"></span>
         </div>
@@ -725,7 +725,7 @@
     <div id="content">
       <div class="content-inner">
         <div class="panel panel-default">
-          <div class="panel-heading col-lg-12"> <span id='all_vendors'><%= select_tag(:grid_vendor_id, options_from_collection_for_select(current_user.get_vendors.all.where(:inactive => false), :id, :name), :class => 'form-control chosen-select', style: ' ') %></span> 
+          <div class="panel-heading col-lg-12"> <span id='all_vendors'><%= select_tag(:grid_vendor_id, options_from_collection_for_select(current_user.get_vendors.all.where(:inactive => false), :id, :name), :class => 'form-control chosen-select', style: ' ') %></span>
           </div>
           <div class="panel-body">
             <div class="row pv-lg">
@@ -737,6 +737,7 @@
                         <th></th>
                         <th >ID</th>
                         <th style="min-width:200px; max-width: 350px;">NAME</th>
+                        <th>VENDOR</th>
                         <th>SKU</th>
                         <th >ASIN</th>
                         <th>VendorSKU</th>
@@ -759,6 +760,7 @@
                         <th></th>
                         <th >ID</th>
                         <th style="min-width:200px; max-width: 350px;">NAME</th>
+                        <th>VENDOR</th>
                         <th>SKU</th>
                         <th >ASIN</th>
                         <th>VendorSKU</th>
@@ -788,18 +790,18 @@
             </div>
             <div id="datatable4-paginations"></div>
             <div id="datatable4-list"></div>
-          </div>    
+          </div>
         </div>
       </div>
-      <!-- end content inner --> 
+      <!-- end content inner -->
     </div>
   </div>
 </div>
 <!-- end content -->
 
 <div class="modal" id="myModal" tabindex="-1" role="dialog">
-  <div class="modal-dialog " style="margin-top: 20%;"> 
-    <div class="modal-content" style="width: 500px; margin-left: 50px;"> 
+  <div class="modal-dialog " style="margin-top: 20%;">
+    <div class="modal-content" style="width: 500px; margin-left: 50px;">
       <div class="modal-body" style="text-align: center;"> <i class="fa fa-upload" style="font-size: 44px; color: #444;"></i>
         <h4 style="color: #444;"> Are You Sure you want to cancel uploading?</h4>
         <button class="btn btn-primary" style="padding: 5px 70px; margin: 5px; background-color: #fff; color: #444; border-color: #444;" id="yes-modal-button">Yes</button>
@@ -808,7 +810,7 @@
     </div>
   </div>
 </div>
-<%= render partial: "layouts/partials/multifilter" %> 
+<%= render partial: "layouts/partials/multifilter" %>
 
 <%= javascript_tag do %> window.vendor_id = "<%= @vendor_id %>";
 <% end %>

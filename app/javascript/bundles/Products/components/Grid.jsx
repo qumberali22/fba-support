@@ -6,7 +6,6 @@ import { notification, Spin, Pagination, Modal, Icon, PageHeader, InputNumber, I
 import ReactOnRails from 'react-on-rails';
 import axios from 'axios';
 import { AgGridReact } from 'ag-grid-react';
-
 import { CONDITION_TYPE } from '../constants/products'
 
 const formatAmount = (amount) => {
@@ -15,7 +14,6 @@ const formatAmount = (amount) => {
     value = round(amount, 2).toFixed(2);
     value = `$${value}`;
   }
-
   return value;
 }
 
@@ -202,6 +200,67 @@ class Grid extends React.Component {
     getProducts();
     getAggregateDataForProducts();
   }
+  
+  maxPriceSetter = (params) => {
+    if (params.newValue !== params.oldValue) {
+      if (!(isNaN(params.newValue)) && params.newValue > 0) {
+        const { data } = params;
+        const { updateProductInformation } = this.props;
+        const { id, cost, min_price } = data;
+        updateProductInformation(id, { cost, min_price, max_price: params.newValue });
+        return true;
+      } else {
+        notification['warning']({
+          message: 'Please enter a valid amount!',
+          duration: 3,
+          top: 65
+        });
+        return false;
+      }
+    }
+
+    return false;
+  }
+  minPriceSetter = (params) => {
+    if (params.newValue !== params.oldValue) {
+      if (!(isNaN(params.newValue)) && params.newValue > 0) {
+        const { data } = params;
+        const { updateProductInformation } = this.props;
+        const { id, cost, max_price } = data;
+        updateProductInformation(id, { cost, min_price: params.newValue, max_price });
+        return true;
+      } else {
+        notification['warning']({
+          message: 'Please enter a valid amount!',
+          duration: 3,
+          top: 65
+        });
+        return false;
+      }
+    }
+
+    return false;
+  }
+  costPriceSetter = (params) => {
+    if (params.newValue !== params.oldValue){
+      if (!(isNaN(params.newValue)) && params.newValue>0){
+        const { data } = params;
+        const { updateProductInformation } = this.props;
+        const { id, min_price, max_price } = data;
+        updateProductInformation(id, { cost: params.newValue, min_price, max_price });
+        return true;
+      }else{
+        notification['warning']({
+          message: 'Please enter a valid amount!',
+          duration: 3,
+          top: 65
+        }); 
+        return false;
+      }
+    }
+
+    return false;
+  }
 
   columnDefinitions = [
     {
@@ -309,9 +368,23 @@ class Grid extends React.Component {
           headerName: 'Cost',
           field: 'cost',
           width: 85,
+          editable: true,
           suppressMenu: true,
           headerTooltip: "Cost",
-          cellRenderer: (params) => formatAmount(params.value),
+          valueSetter: this.costPriceSetter,
+          cellRendererFramework: (params) => {
+            let { value } = params;
+            if (value) {
+              value = formatAmount(value);
+            }
+
+            return (
+              <div>
+                {value}
+                <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+              </div>
+            );
+          }
         },
         {
           headerName: 'List',
@@ -345,31 +418,45 @@ class Grid extends React.Component {
           headerName: 'Minimum',
           field: 'min_price',
           width: 85,
+          editable: true,
           suppressMenu: true,
           headerTooltip: "Minimum",
           sortable: false,
-          cellRenderer: (params) => {
-            let value = null;
-            if (params.value) {
-              value = params.value.split('$')[1];
+          valueSetter: this.minPriceSetter,
+          cellRendererFramework: (params) => {
+            let { value } = params;
+            if (value) {
+              value = formatAmount(value);
             }
 
-            return formatAmount(value);
+            return (
+              <div>
+                {value}
+                <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+              </div>
+            );
           }
         }, {
           headerName: 'Maximum',
           field: 'max_price',
           width: 85,
+          editable: true,
           suppressMenu: true,
           headerTooltip: "Maximum",
           sortable: false,
-          cellRenderer: (params) => {
-            let value = null;
-            if (params.value) {
-              value = params.value.split('$')[1];
+          valueSetter: this.maxPriceSetter,
+          cellRendererFramework: (params) => {
+            let { value } = params;
+            if (value) {
+              value = formatAmount(value);
             }
 
-            return formatAmount(value);
+            return (
+              <div>
+                {value}
+                <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+              </div>
+            );
           }
         }
       ]
@@ -709,12 +796,13 @@ class Grid extends React.Component {
   }
 
   onKeywordFilterChange = _.debounce(function (event) {
-    const { setKeywordFilter, setPageNumber, getProducts } = this.props;
+    const { setKeywordFilter, setPageNumber, getProducts, getAggregateDataForProducts } = this.props;
     const keyword = event.target.value;
 
     setKeywordFilter(keyword);
     setPageNumber(1);
     getProducts();
+    getAggregateDataForProducts();
   }, 500)
 
   onSortChange = (params) => {
@@ -736,7 +824,7 @@ class Grid extends React.Component {
   }
 
   onFilterChange = (params) => {
-    const { setPageNumber, setGridFilters, getProducts } = this.props;
+    const { setPageNumber, setGridFilters, getProducts, getAggregateDataForProducts } = this.props;
     let filters = params.api.getFilterModel();
     filters = Object.keys(filters).map((key) => {
       let { values } = filters[key];
@@ -756,9 +844,9 @@ class Grid extends React.Component {
     });
     setGridFilters(filters);
     setPageNumber(1);
+    getAggregateDataForProducts();
     getProducts();
   }
-
   refreshGrid = () => {
     const { getProducts } = this.props;
     getProducts();
@@ -844,6 +932,13 @@ class Grid extends React.Component {
     const { vendor_items, fetchingDataForPO, items, fetching, fetchingAggregateData, pagination, total, net_total, margin, aggregateData } = this.props;
     const { income_data, sales_data } = aggregateData;
     const { isInventoryRendered, isReStockRendered, isSalesRendered, isModalVisible, selectedVendor, reorder_quantity } = this.state;
+
+    if (this.gridApi && (items && items.length === 0)) {
+      fetching ? this.gridApi.showLoadingOverlay() : this.gridApi.showNoRowsOverlay();
+    } else {
+      fetching ? this.gridApi && this.gridApi.showLoadingOverlay() : this.gridApi && this.gridApi.hideOverlay();
+    }
+    
     let headerTitle = '';
     if (isInventoryRendered) {
       headerTitle = 'Inventory';
@@ -905,18 +1000,18 @@ class Grid extends React.Component {
       }
     }) : []
     return (
-      <div style={{ height: '560px', marginLeft: '-20px', marginRight: '-20px' }}>
+      <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
+          style={{ height: '54px' }}
           title={headerTitle}
           extra={[
             <Button key="1" onClick={this.renderGridForRestocks} style={{ marginRight: 10 }} type={isReStockRendered ? "primary" : "default"}>Restock</Button>,
             <Button key="2" onClick={this.renderGridForSales} style={{ marginRight: 10 }} type={isSalesRendered ? "primary" : "default"}>Sales</Button>,
             <Button key="3" onClick={this.renderGridForInventory} style={{ marginRight: 10 }} type={isInventoryRendered ? "primary" : "default"}>Inventory</Button>,
-            <Input key="4"  onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder="Search by Title/ASIN/SKU/FNSKU" style={{ width: 310 }} />
+            <Input key="4" onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder="Search by Title/ASIN/SKU/FNSKU" style={{ width: 310 }} />
           ]}
         />
-        <Spin tip="Loading..." spinning={fetching} style={{ height: '100%' }}>
-          <div className='ag-theme-balham' style={{ height: '431px', padding: '10px' }}>
+        <div className='ag-theme-balham' style={{ height: 'calc(100% - 54px - 50px - 105px)', padding: '10px' }}>
           <AgGridReact
             reactNext={true}
             onGridReady={this.gridReady}
@@ -938,7 +1033,7 @@ class Grid extends React.Component {
             onFilterChanged={this.onFilterChange}
           />
         </div>
-        <div style={{ marginTop: '5px', marginBottom: '5px', height: '32px' }}>
+        <div style={{ marginTop: '5px', marginBottom: '3px', height: '50px' }}>
           <Row gutter={24}>
             <Col span={22}>
               <Pagination
@@ -961,9 +1056,8 @@ class Grid extends React.Component {
             </Col>
           </Row>
         </div>
-        </Spin>
         <Spin tip="Loading..." spinning={fetchingAggregateData} style={{ height: '100%' }}>
-          <div style={{ height: '116px', backgroundColor: '#FAFAFA', borderTop: '1px', solid: '#DDDDDD', boxShadow: '0px 2px 3px rgba(0, 0, 0, 0.08) inset' }}>
+          <div style={{ height: '105px', backgroundColor: '#FAFAFA', borderTop: '1px', solid: '#DDDDDD', boxShadow: '0px 2px 3px rgba(0, 0, 0, 0.08) inset' }}>
             <Table bordered={true} pagination={false} columns={columnsForAggregateData} dataSource={data} size="small" />
           </div>
         </Spin>
