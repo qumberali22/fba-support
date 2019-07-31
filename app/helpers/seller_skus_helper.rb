@@ -48,7 +48,7 @@ module SellerSkusHelper
         feed = "#{feed}#{sku_title}\t#{vendoritem.asin}\t#{id_type}\t#{bbp}\t\t\11\tx\tAMAZON_NA\tFALSE\tunknown\t#{weight}\tKG\t\n"
     end
 
-    if Rails.env.production? || true
+    if Rails.env.production?
       client = MWS.feeds(marketplace: user.mws_market_place_id,
       merchant_id: user.seller_id,
       aws_access_key_id: ENV["AWS_ACCESS_KEY_ID"],
@@ -309,7 +309,7 @@ module SellerSkusHelper
       sku_title = vendoritem.pre_defined_sku unless vendoritem.pre_defined_sku.blank?
 
       sku_title = "#{sku_title}_#{[*('a'..'z'),*('0'..'9')].shuffle[0,3].join}" if recreate
-      sku = user.seller_skus.where(:vendorasin_id => vendoritem.vendorasin.id).first
+      sku = user.seller_skus.find_by(:vendorasin_id => vendoritem.vendorasin.id)
       unless sku.nil?
         vendoritem.update(seller_sku_id: sku.id)
         next
@@ -319,7 +319,7 @@ module SellerSkusHelper
 
       if count > 0
         sku_title = "#{sku_title}-#{count}"
-        unless SellerSku.find_by(sku: sku_title).first.nil?
+        unless SellerSku.find_by(sku: sku_title).nil?
           sku_title = "#{sku_title}-#{[*('a'..'z'),*('0'..'9')].shuffle[0,4].join}"
         end
       end
@@ -336,7 +336,7 @@ module SellerSkusHelper
     end
 
     if creating_list.count == 0
-        result[:status] = 400
+        result[:status] = 200
         result[:msg] = "There is no  new SellerSku."
         return result
     end
@@ -507,7 +507,7 @@ module SellerSkusHelper
           list.each do |item|
             seller_sku = item["SellerSKU"]
             if item["ErrorReason"] == "DoesNotExist"
-              issue_sku = user.seller_skus.where(sku: seller_sku).first
+              issue_sku = user.seller_skus.find_by(sku: seller_sku)
               sku_offer_list << issue_sku.id unless issue_sku.nil?
             else
               user.seller_skus.where(sku: seller_sku).update_all(is_invalid: true)
@@ -589,7 +589,7 @@ module SellerSkusHelper
       message_words.each_with_index do |m, index|
         if m == "MSKU" && message_words[index + 2] == "with"
           error_sku = message_words[index + 1]
-          error_sku = user.seller_skus.where(:sku => error_sku).first
+          error_sku = user.seller_skus.find_by(:sku => error_sku)
           break
         end
       end
