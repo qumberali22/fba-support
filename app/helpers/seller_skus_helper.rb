@@ -274,13 +274,13 @@ module SellerSkusHelper
   def create_skus_from_vendor(ids, recreate=false)
     success = true
     result = {
-      :status => true,
+      :status => 200,
       :error_message => "",
       :msg => "OK"
     }
     vendoritems = Vendoritem.where(id: ids).left_outer_joins(:seller_sku).where("seller_skus.id is null")
     if vendoritems.count  == 0
-      result[:status] = true
+      result[:status] = 200
       result[:error_message] = "Please select the valid items."
       return result
     end
@@ -289,7 +289,7 @@ module SellerSkusHelper
     user = vendoritems.first.vendor.user
 
     unless user.mws_key_valid
-      result[:status] = false
+      result[:status] = 400
       result[:error_message] = "Please connect your Amazon Account."
       return result
     end
@@ -311,25 +311,24 @@ module SellerSkusHelper
       sku_title = "#{sku_title}_#{[*('a'..'z'),*('0'..'9')].shuffle[0,3].join}" if recreate
       sku = user.seller_skus.where(:vendorasin_id => vendoritem.vendorasin.id).first
       unless sku.nil?
-          vendoritem.seller_sku_id = sku.id
-          vendoritem.save
-          next
+        vendoritem.update(seller_sku_id: sku.id)
+        next
       end
       count = SellerSku.where('sku like ? or sku = ?', "#{sku_title}-%","#{sku_title}").count + sku_titles.count(sku_title)
       sku_titles << sku_title
 
       if count > 0
-          sku_title = "#{sku_title}-#{count}"
-          unless SellerSku.where(" sku = ?", sku_title).first.nil?
-              sku_title = "#{sku_title}-#{[*('a'..'z'),*('0'..'9')].shuffle[0,4].join}"
-          end
+        sku_title = "#{sku_title}-#{count}"
+        unless SellerSku.find_by(sku: sku_title).first.nil?
+          sku_title = "#{sku_title}-#{[*('a'..'z'),*('0'..'9')].shuffle[0,4].join}"
+        end
       end
 
 
       creating_list << {sku_title: sku_title, asin_id: vendoritem.vendorasin.id}
 
       bbp = vendoritem.vendorasin.buyboxprice
-      if bbp == 0
+      if bbp == 0 or bbp == nil
           bbp = 9999.99
       end
       weight = vendoritem.vendorasin.packageweight.nil? ? 0 : vendoritem.vendorasin.packageweight
@@ -337,11 +336,11 @@ module SellerSkusHelper
     end
 
     if creating_list.count == 0
-        result[:status] = true
+        result[:status] = 400
         result[:msg] = "There is no  new SellerSku."
         return result
     end
-    if Rails.env.production? || 1
+    if Rails.env.production?
       client = MWS.feeds(marketplace: user.mws_market_place_id,
       merchant_id: user.seller_id,
       aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
@@ -350,11 +349,11 @@ module SellerSkusHelper
       begin
         submit_result = client.submit_feed(feed, '_POST_FLAT_FILE_INVLOADER_DATA_').parse
       rescue Peddler::Errors::AccessDenied => error
-        result[:status] = false;
+        result[:status] = 503;
         result[:error_message] = "Access to Feeds.SubmitFeed is denied."
         return result
       rescue Exception => error
-        result[:status] = false;
+        result[:status] = 500;
         result[:error_message] = error.to_s
         return result
       end
@@ -362,7 +361,6 @@ module SellerSkusHelper
       feed_submission_id = submit_result["FeedSubmissionInfo"]["FeedSubmissionId"]
       puts "feed_submission_id"
       puts feed_submission_id
-      # feed_submission_id = "953424017911"
       tried = 1
       retries = 5
       error_list = []
@@ -412,7 +410,7 @@ module SellerSkusHelper
                   retry
               end
           rescue Exception => error
-              result[:status] = false;
+              result[:status] = 500;
               error_message = error.to_s
               return result
           end
