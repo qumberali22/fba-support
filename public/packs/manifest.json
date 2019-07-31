@@ -1,0 +1,14 @@
+{
+  "entrypoints": {
+    "products-bundle": {
+      "css": ["/packs/css/products-bundle-5b170c9f.css"],
+      "js": ["/packs/js/products-bundle-aabfc88610cd3cadcd7c.js"],
+      "css.map": ["/packs/css/products-bundle-5b170c9f.css.map"],
+      "js.map": ["/packs/js/products-bundle-aabfc88610cd3cadcd7c.js.map"]
+    }
+  },
+  "products-bundle.css": "/packs/css/products-bundle-5b170c9f.css",
+  "products-bundle.css.map": "/packs/css/products-bundle-5b170c9f.css.map",
+  "products-bundle.js": "/packs/js/products-bundle-aabfc88610cd3cadcd7c.js",
+  "products-bundle.js.map": "/packs/js/products-bundle-aabfc88610cd3cadcd7c.js.map"
+}

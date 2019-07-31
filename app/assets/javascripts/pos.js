@@ -236,7 +236,7 @@ function loaddatatable(vendor_id){
                         success: function(data){
                             $('#loading').dialog('close');
                             $("body").removeClass("loading");
-                            if(data.result == true){
+                            if(data.result == 200){
                                 table.ajax.reload();
                                 $.ajax({
                                     url: "/pending_po/loadpoindex?vendor_id="+$("#grid_vendor_id").val(),
@@ -282,7 +282,7 @@ function loaddatatable(vendor_id){
                             $('#loading').dialog('close');
                             $("body").removeClass("loading");
                             console.log(data)
-                            if(data.status == true){
+                            if(data.status == 200){
                                 alert("Sku information is updated");
                             }else{
                                 alert(data.error_message);

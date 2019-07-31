@@ -239,9 +239,8 @@ function loadpendingpotable(pending_po_id){
                     }
                     var sIds = []; 
                     for (var i = 0; i < sData.length; i++) {
-                      sIds.push(sData[i].vendorasin_id);
+                      sIds.push(sData[i].vendoritem.vendorasin.id);
                     }
-                    console.log(sIds);
                     $.ajax({
                       url: '/api/refreshitems', 
                       dataType: 'json',  

@@ -43,7 +43,7 @@ class PendingPo < ApplicationRecord
 
   has_many  :outbound_shipments, dependent: :destroy
 
-  enum status: ['', "Backorder", "Mismatch", "Confirmed", "Discontinued", "Completed","All"]
+  enum status: ['', "Backorder", "Mismatch", "Confirmed", "Discontinued", "Completed", "All", "Cancelled"]
   # belongs_to  :seller_sku
   # Item.where('game_name LIKE :search OR genre LIKE :search OR console LIKE :search', search: "%#{search}%")
   scope :search_on, -> (title) { joins(vendoritem: :seller_sku).where('vendoritems.asin LIKE ? OR vendoritems.upc LIKE ? OR vendoritems.vendorsku like ? OR  seller_skus.sku LIKE ?', "%#{title}%", "%#{title}%", "%#{title}%",  "%#{title}%") }
@@ -70,7 +70,6 @@ class PendingPo < ApplicationRecord
   def order_cost
     order_quantity * cost
   end
-
 
   def shipped_packs
     (received_quantity / vendoritem.packcount).to_i
@@ -215,6 +214,7 @@ class PendingPo < ApplicationRecord
       {'name'=>'Confirmed', 'value' => "Confirmed"},
       {'name'=>'Discontinued', 'value' => "Discontinued"},
       {'name'=>'Completed', 'value' => "Completed"},
+      {'name'=>'Cancelled', 'value' => "Cancelled"},
     ]
   end
 end

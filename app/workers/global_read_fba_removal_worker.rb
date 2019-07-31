@@ -5,9 +5,7 @@ class GlobalReadFbaRemovalWorker
   sidekiq_options :retry => false, :backtrace => true, :queue => :default
   def perform(user_id = nil)
     users = User.where(mws_key_valid: true)
-    unless user_id.nil?
-      users = users.where(:id => user_id)
-    end
+    users = users.where(:id => user_id) unless user_id.nil?
     users.each do |user|
       vendor_ids =  Vendor.where(user_id: user.id).pluck(:id)
       report = user.mws_report_requests.readable_listed.where(report_type: '_GET_FBA_FULFILLMENT_REMOVAL_SHIPMENT_DETAIL_DATA_').last
@@ -26,9 +24,7 @@ class GlobalReadFbaRemovalWorker
         response = client.get_report(report.report_id).parse
         response.each  do |line|
           sku_str = line["sku"]
-          if sku_str.blank?
-            next
-          end
+          next if sku_str.blank?
           sku = user.seller_skus.where(:sku => sku_str).first_or_create
           sku.fnsku = line["fnsku"].to_s
 
@@ -44,13 +40,7 @@ class GlobalReadFbaRemovalWorker
 
           fba_removal_shipment = user.fba_removal_shipments.where(:seller_sku_id => sku.id).where(:tracking_number => tracking_number).where(:order_id => order_id).first_or_create
 
-          fba_removal_shipment.shipment_date = shipment_date
-          fba_removal_shipment.disposition = disposition
-          fba_removal_shipment.request_date = request_date
-          fba_removal_shipment.shipped_quantity = shipped_quantity
-          fba_removal_shipment.carrier = carrier
-
-          fba_removal_shipment.save
+          fba_removal_shipment.update(shipment_date: shipment_date, disposition: disposition, request_date: request_date, shipped_quantity: shipped_quantity, carrier: carrier)
         end
         report.report_read_status = "read"
         report.save

@@ -5,7 +5,7 @@ var invoice_name;
 var prep_array = ['Labeling','BubbleWrapping', 'Polybagging', 'Bundle','Box'];
 
 (function(window, document, $, undefined){
-    
+
 })(window, document, window.jQuery);
 
 function load_all_pendingpotable(){
@@ -26,7 +26,7 @@ function load_all_pendingpotable(){
         orderCellsTop: true,
         scrollY:        'calc(100vh - 300px)',
         scrollX: true,
-        scrollCollapse: true, 
+        scrollCollapse: true,
         'sAjaxSource': '/pending_pos/list_all_po',
         // 'sServerMethod': 'POST',
         'fnServerParams': function ( aoData ) {
@@ -83,7 +83,7 @@ function load_all_pendingpotable(){
                         var invoice_id = full.customer_invoice.id;
                         return '<a class="btn btn-primary btn-sm" href="/customer_invoices/'+invoice_id+'.pdf">' + data + '</a>';
                     }
-                } 
+                }
             },
             { mData: 'customer_invoice.invoice_name', render: function (data, type, full, meta) {
                     if(data == null){
@@ -92,7 +92,7 @@ function load_all_pendingpotable(){
                         var invoice_id = full.customer_invoice.id;
                         return '<a class="btn btn-danger btn-sm" data-confirm="Are you sure?" data-method="delete"  href="javascript:reset_customer_invoice('+invoice_id+');">' + 'RESET INVOICE  <i class="fa fa-trash"></i>' + '</a>';
                     }
-                } 
+                }
             },
             { mData: 'invoice_names', render: function (data, type, full, meta) {
                 if(data == ""){
@@ -100,14 +100,14 @@ function load_all_pendingpotable(){
                 }else{
                     return '<button class="btn btn-primary btn-sm set_invoice" >' + data + '</button>';
                 }
-                
+
             } }, //Invoice
-            
+
             { mData: null}, //Balance Due
             { mData: null}, //Over Size
             { mData: 'invoice_date'}, //Date Invoiced
-            { mData: null}, //Item Label 
-            { mData: 'warehouse_paid'}, //Paid 
+            { mData: null}, //Item Label
+            { mData: 'warehouse_paid'}, //Paid
             { mData: null}, //Date
             { mData: 'remained'},
             { mData: null}, //RMA
@@ -117,11 +117,11 @@ function load_all_pendingpotable(){
             if ( data['status'] == "Backorder" ||  data['status'] == "Confirmed" ) {
                 $('td', row).eq(28).addClass('editable');
             }
-            
+
         },
         rowId: 'id',
-        aoColumnDefs: [ 
-          { className:"number_cell", "targets": "_all"} 
+        aoColumnDefs: [
+          { className:"number_cell", "targets": "_all"}
         ],
         select:{
             style: 'multi'
@@ -135,13 +135,13 @@ function load_all_pendingpotable(){
                     swal("Please select the Items to refresh");
                     return;
                     }
-                    var sIds = []; 
+                    var sIds = [];
                     for (var i = 0; i < sData.length; i++) {
                         sIds.push(sData[i].id);
                     }
                     $.ajax({
-                        url: '/customer_invoices/generate_invoice', 
-                        dataType: 'json',  
+                        url: '/customer_invoices/generate_invoice',
+                        dataType: 'json',
                         data: {'ids': sIds},
                         type: 'post',
                         beforeSend: function(){
@@ -190,13 +190,13 @@ function load_all_pendingpotable(){
                     swal("Please select the Items to refresh");
                     return;
                     }
-                    var sIds = []; 
+                    var sIds = [];
                     for (var i = 0; i < sData.length; i++) {
                         sIds.push(sData[i].id);
                     }
                     $.ajax({
-                        url: '/customer_invoices/export', 
-                        dataType: 'json',  
+                        url: '/customer_invoices/export',
+                        dataType: 'json',
                         data: {'ids': sIds},
                         type: 'post',
                         beforeSend: function(){
@@ -214,6 +214,40 @@ function load_all_pendingpotable(){
                     });
                 }
             },
+            {
+                text: 'Cancel',
+                className: "btn btn-warning",
+                action: function ( e, dt, node, config ) {
+                    var sData = pending_po_table.rows( { selected: true } ).data();
+                    if (sData.length == 0) {
+                      alert("Please select rows to delete!")
+                    } else {
+                      if(confirm("Are you sure")) {
+                        ids = $.map(sData, function(i) { return i.id });
+                        $.ajax({
+                            method: 'POST',
+                            url: '/pending_pos/cancel',
+                            data: {
+                                ids: ids
+                            },
+                            datatype: "json",
+                            success: function(data) {
+                              if(data.status == 200){
+                                alert("Selected rows have been cancelled successfully!")
+                                  // window.location.reload()
+                              } else{
+                                  alert(data.message);
+                              }
+                            },
+                            error: function(jqXHR) {
+                              alert('There was a problem cancelling POs. Please reload the page and try again!');
+                            }
+                        });
+                      }
+                    }
+
+                }
+            },
         ],
         dom: 'Blfrtip',
         // order: [[1, 'asc']]
@@ -228,14 +262,14 @@ function load_all_pendingpotable(){
                 }else if( i== 3){
                     var time_div = $('<input id="time_div" class="time_div">').appendTo($("#datable_pending_all_po_list_wrapper thead tr:eq(1) th").eq(column.index()).empty());;
                     $("#time_div").datepicker(
-                        { 
-                            onSelect: function () { 
+                        {
+                            onSelect: function () {
                                 var val = $(this).val();
                                 column
                                     .search( val ? val : '', true, false )
                                     .draw();
-                             }, 
-                            changeMonth: true, 
+                             },
+                            changeMonth: true,
                             changeYear: true }
                         ).on("change", function() {
                           });
@@ -261,8 +295,8 @@ function load_all_pendingpotable(){
                                 .draw();
                         } );
                 }
-                
-                
+
+
             });
         },
     });
@@ -282,7 +316,7 @@ function load_all_pendingpotable(){
         input_timer = setTimeout(function() {
             if (datable_pending_all_po_list_search == _this.val())
                 return;
-            
+
             datable_pending_all_po_list_search = _this.val();
             pending_po_table
                 .column( _this.parent().index()+':visible' )
@@ -293,18 +327,18 @@ function load_all_pendingpotable(){
 }
 
 function initComplete () {
- 
-  
+
+
     $('#datable_pending_all_po_list_wrapper thead tr#filterrow th').each( function (i) {
         var title = $(this).text();
         if(i!=0 && (i < 18 || i > 21) && i != 5){
-        $(this).html('' );    
+        $(this).html('' );
         }else{
-            $(this).html( '<input type="text" onclick="stopPropagation(event);" data-toggle="tooltip" data-placement="top" title="Search '+title+'" data-index="'+i+'" />' );  
+            $(this).html( '<input type="text" onclick="stopPropagation(event);" data-toggle="tooltip" data-placement="top" title="Search '+title+'" data-index="'+i+'" />' );
         }
      } );
- 
-    
+
+
  }
 
  $('#datable_pending_all_po_list').on( 'click', 'tbody td.editable', function (e) {
@@ -314,7 +348,7 @@ function initComplete () {
   } );
   $('#datable_pending_all_po_list tbody').on( 'click', '.set_invoice', function (e) {
     var data = pending_po_table.row( $(this).parents('tr') ).data();
-    
+
     selected_pending_po_item_id = data['id'];
     if (false){
         editor.inline( this);
@@ -334,7 +368,7 @@ function initComplete () {
         }
         $("#dlg_edit_invoice").modal();
     }
-    
+
 } );
 
 $("#btn_edit_invoice").click(function(){
@@ -355,7 +389,7 @@ $("#btn_edit_invoice").click(function(){
           $("body").addClass("loading");
           $("#loading").dialog('open').html();
         },
-    
+
         success: function(data) {
           $('#loading').dialog('close');
           $("body").removeClass("loading");
@@ -387,7 +421,7 @@ $('.time_div').change(function() {
 function reset_customer_invoice(customer_invoice_id){
     $.ajax({
         url: '/customer_invoices/'+customer_invoice_id,
-        dataType: 'json',  
+        dataType: 'json',
         type: 'post',
         data: {"_method":"delete"},
         beforeSend: function(){
@@ -404,7 +438,7 @@ function reset_customer_invoice(customer_invoice_id){
             $('#loading').dialog('close');
             $("body").removeClass("loading");
         }
-    });    
+    });
 }
 function initEditor(){
     var default_provider_status_list = [];
@@ -454,6 +488,6 @@ function initEditor(){
 
 $('.filter-status').click(function() {
     filter_status = $(this).find('input').val();
-    
+
     pending_po_table.ajax.url('/pending_pos/list_all_po?filter_status=' + filter_status).load();
 })
