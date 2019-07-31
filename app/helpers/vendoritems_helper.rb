@@ -26,12 +26,11 @@ module VendoritemsHelper
           asin.save
         end
         asin.reload
-        vendoritem = vendor.vendoritems.where(:asin => asin.asin).first_or_create
-        vendoritem.vendorasin_id = asin.id
       end
       begin
+        vendoritem = vendor.vendoritems.find_or_create_by(asin: asin.asin, vendorsku: vendor_sku)
+        vendoritem.vendorasin_id = asin.id
         vendoritem.cost = cost unless cost.nil?
-        vendoritem.vendorsku = vendor_sku unless vendor_sku.nil?
         vendoritem.packcount = packcount unless packcount.nil?
         vendoritem.vendortitle = vendor_title unless vendor_title.nil?
         vendoritem.min_price = min_price unless min_price.nil?
