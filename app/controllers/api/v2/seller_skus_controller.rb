@@ -127,8 +127,13 @@ class Api::V2::SellerSkusController < ApplicationController
     return if sortOptions.length <= 0
 
     order_string = '';
+
     sortOptions.each do |key, value|
-      order_string += "#{key} #{value.upcase}";
+      if key == "total_cost"
+        order_string += "cost * item_quantity #{value.upcase}";
+      else
+        order_string += "#{key} #{value.upcase}";
+      end
     end
 
     if order_string != ''

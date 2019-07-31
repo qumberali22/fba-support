@@ -159,6 +159,7 @@ class SellerSku < ApplicationRecord
         hash["my_price"] = my_price
         hash["formatted_condition"] = formatted_condition
         hash["recent_vendor"] = recent_vendor
+        hash["total_cost"] = total_cost
       end
     end
 
@@ -309,6 +310,10 @@ class SellerSku < ApplicationRecord
 
   def recent_vendor
     Vendor.find_by(id: vendor_id) if vendor_id
+  end
+
+  def total_cost
+    cost * item_quantity
   end
 
 end
