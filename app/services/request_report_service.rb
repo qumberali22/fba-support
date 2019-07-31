@@ -8,7 +8,8 @@ class RequestReportService
     if @reports_type == "DAILY"
       @report_list = [
         "_GET_FBA_ESTIMATED_FBA_FEES_TXT_DATA_",
-        "_GET_FBA_FULFILLMENT_INVENTORY_HEALTH_DATA_"
+        "_GET_FBA_FULFILLMENT_INVENTORY_HEALTH_DATA_",
+        "_GET_FBA_FULFILLMENT_REMOVAL_SHIPMENT_DETAIL_DATA_",
       ]
     else
       @report_list = [
