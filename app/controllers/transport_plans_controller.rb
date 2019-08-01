@@ -6,7 +6,7 @@ class TransportPlansController < ApplicationController
 
   def index
     @inbound_shipments = InboundShipment.all
-    if current_user.admin?
+    if current_user.manager?
       @selected_user = User.find_by(id: params[:user_id])
       @inbound_shipments = @selected_user.present? ? @selected_user.inbound_shipments.all :  @inbound_shipments
       @users = User.all

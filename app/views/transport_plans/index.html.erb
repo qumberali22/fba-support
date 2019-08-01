@@ -11,19 +11,19 @@
   <div class="col-md-3">
     <h1 class="text-left">Shipments</h1>
   </div>
-  <% if current_user.admin? %>
+
     <div class="col-md-9">
       <%= form_for :user, url: transport_plans_path, method: :get, remote: false do %>
       <div class="text-right pull-right">
-        <%= label_tag "Select User", nil %>
-        <%= select_tag :user_id, options_for_select(@users.collect{ |u| [u.label, u.id] }, selected: params[:user_id]), { onchange: "$(this).form().submit()", prompt: "All", class: "user-search-select"} %>
-
+        <% if current_user.manager? %>
+          <%= label_tag "Select User", nil %>
+          <%= select_tag :user_id, options_for_select(@users.collect{ |u| [u.label, u.id] }, selected: params[:user_id]), { onchange: "$(this).form().submit()", prompt: "All", class: "user-search-select"} %>
+        <% end %>
         <%= label_tag "Shipment Status", nil %>
         <%= select_tag :shipment_status, options_for_select(InboundShipment::SHIPMENT_STATUSES, selected: params[:shipment_status] || "WORKING"), { prompt: "All", onchange: "$(this).form().submit()", class: "user-search-select"} %>
       </div>
       <% end %>
     </div>
-  <% end %>
 </div>
 <div id="content">
   <div class="content-inner">
