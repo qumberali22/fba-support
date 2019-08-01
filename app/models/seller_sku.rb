@@ -161,6 +161,7 @@ class SellerSku < ApplicationRecord
         hash["recent_vendor"] = recent_vendor
         hash["buy_box_profit"] = buy_box_profit.to_f
         hash["sale_price_profit"] = sale_price_profit.to_f
+        hash["fulfillable_quantity"] = quantity_for_restocking
       end
     end
 
