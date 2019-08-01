@@ -132,7 +132,7 @@ class SellerSku < ApplicationRecord
         hash["bundle"] = is_type_of_prep("Bundle")
         hash["box"] = is_type_of_prep("Box")
         hash["bbs"] = bbs
-        hash["days_of_sale"] = days_of_sale(days_for_data)
+        hash["days_of_sale"] = item_available_in_inventory_for(days_for_data)
         hash["sales_velocity_for"] = (sales_velocity_for(days_for_data)).to_f.round(2)
         hash["reorder_quantity"] = [re_order_quantity(days_for_data), 0].max
         hash["already_ordered_amount"] = already_ordered_amount
