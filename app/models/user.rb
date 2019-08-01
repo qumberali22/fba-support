@@ -185,6 +185,10 @@ class User < ApplicationRecord
     role.name == "Manager" or role.name == "Warehouse"
   end
 
+  def manager?
+    role.name == "Manager"
+  end
+
   def as_json(option={})
     super.except("created_at", "updated_at").tap do |hash|
       hash[:full_name] = full_name

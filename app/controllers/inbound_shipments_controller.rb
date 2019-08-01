@@ -10,7 +10,7 @@ class InboundShipmentsController < ApplicationController
     start = params[:iDisplayStart].to_i
     limit = params[:iDisplayLength].to_i
     search = params[:sSearch]
-    if current_user.is_warehouse
+    if current_user.manager?
       @inbound_shipments = InboundShipment.all
     else
       @inbound_shipments = current_user.inbound_shipments.all
