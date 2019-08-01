@@ -129,7 +129,7 @@ class Api::V2::SellerSkusController < ApplicationController
     else
       response = {status: 404, message: "Cannot find any SKU with id: #{params[:id]}"}
     end
-    render json: { response }
+    render json: response
   end
 
   private
