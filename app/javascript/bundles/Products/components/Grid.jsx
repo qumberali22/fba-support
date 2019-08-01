@@ -702,7 +702,7 @@ class Grid extends React.Component {
           headerTooltip: "7 Days",
           cellRenderer: (params) => formatAmount(params.value),
         }, {
-          headerName: '10 Days',
+          headerName: '30 Days',
           field: 'estimated_profit_for_30_days',
           width: 90,
           suppressMenu: true,
