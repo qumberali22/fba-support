@@ -61,9 +61,14 @@ const columnsForPO = [
     width: 80
   },
   {
-    title: 'Profit',
-    dataIndex: 'profit',
+    title: 'Buy box profiit',
+    dataIndex: 'buy_box_profit',
     width: 100
+  },
+  {
+    title: 'Sales price profiit',
+    dataIndex: 'sale_price_profit',
+    width: 120
   },
   {
     title: 'Margin',
@@ -664,14 +669,23 @@ class Grid extends React.Component {
       filter: false,
       cellRenderer: (params) => formatAmount(params.value),
     }, {
-      headerName: 'Profit',
-      field: 'profit',
+      headerName: 'Sales price profit',
+      field: 'sale_price_profit',
       width: 80,
       suppressMenu: true,
-      headerTooltip: "Profit",
+      headerTooltip: "Sales price profit",
       filter: false,
       pinned: false,
       cellRenderer: (params) => formatAmount(params.value),
+    }, {
+      headerName: 'Buy box profit',
+      field: 'buy_box_profit',
+      width: 80,
+      suppressMenu: true,
+      headerTooltip: "Buy box profit",
+      filter: false,
+      pinned: false,
+      cellRenderer: (params) => formatAmount(params.value)
     }, {
       headerName: 'Margin',
       field: 'margin',
@@ -863,13 +877,13 @@ class Grid extends React.Component {
 
   renderGridForSales = () => {
     this.setState({ isInventoryRendered: false, isSalesRendered: true, isReStockRendered: false });
-    const columnsListForRestocks = this.completeColumnsList.filter(columns => columns.colId === 'break_even' || columns.colId === 'profit' || columns.colId === 'margin' || columns.colId === 'net' || columns.colId === 'estimated_profit_for_7_days' || columns.colId === 'estimated_profit_for_10_days' || columns.colId === 'estimated_profit_for_30_days' || columns.colId === 'max_price' || columns.colId === 'min_price' || columns.colId === 'lowest_fbm_offer' || columns.colId === 'lowest_fba_offer' || columns.colId === 'buy_box_price' || columns.colId === 'price' || columns.colId === 'cost' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'last1daysales' || columns.colId === 'last7daysales' || columns.colId === 'last30daysales' || columns.colId === 'last90daysales' || columns.colId === 'sales_rank' || columns.colId === 'last360daysales')
+    const columnsListForRestocks = this.completeColumnsList.filter(columns => columns.colId === 'break_even' || columns.colId === 'sale_price_profit' || columns.colId === 'buy_box_profit' || columns.colId === 'margin' || columns.colId === 'net' || columns.colId === 'estimated_profit_for_7_days' || columns.colId === 'estimated_profit_for_10_days' || columns.colId === 'estimated_profit_for_30_days' || columns.colId === 'max_price' || columns.colId === 'min_price' || columns.colId === 'lowest_fbm_offer' || columns.colId === 'lowest_fba_offer' || columns.colId === 'buy_box_price' || columns.colId === 'price' || columns.colId === 'cost' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'last1daysales' || columns.colId === 'last7daysales' || columns.colId === 'last30daysales' || columns.colId === 'last90daysales' || columns.colId === 'sales_rank' || columns.colId === 'last360daysales')
     this.columnApi.setColumnState(columnsListForRestocks);
   }
 
   renderGridForInventory = () => {
     this.setState({ isInventoryRendered: true, isSalesRendered: false, isReStockRendered: false });
-    const columnsListForRestocks = this.completeColumnsList.filter(columns => columns.colId === 'recent_vendor.name' || columns.colId === 'amazon_selling' || columns.colId === 'total_fba_fee' || columns.colId === 'expected_weight_handling_fee' || columns.colId === 'expected_referral_fee' || columns.colId === 'expected_pick_pack_fee' || columns.colId === 'expected_order_handling_fee' || columns.colId === 'expected_fullfillment_fee' || columns.colId === 'fulfillment_channel' || columns.colId === 'item_condition' || columns.colId === 'status' || columns.colId === 'updated_at' || columns.colId === 'created_at' || columns.colId === 'open_date' || columns.colId === 'outstock_date' || columns.colId === 'instock_date' || columns.colId === 'unsellable_quantity' || columns.colId === 'break_even' || columns.colId === 'item_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'inbound_quantity' || columns.colId === 'profit' || columns.colId === 'margin' || columns.colId === 'net' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'age_365_plus' || columns.colId === 'age_271_360' || columns.colId === 'age_181_270' || columns.colId === 'age_91_180' || columns.colId === 'age_0_90')
+    const columnsListForRestocks = this.completeColumnsList.filter(columns => columns.colId === 'recent_vendor.name' || columns.colId === 'amazon_selling' || columns.colId === 'total_fba_fee' || columns.colId === 'expected_weight_handling_fee' || columns.colId === 'expected_referral_fee' || columns.colId === 'expected_pick_pack_fee' || columns.colId === 'expected_order_handling_fee' || columns.colId === 'expected_fullfillment_fee' || columns.colId === 'fulfillment_channel' || columns.colId === 'item_condition' || columns.colId === 'status' || columns.colId === 'updated_at' || columns.colId === 'created_at' || columns.colId === 'open_date' || columns.colId === 'outstock_date' || columns.colId === 'instock_date' || columns.colId === 'unsellable_quantity' || columns.colId === 'break_even' || columns.colId === 'item_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'inbound_quantity' || columns.colId === 'buy_box_profit' || columns.colId === 'sale_price_profit' || columns.colId === 'margin' || columns.colId === 'net' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'age_365_plus' || columns.colId === 'age_271_360' || columns.colId === 'age_181_270' || columns.colId === 'age_91_180' || columns.colId === 'age_0_90')
     this.columnApi.setColumnState(columnsListForRestocks);
   }
 
@@ -961,7 +975,8 @@ class Grid extends React.Component {
         vendor_title: vendor_item && vendor_item.vendortitle,
         full_name: vendor_item && vendor_item.full_name,
         cost: vendor_item && vendor_item.cost,
-        profit: vendor_item && vendor_item.profit,
+        sale_price_profit: vendor_item && vendor_item.sale_price_profit,
+        buy_box_profit: vendor_item && vendor_item.buy_box_profit,
         margin: vendor_item && vendor_item.margin,
         salespermonth: vendor_item && vendor_item.salespermonth,
         storagefee: vendor_item && vendor_item.storagefee,
