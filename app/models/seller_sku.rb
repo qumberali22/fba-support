@@ -247,27 +247,11 @@ class SellerSku < ApplicationRecord
   end
 
   def re_order_quantity_for days = 30
-    ((sales_velocity_for days) * days) - item_quantity
-  end
-
-  def calculate_quantity_and_days
-    # Calculates quantities and on days on which orders were made for last 30 days
-    quantity = 0
-    days = 0
-    item_hash = mws_order_items.within_month.map{
-                                      |item| {date: item.mws_order.last_updated_date.to_date, quantity: item.quantity}
-                                    }.group_by{|h| h[:date]}
-    item_hash.keys.each do |key|
-      days += 1
-      quantity += item_hash[key].map{|h| h[:quantity]}.sum
-    end
-    p quantity, days
+    ((sales_velocity_for days) * days) - quantity_for_restocking
   end
 
   def days_of_sale days = 30
-    days - (inventory_histories.with_stock.within_days(days)
-                                        .order("DATE(created_at)")
-                                        .group("DATE(created_at)").count.count)
+    (inventory_histories.with_stock.within_days(days).order("DATE(created_at)").group("DATE(created_at)").count.count)
   end
 
   def re_order_amount days = 30
@@ -300,7 +284,7 @@ class SellerSku < ApplicationRecord
   end
 
   def stock_days_remaining
-    sdr = (item_quantity / sales_velocity_for(30))
+    sdr = (quantity_for_restocking / sales_velocity_for(30))
     ((sdr).nan? or (sdr).infinite?) ? 0 : sdr
   end
 
@@ -319,6 +303,10 @@ class SellerSku < ApplicationRecord
 
   def buy_box_profit
     vendorasin.buyboxprice.to_f - cost - total_fba_fee
+  end
+
+  def quantity_for_restocking
+    fulfillment_channel == "DEFAULT" ? item_quantity : inventory_histories.last.try(:fulfillable_quantity).to_i
   end
 
 end
