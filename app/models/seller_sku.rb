@@ -142,9 +142,10 @@ class SellerSku < ApplicationRecord
         hash["lowest_fbm_offer"] = vendorasin.try(:lowestfbmoffer)
         hash["sales_rank"] = vendorasin.try(:salesrank)
         hash["small_image"] = vendorasin.try(:small_image)
+        hash["estimated_profit_for_1_days"] = estimated_profit_for(1)
         hash["estimated_profit_for_7_days"] = estimated_profit_for(7)
-        hash["estimated_profit_for_10_days"] = estimated_profit_for(10)
         hash["estimated_profit_for_30_days"] = estimated_profit_for(30)
+        hash["estimated_profit_for_60_days"] = estimated_profit_for(60)
         hash["expected_fullfillment_fee"] = expected_fullfillment_fee
         hash["expected_order_handling_fee"] = expected_order_handling_fee
         hash["expected_weight_handling_fee"] = expected_weight_handling_fee
@@ -161,6 +162,7 @@ class SellerSku < ApplicationRecord
         hash["recent_vendor"] = recent_vendor
         hash["buy_box_profit"] = buy_box_profit.to_f
         hash["sale_price_profit"] = sale_price_profit.to_f
+        hash["fulfillable_quantity"] = quantity_for_restocking
       end
     end
 
