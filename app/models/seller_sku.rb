@@ -132,7 +132,7 @@ class SellerSku < ApplicationRecord
         hash["bundle"] = is_type_of_prep("Bundle")
         hash["box"] = is_type_of_prep("Box")
         hash["bbs"] = bbs
-        hash["days_of_sale"] = days_of_sale(days_for_data)
+        hash["days_of_sale"] = item_available_in_inventory_for(days_for_data)
         hash["sales_velocity_for"] = (sales_velocity_for(days_for_data)).to_f.round(2)
         hash["reorder_quantity"] = [re_order_quantity(days_for_data), 0].max
         hash["already_ordered_amount"] = already_ordered_amount
@@ -154,11 +154,13 @@ class SellerSku < ApplicationRecord
         hash["net"] = net.round(2)
         hash["lowest_offer_price"] = lowest_offer_price.round(2)
         hash["excess_units"] = excess_units(days_for_data)
-        hash["stock_days_remaining"] = stock_days_remaining
+        hash["stock_days_remaining"] = stock_days_remaining(days_for_data)
         hash["list_price"] = price
         hash["my_price"] = my_price
         hash["formatted_condition"] = formatted_condition
         hash["recent_vendor"] = recent_vendor
+        hash["buy_box_profit"] = buy_box_profit.to_f
+        hash["sale_price_profit"] = sale_price_profit.to_f
       end
     end
 
@@ -236,7 +238,7 @@ class SellerSku < ApplicationRecord
 
   def sales_velocity_for days = 30
     return 0.0 unless VALID_DAYS.include? days
-    (send("last#{days}daysales").to_f) / (days - (30 - days_of_sale))
+    (send("last#{days}daysales").to_f) / (days - (days - item_available_in_inventory_for(days)))
   end
 
   def formatted_sales_velocity days = 30
@@ -245,27 +247,11 @@ class SellerSku < ApplicationRecord
   end
 
   def re_order_quantity_for days = 30
-    ((sales_velocity_for days) * days) - item_quantity
+    ((sales_velocity_for days) * days) - quantity_for_restocking
   end
 
-  def calculate_quantity_and_days
-    # Calculates quantities and on days on which orders were made for last 30 days
-    quantity = 0
-    days = 0
-    item_hash = mws_order_items.within_month.map{
-                                      |item| {date: item.mws_order.last_updated_date.to_date, quantity: item.quantity}
-                                    }.group_by{|h| h[:date]}
-    item_hash.keys.each do |key|
-      days += 1
-      quantity += item_hash[key].map{|h| h[:quantity]}.sum
-    end
-    p quantity, days
-  end
-
-  def days_of_sale days = 30
-    days - (inventory_histories.with_stock.within_days(days)
-                                        .order("DATE(created_at)")
-                                        .group("DATE(created_at)").count.count)
+  def item_available_in_inventory_for days = 30
+    (inventory_histories.with_stock.within_days(days).order("DATE(created_at)").group("DATE(created_at)").count.count)
   end
 
   def re_order_amount days = 30
@@ -297,8 +283,8 @@ class SellerSku < ApplicationRecord
     re_order_quantity(days) < 0 ? -re_order_quantity(days) : 0
   end
 
-  def stock_days_remaining
-    sdr = (item_quantity / sales_velocity_for(30))
+  def stock_days_remaining days = 30
+    sdr = (quantity_for_restocking / sales_velocity_for(days))
     ((sdr).nan? or (sdr).infinite?) ? 0 : sdr
   end
 
@@ -309,6 +295,18 @@ class SellerSku < ApplicationRecord
 
   def recent_vendor
     Vendor.find_by(id: vendor_id) if vendor_id
+  end
+
+  def sale_price_profit
+    price - cost - total_fba_fee
+  end
+
+  def buy_box_profit
+    vendorasin.buyboxprice.to_f - cost - total_fba_fee
+  end
+
+  def quantity_for_restocking
+    fulfillment_channel == "DEFAULT" ? item_quantity : inventory_histories.last.try(:fulfillable_quantity).to_i
   end
 
 end

@@ -120,6 +120,18 @@ class Api::V2::SellerSkusController < ApplicationController
     end
   end
 
+  def add_recent_vendor
+    seller_sku = SellerSku.find_by(id: params[:id])
+    if seller_sku
+      vendor = Vendor.find_by(id: params[:vendor_id])
+      seller_sku.update(vendor_id: vendor.id)
+      response = {status: 200, message: "Vendor #{vendor.name} has been successfully added to SKU #{seller_sku.item_name}."}
+    else
+      response = {status: 404, message: "Cannot find any SKU with id: #{params[:id]}"}
+    end
+    render json: response
+  end
+
   private
 
   def sort_records
@@ -156,12 +168,6 @@ class Api::V2::SellerSkusController < ApplicationController
                               sortOptions: { sku: "desc" }
                             }
   end
-
-  def set_sku_params
-    params[:seller_sku] = {cost: 9.9, min_price: 9.9, max_price: 9.9}
-  end
-
-  private
 
   def seller_sku_params
     params[:seller_sku] = JSON.parse(params[:seller_sku])

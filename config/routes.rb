@@ -182,6 +182,7 @@ Rails.application.routes.draw do
         end
         member do
           get :get_vendor_items
+          post :add_recent_vendor
         end
       end
       resources :fba_removal_shipments do
