@@ -154,7 +154,7 @@ class SellerSku < ApplicationRecord
         hash["net"] = net.round(2)
         hash["lowest_offer_price"] = lowest_offer_price.round(2)
         hash["excess_units"] = excess_units(days_for_data)
-        hash["stock_days_remaining"] = stock_days_remaining
+        hash["stock_days_remaining"] = stock_days_remaining(days_for_data)
         hash["list_price"] = price
         hash["my_price"] = my_price
         hash["formatted_condition"] = formatted_condition
@@ -283,8 +283,8 @@ class SellerSku < ApplicationRecord
     re_order_quantity(days) < 0 ? -re_order_quantity(days) : 0
   end
 
-  def stock_days_remaining
-    sdr = (quantity_for_restocking / sales_velocity_for(30))
+  def stock_days_remaining days = 30
+    sdr = (quantity_for_restocking / sales_velocity_for(days))
     ((sdr).nan? or (sdr).infinite?) ? 0 : sdr
   end
 
