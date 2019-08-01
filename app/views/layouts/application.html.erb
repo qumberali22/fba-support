@@ -44,9 +44,9 @@
    <%= stylesheet_pack_tag 'products-bundle' %>
 </head>
 <body>
-   <div class="wrapper">
+   <div style="height:100%" class="wrapper">
       <!-- top navbar-->
-      <header class="topnavbar-wrapper">
+      <header style="height:55px" class="topnavbar-wrapper">
          <%= render partial: "layouts/partials/topnavbar" %>
       </header>
       <!-- sidebar-->
@@ -55,12 +55,12 @@
       </aside>
       <!-- offsidebar-->
       <!-- Main section-->
-      <section>
+      <section style="height:calc(100% - 55px - 60px)">
          <!-- Page content-->
          <!-- <p id="notice"><%= notice %></p> -->
 
          <%= render 'shared/error_messages' %>
-         <div class="content-wrapper" style="padding-top:3px;">
+         <div class="content-wrapper" style="padding-top:3px;height:100%">
             <%= yield %>
             <div id="mybutton">
                <a href="https://calendly.com/fba-steve" target="_blank" class="btn btn-primary btn-lg">Need Help? Book us for a 15 Minute Pep Talk!</a>
@@ -68,7 +68,7 @@
          </div>
       </section>
       <!-- Page footer-->
-      <footer>
+      <footer style="height:60px">
          <%= render partial: "layouts/partials/footer" %>
       </footer>
    </div>

@@ -97,33 +97,6 @@ class PendingPosController < ApplicationController
 
   def check_sku
     render json: {'status' => false}
-    return
-		pending_po_id = params[:pending_po_id]
-		pending_po = PendingPo.find(pending_po_id)
-		seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
-		if seller_sku.nil?
-			# result = create_skus_from_vendor(pending_po.vendoritem_id)
-			# if result[:status] == false
-			# 	render json: result
-			# 	return
-			# else
-			# 	seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
-			# 	if seller_sku.fnsku.blank?
-			# 		r = update_shipplaninformation(seller_sku.id)
-			# 		puts r
-			# 		# seller_sku.reload
-			# 	end
-      # end
-    else
-      # user = seller_sku.user
-      # client = MWS.feeds(marketplace: user.mws_market_place_id,
-      #   merchant_id: user.seller_id,
-      #   aws_access_key_id: ENV["AWS_ACCESS_KEY_ID"],
-      #   auth_token: user.mws_access_token,
-      #   aws_secret_access_key: ENV["AWS_SECRET_ACCESS_KEY"])
-      # result = set_offer_of_sku(seller_sku.id)
-		end
-		render json: {'status' => true}
 	end
 
 	def remove_sku
@@ -156,7 +129,7 @@ class PendingPosController < ApplicationController
 		puts "START CREATE__"
 		result = create_skus_from_vendor(pending_po.vendoritem_id, true)
 		puts result
-		if result[:status]
+		if result[:status] == 200
 			pending_po.reload
 			seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
 			if seller_sku.needed_refresh_prep

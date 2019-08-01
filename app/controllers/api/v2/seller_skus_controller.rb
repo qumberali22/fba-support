@@ -175,7 +175,8 @@ class Api::V2::SellerSkusController < ApplicationController
   end
 
   def seller_sku_params
-    params.require(:seller_sku).permit(:id, :cost, :min_price, :max_price)
+    params[:seller_sku] = JSON.parse(params[:seller_sku])
+    params.require(:seller_sku).permit(:cost, :min_price, :max_price)
   end
 
 end

@@ -39,12 +39,33 @@ const products = (state = initialState, action) => {
         ...state,
         fetchingAggregateData: true
       };
+    } 
+    case 'UPDATE_PRODUCT_INFO_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
     }
     case 'GET_AGGREGATE_DATA_SUCCESS': {
       return {
         ...state,
         fetchingAggregateData: false,
         aggregateData: action.payload
+      };
+    } 
+    case 'UPDATE_PRODUCT_INFO_SUCCESS': {
+      const updatedProductInfo = action.payload
+      const { items } = state;
+      const updatedItems = items.map((product) => {
+        if (product.id === updatedProductInfo.id){
+          product = updatedProductInfo;
+        }
+        return product;
+      });
+      return {
+        ...state,
+        fetching: false,
+        items: [...updatedItems]
       };
     }
     case 'GET_PRODUCTS_SUCCESS': {
@@ -86,6 +107,12 @@ const products = (state = initialState, action) => {
       };
     }
     case 'GET_PRODUCTS_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'UPDATE_PRODUCT_INFO_FAILED': {
       return {
         ...state,
         fetching: false

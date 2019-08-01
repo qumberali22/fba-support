@@ -185,6 +185,11 @@ Rails.application.routes.draw do
           post :add_recent_vendor
         end
       end
+      resources :fba_removal_shipments do
+        collection do
+          get :get_records
+        end
+      end
     end
   end
 
@@ -375,6 +380,7 @@ Rails.application.routes.draw do
     end
 
     resources :products
+    resources :fba_removal_shipments
   end
 
 end
