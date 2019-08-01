@@ -125,16 +125,11 @@ class Api::V2::SellerSkusController < ApplicationController
     if seller_sku
       vendor = Vendor.find_by(id: params[:vendor_id])
       seller_sku.update(vendor_id: vendor.id)
-      render json: {
-        status: 200,
-        message: "Vendor #{vendor.name} has been successfully added to SKU #{seller_sku.item_name}."
-      }
+      response = {status: 200, message: "Vendor #{vendor.name} has been successfully added to SKU #{seller_sku.item_name}."}
     else
-      render json: {
-        status: 404,
-        message: "Cannot find any SKU with id: #{params[:id]}"
-      }
+      response = {status: 404, message: "Cannot find any SKU with id: #{params[:id]}"}
     end
+    render json: response
   end
 
   private

@@ -22,11 +22,12 @@
 #
 # Indexes
 #
-#  index_vendoritems_on_asin_and_upc             (asin,upc)
-#  index_vendoritems_on_seller_sku_id            (seller_sku_id)
-#  index_vendoritems_on_vendor_id                (vendor_id)
-#  index_vendoritems_on_vendorasin_id            (vendorasin_id)
-#  index_vendoritems_on_vendorsku_and_vendor_id  (vendorsku,vendor_id) UNIQUE
+#  index_vendoritems_on_asin_and_upc                 (asin,upc)
+#  index_vendoritems_on_seller_sku_id                (seller_sku_id)
+#  index_vendoritems_on_vendor_id                    (vendor_id)
+#  index_vendoritems_on_vendorasin_id                (vendorasin_id)
+#  index_vendoritems_on_vendorasin_id_and_vendor_id  (vendorasin_id,vendor_id) UNIQUE
+#  index_vendoritems_on_vendorsku                    (vendorsku)
 #
 
 class Vendoritem < ApplicationRecord
@@ -43,7 +44,7 @@ class Vendoritem < ApplicationRecord
 
   belongs_to :vendor
 
-  scope :profitable, -> {joins(:vendorasin).where("vendorasins.buyboxprice-cost-vendorasins.totalfbafee > 0")}
+  scope :profitable, -> {joins(:vendorasin).where("vendorasins.buyboxprice-vendoritems.cost*packcount-vendorasins.totalfbafee > 0")}
 
   scope :find_sellersku, -> (column, value) {joins(:seller_sku).where("seller_skus.#{column} LIKE ?", "%#{value}%")}
 

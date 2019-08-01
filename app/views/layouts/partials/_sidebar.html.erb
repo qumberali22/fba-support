@@ -115,6 +115,18 @@
             </ul>
          </li>
 
+         <li class="<%= 'active' if controller?('fba_removal_shipments') %>">
+            <a href="#reimbursement" title="Layouts" data-toggle="collapse">
+               <em class="fa fa-tags"></em>
+               <span>Reimbursement</span>
+            </a>
+            <ul id="reimbursement" class="nav sidebar-subnav collapse">
+               <li class="<%= 'active' if controller?('react_fba_removal_shipments') && action?('index') %>">
+                  <%= link_to 'FBA Removal Shipment', react_fba_removal_shipments_path %>
+               </li>
+            </ul>
+         </li>
+
          <li class="<%= 'active' if controller?('transport_plans') && action?('index') %>">
             <a href="#transport_plans" title="Layouts" data-toggle="collapse">
                <em class="fa fa-truck"></em>
