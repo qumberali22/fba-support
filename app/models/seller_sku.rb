@@ -241,7 +241,7 @@ class SellerSku < ApplicationRecord
   def sales_velocity_for days = 30
     return 0.0 unless VALID_DAYS.include? days
     velocity = (send("last#{days}daysales").to_f) / (days - (days - item_available_in_inventory_for(days)))
-    return 0.0 if velocity.nan? or velocity.infinite?
+    (velocity.nan? or velocity.infinite?) ? 0.0 : velocity
   end
 
   def formatted_sales_velocity days = 30
@@ -250,7 +250,7 @@ class SellerSku < ApplicationRecord
   end
 
   def re_order_quantity_for days = 30
-    ((sales_velocity_for days) * days) - quantity_for_restocking
+    ((sales_velocity_for days).to_f * days) - quantity_for_restocking
   end
 
   def item_available_in_inventory_for days = 30
