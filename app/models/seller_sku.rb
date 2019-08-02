@@ -250,7 +250,7 @@ class SellerSku < ApplicationRecord
   end
 
   def re_order_quantity_for days = 30
-    ((sales_velocity_for days) * days) - quantity_for_restocking
+    ((sales_velocity_for days).to_f * days) - quantity_for_restocking
   end
 
   def item_available_in_inventory_for days = 30
