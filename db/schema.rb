@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20190725113656) do
+ActiveRecord::Schema.define(version: 20190805202748) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string  "seller_id"
@@ -94,7 +94,7 @@ ActiveRecord::Schema.define(version: 20190725113656) do
     t.datetime "shipment_date"
     t.string   "disposition",      limit: 20
     t.integer  "shipped_quantity",             default: 0
-    t.string   "carrier",          limit: 20
+    t.string   "carrier",          limit: 70
     t.string   "tracking_number",  limit: 100
     t.integer  "seller_sku_id"
     t.integer  "user_id"

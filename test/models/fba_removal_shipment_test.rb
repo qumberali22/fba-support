@@ -8,7 +8,7 @@
 #  shipment_date    :datetime
 #  disposition      :string(20)
 #  shipped_quantity :integer          default(0)
-#  carrier          :string(20)
+#  carrier          :string(70)
 #  tracking_number  :string(100)
 #  seller_sku_id    :integer
 #  user_id          :integer

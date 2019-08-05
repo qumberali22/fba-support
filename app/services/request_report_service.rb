@@ -3,12 +3,17 @@ require 'peddler'
 class RequestReportService
   #REAL_TIME = Reports to be run every 6 Hours
   #DAILY = Reports to be run once in a day
-  def initialize(reports_type = "REAL_TIME")
+  def initialize(reports_type = "REAL_TIME", days = 1)
     @reports_type = reports_type
+    @days = days
     if @reports_type == "DAILY"
       @report_list = [
         "_GET_FBA_ESTIMATED_FBA_FEES_TXT_DATA_",
         "_GET_FBA_FULFILLMENT_INVENTORY_HEALTH_DATA_",
+      ]
+    elsif @reports_type == "ONETIME"
+      @report_list = [
+        "_GET_FBA_FULFILLMENT_REMOVAL_SHIPMENT_DETAIL_DATA_",
       ]
     else
       @report_list = [
@@ -33,7 +38,7 @@ class RequestReportService
           aws_access_key_id: mws_developer_id,
           auth_token: user.mws_access_token,
           aws_secret_access_key: mws_developer_secret)
-        start_date =  1.day.ago
+        start_date =  @days.day.ago
         end_date =  Time.current
 
         opt = {
