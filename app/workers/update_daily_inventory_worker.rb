@@ -19,23 +19,21 @@ class UpdateDailyInventoryWorker
             aws_secret_access_key: mws_developer_secret)
           response = client.get_report(report.report_id).parse
           response.each  do |row|
-            seller_sku = user.seller_skus.where(sku: row[0]).first
+            seller_sku = user.seller_skus.where(sku: row["sku"]).first
             #ignore adding inactive sku
-            if seller_sku.nil?
-              next
-            end
+            next if seller_sku.nil?
             inventory_history = seller_sku.inventory_histories.create(
-                                            price: row[5],
-                                            fulfillable_quantity: row[10],
-                                            unsellable_quantity: row[11],
-                                            reserved_quantity: row[12],
-                                            total_quantity: row[13],
-                                            per_unit_volume: row[14],
-                                            inbound_working_quantity: row[15],
-                                            inbound_shipped_quantity: row[16],
-                                            inbound_receiving_quantity: row[17]
+                                            price: row["your-price"],
+                                            fulfillable_quantity: row["afn-fulfillable-quantity"],
+                                            unsellable_quantity: row["afn-unsellable-quantity"],
+                                            reserved_quantity: row["afn-reserved-quantity"],
+                                            total_quantity: row["afn-total-quantity"],
+                                            per_unit_volume: row["per-unit-volume"],
+                                            inbound_working_quantity: row["afn-inbound-working-quantity"],
+                                            inbound_shipped_quantity: row["afn-inbound-shipped-quantity"],
+                                            inbound_receiving_quantity: row["afn-inbound-receiving-quantity"]
                                             )
-            seller_sku.update(sales_velocity: (seller_sku.formatted_sales_velocity))
+            seller_sku.update(sales_velocity: (seller_sku.formatted_sales_velocity), unsellable_quantity: row["afn-unsellable-quantity"])
           end
           report.report_read_status = "read"
           report.save
