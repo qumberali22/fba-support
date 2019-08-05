@@ -195,6 +195,7 @@ class SellerSku < ApplicationRecord
         hash["buy_box_profit"] = buy_box_profit.to_f
         hash["sale_price_profit"] = sale_price_profit.to_f
         hash["fulfillable_quantity"] = quantity_for_restocking
+        hash["total_cost"] = total_cost
       end
     end
 
@@ -380,6 +381,10 @@ class SellerSku < ApplicationRecord
                    excess_units_for_90_days: excess_units(90),
                    excess_units_for_360_days: excess_units(360)
                   )
+  end
+
+  def total_cost
+    cost * item_quantity
   end
 
 end

@@ -138,7 +138,7 @@ class Api::V2::SellerSkusController < ApplicationController
     return if sortOptions.length <= 0
 
     order_string = FiltersService.get_order_string sortOptions
-
+    
     if order_string != ''
       @inventories = @inventories.order(order_string)
     end

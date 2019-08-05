@@ -30,6 +30,8 @@ class FiltersService
         order_string += "re_order_amount_for_#{days_of_sale}_days"
       elsif key == "excess_units"
         order_string += "excess_units_for_#{days_of_sale}_days"
+      elsif key == "total_cost"
+        order_string += "cost * item_quantity #{value.upcase}";
       else
         order_string += "#{key}"
       end

@@ -9,7 +9,7 @@
   div.dataTables_wrapper {
       margin: 0 auto;
   }
-  
+
   .modal-backdrop
   {
     display: none;
@@ -19,7 +19,7 @@
     width: 90%;
     min-width: 50px;
   }
-  
+
 </style>
 <% content_for :page_scripts do %>
   <script>
@@ -67,6 +67,10 @@
                     <label class="btn btn-primary  btn-lg  filter-status">
                         <input id="option5" name="options" type="radio" value="Completed">
                         Completed <%= @pending_pos.per_status("Completed").load.size %>
+                    </label>
+                    <label class="btn btn-primary  btn-lg  filter-status">
+                        <input id="option5" name="options" type="radio" value="Cancelled">
+                        Cancelled <%= @pending_pos.per_status("Cancelled").load.size %>
                     </label>
                 </div>
             </div>
@@ -175,7 +179,7 @@
                   </thead>
                   <tbody></tbody>
                   <tfoot>
-                    
+
                   </tfoot>
                </table>
             </div>
