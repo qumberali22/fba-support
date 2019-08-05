@@ -103,7 +103,6 @@ class Api::V2::SellerSkusController < ApplicationController
   end
 
   def add_to_po
-    # params = {vendor_item_id: 156983, quantity: 1}
     vendor_item = Vendoritem.find_by(id: params[:vendor_item_id])
     if vendor_item
       purchase_order = Po.find_or_create_by(vendoritem_id: vendor_item.id)
@@ -120,22 +119,26 @@ class Api::V2::SellerSkusController < ApplicationController
     end
   end
 
+  def add_recent_vendor
+    seller_sku = SellerSku.find_by(id: params[:id])
+    if seller_sku
+      vendor = Vendor.find_by(id: params[:vendor_id])
+      seller_sku.update(vendor_id: vendor.id)
+      response = {status: 200, message: "Vendor #{vendor.name} has been successfully added to SKU #{seller_sku.item_name}."}
+    else
+      response = {status: 404, message: "Cannot find any SKU with id: #{params[:id]}"}
+    end
+    render json: response
+  end
+
   private
 
   def sort_records
     sortOptions = params[:filters_hash][:sortOptions] || {};
     return if sortOptions.length <= 0
 
-    order_string = '';
-
-    sortOptions.each do |key, value|
-      if key == "total_cost"
-        order_string += "cost * item_quantity #{value.upcase}";
-      else
-        order_string += "#{key} #{value.upcase}";
-      end
-    end
-
+    order_string = FiltersService.get_order_string sortOptions
+    
     if order_string != ''
       @inventories = @inventories.order(order_string)
     end
@@ -161,12 +164,6 @@ class Api::V2::SellerSkusController < ApplicationController
                               sortOptions: { sku: "desc" }
                             }
   end
-
-  def set_sku_params
-    params[:seller_sku] = {cost: 9.9, min_price: 9.9, max_price: 9.9}
-  end
-
-  private
 
   def seller_sku_params
     params[:seller_sku] = JSON.parse(params[:seller_sku])
