@@ -1,0 +1,43 @@
+class FiltersService
+
+  def self.get_order_string sortOptions, days_of_sale = 30
+    order_string = ''
+    sortOptions.each do |key, value|
+      if key == "sales_rank"
+        order_string += "vendorasins.salesrank"
+      elsif key == "buy_box_price"
+        order_string += "vendorasins.buyboxprice"
+      elsif key == "lowest_fbm_offer"
+        order_string += "vendorasins.lowestfbmoffer"
+      elsif key == "lowest_fba_offer"
+        order_string += "vendorasins.lowestfbaoffer"
+      elsif key == "sale_price_profit"
+        order_string += "price - cost - total_fba_fee"
+      elsif key == "buy_box_profit"
+        order_string += "vendorasins.buyboxprice - cost - total_fba_fee"
+      elsif key == "net"
+        order_string += "price - cost - vendorasins.totalfbafee"
+      elsif key == "stock_days_remaining"
+        order_string += "stock_days_remaining_for_#{days_of_sale}_days"
+      elsif key.include?("estimated_profit_for")
+        day = key.split("_")[-2]
+        order_string += "(sales_velocity_for_#{day}_days * #{day} * (vendorasins.buyboxprice - cost - total_fba_fee))"
+      elsif key.include?("days_of_sale")
+        order_string += "item_available_in_inventory_for_#{days_of_sale}_days"
+      elsif key.include?("sales_velocity_for")
+        order_string += "sales_velocity_for_#{days_of_sale}_days"
+      elsif key.include?("reorder_quantity")
+        order_string += "re_order_amount_for_#{days_of_sale}_days"
+      elsif key == "excess_units"
+        order_string += "excess_units_for_#{days_of_sale}_days"
+      elsif key == "fulfillable_quantity"
+        order_string += "final_fullfillable_quantity"
+      else
+        order_string += "#{key}"
+      end
+      order_string = "#{order_string} #{value.upcase}"
+    end
+    order_string
+  end
+
+end
