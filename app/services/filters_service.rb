@@ -30,6 +30,8 @@ class FiltersService
         order_string += "re_order_amount_for_#{days_of_sale}_days"
       elsif key == "excess_units"
         order_string += "excess_units_for_#{days_of_sale}_days"
+      elsif key == "fulfillable_quantity"
+        order_string += "final_fullfillable_quantity"
       else
         order_string += "#{key}"
       end

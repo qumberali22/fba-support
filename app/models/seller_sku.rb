@@ -92,6 +92,7 @@
 #  excess_units_for_60_days                 :integer          default(0)
 #  excess_units_for_90_days                 :integer          default(0)
 #  excess_units_for_360_days                :integer          default(0)
+#  final_fullfillable_quantity              :integer          default(0)
 #
 # Indexes
 #
@@ -121,7 +122,7 @@ class SellerSku < ApplicationRecord
 
     scope :valid, -> {where(status: ["Active", "Inactive"])}
 
-    after_save :update_sales_velocities
+    after_save :update_filterable_data
     # has_and_belongs_to_many :vendoritems, association_foreign_key: 'vendorasin_id', join_table: 'vendorasins'
     # has_many    :vendoritems, -> { joins(:vendors).where('vendors.user_id = ?', 2 )}, through: :vendorasin
 
@@ -344,7 +345,7 @@ class SellerSku < ApplicationRecord
     fulfillment_channel == "DEFAULT" ? item_quantity : inventory_histories.last.try(:fulfillable_quantity).to_i
   end
 
-  def update_sales_velocities
+  def update_filterable_data
     update_columns(sales_velocity_for_1_days: sales_velocity_for(1),
                    sales_velocity_for_7_days: sales_velocity_for(7),
                    sales_velocity_for_30_days: sales_velocity_for(30),
@@ -378,7 +379,9 @@ class SellerSku < ApplicationRecord
                    excess_units_for_30_days: excess_units(30),
                    excess_units_for_60_days: excess_units(60),
                    excess_units_for_90_days: excess_units(90),
-                   excess_units_for_360_days: excess_units(360)
+                   excess_units_for_360_days: excess_units(360),
+
+                   final_fullfillable_quantity: quantity_for_restocking
                   )
   end
 
