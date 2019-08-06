@@ -39,12 +39,13 @@
    <%= stylesheet_link_tag('wraith/themes/theme-a.css') %>
    <%= csrf_meta_tags %>
    <%= javascript_tag "window._token = '#{form_authenticity_token}'" %>
-
-   <%= javascript_pack_tag 'products-bundle' %>
-   <%= stylesheet_pack_tag 'products-bundle' %>
+   <% if controller?("react/products") %>
+     <%= javascript_pack_tag 'products-bundle' %>
+     <%= stylesheet_pack_tag 'products-bundle' %>
+   <% end %>
 </head>
 <body>
-   <div style="height:100%" class="wrapper">
+   <div class="wrapper">
       <!-- top navbar-->
       <header style="height:55px" class="topnavbar-wrapper">
          <%= render partial: "layouts/partials/topnavbar" %>
