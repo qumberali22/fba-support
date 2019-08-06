@@ -7,11 +7,10 @@ class Api::V2::SellerSkusController < ApplicationController
     sort_records
 
     total_records = @inventories.count
-
     @inventories = @inventories.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10)
     render json: {
                  total: total_records,
-                 items: @inventories.as_json(days_of_sale: params[:filters_hash][:days_of_sale])
+                 items: @inventories.as_json(days_of_sale: @days_of_sale)
     }
   end
 
@@ -29,7 +28,6 @@ class Api::V2::SellerSkusController < ApplicationController
         status: 404
       }
     end
-
   end
 
   def aggregate_records
@@ -85,6 +83,7 @@ class Api::V2::SellerSkusController < ApplicationController
       @inventories = @inventories.where('lower(vendorasins.asin) LIKE :search_term OR lower(item_name) LIKE :search_term OR lower(fnsku) LIKE :search_term OR lower(sku) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "keyword" and filter[:value].present?
       @inventories = @inventories.where(status: filter[:value]) if filter[:field] == "status" and filter[:value].present?
       @inventories = @inventories.where(item_condition: filter[:value]) if filter[:field] == "item_condition" and filter[:value].present?
+      @days_of_sale = filter[:value] if filter[:field] == "days_of_sale"
     end
   end
 
@@ -137,7 +136,7 @@ class Api::V2::SellerSkusController < ApplicationController
     sortOptions = params[:filters_hash][:sortOptions] || {};
     return if sortOptions.length <= 0
 
-    order_string = FiltersService.get_order_string sortOptions
+    order_string = FiltersService.get_order_string sortOptions, @days_of_sale
 
     if order_string != ''
       @inventories = @inventories.order(order_string)
