@@ -103,7 +103,6 @@ class Api::V2::SellerSkusController < ApplicationController
   end
 
   def add_to_po
-    # params = {vendor_item_id: 156983, quantity: 1}
     vendor_item = Vendoritem.find_by(id: params[:vendor_item_id])
     if vendor_item
       purchase_order = Po.find_or_create_by(vendoritem_id: vendor_item.id)
@@ -138,10 +137,7 @@ class Api::V2::SellerSkusController < ApplicationController
     sortOptions = params[:filters_hash][:sortOptions] || {};
     return if sortOptions.length <= 0
 
-    order_string = '';
-    sortOptions.each do |key, value|
-      order_string += "#{key} #{value.upcase}";
-    end
+    order_string = FiltersService.get_order_string sortOptions
 
     if order_string != ''
       @inventories = @inventories.order(order_string)

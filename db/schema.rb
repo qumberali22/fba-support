@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20190725113656) do
+ActiveRecord::Schema.define(version: 20190805143519) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string  "seller_id"
@@ -156,6 +156,7 @@ ActiveRecord::Schema.define(version: 20190725113656) do
     t.string   "invoice_name",                                                          default: ""
     t.boolean  "invoice_status",                                                        default: false
     t.float    "mix_label_charges",                 limit: 24,                          default: 0.0
+    t.boolean  "invoice_sent",                                                          default: false
     t.integer  "mix_label_count",                                                       default: 0
     t.integer  "new_box_count",                                                         default: 0
     t.integer  "sold_as_set_count",                                                     default: 0
@@ -227,12 +228,10 @@ ActiveRecord::Schema.define(version: 20190725113656) do
   end
 
   create_table "invoice_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
-    t.integer  "invoice_id"
-    t.integer  "pending_po_id"
-    t.integer  "quantity",                               default: 0,     null: false
-    t.decimal  "cost",          precision: 11, scale: 2, default: "0.0"
-    t.datetime "created_at",                                             null: false
-    t.datetime "updated_at",                                             null: false
+    t.integer "invoice_id"
+    t.integer "pending_po_id"
+    t.integer "invoice_received_qty",                          default: 0
+    t.decimal "paid_amount",          precision: 15, scale: 2, default: "0.0"
     t.index ["invoice_id"], name: "index_invoice_items_on_invoice_id", using: :btree
     t.index ["pending_po_id"], name: "index_invoice_items_on_pending_po_id", using: :btree
   end
@@ -432,6 +431,7 @@ ActiveRecord::Schema.define(version: 20190725113656) do
     t.datetime "updated_at",                 null: false
     t.integer  "received_qty",   default: 0
     t.integer  "po_status_id",   default: 0
+    t.index ["po_status_id"], name: "index_pos_on_po_status_id", using: :btree
     t.index ["vendoritem_id"], name: "index_pos_on_vendoritem_id", using: :btree
   end
 
@@ -478,63 +478,94 @@ ActiveRecord::Schema.define(version: 20190725113656) do
 
   create_table "seller_skus", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string   "sku"
-    t.decimal  "price",                                      precision: 64, scale: 2
+    t.decimal  "price",                                                  precision: 64, scale: 2
     t.string   "fnsku"
     t.string   "inbound_destination"
     t.string   "prepinstruction"
     t.string   "age"
-    t.integer  "age_0_90",                                                            default: 0
-    t.integer  "age_91_180",                                                          default: 0
-    t.integer  "age_181_270",                                                         default: 0
-    t.integer  "age_271_360",                                                         default: 0
-    t.integer  "age_365_plus",                                                        default: 0
-    t.boolean  "snl",                                                                 default: false
-    t.integer  "last1daysales",                                                       default: 0
-    t.integer  "last7daysales",                                                       default: 0
-    t.integer  "last30daysales",                                                      default: 0
-    t.integer  "last60daysales",                                                      default: 0
-    t.integer  "last90daysales",                                                      default: 0
-    t.integer  "last360daysales",                                                     default: 0
-    t.integer  "item_quantity",                                                       default: 0
-    t.integer  "inbound_quantity",                                                    default: 0
-    t.integer  "reserved_quantity",                                                   default: 0
-    t.integer  "reserved_fc_processing",                                              default: 0
-    t.integer  "reserved_fc_transfers",                                               default: 0
-    t.integer  "reserved_customerorders",                                             default: 0
+    t.integer  "age_0_90",                                                                        default: 0
+    t.integer  "age_91_180",                                                                      default: 0
+    t.integer  "age_181_270",                                                                     default: 0
+    t.integer  "age_271_360",                                                                     default: 0
+    t.integer  "age_365_plus",                                                                    default: 0
+    t.boolean  "snl",                                                                             default: false
+    t.integer  "last1daysales",                                                                   default: 0
+    t.integer  "last7daysales",                                                                   default: 0
+    t.integer  "last30daysales",                                                                  default: 0
+    t.integer  "last60daysales",                                                                  default: 0
+    t.integer  "last90daysales",                                                                  default: 0
+    t.integer  "last360daysales",                                                                 default: 0
+    t.integer  "item_quantity",                                                                   default: 0
+    t.integer  "inbound_quantity",                                                                default: 0
+    t.integer  "reserved_quantity",                                                               default: 0
+    t.integer  "reserved_fc_processing",                                                          default: 0
+    t.integer  "reserved_fc_transfers",                                                           default: 0
+    t.integer  "reserved_customerorders",                                                         default: 0
     t.date     "instock_date"
     t.date     "outstock_date"
     t.integer  "days_instock"
     t.integer  "vendorasin_id"
     t.integer  "user_id"
-    t.datetime "created_at",                                                                          null: false
-    t.datetime "updated_at",                                                                          null: false
-    t.text     "item_name",                    limit: 65535
-    t.text     "item_description",             limit: 65535
+    t.datetime "created_at",                                                                                      null: false
+    t.datetime "updated_at",                                                                                      null: false
+    t.text     "item_name",                                limit: 65535
+    t.text     "item_description",                         limit: 65535
     t.date     "open_date"
     t.string   "image_url"
     t.string   "product_id_type"
-    t.text     "item_note",                    limit: 65535
+    t.text     "item_note",                                limit: 65535
     t.string   "item_condition"
     t.string   "fulfillment_channel"
     t.string   "listing_id"
-    t.boolean  "is_invalid",                                                          default: false, null: false
-    t.integer  "bagger_number",                                                       default: 0
-    t.string   "sku_status",                                                          default: ""
-    t.float    "sales_velocity",               limit: 24
-    t.float    "expected_fullfillment_fee",    limit: 24,                             default: 0.0
-    t.float    "expected_order_handling_fee",  limit: 24,                             default: 0.0
-    t.float    "expected_pick_pack_fee",       limit: 24,                             default: 0.0
-    t.float    "expected_referral_fee",        limit: 24,                             default: 0.0
-    t.float    "expected_weight_handling_fee", limit: 24,                             default: 0.0
-    t.float    "my_price",                     limit: 24,                             default: 0.0
+    t.boolean  "is_invalid",                                                                      default: false, null: false
+    t.integer  "bagger_number",                                                                   default: 0
+    t.string   "sku_status",                                                                      default: ""
+    t.float    "sales_velocity",                           limit: 24
+    t.float    "expected_fullfillment_fee",                limit: 24,                             default: 0.0
+    t.float    "expected_order_handling_fee",              limit: 24,                             default: 0.0
+    t.float    "expected_pick_pack_fee",                   limit: 24,                             default: 0.0
+    t.float    "expected_referral_fee",                    limit: 24,                             default: 0.0
+    t.float    "expected_weight_handling_fee",             limit: 24,                             default: 0.0
+    t.float    "my_price",                                 limit: 24,                             default: 0.0
     t.string   "status"
-    t.float    "total_fba_fee",                limit: 24,                             default: 0.0
-    t.float    "cost",                         limit: 24,                             default: 0.0
-    t.float    "profit",                       limit: 24,                             default: 0.0
-    t.float    "margin",                       limit: 24,                             default: 0.0
-    t.float    "min_price",                    limit: 24,                             default: 0.0
-    t.float    "max_price",                    limit: 24,                             default: 0.0
+    t.float    "total_fba_fee",                            limit: 24,                             default: 0.0
+    t.float    "cost",                                     limit: 24,                             default: 0.0
+    t.float    "profit",                                   limit: 24,                             default: 0.0
+    t.float    "margin",                                   limit: 24,                             default: 0.0
+    t.float    "min_price",                                limit: 24,                             default: 0.0
+    t.float    "max_price",                                limit: 24,                             default: 0.0
     t.integer  "vendor_id"
+    t.integer  "unsellable_quantity",                                                             default: 0
+    t.float    "sales_velocity_for_1_days",                limit: 24,                             default: 0.0
+    t.float    "sales_velocity_for_7_days",                limit: 24,                             default: 0.0
+    t.float    "sales_velocity_for_30_days",               limit: 24,                             default: 0.0
+    t.float    "sales_velocity_for_60_days",               limit: 24,                             default: 0.0
+    t.float    "sales_velocity_for_90_days",               limit: 24,                             default: 0.0
+    t.float    "sales_velocity_for_360_days",              limit: 24,                             default: 0.0
+    t.integer  "re_order_amount_for_1_days",                                                      default: 0
+    t.integer  "re_order_amount_for_7_days",                                                      default: 0
+    t.integer  "re_order_amount_for_30_days",                                                     default: 0
+    t.integer  "re_order_amount_for_60_days",                                                     default: 0
+    t.integer  "re_order_amount_for_90_days",                                                     default: 0
+    t.integer  "re_order_amount_for_360_days",                                                    default: 0
+    t.integer  "item_available_in_inventory_for_1_days",                                          default: 0
+    t.integer  "item_available_in_inventory_for_7_days",                                          default: 0
+    t.integer  "item_available_in_inventory_for_30_days",                                         default: 0
+    t.integer  "item_available_in_inventory_for_60_days",                                         default: 0
+    t.integer  "item_available_in_inventory_for_90_days",                                         default: 0
+    t.integer  "item_available_in_inventory_for_360_days",                                        default: 0
+    t.integer  "stock_days_remaining_for_1_days",                                                 default: 0
+    t.integer  "stock_days_remaining_for_7_days",                                                 default: 0
+    t.integer  "stock_days_remaining_for_30_days",                                                default: 0
+    t.integer  "stock_days_remaining_for_60_days",                                                default: 0
+    t.integer  "stock_days_remaining_for_90_days",                                                default: 0
+    t.integer  "stock_days_remaining_for_360_days",                                               default: 0
+    t.integer  "excess_units_for_1_days",                                                         default: 0
+    t.integer  "excess_units_for_7_days",                                                         default: 0
+    t.integer  "excess_units_for_30_days",                                                        default: 0
+    t.integer  "excess_units_for_60_days",                                                        default: 0
+    t.integer  "excess_units_for_90_days",                                                        default: 0
+    t.integer  "excess_units_for_360_days",                                                       default: 0
     t.index ["cost"], name: "index_seller_skus_on_cost", using: :btree
     t.index ["margin"], name: "index_seller_skus_on_margin", using: :btree
     t.index ["profit"], name: "index_seller_skus_on_profit", using: :btree
@@ -591,7 +622,7 @@ ActiveRecord::Schema.define(version: 20190725113656) do
     t.index ["vendor_id"], name: "index_skynets_on_vendor_id", using: :btree
   end
 
-  create_table "subscriptions", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+  create_table "subscriptions", id: :integer, force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string  "subscriptionid"
     t.integer "amount"
     t.string  "interval"
@@ -785,9 +816,8 @@ ActiveRecord::Schema.define(version: 20190725113656) do
     t.index ["asin", "upc"], name: "index_vendoritems_on_asin_and_upc", using: :btree
     t.index ["seller_sku_id"], name: "index_vendoritems_on_seller_sku_id", using: :btree
     t.index ["vendor_id"], name: "index_vendoritems_on_vendor_id", using: :btree
-    t.index ["vendorasin_id", "vendor_id"], name: "index_vendoritems_on_vendorasin_id_and_vendor_id", unique: true, using: :btree
     t.index ["vendorasin_id"], name: "index_vendoritems_on_vendorasin_id", using: :btree
-    t.index ["vendorsku"], name: "index_vendoritems_on_vendorsku", using: :btree
+    t.index ["vendorsku", "vendor_id"], name: "index_vendoritems_on_vendorsku_and_vendor_id", unique: true, using: :btree
   end
 
   create_table "vendors", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
