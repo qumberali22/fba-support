@@ -45,7 +45,7 @@
    <% end %>
 </head>
 <body>
-   <div class="wrapper">
+   <div class="wrapper" style='<%= "height: 100%;" if controller?("react/products") %>'>
       <!-- top navbar-->
       <header style="height:55px" class="topnavbar-wrapper">
          <%= render partial: "layouts/partials/topnavbar" %>
