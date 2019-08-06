@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20190805143519) do
+ActiveRecord::Schema.define(version: 20190806091237) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string  "seller_id"
@@ -566,6 +566,7 @@ ActiveRecord::Schema.define(version: 20190805143519) do
     t.integer  "excess_units_for_60_days",                                                        default: 0
     t.integer  "excess_units_for_90_days",                                                        default: 0
     t.integer  "excess_units_for_360_days",                                                       default: 0
+    t.integer  "final_fullfillable_quantity",                                                     default: 0
     t.index ["cost"], name: "index_seller_skus_on_cost", using: :btree
     t.index ["margin"], name: "index_seller_skus_on_margin", using: :btree
     t.index ["profit"], name: "index_seller_skus_on_profit", using: :btree
