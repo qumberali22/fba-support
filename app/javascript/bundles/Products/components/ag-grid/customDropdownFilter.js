@@ -40,7 +40,6 @@ export default class CustomDropdownFilter {
       option.values.forEach((value) => {
         eSelect.options[eSelect.options.length] = new Option(value.key, value.value);
       });
-
       eSelect.addEventListener('change', handleChange)
 
       eContainer.appendChild(eSelect);
@@ -81,15 +80,9 @@ export default class CustomDropdownFilter {
     return model;
   }
 
-  setModel(model) {
-    if (model && model.length > 0) {
-      model.forEach((obj) => {
-        this.filterValue[obj.name] = obj.value;
-        this.components[obj.name].value = obj.value;
-      });
-    } else {
-      this.filterValue = model.value;
-    }
+  setModel(value) {
+    this.filterValue['sale_days_filter'] = value;
+    this.components['sale_days_filter'].value = value;
   }
 
 }

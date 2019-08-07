@@ -616,7 +616,6 @@ class Grid extends React.Component {
             filterDef: {
               filterOptions: [
                 {
-                  label: 'Sale Days',
                   name: 'sale_days_filter',
                   values: [
                     { key: '1', value: 1 },
@@ -818,7 +817,6 @@ class Grid extends React.Component {
   onFilterChange = (params) => {
     const { setPageNumber, setGridFilters, getProducts, getAggregateDataForProducts } = this.props;
     let filters = params.api.getFilterModel();
-
     filters = Object.keys(filters).map((key) => {
       let { values } = filters[key];
       if (values.length !== 0) {
@@ -832,7 +830,6 @@ class Grid extends React.Component {
         }
       }
     });
-    console.log(filters, '\n\n\n');
     filters = filters.filter((filter) => {
       return filter && filter.value;
     });
@@ -867,6 +864,11 @@ class Grid extends React.Component {
     window.grid = params;
     this.gridApi = params.api;
     this.columnApi = params.columnApi;
+
+    const daysOfSaleFilter = this.gridApi.getFilterInstance('days_of_sale');
+    daysOfSaleFilter.setModel(30);
+    this.gridApi.filterManager.onFilterChanged();
+
     this.completeColumnsList = this.columnApi.getColumnState();
     this.renderGridForInventory();
   }
