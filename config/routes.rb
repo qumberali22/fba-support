@@ -84,6 +84,7 @@ Rails.application.routes.draw do
       get :list_options
       get  :list_all_po
       post  :updateitem
+      post  :cancel
     end
   end
   resources :pending_po_indices do

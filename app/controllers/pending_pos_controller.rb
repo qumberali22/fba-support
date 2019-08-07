@@ -465,6 +465,16 @@ class PendingPosController < ApplicationController
   def list_options
     render json: {'status_list'=>PendingPo.status_list}
   end
+
+  def cancel
+    pending_pos = PendingPo.where(id: params[:ids])
+    if pending_pos.update(status: "Cancelled")
+      render json: {status: 200, message: "Items has been cancelled!"}
+    else
+      render json: {status: 404, message: "Cannot cancel PendingPO. Please try again later!"}
+    end
+  end
+  
   private
     # Use callbacks to share common setup or constraints between actions.
     def set_pending_po
