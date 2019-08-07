@@ -7,7 +7,7 @@ import ReactOnRails from 'react-on-rails';
 import axios from 'axios';
 import { AgGridReact } from 'ag-grid-react';
 import { CONDITION_TYPE } from '../constants/products'
-
+import customDropDownFilter from './ag-grid/customDropdownFilter';
 
 const Description = ({ term, children, span = 7 }) => (
   <Col span={span}>
@@ -214,19 +214,19 @@ class Grid extends React.Component {
     return false;
   }
   costPriceSetter = (params) => {
-    if (params.newValue !== params.oldValue){
-      if (!(isNaN(params.newValue)) && params.newValue>0){
+    if (params.newValue !== params.oldValue) {
+      if (!(isNaN(params.newValue)) && params.newValue > 0) {
         const { data } = params;
         const { updateProductInformation } = this.props;
         const { id, min_price, max_price } = data;
         updateProductInformation(id, { cost: params.newValue, min_price, max_price });
         return true;
-      }else{
+      } else {
         notification['warning']({
           message: 'Please enter a valid amount!',
           duration: 3,
           top: 65
-        }); 
+        });
         return false;
       }
     }
@@ -270,7 +270,7 @@ class Grid extends React.Component {
       field: 'fnsku',
       width: 120,
       filter: false,
-    },{
+    }, {
       headerName: 'Vendor Name',
       field: 'recent_vendor.name',
       width: 140,
@@ -603,48 +603,62 @@ class Grid extends React.Component {
       }]
     }, {
       headerName: 'Restock',
-      children: [{
-        headerName: 'Sale Days',
-        field: 'days_of_sale',
-        width: 50,
-        suppressMenu: true,
-        headerTooltip: "Sale Days",
-        filter: true,
-        filterParams: {
-          values: [1, 7, 30, 60, 90, 360],
-          cellHeight: 22,
-          newRowsAction: 'keep',
-          suppressSorting: true,
+      children: [
+        {
+          headerName: 'Sale Days',
+          field: 'days_of_sale',
+          width: 50,
+          suppressMenu: true,
+          headerTooltip: "Sale Days",
+          filter: customDropDownFilter,
+          filterParams: {
+            newRowsAction: 'keep',
+            filterDef: {
+              filterOptions: [
+                {
+                  name: 'sale_days_filter',
+                  values: [
+                    { key: '1', value: 1 },
+                    { key: '7', value: 7 },
+                    { key: '30', value: 30 },
+                    { key: '60', value: 60 },
+                    { key: '90', value: 90 },
+                    { key: '360', value: 360 }
+                  ]
+                }
+              ]
+            }
+          },
         },
-      }, {
-        headerName: 'Sale Velocity',
-        field: 'sales_velocity_for',
-        width: 60,
-        suppressMenu: true,
-        headerTooltip: "Sale Velocity",
-        filter: false,
-      }, {
-        headerName: 'SDR',
-        field: 'stock_days_remaining',
-        width: 60,
-        suppressMenu: true,
-        headerTooltip: "SDR",
-        filter: false,
-      }, {
-        headerName: 'Reorder',
-        field: 'reorder_quantity',
-        width: 60,
-        suppressMenu: true,
-        headerTooltip: "Reorder",
-        filter: false,
-      }, {
-        headerName: 'Excess Units',
-        field: 'excess_units',
-        width: 60,
-        suppressMenu: true,
-        headerTooltip: "Excess Units",
-        filter: false,
-      }]
+        {
+          headerName: 'Sale Velocity',
+          field: 'sales_velocity_for',
+          width: 60,
+          suppressMenu: true,
+          headerTooltip: "Sale Velocity",
+          filter: false,
+        }, {
+          headerName: 'SDR',
+          field: 'stock_days_remaining',
+          width: 60,
+          suppressMenu: true,
+          headerTooltip: "SDR",
+          filter: false,
+        }, {
+          headerName: 'Reorder',
+          field: 'reorder_quantity',
+          width: 60,
+          suppressMenu: true,
+          headerTooltip: "Reorder",
+          filter: false,
+        }, {
+          headerName: 'Excess Units',
+          field: 'excess_units',
+          width: 60,
+          suppressMenu: true,
+          headerTooltip: "Excess Units",
+          filter: false,
+        }]
     }, {
       headerName: 'Break Even',
       field: 'break_even',
@@ -725,13 +739,13 @@ class Grid extends React.Component {
       cellRendererFramework: ({ data }) => {
         const { getDataForOrderPlacement } = this.props;
         const { id, reorder_quantity, vendor_id } = data;
-        if (reorder_quantity > 0){
+        if (reorder_quantity > 0) {
           return (
             <div>
               <Button
                 size='small'
                 onClick={() => {
-                  this.setState({ isModalVisible: true, reorder_quantity, selectedVendorId: vendor_id});
+                  this.setState({ isModalVisible: true, reorder_quantity, selectedVendorId: vendor_id });
                   getDataForOrderPlacement(Number(id));
                 }}>
                 <Icon type="shopping" />
@@ -807,7 +821,7 @@ class Grid extends React.Component {
       let { values } = filters[key];
       if (values.length !== 0) {
         if (key === 'days_of_sale') {
-          values = values.map((filterValue) => Number(filterValue))
+          values = Number(values.sale_days_filter);
         }
         return {
           field: key,
@@ -850,6 +864,11 @@ class Grid extends React.Component {
     window.grid = params;
     this.gridApi = params.api;
     this.columnApi = params.columnApi;
+
+    const daysOfSaleFilter = this.gridApi.getFilterInstance('days_of_sale');
+    daysOfSaleFilter.setModel(30);
+    this.gridApi.filterManager.onFilterChanged();
+
     this.completeColumnsList = this.columnApi.getColumnState();
     this.renderGridForInventory();
   }
@@ -917,7 +936,7 @@ class Grid extends React.Component {
     } else {
       fetching ? this.gridApi && this.gridApi.showLoadingOverlay() : this.gridApi && this.gridApi.hideOverlay();
     }
-    
+
     let headerTitle = '';
     if (isInventoryRendered) {
       headerTitle = 'Inventory';
@@ -951,7 +970,7 @@ class Grid extends React.Component {
     ];
     let dataForPO = (vendor_items && vendor_items.length !== 0) ? vendor_items.map((vendor_item, index) => {
       this.dataForHeading = vendor_items;
-      if (vendor_item.vendor_id === selectedVendorId){
+      if (vendor_item.vendor_id === selectedVendorId) {
         this.isVendorAvailable = true;
       }
 
@@ -975,12 +994,12 @@ class Grid extends React.Component {
         vendor_id: vendor_item && vendor_item.vendor_id
       }
     }) : []
-    if (this.isVendorAvailable){
+    if (this.isVendorAvailable) {
       dataForPO = dataForPO.filter(item => {
-        if (item.vendor_id !== selectedVendorId){
+        if (item.vendor_id !== selectedVendorId) {
           return item;
-        }else{
-         this.unshiftedItem = item;
+        } else {
+          this.unshiftedItem = item;
         }
       });
       dataForPO.unshift(this.unshiftedItem);
@@ -1078,12 +1097,12 @@ class Grid extends React.Component {
           onCancel={this.closeModal}>
           <Spin tip="Loading..." spinning={fetchingDataForPO} style={{ height: '100%' }}>
             <div>
-              {this.dataForHeading.length !==0 && 
+              {this.dataForHeading.length !== 0 &&
                 <div>
                   <PageHeader
                     title={this.dataForHeading.length !== 0 && this.dataForHeading[0].vendorasin.name}
                     extra={[
-                      <img key={1} height={80} width={80} src={this.dataForHeading.length !== 0 && this.dataForHeading[0].vendorasin.small_image}/>
+                      <img key={1} height={80} width={80} src={this.dataForHeading.length !== 0 && this.dataForHeading[0].vendorasin.small_image} />
                     ]}>
                     <div className="wrap">
                       <div className="content padding">{content}</div>
@@ -1102,5 +1121,6 @@ class Grid extends React.Component {
 }
 
 export default Grid;
+
 
 
