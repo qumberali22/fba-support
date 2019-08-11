@@ -106,7 +106,39 @@ class ProcessXmlWorker
             productgroup = ProductGroup.where(:name => productgroup_text).first_or_create
             producttype = ProductType.where(:name => producttype_text).first_or_create
 
+            reference_offer = item['ReferenceOffer'].to_s
+            reference_offer_type = item['ReferenceOfferType'].to_s
+            availability_amazon = item['AvailabilityAmazon'].to_s
+            sales_rank_30_drop_pct = item['SalesRank30DaysDropPct'].to_s
+            sales_rank_90_drop_pct = item['SalesRank90DaysDropPct'].to_s
+            amazon_current = item['AmazonCurrent'].to_s
+            amazon_30_avg = item['Amazon30DayAvg'].to_s
+            amazon_60_avg = item['Amazon60DayAvg'].to_s
+            amazon_180_avg = item['Amazon180DayAvg'].to_s
+            new_current = item['NewCurrent'].to_s
+            new_30_avg = item['New30DayAvg'].to_s
+            new_60_avg = item['New60DayAvg'].to_s
+            new_180_avg = item['New180DayAvg'].to_s
+            bbp_30_drop_pct = item['BuyBox30DayDropPct'].to_s
+            bbp_90_drop_pct = item['BuyBox90DayDropPct'].to_s
+
             asin = Vendorasin.where(:asin => asintext).first_or_create
+
+            asin.reference_offer = reference_offer.to_f
+            asin.reference_offer_type = reference_offer_type
+            asin.availability_amazon = availability_amazon
+            asin.sales_rank_30_drop_pct = sales_rank_30_drop_pct.to_f
+            asin.sales_rank_90_drop_pct = sales_rank_90_drop_pct.to_f
+            asin.amazon_current = amazon_current.to_f
+            asin.amazon_30_avg = amazon_30_avg.to_f
+            asin.amazon_60_avg = amazon_60_avg.to_f
+            asin.amazon_180_avg = amazon_180_avg.to_f
+            asin.new_current = new_current.to_f
+            asin.new_30_avg = new_30_avg.to_f
+            asin.new_60_avg = new_60_avg.to_f
+            asin.new_180_avg = new_180_avg.to_f
+            asin.bbp_30_drop_pct = bbp_30_drop_pct.to_f
+            asin.bbp_30_drop_pct = bbp_30_drop_pct.to_f
 
             asin.brand_id= brand.id
             asin.name= itemname                             # vendorasin name : NAME
@@ -166,7 +198,7 @@ class ProcessXmlWorker
             vendoritem.upc = upc                                    # vendoritem upc : UPC
             vendoritem.cost = purchaseprice.to_f                                  # vendoritem cost : COST
             vendoritem.vendorsku = vendorsku                        # vendoritem vendorsku : VendorSKU
-            vendoritem.packcount = packageqty.to_i
+            vendoritem.packcount = packageqty.to_i > 0 ?  packageqty.to_i : 1
 
             sku = user.seller_skus.where(:vendorasin_id => asin.id).first
             if sku.nil?
