@@ -24,7 +24,6 @@
 #  invoice_name                      :string(255)      default("")
 #  invoice_status                    :boolean          default(FALSE)
 #  mix_label_charges                 :float(24)        default(0.0)
-#  invoice_sent                      :boolean          default(FALSE)
 #  mix_label_count                   :integer          default(0)
 #  new_box_count                     :integer          default(0)
 #  sold_as_set_count                 :integer          default(0)
