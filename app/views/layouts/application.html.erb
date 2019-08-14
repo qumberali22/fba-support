@@ -39,7 +39,7 @@
    <%= stylesheet_link_tag('wraith/themes/theme-a.css') %>
    <%= csrf_meta_tags %>
    <%= javascript_tag "window._token = '#{form_authenticity_token}'" %>
-   <% if controller?("react/products") %>
+   <% if controller?("react/products") or controller?("react/fba_removal_shipments") %>
      <%= javascript_pack_tag 'products-bundle' %>
      <%= stylesheet_pack_tag 'products-bundle' %>
    <% end %>
