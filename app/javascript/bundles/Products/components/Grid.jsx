@@ -736,6 +736,7 @@ class Grid extends React.Component {
       field: 'actions',
       width: 150,
       pinned: 'right',
+      sortable: false,
       cellRendererFramework: ({ data }) => {
         const { getDataForOrderPlacement } = this.props;
         const { id, reorder_quantity, vendor_id } = data;
