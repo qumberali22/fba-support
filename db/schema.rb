@@ -12,6 +12,7 @@
 
 ActiveRecord::Schema.define(version: 20190811085547) do
 
+
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string  "seller_id"
     t.string  "sub_condition"
