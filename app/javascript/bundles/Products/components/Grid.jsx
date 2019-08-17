@@ -774,6 +774,7 @@ class Grid extends React.Component {
       headerName: 'Actions',
       field: 'actions',
       width: 150,
+      sortable: false,
       pinned: 'right',
       sortable: false,
       cellRendererFramework: ({ data }) => {
