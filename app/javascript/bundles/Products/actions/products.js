@@ -25,6 +25,7 @@ export const getProducts = () => (dispatch, getState) => {
     notification['error']({
       message: 'Get Products',
       description: error.message,
+      top: 65
     });
 
     dispatch({ type: 'GET_PRODUCTS_FAILED' });
@@ -81,6 +82,7 @@ export const placeOrder = ({ id, reorder_quantity }) => (dispatch, getState) => 
     notification['error']({
       message: 'Place Order',
       description: error.message,
+      top: 65
     });
 
     dispatch({ type: 'PLACE_ORDER_FAILED' });
@@ -108,6 +110,7 @@ export const getDataForOrderPlacement = (sellerSkuId) => (dispatch, getState) =>
     notification['error']({
       message: 'Get data for Order Placement',
       description: error.message,
+      top: 65
     });
 
     dispatch({ type: 'GET_DATA_FOR_PO_FAILED' });
@@ -132,6 +135,7 @@ export const getAggregateDataForProducts = () => (dispatch, getState) => {
     notification['error']({
       message: 'Get aggregate data for products',
       description: error.message,
+      top: 65
     });
 
     dispatch({ type: 'GET_AGGREGATE_DATA_FAILED' });

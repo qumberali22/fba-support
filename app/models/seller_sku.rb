@@ -4,7 +4,7 @@
 #
 #  id                                       :integer          not null, primary key
 #  sku                                      :string(255)
-#  price                                    :decimal(64, 2)
+#  price                                    :decimal(64, 2)   default(0.0)
 #  fnsku                                    :string(255)
 #  inbound_destination                      :string(255)
 #  prepinstruction                          :string(255)

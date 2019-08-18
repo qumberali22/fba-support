@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20190806091237) do
+ActiveRecord::Schema.define(version: 20190811085547) do
 
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
@@ -479,7 +479,7 @@ ActiveRecord::Schema.define(version: 20190806091237) do
 
   create_table "seller_skus", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string   "sku"
-    t.decimal  "price",                                                  precision: 64, scale: 2
+    t.decimal  "price",                                                  precision: 64, scale: 2, default: "0.0"
     t.string   "fnsku"
     t.string   "inbound_destination"
     t.string   "prepinstruction"
@@ -791,6 +791,21 @@ ActiveRecord::Schema.define(version: 20190806091237) do
     t.string   "inner_category_id"
     t.string   "outer_category"
     t.string   "outer_category_id"
+    t.float    "sales_rank_30_drop_pct",   limit: 24,                             default: 0.0
+    t.float    "sales_rank_90_drop_pct",   limit: 24,                             default: 0.0
+    t.float    "amazon_current",           limit: 24,                             default: 0.0
+    t.float    "amazon_30_avg",            limit: 24,                             default: 0.0
+    t.float    "amazon_60_avg",            limit: 24,                             default: 0.0
+    t.float    "amazon_180_avg",           limit: 24,                             default: 0.0
+    t.float    "new_current",              limit: 24,                             default: 0.0
+    t.float    "new_30_avg",               limit: 24,                             default: 0.0
+    t.float    "new_60_avg",               limit: 24,                             default: 0.0
+    t.float    "new_180_avg",              limit: 24,                             default: 0.0
+    t.float    "bbp_30_drop_pct",          limit: 24,                             default: 0.0
+    t.float    "bbp_90_drop_pct",          limit: 24,                             default: 0.0
+    t.float    "reference_offer",          limit: 24,                             default: 0.0
+    t.string   "reference_offer_type",     limit: 200,                            default: ""
+    t.string   "availability_amazon",      limit: 25,                             default: ""
     t.index ["asin"], name: "index_vendorasins_on_asin", unique: true, using: :btree
     t.index ["brand_id"], name: "index_vendorasins_on_brand_id", using: :btree
     t.index ["product_groups_id"], name: "index_vendorasins_on_product_groups_id", using: :btree

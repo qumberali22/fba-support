@@ -58,6 +58,21 @@
 #  inner_category_id        :string(255)
 #  outer_category           :string(255)
 #  outer_category_id        :string(255)
+#  sales_rank_30_drop_pct   :float(24)        default(0.0)
+#  sales_rank_90_drop_pct   :float(24)        default(0.0)
+#  amazon_current           :float(24)        default(0.0)
+#  amazon_30_avg            :float(24)        default(0.0)
+#  amazon_60_avg            :float(24)        default(0.0)
+#  amazon_180_avg           :float(24)        default(0.0)
+#  new_current              :float(24)        default(0.0)
+#  new_30_avg               :float(24)        default(0.0)
+#  new_60_avg               :float(24)        default(0.0)
+#  new_180_avg              :float(24)        default(0.0)
+#  bbp_30_drop_pct          :float(24)        default(0.0)
+#  bbp_90_drop_pct          :float(24)        default(0.0)
+#  reference_offer          :float(24)        default(0.0)
+#  reference_offer_type     :string(200)      default("")
+#  availability_amazon      :string(25)       default("")
 #
 # Indexes
 #
