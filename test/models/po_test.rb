@@ -12,6 +12,7 @@
 #
 # Indexes
 #
+#  index_pos_on_po_status_id   (po_status_id)
 #  index_pos_on_vendoritem_id  (vendoritem_id)
 #
 
