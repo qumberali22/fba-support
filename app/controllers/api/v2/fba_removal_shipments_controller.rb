@@ -35,7 +35,9 @@ class Api::V2::FbaRemovalShipmentsController < ApplicationController
 
     order_string = '';
     sortOptions.each do |key, value|
-      if key.downcase.include? "seller_sku."
+      if key.downcase.include? "full_name"
+        order_string += "users.first_name,   users.last_name #{value.upcase}";
+      elsif key.downcase.include? "seller_sku."
         order_string += "seller_skus.#{key.split('.')[-1]} #{value.upcase}";
       else
         order_string += "#{key} #{value.upcase}";
