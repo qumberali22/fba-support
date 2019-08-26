@@ -327,6 +327,7 @@ class Grid extends React.Component {
       headerName: 'Vendor Name',
       field: 'recent_vendor.name',
       width: 140,
+      sortable: false,
       headerTooltip: "Vendor Name",
       filter: true,
       filterParams: {
