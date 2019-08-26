@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import React from 'react';
-import { round } from 'lodash';
+import { round, find } from 'lodash';
 import moment from 'moment';
 import { notification, Spin, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Checkbox, Button, Table } from 'antd';
 import ReactOnRails from 'react-on-rails';
@@ -205,9 +205,23 @@ const sideBar = {
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getProducts, getAggregateDataForProducts } = this.props;
-    getProducts();
-    getAggregateDataForProducts();
+    const { getProducts, getAggregateDataForProducts, fetchVendorNames } = this.props;
+    fetchVendorNames().then(() => {
+      getAggregateDataForProducts().then(() => {
+        getProducts();
+      });
+    });
+  }
+  componentWillReceiveProps(nextProps) {
+    const { vendors } = this.props;
+    if (this.gridApi && (vendors.length !== nextProps.vendors.length)) {
+      const vendorNamesList = nextProps.vendors.map(({name}) => {
+        return name;
+      });
+      const vendorNamesFilter = this.gridApi.getFilterInstance('recent_vendor.name');
+      vendorNamesFilter.setFilterValues(vendorNamesList, false, false, vendorNamesList);
+      vendorNamesFilter.onFilterChanged();
+    }
   }
   isVendorAvailable = false;
   unshiftedItem = {};
@@ -314,7 +328,10 @@ class Grid extends React.Component {
       field: 'recent_vendor.name',
       width: 140,
       headerTooltip: "Vendor Name",
-      filter: false,
+      filter: true,
+      filterParams: {
+        newRowsAction: 'keep'
+      },
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -505,6 +522,7 @@ class Grid extends React.Component {
           suppressMenu: true,
           headerTooltip: "Fulfillable quantity",
           width: 50,
+          cellStyle: { 'background-color': 'yellow' }
         }, {
           headerName: 'Unsellable',
           field: 'unsellable_quantity',
@@ -582,41 +600,6 @@ class Grid extends React.Component {
         return ((params.value === true) ? 'Yes' : 'No');
       }
     }, {
-      headerName: 'Sale in Last',
-      children: [
-        {
-          headerName: '1 Day',
-          field: 'last1daysales',
-          width: 90,
-          suppressMenu: true,
-          headerTooltip: "1 Day",
-        }, {
-          headerName: '7 Days',
-          field: 'last7daysales',
-          width: 90,
-          suppressMenu: true,
-          headerTooltip: "7 Days",
-        }, {
-          headerName: '30 Days',
-          field: 'last30daysales',
-          width: 90,
-          suppressMenu: true,
-          headerTooltip: "30 Days",
-        }, {
-          headerName: '90 Days',
-          field: 'last90daysales',
-          width: 90,
-          suppressMenu: true,
-          headerTooltip: "90 Days",
-        }, {
-          headerName: '360 Days',
-          field: 'last360daysales',
-          width: 90,
-          suppressMenu: true,
-          headerTooltip: "360 Days",
-        }
-      ]
-    }, {
       headerName: 'Date',
       children: [{
         headerName: 'Open',
@@ -690,6 +673,7 @@ class Grid extends React.Component {
           suppressMenu: true,
           headerTooltip: "Reorder",
           filter: false,
+          cellStyle: { 'background-color': 'yellow' }
         }, {
           headerName: 'Excess Units',
           field: 'excess_units',
@@ -698,6 +682,42 @@ class Grid extends React.Component {
           headerTooltip: "Excess Units",
           filter: false,
         }]
+    }, {
+      headerName: 'Sale in Last',
+      children: [
+        {
+          headerName: '1 Day',
+          field: 'last1daysales',
+          width: 90,
+          suppressMenu: true,
+          headerTooltip: "1 Day",
+        }, {
+          headerName: '7 Days',
+          field: 'last7daysales',
+          width: 90,
+          suppressMenu: true,
+          headerTooltip: "7 Days",
+        }, {
+          headerName: '30 Days',
+          field: 'last30daysales',
+          width: 100,
+          suppressMenu: true,
+          headerTooltip: "30 Days",
+          cellStyle: { 'background-color': 'yellow' }
+        }, {
+          headerName: '90 Days',
+          field: 'last90daysales',
+          width: 90,
+          suppressMenu: true,
+          headerTooltip: "90 Days",
+        }, {
+          headerName: '360 Days',
+          field: 'last360daysales',
+          width: 90,
+          suppressMenu: true,
+          headerTooltip: "360 Days",
+        }
+      ]
     }, {
       headerName: 'Break Even',
       field: 'break_even',
@@ -857,13 +877,20 @@ class Grid extends React.Component {
   }
 
   onFilterChange = (params) => {
-    const { setPageNumber, setGridFilters, getProducts, getAggregateDataForProducts } = this.props;
+    const { setPageNumber, setGridFilters, getProducts, getAggregateDataForProducts, vendors } = this.props;
     let filters = params.api.getFilterModel();
     filters = Object.keys(filters).map((key) => {
       let { values } = filters[key];
       if (values.length !== 0) {
         if (key === 'days_of_sale') {
           values = Number(values.sale_days_filter);
+        }
+        if (key === 'recent_vendor.name'){
+          key = 'vendor_id';
+          values = values.map((vendor_name) => {
+            const { id } = vendors.find((vendor) => vendor_name === vendor.name);
+            return id;
+          });
         }
         return {
           field: key,
@@ -906,18 +933,24 @@ class Grid extends React.Component {
 
   renderGridForRestocks = () => {
     this.setState({ isInventoryRendered: false, isSalesRendered: false, isReStockRendered: true });
-    const columnsListForRestocks = this.completeColumnsList.filter(columns => columns.colId === 'actions' || columns.colId === 'estimated_profit_for_7_days' || columns.colId === 'estimated_profit_for_30_days' || columns.colId === 'estimated_profit_for_60_days' || columns.colId === 'inbound_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'fulfillable_quantity' || columns.colId === 'unsellable_quantity' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'sales_velocity_for' || columns.colId === 'stock_days_remaining' || columns.colId === 'excess_units' || columns.colId === 'reorder_quantity' || columns.colId === 'days_of_sale')
+    const columnsListForRestocks = this.completeColumnsList.filter(columns => columns.colId === 'actions' || columns.colId === 'estimated_profit_for_7_days' || columns.colId === 'estimated_profit_for_30_days' || columns.colId === 'estimated_profit_for_60_days' || columns.colId === 'inbound_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'fulfillable_quantity' || columns.colId === 'unsellable_quantity' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'sales_velocity_for' || columns.colId === 'stock_days_remaining' || columns.colId === 'excess_units' || columns.colId === 'reorder_quantity' || columns.colId === 'days_of_sale' || columns.colId === 'last30daysales')
     this.columnApi.setColumnState(columnsListForRestocks);
     this.columnApi.setColumnsPinned(['estimated_profit_for_7_days', 'estimated_profit_for_30_days', 'estimated_profit_for_60_days'], 'right');
+    this.gridApi.setSortModel([{ 
+      colId: 'reorder_quantity',
+      sort: 'desc'
+    }]);
   }
 
   renderGridForSales = () => {
+    this.gridApi.setSortModel([{}]);
     this.setState({ isInventoryRendered: false, isSalesRendered: true, isReStockRendered: false });
     const columnsListForSales = this.completeColumnsList.filter(columns => columns.colId === 'break_even' || columns.colId === 'sale_price_profit' || columns.colId === 'buy_box_profit' || columns.colId === 'margin' || columns.colId === 'net' || columns.colId === 'estimated_profit_for_7_days' || columns.colId === 'estimated_profit_for_30_days' || columns.colId === 'estimated_profit_for_60_days' || columns.colId === 'max_price' || columns.colId === 'min_price' || columns.colId === 'lowest_fbm_offer' || columns.colId === 'lowest_fba_offer' || columns.colId === 'buy_box_price' || columns.colId === 'price' || columns.colId === 'cost' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'last1daysales' || columns.colId === 'last7daysales' || columns.colId === 'last30daysales' || columns.colId === 'last90daysales' || columns.colId === 'sales_rank' || columns.colId === 'last360daysales')
     this.columnApi.setColumnState(columnsListForSales);
   }
 
   renderGridForInventory = () => {
+    this.gridApi.setSortModel([{}]);
     this.setState({ isInventoryRendered: true, isSalesRendered: false, isReStockRendered: false });
     const columnsListForInventory = this.completeColumnsList.filter(columns => columns.colId === 'recent_vendor.name' || columns.colId === 'amazon_selling' || columns.colId === 'total_fba_fee' || columns.colId === 'expected_weight_handling_fee' || columns.colId === 'expected_referral_fee' || columns.colId === 'expected_pick_pack_fee' || columns.colId === 'expected_order_handling_fee' || columns.colId === 'expected_fullfillment_fee' || columns.colId === 'fulfillment_channel' || columns.colId === 'item_condition' || columns.colId === 'status' || columns.colId === 'updated_at' || columns.colId === 'created_at' || columns.colId === 'open_date' || columns.colId === 'unsellable_quantity' || columns.colId === 'break_even' || columns.colId === 'fulfillable_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'inbound_quantity' || columns.colId === 'buy_box_profit' || columns.colId === 'sale_price_profit' || columns.colId === 'margin' || columns.colId === 'net' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'age_365_plus' || columns.colId === 'age_271_360' || columns.colId === 'age_181_270' || columns.colId === 'age_91_180' || columns.colId === 'age_0_90')
     this.columnApi.setColumnState(columnsListForInventory);

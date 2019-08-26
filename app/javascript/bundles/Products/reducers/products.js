@@ -2,6 +2,7 @@ import { combineReducers } from 'redux';
 
 const initialState = {
   fetching: false,
+  vendors: [],
   fetchingAggregateData: false,
   items: [],
   total: 0,
@@ -26,6 +27,25 @@ const products = (state = initialState, action) => {
       return {
         ...state,
         fetching: true
+      };
+    }
+    case 'GET_VENDOR_NAMES_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'GET_VENDOR_NAMES_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        vendors: [...action.payload]
+      };
+    }
+    case 'GET_VENDOR_NAMES_FAILED': {
+      return {
+        ...state,
+        fetching: false
       };
     }
     case 'GET_DATA_FOR_PO_REQUEST': {
