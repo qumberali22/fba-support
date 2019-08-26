@@ -179,6 +179,7 @@ Rails.application.routes.draw do
         collection do
           get :aggregate_records
           post :add_to_po
+          get :vendors
         end
         member do
           get :get_vendor_items

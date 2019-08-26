@@ -131,6 +131,10 @@ class Api::V2::SellerSkusController < ApplicationController
     render json: response
   end
 
+  def vendors
+    render json: {status: 200, message: current_user.vendors.as_json}
+  end
+
   private
 
   def sort_records
