@@ -83,6 +83,7 @@ class Api::V2::SellerSkusController < ApplicationController
       @inventories = @inventories.where('lower(vendorasins.asin) LIKE :search_term OR lower(item_name) LIKE :search_term OR lower(fnsku) LIKE :search_term OR lower(sku) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "keyword" and filter[:value].present?
       @inventories = @inventories.where(status: filter[:value]) if filter[:field] == "status" and filter[:value].present?
       @inventories = @inventories.where(item_condition: filter[:value]) if filter[:field] == "item_condition" and filter[:value].present?
+      @inventories = @inventories.joins(vendoritems: :vendor).where(vendoritems: {vendors: {id: filter[:value]}}) if filter[:field] == "vendor_id" and filter[:value].present?
       @days_of_sale = filter[:value] if filter[:field] == "days_of_sale"
     end
   end
