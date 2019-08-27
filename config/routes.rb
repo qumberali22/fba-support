@@ -84,6 +84,7 @@ Rails.application.routes.draw do
       get :list_options
       get  :list_all_po
       post  :updateitem
+      post  :cancel
     end
   end
   resources :pending_po_indices do
@@ -179,6 +180,7 @@ Rails.application.routes.draw do
         collection do
           get :aggregate_records
           post :add_to_po
+          get :vendors
         end
         member do
           get :get_vendor_items

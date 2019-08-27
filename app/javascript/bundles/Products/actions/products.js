@@ -8,7 +8,7 @@ export const getProducts = () => (dispatch, getState) => {
   const { filters, sortOptions } = getState().products;
   dispatch({ type: 'GET_PRODUCTS_REQUEST' });
 
-  axios({
+  return axios({
     method: 'get',
     url: '/api/v2/seller_skus',
     params: {
@@ -28,9 +28,30 @@ export const getProducts = () => (dispatch, getState) => {
       top: 65
     });
 
-    dispatch({ type: 'GET_PRODUCTS_FAILED' });
+    return dispatch({ type: 'GET_PRODUCTS_FAILED' });
   });
 };
+
+export const fetchVendorNames = () => (dispatch, getState) => {
+  dispatch({ type: 'GET_VENDOR_NAMES_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/seller_skus/vendors',
+  }).then(({ data }) => {
+    const { message } = data;
+    return dispatch({ type: 'GET_VENDOR_NAMES_SUCCESS', payload: message });
+  }).catch((error) => {
+    notification['error']({
+      message: 'FetchVendorNames',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_VENDOR_NAMES_FAILED' });
+  });
+};
+
 
 export const updateProductInformation = (sellerSkuId, productInformation) => (dispatch, getState) => {
   dispatch({ type: 'UPDATE_PRODUCT_INFO_REQUEST' });
@@ -121,7 +142,7 @@ export const getAggregateDataForProducts = () => (dispatch, getState) => {
   const { filters } = getState().products;
   dispatch({ type: 'GET_AGGREGATE_DATA_REQUEST' });
 
-  axios({
+  return axios({
     method: 'get',
     url: '/api/v2/seller_skus/aggregate_records',
     params: {
@@ -138,7 +159,7 @@ export const getAggregateDataForProducts = () => (dispatch, getState) => {
       top: 65
     });
 
-    dispatch({ type: 'GET_AGGREGATE_DATA_FAILED' });
+    return dispatch({ type: 'GET_AGGREGATE_DATA_FAILED' });
   });
 };
 
@@ -150,9 +171,31 @@ export const setPageSize = (pageSize) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_PRODUCTS', payload: { pageSize } });
 }
 
+export const setVendorNameFilter = (vendorIds) => (dispatch, getState) => {
+  const { filters } = getState().products;
+  const filterIndex = findIndex(filters, { field: 'vendor_id' });
+  if (filterIndex === -1) {
+    if (vendorIds && vendorIds.length) {
+      filters.push({
+        field: 'vendor_id',
+        operator: 'in',
+        value: vendorIds
+      });
+    }
+  } else {
+    if (vendorIds && vendorIds.length) {
+      filters[filterIndex].value = vendorIds;
+    } else if (!vendorIds.length) {
+      filters.splice(filterIndex, 1);
+    }
+  }
+
+  dispatch({ type: 'SET_FILTERS_PRODUCTS', payload: { filters } });
+}
+
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   const { filters } = getState().products;
-
+  
   const filterIndex = findIndex(filters, { field: 'keyword'  });
   if (filterIndex === -1) {
     if (keyword) {
