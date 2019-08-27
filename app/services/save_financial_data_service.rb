@@ -9,12 +9,13 @@ class SaveFinancialDataService
       aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'])
   end
 
-  def save_financial_report_data(financial_type, start_time = Time.now - 10.days, end_time = Time.now - 20.minutes, options = {})
+  def save_financial_report_data(financial_type, start_time = Time.now - 1.year, end_time = Time.now - 20.minutes, options = {})
     options = {}
     options[:posted_after] = start_time
     options[:posted_before] = end_time
     @temp_time = Time.now
     data = fetch_and_parse(financial_type, options)
+    p "Preparing for jobs"
     begin
       case financial_type
       when 'list_financial_event_groups'
@@ -44,7 +45,9 @@ class SaveFinancialDataService
         financial_data = response_data.parse
       elsif financial_type == 'list_financial_events'
         options = {posted_after: options[:posted_after], posted_before: options[:posted_before]}
+        p "List events"
         response_data = @client.list_financial_events(options)
+        p "Listed events"
         financial_data = response_data.parse
       else
         return []
@@ -54,7 +57,7 @@ class SaveFinancialDataService
       puts e.message
       retries += 1
 
-      if retries <= 3
+      if retries <= 1
         sleep(10*retries)
         retry
       else
@@ -94,6 +97,7 @@ class SaveFinancialDataService
   end
 
   def save_financial_events(financial_data)
+    p "Save events"
     finances_list = []
     while (financial_data.present? && financial_data['FinancialEvents'].present?)
       check_next_token(financial_data)
@@ -112,6 +116,7 @@ class SaveFinancialDataService
   end
 
   def store_events(financial_events, finances_list)
+    p "storing events"
     financial_events = financial_events['FinancialEvents']
     shipment_event_list = financial_events["ShipmentEventList"]
     store_shipment_event_list(shipment_event_list, finances_list)
@@ -131,6 +136,7 @@ class SaveFinancialDataService
   end
 
   def save_financial_event(financial_event)
+    p "Final mode"
     financial_event = financial_event.transform_keys { |key| key.to_s.underscore }
     financial_event["seller_order_id"]
     financial_event["marketplace_name"]
@@ -140,7 +146,11 @@ class SaveFinancialDataService
                                                amount_type: financial_event["amount_type"],
                                                amazon_order_id: financial_event['amazon_order_id'],
                                                transaction_type: financial_event['transaction_type']).first_or_create
+    mws_order = MwsOrder.find_by(amazon_order_id: financial_event['amazon_order_id'])
+
+    mws_order.update(reconcile_status: "pending") if mws_order
     record.update(financial_event.except("seller_sku"))
+    p mws_order, record
   end
 
   def store_r_e_payment_event_list(r_e_payment_event_list, finances_list)
