@@ -7,11 +7,8 @@ class GenerateCombinedDataService
     orders = MwsOrder.where(reconcile_status: ["pending", "in_progress"]).joins(:mws_order_items).order(purchase_date: :asc).where(purchase_date: (Date.today - 100.days)..(Date.today))
     orders.update_all(reconcile_status: "in_progress")
     orders.each do |order|
-      if order.order_status == "Shipped"
-        order.update(reconcile_status: "done")
-      else
-        order.update(reconcile_status: "pending")
-      end
+      reconcile_status = (order.order_status == "Shipped") ? "done" : "pending"
+      order.update(reconcile_status: reconcile_status)
       order.mws_order_items.each do |item|
         seller_sku = item.seller_sku
 
@@ -35,7 +32,7 @@ class GenerateCombinedDataService
                                                           items_on_date.count),
           total_buy_box_profit: seller_sku.total_amount_for('buy_box_profit',
                                                         items_on_date.count),
-          total_income: 1,
+          total_income: items_on_date.sum(:item_price).to_f.round(2),
           total_orders: items_on_date.sum(:quantity),
           total_principal_fee: financial_events.principal.sum(:amount).round(2),
           total_comission_fee: financial_events.comission.sum(:amount).round(2),

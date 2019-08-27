@@ -122,6 +122,10 @@ when 'staging'
     runner "UpdateDailyInventoryWorker.perform_async()", :environment => :staging
   end
 
+  every 3.hours do
+    rake "financials:save_financial_data", :environment => :staging
+  end
+
 when 'development'
 
   # every 1.hour do
