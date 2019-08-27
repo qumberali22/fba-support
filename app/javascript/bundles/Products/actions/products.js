@@ -171,9 +171,31 @@ export const setPageSize = (pageSize) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_PRODUCTS', payload: { pageSize } });
 }
 
+export const setVendorNameFilter = (vendorIds) => (dispatch, getState) => {
+  const { filters } = getState().products;
+  const filterIndex = findIndex(filters, { field: 'vendor_id' });
+  if (filterIndex === -1) {
+    if (vendorIds && vendorIds.length) {
+      filters.push({
+        field: 'vendor_id',
+        operator: 'in',
+        value: vendorIds
+      });
+    }
+  } else {
+    if (vendorIds && vendorIds.length) {
+      filters[filterIndex].value = vendorIds;
+    } else if (!vendorIds.length) {
+      filters.splice(filterIndex, 1);
+    }
+  }
+
+  dispatch({ type: 'SET_FILTERS_PRODUCTS', payload: { filters } });
+}
+
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   const { filters } = getState().products;
-
+  
   const filterIndex = findIndex(filters, { field: 'keyword'  });
   if (filterIndex === -1) {
     if (keyword) {

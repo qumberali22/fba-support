@@ -2,12 +2,14 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, find } from 'lodash';
 import moment from 'moment';
-import { notification, Spin, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Checkbox, Button, Table } from 'antd';
+import { notification, Spin, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
 import ReactOnRails from 'react-on-rails';
 import axios from 'axios';
 import { AgGridReact } from 'ag-grid-react';
 import { CONDITION_TYPE } from '../constants/products'
 import customDropDownFilter from './ag-grid/customDropdownFilter';
+
+const { Option } = Select;
 
 const Description = ({ term, children, span = 7 }) => (
   <Col span={span}>
@@ -212,17 +214,6 @@ class Grid extends React.Component {
       });
     });
   }
-  componentWillReceiveProps(nextProps) {
-    const { vendors } = this.props;
-    if (this.gridApi && (vendors.length !== nextProps.vendors.length)) {
-      const vendorNamesList = nextProps.vendors.map(({name}) => {
-        return name;
-      });
-      const vendorNamesFilter = this.gridApi.getFilterInstance('recent_vendor.name');
-      vendorNamesFilter.setFilterValues(vendorNamesList, false, false, vendorNamesList);
-      vendorNamesFilter.onFilterChanged();
-    }
-  }
   isVendorAvailable = false;
   unshiftedItem = {};
 
@@ -329,10 +320,6 @@ class Grid extends React.Component {
       width: 140,
       sortable: false,
       headerTooltip: "Vendor Name",
-      filter: true,
-      filterParams: {
-        newRowsAction: 'keep'
-      },
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -886,13 +873,6 @@ class Grid extends React.Component {
         if (key === 'days_of_sale') {
           values = Number(values.sale_days_filter);
         }
-        if (key === 'recent_vendor.name'){
-          key = 'vendor_id';
-          values = values.map((vendor_name) => {
-            const { id } = vendors.find((vendor) => vendor_name === vendor.name);
-            return id;
-          });
-        }
         return {
           field: key,
           operator: 'in',
@@ -978,6 +958,16 @@ class Grid extends React.Component {
     clearPOData();
   }
 
+  selectVendorFilter = (vendorIds) => {
+    const { setVendorNameFilter, setPageNumber, getProducts, getAggregateDataForProducts } = this.props;
+    vendorIds = vendorIds.map((vendorId) => Number(vendorId));
+    
+    setVendorNameFilter(vendorIds);
+    setPageNumber(1);
+    getProducts();
+    getAggregateDataForProducts();
+  }  
+
   placeOrder = e => {
     const { reorder_quantity, selectedVendor, selectedVendorId } = this.state;
     
@@ -1013,9 +1003,10 @@ class Grid extends React.Component {
   };
 
   render() {
-    const { vendor_items, fetchingDataForPO, items, fetching, fetchingAggregateData, pagination, total, net_total, margin, aggregateData } = this.props;
+    const { vendor_items, fetchingDataForPO, items, fetching, fetchingAggregateData, pagination, total, net_total, margin, aggregateData, vendors } = this.props;
     const { income_data, sales_data } = aggregateData;
     const { isInventoryRendered, isReStockRendered, isSalesRendered, isModalVisible, selectedVendor, reorder_quantity, selectedVendorId } = this.state;
+    let vendorNamesList = [];
     if (this.gridApi && (items && items.length === 0)) {
       fetching ? this.gridApi.showLoadingOverlay() : this.gridApi.showNoRowsOverlay();
     } else {
@@ -1129,16 +1120,33 @@ class Grid extends React.Component {
         <Description term="Pack cost">{dataForPO.length !== 0 && dataForPO[0].packcost}</Description>
       </Row>
     );
+
+    if (vendors && vendors.length) {
+      vendorNamesList = vendors.map(({id, name}) => {
+        return <Option key={id}>{name}</Option>;
+      });
+    }
     return (
       <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
           title={headerTitle}
           extra={[
-            <Button key="1" onClick={this.renderGridForRestocks} style={{ marginRight: 10 }} type={isReStockRendered ? "primary" : "default"}>Restock</Button>,
-            <Button key="2" onClick={this.renderGridForSales} style={{ marginRight: 10 }} type={isSalesRendered ? "primary" : "default"}>Sales</Button>,
-            <Button key="3" onClick={this.renderGridForInventory} style={{ marginRight: 10 }} type={isInventoryRendered ? "primary" : "default"}>Inventory</Button>,
-            <Input key="4" onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder="Search by Title/ASIN/SKU/FNSKU" style={{ width: 310 }} />
+            <Button key='1' onClick={this.renderGridForRestocks} style={{ marginRight: 10 }} type={isReStockRendered ? "primary" : "default"}>Restock</Button>,
+            <Button key='2' onClick={this.renderGridForSales} style={{ marginRight: 10 }} type={isSalesRendered ? "primary" : "default"}>Sales</Button>,
+            <Button key='3' onClick={this.renderGridForInventory} style={{ marginRight: 1 }} type={isInventoryRendered ? "primary" : "default"}>Inventory</Button>,
+            <Select
+                key='4'
+                maxTagCount={1}
+                maxTagTextLength={10}
+                mode="multiple"
+                style={{ width: '270px', marginRight: 10 }}
+                placeholder="Search by Vendors"
+                onChange={this.selectVendorFilter}>
+                {vendorNamesList && vendorNamesList}
+            </Select>,
+            <Input key='5' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder="Search by Title/ASIN/SKU/FNSKU" style={{ width: 310 }} />
+            
           ]}
         />
         <div className='ag-theme-balham' style={{ height: 'calc(100% - 54px - 50px - 105px)', padding: '10px' }}>
