@@ -57,19 +57,22 @@ class InboundShipmentItem < ApplicationRecord
 
     unless sku&.prepinstruction.nil?
       if sku&.prepinstruction.downcase.include? "Labeling".downcase
-        prep_fee_total += 0.18 * quantity_shipped
+        prep_fee_total += 0.22 * quantity_shipped
       end
       if sku&.prepinstruction.downcase.include? "Bubble".downcase
-        prep_fee_total += 0.18 * quantity_shipped
+        prep_fee_total += 0.80 * quantity_shipped
       end
       if sku&.prepinstruction.downcase.include? "Polybag".downcase
-        prep_fee_total += 0.18 * quantity_shipped
+        prep_fee_total += 0.46 * quantity_shipped
       end
       if sku&.prepinstruction.downcase.include? "Box".downcase
         prep_fee_total += 1.5 * quantity_shipped
       end
+      if sku&.prepinstruction.downcase.include? "Taping".downcase
+        prep_fee_total += 0.22 * quantity_shipped
+      end
       if pending_po&.vendoritem&.packcount > 1
-        prep_fee_total += 0.48 * quantity_shipped
+        prep_fee_total += 0.46 * quantity_shipped
       end
     end
     prep_fee_total
