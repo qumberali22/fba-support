@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20190822094522) do
+ActiveRecord::Schema.define(version: 20190828102413) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string  "seller_id"
@@ -94,7 +94,7 @@ ActiveRecord::Schema.define(version: 20190822094522) do
     t.datetime "shipment_date"
     t.string   "disposition",      limit: 20
     t.integer  "shipped_quantity",             default: 0
-    t.string   "carrier",          limit: 20
+    t.string   "carrier",          limit: 70
     t.string   "tracking_number",  limit: 100
     t.integer  "seller_sku_id"
     t.integer  "user_id"
@@ -523,6 +523,14 @@ ActiveRecord::Schema.define(version: 20190822094522) do
   create_table "raked_categories", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string "name"
     t.index ["name"], name: "index_raked_categories_on_name", unique: true, using: :btree
+  end
+
+  create_table "report_logs", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+    t.string   "report_type"
+    t.datetime "last_ran_at"
+    t.json     "report_params"
+    t.datetime "created_at",    null: false
+    t.datetime "updated_at",    null: false
   end
 
   create_table "roles", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|

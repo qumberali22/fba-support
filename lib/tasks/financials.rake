@@ -1,15 +1,21 @@
 namespace :financials do
   desc "Pulls daily inventory and syncs it with SKUs"
   task save_financial_data: :environment do
+    log = ReportLog.where(report_type: "FinancialEvent").order(last_ran_at: :asc).last
+    unless log.present?
+      log = ReportLog.create(report_type: "FinancialEvent", last_ran_at: (DateTime.now - 1.year).beginning_of_day)
+    end
+    start_time = log.last_ran_at
+    end_time = log.last_ran_at + 1.hours
     users = User.where(mws_key_valid: true).each do |user|
       begin
-        p "Starting job"
-        SaveFinancialDataService.new(user).save_financial_report_data("list_financial_events", (Time.now - 170.days), (Time.now - 20.minutes))
+        SaveFinancialDataService.new(user).save_financial_report_data("list_financial_events", start_time, end_time)
       rescue => e
         p "Error for financials for user #{user.email} and error: #{e}"
       end
     end
-    sleep 5.minutes
+    p ReportLog.create(report_type: "FinancialEvent", last_ran_at: end_time)
+    sleep 2.minutes
     GenerateCombinedDataService.new.generate_data
   end
 end
