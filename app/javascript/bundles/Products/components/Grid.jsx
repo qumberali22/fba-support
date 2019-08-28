@@ -58,6 +58,16 @@ const columnsForPO = [
     width: 90
   },
   {
+    title: 'Bundle Cost',
+    dataIndex: 'packcost',
+    width: 100
+  },
+  {
+    title: 'Bundle Quantity',
+    dataIndex: 'packcount',
+    width: 130
+  },
+  {
     title: 'Buy box profiit',
     dataIndex: 'buy_box_profit',
     width: 150
@@ -1056,6 +1066,8 @@ class Grid extends React.Component {
         vendor_title: vendor_item && vendor_item.vendortitle,
         full_name: vendor_item && vendor_item.full_name,
         cost: vendor_item && vendor_item.cost,
+        packcost: vendor_item && vendor_item.packcost,
+        packcount: vendor_item && vendor_item.packcount,
         sale_price_profit: vendor_item && vendor_item.sale_price_profit,
         buy_box_profit: vendor_item && vendor_item.buy_box_profit,
         margin: vendor_item && vendor_item.margin,
