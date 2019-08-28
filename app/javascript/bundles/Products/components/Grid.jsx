@@ -58,14 +58,14 @@ const columnsForPO = [
     width: 90
   },
   {
-    title: 'Pack Cost',
+    title: 'Bundle Cost',
     dataIndex: 'packcost',
     width: 100
   },
   {
-    title: 'Pack Count',
+    title: 'Bundle Quantity',
     dataIndex: 'packcount',
-    width: 100
+    width: 130
   },
   {
     title: 'Buy box profiit',
@@ -798,7 +798,7 @@ class Grid extends React.Component {
       cellRendererFramework: ({ data }) => {
         const { getDataForOrderPlacement } = this.props;
         const { id, reorder_quantity, vendor_id } = data;
-        if (reorder_quantity > 0) {
+        if (reorder_quantity >= 0) {
           return (
             <div>
               <Button
