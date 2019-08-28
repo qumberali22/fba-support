@@ -798,7 +798,7 @@ class Grid extends React.Component {
       cellRendererFramework: ({ data }) => {
         const { getDataForOrderPlacement } = this.props;
         const { id, reorder_quantity, vendor_id } = data;
-        if (reorder_quantity >= 0) {
+        if (reorder_quantity > 0) {
           return (
             <div>
               <Button
