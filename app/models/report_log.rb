@@ -16,4 +16,8 @@ class ReportLog < ApplicationRecord
   def destroy_old_logs
     ReportLog.order(last_ran_at: :desc).offset(10).destroy_all
   end
+
+  def self.latest_financial_log
+    where(report_type: "FinancialEvent").order(last_ran_at: :asc).last
+  end
 end
