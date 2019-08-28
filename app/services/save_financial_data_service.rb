@@ -15,7 +15,6 @@ class SaveFinancialDataService
     options[:posted_before] = end_time
     @temp_time = Time.now
     data = fetch_and_parse(financial_type, options)
-    p "Preparing for jobs"
     begin
       case financial_type
       when 'list_financial_event_groups'
@@ -45,9 +44,7 @@ class SaveFinancialDataService
         financial_data = response_data.parse
       elsif financial_type == 'list_financial_events'
         options = {posted_after: options[:posted_after], posted_before: options[:posted_before]}
-        p "List events"
         response_data = @client.list_financial_events(options)
-        p "Listed events"
         financial_data = response_data.parse
       else
         return []
@@ -97,7 +94,6 @@ class SaveFinancialDataService
   end
 
   def save_financial_events(financial_data)
-    p "Save events"
     finances_list = []
     while (financial_data.present? && financial_data['FinancialEvents'].present?)
       check_next_token(financial_data)
@@ -116,7 +112,6 @@ class SaveFinancialDataService
   end
 
   def store_events(financial_events, finances_list)
-    p "storing events"
     financial_events = financial_events['FinancialEvents']
     shipment_event_list = financial_events["ShipmentEventList"]
     store_shipment_event_list(shipment_event_list, finances_list)
@@ -136,7 +131,6 @@ class SaveFinancialDataService
   end
 
   def save_financial_event(financial_event)
-    p "Final mode"
     financial_event = financial_event.transform_keys { |key| key.to_s.underscore }
     financial_event["seller_order_id"]
     financial_event["marketplace_name"]
