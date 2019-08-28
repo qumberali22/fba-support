@@ -195,6 +195,7 @@ class SellerSku < ApplicationRecord
         hash["buy_box_profit"] = buy_box_profit.to_f
         hash["sale_price_profit"] = sale_price_profit.to_f
         hash["fulfillable_quantity"] = quantity_for_restocking
+        hash["total_cost"] = total_cost
       end
     end
 
@@ -388,5 +389,8 @@ class SellerSku < ApplicationRecord
     send(type) * days
   end
 
+  def total_cost
+    cost * item_quantity
+  end
 
 end
