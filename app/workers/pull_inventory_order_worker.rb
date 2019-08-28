@@ -1,7 +1,7 @@
 class PullInventoryOrderWorker
   include Sidekiq::Worker
   include Sidekiq::Status::Worker
-  
+
   sidekiq_options :retry => false, :backtrace => true, :queue => :default
 
   def perform()
@@ -71,6 +71,7 @@ class PullInventoryOrderWorker
           order.ship_postal_code = ship_postal_code
           order.ship_state = ship_state
           order.ship_country = ship_country
+          order.reconcile_status = "pending"
 
           unless !order.save || order.nil?
             order_item = order.mws_order_items.where(:sku => sku).first_or_create

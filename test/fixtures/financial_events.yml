@@ -8,11 +8,12 @@
 #  posted_date      :datetime
 #  seller_sku_id    :integer
 #  transaction_type :string(255)
-#  quantity         :string(255)
+#  quantity         :integer
 #  amount           :float(24)
 #  currency_code    :string(255)
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
+#  reconcile_status :string(255)      default("pending")
 #
 # Indexes
 #

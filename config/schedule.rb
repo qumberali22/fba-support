@@ -81,6 +81,10 @@ when 'production'
     runner "InventoryHealthWorker.perform_async()", :environment => :production
   end
 
+  every 1.hours do
+    rake "financials:save_financial_data", :environment => :production
+  end
+
 when 'staging'
 
   every 6.hours do
@@ -120,6 +124,10 @@ when 'staging'
 
   every 1.day, at: '9:00 am' do
     runner "UpdateDailyInventoryWorker.perform_async()", :environment => :staging
+  end
+
+  every 1.hours do
+    rake "financials:save_financial_data", :environment => :staging
   end
 
 when 'development'
