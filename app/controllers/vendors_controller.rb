@@ -4,7 +4,7 @@ class VendorsController < ApplicationController
   def new
     @vendor = Vendor.new
   end
-  
+
   def create
     @vendor = Vendor.new(vendor_param)
     @vendor.user_id = current_user.id
@@ -18,7 +18,7 @@ class VendorsController < ApplicationController
         redirect_to vendors_path(:user => current_user.id)
       else
         redirect_to :back
-      end      
+      end
     end
   end
 
@@ -32,16 +32,16 @@ class VendorsController < ApplicationController
         if skynets.present?
           @secondmessage = false
         else
-          @secondmessage = true  
+          @secondmessage = true
         end
         @vendor_id = @vendors.first.id
         @firstmessage = false
       else
-        @firstmessage = true        
+        @firstmessage = true
       end
     end
 
-   
+
   end
 
   def edit
@@ -53,7 +53,8 @@ class VendorsController < ApplicationController
     if vendor.update(vendor_params)
       redirect_to vendors_path(:user => current_user.id)
     else
-      flash[:notice] = 'User data is not updated'
+      flash[:error] = vendor.errors.full_messages
+      redirect_to edit_vendor_path(vendor)
     end
   end
 
@@ -65,7 +66,7 @@ class VendorsController < ApplicationController
       vendor.save
     end
     ProcessDeletevendorWorker.perform_async(params[:id]);
-    
+
     redirect_to vendors_path(:user => current_user.id)
   end
 
@@ -76,7 +77,7 @@ class VendorsController < ApplicationController
     @vendor = Vendor.find(params[:id])
   end
 
-  
+
 
   private
 
