@@ -144,7 +144,6 @@ class SaveFinancialDataService
 
     mws_order.update(reconcile_status: "pending") if mws_order
     record.update(financial_event.except("seller_sku"))
-    p mws_order, record
   end
 
   def store_r_e_payment_event_list(r_e_payment_event_list, finances_list)
