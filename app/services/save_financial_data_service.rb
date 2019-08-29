@@ -9,7 +9,7 @@ class SaveFinancialDataService
       aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'])
   end
 
-  def save_financial_report_data(financial_type, start_time = Time.now - 1.year, end_time = Time.now - 20.minutes, options = {})
+  def save_financial_report_data(financial_type, start_time, end_time, options = {})
     options = {}
     options[:posted_after] = start_time
     options[:posted_before] = end_time
