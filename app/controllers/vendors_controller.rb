@@ -53,7 +53,7 @@ class VendorsController < ApplicationController
     if vendor.update(vendor_params)
       redirect_to vendors_path(:user => current_user.id)
     else
-      flash[:notice] = vendor.errors.full_messages
+      flash[:error] = vendor.errors.full_messages
       redirect_to edit_vendor_path(vendor)
     end
   end
