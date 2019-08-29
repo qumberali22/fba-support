@@ -37,7 +37,7 @@
                   <h4>Pallete Labels</h4>
                 </div>
                 <div class="col-md-2 col-xs-2 col-sm-2">
-                  <%= f.number_field :pallete_count, value: (@transport_plan.pallete_count > 0 ? @transport_plan.pallete_count : 1), class: "form-control", min: 0 %>
+                  <%= f.number_field :pallete_count, value: (@transport_plan.pallete_count > 0 ? @transport_plan.pallete_count : 1), class: "form-control transport-label-number", min: 0 %>
                 </div>
                 <div class="col-md-4 col-xs-4 col-sm-4">
                   <%= button_tag "<i class='fa fa-tags'></i> Download Pallete Labels".html_safe, class: "btn btn-success " %>
@@ -52,7 +52,7 @@
                 <h4>Box Labels</h4>
               </div>
               <div class="col-md-2 col-xs-2 col-sm-2">
-                <%= f.number_field :box_count, value: @transport_plan.box_count.to_i, class: "form-control", min: 0 %>
+                <%= f.number_field :box_count, value: @transport_plan.box_count.to_i, class: "form-control transport-label-number", min: 0 %>
               </div>
               <div class="col-md-4 col-xs-4 col-sm-4">
                 <%= button_tag "<i class='fa fa-tags'></i> Download Box Labels".html_safe, class: "btn btn-success " %>
