@@ -161,11 +161,11 @@ class InboundShipment < ApplicationRecord
   end
 
   def box_label_charges
-    total_box_count.to_i * 0.18
+    total_box_count.to_i * 0.22
   end
 
   def mix_labels_total
-    mix_label_count.to_i * 0.18
+    mix_label_count.to_i * 0.22
   end
 
   def new_box_total

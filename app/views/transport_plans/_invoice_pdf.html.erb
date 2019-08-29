@@ -165,7 +165,7 @@
                 <td style="text-align:center" width="10%">--</td>
                 <td style="text-align:center" width="16%">--</td>
                 <td style="text-align:center" width="16%"><%= @shipment.total_box_count %></td>
-                <td style="text-align:center" width="16%">$0.18</td>
+                <td style="text-align:center" width="16%">$0.22</td>
                 <td style="text-align:right" width="12%"><%= number_to_currency(@shipment.box_label_charges) %></td>
               </tr>
             <% end %>
@@ -206,7 +206,7 @@
                 <td style="text-align:center" width="10%">--</td>
                 <td style="text-align:center" width="16%">--</td>
                 <td style="text-align:center" width="16%"><%= (@shipment.mix_label_count).to_i %></td>
-                <td style="text-align:center" width="16%">$0.18</td>
+                <td style="text-align:center" width="16%">$0.22</td>
                 <td style="text-align:right" width="12%"><%= number_to_currency(@shipment.mix_labels_total) %></td>
               </tr>
             <% end %>
