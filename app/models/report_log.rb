@@ -28,12 +28,6 @@
 class ReportLog < ApplicationRecord
   belongs_to :reportable, polymorphic: true
 
-  after_save :destroy_old_logs
-
-  def destroy_old_logs
-    ReportLog.where('created_at <= ?', 60.days.ago).destroy_all
-  end
-
   def self.latest_financial_log
     where(report_type: "FinancialEvent").order(last_ran_at: :asc).last
   end

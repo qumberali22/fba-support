@@ -81,6 +81,10 @@ when 'production'
     runner "InventoryHealthWorker.perform_async()", :environment => :production
   end
 
+  every 1.day, at: '12:00 am' do
+    rake "remove:old_logs", :environment => :production
+  end
+
 
 when 'staging'
 
