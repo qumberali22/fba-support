@@ -7,6 +7,10 @@ class SyncHistoricalDataForFinancials
     users = user.present? ? [user] : User.where(mws_key_valid: true)
     users.each do |user|
       begin
+        log = ReportLog.create(report_type: "FinancialEvent",
+                               last_ran_at: DateTime.now,
+                               start_time: start_time,
+                               end_time: end_time)
         SaveFinancialDataService.new(user)
                                 .save_financial_report_data(report_type,
                                                             start_time,
