@@ -142,7 +142,7 @@
               </tr>
             <% end %>
             <% if @shipment.new_box_count.to_i > 0 %>
-              <% subtotal += @shipment.new_box_total %>
+              <% prep_total += @shipment.new_box_total %>
               <tr>
                 <td width="50%">NEW BOXES - WAREHOUSE</td>
                 <td style="text-align:center" width="20%">--</td>
@@ -156,7 +156,7 @@
               </tr>
             <% end %>
             <% if @shipment.total_box_count.to_i > 0 %>
-              <% subtotal += @shipment.box_label_charges %>
+              <% prep_total += @shipment.box_label_charges %>
               <tr>
                 <td width="50%">BOX LABEL CHARGES</td>
                 <td style="text-align:center" width="20%">--</td>
@@ -170,7 +170,7 @@
               </tr>
             <% end %>
             <% if @shipment.total_pallete_count > 0 %>
-              <% subtotal += @shipment.pallete_label_charges %>
+              <% prep_total += @shipment.pallete_label_charges %>
               <tr>
                 <td width="50%">PALLETE LABEL CHARGES</td>
                 <td style="text-align:center" width="20%">--</td>
@@ -182,7 +182,7 @@
                 <td style="text-align:center" width="16%">$0.18</td>
                 <td style="text-align:right" width="12%"><%= number_to_currency(@shipment.pallete_label_charges) %></td>
               </tr>
-              <% subtotal += @shipment.pallete_charges %>
+              <% prep_total += @shipment.pallete_charges %>
               <tr>
                 <td width="50%">PALLETE CHARGES</td>
                 <td style="text-align:center" width="20%">--</td>
@@ -198,7 +198,7 @@
             <% end %>
             <% if (@shipment.mix_label_count.to_i > 0) %>
               <tr>
-                <% subtotal += @shipment.mix_labels_total %>
+                <% prep_total += @shipment.mix_labels_total %>
                 <td width="50%">MIX 2D LABEL PRINTING</td>
                 <td style="text-align:center" width="20%">--</td>
                 <td style="text-align:center" width="20%">--</td>
@@ -211,7 +211,7 @@
               </tr>
             <% end %>
             <tr>
-              <% subtotal += @shipment.sold_as_set_charges %>
+              <% prep_total += @shipment.sold_as_set_charges %>
               <td width="50%">SOLD AS SET CHARGES</td>
               <td style="text-align:center" width="20%">--</td>
               <td style="text-align:center" width="20%">--</td>
