@@ -33,6 +33,7 @@
 # Indexes
 #
 #  index_financials_data_on_asin                            (asin)
+#  index_financials_data_on_asin_and_sku_and_purchase_date  (asin,sku,purchase_date) UNIQUE
 #  index_financials_data_on_sku                             (sku)
 #  index_financials_data_on_total_amazon_fee                (total_amazon_fee)
 #  index_financials_data_on_total_amount                    (total_amount)
