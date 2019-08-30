@@ -33,7 +33,7 @@
     </div>
     <div style="position:absolute;right:100px;top:80px;">
         <h4>INVOICE</h4>
-        <div class="border_td" style="width:100px;text-align:left;margin-top:10px;"><%= Date.today.strftime("%B %d, %Y") %> </div>
+        <div class="border_td" style="width:100px;text-align:left;margin-top:10px;"><%= @ship_cus_invoice.created_at.strftime("%B %d, %Y") %> </div>
         <div class="border_td" style="width:100px;text-align:left;margin-top:10px;"><%= @shipment.invoice_name %></div>
     </div>
 </div>
