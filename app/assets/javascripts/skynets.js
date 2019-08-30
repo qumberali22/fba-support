@@ -534,17 +534,20 @@ $(document).ready(function(){
 
   // Delete row in Uploading section
   $('#datatable_skynethistory').on('click', '.delete-skynet', function (e) {
-  e.preventDefault();
-  id = this.parentElement.parentElement.id
+    e.preventDefault();
+    id = this.parentElement.parentElement.id
+    var confirmation = confirm("Are you sure you want to delete this File?")
+    if (!confirmation) { return }
     $.ajax({
       url: '/api/deleteskynet',
       method: 'GET',
       data: { id: id  },
       success: function( data, status, xhr ) {
         $('#datatable_skynethistory').DataTable().row(id).remove().draw();
+        alert("File deleted successfully!")
       }
     });
-  } );
+  });
 
   // Drag and drop file
   var holder = document.getElementById('holder');

@@ -15,7 +15,7 @@
     <%= f.fields_for :ship_cus_invoice do |j| %>
     <div class="form-group has-feedback">
       <%= j.label :invoice_name %>
-      <%= j.text_field :invoice_name, class: "form-control required", :style => 'max-width:250px;', required: true %>
+      <%= j.text_field :invoice_name, value: (set_invoice_title j), class: "form-control required", :style => 'max-width:250px;', required: true %>
     </div>
   <% end %>
   <div class="actions">

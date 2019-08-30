@@ -32,5 +32,10 @@ class ShipCusInvoice < ApplicationRecord
     end
   end
 
-  
+  def generate_invoice_name
+    name = inbound_shipment.user.first_name.upcase
+    "#{Date.today.strftime('%m%d%Y')}_#{name}"
+  end
+
+
 end

@@ -176,19 +176,22 @@ class Vendoritem < ApplicationRecord
     unless seller_sku.nil?
       unless seller_sku.prepinstruction.nil?
         if seller_sku.prepinstruction.downcase.include? "Labeling".downcase
-          fee += 0.18
+          fee += 0.22
         end
         if seller_sku.prepinstruction.downcase.include? "Bubble".downcase
-          fee += 0.18
+          fee += 0.80
         end
         if seller_sku.prepinstruction.downcase.include? "Polybag".downcase
-          fee += 0.18
+          fee += 0.46
         end
         if seller_sku.prepinstruction.downcase.include? "Box".downcase
           fee += 1.5
         end
+        if seller_sku.prepinstruction.downcase.include? "Taping".downcase
+          fee += 0.22
+        end
         if packcount > 1
-          fee += 0.48
+          fee += 0.46
         end
       end
     end

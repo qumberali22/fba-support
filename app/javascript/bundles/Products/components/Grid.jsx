@@ -58,14 +58,14 @@ const columnsForPO = [
     width: 90
   },
   {
-    title: 'Pack Cost',
+    title: 'Bundle Cost',
     dataIndex: 'packcost',
     width: 100
   },
   {
-    title: 'Pack Count',
+    title: 'Bundle Quantity',
     dataIndex: 'packcount',
-    width: 100
+    width: 130
   },
   {
     title: 'Buy box profiit',
