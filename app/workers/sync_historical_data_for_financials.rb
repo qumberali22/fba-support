@@ -10,7 +10,8 @@ class SyncHistoricalDataForFinancials
         log = ReportLog.create(report_type: "FinancialEvent",
                                last_ran_at: DateTime.now,
                                start_time: start_time,
-                               end_time: end_time)
+                               end_time: end_time,
+                               user_id: user.id)
         SaveFinancialDataService.new(user)
                                 .save_financial_report_data(report_type,
                                                             start_time,
