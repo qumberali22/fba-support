@@ -10,8 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20190811085547) do
-
+ActiveRecord::Schema.define(version: 20190830104016) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string  "seller_id"
@@ -112,12 +111,66 @@ ActiveRecord::Schema.define(version: 20190811085547) do
     t.datetime "posted_date"
     t.integer  "seller_sku_id"
     t.string   "transaction_type"
-    t.string   "quantity"
+    t.integer  "quantity"
     t.float    "amount",           limit: 24
     t.string   "currency_code"
-    t.datetime "created_at",                  null: false
-    t.datetime "updated_at",                  null: false
+    t.datetime "created_at",                                      null: false
+    t.datetime "updated_at",                                      null: false
+    t.string   "reconcile_status",            default: "pending"
     t.index ["seller_sku_id"], name: "index_financial_events_on_seller_sku_id", using: :btree
+  end
+
+  create_table "financials_data", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+    t.string   "asin"
+    t.string   "sku"
+    t.float    "total_amazon_fee",               limit: 24, default: 0.0
+    t.float    "total_fee",                      limit: 24, default: 0.0
+    t.float    "total_gross_profit",             limit: 24, default: 0.0
+    t.float    "total_net_profit",               limit: 24, default: 0.0
+    t.float    "total_orders",                   limit: 24, default: 0.0
+    t.float    "total_other_finances",           limit: 24, default: 0.0
+    t.float    "total_principal_fee",            limit: 24, default: 0.0
+    t.float    "total_comission_fee",            limit: 24, default: 0.0
+    t.float    "total_tax_fee",                  limit: 24, default: 0.0
+    t.float    "total_shipping_charge_fee",      limit: 24, default: 0.0
+    t.float    "total_shipping_charge_back_fee", limit: 24, default: 0.0
+    t.float    "total_variable_closing_fee",     limit: 24, default: 0.0
+    t.float    "total_refund_commission",        limit: 24, default: 0.0
+    t.float    "total_shipping_tax",             limit: 24, default: 0.0
+    t.float    "total_amount",                   limit: 24, default: 0.0
+    t.float    "total_gift_wrap",                limit: 24, default: 0.0
+    t.float    "total_gift_wrap_tax",            limit: 24, default: 0.0
+    t.float    "total_gift_wrap_charge_back",    limit: 24, default: 0.0
+    t.datetime "purchase_date"
+    t.datetime "created_at",                                              null: false
+    t.datetime "updated_at",                                              null: false
+    t.float    "total_sale_price_profit",        limit: 24, default: 0.0
+    t.float    "total_buy_box_profit",           limit: 24, default: 0.0
+    t.float    "total_income",                   limit: 24, default: 0.0
+    t.index ["asin", "sku", "purchase_date"], name: "index_financials_data_on_asin_and_sku_and_purchase_date", unique: true, using: :btree
+    t.index ["asin"], name: "index_financials_data_on_asin", using: :btree
+    t.index ["sku"], name: "index_financials_data_on_sku", using: :btree
+    t.index ["total_amazon_fee"], name: "index_financials_data_on_total_amazon_fee", using: :btree
+    t.index ["total_amount"], name: "index_financials_data_on_total_amount", using: :btree
+    t.index ["total_buy_box_profit"], name: "index_financials_data_on_total_buy_box_profit", using: :btree
+    t.index ["total_comission_fee"], name: "index_financials_data_on_total_comission_fee", using: :btree
+    t.index ["total_fee"], name: "index_financials_data_on_total_fee", using: :btree
+    t.index ["total_gift_wrap"], name: "index_financials_data_on_total_gift_wrap", using: :btree
+    t.index ["total_gift_wrap_charge_back"], name: "index_financials_data_on_total_gift_wrap_charge_back", using: :btree
+    t.index ["total_gift_wrap_tax"], name: "index_financials_data_on_total_gift_wrap_tax", using: :btree
+    t.index ["total_gross_profit"], name: "index_financials_data_on_total_gross_profit", using: :btree
+    t.index ["total_income"], name: "index_financials_data_on_total_income", using: :btree
+    t.index ["total_net_profit"], name: "index_financials_data_on_total_net_profit", using: :btree
+    t.index ["total_orders"], name: "index_financials_data_on_total_orders", using: :btree
+    t.index ["total_other_finances"], name: "index_financials_data_on_total_other_finances", using: :btree
+    t.index ["total_principal_fee"], name: "index_financials_data_on_total_principal_fee", using: :btree
+    t.index ["total_refund_commission"], name: "index_financials_data_on_total_refund_commission", using: :btree
+    t.index ["total_sale_price_profit"], name: "index_financials_data_on_total_sale_price_profit", using: :btree
+    t.index ["total_shipping_charge_back_fee"], name: "index_financials_data_on_total_shipping_charge_back_fee", using: :btree
+    t.index ["total_shipping_charge_fee"], name: "index_financials_data_on_total_shipping_charge_fee", using: :btree
+    t.index ["total_shipping_tax"], name: "index_financials_data_on_total_shipping_tax", using: :btree
+    t.index ["total_tax_fee"], name: "index_financials_data_on_total_tax_fee", using: :btree
+    t.index ["total_variable_closing_fee"], name: "index_financials_data_on_total_variable_closing_fee", using: :btree
   end
 
   create_table "inbound_shipment_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
@@ -157,6 +210,7 @@ ActiveRecord::Schema.define(version: 20190811085547) do
     t.string   "invoice_name",                                                          default: ""
     t.boolean  "invoice_status",                                                        default: false
     t.float    "mix_label_charges",                 limit: 24,                          default: 0.0
+    t.boolean  "invoice_sent",                                                          default: false
     t.integer  "mix_label_count",                                                       default: 0
     t.integer  "new_box_count",                                                         default: 0
     t.integer  "sold_as_set_count",                                                     default: 0
@@ -228,12 +282,10 @@ ActiveRecord::Schema.define(version: 20190811085547) do
   end
 
   create_table "invoice_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
-    t.integer  "invoice_id"
-    t.integer  "pending_po_id"
-    t.integer  "quantity",                               default: 0,     null: false
-    t.decimal  "cost",          precision: 11, scale: 2, default: "0.0"
-    t.datetime "created_at",                                             null: false
-    t.datetime "updated_at",                                             null: false
+    t.integer "invoice_id"
+    t.integer "pending_po_id"
+    t.integer "invoice_received_qty",                          default: 0
+    t.decimal "paid_amount",          precision: 15, scale: 2, default: "0.0"
     t.index ["invoice_id"], name: "index_invoice_items_on_invoice_id", using: :btree
     t.index ["pending_po_id"], name: "index_invoice_items_on_pending_po_id", using: :btree
   end
@@ -299,9 +351,10 @@ ActiveRecord::Schema.define(version: 20190811085547) do
     t.string   "ship_postal_code"
     t.string   "ship_state"
     t.string   "ship_country"
-    t.datetime "created_at",          null: false
-    t.datetime "updated_at",          null: false
+    t.datetime "created_at",                              null: false
+    t.datetime "updated_at",                              null: false
     t.integer  "user_id"
+    t.string   "reconcile_status",    default: "pending"
     t.index ["user_id", "amazon_order_id"], name: "index_mws_orders_on_user_id_and_amazon_order_id", unique: true, using: :btree
     t.index ["user_id"], name: "index_mws_orders_on_user_id", using: :btree
   end
@@ -433,6 +486,7 @@ ActiveRecord::Schema.define(version: 20190811085547) do
     t.datetime "updated_at",                 null: false
     t.integer  "received_qty",   default: 0
     t.integer  "po_status_id",   default: 0
+    t.index ["po_status_id"], name: "index_pos_on_po_status_id", using: :btree
     t.index ["vendoritem_id"], name: "index_pos_on_vendoritem_id", using: :btree
   end
 
@@ -470,6 +524,26 @@ ActiveRecord::Schema.define(version: 20190811085547) do
   create_table "raked_categories", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string "name"
     t.index ["name"], name: "index_raked_categories_on_name", unique: true, using: :btree
+  end
+
+  create_table "report_logs", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+    t.string   "report_type"
+    t.datetime "last_ran_at"
+    t.json     "report_params"
+    t.datetime "created_at",      null: false
+    t.datetime "updated_at",      null: false
+    t.string   "reportable_type"
+    t.integer  "reportable_id"
+    t.string   "status"
+    t.string   "message"
+    t.string   "history_type"
+    t.integer  "user_id"
+    t.time     "duration"
+    t.integer  "fetched_records"
+    t.integer  "total_records"
+    t.datetime "start_time"
+    t.datetime "end_time"
+    t.index ["reportable_type", "reportable_id"], name: "index_report_logs_on_reportable_type_and_reportable_id", using: :btree
   end
 
   create_table "roles", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
@@ -624,7 +698,7 @@ ActiveRecord::Schema.define(version: 20190811085547) do
     t.index ["vendor_id"], name: "index_skynets_on_vendor_id", using: :btree
   end
 
-  create_table "subscriptions", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+  create_table "subscriptions", id: :integer, force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string  "subscriptionid"
     t.integer "amount"
     t.string  "interval"
@@ -833,9 +907,8 @@ ActiveRecord::Schema.define(version: 20190811085547) do
     t.index ["asin", "upc"], name: "index_vendoritems_on_asin_and_upc", using: :btree
     t.index ["seller_sku_id"], name: "index_vendoritems_on_seller_sku_id", using: :btree
     t.index ["vendor_id"], name: "index_vendoritems_on_vendor_id", using: :btree
-    t.index ["vendorasin_id", "vendor_id"], name: "index_vendoritems_on_vendorasin_id_and_vendor_id", unique: true, using: :btree
     t.index ["vendorasin_id"], name: "index_vendoritems_on_vendorasin_id", using: :btree
-    t.index ["vendorsku"], name: "index_vendoritems_on_vendorsku", using: :btree
+    t.index ["vendorsku", "vendor_id"], name: "index_vendoritems_on_vendorsku_and_vendor_id", unique: true, using: :btree
   end
 
   create_table "vendors", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|

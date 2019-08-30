@@ -9,15 +9,11 @@ class SaveFinancialDataService
       aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'])
   end
 
-  def save_financial_report_data(financial_type, start_time = Time.now - 10.days, end_time = Time.now - 20.minutes, options = {})
-    # start_time = ("2019-05-01".to_time )
-    # end_time = ("2019-05-20".to_time)
-
+  def save_financial_report_data(financial_type, start_time, end_time, options = {})
     options = {}
     options[:posted_after] = start_time
     options[:posted_before] = end_time
     @temp_time = Time.now
-    # initialize_import_history(financial_type, account, options)
     data = fetch_and_parse(financial_type, options)
     begin
       case financial_type
@@ -58,7 +54,7 @@ class SaveFinancialDataService
       puts e.message
       retries += 1
 
-      if retries <= 3
+      if retries <= 1
         sleep(10*retries)
         retry
       else
@@ -71,13 +67,13 @@ class SaveFinancialDataService
     unless File.directory?(reports_path)
       FileUtils.mkdir_p(reports_path)
     end
-      if financial_type == 'list_financial_event_groups'
-        file_name = [financial_event_group_started_after.to_s, financial_type, options[:financial_event_group_started_before].to_s].join('_')
-      elsif financial_type == 'list_financial_events'
-        file_name = [options[:posted_after].to_s, financial_type, options[:posted_before].to_s].join('_')
-      else
-        raise 'Financial type is invalid or not supported'
-      end
+    if financial_type == 'list_financial_event_groups'
+      file_name = [financial_event_group_started_after.to_s, financial_type, options[:financial_event_group_started_before].to_s].join('_')
+    elsif financial_type == 'list_financial_events'
+      file_name = [options[:posted_after].to_s, financial_type, options[:posted_before].to_s].join('_')
+    else
+      raise 'Financial type is invalid or not supported'
+    end
     File.open(reports_path + "/#{file_name}.txt", 'w') { |file| file.write(response_data.body.to_s) }
     financial_data
   end
@@ -136,27 +132,16 @@ class SaveFinancialDataService
 
   def save_financial_event(financial_event)
     financial_event = financial_event.transform_keys { |key| key.to_s.underscore }
-    financial_event["seller_order_id"]
-    financial_event["marketplace_name"]
     seller_sku = SellerSku.find_by(sku: financial_event['seller_sku'])
-    if seller_sku
-      record = seller_sku.financial_events.where(posted_date: @datetime.to_time,
-                                                 amount_type: financial_event["amount_type"],
-                                                 amazon_order_id: financial_event['amazon_order_id'],
-                                                 transaction_type: financial_event['transaction_type']).first_or_create
-      record.update(financial_event.except("seller_sku"))
-      puts "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=- Here comes a hash to be saved -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-==-=-=-=-=-"
-      puts ({"posted_date" => @datetime.to_time})
-      puts ({"amount_type" => financial_event["amount_type"]})
-      puts ({"seller_sku" => financial_event['seller_sku']})
-      puts ({"amazon_order_id" => financial_event['amazon_order_id']})
-      puts ({"transaction_type" => financial_event['transaction_type']})
-      puts "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=- Here that hash is terminated -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-==-=-=-=-=-="
-    else
-      puts "*********************************RECORD NOT FOUND************************************"
-    end
+    return unless seller_sku
+    record = seller_sku.financial_events.where(posted_date: @datetime.to_time,
+                                               amount_type: financial_event["amount_type"],
+                                               amazon_order_id: financial_event['amazon_order_id'],
+                                               transaction_type: financial_event['transaction_type']).first_or_create
+    mws_order = MwsOrder.find_by(amazon_order_id: financial_event['amazon_order_id'])
 
-
+    mws_order.update(reconcile_status: "pending") if mws_order
+    record.update(financial_event.except("seller_sku"))
   end
 
   def store_r_e_payment_event_list(r_e_payment_event_list, finances_list)
