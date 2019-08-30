@@ -9,7 +9,10 @@ class GenerateCombinedDataService
                :total_gift_wrap, :total_gift_wrap_tax,
                :total_gift_wrap_charge_back]
     @values = []
-    @orders = MwsOrder.where(reconcile_status: ["pending", "in_progress"]).joins(:mws_order_items).order(purchase_date: :asc).where(purchase_date: (Date.today - 30.days)..(Date.today))
+    @orders = MwsOrder.where(reconcile_status: ["pending", "in_progress"])
+                      .joins(:mws_order_items)
+                      .order(purchase_date: :asc)
+                      .where(purchase_date: (Date.today - 1.year)..(Date.today))
   end
 
   def generate_data

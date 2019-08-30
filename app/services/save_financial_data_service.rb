@@ -132,8 +132,6 @@ class SaveFinancialDataService
 
   def save_financial_event(financial_event)
     financial_event = financial_event.transform_keys { |key| key.to_s.underscore }
-    financial_event["seller_order_id"]
-    financial_event["marketplace_name"]
     seller_sku = SellerSku.find_by(sku: financial_event['seller_sku'])
     return unless seller_sku
     record = seller_sku.financial_events.where(posted_date: @datetime.to_time,
