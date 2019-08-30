@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20190829153314) do
+ActiveRecord::Schema.define(version: 20190830104016) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string  "seller_id"
@@ -530,8 +530,20 @@ ActiveRecord::Schema.define(version: 20190829153314) do
     t.string   "report_type"
     t.datetime "last_ran_at"
     t.json     "report_params"
-    t.datetime "created_at",    null: false
-    t.datetime "updated_at",    null: false
+    t.datetime "created_at",      null: false
+    t.datetime "updated_at",      null: false
+    t.string   "reportable_type"
+    t.integer  "reportable_id"
+    t.string   "status"
+    t.string   "message"
+    t.string   "history_type"
+    t.integer  "user_id"
+    t.time     "duration"
+    t.integer  "fetched_records"
+    t.integer  "total_records"
+    t.datetime "start_time"
+    t.datetime "end_time"
+    t.index ["reportable_type", "reportable_id"], name: "index_report_logs_on_reportable_type_and_reportable_id", using: :btree
   end
 
   create_table "roles", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
