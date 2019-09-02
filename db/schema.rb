@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20190830104016) do
+ActiveRecord::Schema.define(version: 20190902112130) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string  "seller_id"
@@ -123,54 +123,32 @@ ActiveRecord::Schema.define(version: 20190830104016) do
   create_table "financials_data", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string   "asin"
     t.string   "sku"
-    t.float    "total_amazon_fee",               limit: 24, default: 0.0
-    t.float    "total_fee",                      limit: 24, default: 0.0
-    t.float    "total_gross_profit",             limit: 24, default: 0.0
-    t.float    "total_net_profit",               limit: 24, default: 0.0
-    t.float    "total_orders",                   limit: 24, default: 0.0
-    t.float    "total_other_finances",           limit: 24, default: 0.0
-    t.float    "total_principal_fee",            limit: 24, default: 0.0
-    t.float    "total_comission_fee",            limit: 24, default: 0.0
-    t.float    "total_tax_fee",                  limit: 24, default: 0.0
-    t.float    "total_shipping_charge_fee",      limit: 24, default: 0.0
-    t.float    "total_shipping_charge_back_fee", limit: 24, default: 0.0
-    t.float    "total_variable_closing_fee",     limit: 24, default: 0.0
-    t.float    "total_refund_commission",        limit: 24, default: 0.0
-    t.float    "total_shipping_tax",             limit: 24, default: 0.0
-    t.float    "total_amount",                   limit: 24, default: 0.0
-    t.float    "total_gift_wrap",                limit: 24, default: 0.0
-    t.float    "total_gift_wrap_tax",            limit: 24, default: 0.0
-    t.float    "total_gift_wrap_charge_back",    limit: 24, default: 0.0
+    t.float    "total_amazon_fee",        limit: 24, default: 0.0
+    t.float    "total_fee",               limit: 24, default: 0.0
+    t.float    "total_gross_profit",      limit: 24, default: 0.0
+    t.float    "total_net_profit",        limit: 24, default: 0.0
+    t.float    "total_orders",            limit: 24, default: 0.0
+    t.float    "total_other_finances",    limit: 24, default: 0.0
     t.datetime "purchase_date"
-    t.datetime "created_at",                                              null: false
-    t.datetime "updated_at",                                              null: false
-    t.float    "total_sale_price_profit",        limit: 24, default: 0.0
-    t.float    "total_buy_box_profit",           limit: 24, default: 0.0
-    t.float    "total_income",                   limit: 24, default: 0.0
+    t.datetime "created_at",                                       null: false
+    t.datetime "updated_at",                                       null: false
+    t.float    "total_sale_price_profit", limit: 24, default: 0.0
+    t.float    "total_buy_box_profit",    limit: 24, default: 0.0
+    t.float    "total_income",            limit: 24, default: 0.0
+    t.float    "total_taxes",             limit: 24
+    t.float    "total_promotions",        limit: 24
     t.index ["asin", "sku", "purchase_date"], name: "index_financials_data_on_asin_and_sku_and_purchase_date", unique: true, using: :btree
     t.index ["asin"], name: "index_financials_data_on_asin", using: :btree
     t.index ["sku"], name: "index_financials_data_on_sku", using: :btree
     t.index ["total_amazon_fee"], name: "index_financials_data_on_total_amazon_fee", using: :btree
-    t.index ["total_amount"], name: "index_financials_data_on_total_amount", using: :btree
     t.index ["total_buy_box_profit"], name: "index_financials_data_on_total_buy_box_profit", using: :btree
-    t.index ["total_comission_fee"], name: "index_financials_data_on_total_comission_fee", using: :btree
     t.index ["total_fee"], name: "index_financials_data_on_total_fee", using: :btree
-    t.index ["total_gift_wrap"], name: "index_financials_data_on_total_gift_wrap", using: :btree
-    t.index ["total_gift_wrap_charge_back"], name: "index_financials_data_on_total_gift_wrap_charge_back", using: :btree
-    t.index ["total_gift_wrap_tax"], name: "index_financials_data_on_total_gift_wrap_tax", using: :btree
     t.index ["total_gross_profit"], name: "index_financials_data_on_total_gross_profit", using: :btree
     t.index ["total_income"], name: "index_financials_data_on_total_income", using: :btree
     t.index ["total_net_profit"], name: "index_financials_data_on_total_net_profit", using: :btree
     t.index ["total_orders"], name: "index_financials_data_on_total_orders", using: :btree
     t.index ["total_other_finances"], name: "index_financials_data_on_total_other_finances", using: :btree
-    t.index ["total_principal_fee"], name: "index_financials_data_on_total_principal_fee", using: :btree
-    t.index ["total_refund_commission"], name: "index_financials_data_on_total_refund_commission", using: :btree
     t.index ["total_sale_price_profit"], name: "index_financials_data_on_total_sale_price_profit", using: :btree
-    t.index ["total_shipping_charge_back_fee"], name: "index_financials_data_on_total_shipping_charge_back_fee", using: :btree
-    t.index ["total_shipping_charge_fee"], name: "index_financials_data_on_total_shipping_charge_fee", using: :btree
-    t.index ["total_shipping_tax"], name: "index_financials_data_on_total_shipping_tax", using: :btree
-    t.index ["total_tax_fee"], name: "index_financials_data_on_total_tax_fee", using: :btree
-    t.index ["total_variable_closing_fee"], name: "index_financials_data_on_total_variable_closing_fee", using: :btree
   end
 
   create_table "inbound_shipment_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|

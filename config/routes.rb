@@ -192,6 +192,11 @@ Rails.application.routes.draw do
           get :get_records
         end
       end
+      resources :reports do
+        collection do
+          get :sales
+        end
+      end
     end
   end
 
