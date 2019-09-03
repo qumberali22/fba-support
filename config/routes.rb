@@ -195,6 +195,7 @@ Rails.application.routes.draw do
       resources :reports do
         collection do
           get :sales
+          get :products
         end
       end
     end
