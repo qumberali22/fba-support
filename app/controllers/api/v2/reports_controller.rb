@@ -1,12 +1,10 @@
 class Api::V2::ReportsController < ApplicationController
-  def index
-    render json: {status: 200, data: {data: {data: {data: {data: {data: "data"}}}}}}
-  end
 
   def sales
     params = {
-      startDate: "01/06/2019",
-      endDate: "30/06/2019"
+      startDate: "01/07/2019",
+      endDate: "30/07/2019",
+      filterType: "Daily"
     }
     begin
       start_date = Date.strptime(params[:startDate], '%d/%m/%Y')
@@ -36,7 +34,7 @@ class Api::V2::ReportsController < ApplicationController
             total_net_profit: @inventories.total_net_profit_between(financial_data, start_date, end_date)
           },
           graph_data: graph_data
-        },
+        }
       }
     rescue => e
       render json: {status: 404, error: "Unexpected Error, Please try again! #{e}"}
@@ -52,7 +50,9 @@ class Api::V2::ReportsController < ApplicationController
     end_date = Date.strptime(params[:end_date], '%d/%m/%Y')
     @inventories = current_user.seller_skus.valid.sold_between(start_date, end_date)
     render json: {
-      products: @inventories.page(params[:page] || 1).per(params[:per] || 10)
+      products: @inventories.page(params[:page] || 1)
+                            .per(params[:per] || 10)
+                            .as_json(start_date: start_date, end_date: end_date)
     }
   end
 end
