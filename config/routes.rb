@@ -388,6 +388,7 @@ Rails.application.routes.draw do
     end
 
     resources :products
+    resources :sales
     resources :fba_removal_shipments
   end
 
