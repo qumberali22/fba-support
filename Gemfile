@@ -133,4 +133,4 @@ gem "webpacker", "~> 4" # Newer versions might be supported
 
 gem 'mini_racer', platforms: :ruby
 
-gem 'amazon-ecs'
+gem 'parallel'

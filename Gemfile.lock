@@ -52,8 +52,6 @@ GEM
       public_suffix (>= 2.0.2, < 4.0)
     airbrussh (1.3.2)
       sshkit (>= 1.6.1, != 1.7.0)
-    amazon-ecs (2.6.0)
-      nokogiri (~> 1.10)
     annotate (2.7.5)
       activerecord (>= 3.2, < 7.0)
       rake (>= 10.4, < 13.0)
@@ -946,6 +944,7 @@ GEM
       mini_portile2 (~> 2.4.0)
     numerizer (0.1.1)
     orm_adapter (0.5.0)
+    parallel (1.17.0)
     pdfkit (0.8.4.1)
     peddler (2.1.1)
       excon (>= 0.50.0)
@@ -1100,7 +1099,6 @@ PLATFORMS
 
 DEPENDENCIES
   activerecord-import
-  amazon-ecs
   annotate
   aws-sdk
   barby (~> 0.6.2)
@@ -1133,6 +1131,7 @@ DEPENDENCIES
   nested_form
   no_proxy_fix
   nokogiri
+  parallel
   pdfkit
   peddler
   pg_search
