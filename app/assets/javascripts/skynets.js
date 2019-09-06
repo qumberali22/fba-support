@@ -135,12 +135,13 @@ function showfilter(column) {
       aoColumns: [
         { mData: 'inputfilename',
           "fnCreatedCell": function (nTd, sData, oData, iRow, iCol) {
-            $(nTd).html("<a href='https://fba-skynets-csvs.s3.amazonaws.com/uploads/"+oData.inputfileurl+"' target=\"_blank\">"+oData.inputfilename+"</a>");
+            console.log(oData)
+            $(nTd).html("<a href='/file_uploads/"+oData.id+"' target=\"_blank\">"+oData.file_name+"</a>");
           }
         },
         { mData: 'name' },
         { mData: 'statusmessage' },
-        { mData: 'outputfileurl' },
+        { mData: 'output_file_url' },
         { mData: 'created_at' },
         {
           mdata: null,

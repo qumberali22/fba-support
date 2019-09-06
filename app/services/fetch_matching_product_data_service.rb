@@ -15,12 +15,14 @@ class FetchMatchingProductDataService
         quota_remaining = response.headers["x-mws-quota-remaining"].to_i
         total_quota = response.headers["x-mws-quota-max"].to_i
         percentage_remaining = (quota_remaining.to_f / total_quota.to_f * 100).to_i
+        puts "-=-=-=-=-=-=-=- #{percentage_remaining} -=-=-=-=-=-=-=-=-=-=-=-=-"
         update_user_and_client if percentage_remaining <= 25
         response_arr << response.parse
       rescue => e
         puts "-=-=-=-=-=-=-=-=-=-=-=-=-=-", e, "-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-"
+        retries += 1
         update_user_and_client
-        retry
+        retry if retries <=3
       end
     end
     return response_arr.flatten

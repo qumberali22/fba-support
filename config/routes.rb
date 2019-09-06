@@ -2,6 +2,7 @@ Rails.application.routes.draw do
 
   get 'hello_world', to: 'hello_world#index'
   resources :user_table_sessions
+  resources :file_uploads
   resources :warehouse_vendors do
     collection do
       post  :load_warehouse_vendor

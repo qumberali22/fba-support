@@ -10,13 +10,23 @@ class FetchCompetitivePricingDataService
     response_arr = []
     retries = 0
     @list.each_slice(5).each do |list_item|
+      retries = 0
       begin
-        response_arr << @client.get_competitive_pricing_for_asin(ENV['MARKETPLACE_ID'], list_item).parse
+        response = @client.get_competitive_pricing_for_asin(ENV['MARKETPLACE_ID'], list_item)
+        quota_remaining = response.headers["x-mws-quota-remaining"].to_i
+        total_quota = response.headers["x-mws-quota-max"].to_i
+        percentage_remaining = (quota_remaining.to_f / total_quota.to_f * 100).to_i
+        puts "-=-=-=-=-=-=-=- #{percentage_remaining} -=-=-=-=-=-=-=-=-=-=-=-=-"
+        update_user_and_client if percentage_remaining <= 25
+        response_arr << response.parse
       rescue => e
-        puts e
+        puts "-=-=-=-=-=-=-=-=-=-=-=-=-=-", e, "-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-"
+        retries += 1
+        update_user_and_client
+        retry if retries <=3
       end
     end
-    return { type: "FetchCompetitivePricingDataService with #{@user.email}", data: response_arr.flatten}
+    return response_arr.flatten
   end
 
   private
@@ -30,6 +40,13 @@ class FetchCompetitivePricingDataService
       marketplace: ENV['MARKETPLACE_ID'],
       aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
       auth_token: mws_access_token)
+  end
+
+  def update_user_and_client
+    puts "I came here to update client and user"
+    @user = FetchDataFromAmazonService.set_user_for_client
+    @client = set_client @user
+    p "Going with #{@user.email}"
   end
 
 end

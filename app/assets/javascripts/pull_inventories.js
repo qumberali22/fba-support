@@ -3,7 +3,7 @@ var table;
 (function(window, document, $, undefined){
 
   $(function(){
-    
+
 
 
     $('#datatable_skynethistory').dataTable({
@@ -50,4 +50,3 @@ var table;
 
   });
 })(window, document, window.jQuery);
-

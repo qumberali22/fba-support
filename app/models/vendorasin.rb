@@ -78,9 +78,12 @@
 #
 #  index_vendorasins_on_asin                (asin) UNIQUE
 #  index_vendorasins_on_brand_id            (brand_id)
+#  index_vendorasins_on_ean                 (ean)
+#  index_vendorasins_on_mpn                 (mpn)
 #  index_vendorasins_on_product_groups_id   (product_groups_id)
 #  index_vendorasins_on_product_type_id     (product_type_id)
 #  index_vendorasins_on_ranked_category_id  (ranked_category_id)
+#  index_vendorasins_on_upc                 (upc)
 #
 
 class Vendorasin < ApplicationRecord
@@ -91,6 +94,8 @@ class Vendorasin < ApplicationRecord
   has_many :vendoritems
   has_many :vendors, through: :vendoritems
   # has_many :pos, through: :vendoritems
+
+  has_many :entries
 
   has_many  :seller_skus
   has_many    :asin_sellers, foreign_key: :asin, primary_key: :asin
