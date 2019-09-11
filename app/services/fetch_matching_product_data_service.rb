@@ -21,6 +21,7 @@ class FetchMatchingProductDataService
       rescue => e
         puts "-=-=-=-=-=-=-=-=-=-=-=-=-=-", e, "-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-"
         retries += 1
+        @user.update(matching_product_access: false) if e.message.include?("denied")
         update_user_and_client
         retry if retries <=3
       end
@@ -43,7 +44,7 @@ class FetchMatchingProductDataService
 
   def update_user_and_client
     puts "I came here to update client and user"
-    @user = FetchDataFromAmazonService.set_user_for_client
+    @user = FetchDataFromAmazonService.set_user_for_client("matching_product_access")
     @client = set_client @user
     p "Going with #{@user.email}"
   end

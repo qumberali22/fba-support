@@ -42,6 +42,7 @@
 #  skynet_api_enabled               :boolean          default(FALSE)
 #  skynet_api_user_id               :string(255)
 #  financial_data_access            :boolean          default(TRUE)
+#  competitive_pricing_access       :boolean          default(TRUE)
 #  matching_product_access          :boolean          default(TRUE)
 #  lowest_offer_listing_access      :boolean          default(TRUE)
 #

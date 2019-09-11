@@ -23,6 +23,7 @@ class FetchLowestPriceListingService
       rescue => e
         puts "-=-=-=-=-=-=-=-=-=-=-=-=-=-", e, "-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-", list_item
         retries += 1
+        @user.update(lowest_offer_listing_access: false) if e.message.include?("denied")
         update_user_and_client
         if e.message.include?("invalid ASIN")
           errored_asins << list_item
@@ -49,7 +50,7 @@ class FetchLowestPriceListingService
 
   def update_user_and_client
     puts "I came here to update client and user"
-    @user = FetchDataFromAmazonService.set_user_for_client
+    @user = FetchDataFromAmazonService.set_user_for_client("lowest_offer_listing_access")
     @client = set_client @user
     p "Going with #{@user.email}"
   end

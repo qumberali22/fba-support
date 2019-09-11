@@ -26,8 +26,10 @@ class FetchDataFromAmazonService
   end
 
 
-  def self.set_user_for_client
-    User.where(mws_key_valid: true).order("RAND()").first
+  def self.set_user_for_client access_type = nil
+    users = User.where(mws_key_valid: true)
+    users = users.where("#{access_type}" => true) if access_type
+    users.order("RAND()").first
   end
 
 end

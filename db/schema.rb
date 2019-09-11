@@ -809,6 +809,7 @@ ActiveRecord::Schema.define(version: 20190906152631) do
     t.boolean  "skynet_api_enabled",               default: false
     t.string   "skynet_api_user_id"
     t.boolean  "financial_data_access",            default: true
+    t.boolean  "competitive_pricing_access",       default: true
     t.boolean  "matching_product_access",          default: true
     t.boolean  "lowest_offer_listing_access",      default: true
     t.index ["company_id"], name: "index_users_on_company_id", using: :btree
