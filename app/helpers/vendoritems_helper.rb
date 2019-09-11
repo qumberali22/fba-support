@@ -10,9 +10,9 @@ module VendoritemsHelper
         asin = Vendorasin.find_or_create_by(type => id_value)
         asin.update(fetched: 0)
       end
-      vendoritem = vendor.vendoritems.find_by(asin: asin.asin, vendorsku: vendor_sku)
+      vendoritem = vendor.vendoritems.find_by(vendorsku: vendor_sku)
       if vendoritem.nil?
-        vendoritem = vendor.vendoritems.create(asin: asin.asin, vendorsku: vendor_sku)
+        vendoritem = vendor.vendoritems.create(vendorsku: vendor_sku)
       end
       vendoritem.vendorasin_id = asin.id
       vendoritem.cost = cost unless cost.nil?
