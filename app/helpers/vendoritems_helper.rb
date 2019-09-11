@@ -10,18 +10,22 @@ module VendoritemsHelper
         asin = Vendorasin.find_or_create_by(type => id_value)
         asin.update(fetched: 0)
       end
-      vendoritem = vendor.vendoritems.find_by(vendorasin_id: asin.id)
-      if vendoritem.nil?
-        vendoritem = vendor.vendoritems.create(vendorasin_id: asin.id)
+      begin
+        vendoritem = vendor.vendoritems.find_by(vendorasin_id: asin.id)
+        if vendoritem.nil?
+          vendoritem = vendor.vendoritems.create(vendorasin_id: asin.id)
+        end
+        vendoritem.vendorsku = vendor_sku
+        vendoritem.cost = cost unless cost.nil?
+        vendoritem.packcount = packcount unless packcount.nil?
+        vendoritem.vendortitle = vendor_title unless vendor_title.nil?
+        vendoritem.min_price = min_price unless min_price.nil?
+        vendoritem.max_price = max_price unless max_price.nil?
+        vendoritem.save
+        vendoritem.id
+      rescue => e
+        nil
       end
-      vendoritem.vendorsku = vendor_sku
-      vendoritem.cost = cost unless cost.nil?
-      vendoritem.packcount = packcount unless packcount.nil?
-      vendoritem.vendortitle = vendor_title unless vendor_title.nil?
-      vendoritem.min_price = min_price unless min_price.nil?
-      vendoritem.max_price = max_price unless max_price.nil?
-      vendoritem.save
-      vendoritem.id
     else
       nil
     end
