@@ -3,55 +3,27 @@ module VendoritemsHelper
   def get_vendoritem(id_value, id_type, cost, vendor_sku, vendor_title, vendor_id, packcount, seller_sku, min_price, max_price)
     vendor = Vendor.find(vendor_id)
     type = id_type.downcase
-    if id_value.blank? || vendor.nil?
-        return nil
-    end
+    return nil if id_value.blank? || vendor.nil?
     if type == 'asin' || type == 'upc'
-      vendoritem = vendor.vendoritems.where(type => id_value).first
-      unless vendoritem.nil?
-        if vendoritem.vendorasin.nil?
-          asin = Vendorasin.where(type => id_value).first
-          if asin.nil?
-            asin = Vendorasin.find_or_create_by(type => id_value)
-            asin.fetched = 0
-            asin.save
-          end
-          vendoritem.vendorasin_id = asin.id
-        end
-      else
-        asin = Vendorasin.where(type => id_value).first
-        if asin.nil?
-          asin = Vendorasin.find_or_create_by(type => id_value)
-          asin.fetched = 0
-          asin.save
-        end
-        asin.reload
+      asin = Vendorasin.where(type => id_value).first
+      if asin.nil?
+        asin = Vendorasin.find_or_create_by(type => id_value)
+        asin.update(fetched: 0)
       end
-      begin
-        vendoritem = vendor.vendoritems.find_or_create_by(asin: asin.asin, vendorsku: vendor_sku)
-        vendoritem.vendorasin_id = asin.id
-        vendoritem.cost = cost unless cost.nil?
-        vendoritem.packcount = packcount unless packcount.nil?
-        vendoritem.vendortitle = vendor_title unless vendor_title.nil?
-        vendoritem.min_price = min_price unless min_price.nil?
-        vendoritem.max_price = max_price unless max_price.nil?
-        vendoritem.save
-        vendoritem.id
-      rescue => e
-        vendoritem = Vendoritem.find_by(vendorsku: vendor_sku)
-        if vendoritem
-          vendoritem.cost = cost unless cost.nil?
-          vendoritem.vendorsku = vendor_sku unless vendor_sku.nil?
-          vendoritem.packcount = packcount unless packcount.nil?
-          vendoritem.vendortitle = vendor_title unless vendor_title.nil?
-          vendoritem.min_price = min_price unless min_price.nil?
-          vendoritem.max_price = max_price unless max_price.nil?
-          vendoritem.save
-          vendoritem.id
-        end
+      vendoritem = vendor.vendoritems.find_by(asin: asin.asin, vendorsku: vendor_sku)
+      if vendoritem.nil?
+        vendoritem = vendor.vendoritems.create(asin: asin.asin, vendorsku: vendor_sku)
       end
+      vendoritem.vendorasin_id = asin.id
+      vendoritem.cost = cost unless cost.nil?
+      vendoritem.packcount = packcount unless packcount.nil?
+      vendoritem.vendortitle = vendor_title unless vendor_title.nil?
+      vendoritem.min_price = min_price unless min_price.nil?
+      vendoritem.max_price = max_price unless max_price.nil?
+      vendoritem.save
+      vendoritem.id
     else
-        nil
+      nil
     end
   end
 
