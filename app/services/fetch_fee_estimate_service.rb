@@ -11,17 +11,17 @@ class FetchFeeEstimateService
     retries = 0
     @list.each_slice(5).each do |list_item|
       fee_params = []
-      list_item.each_with_index do |asin, index|
+      list_item.each_with_index do |va, index|
         fee_param = {
           marketplace_id: ENV['MARKETPLACE_ID'],
-          id_type: 'ASIN',
-          id_value: asin,
+          id_type: @list_type,
+          id_value: va.asin,
           identifier: "request#{index}",
           price_to_estimate_fees: {
-            # listing_price: {
-            #   currency_code: 'USD',
-            #   amount: asin.buyboxprice.to_f
-            # },
+            listing_price: {
+              currency_code: 'USD',
+              amount: va.buyboxprice.to_f
+            },
             shipping: {
               currency_code: 'USD',
               amount: 0
