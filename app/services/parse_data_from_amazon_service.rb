@@ -11,5 +11,6 @@ class ParseDataFromAmazonService
       data_set << FetchDataFromAmazonService.new(data_type, asins.map(&:id_value)).get_data_from_services
     end
     SaveDataSetForEntriesService.new(data_set).map_data
+    @entries.where.not(status: "error").update_all(status: "processed")
   end
 end
