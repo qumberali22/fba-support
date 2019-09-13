@@ -18,4 +18,26 @@ class Entry < ApplicationRecord
   has_many :file_uploads, through: :file_upload_entries
 
   belongs_to :vendorasin
+
+  scope :processed, -> {where(status: "processed")}
+  scope :processing, -> {where(status: "processing")}
+  scope :errored, -> {where(status: "error")}
+
+  def self.generate_vendor_items
+    file_entries = FileUploadEntry.where(entry_id: self.ids)
+    file_entries.each do |file_upload_entry|
+      next if file_upload_entry.entry.vendorasin.nil? or file_upload_entry.entry.status == "error"
+      vendor_asin = file_upload_entry.entry.vendorasin
+      user = file_upload_entry.file_upload.user
+      vendor = file_upload_entry.file_upload.vendor
+      vendor_item = vendor.vendoritems.find_or_create_by(vendorasin_id: file_upload_entry.entry.vendorasin.id)
+      seller_sku = user.seller_skus.find_by(vendorasin_id: vendor_asin.id)
+      vendor_item.update(asin: vendor_asin.asin,
+                         cost: file_upload_entry.cost.to_f,
+                         vendortitle: vendor_asin.name,
+                         upc: vendor_asin.upc,
+                         packcount: vendor_asin.packagequantity,
+                         seller_sku_id: seller_sku.try(:id))
+    end
+  end
 end

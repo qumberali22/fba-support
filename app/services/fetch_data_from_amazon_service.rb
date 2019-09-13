@@ -11,7 +11,7 @@ class FetchDataFromAmazonService
     total_users_with_valid_accounts = User.where(mws_key_valid: true).count
     @services.each do |klass|
       data_arr = []
-      Parallel.map(@list.each_slice(total_users_with_valid_accounts), in_threads: 10) { |list|
+      Parallel.map(@list.each_slice(total_users_with_valid_accounts), in_threads: 15) { |list|
         user = FetchDataFromAmazonService.set_user_for_client
         data_arr << klass.new(user, @list_type, list).get_data
       }
