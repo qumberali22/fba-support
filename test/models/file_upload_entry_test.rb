@@ -9,6 +9,7 @@
 #  pack_count     :integer
 #  created_at     :datetime         not null
 #  updated_at     :datetime         not null
+#  vendor_sku     :string(255)
 #
 
 require 'test_helper'

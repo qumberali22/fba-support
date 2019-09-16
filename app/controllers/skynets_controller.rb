@@ -313,7 +313,7 @@ class SkynetsController < ApplicationController
         file_upload = current_user.file_uploads.create(file_name: @skynet.inputfilename, file_url: @skynet.inputfileurl, vendor_id: vendor.id)
         column = id_header.downcase.gsub(" ", "")
         if (["upc", "ean", "asin", "mpn"]).include? column
-          ProcessFileWorker.perform_async(file_url, file_upload.id, column, id_header, cost_header)
+          ProcessFileWorker.perform_async(file_url, file_upload.id, column, id_header, cost_header, sku_header)
         else
           flash[:notice] = 'ID header is not valid! Please select ASIN/EAN/UPC/MPN'
           redirect_to :back

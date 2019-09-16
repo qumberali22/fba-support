@@ -26,8 +26,13 @@ class Entry < ApplicationRecord
   def self.generate_vendor_items
     file_entries = FileUploadEntry.where(entry_id: self.ids)
     file_entries.each do |file_upload_entry|
-      next if file_upload_entry.entry.vendorasin.nil? or file_upload_entry.entry.status == "error"
-      vendor_asin = file_upload_entry.entry.vendorasin
+      vendor_asin = vendor_asin = file_upload_entry.entry.vendorasin
+      if vendor_asin
+        vendor_asin = Vendorasin.find_by(file_upload_entry.entry.id_type.downcase => file_upload_entry.entry.id_value)
+        file_upload_entry.entry.update(vendorasin_id: vendor_asin.id) if vendor_asin
+      end
+      next if file_upload_entry.entry.status == "error" || vendor_asin.nil?
+
       user = file_upload_entry.file_upload.user
       vendor = file_upload_entry.file_upload.vendor
       vendor_item = vendor.vendoritems.find_or_create_by(vendorasin_id: file_upload_entry.entry.vendorasin.id)
@@ -37,6 +42,7 @@ class Entry < ApplicationRecord
                          vendortitle: vendor_asin.name,
                          upc: vendor_asin.upc,
                          packcount: vendor_asin.packagequantity,
+                         vendorsku: file_upload_entry.vendor_sku,
                          seller_sku_id: seller_sku.try(:id))
     end
   end

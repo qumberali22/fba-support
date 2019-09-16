@@ -1,7 +1,6 @@
 class FetchCompetitivePricingDataService
-  def initialize(user, list_type, list)
+  def initialize(user, list)
     @user = user
-    @list_type = list_type
     @list = list
     @client = set_client user
   end
