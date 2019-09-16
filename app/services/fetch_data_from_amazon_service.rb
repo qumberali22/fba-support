@@ -2,7 +2,7 @@ class FetchDataFromAmazonService
   def initialize(list_type = "ASIN", list)
     @list_type = list_type.gsub(" ", "")
     @list = list
-    @services = [FetchLowestPriceListingService, FetchCompetitivePricingDataService]
+    @services = [FetchLowestPriceListingService, FetchCompetitivePricingDataService, FetchFeeEstimateService]
   end
 
   def get_data_from_services

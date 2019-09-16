@@ -33,7 +33,6 @@ class SaveDataSetForEntriesService
     asins = [product_data["Products"]["Product"]].flatten
     asins.each do |asin_data|
       asin = asin_data["Identifiers"]["MarketplaceASIN"]["ASIN"]
-      puts "ASIN >>>>>>>>>> #{asin}"
       if product_data["IdType"] == "UPC"
         upc = product_data["Id"]
       else
@@ -103,21 +102,33 @@ class SaveDataSetForEntriesService
   def parse_competitive_data competitive_data_set
     if competitive_data_set["Error"].present?
       Entry.where(id_value: competitive_data_set["ASIN"]).update_all(status: "error")
-      return
+      next
     end
     asin = competitive_data_set["ASIN"].to_s
+    vendor_asin = Vendorasin.find_or_create_by(asin: asin)
     product = competitive_data_set["Product"]
     if product["CompetitivePricing"].present? and product["CompetitivePricing"]["CompetitivePrices"].present?
       competitive_price = [product["CompetitivePricing"]["CompetitivePrices"]["CompetitivePrice"]].flatten
+      puts competitive_price.map{|item| item["CompetitivePriceId"]}, "-=-=-=-=-AAAA-=-=-=-=-", asin
+      is_buybox_fba = (competitive_price.select{|item| item["CompetitivePriceId"] == "1"}).first.present?
+      reference_offer = if is_buybox_fba
+                          (competitive_price.select{|item| item["CompetitivePriceId"] == "1"}.first)
+                        else
+                          (competitive_price.sort_by{|elem| elem["Price"]["ListingPrice"]["Amount"].to_f}).first
+                        end
+      reference_offer_type = if (reference_offer["CompetitivePriceId"] == "1")
+                               "Buy Box"
+                             else
+                               "Lowest FBA"
+                             end
+      reference_offer_type = "#{reference_offer["condition"]} - #{reference_offer_type}"
+      vendor_asin.update(referenceoffertype: reference_offer_type, referenceoffer: reference_offer["Price"]["LandedPrice"]["Amount"].to_f)
       competitive_price.each do |item|
         if item["condition"].to_s == "New" and item["CompetitivePriceId"] == "1"
           price = item["Price"]["LandedPrice"]["Amount"].to_f rescue 999999
-          vendor_asin = Vendorasin.find_or_create_by(asin: asin)
           vendor_asin.update(buyboxprice: price)
         end
       end
-    else
-      puts "COMPETITIVE PRICES NOT PRESENT FOR #{asin}"
     end
   end
 end

@@ -111,4 +111,52 @@ class Vendorasin < ApplicationRecord
     buy_box_price = asin_seller.listing_price.to_f + asin_seller.shipping.to_f if asin_seller
   end
 
+  def all_dimensions_present?
+     packageheight.present? && packagewidth.present? && packagelength.present? && packageweight.present?
+  end
+
+  def cubic_feet
+    return nil unless all_dimensions_present?
+    ((packagelength * packagewidth * packageheight) / 1728).to_f.round(4)
+  end
+
+  def current_size_tier
+    product_size_tier ||= "N/A"
+    return product_size_tier unless all_dimensions_present?
+    girth = packageheight * packagewidth
+    sorted_array = [packageheight, packagewidth, packagelength].sort
+    shortest_side = sorted_array.min.to_f
+    longest_side = sorted_array.max.to_f
+    median_side = sorted_array[1].to_f # Middle value will be median
+    length_plus_girth = longest_side + girth
+
+    if longest_side <= 15 && median_side <=12 && shortest_side <= 0.75 && packageweight <= 12
+      product_size_tier = 'Small Standard Size'
+    elsif longest_side <= 18 && median_side <= 14 && shortest_side <= 8 && packageweight <= 20
+      product_size_tier = 'Large Standard Size'
+    elsif longest_side <= 60 && packageweight <= 70 && length_plus_girth <= 130
+      product_size_tier = 'Small Oversize'
+    elsif longest_side <= 108 && packageweight <= 150
+      if (length_plus_girth <= 130)
+        product_size_tier = 'Medium Oversize'
+      elsif (length_plus_girth <= 165)
+        product_size_tier = 'Large Oversize'
+      end
+    elsif longest_side > 108 && packageweight > 150 && length_plus_girth > 165
+      product_size_tier = 'Special Oversize'
+    end
+    product_size_tier
+  end
+
+  def current_storage_fee
+    return "N/A" unless all_dimensions_present?
+    current_month_index = Date.today.strftime("%m").to_i
+    if current_month_index.between?(1, 9)
+      fee = current_size_tier.downcase.include?("standard") ? (0.69 * cubic_feet) : (0.48 * cubic_feet)
+    else
+      fee = current_size_tier.downcase.include?("standard") ? (2.40 * cubic_feet) : (1.20 * cubic_feet)
+    end
+    fee.round(8)
+  end
+
 end
