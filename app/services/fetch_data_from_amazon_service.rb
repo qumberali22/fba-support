@@ -2,15 +2,14 @@ class FetchDataFromAmazonService
   def initialize(list_type = "ASIN", list)
     @list_type = list_type.gsub(" ", "")
     @list = list
-    @services = [FetchLowestPriceListingService, FetchCompetitivePricingDataService, FetchFeeEstimateService]
   end
 
-  def get_data_from_services
+  def get_data_from_services(services)
     puts "-=-=-=-=-=-=-=-=-=Start Time #{Time.now} -=-=-=-=-=-=-=-=-"
     @data_hash = {}
     @total_users_with_valid_accounts = User.where(mws_key_valid: true).count
     asins_list = fetch_asins_for_services
-    @services.each do |klass|
+    services.each do |klass|
       @data_arr = []
       Parallel.map(asins_list.each_slice(@total_users_with_valid_accounts), in_threads: 15) { |list|
         user = FetchDataFromAmazonService.set_user_for_client
@@ -18,7 +17,7 @@ class FetchDataFromAmazonService
       }
       @data_hash[klass.to_s] = @data_arr.flatten
     end
-    return @data_hash
+    return {data: @data_hash, asins_list: asins_list}
 
   end
 

@@ -12,6 +12,7 @@ class FetchFeeEstimateService
       fee_params = []
       list_item.each_with_index do |asin, index|
         vendor_asin = Vendorasin.find_by(asin: asin)
+        next if vendor_asin.nil?
         fee_param = {
           marketplace_id: ENV['MARKETPLACE_ID'],
           id_type: "ASIN",
@@ -38,7 +39,6 @@ class FetchFeeEstimateService
         quota_remaining = response.headers["x-mws-quota-remaining"].to_i
         total_quota = response.headers["x-mws-quota-max"].to_i
         percentage_remaining = (quota_remaining.to_f / total_quota.to_f * 100).to_i
-        puts "-=-=-=-=-=-=-=- #{percentage_remaining} -=-=-=-=-=-=-=-=-=-=-=-=-"
         update_user_and_client if percentage_remaining <= 25
         result = response.parse
 
@@ -56,14 +56,9 @@ class FetchFeeEstimateService
                     commissionpct ||= (fee_detail["FeeAmount"]["Amount"].to_f / vendor_asin.buyboxprice.to_f) * 100
                     commissiionfee ||= fee_detail["FeeAmount"]["Amount"]
                     vendor_asin.update(commissionpct: commissionpct, commissiionfee: commissiionfee)
-                    puts "COMMISSION FEE #{fee_detail["FeeAmount"]["Amount"]}"
-                    puts "COMMISSION %age = #{(fee_detail["FeeAmount"]["Amount"].to_f / vendor_asin.buyboxprice.to_f) * 100 }"
                   elsif fee_detail["FeeType"] == "VariableClosingFee"
                     variableclosingfee ||= fee_detail["FeeAmount"]["Amount"]
                     vendor_asin.update(variableclosingfee: variableclosingfee)
-                    puts "VARIABLE CLOSING FEE #{fee_detail["FeeAmount"]["Amount"]}"
-                  else
-                    puts "-=-=-=-=-=-=-=- #{fee_detail["FeeType"]} #{fee_detail["FeeAmount"]["Amount"]} -=-=-=-=-=-=-=-=-=-"
                   end
                 end
               end

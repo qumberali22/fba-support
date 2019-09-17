@@ -102,7 +102,7 @@ class SaveDataSetForEntriesService
   def parse_competitive_data competitive_data_set
     if competitive_data_set["Error"].present?
       Entry.where(id_value: competitive_data_set["ASIN"]).update_all(status: "error")
-      next
+      return
     end
     asin = competitive_data_set["ASIN"].to_s
     vendor_asin = Vendorasin.find_or_create_by(asin: asin)
