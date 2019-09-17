@@ -1,0 +1,21 @@
+class Api::V2::FileUploadsController < ApplicationController
+  def presiged_url
+    Aws.config[:s3] = {
+        region: 'us-west-1',
+        credentials: Aws::Credentials.new(
+          ENV['AWS_ACCESS_KEY_ID'],
+          ENV['AWS_SECRET_ACCESS_KEY']),
+        retry_limit: 0
+    }
+    presigner = Aws::S3::Presigner.new(client: Aws::S3::Client.new)
+    amz_params = {
+      bucket: ENV["AWS_BUCKET_FOR_FILE_UPLOAD"],
+      key: params[:file_name],
+      expires_in: 86400
+    }
+    url = presigner.presigned_url(:get_object, amz_params)
+    render json: {
+      url: url
+    }
+  end
+end

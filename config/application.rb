@@ -72,6 +72,7 @@ module Angle
                                  'blog.js',
                                  'ecommerce.js',
                                  'forum.js',
+                                 'file_uploads.js',
                                  #added
                                  'companies.js',
                                  'skynets.js',
@@ -127,7 +128,8 @@ module Angle
                                  'inbound_shipments.css',
                                  'customer_invoices.css',
                                  'warehouse_vendors.css',
-                                 'invoices.css'
+                                 'invoices.css',
+                                 'file_uploads.css'
                                 ]
 
 

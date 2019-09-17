@@ -944,6 +944,7 @@ GEM
       mini_portile2 (~> 2.4.0)
     numerizer (0.1.1)
     orm_adapter (0.5.0)
+    parallel (1.17.0)
     pdfkit (0.8.4.1)
     peddler (2.1.1)
       excon (>= 0.50.0)
@@ -1130,6 +1131,7 @@ DEPENDENCIES
   nested_form
   no_proxy_fix
   nokogiri
+  parallel
   pdfkit
   peddler
   pg_search

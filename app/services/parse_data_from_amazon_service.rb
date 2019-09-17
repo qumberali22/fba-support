@@ -1,0 +1,19 @@
+class ParseDataFromAmazonService
+  def initialize entries
+    @entries = entries
+  end
+
+  def parse_data_set
+    data_set = []
+    data_to_be_requested = @entries.group_by(&:id_type)
+    data_to_be_requested.keys.each do |data_type|
+      data_to_be_processed = data_to_be_requested[data_type]
+      data_set << FetchDataFromAmazonService.new(data_type, data_to_be_processed.map(&:id_value).reject { |c| c.empty? || c.nil? }).get_data_from_services([FetchLowestPriceListingService, FetchCompetitivePricingDataService])
+    end
+    SaveDataSetForEntriesService.new(data_set).map_data
+    asins = data_set.map{|elem| elem[:asins_list]}.flatten
+    FetchDataFromAmazonService.new("ASIN", asins).get_data_from_services([FetchFeeEstimateService])
+    @entries.where.not(status: "error").update_all(status: "processed")
+    {status: "Processed", items_processed: @entries.count, items_successful: @entries.processed.count, items_with_error: @entries.errored.count}
+  end
+end

@@ -13,11 +13,11 @@ class Api::SkynetController < ActionController::Base
     start = params[:iDisplayStart].to_i
     limit = params[:iDisplayLength].to_i
     if current_user.role.name='Manager'
-      skynets = current_user.company.skynets.all
+      skynets = current_user.file_uploads
     else
       skynets = current_user.skynets.all
     end
-    total = skynets.count
+    total = current_user.file_uploads.count
 
     sort_columnIndex = params[:iSortCol_0].to_i;
     sort_columnName = params["mDataProp_#{sort_columnIndex}"]

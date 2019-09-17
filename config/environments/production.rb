@@ -93,20 +93,11 @@ config.webpacker.check_yarn_integrity = false
   logger.formatter = config.log_formatter
   config.logger = ActiveSupport::TaggedLogging.new(logger)
 
-  config.action_mailer.smtp_settings = {
-    :address        => 'email-smtp.us-west-2.amazonaws.com',
-    :port           => '587',
-    :authentication => :login,
-    :user_name      => 'AKIAYI33GFDOUWV3ZDFE',
-    :password       => 'BIuozL5g6hBYKvhoBKpTFFD7lIXdVcskzOI4H79coX4h',
-    :enable_starttls_auto => true,
-  }
-
     config.middleware.use ExceptionNotification::Rack,
     email: {
       email_prefix: '[PREFIX] ',
       sender_address: "info@fba.support",
-      exception_recipients: %w{hassan.akram3282@gmail.com steven@fba.support kam@fba.support usama.nasir@qbatch.com nayab.tahir@qbatch.com}
+      exception_recipients: %w{hassan.akram3282@gmail.com steven@fba.support usama.nasir@qbatch.com nayab.tahir@qbatch.com}
     }
   # Rails.application.routes.default_url_options[:host] = "XXX"
 end

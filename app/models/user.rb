@@ -41,6 +41,10 @@
 #  skynet_key                       :string(255)      default("")
 #  skynet_api_enabled               :boolean          default(FALSE)
 #  skynet_api_user_id               :string(255)
+#  financial_data_access            :boolean          default(TRUE)
+#  competitive_pricing_access       :boolean          default(TRUE)
+#  matching_product_access          :boolean          default(TRUE)
+#  lowest_offer_listing_access      :boolean          default(TRUE)
 #
 # Indexes
 #
@@ -77,6 +81,8 @@ class User < ApplicationRecord
   # validates_presence_of :company
   before_save :strip_whitespace, on: [:create, :update]
   attr_accessor :current_password
+
+  has_many :file_uploads
 
   def strip_whitespace
     self.first_name = self.first_name.strip unless self.first_name.nil?

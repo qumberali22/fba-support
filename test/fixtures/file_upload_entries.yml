@@ -1,0 +1,25 @@
+# == Schema Information
+#
+# Table name: file_upload_entries
+#
+#  id             :integer          not null, primary key
+#  file_upload_id :integer
+#  entry_id       :integer
+#  cost           :float(24)
+#  pack_count     :integer
+#  created_at     :datetime         not null
+#  updated_at     :datetime         not null
+#  vendor_sku     :string(255)
+#
+
+# Read about fixtures at http://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+# This model initially had no columns defined. If you add columns to the
+# model remove the '{}' from the fixture names and add the columns immediately
+# below each fixture, per the syntax in the comments below
+#
+one: {}
+# column: value
+#
+two: {}
+# column: value
