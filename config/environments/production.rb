@@ -78,14 +78,14 @@ config.webpacker.check_yarn_integrity = false
 
 
   ActionMailer::Base.smtp_settings = {
-    :address        => "email-smtp.us-west-2.amazonaws.com",
-  	:port           => '587',
-  	:domain         => 'fba.support',
-  	:authentication => 'login',
-  	:user_name      => ENV["MAILER_USER_NAME"],
-  	:password       => ENV["MAILER_PASSWORD"],
-  	:enable_starttls_auto => true,
-  	:from           => "info@fba.support"
+    address: "email-smtp.us-west-2.amazonaws.com",
+    port:  '587',
+    domain:  'fba.support',
+    authentication: 'login',
+    user_name: ENV["MAILER_USER_NAME"],
+    password: ENV["MAILER_PASSWORD"],
+    enable_starttls_auto: true,
+    from: "info@fba.support"
   }
 
   # Raises error for missing translations
