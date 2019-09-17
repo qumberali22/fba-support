@@ -73,7 +73,7 @@ class UserMailer < ApplicationMailer
 	def send_error_message(email, action_request, message)
 		@action_request = action_request
 		@message = message
-		mail(to: email, subject: "Actioan failed")
+		mail(to: email, subject: "Action failed")
 	end
 
 end
