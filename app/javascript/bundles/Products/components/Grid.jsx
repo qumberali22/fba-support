@@ -191,6 +191,14 @@ const columnsForAggregateData = [
   {
     title: 'Last 360 Days',
     dataIndex: 'day360',
+  },
+  {
+    title: 'Inbound',
+    dataIndex: 'inbound',
+  },
+  {
+    title: 'Sellable',
+    dataIndex: 'sellable',
   }
 ];
 const sideBar = {
@@ -1014,7 +1022,7 @@ class Grid extends React.Component {
 
   render() {
     const { vendor_items, fetchingDataForPO, items, fetching, fetchingAggregateData, pagination, total, net_total, margin, aggregateData, vendors } = this.props;
-    const { income_data, sales_data } = aggregateData;
+    const { income_data, sales_data, total_inbound_cost, total_inbound_quantity, total_sellable_cost, total_sellable_quantity } = aggregateData;
     const { isInventoryRendered, isReStockRendered, isSalesRendered, isModalVisible, selectedVendor, reorder_quantity, selectedVendorId } = this.state;
     let vendorNamesList = [];
     if (this.gridApi && (items && items.length === 0)) {
@@ -1041,7 +1049,9 @@ class Grid extends React.Component {
         day30: formatValue(sales_data && sales_data.last30daysales),
         day60: formatValue(sales_data && sales_data.last60daysales),
         day90: formatValue(sales_data && sales_data.last90daysales),
-        day360: formatValue(sales_data && sales_data.last360daysales)
+        day360: formatValue(sales_data && sales_data.last360daysales),
+        inbound: formatValue(total_inbound_quantity && total_inbound_quantity),
+        sellable: formatValue(total_sellable_quantity && total_sellable_quantity)
       },
       {
         key: '2',
@@ -1051,7 +1061,9 @@ class Grid extends React.Component {
         day30: formatAmount(income_data && income_data.last30dayincome),
         day60: formatAmount(income_data && income_data.last60dayincome),
         day90: formatAmount(income_data && income_data.last90dayincome),
-        day360: formatAmount(income_data && income_data.last360dayincome)
+        day360: formatAmount(income_data && income_data.last360dayincome),
+        inbound: formatAmount(total_inbound_cost && total_inbound_cost),
+        sellable: formatAmount(total_sellable_cost && total_sellable_cost)
       },
     ];
     let dataForPO = [];
