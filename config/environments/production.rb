@@ -76,15 +76,17 @@ config.webpacker.check_yarn_integrity = false
   # config.action_mailer.raise_delivery_errors = false
   # config.action_mailer.default :charset => "utf-8"
 
-  # config.action_mailer.smtp_settings = {
-  #   address: "smtp.gmail.com",
-  #   port: 587,
-  #   domain: Rails.application.secrets.domain_name,
-  #   authentication: "plain",
-  #   enable_starttls_auto: true,
-  #   user_name: Rails.application.secrets.email_provider_username,
-  #   password: Rails.application.secrets.email_provider_password
-  # }
+
+  ActionMailer::Base.smtp_settings = {
+    address: "email-smtp.us-west-2.amazonaws.com",
+    port:  '587',
+    domain:  'fba.support',
+    authentication: 'login',
+    user_name: ENV["MAILER_USER_NAME"],
+    password: ENV["MAILER_PASSWORD"],
+    enable_starttls_auto: true,
+    from: "info@fba.support"
+  }
 
   # Raises error for missing translations
   # config.action_view.raise_on_missing_translations = true
