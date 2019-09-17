@@ -193,6 +193,11 @@ Rails.application.routes.draw do
           get :get_records
         end
       end
+      resources :file_uploads do
+        collection do
+          get :presiged_url
+        end
+      end
     end
   end
 
