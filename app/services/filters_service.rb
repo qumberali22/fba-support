@@ -42,4 +42,50 @@ class FiltersService
     order_string
   end
 
+  def self.make_aggregate_records_hash(inventories)
+    last1daysales = inventories.sum(:last1daysales)
+    last7daysales = inventories.sum(:last7daysales)
+    last30daysales = inventories.sum(:last30daysales)
+    last60daysales = inventories.sum(:last60daysales)
+    last90daysales = inventories.sum(:last90daysales)
+    last360daysales = inventories.sum(:last360daysales)
+
+    order_items = MwsOrderItem.where(sku: inventories.map(&:sku)).joins(:seller_sku)
+
+    order_items_of_1_days = order_items.records_within(1)
+    order_items_of_7_days = order_items.records_within(7)
+    order_items_of_30_days = order_items.records_within(30)
+    order_items_of_60_days = order_items.records_within(60)
+    order_items_of_90_days = order_items.records_within(90)
+    order_items_of_360_days = order_items.records_within(360)
+
+    total_sellable_quantity =  inventories.sum(&:quantity_for_restocking)
+    total_inbound_quantity =  inventories.sum(:inbound_quantity)
+    total_inventory_cost = inventories.sum(:cost)
+
+    return {
+      sales_data: {
+        last1daysales:   last1daysales,
+        last7daysales:   last7daysales,
+        last30daysales:  last30daysales,
+        last60daysales:  last60daysales,
+        last90daysales:  last90daysales,
+        last360daysales: last360daysales,
+      },
+      income_data: {
+        last1dayincome:   order_items_of_1_days.sum(:item_price).to_f,
+        last7dayincome:   order_items_of_7_days.sum(:item_price).to_f,
+        last30dayincome:  order_items_of_30_days.sum(:item_price).to_f,
+        last60dayincome:  order_items_of_60_days.sum(:item_price).to_f,
+        last90dayincome:  order_items_of_90_days.sum(:item_price).to_f,
+        last360dayincome: order_items_of_360_days.sum(:item_price).to_f
+      },
+      total_inbound_quantity:  total_inbound_quantity,
+      total_sellable_quantity:  total_sellable_quantity,
+
+      total_sellable_cost: (total_inventory_cost * total_sellable_quantity).round(2),
+      total_inbound_cost: (total_inventory_cost * total_inbound_quantity).round(2)
+    }
+  end
+
 end
