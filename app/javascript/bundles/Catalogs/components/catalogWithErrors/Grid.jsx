@@ -103,7 +103,6 @@ class Grid extends React.Component {
     let filters = params.api.getFilterModel();
     filters = Object.keys(filters).map((key) => {
       let { values } = filters[key];
-      console.log(key)
       if (values.length !== 0) {
         if (key === 'days_of_sale') {
           values = Number(values.sale_days_filter);
