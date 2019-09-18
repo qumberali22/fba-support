@@ -10,6 +10,11 @@
 #  created_at     :datetime         not null
 #  updated_at     :datetime         not null
 #  vendor_sku     :string(255)
+#  vendoritem_id  :integer
+#
+# Indexes
+#
+#  index_file_upload_entries_on_vendoritem_id  (vendoritem_id)
 #
 
 require 'test_helper'

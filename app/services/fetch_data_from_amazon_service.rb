@@ -5,7 +5,6 @@ class FetchDataFromAmazonService
   end
 
   def get_data_from_services(services)
-    puts "-=-=-=-=-=-=-=-=-=Start Time #{Time.now} -=-=-=-=-=-=-=-=-"
     @data_hash = {}
     @total_users_with_valid_accounts = User.where(mws_key_valid: true).count
     asins_list = fetch_asins_for_services
@@ -18,7 +17,6 @@ class FetchDataFromAmazonService
       @data_hash[klass.to_s] = @data_arr.flatten
     end
     return {data: @data_hash, asins_list: asins_list}
-
   end
 
   def fetch_asins_for_services

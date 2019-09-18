@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20190913130435) do
+ActiveRecord::Schema.define(version: 20190918115458) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string  "seller_id"
@@ -124,6 +124,8 @@ ActiveRecord::Schema.define(version: 20190913130435) do
     t.datetime "created_at",                null: false
     t.datetime "updated_at",                null: false
     t.string   "vendor_sku"
+    t.integer  "vendoritem_id"
+    t.index ["vendoritem_id"], name: "index_file_upload_entries_on_vendoritem_id", using: :btree
   end
 
   create_table "file_uploads", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
@@ -136,6 +138,8 @@ ActiveRecord::Schema.define(version: 20190913130435) do
     t.datetime "created_at",                                             null: false
     t.datetime "updated_at",                                             null: false
     t.datetime "last_processed_at", default: -> { "CURRENT_TIMESTAMP" }
+    t.string   "status"
+    t.index ["status"], name: "index_file_uploads_on_status", using: :btree
   end
 
   create_table "financial_events", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
@@ -962,7 +966,6 @@ ActiveRecord::Schema.define(version: 20190913130435) do
     t.integer "vendor_category_id"
     t.boolean "inactive",           default: false
     t.string  "supplier_prefix",    default: ""
-    t.index ["name"], name: "index_vendors_on_name", unique: true, using: :btree
     t.index ["user_id"], name: "index_vendors_on_user_id", using: :btree
     t.index ["vendor_category_id"], name: "index_vendors_on_vendor_category_id", using: :btree
   end

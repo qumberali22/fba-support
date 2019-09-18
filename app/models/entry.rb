@@ -44,6 +44,7 @@ class Entry < ApplicationRecord
                          packcount: vendor_asin.packagequantity,
                          vendorsku: file_upload_entry.vendor_sku,
                          seller_sku_id: seller_sku.try(:id))
+      file_upload_entry.update(vendoritem_id: vendor_item.id)
     end
   end
 end

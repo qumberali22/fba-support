@@ -12,6 +12,11 @@
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
 #  last_processed_at :datetime
+#  status            :string(255)
+#
+# Indexes
+#
+#  index_file_uploads_on_status  (status)
 #
 
 class FileUpload < ApplicationRecord
@@ -19,4 +24,8 @@ class FileUpload < ApplicationRecord
   has_many :entries, through: :file_upload_entries
   belongs_to :user
   belongs_to :vendor
+
+  def progress
+    100
+  end
 end

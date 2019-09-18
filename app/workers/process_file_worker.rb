@@ -14,7 +14,7 @@ class ProcessFileWorker
       end
     end
     @entries = file_upload.entries.processing
-    ParseDataFromAmazonService.new(@entries).parse_data_set
+    ParseDataFromAmazonService.new(file_upload).parse_data_set
     file_upload.entries.generate_vendor_items
   end
 end
