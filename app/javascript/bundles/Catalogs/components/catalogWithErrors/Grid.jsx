@@ -1,0 +1,439 @@
+import PropTypes from 'prop-types';
+import React from 'react';
+import { round, find } from 'lodash';
+import moment from 'moment';
+import { notification, Spin, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table, Progress } from 'antd';
+import ReactOnRails from 'react-on-rails';
+import axios from 'axios';
+import { AgGridReact } from 'ag-grid-react';
+import customDropDownFilter from './ag-grid/customDropdownFilter';
+
+const { Option } = Select;
+
+const sideBar = {
+  toolPanels: [{
+    id: 'columns',
+    labelDefault: 'Columns',
+    labelKey: 'columns',
+    iconKey: 'columns',
+    toolPanel: 'agColumnsToolPanel',
+    toolPanelParams: {
+      suppressPivots: true,
+      suppressPivotMode: true,
+      suppressValues: true
+    }
+  }, {
+    id: 'filters',
+    labelDefault: 'Filters',
+    labelKey: 'filters',
+    iconKey: 'filter',
+    toolPanel: 'agFiltersToolPanel'
+  }],
+  defaultToolPanel: false
+};
+
+class Grid extends React.Component {
+  componentDidMount() {
+    const queryString = location.search;
+    const fileId = queryString.split('=')[1];
+    this.setState({fileId});
+
+    const { fetchVendorNames } = this.props;
+    fetchVendorNames();
+  }
+
+  state = {
+    fileId: -1
+  }
+
+  componentWillReceiveProps(nextProps){
+    const { vendors } = this.props;
+    // if ((vendors.length !== nextProps.vendors.length) && (nextProps.vendors.length)){
+    //   const vendorsFilter = this.gridApi && this.gridApi.getFilterInstance('vendors');
+    //   console.log({vendorsFilter});
+    //   vendorsFilter.setModel({
+    //     type: 'set',
+    //     values: ['Spain', 'Ireland', 'South Africa', 'Australia', 'England']
+    //   });
+      
+    //   this.gridApi.filterManager.onFilterChanged();
+    // }
+  }
+
+  onPageSizeChange = (current, pageSize) => {
+    // const { setPageNumber, setPageSize, getProducts } = this.props;
+
+    // setPageNumber(1);
+    // setPageSize(pageSize);
+    // getProducts();
+  }
+
+  onPageChange = (pageNumber) => {
+    // const { setPageNumber, getProducts } = this.props;
+    // setPageNumber(pageNumber);
+    // getProducts();
+  }
+
+  onKeywordFilterChange = _.debounce(function (event) {
+    // const { setKeywordFilter, setPageNumber, getProducts, getAggregateDataForProducts } = this.props;
+    // const keyword = event.target.value;
+
+    // setKeywordFilter(keyword);
+    // setPageNumber(1);
+    // getProducts();
+    // getAggregateDataForProducts();
+  }, 500)
+
+  onSortChange = (params) => {
+    // const { setSortOptions, getProducts } = this.props;
+    // const sort = params.api.getSortModel();
+    // let sortOptions = {};
+    // if (sort.length > 0) {
+    //   sort.forEach(({ colId, sort }) => {
+    //     sortOptions[colId] = sort
+    //   });
+    // }
+
+    // setSortOptions(sortOptions);
+    // getProducts();
+  }
+
+  onFilterChange = (params) => {
+    const { setPageNumber, setGridFilters, getProducts, getAggregateDataForProducts, vendors } = this.props;
+    let filters = params.api.getFilterModel();
+    filters = Object.keys(filters).map((key) => {
+      let { values } = filters[key];
+      console.log(key)
+      if (values.length !== 0) {
+        if (key === 'days_of_sale') {
+          values = Number(values.sale_days_filter);
+        }
+        if (key === 'vendors_1') {
+          values = Number(values.vendors_filter);
+          key = 'vendor_id'
+        }
+        return {
+          field: key,
+          operator: 'in',
+          value: values
+        }
+      }
+    });
+    filters = filters.filter((filter) => {
+      return filter && filter.value;
+    });
+    setGridFilters(filters);
+    setPageNumber(1);
+    // getAggregateDataForProducts();
+    // getProducts();
+  }
+  refreshGrid = () => {
+    const { getProducts } = this.props;
+  }
+
+  defaultColDef = {
+    singleClickEdit: true,
+    resizable: true,
+    sortable: true
+  }
+
+  gridReady = (params) => {
+    window.grid = params;
+    this.gridApi = params.api;
+    this.columnApi = params.columnApi;
+  }
+
+  sendDataForPo = () => {
+  }
+
+  exportData = () => {
+  }
+
+  renderProcessingCatalogs = () => {
+    const { fileId } = this.state;
+    this.props.history.push({
+      pathname: '/react/catalogs/processing',
+      search: `?id=${fileId}`
+    });
+  }
+
+  renderFailureCatalogs = () => {
+    const { fileId } = this.state;
+    this.props.history.push({
+      pathname: '/react/catalogs/errors',
+      search: `?id=${fileId}`
+    });
+  }
+
+  renderProcessedCatalogs = () => {
+    const { fileId } = this.state;
+    this.props.history.push({
+      pathname: '/react/catalogs/processed',
+      search: `?id=${fileId}`
+    });
+  }
+
+  render() {
+    const { vendor_items, fetchingDataForPO, items, fetching, fetchingAggregateData, pagination, total, net_total, margin, aggregateData, vendors } = this.props;
+    const { fileId } = this.state;
+    const vendorFilterList = vendors && vendors.map(({ id, name }) => ({
+      key: name,
+      value: id
+    }));
+    const columnDefinitions = [
+      {
+        headerName: 'UPC',
+        field: 'upc',
+        width: 150
+      }, {
+        headerName: 'Cost',
+        field: 'cost',
+        width: 120
+      }, {
+        headerName: 'Item Name',
+        field: 'item_name',
+        width: 135
+      }, {
+        headerName: 'ASIN',
+        field: 'asin',
+        width: 120
+      }, {
+        headerName: 'Product Description',
+        field: 'description',
+        width: 200
+      }
+      , {
+        headerName: 'Brand',
+        field: 'brand',
+        width: 100
+      }, {
+        headerName: 'Sales Rank',
+        field: 'sales-rank',
+        width: 130
+      }, {
+        headerName: 'Package Quantity',
+        field: 'pack_quantity',
+        width: 150
+      }, {
+        headerName: 'BuyBox Price',
+        field: 'buybox-price',
+        width: 120
+      }, {
+        headerName: 'Reference',
+        children: [
+          {
+            headerName: 'Offer',
+            field: 'offer',
+            width: 85
+          },
+          {
+            headerName: 'Offer Type',
+            field: 'type',
+            width: 110
+          }
+        ]
+      }, {
+        headerName: 'Amazon Offers',
+        field: 'amazon-offers',
+        width: 130
+      }, {
+        headerName: 'Fees',
+        children: [
+          {
+            headerName: 'FBA',
+            field: 'fba',
+            width: 100,
+          }, {
+            headerName: 'Storage',
+            field: 'storage',
+            width: 100,
+          }, {
+            headerName: 'Variable Closing',
+            field: 'variable-closing',
+            width: 140
+          }, {
+            headerName: 'Comm. Pct',
+            field: 'comm-pct',
+            width: 120
+          }, {
+            headerName: 'Comm Fee',
+            field: 'comm-fee',
+            width: 120
+          }
+        ]
+      }, {
+        headerName: 'Inbound Shipping',
+        field: 'inbound-shipping',
+        width: 160
+      }, {
+        headerName: 'Profit',
+        field: 'profit',
+        width: 80
+      }, {
+        headerName: 'Est Sales/Month',
+        field: 'salesPerMonth',
+        width: 140
+      }, {
+        headerName: 'Lowest',
+        children: [
+          {
+            headerName: 'FBA Offer',
+            field: 'expected_referral_fee',
+            width: 130
+          }, {
+            headerName: 'MFN Offer',
+            field: 'expected_weight_handling_fee',
+            width: 130
+          }
+        ]
+      }, {
+        headerName: 'Offers',
+        children: [
+          {
+            headerName: '# Total',
+            field: 'expected_fullfillment_fee',
+            width: 80
+          }, {
+            headerName: '# FBA',
+            field: 'expected_order_handling_fee',
+            width: 80
+          }, {
+            headerName: 'FBM',
+            field: 'expected_pick_pack_fee',
+            width: 80
+          }
+        ]
+      }, {
+        headerName: 'IsBuybox FBA',
+        field: 'net',
+        width: 130
+      }, {
+        headerName: 'Product Type',
+        field: 'neat',
+        width: 130
+      }, {
+        headerName: 'Ranked Category',
+        field: 'naset',
+        width: 160
+      },
+      {
+        field: 'vendors',
+        hide: true,
+        filter: customDropDownFilter,
+        filterParams: {
+          newRowsAction: 'keep',
+          filterDef: {
+            filterOptions: [
+              {
+                name: 'vendors_filter',
+                values: vendorFilterList && vendorFilterList
+              }
+            ]
+          }
+        }
+      },
+      {
+        field: 'fileName',
+        hide: true,
+        filter: customDropDownFilter,
+        filterParams: {
+          newRowsAction: 'keep',
+          filterDef: {
+            filterOptions: [
+              {
+                name: 'file_name_filter',
+                values: vendorFilterList && vendorFilterList
+              }
+            ]
+          }
+        }
+      },
+      {
+        headerName: 'Dimensions',
+        children: [
+          {
+            headerName: 'Weight', width: 110, field: 'age_0_90'
+          },
+          { headerName: 'Length', width: 110, field: 'age_91_180' },
+          { headerName: 'Width', width: 110, field: 'age_181_270' },
+          { headerName: 'Height', width: 110, field: 'age_271_360' }
+        ]
+      }
+    ];
+    return (
+      <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+        <PageHeader
+          style={{ height: '54px' }}
+          title='Catalogs With Errors'
+          extra={[
+            fileId && <Button key='1' type='default' onClick={this.renderProcessingCatalogs}>Processing</Button>,
+            fileId && <Button key='2' type='primary' onClick={this.renderFailureCatalogs} >Errors</Button>,
+            fileId && <Button key='3' style={{marginRight:100}} type='default' onClick={this.renderProcessedCatalogs}>Processed</Button>,
+            <Button key='4' type='primary' onClick={this.sendDataForPo} >Send to PO</Button>,
+            <Button key='5' type='primary' onClick={this.exportData} style={{ marginRight:10 }} >Export</Button>,
+            <Input key='6' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder="Search by Title/ASIN/SKU/FNSKU" style={{ width: 310 }} />
+          ]}
+        />
+        <div className='ag-theme-balham' style={this.props.pageHeader ? { height: 'calc(100% - 54px - 120px - 100px)', padding: '10px' } : { height: 'calc(100% - 54px - 120px)', padding: '10px' }}>
+          <AgGridReact
+            reactNext={true}
+            onGridReady={this.gridReady}
+            rowSelection='multiple'
+            deltaRowDataMode={false}
+            animateRows={true}
+            columnDefs={columnDefinitions}
+            rowData={items}
+            rowHeight={30}
+            getRowNodeId={({ id }) => id}
+            pagination={false}
+            suppressRowClickSelection={true}
+            suppressPaginationPanel={true}
+            suppressScrollOnNewData={true}
+            sideBar={sideBar}
+            onSelectionChanged={this.handleSelectionChange}
+            defaultColDef={this.defaultColDef}
+            onSortChanged={this.onSortChange}
+            onFilterChanged={this.onFilterChange}
+          />
+        </div>
+        <div style={{ marginTop: '5px', marginBottom: '3px', height: '120px' }}>
+          <Row gutter={24}>
+            <Col span={22}>
+              <Pagination
+                style={{ float: 'right' }}
+                current={pagination.pageNumber}
+                defaultPageSize={pagination.pageSize}
+                pageSizeOptions={['25', '50', '100']}
+                showSizeChanger
+                onShowSizeChange={this.onPageSizeChange}
+                showQuickJumper
+                total={total}
+                onChange={this.onPageChange}
+                showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+              />
+            </Col>
+            <Col span={2}>
+              <div>
+                <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+              </div>
+            </Col>
+            <Col>
+              <div style={{ textAlign:'center'}}>
+                <div style={{ width: '50%', height: '100%', display:'inline-block', marginTop: '20px' }}>
+                  <Progress percent={100} showInfo={true}/>
+                  <Progress percent={70} status="active" showInfo={true}/>
+                  <Progress percent={30} status="exception" showInfo={true}/>
+                </div>
+              </div>
+            </Col>
+          </Row>
+        </div>
+      </div>
+    );
+  }
+}
+
+export default Grid;
+
+
+
