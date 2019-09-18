@@ -196,6 +196,7 @@ Rails.application.routes.draw do
       resources :file_uploads do
         collection do
           get :presiged_url
+          post :initiate_file_processing
         end
       end
       resources :vendor_items
