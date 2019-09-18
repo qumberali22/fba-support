@@ -54,7 +54,7 @@ class Vendor < ApplicationRecord
 
   has_many :pos, through: :vendoritems
 
-  validates :name, presence: true, uniqueness: { scope: :user_id, message: "Vendor already present with this name!" }
+  validates :name, presence: true, uniqueness: { scope: :user_id}
 
   accepts_nested_attributes_for :skynets, allow_destroy: true
   accepts_nested_attributes_for :vendoritems, allow_destroy: true
