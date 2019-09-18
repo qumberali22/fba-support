@@ -293,7 +293,7 @@ class Grid extends React.Component {
     this.setState({ vendorId });
   }
 
-  mapUpc = (val) => {
+  mapUniqueIdentifier = (val) => {
     if (val === 'UPC'){
       this.setState({ fieldForUniqueIdentifier: val, mappedFields: { ...this.state.mappedFields, [val]: "upc" } });
     }
@@ -357,7 +357,7 @@ class Grid extends React.Component {
                 },
               ],
             })(
-              <Select ref={this.upcRef} allowClear={true} onSelect={this.mapUpc} style={{ width: 200, marginBottom: '-40px' }}>
+              <Select ref={this.upcRef} allowClear={true} onSelect={this.mapUniqueIdentifier} style={{ width: 200, marginBottom: '-40px' }}>
                 {selectOptions}
               </Select>
             )}
@@ -435,10 +435,16 @@ class Grid extends React.Component {
         Object.keys(product).forEach((key) => {
           const newKey = mappedFields[key];
           if (newKey) {
-            if (newKey==='upc'){
+            if (newKey === 'upc'){
               item['product_id_type'] = key;
               item['product_id_value'] = product[key];
-            }else if (newKey==='costPrice'){
+            }else if (newKey === 'costPrice'){
+              const costPrice = product[key].split('$');
+              item['cost_price'] = costPrice[1];
+            }else if (newKey === 'quantity'){
+              item['case_quantity'] = product[key];
+            }
+            else if (newKey === 'costPrice'){
               const costPrice = product[key].split('$');
               item[newKey] = costPrice[1];
             }else {
