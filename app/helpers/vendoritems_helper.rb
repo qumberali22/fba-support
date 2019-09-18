@@ -15,6 +15,7 @@ module VendoritemsHelper
         if vendoritem.nil?
           vendoritem = vendor.vendoritems.create(vendorasin_id: asin.id)
         end
+        vendoritem.asin = asin.asin
         vendoritem.vendorsku = vendor_sku
         vendoritem.cost = cost unless cost.nil?
         vendoritem.packcount = packcount unless packcount.nil?
