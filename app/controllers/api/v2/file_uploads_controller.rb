@@ -11,9 +11,12 @@ class Api::V2::FileUploadsController < ApplicationController
     amz_params = {
       bucket: ENV["AWS_BUCKET_FOR_FILE_UPLOAD"],
       key: params[:file_name],
-      expires_in: 86400
+      content_type: 'application/json',
+      acl: 'public-read',
+      expires_in: 86400,
     }
-    url = presigner.presigned_url(:get_object, amz_params)
+
+    url = presigner.presigned_url(:put_object, amz_params)
     render json: {
       url: url
     }

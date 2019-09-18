@@ -39,13 +39,13 @@
    <%= stylesheet_link_tag('wraith/themes/theme-a.css') %>
    <%= csrf_meta_tags %>
    <%= javascript_tag "window._token = '#{form_authenticity_token}'" %>
-   <% if controller?("react/products") or controller?("react/fba_removal_shipments") or controller?("react/catalogs") or controller?("react/catalog_jobs") %>
+   <% if controller?("react/products") or controller?("react/fba_removal_shipments") or controller?("react/catalogs") or controller?("react/catalog_jobs")%>
      <%= javascript_pack_tag 'products-bundle' %>
      <%= stylesheet_pack_tag 'products-bundle' %>
    <% end %>
 </head>
 <body>
-   <div class="wrapper" style='<%= "height: 100%;" if controller?("react/products") or controller?("react/catalogs") or controller?("react/catalog_jobs") %>'>
+   <div class="wrapper" style='<%= "height: 100%;" if controller?("react/products") or controller?("react/catalogs") or controller?("react/catalog_jobs")%>'>
       <!-- top navbar-->
       <header style="height:55px" class="topnavbar-wrapper">
          <%= render partial: "layouts/partials/topnavbar" %>
