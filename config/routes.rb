@@ -198,6 +198,7 @@ Rails.application.routes.draw do
           get :presiged_url
         end
       end
+      resources :vendor_items
     end
   end
 
