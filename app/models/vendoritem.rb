@@ -115,7 +115,8 @@ class Vendoritem < ApplicationRecord
 
       vendorasin: vendorasin,
       seller_sku: seller_sku,
-      full_name: try(:vendor).try(:user).try(:full_name)
+      full_name: try(:vendor).try(:user).try(:full_name),
+      brand: try(:vendorasin).try(:brand)
     }
   end
 
