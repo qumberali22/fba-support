@@ -1,4 +1,4 @@
-class Api::V2::VendorItemsController < ApplicationController
+class Api::V2::VendorItemsController < ActionController::API
   def index
     vendor_items = Vendoritem.joins(:vendor).where(vendors: {user_id: current_user.id})
     if params[:vendor_id].present?

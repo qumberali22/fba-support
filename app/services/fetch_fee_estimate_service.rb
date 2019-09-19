@@ -35,10 +35,15 @@ class FetchFeeEstimateService
         fee_params << fee_param
       end
       begin
+        puts "**************************NOTICE ME******************************"
+        puts "**************************NOTICE ME******************************"
+        puts "**************************CAME IN resul******************************"
+        puts "**************************NOTICE ME******************************"
+        puts "**************************NOTICE ME******************************"
+        puts "**************************NOTICE ME******************************"
         response = @client.get_my_fees_estimate(fee_params)
-        quota_remaining = response.headers["x-mws-quota-remaining"].to_i
-        total_quota = response.headers["x-mws-quota-max"].to_i
-        percentage_remaining = (quota_remaining.to_f / total_quota.to_f * 100).to_i
+        percentage_remaining = (response.headers["x-mws-quota-remaining"].to_i.to_f / response.headers["x-mws-quota-max"].to_i.to_f * 100).to_i
+        puts "-=-=-=-=-=-=-=- #{percentage_remaining} -=-=-=-=-=-=-=-=-=-=-=-=-"
         update_user_and_client if percentage_remaining <= 25
         result = response.parse
 
@@ -66,13 +71,25 @@ class FetchFeeEstimateService
           end
         end
       rescue => e
-        puts e
+        puts "-=-=-=-=-=-=-=-=-=-=-=-=-=-", e, "-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-"
+        @user.update(mws_key_valid: false) if e.message.include?("denied")
+
+        retries += 1
+        update_user_and_client
+        retry if retries <=3
       end
     end
     return response_arr.flatten
   end
 
   private
+
+  def update_user_and_client
+    puts "I came here to update client and user"
+    @user = User.set_user_for_client
+    @client = set_client @user
+    p "Going with #{@user.email}"
+  end
 
   def set_client user
     merchant_id = user.try(:seller_id).try(:presence)

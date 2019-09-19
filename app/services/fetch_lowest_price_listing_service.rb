@@ -12,16 +12,22 @@ class FetchLowestPriceListingService
     @list.each_slice(10).each do |list_item|
       begin
         retries = 0
+        puts "**************************NOTICE ME******************************"
+        puts "**************************NOTICE ME******************************"
+        puts "**************************CAME IN FetchLowestPriceListingService******************************"
+        puts "**************************NOTICE ME******************************"
+        puts "**************************NOTICE ME******************************"
+        puts "**************************NOTICE ME******************************"
         response = @client.get_lowest_offer_listings_for_asin(ENV['MARKETPLACE_ID'], list_item)
-        quota_remaining = response.headers["x-mws-quota-remaining"].to_i
-        total_quota = response.headers["x-mws-quota-max"].to_i
-        percentage_remaining = (quota_remaining.to_f / total_quota.to_f * 100).to_i
+        percentage_remaining = (response.headers["x-mws-quota-remaining"].to_i.to_f / response.headers["x-mws-quota-max"].to_i.to_f * 100).to_i
+        puts "-=-=-=-=-=-=-=- #{percentage_remaining} -=-=-=-=-=-=-=-=-=-=-=-=-"
         update_user_and_client if percentage_remaining <= 25
         response_arr << response.parse
       rescue => e
         puts "-=-=-=-=-=-=-=-=-=-=-=-=-=-", e, "-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-", list_item
+        puts @user.email
         retries += 1
-        @user.update(lowest_offer_listing_access: false) if e.message.include?("denied")
+        @user.update(mws_key_valid: false) if e.message.include?("denied")
         update_user_and_client
         if e.message.include?("invalid ASIN")
           errored_asins << list_item
@@ -48,7 +54,7 @@ class FetchLowestPriceListingService
 
   def update_user_and_client
     puts "I came here to update client and user"
-    @user = FetchDataFromAmazonService.set_user_for_client("lowest_offer_listing_access")
+    @user = User.set_user_for_client
     @client = set_client @user
     p "Going with #{@user.email}"
   end
