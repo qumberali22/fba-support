@@ -293,7 +293,7 @@ class Grid extends React.Component {
     this.setState({ vendorId });
   }
 
-  mapUpc = (val) => {
+  mapUniqueIdentifier = (val) => {
     if (val === 'UPC'){
       this.setState({ fieldForUniqueIdentifier: val, mappedFields: { ...this.state.mappedFields, [val]: "upc" } });
     }
@@ -306,7 +306,7 @@ class Grid extends React.Component {
   }
 
   mapCost = (val) => {
-    this.setState({ mappedFields: { ...this.state.mappedFields, [val]: "costPrice" } });
+    this.setState({ mappedFields: { ...this.state.mappedFields, [val]: "cost_price" } });
   }
 
   mapSku = (val) => {
@@ -314,7 +314,7 @@ class Grid extends React.Component {
   }
 
   mapQuantity = (val) => {
-    this.setState({ mappedFields: { ...this.state.mappedFields, [val]: "quantity" } });
+    this.setState({ mappedFields: { ...this.state.mappedFields, [val]: "case_quantity" } });
   }
 
   getFields() {
@@ -347,8 +347,8 @@ class Grid extends React.Component {
           </Form.Item>
         </Col>,
         <Col style={{ textAlign: 'center' }} key={2}>
-          <Form.Item label='UPC'>
-            {getFieldDecorator(`upcField`, {
+          <Form.Item label='ASIN/UPC/EAN'>
+            {getFieldDecorator(`identifierField`, {
               rules: [
                 {
                   required: true,
@@ -357,7 +357,7 @@ class Grid extends React.Component {
                 },
               ],
             })(
-              <Select ref={this.upcRef} allowClear={true} onSelect={this.mapUpc} style={{ width: 200, marginBottom: '-40px' }}>
+              <Select ref={this.upcRef} allowClear={true} onSelect={this.mapUniqueIdentifier} style={{ width: 200, marginBottom: '-40px' }}>
                 {selectOptions}
               </Select>
             )}
@@ -422,26 +422,48 @@ class Grid extends React.Component {
     const { fieldForUniqueIdentifier, mappedFields } = this.state;
     const fileProductIssues = [];
     const requiredProducts = [];
-    
     fileProducts.forEach((product) => {
-        if (typeof (product[fieldForUniqueIdentifier]) != 'number'){
+        if ((fieldForUniqueIdentifier === 'UPC') && (typeof (product[fieldForUniqueIdentifier]) !== 'number')){
           fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: product[fieldForUniqueIdentifier], message:'needs to be a number'});
         }
-        if (typeof (product[fieldForUniqueIdentifier]) == 'number' && product[fieldForUniqueIdentifier].toString().length != 12){
+        if ((fieldForUniqueIdentifier === 'UPC') && (typeof (product[fieldForUniqueIdentifier]) === 'number' && product[fieldForUniqueIdentifier].toString().length !== 12)){
           fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: product[fieldForUniqueIdentifier], message:'needs to be a 12 digit number'});
         }
 
+        if ((fieldForUniqueIdentifier === 'ASIN') && (typeof (product[fieldForUniqueIdentifier]) !== 'string')){
+          fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: product[fieldForUniqueIdentifier], message:'cannot be a number'});
+        }
+        if ((fieldForUniqueIdentifier === 'ASIN') && (typeof (product[fieldForUniqueIdentifier]) === 'string' && product[fieldForUniqueIdentifier].length !== 10)){
+          fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: product[fieldForUniqueIdentifier], message:'needs to contain 10 characters only'});
+        }
+
+        if ((fieldForUniqueIdentifier === 'EAN') && (typeof (product[fieldForUniqueIdentifier]) !== 'number')){
+          fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: product[fieldForUniqueIdentifier], message:'needs to be a number'});
+        }
+        if ((fieldForUniqueIdentifier === 'EAN') && (typeof (product[fieldForUniqueIdentifier]) === 'number' && product[fieldForUniqueIdentifier].toString().length !== 13)){
+          fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: product[fieldForUniqueIdentifier], message:'needs to be a 13 digit number'});
+        }
         const item = {};
         Object.keys(product).forEach((key) => {
           const newKey = mappedFields[key];
           if (newKey) {
-            if (newKey==='upc'){
+            if (newKey === 'upc'){
               item['product_id_type'] = key;
               item['product_id_value'] = product[key];
-            }else if (newKey==='costPrice'){
-              const costPrice = product[key].split('$');
-              item[newKey] = costPrice[1];
-            }else {
+            }else if (newKey === 'asin'){
+              item['product_id_type'] = key;
+              item['product_id_value'] = product[key];
+            }else if (newKey === 'ean'){
+              item['product_id_type'] = key;
+              item['product_id_value'] = product[key];
+            }else if (newKey === 'cost_price'){
+              if (typeof(product[key]) === 'string' && product[key].includes('$')){
+                item[newKey] = product[key].split('$')[1];
+              } else {
+                item[newKey] = product[key];
+              }
+            }
+            else {
               item[newKey] = product[key];
             } 
           }
@@ -517,13 +539,13 @@ class Grid extends React.Component {
       if (!err) {
         const {data, mappedFields} = this.state;
         const fileData = data;
-        console.log({mappedFields});
         if (fileData.length !== 0){
             if (!isEmpty(mappedFields)) {
               const {fileProductIssues, requiredProducts} = this.validateFileProducts(fileData);
               if (fileProductIssues && fileProductIssues.length){
                 this.setState({ ListForFileIssues:fileProductIssues });
-              } else {
+              }
+              else {
                 this.setState({
                   fileUploading: true
                 });

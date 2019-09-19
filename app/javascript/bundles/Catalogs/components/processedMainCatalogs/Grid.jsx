@@ -174,7 +174,7 @@ class Grid extends React.Component {
 
   render() {
     const { vendor_items, fetchingDataForPO, items, fetching, fetchingAggregateData, pagination, total, net_total, margin, aggregateData, vendors, fileId, pageHeader } = this.props;
-    console.log({pageHeader})
+    
     const vendorFilterList = vendors && vendors.map(({ id, name }) => ({
       key: name,
       value: id

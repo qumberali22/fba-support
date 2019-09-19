@@ -21,7 +21,6 @@ export const getProducts = () => (dispatch, getState) => {
       }
     }
   }).then(({ data }) => {
-    console.log({data});
     return dispatch({ type: 'GET_CATALOG_JOBS_SUCCESS', payload: data });
   }).catch((error) => {
     notification['error']({
@@ -84,7 +83,6 @@ export const importProducts = products => (dispatch, getState) => {
 
   const { data, uniqueId } = products;
   const json = JSON.stringify(data);
-  console.log({json});
   return axios({
     method: 'get',
     url: '/api/v2/file_uploads/presiged_url',
@@ -92,7 +90,6 @@ export const importProducts = products => (dispatch, getState) => {
       file_name: uniqueId
     }
   }).then(({ data }) => {
-    console.log({data});
     const { url } = data;
     const signedRequest = url;
     const options = {
@@ -103,7 +100,6 @@ export const importProducts = products => (dispatch, getState) => {
 
     return axios.put(signedRequest,json,options)
     .then(result => {
-      console.log({result});
       return dispatch({ type: 'IMPORT_PRODUCTS_SUCCESS' });
     })
   }).catch((error) => {
