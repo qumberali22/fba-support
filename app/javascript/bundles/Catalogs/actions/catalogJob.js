@@ -63,10 +63,10 @@ export const fetchVendorNames = () => (dispatch, getState) => {
 
 export const saveFileNameAndVendorId = (fileName, vendorId) => (dispatch, getState) => {
   dispatch({ type: 'SAVE_FILENAME_AND_VENDORID_REQUEST' });
-
+  console.log('FILENAME IS ', fileName,' and vendor ID is ', vendorId);
   return axios({
     method: 'post',
-    url: 'api/v2/file_uploads/initiate_file_processing',
+    url: '/api/v2/file_uploads/initiate_file_processing',
     params: {
       file_name: fileName,
       vendor_id: vendorId
