@@ -7,10 +7,14 @@ class FetchDataFromAmazonService
   def get_data_from_services(services)
     @data_hash = {}
     @total_users_with_valid_accounts = User.where(mws_key_valid: true).count
-    asins_list = fetch_asins_for_services
+    if services.include?(FetchFeeEstimateService)
+      asins_list = @list
+    else
+      asins_list = fetch_asins_for_services
+    end
     services.each do |klass|
       @data_arr = []
-      Parallel.map(asins_list.each_slice(@total_users_with_valid_accounts), in_threads: 15) { |list|
+      Parallel.map(asins_list.each_slice(@total_users_with_valid_accounts), in_threads: 20) { |list|
         user = FetchDataFromAmazonService.set_user_for_client
         @data_arr << klass.new(user, list).get_data
       }
@@ -21,7 +25,7 @@ class FetchDataFromAmazonService
 
   def fetch_asins_for_services
     data_arr = []
-    Parallel.map(@list.each_slice(@total_users_with_valid_accounts), in_threads: 15) { |list|
+    Parallel.map(@list.each_slice(@total_users_with_valid_accounts), in_threads: 20) { |list|
       user = FetchDataFromAmazonService.set_user_for_client
       client = FetchMatchingProductDataService.new(user, @list_type, list)
       data_arr << client.get_data

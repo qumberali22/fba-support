@@ -1,6 +1,6 @@
 class ParseDataFromAmazonService
   def initialize file_upload
-    @entries = file_upload.entries
+    @entries = file_upload.entries.processing
   end
 
   def parse_data_set

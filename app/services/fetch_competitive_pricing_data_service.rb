@@ -8,7 +8,7 @@ class FetchCompetitivePricingDataService
   def get_data
     response_arr = []
     retries = 0
-    @list.each_slice(5).each do |list_item|
+    @list.each_slice(10).each do |list_item|
       retries = 0
       begin
         response = @client.get_competitive_pricing_for_asin(ENV['MARKETPLACE_ID'], list_item)

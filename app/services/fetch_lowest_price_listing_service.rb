@@ -9,7 +9,7 @@ class FetchLowestPriceListingService
     response_arr = []
     retries = 0
     errored_asins = []
-    @list.each_slice(5).each do |list_item|
+    @list.each_slice(10).each do |list_item|
       begin
         retries = 0
         response = @client.get_lowest_offer_listings_for_asin(ENV['MARKETPLACE_ID'], list_item)
