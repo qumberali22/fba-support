@@ -3,7 +3,7 @@ class FetchMatchingProductDataService
     @user = user
     @list_type = list_type
     @list = list
-    @client = set_client @user
+    @client = @user.set_client
   end
 
   def get_data
@@ -13,7 +13,7 @@ class FetchMatchingProductDataService
       begin
         puts "**************************NOTICE ME******************************"
         puts "**************************NOTICE ME******************************"
-        puts "**************************CAME IN FetchMatchingProductDataService******************************"
+        puts "******* CAME IN FetchMatchingProductDataService  ****************"
         puts "**************************NOTICE ME******************************"
         puts "**************************NOTICE ME******************************"
         puts "**************************NOTICE ME******************************"
@@ -36,20 +36,10 @@ class FetchMatchingProductDataService
 
   private
 
-  def set_client user
-    @client = MWS.products(
-      merchant_id: user.try(:seller_id).try(:presence),
-      aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'],
-      marketplace: ENV['MARKETPLACE_ID'],
-      aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
-      auth_token: user.try(:mws_access_token).try(:presence))
-  end
-
   def update_user_and_client
-    puts "I came here to update client and user"
-    @user = User.set_user_for_client
-    @client = set_client @user
-    p "Going with #{@user.email}"
+    res = User.set_client_and_user
+    @client = res[:client]
+    @user = res[:user]
   end
 
 end

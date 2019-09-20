@@ -241,4 +241,20 @@ class User < ApplicationRecord
     User.where(mws_key_valid: true).order("RAND()").first
   end
 
+  def self.set_client_and_user
+    puts "I came here to update client and user"
+    @user = User.set_user_for_client
+    @client = @user.set_client
+    {client: @client, user: @user}
+  end
+
+  def set_client
+    @client = MWS.products(
+      merchant_id: self.try(:seller_id).try(:presence),
+      aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'],
+      marketplace: ENV['MARKETPLACE_ID'],
+      aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
+      auth_token: self.try(:mws_access_token).try(:presence))
+  end
+
 end

@@ -159,4 +159,8 @@ class Vendorasin < ApplicationRecord
     fee.round(8)
   end
 
+  def pack_count_for_vendor_item
+    (packagequantity.to_i.zero? ? 1 : packagequantity)
+  end
+
 end
