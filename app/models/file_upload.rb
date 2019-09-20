@@ -30,7 +30,6 @@ class FileUpload < ApplicationRecord
     super.tap do |hash|
       hash["vendor"] = vendor
       hash["user"] = user
-      hash["file_state"] = progress
     end
   end
 
