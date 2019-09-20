@@ -49,13 +49,13 @@ class Grid extends React.Component {
     this.upcRef = React.createRef();
     this.costRef = React.createRef();
     this.skuRef = React.createRef();
-    this.draggerRef = React.createRef();
     this.quantityRef = React.createRef();
     this.vendorRef = React.createRef();
   }
 
   state = {
     disabled: false,
+    productIdentifier: '',
     vendorId: -1,
     uploadedFileList: [],
     fieldForUniqueIdentifier: '',
@@ -245,8 +245,9 @@ class Grid extends React.Component {
 
     papa.parse(originFileObj, {
       header: true,
+      skipEmptyLines: 'greedy',
       trimHeaders: true,
-      dynamicTyping: true,
+      dynamicTyping: false,
       complete: res => {
         const fieldsToMap = res.meta.fields;
         this.setState({
@@ -294,15 +295,8 @@ class Grid extends React.Component {
   }
 
   mapUniqueIdentifier = (val) => {
-    if (val === 'UPC'){
-      this.setState({ fieldForUniqueIdentifier: val, mappedFields: { ...this.state.mappedFields, [val]: "upc" } });
-    }
-    if (val === 'ASIN'){
-      this.setState({ fieldForUniqueIdentifier: val, mappedFields: { ...this.state.mappedFields, [val]: "asin" } });
-    }
-    if (val === 'EAN'){
-      this.setState({ fieldForUniqueIdentifier: val, mappedFields: { ...this.state.mappedFields, [val]: "ean" } });
-    }
+    const { productIdentifier } = this.state;
+    this.setState({ fieldForUniqueIdentifier: val, mappedFields: { ...this.state.mappedFields, [val]: productIdentifier.toLowerCase() } });
   }
 
   mapCost = (val) => {
@@ -317,8 +311,11 @@ class Grid extends React.Component {
     this.setState({ mappedFields: { ...this.state.mappedFields, [val]: "case_quantity" } });
   }
 
+  saveProductIdentifier = (productIdentifier) => {
+    this.setState({productIdentifier});
+  }
   getFields() {
-    const { fieldsToMap } = this.state;
+    const { fieldsToMap, productIdentifier } = this.state;
     const {vendors} = this.props;
     const selectOptions = fieldsToMap.map(field => {
       return <Option key={field} value={field}>{field}</Option>
@@ -330,8 +327,8 @@ class Grid extends React.Component {
     const { getFieldDecorator } = this.props.form;
     const children = [];
     children.push(
-          <Col style={{ textAlign: 'center' }} key={1}>
-            <Form.Item label='Vendors'>
+        <Col style={{ textAlign: 'center' }} key={1}>
+            <Form.Item style={{ marginBottom: '-1px' }} label='Vendors'>
             {getFieldDecorator(`vendorName`, {
               rules: [
                 {
@@ -340,31 +337,50 @@ class Grid extends React.Component {
                 },
               ],
             })(
-              <Select allowClear={true} onChange={this.saveVendorId} style={{ width: 200, marginBottom: '-40px' }}>
+              <Select allowClear={true} onChange={this.saveVendorId} style={{ width: 200 }}>
                 {vendorsList}
               </Select>
             )}
           </Form.Item>
         </Col>,
         <Col style={{ textAlign: 'center' }} key={2}>
-          <Form.Item label='ASIN/UPC/EAN'>
-            {getFieldDecorator(`identifierField`, {
+            <Form.Item style={{ marginBottom: '-1px' }} label='Search by'>
+            {getFieldDecorator(`searchby`, {
               rules: [
                 {
                   required: true,
-                  message: 'Enter the correct UPC/ASIN/EAN Column',
-                  initialValue: ''
+                  message: 'Select a product identifier to search by'
                 },
               ],
             })(
-              <Select ref={this.upcRef} allowClear={true} onSelect={this.mapUniqueIdentifier} style={{ width: 200, marginBottom: '-40px' }}>
-                {selectOptions}
+              <Select allowClear={true} onChange={this.saveProductIdentifier} style={{ width: 200 }}>
+                <Option key='asin' value='ASIN'>ASIN</Option>
+                <Option key='upc' value='UPC'>UPC</Option>
+                <Option key='asin' value='EAN'>EAN</Option>
+                <Option key='isbn' value='ISBN'>ISBN</Option>
               </Select>
             )}
           </Form.Item>
         </Col>,
         <Col style={{ textAlign: 'center' }} key={3}>
-          <Form.Item label='Cost'>
+          <Form.Item style={{ marginBottom: '-1px' }} label={productIdentifier ? productIdentifier : 'Product Identifier'}>
+            {getFieldDecorator(`identifierField`, {
+              rules: [
+                {
+                  required: true,
+                  message: 'Enter the correct Product Identifier Column',
+                  initialValue: ''
+                },
+              ],
+            })(
+              <Select ref={this.upcRef} allowClear={true} disabled={productIdentifier ? false: true } onSelect={this.mapUniqueIdentifier} style={{ width: 200 }}>
+                {selectOptions}
+              </Select>
+            )}
+          </Form.Item>
+        </Col>,
+        <Col style={{ textAlign: 'center' }} key={4}>
+          <Form.Item style={{ marginBottom: '-1px' }} label='Cost'>
             {getFieldDecorator(`costField`, {
               rules: [
                 {
@@ -380,12 +396,11 @@ class Grid extends React.Component {
             )}
           </Form.Item>
         </Col>,
-        <Col style={{ textAlign: 'center' }} key={4}>
-          <Form.Item label='Case Quantity'>
+        <Col style={{ textAlign: 'center' }} key={5}>
+          <Form.Item style={{ marginBottom: '-1px' }} label='Case Quantity'>
             {getFieldDecorator(`quantityField`, {
               rules: [
                 {
-                  required: true,
                   message: 'Enter the correct Case Quantity Column',
                   initialValue: ''
                 },
@@ -397,8 +412,8 @@ class Grid extends React.Component {
             )}
           </Form.Item>
         </Col>,
-        <Col style={{ textAlign: 'center' }} key={5}>
-          <Form.Item label='SKU'>
+        <Col style={{ textAlign: 'center' }} key={6}>
+          <Form.Item style={{ marginBottom: '-1px' }} label='SKU'>
             {getFieldDecorator(`skuField`, {
               rules: [
                 {
@@ -419,59 +434,60 @@ class Grid extends React.Component {
   }
 
   validateFileProducts = (fileProducts) => {
-    const { fieldForUniqueIdentifier, mappedFields } = this.state;
+    const { fieldForUniqueIdentifier, mappedFields, productIdentifier } = this.state;
     const fileProductIssues = [];
-    const requiredProducts = [];
+    const validatedProducts = [];
     fileProducts.forEach((product) => {
-        if ((fieldForUniqueIdentifier === 'UPC') && (typeof (product[fieldForUniqueIdentifier]) !== 'number')){
-          fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: product[fieldForUniqueIdentifier], message:'needs to be a number'});
-        }
-        if ((fieldForUniqueIdentifier === 'UPC') && (typeof (product[fieldForUniqueIdentifier]) === 'number' && product[fieldForUniqueIdentifier].toString().length !== 12)){
-          fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: product[fieldForUniqueIdentifier], message:'needs to be a 12 digit number'});
+        let productIdentifierValue;
+        if ( fieldForUniqueIdentifier && product[fieldForUniqueIdentifier] ){
+          productIdentifierValue = product[fieldForUniqueIdentifier].trim();
         }
 
-        if ((fieldForUniqueIdentifier === 'ASIN') && (typeof (product[fieldForUniqueIdentifier]) !== 'string')){
-          fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: product[fieldForUniqueIdentifier], message:'cannot be a number'});
-        }
-        if ((fieldForUniqueIdentifier === 'ASIN') && (typeof (product[fieldForUniqueIdentifier]) === 'string' && product[fieldForUniqueIdentifier].length !== 10)){
-          fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: product[fieldForUniqueIdentifier], message:'needs to contain 10 characters only'});
+        if ( (fieldForUniqueIdentifier === 'ISBN') && productIdentifierValue && !( (/^(97(8|9))?\d{9}(\d|X)$/.test(productIdentifierValue)) ) ){
+          fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: productIdentifierValue, message:'needs to be a valid 10 or 13 digit ISBN number'});
         }
 
-        if ((fieldForUniqueIdentifier === 'EAN') && (typeof (product[fieldForUniqueIdentifier]) !== 'number')){
-          fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: product[fieldForUniqueIdentifier], message:'needs to be a number'});
+        if ((fieldForUniqueIdentifier === 'UPC') && productIdentifierValue && (!(/^[0-9]{12}$/.test(productIdentifierValue)))){
+          fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: productIdentifierValue, message:'needs to be a valid 12 digit number'});
         }
-        if ((fieldForUniqueIdentifier === 'EAN') && (typeof (product[fieldForUniqueIdentifier]) === 'number' && product[fieldForUniqueIdentifier].toString().length !== 13)){
-          fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: product[fieldForUniqueIdentifier], message:'needs to be a 13 digit number'});
+
+        if ((fieldForUniqueIdentifier === 'ASIN') && productIdentifierValue && (!(/^[0-9A-Z]{10}$/.test(productIdentifierValue)))){
+          fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: productIdentifierValue, message:'needs to contain 10 charachters exact'});
+        }
+
+        if ((fieldForUniqueIdentifier === 'EAN') && productIdentifierValue && (!(/^[0-9]{13}$/.test(productIdentifierValue)))){
+          fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: productIdentifierValue, message:'needs to be a valid 13 digit number'});
         }
         const item = {};
-        Object.keys(product).forEach((key) => {
+        Object.keys(product).forEach((key) => {  
           const newKey = mappedFields[key];
           if (newKey) {
-            if (newKey === 'upc'){
-              item['product_id_type'] = key;
-              item['product_id_value'] = product[key];
-            }else if (newKey === 'asin'){
-              item['product_id_type'] = key;
-              item['product_id_value'] = product[key];
-            }else if (newKey === 'ean'){
-              item['product_id_type'] = key;
-              item['product_id_value'] = product[key];
-            }else if (newKey === 'cost_price'){
-              if (typeof(product[key]) === 'string' && product[key].includes('$')){
-                item[newKey] = product[key].split('$')[1];
-              } else {
+            if (product[fieldForUniqueIdentifier]){
+              if (newKey === 'upc' || newKey === 'isbn' || newKey === 'asin' || newKey === 'ean'){
+                item['product_id_type'] = productIdentifier;
+                item['product_id_value'] = product[key];
+              }else if (newKey === 'cost_price'){
+                if (typeof(product[key]) === 'string' && product[key].includes('$')){
+                  item[newKey] = Number(product[key].split('$')[1]);
+                } else {
+                  item[newKey] = Number(product[key]);
+                }
+              }else if (newKey === 'case_quantity'){
+                item[newKey] = Number(product[key]);
+              }
+              else {
                 item[newKey] = product[key];
               }
             }
-            else {
-              item[newKey] = product[key];
-            } 
           }
         });
-        requiredProducts.push(item);
+        Object.keys(item).length && validatedProducts.push(item);
     });
-    return {fileProductIssues, requiredProducts};
+    return {fileProductIssues, validatedProducts};
   }
+
+  
+
 
   generateUniqueIds() {
     const length = 8;
@@ -491,7 +507,7 @@ class Grid extends React.Component {
   
 
   addDataToProducts = (products, importedAt) => {
-    const { vendorId, uploadedFileList } = this.state;
+    const { vendorId } = this.state;
     const uniqueId = this.generateUniqueIds() + '.json';
     const importedData = {
       data: products,
@@ -541,7 +557,7 @@ class Grid extends React.Component {
         const fileData = data;
         if (fileData.length !== 0){
             if (!isEmpty(mappedFields)) {
-              const {fileProductIssues, requiredProducts} = this.validateFileProducts(fileData);
+              const {fileProductIssues, validatedProducts} = this.validateFileProducts(fileData);
               if (fileProductIssues && fileProductIssues.length){
                 this.setState({ ListForFileIssues:fileProductIssues });
               }
@@ -571,6 +587,7 @@ class Grid extends React.Component {
     form.resetFields();
     this.setState({
       fileList:[],
+      productIdentifier: '',
       vendorId: -1,
       ListForFileIssues: [],
       uploadedFileList: [],
@@ -584,7 +601,7 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { ListForFileIssues, fileUploading, fileList, disabled } = this.state;
+    const { ListForFileIssues, fileUploading, fileList, productIdentifier } = this.state;
     const { vendor_items, fetchingDataForPO, items, fetching, fetchingAggregateData, pagination, total, net_total, margin, aggregateData, vendors } = this.props;
     return (
       <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -593,12 +610,12 @@ class Grid extends React.Component {
           title='Catalog Jobs'
           extra={[
             <Button type='primary' icon='info-circle' style={{ marginRight:10 }} onClick={this.exportData} key='1'>Download CSV Template</Button>,
-            <Input key='2' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder="Search" style={{ width: 310 }} />
+            <Input key='2' placeholder="Search" style={{ width: 310 }} />
           ]}
         />
         <div style={{ height: '400px', width:'100%', marginTop:10 }}>
           <div style={{ marginLeft:10 ,height:'60%', width:'40%',float:'left'}}>
-            <Dragger {...this.fileUploadProps} ref={this.draggerRef} onRemove={this.clearFieldsAndFileData} onChange={this.uploadFile} fileList={fileList} >
+            <Dragger {...this.fileUploadProps} onRemove={this.clearFieldsAndFileData} onChange={this.uploadFile} fileList={fileList} >
               <p className="ant-upload-drag-icon">
                 <Icon type="inbox" />
               </p>
@@ -614,7 +631,7 @@ class Grid extends React.Component {
               {this.getFields()}
               <Row>
                 <Col span={24} style={{ textAlign: 'center' }}>
-                  <Button loading={fileUploading} disabled={(this.state.uploadedFileList && this.state.uploadedFileList.length) ? false : true } style={{ width: '70%', marginTop:-40 }} type="primary" htmlType="submit">
+                  <Button loading={fileUploading} disabled={(this.state.uploadedFileList && this.state.uploadedFileList.length) ? false : true } style={{ width: '70%', marginTop: 10}} type="primary" htmlType="submit">
                     Finish Uploading
                   </Button>
                 </Col>

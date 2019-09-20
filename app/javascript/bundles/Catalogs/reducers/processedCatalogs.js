@@ -2,7 +2,7 @@ import { combineReducers } from 'redux';
 
 const initialState = {
   fetching: false,
-  items: [],
+  vendor_items: [],
   total: 0,
   filters: [],
   sortOptions: {},
@@ -15,6 +15,25 @@ const initialState = {
 
 const processedCatalogs = (state = initialState, action) => {
   switch (action.type) {
+    case 'GET_PROCESSED_CATALOGS_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        ...action.payload
+      };
+    }
+    case 'GET_PROCESSED_CATALOGS_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'GET_PROCESSED_CATALOGS_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
     case 'GET_CATALOGS_REQUEST': {
       return {
         ...state,

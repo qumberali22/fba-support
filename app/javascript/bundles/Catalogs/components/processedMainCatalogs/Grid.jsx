@@ -34,7 +34,8 @@ const sideBar = {
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { fetchVendorNames } = this.props;
+    const { fetchVendorNames, getProducts } = this.props;
+    getProducts();
     fetchVendorNames();
   }
 
@@ -42,20 +43,6 @@ class Grid extends React.Component {
     isProcessed: true,
     isProcessing: false,
     isFailure: false
-  }
-
-  componentWillReceiveProps(nextProps){
-    const { vendors } = this.props;
-    // if ((vendors.length !== nextProps.vendors.length) && (nextProps.vendors.length)){
-    //   const vendorsFilter = this.gridApi && this.gridApi.getFilterInstance('vendors');
-    //   console.log({vendorsFilter});
-    //   vendorsFilter.setModel({
-    //     type: 'set',
-    //     values: ['Spain', 'Ireland', 'South Africa', 'Australia', 'England']
-    //   });
-      
-    //   this.gridApi.filterManager.onFilterChanged();
-    // }
   }
 
   onPageSizeChange = (current, pageSize) => {
@@ -172,6 +159,15 @@ class Grid extends React.Component {
     });
   }
 
+  formatAmount = (amount) => {
+    let value = '';
+    if (amount || amount === 0) {
+      value = round(amount, 2).toFixed(2);
+      value = `$${value}`;
+    }
+    return value;
+  }
+
   render() {
     const { vendor_items, fetchingDataForPO, items, fetching, fetchingAggregateData, pagination, total, net_total, margin, aggregateData, vendors, fileId, pageHeader } = this.props;
     
@@ -187,102 +183,266 @@ class Grid extends React.Component {
       }, {
         headerName: 'Cost',
         field: 'cost',
-        width: 120
+        width: 120,
+        cellRendererFramework: (params) => {
+          let { value } = params;
+          if (value) {
+            value = this.formatAmount(value);
+          } else {
+            value = 'N/A';
+          }
+
+          return (
+            <div>
+              {value}
+            </div>
+          );
+        }
       }, {
         headerName: 'Item Name',
-        field: 'item_name',
-        width: 135
+        field: 'vendortitle',
+        width: 300
       }, {
         headerName: 'ASIN',
         field: 'asin',
         width: 120
       }, {
         headerName: 'Product Description',
-        field: 'description',
-        width: 200
+        field: 'vendorasin.notes',
+        width: 400
       }
       , {
         headerName: 'Brand',
-        field: 'brand',
-        width: 100
+        field: 'brand.name',
+        width: 250
       }, {
         headerName: 'Sales Rank',
-        field: 'sales-rank',
+        field: 'salesrank',
         width: 130
       }, {
         headerName: 'Package Quantity',
-        field: 'pack_quantity',
+        field: 'packagequantity',
         width: 150
       }, {
         headerName: 'BuyBox Price',
-        field: 'buybox-price',
-        width: 120
+        field: 'buyboxprice',
+        width: 120,
+        cellRendererFramework: (params) => {
+          let { value } = params;
+          if (value) {
+            value = this.formatAmount(value);
+          } else {
+            value = 'N/A';
+          }
+
+          return (
+            <div>
+              {value}
+            </div>
+          );
+        }
       }, {
         headerName: 'Reference',
         children: [
           {
             headerName: 'Offer',
-            field: 'offer',
-            width: 85
+            field: 'vendorasin.referenceoffer',
+            width: 85,
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
           },
           {
             headerName: 'Offer Type',
-            field: 'type',
-            width: 110
+            field: 'vendorasin.referenceoffertype',
+            width: 110,
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
           }
         ]
       }, {
         headerName: 'Amazon Offers',
-        field: 'amazon-offers',
+        field: 'vendorasin.amazonoffer',
         width: 130
       }, {
         headerName: 'Fees',
         children: [
           {
             headerName: 'FBA',
-            field: 'fba',
+            field: 'fbafee',
             width: 100,
+            cellRendererFramework: (params) => {
+              let { value } = params;
+              if (value) {
+                value = this.formatAmount(value);
+              } else {
+                value = 'N/A';
+              }
+    
+              return (
+                <div>
+                  {value}
+                </div>
+              );
+            }
           }, {
             headerName: 'Storage',
-            field: 'storage',
+            field: 'storagefee',
             width: 100,
+            cellRendererFramework: (params) => {
+              let { value } = params;
+              if (value) {
+                value = this.formatAmount(value);
+              } else {
+                value = 'N/A';
+              }
+    
+              return (
+                <div>
+                  {value}
+                </div>
+              );
+            }
           }, {
             headerName: 'Variable Closing',
-            field: 'variable-closing',
-            width: 140
+            field: 'variableclosingfee',
+            width: 140,
+            cellRendererFramework: (params) => {
+              let { value } = params;
+              if (value) {
+                value = this.formatAmount(value);
+              } else {
+                value = 'N/A';
+              }
+    
+              return (
+                <div>
+                  {value}
+                </div>
+              );
+            }
           }, {
             headerName: 'Comm. Pct',
-            field: 'comm-pct',
-            width: 120
+            field: 'commissionpct',
+            width: 120,
+            cellRenderer: ({ value }) => {
+              if (value || value === 0) {
+                return value;
+              }
+              return 'N/A';
+            }
           }, {
             headerName: 'Comm Fee',
-            field: 'comm-fee',
-            width: 120
+            field: 'commissiionfee',
+            width: 120,
+            cellRendererFramework: (params) => {
+              let { value } = params;
+              if (value) {
+                value = this.formatAmount(value);
+              } else {
+                value = 'N/A';
+              }
+    
+              return (
+                <div>
+                  {value}
+                </div>
+              );
+            }
+          },{
+            headerName: 'Inbound Shipping',
+            field: 'inboundshipping',
+            width: 160,
+            cellRendererFramework: (params) => {
+              let { value } = params;
+              if (value) {
+                value = this.formatAmount(value);
+              } else {
+                value = 'N/A';
+              }
+    
+              return (
+                <div>
+                  {value}
+                </div>
+              );
+            }
           }
         ]
       }, {
-        headerName: 'Inbound Shipping',
-        field: 'inbound-shipping',
-        width: 160
-      }, {
         headerName: 'Profit',
         field: 'profit',
-        width: 80
+        width: 120,
+        cellRendererFramework: (params) => {
+          let { value } = params;
+          if (value) {
+            value = this.formatAmount(value);
+          } else {
+            value = 'N/A';
+          }
+
+          return (
+            <div>
+              {value}
+            </div>
+          );
+        }
       }, {
         headerName: 'Est Sales/Month',
-        field: 'salesPerMonth',
-        width: 140
+        field: 'salespermonth',
+        width: 140,
+        cellRenderer: ({ value }) => {
+          if (value || value === 0) {
+            return value;
+          }
+          return 'N/A';
+        }
       }, {
         headerName: 'Lowest',
         children: [
           {
             headerName: 'FBA Offer',
-            field: 'expected_referral_fee',
-            width: 130
+            field: 'vendorasin.lowestfbaoffer',
+            width: 130,
+            cellRendererFramework: (params) => {
+              let { value } = params;
+              if (value) {
+                value = this.formatAmount(value);
+              } else {
+                value = 'N/A';
+              }
+    
+              return (
+                <div>
+                  {value}
+                </div>
+              );
+            }
           }, {
             headerName: 'MFN Offer',
-            field: 'expected_weight_handling_fee',
-            width: 130
+            field: 'vendorasin.lowestfbmoffer',
+            width: 130,
+            cellRendererFramework: (params) => {
+              let { value } = params;
+              if (value) {
+                value = this.formatAmount(value);
+              } else {
+                value = 'N/A';
+              }
+    
+              return (
+                <div>
+                  {value}
+                </div>
+              );
+            }
           }
         ]
       }, {
@@ -290,29 +450,47 @@ class Grid extends React.Component {
         children: [
           {
             headerName: '# Total',
-            field: 'expected_fullfillment_fee',
-            width: 80
+            field: 'totaloffers',
+            width: 80,
+            cellRenderer: ({ value }) => {
+              if (value || value === 0) {
+                return value;
+              }
+              return 'N/A';
+            }
           }, {
             headerName: '# FBA',
-            field: 'expected_order_handling_fee',
-            width: 80
+            field: 'fbaoffers',
+            width: 80,
+            cellRenderer: ({ value }) => {
+              if (value || value === 0) {
+                return value;
+              }
+              return 'N/A';
+            }
           }, {
             headerName: 'FBM',
-            field: 'expected_pick_pack_fee',
-            width: 80
+            field: 'fbmoffers',
+            width: 80,
+            cellRenderer: ({ value }) => {
+              if (value || value === 0) {
+                return value;
+              }
+              return 'N/A';
+            }
           }
         ]
       }, {
         headerName: 'IsBuybox FBA',
-        field: 'net',
+        field: 'vendorasin.isbuyboxfba',
         width: 130
       }, {
         headerName: 'Product Type',
-        field: 'neat',
+        field: 'vendorasin.product_type_id',
         width: 130
       }, {
         headerName: 'Ranked Category',
-        field: 'naset',
+        field: 'vendorasin.ranked_category_id',
         width: 160
       },
       {
@@ -351,18 +529,18 @@ class Grid extends React.Component {
         headerName: 'Dimensions',
         children: [
           {
-            headerName: 'Weight', width: 110, field: 'age_0_90'
+            headerName: 'Weight', width: 110, field: 'vendorasin.weight'
           },
-          { headerName: 'Length', width: 110, field: 'age_91_180' },
-          { headerName: 'Width', width: 110, field: 'age_181_270' },
-          { headerName: 'Height', width: 110, field: 'age_271_360' }
+          { headerName: 'Length', width: 110, field: 'vendorasin.length' },
+          { headerName: 'Width', width: 110, field: 'vendorasin.width' },
+          { headerName: 'Height', width: 110, field: 'vendorasin.height' }
         ]
       }
     ];
     return (
       <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
-          style={{ height: '54px' }}
+          style={{ height: '54px', marginBottom:'10px' }}
           title={pageHeader ? pageHeader : 'Catalog'}
           extra={[
             fileId && <Button key='1' type='default' onClick={this.renderProcessingCatalogs}>Processing</Button>,
@@ -373,7 +551,7 @@ class Grid extends React.Component {
             <Input key='6' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder="Search by Title/ASIN/SKU/FNSKU" style={{ width: 310 }} />
           ]}
         />
-        <div className='ag-theme-balham' style={this.props.pageHeader ? { height: 'calc(100% - 54px - 20px - 100px)', padding: '10px' } : { height: 'calc(100% - 54px - 20px)', padding: '10px' }}>
+        <div className='ag-theme-balham' style={this.props.pageHeader ? { height: 'calc(100% - 54px - 29px - 100px)', padding: '10px' } : { height: 'calc(100% - 54px - 29px)', padding: '10px' }}>
           <AgGridReact
             reactNext={true}
             onGridReady={this.gridReady}
@@ -381,7 +559,7 @@ class Grid extends React.Component {
             deltaRowDataMode={false}
             animateRows={true}
             columnDefs={columnDefinitions}
-            rowData={items}
+            rowData={vendor_items}
             rowHeight={30}
             getRowNodeId={({ id }) => id}
             pagination={false}
@@ -395,7 +573,7 @@ class Grid extends React.Component {
             onFilterChanged={this.onFilterChange}
           />
         </div>
-        <div style={{ marginTop: '5px', marginBottom: '3px', height: '20px' }}>
+        <div style={{ marginTop: '5px', marginBottom: '3px', height: '29px' }}>
           <Row gutter={24}>
             <Col span={22}>
               <Pagination
