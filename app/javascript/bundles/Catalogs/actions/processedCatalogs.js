@@ -4,8 +4,8 @@ import { findIndex, find } from 'lodash';
 import { notification } from 'antd';
 
 export const getProducts = () => (dispatch, getState) => {
-  const { pageSize, pageNumber } = getState().catalogs.pagination;
-  const { filters, sortOptions } = getState().catalogs;
+  const { pageSize, pageNumber } = getState().processedCatalogs.pagination;
+  const { filters, sortOptions } = getState().processedCatalogs;
   dispatch({ type: 'GET_CATALOGS_REQUEST' });
 
   return axios({
@@ -61,7 +61,7 @@ export const setPageSize = (pageSize) => (dispatch) => {
 }
 
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
-  const { filters } = getState().catalogs;
+  const { filters } = getState().processedCatalogs;
   
   const filterIndex = findIndex(filters, { field: 'keyword'  });
   if (filterIndex === -1) {

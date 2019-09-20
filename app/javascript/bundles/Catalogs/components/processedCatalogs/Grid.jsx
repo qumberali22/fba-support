@@ -19,20 +19,6 @@ class Grid extends React.Component {
     fileId: -1    
   }
 
-  componentWillReceiveProps(nextProps){
-    const { vendors } = this.props;
-    // if ((vendors.length !== nextProps.vendors.length) && (nextProps.vendors.length)){
-    //   const vendorsFilter = this.gridApi && this.gridApi.getFilterInstance('vendors');
-    //   console.log({vendorsFilter});
-    //   vendorsFilter.setModel({
-    //     type: 'set',
-    //     values: ['Spain', 'Ireland', 'South Africa', 'Australia', 'England']
-    //   });
-      
-    //   this.gridApi.filterManager.onFilterChanged();
-    // }
-  }
-
   onPageSizeChange = (current, pageSize) => {
     // const { setPageNumber, setPageSize, getProducts } = this.props;
 

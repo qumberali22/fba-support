@@ -3,32 +3,28 @@ import ReactOnRails from 'react-on-rails';
 import { findIndex, find } from 'lodash';
 import { notification } from 'antd';
 
-export const getProducts = () => (dispatch, getState) => {
-  const { pageSize, pageNumber } = getState().catalogs.pagination;
-  const { filters, sortOptions } = getState().catalogs;
-  dispatch({ type: 'GET_CATALOGS_REQUEST' });
-
+export const getProducts = (vendor_id) => (dispatch, getState) => {
+  const { pageSize, pageNumber } = getState().processedCatalogs.pagination;
+  const { filters, sortOptions } = getState().processedCatalogs;
+  dispatch({ type: 'GET_PROCESSED_CATALOGS_REQUEST' });
+  
   return axios({
     method: 'get',
-    url: '/api/v2/seller_skus',
+    url: '/api/v2/vendor_items',
     params: {
-      filters_hash: {
-        pageNumber: (pageNumber || 1),
-        limit: (pageSize || 25),
-        filters: (filters || []),
-        sortOptions: (sortOptions || {})
-      }
+      page: (pageNumber || 1),
+      per: (pageSize || 25)
     }
   }).then(({ data }) => {
-    return dispatch({ type: 'GET_CATALOGS_SUCCESS', payload: data });
+    return dispatch({ type: 'GET_PROCESSED_CATALOGS_SUCCESS', payload: data });
   }).catch((error) => {
     notification['error']({
-      message: 'Get CATALOGS',
+      message: 'GET PROCESSED CATALOGS',
       description: error.message,
       top: 65
     });
 
-    return dispatch({ type: 'GET_CATALOGS_FAILED' });
+    return dispatch({ type: 'GET_PROCESSED_CATALOGS_FAILED' });
   });
 };
 
