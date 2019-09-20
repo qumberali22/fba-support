@@ -6,7 +6,7 @@ class Api::V2::FileUploadsController < ActionController::API
     filter_records
 
     render json: {
-      files: file_uploads.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10)
+      files: paginate_records(file_uploads)
     }
   end
 
@@ -45,13 +45,13 @@ class Api::V2::FileUploadsController < ActionController::API
 
   def processing
     render json: {
-      processing: @file_upload.entries.processing.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10)
+      processing: paginate_records(@file_upload.entries.processing)
     }
   end
 
   def errored
     render json: {
-      errored: @file_upload.entries.errored.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10)
+      errored: paginate_records(@file_upload.entries.errored)
     }
   end
 
@@ -60,7 +60,7 @@ class Api::V2::FileUploadsController < ActionController::API
     id_type = processed_entries_records.first.id_type
     vendor_items = current_user.vendoritems.joins(:vendorasin).where(vendorasins: {id_type => processed_entries_records.map(&:id_value)})
     render json: {
-      processed: vendor_items.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10)
+      processed: paginate_records(vendor_items)
     }
   end
 
@@ -89,6 +89,10 @@ class Api::V2::FileUploadsController < ActionController::API
   def set_file_and_filter_records
     @file_upload = FileUpload.find_by(id: params[:id])
     filter_records
+  end
+
+  def paginate_records collection
+    collection.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10)
   end
 
 end
