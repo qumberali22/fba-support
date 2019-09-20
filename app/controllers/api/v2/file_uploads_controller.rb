@@ -9,7 +9,6 @@ class Api::V2::FileUploadsController < ActionController::API
     }
   end
 
-
   def presiged_url
     Aws.config[:s3] = {
         region: 'us-west-1',
@@ -37,6 +36,28 @@ class Api::V2::FileUploadsController < ActionController::API
     file_name = params[:file_name]
     vendor_id = params[:vendor_id]
     ProcessFileJsonWorker.perform_async(file_name, vendor_id, current_user.id)
+    render json: {
+      success: true,
+      message: "We have started working on the file!"
+    }
+  end
+
+  def processing
+    @file_upload = FileUpload.find_by(id: params[:id])
+    filter_records
+
+    render json: {
+      processing: @file_upload.entries.processing.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10)
+    }
+  end
+
+  def errored
+    @file_upload = FileUpload.find_by(id: params[:id])
+    filter_records
+
+    render json: {
+      errored: @file_upload.entries.errored.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10)
+    }
   end
 
   private

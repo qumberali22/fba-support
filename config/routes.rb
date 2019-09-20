@@ -198,6 +198,11 @@ Rails.application.routes.draw do
           get :presiged_url
           post :initiate_file_processing
         end
+        member do
+          get :processing
+          get :errored
+          get :processed
+        end
       end
       resources :vendor_items
     end
