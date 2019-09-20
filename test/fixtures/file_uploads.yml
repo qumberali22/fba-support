@@ -13,6 +13,7 @@
 #  updated_at        :datetime         not null
 #  last_processed_at :datetime
 #  status            :string(255)
+#  progress          :integer          default(0)
 #
 # Indexes
 #

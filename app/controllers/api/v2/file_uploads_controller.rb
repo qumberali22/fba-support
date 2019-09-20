@@ -27,4 +27,24 @@ class Api::V2::FileUploadsController < ActionController::API
     vendor_id = params[:vendor_id]
     ProcessFileJsonWorker.perform_async(file_name, vendor_id, current_user.id)
   end
+
+  def processing
+
+  end
+
+  def errored
+
+  end
+
+  def processed
+
+  end
+
+  def status
+
+  end
+
+  def method_name
+
+  end
 end

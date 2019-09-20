@@ -1,7 +1,8 @@
 class FetchDataFromAmazonService
-  def initialize(list_type = "ASIN", list)
+  def initialize(file_upload, list_type = "ASIN", list)
     @list_type = list_type.gsub(" ", "")
     @list = list
+    @file_upload = file_upload
   end
 
   def get_data_from_services(services)
@@ -13,7 +14,7 @@ class FetchDataFromAmazonService
       asins_list = fetch_asins_for_services
     end
     services.each do |klass|
-      puts klass.to_s
+      @file_upload.set_progress_according_to_step(klass.to_s)
       @data_arr = []
       Parallel.map(asins_list.each_slice(@total_users_with_valid_accounts), in_threads: 30) { |list|
         user = User.set_user_for_client
@@ -25,7 +26,8 @@ class FetchDataFromAmazonService
   end
 
   def fetch_asins_for_services
-   data_arr = []
+    @file_upload.set_progress_according_to_step("FetchMatchingProductDataService")
+    data_arr = []
     Parallel.map(@list.each_slice(@total_users_with_valid_accounts), in_threads: 30) { |list|
       user = User.set_user_for_client
      data_arr << FetchMatchingProductDataService.new(user, @list_type, list).get_data

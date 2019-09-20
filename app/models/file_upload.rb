@@ -13,6 +13,7 @@
 #  updated_at        :datetime         not null
 #  last_processed_at :datetime
 #  status            :string(255)
+#  progress          :integer          default(0)
 #
 # Indexes
 #
@@ -25,7 +26,26 @@ class FileUpload < ApplicationRecord
   belongs_to :user
   belongs_to :vendor
 
-  def progress
-    100
+  def as_json(attrs = {})
+    super.tap do |hash|
+      hash["vendor"] = vendor
+      hash["user"] = user
+      hash["file_state"] = progress
+    end
+  end
+
+  def set_progress_according_to_step(current_step)
+    step = if current_step == "FetchMatchingProductDataService"
+             1
+           elsif current_step == "FetchLowestPriceListingService"
+             2
+           elsif current_step == "FetchCompetitivePricingDataService"
+             3
+           elsif current_step == "FetchFeeEstimateService"
+             4
+           elsif current_step == "SavingVendorItems"
+             5
+           end
+    update(progress: (20 * step))
   end
 end

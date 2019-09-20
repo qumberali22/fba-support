@@ -23,19 +23,16 @@ class Entry < ApplicationRecord
   scope :processing, -> {where(status: "processing")}
   scope :errored, -> {where(status: "error")}
 
-  def self.generate_vendor_items
+  def self.generate_vendor_items(file_upload)
     data_arr = []
     columns = [:vendorasin_id, :asin, :cost, :vendortitle, :upc,
                :packcount, :vendorsku, :seller_sku_id]
-    file_entries = FileUploadEntry.where(entry_id: self.ids)
+    file_entries = FileUploadEntry.where(entry_id: self.ids, file_upload_id: file_upload.id)
     file_entries.each do |file_upload_entry|
       next if file_upload_entry.entry.status == "error"
       vendor_asin = file_upload_entry.entry.vendorasin
       if vendor_asin.nil?
-        vendor_asin = Vendorasin.find_by
-        (file_upload_entry.entry
-                          .id_type
-                          .downcase => file_upload_entry.entry.id_value)
+        vendor_asin = Vendorasin.find_by(file_upload_entry.entryn.id_type.downcase => file_upload_entry.entry.id_value)
         file_upload_entry.entry
                          .update(vendorasin_id: vendor_asin.id) if vendor_asin
       end
