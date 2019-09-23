@@ -4,32 +4,30 @@ import { findIndex, find } from 'lodash';
 import { notification } from 'antd';
 import AWS from 'aws-sdk';
 
-export const getProducts = () => (dispatch, getState) => {
+export const getUploadedFiles = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().catalogJobs.pagination;
   const { filters, sortOptions } = getState().catalogJobs;
-  dispatch({ type: 'GET_CATALOG_JOBS_REQUEST' });
+  dispatch({ type: 'GET_UPLOADED_FILES_REQUEST' });
 
   return axios({
     method: 'get',
-    url: '/api/v2/seller_skus',
+    url: '/api/v2/file_uploads',
     params: {
       filters_hash: {
         pageNumber: (pageNumber || 1),
-        limit: (pageSize || 25),
-        filters: (filters || []),
-        sortOptions: (sortOptions || {})
+        limit: (pageSize || 25)
       }
     }
   }).then(({ data }) => {
-    return dispatch({ type: 'GET_CATALOG_JOBS_SUCCESS', payload: data });
+    return dispatch({ type: 'GET_UPLOADED_FILES_SUCCESS', payload: data });
   }).catch((error) => {
-    notification['error']({
-      message: 'Get CATALOG_JOBS',
+    notification.error({
+      message: 'GET UPLOADED FILES',
       description: error.message,
       top: 65
     });
 
-    return dispatch({ type: 'GET_CATALOG_JOBS_FAILED' });
+    return dispatch({ type: 'GET_UPLOADED_FILES_FAILED' });
   });
 };
 

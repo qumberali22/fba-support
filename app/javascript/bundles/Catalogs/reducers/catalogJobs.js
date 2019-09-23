@@ -10,12 +10,32 @@ const initialState = {
     pageNumber: 1,
     pageSize: 25
   },
+  files: [],
   result: {},
   vendors: []
 };
 
 const catalogJobs = (state = initialState, action) => {
   switch (action.type) {
+    case 'GET_UPLOADED_FILES_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'GET_UPLOADED_FILES_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        ...action.payload
+      };
+    }
+    case 'GET_UPLOADED_FILES_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
     case 'SAVE_FILENAME_AND_VENDORID_REQUEST': {
       return {
         ...state,
