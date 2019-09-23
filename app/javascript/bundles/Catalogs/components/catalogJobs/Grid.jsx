@@ -3,7 +3,7 @@ import React from 'react';
 import { round, find, chunk, isEmpty } from 'lodash';
 import moment from 'moment';
 import papa from 'papaparse';
-import { notification, Form, Spin, Upload, message, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
+import { notification, Form, Spin, Progress, Upload, message, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
 import ReactOnRails from 'react-on-rails';
 import axios from 'axios';
 import { AgGridReact } from 'ag-grid-react';
@@ -38,8 +38,8 @@ const sideBar = {
 class Grid extends React.Component {
 
   componentDidMount() {
-    const { getProducts,fetchVendorNames } = this.props;
-    getProducts();
+    const { getUploadedFiles,fetchVendorNames } = this.props;
+    getUploadedFiles();
     fetchVendorNames();
   }
 
@@ -75,62 +75,71 @@ class Grid extends React.Component {
   columnDefinitions = [
     {
       headerName: 'FileName',
-      field: 'item_name',
-      width: 300
+      field: 'file_name',
+      width: 230
     }, {
       headerName: 'Vendor',
-      field: 'cost',
+      field: 'vendor.name',
       width: 250
     }, {
-      headerName: 'File State',
-      field: 'item_name',
-      width: 150
-    }, {
-      headerName: 'Output',
-      field: 'asin',
-      width: 120,
-      cellRendererFramework: ({data}) => {
+      headerName: 'File Status',
+      field: 'progress',
+      width: 200,
+      cellRendererFramework: ({value}) => {
         return (
           <div>
-            <Button type="primary" icon="cloud-download" size='small'>Download</Button>
+              <Progress percent={value} status={value === 100 ? 'success' : 'active'} />
+          </div>
+        );
+      }
+    }, {
+      headerName: 'Output',
+      field: 'file_url',
+      width: 150,
+      cellRendererFramework: ({data}) => {
+        const { file_url } = data;
+        return (
+          <div>
+              <Button type="primary" icon="cloud-download" size='small'>Download</Button>
           </div>
         );
       }
     }, {
       headerName: 'Created At',
-      field: 'description',
-      width: 200
+      field: 'created_at',
+      width: 200,
+      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
     },{
       headerName: 'Description',
-      field: 'file_description',
+      field: 'vendor_id',
       width: 200,
-      cellRendererFramework: ({data}) => {
-        const { id } = data;
+      cellRendererFramework: ({value}) => {
         return (
           <div>
-            <Button onClick={() => this.renderProcessedCatalogsListings(id)} type="link">View file description</Button>
+            <Button onClick={() => this.renderProcessedCatalogsListings(value)} type="link">View file description</Button>
           </div>
         );
       }
-    }, {
-      headerName: 'Actions',
-      field: 'actions',
-      width: 150,
-      sortable: false,
-      pinned: 'right',
-      cellRendererFramework: ({ data }) => {
-        return (
-          <div>
-            <Button style={{ marginRight:10, width:50 }} size='small'>
-              <Icon type="download" />
-            </Button>
-            <Button style={{ width: 50 }} size='small'>
-              <Icon type="delete" />
-            </Button>
-          </div>
-        );
-      }
-    }
+    }, 
+    // {
+    //   headerName: 'Actions',
+    //   field: 'actions',
+    //   width: 150,
+    //   sortable: false,
+    //   pinned: 'right',
+    //   cellRendererFramework: ({ data }) => {
+    //     return (
+    //       <div>
+    //         <Button style={{ marginRight:10, width:50 }} size='small'>
+    //           <Icon type="download" />
+    //         </Button>
+    //         <Button style={{ width: 50 }} size='small'>
+    //           <Icon type="delete" />
+    //         </Button>
+    //       </div>
+    //     );
+    //   }
+    // }
   ];
 
   renderProcessedCatalogsListings = (fileId) => {
@@ -514,7 +523,7 @@ class Grid extends React.Component {
       importedAt,
       uniqueId 
     };
-    const { importProducts, saveFileNameAndVendorId } = this.props;
+    const { importProducts, saveFileNameAndVendorId, getUploadedFiles } = this.props;
     const promise = importProducts(importedData);
     promise.then(() => {
       const { result } = this.props;
@@ -535,7 +544,9 @@ class Grid extends React.Component {
         this.setState({ fileUploading: false });
         this.clearFieldsAndFileData();
 
-        saveFileNameAndVendorId(uniqueId, vendorId);
+        saveFileNameAndVendorId(uniqueId, vendorId).then(() => {
+          getUploadedFiles();
+        });
       }
     }).catch((error) => {
       notification.error({
@@ -566,7 +577,7 @@ class Grid extends React.Component {
                   fileUploading: true
                 });
                 const importedAt = new Date();
-                this.addDataToProducts(requiredProducts, importedAt);
+                this.addDataToProducts(validatedProducts, importedAt);
               }
             }
         } else if (fileData && fileData.length===0){
@@ -602,7 +613,7 @@ class Grid extends React.Component {
 
   render() {
     const { ListForFileIssues, fileUploading, fileList, productIdentifier } = this.state;
-    const { vendor_items, fetchingDataForPO, items, fetching, fetchingAggregateData, pagination, total, net_total, margin, aggregateData, vendors } = this.props;
+    const { vendor_items, fetchingDataForPO, items, fetching, files, fetchingAggregateData, pagination, total, net_total, margin, aggregateData, vendors } = this.props;
     return (
       <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -647,7 +658,7 @@ class Grid extends React.Component {
             deltaRowDataMode={false}
             animateRows={true}
             columnDefs={this.columnDefinitions}
-            rowData={items}
+            rowData={files}
             rowHeight={30}
             getRowNodeId={({ id }) => id}
             pagination={false}
@@ -663,11 +674,6 @@ class Grid extends React.Component {
         </div>
         <div style={{ marginTop: '5px', marginBottom: '3px', height: '25px' }}>
           <Row gutter={24}>
-            <Col span={1}>
-              <div>
-                <Button key="1" style={{marginLeft:10}} type="primary">See Older Files</Button>
-              </div>
-            </Col>
             <Col span={22}>
               <Pagination
                 style={{ float: 'right' }}
