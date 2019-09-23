@@ -110,4 +110,24 @@ class ApplicationController < ActionController::Base
       redirect_to destroy_user_session_path, :method => :delete
     end
   end
+
+  def filter_records
+    params[:filters_hash] = "{}" unless params[:filters_hash]
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    filters = params[:filters_hash][:filters] || [];
+    return if filters.count <= 0
+
+    format_filters
+  end
+
+  def format_filters
+    params[:filters_hash][:filters].each do |filter|
+      if filter[:field] == "status" or filter[:field] == "condition"
+        next unless filter[:value].present?
+        filter[:value] = [filter[:value]] if !(filter[:value].kind_of?(Array))#converting single string search to array to make search uniform with IN Operator for queries
+        filter[:value] = filter[:value].select{|val| val.present? }
+      end
+    end
+  end
+  
 end

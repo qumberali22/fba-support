@@ -17,7 +17,9 @@
 #
 # Indexes
 #
-#  index_file_uploads_on_status  (status)
+#  index_file_uploads_on_status     (status)
+#  index_file_uploads_on_user_id    (user_id)
+#  index_file_uploads_on_vendor_id  (vendor_id)
 #
 
 class FileUpload < ApplicationRecord

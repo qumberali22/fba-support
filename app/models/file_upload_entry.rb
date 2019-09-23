@@ -14,7 +14,10 @@
 #
 # Indexes
 #
-#  index_file_upload_entries_on_vendoritem_id  (vendoritem_id)
+#  index_file_upload_entries_on_entry_id        (entry_id)
+#  index_file_upload_entries_on_file_upload_id  (file_upload_id)
+#  index_file_upload_entries_on_vendor_sku      (vendor_sku)
+#  index_file_upload_entries_on_vendoritem_id   (vendoritem_id)
 #
 
 class FileUploadEntry < ApplicationRecord

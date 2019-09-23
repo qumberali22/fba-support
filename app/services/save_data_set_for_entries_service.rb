@@ -6,26 +6,43 @@ class SaveDataSetForEntriesService
   def map_data
     vendor_asins = []
     @data_set.each do |datum|
-      datum.keys.each do |report_name|
+      parseable_data = datum[:data]
+      parseable_data.keys.each do |report_name|
         if report_name == "FetchMatchingProductDataService"
-          datum[report_name].each do |product_data|
+          parseable_data[report_name].each do |product_data|
             vendor_asins << (parse_product_data product_data)
           end
         elsif report_name == "FetchLowestPriceListingService"
-          datum[report_name].each do |pricing_data_set|
+          parseable_data[report_name].each do |pricing_data_set|
             parse_pricing_data pricing_data_set
           end
         elsif report_name == "FetchCompetitivePricingDataService"
-          datum[report_name].each do |competitive_data_set|
+          parseable_data[report_name].each do |competitive_data_set|
             parse_competitive_data competitive_data_set
           end
         end
       end
     end
+    columns = [:asin,
+               :name,
+               :brand_id,
+               :packagequantity,
+               :product_type_id,
+               :height,
+               :weight,
+               :packageheight,
+               :packagelength,
+               :packagewidth,
+               :salesrank,
+               :upc,
+              ]
+    updateable = [:name, :brand_id, :packagequantity, :product_type_id, :height, :weight, :packageheight, :packagelength, :packagewidth, :salesrank, :upc]
+    Vendorasin.import(columns, vendor_asins.flatten, on_duplicate_key_update: updateable)
     return {status: "Processed", items_processed: @data_set.count, vendor_asins: vendor_asins}
   end
 
   def parse_product_data product_data
+    asins_data = []
     if product_data["Error"].present?
       Entry.where(id_value: product_data["Id"]).update_all(status: "error")
       return
@@ -62,19 +79,22 @@ class SaveDataSetForEntriesService
       package_height = asin_data["AttributeSets"]["ItemAttributes"]["PackageDimensions"]["Height"]["__content__"] rescue 0
       package_length = asin_data["AttributeSets"]["ItemAttributes"]["PackageDimensions"]["Length"]["__content__"] rescue 0
       package_width = asin_data["AttributeSets"]["ItemAttributes"]["PackageDimensions"]["Width"]["__content__"] rescue 0
-      vendor_asin.update(name: title, brand_id: brand.id,
-                         packagequantity: package_quantity,
-                         product_type_id: product_type.id,
-                         height: height, width: width, length: length,
-                         weight: weight, packageweight: package_weight,
-                         packageheight: package_height,
-                         packagelength: package_length,
-                         packagewidth: package_width,
-                         salesrank: sales_rank,
-                         upc: upc
-                        )
-      vendor_asin
+
+      asins_data << { asin: asin,
+        name: title,
+        brand_id: brand.id,
+        packagequantity: package_quantity,
+        product_type_id: product_type.id,
+        height: height, width: width, length: length,
+        weight: weight, packageweight: package_weight,
+        packageheight: package_height,
+        packagelength: package_length,
+        packagewidth: package_width,
+        salesrank: sales_rank,
+        upc: upc
+      }
     end
+    asins_data.flatten
   end
 
   def parse_pricing_data pricing_data_set

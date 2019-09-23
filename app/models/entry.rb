@@ -12,6 +12,10 @@
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null
 #
+# Indexes
+#
+#  index_entries_on_vendorasin_id  (vendorasin_id)
+#
 
 class Entry < ApplicationRecord
   has_many :file_upload_entries
@@ -24,38 +28,44 @@ class Entry < ApplicationRecord
   scope :errored, -> {where(status: "error")}
 
   def self.generate_vendor_items(file_upload)
+    puts "MY START TIME #{Time.now}"
     data_arr = []
     columns = [:vendorasin_id, :asin, :cost, :vendortitle, :upc,
-               :packcount, :vendorsku, :seller_sku_id]
+               :packcount, :vendorsku, :seller_sku_id, :vendor_id]
     file_entries = FileUploadEntry.where(entry_id: self.ids, file_upload_id: file_upload.id)
-    file_entries.each do |file_upload_entry|
-      next if file_upload_entry.entry.status == "error"
-      vendor_asin = file_upload_entry.entry.vendorasin
-      if vendor_asin.nil?
-        vendor_asin = Vendorasin.find_by(file_upload_entry.entryn.id_type.downcase => file_upload_entry.entry.id_value)
-        file_upload_entry.entry
-                         .update(vendorasin_id: vendor_asin.id) if vendor_asin
+    user = file_upload.user
+    vendor = file_upload.vendor
+    Parallel.map(file_entries.each_slice(file_entries.count / 10), in_threads: 10) { |list|
+      list.each do |file_upload_entry|
+        next if file_upload_entry.entry.status == "error"
+        vendor_asin = file_upload_entry.entry.vendorasin
+        if vendor_asin.nil?
+          vendor_asin = Vendorasin.find_by(file_upload_entry.entry.id_type.downcase => file_upload_entry.entry.id_value)
+          file_upload_entry.entry
+                           .update(vendorasin_id: vendor_asin.id) if vendor_asin
+        end
+        next if vendor_asin.nil?
+
+        seller_sku = user.seller_skus.find_by(vendorasin_id: vendor_asin.id)
+        data_arr << {
+          vendorasin_id: file_upload_entry.entry.vendorasin.id,
+          asin:          vendor_asin.asin,
+          cost:          file_upload_entry.cost.to_f,
+          vendortitle:   vendor_asin.name,
+          upc:           vendor_asin.upc,
+          packcount:     vendor_asin.pack_count_for_vendor_item,
+          vendorsku:     file_upload_entry.vendor_sku,
+          seller_sku_id: seller_sku.try(:id),
+          vendor_id:     vendor.id
+        }
       end
-      next if vendor_asin.nil?
-      user = file_upload_entry.file_upload.user
-      vendor = file_upload_entry.file_upload.vendor
-      seller_sku = user.seller_skus.find_by(vendorasin_id: vendor_asin.id)
-      data_arr << {
-        vendorasin_id: file_upload_entry.entry.vendorasin.id,
-        asin:          vendor_asin.asin,
-        cost:          file_upload_entry.cost.to_f,
-        vendortitle:   vendor_asin.name,
-        upc:           vendor_asin.upc,
-        packcount:     vendor_asin.pack_count_for_vendor_item,
-        vendorsku:     file_upload_entry.vendor_sku,
-        seller_sku_id: seller_sku.try(:id),
-        vendor_id:     vendor.id
-      }
-    end
+    }
     Vendoritem.import(columns,
                       data_arr,
+                      validate: true,
                       on_duplicate_key_update: [:asin, :cost, :vendortitle,
                                                 :upc, :packcount, :vendorsku,
                                                 :seller_sku_id])
+    puts "MY END TIME #{Time.now}"
   end
 end

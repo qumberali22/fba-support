@@ -1,4 +1,4 @@
-class Api::V2::FileUploadsController < ActionController::API
+class Api::V2::FileUploadsController < ApplicationController
   before_action :set_file_and_filter_records, only: [:processing, :errored, :processed]
 
   def index
@@ -57,6 +57,12 @@ class Api::V2::FileUploadsController < ActionController::API
 
   def processed
     processed_entries_records = @file_upload.entries.processed
+    if processed_entries_records.count == 0
+      render json: {
+        processed: [],
+      }
+      return
+    end
     id_type = processed_entries_records.first.id_type
     vendor_items = current_user.vendoritems.joins(:vendorasin).where(vendorasins: {id_type => processed_entries_records.map(&:id_value)})
     render json: {
@@ -65,26 +71,6 @@ class Api::V2::FileUploadsController < ActionController::API
   end
 
   private
-
-  def filter_records
-    params[:filters_hash] = "{}" unless params[:filters_hash]
-    params[:filters_hash] = JSON.parse(params[:filters_hash])
-    filters = params[:filters_hash][:filters] || [];
-    return if filters.count <= 0
-
-    format_filters
-
-  end
-
-  def format_filters
-    params[:filters_hash][:filters].each do |filter|
-      if filter[:field] == "status" or filter[:field] == "condition"
-        next unless filter[:value].present?
-        filter[:value] = [filter[:value]] if !(filter[:value].kind_of?(Array))#converting single string search to array to make search uniform with IN Operator for queries
-        filter[:value] = filter[:value].select{|val| val.present? }
-      end
-    end
-  end
 
   def set_file_and_filter_records
     @file_upload = FileUpload.find_by(id: params[:id])

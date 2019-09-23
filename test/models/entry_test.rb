@@ -12,6 +12,10 @@
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null
 #
+# Indexes
+#
+#  index_entries_on_vendorasin_id  (vendorasin_id)
+#
 
 require 'test_helper'
 
