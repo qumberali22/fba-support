@@ -14,6 +14,7 @@
 #  last_processed_at :datetime
 #  status            :string(255)
 #  progress          :integer          default(0)
+#  error_message     :string(255)
 #
 # Indexes
 #

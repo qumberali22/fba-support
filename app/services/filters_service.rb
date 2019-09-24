@@ -42,4 +42,22 @@ class FiltersService
     order_string
   end
 
+  def self.get_order_string_for_files sortOptions
+    order_string = ''
+    sortOptions.each do |key, value|
+      order_string += key
+      order_string = "#{order_string} #{value.upcase}"
+    end
+    order_string
+  end
+
+  def self.get_order_string_for_entries sortOptions
+    order_string = ''
+    sortOptions.each do |key, value|
+      order_string += key
+      order_string = "#{order_string} #{value.upcase}"
+    end
+    order_string
+  end
+
 end

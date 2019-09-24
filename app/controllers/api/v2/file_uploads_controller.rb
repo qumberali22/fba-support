@@ -2,11 +2,12 @@ class Api::V2::FileUploadsController < ActionController::API
   before_action :set_file_and_filter_records, only: [:processing, :errored, :processed]
 
   def index
-    file_uploads = current_user.file_uploads
+    @file_uploads = current_user.file_uploads
     filter_records
+    sort_records
 
     render json: {
-      files: paginate_records(file_uploads)
+      files: paginate_records(@file_uploads)
     }
   end
 
@@ -104,6 +105,11 @@ class Api::V2::FileUploadsController < ActionController::API
     return if filters.count <= 0
 
     format_filters
+
+    filters.each do |filter|
+      @file_uploads = @file_uploads.where(vendor_id: filter[:value]) if filter[:field] == "vendor_id" and filter[:value].present?
+      @file_uploads = @file_uploads.where('lower(file_name) LIKE ?', "%#{filter[:value]}%") if filter[:field] == "search_term" and filter[:value].present?
+    end
   end
 
   def format_filters
@@ -113,6 +119,17 @@ class Api::V2::FileUploadsController < ActionController::API
         filter[:value] = [filter[:value]] if !(filter[:value].kind_of?(Array))#converting single string search to array to make search uniform with IN Operator for queries
         filter[:value] = filter[:value].select{|val| val.present? }
       end
+    end
+  end
+
+  def sort_records
+    sortOptions = params[:filters_hash][:sortOptions] || {};
+    return if sortOptions.length <= 0
+
+    order_string = FiltersService.get_order_string_for_files sortOptions
+
+    if order_string != ''
+      @file_uploads = @file_uploads.order(order_string)
     end
   end
 

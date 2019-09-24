@@ -33,10 +33,9 @@ class ProcessFileJsonWorker
       puts "END TIME FOR SERVICES #{Time.now}"
       file_upload.set_progress_according_to_step("SavingVendorItems")
       file_upload.entries.generate_vendor_items(file_upload)
-
       puts "end_time #{Time.now}"
     rescue => e
-      file_upload.update(status: "error", progress: 0)
+      file_upload.update(status: "error", progress: 0, error_message: e.message)
       puts "-=-=-=-=-=-", e, "-=-=-=-=-=-=-"
     end
   end
