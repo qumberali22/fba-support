@@ -45,10 +45,12 @@ class Api::V2::FileUploadsController < ActionController::API
 
   def retry_file_processing
     @file_upload = FileUpload.find_by(id: params[:id])
-    ProcessFileJsonWorker.perform_async(@file_upload.file_name, @file_upload.vendor_id, @file_upload.user.id)
+    ProcessFileJsonWorker.perform_async(@file_upload.file_name,
+                                        @file_upload.vendor_id,
+                                        @file_upload.user.id,
+                                        true)
     render json: {
       success: true,
-      message: "We have started working on the file!"
     }
   end
 

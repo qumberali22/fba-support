@@ -3,17 +3,19 @@ class ProcessFileJsonWorker
   include Sidekiq::Status::Worker
 
   sidekiq_options :retry => false, :backtrace => true, :queue => :critical
-  def perform(file_name, vendor_id, user_id)
+  def perform(file_name, vendor_id, user_id, retry_file = false)
     user = User.find_by(id: user_id)
     file_url = "#{ENV['AWS_BUCKET_FOR_FILE_UPLOAD']}.s3.amazonaws.com/#{file_name}"
     vendor = Vendor.find_by(id: vendor_id)
-    file_upload = user.file_uploads
-                      .create(file_name: file_name,
-                              file_url: file_url,
-                              vendor_id: vendor.id)
-    file_entry_data = []
-    file_upload_entry_columns = [:entry_id, :file_upload_id, :cost, :vendor_sku]
-    begin
+    if retry_file
+      file_upload = FileUpload.find_by(file_name: file_name)
+    else
+      file_upload = user.file_uploads
+                        .create(file_name: file_name,
+                                file_url: file_url,
+                                vendor_id: vendor.id)
+      file_entry_data = []
+      file_upload_entry_columns = [:entry_id, :file_upload_id, :cost, :vendor_sku]
       puts "start_time #{Time.now}"
       json_content = JSON.parse open("http://" + file_url).read
       json_content.each do |item|
@@ -29,6 +31,8 @@ class ProcessFileJsonWorker
         }
       end
       FileUploadEntry.import(file_upload_entry_columns, file_entry_data)
+    end
+    begin
       puts "START TIME FOR SERVICES #{Time.now}"
       ParseDataFromAmazonService.new(file_upload).parse_data_set
       puts "END TIME FOR SERVICES #{Time.now}"
@@ -37,6 +41,7 @@ class ProcessFileJsonWorker
 
       puts "END TIME #{Time.now}"
     rescue => e
+      file_upload.update(status: "error", progress: 0)
       puts "-=-=-=-=-=-", e, "-=-=-=-=-=-=-"
     end
   end
