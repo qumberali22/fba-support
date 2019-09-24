@@ -202,6 +202,7 @@ Rails.application.routes.draw do
           get :processing
           get :errored
           get :processed
+          post :retry_file_processing
         end
       end
       resources :vendor_items

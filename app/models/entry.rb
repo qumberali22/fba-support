@@ -35,7 +35,8 @@ class Entry < ApplicationRecord
     file_entries = FileUploadEntry.where(entry_id: self.ids, file_upload_id: file_upload.id)
     user = file_upload.user
     vendor = file_upload.vendor
-    Parallel.map(file_entries.each_slice(file_entries.count / 10), in_threads: 10) { |list|
+    batches_count = (file_entries.count < 10) ? 1 : (file_entries.count / 10)
+    Parallel.map(file_entries.each_slice(batches_count), in_threads: 10) { |list|
       list.each do |file_upload_entry|
         next if file_upload_entry.entry.status == "error"
         vendor_asin = file_upload_entry.entry.vendorasin

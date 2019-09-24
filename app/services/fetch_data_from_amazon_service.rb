@@ -16,6 +16,7 @@ class FetchDataFromAmazonService
     services.each do |klass|
       @file_upload.set_progress_according_to_step(klass.to_s)
       @data_arr = []
+      $stdout.flush # Remove if necessary
       Parallel.map(asins_list.each_slice(@total_users_with_valid_accounts), in_threads: 30) { |list|
         user = User.set_user_for_client
         @data_arr << klass.new(user, list).get_data

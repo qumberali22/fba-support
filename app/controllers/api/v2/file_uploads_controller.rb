@@ -1,4 +1,4 @@
-class Api::V2::FileUploadsController < ApplicationController
+class Api::V2::FileUploadsController < ActionController::API
   before_action :set_file_and_filter_records, only: [:processing, :errored, :processed]
 
   def index
@@ -12,11 +12,11 @@ class Api::V2::FileUploadsController < ApplicationController
 
   def presiged_url
     Aws.config[:s3] = {
-        region: 'us-west-1',
-        credentials: Aws::Credentials.new(
-          ENV['AWS_ACCESS_KEY_ID'],
-          ENV['AWS_SECRET_ACCESS_KEY']),
-        retry_limit: 0
+      region: 'us-west-1',
+      credentials: Aws::Credentials.new(
+        ENV['AWS_ACCESS_KEY_ID'],
+        ENV['AWS_SECRET_ACCESS_KEY']),
+      retry_limit: 0
     }
     presigner = Aws::S3::Presigner.new(client: Aws::S3::Client.new)
     amz_params = {
@@ -37,6 +37,15 @@ class Api::V2::FileUploadsController < ApplicationController
     file_name = params[:file_name]
     vendor_id = params[:vendor_id]
     ProcessFileJsonWorker.perform_async(file_name, vendor_id, current_user.id)
+    render json: {
+      success: true,
+      message: "We have started working on the file!"
+    }
+  end
+
+  def retry_file_processing
+    @file_upload = FileUpload.find_by(id: params[:id])
+    ProcessFileJsonWorker.perform_async(@file_upload.file_name, @file_upload.vendor_id, @file_upload.user.id)
     render json: {
       success: true,
       message: "We have started working on the file!"
@@ -79,6 +88,25 @@ class Api::V2::FileUploadsController < ApplicationController
 
   def paginate_records collection
     collection.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10)
+  end
+
+  def filter_records
+    params[:filters_hash] = "{}" unless params[:filters_hash]
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    filters = params[:filters_hash][:filters] || [];
+    return if filters.count <= 0
+
+    format_filters
+  end
+
+  def format_filters
+    params[:filters_hash][:filters].each do |filter|
+      if filter[:field] == "status" or filter[:field] == "condition"
+        next unless filter[:value].present?
+        filter[:value] = [filter[:value]] if !(filter[:value].kind_of?(Array))#converting single string search to array to make search uniform with IN Operator for queries
+        filter[:value] = filter[:value].select{|val| val.present? }
+      end
+    end
   end
 
 end

@@ -36,8 +36,10 @@ class SaveDataSetForEntriesService
                :salesrank,
                :upc,
               ]
-    updateable = [:name, :brand_id, :packagequantity, :product_type_id, :height, :weight, :packageheight, :packagelength, :packagewidth, :salesrank, :upc]
-    Vendorasin.import(columns, vendor_asins.flatten, on_duplicate_key_update: updateable)
+    updateable_columns = [:name, :brand_id, :packagequantity, :product_type_id,
+                          :height, :weight, :packageheight, :packagelength,
+                          :packagewidth, :salesrank, :upc]
+    Vendorasin.import(columns, vendor_asins.flatten.reject(&:blank?), on_duplicate_key_update: updateable_columns)
     return {status: "Processed", items_processed: @data_set.count, vendor_asins: vendor_asins}
   end
 
