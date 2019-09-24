@@ -33,6 +33,9 @@ class FileUpload < ApplicationRecord
     super.tap do |hash|
       hash["vendor"] = vendor
       hash["user"] = user
+      hash["processing_entries"] = count_by_status("processing")
+      hash["processed_entries"] = count_by_status("processed")
+      hash["errored_entries"] = count_by_status("error")
     end
   end
 
@@ -50,4 +53,9 @@ class FileUpload < ApplicationRecord
            end
     update(progress: (20 * step))
   end
+
+  def count_by_status(status)
+    entries.where(status: status).count
+  end
+
 end

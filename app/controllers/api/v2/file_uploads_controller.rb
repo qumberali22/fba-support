@@ -62,13 +62,15 @@ class Api::V2::FileUploadsController < ActionController::API
 
   def processing
     render json: {
-      processing: paginate_records(@file_upload.entries.processing)
+      processing: paginate_records(@file_upload.entries.processing),
+      file_upload: @file_upload
     }
   end
 
   def errored
     render json: {
-      errored: paginate_records(@file_upload.entries.errored)
+      errored: paginate_records(@file_upload.entries.errored),
+      file_upload: @file_upload
     }
   end
 
@@ -77,13 +79,15 @@ class Api::V2::FileUploadsController < ActionController::API
     if processed_entries_records.count == 0
       render json: {
         processed: [],
+        file_upload: @file_upload
       }
       return
     end
     id_type = processed_entries_records.first.id_type
     vendor_items = current_user.vendoritems.joins(:vendorasin).where(vendorasins: {id_type => processed_entries_records.map(&:id_value)})
     render json: {
-      processed: paginate_records(vendor_items)
+      processed: paginate_records(vendor_items),
+      file_upload: @file_upload
     }
   end
 
