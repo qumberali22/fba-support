@@ -84,9 +84,11 @@ class Api::V2::FileUploadsController < ActionController::API
       return
     end
     id_type = processed_entries_records.first.id_type
-    vendor_items = current_user.vendoritems.joins(:vendorasin).where(vendorasins: {id_type => processed_entries_records.map(&:id_value)})
+    @vendor_items = current_user.vendoritems.joins(:vendorasin).where(vendorasins: {id_type => processed_entries_records.map(&:id_value)})
+    sort_vendor_items
+    
     render json: {
-      processed: paginate_records(vendor_items),
+      processed: paginate_records(@vendor_items),
       file_upload: @file_upload
     }
   end
@@ -134,6 +136,17 @@ class Api::V2::FileUploadsController < ActionController::API
 
     if order_string != ''
       @file_uploads = @file_uploads.order(order_string)
+    end
+  end
+
+  def sort_vendor_items
+    sortOptions = params[:filters_hash][:sortOptions] || {};
+    return if sortOptions.length <= 0
+
+    order_string = FiltersService.get_order_string_for_vendor_items sortOptions
+
+    if order_string != ''
+      @vendor_items = @vendor_items.order(order_string)
     end
   end
 
