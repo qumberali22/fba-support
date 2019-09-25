@@ -73,19 +73,22 @@ class FileUpload < ApplicationRecord
     vendor_items = user.vendoritems.joins(:vendorasin).where(vendor_id: vendor.id, vendorasins: {id_type => id_values})
     csv_data = CSV.generate(headers: true) do |csv|
       csv << headers
-      vendor_items.each do |item|
-        csv << [item.asin, item.vendorasin.upc, item.vendorasin.buyboxprice, item.vendortitle,
-                 item.vendorasin.name, item.vendorasin.brand.name, item.vendorasin.salesrank,
-                 item.vendorasin.packagequantity, item.vendorasin.referenceoffer,
-                 item.vendorasin.referenceoffertype, item.vendorasin.fbaoffers, item.vendorasin.fbafee,
-                 item.vendorasin.storagefee, item.vendorasin.variableclosingfee, item.vendorasin.commissionpct,
-                 item.vendorasin.commissiionfee, item.vendorasin.inboundshipping, item.profit,
-                 "SALESPERMONTHHERE", item.vendorasin.totaloffers, item.vendorasin.fbaoffers, item.vendorasin.fbmoffers,
-                 item.vendorasin.lowestfbaoffer, item.vendorasin.lowestfbmoffer, "ISBUYBOXFBAHERE",
-                 item.vendorasin.product_type.name, item.vendorasin.try(:raked_category).try(:name),
-                 item.vendorasin.weight, item.vendorasin.length, item.vendorasin.width, item.vendorasin.height
-                ]
+      batches_count = (vendor_items.count < 10) ? 1 : (vendor_items.count / 10)
+      Parallel.map(vendor_items.each_slice(batches_count), in_threads: 10) { |list|
+        list.each do |item|
+          csv << [item.asin, item.vendorasin.upc, item.vendorasin.buyboxprice, item.vendortitle,
+                   item.vendorasin.name, item.vendorasin.brand.name, item.vendorasin.salesrank,
+                   item.vendorasin.packagequantity, item.vendorasin.referenceoffer,
+                   item.vendorasin.referenceoffertype, item.vendorasin.fbaoffers, item.vendorasin.fbafee,
+                   item.vendorasin.storagefee, item.vendorasin.variableclosingfee, item.vendorasin.commissionpct,
+                   item.vendorasin.commissiionfee, item.vendorasin.inboundshipping, item.profit,
+                   "SALESPERMONTHHERE", item.vendorasin.totaloffers, item.vendorasin.fbaoffers, item.vendorasin.fbmoffers,
+                   item.vendorasin.lowestfbaoffer, item.vendorasin.lowestfbmoffer, "ISBUYBOXFBAHERE",
+                   item.vendorasin.product_type.name, item.vendorasin.try(:raked_category).try(:name),
+                   item.vendorasin.weight, item.vendorasin.length, item.vendorasin.width, item.vendorasin.height
+                  ]
         end
+      }
     end
     csv_data
   end
