@@ -12,10 +12,12 @@ export const getAllCatalogs = () => (dispatch, getState) => {
     method: 'get',
     url: '/api/v2/vendor_items',
     params: {
-      page: (pageNumber || 1),
-      per: (pageSize || 25),
-      filters: (filters || []),
-      sortOptions: (sortOptions || {})
+      filters_hash: {
+        pageNumber: (pageNumber || 1),
+        limit: (pageSize || 25),
+        filters: (filters || []),
+        sortOptions: (sortOptions || {})
+      }
     }
   }).then(({ data }) => {
     return dispatch({ type: 'GET_ALL_PROCESSED_CATALOGS_SUCCESS', payload: data });
