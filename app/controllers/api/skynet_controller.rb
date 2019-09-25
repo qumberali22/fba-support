@@ -13,9 +13,9 @@ class Api::SkynetController < ActionController::Base
     start = params[:iDisplayStart].to_i
     limit = params[:iDisplayLength].to_i
     if current_user.role.name='Manager'
-      skynets = current_user.file_uploads
+      skynets = current_user.company.skynets.order(created_at: :desc).all
     else
-      skynets = current_user.skynets.all
+      skynets = current_user.skynets.order(created_at: :desc).all
     end
     total = current_user.file_uploads.count
 
