@@ -127,6 +127,8 @@ class Grid extends React.Component {
     getAllCatalogs();
   }
   refreshGrid = () => {
+    const {getAllCatalogs} = this.props;
+    getAllCatalogs();
   }
 
   defaultColDef = {
@@ -191,9 +193,9 @@ class Grid extends React.Component {
     }));
     const columnDefinitions = [
       {
-        headerName: 'UPC',
-        field: 'upc',
-        width: 150
+        headerName: 'ASIN',
+        field: 'asin',
+        width: 120
       }, {
         headerName: 'Cost',
         field: 'cost',
@@ -217,9 +219,9 @@ class Grid extends React.Component {
         field: 'vendortitle',
         width: 300
       }, {
-        headerName: 'ASIN',
-        field: 'asin',
-        width: 120
+        headerName: 'UPC',
+        field: 'upc',
+        width: 150
       }, {
         headerName: 'Vendor',
         field: 'vendor',

@@ -119,7 +119,8 @@ class Grid extends React.Component {
     // getProducts();
   }
   refreshGrid = () => {
-    const { getProducts } = this.props;
+    const { getInProgressItemsForFile } = this.props;
+    getInProgressItemsForFile(this.state.fileId);
   }
 
   defaultColDef = {
@@ -420,7 +421,7 @@ class Grid extends React.Component {
             <Button key='3' style={{marginRight:100}} type='default' onClick={this.renderProcessedCatalogs} >Processed</Button>,
             // <Button key='4' type='primary' onClick={this.sendDataForPo} >Send to PO</Button>,
             // <Button key='5' type='primary' onClick={this.exportData} style={{ marginRight:10 }} >Export</Button>,
-            <Input key='6' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder="Search by Title/ASIN/SKU/FNSKU" style={{ width: 310 }} />
+            // <Input key='6' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder="Search by Title/ASIN/SKU/FNSKU" style={{ width: 310 }} />
           ]}
         />
         <div className='ag-theme-balham' style={{ height: 'calc(100% - 54px - 120px)', padding: '10px' }}>
@@ -466,15 +467,17 @@ class Grid extends React.Component {
                 <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
               </div>
             </Col>
+          </Row>
+          <Row gutter={24}>
             <Col>
-              <div style={{ textAlign:'center'}}>
-                <div style={{ width: '50%', height: '100%', display:'inline-block', marginTop: '20px' }}>
-                  <Progress percent={errored_entries_percentage} trokeColor='#F5212D' format={percent => `${percent}% (Failed: ${errored_entries})`}/>
-                  <Progress percent={processing_entries_percentage} strokeColor='#1890FF' format={percent => `${percent}% (Processing: ${processing_entries})`}/>
-                  <Progress percent={processed_entries_percentage} strokeColor='#52C41A' format={percent => `${percent}% (Processed: ${processed_entries})`}/>
+                <div style={{ textAlign:'center'}}>
+                  <div style={{ width: '50%', height: '100%', display:'inline-block', marginTop: '20px' }}>
+                    <Progress percent={errored_entries_percentage} strokeColor='#F5212D' format={percent => `${percent}% (Failed: ${errored_entries})`}/>
+                    <Progress percent={processing_entries_percentage} strokeColor='#1890FF' format={percent => `${percent}% (Processing: ${processing_entries})`}/>
+                    <Progress percent={processed_entries_percentage} strokeColor='#52C41A' format={percent => `${percent}% (Processed: ${processed_entries})`}/>
+                  </div>
                 </div>
-              </div>
-            </Col>
+              </Col>
           </Row>
         </div>
       </div>

@@ -20,6 +20,7 @@ export const getItemsForVendor = (vendorId) => (dispatch, getState) => {
       }
     }
   }).then(({ data }) => {
+    console.log('adsdasads', data)
     return dispatch({ type: 'GET_ITEMS_FOR_VENDOR_SUCCESS', payload: data });
   }).catch((error) => {
     notification.error({
