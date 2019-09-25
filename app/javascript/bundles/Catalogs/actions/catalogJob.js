@@ -15,7 +15,9 @@ export const getUploadedFiles = () => (dispatch, getState) => {
     params: {
       filters_hash: {
         pageNumber: (pageNumber || 1),
-        limit: (pageSize || 25)
+        limit: (pageSize || 25),
+        filters: (filters || []),
+        sortOptions: (sortOptions || {})
       }
     }
   }).then(({ data }) => {
@@ -35,10 +37,6 @@ export const setPageNumber = (pageNumber) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_CATALOG_JOBS', payload: { pageNumber } });
 }
 
-export const saveFileName = (fileName) => (dispatch) => {
-  dispatch({ type: 'SET_FILE_NAME_FOR_DESCRIPTION', payload: { fileName } });
-}
-
 export const fetchVendorNames = () => (dispatch, getState) => {
   dispatch({ type: 'GET_VENDOR_NAMES_REQUEST_FOR_CATALOG_JOBS' });
 
@@ -49,7 +47,7 @@ export const fetchVendorNames = () => (dispatch, getState) => {
     const { message } = data;
     return dispatch({ type: 'GET_VENDOR_NAMES_SUCCESS_FOR_CATALOG_JOBS', payload: message });
   }).catch((error) => {
-    notification['error']({
+    notification.error({
       message: 'FetchVendorNames',
       description: error.message,
       top: 65
@@ -61,7 +59,6 @@ export const fetchVendorNames = () => (dispatch, getState) => {
 
 export const saveFileNameAndVendorId = (fileName, vendorId) => (dispatch, getState) => {
   dispatch({ type: 'SAVE_FILENAME_AND_VENDORID_REQUEST' });
-  console.log('FILENAME IS ', fileName,' and vendor ID is ', vendorId);
   return axios({
     method: 'post',
     url: '/api/v2/file_uploads/initiate_file_processing',
@@ -112,11 +109,11 @@ export const setPageSize = (pageSize) => (dispatch) => {
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   const { filters } = getState().catalogJobs;
   
-  const filterIndex = findIndex(filters, { field: 'keyword'  });
+  const filterIndex = findIndex(filters, { field: 'search_term'  });
   if (filterIndex === -1) {
     if (keyword) {
       filters.push({
-        field: 'keyword',
+        field: 'search_term',
         operator: 'contains',
         value: keyword
       });

@@ -1,22 +1,72 @@
 import PropTypes from 'prop-types';
 import React from 'react';
-import { round, find } from 'lodash';
+import { round, find, isEmpty } from 'lodash';
 import moment from 'moment';
-import { Progress } from 'antd';
+import { notification, Spin, Pagination, Progress, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
 import ReactOnRails from 'react-on-rails';
 import axios from 'axios';
 import { AgGridReact } from 'ag-grid-react';
 import customDropDownFilter from './ag-grid/customDropdownFilter';
 import Catalog from '../../components/processedMainCatalogs/Grid'
+
+const sideBar = {
+  toolPanels: [{
+    id: 'columns',
+    labelDefault: 'Columns',
+    labelKey: 'columns',
+    iconKey: 'columns',
+    toolPanel: 'agColumnsToolPanel',
+    toolPanelParams: {
+      suppressPivots: true,
+      suppressPivotMode: true,
+      suppressValues: true
+    }
+  }, {
+    id: 'filters',
+    labelDefault: 'Filters',
+    labelKey: 'filters',
+    iconKey: 'filter',
+    toolPanel: 'agFiltersToolPanel'
+  }],
+  defaultToolPanel: false
+};
+
 class Grid extends React.Component {
   componentDidMount() {
     const queryString = location.search;
     const fileId = queryString.split('=')[1];
     this.setState({fileId});
+
+    const { getItemsForVendor } = this.props;
+    getItemsForVendor(fileId);
   }
 
   state = {
     fileId: -1    
+  }
+
+  renderProcessingCatalogs = () => {
+    const { fileId } = this.state;
+    this.props.history.push({
+      pathname: '/react/catalogs/processing',
+      search: `?id=${fileId}`
+    });
+  }
+
+  renderFailureCatalogs = () => {
+    const { fileId } = this.state;
+    this.props.history.push({
+      pathname: '/react/catalogs/errors',
+      search: `?id=${fileId}`
+    });
+  }
+
+  renderProcessedCatalogs = () => {
+    const { fileId } = this.state;
+    this.props.history.push({
+      pathname: '/react/catalogs/processed',
+      search: `?id=${fileId}`
+    });
   }
 
   onPageSizeChange = (current, pageSize) => {
@@ -58,7 +108,7 @@ class Grid extends React.Component {
   }
 
   onFilterChange = (params) => {
-    const { setPageNumber, setGridFilters, getProducts, getAggregateDataForProducts, vendors } = this.props;
+    const { setPageNumber, setGridFilters, getAggregateDataForProducts, vendors } = this.props;
     let filters = params.api.getFilterModel();
     filters = Object.keys(filters).map((key) => {
       let { values } = filters[key];
@@ -109,17 +159,456 @@ class Grid extends React.Component {
     console.log('exportData called')
   }
 
+  calculatePercentageForItemsEntries = (errored_entries, processed_entries, processing_entries) => {
+    const total_entries = errored_entries + processed_entries +  processing_entries;
+
+    const errored_entries_percentage = (errored_entries/total_entries) * (100);
+    const processed_entries_percentage = (processed_entries/total_entries) * (100);
+    const processing_entries_percentage = (processing_entries/total_entries) * (100);
+
+    return { errored_entries_percentage, processed_entries_percentage, processing_entries_percentage };
+  }
+
   render() {
-    const { fileId } = this.state;
+    const { vendor_items, fetchingDataForPO, fetching, fetchingAggregateData, pagination, total, net_total, margin, aggregateData, vendors, fileId, pageHeader, items_entries } = this.props;
+    const { errored_entries, processed_entries, processing_entries } = items_entries;
+    let entries_percentages = {};
+    !(isEmpty(items_entries)) && (entries_percentages = this.calculatePercentageForItemsEntries(errored_entries, processed_entries, processing_entries));
+    const { processing_entries_percentage, processed_entries_percentage, errored_entries_percentage } = entries_percentages;
+  
+    const vendorFilterList = vendors && vendors.map(({ id, name }) => ({
+      key: name,
+      value: id
+    }));
+    const columnDefinitions = [
+      {
+        headerName: 'UPC',
+        field: 'upc',
+        width: 150
+      }, {
+        headerName: 'Cost',
+        field: 'cost',
+        width: 120,
+        cellRendererFramework: (params) => {
+          let { value } = params;
+          if (value) {
+            value = this.formatAmount(value);
+          } else {
+            value = 'N/A';
+          }
+
+          return (
+            <div>
+              {value}
+            </div>
+          );
+        }
+      }, {
+        headerName: 'Item Name',
+        field: 'vendortitle',
+        width: 300
+      }, {
+        headerName: 'ASIN',
+        field: 'asin',
+        width: 120
+      }, {
+        headerName: 'Product Description',
+        field: 'vendorasin.notes',
+        width: 400
+      }
+      , {
+        headerName: 'Brand',
+        field: 'brand.name',
+        width: 250
+      }, {
+        headerName: 'Sales Rank',
+        field: 'salesrank',
+        width: 130
+      }, {
+        headerName: 'Package Quantity',
+        field: 'packagequantity',
+        width: 150
+      }, {
+        headerName: 'BuyBox Price',
+        field: 'buyboxprice',
+        width: 120,
+        cellRendererFramework: (params) => {
+          let { value } = params;
+          if (value) {
+            value = this.formatAmount(value);
+          } else {
+            value = 'N/A';
+          }
+
+          return (
+            <div>
+              {value}
+            </div>
+          );
+        }
+      }, {
+        headerName: 'Reference',
+        children: [
+          {
+            headerName: 'Offer',
+            field: 'vendorasin.referenceoffer',
+            width: 85,
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
+          },
+          {
+            headerName: 'Offer Type',
+            field: 'vendorasin.referenceoffertype',
+            width: 110,
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
+          }
+        ]
+      }, {
+        headerName: 'Amazon Offers',
+        field: 'vendorasin.amazonoffer',
+        width: 130
+      }, {
+        headerName: 'Fees',
+        children: [
+          {
+            headerName: 'FBA',
+            field: 'fbafee',
+            width: 100,
+            cellRendererFramework: (params) => {
+              let { value } = params;
+              if (value) {
+                value = this.formatAmount(value);
+              } else {
+                value = 'N/A';
+              }
+    
+              return (
+                <div>
+                  {value}
+                </div>
+              );
+            }
+          }, {
+            headerName: 'Storage',
+            field: 'storagefee',
+            width: 100,
+            cellRendererFramework: (params) => {
+              let { value } = params;
+              if (value) {
+                value = this.formatAmount(value);
+              } else {
+                value = 'N/A';
+              }
+    
+              return (
+                <div>
+                  {value}
+                </div>
+              );
+            }
+          }, {
+            headerName: 'Variable Closing',
+            field: 'variableclosingfee',
+            width: 140,
+            cellRendererFramework: (params) => {
+              let { value } = params;
+              if (value) {
+                value = this.formatAmount(value);
+              } else {
+                value = 'N/A';
+              }
+    
+              return (
+                <div>
+                  {value}
+                </div>
+              );
+            }
+          }, {
+            headerName: 'Comm. Pct',
+            field: 'commissionpct',
+            width: 120,
+            cellRenderer: ({ value }) => {
+              if (value || value === 0) {
+                return value;
+              }
+              return 'N/A';
+            }
+          }, {
+            headerName: 'Comm Fee',
+            field: 'commissiionfee',
+            width: 120,
+            cellRendererFramework: (params) => {
+              let { value } = params;
+              if (value) {
+                value = this.formatAmount(value);
+              } else {
+                value = 'N/A';
+              }
+    
+              return (
+                <div>
+                  {value}
+                </div>
+              );
+            }
+          },{
+            headerName: 'Inbound Shipping',
+            field: 'inboundshipping',
+            width: 160,
+            cellRendererFramework: (params) => {
+              let { value } = params;
+              if (value) {
+                value = this.formatAmount(value);
+              } else {
+                value = 'N/A';
+              }
+    
+              return (
+                <div>
+                  {value}
+                </div>
+              );
+            }
+          }
+        ]
+      }, {
+        headerName: 'Profit',
+        field: 'profit',
+        width: 120,
+        cellRendererFramework: (params) => {
+          let { value } = params;
+          if (value) {
+            value = this.formatAmount(value);
+          } else {
+            value = 'N/A';
+          }
+
+          return (
+            <div>
+              {value}
+            </div>
+          );
+        }
+      }, {
+        headerName: 'Est Sales/Month',
+        field: 'salespermonth',
+        width: 140,
+        cellRenderer: ({ value }) => {
+          if (value || value === 0) {
+            return value;
+          }
+          return 'N/A';
+        }
+      }, {
+        headerName: 'Lowest',
+        children: [
+          {
+            headerName: 'FBA Offer',
+            field: 'vendorasin.lowestfbaoffer',
+            width: 130,
+            cellRendererFramework: (params) => {
+              let { value } = params;
+              if (value) {
+                value = this.formatAmount(value);
+              } else {
+                value = 'N/A';
+              }
+    
+              return (
+                <div>
+                  {value}
+                </div>
+              );
+            }
+          }, {
+            headerName: 'MFN Offer',
+            field: 'vendorasin.lowestfbmoffer',
+            width: 130,
+            cellRendererFramework: (params) => {
+              let { value } = params;
+              if (value) {
+                value = this.formatAmount(value);
+              } else {
+                value = 'N/A';
+              }
+    
+              return (
+                <div>
+                  {value}
+                </div>
+              );
+            }
+          }
+        ]
+      }, {
+        headerName: 'Offers',
+        children: [
+          {
+            headerName: '# Total',
+            field: 'totaloffers',
+            width: 80,
+            cellRenderer: ({ value }) => {
+              if (value || value === 0) {
+                return value;
+              }
+              return 'N/A';
+            }
+          }, {
+            headerName: '# FBA',
+            field: 'fbaoffers',
+            width: 80,
+            cellRenderer: ({ value }) => {
+              if (value || value === 0) {
+                return value;
+              }
+              return 'N/A';
+            }
+          }, {
+            headerName: 'FBM',
+            field: 'fbmoffers',
+            width: 80,
+            cellRenderer: ({ value }) => {
+              if (value || value === 0) {
+                return value;
+              }
+              return 'N/A';
+            }
+          }
+        ]
+      }, {
+        headerName: 'IsBuybox FBA',
+        field: 'vendorasin.isbuyboxfba',
+        width: 130
+      }, {
+        headerName: 'Product Type',
+        field: 'vendorasin.product_type_id',
+        width: 130
+      }, {
+        headerName: 'Ranked Category',
+        field: 'vendorasin.ranked_category_id',
+        width: 160
+      },
+      {
+        field: 'vendors',
+        hide: true,
+        filter: customDropDownFilter,
+        filterParams: {
+          newRowsAction: 'keep',
+          filterDef: {
+            filterOptions: [
+              {
+                name: 'vendors_filter',
+                values: vendorFilterList && vendorFilterList
+              }
+            ]
+          }
+        }
+      },
+      {
+        field: 'fileName',
+        hide: true,
+        filter: customDropDownFilter,
+        filterParams: {
+          newRowsAction: 'keep',
+          filterDef: {
+            filterOptions: [
+              {
+                name: 'file_name_filter',
+                values: vendorFilterList && vendorFilterList
+              }
+            ]
+          }
+        }
+      },
+      {
+        headerName: 'Dimensions',
+        children: [
+          {
+            headerName: 'Weight', width: 110, field: 'vendorasin.weight'
+          },
+          { headerName: 'Length', width: 110, field: 'vendorasin.length' },
+          { headerName: 'Width', width: 110, field: 'vendorasin.width' },
+          { headerName: 'Height', width: 110, field: 'vendorasin.height' }
+        ]
+      }
+    ];
     return (
-      <div style={{ height: '100%' }}>
-        <Catalog fileId={fileId} pageHeader='Processed Catalogs' {...this.props} />
-        <div style={{height:'100px', marginTop:'-180px', textAlign:'center'}}>
-          <div style={{ width: '50%', height: '100%', display:'inline-block', marginTop: '20px' }}>
-            <Progress percent={100} showInfo={true}/>
-            <Progress percent={70} status="active" showInfo={true}/>
-            <Progress percent={30} status="exception" showInfo={true}/>
-          </div>
+      <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+        <PageHeader
+          style={{ height: '54px', marginBottom:'10px' }}
+          title='Processed Catalogs'
+          extra={[
+            <Button key='1' type='default' onClick={this.renderProcessingCatalogs}>Processing</Button>,
+            <Button key='2' type='default' onClick={this.renderFailureCatalogs} >Errors</Button>,
+            <Button key='3' style={{marginRight:100}} type='primary' onClick={this.renderProcessedCatalogs}>Processed</Button>,
+            <Button key='4' type='primary' onClick={this.sendDataForPo} >Send to PO</Button>,
+            <Button key='5' type='primary' onClick={this.exportData} style={{ marginRight:10 }} >Export</Button>,
+            <Input key='6' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder="Search by Title/ASIN/SKU/FNSKU" style={{ width: 310 }} />
+          ]}
+        />
+        <div className='ag-theme-balham' style={{ height: 'calc(100% - 54px - 120px)', padding: '10px' }}>
+          <AgGridReact
+            reactNext={true}
+            onGridReady={this.gridReady}
+            rowSelection='multiple'
+            deltaRowDataMode={false}
+            animateRows={true}
+            columnDefs={columnDefinitions}
+            rowData={vendor_items}
+            rowHeight={30}
+            getRowNodeId={({ id }) => id}
+            pagination={false}
+            suppressRowClickSelection={true}
+            suppressPaginationPanel={true}
+            suppressScrollOnNewData={true}
+            sideBar={sideBar}
+            onSelectionChanged={this.handleSelectionChange}
+            defaultColDef={this.defaultColDef}
+            onSortChanged={this.onSortChange}
+            onFilterChanged={this.onFilterChange}
+          />
+        </div>
+        <div style={{ marginTop: '5px', marginBottom: '3px', height: '120px' }}>
+          <Row gutter={24}>
+            <Col span={22}>
+              <Pagination
+                style={{ float: 'right' }}
+                current={pagination.pageNumber}
+                defaultPageSize={pagination.pageSize}
+                pageSizeOptions={['25', '50', '100']}
+                showSizeChanger
+                onShowSizeChange={this.onPageSizeChange}
+                showQuickJumper
+                total={total}
+                onChange={this.onPageChange}
+                showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+              />
+            </Col>
+            <Col span={2}>
+              <div>
+                <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+              </div>
+            </Col>
+            <Col>
+              <div style={{ textAlign:'center'}}>
+                <div style={{ width: '50%', height: '100%', display:'inline-block', marginTop: '20px' }}>
+                  <Progress percent={processed_entries_percentage}/>
+                  <Progress percent={processing_entries_percentage} status="active"/>
+                  <Progress percent={errored_entries_percentage} status="exception"/>
+                </div>
+              </div>
+            </Col>
+          </Row>
         </div>
       </div>
     );

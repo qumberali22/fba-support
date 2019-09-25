@@ -43,6 +43,18 @@ class Grid extends React.Component {
     fetchVendorNames();
   }
 
+  componentDidUpdate(nextProps){
+    const { vendors } = this.props;
+    if (this.gridApi && (vendors.length !== nextProps.vendors.length)){
+      const vendorFilterList = vendors.map(({ name }) => (name));
+
+      const vendorFilter = this.gridApi.getFilterInstance('vendor.name');
+      vendorFilter.setFilterValues(vendorFilterList, false, false, vendorFilterList);
+      vendorFilter.selectEverything();
+      this.gridApi.onFilterChanged();
+    }
+  }
+
   constructor(props) {
     super(props);
     this.fileInputRef = React.createRef();
@@ -66,81 +78,6 @@ class Grid extends React.Component {
     ListForFileIssues: [],
     fileList: []
   }
-
-  saveFileName = (fileName) => {
-    const { saveFileName } = this.props;
-    saveFileName(fileName);
-  }
-
-  columnDefinitions = [
-    {
-      headerName: 'FileName',
-      field: 'file_name',
-      width: 230
-    }, {
-      headerName: 'Vendor',
-      field: 'vendor.name',
-      width: 250
-    }, {
-      headerName: 'File Status',
-      field: 'progress',
-      width: 200,
-      cellRendererFramework: ({value}) => {
-        return (
-          <div>
-              <Progress percent={value} status={value === 100 ? 'success' : 'active'} />
-          </div>
-        );
-      }
-    }, {
-      headerName: 'Output',
-      field: 'file_url',
-      width: 150,
-      cellRendererFramework: ({data}) => {
-        const { file_url } = data;
-        return (
-          <div>
-              <Button type="primary" icon="cloud-download" size='small'>Download</Button>
-          </div>
-        );
-      }
-    }, {
-      headerName: 'Created At',
-      field: 'created_at',
-      width: 200,
-      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
-    },{
-      headerName: 'Description',
-      field: 'vendor_id',
-      width: 200,
-      cellRendererFramework: ({value}) => {
-        return (
-          <div>
-            <Button onClick={() => this.renderProcessedCatalogsListings(value)} type="link">View file description</Button>
-          </div>
-        );
-      }
-    }, 
-    // {
-    //   headerName: 'Actions',
-    //   field: 'actions',
-    //   width: 150,
-    //   sortable: false,
-    //   pinned: 'right',
-    //   cellRendererFramework: ({ data }) => {
-    //     return (
-    //       <div>
-    //         <Button style={{ marginRight:10, width:50 }} size='small'>
-    //           <Icon type="download" />
-    //         </Button>
-    //         <Button style={{ width: 50 }} size='small'>
-    //           <Icon type="delete" />
-    //         </Button>
-    //       </div>
-    //     );
-    //   }
-    // }
-  ];
 
   renderProcessedCatalogsListings = (fileId) => {
     this.props.history.push({
@@ -173,47 +110,48 @@ class Grid extends React.Component {
   }, 500)
 
   onSortChange = (params) => {
-    // const { setSortOptions, getProducts } = this.props;
-    // const sort = params.api.getSortModel();
-    // let sortOptions = {};
-    // if (sort.length > 0) {
-    //   sort.forEach(({ colId, sort }) => {
-    //     sortOptions[colId] = sort
-    //   });
-    // }
+    const { setSortOptions, getUploadedFiles } = this.props;
+    const sort = params.api.getSortModel();
+    let sortOptions = {};
+    if (sort.length > 0) {
+      sort.forEach(({ colId, sort }) => {
+        sortOptions[colId] = sort
+      });
+    }
 
-    // setSortOptions(sortOptions);
-    // getProducts();
+    setSortOptions(sortOptions);
+    getUploadedFiles();
   }
 
   onFilterChange = (params) => {
-    // const { setPageNumber, setGridFilters, getProducts, getAggregateDataForProducts, vendors } = this.props;
-    // let filters = params.api.getFilterModel();
-    // filters = Object.keys(filters).map((key) => {
-    //   let { values } = filters[key];
-    //   console.log(key)
-    //   if (values.length !== 0) {
-    //     if (key === 'days_of_sale') {
-    //       values = Number(values.sale_days_filter);
-    //     }
-    //     if (key === 'vendors_1') {
-    //       values = Number(values.vendors_filter);
-    //       key = 'vendor_id'
-    //     }
-    //     return {
-    //       field: key,
-    //       operator: 'in',
-    //       value: values
-    //     }
-    //   }
-    // });
-    // filters = filters.filter((filter) => {
-    //   return filter && filter.value;
-    // });
-    // setGridFilters(filters);
-    // setPageNumber(1);
-    // getAggregateDataForProducts();
-    // getProducts();
+    const { setPageNumber, setGridFilters, getUploadedFiles, vendors } = this.props;
+    let filters = params.api.getFilterModel();
+    filters = Object.keys(filters).map((key) => {
+      let { values } = filters[key];
+      if (values.length !== 0) {
+        if (key === 'vendor.name') {
+          const { vendors } = this.props;
+          const vendorIds = values && values.map((name) => {
+            const { id } = vendors.find((vendor) => vendor.name === name);
+            return id;
+          });
+
+          values = vendorIds;
+          key = 'vendor_id'
+        }
+        return {
+          field: key,
+          operator: 'in',
+          value: values
+        }
+      }
+    });
+    filters = filters.filter((filter) => {
+      return filter && filter.value;
+    });
+    setGridFilters(filters);
+    setPageNumber(1);
+    getUploadedFiles();
   }
   refreshGrid = () => {
   }
@@ -611,9 +549,98 @@ class Grid extends React.Component {
     
   }
 
+  onKeywordFilterChange = (event) => {
+    const { setKeywordFilter, setPageNumber, getUploadedFiles } = this.props;
+    const keyword = event.target.value;
+
+    setKeywordFilter(keyword);
+    setPageNumber(1);
+    getUploadedFiles();
+  }
+
   render() {
     const { ListForFileIssues, fileUploading, fileList, productIdentifier } = this.state;
-    const { vendor_items, fetchingDataForPO, items, fetching, files, fetchingAggregateData, pagination, total, net_total, margin, aggregateData, vendors } = this.props;
+    const { vendor_items, fetchingDataForPO, fetching, files, fetchingAggregateData, pagination, total, net_total, margin, aggregateData, vendors } = this.props;
+    
+    const columnDefinitions = [
+      {
+        headerName: 'FileName',
+        field: 'file_name',
+        width: 230
+      }, {
+        headerName: 'Vendor',
+        field: 'vendor.name',
+        width: 250,
+        sortable: false,
+        filter: true,
+        filterParams: {
+          newRowsAction: 'keep',
+          cellHeight: 20,
+        }
+      }, {
+        headerName: 'File Status',
+        field: 'progress',
+        width: 200,
+        cellRendererFramework: ({data}) => {
+          const { status, progress } = data;
+          return (
+            <div>
+                <Progress percent={progress} status={status === 'error' ? 'exception' : (progress === 100 ? 'success' : 'active') } />
+            </div>
+          );
+        }
+      }, {
+        headerName: 'Output',
+        field: 'file_url',
+        width: 150,
+        sortable: false,
+        cellRendererFramework: ({data}) => {
+          const { file_url } = data;
+          return (
+            <div>
+                <Button type="primary" icon="cloud-download" size='small'>Download</Button>
+            </div>
+          );
+        }
+      }, {
+        headerName: 'Created At',
+        field: 'created_at',
+        width: 200,
+        cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
+      },{
+        headerName: 'Description',
+        field: 'vendor_id',
+        sortable: false,
+        width: 200,
+        cellRendererFramework: ({data}) => {
+          const { id } = data;
+          return (
+            <div>
+              <Button onClick={() => this.renderProcessedCatalogsListings(id)} type="link">View file description</Button>
+            </div>
+          );
+        }
+      }, 
+      // {
+      //   headerName: 'Actions',
+      //   field: 'actions',
+      //   width: 150,
+      //   sortable: false,
+      //   pinned: 'right',
+      //   cellRendererFramework: ({ data }) => {
+      //     return (
+      //       <div>
+      //         <Button style={{ marginRight:10, width:50 }} size='small'>
+      //           <Icon type="download" />
+      //         </Button>
+      //         <Button style={{ width: 50 }} size='small'>
+      //           <Icon type="delete" />
+      //         </Button>
+      //       </div>
+      //     );
+      //   }
+      // }
+    ];
     return (
       <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -621,7 +648,7 @@ class Grid extends React.Component {
           title='Catalog Jobs'
           extra={[
             <Button type='primary' icon='info-circle' style={{ marginRight:10 }} onClick={this.exportData} key='1'>Download CSV Template</Button>,
-            <Input key='2' placeholder="Search" style={{ width: 310 }} />
+            <Input key='2' placeholder="Search by File name" onChange={(e) => this.onKeywordFilterChange(e)} style={{ width: 310 }} />
           ]}
         />
         <div style={{ height: '400px', width:'100%', marginTop:10 }}>
@@ -657,7 +684,7 @@ class Grid extends React.Component {
             rowSelection='multiple'
             deltaRowDataMode={false}
             animateRows={true}
-            columnDefs={this.columnDefinitions}
+            columnDefs={columnDefinitions}
             rowData={files}
             rowHeight={30}
             getRowNodeId={({ id }) => id}

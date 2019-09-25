@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import React from 'react';
-import { round, find } from 'lodash';
+import { round, find, isEmpty } from 'lodash';
 import moment from 'moment';
 import { notification, Spin, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table, Progress } from 'antd';
 import ReactOnRails from 'react-on-rails';
@@ -38,27 +38,14 @@ class Grid extends React.Component {
     const fileId = queryString.split('=')[1];
     this.setState({fileId});
 
-    const { fetchVendorNames } = this.props;
-    fetchVendorNames();
+    const { getFailedItemsForFile } = this.props;
+    getFailedItemsForFile(fileId);
   }
 
   state = {
     fileId: -1
   }
 
-  componentWillReceiveProps(nextProps){
-    const { vendors } = this.props;
-    // if ((vendors.length !== nextProps.vendors.length) && (nextProps.vendors.length)){
-    //   const vendorsFilter = this.gridApi && this.gridApi.getFilterInstance('vendors');
-    //   console.log({vendorsFilter});
-    //   vendorsFilter.setModel({
-    //     type: 'set',
-    //     values: ['Spain', 'Ireland', 'South Africa', 'Australia', 'England']
-    //   });
-      
-    //   this.gridApi.filterManager.onFilterChanged();
-    // }
-  }
 
   onPageSizeChange = (current, pageSize) => {
     // const { setPageNumber, setPageSize, getProducts } = this.props;
@@ -96,6 +83,16 @@ class Grid extends React.Component {
 
     // setSortOptions(sortOptions);
     // getProducts();
+  }
+
+  calculatePercentageForItemsEntries = (errored_entries, processed_entries, processing_entries) => {
+    const total_entries = errored_entries + processed_entries +  processing_entries;
+
+    const errored_entries_percentage = (errored_entries/total_entries) * (100);
+    const processed_entries_percentage = (processed_entries/total_entries) * (100);
+    const processing_entries_percentage = (processing_entries/total_entries) * (100);
+
+    return { errored_entries_percentage, processed_entries_percentage, processing_entries_percentage };
   }
 
   onFilterChange = (params) => {
@@ -173,7 +170,12 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { vendor_items, fetchingDataForPO, items, fetching, fetchingAggregateData, pagination, total, net_total, margin, aggregateData, vendors } = this.props;
+    const { vendor_items, items_entries, fetchingDataForPO, fetching, fetchingAggregateData, pagination, total, net_total, margin, aggregateData, vendors } = this.props;
+    const { errored_entries, processed_entries, processing_entries } = items_entries;
+    let entries_percentages = {};
+    !(isEmpty(items_entries)) && (entries_percentages = this.calculatePercentageForItemsEntries(errored_entries, processed_entries, processing_entries));
+    const { processing_entries_percentage, processed_entries_percentage, errored_entries_percentage } = entries_percentages;
+
     const { fileId } = this.state;
     const vendorFilterList = vendors && vendors.map(({ id, name }) => ({
       key: name,
@@ -365,15 +367,15 @@ class Grid extends React.Component {
           style={{ height: '54px', marginBottom:'10px' }}
           title='Catalogs With Errors'
           extra={[
-            fileId && <Button key='1' type='default' onClick={this.renderProcessingCatalogs}>Processing</Button>,
-            fileId && <Button key='2' type='primary' onClick={this.renderFailureCatalogs} >Errors</Button>,
-            fileId && <Button key='3' style={{marginRight:100}} type='default' onClick={this.renderProcessedCatalogs}>Processed</Button>,
+            <Button key='1' type='default' onClick={this.renderProcessingCatalogs}>Processing</Button>,
+            <Button key='2' type='primary' onClick={this.renderFailureCatalogs} >Errors</Button>,
+            <Button key='3' style={{marginRight:100}} type='default' onClick={this.renderProcessedCatalogs}>Processed</Button>,
             <Button key='4' type='primary' onClick={this.sendDataForPo} >Send to PO</Button>,
             <Button key='5' type='primary' onClick={this.exportData} style={{ marginRight:10 }} >Export</Button>,
             <Input key='6' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder="Search by Title/ASIN/SKU/FNSKU" style={{ width: 310 }} />
           ]}
         />
-        <div className='ag-theme-balham' style={this.props.pageHeader ? { height: 'calc(100% - 54px - 120px - 100px)', padding: '10px' } : { height: 'calc(100% - 54px - 120px)', padding: '10px' }}>
+        <div className='ag-theme-balham' style={{ height: 'calc(100% - 54px - 120px)', padding: '10px' }}>
           <AgGridReact
             reactNext={true}
             onGridReady={this.gridReady}
@@ -381,7 +383,7 @@ class Grid extends React.Component {
             deltaRowDataMode={false}
             animateRows={true}
             columnDefs={columnDefinitions}
-            rowData={items}
+            rowData={vendor_items}
             rowHeight={30}
             getRowNodeId={({ id }) => id}
             pagination={false}
@@ -419,9 +421,9 @@ class Grid extends React.Component {
             <Col>
               <div style={{ textAlign:'center'}}>
                 <div style={{ width: '50%', height: '100%', display:'inline-block', marginTop: '20px' }}>
-                  <Progress percent={100} showInfo={true}/>
-                  <Progress percent={70} status="active" showInfo={true}/>
-                  <Progress percent={30} status="exception" showInfo={true}/>
+                  <Progress percent={processed_entries_percentage}/>
+                  <Progress percent={processing_entries_percentage} status="active"/>
+                  <Progress percent={errored_entries_percentage} status="exception"/>
                 </div>
               </div>
             </Col>

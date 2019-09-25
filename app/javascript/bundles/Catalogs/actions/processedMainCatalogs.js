@@ -3,10 +3,10 @@ import ReactOnRails from 'react-on-rails';
 import { findIndex, find } from 'lodash';
 import { notification } from 'antd';
 
-export const getProducts = (vendor_id) => (dispatch, getState) => {
+export const getAllCatalogs = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().processedCatalogs.pagination;
   const { filters, sortOptions } = getState().processedCatalogs;
-  dispatch({ type: 'GET_PROCESSED_CATALOGS_REQUEST' });
+  dispatch({ type: 'GET_ALL_PROCESSED_CATALOGS_REQUEST' });
   
   return axios({
     method: 'get',
@@ -16,27 +16,27 @@ export const getProducts = (vendor_id) => (dispatch, getState) => {
       per: (pageSize || 25)
     }
   }).then(({ data }) => {
-    return dispatch({ type: 'GET_PROCESSED_CATALOGS_SUCCESS', payload: data });
+    return dispatch({ type: 'GET_ALL_PROCESSED_CATALOGS_SUCCESS', payload: data });
   }).catch((error) => {
-    notification['error']({
+    notification.error({
       message: 'GET PROCESSED CATALOGS',
       description: error.message,
       top: 65
     });
 
-    return dispatch({ type: 'GET_PROCESSED_CATALOGS_FAILED' });
+    return dispatch({ type: 'GET_ALL_PROCESSED_CATALOGS_FAILED' });
   });
 };
 
 export const fetchVendorNames = () => (dispatch, getState) => {
-  dispatch({ type: 'GET_VENDOR_NAMES_REQUEST' });
+  dispatch({ type: 'GET_VENDOR_NAMES_ALL_CATALOGS_REQUEST' });
 
   return axios({
     method: 'get',
     url: '/api/v2/seller_skus/vendors',
   }).then(({ data }) => {
     const { message } = data;
-    return dispatch({ type: 'GET_VENDOR_NAMES_SUCCESS', payload: message });
+    return dispatch({ type: 'GET_VENDOR_NAMES_ALL_CATALOGS_SUCCESS', payload: message });
   }).catch((error) => {
     notification['error']({
       message: 'FetchVendorNames',
@@ -44,16 +44,16 @@ export const fetchVendorNames = () => (dispatch, getState) => {
       top: 65
     });
 
-    return dispatch({ type: 'GET_VENDOR_NAMES_FAILED' });
+    return dispatch({ type: 'GET_VENDOR_NAMES_ALL_CATALOGS_FAILED' });
   });
 };
 
 export const setPageNumber = (pageNumber) => (dispatch) => {
-  dispatch({ type: 'SET_PAGINATION_CATALOGS', payload: { pageNumber } });
+  dispatch({ type: 'SET_PAGINATION_FOR_ALL_CATALOGS', payload: { pageNumber } });
 }
 
 export const setPageSize = (pageSize) => (dispatch) => {
-  dispatch({ type: 'SET_PAGINATION_CATALOGS', payload: { pageSize } });
+  dispatch({ type: 'SET_PAGINATION_FOR_ALL_CATALOGS', payload: { pageSize } });
 }
 
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
@@ -76,7 +76,7 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
     }
   }
 
-  dispatch({ type: 'SET_FILTERS_CATALOGS', payload: { filters } });
+  dispatch({ type: 'SET_FILTERS_FOR_ALL_CATALOGS', payload: { filters } });
 }
 
 export const setGridFilters = (gridfilters) => (dispatch, getState) => {
@@ -89,5 +89,5 @@ export const setGridFilters = (gridfilters) => (dispatch, getState) => {
 }
 
 export const setSortOptions = (sortOptions) => (dispatch) => {
-  dispatch({ type: 'SET_SORT_OPTIONS_CATALOGS', payload: { sortOptions } });
+  dispatch({ type: 'SET_SORT_OPTIONS_FOR_ALL_CATALOGS', payload: { sortOptions } });
 }

@@ -2,7 +2,6 @@ import { combineReducers } from 'redux';
 
 const initialState = {
   fetching: false,
-  items: [],
   total: 0,
   filters: [],
   sortOptions: {},

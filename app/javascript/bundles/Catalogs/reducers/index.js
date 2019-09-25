@@ -2,11 +2,13 @@ import { combineReducers } from 'redux';
 import processedCatalogs from './processedCatalogs';
 import processingCatalogs from './catalogInProcesses';
 import catalogJobs from './catalogJobs';
-import InvalidCatalogs from './catalogWithErrors';
+import invalidCatalogs from './catalogWithErrors';
+import vendorProcessedCatalogs from './vendorProcessedCatalogs'
 
 export default combineReducers({
-    InvalidCatalogs,
+    invalidCatalogs,
     catalogJobs,
     processingCatalogs,
-    processedCatalogs
+    processedCatalogs,
+    vendorProcessedCatalogs
 });

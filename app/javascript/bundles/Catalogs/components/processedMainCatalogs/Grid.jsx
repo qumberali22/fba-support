@@ -34,8 +34,8 @@ const sideBar = {
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { fetchVendorNames, getProducts } = this.props;
-    getProducts();
+    const { fetchVendorNames, getAllCatalogs } = this.props;
+    getAllCatalogs();
     fetchVendorNames();
   }
 
@@ -84,7 +84,7 @@ class Grid extends React.Component {
   }
 
   onFilterChange = (params) => {
-    const { setPageNumber, setGridFilters, getProducts, getAggregateDataForProducts, vendors } = this.props;
+    const { setPageNumber, setGridFilters, getAggregateDataForProducts, vendors } = this.props;
     let filters = params.api.getFilterModel();
     filters = Object.keys(filters).map((key) => {
       let { values } = filters[key];
@@ -112,7 +112,6 @@ class Grid extends React.Component {
     // getProducts();
   }
   refreshGrid = () => {
-    const { getProducts } = this.props;
   }
 
   defaultColDef = {
@@ -541,17 +540,14 @@ class Grid extends React.Component {
       <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px', marginBottom:'10px' }}
-          title={pageHeader ? pageHeader : 'Catalog'}
+          title={'Catalog'}
           extra={[
-            fileId && <Button key='1' type='default' onClick={this.renderProcessingCatalogs}>Processing</Button>,
-            fileId && <Button key='2' type='default' onClick={this.renderFailureCatalogs} >Errors</Button>,
-            fileId && <Button key='3' style={{marginRight:100}} type='primary' onClick={this.renderProcessedCatalogs}>Processed</Button>,
-            <Button key='4' type='primary' onClick={this.sendDataForPo} >Send to PO</Button>,
-            <Button key='5' type='primary' onClick={this.exportData} style={{ marginRight:10 }} >Export</Button>,
-            <Input key='6' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder="Search by Title/ASIN/SKU/FNSKU" style={{ width: 310 }} />
+            <Button key='1' type='primary' onClick={this.sendDataForPo} >Send to PO</Button>,
+            <Button key='2' type='primary' onClick={this.exportData} style={{ marginRight:10 }} >Export</Button>,
+            <Input key='3' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder="Search by Title/ASIN/SKU/FNSKU" style={{ width: 310 }} />
           ]}
         />
-        <div className='ag-theme-balham' style={this.props.pageHeader ? { height: 'calc(100% - 54px - 29px - 100px)', padding: '10px' } : { height: 'calc(100% - 54px - 29px)', padding: '10px' }}>
+        <div className='ag-theme-balham' style={{ height: 'calc(100% - 54px - 29px)', padding: '10px' }}>
           <AgGridReact
             reactNext={true}
             onGridReady={this.gridReady}
