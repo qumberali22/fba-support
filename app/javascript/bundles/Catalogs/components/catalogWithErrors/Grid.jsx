@@ -48,17 +48,21 @@ class Grid extends React.Component {
 
 
   onPageSizeChange = (current, pageSize) => {
-    // const { setPageNumber, setPageSize, getProducts } = this.props;
+    const { setPageNumber, setPageSize, getFailedItemsForFile } = this.props;
 
-    // setPageNumber(1);
-    // setPageSize(pageSize);
-    // getProducts();
+    setPageNumber(1);
+    setPageSize(pageSize);
+
+    const { fileId } = this.state;
+    getFailedItemsForFile(fileId);
   }
 
   onPageChange = (pageNumber) => {
-    // const { setPageNumber, getProducts } = this.props;
-    // setPageNumber(pageNumber);
-    // getProducts();
+    const { setPageNumber, getFailedItemsForFile } = this.props;
+    setPageNumber(pageNumber);
+
+    const { fileId } = this.state;
+    getFailedItemsForFile(fileId);
   }
 
   onKeywordFilterChange = _.debounce(function (event) {
@@ -72,17 +76,19 @@ class Grid extends React.Component {
   }, 500)
 
   onSortChange = (params) => {
-    // const { setSortOptions, getProducts } = this.props;
-    // const sort = params.api.getSortModel();
-    // let sortOptions = {};
-    // if (sort.length > 0) {
-    //   sort.forEach(({ colId, sort }) => {
-    //     sortOptions[colId] = sort
-    //   });
-    // }
+    const { setSortOptions, getFailedItemsForFile } = this.props;
+    const sort = params.api.getSortModel();
+    let sortOptions = {};
+    if (sort.length > 0) {
+      sort.forEach(({ colId, sort }) => {
+        sortOptions[colId] = sort
+      });
+    }
 
-    // setSortOptions(sortOptions);
-    // getProducts();
+    const { fileId } = this.state;
+
+    setSortOptions(sortOptions);
+    getFailedItemsForFile(fileId);
   }
 
   calculatePercentageForItemsEntries = (errored_entries, processed_entries, processing_entries) => {
@@ -170,7 +176,7 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { vendor_items, items_entries, fetchingDataForPO, fetching, fetchingAggregateData, pagination, total, net_total, margin, aggregateData, vendors } = this.props;
+    const { vendor_items, items_entries, fetchingDataForPO, fetching, fetchingAggregateData, pagination, total_records, net_total, margin, aggregateData, vendors } = this.props;
     const { errored_entries, processed_entries, processing_entries } = items_entries;
     let entries_percentages = {};
     !(isEmpty(items_entries)) && (entries_percentages = this.calculatePercentageForItemsEntries(errored_entries, processed_entries, processing_entries));
@@ -181,186 +187,197 @@ class Grid extends React.Component {
       key: name,
       value: id
     }));
+    // const columnDefinitions = [
+    //   {
+    //     headerName: 'UPC',
+    //     field: 'upc',
+    //     width: 150
+    //   }, {
+    //     headerName: 'Cost',
+    //     field: 'cost',
+    //     width: 120
+    //   }, {
+    //     headerName: 'Item Name',
+    //     field: 'item_name',
+    //     width: 135
+    //   }, {
+    //     headerName: 'ASIN',
+    //     field: 'asin',
+    //     width: 120
+    //   }, {
+    //     headerName: 'Product Description',
+    //     field: 'description',
+    //     width: 200
+    //   }
+    //   , {
+    //     headerName: 'Brand',
+    //     field: 'brand',
+    //     width: 100
+    //   }, {
+    //     headerName: 'Sales Rank',
+    //     field: 'sales-rank',
+    //     width: 130
+    //   }, {
+    //     headerName: 'Package Quantity',
+    //     field: 'pack_quantity',
+    //     width: 150
+    //   }, {
+    //     headerName: 'BuyBox Price',
+    //     field: 'buybox-price',
+    //     width: 120
+    //   }, {
+    //     headerName: 'Reference',
+    //     children: [
+    //       {
+    //         headerName: 'Offer',
+    //         field: 'offer',
+    //         width: 85
+    //       },
+    //       {
+    //         headerName: 'Offer Type',
+    //         field: 'type',
+    //         width: 110
+    //       }
+    //     ]
+    //   }, {
+    //     headerName: 'Amazon Offers',
+    //     field: 'amazon-offers',
+    //     width: 130
+    //   }, {
+    //     headerName: 'Fees',
+    //     children: [
+    //       {
+    //         headerName: 'FBA',
+    //         field: 'fba',
+    //         width: 100,
+    //       }, {
+    //         headerName: 'Storage',
+    //         field: 'storage',
+    //         width: 100,
+    //       }, {
+    //         headerName: 'Variable Closing',
+    //         field: 'variable-closing',
+    //         width: 140
+    //       }, {
+    //         headerName: 'Comm. Pct',
+    //         field: 'comm-pct',
+    //         width: 120
+    //       }, {
+    //         headerName: 'Comm Fee',
+    //         field: 'comm-fee',
+    //         width: 120
+    //       }
+    //     ]
+    //   }, {
+    //     headerName: 'Inbound Shipping',
+    //     field: 'inbound-shipping',
+    //     width: 160
+    //   }, {
+    //     headerName: 'Profit',
+    //     field: 'profit',
+    //     width: 80
+    //   }, {
+    //     headerName: 'Est Sales/Month',
+    //     field: 'salesPerMonth',
+    //     width: 140
+    //   }, {
+    //     headerName: 'Lowest',
+    //     children: [
+    //       {
+    //         headerName: 'FBA Offer',
+    //         field: 'expected_referral_fee',
+    //         width: 130
+    //       }, {
+    //         headerName: 'MFN Offer',
+    //         field: 'expected_weight_handling_fee',
+    //         width: 130
+    //       }
+    //     ]
+    //   }, {
+    //     headerName: 'Offers',
+    //     children: [
+    //       {
+    //         headerName: '# Total',
+    //         field: 'expected_fullfillment_fee',
+    //         width: 80
+    //       }, {
+    //         headerName: '# FBA',
+    //         field: 'expected_order_handling_fee',
+    //         width: 80
+    //       }, {
+    //         headerName: 'FBM',
+    //         field: 'expected_pick_pack_fee',
+    //         width: 80
+    //       }
+    //     ]
+    //   }, {
+    //     headerName: 'IsBuybox FBA',
+    //     field: 'net',
+    //     width: 130
+    //   }, {
+    //     headerName: 'Product Type',
+    //     field: 'neat',
+    //     width: 130
+    //   }, {
+    //     headerName: 'Ranked Category',
+    //     field: 'naset',
+    //     width: 160
+    //   },
+    //   {
+    //     headerName: 'Dimensions',
+    //     children: [
+    //       {
+    //         headerName: 'Weight', width: 110, field: 'age_0_90'
+    //       },
+    //       { headerName: 'Length', width: 110, field: 'age_91_180' },
+    //       { headerName: 'Width', width: 110, field: 'age_181_270' },
+    //       { headerName: 'Height', width: 110, field: 'age_271_360' }
+    //     ]
+    //   }
+    // ];
+
     const columnDefinitions = [
       {
-        headerName: 'UPC',
-        field: 'upc',
+        headerName: 'Product Identifier',
+        field: 'id_type',
         width: 150
       }, {
-        headerName: 'Cost',
-        field: 'cost',
-        width: 120
+        headerName: 'Product Identifier value',
+        field: 'id_value',
+        width: 200
       }, {
         headerName: 'Item Name',
-        field: 'item_name',
-        width: 135
+        field: 'title',
+        width: 300,
+        cellRenderer: ({ value }) => {
+          if (value) {
+            return value;
+          }
+          return 'N/A';
+        }
       }, {
-        headerName: 'ASIN',
-        field: 'asin',
+        headerName: 'Status',
+        field: 'status',
         width: 120
       }, {
         headerName: 'Product Description',
         field: 'description',
-        width: 200
+        width: 200,
+        cellRenderer: ({ value }) => {
+          if (value) {
+            return value;
+          }
+          return 'N/A';
+        }
       }
       , {
-        headerName: 'Brand',
-        field: 'brand',
-        width: 100
-      }, {
-        headerName: 'Sales Rank',
-        field: 'sales-rank',
-        width: 130
-      }, {
-        headerName: 'Package Quantity',
-        field: 'pack_quantity',
-        width: 150
-      }, {
-        headerName: 'BuyBox Price',
-        field: 'buybox-price',
-        width: 120
-      }, {
-        headerName: 'Reference',
-        children: [
-          {
-            headerName: 'Offer',
-            field: 'offer',
-            width: 85
-          },
-          {
-            headerName: 'Offer Type',
-            field: 'type',
-            width: 110
-          }
-        ]
-      }, {
-        headerName: 'Amazon Offers',
-        field: 'amazon-offers',
-        width: 130
-      }, {
-        headerName: 'Fees',
-        children: [
-          {
-            headerName: 'FBA',
-            field: 'fba',
-            width: 100,
-          }, {
-            headerName: 'Storage',
-            field: 'storage',
-            width: 100,
-          }, {
-            headerName: 'Variable Closing',
-            field: 'variable-closing',
-            width: 140
-          }, {
-            headerName: 'Comm. Pct',
-            field: 'comm-pct',
-            width: 120
-          }, {
-            headerName: 'Comm Fee',
-            field: 'comm-fee',
-            width: 120
-          }
-        ]
-      }, {
-        headerName: 'Inbound Shipping',
-        field: 'inbound-shipping',
-        width: 160
-      }, {
-        headerName: 'Profit',
-        field: 'profit',
-        width: 80
-      }, {
-        headerName: 'Est Sales/Month',
-        field: 'salesPerMonth',
-        width: 140
-      }, {
-        headerName: 'Lowest',
-        children: [
-          {
-            headerName: 'FBA Offer',
-            field: 'expected_referral_fee',
-            width: 130
-          }, {
-            headerName: 'MFN Offer',
-            field: 'expected_weight_handling_fee',
-            width: 130
-          }
-        ]
-      }, {
-        headerName: 'Offers',
-        children: [
-          {
-            headerName: '# Total',
-            field: 'expected_fullfillment_fee',
-            width: 80
-          }, {
-            headerName: '# FBA',
-            field: 'expected_order_handling_fee',
-            width: 80
-          }, {
-            headerName: 'FBM',
-            field: 'expected_pick_pack_fee',
-            width: 80
-          }
-        ]
-      }, {
-        headerName: 'IsBuybox FBA',
-        field: 'net',
-        width: 130
-      }, {
-        headerName: 'Product Type',
-        field: 'neat',
-        width: 130
-      }, {
-        headerName: 'Ranked Category',
-        field: 'naset',
-        width: 160
-      },
-      {
-        field: 'vendors',
-        hide: true,
-        filter: customDropDownFilter,
-        filterParams: {
-          newRowsAction: 'keep',
-          filterDef: {
-            filterOptions: [
-              {
-                name: 'vendors_filter',
-                values: vendorFilterList && vendorFilterList
-              }
-            ]
-          }
-        }
-      },
-      {
-        field: 'fileName',
-        hide: true,
-        filter: customDropDownFilter,
-        filterParams: {
-          newRowsAction: 'keep',
-          filterDef: {
-            filterOptions: [
-              {
-                name: 'file_name_filter',
-                values: vendorFilterList && vendorFilterList
-              }
-            ]
-          }
-        }
-      },
-      {
-        headerName: 'Dimensions',
-        children: [
-          {
-            headerName: 'Weight', width: 110, field: 'age_0_90'
-          },
-          { headerName: 'Length', width: 110, field: 'age_91_180' },
-          { headerName: 'Width', width: 110, field: 'age_181_270' },
-          { headerName: 'Height', width: 110, field: 'age_271_360' }
-        ]
+        headerName: 'Created at',
+        field: 'created_at',
+        width: 200,
+        cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
       }
     ];
+
     return (
       <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -370,8 +387,8 @@ class Grid extends React.Component {
             <Button key='1' type='default' onClick={this.renderProcessingCatalogs}>Processing</Button>,
             <Button key='2' type='primary' onClick={this.renderFailureCatalogs} >Errors</Button>,
             <Button key='3' style={{marginRight:100}} type='default' onClick={this.renderProcessedCatalogs}>Processed</Button>,
-            <Button key='4' type='primary' onClick={this.sendDataForPo} >Send to PO</Button>,
-            <Button key='5' type='primary' onClick={this.exportData} style={{ marginRight:10 }} >Export</Button>,
+            // <Button key='4' type='primary' onClick={this.sendDataForPo} >Send to PO</Button>,
+            // <Button key='5' type='primary' onClick={this.exportData} style={{ marginRight:10 }} >Export</Button>,
             <Input key='6' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder="Search by Title/ASIN/SKU/FNSKU" style={{ width: 310 }} />
           ]}
         />
@@ -408,7 +425,7 @@ class Grid extends React.Component {
                 showSizeChanger
                 onShowSizeChange={this.onPageSizeChange}
                 showQuickJumper
-                total={total}
+                total={total_records}
                 onChange={this.onPageChange}
                 showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
               />
@@ -421,9 +438,9 @@ class Grid extends React.Component {
             <Col>
               <div style={{ textAlign:'center'}}>
                 <div style={{ width: '50%', height: '100%', display:'inline-block', marginTop: '20px' }}>
-                  <Progress percent={processed_entries_percentage}/>
-                  <Progress percent={processing_entries_percentage} status="active"/>
-                  <Progress percent={errored_entries_percentage} status="exception"/>
+                <Progress percent={processed_entries_percentage} trokeColor='#F5212D' format={percent => `${percent}% (Failed: ${errored_entries})`}/>
+                  <Progress percent={processing_entries_percentage} strokeColor='#1890FF' format={percent => `${percent}% (Processing: ${processing_entries})`}/>
+                  <Progress percent={errored_entries_percentage} strokeColor='#52C41A' format={percent => `${percent}% (Processed: ${processed_entries})`}/>
                 </div>
               </div>
             </Col>

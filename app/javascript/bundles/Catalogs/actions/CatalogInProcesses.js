@@ -14,7 +14,9 @@ export const getInProgressItemsForFile = (fileId) => (dispatch, getState) => {
     params: {
       filters_hash: {
         pageNumber: (pageNumber || 1),
-        limit: (pageSize || 25)
+        limit: (pageSize || 25),
+        filters: (filters || []),
+        sortOptions: (sortOptions || {})
       }
     }
   }).then(({ data }) => {

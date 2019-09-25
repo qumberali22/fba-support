@@ -13,7 +13,9 @@ export const getAllCatalogs = () => (dispatch, getState) => {
     url: '/api/v2/vendor_items',
     params: {
       page: (pageNumber || 1),
-      per: (pageSize || 25)
+      per: (pageSize || 25),
+      filters: (filters || []),
+      sortOptions: (sortOptions || {})
     }
   }).then(({ data }) => {
     return dispatch({ type: 'GET_ALL_PROCESSED_CATALOGS_SUCCESS', payload: data });
@@ -57,13 +59,13 @@ export const setPageSize = (pageSize) => (dispatch) => {
 }
 
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
-  const { filters } = getState().catalogs;
+  const { filters } = getState().processedCatalogs;
   
-  const filterIndex = findIndex(filters, { field: 'keyword'  });
+  const filterIndex = findIndex(filters, { field: 'search_term'  });
   if (filterIndex === -1) {
     if (keyword) {
       filters.push({
-        field: 'keyword',
+        field: 'search_term',
         operator: 'contains',
         value: keyword
       });

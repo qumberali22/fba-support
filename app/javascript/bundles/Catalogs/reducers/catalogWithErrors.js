@@ -3,7 +3,7 @@ import { combineReducers } from 'redux';
 const initialState = {
   fetching: false,
   vendor_items: [],
-  total: 0,
+  total_records: 0,
   filters: [],
   sortOptions: {},
   pagination: {

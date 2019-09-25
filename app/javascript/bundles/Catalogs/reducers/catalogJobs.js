@@ -2,7 +2,7 @@ import { combineReducers } from 'redux';
 
 const initialState = {
   fetching: false,
-  total: 0,
+  total_records: 0,
   filters: [],
   sortOptions: {},
   pagination: {
@@ -16,6 +16,43 @@ const initialState = {
 
 const catalogJobs = (state = initialState, action) => {
   switch (action.type) {
+    case 'DOWNLOAD_FILE_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'DOWNLOAD_FILE_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'DOWNLOAD_FILE_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'RETRY_FILE_PROCESSING_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'RETRY_FILE_PROCESSING_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        ...action.payload
+      };
+    }
+    case 'RETRY_FILE_PROCESSING_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
     case 'GET_UPLOADED_FILES_REQUEST': {
       return {
         ...state,
