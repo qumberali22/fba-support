@@ -76,6 +76,7 @@ class FileUpload < ApplicationRecord
       batches_count = (vendor_items.count < 10) ? 1 : (vendor_items.count / 10)
       Parallel.map(vendor_items.each_slice(batches_count), in_threads: 10) { |list|
         list.each do |item|
+          next unless item.vendorasin
           csv << [item.asin, item.vendorasin.upc, item.vendorasin.buyboxprice, item.vendortitle,
                    item.vendorasin.name, item.vendorasin.brand.name, item.vendorasin.salesrank,
                    item.vendorasin.packagequantity, item.vendorasin.referenceoffer,
