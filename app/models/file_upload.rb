@@ -71,7 +71,6 @@ class FileUpload < ApplicationRecord
     id_type = entries.first.id_type
     id_values = entries.processed.map(&:id_value)
     vendor_items = user.vendoritems.joins(:vendorasin).where(vendor_id: vendor.id, vendorasins: {id_type => id_values})
-    byebug
     csv_data = CSV.generate(headers: true) do |csv|
       csv << headers
       vendor_items.each do |item|
