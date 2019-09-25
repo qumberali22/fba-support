@@ -78,14 +78,14 @@ class FileUpload < ApplicationRecord
         list.each do |item|
           next unless item.vendorasin
           csv << [item.asin, item.vendorasin.upc, item.vendorasin.buyboxprice, item.vendortitle,
-                   item.vendorasin.name, item.vendorasin.brand.name, item.vendorasin.salesrank,
+                   item.vendorasin.name, item.vendorasin.try(:brand).try(:name), item.vendorasin.salesrank,
                    item.vendorasin.packagequantity, item.vendorasin.referenceoffer,
                    item.vendorasin.referenceoffertype, item.vendorasin.fbaoffers, item.vendorasin.fbafee,
                    item.vendorasin.storagefee, item.vendorasin.variableclosingfee, item.vendorasin.commissionpct,
                    item.vendorasin.commissiionfee, item.vendorasin.inboundshipping, item.profit,
                    "SALESPERMONTHHERE", item.vendorasin.totaloffers, item.vendorasin.fbaoffers, item.vendorasin.fbmoffers,
                    item.vendorasin.lowestfbaoffer, item.vendorasin.lowestfbmoffer, "ISBUYBOXFBAHERE",
-                   item.vendorasin.product_type.name, item.vendorasin.try(:raked_category).try(:name),
+                   item.vendorasin.try(:product_type).try(:name), item.vendorasin.try(:raked_category).try(:name),
                    item.vendorasin.weight, item.vendorasin.length, item.vendorasin.width, item.vendorasin.height
                   ]
         end
