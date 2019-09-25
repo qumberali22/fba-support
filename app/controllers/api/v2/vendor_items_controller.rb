@@ -1,12 +1,11 @@
 class Api::V2::VendorItemsController < ActionController::API
   def index
-    vendor_items = Vendoritem.joins(:vendor).where(vendors: {user_id: current_user.id})
-    if params[:vendor_id].present?
-      vendor_items = vendor_items.where(vendors: {id: params[:vendor_id]})
-    end
+    @vendor_items = current_user.vendoritems.joins(:vendorasin)
     filter_records
-    vendor_items = vendor_items.joins(:vendorasin).page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10)
-    render json: {vendor_items: vendor_items}
+    sort_vendor_items
+    total_records = @vendor_items.count
+    @vendor_items = @vendor_items.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10)
+    render json: {vendor_items: vendor_items, total_records: total_records}
   end
 
   private
@@ -18,6 +17,11 @@ class Api::V2::VendorItemsController < ActionController::API
     return if filters.count <= 0
 
     format_filters
+
+    filters.each do |filter|
+      @vendor_items = @vendor_items.where('lower(asin) LIKE :search_term OR lower(upc) LIKE :search_term OR lower(vendortitle) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "search_term" and filter[:value].present?
+      @vendor_items = @vendor_items.where(vendor_id: filter[:value]) if filter[:field] == "vendor_id" and filter[:value].present?
+    end
   end
 
   def format_filters
@@ -29,4 +33,16 @@ class Api::V2::VendorItemsController < ActionController::API
       end
     end
   end
+
+  def sort_vendor_items
+    sortOptions = params[:filters_hash][:sortOptions] || {};
+    return if sortOptions.length <= 0
+
+    order_string = FiltersService.get_order_string_for_vendor_items sortOptions
+
+    if order_string != ''
+      @vendor_items = @vendor_items.order(order_string)
+    end
+  end
+
 end

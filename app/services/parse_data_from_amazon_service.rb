@@ -10,7 +10,8 @@ class ParseDataFromAmazonService
     puts "START TIME OF SERVICES #{Time.now}"
     data_to_be_requested.keys.each do |data_type|
       data_to_be_processed = data_to_be_requested[data_type]
-      data_set << FetchDataFromAmazonService.new(@file_upload, data_type, data_to_be_processed.map(&:id_value).reject { |c| c.empty? || c.nil? }).get_data_from_services([FetchLowestPriceListingService, FetchCompetitivePricingDataService])
+      valid_entries = data_to_be_processed.map(&:id_value).reject { |c| c.empty? || c.nil? }
+      data_set << FetchDataFromAmazonService.new(@file_upload, data_type, valid_entries).get_data_from_services([FetchLowestPriceListingService, FetchCompetitivePricingDataService])
     end
     SaveDataSetForEntriesService.new(data_set).map_data
     asins = data_set.map{|elem| elem[:asins_list]}.flatten

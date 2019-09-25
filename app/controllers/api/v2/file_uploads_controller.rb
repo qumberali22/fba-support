@@ -7,6 +7,7 @@ class Api::V2::FileUploadsController < ActionController::API
     sort_records
 
     render json: {
+      total_records: @file_uploads.count,
       files: paginate_records(@file_uploads)
     }
   end
@@ -42,7 +43,7 @@ class Api::V2::FileUploadsController < ActionController::API
                               .create(file_name: file_name,
                                       file_url: file_url,
                                       vendor_id: vendor.id)
-    ProcessFileJsonWorker.perform_async(file_upload.id, vendor.id, current_user.id)
+  ProcessFileJsonWorker.perform_async(file_upload.id, vendor.id, current_user.id)
     render json: {
       success: true,
       message: "We have started working on the file!"
@@ -61,15 +62,23 @@ class Api::V2::FileUploadsController < ActionController::API
   end
 
   def processing
+    @entries =  @file_upload.entries.processing
+    sort_entries
+
     render json: {
-      processing: paginate_records(@file_upload.entries.processing),
+      total_records: @entries.try(:count),
+      processing: paginate_records(@entries),
       file_upload: @file_upload
     }
   end
 
   def errored
+    @entries = @file_upload.entries.errored
+    sort_entries
+
     render json: {
-      errored: paginate_records(@file_upload.entries.errored),
+      total_records: @entries.count,
+      errored: paginate_records(@entries),
       file_upload: @file_upload
     }
   end
@@ -86,11 +95,18 @@ class Api::V2::FileUploadsController < ActionController::API
     id_type = processed_entries_records.first.id_type
     @vendor_items = current_user.vendoritems.joins(:vendorasin).where(vendorasins: {id_type => processed_entries_records.map(&:id_value)})
     sort_vendor_items
-    
+
     render json: {
+      total_records: @vendor_items.count,
       processed: paginate_records(@vendor_items),
       file_upload: @file_upload
     }
+  end
+
+  def generate_csv
+    @file_upload = FileUpload.find_by(id: params[:id])
+    csv_data = @file_upload.generate_csv
+    send_data csv_data, filename: "data-#{Date.today.to_s}.csv", disposition: :attachment
   end
 
   private
@@ -136,6 +152,17 @@ class Api::V2::FileUploadsController < ActionController::API
 
     if order_string != ''
       @file_uploads = @file_uploads.order(order_string)
+    end
+  end
+
+  def sort_entries
+    sortOptions = params[:filters_hash][:sortOptions] || {};
+    return if sortOptions.length <= 0
+
+    order_string = FiltersService.get_order_string_for_entries sortOptions
+
+    if order_string != ''
+      @entries = @entries.order(order_string)
     end
   end
 

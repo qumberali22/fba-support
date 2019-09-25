@@ -58,4 +58,36 @@ class FileUpload < ApplicationRecord
     entries.where(status: status).count
   end
 
+  def generate_csv
+    headers = ["ASIN", "UPC", "PRICE", "Item Name", "Product Description",
+              "Brand", "Sales Rank", "Package Quantity", "Reference Offer",
+              "Reference Offer Type",	"Amazon Offers",	"FBA Fee",
+              "Storage Fee",	"Variable Closing Fee",	"Comm. Pct",
+              "Comm. Fee",	"Inbound Shipping",	"Profit",	"Est Sales/Month",
+              "# Total Offers",	"# FBA Offers",	"# FBM Offers",
+              "Lowest FBA Offer",	"Lowest MFN Offer",	"IsBuybox FBA",
+              "Product Type",	"Ranked Category",	"Weigth",	"Length",	"Width",
+              "Height"]
+    id_type = entries.first.id_type
+    id_values = entries.processed.map(&:id_value)
+    vendor_items = user.vendoritems.joins(:vendorasin).where(vendor_id: vendor.id, vendorasins: {id_type => id_values})
+    byebug
+    csv_data = CSV.generate(headers: true) do |csv|
+      csv << headers
+      vendor_items.each do |item|
+        csv << [item.asin, item.vendorasin.upc, item.vendorasin.buyboxprice, item.vendortitle,
+                 item.vendorasin.name, item.vendorasin.brand.name, item.vendorasin.salesrank,
+                 item.vendorasin.packagequantity, item.vendorasin.referenceoffer,
+                 item.vendorasin.referenceoffertype, item.vendorasin.fbaoffers, item.vendorasin.fbafee,
+                 item.vendorasin.storagefee, item.vendorasin.variableclosingfee, item.vendorasin.commissionpct,
+                 item.vendorasin.commissiionfee, item.vendorasin.inboundshipping, item.profit,
+                 "SALESPERMONTHHERE", item.vendorasin.totaloffers, item.vendorasin.fbaoffers, item.vendorasin.fbmoffers,
+                 item.vendorasin.lowestfbaoffer, item.vendorasin.lowestfbmoffer, "ISBUYBOXFBAHERE",
+                 item.vendorasin.product_type.name, item.vendorasin.try(:raked_category).try(:name),
+                 item.vendorasin.weight, item.vendorasin.length, item.vendorasin.width, item.vendorasin.height
+                ]
+        end
+    end
+    csv_data
+  end
 end

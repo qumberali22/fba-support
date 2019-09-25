@@ -119,12 +119,14 @@ when 'staging'
   every 8.hours do
     runner "SyncEstimatedFeesWorker.perform_async()", :environment => :staging
   end
+
   every 1.day, at: '8:00 am' do
     runner "PullInboundShipmentWorker.perform_async()", :environment => :staging
   end
 
   every 1.day, at: '9:00 am' do
     runner "UpdateDailyInventoryWorker.perform_async()", :environment => :staging
+    runner "CheckValidCredentialsWorker", environment: :staging
   end
 
 when 'development'
