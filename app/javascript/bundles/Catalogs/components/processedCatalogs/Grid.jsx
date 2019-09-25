@@ -70,17 +70,21 @@ class Grid extends React.Component {
   }
 
   onPageSizeChange = (current, pageSize) => {
-    // const { setPageNumber, setPageSize, getProducts } = this.props;
+    const { setPageNumber, setPageSize, getItemsForVendor } = this.props;
 
-    // setPageNumber(1);
-    // setPageSize(pageSize);
-    // getProducts();
+    setPageNumber(1);
+    setPageSize(pageSize);
+
+    const { fileId } = this.state;
+    getItemsForVendor(fileId);
   }
 
   onPageChange = (pageNumber) => {
-    // const { setPageNumber, getProducts } = this.props;
-    // setPageNumber(pageNumber);
-    // getProducts();
+    const { setPageNumber, getItemsForVendor } = this.props;
+    setPageNumber(pageNumber);
+
+    const { fileId } = this.state;
+    getItemsForVendor(fileId);
   }
 
   onKeywordFilterChange = _.debounce(function (event) {
@@ -94,17 +98,19 @@ class Grid extends React.Component {
   }, 500)
 
   onSortChange = (params) => {
-    // const { setSortOptions, getProducts } = this.props;
-    // const sort = params.api.getSortModel();
-    // let sortOptions = {};
-    // if (sort.length > 0) {
-    //   sort.forEach(({ colId, sort }) => {
-    //     sortOptions[colId] = sort
-    //   });
-    // }
+    const { setSortOptions, getItemsForVendor } = this.props;
+    const sort = params.api.getSortModel();
+    let sortOptions = {};
+    if (sort.length > 0) {
+      sort.forEach(({ colId, sort }) => {
+        sortOptions[colId] = sort
+      });
+    }
 
-    // setSortOptions(sortOptions);
-    // getProducts();
+    const { fileId } = this.state;
+
+    setSortOptions(sortOptions);
+    getItemsForVendor(fileId);
   }
 
   onFilterChange = (params) => {
@@ -136,7 +142,8 @@ class Grid extends React.Component {
     // getProducts();
   }
   refreshGrid = () => {
-    const { getProducts } = this.props;
+    const { getItemsForVendor } = this.props;
+    getItemsForVendor(this.state.fileId);
   }
 
   defaultColDef = {
@@ -169,8 +176,17 @@ class Grid extends React.Component {
     return { errored_entries_percentage, processed_entries_percentage, processing_entries_percentage };
   }
 
+  formatAmount = (amount) => {
+    let value = '';
+    if (amount || amount === 0) {
+      value = round(amount, 2).toFixed(2);
+      value = `$${value}`;
+    }
+    return value;
+  }
+
   render() {
-    const { vendor_items, fetchingDataForPO, fetching, fetchingAggregateData, pagination, total, net_total, margin, aggregateData, vendors, fileId, pageHeader, items_entries } = this.props;
+    const { vendor_items, fetchingDataForPO, fetching, fetchingAggregateData, pagination, total_records, net_total, margin, aggregateData, vendors, fileId, pageHeader, items_entries } = this.props;
     const { errored_entries, processed_entries, processing_entries } = items_entries;
     let entries_percentages = {};
     !(isEmpty(items_entries)) && (entries_percentages = this.calculatePercentageForItemsEntries(errored_entries, processed_entries, processing_entries));
@@ -182,9 +198,9 @@ class Grid extends React.Component {
     }));
     const columnDefinitions = [
       {
-        headerName: 'UPC',
-        field: 'upc',
-        width: 150
+        headerName: 'ASIN',
+        field: 'asin',
+        width: 120
       }, {
         headerName: 'Cost',
         field: 'cost',
@@ -203,20 +219,11 @@ class Grid extends React.Component {
             </div>
           );
         }
+      },{
+        headerName: 'UPC',
+        field: 'upc',
+        width: 150
       }, {
-        headerName: 'Item Name',
-        field: 'vendortitle',
-        width: 300
-      }, {
-        headerName: 'ASIN',
-        field: 'asin',
-        width: 120
-      }, {
-        headerName: 'Product Description',
-        field: 'vendorasin.notes',
-        width: 400
-      }
-      , {
         headerName: 'Brand',
         field: 'brand.name',
         width: 250
@@ -499,38 +506,6 @@ class Grid extends React.Component {
         width: 160
       },
       {
-        field: 'vendors',
-        hide: true,
-        filter: customDropDownFilter,
-        filterParams: {
-          newRowsAction: 'keep',
-          filterDef: {
-            filterOptions: [
-              {
-                name: 'vendors_filter',
-                values: vendorFilterList && vendorFilterList
-              }
-            ]
-          }
-        }
-      },
-      {
-        field: 'fileName',
-        hide: true,
-        filter: customDropDownFilter,
-        filterParams: {
-          newRowsAction: 'keep',
-          filterDef: {
-            filterOptions: [
-              {
-                name: 'file_name_filter',
-                values: vendorFilterList && vendorFilterList
-              }
-            ]
-          }
-        }
-      },
-      {
         headerName: 'Dimensions',
         children: [
           {
@@ -551,9 +526,9 @@ class Grid extends React.Component {
             <Button key='1' type='default' onClick={this.renderProcessingCatalogs}>Processing</Button>,
             <Button key='2' type='default' onClick={this.renderFailureCatalogs} >Errors</Button>,
             <Button key='3' style={{marginRight:100}} type='primary' onClick={this.renderProcessedCatalogs}>Processed</Button>,
-            <Button key='4' type='primary' onClick={this.sendDataForPo} >Send to PO</Button>,
-            <Button key='5' type='primary' onClick={this.exportData} style={{ marginRight:10 }} >Export</Button>,
-            <Input key='6' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder="Search by Title/ASIN/SKU/FNSKU" style={{ width: 310 }} />
+            // <Button key='4' type='primary' onClick={this.sendDataForPo} >Send to PO</Button>,
+            // <Button key='5' type='primary' onClick={this.exportData} style={{ marginRight:10 }} >Export</Button>,
+            // <Input key='6' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder="Search by Title/ASIN/SKU/FNSKU" style={{ width: 310 }} />
           ]}
         />
         <div className='ag-theme-balham' style={{ height: 'calc(100% - 54px - 120px)', padding: '10px' }}>
@@ -589,7 +564,7 @@ class Grid extends React.Component {
                 showSizeChanger
                 onShowSizeChange={this.onPageSizeChange}
                 showQuickJumper
-                total={total}
+                total={total_records}
                 onChange={this.onPageChange}
                 showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
               />
@@ -599,15 +574,17 @@ class Grid extends React.Component {
                 <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
               </div>
             </Col>
+          </Row>
+          <Row gutter={24}>
             <Col>
-              <div style={{ textAlign:'center'}}>
-                <div style={{ width: '50%', height: '100%', display:'inline-block', marginTop: '20px' }}>
-                  <Progress percent={processed_entries_percentage}/>
-                  <Progress percent={processing_entries_percentage} status="active"/>
-                  <Progress percent={errored_entries_percentage} status="exception"/>
+                <div style={{ textAlign:'center'}}>
+                  <div style={{ width: '50%', height: '100%', display:'inline-block', marginTop: '20px' }}>
+                    <Progress percent={errored_entries_percentage} strokeColor='#F5212D' format={percent => `${percent}% (Failed: ${errored_entries})`}/>
+                    <Progress percent={processing_entries_percentage} strokeColor='#1890FF' format={percent => `${percent}% (Processing: ${processing_entries})`}/>
+                    <Progress percent={processed_entries_percentage} strokeColor='#52C41A' format={percent => `${percent}% (Processed: ${processed_entries})`}/>
+                  </div>
                 </div>
-              </div>
-            </Col>
+              </Col>
           </Row>
         </div>
       </div>

@@ -3,7 +3,7 @@ import { combineReducers } from 'redux';
 const initialState = {
   fetching: false,
   vendor_items: [],
-  total: 0,
+  total_records: 0,
   filters: [],
   sortOptions: {},
   pagination: {
@@ -23,11 +23,12 @@ const vendorProcessedCatalogs = (state = initialState, action) => {
       };
     }
     case 'GET_ITEMS_FOR_VENDOR_SUCCESS': {
-      const { processed, file_upload } = action.payload;
+      const { processed, file_upload, total_records } = action.payload;
       const { errored_entries, processed_entries, processing_entries } = file_upload;
       return {
         ...state,
         fetching: false,
+        total_records,
         vendor_items: processed,
         items_entries: { errored_entries, processed_entries, processing_entries }
       };
