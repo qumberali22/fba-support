@@ -5,7 +5,7 @@ class Api::V2::VendorItemsController < ActionController::API
     sort_vendor_items
     total_records = @vendor_items.count
     @vendor_items = @vendor_items.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10)
-    render json: {vendor_items: vendor_items, total_records: total_records}
+    render json: {vendor_items: @vendor_items, total_records: total_records}
   end
 
   private
