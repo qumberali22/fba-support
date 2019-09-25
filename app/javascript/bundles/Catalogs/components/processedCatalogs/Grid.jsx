@@ -175,6 +175,15 @@ class Grid extends React.Component {
     return { errored_entries_percentage, processed_entries_percentage, processing_entries_percentage };
   }
 
+  formatAmount = (amount) => {
+    let value = '';
+    if (amount || amount === 0) {
+      value = round(amount, 2).toFixed(2);
+      value = `$${value}`;
+    }
+    return value;
+  }
+
   render() {
     const { vendor_items, fetchingDataForPO, fetching, fetchingAggregateData, pagination, total_records, net_total, margin, aggregateData, vendors, fileId, pageHeader, items_entries } = this.props;
     const { errored_entries, processed_entries, processing_entries } = items_entries;
@@ -209,20 +218,11 @@ class Grid extends React.Component {
             </div>
           );
         }
-      }, {
-        headerName: 'Item Name',
-        field: 'vendortitle',
-        width: 300
-      }, {
+      },{
         headerName: 'ASIN',
         field: 'asin',
         width: 120
       }, {
-        headerName: 'Product Description',
-        field: 'vendorasin.notes',
-        width: 400
-      }
-      , {
         headerName: 'Brand',
         field: 'brand.name',
         width: 250
@@ -576,9 +576,9 @@ class Grid extends React.Component {
             <Col>
               <div style={{ textAlign:'center'}}>
                 <div style={{ width: '50%', height: '100%', display:'inline-block', marginTop: '20px' }}>
-                  <Progress percent={processed_entries_percentage} trokeColor='#F5212D' format={percent => `${percent}% (Failed: ${errored_entries})`}/>
+                  <Progress percent={errored_entries_percentage} trokeColor='#F5212D' format={percent => `${percent}% (Failed: ${errored_entries})`}/>
                   <Progress percent={processing_entries_percentage} strokeColor='#1890FF' format={percent => `${percent}% (Processing: ${processing_entries})`}/>
-                  <Progress percent={errored_entries_percentage} strokeColor='#52C41A' format={percent => `${percent}% (Processed: ${processed_entries})`}/>
+                  <Progress percent={processed_entries_percentage} strokeColor='#52C41A' format={percent => `${percent}% (Processed: ${processed_entries})`}/>
                 </div>
               </div>
             </Col>

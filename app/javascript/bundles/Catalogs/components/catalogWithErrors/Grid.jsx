@@ -345,32 +345,11 @@ class Grid extends React.Component {
         headerName: 'Product Identifier value',
         field: 'id_value',
         width: 200
-      }, {
-        headerName: 'Item Name',
-        field: 'title',
-        width: 300,
-        cellRenderer: ({ value }) => {
-          if (value) {
-            return value;
-          }
-          return 'N/A';
-        }
-      }, {
+      },{
         headerName: 'Status',
         field: 'status',
         width: 120
-      }, {
-        headerName: 'Product Description',
-        field: 'description',
-        width: 200,
-        cellRenderer: ({ value }) => {
-          if (value) {
-            return value;
-          }
-          return 'N/A';
-        }
-      }
-      , {
+      },{
         headerName: 'Created at',
         field: 'created_at',
         width: 200,
@@ -438,9 +417,9 @@ class Grid extends React.Component {
             <Col>
               <div style={{ textAlign:'center'}}>
                 <div style={{ width: '50%', height: '100%', display:'inline-block', marginTop: '20px' }}>
-                <Progress percent={processed_entries_percentage} trokeColor='#F5212D' format={percent => `${percent}% (Failed: ${errored_entries})`}/>
+                <Progress percent={errored_entries_percentage} trokeColor='#F5212D' format={percent => `${percent}% (Failed: ${errored_entries})`}/>
                   <Progress percent={processing_entries_percentage} strokeColor='#1890FF' format={percent => `${percent}% (Processing: ${processing_entries})`}/>
-                  <Progress percent={errored_entries_percentage} strokeColor='#52C41A' format={percent => `${percent}% (Processed: ${processed_entries})`}/>
+                  <Progress percent={processed_entries_percentage} strokeColor='#52C41A' format={percent => `${percent}% (Processed: ${processed_entries})`}/>
                 </div>
               </div>
             </Col>
