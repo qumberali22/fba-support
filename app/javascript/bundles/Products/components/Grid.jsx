@@ -6,8 +6,8 @@ import { notification, Spin, Pagination, Modal, Icon, PageHeader, InputNumber, I
 import ReactOnRails from 'react-on-rails';
 import axios from 'axios';
 import { AgGridReact } from 'ag-grid-react';
-import { CONDITION_TYPE } from '../constants/products'
 import customDropDownFilter from './ag-grid/customDropdownFilter';
+import { CONDITION_TYPE } from '../constants/products';
 
 const { Option } = Select;
 

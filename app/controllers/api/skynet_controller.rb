@@ -17,7 +17,7 @@ class Api::SkynetController < ActionController::Base
     else
       skynets = current_user.skynets.order(created_at: :desc).all
     end
-    total = skynets.count
+    total = current_user.file_uploads.count
 
     sort_columnIndex = params[:iSortCol_0].to_i;
     sort_columnName = params["mDataProp_#{sort_columnIndex}"]

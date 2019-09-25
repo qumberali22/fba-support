@@ -1,0 +1,48 @@
+class Api::V2::VendorItemsController < ActionController::API
+  def index
+    @vendor_items = current_user.vendoritems.joins(:vendorasin)
+    filter_records
+    sort_vendor_items
+    total_records = @vendor_items.count
+    @vendor_items = @vendor_items.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10)
+    render json: {vendor_items: vendor_items, total_records: total_records}
+  end
+
+  private
+
+  def filter_records
+    params[:filters_hash] = "{}" unless params[:filters_hash]
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    filters = params[:filters_hash][:filters] || [];
+    return if filters.count <= 0
+
+    format_filters
+
+    filters.each do |filter|
+      @vendor_items = @vendor_items.where('lower(asin) LIKE :search_term OR lower(upc) LIKE :search_term OR lower(vendortitle) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "search_term" and filter[:value].present?
+      @vendor_items = @vendor_items.where(vendor_id: filter[:value]) if filter[:field] == "vendor_id" and filter[:value].present?
+    end
+  end
+
+  def format_filters
+    params[:filters_hash][:filters].each do |filter|
+      if filter[:field] == "status" or filter[:field] == "condition"
+        next unless filter[:value].present?
+        filter[:value] = [filter[:value]] if !(filter[:value].kind_of?(Array))#converting single string search to array to make search uniform with IN Operator for queries
+        filter[:value] = filter[:value].select{|val| val.present? }
+      end
+    end
+  end
+
+  def sort_vendor_items
+    sortOptions = params[:filters_hash][:sortOptions] || {};
+    return if sortOptions.length <= 0
+
+    order_string = FiltersService.get_order_string_for_vendor_items sortOptions
+
+    if order_string != ''
+      @vendor_items = @vendor_items.order(order_string)
+    end
+  end
+
+end

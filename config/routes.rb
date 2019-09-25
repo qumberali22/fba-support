@@ -2,6 +2,7 @@ Rails.application.routes.draw do
 
   get 'hello_world', to: 'hello_world#index'
   resources :user_table_sessions
+  resources :file_uploads
   resources :warehouse_vendors do
     collection do
       post  :load_warehouse_vendor
@@ -192,6 +193,20 @@ Rails.application.routes.draw do
           get :get_records
         end
       end
+      resources :file_uploads do
+        collection do
+          get :presiged_url
+          post :initiate_file_processing
+        end
+        member do
+          get :processing
+          get :errored
+          get :processed
+          post :retry_file_processing
+          get :generate_csv
+        end
+      end
+      resources :vendor_items
     end
   end
 
@@ -383,6 +398,8 @@ Rails.application.routes.draw do
 
     resources :products
     resources :fba_removal_shipments
+    resources :catalogs
+    resources :catalog_jobs
   end
 
 end

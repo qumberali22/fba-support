@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20190917103212) do
+ActiveRecord::Schema.define(version: 20190924092114) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string  "seller_id"
@@ -88,7 +88,7 @@ ActiveRecord::Schema.define(version: 20190917103212) do
     t.index ["vendor_id"], name: "index_customer_invoices_on_vendor_id", using: :btree
   end
 
-  create_table "entries", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+  create_table "entries", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "id_type",       default: "ASIN"
     t.string   "id_value"
     t.string   "title"
@@ -97,6 +97,7 @@ ActiveRecord::Schema.define(version: 20190917103212) do
     t.string   "status",        default: "processing"
     t.datetime "created_at",                           null: false
     t.datetime "updated_at",                           null: false
+    t.index ["vendorasin_id"], name: "index_entries_on_vendorasin_id", using: :btree
   end
 
   create_table "fba_removal_shipments", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
@@ -116,7 +117,7 @@ ActiveRecord::Schema.define(version: 20190917103212) do
     t.index ["user_id"], name: "index_fba_removal_shipments_on_user_id", using: :btree
   end
 
-  create_table "file_upload_entries", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+  create_table "file_upload_entries", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.integer  "file_upload_id"
     t.integer  "entry_id"
     t.float    "cost",           limit: 24
@@ -124,9 +125,14 @@ ActiveRecord::Schema.define(version: 20190917103212) do
     t.datetime "created_at",                null: false
     t.datetime "updated_at",                null: false
     t.string   "vendor_sku"
+    t.integer  "vendoritem_id"
+    t.index ["entry_id"], name: "index_file_upload_entries_on_entry_id", using: :btree
+    t.index ["file_upload_id"], name: "index_file_upload_entries_on_file_upload_id", using: :btree
+    t.index ["vendor_sku"], name: "index_file_upload_entries_on_vendor_sku", using: :btree
+    t.index ["vendoritem_id"], name: "index_file_upload_entries_on_vendoritem_id", using: :btree
   end
 
-  create_table "file_uploads", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+  create_table "file_uploads", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "file_name"
     t.string   "file_url"
     t.string   "output_file_url"
@@ -136,6 +142,12 @@ ActiveRecord::Schema.define(version: 20190917103212) do
     t.datetime "created_at",                                             null: false
     t.datetime "updated_at",                                             null: false
     t.datetime "last_processed_at", default: -> { "CURRENT_TIMESTAMP" }
+    t.string   "status"
+    t.integer  "progress",          default: 0
+    t.string   "error_message"
+    t.index ["status"], name: "index_file_uploads_on_status", using: :btree
+    t.index ["user_id"], name: "index_file_uploads_on_user_id", using: :btree
+    t.index ["vendor_id"], name: "index_file_uploads_on_vendor_id", using: :btree
   end
 
   create_table "financial_events", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|

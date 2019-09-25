@@ -49,6 +49,7 @@ class Vendor < ApplicationRecord
   has_many  :vendoritems, dependent: :delete_all
   has_many  :customer_invoices, dependent: :delete_all
   has_many  :pending_po_indices, dependent: :delete_all
+  has_many  :file_uploads
 
   belongs_to :warehouse_vendor, foreign_key: :supplier_prefix, primary_key: :supplier_code
 
