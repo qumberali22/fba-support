@@ -3,7 +3,7 @@ import React from 'react';
 import { round, find, chunk, isEmpty } from 'lodash';
 import moment from 'moment';
 import papa from 'papaparse';
-import { notification, Form, Spin, Progress, Upload, message, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
+import { notification, Form, Spin, Progress, Upload,Tooltip, message, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
 import ReactOnRails from 'react-on-rails';
 import axios from 'axios';
 import { AgGridReact } from 'ag-grid-react';
@@ -85,18 +85,19 @@ class Grid extends React.Component {
       search: `?id=${fileId}`
     });
   }
-  onPageSizeChange = (current, pageSize) => {
-    // const { setPageNumber, setPageSize, getProducts } = this.props;
 
-    // setPageNumber(1);
-    // setPageSize(pageSize);
-    // getProducts();
+  onPageSizeChange = (current, pageSize) => {
+    const { setPageNumber, setPageSize, getUploadedFiles } = this.props;
+
+    setPageNumber(1);
+    setPageSize(pageSize);
+    getUploadedFiles();
   }
 
   onPageChange = (pageNumber) => {
-    // const { setPageNumber, getProducts } = this.props;
-    // setPageNumber(pageNumber);
-    // getProducts();
+    const { setPageNumber, getUploadedFiles } = this.props;
+    setPageNumber(pageNumber);
+    getUploadedFiles();
   }
 
   onKeywordFilterChange = _.debounce(function (event) {
@@ -129,7 +130,7 @@ class Grid extends React.Component {
     filters = Object.keys(filters).map((key) => {
       let { values } = filters[key];
       if (values.length !== 0) {
-        if (key === 'vendor.name') {
+        if (key === 'vendor') {
           const { vendors } = this.props;
           const vendorIds = values && values.map((name) => {
             const { id } = vendors.find((vendor) => vendor.name === name);
@@ -153,7 +154,10 @@ class Grid extends React.Component {
     setPageNumber(1);
     getUploadedFiles();
   }
+  
   refreshGrid = () => {
+    const { getUploadedFiles } = this.props;
+    getUploadedFiles();
   }
 
   defaultColDef = {
@@ -558,9 +562,19 @@ class Grid extends React.Component {
     getUploadedFiles();
   }
 
+  retryFileProcessing = (fileId) => {
+    const { retryFileProcessing } = this.props;
+    retryFileProcessing(fileId);
+  }
+
+  downloadFile = (fileId) => {
+    const { downloadFile } = this.props;
+    downloadFile(fileId);
+  }
+
   render() {
     const { ListForFileIssues, fileUploading, fileList, productIdentifier } = this.state;
-    const { vendor_items, fetchingDataForPO, fetching, files, fetchingAggregateData, pagination, total, net_total, margin, aggregateData, vendors } = this.props;
+    const { vendor_items, fetchingDataForPO, fetching, files, fetchingAggregateData, pagination, total_records, net_total, margin, aggregateData, vendors } = this.props;
     
     const columnDefinitions = [
       {
@@ -595,10 +609,10 @@ class Grid extends React.Component {
         width: 150,
         sortable: false,
         cellRendererFramework: ({data}) => {
-          const { file_url } = data;
+          const { file_url, id } = data;
           return (
             <div>
-                <Button type="primary" icon="cloud-download" size='small'>Download</Button>
+                <Button type="primary" icon="cloud-download" onClick={() => this.downloadFile(id)} size='small'>Download</Button>
             </div>
           );
         }
@@ -607,39 +621,57 @@ class Grid extends React.Component {
         field: 'created_at',
         width: 200,
         cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
-      },{
-        headerName: 'Description',
-        field: 'vendor_id',
-        sortable: false,
-        width: 200,
-        cellRendererFramework: ({data}) => {
-          const { id } = data;
-          return (
-            <div>
-              <Button onClick={() => this.renderProcessedCatalogsListings(id)} type="link">View file description</Button>
-            </div>
-          );
-        }
-      }, 
-      // {
-      //   headerName: 'Actions',
-      //   field: 'actions',
-      //   width: 150,
+      },
+      // },{
+      //   headerName: 'Description',
+      //   field: 'vendor_id',
       //   sortable: false,
-      //   pinned: 'right',
-      //   cellRendererFramework: ({ data }) => {
+      //   width: 200,
+      //   cellRendererFramework: ({data}) => {
+      //     const { id } = data;
       //     return (
       //       <div>
-      //         <Button style={{ marginRight:10, width:50 }} size='small'>
-      //           <Icon type="download" />
-      //         </Button>
-      //         <Button style={{ width: 50 }} size='small'>
-      //           <Icon type="delete" />
-      //         </Button>
+      //         <Button onClick={() => this.renderProcessedCatalogsListings(id)} type="link">View file description</Button>
       //       </div>
       //     );
       //   }
-      // }
+      // }, 
+      {
+        headerName: 'Actions',
+        field: 'actions',
+        width: 150,
+        sortable: false,
+        pinned: 'right',
+        cellRendererFramework: ({ data }) => {
+          const { status, id } = data;
+          return (
+            <div>
+              {status === 'error' && 
+                <Tooltip title="Retry file processing">
+                  <Button
+                    style={{width:50, marginRight:10}}
+                    size='small'
+                    onClick={() => {
+                      this.retryFileProcessing(id);
+                    }}>
+                    <Icon type="redo" />
+                  </Button>
+                </Tooltip>
+              }
+              <Tooltip title="View file description">
+                <Button
+                  style={{width:50}}
+                  size='small'
+                  onClick={() => {
+                    this.renderProcessedCatalogsListings(id);
+                  }}>
+                  <Icon type="exclamation-circle" />
+                </Button>
+              </Tooltip>
+            </div>
+          );
+        }
+      }
     ];
     return (
       <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -647,7 +679,7 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title='Catalog Jobs'
           extra={[
-            <Button type='primary' icon='info-circle' style={{ marginRight:10 }} onClick={this.exportData} key='1'>Download CSV Template</Button>,
+            <Button type='primary' disabled={true} icon='info-circle' style={{ marginRight:10 }} onClick={this.exportData} key='1'>Download CSV Template</Button>,
             <Input key='2' placeholder="Search by File name" onChange={(e) => this.onKeywordFilterChange(e)} style={{ width: 310 }} />
           ]}
         />
@@ -710,7 +742,7 @@ class Grid extends React.Component {
                 showSizeChanger
                 onShowSizeChange={this.onPageSizeChange}
                 showQuickJumper
-                total={total}
+                total={total_records}
                 onChange={this.onPageChange}
                 showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
               />

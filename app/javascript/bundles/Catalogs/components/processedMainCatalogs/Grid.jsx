@@ -39,6 +39,20 @@ class Grid extends React.Component {
     fetchVendorNames();
   }
 
+  componentDidUpdate(nextProps){
+    // const { vendors } = this.props;
+    // if (this.gridApi && (vendors.length !== nextProps.vendors.length)){
+    //   const vendorFilterList = vendors.map(({ name }) => (name));
+
+    //   const vendorFilter = this.gridApi.getFilterInstance('vendor');
+    //   console.log(this.gridApi)
+    //   console.log({vendorFilter})
+    //   vendorFilter.setFilterValues(vendorFilterList, false, false, vendorFilterList);
+    //   vendorFilter.selectEverything();
+    //   this.gridApi.onFilterChanged();
+    // }
+  }
+
   state = {
     isProcessed: true,
     isProcessing: false,
@@ -46,54 +60,56 @@ class Grid extends React.Component {
   }
 
   onPageSizeChange = (current, pageSize) => {
-    // const { setPageNumber, setPageSize, getProducts } = this.props;
+    const { setPageNumber, setPageSize, getAllCatalogs } = this.props;
 
-    // setPageNumber(1);
-    // setPageSize(pageSize);
-    // getProducts();
+    setPageNumber(1);
+    setPageSize(pageSize);
+    getAllCatalogs();
   }
 
   onPageChange = (pageNumber) => {
-    // const { setPageNumber, getProducts } = this.props;
-    // setPageNumber(pageNumber);
-    // getProducts();
+    const { setPageNumber, getAllCatalogs } = this.props;
+    setPageNumber(pageNumber);
+    getAllCatalogs();
   }
 
-  onKeywordFilterChange = _.debounce(function (event) {
-    // const { setKeywordFilter, setPageNumber, getProducts, getAggregateDataForProducts } = this.props;
-    // const keyword = event.target.value;
+  onKeywordFilterChange = (event) => {
+    const { setKeywordFilter, setPageNumber, getAllCatalogs } = this.props;
+    const keyword = event.target.value;
 
-    // setKeywordFilter(keyword);
-    // setPageNumber(1);
-    // getProducts();
-    // getAggregateDataForProducts();
-  }, 500)
+    setKeywordFilter(keyword);
+    setPageNumber(1);
+    getAllCatalogs();
+  }
 
   onSortChange = (params) => {
-    // const { setSortOptions, getProducts } = this.props;
-    // const sort = params.api.getSortModel();
-    // let sortOptions = {};
-    // if (sort.length > 0) {
-    //   sort.forEach(({ colId, sort }) => {
-    //     sortOptions[colId] = sort
-    //   });
-    // }
+    const { setSortOptions, getAllCatalogs } = this.props;
+    const sort = params.api.getSortModel();
+    let sortOptions = {};
+    if (sort.length > 0) {
+      sort.forEach(({ colId, sort }) => {
+        sortOptions[colId] = sort
+      });
+    }
 
-    // setSortOptions(sortOptions);
-    // getProducts();
+    setSortOptions(sortOptions);
+    getAllCatalogs();
   }
 
   onFilterChange = (params) => {
-    const { setPageNumber, setGridFilters, getAggregateDataForProducts, vendors } = this.props;
+    const { setPageNumber, setGridFilters, getAllCatalogs, vendors } = this.props;
     let filters = params.api.getFilterModel();
     filters = Object.keys(filters).map((key) => {
       let { values } = filters[key];
       if (values.length !== 0) {
-        if (key === 'days_of_sale') {
-          values = Number(values.sale_days_filter);
-        }
-        if (key === 'vendors_1') {
-          values = Number(values.vendors_filter);
+        if (key === 'vendor') {
+          const { vendors } = this.props;
+          const vendorIds = values && values.map((name) => {
+            const { id } = vendors.find((vendor) => vendor.name === name);
+            return id;
+          });
+
+          values = vendorIds;
           key = 'vendor_id'
         }
         return {
@@ -108,10 +124,11 @@ class Grid extends React.Component {
     });
     setGridFilters(filters);
     setPageNumber(1);
-    // getAggregateDataForProducts();
-    // getProducts();
+    getAllCatalogs();
   }
   refreshGrid = () => {
+    const {getAllCatalogs} = this.props;
+    getAllCatalogs();
   }
 
   defaultColDef = {
@@ -168,7 +185,7 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { vendor_items, fetchingDataForPO, items, fetching, fetchingAggregateData, pagination, total, net_total, margin, aggregateData, vendors, fileId, pageHeader } = this.props;
+    const { vendor_items, fetchingDataForPO, items, fetching, fetchingAggregateData, pagination, total_records, net_total, margin, aggregateData, vendors, fileId, pageHeader } = this.props;
     
     const vendorFilterList = vendors && vendors.map(({ id, name }) => ({
       key: name,
@@ -176,9 +193,9 @@ class Grid extends React.Component {
     }));
     const columnDefinitions = [
       {
-        headerName: 'UPC',
-        field: 'upc',
-        width: 150
+        headerName: 'ASIN',
+        field: 'asin',
+        width: 120
       }, {
         headerName: 'Cost',
         field: 'cost',
@@ -202,9 +219,19 @@ class Grid extends React.Component {
         field: 'vendortitle',
         width: 300
       }, {
-        headerName: 'ASIN',
-        field: 'asin',
-        width: 120
+        headerName: 'UPC',
+        field: 'upc',
+        width: 150
+      }, {
+        headerName: 'Vendor',
+        field: 'vendor',
+        width: 250,
+        sortable: false,
+        // filter: true,
+        // filterParams: {
+        //   newRowsAction: 'keep',
+        //   cellHeight: 20,
+        // }
       }, {
         headerName: 'Product Description',
         field: 'vendorasin.notes',
@@ -492,38 +519,22 @@ class Grid extends React.Component {
         field: 'vendorasin.ranked_category_id',
         width: 160
       },
-      {
-        field: 'vendors',
-        hide: true,
-        filter: customDropDownFilter,
-        filterParams: {
-          newRowsAction: 'keep',
-          filterDef: {
-            filterOptions: [
-              {
-                name: 'vendors_filter',
-                values: vendorFilterList && vendorFilterList
-              }
-            ]
-          }
-        }
-      },
-      {
-        field: 'fileName',
-        hide: true,
-        filter: customDropDownFilter,
-        filterParams: {
-          newRowsAction: 'keep',
-          filterDef: {
-            filterOptions: [
-              {
-                name: 'file_name_filter',
-                values: vendorFilterList && vendorFilterList
-              }
-            ]
-          }
-        }
-      },
+      // {
+      //   field: 'fileName',
+      //   hide: true,
+      //   filter: customDropDownFilter,
+      //   filterParams: {
+      //     newRowsAction: 'keep',
+      //     filterDef: {
+      //       filterOptions: [
+      //         {
+      //           name: 'file_name_filter',
+      //           values: vendorFilterList && vendorFilterList
+      //         }
+      //       ]
+      //     }
+      //   }
+      // },
       {
         headerName: 'Dimensions',
         children: [
@@ -542,9 +553,9 @@ class Grid extends React.Component {
           style={{ height: '54px', marginBottom:'10px' }}
           title={'Catalog'}
           extra={[
-            <Button key='1' type='primary' onClick={this.sendDataForPo} >Send to PO</Button>,
-            <Button key='2' type='primary' onClick={this.exportData} style={{ marginRight:10 }} >Export</Button>,
-            <Input key='3' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder="Search by Title/ASIN/SKU/FNSKU" style={{ width: 310 }} />
+            // <Button key='1' type='primary' onClick={this.sendDataForPo} >Send to PO</Button>,
+            // <Button key='2' type='primary' onClick={this.exportData} style={{ marginRight:10 }} >Export</Button>,
+            <Input key='3' onChange={(e) => this.onKeywordFilterChange(e)} placeholder="Search by Title/ASIN/UPC" style={{ width: 310 }} />
           ]}
         />
         <div className='ag-theme-balham' style={{ height: 'calc(100% - 54px - 29px)', padding: '10px' }}>
@@ -580,7 +591,7 @@ class Grid extends React.Component {
                 showSizeChanger
                 onShowSizeChange={this.onPageSizeChange}
                 showQuickJumper
-                total={total}
+                total={total_records}
                 onChange={this.onPageChange}
                 showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
               />

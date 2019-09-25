@@ -3,7 +3,7 @@ import { combineReducers } from 'redux';
 const initialState = {
   fetching: false,
   vendor_items: [],
-  total: 0,
+  total_records: 0,
   filters: [],
   sortOptions: {},
   pagination: {
@@ -24,10 +24,11 @@ const catalogInProcess = (state = initialState, action) => {
       };
     }
     case 'GET_IN_PROGRESS_CATALOGS_SUCCESS': {
-      const { processing, file_upload } = action.payload;
+      const { processing, file_upload, total_records } = action.payload;
       const { errored_entries, processed_entries, processing_entries } = file_upload;
       return {
         ...state,
+        total_records,
         fetching: false,
         vendor_items: processing,
         items_entries: { errored_entries, processed_entries, processing_entries }
