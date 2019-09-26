@@ -457,8 +457,8 @@ class Grid extends React.Component {
   }
   
 
-  addDataToProducts = (products, importedAt) => {
-    const { vendorId } = this.state;
+  addDataToProducts = (products, importedAt, fileName) => {
+    const { vendorId, fileList } = this.state;
     const uniqueId = this.generateUniqueIds() + '.json';
     const importedData = {
       data: products,
@@ -468,7 +468,7 @@ class Grid extends React.Component {
     const { importProducts, saveFileNameAndVendorId, getUploadedFiles } = this.props;
     const promise = importProducts(importedData);
     promise.then(() => {
-      const { result } = this.props;
+      const { result, uploaded_file_id } = this.props;
       if (!result.status) {
         notification.error({
           message: 'File Upload:',
@@ -486,7 +486,7 @@ class Grid extends React.Component {
         this.setState({ fileUploading: false });
         this.clearFieldsAndFileData();
 
-        saveFileNameAndVendorId(uniqueId, vendorId).then(() => {
+        saveFileNameAndVendorId(fileName , uniqueId, vendorId).then(() => {
           getUploadedFiles();
         });
       }
@@ -506,7 +506,7 @@ class Grid extends React.Component {
     const { form } = this.props;
     form.validateFieldsAndScroll((err, values) => {
       if (!err) {
-        const {data, mappedFields} = this.state;
+        const { data, mappedFields, fileList } = this.state;
         const fileData = data;
         if (fileData.length !== 0){
             if (!isEmpty(mappedFields)) {
@@ -519,7 +519,8 @@ class Grid extends React.Component {
                   fileUploading: true
                 });
                 const importedAt = new Date();
-                this.addDataToProducts(validatedProducts, importedAt);
+                const { name } = fileList[0];
+                this.addDataToProducts(validatedProducts, importedAt, name);
               }
             }
         } else if (fileData && fileData.length===0){
