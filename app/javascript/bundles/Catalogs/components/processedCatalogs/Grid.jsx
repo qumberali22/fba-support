@@ -226,7 +226,8 @@ class Grid extends React.Component {
       }, {
         headerName: 'Brand',
         field: 'brand.name',
-        width: 250
+        width: 250,
+        sortable: false
       }, {
         headerName: 'Sales Rank',
         field: 'salesrank',
