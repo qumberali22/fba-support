@@ -20,27 +20,6 @@ export const downloadFile = (fileId) => (dispatch, getState) => {
   return dispatch({ type: 'DOWNLOAD_FILE_FAILED' });
 }
 
-export const downloadSampleFile = () => (dispatch, getState) => {
-  dispatch({ type: 'RETRY_FILE_PROCESSING_REQUEST' });
-
-  const sampleList = [
-    {upc: '89382112303', item:'AK702', name:'AK ORIGINAL SALSA', cost: '$2.58', quantity:12, sku:'WCF-AK702'},
-    {upc: '89382112808', item:'AK712', name:'AK STEAK SAUCE', cost: '$2.93', quantity:12, sku:'WCF-AK712'},
-    {upc: '89382116295', item:'AK729', name:'AK BBQ SAUCE AZ STYLE', cost: '$2.93', quantity:12, sku:'WCF-AK729'}
-  ];
-
-  // let ws = XLSX.utils.json_to_sheet([
-  //   { A: 'UPC', B: 'ITEM', C: 'NAME', D: 'COST', E: 'CASE QTY', F: 'SKU' }
-  // ], { header: ['A', 'B', 'C', 'D', 'E', 'F'], skipHeader: true });
-  // ws = XLSX.utils.sheet_add_json(ws, sampleList, { header: ['upc', 'item', 'name', 'cost', 'quantity', 'sku'], skipHeader: true, origin: 'A7' });
-  // const wb = XLSX.utils.book_new();
-  // XLSX.utils.book_append_sheet(wb, ws, 'SampleFile');
-
-  // XLSX.writeFile(wb, `${shipmentName}  [${shipmentId}].xlsx`);
-
-  dispatch({ type: 'RETRY_FILE_PROCESSING_REQUEST' });
-}
-
 export const retryFileProcessing = (fileId) => (dispatch, getState) => {
   dispatch({ type: 'RETRY_FILE_PROCESSING_REQUEST' });
   return axios({

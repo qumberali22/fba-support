@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import React from 'react';
+import downloadCsv from 'download-csv';
 import { round, find, chunk, isEmpty } from 'lodash';
 import moment from 'moment';
 import papa from 'papaparse';
@@ -177,7 +178,16 @@ class Grid extends React.Component {
   }
 
   exportData = () => {
-    console.log('exportData called');
+
+    const sampleList = [
+      {upc: '89382112303', item:'AK702', name:'AK ORIGINAL SALSA', cost: '$2.58', quantity:12, sku:'WCF-AK702'},
+      {upc: '89382112808', item:'AK712', name:'AK STEAK SAUCE', cost: '$2.93', quantity:12, sku:'WCF-AK712'},
+      {upc: '89382116295', item:'AK729', name:'AK BBQ SAUCE AZ STYLE', cost: '$2.93', quantity:12, sku:'WCF-AK729'}
+    ];
+
+    const headers = { upc: 'UPC', item: 'ITEM', name: 'NAME', cost: 'COST', quantity: 'CASE QTY', sku: 'SKU' };
+
+    downloadCsv(sampleList, headers, 'sample_template.csv');
   }
 
   fileUploadProps = {
@@ -680,7 +690,7 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title='Catalog Jobs'
           extra={[
-            <Button type='primary' disabled={true} icon='info-circle' style={{ marginRight:10 }} onClick={this.exportData} key='1'>Download CSV Template</Button>,
+            <Button type='primary' icon='info-circle' style={{ marginRight:10 }} onClick={this.exportData} key='1'>Download CSV Template</Button>,
             <Input key='2' placeholder="Search by File name" onChange={(e) => this.onKeywordFilterChange(e)} style={{ width: 310 }} />
           ]}
         />
