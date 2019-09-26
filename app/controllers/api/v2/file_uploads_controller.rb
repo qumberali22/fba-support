@@ -29,22 +29,19 @@ class Api::V2::FileUploadsController < ActionController::API
       expires_in: 86400,
     }
 
-    file_upload = current_user.file_uploads.create(
-      file_name: params[:file_name]
-    )
-
     url = presigner.presigned_url(:put_object, amz_params)
     render json: {
       url: url,
-      file_id: file_upload.id,
     }
   end
 
   def initiate_file_processing
-    file_upload = FileUpload.find_by(id: params[:file_id])
     vendor = Vendor.find_by(id: params[:vendor_id])
-    file_url = "#{ENV['AWS_BUCKET_FOR_FILE_UPLOAD']}.s3.amazonaws.com/#{params[:file_name]}"
-    file_upload.update(file_url: file_url, vendor_id: vendor.id)
+    file_upload = current_user.file_uploads.create(
+      file_name: params[:original_file_name],
+      file_url: "#{ENV['AWS_BUCKET_FOR_FILE_UPLOAD']}.s3.amazonaws.com/#{params[:uniqueId]}",
+      vendor_id: vendor.id
+    )
     ProcessFileJsonWorker.perform_async(file_upload.id, vendor.id, current_user.id)
     render json: {
       success: true,
