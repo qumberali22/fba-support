@@ -9,6 +9,7 @@ const initialState = {
     pageNumber: 1,
     pageSize: 25
   },
+  uploaded_file_id: -1,
   files: [],
   result: {},
   vendors: []
@@ -81,7 +82,8 @@ const catalogJobs = (state = initialState, action) => {
     case 'SAVE_FILENAME_AND_VENDORID_SUCCESS': {
       return {
         ...state,
-        fetching: false
+        fetching: false,
+        uploaded_file_id: -1
       };
     }
     case 'SAVE_FILENAME_AND_VENDORID_FAILED': {

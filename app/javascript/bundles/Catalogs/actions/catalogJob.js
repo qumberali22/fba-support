@@ -109,13 +109,14 @@ export const fetchVendorNames = () => (dispatch, getState) => {
   });
 };
 
-export const saveFileNameAndVendorId = (fileName, vendorId) => (dispatch, getState) => {
+export const saveFileNameAndVendorId = (original_file_name, uniqueId,  vendorId) => (dispatch, getState) => {
   dispatch({ type: 'SAVE_FILENAME_AND_VENDORID_REQUEST' });
   return axios({
     method: 'post',
     url: '/api/v2/file_uploads/initiate_file_processing',
     params: {
-      file_name: fileName,
+      original_file_name,
+      uniqueId,
       vendor_id: vendorId
     }
   }).then(({ data }) => {
@@ -137,7 +138,7 @@ export const importProducts = products => (dispatch, getState) => {
       file_name: uniqueId
     }
   }).then(({ data }) => {
-    const { url } = data;
+    const { url, file_id } = data;
     const signedRequest = url;
     const options = {
       headers: {
@@ -147,7 +148,7 @@ export const importProducts = products => (dispatch, getState) => {
 
     return axios.put(signedRequest,json,options)
     .then(result => {
-      return dispatch({ type: 'IMPORT_PRODUCTS_SUCCESS' });
+      return dispatch({ type: 'IMPORT_PRODUCTS_SUCCESS'});
     })
   }).catch((error) => {
     return dispatch({ type: 'IMPORT_PRODUCTS_FAILED' });
