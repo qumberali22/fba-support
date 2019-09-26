@@ -112,6 +112,7 @@ class Vendoritem < ApplicationRecord
       sku: sellersku,
       bbs: bbs,
       vendorasin_id: vendorasin_id,
+      product_type: try(:vendorasin).try(:product_type).try(:name),
 
       vendorasin: vendorasin,
       seller_sku: seller_sku,
