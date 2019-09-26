@@ -43,9 +43,9 @@ class Api::V2::FileUploadsController < ActionController::API
   def initiate_file_processing
     file_upload = FileUpload.find_by(id: params[:file_id])
     vendor = Vendor.find_by(id: params[:vendor_id])
-    file_url = "#{ENV['AWS_BUCKET_FOR_FILE_UPLOAD']}.s3.amazonaws.com/#{file_name}"
+    file_url = "#{ENV['AWS_BUCKET_FOR_FILE_UPLOAD']}.s3.amazonaws.com/#{params[:file_name]}"
     file_upload.update(file_url: file_url, vendor_id: vendor.id)
-  ProcessFileJsonWorker.perform_async(file_upload.id, vendor.id, current_user.id)
+    ProcessFileJsonWorker.perform_async(file_upload.id, vendor.id, current_user.id)
     render json: {
       success: true,
       message: "We have started working on the file!"
