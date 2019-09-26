@@ -35,7 +35,7 @@ class Api::V2::FileUploadsController < ActionController::API
 
     url = presigner.presigned_url(:put_object, amz_params)
     render json: {
-      url: url
+      url: url,
       file_id: file_upload.id,
     }
   end
