@@ -19,7 +19,7 @@ class Api::V2::VendorItemsController < ActionController::API
     format_filters
 
     filters.each do |filter|
-      @vendor_items = @vendor_items.where('lower(asin) LIKE :search_term OR lower(upc) LIKE :search_term OR lower(vendortitle) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "search_term" and filter[:value].present?
+      @vendor_items = @vendor_items.where('lower(vendorasins.asin) LIKE :search_term OR lower(vendorasins.upc) LIKE :search_term OR lower(vendortitle) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "search_term" and filter[:value].present?
       @vendor_items = @vendor_items.where(vendor_id: filter[:value]) if filter[:field] == "vendor_id" and filter[:value].present?
     end
   end

@@ -22,7 +22,7 @@ class ProcessFileJsonWorker
         entry.update(status: "processing") if (entry.updated_at.to_date != Date.current)
         file_entry_data << {
           entry_id: entry.id, file_upload_id: file_upload.id,
-          cost: item["costPrice"], vendor_sku: item["sku"]
+          cost: item["cost_price"], vendor_sku: item["sku"]
         }
       end
       FileUploadEntry.import(file_upload_entry_columns, file_entry_data)
