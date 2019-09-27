@@ -11,6 +11,7 @@
 #  status        :string(255)      default("processing")
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null
+#  error_message :string(255)      default("N/A")
 #
 # Indexes
 #
