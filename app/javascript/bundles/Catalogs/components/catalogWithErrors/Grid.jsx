@@ -351,6 +351,10 @@ class Grid extends React.Component {
         field: 'status',
         width: 120
       },{
+        headerName: 'Error Message',
+        field: 'error_message',
+        width: 300
+      }, {
         headerName: 'Created at',
         field: 'created_at',
         width: 200,
@@ -362,7 +366,7 @@ class Grid extends React.Component {
       <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px', marginBottom:'10px' }}
-          title='Catalogs With Errors'
+          title='Failed Inventory'
           extra={[
             <Button key='1' type='default' onClick={this.renderProcessingCatalogs}>Processing</Button>,
             <Button key='2' type='primary' onClick={this.renderFailureCatalogs} >Errors</Button>,

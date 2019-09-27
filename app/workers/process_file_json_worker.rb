@@ -19,7 +19,11 @@ class ProcessFileJsonWorker
                                         id_value: item['product_id_value'],
                                         title: item['NAME'],
                                         vendorasin_id: vendor_asin.try(:id))
-        entry.update(status: "processing") if (entry.updated_at.to_date != Date.current)
+        if item["isInvalid"]
+          entry.update(status: "error", error_message: item["error_message"])
+        else
+          entry.update(status: "processing") if (entry.updated_at.to_date != Date.current)
+        end
         file_entry_data << {
           entry_id: entry.id, file_upload_id: file_upload.id,
           cost: item["cost_price"], vendor_sku: item["sku"]
