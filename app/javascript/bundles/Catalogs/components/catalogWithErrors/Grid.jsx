@@ -351,6 +351,10 @@ class Grid extends React.Component {
         field: 'status',
         width: 120
       },{
+        headerName: 'Error Message',
+        field: 'error_message',
+        width: 300
+      }, {
         headerName: 'Created at',
         field: 'created_at',
         width: 200,
