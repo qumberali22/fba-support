@@ -728,7 +728,7 @@ class Grid extends React.Component {
       <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
-          title='Catalog Jobs'
+          title='CSV Catalogs Uploader'
           extra={[
             <Button type='primary' icon='info-circle' style={{ marginRight:10 }} onClick={this.exportData} key='1'>Download CSV Template</Button>,
             <Input key='2' placeholder="Search by File name" onChange={(e) => this.onKeywordFilterChange(e)} style={{ width: 310 }} />

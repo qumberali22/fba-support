@@ -536,7 +536,7 @@ class Grid extends React.Component {
       <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px', marginBottom:'10px' }}
-          title={'Catalog'}
+          title='Inventory Listings'
           extra={[
             // <Button key='1' type='primary' onClick={this.sendDataForPo} >Send to PO</Button>,
             // <Button key='2' type='primary' onClick={this.exportData} style={{ marginRight:10 }} >Export</Button>,

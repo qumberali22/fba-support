@@ -520,7 +520,7 @@ class Grid extends React.Component {
       <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px', marginBottom:'10px' }}
-          title='Processed Catalogs'
+          title='Processed Inventory'
           extra={[
             <Button key='1' type='default' onClick={this.renderProcessingCatalogs}>Processing</Button>,
             <Button key='2' type='default' onClick={this.renderFailureCatalogs} >Errors</Button>,
