@@ -164,9 +164,9 @@ class Vendoritem < ApplicationRecord
 
   def self.number_compare(op, value, field)
     if field == 'profit'
-      where("(vendorasins.buyboxprice-cost*packcount-vendorasins.totalfbafee) #{op} #{value}")
+      where("(vendorasins.buyboxprice-vendoritems.cost*vendoritems.packcount-vendorasins.totalfbafee) #{op} #{value}")
     elsif field == 'margin'
-      where("(vendorasins.buyboxprice-cost*packcount-vendorasins.totalfbafee)/cost*100 #{op} #{value}")
+      where("(vendorasins.buyboxprice-vendoritems.cost*vendoritems.packcount-vendorasins.totalfbafee)/cost*100 #{op} #{value}")
     else
         where("#{field} #{op} #{value}")
     end
