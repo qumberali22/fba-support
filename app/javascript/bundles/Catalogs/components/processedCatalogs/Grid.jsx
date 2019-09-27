@@ -159,19 +159,17 @@ class Grid extends React.Component {
   }
 
   sendDataForPo = () => {
-    console.log('sendDataForPo called')
   }
 
   exportData = () => {
-    console.log('exportData called')
   }
 
   calculatePercentageForItemsEntries = (errored_entries, processed_entries, processing_entries) => {
     const total_entries = errored_entries + processed_entries +  processing_entries;
 
-    const errored_entries_percentage = (errored_entries/total_entries) * (100);
-    const processed_entries_percentage = (processed_entries/total_entries) * (100);
-    const processing_entries_percentage = (processing_entries/total_entries) * (100);
+    const errored_entries_percentage = ~~((errored_entries/total_entries) * (100));
+    const processed_entries_percentage = ~~((processed_entries/total_entries) * (100));
+    const processing_entries_percentage = ~~((processing_entries/total_entries) * (100));
 
     return { errored_entries_percentage, processed_entries_percentage, processing_entries_percentage };
   }
@@ -522,7 +520,7 @@ class Grid extends React.Component {
       <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px', marginBottom:'10px' }}
-          title='Processed Catalogs'
+          title='Processed Inventory'
           extra={[
             <Button key='1' type='default' onClick={this.renderProcessingCatalogs}>Processing</Button>,
             <Button key='2' type='default' onClick={this.renderFailureCatalogs} >Errors</Button>,

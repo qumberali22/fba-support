@@ -95,6 +95,20 @@ class FiltersService
                         "(vendorasins.buyboxprice - cost * packcount - vendorasins.totalfbafee)"
                       elsif key == "sku"
                         "seller_skus.sku"
+                      elsif key.include?("referenceoffer")
+                        "vendorasins.referenceoffer"
+                      elsif key.include?("lowestfbaoffer")
+                        "vendorasins.lowestfbaoffer"
+                      elsif key.include?("lowestfbmoffer")
+                        "vendorasins.lowestfbmoffer"
+                      elsif key.include?(".weight")
+                        "vendorasins.weight"
+                      elsif key.include?(".height")
+                        "vendorasins.height"
+                      elsif key.include?(".length")
+                        "vendorasins.length"
+                      elsif key.include?(".width")
+                        "vendorasins.width"
                       elsif key == "brand"
                         "vendorasins.brands.name"
                       else

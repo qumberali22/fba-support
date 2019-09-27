@@ -2,6 +2,7 @@ import { combineReducers } from 'redux';
 
 const initialState = {
   fetching: false,
+  fetchingForFileUploading: false,
   total_records: 0,
   filters: [],
   sortOptions: {},
@@ -17,24 +18,6 @@ const initialState = {
 
 const catalogJobs = (state = initialState, action) => {
   switch (action.type) {
-    case 'DOWNLOAD_FILE_REQUEST': {
-      return {
-        ...state,
-        fetching: true
-      };
-    }
-    case 'DOWNLOAD_FILE_SUCCESS': {
-      return {
-        ...state,
-        fetching: false
-      };
-    }
-    case 'DOWNLOAD_FILE_FAILED': {
-      return {
-        ...state,
-        fetching: false
-      };
-    }
     case 'RETRY_FILE_PROCESSING_REQUEST': {
       return {
         ...state,
@@ -92,22 +75,16 @@ const catalogJobs = (state = initialState, action) => {
         fetching: false
       };
     }
-    case 'GET_CATALOG_JOBS_REQUEST': {
-      return {
-        ...state,
-        fetching: true
-      };
-    }
     case 'IMPORT_PRODUCTS_REQUEST': {
       return {
         ...state,
-        fetching: true
+        fetchingForFileUploading: true
       };
     }
     case 'IMPORT_PRODUCTS_SUCCESS': {
       return {
         ...state,
-        fetching: false,
+        fetchingForFileUploading: false,
         ...action.payload,
         result: {status: true, message: 'File imported successfully!!!'}
       };
@@ -115,7 +92,7 @@ const catalogJobs = (state = initialState, action) => {
     case 'IMPORT_PRODUCTS_FAILED': {
       return {
         ...state,
-        fetching: false,
+        fetchingForFileUploading: false,
         result: {status: false, message: 'upload custom logic failed'}
       };
     }
@@ -133,19 +110,6 @@ const catalogJobs = (state = initialState, action) => {
       };
     }
     case 'GET_VENDOR_NAMES_FAILED_FOR_CATALOG_JOBS': {
-      return {
-        ...state,
-        fetching: false
-      };
-    }
-    case 'GET_CATALOG_JOBS_SUCCESS': {
-      return {
-        ...state,
-        fetching: false,
-        ...action.payload
-      };
-    }
-    case 'GET_CATALOG_JOBS_FAILED': {
       return {
         ...state,
         fetching: false

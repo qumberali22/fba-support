@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20190924092114) do
+ActiveRecord::Schema.define(version: 20190927123114) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string  "seller_id"
@@ -97,6 +97,7 @@ ActiveRecord::Schema.define(version: 20190924092114) do
     t.string   "status",        default: "processing"
     t.datetime "created_at",                           null: false
     t.datetime "updated_at",                           null: false
+    t.string   "error_message", default: "N/A"
     t.index ["vendorasin_id"], name: "index_entries_on_vendorasin_id", using: :btree
   end
 

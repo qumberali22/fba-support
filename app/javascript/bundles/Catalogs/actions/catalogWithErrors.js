@@ -20,7 +20,6 @@ export const getFailedItemsForFile = (fileId) => (dispatch, getState) => {
       }
     }
   }).then(({ data }) => {
-    console.log('INVALID ITEMS ARE ', data)
     return dispatch({ type: 'GET_FAILURE_CATALOGS_SUCCESS', payload: data });
   }).catch((error) => {
     notification.error({

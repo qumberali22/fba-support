@@ -88,7 +88,7 @@ class Vendoritem < ApplicationRecord
       vendortitle: vendortitle,
       vendor: vendor&.name,
       vendor_id: vendor_id,
-      upc: upc,
+      upc: try(:vendorasin).try(:upc),
       cost: cost,
       buyboxprice: try(:vendorasin).try(:buyboxprice),
       fbafee: try(:vendorasin).try(:fbafee),
@@ -112,6 +112,7 @@ class Vendoritem < ApplicationRecord
       sku: sellersku,
       bbs: bbs,
       vendorasin_id: vendorasin_id,
+      product_type: try(:vendorasin).try(:product_type).try(:name),
 
       vendorasin: vendorasin,
       seller_sku: seller_sku,

@@ -49,14 +49,14 @@
             <% end %> -->
             <a href="#catalogItems" title="Layouts" data-toggle="collapse">
                <em class="fa fa-tags"></em>
-               <span>Vendor Items</span>
+               <span>Inventory</span>
             </a>
             <ul id="catalogItems" class="nav sidebar-subnav collapse">
                 <li class="<%= 'active' if controller?('catalog_jobs') && action?('new') %>">
-                  <%= link_to 'Vendor Jobs', react_catalog_jobs_path %>
+                  <%= link_to 'Inventory Jobs', react_catalog_jobs_path %>
                 </li>
                 <li class="<%= 'active' if controller?('catalog_jobs') && action?('index') %>">
-                  <%= link_to 'Vendor Listings', react_catalogs_path %>
+                  <%= link_to 'Inventory Listings', react_catalogs_path %>
                 </li>
             </ul>
          </li>
