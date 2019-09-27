@@ -2,32 +2,11 @@ import axios from 'axios';
 import { findIndex, find } from 'lodash';
 import { notification } from 'antd';
 
-export const downloadFile = (fileId) => (dispatch, getState) => {
-  dispatch({ type: 'DOWNLOAD_FILE_REQUEST' });
-
-  if (fileId){
-    const fileUrl = `/api/v2/file_uploads/${fileId}/generate_csv`;
-    window.open(fileUrl, '_blank');
-  }
-  else {
-    notification.error({
-      message: 'DOWNLOAD FILE',
-      description: 'FileId does not exist',
-      top: 65
-    });
-  }
-  
-  return dispatch({ type: 'DOWNLOAD_FILE_FAILED' });
-}
-
 export const retryFileProcessing = (fileId) => (dispatch, getState) => {
   dispatch({ type: 'RETRY_FILE_PROCESSING_REQUEST' });
   return axios({
     method: 'post',
-    url: '/api/v2/file_uploads/retry_file_processing',
-    params: {
-      id: fileId
-    }
+    url: `/api/v2/file_uploads/${fileId}/retry_file_processing`
   }).then(({ data }) => {
     return dispatch({ type: 'RETRY_FILE_PROCESSING_SUCCESS' });
   }).catch((error) => {

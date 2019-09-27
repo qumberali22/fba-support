@@ -39,20 +39,6 @@ class Grid extends React.Component {
     fetchVendorNames();
   }
 
-  componentDidUpdate(nextProps){
-    // const { vendors } = this.props;
-    // if (this.gridApi && (vendors.length !== nextProps.vendors.length)){
-    //   const vendorFilterList = vendors.map(({ name }) => (name));
-
-    //   const vendorFilter = this.gridApi.getFilterInstance('vendor');
-    //   console.log(this.gridApi)
-    //   console.log({vendorFilter})
-    //   vendorFilter.setFilterValues(vendorFilterList, false, false, vendorFilterList);
-    //   vendorFilter.selectEverything();
-    //   this.gridApi.onFilterChanged();
-    // }
-  }
-
   state = {
     isProcessed: true,
     isProcessing: false,
@@ -144,11 +130,9 @@ class Grid extends React.Component {
   }
 
   sendDataForPo = () => {
-    // this.props.history.push('/react/catalogs/errors');
   }
 
   exportData = () => {
-    console.log('exportData called')
   }
 
   renderProcessingCatalogs = () => {
@@ -185,8 +169,8 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { vendor_items, fetchingDataForPO, items, fetching, fetchingAggregateData, pagination, total_records, net_total, margin, aggregateData, vendors, fileId, pageHeader } = this.props;
-    
+    const { vendor_items, fetching, pagination, total_records, vendors } = this.props;
+
     const vendorFilterList = vendors && vendors.map(({ id, name }) => ({
       key: name,
       value: id
@@ -547,6 +531,7 @@ class Grid extends React.Component {
         ]
       }
     ];
+
     return (
       <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -558,28 +543,30 @@ class Grid extends React.Component {
             <Input key='3' onChange={(e) => this.onKeywordFilterChange(e)} placeholder="Search by Title/ASIN/UPC" style={{ width: 310 }} />
           ]}
         />
-        <div className='ag-theme-balham' style={{ height: 'calc(100% - 54px - 29px)', padding: '10px' }}>
-          <AgGridReact
-            reactNext={true}
-            onGridReady={this.gridReady}
-            rowSelection='multiple'
-            deltaRowDataMode={false}
-            animateRows={true}
-            columnDefs={columnDefinitions}
-            rowData={vendor_items}
-            rowHeight={30}
-            getRowNodeId={({ id }) => id}
-            pagination={false}
-            suppressRowClickSelection={true}
-            suppressPaginationPanel={true}
-            suppressScrollOnNewData={true}
-            sideBar={sideBar}
-            onSelectionChanged={this.handleSelectionChange}
-            defaultColDef={this.defaultColDef}
-            onSortChanged={this.onSortChange}
-            onFilterChanged={this.onFilterChange}
-          />
-        </div>
+        <Spin tip='Loading...' spinning={fetching}>
+          <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
+              <AgGridReact
+                reactNext={true}
+                onGridReady={this.gridReady}
+                rowSelection='multiple'
+                deltaRowDataMode={false}
+                animateRows={true}
+                columnDefs={columnDefinitions}
+                rowData={vendor_items}
+                rowHeight={30}
+                getRowNodeId={({ id }) => id}
+                pagination={false}
+                suppressRowClickSelection={true}
+                suppressPaginationPanel={true}
+                suppressScrollOnNewData={true}
+                sideBar={sideBar}
+                onSelectionChanged={this.handleSelectionChange}
+                defaultColDef={this.defaultColDef}
+                onSortChanged={this.onSortChange}
+                onFilterChanged={this.onFilterChange}
+              />
+          </div>
+        </Spin>
         <div style={{ marginTop: '5px', marginBottom: '3px', height: '29px' }}>
           <Row gutter={24}>
             <Col span={22}>

@@ -67,7 +67,6 @@ class Grid extends React.Component {
   }
 
   state = {
-    disabled: false,
     productIdentifier: '',
     vendorId: -1,
     uploadedFileList: [],
@@ -131,7 +130,7 @@ class Grid extends React.Component {
     filters = Object.keys(filters).map((key) => {
       let { values } = filters[key];
       if (values.length !== 0) {
-        if (key === 'vendor') {
+        if (key === 'vendor.name') {
           const { vendors } = this.props;
           const vendorIds = values && values.map((name) => {
             const { id } = vendors.find((vendor) => vendor.name === name);
@@ -174,7 +173,6 @@ class Grid extends React.Component {
   }
 
   sendDataForPo = () => {
-    console.log('sendDataForPo called')
   }
 
   exportData = () => {
@@ -227,16 +225,13 @@ class Grid extends React.Component {
     message.config({ top: 60 });
     const { status } = info.file;
     if (status !== 'uploading') {
-      this.setState({ disabled: false });
     }
     if (status === 'done') {
       message.success(`${info.file.name} file uploaded successfully.`);
-      const { fileList } = info;
-      this.setState({ uploadedFileList: fileList, disabled: true });
+      this.setState({ uploadedFileList: fileList });
       this.populateFieldsFromFile();
     } else if (status === 'error') {
       message.error(`${info.file.name} file upload failed.`);
-      this.setState({ disabled: false });
     }
   }
 
@@ -399,25 +394,36 @@ class Grid extends React.Component {
     const fileProductIssues = [];
     const validatedProducts = [];
     fileProducts.forEach((product) => {
+        let isInvalid = false;
+        let errorMessage = '';
+
         let productIdentifierValue;
         if ( fieldForUniqueIdentifier && product[fieldForUniqueIdentifier] ){
           productIdentifierValue = product[fieldForUniqueIdentifier].trim();
         }
 
         if ( (fieldForUniqueIdentifier === 'ISBN') && productIdentifierValue && !( (/^(97(8|9))?\d{9}(\d|X)$/.test(productIdentifierValue)) ) ){
-          fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: productIdentifierValue, message:'needs to be a valid 10 or 13 digit ISBN number'});
+          isInvalid = true;
+          errorMessage = 'needs to be a valid 10 or 13 digit ISBN number';
+          // fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: productIdentifierValue, message:'needs to be a valid 10 or 13 digit ISBN number'});
         }
 
         if ((fieldForUniqueIdentifier === 'UPC') && productIdentifierValue && (!(/^[0-9]{12}$/.test(productIdentifierValue)))){
-          fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: productIdentifierValue, message:'needs to be a valid 12 digit number'});
+          isInvalid = true;
+          errorMessage = 'needs to be a valid 12 digit number';
+          // fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: productIdentifierValue, message:'needs to be a valid 12 digit number'});
         }
 
         if ((fieldForUniqueIdentifier === 'ASIN') && productIdentifierValue && (!(/^[0-9A-Z]{10}$/.test(productIdentifierValue)))){
-          fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: productIdentifierValue, message:'needs to contain 10 charachters exact'});
+          isInvalid = true;
+          errorMessage = 'needs to contain 10 charachters exact';
+          // fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: productIdentifierValue, message:'needs to contain 10 charachters exact'});
         }
 
         if ((fieldForUniqueIdentifier === 'EAN') && productIdentifierValue && (!(/^[0-9]{13}$/.test(productIdentifierValue)))){
-          fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: productIdentifierValue, message:'needs to be a valid 13 digit number'});
+          isInvalid = true;
+          errorMessage = 'needs to be a valid 13 digit number';
+          // fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: productIdentifierValue, message:'needs to be a valid 13 digit number'});
         }
         const item = {};
         Object.keys(product).forEach((key) => {  
@@ -427,6 +433,12 @@ class Grid extends React.Component {
               if (newKey === 'upc' || newKey === 'isbn' || newKey === 'asin' || newKey === 'ean'){
                 item['product_id_type'] = productIdentifier;
                 item['product_id_value'] = product[key];
+                if (isInvalid){
+                  item['isInvalid'] = isInvalid;
+                  item['error_message'] = errorMessage;
+                } else {
+                  item['isInavlid'] = isInvalid;
+                }
               }else if (newKey === 'cost_price'){
                 if (typeof(product[key]) === 'string' && product[key].includes('$')){
                   item[newKey] = Number(product[key].split('$')[1]);
@@ -443,6 +455,9 @@ class Grid extends React.Component {
           }
         });
         Object.keys(item).length && validatedProducts.push(item);
+
+        isInvalid = false;
+        errorMessage = '';
     });
     return {fileProductIssues, validatedProducts};
   }
@@ -521,17 +536,23 @@ class Grid extends React.Component {
         if (fileData.length !== 0){
             if (!isEmpty(mappedFields)) {
               const {fileProductIssues, validatedProducts} = this.validateFileProducts(fileData);
-              if (fileProductIssues && fileProductIssues.length){
-                this.setState({ ListForFileIssues:fileProductIssues });
-              }
-              else {
-                this.setState({
-                  fileUploading: true
-                });
-                const importedAt = new Date();
-                const { name } = fileList[0];
-                this.addDataToProducts(validatedProducts, importedAt, name);
-              }
+              this.setState({
+                fileUploading: true
+              });
+              const importedAt = new Date();
+              const { name } = fileList[0];
+              this.addDataToProducts(validatedProducts, importedAt, name);
+              // if (fileProductIssues && fileProductIssues.length){
+              //   this.setState({ ListForFileIssues:fileProductIssues });
+              // }
+              // else {
+              //   this.setState({
+              //     fileUploading: true
+              //   });
+              //   const importedAt = new Date();
+              //   const { name } = fileList[0];
+              //   this.addDataToProducts(validatedProducts, importedAt, name);
+              // }
             }
         } else if (fileData && fileData.length===0){
           notification.error({
@@ -579,13 +600,32 @@ class Grid extends React.Component {
   }
 
   downloadFile = (fileId) => {
-    const { downloadFile } = this.props;
-    downloadFile(fileId);
+    if (fileId){
+      const fileUrl = `/api/v2/file_uploads/${fileId}/generate_csv`;
+      window.open(fileUrl, '_blank');
+    }
+    else {
+      notification.error({
+        message: 'DOWNLOAD FILE',
+        description: 'FileId does not exist',
+        top: 65
+      });
+    }
+  }
+
+  checkMultipleFileSelection = () => {
+    // const { fileList } = this.state;
+    // console.log({fileList})
+    // if (fileList && fileList.length){
+    //   return false;
+    // } else {
+    //   return true;
+    // }
   }
 
   render() {
-    const { ListForFileIssues, fileUploading, fileList, productIdentifier } = this.state;
-    const { vendor_items, fetchingDataForPO, fetching, files, fetchingAggregateData, pagination, total_records, net_total, margin, aggregateData, vendors } = this.props;
+    const { ListForFileIssues, fileUploading, fileList } = this.state;
+    const { fetching, fetchingForFileUploading, files, pagination, total_records } = this.props;
     
     const columnDefinitions = [
       {
@@ -696,7 +736,7 @@ class Grid extends React.Component {
         />
         <div style={{ height: '400px', width:'100%', marginTop:10 }}>
           <div style={{ marginLeft:10 ,height:'60%', width:'40%',float:'left'}}>
-            <Dragger {...this.fileUploadProps} onRemove={this.clearFieldsAndFileData} onChange={this.uploadFile} fileList={fileList} >
+            <Dragger {...this.fileUploadProps} onRemove={this.clearFieldsAndFileData} beforeUpload={this.checkMultipleFileSelection} onChange={this.uploadFile} fileList={fileList}  >
               <p className="ant-upload-drag-icon">
                 <Icon type="inbox" />
               </p>
@@ -712,7 +752,7 @@ class Grid extends React.Component {
               {this.getFields()}
               <Row>
                 <Col span={24} style={{ textAlign: 'center' }}>
-                  <Button loading={fileUploading} disabled={(this.state.uploadedFileList && this.state.uploadedFileList.length) ? false : true } style={{ width: '70%', marginTop: 10}} type="primary" htmlType="submit">
+                  <Button loading={fetchingForFileUploading} disabled={(this.state.uploadedFileList && this.state.uploadedFileList.length) ? false : true } style={{ width: '70%', marginTop: 10}} type="primary" htmlType="submit">
                     Finish Uploading
                   </Button>
                 </Col>
@@ -720,28 +760,30 @@ class Grid extends React.Component {
             </Form>
           </div>
         </div>
-        <div className='ag-theme-balham' style={{ height: 'calc(100% - 54px - 25px - 400px)', padding: '10px' }}>
-          <AgGridReact
-            reactNext={true}
-            onGridReady={this.gridReady}
-            rowSelection='multiple'
-            deltaRowDataMode={false}
-            animateRows={true}
-            columnDefs={columnDefinitions}
-            rowData={files}
-            rowHeight={30}
-            getRowNodeId={({ id }) => id}
-            pagination={false}
-            suppressRowClickSelection={true}
-            suppressPaginationPanel={true}
-            suppressScrollOnNewData={true}
-            sideBar={sideBar}
-            onSelectionChanged={this.handleSelectionChange}
-            defaultColDef={this.defaultColDef}
-            onSortChanged={this.onSortChange}
-            onFilterChanged={this.onFilterChange}
-          />
-        </div>
+        <Spin tip='Loading...' spinning={fetching}>
+          <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
+            <AgGridReact
+              reactNext={true}
+              onGridReady={this.gridReady}
+              rowSelection='multiple'
+              deltaRowDataMode={false}
+              animateRows={true}
+              columnDefs={columnDefinitions}
+              rowData={files}
+              rowHeight={30}
+              getRowNodeId={({ id }) => id}
+              pagination={false}
+              suppressRowClickSelection={true}
+              suppressPaginationPanel={true}
+              suppressScrollOnNewData={true}
+              sideBar={sideBar}
+              onSelectionChanged={this.handleSelectionChange}
+              defaultColDef={this.defaultColDef}
+              onSortChanged={this.onSortChange}
+              onFilterChanged={this.onFilterChange}
+            />
+          </div>
+        </Spin>
         <div style={{ marginTop: '5px', marginBottom: '3px', height: '25px' }}>
           <Row gutter={24}>
             <Col span={22}>
@@ -765,7 +807,7 @@ class Grid extends React.Component {
             </Col>
           </Row>
         </div>
-        <Modal
+        {/* <Modal
           width="50%"
           title="Import your file again after removing following errors"
           visible={(ListForFileIssues && ListForFileIssues.length) ? true:false}
@@ -780,7 +822,7 @@ class Grid extends React.Component {
                 return <p key={index}>{error.columnName+`  `}<b>{error.value}</b>{`  `+error.message}</p>
               }) 
             }
-        </Modal>
+        </Modal> */}
       </div>
     );
   }

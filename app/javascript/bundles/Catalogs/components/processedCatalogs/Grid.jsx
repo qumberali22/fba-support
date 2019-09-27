@@ -159,11 +159,9 @@ class Grid extends React.Component {
   }
 
   sendDataForPo = () => {
-    console.log('sendDataForPo called')
   }
 
   exportData = () => {
-    console.log('exportData called')
   }
 
   calculatePercentageForItemsEntries = (errored_entries, processed_entries, processing_entries) => {
