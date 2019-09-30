@@ -389,6 +389,11 @@ Rails.application.routes.draw do
 
   # # the rest goes to root
   # get '*path' => redirect('/')
+
+  get '/react/catalogs/processing' => 'react/catalogs#index'
+  get '/react/catalogs/processed' => 'react/catalogs#index'
+  get '/react/catalogs/errors' => 'react/catalogs#index'
+
   namespace :react do
     resources :seller_skus do
       collection do
