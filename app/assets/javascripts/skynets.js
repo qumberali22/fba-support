@@ -135,13 +135,12 @@ function showfilter(column) {
       aoColumns: [
         { mData: 'inputfilename',
           "fnCreatedCell": function (nTd, sData, oData, iRow, iCol) {
-            console.log(oData)
-            $(nTd).html("<a href='/file_uploads/"+oData.id+"' target=\"_blank\">"+oData.file_name+"</a>");
+            $(nTd).html("<a href='https://fba-skynets-csvs.s3.amazonaws.com/uploads/"+oData.inputfileurl+"' target=\"_blank\">"+oData.inputfilename+"</a>");
           }
         },
         { mData: 'name' },
         { mData: 'statusmessage' },
-        { mData: 'output_file_url' },
+        { mData: 'outputfileurl' },
         { mData: 'created_at' },
         {
           mdata: null,
@@ -183,6 +182,7 @@ function showfilter(column) {
   });
   loaddatatable($("#grid_vendor_id").val());
 })(window, document, window.jQuery);
+
 
 
 

@@ -734,7 +734,7 @@ class Grid extends React.Component {
             <Input key='2' placeholder="Search by File name" onChange={(e) => this.onKeywordFilterChange(e)} style={{ width: 310 }} />
           ]}
         />
-        <div style={{ height: '400px', width:'100%', marginTop:10 }}>
+        <div style={{ height: '45%', width:'100%', marginTop:10 }}>
           <div style={{ marginLeft:10 ,height:'60%', width:'40%',float:'left'}}>
             <Dragger {...this.fileUploadProps} onRemove={this.clearFieldsAndFileData} beforeUpload={this.checkMultipleFileSelection} onChange={this.uploadFile} fileList={fileList}  >
               <p className="ant-upload-drag-icon">
@@ -746,7 +746,7 @@ class Grid extends React.Component {
               </p>
             </Dragger>
           </div>
-          <div style={{ height: '100%', marginRight:70, width: '50%', float: 'right', border:'1px solid', borderRadius: 10 }}>
+          <div style={{ height: '100%', overflowY:'auto', marginRight:70, width: '50%', float: 'right', border:'1px solid' }}>
             <h4 style={{ textAlign: 'center', marginBottom:10, marginTop:10 }}>Select Parameters to finish uploading</h4>
             <Form onSubmit={this.handleSubmit} {...this.formItemLayout}>
               {this.getFields()}

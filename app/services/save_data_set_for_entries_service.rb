@@ -4,6 +4,7 @@ class SaveDataSetForEntriesService
   end
 
   def map_data
+    puts "WORKING ON SAVING DATA NOW"
     vendor_asins = []
     @data_set.each do |datum|
       parseable_data = datum[:data]
@@ -131,7 +132,6 @@ class SaveDataSetForEntriesService
     product = competitive_data_set["Product"]
     if product["CompetitivePricing"].present? and product["CompetitivePricing"]["CompetitivePrices"].present?
       competitive_price = [product["CompetitivePricing"]["CompetitivePrices"]["CompetitivePrice"]].flatten
-      puts competitive_price.map{|item| item["CompetitivePriceId"]}, "-=-=-=-=-AAAA-=-=-=-=-", asin
       is_buybox_fba = (competitive_price.select{|item| item["CompetitivePriceId"] == "1"}).first.present?
       reference_offer = if is_buybox_fba
                           (competitive_price.select{|item| item["CompetitivePriceId"] == "1"}.first)
