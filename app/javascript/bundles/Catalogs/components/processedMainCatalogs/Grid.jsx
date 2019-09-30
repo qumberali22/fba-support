@@ -535,7 +535,7 @@ class Grid extends React.Component {
     return (
       <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
-          style={{ height: '54px', marginBottom:'10px' }}
+          style={{ height: '54px', marginBottom:'10px', marginTop: 40 }}
           title='Inventory Listings'
           extra={[
             // <Button key='1' type='primary' onClick={this.sendDataForPo} >Send to PO</Button>,
@@ -543,8 +543,8 @@ class Grid extends React.Component {
             <Input key='3' onChange={(e) => this.onKeywordFilterChange(e)} placeholder="Search by Title/ASIN/UPC" style={{ width: 310 }} />
           ]}
         />
-        <Spin tip='Loading...' spinning={fetching}>
-          <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
+        {/* <Spin tip='Loading...' spinning={fetching}> */}
+          <div className='ag-theme-balham' style={{ height: 'calc(100% - 54px - 29px)', padding: '30px' }}>
               <AgGridReact
                 reactNext={true}
                 onGridReady={this.gridReady}
@@ -566,7 +566,7 @@ class Grid extends React.Component {
                 onFilterChanged={this.onFilterChange}
               />
           </div>
-        </Spin>
+        {/* </Spin> */}
         <div style={{ marginTop: '5px', marginBottom: '3px', height: '29px' }}>
           <Row gutter={24}>
             <Col span={22}>

@@ -10,6 +10,8 @@ import CatalogInProcessingContainer from '../containers/catalogInProcessesContai
 import catalogWithErrorsContainer from '../containers/catalogWithErrorsContainer' 
 import ProcessedCatalogsContainer from '../containers/processedCatalogsContainer' 
 
+import centrailContainer from '../containers/CentralContainerForCatalogs'
+
 import { BrowserRouter, Switch,  Route } from 'react-router-dom'
 import "ag-grid-community/dist/styles/ag-grid.css";
 import "ag-grid-community/dist/styles/ag-theme-balham.css";
@@ -25,8 +27,8 @@ const CatalogsApp = (props) => (
   <Provider store={configureStore(props)}>
     <BrowserRouter>
         <Switch>
-          <ContainerRoute exact path="/react/catalog_jobs" component={CatalogJobContainer} />
-          <ContainerRoute exact path="/react/catalogs" component={ProcessedMainCatalogs} />
+          <ContainerRoute exact path="/react/catalog_jobs" component={centrailContainer} />
+          <ContainerRoute exact path="/react/catalogs" component={centrailContainer} />
           <ContainerRoute exact path="/react/catalogs/processing" component={CatalogInProcessingContainer} />
           <ContainerRoute exact path="/react/catalogs/processed" component={ProcessedCatalogsContainer} />
           <ContainerRoute exact path="/react/catalogs/errors" component={catalogWithErrorsContainer} />
