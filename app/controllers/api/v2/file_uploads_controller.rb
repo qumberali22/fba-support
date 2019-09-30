@@ -1,0 +1,179 @@
+class Api::V2::FileUploadsController < ActionController::API
+  before_action :set_file_and_filter_records, only: [:processing, :errored, :processed]
+
+  def index
+    @file_uploads = current_user.file_uploads.order(created_at: :desc)
+    filter_records
+    sort_records
+
+    render json: {
+      total_records: @file_uploads.count,
+      files: paginate_records(@file_uploads)
+    }
+  end
+
+  def presiged_url
+    Aws.config[:s3] = {
+      region: 'us-west-1',
+      credentials: Aws::Credentials.new(
+        ENV['AWS_ACCESS_KEY_ID'],
+        ENV['AWS_SECRET_ACCESS_KEY']),
+      retry_limit: 0
+    }
+    presigner = Aws::S3::Presigner.new(client: Aws::S3::Client.new)
+    amz_params = {
+      bucket: ENV["AWS_BUCKET_FOR_FILE_UPLOAD"],
+      key: params[:file_name],
+      content_type: 'application/json',
+      acl: 'public-read',
+      expires_in: 86400,
+    }
+
+    url = presigner.presigned_url(:put_object, amz_params)
+    render json: {
+      url: url,
+    }
+  end
+
+  def initiate_file_processing
+    vendor = Vendor.find_by(id: params[:vendor_id])
+    file_upload = current_user.file_uploads.create(
+      file_name: params[:original_file_name],
+      file_url: "#{ENV['AWS_BUCKET_FOR_FILE_UPLOAD']}.s3.amazonaws.com/#{params[:uniqueId]}",
+      vendor_id: vendor.id
+    )
+    ProcessFileJsonWorker.perform_async(file_upload.id, vendor.id, current_user.id)
+    render json: {
+      success: true,
+      message: "We have started working on the file!"
+    }
+  end
+
+  def retry_file_processing
+    @file_upload = FileUpload.find_by(id: params[:id])
+    ProcessFileJsonWorker.perform_async(@file_upload.id,
+                                        @file_upload.vendor_id,
+                                        @file_upload.user_id,
+                                        true)
+    render json: {
+      success: true,
+    }
+  end
+
+  def processing
+    @entries =  @file_upload.entries.processing
+    sort_entries
+
+    render json: {
+      total_records: @entries.try(:count),
+      processing: paginate_records(@entries),
+      file_upload: @file_upload
+    }
+  end
+
+  def errored
+    @entries = @file_upload.entries.errored
+    sort_entries
+
+    render json: {
+      total_records: @entries.count,
+      errored: paginate_records(@entries),
+      file_upload: @file_upload
+    }
+  end
+
+  def processed
+    processed_entries_records = @file_upload.entries.processed
+    if processed_entries_records.count == 0
+      render json: {
+        processed: [],
+        file_upload: @file_upload
+      }
+      return
+    end
+    id_type = processed_entries_records.first.id_type
+    @vendor_items = current_user.vendoritems.joins(:vendorasin).where(vendorasins: {id_type => processed_entries_records.map(&:id_value)})
+    sort_vendor_items
+
+    render json: {
+      total_records: @vendor_items.count,
+      processed: paginate_records(@vendor_items),
+      file_upload: @file_upload
+    }
+  end
+
+  def generate_csv
+    @file_upload = FileUpload.find_by(id: params[:id])
+    csv_data = @file_upload.generate_csv
+    send_data csv_data, filename: "data-#{Date.today.to_s}.csv", disposition: :attachment
+  end
+
+  private
+
+  def set_file_and_filter_records
+    @file_upload = FileUpload.find_by(id: params[:id])
+    filter_records
+  end
+
+  def paginate_records collection
+    collection.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10)
+  end
+
+  def filter_records
+    params[:filters_hash] = "{}" unless params[:filters_hash]
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    filters = params[:filters_hash][:filters] || [];
+    return if filters.count <= 0
+
+    format_filters
+
+    filters.each do |filter|
+      @file_uploads = @file_uploads.where(vendor_id: filter[:value]) if filter[:field] == "vendor_id" and filter[:value].present?
+      @file_uploads = @file_uploads.where('lower(file_name) LIKE ?', "%#{filter[:value]}%") if filter[:field] == "search_term" and filter[:value].present?
+    end
+  end
+
+  def format_filters
+    params[:filters_hash][:filters].each do |filter|
+      if filter[:field] == "status" or filter[:field] == "condition"
+        next unless filter[:value].present?
+        filter[:value] = [filter[:value]] if !(filter[:value].kind_of?(Array))#converting single string search to array to make search uniform with IN Operator for queries
+        filter[:value] = filter[:value].select{|val| val.present? }
+      end
+    end
+  end
+
+  def sort_records
+    sortOptions = params[:filters_hash][:sortOptions] || {};
+    return if sortOptions.length <= 0
+
+    order_string = FiltersService.get_order_string_for_files sortOptions
+
+    if order_string != ''
+      @file_uploads = @file_uploads.order(order_string)
+    end
+  end
+
+  def sort_entries
+    sortOptions = params[:filters_hash][:sortOptions] || {};
+    return if sortOptions.length <= 0
+
+    order_string = FiltersService.get_order_string_for_entries sortOptions
+
+    if order_string != ''
+      @entries = @entries.order(order_string)
+    end
+  end
+
+  def sort_vendor_items
+    sortOptions = params[:filters_hash][:sortOptions] || {};
+    return if sortOptions.length <= 0
+
+    order_string = FiltersService.get_order_string_for_vendor_items sortOptions
+
+    if order_string != ''
+      @vendor_items = @vendor_items.order(order_string)
+    end
+  end
+
+end

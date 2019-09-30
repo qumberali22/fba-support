@@ -356,7 +356,6 @@ class SkynetsController < ApplicationController
         end
       end
     end
-
   end
 
   def index
@@ -393,7 +392,6 @@ class SkynetsController < ApplicationController
 
   def updateskynetstatus
     taskid = params[:Id]
-
     Rails.logger.info "task_id: #{taskid}"
     if taskid.nil?
       progressstatus = "No TaskId#{taskid}"

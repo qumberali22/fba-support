@@ -11,7 +11,7 @@ class ApplicationController < ActionController::Base
 
   def after_sign_in_path_for(resource)
     super
-      
+
     sign_in(resource)
     if current_user.first_name.empty? || current_user.last_name.empty?
       flash[:alert] = "Please input name!"
@@ -52,8 +52,8 @@ class ApplicationController < ActionController::Base
       else
       end
     end
-    
-    
+
+
   end
 
   def after_sign_out_path_for(resource_or_scope)
@@ -77,7 +77,7 @@ class ApplicationController < ActionController::Base
     end
   end
 
-  
+
 
   def self.skip_params_parsing(*paths)
     ActionDispatch::ParamsParser.skipped_paths += Array.wrap(paths).flatten
@@ -110,4 +110,6 @@ class ApplicationController < ActionController::Base
       redirect_to destroy_user_session_path, :method => :delete
     end
   end
+
+
 end

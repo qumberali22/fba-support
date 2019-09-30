@@ -1,0 +1,154 @@
+import axios from 'axios';
+import { findIndex, find } from 'lodash';
+import { notification } from 'antd';
+
+export const retryFileProcessing = (fileId) => (dispatch, getState) => {
+  dispatch({ type: 'RETRY_FILE_PROCESSING_REQUEST' });
+  return axios({
+    method: 'post',
+    url: `/api/v2/file_uploads/${fileId}/retry_file_processing`
+  }).then(({ data }) => {
+    return dispatch({ type: 'RETRY_FILE_PROCESSING_SUCCESS' });
+  }).catch((error) => {
+    return dispatch({ type: 'RETRY_FILE_PROCESSING_FAILED' });
+  });
+}
+
+export const getUploadedFiles = () => (dispatch, getState) => {
+  const { pageSize, pageNumber } = getState().catalogJobs.pagination;
+  const { filters, sortOptions } = getState().catalogJobs;
+  dispatch({ type: 'GET_UPLOADED_FILES_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/file_uploads',
+    params: {
+      filters_hash: {
+        pageNumber: (pageNumber || 1),
+        limit: (pageSize || 25),
+        filters: (filters || []),
+        sortOptions: (sortOptions || {})
+      }
+    }
+  }).then(({ data }) => {
+    return dispatch({ type: 'GET_UPLOADED_FILES_SUCCESS', payload: data });
+  }).catch((error) => {
+    notification.error({
+      message: 'GET UPLOADED FILES',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_UPLOADED_FILES_FAILED' });
+  });
+};
+
+export const setPageNumber = (pageNumber) => (dispatch) => {
+  dispatch({ type: 'SET_PAGINATION_CATALOG_JOBS', payload: { pageNumber } });
+}
+
+export const fetchVendorNames = () => (dispatch, getState) => {
+  dispatch({ type: 'GET_VENDOR_NAMES_REQUEST_FOR_CATALOG_JOBS' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/seller_skus/vendors',
+  }).then(({ data }) => {
+    const { message } = data;
+    return dispatch({ type: 'GET_VENDOR_NAMES_SUCCESS_FOR_CATALOG_JOBS', payload: message });
+  }).catch((error) => {
+    notification.error({
+      message: 'FetchVendorNames',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_VENDOR_NAMES_FAILED_FOR_CATALOG_JOBS' });
+  });
+};
+
+export const saveFileNameAndVendorId = (original_file_name, uniqueId,  vendorId) => (dispatch, getState) => {
+  dispatch({ type: 'SAVE_FILENAME_AND_VENDORID_REQUEST' });
+  return axios({
+    method: 'post',
+    url: '/api/v2/file_uploads/initiate_file_processing',
+    params: {
+      original_file_name,
+      uniqueId,
+      vendor_id: vendorId
+    }
+  }).then(({ data }) => {
+    return dispatch({ type: 'SAVE_FILENAME_AND_VENDORID_SUCCESS' });
+  }).catch((error) => {
+    return dispatch({ type: 'SAVE_FILENAME_AND_VENDORID_FAILED' });
+  });
+}
+
+export const importProducts = products => (dispatch, getState) => {
+  dispatch({ type: 'IMPORT_PRODUCTS_REQUEST' });
+
+  const { data, uniqueId } = products;
+  const json = JSON.stringify(data);
+  return axios({
+    method: 'get',
+    url: '/api/v2/file_uploads/presiged_url',
+    params: {
+      file_name: uniqueId
+    }
+  }).then(({ data }) => {
+    const { url, file_id } = data;
+    const signedRequest = url;
+    const options = {
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    };
+
+    return axios.put(signedRequest,json,options)
+    .then(result => {
+      return dispatch({ type: 'IMPORT_PRODUCTS_SUCCESS'});
+    })
+  }).catch((error) => {
+    return dispatch({ type: 'IMPORT_PRODUCTS_FAILED' });
+  });
+};
+
+export const setPageSize = (pageSize) => (dispatch) => {
+  dispatch({ type: 'SET_PAGINATION_CATALOG_JOBS', payload: { pageSize } });
+}
+
+export const setKeywordFilter = (keyword) => (dispatch, getState) => {
+  const { filters } = getState().catalogJobs;
+  
+  const filterIndex = findIndex(filters, { field: 'search_term'  });
+  if (filterIndex === -1) {
+    if (keyword) {
+      filters.push({
+        field: 'search_term',
+        operator: 'contains',
+        value: keyword
+      });
+    }
+  } else {
+    if (keyword) {
+      filters[filterIndex].value = keyword;
+    } else {
+      filters.splice(filterIndex, 1);
+    }
+  }
+
+  dispatch({ type: 'SET_FILTERS_CATALOG_JOBS', payload: { filters } });
+}
+
+export const setGridFilters = (gridfilters) => (dispatch, getState) => {
+  const { filters } = getState();
+  const keywordFilter = find(filters, { field: 'keyword' });
+  if (keywordFilter) {
+    gridfilters.push(keywordFilter)
+  }
+  dispatch({ type: 'SET_FILTERS_CATALOG_JOBS', payload: { filters: gridfilters } });
+}
+
+export const setSortOptions = (sortOptions) => (dispatch) => {
+  dispatch({ type: 'SET_SORT_OPTIONS_CATALOG_JOBS', payload: { sortOptions } });
+}

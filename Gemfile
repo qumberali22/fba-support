@@ -132,3 +132,5 @@ gem "react_on_rails", "11.1.4" # Update to the current version
 gem "webpacker", "~> 4" # Newer versions might be supported
 
 gem 'mini_racer', platforms: :ruby
+
+gem 'parallel'

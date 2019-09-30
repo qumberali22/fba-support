@@ -10,9 +10,9 @@ config.webpacker.check_yarn_integrity = true
   config.cache_classes = false
 
   # Do not eager load code on boot.
-  config.eager_load = false
+  config.eager_load = true
 
-  # Show full error reports and disable caching.	
+  # Show full error reports and disable caching.
   config.consider_all_requests_local       = true
   config.action_controller.perform_caching = false
 
@@ -58,7 +58,7 @@ config.webpacker.check_yarn_integrity = true
     :authentication => :login,
     :user_name      => 'AKIAIUOFHIO5W7XKHGAA',
     :password       => 'BETFCNvyqkv8/I1b/ytP2BR/Df/20vICnupVQr25g0YD5',
-    
+
     :enable_starttls_auto => true
   }
 

@@ -37,7 +37,84 @@ class FiltersService
       else
         order_string += "#{key}"
       end
-      order_string = "#{order_string} #{value.upcase}"
+      order_string = "#{order_string} #{value.upcase} "
+    end
+    order_string
+  end
+
+  def self.get_order_string_for_files sortOptions
+    order_string = ''
+    sortOptions.each do |key, value|
+      order_string += key
+      order_string = "#{order_string} #{value.upcase} "
+    end
+    order_string
+  end
+
+  def self.get_order_string_for_entries sortOptions
+    order_string = ''
+    sortOptions.each do |key, value|
+      order_string += key
+      order_string = "#{order_string} #{value.upcase} "
+    end
+    order_string
+  end
+
+  def self.get_order_string_for_vendor_items sortOptions
+    order_string = ''
+    sortOptions.each do |key, value|
+      order_string += if key == "buyboxprice"
+                        "vendorasins.buyboxprice"
+                      elsif key == "fbafee"
+                        "vendorasins.fbafee"
+                      elsif key == "storagefee"
+                        "vendorasins.storagefee"
+                      elsif key == "variableclosingfee"
+                        "vendorasins.variableclosingfee"
+                      elsif key == "commissionpct"
+                        "vendorasins.commissionpct"
+                      elsif key == "commissiionfee"
+                        "vendorasins.commissiionfee"
+                      elsif key == "salespermonth"
+                        "vendorasins.salespermonth"
+                      elsif key == "review"
+                        "vendorasins.review"
+                      elsif key == "packagequantity"
+                        "vendorasins.packagequantity"
+                      elsif key == "totaloffers"
+                        "vendorasins.totaloffers"
+                      elsif key == "fbaoffers"
+                        "vendorasins.fbaoffers"
+                      elsif key == "fbmoffers"
+                        "vendorasins.fbmoffers"
+                      elsif key == "salesrank"
+                        "vendorasins.salesrank"
+                      elsif key == "margin"
+                        "(vendorasins.buyboxprice - cost * packcount - vendorasins.totalfbafee) / cost * 100"
+                      elsif key == "profit"
+                        "(vendorasins.buyboxprice - cost * packcount - vendorasins.totalfbafee)"
+                      elsif key == "sku"
+                        "seller_skus.sku"
+                      elsif key.include?("referenceoffer")
+                        "vendorasins.referenceoffer"
+                      elsif key.include?("lowestfbaoffer")
+                        "vendorasins.lowestfbaoffer"
+                      elsif key.include?("lowestfbmoffer")
+                        "vendorasins.lowestfbmoffer"
+                      elsif key.include?(".weight")
+                        "vendorasins.weight"
+                      elsif key.include?(".height")
+                        "vendorasins.height"
+                      elsif key.include?(".length")
+                        "vendorasins.length"
+                      elsif key.include?(".width")
+                        "vendorasins.width"
+                      elsif key == "brand"
+                        "vendorasins.brands.name"
+                      else
+                        key
+                      end
+      order_string = "#{order_string} #{value.upcase} "
     end
     order_string
   end
