@@ -746,7 +746,7 @@ class Grid extends React.Component {
               </p>
             </Dragger>
           </div>
-          <div style={{ height: '100%', overflowY:'scroll', marginRight:70, width: '50%', float: 'right', border:'1px solid', borderRadius: 5 }}>
+          <div style={{ height: '100%', overflowY:'auto', marginRight:70, width: '50%', float: 'right', border:'1px solid' }}>
             <h4 style={{ textAlign: 'center', marginBottom:10, marginTop:10 }}>Select Parameters to finish uploading</h4>
             <Form onSubmit={this.handleSubmit} {...this.formItemLayout}>
               {this.getFields()}
