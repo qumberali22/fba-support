@@ -392,7 +392,6 @@ class SkynetsController < ApplicationController
 
   def updateskynetstatus
     taskid = params[:Id]
-    puts "Came here brothaa"
     Rails.logger.info "task_id: #{taskid}"
     if taskid.nil?
       progressstatus = "No TaskId#{taskid}"
