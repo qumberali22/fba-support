@@ -16,7 +16,6 @@ class ProcessFileJsonWorker
       Parallel.map(json_content.each_slice(batches_count), in_threads: 20) { |list|
         list.each do |item|
           puts item
-          vendor_asin = Vendorasin.find_by("#{item['product_id_type'].downcase}" => item['product_id_value'])
           entry = Entry.find_or_create_by(id_type: item['product_id_type'],
                                           id_value: item['product_id_value'],
                                           title: item['NAME']
