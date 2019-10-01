@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, find } from 'lodash';
 import moment from 'moment';
-import { notification, Spin, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
+import { notification, Spin, Divider, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
 import ReactOnRails from 'react-on-rails';
 import axios from 'axios';
 import { AgGridReact } from 'ag-grid-react';
@@ -533,7 +533,8 @@ class Grid extends React.Component {
     ];
 
     return (
-      <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+      <div id='mainDivForInventoryListings' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+        <Divider style={{backgroundColor: 'black'}}/>
         <PageHeader
           style={{ height: '54px', marginBottom:'10px' }}
           title='Inventory Listings'
@@ -544,7 +545,7 @@ class Grid extends React.Component {
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
-          <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
+          <div className='ag-theme-balham' style={{ height: '100%', paddingLeft:'25px', paddingRight: '25px', paddingTop: '10px' }}>
               <AgGridReact
                 reactNext={true}
                 onGridReady={this.gridReady}
@@ -567,7 +568,7 @@ class Grid extends React.Component {
               />
           </div>
         </Spin>
-        <div style={{ marginTop: '5px', marginBottom: '3px', height: '29px' }}>
+        <div style={{ marginTop: '10px', marginBottom: '3px', height: '25px' }}>
           <Row gutter={24}>
             <Col span={22}>
               <Pagination

@@ -321,7 +321,7 @@ class SkynetsController < ApplicationController
             "VendorName"                  => vendor.name,
             "GetEstimatedSales"           => true,
             "GetIsAmazonSelling"          => true,
-            "WebhookForProgress"          => "http://9d3f829e.ngrok.io/updateskynetstatus",
+            "WebhookForProgress"          => "#{request.protocol}#{request.host}/updateskynetstatus",
             # "WebhookForProgress"          => "http://35.163.56.86/updateskynetstatus",
             "NeedBuyboxEligibleOffers"    => true,
             "WebhookForComplete"          => "#{request.protocol}#{request.host}/testxml"
@@ -392,7 +392,6 @@ class SkynetsController < ApplicationController
 
   def updateskynetstatus
     taskid = params[:Id]
-    puts "Came here brothaa"
     Rails.logger.info "task_id: #{taskid}"
     if taskid.nil?
       progressstatus = "No TaskId#{taskid}"
