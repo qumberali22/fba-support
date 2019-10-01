@@ -313,8 +313,8 @@ class Grid extends React.Component {
     const { getFieldDecorator } = this.props.form;
     const children = [];
     children.push(
-      <Row gutter={8} style={{height: 'calc(100% - 60px)', overflowY: 'auto'}}>
-        <Col span={12}>
+      <Row key='1' gutter={8} style={{height: 'calc(100% - 60px)', overflowY: 'auto'}}>
+        <Col key='2' span={12}>
                 <Form.Item style={{ marginBottom: '-1px' }} label='Vendors'>
                   {getFieldDecorator(`vendorName`, {
                     rules: [
@@ -330,7 +330,7 @@ class Grid extends React.Component {
                 )}
               </Form.Item>
             </Col>
-        <Col span={12}>
+        <Col key='3' span={12}>
             <Form.Item style={{ marginBottom: '-1px' }} label='Search by'>
             {getFieldDecorator(`searchby`, {
               rules: [
@@ -349,7 +349,7 @@ class Grid extends React.Component {
             )}
             </Form.Item>
           </Col>
-        <Col span={12}>
+        <Col key='4' span={12}>
             <Form.Item style={{ marginBottom: '-1px' }} label={productIdentifier ? productIdentifier : 'Identifier'}>
               {getFieldDecorator(`identifierField`, {
                 rules: [
@@ -366,7 +366,7 @@ class Grid extends React.Component {
             )}
             </Form.Item>
           </Col>      
-        <Col span={12}>
+        <Col key='5' span={12}>
           <Form.Item style={{ marginBottom: '-1px' }} label='Cost'>
             {getFieldDecorator(`costField`, {
               rules: [
@@ -383,7 +383,7 @@ class Grid extends React.Component {
             )}
           </Form.Item>
         </Col>
-        <Col span={12}>
+        <Col key='6' span={12}>
           <Form.Item style={{ marginBottom: '-1px' }} label='SKU'>
             {getFieldDecorator(`skuField`, {
               rules: [
@@ -400,7 +400,7 @@ class Grid extends React.Component {
             )}
           </Form.Item>
         </Col>
-        <Col span={12}>
+        <Col key='7' span={12}>
             <Form.Item style={{ marginBottom: '-1px' }} label='Case Quantity'>
               {getFieldDecorator(`quantityField`, {
                 rules: [
