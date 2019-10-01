@@ -237,8 +237,10 @@ class User < ApplicationRecord
     inbound_shipments.map(&:total_pallete_count).reject(&:nil?).sum
   end
 
-  def self.set_user_for_client
-    User.where(mws_key_valid: true).order("RAND()").first
+  def self.set_user_for_client(exclude_ids = [])
+    user = User.where(mws_key_valid: true).where.not(id: exclude_ids).order("RAND()").first
+    user = User.where(mws_key_valid: true).order("RAND()").first if user.nil?
+    user
   end
 
   def self.set_client_and_user
