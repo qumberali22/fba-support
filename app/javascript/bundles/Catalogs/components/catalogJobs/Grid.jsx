@@ -4,7 +4,7 @@ import downloadCsv from 'download-csv';
 import { round, find, chunk, isEmpty } from 'lodash';
 import moment from 'moment';
 import papa from 'papaparse';
-import { notification, Form, Divider, Spin, Progress, Upload,Tooltip, message, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
+import { notification, Form, Divider, Spin, Progress, Upload,Tooltip, message, Pagination, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
 import ReactOnRails from 'react-on-rails';
 import axios from 'axios';
 import { AgGridReact } from 'ag-grid-react';
@@ -77,6 +77,35 @@ class Grid extends React.Component {
     fileUploading: false,
     ListForFileIssues: [],
     fileList: []
+  }
+
+  deleteAllVendorItems = (fileId) => {
+    const { wipeCleanAllVendorItems, getUploadedFiles } = this.props;
+    wipeCleanAllVendorItems(fileId).then(() => {
+      getUploadedFiles().then(() => {
+        const { result } = this.props;
+        const { success, message } = result;
+        if (success){
+          notification.success({
+            message: 'Wipe Clean',
+            description: `${message}`,
+            top: 60
+          });
+        } else {
+          notification.error({
+            message: 'Wipe Clean',
+            description: `${message}`,
+            top: 60
+          });
+        }
+      }).catch(() => {
+        notification.error({
+          message: 'Wipe Clean',
+          description: `Error in deleting vendor Items`,
+          top: 60
+        });
+      });
+    });
   }
 
   renderProcessedCatalogsListings = (fileId) => {
@@ -284,8 +313,8 @@ class Grid extends React.Component {
     const { getFieldDecorator } = this.props.form;
     const children = [];
     children.push(
-      <Row gutter={8} style={{height: 'calc(100% - 60px)', overflowY: 'auto'}}>
-        <Col span={12}>
+      <Row key='1' gutter={8} style={{height: 'calc(100% - 60px)', overflowY: 'auto'}}>
+        <Col key='2' span={12}>
                 <Form.Item style={{ marginBottom: '-1px' }} label='Vendors'>
                   {getFieldDecorator(`vendorName`, {
                     rules: [
@@ -301,7 +330,7 @@ class Grid extends React.Component {
                 )}
               </Form.Item>
             </Col>
-        <Col span={12}>
+        <Col key='3' span={12}>
             <Form.Item style={{ marginBottom: '-1px' }} label='Search by'>
             {getFieldDecorator(`searchby`, {
               rules: [
@@ -320,7 +349,7 @@ class Grid extends React.Component {
             )}
             </Form.Item>
           </Col>
-        <Col span={12}>
+        <Col key='4' span={12}>
             <Form.Item style={{ marginBottom: '-1px' }} label={productIdentifier ? productIdentifier : 'Identifier'}>
               {getFieldDecorator(`identifierField`, {
                 rules: [
@@ -337,7 +366,7 @@ class Grid extends React.Component {
             )}
             </Form.Item>
           </Col>      
-        <Col span={12}>
+        <Col key='5' span={12}>
           <Form.Item style={{ marginBottom: '-1px' }} label='Cost'>
             {getFieldDecorator(`costField`, {
               rules: [
@@ -354,7 +383,7 @@ class Grid extends React.Component {
             )}
           </Form.Item>
         </Col>
-        <Col span={12}>
+        <Col key='6' span={12}>
           <Form.Item style={{ marginBottom: '-1px' }} label='SKU'>
             {getFieldDecorator(`skuField`, {
               rules: [
@@ -371,7 +400,7 @@ class Grid extends React.Component {
             )}
           </Form.Item>
         </Col>
-        <Col span={12}>
+        <Col key='7' span={12}>
             <Form.Item style={{ marginBottom: '-1px' }} label='Case Quantity'>
               {getFieldDecorator(`quantityField`, {
                 rules: [
@@ -680,50 +709,48 @@ class Grid extends React.Component {
         width: 200,
         cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
       },
-      // },{
-      //   headerName: 'Description',
-      //   field: 'vendor_id',
-      //   sortable: false,
-      //   width: 200,
-      //   cellRendererFramework: ({data}) => {
-      //     const { id } = data;
-      //     return (
-      //       <div>
-      //         <Button onClick={() => this.renderProcessedCatalogsListings(id)} type="link">View file description</Button>
-      //       </div>
-      //     );
-      //   }
-      // }, 
       {
         headerName: 'Actions',
         field: 'actions',
-        width: 150,
+        width: 170,
         sortable: false,
         pinned: 'right',
         cellRendererFramework: ({ data }) => {
-          const { status, id } = data;
+          const { status, id, vendor_id } = data;
           return (
             <div>
-              {status === 'error' && 
-                <Tooltip title="Retry file processing">
-                  <Button
-                    style={{width:50, marginRight:10}}
-                    size='small'
-                    onClick={() => {
-                      this.retryFileProcessing(id);
-                    }}>
-                    <Icon type="redo" />
-                  </Button>
-                </Tooltip>
-              }
-              <Tooltip title="View file description">
+              <Tooltip title='View file description'>
                 <Button
-                  style={{width:50}}
+                  style={{width:50,marginRight:2}}
                   size='small'
                   onClick={() => {
                     this.renderProcessedCatalogsListings(id);
                   }}>
-                  <Icon type="exclamation-circle" />
+                  <Icon type='exclamation-circle' />
+                </Button>
+              </Tooltip>
+
+            {status === 'error' && 
+              <Tooltip title='Retry file processing'>
+                <Button
+                  style={{width:50, marginRight:2}}
+                  size='small'
+                  onClick={() => {
+                    this.retryFileProcessing(id);
+                  }}>
+                  <Icon type="redo" />
+                </Button>
+              </Tooltip>
+            }
+
+              <Tooltip title='Wipe Clean'>
+                <Button
+                  style={{width:50}}
+                  size='small'
+                  onClick={() => {
+                    this.deleteAllVendorItems(vendor_id);
+                  }}>
+                  <Icon type='delete'/>
                 </Button>
               </Tooltip>
             </div>
