@@ -87,9 +87,9 @@ export const setGridFilters = (gridfilters) => (dispatch, getState) => {
   const { filters } = getState();
   const keywordFilter = find(filters, { field: 'keyword' });
   if (keywordFilter) {
-    gridfilters.push(keywordFilter)
+    gridfilters.push(keywordFilter);
   }
-  dispatch({ type: 'SET_FILTERS_CATALOGS', payload: { filters: gridfilters } });
+  dispatch({ type: 'SET_FILTERS_FOR_ALL_CATALOGS', payload: { filters: gridfilters } });
 }
 
 export const setSortOptions = (sortOptions) => (dispatch) => {
