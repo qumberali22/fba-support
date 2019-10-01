@@ -327,10 +327,12 @@ module SellerSkusHelper
 
       creating_list << {sku_title: sku_title, asin_id: vendoritem.vendorasin.id}
 
-      bbp = vendoritem.vendorasin.buyboxprice
-      if bbp == 0 or bbp == nil
-          bbp = 9999.99
-      end
+      bbp = vendoritem.vendorasin.buyboxprice.to_f
+      bbp = sku.price if bbp == 0
+      bbp = vendoritem.vendorasin.reference_offer.to_f if bbp == 0
+      bbp = vendoritem.vendorasin.lowestfbaoffer.to_f if bbp == 0
+      bbp = vendoritem.vendorasin.lowestfbmoffer.to_f if bbp == 0
+      bbp = 9999 if bbp == 0
       weight = vendoritem.vendorasin.packageweight.nil? ? 0 : vendoritem.vendorasin.packageweight
       asin = vendoritem.asin.presence || vendoritem.vendorasin.asin
       feed = "#{feed}#{sku_title}\t#{asin}\t#{id_type}\t#{bbp}\t#{bbp-0.1}\t#{bbp+1000}\t11\ta\tAMAZON_NA\tFALSE\tunknown\t#{weight}\tKG\t\n"
