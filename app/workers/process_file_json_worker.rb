@@ -12,11 +12,10 @@ class ProcessFileJsonWorker
       file_entry_data = []
       file_upload_entry_columns = [:entry_id, :file_upload_id, :cost, :vendor_sku]
       json_content = JSON.parse open("http://" + file_upload.file_url).read
-      batches_count = (json_content.count < 10) ? 1 : (json_content.count / 20)
+      batches_count = (json_content.count < 20) ? 1 : (json_content.count / 20)
       Parallel.map(json_content.each_slice(batches_count), in_threads: 20) { |list|
         list.each do |item|
           puts item
-          vendor_asin = Vendorasin.find_by("#{item['product_id_type'].downcase}" => item['product_id_value'])
           entry = Entry.find_or_create_by(id_type: item['product_id_type'],
                                           id_value: item['product_id_value'],
                                           title: item['NAME']

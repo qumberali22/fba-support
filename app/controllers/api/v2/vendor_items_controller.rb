@@ -8,6 +8,12 @@ class Api::V2::VendorItemsController < ActionController::API
     render json: {vendor_items: @vendor_items, total_records: total_records}
   end
 
+  def wipe_clean
+    vendor = Vendor.find_by(id: params[:id])
+    vendor.vendoritems.destroy_all
+    render json: {success: true, message: "Data wiped clean for vendor #{vendor.name} successfully!"}
+  end
+
   private
 
   def filter_records

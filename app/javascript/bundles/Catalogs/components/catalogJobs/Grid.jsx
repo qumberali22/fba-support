@@ -4,7 +4,7 @@ import downloadCsv from 'download-csv';
 import { round, find, chunk, isEmpty } from 'lodash';
 import moment from 'moment';
 import papa from 'papaparse';
-import { notification, Form, Spin, Progress, Upload,Tooltip, message, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
+import { notification, Form, Divider, Spin, Progress, Upload,Tooltip, message, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
 import ReactOnRails from 'react-on-rails';
 import axios from 'axios';
 import { AgGridReact } from 'ag-grid-react';
@@ -220,6 +220,7 @@ class Grid extends React.Component {
 
   uploadFile = (info) =>{
     let fileList = [...info.fileList];
+    fileList = fileList.splice(0,1);
     this.setState({ fileList });
     
     message.config({ top: 60 });
@@ -283,108 +284,110 @@ class Grid extends React.Component {
     const { getFieldDecorator } = this.props.form;
     const children = [];
     children.push(
-        <Col style={{ textAlign: 'center' }} key={1}>
-            <Form.Item style={{ marginBottom: '-1px' }} label='Vendors'>
-            {getFieldDecorator(`vendorName`, {
-              rules: [
-                {
-                  required: true,
-                  message: 'Enter a valid Vendor'
-                },
-              ],
-            })(
-              <Select allowClear={true} onChange={this.saveVendorId} style={{ width: 200 }}>
-                {vendorsList}
-              </Select>
-            )}
-          </Form.Item>
-        </Col>,
-        <Col style={{ textAlign: 'center' }} key={2}>
+      <Row gutter={8} style={{height: 'calc(100% - 60px)', overflowY: 'auto'}}>
+        <Col span={12}>
+                <Form.Item style={{ marginBottom: '-1px' }} label='Vendors'>
+                  {getFieldDecorator(`vendorName`, {
+                    rules: [
+                    {
+                      required: true,
+                      message: 'Select a value'
+                    },
+                  ],
+                })(
+                  <Select allowClear={true} onChange={this.saveVendorId} style={{ width: 150 }}>
+                  {vendorsList}
+                  </Select>
+                )}
+              </Form.Item>
+            </Col>
+        <Col span={12}>
             <Form.Item style={{ marginBottom: '-1px' }} label='Search by'>
             {getFieldDecorator(`searchby`, {
               rules: [
-                {
-                  required: true,
-                  message: 'Select a product identifier to search by'
-                },
+              {
+                required: true,
+                message: 'Select a value'
+              },
               ],
             })(
-              <Select allowClear={true} onChange={this.saveProductIdentifier} style={{ width: 200 }}>
+            <Select allowClear={true} onChange={this.saveProductIdentifier} style={{ width: 150 }}>
                 <Option key='asin' value='ASIN'>ASIN</Option>
                 <Option key='upc' value='UPC'>UPC</Option>
                 <Option key='asin' value='EAN'>EAN</Option>
                 <Option key='isbn' value='ISBN'>ISBN</Option>
               </Select>
             )}
-          </Form.Item>
-        </Col>,
-        <Col style={{ textAlign: 'center' }} key={3}>
-          <Form.Item style={{ marginBottom: '-1px' }} label={productIdentifier ? productIdentifier : 'Product Identifier'}>
-            {getFieldDecorator(`identifierField`, {
-              rules: [
+            </Form.Item>
+          </Col>
+        <Col span={12}>
+            <Form.Item style={{ marginBottom: '-1px' }} label={productIdentifier ? productIdentifier : 'Identifier'}>
+              {getFieldDecorator(`identifierField`, {
+                rules: [
                 {
                   required: true,
-                  message: 'Enter the correct Product Identifier Column',
+                  message: 'Select a value',
                   initialValue: ''
                 },
               ],
             })(
-              <Select ref={this.upcRef} allowClear={true} disabled={productIdentifier ? false: true } onSelect={this.mapUniqueIdentifier} style={{ width: 200 }}>
+              <Select ref={this.upcRef} allowClear={true} disabled={productIdentifier ? false: true } onSelect={this.mapUniqueIdentifier} style={{ width: 150 }}>
                 {selectOptions}
               </Select>
             )}
-          </Form.Item>
-        </Col>,
-        <Col style={{ textAlign: 'center' }} key={4}>
+            </Form.Item>
+          </Col>      
+        <Col span={12}>
           <Form.Item style={{ marginBottom: '-1px' }} label='Cost'>
             {getFieldDecorator(`costField`, {
               rules: [
                 {
                   required: true,
-                  message: 'Enter the correct Cost Column',
+                message: 'Select a value',
                   initialValue: ''
                 },
-              ],
+            ],
             })(
-              <Select ref={this.costRef} allowClear={true} onSelect={this.mapCost} style={{ width: 200 }}>
+              <Select ref={this.costRef} allowClear={true} onSelect={this.mapCost} style={{ width: 150 }}>
                 {selectOptions}
               </Select>
             )}
           </Form.Item>
-        </Col>,
-        <Col style={{ textAlign: 'center' }} key={5}>
-          <Form.Item style={{ marginBottom: '-1px' }} label='Case Quantity'>
-            {getFieldDecorator(`quantityField`, {
-              rules: [
-                {
-                  message: 'Enter the correct Case Quantity Column',
-                  initialValue: ''
-                },
-              ],
-            })(
-              <Select ref={this.quantityRef} allowClear={true} onSelect={this.mapQuantity} style={{ width: 200 }}>
-                {selectOptions}
-              </Select>
-            )}
-          </Form.Item>
-        </Col>,
-        <Col style={{ textAlign: 'center' }} key={6}>
+        </Col>
+        <Col span={12}>
           <Form.Item style={{ marginBottom: '-1px' }} label='SKU'>
             {getFieldDecorator(`skuField`, {
               rules: [
                 {
                   required: true,
-                  message: 'Enter the correct SKU Column',
+                  message: 'Select a value',
                   initialValue: ''
                 },
               ],
             })(
-            <Select ref={this.skuRef} allowClear={true} onSelect={this.mapSku} style={{ width: 200 }}>
+            <Select ref={this.skuRef} allowClear={true} onSelect={this.mapSku} style={{ width: 150 }}>
               {selectOptions}
             </Select>
             )}
           </Form.Item>
         </Col>
+        <Col span={12}>
+            <Form.Item style={{ marginBottom: '-1px' }} label='Case Quantity'>
+              {getFieldDecorator(`quantityField`, {
+                rules: [
+                {
+                  message: 'Select a value',
+                  initialValue: ''
+                },
+              ],
+            })(
+              <Select ref={this.quantityRef} allowClear={true} onSelect={this.mapQuantity} style={{ width: 150 }}>
+                {selectOptions}
+              </Select>
+            )}
+            </Form.Item>
+          </Col>
+      </Row>
     );
     return children;
   }
@@ -613,14 +616,18 @@ class Grid extends React.Component {
     }
   }
 
-  checkMultipleFileSelection = () => {
-    // const { fileList } = this.state;
-    // console.log({fileList})
-    // if (fileList && fileList.length){
-    //   return false;
-    // } else {
-    //   return true;
-    // }
+  checkMultipleFileSelection = (file) => {
+    const { fileList } = this.state;
+    if (fileList && fileList.length){
+      notification.error({
+        message: 'Upload File',
+        description: 'Only single file upload allowed',
+        top: 65
+      });
+      return false;
+    } else {
+      return true;
+    }
   }
 
   render() {
@@ -725,105 +732,89 @@ class Grid extends React.Component {
       }
     ];
     return (
-      <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
-        <PageHeader
-          style={{ height: '54px' }}
-          title='CSV Catalogs Uploader'
-          extra={[
-            <Button type='primary' icon='info-circle' style={{ marginRight:10 }} onClick={this.exportData} key='1'>Download CSV Template</Button>,
-            <Input key='2' placeholder="Search by File name" onChange={(e) => this.onKeywordFilterChange(e)} style={{ width: 310 }} />
-          ]}
-        />
-        <div style={{ height: '45%', width:'100%', marginTop:10 }}>
-          <div style={{ marginLeft:10 ,height:'60%', width:'40%',float:'left'}}>
-            <Dragger {...this.fileUploadProps} onRemove={this.clearFieldsAndFileData} beforeUpload={this.checkMultipleFileSelection} onChange={this.uploadFile} fileList={fileList}  >
-              <p className="ant-upload-drag-icon">
-                <Icon type="inbox" />
-              </p>
-              <p className="ant-upload-text">Drag CSV file to upload or click here</p>
-              <p className="ant-upload-hint">
-                Only CSV and Tab-Separated files are supported
-              </p>
-            </Dragger>
+        <div id='mainDivForInventoryJobs' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+          <PageHeader
+            style={{ height: '54px', marginTop: '-19px' }}
+            title='CSV Catalogs Uploader'
+            extra={[
+              <Button type='primary' icon='info-circle' style={{ marginRight:10 }} onClick={this.exportData} key='1'>Download CSV Template</Button>,
+              <Input key='2' placeholder="Search by File name" onChange={(e) => this.onKeywordFilterChange(e)} style={{ width: 310 }} />
+            ]}
+          />
+          <div style={{ height: '45%', width:'100%', marginTop:10 }}>
+            <div style={{ marginLeft:20 ,height:'80%', width:'30%',float:'left'}}>
+              <Dragger className="ant-advanced-search-form" {...this.fileUploadProps} onRemove={this.clearFieldsAndFileData} beforeUpload={this.checkMultipleFileSelection} onChange={this.uploadFile} fileList={fileList}  >
+                <p className="ant-upload-drag-icon">
+                  <Icon type="inbox" />
+                </p>
+                <p className="ant-upload-text">Drag CSV file to upload or click here</p>
+                <p className="ant-upload-hint">
+                  Only CSV and Tab-Separated files are supported
+                </p>
+              </Dragger>
+            </div>
+            <div style={{ height: '100%', marginRight:'25px', width: '65%', float: 'right', border:'1px solid', borderRadius: 10 }}>
+              <h4 style={{ textAlign: 'center', height: '25px', marginTop: 10 }}>Select Parameters to finish uploading</h4>
+              <Form style={{height:'calc(100% - 25px)'}} layout='inline' labelCol={{sm: {span: 8}}} onSubmit={this.handleSubmit}>
+                  {this.getFields()}
+                <Row style={{height: '60px'}}>
+                  <Col span={24} style={{ textAlign: 'center' }}>
+                    <Button loading={fetchingForFileUploading} disabled={(this.state.uploadedFileList && this.state.uploadedFileList.length) ? false : true } style={{ width: '70%'}} type="primary" htmlType="submit">
+                      Finish Uploading
+                    </Button>
+                  </Col>
+                </Row>
+              </Form>
+            </div>
           </div>
-          <div style={{ height: '100%', overflowY:'auto', marginRight:70, width: '50%', float: 'right', border:'1px solid' }}>
-            <h4 style={{ textAlign: 'center', marginBottom:10, marginTop:10 }}>Select Parameters to finish uploading</h4>
-            <Form onSubmit={this.handleSubmit} {...this.formItemLayout}>
-              {this.getFields()}
-              <Row>
-                <Col span={24} style={{ textAlign: 'center' }}>
-                  <Button loading={fetchingForFileUploading} disabled={(this.state.uploadedFileList && this.state.uploadedFileList.length) ? false : true } style={{ width: '70%', marginTop: 10}} type="primary" htmlType="submit">
-                    Finish Uploading
-                  </Button>
-                </Col>
-              </Row>
-            </Form>
-          </div>
-        </div>
-        <Spin tip='Loading...' spinning={fetching}>
-          <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
-            <AgGridReact
-              reactNext={true}
-              onGridReady={this.gridReady}
-              rowSelection='multiple'
-              deltaRowDataMode={false}
-              animateRows={true}
-              columnDefs={columnDefinitions}
-              rowData={files}
-              rowHeight={30}
-              getRowNodeId={({ id }) => id}
-              pagination={false}
-              suppressRowClickSelection={true}
-              suppressPaginationPanel={true}
-              suppressScrollOnNewData={true}
-              sideBar={sideBar}
-              onSelectionChanged={this.handleSelectionChange}
-              defaultColDef={this.defaultColDef}
-              onSortChanged={this.onSortChange}
-              onFilterChanged={this.onFilterChange}
-            />
-          </div>
-        </Spin>
-        <div style={{ marginTop: '5px', marginBottom: '3px', height: '25px' }}>
-          <Row gutter={24}>
-            <Col span={22}>
-              <Pagination
-                style={{ float: 'right' }}
-                current={pagination.pageNumber}
-                defaultPageSize={pagination.pageSize}
-                pageSizeOptions={['25', '50', '100']}
-                showSizeChanger
-                onShowSizeChange={this.onPageSizeChange}
-                showQuickJumper
-                total={total_records}
-                onChange={this.onPageChange}
-                showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+          <Spin tip='Loading...' spinning={fetching}>
+            <div className='ag-theme-balham' style={{ height: '100%', paddingLeft:'25px', paddingRight: '25px', paddingTop: '10px' }}>
+              <AgGridReact
+                reactNext={true}
+                onGridReady={this.gridReady}
+                rowSelection='multiple'
+                deltaRowDataMode={false}
+                animateRows={true}
+                columnDefs={columnDefinitions}
+                rowData={files}
+                rowHeight={30}
+                getRowNodeId={({ id }) => id}
+                pagination={false}
+                suppressRowClickSelection={true}
+                suppressPaginationPanel={true}
+                suppressScrollOnNewData={true}
+                sideBar={sideBar}
+                onSelectionChanged={this.handleSelectionChange}
+                defaultColDef={this.defaultColDef}
+                onSortChanged={this.onSortChange}
+                onFilterChanged={this.onFilterChange}
               />
-            </Col>
-            <Col span={1}>
-              <div>
-                <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
-              </div>
-            </Col>
-          </Row>
+            </div>
+          </Spin>
+          <div style={{ marginTop: '5px', marginBottom: '3px', height: '29px' }}>
+            <Row gutter={24}>
+              <Col span={22}>
+                <Pagination
+                  style={{ float: 'right' }}
+                  current={pagination.pageNumber}
+                  defaultPageSize={pagination.pageSize}
+                  pageSizeOptions={['25', '50', '100']}
+                  showSizeChanger
+                  onShowSizeChange={this.onPageSizeChange}
+                  showQuickJumper
+                  total={total_records}
+                  onChange={this.onPageChange}
+                  showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+                />
+              </Col>
+              <Col span={1}>
+                <div>
+                  <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+                </div>
+              </Col>
+            </Row>
+          </div>
         </div>
-        {/* <Modal
-          width="50%"
-          title="Import your file again after removing following errors"
-          visible={(ListForFileIssues && ListForFileIssues.length) ? true:false}
-          okText='Close'
-          cancelText='Close'
-          closable={false}
-          cancelButtonProps={{ style: {display:'none'} }}
-          onOk={this.clearFieldsAndFileData}
-          >
-            {
-              ListForFileIssues.map((error, index) => {
-                return <p key={index}>{error.columnName+`  `}<b>{error.value}</b>{`  `+error.message}</p>
-              }) 
-            }
-        </Modal> */}
-      </div>
     );
   }
 }
