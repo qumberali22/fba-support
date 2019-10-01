@@ -309,20 +309,53 @@ class SkynetsController < ApplicationController
           redirect_to :back
           return
         end
-        file_url = "#{ENV['S3_BUCKET_URL']}#{@skynet.inputfileurl}"
-        file_upload = current_user.file_uploads.create(file_name: @skynet.inputfilename, file_url: @skynet.inputfileurl, vendor_id: vendor.id)
-        column = id_header.downcase.gsub(" ", "")
-        if (["upc", "ean", "asin", "mpn"]).include? column
-          ProcessFileWorker.perform_async(file_url, file_upload.id, column, id_header, cost_header, sku_header)
-        else
-          flash[:notice] = 'ID header is not valid! Please select ASIN/EAN/UPC/MPN'
+        skynetparams = {
+            "InputfileUrl"                => ENV['S3_BUCKET_URL']+restored_filename,
+            "InputfileName"               => filename,
+            "IdType"                      => params[:skynet][:skynet_id_type_id],
+            "IdHeaderName"                => id_header,
+            "CostHeaderName"              => cost_header,
+            "VendorSKUHeaderName"         => sku_header,
+            "ShippingCostPerLb"           => 0,
+            "VendorId"                    => params[:vendor_id],
+            "VendorName"                  => vendor.name,
+            "GetEstimatedSales"           => true,
+            "GetIsAmazonSelling"          => true,
+            "WebhookForProgress"          => "#{request.protocol}#{request.host}/updateskynetstatus",
+            # "WebhookForProgress"          => "http://35.163.56.86/updateskynetstatus",
+            "NeedBuyboxEligibleOffers"    => true,
+            "WebhookForComplete"          => "#{request.protocol}#{request.host}/testxml"
+            # "WebhookForComplete"          => "http://35.163.56.86/testxml"
+            # "WebhookForComplete"          => 'https://wraithco.com/mwsoi/import_skynet_to_echelon.php'
+          }
+        create_skynet_task(skynetparams.to_json, current_user)
+        @skynet.task_id =  @created['TaskId']
+        @skynet.skynet_status_id = 0
+        if @created['Message'] == 'An error has occurred.'
+          flash[:notice] = 'TaskId was not generated'
           redirect_to :back
           return
+        else
+          if @skynet.save
+            flash[:notice] = "File Upload Processing! We'll email you when its done to check back!"
+            redirect_to new_skynet_path
+
+            @email = current_user.email
+            @message = "Succesfully uploaded #{params[:file_name]} to FBA.SUPPORT!"
+            UserMailer.welcome_email(@email, @message).deliver_later
+
+            return
+          else
+            flash[:notice] = 'Skynet was not created. Please check the information'
+            redirect_to new_skynet_path
+            # @email = current_user.email
+            # @message = "Sorry. Failed to upload #{params[:file_name]}."
+            # UserMailer.welcome_email(@email, @message).deliver_later
+            return
+          end
         end
-        redirect_to new_skynet_path, flash: {success: "Sit back and have a sip of coffee. We have started working on your file!"}
       end
     end
-
   end
 
   def index
@@ -359,7 +392,6 @@ class SkynetsController < ApplicationController
 
   def updateskynetstatus
     taskid = params[:Id]
-
     Rails.logger.info "task_id: #{taskid}"
     if taskid.nil?
       progressstatus = "No TaskId#{taskid}"

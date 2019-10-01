@@ -8,15 +8,10 @@ class FetchCompetitivePricingDataService
   def get_data
     response_arr = []
     retries = 0
+    puts "**************************CAME IN FetchCompetitivePricingDataService******************************"
     @list.each_slice(10).each do |list_item|
       retries = 0
       begin
-        puts "**************************NOTICE ME******************************"
-        puts "**************************NOTICE ME******************************"
-        puts "**************************CAME IN FetchCompetitivePricingDataService******************************"
-        puts "**************************NOTICE ME******************************"
-        puts "**************************NOTICE ME******************************"
-        puts "**************************NOTICE ME******************************"
         response = @client.get_competitive_pricing_for_asin(ENV['MARKETPLACE_ID'], list_item)
         percentage_remaining = (response.headers["x-mws-quota-remaining"].to_i.to_f / response.headers["x-mws-quota-max"].to_i.to_f * 100).to_i
         puts "-=-=-=-=-=-=-=- #{percentage_remaining} -=-=-=-=-=-=-=-=-=-=-=-=-"

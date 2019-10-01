@@ -54,13 +54,6 @@
             </ul>
          </li>
 
-         <li class="<%= 'active' if controller?('catalog_jobs')%>">
-            <%= link_to react_catalog_jobs_path do  %>
-             <em class="fa fa-list"></em>
-             <span>Inventory</span>
-            <% end %>
-         </li>
-
         <li class="<%= 'active' if controller?('products') && action?('index') %>">
           <%= link_to react_products_path do  %>
              <em class="fa fa-list"></em>

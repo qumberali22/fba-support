@@ -2,7 +2,7 @@ class Api::V2::FileUploadsController < ActionController::API
   before_action :set_file_and_filter_records, only: [:processing, :errored, :processed]
 
   def index
-    @file_uploads = current_user.file_uploads
+    @file_uploads = current_user.file_uploads.order(created_at: :desc)
     filter_records
     sort_records
 
