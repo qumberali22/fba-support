@@ -39,6 +39,18 @@ class Grid extends React.Component {
     fetchVendorNames();
   }
 
+  componentDidUpdate(nextProps){
+    const { vendors } = this.props;
+    if (this.gridApi && (vendors.length !== nextProps.vendors.length)){
+      const vendorFilterList = vendors.map(({ name }) => (name));
+
+      const vendorFilter = this.gridApi.getFilterInstance('vendor');
+      vendorFilter.setFilterValues(vendorFilterList, false, false, vendorFilterList);
+      vendorFilter.selectEverything();
+      this.gridApi.onFilterChanged();
+    }
+  }
+
   state = {
     isProcessed: true,
     isProcessing: false,
@@ -211,11 +223,11 @@ class Grid extends React.Component {
         field: 'vendor',
         width: 250,
         sortable: false,
-        // filter: true,
-        // filterParams: {
-        //   newRowsAction: 'keep',
-        //   cellHeight: 20,
-        // }
+        filter: true,
+        filterParams: {
+          newRowsAction: 'keep',
+          cellHeight: 20,
+        }
       }, {
         headerName: 'Product Description',
         field: 'vendorasin.notes',
