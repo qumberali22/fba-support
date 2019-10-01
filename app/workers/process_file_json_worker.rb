@@ -13,9 +13,9 @@ class ProcessFileJsonWorker
       file_upload_entry_columns = [:entry_id, :file_upload_id, :cost, :vendor_sku]
       json_content = JSON.parse open("http://" + file_upload.file_url).read
       batches_count = (json_content.count < 20) ? 1 : (json_content.count / 20)
+      puts "WORKING ON FILE"
       Parallel.map(json_content.each_slice(batches_count), in_threads: 20) { |list|
         list.each do |item|
-          puts item
           entry = Entry.find_or_create_by(id_type: item['product_id_type'],
                                           id_value: item['product_id_value'],
                                           title: item['NAME']

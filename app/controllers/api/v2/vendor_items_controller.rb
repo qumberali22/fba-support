@@ -10,8 +10,13 @@ class Api::V2::VendorItemsController < ActionController::API
 
   def wipe_clean
     vendor = Vendor.find_by(id: params[:id])
-    vendor.vendoritems.destroy_all
-    render json: {success: true, message: "Data wiped clean for vendor #{vendor.name} successfully!"}
+    all_items = vendor.vendoritems
+    items_with_pending_pos = all_items.joins(:pending_pos).ids.uniq
+    items_with_pos = all_items.joins(:po).ids.uniq
+    items_with_outbound_shipments = all_items.joins(:outbound_shipments).ids.uniq
+    vendor.vendoritems.where.not(id: [items_with_pending_pos, items_with_pos, items_with_outbound_shipments].flatten).destroy_all
+    render json: { success: true,
+                   message: "Data wiped clean for vendor #{vendor.name} successfully!"}
   end
 
   private

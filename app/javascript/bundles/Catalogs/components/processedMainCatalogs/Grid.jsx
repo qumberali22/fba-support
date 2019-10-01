@@ -39,6 +39,18 @@ class Grid extends React.Component {
     fetchVendorNames();
   }
 
+  // componentDidUpdate(nextProps){
+  //   const { vendors } = this.props;
+  //   if (this.gridApi && (vendors.length !== nextProps.vendors.length)){
+  //     const vendorFilterList = vendors.map(({ name }) => (name));
+
+  //     const vendorFilter = this.gridApi.getFilterInstance('vendor');
+  //     vendorFilter.setFilterValues(vendorFilterList, false, false, vendorFilterList);
+  //     vendorFilter.selectEverything();
+  //     this.gridApi.onFilterChanged();
+  //   }
+  // }
+
   state = {
     isProcessed: true,
     isProcessing: false,
@@ -114,6 +126,15 @@ class Grid extends React.Component {
   }
   refreshGrid = () => {
     const {getAllCatalogs} = this.props;
+    getAllCatalogs();
+  }
+
+  selectVendorFilter = (vendorIds) => {
+    const { setVendorNameFilter, setPageNumber, getAllCatalogs } = this.props;
+    vendorIds = vendorIds.map((vendorId) => Number(vendorId));
+    
+    setVendorNameFilter(vendorIds);
+    setPageNumber(1);
     getAllCatalogs();
   }
 
@@ -531,6 +552,12 @@ class Grid extends React.Component {
         ]
       }
     ];
+    let vendorNamesList = [];
+    if (vendors && vendors.length) {
+      vendorNamesList = vendors.map(({id, name}) => {
+        return <Option key={id}>{name}</Option>;
+      });
+    }
 
     return (
       <div id='mainDivForInventoryListings' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -541,7 +568,19 @@ class Grid extends React.Component {
           extra={[
             // <Button key='1' type='primary' onClick={this.sendDataForPo} >Send to PO</Button>,
             // <Button key='2' type='primary' onClick={this.exportData} style={{ marginRight:10 }} >Export</Button>,
-            <Input key='3' onChange={(e) => this.onKeywordFilterChange(e)} placeholder="Search by Title/ASIN/UPC" style={{ width: 310 }} />
+            <Select
+                key='1'
+                showSearch
+                maxTagCount={1}
+                maxTagTextLength={10}
+                mode="multiple"
+                optionFilterProp='children'
+                style={{ width: '270px', marginRight: 10 }}
+                placeholder="Search by Vendors"
+                onChange={this.selectVendorFilter}>
+                {vendorNamesList && vendorNamesList}
+            </Select>,
+            <Input key='2' onChange={(e) => this.onKeywordFilterChange(e)} placeholder="Search by Title/ASIN/UPC" style={{ width: 310 }} />
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>

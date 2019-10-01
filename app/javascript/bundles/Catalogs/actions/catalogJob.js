@@ -14,6 +14,18 @@ export const retryFileProcessing = (fileId) => (dispatch, getState) => {
   });
 }
 
+export const wipeCleanAllVendorItems = (vendorId) => (dispatch, getState) => {
+  dispatch({ type: 'WIPE_CLEAN_REQUEST' });
+  return axios({
+    method: 'post',
+    url: `/api/v2/vendor_items/${vendorId}/wipe_clean`
+  }).then(({ data }) => {
+    return dispatch({ type: 'WIPE_CLEAN_SUCCESS', payload: data });
+  }).catch((error) => {
+    return dispatch({ type: 'WIPE_CLEAN_FAILED' });
+  });
+}
+
 export const getUploadedFiles = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().catalogJobs.pagination;
   const { filters, sortOptions } = getState().catalogJobs;
