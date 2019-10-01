@@ -4,7 +4,7 @@ import downloadCsv from 'download-csv';
 import { round, find, chunk, isEmpty } from 'lodash';
 import moment from 'moment';
 import papa from 'papaparse';
-import { notification, Form, Spin, Progress, Upload,Tooltip, message, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
+import { notification, Form, Divider, Spin, Progress, Upload,Tooltip, message, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
 import ReactOnRails from 'react-on-rails';
 import axios from 'axios';
 import { AgGridReact } from 'ag-grid-react';
@@ -291,11 +291,11 @@ class Grid extends React.Component {
                     rules: [
                     {
                       required: true,
-                      message: 'Enter a valid Vendor'
+                      message: 'Select a value'
                     },
                   ],
                 })(
-                  <Select allowClear={true} onChange={this.saveVendorId} style={{ width: 200 }}>
+                  <Select allowClear={true} onChange={this.saveVendorId} style={{ width: 150 }}>
                   {vendorsList}
                   </Select>
                 )}
@@ -307,11 +307,11 @@ class Grid extends React.Component {
               rules: [
               {
                 required: true,
-                message: 'Select a product identifier to search by'
+                message: 'Select a value'
               },
               ],
             })(
-            <Select allowClear={true} onChange={this.saveProductIdentifier} style={{ width: 200 }}>
+            <Select allowClear={true} onChange={this.saveProductIdentifier} style={{ width: 150 }}>
                 <Option key='asin' value='ASIN'>ASIN</Option>
                 <Option key='upc' value='UPC'>UPC</Option>
                 <Option key='asin' value='EAN'>EAN</Option>
@@ -326,12 +326,12 @@ class Grid extends React.Component {
                 rules: [
                 {
                   required: true,
-                  message: 'Enter the correct Product Identifier Column',
+                  message: 'Select a value',
                   initialValue: ''
                 },
               ],
             })(
-              <Select ref={this.upcRef} allowClear={true} disabled={productIdentifier ? false: true } onSelect={this.mapUniqueIdentifier} style={{ width: 200 }}>
+              <Select ref={this.upcRef} allowClear={true} disabled={productIdentifier ? false: true } onSelect={this.mapUniqueIdentifier} style={{ width: 150 }}>
                 {selectOptions}
               </Select>
             )}
@@ -343,12 +343,12 @@ class Grid extends React.Component {
               rules: [
                 {
                   required: true,
-                message: 'Enter the correct Cost Column',
+                message: 'Select a value',
                   initialValue: ''
                 },
             ],
             })(
-              <Select ref={this.costRef} allowClear={true} onSelect={this.mapCost} style={{ width: 200 }}>
+              <Select ref={this.costRef} allowClear={true} onSelect={this.mapCost} style={{ width: 150 }}>
                 {selectOptions}
               </Select>
             )}
@@ -360,12 +360,12 @@ class Grid extends React.Component {
               rules: [
                 {
                   required: true,
-                  message: 'Enter the correct SKU Column',
+                  message: 'Select a value',
                   initialValue: ''
                 },
               ],
             })(
-            <Select ref={this.skuRef} allowClear={true} onSelect={this.mapSku} style={{ width: 200 }}>
+            <Select ref={this.skuRef} allowClear={true} onSelect={this.mapSku} style={{ width: 150 }}>
               {selectOptions}
             </Select>
             )}
@@ -376,12 +376,12 @@ class Grid extends React.Component {
               {getFieldDecorator(`quantityField`, {
                 rules: [
                 {
-                  message: 'Enter the correct Case Quantity Column',
+                  message: 'Select a value',
                   initialValue: ''
                 },
               ],
             })(
-              <Select ref={this.quantityRef} allowClear={true} onSelect={this.mapQuantity} style={{ width: 200 }}>
+              <Select ref={this.quantityRef} allowClear={true} onSelect={this.mapQuantity} style={{ width: 150 }}>
                 {selectOptions}
               </Select>
             )}
@@ -732,9 +732,9 @@ class Grid extends React.Component {
       }
     ];
     return (
-        <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+        <div id='mainDivForInventoryJobs' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
           <PageHeader
-            style={{ height: '54px' }}
+            style={{ height: '54px', marginTop: '-19px' }}
             title='CSV Catalogs Uploader'
             extra={[
               <Button type='primary' icon='info-circle' style={{ marginRight:10 }} onClick={this.exportData} key='1'>Download CSV Template</Button>,
@@ -742,7 +742,7 @@ class Grid extends React.Component {
             ]}
           />
           <div style={{ height: '45%', width:'100%', marginTop:10 }}>
-            <div style={{ marginLeft:20 ,height:'70%', width:'30%',float:'left', padding:10}}>
+            <div style={{ marginLeft:20 ,height:'80%', width:'30%',float:'left'}}>
               <Dragger className="ant-advanced-search-form" {...this.fileUploadProps} onRemove={this.clearFieldsAndFileData} beforeUpload={this.checkMultipleFileSelection} onChange={this.uploadFile} fileList={fileList}  >
                 <p className="ant-upload-drag-icon">
                   <Icon type="inbox" />
@@ -753,7 +753,7 @@ class Grid extends React.Component {
                 </p>
               </Dragger>
             </div>
-            <div style={{ height: '100%', marginRight:70, width: '60%', float: 'right', border:'1px solid', borderRadius: 10 }}>
+            <div style={{ height: '100%', marginRight:'25px', width: '65%', float: 'right', border:'1px solid', borderRadius: 10 }}>
               <h4 style={{ textAlign: 'center', height: '25px', marginTop: 10 }}>Select Parameters to finish uploading</h4>
               <Form style={{height:'calc(100% - 25px)'}} layout='inline' labelCol={{sm: {span: 8}}} onSubmit={this.handleSubmit}>
                   {this.getFields()}
@@ -767,8 +767,8 @@ class Grid extends React.Component {
               </Form>
             </div>
           </div>
-          {/* <Spin tip='Loading...' spinning={fetching}> */}
-            <div className='ag-theme-balham' style={{ height: 'calc(100% - 54px - 25px - 45%)', padding: '30px' }}>
+          <Spin tip='Loading...' spinning={fetching}>
+            <div className='ag-theme-balham' style={{ height: '100%', paddingLeft:'25px', paddingRight: '25px', paddingTop: '10px' }}>
               <AgGridReact
                 reactNext={true}
                 onGridReady={this.gridReady}
@@ -790,8 +790,8 @@ class Grid extends React.Component {
                 onFilterChanged={this.onFilterChange}
               />
             </div>
-          {/* </Spin> */}
-          <div style={{ marginTop: '5px', marginBottom: '3px', height: '25px' }}>
+          </Spin>
+          <div style={{ marginTop: '5px', marginBottom: '3px', height: '29px' }}>
             <Row gutter={24}>
               <Col span={22}>
                 <Pagination

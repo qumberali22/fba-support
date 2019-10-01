@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, find } from 'lodash';
 import moment from 'moment';
-import { notification, Spin, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
+import { notification, Spin, Divider, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
 import ReactOnRails from 'react-on-rails';
 import axios from 'axios';
 import { AgGridReact } from 'ag-grid-react';
@@ -533,9 +533,10 @@ class Grid extends React.Component {
     ];
 
     return (
-      <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+      <div id='mainDivForInventoryListings' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+        <Divider style={{backgroundColor: 'black'}}/>
         <PageHeader
-          style={{ height: '54px', marginBottom:'10px', marginTop: 40 }}
+          style={{ height: '54px', marginBottom:'10px' }}
           title='Inventory Listings'
           extra={[
             // <Button key='1' type='primary' onClick={this.sendDataForPo} >Send to PO</Button>,
@@ -543,8 +544,8 @@ class Grid extends React.Component {
             <Input key='3' onChange={(e) => this.onKeywordFilterChange(e)} placeholder="Search by Title/ASIN/UPC" style={{ width: 310 }} />
           ]}
         />
-        {/* <Spin tip='Loading...' spinning={fetching}> */}
-          <div className='ag-theme-balham' style={{ height: 'calc(100% - 54px - 29px)', padding: '30px' }}>
+        <Spin tip='Loading...' spinning={fetching}>
+          <div className='ag-theme-balham' style={{ height: '100%', paddingLeft:'25px', paddingRight: '25px', paddingTop: '10px' }}>
               <AgGridReact
                 reactNext={true}
                 onGridReady={this.gridReady}
@@ -566,8 +567,8 @@ class Grid extends React.Component {
                 onFilterChanged={this.onFilterChange}
               />
           </div>
-        {/* </Spin> */}
-        <div style={{ marginTop: '5px', marginBottom: '3px', height: '29px' }}>
+        </Spin>
+        <div style={{ marginTop: '10px', marginBottom: '3px', height: '25px' }}>
           <Row gutter={24}>
             <Col span={22}>
               <Pagination
