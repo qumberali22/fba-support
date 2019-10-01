@@ -4,7 +4,7 @@ import downloadCsv from 'download-csv';
 import { round, find, chunk, isEmpty } from 'lodash';
 import moment from 'moment';
 import papa from 'papaparse';
-import { notification, Form, Divider, Spin, Progress, Upload,Tooltip, message, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
+import { notification, Form, Divider, Spin, Progress, Upload,Tooltip, message, Pagination, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
 import ReactOnRails from 'react-on-rails';
 import axios from 'axios';
 import { AgGridReact } from 'ag-grid-react';
@@ -77,6 +77,35 @@ class Grid extends React.Component {
     fileUploading: false,
     ListForFileIssues: [],
     fileList: []
+  }
+
+  deleteAllVendorItems = (fileId) => {
+    const { wipeCleanAllVendorItems, getUploadedFiles } = this.props;
+    wipeCleanAllVendorItems(fileId).then(() => {
+      getUploadedFiles().then(() => {
+        const { result } = this.props;
+        const { success, message } = result;
+        if (success){
+          notification.success({
+            message: 'Wipe Clean',
+            description: `${message}`,
+            top: 60
+          });
+        } else {
+          notification.error({
+            message: 'Wipe Clean',
+            description: `${message}`,
+            top: 60
+          });
+        }
+      }).catch(() => {
+        notification.error({
+          message: 'Wipe Clean',
+          description: `Error in deleting vendor Items`,
+          top: 60
+        });
+      });
+    });
   }
 
   renderProcessedCatalogsListings = (fileId) => {
@@ -680,50 +709,48 @@ class Grid extends React.Component {
         width: 200,
         cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
       },
-      // },{
-      //   headerName: 'Description',
-      //   field: 'vendor_id',
-      //   sortable: false,
-      //   width: 200,
-      //   cellRendererFramework: ({data}) => {
-      //     const { id } = data;
-      //     return (
-      //       <div>
-      //         <Button onClick={() => this.renderProcessedCatalogsListings(id)} type="link">View file description</Button>
-      //       </div>
-      //     );
-      //   }
-      // }, 
       {
         headerName: 'Actions',
         field: 'actions',
-        width: 150,
+        width: 170,
         sortable: false,
         pinned: 'right',
         cellRendererFramework: ({ data }) => {
-          const { status, id } = data;
+          const { status, id, vendor_id } = data;
           return (
             <div>
-              {status === 'error' && 
-                <Tooltip title="Retry file processing">
-                  <Button
-                    style={{width:50, marginRight:10}}
-                    size='small'
-                    onClick={() => {
-                      this.retryFileProcessing(id);
-                    }}>
-                    <Icon type="redo" />
-                  </Button>
-                </Tooltip>
-              }
-              <Tooltip title="View file description">
+              <Tooltip title='View file description'>
                 <Button
-                  style={{width:50}}
+                  style={{width:50,marginRight:2}}
                   size='small'
                   onClick={() => {
                     this.renderProcessedCatalogsListings(id);
                   }}>
-                  <Icon type="exclamation-circle" />
+                  <Icon type='exclamation-circle' />
+                </Button>
+              </Tooltip>
+
+            {status === 'error' && 
+              <Tooltip title='Retry file processing'>
+                <Button
+                  style={{width:50, marginRight:2}}
+                  size='small'
+                  onClick={() => {
+                    this.retryFileProcessing(id);
+                  }}>
+                  <Icon type="redo" />
+                </Button>
+              </Tooltip>
+            }
+
+              <Tooltip title='Wipe Clean'>
+                <Button
+                  style={{width:50}}
+                  size='small'
+                  onClick={() => {
+                    this.deleteAllVendorItems(vendor_id);
+                  }}>
+                  <Icon type='delete'/>
                 </Button>
               </Tooltip>
             </div>
