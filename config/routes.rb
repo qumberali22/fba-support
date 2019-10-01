@@ -206,7 +206,11 @@ Rails.application.routes.draw do
           get :generate_csv
         end
       end
-      resources :vendor_items
+      resources :vendor_items do
+        member do
+          post :wipe_clean
+        end
+      end
     end
   end
 
