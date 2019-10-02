@@ -18,12 +18,16 @@ class FetchCompetitivePricingDataService
         update_user_and_client if percentage_remaining <= 25
         response_arr << response.parse
       rescue => e
-        puts "-=-=-=-=-=-=-=-=-=-=-=-=-=-", e, "-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-"
-        puts @user.email
         retries += 1
-        @user.update(mws_key_valid: false) if e.message.include?("denied")
-        update_user_and_client
-        retry if retries <=3
+        if e.message.include?("throttled")
+          puts e.message
+          sleep(3)
+          retry
+        else
+          @user.update(mws_key_valid: false) if e.message.include?("denied") || e.message.include?("Missing required parameter")
+          update_user_and_client
+          retry if retries <=3
+        end
       end
     end
     return response_arr.flatten

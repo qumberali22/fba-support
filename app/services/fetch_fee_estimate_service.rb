@@ -9,7 +9,7 @@ class FetchFeeEstimateService
     response_arr = []
     retries = 0
     puts "**************************CAME IN FetchFeeEstimateService ******************************"
-    @list.each_slice(10).each do |list_item|
+    @list.each_slice(5).each do |list_item|
       fee_params = []
       list_item.each_with_index do |asin, index|
         vendor_asin = Vendorasin.find_by(asin: asin)
@@ -66,12 +66,16 @@ class FetchFeeEstimateService
           end
         end
       rescue => e
-        puts "-=-=-=-=-=-=-=-=-=-=-=-=-=-", e, "-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-"
-        @user.update(mws_key_valid: false) if e.message.include?("denied")
-
         retries += 1
-        update_user_and_client
-        retry if retries <=3
+        if e.message.include?("throttling")
+          puts e.message
+          sleep(3)
+          retry
+        else
+          @user.update(mws_key_valid: false) if e.message.include?("denied") || e.message.include?("Missing required parameter")
+          update_user_and_client
+          retry if retries <=3
+        end
       end
     end
     return response_arr.flatten

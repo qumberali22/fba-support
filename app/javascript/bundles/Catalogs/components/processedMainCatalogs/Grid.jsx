@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, find } from 'lodash';
 import moment from 'moment';
-import { notification, Spin, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
+import { notification, Spin, Divider, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
 import ReactOnRails from 'react-on-rails';
 import axios from 'axios';
 import { AgGridReact } from 'ag-grid-react';
@@ -38,6 +38,18 @@ class Grid extends React.Component {
     getAllCatalogs();
     fetchVendorNames();
   }
+
+  // componentDidUpdate(nextProps){
+  //   const { vendors } = this.props;
+  //   if (this.gridApi && (vendors.length !== nextProps.vendors.length)){
+  //     const vendorFilterList = vendors.map(({ name }) => (name));
+
+  //     const vendorFilter = this.gridApi.getFilterInstance('vendor');
+  //     vendorFilter.setFilterValues(vendorFilterList, false, false, vendorFilterList);
+  //     vendorFilter.selectEverything();
+  //     this.gridApi.onFilterChanged();
+  //   }
+  // }
 
   state = {
     isProcessed: true,
@@ -114,6 +126,15 @@ class Grid extends React.Component {
   }
   refreshGrid = () => {
     const {getAllCatalogs} = this.props;
+    getAllCatalogs();
+  }
+
+  selectVendorFilter = (vendorIds) => {
+    const { setVendorNameFilter, setPageNumber, getAllCatalogs } = this.props;
+    vendorIds = vendorIds.map((vendorId) => Number(vendorId));
+    
+    setVendorNameFilter(vendorIds);
+    setPageNumber(1);
     getAllCatalogs();
   }
 
@@ -531,20 +552,39 @@ class Grid extends React.Component {
         ]
       }
     ];
+    let vendorNamesList = [];
+    if (vendors && vendors.length) {
+      vendorNamesList = vendors.map(({id, name}) => {
+        return <Option key={id}>{name}</Option>;
+      });
+    }
 
     return (
-      <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+      <div id='mainDivForInventoryListings' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+        <Divider style={{backgroundColor: 'black'}}/>
         <PageHeader
-          style={{ height: '54px', marginBottom:'10px', marginTop: 40 }}
+          style={{ height: '54px', marginBottom:'10px' }}
           title='Inventory Listings'
           extra={[
             // <Button key='1' type='primary' onClick={this.sendDataForPo} >Send to PO</Button>,
             // <Button key='2' type='primary' onClick={this.exportData} style={{ marginRight:10 }} >Export</Button>,
-            <Input key='3' onChange={(e) => this.onKeywordFilterChange(e)} placeholder="Search by Title/ASIN/UPC" style={{ width: 310 }} />
+            <Select
+                key='1'
+                showSearch
+                maxTagCount={1}
+                maxTagTextLength={10}
+                mode="multiple"
+                optionFilterProp='children'
+                style={{ width: '270px', marginRight: 10 }}
+                placeholder="Search by Vendors"
+                onChange={this.selectVendorFilter}>
+                {vendorNamesList && vendorNamesList}
+            </Select>,
+            <Input key='2' onChange={(e) => this.onKeywordFilterChange(e)} placeholder="Search by Title/ASIN/UPC" style={{ width: 310 }} />
           ]}
         />
-        {/* <Spin tip='Loading...' spinning={fetching}> */}
-          <div className='ag-theme-balham' style={{ height: 'calc(100% - 54px - 29px)', padding: '30px' }}>
+        <Spin tip='Loading...' spinning={fetching}>
+          <div className='ag-theme-balham' style={{ height: '100%', paddingLeft:'25px', paddingRight: '25px', paddingTop: '10px' }}>
               <AgGridReact
                 reactNext={true}
                 onGridReady={this.gridReady}
@@ -566,8 +606,8 @@ class Grid extends React.Component {
                 onFilterChanged={this.onFilterChange}
               />
           </div>
-        {/* </Spin> */}
-        <div style={{ marginTop: '5px', marginBottom: '3px', height: '29px' }}>
+        </Spin>
+        <div style={{ marginTop: '10px', marginBottom: '3px', height: '25px' }}>
           <Row gutter={24}>
             <Col span={22}>
               <Pagination

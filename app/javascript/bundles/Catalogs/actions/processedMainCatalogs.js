@@ -3,6 +3,28 @@ import ReactOnRails from 'react-on-rails';
 import { findIndex, find } from 'lodash';
 import { notification } from 'antd';
 
+export const setVendorNameFilter = (vendorIds) => (dispatch, getState) => {
+  const { filters } = getState().processedCatalogs;
+  const filterIndex = findIndex(filters, { field: 'vendor_id' });
+  if (filterIndex === -1) {
+    if (vendorIds && vendorIds.length) {
+      filters.push({
+        field: 'vendor_id',
+        operator: 'in',
+        value: vendorIds
+      });
+    }
+  } else {
+    if (vendorIds && vendorIds.length) {
+      filters[filterIndex].value = vendorIds;
+    } else if (!vendorIds.length) {
+      filters.splice(filterIndex, 1);
+    }
+  }
+
+  dispatch({ type: 'SET_FILTERS_FOR_ALL_CATALOGS', payload: { filters } });
+}
+
 export const getAllCatalogs = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().processedCatalogs.pagination;
   const { filters, sortOptions } = getState().processedCatalogs;
@@ -87,9 +109,9 @@ export const setGridFilters = (gridfilters) => (dispatch, getState) => {
   const { filters } = getState();
   const keywordFilter = find(filters, { field: 'keyword' });
   if (keywordFilter) {
-    gridfilters.push(keywordFilter)
+    gridfilters.push(keywordFilter);
   }
-  dispatch({ type: 'SET_FILTERS_CATALOGS', payload: { filters: gridfilters } });
+  dispatch({ type: 'SET_FILTERS_FOR_ALL_CATALOGS', payload: { filters: gridfilters } });
 }
 
 export const setSortOptions = (sortOptions) => (dispatch) => {
