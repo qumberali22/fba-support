@@ -495,24 +495,134 @@ class Grid extends React.Component {
         headerName: 'IsBuybox FBA',
         field: 'vendorasin.isbuyboxfba',
         width: 130
-      }, {
-        headerName: 'Product Type',
-        field: 'vendorasin.product_type_id',
-        width: 130
-      }, {
+      },
+      {
+        headerName: 'Product Category',
+        field: 'product_category',
+        width: 150,
+        cellRenderer: ({ value }) => {
+          if (value) {
+            return value;
+          }
+          return 'N/A';
+        }
+      },
+      {
         headerName: 'Ranked Category',
+        field: 'ranked_category',
+        width: 150,
+        cellRenderer: ({ value }) => {
+          if (value) {
+            return value;
+          }
+          return 'N/A';
+        }
+      },
+      {
+        headerName: 'Product Type ID',
+        field: 'vendorasin.product_type_id',
+        width: 140
+      }, {
+        headerName: 'Ranked Category ID',
         field: 'vendorasin.ranked_category_id',
         width: 160
+      },
+      {
+        headerName: 'Package',
+        children: [
+          {
+            headerName: 'Weight',
+            width: 110,
+            field: 'vendorasin.packageweight',
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
+          },
+          { 
+            headerName: 'Length',
+            width: 110,
+            field: 'vendorasin.packagelength',
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
+           },
+          { 
+            headerName: 'Width',
+            width: 110,
+            field: 'vendorasin.packagewidth',
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
+           },
+          { 
+            headerName: 'Height',
+            width: 110,
+            field: 'vendorasin.packageheight',
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
+          }
+        ]
       },
       {
         headerName: 'Dimensions',
         children: [
           {
-            headerName: 'Weight', width: 110, field: 'vendorasin.weight'
+            headerName: 'Weight',
+            width: 110,
+            field: 'vendorasin.weight',
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
           },
-          { headerName: 'Length', width: 110, field: 'vendorasin.length' },
-          { headerName: 'Width', width: 110, field: 'vendorasin.width' },
-          { headerName: 'Height', width: 110, field: 'vendorasin.height' }
+          { 
+            headerName: 'Length',
+            width: 110,
+            field: 'vendorasin.length' ,
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
+          },
+          { 
+            headerName: 'Width',
+            width: 110,
+            field: 'vendorasin.width',
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
+          },
+          { 
+            headerName: 'Height',
+            width: 110,
+            field: 'vendorasin.height',
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
+          }
         ]
       }
     ];
