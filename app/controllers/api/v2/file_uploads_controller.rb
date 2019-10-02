@@ -92,7 +92,7 @@ class Api::V2::FileUploadsController < ActionController::API
       return
     end
     id_type = processed_entries_records.first.id_type
-    @vendor_items = current_user.vendoritems.joins(:vendorasin).where(vendorasins: {id_type => processed_entries_records.map(&:id_value)})
+    @vendor_items = current_user.vendoritems.joins(:vendorasin).where(vendor_id: @file_upload.vendor_id).where(vendorasins: {id_type => processed_entries_records.map(&:id_value)})
     sort_vendor_items
 
     render json: {
