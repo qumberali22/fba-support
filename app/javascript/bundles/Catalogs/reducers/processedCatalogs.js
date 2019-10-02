@@ -12,6 +12,7 @@ const initialState = {
     pageNumber: 1,
     pageSize: 25
   },
+  profit_data: {},
   vendors: []
 };
 
@@ -37,10 +38,14 @@ const processedCatalogs = (state = initialState, action) => {
       };
     }
     case 'GET_ALL_PROCESSED_CATALOGS_SUCCESS': {
+      const { profit_data, vendor_items, total_records } = action.payload;
       return {
         ...state,
         fetchingGrid: false,
-        ...action.payload
+        profit_data,
+        vendor_items,
+        total_records,
+        profit_data
       };
     }
     case 'GET_ALL_PROCESSED_CATALOGS_REQUEST': {

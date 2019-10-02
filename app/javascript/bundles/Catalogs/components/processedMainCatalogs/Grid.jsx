@@ -223,8 +223,16 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { vendor_items, fetchingGrid, pagination, total_records, vendors, fetchingVendorsList, filters } = this.props;
-  
+    const { vendor_items, fetchingGrid, profit_data, pagination, total_records, vendors, fetchingVendorsList, filters } = this.props;
+    let profitable_rows;
+    let average_profit;
+    let average_margin;
+    if (profit_data){
+      profitable_rows = profit_data.profitable_rows;
+      average_profit = profit_data.average_profit;
+      average_margin = profit_data.average_margin;
+    }
+
     let isVendorFilterEnabled = false;
     if (filters && filters.length){
       isVendorFilterEnabled = filters.filter((filter) => filter.field === 'vendor_id').length === 1;
@@ -724,7 +732,7 @@ class Grid extends React.Component {
           extra={[
             // <Button key='1' type='primary' onClick={this.sendDataForPo} >Send to PO</Button>,
             // <Button key='2' type='primary' onClick={this.exportData} style={{ marginRight:10 }} >Export</Button>,
-            <Input key='1' onChange={(e) => this.onKeywordFilterChange(e)} placeholder="Search by Title/ASIN/UPC" style={{ width: 310 }} />,
+            <Input key='1' onChange={(e) => this.onKeywordFilterChange(e)} placeholder="Search by Title/ASIN/UPC" style={{ width: 200 }} />,
             <Select
                 key='2'
                 disabled={fetchingVendorsList}
@@ -752,6 +760,19 @@ class Grid extends React.Component {
             </Popconfirm>
           ]}
         />
+        <div style={{height:'30px'}}>
+          <Row type="flex" justify="start" style={{marginLeft:22}}>
+            <Col key='1' span={4}>
+              <p>Profitable Rows:<b>{profitable_rows}</b></p>
+            </Col>
+            <Col key='2' span={4}>
+            <p>Average Profit:<b>{average_profit}</b></p>
+            </Col>
+            <Col key='3' span={4}>
+            <p>Average Margin:<b>{average_margin}</b></p>
+            </Col>
+          </Row>
+        </div>
         <Spin tip='Loading...' spinning={fetchingGrid}>
           <div className='ag-theme-balham' style={{ height: '100%', paddingLeft:'25px', paddingRight: '25px', paddingTop: '10px' }}>
               <AgGridReact
