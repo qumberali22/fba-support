@@ -231,6 +231,16 @@ class Grid extends React.Component {
         field: 'salesrank',
         width: 130
       }, {
+        headerName: 'Margin',
+        field: 'margin',
+        width: 130,
+        cellRenderer: ({ value }) => {
+          if (value) {
+            return value;
+          }
+          return 'N/A';
+        }
+      }, {
         headerName: 'Package Quantity',
         field: 'packagequantity',
         width: 150

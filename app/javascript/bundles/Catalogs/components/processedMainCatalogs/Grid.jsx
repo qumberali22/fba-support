@@ -292,6 +292,10 @@ class Grid extends React.Component {
         headerName: 'Sales Rank',
         field: 'salesrank',
         width: 130
+      },{
+        headerName: 'Margin',
+        field: 'margin',
+        width: 130
       }, {
         headerName: 'Package Quantity',
         field: 'packagequantity',
