@@ -66,9 +66,9 @@ class FetchFeeEstimateService
           end
         end
       rescue => e
-        puts @user.email
         retries += 1
         if e.message.include?("throttling")
+          puts e.message
           sleep(3)
           retry
         else

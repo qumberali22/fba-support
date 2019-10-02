@@ -18,9 +18,9 @@ class FetchMatchingProductDataService
         update_user_and_client if percentage_remaining <= 25
         response_arr << response.parse
       rescue => e
-        puts @user.email
         retries += 1
         if e.message.include?("throttled")
+          puts e.message
           sleep(3)
           retry
         else
