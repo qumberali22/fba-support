@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, find } from 'lodash';
 import moment from 'moment';
-import { notification, Spin, Divider, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
+import { notification, Popconfirm, message, Spin, Divider, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
 import ReactOnRails from 'react-on-rails';
 import axios from 'axios';
 import { AgGridReact } from 'ag-grid-react';
@@ -22,13 +22,15 @@ const sideBar = {
       suppressPivotMode: true,
       suppressValues: true
     }
-  }, {
-    id: 'filters',
-    labelDefault: 'Filters',
-    labelKey: 'filters',
-    iconKey: 'filter',
-    toolPanel: 'agFiltersToolPanel'
-  }],
+  }, 
+  // {
+  //   id: 'filters',
+  //   labelDefault: 'Filters',
+  //   labelKey: 'filters',
+  //   iconKey: 'filter',
+  //   toolPanel: 'agFiltersToolPanel'
+  // }
+],
   defaultToolPanel: false
 };
 
@@ -52,6 +54,7 @@ class Grid extends React.Component {
   // }
 
   state = {
+    selectedVendorId: -1,
     isProcessed: true,
     isProcessing: false,
     isFailure: false
@@ -129,11 +132,11 @@ class Grid extends React.Component {
     getAllCatalogs();
   }
 
-  selectVendorFilter = (vendorIds) => {
+  selectVendorFilter = (vendorId) => {
     const { setVendorNameFilter, setPageNumber, getAllCatalogs } = this.props;
-    vendorIds = vendorIds.map((vendorId) => Number(vendorId));
     
-    setVendorNameFilter(vendorIds);
+    this.setState({selectedVendorId: Number(vendorId)});
+    setVendorNameFilter(Number(vendorId));
     setPageNumber(1);
     getAllCatalogs();
   }
@@ -189,8 +192,51 @@ class Grid extends React.Component {
     return value;
   }
 
+  confirmConfirmationForWipeClean = () => {
+    const { wipeCleanAllVendorItems, getAllCatalogs } = this.props;
+    const { selectedVendorId } = this.state;
+    wipeCleanAllVendorItems(selectedVendorId).then(() => {
+      getAllCatalogs().then(() => {
+        const { result } = this.props;
+        const { success, message } = result;
+        if (success){
+          notification.success({
+            message: 'Wipe Clean',
+            description: `${message}`,
+            top: 60
+          });
+        } else {
+          notification.error({
+            message: 'Wipe Clean',
+            description: `${message}`,
+            top: 60
+          });
+        }
+      }).catch(() => {
+        notification.error({
+          message: 'Wipe Clean',
+          description: `Error in deleting vendor Items`,
+          top: 60
+        });
+      });
+    });
+  }
+
   render() {
-    const { vendor_items, fetching, pagination, total_records, vendors } = this.props;
+    const { vendor_items, fetchingGrid, profit_data, pagination, total_records, vendors, fetchingVendorsList, filters } = this.props;
+    let profitable_rows;
+    let average_profit;
+    let average_margin;
+    if (profit_data){
+      profitable_rows = profit_data.profitable_rows;
+      average_profit = profit_data.average_profit;
+      average_margin = profit_data.average_margin;
+    }
+
+    let isVendorFilterEnabled = false;
+    if (filters && filters.length){
+      isVendorFilterEnabled = filters.filter((filter) => filter.field === 'vendor_id').length === 1;
+    }
 
     const vendorFilterList = vendors && vendors.map(({ id, name }) => ({
       key: name,
@@ -238,6 +284,10 @@ class Grid extends React.Component {
         //   cellHeight: 20,
         // }
       }, {
+        headerName: 'Vendor SKU',
+        field: 'vendorsku',
+        width: 130
+      }, {
         headerName: 'Product Description',
         field: 'vendorasin.notes',
         width: 400
@@ -249,6 +299,10 @@ class Grid extends React.Component {
       }, {
         headerName: 'Sales Rank',
         field: 'salesrank',
+        width: 130
+      },{
+        headerName: 'Margin',
+        field: 'margin',
         width: 130
       }, {
         headerName: 'Package Quantity',
@@ -515,12 +569,35 @@ class Grid extends React.Component {
         headerName: 'IsBuybox FBA',
         field: 'vendorasin.isbuyboxfba',
         width: 130
-      }, {
-        headerName: 'Product Type',
-        field: 'vendorasin.product_type_id',
-        width: 130
-      }, {
+      },
+      {
+        headerName: 'Product Category',
+        field: 'product_category',
+        width: 150,
+        cellRenderer: ({ value }) => {
+          if (value) {
+            return value;
+          }
+          return 'N/A';
+        }
+      },
+      {
         headerName: 'Ranked Category',
+        field: 'ranked_category',
+        width: 150,
+        cellRenderer: ({ value }) => {
+          if (value) {
+            return value;
+          }
+          return 'N/A';
+        }
+      },
+      {
+        headerName: 'Product Type ID',
+        field: 'vendorasin.product_type_id',
+        width: 140
+      }, {
+        headerName: 'Ranked Category ID',
         field: 'vendorasin.ranked_category_id',
         width: 160
       },
@@ -541,14 +618,101 @@ class Grid extends React.Component {
       //   }
       // },
       {
+        headerName: 'Package',
+        children: [
+          {
+            headerName: 'Weight',
+            width: 110,
+            field: 'vendorasin.packageweight',
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
+          },
+          { 
+            headerName: 'Length',
+            width: 110,
+            field: 'vendorasin.packagelength',
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
+           },
+          { 
+            headerName: 'Width',
+            width: 110,
+            field: 'vendorasin.packagewidth',
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
+           },
+          { 
+            headerName: 'Height',
+            width: 110,
+            field: 'vendorasin.packageheight',
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
+          }
+        ]
+      },
+      {
         headerName: 'Dimensions',
         children: [
           {
-            headerName: 'Weight', width: 110, field: 'vendorasin.weight'
+            headerName: 'Weight',
+            width: 110,
+            field: 'vendorasin.weight',
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
           },
-          { headerName: 'Length', width: 110, field: 'vendorasin.length' },
-          { headerName: 'Width', width: 110, field: 'vendorasin.width' },
-          { headerName: 'Height', width: 110, field: 'vendorasin.height' }
+          { 
+            headerName: 'Length',
+            width: 110,
+            field: 'vendorasin.length' ,
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
+          },
+          { 
+            headerName: 'Width',
+            width: 110,
+            field: 'vendorasin.width',
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
+          },
+          { 
+            headerName: 'Height',
+            width: 110,
+            field: 'vendorasin.height',
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
+          }
         ]
       }
     ];
@@ -568,22 +732,48 @@ class Grid extends React.Component {
           extra={[
             // <Button key='1' type='primary' onClick={this.sendDataForPo} >Send to PO</Button>,
             // <Button key='2' type='primary' onClick={this.exportData} style={{ marginRight:10 }} >Export</Button>,
+            <Input key='1' onChange={(e) => this.onKeywordFilterChange(e)} placeholder="Search by Title/ASIN/UPC" style={{ width: 200 }} />,
             <Select
-                key='1'
+                key='2'
+                disabled={fetchingVendorsList}
                 showSearch
+                allowClear={true}
                 maxTagCount={1}
                 maxTagTextLength={10}
-                mode="multiple"
+                mode='single'
                 optionFilterProp='children'
                 style={{ width: '270px', marginRight: 10 }}
                 placeholder="Search by Vendors"
                 onChange={this.selectVendorFilter}>
                 {vendorNamesList && vendorNamesList}
             </Select>,
-            <Input key='2' onChange={(e) => this.onKeywordFilterChange(e)} placeholder="Search by Title/ASIN/UPC" style={{ width: 310 }} />
+            <Popconfirm
+              key='3'
+              disabled={!isVendorFilterEnabled}
+              placement='bottomRight'
+              title='Are you sure you want to delete all items for this vendor?'
+              onConfirm={this.confirmConfirmationForWipeClean}
+              okText='Yes'
+              cancelText='No'>
+
+              <Button type='danger' disabled={!isVendorFilterEnabled} onClick={this.exportData} style={{ marginRight:10 }} icon="delete">Wipe clean</Button>
+            </Popconfirm>
           ]}
         />
-        <Spin tip='Loading...' spinning={fetching}>
+        <div style={{height:'30px'}}>
+          <Row type="flex" justify="start" style={{marginLeft:22}}>
+            <Col key='1' span={4}>
+              <p>Profitable Rows:<b>{profitable_rows}</b></p>
+            </Col>
+            <Col key='2' span={4}>
+            <p>Average Profit:<b>{average_profit}</b></p>
+            </Col>
+            <Col key='3' span={4}>
+            <p>Average Margin:<b>{average_margin}</b></p>
+            </Col>
+          </Row>
+        </div>
+        <Spin tip='Loading...' spinning={fetchingGrid}>
           <div className='ag-theme-balham' style={{ height: '100%', paddingLeft:'25px', paddingRight: '25px', paddingTop: '10px' }}>
               <AgGridReact
                 reactNext={true}

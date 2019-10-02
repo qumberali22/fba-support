@@ -3,21 +3,33 @@ import ReactOnRails from 'react-on-rails';
 import { findIndex, find } from 'lodash';
 import { notification } from 'antd';
 
-export const setVendorNameFilter = (vendorIds) => (dispatch, getState) => {
+export const wipeCleanAllVendorItems = (vendorId) => (dispatch, getState) => {
+  dispatch({ type: 'WIPE_CLEAN_REQUEST' });
+  return axios({
+    method: 'post',
+    url: `/api/v2/vendor_items/${vendorId}/wipe_clean`
+  }).then(({ data }) => {
+    return dispatch({ type: 'WIPE_CLEAN_SUCCESS', payload: data });
+  }).catch((error) => {
+    return dispatch({ type: 'WIPE_CLEAN_FAILED' });
+  });
+}
+
+export const setVendorNameFilter = (vendorId) => (dispatch, getState) => {
   const { filters } = getState().processedCatalogs;
   const filterIndex = findIndex(filters, { field: 'vendor_id' });
   if (filterIndex === -1) {
-    if (vendorIds && vendorIds.length) {
+    if (vendorId) {
       filters.push({
         field: 'vendor_id',
         operator: 'in',
-        value: vendorIds
+        value: vendorId
       });
     }
   } else {
-    if (vendorIds && vendorIds.length) {
-      filters[filterIndex].value = vendorIds;
-    } else if (!vendorIds.length) {
+    if (vendorId) {
+      filters[filterIndex].value = vendorId;
+    } else if (!vendorId) {
       filters.splice(filterIndex, 1);
     }
   }

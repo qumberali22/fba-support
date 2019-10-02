@@ -79,35 +79,6 @@ class Grid extends React.Component {
     fileList: []
   }
 
-  deleteAllVendorItems = (fileId) => {
-    const { wipeCleanAllVendorItems, getUploadedFiles } = this.props;
-    wipeCleanAllVendorItems(fileId).then(() => {
-      getUploadedFiles().then(() => {
-        const { result } = this.props;
-        const { success, message } = result;
-        if (success){
-          notification.success({
-            message: 'Wipe Clean',
-            description: `${message}`,
-            top: 60
-          });
-        } else {
-          notification.error({
-            message: 'Wipe Clean',
-            description: `${message}`,
-            top: 60
-          });
-        }
-      }).catch(() => {
-        notification.error({
-          message: 'Wipe Clean',
-          description: `Error in deleting vendor Items`,
-          top: 60
-        });
-      });
-    });
-  }
-
   renderProcessedCatalogsListings = (fileId) => {
     this.props.history.push({
       pathname: '/react/catalogs/processed',
@@ -712,7 +683,7 @@ class Grid extends React.Component {
       {
         headerName: 'Actions',
         field: 'actions',
-        width: 170,
+        width: 120,
         sortable: false,
         pinned: 'right',
         cellRendererFramework: ({ data }) => {
@@ -742,17 +713,6 @@ class Grid extends React.Component {
                 </Button>
               </Tooltip>
             }
-
-              <Tooltip title='Wipe Clean'>
-                <Button
-                  style={{width:50}}
-                  size='small'
-                  onClick={() => {
-                    this.deleteAllVendorItems(vendor_id);
-                  }}>
-                  <Icon type='delete'/>
-                </Button>
-              </Tooltip>
             </div>
           );
         }
