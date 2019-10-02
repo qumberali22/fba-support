@@ -67,7 +67,8 @@ class FileUpload < ApplicationRecord
               "# Total Offers",	"# FBA Offers",	"# FBM Offers",
               "Lowest FBA Offer",	"Lowest MFN Offer",	"IsBuybox FBA",
               "Product Type",	"Ranked Category",	"Weigth",	"Length",	"Width",
-              "Height"]
+              "Height", "Package Weight", "Package Length", "Package Width",
+              "Package Height"]
     id_type = entries.first.id_type
     id_values = entries.processed.map(&:id_value)
     vendor_items = user.vendoritems.joins(:vendorasin).where(vendor_id: vendor.id, vendorasins: {id_type => id_values})
@@ -77,16 +78,23 @@ class FileUpload < ApplicationRecord
       Parallel.map(vendor_items.each_slice(batches_count), in_threads: 10) { |list|
         list.each do |item|
           next unless item.vendorasin
-          csv << [item.asin, item.vendorasin.upc, item.vendorasin.buyboxprice, item.vendortitle,
-                   item.vendorasin.name, item.vendorasin.try(:brand).try(:name), item.vendorasin.salesrank,
-                   item.vendorasin.packagequantity, item.vendorasin.referenceoffer,
-                   item.vendorasin.referenceoffertype, item.vendorasin.fbaoffers, item.vendorasin.fbafee,
-                   item.vendorasin.storagefee, item.vendorasin.variableclosingfee, item.vendorasin.commissionpct,
-                   item.vendorasin.commissiionfee, item.vendorasin.inboundshipping, item.profit,
-                   "SALESPERMONTHHERE", item.vendorasin.totaloffers, item.vendorasin.fbaoffers, item.vendorasin.fbmoffers,
-                   item.vendorasin.lowestfbaoffer, item.vendorasin.lowestfbmoffer, "ISBUYBOXFBAHERE",
+          csv << [ item.asin, item.vendorasin.upc, item.vendorasin.buyboxprice,
+                   item.vendortitle, item.vendorasin.name,
+                   item.vendorasin.try(:brand).try(:name),
+                   item.vendorasin.salesrank, item.vendorasin.packagequantity,
+                   item.vendorasin.referenceoffer, item.vendorasin.referenceoffertype,
+                   item.vendorasin.fbaoffers, item.vendorasin.fbafee,
+                   item.vendorasin.storagefee, item.vendorasin.variableclosingfee,
+                   item.vendorasin.commissionpct, item.vendorasin.commissiionfee,
+                   item.vendorasin.inboundshipping, item.profit,
+                   item.try(:seller_sku).try(:last30daysales),
+                   item.vendorasin.totaloffers, item.vendorasin.fbaoffers,
+                   item.vendorasin.fbmoffers, item.vendorasin.lowestfbaoffer, item.vendorasin.lowestfbmoffer, "ISBUYBOXFBAHERE",
                    item.vendorasin.try(:product_type).try(:name), item.vendorasin.try(:raked_category).try(:name),
-                   item.vendorasin.weight, item.vendorasin.length, item.vendorasin.width, item.vendorasin.height
+                   item.vendorasin.weight, item.vendorasin.length,
+                   item.vendorasin.width, item.vendorasin.height,
+                   item.vendorasin.packageweight, item.vendorasin.packagelength,
+                   item.vendorasin.packagewidth, item.vendorasin.packageheight
                   ]
         end
       }

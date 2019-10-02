@@ -30,16 +30,30 @@ class SaveDataSetForEntriesService
                :packagequantity,
                :product_type_id,
                :height,
+               :width,
+               :length,
                :weight,
+               :packageweight,
                :packageheight,
                :packagelength,
                :packagewidth,
                :salesrank,
-               :upc,
+               :upc
               ]
-    updateable_columns = [:name, :brand_id, :packagequantity, :product_type_id,
-                          :height, :weight, :packageheight, :packagelength,
-                          :packagewidth, :salesrank, :upc]
+    updateable_columns = [:name,
+                          :brand_id,
+                          :packagequantity,
+                          :product_type_id,
+                          :height,
+                          :width,
+                          :length,
+                          :weight,
+                          :packageweight,
+                          :packageheight,
+                          :packagelength,
+                          :packagewidth,
+                          :salesrank,
+                          :upc]
     Vendorasin.import(columns, vendor_asins.flatten.reject(&:blank?), on_duplicate_key_update: updateable_columns)
     return {status: "Processed", items_processed: @data_set.count, vendor_asins: vendor_asins}
   end
@@ -82,14 +96,16 @@ class SaveDataSetForEntriesService
       package_height = asin_data["AttributeSets"]["ItemAttributes"]["PackageDimensions"]["Height"]["__content__"] rescue 0
       package_length = asin_data["AttributeSets"]["ItemAttributes"]["PackageDimensions"]["Length"]["__content__"] rescue 0
       package_width = asin_data["AttributeSets"]["ItemAttributes"]["PackageDimensions"]["Width"]["__content__"] rescue 0
-
       asins_data << { asin: asin,
         name: title,
         brand_id: brand.id,
         packagequantity: package_quantity,
         product_type_id: product_type.id,
-        height: height, width: width, length: length,
-        weight: weight, packageweight: package_weight,
+        height: height,
+        width: width,
+        length: length,
+        weight: weight,
+        packageweight: package_weight,
         packageheight: package_height,
         packagelength: package_length,
         packagewidth: package_width,
