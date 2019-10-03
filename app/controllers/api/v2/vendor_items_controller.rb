@@ -19,6 +19,27 @@ class Api::V2::VendorItemsController < ActionController::API
                    message: "Data wiped clean for vendor #{vendor.name} successfully!"}
   end
 
+  def profitable
+    if params[:id].nil?
+      render json: {
+        code: 404,
+        message: "Please select vendor first"
+      }
+      return
+    end
+    @vendoritems = Vendoritem.where(vendor_id: params[:vendor_id]).profitable
+    count = @vendoritems.count
+    avg_profit = 0
+    avg_margin = 0;
+    if count > 0
+      avg_profit = @vendoritems.includes(:vendorasin, :seller_sku).sum(&:profit) / count
+      avg_margin = @vendoritems.includes(:vendorasin, :seller_sku).sum(&:margin) / count
+    end
+    avg_profit = number_to_currency(avg_profit)
+    avg_margin = number_to_percentage(avg_margin)
+    render json: {profitable_rows: count, average_profit: avg_profit, average_margin: avg_margin}
+  end
+
   private
 
   def filter_records

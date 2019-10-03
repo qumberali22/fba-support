@@ -209,6 +209,7 @@ Rails.application.routes.draw do
       resources :vendor_items do
         member do
           post :wipe_clean
+          get :profitable
         end
       end
     end
