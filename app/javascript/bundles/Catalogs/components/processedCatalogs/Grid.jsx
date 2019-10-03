@@ -118,7 +118,26 @@ class Grid extends React.Component {
     let filters = params.api.getFilterModel();
     filters = Object.keys(filters).map((key) => {
       let { values } = filters[key];
-      if (values.length !== 0) {
+      if (!values){
+        const { filter, type } = filters[key]
+        let operator;
+        if (type === 'equals'){
+          operator = '=';
+        } else if (type === 'lessThan') {
+          operator = '<';
+        } else if (type === 'lessThanOrEqual') {
+          operator = '<=';
+        } else if (type === 'greaterThan') {
+          operator = '>';
+        } else if (type === 'greaterThanOrEqual') {
+          operator = '>=';
+        }
+        return {
+          field: key,
+          operator,
+          value: filter
+        }
+      } else if (values.length !== 0) {
         if (key === 'days_of_sale') {
           values = Number(values.sale_days_filter);
         }
@@ -229,11 +248,31 @@ class Grid extends React.Component {
       }, {
         headerName: 'Sales Rank',
         field: 'salesrank',
-        width: 130
+        menuTabs: ['filterMenuTab'],
+        width: 130,
+        filter: 'agNumberColumnFilter',
+        filterParams: {
+          suppressAndOrCondition: true,
+          clearButton: true,
+          newRowsAction: 'keep',
+          filterOptions: [
+            'equals','lessThan','lessThanOrEqual','greaterThan','greaterThanOrEqual'
+          ]
+        }
       }, {
         headerName: 'Margin',
         field: 'margin',
         width: 130,
+        menuTabs: ['filterMenuTab'],
+        filter: 'agNumberColumnFilter',
+        filterParams: {
+          suppressAndOrCondition: true,
+          clearButton: true,
+          newRowsAction: 'keep',
+          filterOptions: [
+            'equals','lessThan','lessThanOrEqual','greaterThan','greaterThanOrEqual'
+          ]
+        },
         cellRenderer: ({ value }) => {
           if (value) {
             return value;
@@ -401,6 +440,16 @@ class Grid extends React.Component {
         headerName: 'Profit',
         field: 'profit',
         width: 120,
+        menuTabs: ['filterMenuTab'],
+        filter: 'agNumberColumnFilter',
+        filterParams: {
+          suppressAndOrCondition: true,
+          clearButton: true,
+          newRowsAction: 'keep',
+          filterOptions: [
+            'equals','lessThan','lessThanOrEqual','greaterThan','greaterThanOrEqual'
+          ]
+        },
         cellRendererFramework: (params) => {
           let { value } = params;
           if (value) {
@@ -419,6 +468,16 @@ class Grid extends React.Component {
         headerName: 'Est Sales/Month',
         field: 'salespermonth',
         width: 140,
+        menuTabs: ['filterMenuTab'],
+        filter: 'agNumberColumnFilter',
+        filterParams: {
+          suppressAndOrCondition: true,
+          clearButton: true,
+          newRowsAction: 'keep',
+          filterOptions: [
+            'equals','lessThan','lessThanOrEqual','greaterThan','greaterThanOrEqual'
+          ]
+        },
         cellRenderer: ({ value }) => {
           if (value || value === 0) {
             return value;
@@ -510,6 +569,7 @@ class Grid extends React.Component {
         headerName: 'Product Category',
         field: 'product_category',
         width: 150,
+        sortable: false,
         cellRenderer: ({ value }) => {
           if (value) {
             return value;
@@ -521,6 +581,7 @@ class Grid extends React.Component {
         headerName: 'Ranked Category',
         field: 'ranked_category',
         width: 150,
+        sortable: false,
         cellRenderer: ({ value }) => {
           if (value) {
             return value;
@@ -531,9 +592,11 @@ class Grid extends React.Component {
       {
         headerName: 'Product Type ID',
         field: 'vendorasin.product_type_id',
-        width: 140
+        width: 140,
+        sortable: false
       }, {
         headerName: 'Ranked Category ID',
+        sortable: false,
         field: 'vendorasin.ranked_category_id',
         width: 160
       },

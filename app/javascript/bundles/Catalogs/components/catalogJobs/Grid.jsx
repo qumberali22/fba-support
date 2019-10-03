@@ -100,16 +100,6 @@ class Grid extends React.Component {
     getUploadedFiles();
   }
 
-  onKeywordFilterChange = _.debounce(function (event) {
-    // const { setKeywordFilter, setPageNumber, getProducts, getAggregateDataForProducts } = this.props;
-    // const keyword = event.target.value;
-
-    // setKeywordFilter(keyword);
-    // setPageNumber(1);
-    // getProducts();
-    // getAggregateDataForProducts();
-  }, 500)
-
   onSortChange = (params) => {
     const { setSortOptions, getUploadedFiles } = this.props;
     const sort = params.api.getSortModel();
@@ -408,25 +398,26 @@ class Grid extends React.Component {
         if ( (fieldForUniqueIdentifier === 'ISBN') && productIdentifierValue && !( (/^(97(8|9))?\d{9}(\d|X)$/.test(productIdentifierValue)) ) ){
           isInvalid = true;
           errorMessage = 'needs to be a valid 10 or 13 digit ISBN number';
-          // fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: productIdentifierValue, message:'needs to be a valid 10 or 13 digit ISBN number'});
         }
+        
+        // if ((fieldForUniqueIdentifier === 'UPC') && productIdentifierValue && (!(/^[0-9]{12}$/.test(productIdentifierValue)))){
+        //   isInvalid = true;
+        //   errorMessage = 'needs to be a valid UPC';
+        // }
 
-        if ((fieldForUniqueIdentifier === 'UPC') && productIdentifierValue && (!(/^[0-9]{12}$/.test(productIdentifierValue)))){
+        if ((fieldForUniqueIdentifier === 'UPC') && productIdentifierValue && (((/^\d{0,8}$/.test(productIdentifierValue))) || ((/^\d{13,}$/.test(productIdentifierValue))))){
           isInvalid = true;
-          errorMessage = 'needs to be a valid 12 digit number';
-          // fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: productIdentifierValue, message:'needs to be a valid 12 digit number'});
+          errorMessage = 'needs to be a valid UPC';
         }
 
         if ((fieldForUniqueIdentifier === 'ASIN') && productIdentifierValue && (!(/^[0-9A-Z]{10}$/.test(productIdentifierValue)))){
           isInvalid = true;
           errorMessage = 'needs to contain 10 charachters exact';
-          // fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: productIdentifierValue, message:'needs to contain 10 charachters exact'});
         }
 
         if ((fieldForUniqueIdentifier === 'EAN') && productIdentifierValue && (!(/^[0-9]{13}$/.test(productIdentifierValue)))){
           isInvalid = true;
           errorMessage = 'needs to be a valid 13 digit number';
-          // fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: productIdentifierValue, message:'needs to be a valid 13 digit number'});
         }
         const item = {};
         Object.keys(product).forEach((key) => {
@@ -436,6 +427,7 @@ class Grid extends React.Component {
               if (newKey === 'upc' || newKey === 'isbn' || newKey === 'asin' || newKey === 'ean'){
                 item['product_id_type'] = productIdentifier;
                 item['product_id_value'] = product[key];
+
                 if (isInvalid){
                   item['isInvalid'] = isInvalid;
                   item['error_message'] = errorMessage;
@@ -545,17 +537,6 @@ class Grid extends React.Component {
               const importedAt = new Date();
               const { name } = fileList[0];
               this.addDataToProducts(validatedProducts, importedAt, name);
-              // if (fileProductIssues && fileProductIssues.length){
-              //   this.setState({ ListForFileIssues:fileProductIssues });
-              // }
-              // else {
-              //   this.setState({
-              //     fileUploading: true
-              //   });
-              //   const importedAt = new Date();
-              //   const { name } = fileList[0];
-              //   this.addDataToProducts(validatedProducts, importedAt, name);
-              // }
             }
         } else if (fileData && fileData.length===0){
           notification.error({
@@ -667,10 +648,10 @@ class Grid extends React.Component {
         width: 150,
         sortable: false,
         cellRendererFramework: ({data}) => {
-          const { file_url, id } = data;
+          const { id, output_file_name } = data;
           return (
             <div>
-                <Button type="primary" icon="cloud-download" onClick={() => this.downloadFile(id)} size='small'>Download</Button>
+              {output_file_name ? <Button type="primary" icon="cloud-download" onClick={() => this.downloadFile(id)} size='small'>Download</Button> : 'Not available'}
             </div>
           );
         }
@@ -690,7 +671,7 @@ class Grid extends React.Component {
           const { status, id, vendor_id } = data;
           return (
             <div>
-              <Tooltip title='View file description'>
+              <Tooltip title='View Results'>
                 <Button
                   style={{width:50,marginRight:2}}
                   size='small'
