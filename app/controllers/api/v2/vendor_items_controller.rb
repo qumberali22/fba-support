@@ -27,7 +27,7 @@ class Api::V2::VendorItemsController < ActionController::API
       }
       return
     end
-    @vendoritems = Vendoritem.where(vendor_id: params[:vendor_id]).profitable
+    @vendoritems = Vendoritem.where(vendor_id: params[:id]).profitable
     count = @vendoritems.count
     avg_profit = 0
     avg_margin = 0;
