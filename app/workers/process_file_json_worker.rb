@@ -14,6 +14,7 @@ class ProcessFileJsonWorker
       json_content = JSON.parse open("http://" + file_upload.file_url).read
       batches_count = (json_content.count < 20) ? 1 : (json_content.count / 20)
       puts "WORKING ON FILE"
+      file_upload.set_progress_according_to_step("Initiate")
       Parallel.map(json_content.each_slice(batches_count), in_threads: 20) { |list|
         list.each do |item|
           entry = Entry.find_or_create_by(id_type: item['product_id_type'],
@@ -41,6 +42,7 @@ class ProcessFileJsonWorker
       puts "END TIME FOR SERVICES #{Time.now}"
       file_upload.set_progress_according_to_step("SavingVendorItems")
       file_upload.entries.generate_vendor_items(file_upload)
+      file_upload.generate_csv
       puts "end_time #{Time.now}"
     rescue => e
       file_upload.update(status: "error", progress: 0, error_message: e.message)

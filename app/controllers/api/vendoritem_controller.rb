@@ -229,7 +229,7 @@ class Api::VendoritemController < ActionController::Base
       if count == 0
         return
       end
-      
+
       client = MWS.products(marketplace: MARKETPLACE_ID,
         merchant_id: MERCHANT_ID,
         aws_access_key_id: AWS_ACCESS_KEY_ID,
@@ -261,7 +261,7 @@ class Api::VendoritemController < ActionController::Base
             product = competive_price["Product"]
             competitive_pricing = product["CompetitivePricing"]
             competitive_prices = competitive_pricing["CompetitivePrices"]
-            
+
             if competitive_prices.nil?
               missing_asin_list << asin_str
               next

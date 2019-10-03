@@ -154,7 +154,7 @@ class Grid extends React.Component {
     setPageNumber(1);
     getUploadedFiles();
   }
-  
+
   refreshGrid = () => {
     const { getUploadedFiles } = this.props;
     getUploadedFiles();
@@ -215,14 +215,14 @@ class Grid extends React.Component {
         });
       }
     });
-    
+
   }
 
   uploadFile = (info) =>{
     let fileList = [...info.fileList];
     fileList = fileList.splice(0,1);
     this.setState({ fileList });
-    
+
     message.config({ top: 60 });
     const { status } = info.file;
     if (status !== 'uploading') {
@@ -336,7 +336,7 @@ class Grid extends React.Component {
               </Select>
             )}
             </Form.Item>
-          </Col>      
+          </Col>
         <Col key='5' span={12}>
           <Form.Item style={{ marginBottom: '-1px' }} label='Cost'>
             {getFieldDecorator(`costField`, {
@@ -429,7 +429,7 @@ class Grid extends React.Component {
           // fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: productIdentifierValue, message:'needs to be a valid 13 digit number'});
         }
         const item = {};
-        Object.keys(product).forEach((key) => {  
+        Object.keys(product).forEach((key) => {
           const newKey = mappedFields[key];
           if (newKey) {
             if (product[fieldForUniqueIdentifier]){
@@ -465,25 +465,25 @@ class Grid extends React.Component {
     return {fileProductIssues, validatedProducts};
   }
 
-  
+
 
 
   generateUniqueIds() {
     const length = 8;
     const timestamp = +new Date;
-    
+
     const timestampList = timestamp.toString();
     const parts = timestampList.split( "" ).reverse();
     let id = "";
-    
+
     for( let i = 0; i < length; ++i ) {
       let index = Math.floor( Math.random() * ( (parts.length - 1) - 0 + 1 ) ) + 0;
-      id += parts[index];	 
+      id += parts[index];
     }
-    
+
     return id;
   }
-  
+
 
   addDataToProducts = (products, importedAt, fileName) => {
     const { vendorId, fileList } = this.state;
@@ -491,7 +491,7 @@ class Grid extends React.Component {
     const importedData = {
       data: products,
       importedAt,
-      uniqueId 
+      uniqueId
     };
     const { importProducts, saveFileNameAndVendorId, getUploadedFiles } = this.props;
     const promise = importProducts(importedData);
@@ -585,7 +585,7 @@ class Grid extends React.Component {
       data: null,
       fileUploading: false
     });
-    
+
   }
 
   onKeywordFilterChange = (event) => {
@@ -604,7 +604,7 @@ class Grid extends React.Component {
 
   downloadFile = (fileId) => {
     if (fileId){
-      const fileUrl = `/api/v2/file_uploads/${fileId}/generate_csv`;
+      const fileUrl = `/api/v2/file_uploads/${fileId}/download_csv`;
       window.open(fileUrl, '_blank');
     }
     else {
@@ -633,7 +633,7 @@ class Grid extends React.Component {
   render() {
     const { ListForFileIssues, fileUploading, fileList } = this.state;
     const { fetching, fetchingForFileUploading, files, pagination, total_records } = this.props;
-    
+
     const columnDefinitions = [
       {
         headerName: 'FileName',
@@ -701,7 +701,7 @@ class Grid extends React.Component {
                 </Button>
               </Tooltip>
 
-            {status === 'error' && 
+            {status === 'error' &&
               <Tooltip title='Retry file processing'>
                 <Button
                   style={{width:50, marginRight:2}}
@@ -807,6 +807,3 @@ class Grid extends React.Component {
 }
 const WrappedAdvancedSearchForm = Form.create({ name: 'advanced_search' })(Grid);
 export default WrappedAdvancedSearchForm;
-
-
-

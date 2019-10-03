@@ -40,7 +40,9 @@ class FileUpload < ApplicationRecord
   end
 
   def set_progress_according_to_step(current_step)
-    step = if current_step == "FetchMatchingProductDataService"
+    step = if current_step == "Initiate"
+            0.5
+           elsif current_step == "FetchMatchingProductDataService"
              1
            elsif current_step == "FetchLowestPriceListingService"
              2
@@ -51,7 +53,7 @@ class FileUpload < ApplicationRecord
            elsif current_step == "SavingVendorItems"
              5
            end
-    update(progress: (20 * step))
+    update(progress: (20 * step).to_i)
   end
 
   def count_by_status(status)
@@ -59,7 +61,7 @@ class FileUpload < ApplicationRecord
   end
 
   def generate_csv
-    headers = ["ASIN", "UPC", "PRICE", "Item Name", "Product Description",
+    headers = ["ASIN", "UPC", "COST", "Item Name", "Product Description",
               "Brand", "Sales Rank", "Package Quantity", "Reference Offer",
               "Reference Offer Type",	"Amazon Offers",	"FBA Fee",
               "Storage Fee",	"Variable Closing Fee",	"Comm. Pct",
@@ -72,13 +74,17 @@ class FileUpload < ApplicationRecord
     id_type = entries.first.id_type
     id_values = entries.processed.map(&:id_value)
     vendor_items = user.vendoritems.joins(:vendorasin).where(vendor_id: vendor.id, vendorasins: {id_type => id_values})
-    csv_data = CSV.generate(headers: true) do |csv|
+    output_file_name = "#{file_name.gsub('.csv', '')}-#{id}-#{created_at.strftime("%d%m%Y")}.csv"
+    output_file_url = "#{Rails.root}/public/#{output_file_name}"
+    update(output_file_name: output_file_name,
+           output_file_url: output_file_url)
+    csv_data = CSV.open(output_file_url, "wb") do |csv|
       csv << headers
       batches_count = (vendor_items.count < 10) ? 1 : (vendor_items.count / 10)
       Parallel.map(vendor_items.each_slice(batches_count), in_threads: 10) { |list|
         list.each do |item|
           next unless item.vendorasin
-          csv << [ item.asin, item.vendorasin.upc, item.vendorasin.buyboxprice,
+          csv << [ item.asin, item.vendorasin.upc, item.cost.to_f,
                    item.vendortitle, item.vendorasin.name,
                    item.vendorasin.try(:brand).try(:name),
                    item.vendorasin.salesrank, item.vendorasin.packagequantity,
@@ -99,6 +105,6 @@ class FileUpload < ApplicationRecord
         end
       }
     end
-    csv_data
+
   end
 end
