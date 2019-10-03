@@ -63,8 +63,8 @@ class FileUpload < ApplicationRecord
   def generate_csv
     directory_name = "output_files"
     Dir.mkdir(directory_name) unless File.exists?(directory_name)
-    
-    headers = ["ASIN", "UPC", "COST", "Item Name", "Product Description",
+
+    headers = ["ASIN", "UPC", "COST", "Buy Box Price", "Item Name", "Product Description",
               "Brand", "Sales Rank", "Package Quantity", "Reference Offer",
               "Reference Offer Type",	"Amazon Offers",	"FBA Fee",
               "Storage Fee",	"Variable Closing Fee",	"Comm. Pct",
@@ -88,6 +88,7 @@ class FileUpload < ApplicationRecord
         list.each do |item|
           next unless item.vendorasin
           csv << [ item.asin, item.vendorasin.upc, item.cost.to_f,
+                   item.vendorasin.buyboxprice,
                    item.vendortitle, item.vendorasin.name,
                    item.vendorasin.try(:brand).try(:name),
                    item.vendorasin.salesrank, item.vendorasin.packagequantity,
