@@ -61,6 +61,9 @@ class FileUpload < ApplicationRecord
   end
 
   def generate_csv
+    directory_name = "output_files"
+    Dir.mkdir(directory_name) unless File.exists?(directory_name)
+    
     headers = ["ASIN", "UPC", "COST", "Item Name", "Product Description",
               "Brand", "Sales Rank", "Package Quantity", "Reference Offer",
               "Reference Offer Type",	"Amazon Offers",	"FBA Fee",
@@ -75,7 +78,7 @@ class FileUpload < ApplicationRecord
     id_values = entries.processed.map(&:id_value)
     vendor_items = user.vendoritems.joins(:vendorasin).where(vendor_id: vendor.id, vendorasins: {id_type => id_values})
     output_file_name = "#{file_name.gsub('.csv', '')}-#{id}-#{created_at.strftime("%d%m%Y")}.csv"
-    output_file_url = "#{Rails.root}/public/#{output_file_name}"
+    output_file_url = "#{Rails.root}/output_files/#{output_file_name}"
     update(output_file_name: output_file_name,
            output_file_url: output_file_url)
     csv_data = CSV.open(output_file_url, "wb") do |csv|

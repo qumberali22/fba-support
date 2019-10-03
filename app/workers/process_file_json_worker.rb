@@ -43,6 +43,7 @@ class ProcessFileJsonWorker
       file_upload.set_progress_according_to_step("SavingVendorItems")
       file_upload.entries.generate_vendor_items(file_upload)
       file_upload.generate_csv
+      file_upload.update(status: "completed")
       puts "end_time #{Time.now}"
     rescue => e
       file_upload.update(status: "error", progress: 0, error_message: e.message)
