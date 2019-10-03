@@ -100,7 +100,7 @@
           </div>
           <div class="clear20"></div>
           <div class="text-center">
-            <%= f.link_to_add "Add More Package", :packages, "data-target" => "#packages-section", class: "btn btn-info show-submit-btn", align: "center" unless @transport_plan.status == "CONFIRMED" %>
+            <%= f.link_to_add "Add More Package", :packages, "data-target" => "#packages-section", class: "btn btn-info show-submit-btn", align: "center" if @transport_plan.status != "CONFIRMED" && !(@inbound_shipment.cancelled?) %>
           </div>
         <% end %>
       <% elsif @transport_plan.small_package_and_not_partnered? %>
@@ -133,7 +133,7 @@
           <div class="clear20">
 
           </div>
-          <%= f.link_to_add "Add More Trackings", :trackings, "data-target" => "#trackings-section", class: "btn btn-info show-submit-btn" unless @transport_plan.status == "CONFIRMED" %>
+          <%= f.link_to_add "Add More Trackings", :trackings, "data-target" => "#trackings-section", class: "btn btn-info show-submit-btn" if @transport_plan.status != "CONFIRMED" && !(@inbound_shipment.cancelled?) %>
         <% end %>
       <% elsif @transport_plan.truck_and_partnered? %>
         <div class="col-md-3">
@@ -150,7 +150,7 @@
         </div>
         <div class="col-md-3">
           <span><strong>Box Count:</strong> <%= @transport_plan.box_count %>
-            <% unless @transport_plan.status == "CONFIRMED" %>
+            <% if @transport_plan.status != "CONFIRMED" && !(@inbound_shipment.cancelled?) %>
               <a data-toggle="modal" data-target="#edit_box_information_pop_up" style="cursor: pointer;">Change Box count</a>
             <% end %>
            </span>
@@ -159,7 +159,7 @@
         <div class="col-md-3">
           <span><strong>Frieght Ready Date:</strong> <%= @transport_plan.frieght_read_date %></span>
         </div>
-        
+
         <div class="col-md-3">
           <span><strong>Frieght Class:</strong> <%= @transport_plan.frieght_class %></span>
         </div>
@@ -238,31 +238,33 @@
           </div>
           <div class="clear20"></div>
           <div class="text-center">
-            <%= f.link_to_add "Add More Palletes", :palletes, "data-target" => "#palletes-section", class: "btn btn-info show-submit-btn" unless @transport_plan.status == "CONFIRMED" %>
+            <%= f.link_to_add "Add More Palletes", :palletes, "data-target" => "#palletes-section", class: "btn btn-info show-submit-btn" if @transport_plan.status != "CONFIRMED" && !(@inbound_shipment.cancelled?) %>
           </div>
         <% end %>
       <% elsif @transport_plan.truck_and_not_partnered? %>
         <h4 class="text-center"><span><strong>Pro Number:</strong> <%= @transport_plan.pro_number %></span></h4>
       <% end %>
       <div class="clear20"></div>
-      <%= f.submit "Save", class: "btn btn-lg btn-success hidden submit-button" unless @transport_plan.status == "CONFIRMED" %>
+      <%= f.submit "Save", class: "btn btn-lg btn-success hidden submit-button" if @transport_plan.status != "CONFIRMED" && !(@inbound_shipment.cancelled?) %>
 
-
-      <div class="text-center">
-        <% if @transport_plan.delivery_by_amazon %>
-          <% if @transport_plan.status == "WORKING" or @transport_plan.status == "ERROR_ON_ESTIMATING" %>
-            <%= link_to "ESTIMATE", initiate_estimate_transport_plans_path(id: @transport_plan.id), method: :post, class: "btn btn-success btn-lg" %>
-          <% elsif @transport_plan.status == "ESTIMATING" and @transport_plan.amazon_estimate.blank? %>
-              <%= link_to "Reload", estimate_transport_plans_path(id: @transport_plan.id), method: :post, class: "btn btn-warning btn-lg" %>
-          <% elsif @transport_plan.status == "ESTIMATED" %>
-            <%= link_to "Confirm", initiate_confirmation_transport_plans_path(id: @transport_plan.id), method: :post, class: "btn btn-success btn-lg" %>
-          <% elsif @transport_plan.status == "CONFIRMING" %>
-            <%= link_to "Reload", confirm_transport_plans_path(id: @transport_plan.id), method: :post, class: "btn btn-warning btn-lg" %>
-          <% elsif @transport_plan.status == "CONFIRMED" %>
-            <%#= link_to "Reload", new_transport_plan_path(id: shipment.latest_transport_plan.id), class: "btn btn-info btn-lg" %>
+      <% unless @inbound_shipment.cancelled? %>
+        <div class="text-center">
+          <% if @transport_plan.delivery_by_amazon %>
+            <% if @transport_plan.status == "WORKING" or @transport_plan.status == "ERROR_ON_ESTIMATING" %>
+              <%= link_to "ESTIMATE", initiate_estimate_transport_plans_path(id: @transport_plan.id), method: :post, class: "btn btn-success btn-lg" %>
+            <% elsif @transport_plan.status == "ESTIMATING" and @transport_plan.amazon_estimate.blank? %>
+                <%= link_to "Reload", estimate_transport_plans_path(id: @transport_plan.id), method: :post, class: "btn btn-warning btn-lg" %>
+            <% elsif @transport_plan.status == "ESTIMATED" %>
+              <%= link_to "Confirm", initiate_confirmation_transport_plans_path(id: @transport_plan.id), method: :post, class: "btn btn-success btn-lg" %>
+            <% elsif @transport_plan.status == "CONFIRMING" %>
+              <%= link_to "Reload", confirm_transport_plans_path(id: @transport_plan.id), method: :post, class: "btn btn-warning btn-lg" %>
+            <% elsif @transport_plan.status == "CONFIRMED" %>
+              <%#= link_to "Reload", new_transport_plan_path(id: shipment.latest_transport_plan.id), class: "btn btn-info btn-lg" %>
+            <% end %>
           <% end %>
-        <% end %>
-      </div>
+        </div>
+      <% end %>
+
     <% end %>
     <% unless @transport_plan.delivery_by_amazon %>
       <div class="add-extra-charges-section">

@@ -176,4 +176,8 @@ class InboundShipment < ApplicationRecord
   def sold_as_set_charges
     sold_as_set_count.to_i * 0.18
   end
+
+  def cancelled?
+    shipment_status == "CANCELLED"
+  end
 end
