@@ -1161,6 +1161,8 @@ class Grid extends React.Component {
             <Button key='3' onClick={this.renderGridForInventory} style={{ marginRight: 1 }} type={isInventoryRendered ? "primary" : "default"}>Inventory</Button>,
             <Select
                 key='4'
+                showSearch
+                optionFilterProp='children'
                 maxTagCount={1}
                 maxTagTextLength={10}
                 mode="multiple"
