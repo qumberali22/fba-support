@@ -15,6 +15,29 @@ export const wipeCleanAllVendorItems = (vendorId) => (dispatch, getState) => {
   });
 }
 
+export const getProfitData = (vendorId) => (dispatch, getState) => {
+  dispatch({ type: 'GET_PROFIT_DATA_REQUEST' });
+  
+  return axios({
+    method: 'get',
+    url: `/api/v2/vendor_items/${vendorId}/profitable`,
+  }).then(({ data }) => {
+    return dispatch({ type: 'GET_PROFIT_DATA_SUCCESS', payload: data });
+  }).catch((error) => {
+    notification.error({
+      message: 'GET PROFIT DATA',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_PROFIT_DATA_FAILED' });
+  });
+}
+
+export const clearProfitData = () => (dispatch) => {
+  dispatch({ type: 'CLEAR_PROFIT_DATA' });
+}
+
 export const setVendorNameFilter = (vendorId) => (dispatch, getState) => {
   const { filters } = getState().processedCatalogs;
   const filterIndex = findIndex(filters, { field: 'vendor_id' });

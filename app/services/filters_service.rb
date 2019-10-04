@@ -62,6 +62,8 @@ class FiltersService
 
   def self.get_order_string_for_vendor_items sortOptions
     order_string = ''
+    index = 0
+
     sortOptions.each do |key, value|
       order_string += if key == "buyboxprice"
                         "vendorasins.buyboxprice"
@@ -111,10 +113,24 @@ class FiltersService
                         "vendorasins.width"
                       elsif key == "brand"
                         "vendorasins.brands.name"
+                      elsif key.include?("amazonoffer")
+                        "vendorasins.amazonoffer"
+                      elsif key.include?("isbuyboxfba")
+                        "vendorasins.isbuyboxfba"
+                      elsif key.include?("packageweight")
+                        "vendorasins.packageweight"
+                      elsif key.include?("packagelength")
+                        "vendorasins.packagelength"
+                      elsif key.include?("packagewidth")
+                        "vendorasins.packagewidth"
+                      elsif key.include?("packageheight")
+                        "vendorasins.packageheight"
                       else
                         key
                       end
-      order_string = "#{order_string} #{value.upcase} "
+      index = index + 1
+      order_string = " #{order_string} #{value.upcase}"
+      order_string += ", " if index < sortOptions.count
     end
     order_string
   end

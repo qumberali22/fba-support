@@ -102,10 +102,17 @@ class Api::V2::FileUploadsController < ActionController::API
     }
   end
 
-  def generate_csv
+  def download_csv
     @file_upload = FileUpload.find_by(id: params[:id])
-    csv_data = @file_upload.generate_csv
-    send_data csv_data, filename: "data-#{Date.today.to_s}.csv", disposition: :attachment
+    if @file_upload.output_file_name.nil?
+      response = {
+        code: 404,
+        message: "File is being generated, please wait"
+      }
+    render json: response
+    else
+      send_file @file_upload.output_file_url, disposition: :attachment
+    end
   end
 
   private

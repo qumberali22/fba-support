@@ -203,12 +203,13 @@ Rails.application.routes.draw do
           get :errored
           get :processed
           post :retry_file_processing
-          get :generate_csv
+          get :download_csv
         end
       end
       resources :vendor_items do
         member do
           post :wipe_clean
+          get :profitable
         end
       end
     end

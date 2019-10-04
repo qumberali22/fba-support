@@ -19,6 +19,27 @@ class Api::V2::VendorItemsController < ActionController::API
                    message: "Data wiped clean for vendor #{vendor.name} successfully!"}
   end
 
+  def profitable
+    if params[:id].nil?
+      render json: {
+        code: 404,
+        message: "Please select vendor first"
+      }
+      return
+    end
+    @vendoritems = Vendoritem.where(vendor_id: params[:id]).profitable
+    count = @vendoritems.count
+    avg_profit = 0
+    avg_margin = 0;
+    if count > 0
+      avg_profit = @vendoritems.includes(:vendorasin, :seller_sku).sum(&:profit) / count
+      avg_margin = @vendoritems.includes(:vendorasin, :seller_sku).sum(&:margin) / count
+    end
+    avg_profit = number_to_currency(avg_profit)
+    avg_margin = number_to_percentage(avg_margin)
+    render json: {profitable_rows: count, average_profit: avg_profit, average_margin: avg_margin}
+  end
+
   private
 
   def filter_records
@@ -32,6 +53,9 @@ class Api::V2::VendorItemsController < ActionController::API
     filters.each do |filter|
       @vendor_items = @vendor_items.where('lower(vendorasins.asin) LIKE :search_term OR lower(vendorasins.upc) LIKE :search_term OR lower(vendortitle) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "search_term" and filter[:value].present?
       @vendor_items = @vendor_items.where(vendor_id: filter[:value]) if filter[:field] == "vendor_id" and filter[:value].present?
+      @vendor_items = @vendor_items.where("vendorasins.salesrank #{filter[:operator]} #{filter[:value]}") if filter[:field].include?("salesrank") and filter[:value].present? and filter[:operator].present?
+      @vendor_items = @vendor_items.where("(vendorasins.buyboxprice - cost * packcount - vendorasins.totalfbafee) #{filter[:operator]} #{filter[:value]}") if filter[:field].include?("profit") and filter[:value].present? and filter[:operator].present?
+      @vendor_items = @vendor_items.where("(vendorasins.buyboxprice - cost * packcount - vendorasins.totalfbafee) / cost * 100 #{filter[:operator]} #{filter[:value]}") if filter[:field].include?("margin") and filter[:value].present? and filter[:operator].present?
     end
   end
 

@@ -3,6 +3,7 @@ import { combineReducers } from 'redux';
 const initialState = {
   fetchingVendorsList: false,
   fetchingGrid: false,
+  fetchingForProfitData: false,
   vendor_items: [],
   total_records: 0,
   filters: [],
@@ -37,15 +38,38 @@ const processedCatalogs = (state = initialState, action) => {
         fetchingGrid: false
       };
     }
+    case 'CLEAR_PROFIT_DATA': {
+      return {
+        ...state,
+        profit_data: {}
+      };
+    }
+    case 'GET_PROFIT_DATA_SUCCESS': {
+      return {
+        ...state,
+        fetchingForProfitData: false,
+        profit_data: action.payload
+      };
+    }
+    case 'GET_PROFIT_DATA_REQUEST': {
+      return {
+        ...state,
+        fetchingForProfitData: true
+      };
+    }
+    case 'GET_PROFIT_DATA_FAILED': {
+      return {
+        ...state,
+        fetchingForProfitData: false
+      };
+    }
     case 'GET_ALL_PROCESSED_CATALOGS_SUCCESS': {
-      const { profit_data, vendor_items, total_records } = action.payload;
+      const { vendor_items, total_records } = action.payload;
       return {
         ...state,
         fetchingGrid: false,
-        profit_data,
         vendor_items,
-        total_records,
-        profit_data
+        total_records
       };
     }
     case 'GET_ALL_PROCESSED_CATALOGS_REQUEST': {
@@ -60,7 +84,6 @@ const processedCatalogs = (state = initialState, action) => {
         fetchingGrid: false
       };
     }
-
     case 'GET_VENDOR_NAMES_ALL_CATALOGS_REQUEST': {
       return {
         ...state,

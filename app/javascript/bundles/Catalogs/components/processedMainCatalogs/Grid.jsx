@@ -1,12 +1,7 @@
-import PropTypes from 'prop-types';
 import React from 'react';
-import { round, find } from 'lodash';
-import moment from 'moment';
-import { notification, Popconfirm, message, Spin, Divider, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
-import ReactOnRails from 'react-on-rails';
-import axios from 'axios';
+import { round, } from 'lodash';
+import { notification, Popconfirm, Statistic, Spin, Divider, Row, Input, Pagination, PageHeader, Col, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import customDropDownFilter from './ag-grid/customDropdownFilter';
 
 const { Option } = Select;
 
@@ -37,21 +32,11 @@ const sideBar = {
 class Grid extends React.Component {
   componentDidMount() {
     const { fetchVendorNames, getAllCatalogs } = this.props;
-    getAllCatalogs();
-    fetchVendorNames();
+    getAllCatalogs().then(() => {
+    }).then(() => {
+      fetchVendorNames();
+    });
   }
-
-  // componentDidUpdate(nextProps){
-  //   const { vendors } = this.props;
-  //   if (this.gridApi && (vendors.length !== nextProps.vendors.length)){
-  //     const vendorFilterList = vendors.map(({ name }) => (name));
-
-  //     const vendorFilter = this.gridApi.getFilterInstance('vendor');
-  //     vendorFilter.setFilterValues(vendorFilterList, false, false, vendorFilterList);
-  //     vendorFilter.selectEverything();
-  //     this.gridApi.onFilterChanged();
-  //   }
-  // }
 
   state = {
     selectedVendorId: -1,
@@ -100,9 +85,29 @@ class Grid extends React.Component {
   onFilterChange = (params) => {
     const { setPageNumber, setGridFilters, getAllCatalogs, vendors } = this.props;
     let filters = params.api.getFilterModel();
+
     filters = Object.keys(filters).map((key) => {
       let { values } = filters[key];
-      if (values.length !== 0) {
+      if (!values){
+        const { filter, type } = filters[key]
+        let operator;
+        if (type === 'equals'){
+          operator = '=';
+        } else if (type === 'lessThan') {
+          operator = '<';
+        } else if (type === 'lessThanOrEqual') {
+          operator = '<=';
+        } else if (type === 'greaterThan') {
+          operator = '>';
+        } else if (type === 'greaterThanOrEqual') {
+          operator = '>=';
+        }
+        return {
+          field: key,
+          operator,
+          value: filter
+        }
+      } else if (values.length !== 0) {
         if (key === 'vendor') {
           const { vendors } = this.props;
           const vendorIds = values && values.map((name) => {
@@ -133,12 +138,18 @@ class Grid extends React.Component {
   }
 
   selectVendorFilter = (vendorId) => {
-    const { setVendorNameFilter, setPageNumber, getAllCatalogs } = this.props;
-    
+    const { setVendorNameFilter, setPageNumber, getAllCatalogs, getProfitData, clearProfitData } = this.props;
+
     this.setState({selectedVendorId: Number(vendorId)});
     setVendorNameFilter(Number(vendorId));
     setPageNumber(1);
-    getAllCatalogs();
+    getAllCatalogs().then(() => {
+      if (!vendorId){
+        clearProfitData();
+      } else{
+        getProfitData(Number(vendorId));
+      }
+    });
   }
 
   defaultColDef = {
@@ -223,25 +234,13 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { vendor_items, fetchingGrid, profit_data, pagination, total_records, vendors, fetchingVendorsList, filters } = this.props;
-    let profitable_rows;
-    let average_profit;
-    let average_margin;
-    if (profit_data){
-      profitable_rows = profit_data.profitable_rows;
-      average_profit = profit_data.average_profit;
-      average_margin = profit_data.average_margin;
-    }
-
+    const { vendor_items, fetchingGrid, fetchingForProfitData, profit_data, pagination, total_records, vendors, fetchingVendorsList, filters } = this.props;
+    const { average_margin, average_profit, profitable_rows } = profit_data || {};
     let isVendorFilterEnabled = false;
     if (filters && filters.length){
       isVendorFilterEnabled = filters.filter((filter) => filter.field === 'vendor_id').length === 1;
     }
-
-    const vendorFilterList = vendors && vendors.map(({ id, name }) => ({
-      key: name,
-      value: id
-    }));
+    
     const columnDefinitions = [
       {
         headerName: 'ASIN',
@@ -272,17 +271,18 @@ class Grid extends React.Component {
       }, {
         headerName: 'UPC',
         field: 'upc',
-        width: 150
+        width: 150,
+        cellRenderer: ({ value }) => {
+          if (value) {
+            return value;
+          }
+          return 'N/A';
+        }
       }, {
         headerName: 'Vendor',
         field: 'vendor',
         width: 250,
-        sortable: false,
-        // filter: true,
-        // filterParams: {
-        //   newRowsAction: 'keep',
-        //   cellHeight: 20,
-        // }
+        sortable: false
       }, {
         headerName: 'Vendor SKU',
         field: 'vendorsku',
@@ -290,20 +290,42 @@ class Grid extends React.Component {
       }, {
         headerName: 'Product Description',
         field: 'vendorasin.notes',
-        width: 400
+        width: 400,
+        sortable: false
       }
       , {
         headerName: 'Brand',
         field: 'brand.name',
-        width: 250
+        width: 250,
+        sortable: false
       }, {
         headerName: 'Sales Rank',
         field: 'salesrank',
-        width: 130
+        width: 130,
+        filter: 'agNumberColumnFilter',
+        filterParams: {
+          suppressAndOrCondition: true,
+          clearButton: true,
+          newRowsAction: 'keep',
+          filterOptions: [
+            'equals','lessThan','lessThanOrEqual','greaterThan','greaterThanOrEqual'
+          ]
+        },
+        menuTabs: ['filterMenuTab']
       },{
         headerName: 'Margin',
         field: 'margin',
-        width: 130
+        width: 130,
+        menuTabs: ['filterMenuTab'],
+        filter: 'agNumberColumnFilter',
+        filterParams: {
+          suppressAndOrCondition: true,
+          clearButton: true,
+          newRowsAction: 'keep',
+          filterOptions: [
+            'equals','lessThan','lessThanOrEqual','greaterThan','greaterThanOrEqual'
+          ]
+        }
       }, {
         headerName: 'Package Quantity',
         field: 'packagequantity',
@@ -465,6 +487,16 @@ class Grid extends React.Component {
         headerName: 'Profit',
         field: 'profit',
         width: 120,
+        menuTabs: ['filterMenuTab'],
+        filter: 'agNumberColumnFilter',
+        filterParams: {
+          suppressAndOrCondition: true,
+          clearButton: true,
+          newRowsAction: 'keep',
+          filterOptions: [
+            'equals','lessThan','lessThanOrEqual','greaterThan','greaterThanOrEqual'
+          ]
+        },
         cellRendererFramework: (params) => {
           let { value } = params;
           if (value) {
@@ -483,6 +515,16 @@ class Grid extends React.Component {
         headerName: 'Est Sales/Month',
         field: 'salespermonth',
         width: 140,
+        menuTabs: ['filterMenuTab'],
+        filter: 'agNumberColumnFilter',
+        filterParams: {
+          suppressAndOrCondition: true,
+          clearButton: true,
+          newRowsAction: 'keep',
+          filterOptions: [
+            'equals','lessThan','lessThanOrEqual','greaterThan','greaterThanOrEqual'
+          ]
+        },
         cellRenderer: ({ value }) => {
           if (value || value === 0) {
             return value;
@@ -574,6 +616,7 @@ class Grid extends React.Component {
         headerName: 'Product Category',
         field: 'product_category',
         width: 150,
+        sortable: false,
         cellRenderer: ({ value }) => {
           if (value) {
             return value;
@@ -585,6 +628,7 @@ class Grid extends React.Component {
         headerName: 'Ranked Category',
         field: 'ranked_category',
         width: 150,
+        sortable: false,
         cellRenderer: ({ value }) => {
           if (value) {
             return value;
@@ -595,28 +639,14 @@ class Grid extends React.Component {
       {
         headerName: 'Product Type ID',
         field: 'vendorasin.product_type_id',
-        width: 140
+        width: 140,
+        sortable: false
       }, {
         headerName: 'Ranked Category ID',
         field: 'vendorasin.ranked_category_id',
-        width: 160
+        width: 160,
+        sortable: false
       },
-      // {
-      //   field: 'fileName',
-      //   hide: true,
-      //   filter: customDropDownFilter,
-      //   filterParams: {
-      //     newRowsAction: 'keep',
-      //     filterDef: {
-      //       filterOptions: [
-      //         {
-      //           name: 'file_name_filter',
-      //           values: vendorFilterList && vendorFilterList
-      //         }
-      //       ]
-      //     }
-      //   }
-      // },
       {
         headerName: 'Package',
         children: [
@@ -730,8 +760,6 @@ class Grid extends React.Component {
           style={{ height: '54px', marginBottom:'10px' }}
           title='Inventory Listings'
           extra={[
-            // <Button key='1' type='primary' onClick={this.sendDataForPo} >Send to PO</Button>,
-            // <Button key='2' type='primary' onClick={this.exportData} style={{ marginRight:10 }} >Export</Button>,
             <Input key='1' onChange={(e) => this.onKeywordFilterChange(e)} placeholder="Search by Title/ASIN/UPC" style={{ width: 200 }} />,
             <Select
                 key='2'
@@ -760,18 +788,20 @@ class Grid extends React.Component {
             </Popconfirm>
           ]}
         />
-        <div style={{height:'30px'}}>
-          <Row type="flex" justify="start" style={{marginLeft:22}}>
-            <Col key='1' span={4}>
-              <p>Profitable Rows:<b>{profitable_rows}</b></p>
-            </Col>
-            <Col key='2' span={4}>
-            <p>Average Profit:<b>{average_profit}</b></p>
-            </Col>
-            <Col key='3' span={4}>
-            <p>Average Margin:<b>{average_margin}</b></p>
-            </Col>
-          </Row>
+        <div style={{ height:'60px' }}>
+          <Spin tip='Loading...' spinning={fetchingForProfitData}>
+            <Row type="flex" justify='start' style={{marginLeft:22}}>
+                <Col key='1' span={4}>
+                  <Statistic title='Profitable Rows' value={profitable_rows || 'N/A'} />
+                </Col>
+                <Col key='2' span={4}>
+                  <Statistic title='Average Profit:' value={average_profit || 'N/A'} />
+                </Col>
+                <Col key='3' span={4}>
+                  <Statistic title='Average Margin:' value={average_margin || 'N/A'} />
+                </Col>
+              </Row>
+          </Spin>
         </div>
         <Spin tip='Loading...' spinning={fetchingGrid}>
           <div className='ag-theme-balham' style={{ height: '100%', paddingLeft:'25px', paddingRight: '25px', paddingTop: '10px' }}>

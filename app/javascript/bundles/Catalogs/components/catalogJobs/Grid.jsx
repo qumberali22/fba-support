@@ -100,16 +100,6 @@ class Grid extends React.Component {
     getUploadedFiles();
   }
 
-  onKeywordFilterChange = _.debounce(function (event) {
-    // const { setKeywordFilter, setPageNumber, getProducts, getAggregateDataForProducts } = this.props;
-    // const keyword = event.target.value;
-
-    // setKeywordFilter(keyword);
-    // setPageNumber(1);
-    // getProducts();
-    // getAggregateDataForProducts();
-  }, 500)
-
   onSortChange = (params) => {
     const { setSortOptions, getUploadedFiles } = this.props;
     const sort = params.api.getSortModel();
@@ -154,7 +144,7 @@ class Grid extends React.Component {
     setPageNumber(1);
     getUploadedFiles();
   }
-  
+
   refreshGrid = () => {
     const { getUploadedFiles } = this.props;
     getUploadedFiles();
@@ -215,14 +205,14 @@ class Grid extends React.Component {
         });
       }
     });
-    
+
   }
 
   uploadFile = (info) =>{
     let fileList = [...info.fileList];
     fileList = fileList.splice(0,1);
     this.setState({ fileList });
-    
+
     message.config({ top: 60 });
     const { status } = info.file;
     if (status !== 'uploading') {
@@ -336,7 +326,7 @@ class Grid extends React.Component {
               </Select>
             )}
             </Form.Item>
-          </Col>      
+          </Col>
         <Col key='5' span={12}>
           <Form.Item style={{ marginBottom: '-1px' }} label='Cost'>
             {getFieldDecorator(`costField`, {
@@ -408,34 +398,36 @@ class Grid extends React.Component {
         if ( (fieldForUniqueIdentifier === 'ISBN') && productIdentifierValue && !( (/^(97(8|9))?\d{9}(\d|X)$/.test(productIdentifierValue)) ) ){
           isInvalid = true;
           errorMessage = 'needs to be a valid 10 or 13 digit ISBN number';
-          // fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: productIdentifierValue, message:'needs to be a valid 10 or 13 digit ISBN number'});
         }
+        
+        // if ((fieldForUniqueIdentifier === 'UPC') && productIdentifierValue && (!(/^[0-9]{12}$/.test(productIdentifierValue)))){
+        //   isInvalid = true;
+        //   errorMessage = 'needs to be a valid UPC';
+        // }
 
-        if ((fieldForUniqueIdentifier === 'UPC') && productIdentifierValue && (!(/^[0-9]{12}$/.test(productIdentifierValue)))){
+        if ((fieldForUniqueIdentifier === 'UPC') && productIdentifierValue && (((/^\d{0,8}$/.test(productIdentifierValue))) || ((/^\d{13,}$/.test(productIdentifierValue))))){
           isInvalid = true;
-          errorMessage = 'needs to be a valid 12 digit number';
-          // fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: productIdentifierValue, message:'needs to be a valid 12 digit number'});
+          errorMessage = 'needs to be a valid UPC';
         }
 
         if ((fieldForUniqueIdentifier === 'ASIN') && productIdentifierValue && (!(/^[0-9A-Z]{10}$/.test(productIdentifierValue)))){
           isInvalid = true;
           errorMessage = 'needs to contain 10 charachters exact';
-          // fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: productIdentifierValue, message:'needs to contain 10 charachters exact'});
         }
 
         if ((fieldForUniqueIdentifier === 'EAN') && productIdentifierValue && (!(/^[0-9]{13}$/.test(productIdentifierValue)))){
           isInvalid = true;
           errorMessage = 'needs to be a valid 13 digit number';
-          // fileProductIssues.push({columnName:fieldForUniqueIdentifier, value: productIdentifierValue, message:'needs to be a valid 13 digit number'});
         }
         const item = {};
-        Object.keys(product).forEach((key) => {  
+        Object.keys(product).forEach((key) => {
           const newKey = mappedFields[key];
           if (newKey) {
             if (product[fieldForUniqueIdentifier]){
               if (newKey === 'upc' || newKey === 'isbn' || newKey === 'asin' || newKey === 'ean'){
                 item['product_id_type'] = productIdentifier;
                 item['product_id_value'] = product[key];
+
                 if (isInvalid){
                   item['isInvalid'] = isInvalid;
                   item['error_message'] = errorMessage;
@@ -465,25 +457,25 @@ class Grid extends React.Component {
     return {fileProductIssues, validatedProducts};
   }
 
-  
+
 
 
   generateUniqueIds() {
     const length = 8;
     const timestamp = +new Date;
-    
+
     const timestampList = timestamp.toString();
     const parts = timestampList.split( "" ).reverse();
     let id = "";
-    
+
     for( let i = 0; i < length; ++i ) {
       let index = Math.floor( Math.random() * ( (parts.length - 1) - 0 + 1 ) ) + 0;
-      id += parts[index];	 
+      id += parts[index];
     }
-    
+
     return id;
   }
-  
+
 
   addDataToProducts = (products, importedAt, fileName) => {
     const { vendorId, fileList } = this.state;
@@ -491,7 +483,7 @@ class Grid extends React.Component {
     const importedData = {
       data: products,
       importedAt,
-      uniqueId 
+      uniqueId
     };
     const { importProducts, saveFileNameAndVendorId, getUploadedFiles } = this.props;
     const promise = importProducts(importedData);
@@ -545,17 +537,6 @@ class Grid extends React.Component {
               const importedAt = new Date();
               const { name } = fileList[0];
               this.addDataToProducts(validatedProducts, importedAt, name);
-              // if (fileProductIssues && fileProductIssues.length){
-              //   this.setState({ ListForFileIssues:fileProductIssues });
-              // }
-              // else {
-              //   this.setState({
-              //     fileUploading: true
-              //   });
-              //   const importedAt = new Date();
-              //   const { name } = fileList[0];
-              //   this.addDataToProducts(validatedProducts, importedAt, name);
-              // }
             }
         } else if (fileData && fileData.length===0){
           notification.error({
@@ -585,7 +566,7 @@ class Grid extends React.Component {
       data: null,
       fileUploading: false
     });
-    
+
   }
 
   onKeywordFilterChange = (event) => {
@@ -604,7 +585,7 @@ class Grid extends React.Component {
 
   downloadFile = (fileId) => {
     if (fileId){
-      const fileUrl = `/api/v2/file_uploads/${fileId}/generate_csv`;
+      const fileUrl = `/api/v2/file_uploads/${fileId}/download_csv`;
       window.open(fileUrl, '_blank');
     }
     else {
@@ -633,7 +614,7 @@ class Grid extends React.Component {
   render() {
     const { ListForFileIssues, fileUploading, fileList } = this.state;
     const { fetching, fetchingForFileUploading, files, pagination, total_records } = this.props;
-    
+
     const columnDefinitions = [
       {
         headerName: 'FileName',
@@ -667,10 +648,10 @@ class Grid extends React.Component {
         width: 150,
         sortable: false,
         cellRendererFramework: ({data}) => {
-          const { file_url, id } = data;
+          const { id, output_file_name } = data;
           return (
             <div>
-                <Button type="primary" icon="cloud-download" onClick={() => this.downloadFile(id)} size='small'>Download</Button>
+              {output_file_name ? <Button type="primary" icon="cloud-download" onClick={() => this.downloadFile(id)} size='small'>Download</Button> : 'Not available'}
             </div>
           );
         }
@@ -690,7 +671,7 @@ class Grid extends React.Component {
           const { status, id, vendor_id } = data;
           return (
             <div>
-              <Tooltip title='View file description'>
+              <Tooltip title='View Results'>
                 <Button
                   style={{width:50,marginRight:2}}
                   size='small'
@@ -701,7 +682,7 @@ class Grid extends React.Component {
                 </Button>
               </Tooltip>
 
-            {status === 'error' && 
+            {status === 'error' &&
               <Tooltip title='Retry file processing'>
                 <Button
                   style={{width:50, marginRight:2}}
@@ -807,6 +788,3 @@ class Grid extends React.Component {
 }
 const WrappedAdvancedSearchForm = Form.create({ name: 'advanced_search' })(Grid);
 export default WrappedAdvancedSearchForm;
-
-
-
