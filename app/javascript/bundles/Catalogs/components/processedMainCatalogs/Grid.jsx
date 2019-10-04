@@ -1,6 +1,6 @@
 import React from 'react';
 import { round, } from 'lodash';
-import { notification, Popconfirm, Statistic, Spin, Divider, Row, Input, Pagination, PageHeader, Col, Select, Button } from 'antd';
+import { notification, Popconfirm, Tooltip, Statistic, Spin, Divider, Row, Input, Pagination, PageHeader, Col, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 const { Option } = Select;
@@ -242,6 +242,22 @@ class Grid extends React.Component {
     }
     
     const columnDefinitions = [
+      {
+        headerName:'',
+        sortable:false,
+        width:60,
+        field: 'vendorasin.small_image',
+        cellRendererFramework: ({data}) => {
+          const { vendorasin } = data;
+          const { small_image, large_image } = vendorasin;
+
+          return (
+            <div style={{ overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>
+              <img src={small_image} style={{ height: '40px', width: '40px'}} />
+            </div>
+          );
+        }
+      },
       {
         headerName: 'ASIN',
         field: 'asin',
