@@ -35,8 +35,6 @@ class Api::V2::VendorItemsController < ActionController::API
       avg_profit = @vendoritems.includes(:vendorasin, :seller_sku).sum(&:profit) / count
       avg_margin = @vendoritems.includes(:vendorasin, :seller_sku).sum(&:margin) / count
     end
-    avg_profit = number_to_currency(avg_profit)
-    avg_margin = number_to_percentage(avg_margin)
     render json: {profitable_rows: count, average_profit: avg_profit, average_margin: avg_margin}
   end
 
