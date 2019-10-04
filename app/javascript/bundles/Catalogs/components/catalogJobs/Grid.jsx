@@ -40,8 +40,11 @@ class Grid extends React.Component {
 
   componentDidMount() {
     const { getUploadedFiles,fetchVendorNames } = this.props;
-    getUploadedFiles();
-    fetchVendorNames();
+    getUploadedFiles().then(() => {
+      fetchVendorNames();
+    }).then(() => {
+      setInterval(getUploadedFiles,30000);
+    });
   }
 
   componentDidUpdate(nextProps){
