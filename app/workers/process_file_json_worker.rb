@@ -40,9 +40,9 @@ class ProcessFileJsonWorker
       puts "START TIME FOR SERVICES #{Time.now}"
       ParseDataFromAmazonService.new(file_upload).parse_data_set
       puts "END TIME FOR SERVICES #{Time.now}"
-      file_upload.set_progress_according_to_step("SavingVendorItems")
       file_upload.entries.generate_vendor_items(file_upload)
       file_upload.generate_csv
+      file_upload.set_progress_according_to_step("SavingVendorItems")
       file_upload.update(status: "completed")
       puts "end_time #{Time.now}"
     rescue => e

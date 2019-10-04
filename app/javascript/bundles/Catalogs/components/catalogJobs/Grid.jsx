@@ -40,8 +40,18 @@ class Grid extends React.Component {
 
   componentDidMount() {
     const { getUploadedFiles,fetchVendorNames } = this.props;
-    getUploadedFiles();
-    fetchVendorNames();
+    getUploadedFiles().then(() => {
+      fetchVendorNames();
+    }).then(() => {
+      const intervalId = setInterval(getUploadedFiles,30000);
+      this.setState({intervalId});
+    });
+  }
+
+  componentWillUnmount(){
+    const { intervalId } = this.state;
+    clearInterval(intervalId);
+    this.setState({intervalId: -1});
   }
 
   componentDidUpdate(nextProps){
@@ -69,6 +79,7 @@ class Grid extends React.Component {
   state = {
     productIdentifier: '',
     vendorId: -1,
+    intervalId: -1,
     uploadedFileList: [],
     fieldForUniqueIdentifier: '',
     fieldsToMap: [],
@@ -399,11 +410,6 @@ class Grid extends React.Component {
           isInvalid = true;
           errorMessage = 'needs to be a valid 10 or 13 digit ISBN number';
         }
-        
-        // if ((fieldForUniqueIdentifier === 'UPC') && productIdentifierValue && (!(/^[0-9]{12}$/.test(productIdentifierValue)))){
-        //   isInvalid = true;
-        //   errorMessage = 'needs to be a valid UPC';
-        // }
 
         if ((fieldForUniqueIdentifier === 'UPC') && productIdentifierValue && (((/^\d{0,8}$/.test(productIdentifierValue))) || ((/^\d{13,}$/.test(productIdentifierValue))))){
           isInvalid = true;
@@ -426,7 +432,11 @@ class Grid extends React.Component {
             if (product[fieldForUniqueIdentifier]){
               if (newKey === 'upc' || newKey === 'isbn' || newKey === 'asin' || newKey === 'ean'){
                 item['product_id_type'] = productIdentifier;
-                item['product_id_value'] = product[key];
+                if (newKey === 'upc' && (!isInvalid)){
+                  item['product_id_value'] = product[key].padStart(12,'0');
+                } else {
+                  item['product_id_value'] = product[key];
+                }
 
                 if (isInvalid){
                   item['isInvalid'] = isInvalid;
@@ -645,7 +655,7 @@ class Grid extends React.Component {
       }, {
         headerName: 'Output',
         field: 'file_url',
-        width: 150,
+        width: 130,
         sortable: false,
         cellRendererFramework: ({data}) => {
           const { id, output_file_name } = data;
