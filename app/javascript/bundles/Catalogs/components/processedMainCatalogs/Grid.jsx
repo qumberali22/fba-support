@@ -253,7 +253,7 @@ class Grid extends React.Component {
 
           return (
             <div style={{ overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>
-              <img src={small_image} style={{ height: '40px', width: '40px'}} />
+              <img src={(small_image.length === 0 || (!small_image)) ? '/assets/no-image.png' : small_image} style={{ height: '40px', width: '40px'}} />
             </div>
           );
         }
@@ -390,10 +390,6 @@ class Grid extends React.Component {
             }
           }
         ]
-      }, {
-        headerName: 'Amazon Offers',
-        field: 'vendorasin.amazonoffer',
-        width: 130
       }, {
         headerName: 'Fees',
         children: [

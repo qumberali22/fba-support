@@ -329,10 +329,6 @@ class Grid extends React.Component {
           }
         ]
       }, {
-        headerName: 'Amazon Offers',
-        field: 'vendorasin.amazonoffer',
-        width: 130
-      }, {
         headerName: 'Fees',
         children: [
           {
