@@ -161,7 +161,8 @@ class SaveDataSetForEntriesService
                              end
       reference_offer_type = "#{reference_offer["condition"]} - #{reference_offer_type}"
       vendor_asin.update(referenceoffertype: reference_offer_type, referenceoffer: reference_offer["Price"]["LandedPrice"]["Amount"].to_f,
-                         reference_offer_type: reference_offer_type, reference_offer: reference_offer["Price"]["LandedPrice"]["Amount"].to_f)
+                         reference_offer_type: reference_offer_type, reference_offer: reference_offer["Price"]["LandedPrice"]["Amount"].to_f,
+                         isbuyboxfba: is_buybox_fba)
       competitive_price.each do |item|
         if item["condition"].to_s == "New" and item["CompetitivePriceId"] == "1"
           price = item["Price"]["LandedPrice"]["Amount"].to_f rescue 999999
