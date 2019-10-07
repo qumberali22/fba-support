@@ -99,7 +99,7 @@ class FileUpload < ApplicationRecord
                    item.vendorasin.inboundshipping, item.profit,
                    item.try(:seller_sku).try(:last30daysales),
                    item.vendorasin.totaloffers, item.vendorasin.fbaoffers,
-                   item.vendorasin.fbmoffers, item.vendorasin.lowestfbaoffer, item.vendorasin.lowestfbmoffer, "ISBUYBOXFBAHERE",
+                   item.vendorasin.fbmoffers, item.vendorasin.lowestfbaoffer, item.vendorasin.lowestfbmoffer, item.vendorasin.isbuyboxfba,
                    item.vendorasin.try(:product_type).try(:name), item.vendorasin.try(:raked_category).try(:name),
                    item.vendorasin.weight, item.vendorasin.length,
                    item.vendorasin.width, item.vendorasin.height,
