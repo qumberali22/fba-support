@@ -19,6 +19,24 @@ const initialState = {
 
 const processedCatalogs = (state = initialState, action) => {
   switch (action.type) {
+    case 'GET_UPDATE_LISTINGS_DATA_REQUEST': {
+      return {
+        ...state,
+        fetchingGrid: true
+      }
+    }
+    case 'GET_UPDATE_LISTINGS_DATA_SUCCESS': {
+      return {
+        ...state,
+        fetchingGrid: false
+      }
+    }
+    case 'GET_UPDATE_LISTINGS_DATA_FAILED': {
+      return {
+        ...state,
+        fetchingGrid: false
+      }
+    }
     case 'WIPE_CLEAN_REQUEST': {
       return {
         ...state,
