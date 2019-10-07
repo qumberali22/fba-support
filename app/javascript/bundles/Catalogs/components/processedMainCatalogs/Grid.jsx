@@ -1,5 +1,5 @@
 import React from 'react';
-import { round, } from 'lodash';
+import { round,isEmpty } from 'lodash';
 import { notification, Popconfirm, Tooltip, Statistic, Spin, Divider, Row, Input, Pagination, PageHeader, Col, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
@@ -233,6 +233,42 @@ class Grid extends React.Component {
     });
   }
 
+  updateCost = (params) => {
+    if (params.newValue !== params.oldValue) {
+      if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
+        const cost = Number(params.newValue);
+        if (cost >= 0){
+          const { data, colDef } = params;
+          const { field } = colDef;
+          const { id } = data;
+          const { updateListingsData, getAllCatalogs } = this.props;
+          updateListingsData(id, field, cost).then(() => {
+            getAllCatalogs();
+          });
+          
+          //params.data.cost = params.newValue;
+          return true;
+        } else {
+          notification.warning({
+            message: 'Please enter a valid cost!',
+            duration: 3,
+            top: 60
+          });
+          return false;
+        }
+
+      } else {
+          notification.warning({
+            message: 'Please enter a valid cost!',
+            duration: 3,
+            top: 60
+          });
+      }
+    }
+
+    return false;
+  }
+
   render() {
     const { vendor_items, fetchingGrid, fetchingForProfitData, profit_data, pagination, total_records, vendors, fetchingVendorsList, filters } = this.props;
     const { average_margin, average_profit, profitable_rows } = profit_data || {};
@@ -253,7 +289,7 @@ class Grid extends React.Component {
 
           return (
             <div style={{ overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>
-              <img src={(small_image.length === 0 || (!small_image)) ? '/assets/no-image.png' : small_image} style={{ height: '40px', width: '40px'}} />
+              <img src={(small_image && small_image.length === 0 || (!small_image)) ? '/assets/no-image.png' : small_image} style={{ height: '40px', width: '40px'}} />
             </div>
           );
         }
@@ -266,6 +302,8 @@ class Grid extends React.Component {
         headerName: 'Cost',
         field: 'cost',
         width: 120,
+        editable: true,
+        valueSetter: this.updateCost,
         cellRendererFramework: (params) => {
           let { value } = params;
           if (value) {
@@ -303,6 +341,64 @@ class Grid extends React.Component {
         headerName: 'Vendor SKU',
         field: 'vendorsku',
         width: 130
+      },{
+        headerName: 'Profit',
+        field: 'profit',
+        width: 90,
+        menuTabs: ['filterMenuTab'],
+        filter: 'agNumberColumnFilter',
+        filterParams: {
+          suppressAndOrCondition: true,
+          clearButton: true,
+          newRowsAction: 'keep',
+          filterOptions: [
+            'equals','lessThan','lessThanOrEqual','greaterThan','greaterThanOrEqual'
+          ]
+        },
+        cellRendererFramework: (params) => {
+          let { value } = params;
+          if (value) {
+            value = this.formatAmount(value);
+          } else {
+            value = 'N/A';
+          }
+
+          return (
+            <div>
+              {value}
+            </div>
+          );
+        },
+        cellStyle: params => (!params.value || params.value.length === 0) ? {'text-align': 'center'} : (params.value < 0)  ? {'background-color': 'red', color: 'white', 'text-align': 'center'} : {'background-color': '#54FF48', 'text-align': 'center', color: 'black'}
+      },{
+        headerName: 'Margin',
+        field: 'margin',
+        width: 90,
+        menuTabs: ['filterMenuTab'],
+        filter: 'agNumberColumnFilter',
+        filterParams: {
+          suppressAndOrCondition: true,
+          clearButton: true,
+          newRowsAction: 'keep',
+          filterOptions: [
+            'equals','lessThan','lessThanOrEqual','greaterThan','greaterThanOrEqual'
+          ]
+        },
+        cellRendererFramework: (params) => {
+          let { value } = params;
+          if (value) {
+            value = value + '%';
+          } else {
+            value = 'N/A';
+          }
+
+          return (
+            <div>
+              {value}
+            </div>
+          );
+        },
+        cellStyle: {'text-align': 'center'}
       }, {
         headerName: 'Product Description',
         field: 'vendorasin.notes',
@@ -316,7 +412,7 @@ class Grid extends React.Component {
         sortable: false
       }, {
         headerName: 'Sales Rank',
-        field: 'salesrank',
+        field: 'vendorasin.salesrank',
         width: 130,
         filter: 'agNumberColumnFilter',
         filterParams: {
@@ -328,27 +424,13 @@ class Grid extends React.Component {
           ]
         },
         menuTabs: ['filterMenuTab']
-      },{
-        headerName: 'Margin',
-        field: 'margin',
-        width: 130,
-        menuTabs: ['filterMenuTab'],
-        filter: 'agNumberColumnFilter',
-        filterParams: {
-          suppressAndOrCondition: true,
-          clearButton: true,
-          newRowsAction: 'keep',
-          filterOptions: [
-            'equals','lessThan','lessThanOrEqual','greaterThan','greaterThanOrEqual'
-          ]
-        }
       }, {
         headerName: 'Package Quantity',
-        field: 'packagequantity',
+        field: 'vendorasin.packagequantity',
         width: 150
       }, {
         headerName: 'BuyBox Price',
-        field: 'buyboxprice',
+        field: 'vendorasin.buyboxprice',
         width: 120,
         cellRendererFramework: (params) => {
           let { value } = params;
@@ -395,7 +477,7 @@ class Grid extends React.Component {
         children: [
           {
             headerName: 'FBA',
-            field: 'fbafee',
+            field: 'vendorasin.fbafee',
             width: 100,
             cellRendererFramework: (params) => {
               let { value } = params;
@@ -413,7 +495,7 @@ class Grid extends React.Component {
             }
           }, {
             headerName: 'Storage',
-            field: 'storagefee',
+            field: 'vendorasin.storagefee',
             width: 100,
             cellRendererFramework: (params) => {
               let { value } = params;
@@ -431,7 +513,7 @@ class Grid extends React.Component {
             }
           }, {
             headerName: 'Variable Closing',
-            field: 'variableclosingfee',
+            field: 'vendorasin.variableclosingfee',
             width: 140,
             cellRendererFramework: (params) => {
               let { value } = params;
@@ -449,7 +531,7 @@ class Grid extends React.Component {
             }
           }, {
             headerName: 'Comm. Pct',
-            field: 'commissionpct',
+            field: 'vendorasin.commissionpct',
             width: 120,
             cellRenderer: ({ value }) => {
               if (value || value === 0) {
@@ -459,7 +541,7 @@ class Grid extends React.Component {
             }
           }, {
             headerName: 'Comm Fee',
-            field: 'commissiionfee',
+            field: 'vendorasin.commissiionfee',
             width: 120,
             cellRendererFramework: (params) => {
               let { value } = params;
@@ -496,36 +578,8 @@ class Grid extends React.Component {
           }
         ]
       }, {
-        headerName: 'Profit',
-        field: 'profit',
-        width: 120,
-        menuTabs: ['filterMenuTab'],
-        filter: 'agNumberColumnFilter',
-        filterParams: {
-          suppressAndOrCondition: true,
-          clearButton: true,
-          newRowsAction: 'keep',
-          filterOptions: [
-            'equals','lessThan','lessThanOrEqual','greaterThan','greaterThanOrEqual'
-          ]
-        },
-        cellRendererFramework: (params) => {
-          let { value } = params;
-          if (value) {
-            value = this.formatAmount(value);
-          } else {
-            value = 'N/A';
-          }
-
-          return (
-            <div>
-              {value}
-            </div>
-          );
-        }
-      }, {
         headerName: 'Est Sales/Month',
-        field: 'salespermonth',
+        field: 'vendorasin.salespermonth',
         width: 140,
         menuTabs: ['filterMenuTab'],
         filter: 'agNumberColumnFilter',
@@ -537,6 +591,16 @@ class Grid extends React.Component {
             'equals','lessThan','lessThanOrEqual','greaterThan','greaterThanOrEqual'
           ]
         },
+        cellRenderer: ({ value }) => {
+          if (value || value === 0) {
+            return value;
+          }
+          return 'N/A';
+        }
+      },{
+        headerName: 'Review',
+        field: 'vendorasin.review',
+        width: 90,
         cellRenderer: ({ value }) => {
           if (value || value === 0) {
             return value;
@@ -589,7 +653,7 @@ class Grid extends React.Component {
         children: [
           {
             headerName: '# Total',
-            field: 'totaloffers',
+            field: 'vendorasin.totaloffers',
             width: 80,
             cellRenderer: ({ value }) => {
               if (value || value === 0) {
@@ -599,7 +663,7 @@ class Grid extends React.Component {
             }
           }, {
             headerName: '# FBA',
-            field: 'fbaoffers',
+            field: 'vendorasin.fbaoffers',
             width: 80,
             cellRenderer: ({ value }) => {
               if (value || value === 0) {
@@ -609,7 +673,7 @@ class Grid extends React.Component {
             }
           }, {
             headerName: 'FBM',
-            field: 'fbmoffers',
+            field: 'vendorasin.fbmoffers',
             width: 80,
             cellRenderer: ({ value }) => {
               if (value || value === 0) {
@@ -807,10 +871,10 @@ class Grid extends React.Component {
                   <Statistic title='Profitable Rows' value={profitable_rows || 'N/A'} />
                 </Col>
                 <Col key='2' span={4}>
-                  <Statistic title='Average Profit:' value={average_profit || 'N/A'} />
+                  <Statistic title='Average Profit:' precision={2} value={average_profit || 'N/A'} />
                 </Col>
                 <Col key='3' span={4}>
-                  <Statistic title='Average Margin:' value={average_margin || 'N/A'} />
+                  <Statistic title='Average Margin:' precision={2} value={average_margin || 'N/A'} />
                 </Col>
               </Row>
           </Spin>
