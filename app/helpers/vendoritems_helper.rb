@@ -6,6 +6,7 @@ module VendoritemsHelper
     return nil if id_value.blank? || vendor.nil?
     if type == 'asin' || type == 'upc'
       asin = Vendorasin.where(type => id_value).first
+      seller_sku = SellerSku.find_by(sku: seller_sku)
       if asin.nil?
         asin = Vendorasin.find_or_create_by(type => id_value)
         asin.update(fetched: 0)
@@ -22,6 +23,7 @@ module VendoritemsHelper
         vendoritem.vendortitle = vendor_title unless vendor_title.nil?
         vendoritem.min_price = min_price unless min_price.nil?
         vendoritem.max_price = max_price unless max_price.nil?
+        vendoritem.seller_sku_id = seller_sku.try(:id) unless seller_sku.nil?
         vendoritem.save
         vendoritem.id
       rescue => e

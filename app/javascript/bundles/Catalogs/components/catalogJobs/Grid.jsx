@@ -40,8 +40,18 @@ class Grid extends React.Component {
 
   componentDidMount() {
     const { getUploadedFiles,fetchVendorNames } = this.props;
-    getUploadedFiles();
-    fetchVendorNames();
+    getUploadedFiles().then(() => {
+      fetchVendorNames();
+    }).then(() => {
+      const intervalId = setInterval(getUploadedFiles,30000);
+      this.setState({intervalId});
+    });
+  }
+
+  componentWillUnmount(){
+    const { intervalId } = this.state;
+    clearInterval(intervalId);
+    this.setState({intervalId: -1});
   }
 
   componentDidUpdate(nextProps){
@@ -69,6 +79,7 @@ class Grid extends React.Component {
   state = {
     productIdentifier: '',
     vendorId: -1,
+    intervalId: -1,
     uploadedFileList: [],
     fieldForUniqueIdentifier: '',
     fieldsToMap: [],
@@ -644,7 +655,7 @@ class Grid extends React.Component {
       }, {
         headerName: 'Output',
         field: 'file_url',
-        width: 150,
+        width: 130,
         sortable: false,
         cellRendererFramework: ({data}) => {
           const { id, output_file_name } = data;

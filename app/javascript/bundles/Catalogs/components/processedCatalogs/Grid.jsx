@@ -114,7 +114,7 @@ class Grid extends React.Component {
   }
 
   onFilterChange = (params) => {
-    const { setPageNumber, setGridFilters, getAggregateDataForProducts, vendors } = this.props;
+    const { setPageNumber, setGridFilters, getItemsForVendor } = this.props;
     let filters = params.api.getFilterModel();
     filters = Object.keys(filters).map((key) => {
       let { values } = filters[key];
@@ -157,8 +157,9 @@ class Grid extends React.Component {
     });
     setGridFilters(filters);
     setPageNumber(1);
-    // getAggregateDataForProducts();
-    // getProducts();
+
+    const { fileId } = this.state;
+    getItemsForVendor(fileId);
   }
   refreshGrid = () => {
     const { getItemsForVendor } = this.props;
@@ -327,10 +328,6 @@ class Grid extends React.Component {
             }
           }
         ]
-      }, {
-        headerName: 'Amazon Offers',
-        field: 'vendorasin.amazonoffer',
-        width: 130
       }, {
         headerName: 'Fees',
         children: [
