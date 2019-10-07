@@ -185,6 +185,7 @@ function showfilter(column) {
 
 
 
+
 function outputdownload (cellvalue, options, rowObject) {
   if(cellvalue == null)
      return "In Progress";

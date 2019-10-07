@@ -78,9 +78,12 @@
 #
 #  index_vendorasins_on_asin                (asin) UNIQUE
 #  index_vendorasins_on_brand_id            (brand_id)
+#  index_vendorasins_on_ean                 (ean)
+#  index_vendorasins_on_mpn                 (mpn)
 #  index_vendorasins_on_product_groups_id   (product_groups_id)
 #  index_vendorasins_on_product_type_id     (product_type_id)
 #  index_vendorasins_on_ranked_category_id  (ranked_category_id)
+#  index_vendorasins_on_upc                 (upc)
 #
 
 # Read about fixtures at http://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html

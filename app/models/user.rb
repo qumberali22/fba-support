@@ -41,6 +41,10 @@
 #  skynet_key                       :string(255)      default("")
 #  skynet_api_enabled               :boolean          default(FALSE)
 #  skynet_api_user_id               :string(255)
+#  financial_data_access            :boolean          default(TRUE)
+#  competitive_pricing_access       :boolean          default(TRUE)
+#  matching_product_access          :boolean          default(TRUE)
+#  lowest_offer_listing_access      :boolean          default(TRUE)
 #
 # Indexes
 #
@@ -77,6 +81,8 @@ class User < ApplicationRecord
   # validates_presence_of :company
   before_save :strip_whitespace, on: [:create, :update]
   attr_accessor :current_password
+
+  has_many :file_uploads
 
   def strip_whitespace
     self.first_name = self.first_name.strip unless self.first_name.nil?
@@ -229,6 +235,28 @@ class User < ApplicationRecord
 
   def total_inbound_shipment_palletes
     inbound_shipments.map(&:total_pallete_count).reject(&:nil?).sum
+  end
+
+  def self.set_user_for_client(exclude_ids = [])
+    user = User.where(mws_key_valid: true).where.not(id: exclude_ids).order("RAND()").first
+    user = User.where(mws_key_valid: true).order("RAND()").first if user.nil?
+    user
+  end
+
+  def self.set_client_and_user
+    puts "I came here to update client and user"
+    @user = User.set_user_for_client
+    @client = @user.set_client
+    {client: @client, user: @user}
+  end
+
+  def set_client
+    @client = MWS.products(
+      merchant_id: self.try(:seller_id).try(:presence),
+      aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'],
+      marketplace: ENV['MARKETPLACE_ID'],
+      aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
+      auth_token: self.try(:mws_access_token).try(:presence))
   end
 
 end

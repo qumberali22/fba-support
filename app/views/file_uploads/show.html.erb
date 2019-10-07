@@ -1,0 +1,59 @@
+<% content_for :page_scripts do %>
+  <script>
+    var po_list;
+    var po_all;
+    $(document).ready(function(){
+        $('.display').dataTable();
+    });
+    </script>
+<% end %>
+<div class="row">
+  <div class="col-md-3">
+    <h1 class="text-left">FILE CONTENT</h1>
+  </div>
+
+</div>
+<div id="content">
+  <div class="content-inner">
+
+
+    <div class="panel panel-default">
+      <div class="panel-heading col-lg-12">
+        <div class="panel-title col-lg-5">
+          Entries
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="row pv-lg">
+          <div class="col-lg-12">
+            <div class="table-responsive">
+                <table id="file_upload_entries" class="display" style="width: 100%">
+                  <thead>
+                     <tr>
+                      <th>DATA TYPE</th>
+                      <th>DATA VALUE</th>
+                      <th>VENDOR</th>
+                      <th>STATUS</th>
+                     </tr>
+                  </thead>
+                  <tbody>
+                    <% @file_upload.entries.each do |entry| %>
+                      <tr>
+                        <td><%= entry.id_type %></td>
+                        <td ><%= entry.id_value %></td>
+                        <td ><%= @file_upload.vendor.name %></td>
+                        <td> <span class='<%= entry.status %>'><%= entry.status %></span> </td>
+                      </tr>
+                    <% end %>
+                  </tbody>
+                  <tfoot>
+
+                  </tfoot>
+               </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div><!-- end content inner -->
+</div><!-- end content -->

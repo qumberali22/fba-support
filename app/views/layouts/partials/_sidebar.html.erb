@@ -35,24 +35,13 @@
                </li>
             <% end %>
 
-         <li class="<%= 'active' if controller?('vendoritems') || controller?('skynets')%>">
-            <!--<%= link_to new_skynet_path  do %>
-              <em class="fa fa-tags"></em>
-              <span>Catalogs</span>
-            <% end %> -->
-            <a href="#vendoritems" title="Layouts" data-toggle="collapse">
-               <em class="fa fa-tags"></em>
-               <span>Catalogs</span>
-            </a>
-            <ul id="vendoritems" class="nav sidebar-subnav collapse">
-                <li class="<%= 'active' if controller?('skynets') && action?('new') %>">
-                  <%= link_to 'Inventory', new_skynet_path %>
-                </li>
-                <li class="<%= 'active' if controller?('seller_skus') && action?('index') %>">
-                  <%= link_to 'Reorder', seller_skus_path %>
-                </li>
-            </ul>
+         <li class="<%= 'active' if controller?('react/catalog_jobs') && action?('index') %>">
+            <%= link_to react_catalog_jobs_path do  %>
+               <em class="fa fa-database"></em>
+               <span>Catalog</span>
+            <% end %>
          </li>
+
 
         <li class="<%= 'active' if controller?('products') && action?('index') %>">
           <%= link_to react_products_path do  %>

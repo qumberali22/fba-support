@@ -1,0 +1,57 @@
+<style>
+    #catalogJobsApp-parent-component{
+        height: 100%;
+    }
+    
+    /* .ant-col.ant-form-item-label{
+        margin-bottom: 10px;
+    } */
+
+    .ant-progress-inner{
+        background-color: #e2dee0;
+    }
+    #mainDivForInventoryJobs .ant-spin-container{
+        height: 100%;
+    }
+
+    #mainDivForInventoryJobs .ant-spin-nested-loading{
+        height: calc(100% - 54px - 29px - 45%);
+    }
+
+    #mainDivForInventoryListings .ant-spin-nested-loading {
+        height: calc(100% - 54px - 25px - 60px);
+    }
+
+    #mainDivForInventoryListings .ant-spin-container {
+        height: 100%;
+    }
+
+    #mainDivForVendorProcessedInventory .ant-spin-nested-loading {
+        height: calc(100% - 54px - 120px);
+    }
+
+    #mainDivForVendorProcessedInventory .ant-spin-container {
+        height: 100%;
+    }
+
+    #mainDivForFailedInventory .ant-spin-nested-loading {
+        height: calc(100% - 54px - 120px);
+    }
+
+    #mainDivForFailedInventory .ant-spin-container {
+        height: 100%;
+    }
+
+    #mainDivForInProgressInventory .ant-spin-nested-loading {
+        height: calc(100% - 54px - 120px);
+    }
+
+    #mainDivForInProgressInventory .ant-spin-container {
+        height: 100%;
+    }
+
+    .ant-form-inline .ant-form-item {
+        display: block
+    }
+</style>
+<%= react_component("CatalogsApp", prerender: false, id: "catalogJobsApp-parent-component") %>

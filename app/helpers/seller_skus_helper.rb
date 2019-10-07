@@ -333,9 +333,10 @@ module SellerSkusHelper
       bbp = vendoritem.vendorasin.lowestfbaoffer.to_f if bbp == 0
       bbp = vendoritem.vendorasin.lowestfbmoffer.to_f if bbp == 0
       bbp = 9999 if bbp == 0
-      
+
       weight = vendoritem.vendorasin.packageweight.nil? ? 0 : vendoritem.vendorasin.packageweight
-      feed = "#{feed}#{sku_title}\t#{vendoritem.asin}\t#{id_type}\t#{bbp}\t#{bbp-0.1}\t#{bbp+1000}\t11\ta\tAMAZON_NA\tFALSE\tunknown\t#{weight}\tKG\t\n"
+      asin = vendoritem.asin.presence || vendoritem.vendorasin.asin
+      feed = "#{feed}#{sku_title}\t#{asin}\t#{id_type}\t#{bbp}\t#{bbp-0.1}\t#{bbp+1000}\t11\ta\tAMAZON_NA\tFALSE\tunknown\t#{weight}\tKG\t\n"
     end
 
     if creating_list.count == 0
