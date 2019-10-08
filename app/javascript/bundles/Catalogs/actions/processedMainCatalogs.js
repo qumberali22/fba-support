@@ -15,6 +15,30 @@ export const wipeCleanAllVendorItems = (vendorId) => (dispatch, getState) => {
   });
 }
 
+export const updateListingsData = (vendorItemId, field, value) => (dispatch, getState) => {
+  dispatch({ type: 'GET_UPDATE_LISTINGS_DATA_REQUEST' });
+  
+  return axios({
+    method: 'post',
+    url: `/api/v2/vendor_items/updateListingsData`,
+    params: {
+      vendorItemId,
+      field,
+      value
+    }
+  }).then(({ data }) => {
+    return dispatch({ type: 'GET_UPDATE_LISTINGS_DATA_SUCCESS', payload: data });
+  }).catch((error) => {
+    notification.error({
+      message: 'UPDATE LISTINGS DATA',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_UPDATE_LISTINGS_DATA_FAILED' });
+  });
+}
+
 export const getProfitData = (vendorId) => (dispatch, getState) => {
   dispatch({ type: 'GET_PROFIT_DATA_REQUEST' });
   
