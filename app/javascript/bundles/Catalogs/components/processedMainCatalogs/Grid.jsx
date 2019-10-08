@@ -39,6 +39,7 @@ class Grid extends React.Component {
   }
 
   state = {
+    nodeToBeUpdated: {}, 
     selectedVendorId: -1,
     isProcessed: true,
     isProcessing: false,
@@ -238,10 +239,12 @@ class Grid extends React.Component {
       if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
         const cost = Number(params.newValue);
         if (cost >= 0){
-          const { data, colDef } = params;
+          const { data, colDef, node } = params;
           const { field } = colDef;
           const { id } = data;
           const { updateListingsData, getAllCatalogs } = this.props;
+          // this.setState({nodeToBeUpdated: node});
+
           updateListingsData(id, field, cost).then(() => {
             getAllCatalogs();
           });
@@ -387,7 +390,7 @@ class Grid extends React.Component {
         cellRendererFramework: (params) => {
           let { value } = params;
           if (value) {
-            value = value + '%';
+            value = round(value, 2).toFixed(2) + '%';
           } else {
             value = 'N/A';
           }
