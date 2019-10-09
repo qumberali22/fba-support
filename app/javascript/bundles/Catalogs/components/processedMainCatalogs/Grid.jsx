@@ -305,7 +305,7 @@ class Grid extends React.Component {
         headerName: 'Cost',
         field: 'cost',
         width: 120,
-        editable: true,
+        editable: false,
         valueSetter: this.updateCost,
         cellRendererFramework: (params) => {
           let { value } = params;
@@ -324,7 +324,13 @@ class Grid extends React.Component {
       }, {
         headerName: 'Item Name',
         field: 'vendortitle',
-        width: 300
+        width: 300,
+        cellRenderer: ({ value }) => {
+          if (value) {
+            return value;
+          }
+          return 'N/A';
+        }
       }, {
         headerName: 'UPC',
         field: 'upc',
@@ -343,7 +349,13 @@ class Grid extends React.Component {
       }, {
         headerName: 'Vendor SKU',
         field: 'vendorsku',
-        width: 130
+        width: 130,
+        cellRenderer: ({ value }) => {
+          if (value) {
+            return value;
+          }
+          return 'N/A';
+        }
       },{
         headerName: 'Profit',
         field: 'profit',
@@ -406,7 +418,13 @@ class Grid extends React.Component {
         headerName: 'Product Description',
         field: 'vendorasin.notes',
         width: 400,
-        sortable: false
+        sortable: false,
+        cellRenderer: ({ value }) => {
+          if (value) {
+            return value;
+          }
+          return 'N/A';
+        }
       }
       , {
         headerName: 'Brand',
