@@ -39,6 +39,7 @@ class Grid extends React.Component {
   }
 
   state = {
+    nodeToBeUpdated: {}, 
     selectedVendorId: -1,
     isProcessed: true,
     isProcessing: false,
@@ -238,10 +239,12 @@ class Grid extends React.Component {
       if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
         const cost = Number(params.newValue);
         if (cost >= 0){
-          const { data, colDef } = params;
+          const { data, colDef, node } = params;
           const { field } = colDef;
           const { id } = data;
           const { updateListingsData, getAllCatalogs } = this.props;
+          // this.setState({nodeToBeUpdated: node});
+
           updateListingsData(id, field, cost).then(() => {
             getAllCatalogs();
           });
@@ -302,7 +305,7 @@ class Grid extends React.Component {
         headerName: 'Cost',
         field: 'cost',
         width: 120,
-        editable: true,
+        editable: false,
         valueSetter: this.updateCost,
         cellRendererFramework: (params) => {
           let { value } = params;
@@ -321,7 +324,13 @@ class Grid extends React.Component {
       }, {
         headerName: 'Item Name',
         field: 'vendortitle',
-        width: 300
+        width: 300,
+        cellRenderer: ({ value }) => {
+          if (value) {
+            return value;
+          }
+          return 'N/A';
+        }
       }, {
         headerName: 'UPC',
         field: 'upc',
@@ -340,7 +349,13 @@ class Grid extends React.Component {
       }, {
         headerName: 'Vendor SKU',
         field: 'vendorsku',
-        width: 130
+        width: 130,
+        cellRenderer: ({ value }) => {
+          if (value) {
+            return value;
+          }
+          return 'N/A';
+        }
       },{
         headerName: 'Profit',
         field: 'profit',
@@ -387,7 +402,7 @@ class Grid extends React.Component {
         cellRendererFramework: (params) => {
           let { value } = params;
           if (value) {
-            value = value + '%';
+            value = round(value, 2).toFixed(2) + '%';
           } else {
             value = 'N/A';
           }
@@ -403,7 +418,13 @@ class Grid extends React.Component {
         headerName: 'Product Description',
         field: 'vendorasin.notes',
         width: 400,
-        sortable: false
+        sortable: false,
+        cellRenderer: ({ value }) => {
+          if (value) {
+            return value;
+          }
+          return 'N/A';
+        }
       }
       , {
         headerName: 'Brand',
