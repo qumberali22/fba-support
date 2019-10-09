@@ -38,6 +38,25 @@ class Api::V2::VendorItemsController < ActionController::API
     render json: {profitable_rows: count, average_profit: avg_profit, average_margin: avg_margin}
   end
 
+  def update_columns
+    params = {columnName: "vendorasin.asin", columnValue: "ASSAASS", id: 17}
+    params = {columnName: "cost", columnValue: 12.22, vendoritem_id: 3, id: 3}
+    vendor_item = Vendoritem.find_by(id: params[:vendoritem_id])
+    column_name = params[:columnName]
+    model =  if column_name.split(".").count == 1
+               "Vendoritem".constantize
+             else
+               column_name.split(".").first.capitalize.singularize.constantize
+             end
+    column_to_be_updated = column_name.split(".").last.downcase
+    obj = model.find_by(id: params[:id])
+    obj.update(column_to_be_updated => params[:columnValue])
+    render json: {
+      success: true,
+      vendor_item: vendor_item
+    }
+  end
+
   private
 
   def filter_records

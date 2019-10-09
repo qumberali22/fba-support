@@ -19,6 +19,7 @@ class FetchFeeEstimateService
           id_type: "ASIN",
           id_value: vendor_asin.asin,
           identifier: "request#{index}",
+          is_amazon_fulfilled: true,
           price_to_estimate_fees: {
             listing_price: {
               currency_code: 'USD',
