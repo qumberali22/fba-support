@@ -191,31 +191,29 @@ class Api::VendoritemController < ActionController::Base
           end
           result = client.get_my_fees_estimate(fee_params).parse
           if result['FeesEstimateResultList']['FeesEstimateResult']
-            fees_estimates = result['FeesEstimateResultList']['FeesEstimateResult']
-
-            if fees_estimates.kind_of?(Array)
-              fees_estimates.each do |fee_estimate|
-                if fee_estimate['Status'] == 'Success'
-                  total_fee = fee_estimate['FeesEstimate']['TotalFeesEstimate']['Amount']
-                  if fee_estimate['FeesEstimateIdentifier']['IdValue']
-                    asin = Vendorasin.where(:asin => fee_estimate['FeesEstimateIdentifier']['IdValue'].to_s).first_or_create
-                    asin.fbafee= total_fee.to_f
-                    asin.save
-                  end
-                end
-              end
-            else
-              fee_estimate = fees_estimates
+            fees_estimates = [result['FeesEstimateResultList']['FeesEstimateResult']].flatten
+            fees_estimates.each do |fee_estimate|
               if fee_estimate['Status'] == 'Success'
                 total_fee = fee_estimate['FeesEstimate']['TotalFeesEstimate']['Amount']
                 if fee_estimate['FeesEstimateIdentifier']['IdValue']
-                  asin = Vendorasin.where(:asin => fee_estimate['FeesEstimateIdentifier']['IdValue'].to_s).first_or_create
-                  asin.fbafee= total_fee.to_f
-                  asin.save
+                  vendor_asin = Vendorasin.find_by(asin: fee_estimate['FeesEstimateIdentifier']['IdValue'].to_s)
+                  fee_details = [fee_estimate["FeesEstimate"]["FeeDetailList"]["FeeDetail"]].flatten
+                  fee_details.each do |fee_detail|
+                    if fee_detail["FeeType"] == "ReferralFee"
+                      commissionpct ||= (fee_detail["FeeAmount"]["Amount"].to_f / vendor_asin.buyboxprice.to_f) * 100
+                      commissiionfee ||= fee_detail["FeeAmount"]["Amount"]
+                      vendor_asin.update(commissionpct: commissionpct, commissiionfee: commissiionfee)
+                    elsif fee_detail["FeeType"] == "VariableClosingFee"
+                      variableclosingfee ||= fee_detail["FeeAmount"]["Amount"]
+                      vendor_asin.update(variableclosingfee: variableclosingfee)
+                    elsif fee_detail["FeeType"] == "FBAFees"
+                      fba_fee ||= fee_detail["FeeAmount"]["Amount"]
+                      vendor_asin.update(fbafee: fba_fee)
+                    end
+                  end
                 end
               end
             end
-
           end
 
           start += 20
