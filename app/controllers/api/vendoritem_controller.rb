@@ -171,6 +171,7 @@ class Api::VendoritemController < ActionController::Base
               id_type: 'ASIN',
               id_value: asin.asin,
               identifier: "request#{i}",
+              is_amazon_fulfilled: true,
               price_to_estimate_fees: {
                 listing_price: {
                   currency_code: 'USD',

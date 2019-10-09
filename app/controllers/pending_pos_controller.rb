@@ -306,7 +306,7 @@ class PendingPosController < ApplicationController
           include: [
             {
               vendoritem: {
-                include: [:vendor, :vendorasin, seller_sku: {include: {user: {methods: :full_name}}}]
+                include: [:seller_sku, :vendorasin, vendor: {include: {user: {methods: :full_name}}}]
               }
             },
             :pending_po_index,
