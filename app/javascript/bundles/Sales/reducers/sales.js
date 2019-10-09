@@ -1,9 +1,8 @@
 import { combineReducers } from 'redux';
 
 const initialState = {
-  fetching: false,
-  vendors: [],
-  fetchingGraphData: false,
+  fetchingForGrid: false,
+  fetchingForGraphData: false,
   products: [],
   total: 0,
   filters: [],
@@ -12,7 +11,6 @@ const initialState = {
     pageNumber: 1,
     pageSize: 25
   },
-  vendor_items: [],
   aggregate_data: {},
   graph_data: {}
 };
@@ -22,7 +20,7 @@ const sales = (state = initialState, action) => {
     case 'GET_GRAPH_DATA_REQUEST': {
       return {
         ...state,
-        fetching: true
+        fetchingForGraphData: true
       };
     }
     case 'GET_GRAPH_DATA_SUCCESS': {
@@ -31,7 +29,7 @@ const sales = (state = initialState, action) => {
       
       return {
         ...state,
-        fetching: false,
+        fetchingForGraphData: false,
         graph_data,
         aggregate_data
       };
@@ -39,32 +37,32 @@ const sales = (state = initialState, action) => {
     case 'GET_GRAPH_DATA_FAILED': {
       return {
         ...state,
-        fetching: false
+        fetchingForGraphData: false
       };
     }
     case 'GET_SALES_REQUEST': {
       return {
         ...state,
-        fetching: true
+        fetchingForGrid: true
       };
     }
     case 'GET_SALES_SUCCESS': {
       return {
         ...state,
-        fetching: false,
+        fetchingForGrid: false,
         ...action.payload
       };
     }
     case 'GET_SALES_FAILED': {
       return {
         ...state,
-        fetching: false
+        fetchingForGrid: false
       };
     }
     case 'UPDATE_PRODUCT_INFO_FAILED': {
       return {
         ...state,
-        fetching: false
+        fetchingForGrid: false
       };
     }
     case 'SET_PAGINATION_SALES': {

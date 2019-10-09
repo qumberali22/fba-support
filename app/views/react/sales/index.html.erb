@@ -3,9 +3,16 @@
         height: 100%;
     }
 
-    .ant-list-item{
-        padding-top: 5px;
-        padding-bottom: 5px;
+    .ant-list-bordered.ant-list-sm .ant-list-item{
+        padding-top: 0px;
+        padding-bottom: 0px;
+    }
+
+    #mainDivForSalesModule .ant-spin-container{
+        height: 100%;
+    }
+    #mainDivForSalesModule .ant-spin-nested-loading{
+        height: calc(100% - 54px - 20px - 400px);
     }
 </style>
 <%= react_component("SalesApp", prerender: false, id: "salesApp-parent-component") %>

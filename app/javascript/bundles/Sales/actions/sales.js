@@ -2,6 +2,7 @@ import axios from 'axios';
 import ReactOnRails from 'react-on-rails';
 import { findIndex, find } from 'lodash';
 import { notification } from 'antd';
+
 export const getProducts = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().sales.pagination;
   const { filters, sortOptions } = getState().sales;
@@ -31,11 +32,13 @@ export const getProducts = () => (dispatch, getState) => {
   });
 };
 
-export const getGraphAndAggregateData = () => (dispatch, getState) => {
+export const getGraphAndAggregateData = (startDate, endDate) => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().sales.pagination;
   const { filters, sortOptions } = getState().sales;
   dispatch({ type: 'GET_GRAPH_DATA_REQUEST' });
 
+  console.log({startDate});
+  console.log({endDate});
   return axios({
     method: 'get',
     url: '/api/v2/reports/sales',
@@ -68,6 +71,28 @@ export const setPageSize = (pageSize) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_SALES', payload: { pageSize } });
 }
 
+export const setKeywordFilter = (keyword) => (dispatch, getState) => {
+  const { filters } = getState().sales;
+  
+  const filterIndex = findIndex(filters, { field: 'keyword'  });
+  if (filterIndex === -1) {
+    if (keyword) {
+      filters.push({
+        field: 'keyword',
+        operator: 'contains',
+        value: keyword
+      });
+    }
+  } else {
+    if (keyword) {
+      filters[filterIndex].value = keyword;
+    } else {
+      filters.splice(filterIndex, 1);
+    }
+  }
+
+  dispatch({ type: 'SET_FILTERS_SALES', payload: { filters } });
+}
 
 export const setGridFilters = (gridfilters) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTERS_SALES', payload: { filters: gridfilters } });
