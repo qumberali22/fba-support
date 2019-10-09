@@ -44,7 +44,7 @@ function load_all_pendingpotable(){
                 className: 'select-checkbox',
                 orderable: false
            } ,
-            { mData: 'vendoritem.seller_sku.user.full_name' },
+            { mData: 'vendoritem.vendor.user.full_name' },
             { mData: 'pending_po_index.po_name' },
             { mData: 'created_at' },
             { mData: 'vendoritem.vendor.name' },
