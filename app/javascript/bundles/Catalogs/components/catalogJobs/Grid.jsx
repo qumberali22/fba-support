@@ -411,7 +411,7 @@ class Grid extends React.Component {
           errorMessage = 'needs to be a valid 10 or 13 digit ISBN number';
         }
 
-        if ((fieldForUniqueIdentifier === 'UPC') && productIdentifierValue && (((/^\d{0,8}$/.test(productIdentifierValue))) || ((/^\d{13,}$/.test(productIdentifierValue)))) || (!(/^[0-9]+$/.test(productIdentifierValue)))){
+        if ((fieldForUniqueIdentifier === 'UPC') && productIdentifierValue && ((((/^\d{0,8}$/.test(productIdentifierValue))) || ((/^\d{13,}$/.test(productIdentifierValue)))) || (!(/^[0-9]+$/.test(productIdentifierValue))))){
           isInvalid = true;
           errorMessage = 'needs to be a valid UPC';
         }
