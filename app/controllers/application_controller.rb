@@ -11,49 +11,22 @@ class ApplicationController < ActionController::Base
 
   def after_sign_in_path_for(resource)
     super
-      
+
     sign_in(resource)
     if current_user.first_name.empty? || current_user.last_name.empty?
       flash[:alert] = "Please input name!"
-      # edit_user_registration_path
       profile_path
     else
       flash[:alert] = "Signed in successfully!"
       if current_user.role_id
         case current_user.role.name
-          when 'Buyer'
-            new_skynet_path
-            # if current_user.company_id != nil and current_user.company_id != ''
-            #   if current_user.active
-            #     new_skynet_path
-            #   else
-            #     stripe_notification_path
-            #   end
-            # else
-            #  # plans_path
-            #  welcome_path
-            # end
-          when 'Manager'
-            new_skynet_path
-            # if current_user.company_id != nil and current_user.company_id != ''
-            #   if current_user.active
-            #     new_skynet_path
-            #   else
-            #     stripe_notification_path
-            #   end
-            # else
-            #  welcome_path
-            # end
-          when 'Admin'
-            dashboard_dashboard_admin_path
-          else
-            new_skynet_path
+        when 'Admin'
+          dashboard_dashboard_admin_path
+        else
+          react_catalog_jobs_path
         end
-      else
       end
     end
-    
-    
   end
 
   def after_sign_out_path_for(resource_or_scope)
@@ -77,7 +50,7 @@ class ApplicationController < ActionController::Base
     end
   end
 
-  
+
 
   def self.skip_params_parsing(*paths)
     ActionDispatch::ParamsParser.skipped_paths += Array.wrap(paths).flatten
@@ -110,4 +83,6 @@ class ApplicationController < ActionController::Base
       redirect_to destroy_user_session_path, :method => :delete
     end
   end
+
+
 end

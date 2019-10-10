@@ -2,6 +2,7 @@ Rails.application.routes.draw do
 
   get 'hello_world', to: 'hello_world#index'
   resources :user_table_sessions
+  resources :file_uploads
   resources :warehouse_vendors do
     collection do
       post  :load_warehouse_vendor
@@ -192,10 +193,31 @@ Rails.application.routes.draw do
           get :get_records
         end
       end
+      
       resources :reports do
         collection do
           get :sales
           get :products
+        end
+      end
+
+      resources :file_uploads do
+        collection do
+          get :presiged_url
+          post :initiate_file_processing
+        end
+        member do
+          get :processing
+          get :errored
+          get :processed
+          post :retry_file_processing
+          get :download_csv
+        end
+      end
+      resources :vendor_items do
+        member do
+          post :wipe_clean
+          get :profitable
         end
       end
     end
@@ -380,6 +402,11 @@ Rails.application.routes.draw do
 
   # # the rest goes to root
   # get '*path' => redirect('/')
+
+  get '/react/catalogs/processing' => 'react/catalogs#index'
+  get '/react/catalogs/processed' => 'react/catalogs#index'
+  get '/react/catalogs/errors' => 'react/catalogs#index'
+
   namespace :react do
     resources :seller_skus do
       collection do
@@ -390,6 +417,8 @@ Rails.application.routes.draw do
     resources :products
     resources :sales
     resources :fba_removal_shipments
+    resources :catalogs
+    resources :catalog_jobs
   end
 
 end

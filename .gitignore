@@ -27,6 +27,7 @@ node_modules/
 .byebug_history
 /public/assets
 /public/images/barcode
+/output_files
 Gemfile.loc
 Output.zip
 # Mac finder artifacts

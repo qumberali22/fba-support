@@ -306,7 +306,7 @@ class PendingPosController < ApplicationController
           include: [
             {
               vendoritem: {
-                include: [:vendor, :vendorasin, seller_sku: {include: {user: {methods: :full_name}}}]
+                include: [:seller_sku, :vendorasin, vendor: {include: {user: {methods: :full_name}}}]
               }
             },
             :pending_po_index,
@@ -474,7 +474,7 @@ class PendingPosController < ApplicationController
       render json: {status: 404, message: "Cannot cancel PendingPO. Please try again later!"}
     end
   end
-  
+
   private
     # Use callbacks to share common setup or constraints between actions.
     def set_pending_po

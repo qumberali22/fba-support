@@ -327,12 +327,16 @@ module SellerSkusHelper
 
       creating_list << {sku_title: sku_title, asin_id: vendoritem.vendorasin.id}
 
-      bbp = vendoritem.vendorasin.buyboxprice
-      if bbp == 0 or bbp == nil
-          bbp = 9999.99
-      end
+      bbp = vendoritem.vendorasin.buyboxprice.to_f
+      bbp = sku.price if bbp == 0 and sku.present?
+      bbp = vendoritem.vendorasin.reference_offer.to_f if bbp == 0
+      bbp = vendoritem.vendorasin.lowestfbaoffer.to_f if bbp == 0
+      bbp = vendoritem.vendorasin.lowestfbmoffer.to_f if bbp == 0
+      bbp = 9999 if bbp == 0
+
       weight = vendoritem.vendorasin.packageweight.nil? ? 0 : vendoritem.vendorasin.packageweight
-      feed = "#{feed}#{sku_title}\t#{vendoritem.asin}\t#{id_type}\t#{bbp}\t#{bbp-0.1}\t#{bbp+1000}\t11\ta\tAMAZON_NA\tFALSE\tunknown\t#{weight}\tKG\t\n"
+      asin = vendoritem.asin.presence || vendoritem.vendorasin.asin
+      feed = "#{feed}#{sku_title}\t#{asin}\t#{id_type}\t#{bbp}\t#{bbp-0.1}\t#{bbp+1000}\t11\ta\tAMAZON_NA\tFALSE\tunknown\t#{weight}\tKG\t\n"
     end
 
     if creating_list.count == 0
@@ -544,7 +548,7 @@ module SellerSkusHelper
 
     user = sku.user
     unless user.mws_key_valid
-      return {message: "User dosn't input the valid MWS key", status: false} 
+      return {message: "User dosn't input the valid MWS key", status: false}
     end
     inbound_shipment_plan_request_items = []
     user.seller_skus.where(id: sku_id_list).where.not(prepinstruction: nil).each do |item|
