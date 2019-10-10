@@ -85,6 +85,10 @@ when 'production'
     rake "remove:old_logs", :environment => :production
   end
 
+  every 30.minutes do
+    runner "SyncLatestInventory.perform_async()", :environment => :production
+  end
+
 
 when 'staging'
 
@@ -130,43 +134,9 @@ when 'staging'
   end
 
 when 'development'
-
-  # every 1.hour do
-  #   runner "PullAsinSellerWorker.perform_async()", :environment => :development
-  # end
-
-  # every 1.day, at: '0:00 am' do
-  #   runner "User.send_notification", output: { error: "#{path}/log/error.log", standard: "#{path}/log/cron.log" }
-  # end
-
-  # every 1.day, at: '0:30 am' do
-  #   runner "GlobalRequestReportWorker.perform_async()", :environment => :development
-  # end
-
-  # every 1.day, at: '1:30 am' do
-  #   runner "GlobalRequestListReportWorker.perform_async()", :environment => :development
-  # end
-
-  # every 1.day, at: '2:00 am' do
-  #   runner "GlobalReadReportWorker.perform_async()", :environment => :development
-  # end
-
-  # every 1.day, at: '2:30 am' do
-  #   runner "PullInventoryOrderWorker.perform_async()", :environment => :development
-  # end
-
-  # every 1.day, at: '2:30 am' do
-  #   runner "PullInventoryQuantityWorker.perform_async()", :environment => :development
-  # end
-
-  # every 1.day do
-  #   runner "UpdateMissingAsinWorker.perform_async()", :environment => :development
-  # end
-
-  # every 1.day, at: '5:30 am' do
-  #   runner "ClearDatabaseWorker.perform_async()", :environment => :production
-  # end
-
+  every 30.minutes do
+    runner "SyncLatestInventory.perform_async()", :environment => :development
+  end
 end
 
 # every 2.minutes do
