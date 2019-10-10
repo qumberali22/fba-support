@@ -52,7 +52,6 @@ class PoController < ApplicationController
 					begin
 						start_index = 0
 						CSV.new(open(ENV['S3_BUCKET_URL']+restored_filename)).each do |row|
-							
 							if start_index == 0
 								start_index = start_index + 1
 								next
@@ -432,12 +431,14 @@ class PoController < ApplicationController
 				if cost_col
 					value = value.to_s.gsub(/[$,]/,'').to_f
 				elsif no_specific_char
-					value = value.gsub(/[^0-9a-z-]/i, '')
+					unless col_index == 5 # SELLER SKU SHALL NOT BE STRIPED
+						value = value.gsub(/[^0-9a-z-]/i, '')
+					end
 				else
 					value = value.strip
 				end
 			end
-			
+
 		rescue Exception => exception
 
 		end
@@ -450,7 +451,11 @@ class PoController < ApplicationController
 		value = nil
 		begin
 			unless col_index.nil? || col_index == -1
-				value =  row[col_index].cell_value.force_encoding("ISO-8859-1").encode("UTF-8")
+				begin
+					value =  row[col_index].cell_value.force_encoding("ISO-8859-1").encode("UTF-8")
+				rescue => e
+					value  = row[col_index].force_encoding("ISO-8859-1").encode("UTF-8")
+				end
 			end
 
 			unless value.nil?
@@ -471,7 +476,6 @@ class PoController < ApplicationController
 
 	def send_vendoritem_to_po(ids, sku_data={}, buy_qty_data={})
 		set_defined_sku(ids, sku_data)
-
 		vendoritems = Vendoritem.where(id: ids)
 		vendor_id = 0;
 		if vendoritems.length > 0
