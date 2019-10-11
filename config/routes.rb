@@ -213,6 +213,9 @@ Rails.application.routes.draw do
           post :wipe_clean
           get :profitable
         end
+        collection do
+          post :update_columns
+        end
       end
     end
   end
