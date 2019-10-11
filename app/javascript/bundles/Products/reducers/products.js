@@ -23,6 +23,24 @@ const initialState = {
 
 const products = (state = initialState, action) => {
   switch (action.type) {
+    case 'SYNC_INVENTORY_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'SYNC_INVENTORY_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'SYNC_INVENTORY_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
     case 'GET_PRODUCTS_REQUEST': {
       return {
         ...state,
