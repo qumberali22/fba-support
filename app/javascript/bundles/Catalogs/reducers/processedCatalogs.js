@@ -5,6 +5,7 @@ const initialState = {
   fetchingGrid: false,
   fetchingForProfitData: false,
   vendor_items: [],
+  updatedVendorItem: {},
   total_records: 0,
   filters: [],
   result: {},
@@ -25,10 +26,18 @@ const processedCatalogs = (state = initialState, action) => {
         fetchingGrid: true
       }
     }
-    case 'GET_UPDATE_LISTINGS_DATA_SUCCESS': {
+    case 'CLEAR_UPDATED_ROW': {
       return {
         ...state,
-        fetchingGrid: false
+        updatedVendorItem: {}
+      }
+    }
+    case 'GET_UPDATE_LISTINGS_DATA_SUCCESS': {
+      const { vendor_item } = action.payload;
+      return {
+        ...state,
+        fetchingGrid: false,
+        updatedVendorItem: vendor_item
       }
     }
     case 'GET_UPDATE_LISTINGS_DATA_FAILED': {

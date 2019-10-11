@@ -39,8 +39,6 @@ class Api::V2::VendorItemsController < ActionController::API
   end
 
   def update_columns
-    params = {field: "cost", value: 100, vendorItemId: 3}
-    params = {field: "vendorasin.name", value: "TEST ME PLEASE", vendoritem_id: 3, vendorItemId: 3}
     vendor_item = Vendoritem.find_by(id: params[:vendorItemId])
     column_name = params[:field]
     model =  if column_name.split(".").count == 1

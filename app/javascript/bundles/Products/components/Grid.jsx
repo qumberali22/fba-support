@@ -1161,7 +1161,7 @@ class Grid extends React.Component {
     return (
       <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
-          style={{ height: '54px' }}
+          style={{ height: '54px', marginTop: '-15px' }}
           title={headerTitle}
           extra={[
             <Button key='1' onClick={this.renderGridForRestocks} style={{ marginRight: 10 }} type={isReStockRendered ? "primary" : "default"}>Restock</Button>,
@@ -1190,7 +1190,8 @@ class Grid extends React.Component {
             
           ]}
         />
-        <div className='ag-theme-balham' style={{ height: 'calc(100% - 54px - 50px - 105px)', padding: '10px' }}>
+        <h5 style={{ marginLeft: '25px', height: '15px', marginTop: 10 }}>If you just recently created skus on Amazon.com, Please allow up to 20 minutes for them to sync with FBA.support</h5>
+        <div className='ag-theme-balham' style={{ height: 'calc(100% - 54px - 50px - 105px - 15px)', padding: '10px' }}>
           <AgGridReact
             reactNext={true}
             onGridReady={this.gridReady}
