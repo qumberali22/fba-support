@@ -19,6 +19,44 @@ class Api::V2::VendorItemsController < ActionController::API
                    message: "Data wiped clean for vendor #{vendor.name} successfully!"}
   end
 
+  def profitable
+    if params[:id].nil?
+      render json: {
+        code: 404,
+        message: "Please select vendor first"
+      }
+      return
+    end
+    @vendoritems = Vendoritem.where(vendor_id: params[:id]).profitable
+    count = @vendoritems.count
+    avg_profit = 0
+    avg_margin = 0;
+    if count > 0
+      avg_profit = @vendoritems.includes(:vendorasin, :seller_sku).sum(&:profit) / count
+      avg_margin = @vendoritems.includes(:vendorasin, :seller_sku).sum(&:margin) / count
+    end
+    render json: {profitable_rows: count, average_profit: avg_profit, average_margin: avg_margin}
+  end
+
+  def update_columns
+    params = {columnName: "vendorasin.asin", columnValue: "ASSAASS", id: 17}
+    params = {columnName: "cost", columnValue: 12.22, vendoritem_id: 3, id: 3}
+    vendor_item = Vendoritem.find_by(id: params[:vendoritem_id])
+    column_name = params[:columnName]
+    model =  if column_name.split(".").count == 1
+               "Vendoritem".constantize
+             else
+               column_name.split(".").first.capitalize.singularize.constantize
+             end
+    column_to_be_updated = column_name.split(".").last.downcase
+    obj = model.find_by(id: params[:id])
+    obj.update(column_to_be_updated => params[:columnValue])
+    render json: {
+      success: true,
+      vendor_item: vendor_item
+    }
+  end
+
   private
 
   def filter_records
@@ -32,6 +70,9 @@ class Api::V2::VendorItemsController < ActionController::API
     filters.each do |filter|
       @vendor_items = @vendor_items.where('lower(vendorasins.asin) LIKE :search_term OR lower(vendorasins.upc) LIKE :search_term OR lower(vendortitle) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "search_term" and filter[:value].present?
       @vendor_items = @vendor_items.where(vendor_id: filter[:value]) if filter[:field] == "vendor_id" and filter[:value].present?
+      @vendor_items = @vendor_items.where("vendorasins.salesrank #{filter[:operator]} #{filter[:value]}") if filter[:field].include?("salesrank") and filter[:value].present? and filter[:operator].present?
+      @vendor_items = @vendor_items.where("(vendorasins.buyboxprice - cost * packcount - vendorasins.totalfbafee) #{filter[:operator]} #{filter[:value]}") if filter[:field].include?("profit") and filter[:value].present? and filter[:operator].present?
+      @vendor_items = @vendor_items.where("(vendorasins.buyboxprice - cost * packcount - vendorasins.totalfbafee) / cost * 100 #{filter[:operator]} #{filter[:value]}") if filter[:field].include?("margin") and filter[:value].present? and filter[:operator].present?
     end
   end
 

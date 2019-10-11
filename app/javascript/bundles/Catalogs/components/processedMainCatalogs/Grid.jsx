@@ -1,12 +1,7 @@
-import PropTypes from 'prop-types';
 import React from 'react';
-import { round, find } from 'lodash';
-import moment from 'moment';
-import { notification, Spin, Divider, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
-import ReactOnRails from 'react-on-rails';
-import axios from 'axios';
+import { round,isEmpty } from 'lodash';
+import { notification, Popconfirm, Tooltip, Statistic, Spin, Divider, Row, Input, Pagination, PageHeader, Col, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import customDropDownFilter from './ag-grid/customDropdownFilter';
 
 const { Option } = Select;
 
@@ -22,36 +17,30 @@ const sideBar = {
       suppressPivotMode: true,
       suppressValues: true
     }
-  }, {
+  }, 
+  {
     id: 'filters',
     labelDefault: 'Filters',
     labelKey: 'filters',
     iconKey: 'filter',
     toolPanel: 'agFiltersToolPanel'
-  }],
+  }
+],
   defaultToolPanel: false
 };
 
 class Grid extends React.Component {
   componentDidMount() {
     const { fetchVendorNames, getAllCatalogs } = this.props;
-    getAllCatalogs();
-    fetchVendorNames();
+    getAllCatalogs().then(() => {
+    }).then(() => {
+      fetchVendorNames();
+    });
   }
 
-  // componentDidUpdate(nextProps){
-  //   const { vendors } = this.props;
-  //   if (this.gridApi && (vendors.length !== nextProps.vendors.length)){
-  //     const vendorFilterList = vendors.map(({ name }) => (name));
-
-  //     const vendorFilter = this.gridApi.getFilterInstance('vendor');
-  //     vendorFilter.setFilterValues(vendorFilterList, false, false, vendorFilterList);
-  //     vendorFilter.selectEverything();
-  //     this.gridApi.onFilterChanged();
-  //   }
-  // }
-
   state = {
+    nodeToBeUpdated: {}, 
+    selectedVendorId: -1,
     isProcessed: true,
     isProcessing: false,
     isFailure: false
@@ -97,9 +86,29 @@ class Grid extends React.Component {
   onFilterChange = (params) => {
     const { setPageNumber, setGridFilters, getAllCatalogs, vendors } = this.props;
     let filters = params.api.getFilterModel();
+
     filters = Object.keys(filters).map((key) => {
       let { values } = filters[key];
-      if (values.length !== 0) {
+      if (!values){
+        const { filter, type } = filters[key]
+        let operator;
+        if (type === 'equals'){
+          operator = '=';
+        } else if (type === 'lessThan') {
+          operator = '<';
+        } else if (type === 'lessThanOrEqual') {
+          operator = '<=';
+        } else if (type === 'greaterThan') {
+          operator = '>';
+        } else if (type === 'greaterThanOrEqual') {
+          operator = '>=';
+        }
+        return {
+          field: key,
+          operator,
+          value: filter
+        }
+      } else if (values.length !== 0) {
         if (key === 'vendor') {
           const { vendors } = this.props;
           const vendorIds = values && values.map((name) => {
@@ -129,13 +138,19 @@ class Grid extends React.Component {
     getAllCatalogs();
   }
 
-  selectVendorFilter = (vendorIds) => {
-    const { setVendorNameFilter, setPageNumber, getAllCatalogs } = this.props;
-    vendorIds = vendorIds.map((vendorId) => Number(vendorId));
-    
-    setVendorNameFilter(vendorIds);
+  selectVendorFilter = (vendorId) => {
+    const { setVendorNameFilter, setPageNumber, getAllCatalogs, getProfitData, clearProfitData } = this.props;
+
+    this.setState({selectedVendorId: Number(vendorId)});
+    setVendorNameFilter(Number(vendorId));
     setPageNumber(1);
-    getAllCatalogs();
+    getAllCatalogs().then(() => {
+      if (!vendorId){
+        clearProfitData();
+      } else{
+        getProfitData(Number(vendorId));
+      }
+    });
   }
 
   defaultColDef = {
@@ -189,14 +204,99 @@ class Grid extends React.Component {
     return value;
   }
 
-  render() {
-    const { vendor_items, fetching, pagination, total_records, vendors } = this.props;
+  confirmConfirmationForWipeClean = () => {
+    const { wipeCleanAllVendorItems, getAllCatalogs } = this.props;
+    const { selectedVendorId } = this.state;
+    wipeCleanAllVendorItems(selectedVendorId).then(() => {
+      getAllCatalogs().then(() => {
+        const { result } = this.props;
+        const { success, message } = result;
+        if (success){
+          notification.success({
+            message: 'Wipe Clean',
+            description: `${message}`,
+            top: 60
+          });
+        } else {
+          notification.error({
+            message: 'Wipe Clean',
+            description: `${message}`,
+            top: 60
+          });
+        }
+      }).catch(() => {
+        notification.error({
+          message: 'Wipe Clean',
+          description: `Error in deleting vendor Items`,
+          top: 60
+        });
+      });
+    });
+  }
 
-    const vendorFilterList = vendors && vendors.map(({ id, name }) => ({
-      key: name,
-      value: id
-    }));
+  updateCost = (params) => {
+    if (params.newValue !== params.oldValue) {
+      if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
+        const cost = Number(params.newValue);
+        if (cost >= 0){
+          const { data, colDef, node } = params;
+          const { field } = colDef;
+          const { id } = data;
+          const { updateListingsData, getAllCatalogs } = this.props;
+          // this.setState({nodeToBeUpdated: node});
+
+          updateListingsData(id, field, cost).then(() => {
+            getAllCatalogs();
+          });
+          
+          //params.data.cost = params.newValue;
+          return true;
+        } else {
+          notification.warning({
+            message: 'Please enter a valid cost!',
+            duration: 3,
+            top: 60
+          });
+          return false;
+        }
+
+      } else {
+          notification.warning({
+            message: 'Please enter a valid cost!',
+            duration: 3,
+            top: 60
+          });
+      }
+    }
+
+    return false;
+  }
+
+  render() {
+    const { vendor_items, fetchingGrid, fetchingForProfitData, profit_data, pagination, total_records, vendors, fetchingVendorsList, filters } = this.props;
+    const { average_margin, average_profit, profitable_rows } = profit_data || {};
+    let isVendorFilterEnabled = false;
+    if (filters && filters.length){
+      isVendorFilterEnabled = filters.filter((filter) => filter.field === 'vendor_id').length === 1;
+    }
+    
     const columnDefinitions = [
+      {
+        headerName:'',
+        sortable:false,
+        width:60,
+        field: 'vendorasin.small_image',
+        cellRendererFramework: ({data}) => {
+          const { vendorasin } = data;
+          const { small_image, large_image } = vendorasin;
+
+          return (
+            <div style={{ overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>
+              <img src={(small_image && small_image.length === 0 || (!small_image)) ? '/assets/no-image.png' : small_image} style={{ height: '40px', width: '40px'}} />
+            </div>
+          );
+        }
+      },
       {
         headerName: 'ASIN',
         field: 'asin',
@@ -205,6 +305,8 @@ class Grid extends React.Component {
         headerName: 'Cost',
         field: 'cost',
         width: 120,
+        editable: false,
+        valueSetter: this.updateCost,
         cellRendererFramework: (params) => {
           let { value } = params;
           if (value) {
@@ -222,41 +324,134 @@ class Grid extends React.Component {
       }, {
         headerName: 'Item Name',
         field: 'vendortitle',
-        width: 300
+        width: 300,
+        cellRenderer: ({ value }) => {
+          if (value) {
+            return value;
+          }
+          return 'N/A';
+        }
       }, {
         headerName: 'UPC',
         field: 'upc',
-        width: 150
+        width: 150,
+        cellRenderer: ({ value }) => {
+          if (value) {
+            return value;
+          }
+          return 'N/A';
+        }
       }, {
         headerName: 'Vendor',
         field: 'vendor',
         width: 250,
-        sortable: false,
-        // filter: true,
-        // filterParams: {
-        //   newRowsAction: 'keep',
-        //   cellHeight: 20,
-        // }
+        sortable: false
+      }, {
+        headerName: 'Vendor SKU',
+        field: 'vendorsku',
+        width: 130,
+        cellRenderer: ({ value }) => {
+          if (value) {
+            return value;
+          }
+          return 'N/A';
+        }
+      },{
+        headerName: 'Profit',
+        field: 'profit',
+        width: 90,
+        menuTabs: ['filterMenuTab'],
+        filter: 'agNumberColumnFilter',
+        filterParams: {
+          suppressAndOrCondition: true,
+          clearButton: true,
+          newRowsAction: 'keep',
+          filterOptions: [
+            'equals','lessThan','lessThanOrEqual','greaterThan','greaterThanOrEqual'
+          ]
+        },
+        cellRendererFramework: (params) => {
+          let { value } = params;
+          if (value) {
+            value = this.formatAmount(value);
+          } else {
+            value = 'N/A';
+          }
+
+          return (
+            <div>
+              {value}
+            </div>
+          );
+        },
+        cellStyle: params => (!params.value || params.value.length === 0) ? {'text-align': 'center'} : (params.value < 0)  ? {'background-color': 'red', color: 'white', 'text-align': 'center'} : {'background-color': '#54FF48', 'text-align': 'center', color: 'black'}
+      },{
+        headerName: 'Margin',
+        field: 'margin',
+        width: 90,
+        menuTabs: ['filterMenuTab'],
+        filter: 'agNumberColumnFilter',
+        filterParams: {
+          suppressAndOrCondition: true,
+          clearButton: true,
+          newRowsAction: 'keep',
+          filterOptions: [
+            'equals','lessThan','lessThanOrEqual','greaterThan','greaterThanOrEqual'
+          ]
+        },
+        cellRendererFramework: (params) => {
+          let { value } = params;
+          if (value) {
+            value = round(value, 2).toFixed(2) + '%';
+          } else {
+            value = 'N/A';
+          }
+
+          return (
+            <div>
+              {value}
+            </div>
+          );
+        },
+        cellStyle: {'text-align': 'center'}
       }, {
         headerName: 'Product Description',
         field: 'vendorasin.notes',
-        width: 400
+        width: 400,
+        sortable: false,
+        cellRenderer: ({ value }) => {
+          if (value) {
+            return value;
+          }
+          return 'N/A';
+        }
       }
       , {
         headerName: 'Brand',
         field: 'brand.name',
-        width: 250
+        width: 250,
+        sortable: false
       }, {
         headerName: 'Sales Rank',
-        field: 'salesrank',
-        width: 130
+        field: 'vendorasin.salesrank',
+        width: 130,
+        filter: 'agNumberColumnFilter',
+        filterParams: {
+          suppressAndOrCondition: true,
+          clearButton: true,
+          newRowsAction: 'keep',
+          filterOptions: [
+            'equals','lessThan','lessThanOrEqual','greaterThan','greaterThanOrEqual'
+          ]
+        },
+        menuTabs: ['filterMenuTab']
       }, {
         headerName: 'Package Quantity',
-        field: 'packagequantity',
+        field: 'vendorasin.packagequantity',
         width: 150
       }, {
         headerName: 'BuyBox Price',
-        field: 'buyboxprice',
+        field: 'vendorasin.buyboxprice',
         width: 120,
         cellRendererFramework: (params) => {
           let { value } = params;
@@ -299,15 +494,11 @@ class Grid extends React.Component {
           }
         ]
       }, {
-        headerName: 'Amazon Offers',
-        field: 'vendorasin.amazonoffer',
-        width: 130
-      }, {
         headerName: 'Fees',
         children: [
           {
             headerName: 'FBA',
-            field: 'fbafee',
+            field: 'vendorasin.fbafee',
             width: 100,
             cellRendererFramework: (params) => {
               let { value } = params;
@@ -325,7 +516,7 @@ class Grid extends React.Component {
             }
           }, {
             headerName: 'Storage',
-            field: 'storagefee',
+            field: 'vendorasin.storagefee',
             width: 100,
             cellRendererFramework: (params) => {
               let { value } = params;
@@ -343,7 +534,7 @@ class Grid extends React.Component {
             }
           }, {
             headerName: 'Variable Closing',
-            field: 'variableclosingfee',
+            field: 'vendorasin.variableclosingfee',
             width: 140,
             cellRendererFramework: (params) => {
               let { value } = params;
@@ -361,7 +552,7 @@ class Grid extends React.Component {
             }
           }, {
             headerName: 'Comm. Pct',
-            field: 'commissionpct',
+            field: 'vendorasin.commissionpct',
             width: 120,
             cellRenderer: ({ value }) => {
               if (value || value === 0) {
@@ -371,7 +562,7 @@ class Grid extends React.Component {
             }
           }, {
             headerName: 'Comm Fee',
-            field: 'commissiionfee',
+            field: 'vendorasin.commissiionfee',
             width: 120,
             cellRendererFramework: (params) => {
               let { value } = params;
@@ -408,27 +599,29 @@ class Grid extends React.Component {
           }
         ]
       }, {
-        headerName: 'Profit',
-        field: 'profit',
-        width: 120,
-        cellRendererFramework: (params) => {
-          let { value } = params;
-          if (value) {
-            value = this.formatAmount(value);
-          } else {
-            value = 'N/A';
-          }
-
-          return (
-            <div>
-              {value}
-            </div>
-          );
-        }
-      }, {
         headerName: 'Est Sales/Month',
-        field: 'salespermonth',
+        field: 'vendorasin.salespermonth',
         width: 140,
+        menuTabs: ['filterMenuTab'],
+        filter: 'agNumberColumnFilter',
+        filterParams: {
+          suppressAndOrCondition: true,
+          clearButton: true,
+          newRowsAction: 'keep',
+          filterOptions: [
+            'equals','lessThan','lessThanOrEqual','greaterThan','greaterThanOrEqual'
+          ]
+        },
+        cellRenderer: ({ value }) => {
+          if (value || value === 0) {
+            return value;
+          }
+          return 'N/A';
+        }
+      },{
+        headerName: 'Review',
+        field: 'vendorasin.review',
+        width: 90,
         cellRenderer: ({ value }) => {
           if (value || value === 0) {
             return value;
@@ -481,7 +674,7 @@ class Grid extends React.Component {
         children: [
           {
             headerName: '# Total',
-            field: 'totaloffers',
+            field: 'vendorasin.totaloffers',
             width: 80,
             cellRenderer: ({ value }) => {
               if (value || value === 0) {
@@ -491,7 +684,7 @@ class Grid extends React.Component {
             }
           }, {
             headerName: '# FBA',
-            field: 'fbaoffers',
+            field: 'vendorasin.fbaoffers',
             width: 80,
             cellRenderer: ({ value }) => {
               if (value || value === 0) {
@@ -501,7 +694,7 @@ class Grid extends React.Component {
             }
           }, {
             headerName: 'FBM',
-            field: 'fbmoffers',
+            field: 'vendorasin.fbmoffers',
             width: 80,
             cellRenderer: ({ value }) => {
               if (value || value === 0) {
@@ -515,40 +708,138 @@ class Grid extends React.Component {
         headerName: 'IsBuybox FBA',
         field: 'vendorasin.isbuyboxfba',
         width: 130
-      }, {
-        headerName: 'Product Type',
-        field: 'vendorasin.product_type_id',
-        width: 130
-      }, {
-        headerName: 'Ranked Category',
-        field: 'vendorasin.ranked_category_id',
-        width: 160
       },
-      // {
-      //   field: 'fileName',
-      //   hide: true,
-      //   filter: customDropDownFilter,
-      //   filterParams: {
-      //     newRowsAction: 'keep',
-      //     filterDef: {
-      //       filterOptions: [
-      //         {
-      //           name: 'file_name_filter',
-      //           values: vendorFilterList && vendorFilterList
-      //         }
-      //       ]
-      //     }
-      //   }
-      // },
+      {
+        headerName: 'Product Category',
+        field: 'product_category',
+        width: 150,
+        sortable: false,
+        cellRenderer: ({ value }) => {
+          if (value) {
+            return value;
+          }
+          return 'N/A';
+        }
+      },
+      {
+        headerName: 'Ranked Category',
+        field: 'ranked_category',
+        width: 150,
+        sortable: false,
+        cellRenderer: ({ value }) => {
+          if (value) {
+            return value;
+          }
+          return 'N/A';
+        }
+      },
+      {
+        headerName: 'Product Type ID',
+        field: 'vendorasin.product_type_id',
+        width: 140,
+        sortable: false
+      }, {
+        headerName: 'Ranked Category ID',
+        field: 'vendorasin.ranked_category_id',
+        width: 160,
+        sortable: false
+      },
+      {
+        headerName: 'Package',
+        children: [
+          {
+            headerName: 'Weight',
+            width: 110,
+            field: 'vendorasin.packageweight',
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
+          },
+          { 
+            headerName: 'Length',
+            width: 110,
+            field: 'vendorasin.packagelength',
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
+           },
+          { 
+            headerName: 'Width',
+            width: 110,
+            field: 'vendorasin.packagewidth',
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
+           },
+          { 
+            headerName: 'Height',
+            width: 110,
+            field: 'vendorasin.packageheight',
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
+          }
+        ]
+      },
       {
         headerName: 'Dimensions',
         children: [
           {
-            headerName: 'Weight', width: 110, field: 'vendorasin.weight'
+            headerName: 'Weight',
+            width: 110,
+            field: 'vendorasin.weight',
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
           },
-          { headerName: 'Length', width: 110, field: 'vendorasin.length' },
-          { headerName: 'Width', width: 110, field: 'vendorasin.width' },
-          { headerName: 'Height', width: 110, field: 'vendorasin.height' }
+          { 
+            headerName: 'Length',
+            width: 110,
+            field: 'vendorasin.length' ,
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
+          },
+          { 
+            headerName: 'Width',
+            width: 110,
+            field: 'vendorasin.width',
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
+          },
+          { 
+            headerName: 'Height',
+            width: 110,
+            field: 'vendorasin.height',
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
+          }
         ]
       }
     ];
@@ -566,24 +857,50 @@ class Grid extends React.Component {
           style={{ height: '54px', marginBottom:'10px' }}
           title='Inventory Listings'
           extra={[
-            // <Button key='1' type='primary' onClick={this.sendDataForPo} >Send to PO</Button>,
-            // <Button key='2' type='primary' onClick={this.exportData} style={{ marginRight:10 }} >Export</Button>,
+            <Input key='1' onChange={(e) => this.onKeywordFilterChange(e)} placeholder="Search by Title/ASIN/UPC" style={{ width: 200 }} />,
             <Select
-                key='1'
+                key='2'
+                disabled={fetchingVendorsList}
                 showSearch
+                allowClear={true}
                 maxTagCount={1}
                 maxTagTextLength={10}
-                mode="multiple"
+                mode='single'
                 optionFilterProp='children'
                 style={{ width: '270px', marginRight: 10 }}
                 placeholder="Search by Vendors"
                 onChange={this.selectVendorFilter}>
                 {vendorNamesList && vendorNamesList}
             </Select>,
-            <Input key='2' onChange={(e) => this.onKeywordFilterChange(e)} placeholder="Search by Title/ASIN/UPC" style={{ width: 310 }} />
+            <Popconfirm
+              key='3'
+              disabled={!isVendorFilterEnabled}
+              placement='bottomRight'
+              title='Are you sure you want to delete all items for this vendor?'
+              onConfirm={this.confirmConfirmationForWipeClean}
+              okText='Yes'
+              cancelText='No'>
+
+              <Button type='danger' disabled={!isVendorFilterEnabled} onClick={this.exportData} style={{ marginRight:10 }} icon="delete">Wipe clean</Button>
+            </Popconfirm>
           ]}
         />
-        <Spin tip='Loading...' spinning={fetching}>
+        <div style={{ height:'60px' }}>
+          <Spin tip='Loading...' spinning={fetchingForProfitData}>
+            <Row type="flex" justify='start' style={{marginLeft:22}}>
+                <Col key='1' span={4}>
+                  <Statistic title='Profitable Rows' value={profitable_rows || 'N/A'} />
+                </Col>
+                <Col key='2' span={4}>
+                  <Statistic title='Average Profit:' precision={2} value={average_profit || 'N/A'} />
+                </Col>
+                <Col key='3' span={4}>
+                  <Statistic title='Average Margin:' precision={2} value={average_margin || 'N/A'} />
+                </Col>
+              </Row>
+          </Spin>
+        </div>
+        <Spin tip='Loading...' spinning={fetchingGrid}>
           <div className='ag-theme-balham' style={{ height: '100%', paddingLeft:'25px', paddingRight: '25px', paddingTop: '10px' }}>
               <AgGridReact
                 reactNext={true}

@@ -85,7 +85,7 @@ class SaveDataSetForEntriesService
         sales_rank = 0
         sales_rank_category = ""
       end
-      package_quantity = asin_data["AttributeSets"]["ItemAttributes"]["PackageQuantity"]
+      package_quantity = asin_data["AttributeSets"]["ItemAttributes"]["PackageQuantity"].presence || 1
       product_type_name = asin_data["AttributeSets"]["ItemAttributes"]["ProductTypeName"]
       product_type = ProductType.find_or_create_by(name: product_type_name)
       height = asin_data["AttributeSets"]["ItemAttributes"]["ItemDimensions"]["Height"]["__content__"] rescue 0
@@ -130,7 +130,7 @@ class SaveDataSetForEntriesService
       lowestfbaoffer = amazon_offers.first["Price"]["ListingPrice"]["Amount"] rescue 0
       lowestfbmoffer = merchant_offers.first["Price"]["ListingPrice"]["Amount"] rescue 0
       vendor_asin.update(
-        totaloffers: pricing_data["Product"]["LowestOfferListings"]["LowestOfferListing"].count,
+        totaloffers: amazon_offers.count + merchant_offers.count,
         fbaoffers: amazon_offers.count, fbmoffers: merchant_offers.count,
         lowestfbaoffer: lowestfbaoffer, lowestfbmoffer: lowestfbmoffer
       )
@@ -160,7 +160,9 @@ class SaveDataSetForEntriesService
                                "Lowest FBA"
                              end
       reference_offer_type = "#{reference_offer["condition"]} - #{reference_offer_type}"
-      vendor_asin.update(referenceoffertype: reference_offer_type, referenceoffer: reference_offer["Price"]["LandedPrice"]["Amount"].to_f)
+      vendor_asin.update(referenceoffertype: reference_offer_type, referenceoffer: reference_offer["Price"]["LandedPrice"]["Amount"].to_f,
+                         reference_offer_type: reference_offer_type, reference_offer: reference_offer["Price"]["LandedPrice"]["Amount"].to_f,
+                         isbuyboxfba: is_buybox_fba)
       competitive_price.each do |item|
         if item["condition"].to_s == "New" and item["CompetitivePriceId"] == "1"
           price = item["Price"]["LandedPrice"]["Amount"].to_f rescue 999999

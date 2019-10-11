@@ -1,6 +1,7 @@
 class Api::V2::FileUploadsController < ActionController::API
   before_action :set_file_and_filter_records, only: [:processing, :errored, :processed]
-
+  before_action :authenticate_user!
+  
   def index
     @file_uploads = current_user.file_uploads.order(created_at: :desc)
     filter_records
@@ -102,10 +103,17 @@ class Api::V2::FileUploadsController < ActionController::API
     }
   end
 
-  def generate_csv
+  def download_csv
     @file_upload = FileUpload.find_by(id: params[:id])
-    csv_data = @file_upload.generate_csv
-    send_data csv_data, filename: "data-#{Date.today.to_s}.csv", disposition: :attachment
+    if @file_upload.output_file_name.nil?
+      response = {
+        code: 404,
+        message: "File is being generated, please wait"
+      }
+    render json: response
+    else
+      send_file @file_upload.output_file_url, disposition: :attachment
+    end
   end
 
   private

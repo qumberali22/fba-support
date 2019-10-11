@@ -3,21 +3,80 @@ import ReactOnRails from 'react-on-rails';
 import { findIndex, find } from 'lodash';
 import { notification } from 'antd';
 
-export const setVendorNameFilter = (vendorIds) => (dispatch, getState) => {
+export const wipeCleanAllVendorItems = (vendorId) => (dispatch, getState) => {
+  dispatch({ type: 'WIPE_CLEAN_REQUEST' });
+  return axios({
+    method: 'post',
+    url: `/api/v2/vendor_items/${vendorId}/wipe_clean`
+  }).then(({ data }) => {
+    return dispatch({ type: 'WIPE_CLEAN_SUCCESS', payload: data });
+  }).catch((error) => {
+    return dispatch({ type: 'WIPE_CLEAN_FAILED' });
+  });
+}
+
+export const updateListingsData = (vendorItemId, field, value) => (dispatch, getState) => {
+  dispatch({ type: 'GET_UPDATE_LISTINGS_DATA_REQUEST' });
+  
+  return axios({
+    method: 'post',
+    url: `/api/v2/vendor_items/updateListingsData`,
+    params: {
+      vendorItemId,
+      field,
+      value
+    }
+  }).then(({ data }) => {
+    return dispatch({ type: 'GET_UPDATE_LISTINGS_DATA_SUCCESS', payload: data });
+  }).catch((error) => {
+    notification.error({
+      message: 'UPDATE LISTINGS DATA',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_UPDATE_LISTINGS_DATA_FAILED' });
+  });
+}
+
+export const getProfitData = (vendorId) => (dispatch, getState) => {
+  dispatch({ type: 'GET_PROFIT_DATA_REQUEST' });
+  
+  return axios({
+    method: 'get',
+    url: `/api/v2/vendor_items/${vendorId}/profitable`,
+  }).then(({ data }) => {
+    return dispatch({ type: 'GET_PROFIT_DATA_SUCCESS', payload: data });
+  }).catch((error) => {
+    notification.error({
+      message: 'GET PROFIT DATA',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_PROFIT_DATA_FAILED' });
+  });
+}
+
+export const clearProfitData = () => (dispatch) => {
+  dispatch({ type: 'CLEAR_PROFIT_DATA' });
+}
+
+export const setVendorNameFilter = (vendorId) => (dispatch, getState) => {
   const { filters } = getState().processedCatalogs;
   const filterIndex = findIndex(filters, { field: 'vendor_id' });
   if (filterIndex === -1) {
-    if (vendorIds && vendorIds.length) {
+    if (vendorId) {
       filters.push({
         field: 'vendor_id',
         operator: 'in',
-        value: vendorIds
+        value: vendorId
       });
     }
   } else {
-    if (vendorIds && vendorIds.length) {
-      filters[filterIndex].value = vendorIds;
-    } else if (!vendorIds.length) {
+    if (vendorId) {
+      filters[filterIndex].value = vendorId;
+    } else if (!vendorId) {
       filters.splice(filterIndex, 1);
     }
   }

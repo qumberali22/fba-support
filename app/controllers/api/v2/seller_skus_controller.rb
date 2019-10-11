@@ -103,6 +103,13 @@ class Api::V2::SellerSkusController < ApplicationController
     render json: {status: 200, message: current_user.vendors.as_json}
   end
 
+  def sync
+    SyncLatestInventory.perform_async(current_user.id)
+    render json: {
+      status: 200, message: "Start synching the inventory"
+    }
+  end
+
   private
 
   def sort_records

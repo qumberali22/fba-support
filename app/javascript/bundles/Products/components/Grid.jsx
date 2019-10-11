@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, find } from 'lodash';
 import moment from 'moment';
-import { notification, Spin, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
+import { notification, Spin, Popconfirm, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
 import ReactOnRails from 'react-on-rails';
 import axios from 'axios';
 import { AgGridReact } from 'ag-grid-react';
@@ -986,6 +986,26 @@ class Grid extends React.Component {
     getAggregateDataForProducts();
   }  
 
+  performSync = () => {
+    const { syncInventory } = this.props;
+    syncInventory().then((result) => {
+      const { status } = result;
+      if (status === 200){
+        notification.success({
+          message: 'Inventory Sync',
+          description: 'Started synching the inventory',
+          top: 65
+        });
+      } else {
+        notification.error({
+          message: 'Inventory Sync',
+          description: 'Error in inventory synching',
+          top: 65
+        });
+      }
+    })
+  }
+
   placeOrder = e => {
     const { reorder_quantity, selectedVendor, selectedVendorId } = this.state;
     
@@ -1159,17 +1179,26 @@ class Grid extends React.Component {
             <Button key='1' onClick={this.renderGridForRestocks} style={{ marginRight: 10 }} type={isReStockRendered ? "primary" : "default"}>Restock</Button>,
             <Button key='2' onClick={this.renderGridForSales} style={{ marginRight: 10 }} type={isSalesRendered ? "primary" : "default"}>Sales</Button>,
             <Button key='3' onClick={this.renderGridForInventory} style={{ marginRight: 1 }} type={isInventoryRendered ? "primary" : "default"}>Inventory</Button>,
+            <Popconfirm
+              key='4'
+              placement='bottomRight'
+              title='Are you sure you want perform sync for inventory?'
+              onConfirm={this.performSync}
+              okText='Yes'
+              cancelText='No'>
+              <Button type='primary'>Sync Inventory</Button>
+            </Popconfirm>,
             <Select
-                key='4'
+                key='5'
                 maxTagCount={1}
                 maxTagTextLength={10}
                 mode="multiple"
-                style={{ width: '270px', marginRight: 10 }}
+                style={{ width: '200px', marginRight: 10 }}
                 placeholder="Search by Vendors"
                 onChange={this.selectVendorFilter}>
                 {vendorNamesList && vendorNamesList}
             </Select>,
-            <Input key='5' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder="Search by Title/ASIN/SKU/FNSKU" style={{ width: 310 }} />
+            <Input key='6' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder="Search by Title/ASIN/SKU/FNSKU" style={{ width: 240 }} />
             
           ]}
         />

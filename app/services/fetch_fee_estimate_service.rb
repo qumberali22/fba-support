@@ -19,6 +19,7 @@ class FetchFeeEstimateService
           id_type: "ASIN",
           id_value: vendor_asin.asin,
           identifier: "request#{index}",
+          is_amazon_fulfilled: true,
           price_to_estimate_fees: {
             listing_price: {
               currency_code: 'USD',
@@ -46,10 +47,8 @@ class FetchFeeEstimateService
           fees_estimates = [result['FeesEstimateResultList']['FeesEstimateResult']].flatten
           fees_estimates.each do |fee_estimate|
             if fee_estimate['Status'] == 'Success'
-              total_fee = fee_estimate['FeesEstimate']['TotalFeesEstimate']['Amount']
               if fee_estimate['FeesEstimateIdentifier']['IdValue']
                 vendor_asin = Vendorasin.find_or_create_by(asin: fee_estimate['FeesEstimateIdentifier']['IdValue'].to_s)
-                vendor_asin.update(fbafee: total_fee.to_f)
                 fee_details = [fee_estimate["FeesEstimate"]["FeeDetailList"]["FeeDetail"]].flatten
                 fee_details.each do |fee_detail|
                   if fee_detail["FeeType"] == "ReferralFee"
@@ -59,6 +58,9 @@ class FetchFeeEstimateService
                   elsif fee_detail["FeeType"] == "VariableClosingFee"
                     variableclosingfee ||= fee_detail["FeeAmount"]["Amount"]
                     vendor_asin.update(variableclosingfee: variableclosingfee)
+                  elsif fee_detail["FeeType"] == "FBAFees"
+                    fba_fee ||= fee_detail["FeeAmount"]["Amount"]
+                    vendor_asin.update(fbafee: fba_fee)
                   end
                 end
               end
@@ -66,9 +68,9 @@ class FetchFeeEstimateService
           end
         end
       rescue => e
-        puts @user.email
         retries += 1
         if e.message.include?("throttling")
+          puts e.message
           sleep(3)
           retry
         else

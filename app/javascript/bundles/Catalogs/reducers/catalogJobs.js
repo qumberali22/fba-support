@@ -18,25 +18,6 @@ const initialState = {
 
 const catalogJobs = (state = initialState, action) => {
   switch (action.type) {
-    case 'WIPE_CLEAN_REQUEST': {
-      return {
-        ...state,
-        fetching: true
-      };
-    }
-    case 'WIPE_CLEAN_SUCCESS': {
-      return {
-        ...state,
-        fetching: false,
-        result: action.payload
-      };
-    }
-    case 'WIPE_CLEAN_FAILED': {
-      return {
-        ...state,
-        fetching: false
-      };
-    }
     case 'RETRY_FILE_PROCESSING_REQUEST': {
       return {
         ...state,

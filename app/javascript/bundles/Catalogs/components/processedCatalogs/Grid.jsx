@@ -114,11 +114,30 @@ class Grid extends React.Component {
   }
 
   onFilterChange = (params) => {
-    const { setPageNumber, setGridFilters, getAggregateDataForProducts, vendors } = this.props;
+    const { setPageNumber, setGridFilters, getItemsForVendor } = this.props;
     let filters = params.api.getFilterModel();
     filters = Object.keys(filters).map((key) => {
       let { values } = filters[key];
-      if (values.length !== 0) {
+      if (!values){
+        const { filter, type } = filters[key]
+        let operator;
+        if (type === 'equals'){
+          operator = '=';
+        } else if (type === 'lessThan') {
+          operator = '<';
+        } else if (type === 'lessThanOrEqual') {
+          operator = '<=';
+        } else if (type === 'greaterThan') {
+          operator = '>';
+        } else if (type === 'greaterThanOrEqual') {
+          operator = '>=';
+        }
+        return {
+          field: key,
+          operator,
+          value: filter
+        }
+      } else if (values.length !== 0) {
         if (key === 'days_of_sale') {
           values = Number(values.sale_days_filter);
         }
@@ -138,8 +157,9 @@ class Grid extends React.Component {
     });
     setGridFilters(filters);
     setPageNumber(1);
-    // getAggregateDataForProducts();
-    // getProducts();
+
+    const { fileId } = this.state;
+    getItemsForVendor(fileId);
   }
   refreshGrid = () => {
     const { getItemsForVendor } = this.props;
@@ -229,7 +249,37 @@ class Grid extends React.Component {
       }, {
         headerName: 'Sales Rank',
         field: 'salesrank',
-        width: 130
+        menuTabs: ['filterMenuTab'],
+        width: 130,
+        filter: 'agNumberColumnFilter',
+        filterParams: {
+          suppressAndOrCondition: true,
+          clearButton: true,
+          newRowsAction: 'keep',
+          filterOptions: [
+            'equals','lessThan','lessThanOrEqual','greaterThan','greaterThanOrEqual'
+          ]
+        }
+      }, {
+        headerName: 'Margin',
+        field: 'margin',
+        width: 130,
+        menuTabs: ['filterMenuTab'],
+        filter: 'agNumberColumnFilter',
+        filterParams: {
+          suppressAndOrCondition: true,
+          clearButton: true,
+          newRowsAction: 'keep',
+          filterOptions: [
+            'equals','lessThan','lessThanOrEqual','greaterThan','greaterThanOrEqual'
+          ]
+        },
+        cellRenderer: ({ value }) => {
+          if (value) {
+            return value;
+          }
+          return 'N/A';
+        }
       }, {
         headerName: 'Package Quantity',
         field: 'packagequantity',
@@ -278,10 +328,6 @@ class Grid extends React.Component {
             }
           }
         ]
-      }, {
-        headerName: 'Amazon Offers',
-        field: 'vendorasin.amazonoffer',
-        width: 130
       }, {
         headerName: 'Fees',
         children: [
@@ -391,6 +437,16 @@ class Grid extends React.Component {
         headerName: 'Profit',
         field: 'profit',
         width: 120,
+        menuTabs: ['filterMenuTab'],
+        filter: 'agNumberColumnFilter',
+        filterParams: {
+          suppressAndOrCondition: true,
+          clearButton: true,
+          newRowsAction: 'keep',
+          filterOptions: [
+            'equals','lessThan','lessThanOrEqual','greaterThan','greaterThanOrEqual'
+          ]
+        },
         cellRendererFramework: (params) => {
           let { value } = params;
           if (value) {
@@ -409,6 +465,16 @@ class Grid extends React.Component {
         headerName: 'Est Sales/Month',
         field: 'salespermonth',
         width: 140,
+        menuTabs: ['filterMenuTab'],
+        filter: 'agNumberColumnFilter',
+        filterParams: {
+          suppressAndOrCondition: true,
+          clearButton: true,
+          newRowsAction: 'keep',
+          filterOptions: [
+            'equals','lessThan','lessThanOrEqual','greaterThan','greaterThanOrEqual'
+          ]
+        },
         cellRenderer: ({ value }) => {
           if (value || value === 0) {
             return value;
@@ -495,24 +561,138 @@ class Grid extends React.Component {
         headerName: 'IsBuybox FBA',
         field: 'vendorasin.isbuyboxfba',
         width: 130
-      }, {
-        headerName: 'Product Type',
-        field: 'vendorasin.product_type_id',
-        width: 130
-      }, {
+      },
+      {
+        headerName: 'Product Category',
+        field: 'product_category',
+        width: 150,
+        sortable: false,
+        cellRenderer: ({ value }) => {
+          if (value) {
+            return value;
+          }
+          return 'N/A';
+        }
+      },
+      {
         headerName: 'Ranked Category',
+        field: 'ranked_category',
+        width: 150,
+        sortable: false,
+        cellRenderer: ({ value }) => {
+          if (value) {
+            return value;
+          }
+          return 'N/A';
+        }
+      },
+      {
+        headerName: 'Product Type ID',
+        field: 'vendorasin.product_type_id',
+        width: 140,
+        sortable: false
+      }, {
+        headerName: 'Ranked Category ID',
+        sortable: false,
         field: 'vendorasin.ranked_category_id',
         width: 160
+      },
+      {
+        headerName: 'Package',
+        children: [
+          {
+            headerName: 'Weight',
+            width: 110,
+            field: 'vendorasin.packageweight',
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
+          },
+          { 
+            headerName: 'Length',
+            width: 110,
+            field: 'vendorasin.packagelength',
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
+           },
+          { 
+            headerName: 'Width',
+            width: 110,
+            field: 'vendorasin.packagewidth',
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
+           },
+          { 
+            headerName: 'Height',
+            width: 110,
+            field: 'vendorasin.packageheight',
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
+          }
+        ]
       },
       {
         headerName: 'Dimensions',
         children: [
           {
-            headerName: 'Weight', width: 110, field: 'vendorasin.weight'
+            headerName: 'Weight',
+            width: 110,
+            field: 'vendorasin.weight',
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
           },
-          { headerName: 'Length', width: 110, field: 'vendorasin.length' },
-          { headerName: 'Width', width: 110, field: 'vendorasin.width' },
-          { headerName: 'Height', width: 110, field: 'vendorasin.height' }
+          { 
+            headerName: 'Length',
+            width: 110,
+            field: 'vendorasin.length' ,
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
+          },
+          { 
+            headerName: 'Width',
+            width: 110,
+            field: 'vendorasin.width',
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
+          },
+          { 
+            headerName: 'Height',
+            width: 110,
+            field: 'vendorasin.height',
+            cellRenderer: ({ value }) => {
+              if (value) {
+                return value;
+              }
+              return 'N/A';
+            }
+          }
         ]
       }
     ];
