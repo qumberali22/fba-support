@@ -8,11 +8,15 @@
         padding-bottom: 0px;
     }
 
+    #containerForGraph div{
+        height: 100%;
+    }
+
     #mainDivForSalesModule .ant-spin-container{
         height: 100%;
     }
     #mainDivForSalesModule .ant-spin-nested-loading{
-        height: calc(100% - 54px - 20px - 400px);
+        height: 100%;
     }
 </style>
 <%= react_component("SalesApp", prerender: false, id: "salesApp-parent-component") %>

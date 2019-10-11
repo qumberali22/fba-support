@@ -261,6 +261,8 @@ class Grid extends React.Component {
     quarterValue: '',
     isOpenForYear: false,
     yearValue: null,
+    dailyValue: null,
+    monthlyValue: null,
     isOpenForQuarter: false,
     yearValueWithQuarter: null
   }
@@ -465,7 +467,14 @@ class Grid extends React.Component {
   }
 
   selectPeriod = (selectedPeriod) => {
-    this.setState({ selectedPeriod })
+    this.setState({ 
+      selectedPeriod,
+      yearValue: null,
+      yearValueWithQuarter: null,
+      quarterValue: '',
+      dailyValue: null,
+      monthlyValue: null
+    })
   }
   selectQuarterPeriod = (quarterPeriod) => {
     this.setState({ quarterPeriod })
@@ -603,7 +612,7 @@ class Grid extends React.Component {
     return salesList;
   }
 
-  handleOpenChange = (status) => {    
+  handleOpenChange = (status) => {  
     if(status){      
         this.setState({isOpenForYear: true})    
     } else {      
@@ -613,7 +622,7 @@ class Grid extends React.Component {
 
   clearValue = () => {    
     this.setState({      
-      yearValue: null    
+      yearValue: null 
     })  
   }
 
@@ -637,7 +646,7 @@ class Grid extends React.Component {
     if (aggregate_data && (!isEmpty(aggregate_data))){
       salesList = this.createSalesListFromData(aggregate_data);
     }
-    const { chartOptions, selectedPeriod, yearValue, isOpenForYear, quarterValue, isOpenForQuarter, yearValueWithQuarter } = this.state;
+    const { chartOptions, monthlyValue, dailyValue, selectedPeriod, yearValue, isOpenForYear, quarterValue, isOpenForQuarter, yearValueWithQuarter } = this.state;
     return (
       <div id='mainDivForSalesModule' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -659,8 +668,16 @@ class Grid extends React.Component {
                 <Option key='12' value="yearly">Yearly</Option>
                 <Option key='13' value="custom">Custom</Option>
               </Select>,
-              (selectedPeriod === 'daily' || selectedPeriod === 'weekly') && <DatePicker style={{ width: 130, marginRight: 5 }} key='14' onChange={this.setDailyOrWeeklyPeriod}/>,
-              (selectedPeriod === 'monthly') && <MonthPicker placeholder='Select month' style={{ width: 130, marginRight: 5 }} key='15' onChange={this.setMonthlyPeriod}/>,
+              (selectedPeriod === 'daily' || selectedPeriod === 'weekly') && <DatePicker value={dailyValue ? dailyValue : monthlyValue} allowClear={false} style={{ width: 130, marginRight: 5 }} key='14' onChange={this.setDailyOrWeeklyPeriod}/>,
+              (selectedPeriod === 'monthly') && 
+              <MonthPicker
+                allowClear={false}
+                placeholder='Select month'
+                // defaultValue={moment()}
+                style={{ width: 130, marginRight: 5 }}
+                key='15'
+                onChange={this.setMonthlyPeriod}
+              />,
               (selectedPeriod === 'quarterly') && (
                   <div style={{ float: 'right' }} key='16'>
                     <Select style={{ width: 70, marginRight: 10 }} onChange={(quarterValue) => this.setState({ quarterValue })}>
@@ -677,6 +694,7 @@ class Grid extends React.Component {
                       onChange={this.clearValueForQuarter}
                       onOpenChange={this.handleOpenChangeForQuarter}
                       mode='year'
+                      allowClear={false}
                       value={yearValueWithQuarter}               
                       open={isOpenForQuarter}
                       format='YYYY' 
@@ -685,11 +703,12 @@ class Grid extends React.Component {
               ),
               (selectedPeriod === 'yearly') && 
               <DatePicker 
-                value={yearValue}               
+                value={yearValue}           
                 open={isOpenForYear}               
-                mode='year'              
+                mode='year'
+                allowClear={false}              
                 placeholder='Select year'              
-                format='YYYY'             
+                format='YYYY'     
                 onOpenChange={this.handleOpenChange} 
                 onPanelChange={this.setYearlyPeriod}              
                 onChange={this.clearValue}
@@ -698,12 +717,115 @@ class Grid extends React.Component {
               />,
               (selectedPeriod === 'custom') && (
                 <div style={{ float: 'right' }} key='22'>
-                  <RangePicker onChange={this.setCustomPeriod} style={{ width: 240, marginRight: 5 }}/>
+                  <RangePicker allowClear={false} onChange={this.setCustomPeriod} style={{ width: 240, marginRight: 5 }}/>
                 </div>
               ),
           ]}
         />
-        <div id="chartContainer" style={{ height: '400px', width: '100%', borderTop: '2px solid', marginTop: 5 }}>
+        <div style={{height:'calc(100% - 54px)'}}>
+          <Row style={{height: '50%',borderTop: '2px solid'}}>
+            <Col span={6} style={{height:'100%'}}>
+              <List
+                size='small'
+                bordered
+                style={{height:'100%'}}
+                dataSource={salesList}
+                renderItem={item => 
+                  <List.Item>
+                    <Badge color={item.color} />
+                    <List.Item.Meta
+                      title={item.key}
+                    />
+                    <div><b>{item.value}</b></div>
+                  </List.Item>
+              }
+              />
+            </Col>
+            <Col id='containerForGraph' span={18} style={{height:'100%'}}>
+              <HighchartsReact
+                highcharts={Highcharts}
+                options={chartOptions}
+                constructorType='stockChart'
+              />
+            </Col>
+          </Row>
+          <Row style={{height: '50%'}}>
+          <Spin tip='Loading...' spinning={fetchingForGrid}>
+            <Col style={{height:'100%'}} span={24}>
+              <div className='ag-theme-balham' style={{height:'calc(100% - 20px)'}}>
+                <AgGridReact
+                  reactNext={true}
+                  onGridReady={this.gridReady}
+                  rowSelection='multiple'
+                  deltaRowDataMode={false}
+                  animateRows={true}
+                  columnDefs={this.columnDefinitions}
+                  rowData={products}
+                  rowHeight={30}
+                  getRowNodeId={({ id }) => id}
+                  pagination={false}
+                  suppressRowClickSelection={true}
+                  suppressPaginationPanel={true}
+                  suppressScrollOnNewData={true}
+                  sideBar={sideBar}
+                  defaultColDef={this.defaultColDef}
+                  onSortChanged={this.onSortChange}
+                  onFilterChanged={this.onFilterChange}
+                />
+              </div>
+              <div style={{ marginTop: '5px', height: '20px' }}>
+                <Row gutter={24}>
+                  <Col span={22}>
+                    <Pagination
+                      style={{ float: 'right' }}
+                      current={pagination.pageNumber}
+                      defaultPageSize={pagination.pageSize}
+                      pageSizeOptions={['25', '50', '100']}
+                      showSizeChanger
+                      onShowSizeChange={this.onPageSizeChange}
+                      showQuickJumper
+                      total={total}
+                      onChange={this.onPageChange}
+                      showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+                    />
+                  </Col>
+                  <Col span={1}>
+                    <div>
+                      <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+                    </div>
+                  </Col>
+                </Row>
+              </div>
+            </Col>
+          </Spin>
+          {/* </Spin> */}
+            {/* <div style={{ marginTop: '5px', height: '20px' }}>
+            <Row gutter={24}>
+                <Col span={22}>
+                  <Pagination
+                    style={{ float: 'right' }}
+                    current={pagination.pageNumber}
+                    defaultPageSize={pagination.pageSize}
+                    pageSizeOptions={['25', '50', '100']}
+                    showSizeChanger
+                    onShowSizeChange={this.onPageSizeChange}
+                    showQuickJumper
+                    total={total}
+                    onChange={this.onPageChange}
+                    showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+                  />
+                </Col>
+                <Col span={1}>
+                  <div>
+                    <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+                  </div>
+                </Col>
+              </Row>
+            </div> */}
+          </Row>
+        </div>
+
+        {/* <div id="chartContainer" style={{ height: '400px', width: '100%', borderTop: '2px solid', marginTop: 5 }}>
           <div style={{ width: '30%', height: '100%', float:'left' }}>
             <List
               size='small'
@@ -727,9 +849,9 @@ class Grid extends React.Component {
               constructorType='stockChart'
             />
           </div>
-        </div>
-        <Spin tip='Loading...' spinning={fetchingForGrid}>
-          <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
+        </div> */}
+        {/* <Spin tip='Loading...' spinning={fetchingForGrid}> */}
+          {/* <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
             <AgGridReact
               reactNext={true}
               onGridReady={this.gridReady}
@@ -749,31 +871,8 @@ class Grid extends React.Component {
               onSortChanged={this.onSortChange}
               onFilterChanged={this.onFilterChange}
             />
-          </div>
-        </Spin>
-        <div style={{ marginTop: '5px', marginBottom: '3px', height: '20px' }}>
-          <Row gutter={24}>
-            <Col span={22}>
-              <Pagination
-                style={{ float: 'right' }}
-                current={pagination.pageNumber}
-                defaultPageSize={pagination.pageSize}
-                pageSizeOptions={['25', '50', '100']}
-                showSizeChanger
-                onShowSizeChange={this.onPageSizeChange}
-                showQuickJumper
-                total={total}
-                onChange={this.onPageChange}
-                showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
-              />
-            </Col>
-            <Col span={1}>
-              <div>
-                <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
-              </div>
-            </Col>
-          </Row>
-        </div>
+          </div> */}
+        {/* </Spin> */}
       </div>
     );
   }
