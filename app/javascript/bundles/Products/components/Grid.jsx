@@ -935,7 +935,7 @@ class Grid extends React.Component {
     const columnsListForRestocks = this.completeColumnsList.filter(columns => columns.colId === 'actions' || columns.colId === 'estimated_profit_for_7_days' || columns.colId === 'estimated_profit_for_30_days' || columns.colId === 'estimated_profit_for_60_days' || columns.colId === 'inbound_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'fulfillable_quantity' || columns.colId === 'unsellable_quantity' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'sales_velocity_for' || columns.colId === 'stock_days_remaining' || columns.colId === 'excess_units' || columns.colId === 'reorder_quantity' || columns.colId === 'days_of_sale' || columns.colId === 'last30daysales')
     this.columnApi.setColumnState(columnsListForRestocks);
     this.columnApi.setColumnsPinned(['estimated_profit_for_7_days', 'estimated_profit_for_30_days', 'estimated_profit_for_60_days'], 'right');
-    this.gridApi.setSortModel([{ 
+    this.gridApi.setSortModel([{
       colId: 'reorder_quantity',
       sort: 'desc'
     }]);
@@ -979,12 +979,12 @@ class Grid extends React.Component {
   selectVendorFilter = (vendorIds) => {
     const { setVendorNameFilter, setPageNumber, getProducts, getAggregateDataForProducts } = this.props;
     vendorIds = vendorIds.map((vendorId) => Number(vendorId));
-    
+
     setVendorNameFilter(vendorIds);
     setPageNumber(1);
     getProducts();
     getAggregateDataForProducts();
-  }  
+  }
 
   performSync = () => {
     const { syncInventory } = this.props;
@@ -1008,7 +1008,7 @@ class Grid extends React.Component {
 
   placeOrder = e => {
     const { reorder_quantity, selectedVendor, selectedVendorId } = this.state;
-    
+
     const { placeOrder, clearPOData, vendor_items, getProducts } = this.props;
     const vendorItemForOrder = (Object.keys(selectedVendor).length !== 0) ? vendor_items.find((item) => (item.vendor_id === selectedVendor.vendor_id))
       : vendor_items.find((item) => (item.vendor_id === selectedVendorId));
@@ -1059,7 +1059,7 @@ class Grid extends React.Component {
     } else {
       headerTitle = 'Sales';
     }
-    
+
     const data = [
       {
         key: '1',
@@ -1189,7 +1189,9 @@ class Grid extends React.Component {
               <Button type='primary'>Sync Inventory</Button>
             </Popconfirm>,
             <Select
-                key='5'
+                key='4'
+                showSearch
+                optionFilterProp='children'
                 maxTagCount={1}
                 maxTagTextLength={10}
                 mode="multiple"
@@ -1199,7 +1201,7 @@ class Grid extends React.Component {
                 {vendorNamesList && vendorNamesList}
             </Select>,
             <Input key='6' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder="Search by Title/ASIN/SKU/FNSKU" style={{ width: 240 }} />
-            
+
           ]}
         />
         <div className='ag-theme-balham' style={{ height: 'calc(100% - 54px - 50px - 105px)', padding: '10px' }}>
@@ -1292,6 +1294,3 @@ class Grid extends React.Component {
 }
 
 export default Grid;
-
-
-
