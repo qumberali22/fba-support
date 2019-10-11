@@ -106,11 +106,11 @@ class GlobalReadReportWorker
             # user.seller_skus.where.not(id: sku_ids).delete_all
             # Vendoritem.where(vendor_id: vendor_ids).where(vendorasin_id: new_asin_ids).joins("INNER JOIN seller_skus on vendoritems.vendorasin_id = seller_skus.vendorasin_id").update_all("vendoritems.seller_sku_id = seller_skus.id")
 
-            Vendoritem.where(vendor_id: vendor_ids).joins("INNER JOIN seller_skus on vendoritems.vendorasin_id = seller_skus.vendorasin_id").where("seller_skus.user_id = #{user.id}").update_all("vendoritems.seller_sku_id = seller_skus.id")
           end
         rescue Exception => error
           puts error
         end
+        Vendoritem.where(vendor_id: vendor_ids).joins("INNER JOIN seller_skus on vendoritems.vendorasin_id = seller_skus.vendorasin_id").where("seller_skus.user_id = #{user.id}").update_all("vendoritems.seller_sku_id = seller_skus.id")
       end
     end
   end
