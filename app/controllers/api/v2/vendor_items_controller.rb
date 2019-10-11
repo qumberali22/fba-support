@@ -39,18 +39,23 @@ class Api::V2::VendorItemsController < ActionController::API
   end
 
   def update_columns
-    params = {columnName: "vendorasin.asin", columnValue: "ASSAASS", id: 17}
-    params = {columnName: "cost", columnValue: 12.22, vendoritem_id: 3, id: 3}
-    vendor_item = Vendoritem.find_by(id: params[:vendoritem_id])
-    column_name = params[:columnName]
+    params = {field: "cost", value: 100, vendorItemId: 3}
+    params = {field: "vendorasin.name", value: "TEST ME PLEASE", vendoritem_id: 3, vendorItemId: 3}
+    vendor_item = Vendoritem.find_by(id: params[:vendorItemId])
+    column_name = params[:field]
     model =  if column_name.split(".").count == 1
                "Vendoritem".constantize
              else
                column_name.split(".").first.capitalize.singularize.constantize
              end
     column_to_be_updated = column_name.split(".").last.downcase
-    obj = model.find_by(id: params[:id])
-    obj.update(column_to_be_updated => params[:columnValue])
+    obj = if model == Vendorasin
+            vendor_item.vendorasin
+          else
+            vendor_item
+          end
+
+    obj.update(column_to_be_updated => params[:value])
     render json: {
       success: true,
       vendor_item: vendor_item
