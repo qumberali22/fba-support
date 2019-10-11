@@ -49,6 +49,7 @@ Rails.application.routes.draw do
   resources :seller_skus do
     collection do
       get :download_valid_skus, defaults: { format: :csv }
+
     end
   end
   get '/sellerskus/load' => 'seller_skus#load'
@@ -182,6 +183,7 @@ Rails.application.routes.draw do
           get :aggregate_records
           post :add_to_po
           get :vendors
+          post :sync
         end
         member do
           get :get_vendor_items
@@ -210,6 +212,9 @@ Rails.application.routes.draw do
         member do
           post :wipe_clean
           get :profitable
+        end
+        collection do
+          post :update_columns
         end
       end
     end

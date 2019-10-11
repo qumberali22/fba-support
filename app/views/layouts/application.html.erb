@@ -61,7 +61,7 @@
          <!-- <p id="notice"><%= notice %></p> -->
 
          <%= render 'shared/error_messages' %>
-         <div class="content-wrapper" style="padding-top:3px;height:100%">
+         <div class="content-wrapper" style="<%= set_height_for_content_wrapper %>">
             <%= yield %>
             <div id="mybutton">
                <a href="https://calendly.com/fba-steve" target="_blank" class="btn btn-primary btn-lg">Need Help? Book us for a 15 Minute Pep Talk!</a>

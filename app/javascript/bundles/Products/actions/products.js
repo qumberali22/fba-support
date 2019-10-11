@@ -3,6 +3,27 @@ import ReactOnRails from 'react-on-rails';
 import { findIndex, find } from 'lodash';
 import { notification } from 'antd';
 
+export const syncInventory = () => (dispatch, getState) => {
+  dispatch({ type: 'SYNC_INVENTORY_REQUEST' });
+  return axios({
+    method: 'post',
+    url: '/api/v2/seller_skus/sync',
+    headers: {
+      'X-CSRF-Token': ReactOnRails.authenticityToken()
+    },
+  }).then(({ data }) => {
+    const { status } = data;
+    return dispatch({ type: 'SYNC_INVENTORY_SUCCESS', status });
+  }).catch((error) => {
+    notification.error({
+      message: 'Sync Inventory',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'SYNC_INVENTORY_FAILED' });
+  });
+};
+
 export const getProducts = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().products.pagination;
   const { filters, sortOptions } = getState().products;
