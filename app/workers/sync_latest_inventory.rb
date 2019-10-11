@@ -15,8 +15,8 @@ class SyncLatestInventory
             else
               User.where(mws_key_valid: true)
             end
-    puts users.ids
     users.each do |user|
+      puts "PROCESSING INVENTORY OF #{user.email}"
       begin
         client = MWS.reports(marketplace: user.mws_market_place_id,
           merchant_id: user.seller_id,
@@ -26,12 +26,7 @@ class SyncLatestInventory
         start_date =  Time.now - 15.minutes
         end_date =  Time.current
 
-        opt = {
-          marketplace_id_list: user.mws_market_place_id,
-          start_date: start_date.iso8601,
-          end_date: end_date.iso8601,
-        }
-        response = client.request_report(report, opt).parse
+        response = client.request_report(report).parse
         response = response["ReportRequestInfo"]
 
         unless response["ReportRequestId"].empty?
@@ -42,8 +37,10 @@ class SyncLatestInventory
         puts error
       end
     end
+    puts "WAITING FOR REQUEST REPORT"
     sleep(10)
     GlobalRequestListReportWorker.new.perform(report, users.ids)
+    puts "WAITING FOR GETTING DATA REPORT"
     sleep(10)
     GlobalReadReportWorker.new.perform(users.ids)
     puts "TIME END >>>> #{Time.now}"

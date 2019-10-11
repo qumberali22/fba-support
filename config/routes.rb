@@ -49,6 +49,7 @@ Rails.application.routes.draw do
   resources :seller_skus do
     collection do
       get :download_valid_skus, defaults: { format: :csv }
+      post :sync
     end
   end
   get '/sellerskus/load' => 'seller_skus#load'
