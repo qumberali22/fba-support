@@ -155,6 +155,8 @@ class SellerSku < ApplicationRecord
 
     def as_json(attrs = {})
       days_for_data = attrs[:days_of_sale].presence || 30
+      start_date = attrs[:start_date].presence || DateTime.now - 30.days
+      end_date = attrs[:end_date].presence || DateTime.now
       super.tap do |hash|
         hash["asin"] = vendorasin.try(:asin)
         hash["amazon_selling"] = vendorasin.try(:amazon_selling)
@@ -196,6 +198,9 @@ class SellerSku < ApplicationRecord
         hash["sale_price_profit"] = sale_price_profit.to_f
         hash["fulfillable_quantity"] = quantity_for_restocking
         hash["total_cost"] = total_cost
+        hash["sold_units"] = quantity_sold_between(start_date, end_date)
+        hash["cost_of_sales"] = cost_of_sales(start_date, end_date)
+        hash["sold_amount_for_sales"] = sold_amount_between(start_date, end_date)
       end
     end
 
@@ -391,6 +396,50 @@ class SellerSku < ApplicationRecord
 
   def total_cost
     cost * item_quantity
+  end
+
+  def self.sold_between(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
+    joins(mws_order_items: :mws_order).where(mws_order_items: {mws_orders: {purchase_date: (start_date.beginning_of_day)..(end_date.end_of_day)}})
+  end
+
+  def items_sold_between(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
+    mws_order_items.joins(:mws_order).where(mws_orders: {purchase_date: (start_date.beginning_of_day)..(end_date.end_of_day)})
+  end
+
+  def quantity_sold_between(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
+    items_sold_between(start_date, end_date).sum('quantity')
+  end
+
+  def self.total_gross_profit_between(start_date = (DateTime.now - 3.month), end_date = DateTime.now)
+    sold_in_range = sold_between(start_date, end_date)
+    sale_amount = total_sales_amount
+    total_cost = sold_items_cost
+    (sale_amount - total_cost).round(2)
+  end
+
+  def self.total_net_profit_between(financial_data, start_date = (DateTime.now - 3.month), end_date = DateTime.now)
+    sold_in_range = sold_between(start_date, end_date)
+    sale_amount = total_sales_amount
+    total_cost = sold_items_cost
+    total_fee = financial_data.sum('total_amazon_fee + total_taxes + total_promotions + total_other_finances')
+    ((sale_amount - total_fee) - total_cost).round(2)
+  end
+
+  def self.total_sales_amount
+    sum('mws_order_items.item_price * mws_order_items.quantity').to_f
+  end
+
+  def self.sold_items_cost
+    sum('mws_order_items.quantity * cost')
+  end
+
+  def cost_of_sales(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
+    quantity_sold = quantity_sold_between(start_date, end_date)
+    (cost * quantity_sold).round(2)
+  end
+
+  def sold_amount_between(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
+    items_sold_between(start_date, end_date).sum('item_price')
   end
 
 end

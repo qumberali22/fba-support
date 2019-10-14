@@ -44,4 +44,43 @@ class FinancialEvent < ApplicationRecord
   scope :promotion_md_definition_value, -> {
     where(amount_type:  "PromotionMetaDataDefinitionValue")
   }
+
+  TOTAL_AMOUNT_FINANCIAL_EVENTS = ['Commission', 'CouponClipFee',
+                                   'CouponRedemptionFee', 'FixedClosingFee',
+                                   'FreshInboundTransportationFee',
+                                   'HighVolumeListingFee', 'ImagingServicesFee',
+                                   'MFNPostageFee', 'ReferralFee',
+                                   'RefundCommission', 'SalesTaxCollectionFee',
+                                   'Subscription', 'TextbookRentalBuyoutFee',
+                                   'TextbookRentalExtensionFee',
+                                   'TextbookRentalServiceFee', 'VariableClosingFee',
+                                   'BubblewrapFee', 'FBACustomerReturnPerOrderFee',
+                                   'FBACustomerReturnPerUnitFee',
+                                   'FBACustomerReturnWeightBasedFee',
+                                   'FBADisposalFee', 'FBAFulfillmentCODFee',
+                                   'FBAInboundConvenienceFee',
+                                   'FBAInboundDefectFee',
+                                   'FBAInboundTransportationFee',
+                                   'FBAInboundTransportationProgramFee',
+                                   'FBALongTermStorageFee',
+                                   'FBAOverageFee', 'FBAPerOrderFulfillmentFee',
+                                   'FBAPerUnitFulfillmentFee', 'FBARemovalFee',
+                                   'FBAStorageFee',
+                                   'FBATransportationFee', 'FBAWeightBasedFee',
+                                   'FulfillmentFee', 'FulfillmentNetworkFee',
+                                   'LabelingFee', 'OpaqueBaggingFee',
+                                   'PolybaggingFee', 'SSOFFulfillmentFee',
+                                   'TapingFee', 'TransportationFee',
+                                   'UnitFulfillmentFee',
+                                   'ShippingCharge', 'ReturnShipping',
+                                   'GiftWrap', 'GiftwrapChargeback',
+                                   'ShippingChargeback'
+                                  ]
+  TOTAL_TAX_FINANCIAL_EVENTS = ['Tax', 'ShippingTax', 'GiftWrapTax',
+                                'MarketplaceFacilitator']
+
+  scope :total_amount_for_financials, -> { where(amount_type: TOTAL_AMOUNT_FINANCIAL_EVENTS) }
+  scope :total_tax_for_financials,    -> { where(amount_type:  TOTAL_TAX_FINANCIAL_EVENTS) }
+  scope :promotional_for_financials,  -> { where(amount_type:  "PromotionalRebate") }
+  scope :others_for_financials,       -> { where.not(amount_type:  "Principal") }
 end
