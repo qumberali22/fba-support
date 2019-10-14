@@ -43,14 +43,11 @@ export const getGraphAndAggregateData = (startDate, endDate) => (dispatch, getSt
     method: 'get',
     url: '/api/v2/reports/sales',
     params: {
-      filters_hash: {
-        page: (pageNumber || 1),
-        per: (pageSize || 25),
-        filters: (filters || []),
-        sortOptions: (sortOptions || {})
-      }
+      startDate,
+      endDate
     }
   }).then(({ data }) => {
+    console.log({data})
     return dispatch({ type: 'GET_GRAPH_DATA_SUCCESS', payload: data });
   }).catch((error) => {
     notification['error']({
