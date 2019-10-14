@@ -262,6 +262,7 @@ class Grid extends React.Component {
     isOpenForYear: false,
     yearValue: null,
     dailyValue: null,
+    weeklyValue: null,
     monthlyValue: null,
     isOpenForQuarter: false,
     yearValueWithQuarter: null
@@ -473,6 +474,7 @@ class Grid extends React.Component {
       yearValueWithQuarter: null,
       quarterValue: '',
       dailyValue: null,
+      weeklyValue: null,
       monthlyValue: null
     })
   }
@@ -485,11 +487,13 @@ class Grid extends React.Component {
     const { getGraphAndAggregateData } = this.props;
 
     if (selectedPeriod === 'daily'){
+      this.setState({dailyValue: periodDate});
       const startDate = moment(periodDate).startOf('day').format()
       const endDate = moment(periodDate).endOf('day').format()
 
       getGraphAndAggregateData(startDate, endDate);
     } else if (selectedPeriod === 'weekly') {
+      this.setState({weeklyValue: periodDate});
       const startDate = moment(periodDate).format('DD/MM/YYYY');
       const endDate = moment(periodDate).add(7, 'days').format('DD/MM/YYYY');
 
@@ -646,7 +650,7 @@ class Grid extends React.Component {
     if (aggregate_data && (!isEmpty(aggregate_data))){
       salesList = this.createSalesListFromData(aggregate_data);
     }
-    const { chartOptions, monthlyValue, dailyValue, selectedPeriod, yearValue, isOpenForYear, quarterValue, isOpenForQuarter, yearValueWithQuarter } = this.state;
+    const { chartOptions, monthlyValue, dailyValue, weeklyValue, selectedPeriod, yearValue, isOpenForYear, quarterValue, isOpenForQuarter, yearValueWithQuarter } = this.state;
     return (
       <div id='mainDivForSalesModule' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -668,7 +672,7 @@ class Grid extends React.Component {
                 <Option key='12' value="yearly">Yearly</Option>
                 <Option key='13' value="custom">Custom</Option>
               </Select>,
-              (selectedPeriod === 'daily' || selectedPeriod === 'weekly') && <DatePicker value={dailyValue ? dailyValue : monthlyValue} allowClear={false} style={{ width: 130, marginRight: 5 }} key='14' onChange={this.setDailyOrWeeklyPeriod}/>,
+              (selectedPeriod === 'daily' || selectedPeriod === 'weekly') && <DatePicker value={selectedPeriod === 'daily' ? dailyValue : (selectedPeriod === 'weekly' && weeklyValue)} allowClear={false} style={{ width: 130, marginRight: 5 }} key='14' onChange={this.setDailyOrWeeklyPeriod}/>,
               (selectedPeriod === 'monthly') && 
               <MonthPicker
                 allowClear={false}
@@ -724,155 +728,84 @@ class Grid extends React.Component {
         />
         <div style={{height:'calc(100% - 54px)'}}>
           <Row style={{height: '50%',borderTop: '2px solid'}}>
-            <Col span={6} style={{height:'100%'}}>
-              <List
-                size='small'
-                bordered
-                style={{height:'100%'}}
-                dataSource={salesList}
-                renderItem={item => 
-                  <List.Item>
-                    <Badge color={item.color} />
-                    <List.Item.Meta
-                      title={item.key}
-                    />
-                    <div><b>{item.value}</b></div>
-                  </List.Item>
-              }
-              />
-            </Col>
-            <Col id='containerForGraph' span={18} style={{height:'100%'}}>
-              <HighchartsReact
-                highcharts={Highcharts}
-                options={chartOptions}
-                constructorType='stockChart'
-              />
-            </Col>
+            <Spin tip='Loading...' spinning={fetchingForGraphData}>
+              <Col span={6} style={{height:'100%'}}>
+                <List
+                  size='small'
+                  bordered
+                  style={{height:'100%'}}
+                  dataSource={salesList}
+                  renderItem={item => 
+                    <List.Item>
+                      <Badge color={item.color} />
+                      <List.Item.Meta
+                        title={item.key}
+                      />
+                      <div><b>{item.value}</b></div>
+                    </List.Item>
+                }
+                />
+              </Col>
+              <Col id='containerForGraph' span={18} style={{height:'100%'}}>
+                <HighchartsReact
+                  highcharts={Highcharts}
+                  options={chartOptions}
+                  constructorType='stockChart'
+                />
+              </Col>
+            </Spin>
           </Row>
           <Row style={{height: '50%'}}>
-          <Spin tip='Loading...' spinning={fetchingForGrid}>
-            <Col style={{height:'100%'}} span={24}>
-              <div className='ag-theme-balham' style={{height:'calc(100% - 20px)'}}>
-                <AgGridReact
-                  reactNext={true}
-                  onGridReady={this.gridReady}
-                  rowSelection='multiple'
-                  deltaRowDataMode={false}
-                  animateRows={true}
-                  columnDefs={this.columnDefinitions}
-                  rowData={products}
-                  rowHeight={30}
-                  getRowNodeId={({ id }) => id}
-                  pagination={false}
-                  suppressRowClickSelection={true}
-                  suppressPaginationPanel={true}
-                  suppressScrollOnNewData={true}
-                  sideBar={sideBar}
-                  defaultColDef={this.defaultColDef}
-                  onSortChanged={this.onSortChange}
-                  onFilterChanged={this.onFilterChange}
-                />
-              </div>
-              <div style={{ marginTop: '5px', height: '20px' }}>
-                <Row gutter={24}>
-                  <Col span={22}>
-                    <Pagination
-                      style={{ float: 'right' }}
-                      current={pagination.pageNumber}
-                      defaultPageSize={pagination.pageSize}
-                      pageSizeOptions={['25', '50', '100']}
-                      showSizeChanger
-                      onShowSizeChange={this.onPageSizeChange}
-                      showQuickJumper
-                      total={total}
-                      onChange={this.onPageChange}
-                      showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
-                    />
-                  </Col>
-                  <Col span={1}>
-                    <div>
-                      <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
-                    </div>
-                  </Col>
-                </Row>
-              </div>
-            </Col>
-          </Spin>
-          {/* </Spin> */}
-            {/* <div style={{ marginTop: '5px', height: '20px' }}>
-            <Row gutter={24}>
-                <Col span={22}>
-                  <Pagination
-                    style={{ float: 'right' }}
-                    current={pagination.pageNumber}
-                    defaultPageSize={pagination.pageSize}
-                    pageSizeOptions={['25', '50', '100']}
-                    showSizeChanger
-                    onShowSizeChange={this.onPageSizeChange}
-                    showQuickJumper
-                    total={total}
-                    onChange={this.onPageChange}
-                    showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+            <Spin tip='Loading...' spinning={fetchingForGrid}>
+              <Col style={{height:'100%'}} span={24}>
+                <div className='ag-theme-balham' style={{height:'calc(100% - 20px)'}}>
+                  <AgGridReact
+                    reactNext={true}
+                    onGridReady={this.gridReady}
+                    rowSelection='multiple'
+                    deltaRowDataMode={false}
+                    animateRows={true}
+                    columnDefs={this.columnDefinitions}
+                    rowData={products}
+                    rowHeight={30}
+                    getRowNodeId={({ id }) => id}
+                    pagination={false}
+                    suppressRowClickSelection={true}
+                    suppressPaginationPanel={true}
+                    suppressScrollOnNewData={true}
+                    sideBar={sideBar}
+                    defaultColDef={this.defaultColDef}
+                    onSortChanged={this.onSortChange}
+                    onFilterChanged={this.onFilterChange}
                   />
-                </Col>
-                <Col span={1}>
-                  <div>
-                    <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
-                  </div>
-                </Col>
-              </Row>
-            </div> */}
+                </div>
+                <div style={{ marginTop: '5px', height: '20px' }}>
+                  <Row gutter={24}>
+                    <Col span={22}>
+                      <Pagination
+                        style={{ float: 'right' }}
+                        current={pagination.pageNumber}
+                        defaultPageSize={pagination.pageSize}
+                        pageSizeOptions={['25', '50', '100']}
+                        showSizeChanger
+                        onShowSizeChange={this.onPageSizeChange}
+                        showQuickJumper
+                        total={total}
+                        onChange={this.onPageChange}
+                        showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+                      />
+                    </Col>
+                    <Col span={1}>
+                      <div>
+                        <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+                      </div>
+                    </Col>
+                  </Row>
+                </div>
+              </Col>
+            </Spin>
           </Row>
         </div>
-
-        {/* <div id="chartContainer" style={{ height: '400px', width: '100%', borderTop: '2px solid', marginTop: 5 }}>
-          <div style={{ width: '30%', height: '100%', float:'left' }}>
-            <List
-              size='small'
-              bordered
-              dataSource={salesList}
-              renderItem={item => 
-                <List.Item>
-                  <Badge color={item.color} />
-                  <List.Item.Meta
-                    title={item.key}
-                  />
-                  <div><b>{item.value}</b></div>
-                </List.Item>
-            }
-            />
-          </div>
-          <div style={{ width:'70%', height: '100%', float:'right' }}>
-            <HighchartsReact
-              highcharts={Highcharts}
-              options={chartOptions}
-              constructorType='stockChart'
-            />
-          </div>
-        </div> */}
-        {/* <Spin tip='Loading...' spinning={fetchingForGrid}> */}
-          {/* <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
-            <AgGridReact
-              reactNext={true}
-              onGridReady={this.gridReady}
-              rowSelection='multiple'
-              deltaRowDataMode={false}
-              animateRows={true}
-              columnDefs={this.columnDefinitions}
-              rowData={products}
-              rowHeight={30}
-              getRowNodeId={({ id }) => id}
-              pagination={false}
-              suppressRowClickSelection={true}
-              suppressPaginationPanel={true}
-              suppressScrollOnNewData={true}
-              sideBar={sideBar}
-              defaultColDef={this.defaultColDef}
-              onSortChanged={this.onSortChange}
-              onFilterChanged={this.onFilterChange}
-            />
-          </div> */}
-        {/* </Spin> */}
       </div>
     );
   }
