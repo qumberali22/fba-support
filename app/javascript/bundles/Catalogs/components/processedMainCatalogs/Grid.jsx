@@ -29,6 +29,8 @@ const sideBar = {
   defaultToolPanel: false
 };
 
+let nodeToBeUpdated;
+
 class Grid extends React.Component {
   componentDidMount() {
     const { fetchVendorNames, getAllCatalogs } = this.props;
@@ -38,8 +40,24 @@ class Grid extends React.Component {
     });
   }
 
+  componentDidUpdate(prevProps) {
+    if (!this.props.fetchingGrid && this.gridApi) {
+      if (this.props.vendor_items && this.props.vendor_items.length > 0) {
+        if (nodeToBeUpdated && this.props.updatedVendorItem && (!(isEmpty(this.props.updatedVendorItem)))) {
+          nodeToBeUpdated.data = this.props.updatedVendorItem;
+          this.gridApi.redrawRows({
+            rowNodes: [nodeToBeUpdated]
+          });
+
+          nodeToBeUpdated = undefined;
+          const { clearUpdatedRow } = this.props;
+          clearUpdatedRow();
+        }
+      }
+    }
+  }
+
   state = {
-    nodeToBeUpdated: {}, 
     selectedVendorId: -1,
     isProcessed: true,
     isProcessing: false,
@@ -205,11 +223,10 @@ class Grid extends React.Component {
   }
 
   confirmConfirmationForWipeClean = () => {
-    const { wipeCleanAllVendorItems, getAllCatalogs } = this.props;
+    const { wipeCleanAllVendorItems, getAllCatalogs, getProfitData } = this.props;
     const { selectedVendorId } = this.state;
     wipeCleanAllVendorItems(selectedVendorId).then(() => {
-      getAllCatalogs().then(() => {
-        const { result } = this.props;
+      const { result } = this.props;
         const { success, message } = result;
         if (success){
           notification.success({
@@ -224,14 +241,193 @@ class Grid extends React.Component {
             top: 60
           });
         }
-      }).catch(() => {
-        notification.error({
-          message: 'Wipe Clean',
-          description: `Error in deleting vendor Items`,
-          top: 60
-        });
+      getAllCatalogs().then(() => {
+        getProfitData(Number(selectedVendorId));
+      });
+    }).catch(() => {
+      notification.error({
+        message: 'Wipe Clean',
+        description: `Error in deleting vendor Items`,
+        top: 60
       });
     });
+  }
+
+  updateSalesPerMonth = (params) => {
+    if (params.newValue != params.oldValue) {
+      if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
+        const salesPerMonth = Number(params.newValue);
+        if (salesPerMonth >= 0){
+          const { data, colDef, node } = params;
+          const { field } = colDef;
+          const { id } = data;
+          const { updateListingsData } = this.props;
+          nodeToBeUpdated = node;
+
+          updateListingsData(id, field, salesPerMonth);
+          return true;
+        } else {
+          notification.warning({
+            message: 'Please enter a valid Estimated sales/month!',
+            duration: 3,
+            top: 60
+          });
+          return false;
+        }
+
+      } else {
+          notification.warning({
+            message: 'Please enter a valid Estimated sales/month!',
+            duration: 3,
+            top: 60
+          });
+      }
+    }
+
+    return false;
+  }
+
+  updateItemName = (params) => {
+    if (params.newValue !== params.oldValue) {
+      if (params.newValue && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
+        const itemName = params.newValue
+        const { data, colDef, node } = params;
+        const { field } = colDef;
+        const { id } = data;
+        const { updateListingsData } = this.props;
+        nodeToBeUpdated = node;
+
+        updateListingsData(id, field, itemName);
+        return true;
+
+      } else {
+          notification.warning({
+            message: 'Please enter a valid Item name!',
+            duration: 3,
+            top: 60
+          });
+      }
+    }
+
+    return false;
+  }
+
+  updateSalesRank = (params) => {
+    if (params.newValue != params.oldValue) {
+      if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
+        const salesRank = Number(params.newValue);
+        if (salesRank >= 0){
+          const { data, colDef, node } = params;
+          const { field } = colDef;
+          const { id } = data;
+          const { updateListingsData } = this.props;
+          nodeToBeUpdated = node;
+
+          updateListingsData(id, field, salesRank);
+          return true;
+        } else {
+          notification.warning({
+            message: 'Please enter a valid Sales Rank!',
+            duration: 3,
+            top: 60
+          });
+          return false;
+        }
+
+      } else {
+          notification.warning({
+            message: 'Please enter a valid Sales Rank!',
+            duration: 3,
+            top: 60
+          });
+      }
+    }
+
+    return false;
+  }
+
+  updateUpc = (params) => {
+    if (params.newValue !== params.oldValue) {
+      if (params.newValue && (!(/^[0-9]+$/.test(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
+        const upc = params.newValue
+        const { data, colDef, node } = params;
+        const { field } = colDef;
+        const { id } = data;
+        const { updateListingsData } = this.props;
+        nodeToBeUpdated = node;
+
+        updateListingsData(id, field, upc);
+        return true;
+
+      } else {
+          notification.warning({
+            message: 'Please enter a valid UPC!',
+            duration: 3,
+            top: 60
+          });
+      }
+    }
+
+    return false;
+  }
+
+  updateVendorSku = (params) => {
+    if (params.newValue !== params.oldValue) {
+      if (params.newValue && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
+        const vendorSku = params.newValue
+        const { data, colDef, node } = params;
+        const { field } = colDef;
+        const { id } = data;
+        const { updateListingsData } = this.props;
+        nodeToBeUpdated = node;
+
+        updateListingsData(id, field, vendorSku);
+        return true;
+
+      } else {
+          notification.warning({
+            message: 'Please enter a valid vendor SKU!',
+            duration: 3,
+            top: 60
+          });
+      }
+    }
+
+    return false;
+  }
+
+  updateFbaFee = (params) => {
+    if (params.newValue != params.oldValue) {
+      if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
+        const fbaFee = Number(params.newValue);
+        if (fbaFee >= 0){
+          const { data, colDef, node } = params;
+          const { field } = colDef;
+          const { id } = data;
+          const { updateListingsData } = this.props;
+          nodeToBeUpdated = node;
+
+          updateListingsData(id, field, fbaFee);
+          return true;
+        } else {
+          notification.warning({
+            message: 'Please enter a valid FBA fee!',
+            duration: 3,
+            top: 60
+          });
+          return false;
+        }
+
+      } else {
+          notification.warning({
+            message: 'Please enter a valid FBA fee!',
+            duration: 3,
+            top: 60
+          });
+      }
+    }
+
+    return false;
   }
 
   updateCost = (params) => {
@@ -242,14 +438,10 @@ class Grid extends React.Component {
           const { data, colDef, node } = params;
           const { field } = colDef;
           const { id } = data;
-          const { updateListingsData, getAllCatalogs } = this.props;
-          // this.setState({nodeToBeUpdated: node});
+          const { updateListingsData } = this.props;
+          nodeToBeUpdated = node;
 
-          updateListingsData(id, field, cost).then(() => {
-            getAllCatalogs();
-          });
-          
-          //params.data.cost = params.newValue;
+          updateListingsData(id, field, cost);
           return true;
         } else {
           notification.warning({
@@ -263,6 +455,74 @@ class Grid extends React.Component {
       } else {
           notification.warning({
             message: 'Please enter a valid cost!',
+            duration: 3,
+            top: 60
+          });
+      }
+    }
+
+    return false;
+  }
+
+  updateBuyBoxPrice = (params) => {
+    if (params.newValue !== params.oldValue) {
+      if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
+        const buyBoxPrice = Number(params.newValue);
+        if (buyBoxPrice >= 0){
+          const { data, colDef, node } = params;
+          const { field } = colDef;
+          const { id } = data;
+          const { updateListingsData } = this.props;
+          nodeToBeUpdated = node;
+
+          updateListingsData(id, field, buyBoxPrice);
+          return true;
+        } else {
+          notification.warning({
+            message: 'Please enter a valid Buy box price!',
+            duration: 3,
+            top: 60
+          });
+          return false;
+        }
+
+      } else {
+          notification.warning({
+            message: 'Please enter a valid Buy box price!',
+            duration: 3,
+            top: 60
+          });
+      }
+    }
+
+    return false;
+  }
+
+  updatePackageQuantity = (params) => {
+    if (params.newValue != params.oldValue) {
+      if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
+        const packCount = Number(params.newValue);
+        if (packCount >= 0){
+          const { data, colDef, node } = params;
+          const { field } = colDef;
+          const { id } = data;
+          const { updateListingsData } = this.props;
+          nodeToBeUpdated = node;
+
+          updateListingsData(id, field, packCount);
+          return true;
+        } else {
+          notification.warning({
+            message: 'Please enter a valid Package quantity!',
+            duration: 3,
+            top: 60
+          });
+          return false;
+        }
+
+      } else {
+          notification.warning({
+            message: 'Please enter a valid Package quantity!',
             duration: 3,
             top: 60
           });
@@ -305,7 +565,7 @@ class Grid extends React.Component {
         headerName: 'Cost',
         field: 'cost',
         width: 120,
-        editable: false,
+        editable: true,
         valueSetter: this.updateCost,
         cellRendererFramework: (params) => {
           let { value } = params;
@@ -324,6 +584,8 @@ class Grid extends React.Component {
       }, {
         headerName: 'Item Name',
         field: 'vendortitle',
+        editable: true,
+        valueSetter: this.updateItemName,
         width: 300,
         cellRenderer: ({ value }) => {
           if (value) {
@@ -335,6 +597,8 @@ class Grid extends React.Component {
         headerName: 'UPC',
         field: 'upc',
         width: 150,
+        editable: false,
+        valueSetter: this.updateUpc,
         cellRenderer: ({ value }) => {
           if (value) {
             return value;
@@ -350,6 +614,8 @@ class Grid extends React.Component {
         headerName: 'Vendor SKU',
         field: 'vendorsku',
         width: 130,
+        editable: true,
+        valueSetter: this.updateVendorSku,
         cellRenderer: ({ value }) => {
           if (value) {
             return value;
@@ -435,6 +701,8 @@ class Grid extends React.Component {
         headerName: 'Sales Rank',
         field: 'vendorasin.salesrank',
         width: 130,
+        editable: true,
+        valueSetter: this.updateSalesRank,
         filter: 'agNumberColumnFilter',
         filterParams: {
           suppressAndOrCondition: true,
@@ -448,10 +716,14 @@ class Grid extends React.Component {
       }, {
         headerName: 'Package Quantity',
         field: 'vendorasin.packagequantity',
-        width: 150
+        width: 150,
+        editable: true,
+        valueSetter: this.updatePackageQuantity,
       }, {
         headerName: 'BuyBox Price',
         field: 'vendorasin.buyboxprice',
+        editable: true,
+        valueSetter: this.updateBuyBoxPrice,
         width: 120,
         cellRendererFramework: (params) => {
           let { value } = params;
@@ -498,6 +770,8 @@ class Grid extends React.Component {
         children: [
           {
             headerName: 'FBA',
+            editable: true,
+            valueSetter: this.updateFbaFee,
             field: 'vendorasin.fbafee',
             width: 100,
             cellRendererFramework: (params) => {
@@ -602,6 +876,8 @@ class Grid extends React.Component {
         headerName: 'Est Sales/Month',
         field: 'vendorasin.salespermonth',
         width: 140,
+        editable: true,
+        valueSetter: this.updateSalesPerMonth,
         menuTabs: ['filterMenuTab'],
         filter: 'agNumberColumnFilter',
         filterParams: {

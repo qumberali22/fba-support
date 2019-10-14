@@ -2,14 +2,23 @@ require 'peddler'
 class GlobalRequestListReportWorker
   include Sidekiq::Worker
   include Sidekiq::Status::Worker
-  
+
   sidekiq_options :retry => false, :backtrace => true, :queue => :default
-  def perform()
+  def perform(report_type = nil, user_id = nil)
     mws_developer_id = ENV["AWS_ACCESS_KEY_ID"]
     mws_developer_secret = ENV["AWS_SECRET_ACCESS_KEY"]
-
-    User.where(mws_key_valid: true).find_each do |user|
-      user.mws_report_requests.not_listed.each do |report|
+    users = if user_id.present?
+              User.where(id: user_id)
+            else
+              User.where(mws_key_valid: true)
+            end
+    users.find_each do |user|
+      reports = if report_type.present?
+                  user.mws_report_requests.where(report_type: report_type)
+                else
+                  user.mws_report_requests
+                end
+      reports.not_listed.each do |report|
         begin
           client = MWS.reports(marketplace: user.mws_market_place_id,
             merchant_id: user.seller_id,

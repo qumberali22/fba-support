@@ -15,19 +15,27 @@ export const wipeCleanAllVendorItems = (vendorId) => (dispatch, getState) => {
   });
 }
 
+export const clearUpdatedRow = () => (dispatch) => {
+  dispatch({ type: 'CLEAR_UPDATED_ROW' });
+}
+
 export const updateListingsData = (vendorItemId, field, value) => (dispatch, getState) => {
   dispatch({ type: 'GET_UPDATE_LISTINGS_DATA_REQUEST' });
   
   return axios({
     method: 'post',
-    url: `/api/v2/vendor_items/updateListingsData`,
+    url: `/api/v2/vendor_items/update_columns`,
     params: {
       vendorItemId,
       field,
       value
     }
   }).then(({ data }) => {
-    return dispatch({ type: 'GET_UPDATE_LISTINGS_DATA_SUCCESS', payload: data });
+    const { success } = data;
+    if (success){
+      return dispatch({ type: 'GET_UPDATE_LISTINGS_DATA_SUCCESS', payload: data });
+    }
+    return dispatch({ type: 'GET_UPDATE_LISTINGS_DATA_FAILED' });
   }).catch((error) => {
     notification.error({
       message: 'UPDATE LISTINGS DATA',
