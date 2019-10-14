@@ -984,8 +984,9 @@ class Grid extends React.Component {
       const { status } = result;
       if (status === 200){
         notification.success({
-          message: 'Inventory Sync',
-          description: 'Started synching the inventory',
+          message: 'Started synching the inventory',
+          description: 'It may take 20 minutes to update',
+          duration: 11,
           top: 65
         });
       } else {
