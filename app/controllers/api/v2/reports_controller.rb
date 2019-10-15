@@ -3,11 +3,6 @@ class Api::V2::ReportsController < ApplicationController
   def sales
     puts params[:startDate] , 'start data'
     puts params[:endDate] , 'start data'
-    params = {
-      # startDate: "01/07/2019",
-      # endDate: "30/07/2019",
-      filterType: "Daily"
-    }
     begin
       start_date = Date.strptime(params[:startDate], '%d/%m/%Y')
       end_date = Date.strptime(params[:endDate], '%d/%m/%Y')
@@ -15,7 +10,6 @@ class Api::V2::ReportsController < ApplicationController
       @inventories = current_user.seller_skus.valid.sold_between(start_date, end_date)
       financial_data = FinancialsDatum.where(sku: @inventories.map(&:sku))
       graph_data = GraphDataService.generate(@inventories, financial_data, start_date, end_date)
-
       render json: {
         status: 200,
         range: {
@@ -44,17 +38,14 @@ class Api::V2::ReportsController < ApplicationController
   end
 
   def products
-    params = {
-      start_date: "01/06/2019",
-      end_date: "31/07/2019"
-    }
-    start_date = Date.strptime(params[:start_date], '%d/%m/%Y')
-    end_date = Date.strptime(params[:end_date], '%d/%m/%Y')
+    start_date = Date.strptime(params[:start_date], '%d/%m/%Y') rescue Date.today - 1.month
+    end_date = Date.strptime(params[:end_date], '%d/%m/%Y') rescue Date.today
     @inventories = current_user.seller_skus.valid.sold_between(start_date, end_date)
     render json: {
       products: @inventories.page(params[:page] || 1)
                             .per(params[:per] || 10)
-                            .as_json(start_date: start_date, end_date: end_date)
+                            .as_json(start_date: start_date, end_date: end_date),
+      total_records: @inventories.count
     }
   end
 end

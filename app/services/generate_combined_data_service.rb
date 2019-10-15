@@ -18,6 +18,7 @@ class GenerateCombinedDataService
       order.update(reconcile_status: reconcile_status)
       order.mws_order_items.each do |item|
         seller_sku = item.seller_sku
+        next if item.seller_sku.nil?
         items_on_date = item.seller_sku.mws_order_items.joins(:mws_order).where(
           mws_order_items: {
             mws_orders: {
