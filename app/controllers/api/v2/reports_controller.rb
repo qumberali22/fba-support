@@ -1,9 +1,11 @@
 class Api::V2::ReportsController < ApplicationController
 
   def sales
+    puts params[:startDate] , 'start data'
+    puts params[:endDate] , 'start data'
     params = {
-      startDate: "01/07/2019",
-      endDate: "30/07/2019",
+      # startDate: "01/07/2019",
+      # endDate: "30/07/2019",
       filterType: "Daily"
     }
     begin
