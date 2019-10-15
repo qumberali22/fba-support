@@ -3,8 +3,9 @@ class SyncHistoricalDataForFinancials
   include Sidekiq::Status::Worker
 
   sidekiq_options :retry => false, :backtrace => true, :queue => :default
-  def perform(report_type = "list_financial_events", user, start_time, end_time)
-    users = user.present? ? [user] : User.where(mws_key_valid: true)
+  def perform(report_type = "list_financial_events", user_id, start_time, end_time)
+
+    users = user_id.present? ? User.where(id: user_id) : User.where(mws_key_valid: true)
     users.each do |user|
       begin
         log = ReportLog.create(report_type: "FinancialEvent",
