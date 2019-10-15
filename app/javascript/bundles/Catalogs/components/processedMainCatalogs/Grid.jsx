@@ -223,11 +223,10 @@ class Grid extends React.Component {
   }
 
   confirmConfirmationForWipeClean = () => {
-    const { wipeCleanAllVendorItems, getAllCatalogs } = this.props;
+    const { wipeCleanAllVendorItems, getAllCatalogs, getProfitData } = this.props;
     const { selectedVendorId } = this.state;
     wipeCleanAllVendorItems(selectedVendorId).then(() => {
-      getAllCatalogs().then(() => {
-        const { result } = this.props;
+      const { result } = this.props;
         const { success, message } = result;
         if (success){
           notification.success({
@@ -242,12 +241,14 @@ class Grid extends React.Component {
             top: 60
           });
         }
-      }).catch(() => {
-        notification.error({
-          message: 'Wipe Clean',
-          description: `Error in deleting vendor Items`,
-          top: 60
-        });
+      getAllCatalogs().then(() => {
+        getProfitData(Number(selectedVendorId));
+      });
+    }).catch(() => {
+      notification.error({
+        message: 'Wipe Clean',
+        description: `Error in deleting vendor Items`,
+        top: 60
       });
     });
   }
