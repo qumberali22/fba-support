@@ -3,7 +3,7 @@ import ReactOnRails from 'react-on-rails';
 import { findIndex, find } from 'lodash';
 import { notification } from 'antd';
 
-export const getProducts = () => (dispatch, getState) => {
+export const getProducts = ( startDate, endDate ) => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().sales.pagination;
   const { filters, sortOptions } = getState().sales;
   dispatch({ type: 'GET_SALES_REQUEST' });
@@ -12,12 +12,12 @@ export const getProducts = () => (dispatch, getState) => {
     method: 'get',
     url: '/api/v2/reports/products',
     params: {
-      filters_hash: {
-        page: (pageNumber || 1),
-        per: (pageSize || 25),
-        filters: (filters || []),
-        sortOptions: (sortOptions || {})
-      }
+      startDate,
+      endDate,
+      page: (pageNumber || 1),
+      per: (pageSize || 25),
+      filters: (filters || []),
+      sortOptions: (sortOptions || {})
     }
   }).then(({ data }) => {
     return dispatch({ type: 'GET_SALES_SUCCESS', payload: data });
@@ -32,22 +32,20 @@ export const getProducts = () => (dispatch, getState) => {
   });
 };
 
-export const getGraphAndAggregateData = (startDate, endDate) => (dispatch, getState) => {
+export const getGraphAndAggregateData = (startDate, endDate, groupBy) => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().sales.pagination;
   const { filters, sortOptions } = getState().sales;
   dispatch({ type: 'GET_GRAPH_DATA_REQUEST' });
 
-  console.log({startDate});
-  console.log({endDate});
   return axios({
     method: 'get',
     url: '/api/v2/reports/sales',
     params: {
       startDate,
-      endDate
+      endDate,
+      filterType: groupBy
     }
   }).then(({ data }) => {
-    console.log({data})
     return dispatch({ type: 'GET_GRAPH_DATA_SUCCESS', payload: data });
   }).catch((error) => {
     notification['error']({
