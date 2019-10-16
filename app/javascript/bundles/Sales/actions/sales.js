@@ -1,0 +1,98 @@
+import axios from 'axios';
+import ReactOnRails from 'react-on-rails';
+import { findIndex, find } from 'lodash';
+import { notification } from 'antd';
+
+export const getProducts = ( startDate, endDate ) => (dispatch, getState) => {
+  const { pageSize, pageNumber } = getState().sales.pagination;
+  const { filters, sortOptions } = getState().sales;
+  dispatch({ type: 'GET_SALES_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/reports/products',
+    params: {
+      startDate,
+      endDate,
+      page: (pageNumber || 1),
+      per: (pageSize || 25),
+      filters: (filters || []),
+      sortOptions: (sortOptions || {})
+    }
+  }).then(({ data }) => {
+    return dispatch({ type: 'GET_SALES_SUCCESS', payload: data });
+  }).catch((error) => {
+    notification['error']({
+      message: 'Get sales',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_SALES_FAILED' });
+  });
+};
+
+export const getGraphAndAggregateData = (startDate, endDate, groupBy) => (dispatch, getState) => {
+  const { pageSize, pageNumber } = getState().sales.pagination;
+  const { filters, sortOptions } = getState().sales;
+  dispatch({ type: 'GET_GRAPH_DATA_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/reports/sales',
+    params: {
+      startDate,
+      endDate,
+      filterType: groupBy
+    }
+  }).then(({ data }) => {
+    return dispatch({ type: 'GET_GRAPH_DATA_SUCCESS', payload: data });
+  }).catch((error) => {
+    notification['error']({
+      message: 'Get graph and aggregate data',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_GRAPH_DATA_FAILED' });
+  });
+};
+
+export const setPageNumber = (pageNumber) => (dispatch) => {
+  dispatch({ type: 'SET_PAGINATION_SALES', payload: { pageNumber } });
+}
+
+export const setPageSize = (pageSize) => (dispatch) => {
+  dispatch({ type: 'SET_PAGINATION_SALES', payload: { pageSize } });
+}
+
+export const setKeywordFilter = (keyword) => (dispatch, getState) => {
+  const { filters } = getState().sales;
+  
+  const filterIndex = findIndex(filters, { field: 'keyword'  });
+  if (filterIndex === -1) {
+    if (keyword) {
+      filters.push({
+        field: 'keyword',
+        operator: 'contains',
+        value: keyword
+      });
+    }
+  } else {
+    if (keyword) {
+      filters[filterIndex].value = keyword;
+    } else {
+      filters.splice(filterIndex, 1);
+    }
+  }
+
+  dispatch({ type: 'SET_FILTERS_SALES', payload: { filters } });
+}
+
+export const setGridFilters = (gridfilters) => (dispatch, getState) => {
+  dispatch({ type: 'SET_FILTERS_SALES', payload: { filters: gridfilters } });
+}
+
+export const setSortOptions = (sortOptions) => (dispatch) => {
+  dispatch({ type: 'SET_SORT_OPTIONS_SALES', payload: { sortOptions } });
+}

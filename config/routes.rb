@@ -195,6 +195,14 @@ Rails.application.routes.draw do
           get :get_records
         end
       end
+      
+      resources :reports do
+        collection do
+          get :sales
+          get :products
+        end
+      end
+
       resources :file_uploads do
         collection do
           get :presiged_url
@@ -212,6 +220,9 @@ Rails.application.routes.draw do
         member do
           post :wipe_clean
           get :profitable
+        end
+        collection do
+          post :update_columns
         end
       end
     end
@@ -409,6 +420,7 @@ Rails.application.routes.draw do
     end
 
     resources :products
+    resources :sales
     resources :fba_removal_shipments
     resources :catalogs
     resources :catalog_jobs

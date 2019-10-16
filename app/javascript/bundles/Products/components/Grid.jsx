@@ -45,7 +45,12 @@ const columnsForPO = [
   {
     title: 'Vendor Title',
     dataIndex: 'vendor_title',
-    width: 250
+    width: 250,
+    render: (text, record) => (
+      <div style={{ wordWrap: 'break-word', wordBreak: 'break-word' }}>
+        {text}
+      </div>
+    )
   },
   {
     title: 'Full name',
@@ -992,8 +997,9 @@ class Grid extends React.Component {
       const { status } = result;
       if (status === 200){
         notification.success({
-          message: 'Inventory Sync',
-          description: 'Started synching the inventory',
+          message: 'Started synching the inventory',
+          description: 'It may take 20 minutes to update',
+          duration: 11,
           top: 65
         });
       } else {
@@ -1094,35 +1100,35 @@ class Grid extends React.Component {
 
       return {
         key: index,
-        vendor_name: vendor_item && vendor_item.vendor,
-        vendor_title: vendor_item && vendor_item.vendortitle,
-        full_name: vendor_item && vendor_item.full_name,
-        cost: vendor_item && vendor_item.cost,
-        packcost: vendor_item && vendor_item.packcost,
-        packcount: vendor_item && vendor_item.packcount,
-        sale_price_profit: vendor_item && vendor_item.sale_price_profit,
-        buy_box_profit: vendor_item && vendor_item.buy_box_profit,
-        margin: vendor_item && vendor_item.margin,
-        salespermonth: vendor_item && vendor_item.salespermonth,
-        storagefee: vendor_item && vendor_item.storagefee,
-        sku: vendor_item && vendor_item.sku,
-        break_even: vendor_item && vendor_item.seller_sku.break_even,
-        list_price: vendor_item && vendor_item.seller_sku.list_price,
-        max_price: vendor_item && vendor_item.seller_sku.max_price,
-        min_price: vendor_item && vendor_item.seller_sku.min_price,
-        net: vendor_item && vendor_item.seller_sku.net,
-        vendor_id: vendor_item && vendor_item.vendor_id,
-        asin: vendor_item && vendor_item.asin,
-        bbs: vendor_item && vendor_item.bbs,
-        vendor_id: vendor_item && vendor_item.vendor_id,
-        buyboxprice: vendor_item && vendor_item.buyboxprice,
-        commissiionfee: vendor_item && vendor_item.commissiionfee,
-        fbafee: vendor_item && vendor_item.fbafee,
-        lowest_fba_offer: vendor_item && vendor_item.seller_sku.lowest_fba_offer,
-        lowest_fbm_offer: vendor_item && vendor_item.seller_sku.lowest_fbm_offer,
-        lowest_offer_price: vendor_item && vendor_item.seller_sku.lowest_offer_price,
-        small_image: vendor_item && vendor_item.vendorasin.small_image,
-        vendorasin_name: vendor_item && vendor_item.vendorasin.name
+        vendor_name: vendor_item && (vendor_item.vendor ? vendor_item.vendor : 'N/A'),
+        vendor_title: vendor_item && (vendor_item.vendortitle ? vendor_item.vendortitle : 'N/A'),
+        full_name: vendor_item && (vendor_item.full_name ? vendor_item.full_name : 'N/A'),
+        cost: vendor_item && (vendor_item.cost ? vendor_item.cost : 'N/A'),
+        packcost: vendor_item && (vendor_item.packcost ? vendor_item.packcost : 'N/A'),
+        packcount: vendor_item && (vendor_item.packcount ? vendor_item.packcount : 'N/A'),
+        sale_price_profit: vendor_item && (vendor_item.sale_price_profit ? vendor_item.sale_price_profit : 'N/A'),
+        buy_box_profit: vendor_item && (vendor_item.buy_box_profit ? vendor_item.buy_box_profit : 'N/A'),
+        margin: vendor_item && (vendor_item.margin ? vendor_item.margin : 'N/A'),
+        salespermonth: vendor_item && (vendor_item.salespermonth ? vendor_item.salespermonth : 'N/A'),
+        storagefee: vendor_item && (vendor_item.storagefee ? vendor_item.storagefee : 'N/A'),
+        sku: vendor_item && (vendor_item.sku ? vendor_item.sku : 'N/A'),
+        break_even: vendor_item && ((vendor_item.seller_sku && vendor_item.seller_sku.break_even) ? vendor_item.seller_sku.break_even : 'N/A'),
+        list_price: vendor_item && ((vendor_item.seller_sku && vendor_item.seller_sku.list_price) ? vendor_item.seller_sku.list_price : 'N/A'),
+        max_price: vendor_item && ((vendor_item.seller_sku && vendor_item.seller_sku.max_price) ? vendor_item.seller_sku.max_price : 'N/A'),
+        min_price: vendor_item && ((vendor_item.seller_sku && vendor_item.seller_sku.min_price) ? vendor_item.seller_sku.min_price : 'N/A'),
+        net: vendor_item && ((vendor_item.seller_sku && vendor_item.seller_sku.net) ? vendor_item.seller_sku.net : 'N/A'),
+        vendor_id: vendor_item && (vendor_item.vendor_id ? vendor_item.vendor_id : 'N/A'),
+        asin: vendor_item && (vendor_item.asin ? vendor_item.asin : 'N/A'),
+        bbs: vendor_item && (vendor_item.bbs ? vendor_item.bbs : 'N/A'),
+        vendor_id: vendor_item && (vendor_item.vendor_id ? vendor_item.vendor_id : 'N/A'),
+        buyboxprice: vendor_item && (vendor_item.buyboxprice ? vendor_item.buyboxprice : 'N/A'),
+        commissiionfee: vendor_item && (vendor_item.commissiionfee ? vendor_item.commissiionfee : 'N/A'),
+        fbafee: vendor_item && (vendor_item.fbafee ? vendor_item.fbafee : 'N/A'),
+        lowest_fba_offer: vendor_item && ((vendor_item.seller_sku && vendor_item.seller_sku.lowest_fba_offer) ? vendor_item.seller_sku.lowest_fba_offer : 'N/A'),
+        lowest_fbm_offer: vendor_item && ((vendor_item.seller_sku && vendor_item.seller_sku.lowest_fbm_offer) ? vendor_item.seller_sku.lowest_fbm_offer : 'N/A'),
+        lowest_offer_price: vendor_item && ((vendor_item.seller_sku && vendor_item.seller_sku.lowest_offer_price) ? vendor_item.seller_sku.lowest_offer_price : 'N/A'),
+        small_image: vendor_item && ((vendor_item.vendorasin && vendor_item.vendorasin.small_image) ? vendor_item.vendorasin.small_image : 'N/A'),
+        vendorasin_name: vendor_item && ((vendor_item.vendorasin && vendor_item.vendorasin.name) ? vendor_item.vendorasin.name : 'N/A')
       }
     }) : []
     if (this.isVendorAvailable) {
@@ -1173,7 +1179,7 @@ class Grid extends React.Component {
     return (
       <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
-          style={{ height: '54px' }}
+          style={{ height: '54px', marginTop: '-15px' }}
           title={headerTitle}
           extra={[
             <Button key='1' onClick={this.renderGridForRestocks} style={{ marginRight: 10 }} type={isReStockRendered ? "primary" : "default"}>Restock</Button>,
@@ -1204,7 +1210,8 @@ class Grid extends React.Component {
 
           ]}
         />
-        <div className='ag-theme-balham' style={{ height: 'calc(100% - 54px - 50px - 105px)', padding: '10px' }}>
+        <h5 style={{ marginLeft: '25px', height: '15px', marginTop: 10 }}>If you just recently created skus on Amazon.com, Please allow up to 20 minutes for them to sync with FBA.support</h5>
+        <div className='ag-theme-balham' style={{ height: 'calc(100% - 54px - 50px - 105px - 15px)', padding: '10px' }}>
           <AgGridReact
             reactNext={true}
             onGridReady={this.gridReady}
@@ -1257,7 +1264,7 @@ class Grid extends React.Component {
 
         <Modal
           width="70%"
-          bodyStyle={dataForPO.length !== 0 ? { height: 535 } : { height: 370 }}
+          bodyStyle={dataForPO.length !== 0 ? { height: '50%' } : { height: '30%' }}
           title="Purchase Order"
           visible={isModalVisible}
           okText='Place order'
@@ -1273,7 +1280,7 @@ class Grid extends React.Component {
               {dataForPO.length !== 0 &&
                 <div>
                   <PageHeader
-                  title={dataForPO.length !== 0 && dataForPO[0].vendorasin_name}
+                    title={dataForPO.length !== 0 && dataForPO[0].vendorasin_name}
                     extra={[
                       <img key={1} height={80} width={80} src={dataForPO.length !== 0 && dataForPO[0].small_image} />
                     ]}>
