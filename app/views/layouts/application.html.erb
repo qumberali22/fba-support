@@ -29,10 +29,11 @@
    <!-- =============== VENDOR STYLES ===============-->
    <%= stylesheet_link_tag 'base' %>
    <!-- =============== VIEW VENDOR STYLES ===============-->
-   <% unless controller?('users') && action?('edit')%>
+   <% unless (controller?('users') && action?('edit')) %>
+     <% unless controller?("react/products") or controller?("react/fba_removal_shipments") or controller?("react/catalogs") or controller?("react/catalog_jobs") %>
       <%= stylesheet_link_tag params[:controller] %>
+     <% end %>
    <% end %>
-
 
    <!-- =============== APP STYLES ===============-->
    <%= stylesheet_link_tag 'application', media: 'all', id: "maincss" %>
@@ -40,19 +41,22 @@
    <%= csrf_meta_tags %>
    <%= javascript_tag "window._token = '#{form_authenticity_token}'" %>
 
+   <!-- =============== React Frontend styles and javascript ===============-->
+   <% if controller?("react/products") or controller?("react/fba_removal_shipments") or controller?("react/catalogs") or controller?("react/catalog_jobs") %>
+     <%= javascript_pack_tag 'vendor' %>
+     <%= stylesheet_pack_tag 'vendor' %>
+   <% end %>
+
    <% if controller?("react/products") %>
      <%= javascript_pack_tag 'products-bundle' %>
-     <%= stylesheet_pack_tag 'products-bundle' %>
    <% end %>
 
    <% if controller?("react/fba_removal_shipments") %>
      <%= javascript_pack_tag 'fba-removal-bundle' %>
-     <%= stylesheet_pack_tag 'fba-removal-bundle' %>
    <% end %>
 
-   <% if controller?("react/catalogs") or controller?("react/catalog_jobs")%>
+   <% if controller?("react/catalogs") or controller?("react/catalog_jobs") %>
      <%= javascript_pack_tag 'catalog-bundle' %>
-     <%= stylesheet_pack_tag 'catalog-bundle' %>
    <% end %>
 </head>
 <body>
@@ -92,7 +96,9 @@
    <!-- =============== APP SCRIPTS ===============-->
    <%= javascript_include_tag 'application' %>
    <!-- =============== VIEW VENDOR SCRIPTS ===============-->
-   <%= javascript_include_tag params[:controller] %>
+   <% unless controller?("react/products") or controller?("react/fba_removal_shipments") or controller?("react/catalogs") or controller?("react/catalog_jobs") %>
+     <%= javascript_include_tag params[:controller] %>
+   <% end %>
 
    <%= yield :page_scripts %>
    <%= yield :body_area %>
