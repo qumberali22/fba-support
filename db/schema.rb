@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20190927123114) do
+ActiveRecord::Schema.define(version: 20191016111950) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string  "seller_id"
@@ -910,9 +910,11 @@ ActiveRecord::Schema.define(version: 20190927123114) do
     t.float    "reference_offer",          limit: 24,                             default: 0.0
     t.string   "reference_offer_type",     limit: 200,                            default: ""
     t.string   "availability_amazon",      limit: 25,                             default: ""
+    t.string   "isbn"
     t.index ["asin"], name: "index_vendorasins_on_asin", unique: true, using: :btree
     t.index ["brand_id"], name: "index_vendorasins_on_brand_id", using: :btree
     t.index ["ean"], name: "index_vendorasins_on_ean", using: :btree
+    t.index ["isbn"], name: "index_vendorasins_on_isbn", using: :btree
     t.index ["mpn"], name: "index_vendorasins_on_mpn", using: :btree
     t.index ["product_groups_id"], name: "index_vendorasins_on_product_groups_id", using: :btree
     t.index ["product_type_id"], name: "index_vendorasins_on_product_type_id", using: :btree
