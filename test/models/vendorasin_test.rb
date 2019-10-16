@@ -73,12 +73,14 @@
 #  reference_offer          :float(24)        default(0.0)
 #  reference_offer_type     :string(200)      default("")
 #  availability_amazon      :string(25)       default("")
+#  isbn                     :string(255)
 #
 # Indexes
 #
 #  index_vendorasins_on_asin                (asin) UNIQUE
 #  index_vendorasins_on_brand_id            (brand_id)
 #  index_vendorasins_on_ean                 (ean)
+#  index_vendorasins_on_isbn                (isbn)
 #  index_vendorasins_on_mpn                 (mpn)
 #  index_vendorasins_on_product_groups_id   (product_groups_id)
 #  index_vendorasins_on_product_type_id     (product_type_id)

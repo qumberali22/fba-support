@@ -16,7 +16,7 @@
          </li>
             <li class="<%= 'active ' if controller?('vendors')%>">
                 <a href="#vendors" title="Layouts" data-toggle="collapse">
-                    <em class="fa fa-globe"></em>
+                    <em class="fa fa-user"></em>
                     <span>Vendor</span>
                 </a>
                 <ul id="vendors" class="nav sidebar-subnav collapse">
@@ -37,7 +37,7 @@
 
          <li class="<%= 'active' if controller?('react/catalog_jobs') && action?('index') %>">
             <%= link_to react_catalog_jobs_path do  %>
-               <em class="fa fa-database"></em>
+               <em class="fa fa-list-alt"></em>
                <span>Catalog</span>
             <% end %>
          </li>
@@ -45,14 +45,21 @@
 
         <li class="<%= 'active' if controller?('products') && action?('index') %>">
           <%= link_to react_products_path do  %>
-             <em class="fa fa-list"></em>
+             <em class="fa fa-cubes"></em>
              <span>Products</span>
+          <% end %>
+        </li>
+
+        <li class="<%= 'active' if controller?('sales') && action?('index') %>">
+          <%= link_to react_sales_path do  %>
+             <em class="fa fa-list"></em>
+             <span>Sales</span>
           <% end %>
         </li>
 
          <li class="<%= 'active' if controller?('po') || controller?('pending_po_indices') || controller?('pos') %>">
             <a href='#pos' data-toggle="collapse">
-               <em class="fa fa-tags"></em>
+               <em class="fa fa-wpforms"></em>
                <span>Purchase Orders</span>
             </a>
             <ul id="pos" class="nav sidebar-subnav collapse">
@@ -89,7 +96,7 @@
          <% end %>
          <li class="<%= 'active' if controller?('outbound_shipments') %>">
             <a href="#outbound_shipments" title="Layouts" data-toggle="collapse">
-               <em class="fa fa-tags"></em>
+               <em class="fa fa-universal-access"></em>
                <span>Inbound</span>
             </a>
             <ul id="outbound_shipments" class="nav sidebar-subnav collapse">
@@ -106,7 +113,7 @@
 
          <li class="<%= 'active' if controller?('fba_removal_shipments') %>">
             <a href="#reimbursement" title="Layouts" data-toggle="collapse">
-               <em class="fa fa-tags"></em>
+               <em class="fa fa-retweet"></em>
                <span>Reimbursement</span>
             </a>
             <ul id="reimbursement" class="nav sidebar-subnav collapse">
@@ -153,8 +160,8 @@
 
         <li class="<%= 'active' if controller?('companies') || controller?('registrations') %>">
             <a href="#setting" title="Setting" data-toggle="collapse">
-               <em class="fa fa-briefcase"></em>
-               <span>Setting</span>
+               <em class="fa fa-cog"></em>
+               <span>Settings</span>
             </a>
             <ul class="nave  sidebar-subnav collapse" id="setting">
               <% if current_user.role.name == 'Manager' %>
