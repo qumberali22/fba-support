@@ -40,6 +40,10 @@ class Grid extends React.Component {
     const { getProducts, getGraphAndAggregateData } = this.props;
     const startDate = moment().startOf('month').format('DD/MM/YYYY')
     const endDate = moment().endOf('month').format('DD/MM/YYYY')
+    this.setState({
+      startDate,
+      endDate
+    });
 
     getGraphAndAggregateData(startDate, endDate, groupPeriod).then(() => {
       const { graph_data } = this.props;
@@ -255,7 +259,9 @@ class Grid extends React.Component {
     monthlyValue: null,
     defaultValueForMonth: moment(),
     isOpenForQuarter: false,
-    yearValueWithQuarter: null
+    yearValueWithQuarter: null,
+    startDate: '',
+    endDate: '',
   }
 
   isVendorAvailable = false;
@@ -389,20 +395,23 @@ class Grid extends React.Component {
   ];
 
   onPageSizeChange = (current, pageSize) => {
+    const { startDate, endDate } = this.state;
     const { setPageNumber, setPageSize, getProducts } = this.props;
 
     setPageNumber(1);
     setPageSize(pageSize);
-    getProducts();
+    getProducts(startDate, endDate);
   }
 
   onPageChange = (pageNumber) => {
+    const { startDate, endDate } = this.state;
     const { setPageNumber, getProducts } = this.props;
     setPageNumber(pageNumber);
-    getProducts();
+    getProducts(startDate, endDate);
   }
 
   onSortChange = (params) => {
+    const { startDate, endDate } = this.state;
     const { setSortOptions, getProducts } = this.props;
     const sort = params.api.getSortModel();
     let sortOptions = {};
@@ -413,10 +422,11 @@ class Grid extends React.Component {
     }
 
     setSortOptions(sortOptions);
-    getProducts();
+    getProducts(startDate,endDate);
   }
 
   onFilterChange = (params) => {
+    const { startDate, endDate } = this.state;
     const { setPageNumber, setGridFilters, getProducts } = this.props;
     let filters = params.api.getFilterModel();
     filters = Object.keys(filters).map((key) => {
@@ -434,12 +444,13 @@ class Grid extends React.Component {
     });
     setGridFilters(filters);
     setPageNumber(1);
-    getProducts();
+    getProducts(startDate, endDate);
   }
 
   refreshGrid = () => {
+    const { startDate, endDate } = this.state;
     const { getProducts } = this.props;
-    getProducts();
+    getProducts(startDate, endDate);
   }
 
   defaultColDef = {
@@ -475,7 +486,7 @@ class Grid extends React.Component {
   
   setDailyOrWeeklyPeriod = (periodDate) => {
     const { selectedPeriod, groupPeriod } = this.state;
-    const { getGraphAndAggregateData, getProducts } = this.props;
+    const { getGraphAndAggregateData, getProducts, setPageNumber } = this.props;
     let startDate;
     let endDate;
 
@@ -483,6 +494,11 @@ class Grid extends React.Component {
       this.setState({dailyValue: periodDate});
       startDate = moment(periodDate).startOf('day').format('DD/MM/YYYY');
       endDate = moment(periodDate).endOf('day').format('DD/MM/YYYY');
+      this.setState({
+        startDate,
+        endDate
+      });
+
 
       getGraphAndAggregateData(startDate, endDate, groupPeriod).then(() => {
         const { graph_data } = this.props;
@@ -506,6 +522,10 @@ class Grid extends React.Component {
       this.setState({weeklyValue: periodDate});
       startDate = moment(periodDate).format('DD/MM/YYYY');
       endDate = moment(periodDate).add(7, 'days').format('DD/MM/YYYY');
+      this.setState({
+        startDate,
+        endDate
+      });
 
       getGraphAndAggregateData(startDate, endDate, groupPeriod).then(() => {
         const { graph_data } = this.props;
@@ -525,7 +545,7 @@ class Grid extends React.Component {
         });
       });
     }
-
+    setPageNumber(1);
     getProducts(startDate, endDate);
   }
 
@@ -535,10 +555,14 @@ class Grid extends React.Component {
 
   setMonthlyPeriod = (monthlyPeriod) => {
     const { groupPeriod } = this.state;
-    const { getGraphAndAggregateData, getProducts } = this.props;
+    const { getGraphAndAggregateData, getProducts, setPageNumber } = this.props;
 
     const startDate = moment(monthlyPeriod).startOf('month').format('DD/MM/YYYY')
     const endDate = moment(monthlyPeriod).endOf('month').format('DD/MM/YYYY')
+    this.setState({
+      startDate,
+      endDate
+    });
 
     getGraphAndAggregateData(startDate, endDate, groupPeriod).then(() => {
       const { graph_data } = this.props;
@@ -557,16 +581,21 @@ class Grid extends React.Component {
         }
       });
     });
+    setPageNumber(1);
     getProducts(startDate,endDate);
   }
 
   getGraphDataForYear = (quarterValue,groupPeriod, quarterlyPeriod) => {
-    const { getGraphAndAggregateData, getProducts } = this.props;
+    const { getGraphAndAggregateData, getProducts, setPageNumber } = this.props;
     let startDate;
     let endDate;
     if (quarterValue === 'q1'){
       startDate = moment(quarterlyPeriod).startOf('year').format('DD/MM/YYYY')
       endDate = moment(quarterlyPeriod).startOf('year').add(2, 'months').endOf('month').format('DD/MM/YYYY')
+      this.setState({
+        startDate,
+        endDate
+      });
 
       getGraphAndAggregateData(startDate, endDate, groupPeriod).then(() => {
         const { graph_data } = this.props;
@@ -588,6 +617,10 @@ class Grid extends React.Component {
     } else if (quarterValue === 'q2'){
       startDate = moment(quarterlyPeriod).startOf('year').add(3, 'months').startOf('month').format('DD/MM/YYYY')
       endDate = moment(quarterlyPeriod).startOf('year').add(5, 'months').endOf('month').format('DD/MM/YYYY')
+      this.setState({
+        startDate,
+        endDate
+      });
 
       getGraphAndAggregateData(startDate, endDate, groupPeriod).then(() => {
         const { graph_data } = this.props;
@@ -609,6 +642,10 @@ class Grid extends React.Component {
     } else if(quarterValue === 'q3'){
       startDate = moment(quarterlyPeriod).startOf('year').add(6, 'months').startOf('month').format('DD/MM/YYYY')
       endDate = moment(quarterlyPeriod).startOf('year').add(8, 'months').endOf('month').format('DD/MM/YYYY')
+      this.setState({
+        startDate,
+        endDate
+      });
 
       getGraphAndAggregateData(startDate, endDate, groupPeriod).then(() => {
         const { graph_data } = this.props;
@@ -630,6 +667,10 @@ class Grid extends React.Component {
     } else if(quarterValue === 'q4'){
       startDate = moment(quarterlyPeriod).startOf('year').add(9, 'months').startOf('month').format('DD/MM/YYYY')
       endDate = moment(quarterlyPeriod).startOf('year').add(11, 'months').endOf('month').format('DD/MM/YYYY')
+      this.setState({
+        startDate,
+        endDate
+      });
 
       getGraphAndAggregateData(startDate, endDate, groupPeriod).then(() => {
         const { graph_data } = this.props;
@@ -650,6 +691,7 @@ class Grid extends React.Component {
       });
     }
 
+    setPageNumber(1);
     getProducts(startDate,endDate);
   }
 
@@ -663,10 +705,14 @@ class Grid extends React.Component {
   setYearlyPeriod = (yearlyPeriod) => {
     this.setState({yearValue :yearlyPeriod, isOpenForYear: false});
     const { groupPeriod } = this.state;
-    const { getGraphAndAggregateData, getProducts } = this.props;
+    const { getGraphAndAggregateData, getProducts, setPageNumber } = this.props;
 
     const startDate = moment(yearlyPeriod).startOf('year').format('DD/MM/YYYY')
     const endDate = moment(yearlyPeriod).endOf('year').format('DD/MM/YYYY')
+    this.setState({
+      startDate,
+      endDate
+    });
 
     getGraphAndAggregateData(startDate, endDate, groupPeriod).then(() => {
       const { graph_data } = this.props;
@@ -685,14 +731,19 @@ class Grid extends React.Component {
         }
       });
     });
+    setPageNumber(1);
     getProducts(startDate, endDate);
   }
 
   setCustomPeriod = (customPeriod) => {
-    const { getGraphAndAggregateData, getProducts } = this.props;
+    const { getGraphAndAggregateData, getProducts, setPageNumber } = this.props;
     const { groupPeriod } = this.state;
     const startDate = moment(customPeriod[0]).format('DD/MM/YYYY');
     const endDate = moment(customPeriod[1]).format('DD/MM/YYYY');
+    this.setState({
+      startDate,
+      endDate
+    });
 
     getGraphAndAggregateData(startDate, endDate, groupPeriod).then(() => {
       const { graph_data } = this.props;
@@ -711,6 +762,7 @@ class Grid extends React.Component {
         }
       });
     });
+    setPageNumber(1);
     getProducts(startDate, endDate);
   }
 
@@ -817,7 +869,7 @@ class Grid extends React.Component {
       <div id='mainDivForSalesModule' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
-          title='Sales'
+          title='Sales Analysis'
           extra={[
               <Input key='1' style={{ width: 200, float: 'right' }} onChange={this.setKeywordFilter} placeholder="Enter Keyword" />,
               <Select key='2' defaultValue={groupPeriod} style={{ width: 100, marginRight: 50, float: 'right' }} onChange={this.selectGroupPeriod}>
