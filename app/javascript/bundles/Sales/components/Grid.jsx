@@ -393,7 +393,7 @@ class Grid extends React.Component {
               Sale(s)
             </Button>
           </div>
-        );  
+        );
       }
     }
   ];
@@ -468,7 +468,7 @@ class Grid extends React.Component {
   }
 
   selectPeriod = (selectedPeriod) => {
-    this.setState({ 
+    this.setState({
       selectedPeriod,
       yearValue: null,
       yearValueWithQuarter: null,
@@ -481,7 +481,7 @@ class Grid extends React.Component {
   selectQuarterPeriod = (quarterPeriod) => {
     this.setState({ quarterPeriod })
   }
-  
+
   setDailyOrWeeklyPeriod = (periodDate) => {
     const { selectedPeriod } = this.state;
     const { getGraphAndAggregateData } = this.props;
@@ -516,7 +516,7 @@ class Grid extends React.Component {
 
   setQuarterlyPeriod = (quarterlyPeriod) => {
     this.setState({yearValueWithQuarter :quarterlyPeriod, isOpenForQuarter: false});
-    
+
     const { quarterValue } = this.state;
     const { getGraphAndAggregateData } = this.props;
 
@@ -616,32 +616,32 @@ class Grid extends React.Component {
     return salesList;
   }
 
-  handleOpenChange = (status) => {  
-    if(status){      
-        this.setState({isOpenForYear: true})    
-    } else {      
-        this.setState({isOpenForYear: false})    
-    }  
+  handleOpenChange = (status) => {
+    if(status){
+        this.setState({isOpenForYear: true})
+    } else {
+        this.setState({isOpenForYear: false})
+    }
   }
 
-  clearValue = () => {    
-    this.setState({      
-      yearValue: null 
-    })  
+  clearValue = () => {
+    this.setState({
+      yearValue: null
+    })
   }
 
-  handleOpenChangeForQuarter = (status) => {    
-    if(status){      
-        this.setState({isOpenForQuarter: true})    
-    } else {      
-        this.setState({isOpenForQuarter: false})    
-    }  
+  handleOpenChangeForQuarter = (status) => {
+    if(status){
+        this.setState({isOpenForQuarter: true})
+    } else {
+        this.setState({isOpenForQuarter: false})
+    }
   }
 
-  clearValueForQuarter = () => {    
-    this.setState({      
-      yearValueWithQuarter: null    
-    })  
+  clearValueForQuarter = () => {
+    this.setState({
+      yearValueWithQuarter: null
+    })
   }
 
   render() {
@@ -673,7 +673,7 @@ class Grid extends React.Component {
                 <Option key='13' value="custom">Custom</Option>
               </Select>,
               (selectedPeriod === 'daily' || selectedPeriod === 'weekly') && <DatePicker value={selectedPeriod === 'daily' ? dailyValue : (selectedPeriod === 'weekly' && weeklyValue)} allowClear={false} style={{ width: 130, marginRight: 5 }} key='14' onChange={this.setDailyOrWeeklyPeriod}/>,
-              (selectedPeriod === 'monthly') && 
+              (selectedPeriod === 'monthly') &&
               <MonthPicker
                 allowClear={false}
                 placeholder='Select month'
@@ -691,33 +691,33 @@ class Grid extends React.Component {
                       <Option key='20' value="q4">Q4</Option>
                     </Select>
                     <DatePicker
-                      disabled={quarterValue ? false : true} 
-                      placeholder='Select year' 
-                      style={{ marginRight: 5, width: 130 }} 
+                      disabled={quarterValue ? false : true}
+                      placeholder='Select year'
+                      style={{ marginRight: 5, width: 130 }}
                       onPanelChange={this.setQuarterlyPeriod}
                       onChange={this.clearValueForQuarter}
                       onOpenChange={this.handleOpenChangeForQuarter}
                       mode='year'
                       allowClear={false}
-                      value={yearValueWithQuarter}               
+                      value={yearValueWithQuarter}
                       open={isOpenForQuarter}
-                      format='YYYY' 
+                      format='YYYY'
                     />
                   </div>
               ),
-              (selectedPeriod === 'yearly') && 
-              <DatePicker 
-                value={yearValue}           
-                open={isOpenForYear}               
+              (selectedPeriod === 'yearly') &&
+              <DatePicker
+                value={yearValue}
+                open={isOpenForYear}
                 mode='year'
-                allowClear={false}              
-                placeholder='Select year'              
-                format='YYYY'     
-                onOpenChange={this.handleOpenChange} 
-                onPanelChange={this.setYearlyPeriod}              
+                allowClear={false}
+                placeholder='Select year'
+                format='YYYY'
+                onOpenChange={this.handleOpenChange}
+                onPanelChange={this.setYearlyPeriod}
                 onChange={this.clearValue}
                 style={{ width: 130, marginRight: 5 }}
-                key='21' 
+                key='21'
               />,
               (selectedPeriod === 'custom') && (
                 <div style={{ float: 'right' }} key='22'>
@@ -733,9 +733,9 @@ class Grid extends React.Component {
                 <List
                   size='small'
                   bordered
-                  style={{height:'100%'}}
+                  style={{height:'100%', overflowY: 'auto'}}
                   dataSource={salesList}
-                  renderItem={item => 
+                  renderItem={item =>
                     <List.Item>
                       <Badge color={item.color} />
                       <List.Item.Meta

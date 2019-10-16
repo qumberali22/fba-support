@@ -30,7 +30,7 @@
    <%= stylesheet_link_tag 'base' %>
    <!-- =============== VIEW VENDOR STYLES ===============-->
    <% unless (controller?('users') && action?('edit')) %>
-     <% unless controller?("react/products") or controller?("react/fba_removal_shipments") or controller?("react/catalogs") or controller?("react/catalog_jobs") %>
+     <% unless controller?("react/products") or controller?("react/fba_removal_shipments") or controller?("react/catalogs") or controller?("react/catalog_jobs") or controller?("react/sales") %>
       <%= stylesheet_link_tag params[:controller] %>
      <% end %>
    <% end %>
@@ -42,7 +42,7 @@
    <%= javascript_tag "window._token = '#{form_authenticity_token}'" %>
 
    <!-- =============== React Frontend styles and javascript ===============-->
-   <% if controller?("react/products") or controller?("react/fba_removal_shipments") or controller?("react/catalogs") or controller?("react/catalog_jobs") %>
+   <% if controller?("react/products") or controller?("react/fba_removal_shipments") or controller?("react/catalogs") or controller?("react/catalog_jobs") or controller?("react/sales") %>
      <%= javascript_pack_tag 'vendor' %>
      <%= stylesheet_pack_tag 'vendor' %>
    <% end %>
@@ -57,6 +57,10 @@
 
    <% if controller?("react/catalogs") or controller?("react/catalog_jobs") %>
      <%= javascript_pack_tag 'catalog-bundle' %>
+   <% end %>
+
+   <% if controller?("react/sales") %>
+    <%= javascript_pack_tag 'sales-bundle' %>
    <% end %>
 </head>
 <body>
@@ -96,7 +100,7 @@
    <!-- =============== APP SCRIPTS ===============-->
    <%= javascript_include_tag 'application' %>
    <!-- =============== VIEW VENDOR SCRIPTS ===============-->
-   <% unless controller?("react/products") or controller?("react/fba_removal_shipments") or controller?("react/catalogs") or controller?("react/catalog_jobs") %>
+   <% unless controller?("react/products") or controller?("react/fba_removal_shipments") or controller?("react/catalogs") or controller?("react/catalog_jobs") or controller?("react/sales") %>
      <%= javascript_include_tag params[:controller] %>
    <% end %>
 
