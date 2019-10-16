@@ -39,9 +39,20 @@
    <%= stylesheet_link_tag('wraith/themes/theme-a.css') %>
    <%= csrf_meta_tags %>
    <%= javascript_tag "window._token = '#{form_authenticity_token}'" %>
-   <% if controller?("react/products") or controller?("react/fba_removal_shipments") or controller?("react/catalogs") or controller?("react/catalog_jobs")%>
+
+   <% if controller?("react/products") %>
      <%= javascript_pack_tag 'products-bundle' %>
      <%= stylesheet_pack_tag 'products-bundle' %>
+   <% end %>
+
+   <% if controller?("react/fba_removal_shipments") %>
+     <%= javascript_pack_tag 'fba-removal-bundle' %>
+     <%= stylesheet_pack_tag 'fba-removal-bundle' %>
+   <% end %>
+
+   <% if controller?("react/catalogs") or controller?("react/catalog_jobs")%>
+     <%= javascript_pack_tag 'catalog-bundle' %>
+     <%= stylesheet_pack_tag 'catalog-bundle' %>
    <% end %>
 </head>
 <body>
