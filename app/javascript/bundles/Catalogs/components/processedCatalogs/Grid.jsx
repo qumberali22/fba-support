@@ -218,7 +218,13 @@ class Grid extends React.Component {
       {
         headerName: 'ASIN',
         field: 'asin',
-        width: 120
+        width: 120,
+        cellRenderer: ({ value }) => {
+          if (value) {
+            return `<a target="_blank" href='https://sellercentral.amazon.com/productsearch?q=${value}'>${value}</a>`;
+          }
+          return 'N/A';
+        }
       }, {
         headerName: 'Cost',
         field: 'cost',
@@ -274,11 +280,19 @@ class Grid extends React.Component {
             'equals','lessThan','lessThanOrEqual','greaterThan','greaterThanOrEqual'
           ]
         },
-        cellRenderer: ({ value }) => {
+        cellRendererFramework: (params) => {
+          let { value } = params;
           if (value) {
-            return value;
+            value = round(value, 2).toFixed(2) + '%';
+          } else {
+            value = 'N/A';
           }
-          return 'N/A';
+
+          return (
+            <div>
+              {value}
+            </div>
+          );
         }
       }, {
         headerName: 'Package Quantity',
