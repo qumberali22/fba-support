@@ -406,6 +406,10 @@ class Grid extends React.Component {
           productIdentifierValue = product[fieldForUniqueIdentifier].trim();
         }
 
+        if ( (fieldForUniqueIdentifier.toLowerCase().includes('isbn')) && productIdentifierValue && (productIdentifierValue.includes('-')) ){
+          productIdentifierValue = productIdentifierValue.replace('-','');
+        }
+
         if ( (fieldForUniqueIdentifier.toLowerCase().includes('isbn')) && productIdentifierValue && !( (/^(97(8|9))?\d{9}(\d|X)$/.test(productIdentifierValue)) ) ){
           isInvalid = true;
           errorMessage = 'needs to be a valid 10 or 13 digit ISBN number';
@@ -454,11 +458,7 @@ class Grid extends React.Component {
             if (product[fieldForUniqueIdentifier]){
               if (newKey === 'upc' || newKey === 'isbn' || newKey === 'asin' || newKey === 'ean'){
                 item['product_id_type'] = productIdentifier;
-                if (newKey === 'upc' && (!isInvalid)){
-                  item['product_id_value'] = productIdentifierValue;
-                } else {
-                  item['product_id_value'] = productIdentifierValue
-                }
+                item['product_id_value'] = productIdentifierValue;
 
                 if (isInvalid){
                   item['isInvalid'] = isInvalid;
