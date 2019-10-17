@@ -4,7 +4,7 @@ const initialState = {
   fetchingForGrid: false,
   fetchingForGraphData: false,
   products: [],
-  total: 0,
+  total_records: 0,
   filters: [],
   sortOptions: {},
   pagination: {
@@ -47,10 +47,12 @@ const sales = (state = initialState, action) => {
       };
     }
     case 'GET_SALES_SUCCESS': {
+      const {total_records, products} = action.payload;
       return {
         ...state,
         fetchingForGrid: false,
-        ...action.payload
+        total_records,
+        products
       };
     }
     case 'GET_SALES_FAILED': {
