@@ -42,7 +42,10 @@ class FetchDataFromAmazonService
     asins_list = []
     @data_hash["FetchMatchingProductDataService"].each do |datum|
       next if datum["Error"].present?
-      asins_list << datum["Products"]["Product"]["Identifiers"]["MarketplaceASIN"]["ASIN"] rescue nil
+      products = [datum["Products"]["Product"]].flatten
+      products.each do |product|
+        asins_list << product["Identifiers"]["MarketplaceASIN"]["ASIN"] rescue nil
+      end
     end
     asins_list.reject(&:blank?)
   end

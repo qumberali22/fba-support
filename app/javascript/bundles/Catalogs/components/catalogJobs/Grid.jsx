@@ -315,7 +315,7 @@ class Grid extends React.Component {
             <Select allowClear={true} onChange={this.saveProductIdentifier} style={{ width: 150 }}>
                 <Option key='asin' value='ASIN'>ASIN</Option>
                 <Option key='upc' value='UPC'>UPC</Option>
-                <Option key='asin' value='EAN'>EAN</Option>
+                <Option key='ean' value='EAN'>EAN</Option>
                 <Option key='isbn' value='ISBN'>ISBN</Option>
               </Select>
             )}
@@ -344,7 +344,7 @@ class Grid extends React.Component {
               rules: [
                 {
                   required: true,
-                message: 'Select a value',
+                  message: 'Select a value',
                   initialValue: ''
                 },
             ],
@@ -406,24 +406,50 @@ class Grid extends React.Component {
           productIdentifierValue = product[fieldForUniqueIdentifier].trim();
         }
 
-        if ( (fieldForUniqueIdentifier === 'ISBN') && productIdentifierValue && !( (/^(97(8|9))?\d{9}(\d|X)$/.test(productIdentifierValue)) ) ){
+        if ( (fieldForUniqueIdentifier.toLowerCase().includes('isbn')) && productIdentifierValue && (productIdentifierValue.includes('-')) ){
+          productIdentifierValue = productIdentifierValue.replace('-','');
+        }
+
+        if ( (fieldForUniqueIdentifier.toLowerCase().includes('isbn')) && productIdentifierValue && !( (/^(97(8|9))?\d{9}(\d|X)$/.test(productIdentifierValue)) ) ){
           isInvalid = true;
           errorMessage = 'needs to be a valid 10 or 13 digit ISBN number';
         }
 
-        if ((fieldForUniqueIdentifier === 'UPC') && productIdentifierValue && ((((/^\d{0,8}$/.test(productIdentifierValue))) || ((/^\d{13,}$/.test(productIdentifierValue)))) || (!(/^[0-9]+$/.test(productIdentifierValue))))){
-          isInvalid = true;
-          errorMessage = 'needs to be a valid UPC';
-        }
+        if ((fieldForUniqueIdentifier.toLowerCase().includes('upc')) && productIdentifierValue && (!(/^[0-9]{12}$/.test(productIdentifierValue)))){
+          if (productIdentifierValue.length < 12){
+            productIdentifierValue = productIdentifierValue.padStart(12,'0');
+            isInvalid = false;
+          } else if (productIdentifierValue.length > 12){
+            const zeroRemoval = productIdentifierValue.substring(0,(productIdentifierValue.length - 12));
+            if (Number(zeroRemoval) === 0){
+              productIdentifierValue = productIdentifierValue.substring(zeroRemoval.length,(productIdentifierValue.length));
+              isInvalid = false;
+            } else {
+              isInvalid = true;
+              errorMessage = 'needs to be a valid UPC';
+            }  
+          }
+        } 
 
-        if ((fieldForUniqueIdentifier === 'ASIN') && productIdentifierValue && ((!(/^[0-9A-Z]{10}$/.test(productIdentifierValue))))){
+        if ((fieldForUniqueIdentifier.toLowerCase().includes('asin')) && productIdentifierValue && ((!(/^[0-9A-Z]{10}$/.test(productIdentifierValue))))){
           isInvalid = true;
           errorMessage = 'needs to contain 10 charachters exact';
         }
 
-        if ((fieldForUniqueIdentifier === 'EAN') && productIdentifierValue && ((!(/^[0-9]{13}$/.test(productIdentifierValue))))){
-          isInvalid = true;
-          errorMessage = 'needs to be a valid 13 digit number';
+        if ((fieldForUniqueIdentifier.toLowerCase().includes('ean')) && productIdentifierValue && ((!(/^[0-9]{13}$/.test(productIdentifierValue))))){
+          if (productIdentifierValue.length < 13){
+            productIdentifierValue = productIdentifierValue.padStart(13,'0');
+            isInvalid = false;
+          } else if (productIdentifierValue.length > 13){
+            const zeroRemoval = productIdentifierValue.substring(0,(productIdentifierValue.length - 13));
+            if (Number(zeroRemoval) === 0){
+              productIdentifierValue = productIdentifierValue.substring(zeroRemoval.length,(productIdentifierValue.length));
+              isInvalid = false;
+            } else {
+              isInvalid = true;
+              errorMessage = 'needs to be a valid EAN';
+            }  
+          }
         }
         const item = {};
         Object.keys(product).forEach((key) => {
@@ -432,11 +458,7 @@ class Grid extends React.Component {
             if (product[fieldForUniqueIdentifier]){
               if (newKey === 'upc' || newKey === 'isbn' || newKey === 'asin' || newKey === 'ean'){
                 item['product_id_type'] = productIdentifier;
-                if (newKey === 'upc' && (!isInvalid)){
-                  item['product_id_value'] = product[key].padStart(12,'0');
-                } else {
-                  item['product_id_value'] = product[key];
-                }
+                item['product_id_value'] = productIdentifierValue;
 
                 if (isInvalid){
                   item['isInvalid'] = isInvalid;

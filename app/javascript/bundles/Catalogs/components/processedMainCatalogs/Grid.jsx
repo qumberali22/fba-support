@@ -560,7 +560,13 @@ class Grid extends React.Component {
       {
         headerName: 'ASIN',
         field: 'asin',
-        width: 120
+        width: 120,
+        cellRenderer: ({ value }) => {
+          if (value) {
+            return `<a target="_blank" href='https://sellercentral.amazon.com/productsearch?q=${value}'>${value}</a>`;
+          }
+          return 'N/A';
+        }
       }, {
         headerName: 'Cost',
         field: 'cost',
