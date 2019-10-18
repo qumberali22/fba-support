@@ -393,9 +393,9 @@ class Api::VendoritemController < ActionController::Base
         result = HTTParty.get(url, :headers => headers).parsed_response
         if result["status"]
           if result["estSalesResult"] == "N.A."
-            item.vendorasin.salesrank = 0
+            item.vendorasin.salespermonth = 0
           else
-            item.vendorasin.salesrank = result["estSalesResult"].to_i
+            item.vendorasin.salespermonth = result["estSalesResult"].to_i
           end
           item.vendorasin.save
         end

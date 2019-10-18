@@ -78,7 +78,32 @@ class AmazonProductDetail
     outer_category = outer_category_text[/\in.*?\(/].to_s.gsub('in', '').to_s.gsub('(', '').to_s.squish if outer_category_text.present?
 
     puts "#{vendor_asin.asin}: #{outer_category}"
-    vendor_asin.update(outer_category: outer_category)
+    if outer_category.present?
+      outer_category = 'Kitchen & Dining' if outer_category == 'Kitchen & Dg'
+      vendor_asin.update(outer_category: outer_category)
+      import_sales_rank_for_asin(agent, vendor_asin)
+    end
+  end
+
+  def import_sales_rank_for_asin(agent, vendor_asin)
+    headers = {
+      "User-Agent" => "Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/49.0.2623.87 Safari/537.36",
+      "Referer"  => "http://www.junglescout.com/estimator/"
+    }
+    outer_category = vendor_asin.outer_category.gsub(" ", "+").gsub("&", "%26").gsub(",", "%2C")
+    url = "https://api.junglescout.com/api/v1/sales_estimator?rank=#{vendor_asin.salesrank}&category=#{outer_category}&store=us"
+    result = send_request(Mechanize.new, url, nil, headers)
+    return if result.blank?
+    result = JSON.parse(result.body)
+    if result["status"]
+      if result["estSalesResult"] == "N.A."
+        vendor_asin.salespermonth = 0
+      else
+        vendor_asin.salespermonth = result["estSalesResult"].to_i
+      end
+      vendor_asin.save
+    end
+
   end
 
   def get_proxy_index
@@ -141,7 +166,7 @@ class AmazonProductDetail
     agent.user_agent = UserAgent.random
 
     begin
-      page = params.nil? ? agent.get(uri) : agent.post(uri, params, headers)
+      page = params.nil? ? agent.get(uri, [], nil, headers) : agent.post(uri, params, headers)
 
       while (page.body.include? "re not a robot") && (tries < max_tries)
         agent.cookie_jar.clear!
