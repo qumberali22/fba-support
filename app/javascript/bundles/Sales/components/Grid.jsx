@@ -45,40 +45,19 @@ class Grid extends React.Component {
       endDate
     });
 
-    getGraphAndAggregateData(startDate, endDate, groupPeriod).then(() => {
+    getGraphAndAggregateData(startDate, endDate).then(() => {
       const { graph_data } = this.props;
       const {total_sale_cost_price, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances} = graph_data;
       this.setState({
         chartOptions: {
           series: [
-            { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1',dataGrouping: {
-              approximation: 'sum',
-              units: [['day', [1]]]
-            } },
-            { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A',dataGrouping: {
-              approximation: 'sum',
-              units: [['day', [1]]]
-            } },
-            { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C',dataGrouping: {
-              approximation: 'sum',
-              units: [['day', [1]]]
-            } },
-            { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A',dataGrouping: {
-              approximation: 'sum',
-              units: [['day', [1]]]
-            } },
-            { data: total_taxes, name: 'Total Taxes', color: '#D837FF',dataGrouping: {
-              approximation: 'sum',
-              units: [['day', [1]]]
-            } },
-            { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: {
-              approximation: 'sum',
-              units: [['day', [1]]]
-            } },
-            { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: {
-              approximation: 'average',
-              units: [['day', [1]]]
-            } }
+            { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1' },
+            { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A'},
+            { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C'},
+            { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A'},
+            { data: total_taxes, name: 'Total Taxes', color: '#D837FF'},
+            { data: total_other_finances, name: 'Others', color: '#965B33'},
+            { data: total_orders, name: 'Total Orders', color: '#E9AD02'}
           ]
         }
       });
@@ -175,6 +154,13 @@ class Grid extends React.Component {
           day: '%b %e',
           week: '%e. %b',
           month: '%b \'%y'
+        },
+        events: {
+          setExtremes: (e) => {
+            $.each(this.series, (index, obj) => {
+              obj.options.dataGrouping.units = [['day', [1]]];
+            });
+          }
         }
       },
       yAxis: [{
@@ -245,7 +231,7 @@ class Grid extends React.Component {
     selectedPeriod: 'monthly',
     quarterValue: 'q1',
     isOpenForYear: false,
-    groupPeriod: 'Daily',
+    groupPeriod: 'day',
     yearValue: null,
     dailyValue: null,
     weeklyValue: null,
@@ -265,6 +251,7 @@ class Grid extends React.Component {
       headerName: 'Title',
       field: 'item_name',
       width: 350,
+      sortable: false,
       pinned: 'left',
       cellRenderer: ({ data, value }) => {
         const { small_image } = data;
@@ -274,10 +261,12 @@ class Grid extends React.Component {
       headerName: 'ASIN',
       field: 'asin',
       width: 130,
+      sortable: false,
      }, {
       headerName: 'Seller SKU',
       field: 'sku',
       width: 130,
+      sortable: false,
       cellRenderer: ({ value }) => {
         return (value || 'N/A');
       }
@@ -288,6 +277,7 @@ class Grid extends React.Component {
           headerName: 'Available',
           field: 'fulfillable_quantity',
           width: 120,
+          sortable: false,
           cellRenderer: ({ value }) => {
             if (value || value === 0){
               return value;
@@ -298,6 +288,7 @@ class Grid extends React.Component {
           headerName: 'Sold',
           field: 'sold_units',
           width: 90,
+          sortable: false,
           cellRenderer: ({ value }) => {
             if (value || value === 0){
               return value;
@@ -313,11 +304,13 @@ class Grid extends React.Component {
           headerName: 'Cost',
           field: 'cost',
           width: 90,
+          sortable: false,
           cellRenderer: (params) => this.formatAmount(params.value)
         }, {
           headerName: 'Sale',
           field: 'sold_amount_for_sales',
           width: 90,
+          sortable: false,
           cellRenderer: (params) => this.formatAmount(params.value)
         }
       ]
@@ -325,29 +318,26 @@ class Grid extends React.Component {
       headerName: 'Total Fees',
       field: 'total_fba_fee',
       width: 150,
+      sortable: false,
       cellRenderer: (params) => this.formatAmount(params.value)
     }, {
       headerName: 'Profit',
       field: 'profit',
       width: 110,
+      sortable: false,
       cellRenderer: (params) => this.formatPercent(params.value)
     }, {
       headerName: 'ROI',
-      field: 'colNotPresent',
-      width: 80,
-      cellRenderer: (params) => this.formatPercent(params.value)
-    }, {
-      headerName: 'Gross Profit',
-      field: 'colNotPresent',
       width: 120,
-      pinned: 'right',
-      cellRenderer: (params) => this.formatAmount(params.value)
-    }, {
-      headerName: 'Net Profit',
-      field: 'colNotPresent',
-      width: 110,
-      pinned: 'right',
-      cellRenderer: (params) => this.formatAmount(params.value)
+      sortable: false,
+      cellRenderer: ({data}) => {
+        const {sold_amount_for_sales, cost, total_fba_fee} = data;
+        const roi = ((sold_amount_for_sales - cost - total_fba_fee)/(cost)) * (100);
+        if (roi && Number.isFinite(roi)){
+          return this.formatPercent(roi);
+        }
+        return 'N/A';
+      }
     }
   ];
 
@@ -428,13 +418,13 @@ class Grid extends React.Component {
       groupPeriod,
       chartOptions: {
         series: [
-          { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1', dataGrouping: { approximation: 'sum',units: [[groupPeriod, [1]]] } },
-          { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A',dataGrouping: { approximation: 'sum',units: [[groupPeriod, [1]]] }  },
-          { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C',dataGrouping: { approximation: 'sum',nits: [[groupPeriod, [1]]] }  },
-          { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A',dataGrouping: { approximation: 'sum',units: [[groupPeriod, [1]]] }  },
-          { data: total_taxes, name: 'Total Taxes', color: '#D837FF',dataGrouping: { approximation: 'sum',units: [[groupPeriod, [1]]] }  },
-          { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { approximation: 'sum',units: [[groupPeriod, [1]]] }  },
-          { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { approximation: 'sum',units: [[groupPeriod, [1]]] }  }
+          { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1', dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] } },
+          { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A',dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  },
+          { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C',dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  },
+          { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A',dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  },
+          { data: total_taxes, name: 'Total Taxes', color: '#D837FF',dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  },
+          { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  },
+          { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  }
         ]
       }
     });
@@ -468,24 +458,25 @@ class Grid extends React.Component {
       endDate = moment(periodDate).endOf('day').format('DD/MM/YYYY');
       this.setState({
         startDate,
-        endDate
+        endDate,
+        groupPeriod: 'day'
       });
 
 
-      getGraphAndAggregateData(startDate, endDate, groupPeriod).then(() => {
+      getGraphAndAggregateData(startDate, endDate).then(() => {
         const { graph_data } = this.props;
         const {total_sale_cost_price, total_units_sold, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances} = graph_data;
 
         this.setState({
           chartOptions: {
             series: [
-              { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1' },
-              { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A' },
-              { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C' },
-              { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A' },
-              { data: total_taxes, name: 'Total Taxes', color: '#D837FF' },
-              { data: total_other_finances, name: 'Others', color: '#965B33' },
-              { data: total_orders, name: 'Total Orders', color: '#E9AD02' }
+              { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1', dataGrouping: { forced: true ,units: [['day', [1]]] } },
+              { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
+              { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
+              { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
+              { data: total_taxes, name: 'Total Taxes', color: '#D837FF',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
+              { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
+              { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['day', [1]]] }  }
             ]
           }
         });
@@ -493,25 +484,25 @@ class Grid extends React.Component {
     } else if (selectedPeriod === 'weekly') {
       this.setState({weeklyValue: periodDate});
       startDate = moment(periodDate).format('DD/MM/YYYY');
-      endDate = moment(periodDate).add(7, 'days').format('DD/MM/YYYY');
+      endDate = moment(periodDate).add(6, 'days').format('DD/MM/YYYY');
       this.setState({
         startDate,
-        endDate
+        endDate,
+        groupPeriod: 'day'
       });
-
-      getGraphAndAggregateData(startDate, endDate, groupPeriod).then(() => {
+      getGraphAndAggregateData(startDate, endDate).then(() => {
         const { graph_data } = this.props;
-        const {total_sale_cost_price, total_units_sold, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances} = graph_data;
+        const {total_sale_cost_price, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances} = graph_data;
         this.setState({
           chartOptions: {
             series: [
-              { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1' },
-              { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A' },
-              { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C' },
-              { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A' },
-              { data: total_taxes, name: 'Total Taxes', color: '#D837FF' },
-              { data: total_other_finances, name: 'Others', color: '#965B33' },
-              { data: total_orders, name: 'Total Orders', color: '#E9AD02' }
+              { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1', dataGrouping: { forced: true ,units: [['day', [1]]] } },
+              { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
+              { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
+              { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
+              { data: total_taxes, name: 'Total Taxes', color: '#D837FF',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
+              { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
+              { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['day', [1]]] }  }
             ]
           }
         });
@@ -533,22 +524,23 @@ class Grid extends React.Component {
     const endDate = moment(monthlyPeriod).endOf('month').format('DD/MM/YYYY')
     this.setState({
       startDate,
-      endDate
+      endDate,
+      groupPeriod: 'day'
     });
 
-    getGraphAndAggregateData(startDate, endDate, groupPeriod).then(() => {
+    getGraphAndAggregateData(startDate, endDate).then(() => {
       const { graph_data } = this.props;
       const {total_sale_cost_price, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances} = graph_data;
       this.setState({
         chartOptions: {
           series: [
-            { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1' },
-            { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A' },
-            { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C' },
-            { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A' },
-            { data: total_taxes, name: 'Total Taxes', color: '#D837FF' },
-            { data: total_other_finances, name: 'Others', color: '#965B33' },
-            { data: total_orders, name: 'Total Orders', color: '#E9AD02' }
+            { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1', dataGrouping: { forced: true ,units: [['day', [1]]] } },
+            { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
+            { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
+            { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
+            { data: total_taxes, name: 'Total Taxes', color: '#D837FF',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
+            { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
+            { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['day', [1]]] }  }
           ]
         }
       });
@@ -557,128 +549,16 @@ class Grid extends React.Component {
     getProducts(startDate,endDate);
   }
 
-  setQuarterlyPeriod = (quarterlyPeriod) => {
-    this.setState({yearValueWithQuarter :quarterlyPeriod, isOpenForQuarter: false});
-
-    const { quarterValue } = this.state;
-    const { getGraphAndAggregateData } = this.props;
-
-    if (quarterValue === 'q1'){
-      startDate = moment(quarterlyPeriod).startOf('year').format('DD/MM/YYYY')
-      endDate = moment(quarterlyPeriod).startOf('year').add(2, 'months').endOf('month').format('DD/MM/YYYY')
-      this.setState({
-        startDate,
-        endDate
-      });
-
-      getGraphAndAggregateData(startDate, endDate, groupPeriod).then(() => {
-        const { graph_data } = this.props;
-        const {total_sale_cost_price, total_units_sold, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances} = graph_data;
-        this.setState({
-          chartOptions: {
-            series: [
-              { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1' },
-              { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A' },
-              { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C' },
-              { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A' },
-              { data: total_taxes, name: 'Total Taxes', color: '#D837FF' },
-              { data: total_other_finances, name: 'Others', color: '#965B33' },
-              { data: total_orders, name: 'Total Orders', color: '#E9AD02' }
-            ]
-          }
-        });
-      });
-    } else if (quarterValue === 'q2'){
-      startDate = moment(quarterlyPeriod).startOf('year').add(3, 'months').startOf('month').format('DD/MM/YYYY')
-      endDate = moment(quarterlyPeriod).startOf('year').add(5, 'months').endOf('month').format('DD/MM/YYYY')
-      this.setState({
-        startDate,
-        endDate
-      });
-
-      getGraphAndAggregateData(startDate, endDate, groupPeriod).then(() => {
-        const { graph_data } = this.props;
-        const {total_sale_cost_price, total_units_sold, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances} = graph_data;
-        this.setState({
-          chartOptions: {
-            series: [
-              { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1' },
-              { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A' },
-              { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C' },
-              { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A' },
-              { data: total_taxes, name: 'Total Taxes', color: '#D837FF' },
-              { data: total_other_finances, name: 'Others', color: '#965B33' },
-              { data: total_orders, name: 'Total Orders', color: '#E9AD02' }
-            ]
-          }
-        });
-      });
-    } else if(quarterValue === 'q3'){
-      startDate = moment(quarterlyPeriod).startOf('year').add(6, 'months').startOf('month').format('DD/MM/YYYY')
-      endDate = moment(quarterlyPeriod).startOf('year').add(8, 'months').endOf('month').format('DD/MM/YYYY')
-      this.setState({
-        startDate,
-        endDate
-      });
-
-      getGraphAndAggregateData(startDate, endDate, groupPeriod).then(() => {
-        const { graph_data } = this.props;
-        const {total_sale_cost_price, total_units_sold, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances} = graph_data;
-        this.setState({
-          chartOptions: {
-            series: [
-              { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1' },
-              { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A' },
-              { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C' },
-              { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A' },
-              { data: total_taxes, name: 'Total Taxes', color: '#D837FF' },
-              { data: total_other_finances, name: 'Others', color: '#965B33' },
-              { data: total_orders, name: 'Total Orders', color: '#E9AD02' }
-            ]
-          }
-        });
-      });
-    } else if(quarterValue === 'q4'){
-      startDate = moment(quarterlyPeriod).startOf('year').add(9, 'months').startOf('month').format('DD/MM/YYYY')
-      endDate = moment(quarterlyPeriod).startOf('year').add(11, 'months').endOf('month').format('DD/MM/YYYY')
-      this.setState({
-        startDate,
-        endDate
-      });
-
-      getGraphAndAggregateData(startDate, endDate, groupPeriod).then(() => {
-        const { graph_data } = this.props;
-        const {total_sale_cost_price, total_units_sold, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances} = graph_data;
-        this.setState({
-          chartOptions: {
-            series: [
-              { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1' },
-              { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A' },
-              { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C' },
-              { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A' },
-              { data: total_taxes, name: 'Total Taxes', color: '#D837FF' },
-              { data: total_other_finances, name: 'Others', color: '#965B33' },
-              { data: total_orders, name: 'Total Orders', color: '#E9AD02' }
-            ]
-          }
-        });
-      });
-    }
-
-    setPageNumber(1);
-    getProducts(startDate,endDate);
-  }
 
   setQuarterlyPeriod = (quarterlyPeriod) => {
     this.setState({yearValueWithQuarter :quarterlyPeriod, isOpenForQuarter: false});
     const { quarterValue, groupPeriod } = this.state;
 
-    this.getGraphDataForYear(quarterValue, groupPeriod, quarterlyPeriod);
+    this.getGraphDataForYear(quarterValue, quarterlyPeriod);
   }
 
   setYearlyPeriod = (yearlyPeriod) => {
-    this.setState({yearValue :yearlyPeriod, isOpenForYear: false});
-    const { groupPeriod } = this.state;
+    this.setState({yearValue :yearlyPeriod, isOpenForYear: false, groupPeriod: 'month'});
     const { getGraphAndAggregateData, getProducts, setPageNumber } = this.props;
 
     const startDate = moment(yearlyPeriod).startOf('year').format('DD/MM/YYYY')
@@ -688,19 +568,19 @@ class Grid extends React.Component {
       endDate
     });
 
-    getGraphAndAggregateData(startDate, endDate, groupPeriod).then(() => {
+    getGraphAndAggregateData(startDate, endDate).then(() => {
       const { graph_data } = this.props;
       const {total_sale_cost_price, total_units_sold, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances} = graph_data;
       this.setState({
         chartOptions: {
           series: [
-            { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1' },
-            { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A' },
-            { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C' },
-            { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A' },
-            { data: total_taxes, name: 'Total Taxes', color: '#D837FF' },
-            { data: total_other_finances, name: 'Others', color: '#965B33' },
-            { data: total_orders, name: 'Total Orders', color: '#E9AD02' }
+            { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1', dataGrouping: { forced: true ,units: [['month', [1]]] } },
+            { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+            { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+            { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+            { data: total_taxes, name: 'Total Taxes', color: '#D837FF',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+            { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+            { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['month', [1]]] }  }
           ]
         }
       });
@@ -709,7 +589,7 @@ class Grid extends React.Component {
     getProducts(startDate, endDate);
   }
 
-  getGraphDataForYear = (quarterValue,groupPeriod, quarterlyPeriod) => {
+  getGraphDataForYear = (quarterValue, quarterlyPeriod) => {
     const { getGraphAndAggregateData, getProducts, setPageNumber } = this.props;
     let startDate;
     let endDate;
@@ -718,22 +598,23 @@ class Grid extends React.Component {
       endDate = moment(quarterlyPeriod).startOf('year').add(2, 'months').endOf('month').format('DD/MM/YYYY')
       this.setState({
         startDate,
-        endDate
+        endDate,
+        groupPeriod: 'month'
       });
 
-      getGraphAndAggregateData(startDate, endDate, groupPeriod).then(() => {
+      getGraphAndAggregateData(startDate, endDate).then(() => {
         const { graph_data } = this.props;
-        const {total_sale_cost_price, total_units_sold, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances} = graph_data;
+        const {total_sale_cost_price, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances} = graph_data;
         this.setState({
           chartOptions: {
             series: [
-              { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1' },
-              { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A' },
-              { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C' },
-              { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A' },
-              { data: total_taxes, name: 'Total Taxes', color: '#D837FF' },
-              { data: total_other_finances, name: 'Others', color: '#965B33' },
-              { data: total_orders, name: 'Total Orders', color: '#E9AD02' }
+              { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1', dataGrouping: { forced: true ,units: [['month', [1]]] } },
+              { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: total_taxes, name: 'Total Taxes', color: '#D837FF',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['month', [1]]] }  }
             ]
           }
         });
@@ -743,22 +624,23 @@ class Grid extends React.Component {
       endDate = moment(quarterlyPeriod).startOf('year').add(5, 'months').endOf('month').format('DD/MM/YYYY')
       this.setState({
         startDate,
-        endDate
+        endDate,
+        groupPeriod: 'month'
       });
 
-      getGraphAndAggregateData(startDate, endDate, groupPeriod).then(() => {
+      getGraphAndAggregateData(startDate, endDate).then(() => {
         const { graph_data } = this.props;
         const {total_sale_cost_price, total_units_sold, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances} = graph_data;
         this.setState({
           chartOptions: {
             series: [
-              { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1' },
-              { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A' },
-              { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C' },
-              { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A' },
-              { data: total_taxes, name: 'Total Taxes', color: '#D837FF' },
-              { data: total_other_finances, name: 'Others', color: '#965B33' },
-              { data: total_orders, name: 'Total Orders', color: '#E9AD02' }
+              { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1', dataGrouping: { forced: true ,units: [['month', [1]]] } },
+              { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: total_taxes, name: 'Total Taxes', color: '#D837FF',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['month', [1]]] }  }
             ]
           }
         });
@@ -768,22 +650,23 @@ class Grid extends React.Component {
       endDate = moment(quarterlyPeriod).startOf('year').add(8, 'months').endOf('month').format('DD/MM/YYYY')
       this.setState({
         startDate,
-        endDate
+        endDate,
+        groupPeriod: 'month'
       });
 
-      getGraphAndAggregateData(startDate, endDate, groupPeriod).then(() => {
+      getGraphAndAggregateData(startDate, endDate).then(() => {
         const { graph_data } = this.props;
         const {total_sale_cost_price, total_units_sold, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances} = graph_data;
         this.setState({
           chartOptions: {
             series: [
-              { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1' },
-              { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A' },
-              { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C' },
-              { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A' },
-              { data: total_taxes, name: 'Total Taxes', color: '#D837FF' },
-              { data: total_other_finances, name: 'Others', color: '#965B33' },
-              { data: total_orders, name: 'Total Orders', color: '#E9AD02' }
+              { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1', dataGrouping: { forced: true ,units: [['month', [1]]] } },
+              { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: total_taxes, name: 'Total Taxes', color: '#D837FF',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['month', [1]]] }  }
             ]
           }
         });
@@ -793,22 +676,23 @@ class Grid extends React.Component {
       endDate = moment(quarterlyPeriod).startOf('year').add(11, 'months').endOf('month').format('DD/MM/YYYY')
       this.setState({
         startDate,
-        endDate
+        endDate,
+        groupPeriod: 'month'
       });
 
-      getGraphAndAggregateData(startDate, endDate, groupPeriod).then(() => {
+      getGraphAndAggregateData(startDate, endDate).then(() => {
         const { graph_data } = this.props;
         const {total_sale_cost_price, total_units_sold, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances} = graph_data;
         this.setState({
           chartOptions: {
             series: [
-              { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1' },
-              { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A' },
-              { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C' },
-              { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A' },
-              { data: total_taxes, name: 'Total Taxes', color: '#D837FF' },
-              { data: total_other_finances, name: 'Others', color: '#965B33' },
-              { data: total_orders, name: 'Total Orders', color: '#E9AD02' }
+              { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1', dataGrouping: { forced: true ,units: [['month', [1]]] } },
+              { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: total_taxes, name: 'Total Taxes', color: '#D837FF',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['month', [1]]] }  }
             ]
           }
         });
@@ -829,7 +713,7 @@ class Grid extends React.Component {
       endDate
     });
 
-    getGraphAndAggregateData(startDate, endDate, groupPeriod).then(() => {
+    getGraphAndAggregateData(startDate, endDate).then(() => {
       const { graph_data } = this.props;
       const {total_sale_cost_price, total_units_sold, total_amazon_fee, total_taxes, total_promotions, total_sale_amount, total_orders, total_other_finances} = graph_data;
       this.setState({
@@ -869,11 +753,11 @@ class Grid extends React.Component {
   }
 
   setQuarter = (quarterValue) => {
-    const { yearValueWithQuarter, groupPeriod } = this.state;
+    const { yearValueWithQuarter } = this.state;
     this.setState({quarterValue});
 
     if (yearValueWithQuarter){
-      this.getGraphDataForYear(quarterValue, groupPeriod, yearValueWithQuarter);
+      this.getGraphDataForYear(quarterValue, yearValueWithQuarter);
     }
   }
 
@@ -955,8 +839,8 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title='Sales Analysis'
           extra={[
-              <Input key='1' style={{ width: 200, float: 'right' }} onChange={this.setKeywordFilter} placeholder="Enter Keyword" />,
-              <Select key='2' defaultValue={groupPeriod} style={{ width: 100, marginRight: 50, float: 'right' }} onChange={this.selectGroupPeriod}>
+              // <Input key='1' style={{ width: 200, float: 'right' }} onChange={this.setKeywordFilter} placeholder="Enter Keyword" />,
+              <Select key='2' value={groupPeriod} style={{ width: 100, float: 'right' }} onChange={this.selectGroupPeriod}>
                 <Option key='3' value='day'>Daily</Option>
                 <Option key='4' value='week'>Weekly</Option>
                 <Option key='5' value='month'>Monthly</Option>

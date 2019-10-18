@@ -32,7 +32,7 @@ export const getProducts = ( startDate, endDate ) => (dispatch, getState) => {
   });
 };
 
-export const getGraphAndAggregateData = (startDate, endDate, groupBy) => (dispatch, getState) => {
+export const getGraphAndAggregateData = (startDate, endDate) => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().sales.pagination;
   const { filters, sortOptions } = getState().sales;
   dispatch({ type: 'GET_GRAPH_DATA_REQUEST' });
@@ -42,8 +42,7 @@ export const getGraphAndAggregateData = (startDate, endDate, groupBy) => (dispat
     url: '/api/v2/reports/sales',
     params: {
       startDate,
-      endDate,
-      filterType: groupBy
+      endDate
     }
   }).then(({ data }) => {
     return dispatch({ type: 'GET_GRAPH_DATA_SUCCESS', payload: data });

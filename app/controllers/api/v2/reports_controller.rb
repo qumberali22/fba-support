@@ -1,8 +1,6 @@
 class Api::V2::ReportsController < ApplicationController
 
   def sales
-    puts params[:startDate] , 'start data'
-    puts params[:endDate] , 'start data'
     begin
       start_date = Date.strptime(params[:startDate], '%d/%m/%Y')
       end_date = Date.strptime(params[:endDate], '%d/%m/%Y')
