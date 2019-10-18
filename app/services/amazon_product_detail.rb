@@ -10,8 +10,7 @@ class AmazonProductDetail
     @search_key_semaphore = Mutex.new
     @proxy_index_semaphore = Mutex.new
     @not_found_semaphore = Mutex.new
-
-    @_cached_records = Vendorasin.where(asin: @asins, outer_category: nil).to_a
+    @_cached_records = Vendorasin.where(asin: @asins).to_a
 
     @proxy_usage = proxy_usage
     @proxy_array = Proxy.order("user DESC, id ASC").all
@@ -39,7 +38,6 @@ class AmazonProductDetail
   def do_scrap
     agent = agent_object()
     change_proxy(agent) if @proxy_usage
-
     while(vendor_asin = get_available())
       retries = 0
       begin
@@ -59,9 +57,13 @@ class AmazonProductDetail
   end
 
   def process_query(agent, vendor_asin)
-    url = "https://www.amazon.com/dp/#{vendor_asin.asin}"
-    seller_page = send_request(agent, url)
-    parse_detail(agent, seller_page, vendor_asin) if seller_page.present?
+    if vendor_asin.outer_category.present?
+      import_sales_rank_for_asin(agent, vendor_asin)
+    else
+      url = "https://www.amazon.com/dp/#{vendor_asin.asin}"
+      seller_page = send_request(agent, url)
+      parse_detail(agent, seller_page, vendor_asin) if seller_page.present?
+    end
   end
 
   def parse_detail(agent, page, vendor_asin)
@@ -96,12 +98,8 @@ class AmazonProductDetail
     return if result.blank?
     result = JSON.parse(result.body)
     if result["status"]
-      if result["estSalesResult"] == "N.A."
-        vendor_asin.salespermonth = 0
-      else
-        vendor_asin.salespermonth = result["estSalesResult"].to_i
-      end
-      vendor_asin.save
+      sales_per_month = result["estSalesResult"] == "N.A." ? 0 : result["estSalesResult"].to_i
+      vendor_asin.update(salespermonth: sales_per_month)
     end
 
   end
