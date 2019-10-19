@@ -20,7 +20,7 @@ class Api::V2::ReportsController < ApplicationController
           aggregate_data: {
             total_orders: @orders.count,
             total_units_sold: @orders.joins(:mws_order_items).sum('mws_order_items.quantity'),
-            total_sale_amount: @orders.joins(:mws_order_items).sum('mws_order_items.item_price'),
+            total_sale_amount: @orders.joins(:mws_order_items).sum('mws_order_items.item_price').to_f,
             total_sale_cost_price: @inventories.sold_items_cost.to_f,
             total_amazon_fee: financial_data.sum('total_amazon_fee'),
             total_taxes: financial_data.sum('total_taxes'),
