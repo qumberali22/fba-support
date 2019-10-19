@@ -130,7 +130,7 @@ class AmazonProductDetail
   def get_available
     @search_key_semaphore.synchronize {
       if @_cached_records.blank?
-        @_cached_records = Vendorasin.where(asin: @asins).to_a
+        @_cached_records = Vendorasin.where(asin: @asins, outer_category: nil).to_a
       end
 
       vendor_asin = @_cached_records.shift
