@@ -82,7 +82,7 @@ class PullInventoryOrderWorker
             order_item.item_status = item_status
             order_item.quantity = data_hash.select{|item| item["amazon-order-id"] == order.amazon_order_id && item["sku"] == sku}.map{|item| item["quantity"].to_i}.sum
             order_item.currency = currency
-            order_item.item_price = item_price
+            order_item.item_price = data_hash.select{|item| item["amazon-order-id"] == order.amazon_order_id && item["sku"] == sku}.map{|item| item["item-price"].to_f}.sum
             order_item.item_tax = item_tax
             order_item.shipping_price = shipping_price
             order_item.shipping_tax = shipping_tax
