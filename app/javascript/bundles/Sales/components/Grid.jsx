@@ -37,7 +37,7 @@ const sideBar = {
 class Grid extends React.Component {
   componentDidMount() {
     const { groupPeriod } = this.state;
-    const { getProducts, getGraphAndAggregateData } = this.props;
+    const { getProducts, getGraphAndAggregateData, fetchVendorNames } = this.props;
     const startDate = moment().startOf('month').format('DD/MM/YYYY')
     const endDate = moment().endOf('month').format('DD/MM/YYYY')
     this.setState({
@@ -62,7 +62,9 @@ class Grid extends React.Component {
         }
       });
     });
-    getProducts(startDate,endDate);
+    getProducts(startDate,endDate).then(() => {
+      fetchVendorNames();
+    });
   }
 
   formatAmount = (amount) => {
@@ -735,11 +737,13 @@ class Grid extends React.Component {
   }
 
   setKeywordFilter = (event) => {
-    const { setKeywordFilter, setPageNumber, getProducts } = this.props;
+    const { startDate, endDate } = this.state;
+    const { setKeywordFilter, setPageNumber, getProducts, getGraphAndAggregateData } = this.props;
     const keyword = event.target.value;
 
     setKeywordFilter(keyword);
     setPageNumber(1);
+    getGraphAndAggregateData(startDate, endDate);
     getProducts();
   }
 
@@ -806,6 +810,16 @@ class Grid extends React.Component {
     }
   }
 
+  selectVendorFilter = (vendorId) => {
+    const { startDate, endDate } = this.state;
+    const { setVendorNameFilter, setPageNumber, getProducts, getGraphAndAggregateData } = this.props;
+    
+    setVendorNameFilter(Number(vendorId));
+    setPageNumber(1);
+    getGraphAndAggregateData(startDate,endDate);
+    getProducts();
+  }
+
   clearValue = () => {
     this.setState({
       yearValue: null
@@ -827,10 +841,16 @@ class Grid extends React.Component {
   }
 
   render() {
-    const {  fetchingForGrid, fetchingForGraphData, aggregate_data, products, pagination, total_records } = this.props;
+    const {  fetchingForGrid, fetchingForGraphData, aggregate_data, vendors, products, pagination, total_records } = this.props;
     let salesList = [];
+    let vendorNamesList = [];
     if (aggregate_data && (!isEmpty(aggregate_data))){
       salesList = this.createSalesListFromData(aggregate_data);
+    }
+    if (vendors && vendors.length) {
+      vendorNamesList = vendors.map(({id, name}) => {
+        return <Option key={id}>{name}</Option>;
+      });
     }
     const { chartOptions, groupPeriod, dailyValue, weeklyValue, selectedPeriod, defaultValueForMonth, yearValue, isOpenForYear, quarterValue, isOpenForQuarter, yearValueWithQuarter } = this.state;
     return (
@@ -840,6 +860,17 @@ class Grid extends React.Component {
           title='Sales Analysis'
           extra={[
               // <Input key='1' style={{ width: 200, float: 'right' }} onChange={this.setKeywordFilter} placeholder="Enter Keyword" />,
+              // <Select
+              //   key='23'
+              //   showSearch
+              //   allowClear={true}
+              //   optionFilterProp='children'
+              //   maxTagTextLength={10}
+              //   style={{ width: '200px' }}
+              //   placeholder="Search by Vendors"
+              //   onChange={this.selectVendorFilter}>
+              //   {vendorNamesList && vendorNamesList}
+              // </Select>,
               <Select key='2' value={groupPeriod} style={{ width: 100, float: 'right' }} onChange={this.selectGroupPeriod}>
                 <Option key='3' value='day'>Daily</Option>
                 <Option key='4' value='week'>Weekly</Option>
@@ -906,7 +937,7 @@ class Grid extends React.Component {
                 <div style={{ float: 'right' }} key='22'>
                   <RangePicker allowClear={false} onChange={this.setCustomPeriod} style={{ width: 240, marginRight: 5 }}/>
                 </div>
-              ),
+              )
           ]}
         />
         <div style={{height:'calc(100% - 54px)'}}>
