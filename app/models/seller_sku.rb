@@ -197,10 +197,12 @@ class SellerSku < ApplicationRecord
         hash["buy_box_profit"] = buy_box_profit.to_f
         hash["sale_price_profit"] = sale_price_profit.to_f
         hash["fulfillable_quantity"] = quantity_for_restocking
-        hash["total_cost"] = total_cost
         hash["sold_units"] = quantity_sold_between(start_date, end_date)
         hash["cost_of_sales"] = cost_of_sales(start_date, end_date)
         hash["sold_amount_for_sales"] = sold_amount_between(start_date, end_date)
+        hash["total_cost"] = items_sold_between(start_date, end_date).sum('quantity') * cost
+        hash["percentage_profit"] = sale_price_profit / price
+        hash["return_on_investment"] = sale_price_profit / cost
       end
     end
 
