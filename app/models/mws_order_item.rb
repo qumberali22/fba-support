@@ -43,7 +43,7 @@ class MwsOrderItem < ApplicationRecord
     after_save  :set_sku_sales
 
     def set_sku_sales
-
+      if seller_sku.present?
         self.seller_sku.last1daysales = self.seller_sku.mws_order_items.last_day_sales(1)
         self.seller_sku.last7daysales = self.seller_sku.mws_order_items.last_day_sales(7)
         self.seller_sku.last30daysales = self.seller_sku.mws_order_items.last_day_sales(30)
@@ -52,7 +52,6 @@ class MwsOrderItem < ApplicationRecord
         self.seller_sku.last360daysales = self.seller_sku.mws_order_items.last_day_sales(360)
 
         self.seller_sku.save
+      end
     end
-
-
 end

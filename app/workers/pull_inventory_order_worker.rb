@@ -28,9 +28,6 @@ class PullInventoryOrderWorker
           purchase_date =  Time.parse(line["purchase-date"])
           last_updated_date = Time.parse(line["last-updated-date"])
           order_status = line["order-status"].to_s
-          # unless order_status == 'Shipped' || order_status == 'Pending'
-          #   next
-          # end
 
           fulfillment_channel = line["fulfillment-channel"].to_s
           sales_channel = line["sales-channel"].to_s
