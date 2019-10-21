@@ -12,6 +12,8 @@
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
 #  pending_po_id       :integer
+#  include_cost        :boolean          default(TRUE)
+#  pack_count          :integer          default(0)
 #
 # Indexes
 #
@@ -89,6 +91,19 @@ class InboundShipmentItem < ApplicationRecord
 
   def item_name
     SellerSku.find_by(sku: seller_sku).try(:item_name).presence || "N/A"
+  end
+
+  def as_json(option={})
+    super.except("created_at", "updated_at").tap do |hash|
+      next unless pending_po
+      hash[:title] = pending_po&.vendoritem&.vendorasin&.name
+      hash[:vendor_sku] = pending_po&.vendoritem&.vendorsku
+      hash[:upc] = pending_po&.vendoritem&.upc
+      hash[:quantity] = pending_po&.received_quantity
+      hash[:quantity_in_case] = pending_po&.vendoritem&.packcount
+      hash[:cost_price] = pending_po.try(:cost)
+      hash[:total_price] = pending_po.try(:cost).to_f * quantity_shipped.to_f * try(:pending_po).try(:vendoritem).try(:packcount)
+    end
   end
 
   private
