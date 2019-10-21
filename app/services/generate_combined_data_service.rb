@@ -13,11 +13,8 @@ class GenerateCombinedDataService
     @orders.update_all(reconcile_status: "in_progress")
     puts "Start time #{Time.now}"
     batches_count = (@orders.count < 10) ? 1 : (@orders.count / 10)
-    total_orders = @orders.count
-    @count = 0
     Parallel.map(@orders.each_slice(batches_count), in_threads: 10) { |list|
       list.each do |order|
-        @count = @count + 1
         reconcile_status = (order.order_status == "Shipped") ? "done" : "pending"
         order.update(reconcile_status: reconcile_status)
         order.mws_order_items.each do |item|
