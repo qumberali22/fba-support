@@ -18,7 +18,6 @@ class GenerateCombinedDataService
         reconcile_status = (order.order_status == "Shipped") ? "done" : "pending"
         order.update(reconcile_status: reconcile_status)
         order.mws_order_items.each do |item|
-          puts item.to_json
           seller_sku = item.seller_sku
           next if item.seller_sku.nil?
           items_on_date = item.seller_sku.mws_order_items.joins(:mws_order).where(
