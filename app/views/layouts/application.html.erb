@@ -30,7 +30,7 @@
    <%= stylesheet_link_tag 'base' %>
    <!-- =============== VIEW VENDOR STYLES ===============-->
    <% unless (controller?('users') && action?('edit')) %>
-     <% unless controller?("react/products") or controller?("react/fba_removal_shipments") or controller?("react/catalogs") or controller?("react/catalog_jobs") or controller?("react/sales") %>
+     <% unless controller?("react/products") or controller?("react/fba_removal_shipments") or controller?("react/catalogs") or controller?("react/catalog_jobs") or controller?("react/sales") or controller?("react/customer_invoices") %>
       <%= stylesheet_link_tag params[:controller] %>
      <% end %>
    <% end %>
@@ -42,7 +42,7 @@
    <%= javascript_tag "window._token = '#{form_authenticity_token}'" %>
 
    <!-- =============== React Frontend styles and javascript ===============-->
-   <% if controller?("react/products") or controller?("react/fba_removal_shipments") or controller?("react/catalogs") or controller?("react/catalog_jobs") or controller?("react/sales") %>
+   <% if controller?("react/products") or controller?("react/fba_removal_shipments") or controller?("react/catalogs") or controller?("react/catalog_jobs") or controller?("react/sales") or controller?("react/customer_invoices") %>
      <%= javascript_pack_tag 'vendor' %>
      <%= stylesheet_pack_tag 'vendor' %>
    <% end %>
@@ -62,9 +62,13 @@
    <% if controller?("react/sales") %>
     <%= javascript_pack_tag 'sales-bundle' %>
    <% end %>
+
+   <% if controller?("react/customer_invoices") %>
+    <%= javascript_pack_tag 'customer-invoice-bundle' %>
+   <% end %>
 </head>
 <body>
-   <div class="wrapper" style='<%= "height: 100%;" if controller?("react/products") or controller?("react/catalogs") or controller?("react/catalog_jobs") or controller?("react/sales")%>'>
+   <div class="wrapper" style='<%= "height: 100%;" if controller?("react/products") or controller?("react/catalogs") or controller?("react/catalog_jobs") or controller?("react/sales") or controller?("react/customer_invoices")%>'>
       <!-- top navbar-->
       <header style="height:55px" class="topnavbar-wrapper">
          <%= render partial: "layouts/partials/topnavbar" %>
@@ -100,7 +104,7 @@
    <!-- =============== APP SCRIPTS ===============-->
    <%= javascript_include_tag 'application' %>
    <!-- =============== VIEW VENDOR SCRIPTS ===============-->
-   <% unless controller?("react/products") or controller?("react/fba_removal_shipments") or controller?("react/catalogs") or controller?("react/catalog_jobs") or controller?("react/sales") %>
+   <% unless controller?("react/products") or controller?("react/fba_removal_shipments") or controller?("react/catalogs") or controller?("react/catalog_jobs") or controller?("react/sales") or controller?("react/customer_invoices") %>
      <%= javascript_include_tag params[:controller] %>
    <% end %>
 
