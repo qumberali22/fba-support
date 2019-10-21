@@ -6,7 +6,7 @@ class GenerateCombinedDataService
                 :total_income, :total_orders, :total_taxes,
                 :total_promotions, :total_other_finances]
     @values = []
-    @orders = MwsOrder.where(reconcile_status: ["pending", "in_progress"]).where(purchase_date: start_date..end_date).joins(:mws_order_items).order(purchase_date: :asc).uniq
+    @orders = MwsOrder.valid.where(reconcile_status: ["pending", "in_progress"]).where(purchase_date: start_date..end_date).joins(:mws_order_items).order(purchase_date: :asc).uniq
   end
 
   def generate_data

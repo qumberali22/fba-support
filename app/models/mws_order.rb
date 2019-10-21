@@ -32,5 +32,7 @@
 class MwsOrder < ApplicationRecord
     belongs_to :user
     has_many :mws_order_items
-    
+
+    scope :valid, -> { where(order_status: ["Shipped", "Pending"]) }
+
 end
