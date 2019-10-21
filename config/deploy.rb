@@ -29,6 +29,7 @@ append :linked_files, "config/database.yml"
 append :linked_files, "config/secrets.yml"
 append :linked_files, "config/application.yml"
 append :linked_files, "public/template/sample_po_template.csv"
+append :linked_files, "public/proxies.csv"
 
 namespace :deploy do
   desc "Update crontab with whenever"
@@ -43,7 +44,7 @@ namespace :deploy do
   after :finishing, :'deploy:update_cron'
   after :finishing, :'passenger:restart'
 end
-# 
+#
 # namespace :flock_assets do
 #   desc "npm install"
 #   task "install" do

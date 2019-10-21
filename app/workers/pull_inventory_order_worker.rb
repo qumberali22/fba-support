@@ -21,15 +21,16 @@ class PullInventoryOrderWorker
           aws_secret_access_key: mws_developer_secret)
 
         response = client.get_report(report.report_id).parse
+        data_hash = response.map{|line| line.to_h}
         response.each  do |line|
           amazon_order_id = line["amazon-order-id"].to_s
           merchant_order_id = line["merchant-order-id"].to_s
-          purchase_date = Time.parse(line["purchase-date"])
+          purchase_date =  Time.parse(line["purchase-date"])
           last_updated_date = Time.parse(line["last-updated-date"])
           order_status = line["order-status"].to_s
-          unless order_status == 'Shipped' || order_status == 'Pending'
-            next
-          end
+          # unless order_status == 'Shipped' || order_status == 'Pending'
+          #   next
+          # end
 
           fulfillment_channel = line["fulfillment-channel"].to_s
           sales_channel = line["sales-channel"].to_s
@@ -75,14 +76,13 @@ class PullInventoryOrderWorker
 
           unless !order.save || order.nil?
             order_item = order.mws_order_items.where(:sku => sku).first_or_create
-
             order_item.product_name = product_name
             order_item.sku = sku
             order_item.asin = asin
             order_item.item_status = item_status
-            order_item.quantity = quantity
+            order_item.quantity = data_hash.select{|item| item["amazon-order-id"] == order.amazon_order_id && item["sku"] == sku}.map{|item| item["quantity"].to_i}.sum
             order_item.currency = currency
-            order_item.item_price = item_price
+            order_item.item_price = data_hash.select{|item| item["amazon-order-id"] == order.amazon_order_id && item["sku"] == sku}.map{|item| item["item-price"].to_f}.sum
             order_item.item_tax = item_tax
             order_item.shipping_price = shipping_price
             order_item.shipping_tax = shipping_tax
