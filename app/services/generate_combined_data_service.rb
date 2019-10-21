@@ -1,5 +1,5 @@
 class GenerateCombinedDataService
-  def initialize(start_date = (Date.today - 1.year), end_date = (Date.today))
+  def initialize(start_date = (Date.today - 1.year), end_date = nil)
     end_date = start_date + 1.month if end_date.nil?
     @columns = [:asin, :sku, :purchase_date, :total_amazon_fee,
                 :total_sale_price_profit, :total_buy_box_profit,
