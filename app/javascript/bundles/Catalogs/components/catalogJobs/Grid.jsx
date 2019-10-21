@@ -296,7 +296,7 @@ class Grid extends React.Component {
                     },
                   ],
                 })(
-                  <Select allowClear={true} onChange={this.saveVendorId} style={{ width: 150 }}>
+                  <Select allowClear={true} showSearch optionFilterProp='children' onChange={this.saveVendorId} style={{ width: 150 }}>
                   {vendorsList}
                   </Select>
                 )}
