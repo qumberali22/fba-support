@@ -39,6 +39,8 @@ class AmazonProductDetail
     agent = agent_object()
     change_proxy(agent) if @proxy_usage
     while(vendor_asin = get_available())
+      next if vendor_asin.asin.blank?
+      puts "Current Asin: #{vendor_asin.asin}, Remaining: #{@_cached_records.count}"
       retries = 0
       begin
         process_query(agent, vendor_asin)
@@ -94,14 +96,13 @@ class AmazonProductDetail
     }
     outer_category = vendor_asin.outer_category.gsub(" ", "+").gsub("&", "%26").gsub(",", "%2C")
     url = "https://api.junglescout.com/api/v1/sales_estimator?rank=#{vendor_asin.salesrank}&category=#{outer_category}&store=us"
-    result = send_request(Mechanize.new, url, nil, headers)
+    result = send_request(agent, url, nil, headers)
     return if result.blank?
     result = JSON.parse(result.body)
     if result["status"]
       sales_per_month = result["estSalesResult"] == "N.A." ? 0 : result["estSalesResult"].to_i
       vendor_asin.update(salespermonth: sales_per_month)
     end
-
   end
 
   def get_proxy_index
@@ -129,10 +130,6 @@ class AmazonProductDetail
 
   def get_available
     @search_key_semaphore.synchronize {
-      if @_cached_records.blank?
-        @_cached_records = Vendorasin.where(asin: @asins, outer_category: nil).to_a
-      end
-
       vendor_asin = @_cached_records.shift
       if vendor_asin
         vendor_asin
@@ -157,7 +154,7 @@ class AmazonProductDetail
 
   def send_request(agent, uri, params = nil, headers = {}, optoins = {})
     tries = 0
-    max_tries = 50
+    max_tries = 10
     page = nil?
     agent.cookie_jar.clear!
     agent.history.clear
