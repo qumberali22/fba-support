@@ -1185,10 +1185,12 @@ class Grid extends React.Component {
             <Select
                 key='5'
                 maxTagCount={1}
-                maxTagTextLength={10}
-                mode="multiple"
+                maxTagTextLength={6}
+                showSearch
+                optionFilterProp='children'
+                mode='multiple'
                 style={{ width: '200px', marginRight: 10 }}
-                placeholder="Search by Vendors"
+                placeholder='Search by Vendors'
                 onChange={this.selectVendorFilter}>
                 {vendorNamesList && vendorNamesList}
             </Select>,

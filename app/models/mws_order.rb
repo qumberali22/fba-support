@@ -32,4 +32,5 @@
 class MwsOrder < ApplicationRecord
     belongs_to :user
     has_many :mws_order_items
+    
 end
