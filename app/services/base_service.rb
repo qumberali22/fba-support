@@ -21,32 +21,30 @@ class BaseService
     tries = 0
     max_tries = 10
     page = nil?
-    agent.cookie_jar.clear!
-    agent.history.clear
-    agent.user_agent = UserAgent.random
 
     begin
       page = params.nil? ? agent.get(uri, [], nil, headers) : agent.post(uri, params, headers)
 
       while (page.body.include? "re not a robot") && (tries < max_tries)
-        agent.cookie_jar.clear!
-        agent.history.clear
-        agent.user_agent = UserAgent.random
+        puts "re not a robot"
+        refresh_agent(agent)
         change_proxy(agent) if @proxy_usage
-        page = params.nil? ? agent.get(uri) : agent.post(uri, params, headers)
+        page = params.nil? ? agent.get(uri, [], nil, headers) : agent.post(uri, params, headers)
         tries += 1
       end
     rescue Mechanize::ResponseCodeError => ex
       puts  "Response error: HTTP #{ex.response_code} from #{uri}, proxy: #{agent.proxy_addr}"
-
+      refresh_agent(agent)
       tries += 1
       if (tries < max_tries) && (ex.response_code.to_s != '404')
         change_proxy(agent) if @proxy_usage
+
         retry
       end
 
     rescue StandardError => ex
       puts  "Message: #{ex.message} from #{uri}, proxy: #{agent.proxy_addr}"
+      refresh_agent(agent)
 
       tries += 1
       if tries < max_tries
@@ -64,6 +62,12 @@ class BaseService
 
       break unless @blocked_proxy_index_array.include?(@proxy_array[@cur_proxy_index].ip)
     end
+  end
+
+  def refresh_agent(agent)
+    agent.cookie_jar.clear!
+    agent.history.clear
+    agent.user_agent = UserAgent.random
   end
 
   def change_proxy(agent)
