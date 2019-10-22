@@ -27,6 +27,8 @@ class ShipCusInvoice < ApplicationRecord
   def as_json(option={})
     super.except("created_at", "updated_at","paid_date").tap do |hash|
       # hash[:inbound_shipment] = inbound_shipment
+      hash[:inbound_shipment] = inbound_shipment
+      hash[:inbound_shipment_items] = inbound_shipment.inbound_shipment_items
       hash["created_at"] = created_at.strftime("%B %d, %Y")
       hash["paid_date"] = paid_date&.strftime("%B %d, %Y")
     end

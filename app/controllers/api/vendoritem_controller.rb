@@ -380,23 +380,10 @@ class Api::VendoritemController < ActionController::Base
     end
 
     def refres_estimated_sales(ids)
-      headers = {
-        "User-Agent" => "Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/49.0.2623.87 Safari/537.36",
-        "Referer"  => "http://www.junglescout.com/estimator/"
-      }
-      Vendoritem.where(id: ids).joins(:vendorasin).where.not("vendorasins.outer_category is null or vendorasins.outer_category = ''").all.each do |item|
-        url = "https://api.junglescout.com/api/v1/sales_estimator?store=us&rank=#{item.vendorasin.salesrank}&category=#{item.vendorasin.outer_category}"
-        result = HTTParty.get(url, :headers => headers).parsed_response
-        if result["status"]
-          if result["estSalesResult"] == "N.A."
-            item.vendorasin.salesrank = 0
-          else
-            item.vendorasin.salesrank = result["estSalesResult"].to_i
-          end
-          item.vendorasin.save
-        end
-      end
-
+      asins = Vendorasin.where(id: ids).map(&:asin)
+      thread_size = asins.count < 8 ? asins.count : 8
+      client = AmazonProductDetail.new(asins, thread_size, proxy = true)
+      client.start
     end
 
     def update_asin(item)

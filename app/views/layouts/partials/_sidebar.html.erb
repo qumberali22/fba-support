@@ -57,13 +57,6 @@
           <% end %>
         </li>
 
-        <li class="<%= 'active' if controller?('sales') && action?('index') %>">
-          <%= link_to react_sales_path do  %>
-             <em class="fa fa-list"></em>
-             <span>Sales</span>
-          <% end %>
-        </li>
-
          <li class="<%= 'active' if controller?('po') || controller?('pending_po_indices') || controller?('pos') %>">
             <a href='#pos' data-toggle="collapse">
                <em class="fa fa-wpforms"></em>

@@ -1,12 +1,10 @@
 class Api::V2::ReportsController < ApplicationController
 
   def sales
-    puts params[:startDate] , 'start data'
-    puts params[:endDate] , 'start data'
     begin
       start_date = Date.strptime(params[:startDate], '%d/%m/%Y')
       end_date = Date.strptime(params[:endDate], '%d/%m/%Y')
-
+      @orders = current_user.mws_orders.valid.where("DATE_FORMAT(CONVERT_TZ(mws_orders.purchase_date,'UTC','America/Los_Angeles'), '%Y-%m-%d %H:%i:%S') >= '#{start_date.strftime("%Y-%m-%d")} 00:00:00' AND DATE_FORMAT(CONVERT_TZ(mws_orders.purchase_date,'UTC','America/Los_Angeles'), '%Y-%m-%d %H:%i:%S') <= '#{end_date.strftime("%Y-%m-%d")} 23:59:59'")
       @inventories = current_user.seller_skus.valid.sold_between(start_date, end_date)
       financial_data = FinancialsDatum.where(sku: @inventories.map(&:sku))
       graph_data = GraphDataService.generate(@inventories, financial_data, start_date, end_date)
@@ -18,9 +16,9 @@ class Api::V2::ReportsController < ApplicationController
         },
         data: {
           aggregate_data: {
-            total_orders: @inventories.count('mws_order_items.id'),
-            total_units_sold: @inventories.sum('mws_order_items.quantity'),
-            total_sale_amount: @inventories.sum('mws_order_items.item_price * mws_order_items.quantity').to_f,
+            total_orders: @orders.count,
+            total_units_sold: @orders.joins(:mws_order_items).sum('mws_order_items.quantity'),
+            total_sale_amount: @orders.joins(:mws_order_items).sum('mws_order_items.item_price').to_f,
             total_sale_cost_price: @inventories.sold_items_cost.to_f,
             total_amazon_fee: financial_data.sum('total_amazon_fee'),
             total_taxes: financial_data.sum('total_taxes'),
