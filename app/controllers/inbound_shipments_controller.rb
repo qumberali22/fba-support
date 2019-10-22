@@ -377,6 +377,7 @@ class InboundShipmentsController < ApplicationController
     inbound_shipment = InboundShipment.find_by(id: params[:id])
     response = TransportContentService.new(nil, inbound_shipment.shipment_id).mark_as_shipped
     if response[:success]
+      inbound_shipment.generate_invoice
       redirect_to inbound_shipment_path(inbound_shipment), notice: "Successfully marked as shipped!"
     else
       redirect_to inbound_shipment_path(inbound_shipment), notice: response[:error].to_s
