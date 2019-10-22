@@ -66,7 +66,9 @@ class JungleScoutEstSale < BaseService
   def import_sales_rank_for_asin(result, vendor_asin)
     result = JSON.parse(result.body)
     if result["status"]
+      puts result
       sales_per_month = result["estSalesResult"] == "N.A." ? 0 : result["estSalesResult"].to_i
+
       vendor_asin.update(salespermonth: sales_per_month)
     end
   end
