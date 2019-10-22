@@ -1,11 +1,11 @@
 class JungleScoutEstSale < BaseService
 
-  def initialize(asins, thread_size=1, proxy_usage=false)
+  def initialize(asins, thread_size = 1, proxy_usage = false)
     @thread_size = thread_size
     @asins = asins
-    @search_key_semaphore = Mutex.new
     @proxy_index_semaphore = Mutex.new
-    @not_found_semaphore = Mutex.new
+    @search_key_semaphore = Mutex.new
+
     @_cached_records = Vendorasin.where(asin: @asins).where.not(outer_category: nil).to_a
 
     @proxy_usage = proxy_usage
@@ -35,7 +35,6 @@ class JungleScoutEstSale < BaseService
     agent = agent_object()
     change_proxy(agent) if @proxy_usage
     while(vendor_asin = get_available())
-      puts "Remaining: #{@_cached_records.count}"
       retries = 0
       begin
         process_query(agent, vendor_asin)
@@ -74,12 +73,9 @@ class JungleScoutEstSale < BaseService
 
   def get_available
     @search_key_semaphore.synchronize {
+      puts "Remaining: #{@_cached_records.count}"
       vendor_asin = @_cached_records.shift
-      if vendor_asin
-        vendor_asin
-      else
-        false
-      end
+      vendor_asin ? vendor_asin : false
     }
   end
 
