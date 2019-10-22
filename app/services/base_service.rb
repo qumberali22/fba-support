@@ -45,12 +45,8 @@ class BaseService
         retry
       end
 
-      if ex.response_code.to_s == '404'
-        remove_asin_from_list(uri.split('/').last)
-      end
     rescue StandardError => ex
       puts  "Message: #{ex.message} from #{uri}, proxy: #{agent.proxy_addr}"
-
 
       tries += 1
       if tries < max_tries
@@ -76,17 +72,12 @@ class BaseService
         get_proxy_index()
         if @proxy_array[@cur_proxy_index].user
           agent.set_proxy(@proxy_array[@cur_proxy_index].ip, @proxy_array[@cur_proxy_index].port, @proxy_array[@cur_proxy_index].user, @proxy_array[@cur_proxy_index].password)
+          puts "#{@proxy_array[@cur_proxy_index].ip}"
         else
           agent.set_proxy(@proxy_array[@cur_proxy_index].ip, @proxy_array[@cur_proxy_index].port)
         end
       end
     end
-  end
-
-  def remove_asin_from_list(asin)
-    @not_found_semaphore.synchronize {
-      @asins.delete(asin)
-    }
   end
 
 end
