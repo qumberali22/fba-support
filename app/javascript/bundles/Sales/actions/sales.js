@@ -32,9 +32,8 @@ export const getProducts = ( startDate, endDate ) => (dispatch, getState) => {
   });
 };
 
-export const getGraphAndAggregateData = (startDate, endDate, groupBy) => (dispatch, getState) => {
-  const { pageSize, pageNumber } = getState().sales.pagination;
-  const { filters, sortOptions } = getState().sales;
+export const getGraphAndAggregateData = (startDate, endDate) => (dispatch, getState) => {
+  const { filters } = getState().sales;
   dispatch({ type: 'GET_GRAPH_DATA_REQUEST' });
 
   return axios({
@@ -43,7 +42,9 @@ export const getGraphAndAggregateData = (startDate, endDate, groupBy) => (dispat
     params: {
       startDate,
       endDate,
-      filterType: groupBy
+      filters_hash: {
+        filters: (filters || [])
+      }
     }
   }).then(({ data }) => {
     return dispatch({ type: 'GET_GRAPH_DATA_SUCCESS', payload: data });
@@ -57,6 +58,48 @@ export const getGraphAndAggregateData = (startDate, endDate, groupBy) => (dispat
     return dispatch({ type: 'GET_GRAPH_DATA_FAILED' });
   });
 };
+
+export const fetchVendorNames = () => (dispatch, getState) => {
+  dispatch({ type: 'GET_VENDOR_NAMES_REQUEST_FOR_SALES' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/seller_skus/vendors',
+  }).then(({ data }) => {
+    const { message } = data;
+    return dispatch({ type: 'GET_VENDOR_NAMES_SUCCESS_FOR_SALES', payload: message });
+  }).catch((error) => {
+    notification['error']({
+      message: 'FetchVendorNames',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_VENDOR_NAMES_FAILED_FOR_SALES' });
+  });
+};
+
+export const setVendorNameFilter = (vendorId) => (dispatch, getState) => {
+  const { filters } = getState().sales;
+  const filterIndex = findIndex(filters, { field: 'vendor_id' });
+  if (filterIndex === -1) {
+    if (vendorId) {
+      filters.push({
+        field: 'vendor_id',
+        operator: 'in',
+        value: vendorId
+      });
+    }
+  } else {
+    if (vendorId) {
+      filters[filterIndex].value = vendorId;
+    } else if (!vendorId) {
+      filters.splice(filterIndex, 1);
+    }
+  }
+
+  dispatch({ type: 'SET_FILTERS_SALES', payload: { filters } });
+}
 
 export const setPageNumber = (pageNumber) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_SALES', payload: { pageNumber } });

@@ -20,7 +20,6 @@ namespace :financials do
       end
     end
     ReportLog.create(report_type: "FinancialEvent", last_ran_at: end_time)
-    sleep 2.minutes
     GenerateCombinedDataService.new.generate_data
   end
 end

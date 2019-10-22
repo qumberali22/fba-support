@@ -1,16 +1,12 @@
 class GenerateCombinedDataService
-  def initialize(start_date = (Date.today - 1.year))
+  def initialize(start_date = (Date.today - 1.year), end_date = nil)
     end_date = start_date + 1.month if end_date.nil?
     @columns = [:asin, :sku, :purchase_date, :total_amazon_fee,
                 :total_sale_price_profit, :total_buy_box_profit,
                 :total_income, :total_orders, :total_taxes,
                 :total_promotions, :total_other_finances]
     @values = []
-    @orders = MwsOrder.where(reconcile_status: ["pending", "in_progress"]).where(purchase_date: start_date..end_date).joins(:mws_order_items).order(purchase_date: :asc).uniq
-    puts @orders.to_sql
-    puts start_date, " >> START"
-    puts end_date, " >> END"
-    puts "Total Orders #{@orders.count}"
+    @orders = MwsOrder.valid.where(reconcile_status: ["pending", "in_progress"]).where(purchase_date: start_date..end_date).joins(:mws_order_items).order(purchase_date: :asc).uniq
   end
 
   def generate_data
@@ -31,13 +27,14 @@ class GenerateCombinedDataService
               }
             }
           )
-          financial_events = FinancialEvent.where(amazon_order_id: item.mws_order.amazon_order_id)
+          financial_events = FinancialEvent.where(amazon_order_id: item.mws_order.amazon_order_id,
+                                                  seller_sku_id: seller_sku.id)
           @values << [
             item.seller_sku.vendorasin.asin,
             seller_sku.sku,
             item.mws_order.purchase_date,
             financial_events.total_amount_for_financials.sum('amount').round(2),
-            seller_sku.total_amount_for('sale_price_profit',items_on_date.count),
+            seller_sku.total_amount_for('sale_price_profit', items_on_date.count),
             seller_sku.total_amount_for('buy_box_profit', items_on_date.count),
             items_on_date.sum(:item_price).to_f.round(2),
             items_on_date.sum(:quantity),

@@ -4,6 +4,7 @@ const initialState = {
   fetchingForGrid: false,
   fetchingForGraphData: false,
   products: [],
+  vendors: [],
   total_records: 0,
   filters: [],
   sortOptions: {},
@@ -17,6 +18,22 @@ const initialState = {
 
 const sales = (state = initialState, action) => {
   switch (action.type) {
+    case 'GET_VENDOR_NAMES_REQUEST_FOR_SALES': {
+      return {
+        ...state
+      };
+    }
+    case 'GET_VENDOR_NAMES_SUCCESS_FOR_SALES': {
+      return {
+        ...state,
+        vendors: [...action.payload]
+      };
+    }
+    case 'GET_VENDOR_NAMES_FAILED_FOR_SALES': {
+      return {
+        ...state
+      };
+    }
     case 'GET_GRAPH_DATA_REQUEST': {
       return {
         ...state,
