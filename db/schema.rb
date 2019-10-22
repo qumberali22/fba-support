@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20191017095923) do
+ActiveRecord::Schema.define(version: 20191021161625) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string  "seller_id"
@@ -200,13 +200,15 @@ ActiveRecord::Schema.define(version: 20191017095923) do
   create_table "inbound_shipment_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.integer  "inbound_shipment_id"
     t.string   "seller_sku"
-    t.integer  "quantity_shipped",    default: 0, null: false
-    t.integer  "quantity_in_case",    default: 0, null: false
-    t.integer  "quantity_received",   default: 0, null: false
+    t.integer  "quantity_shipped",    default: 0,    null: false
+    t.integer  "quantity_in_case",    default: 0,    null: false
+    t.integer  "quantity_received",   default: 0,    null: false
     t.date     "expired_date"
-    t.datetime "created_at",                      null: false
-    t.datetime "updated_at",                      null: false
+    t.datetime "created_at",                         null: false
+    t.datetime "updated_at",                         null: false
     t.integer  "pending_po_id"
+    t.boolean  "include_cost",        default: true
+    t.integer  "pack_count",          default: 0
     t.index ["inbound_shipment_id"], name: "index_inbound_shipment_items_on_inbound_shipment_id", using: :btree
     t.index ["pending_po_id"], name: "index_inbound_shipment_items_on_pending_po_id", using: :btree
     t.index ["seller_sku"], name: "index_inbound_shipment_items_on_seller_sku", using: :btree
@@ -526,7 +528,7 @@ ActiveRecord::Schema.define(version: 20191017095923) do
     t.index ["name"], name: "index_product_types_on_name", unique: true, using: :btree
   end
 
-  create_table "proxies", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
+  create_table "proxies", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string   "ip"
     t.integer  "port"
     t.string   "proxies"

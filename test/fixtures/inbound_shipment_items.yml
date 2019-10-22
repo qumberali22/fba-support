@@ -12,6 +12,8 @@
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
 #  pending_po_id       :integer
+#  include_cost        :boolean          default(TRUE)
+#  pack_count          :integer          default(0)
 #
 # Indexes
 #
