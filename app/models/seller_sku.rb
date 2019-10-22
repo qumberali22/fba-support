@@ -201,8 +201,9 @@ class SellerSku < ApplicationRecord
         hash["cost_of_sales"] = cost_of_sales(start_date, end_date)
         hash["sold_amount_for_sales"] = sold_amount_between(start_date, end_date)
         hash["total_cost"] = items_sold_between(start_date, end_date).sum('quantity') * cost
-        hash["percentage_profit"] = sale_price_profit / price
-        hash["return_on_investment"] = sale_price_profit / cost
+        hash["percentage_profit"] = (sale_price_profit / price) * 100
+        hash["return_on_investment"] = (sale_price_profit / cost) * 100
+        hash["total_fees"] = sold_amount_between(start_date, end_date) * total_fba_fee
       end
     end
 
