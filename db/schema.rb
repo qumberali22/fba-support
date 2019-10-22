@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20191017095923) do
+ActiveRecord::Schema.define(version: 20191021161625) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string  "seller_id"
@@ -200,13 +200,15 @@ ActiveRecord::Schema.define(version: 20191017095923) do
   create_table "inbound_shipment_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.integer  "inbound_shipment_id"
     t.string   "seller_sku"
-    t.integer  "quantity_shipped",    default: 0, null: false
-    t.integer  "quantity_in_case",    default: 0, null: false
-    t.integer  "quantity_received",   default: 0, null: false
+    t.integer  "quantity_shipped",    default: 0,    null: false
+    t.integer  "quantity_in_case",    default: 0,    null: false
+    t.integer  "quantity_received",   default: 0,    null: false
     t.date     "expired_date"
-    t.datetime "created_at",                      null: false
-    t.datetime "updated_at",                      null: false
+    t.datetime "created_at",                         null: false
+    t.datetime "updated_at",                         null: false
     t.integer  "pending_po_id"
+    t.boolean  "include_cost",        default: true
+    t.integer  "pack_count",          default: 0
     t.index ["inbound_shipment_id"], name: "index_inbound_shipment_items_on_inbound_shipment_id", using: :btree
     t.index ["pending_po_id"], name: "index_inbound_shipment_items_on_pending_po_id", using: :btree
     t.index ["seller_sku"], name: "index_inbound_shipment_items_on_seller_sku", using: :btree
@@ -990,7 +992,6 @@ ActiveRecord::Schema.define(version: 20191017095923) do
     t.integer "vendor_category_id"
     t.boolean "inactive",           default: false
     t.string  "supplier_prefix",    default: ""
-    t.index ["name"], name: "index_vendors_on_name", unique: true, using: :btree
     t.index ["user_id"], name: "index_vendors_on_user_id", using: :btree
     t.index ["vendor_category_id"], name: "index_vendors_on_vendor_category_id", using: :btree
   end
