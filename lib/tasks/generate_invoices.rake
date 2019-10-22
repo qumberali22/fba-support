@@ -5,8 +5,7 @@ namespace :generate_invoices do
     shipments_with_invoices = processed_shipments.joins(:ship_cus_invoice)
     shipments_without_invoices = processed_shipments.where.not(id: shipments_with_invoices.ids)
     shipments_without_invoices.each do |shipment|
-      invoice = shipment.build_ship_cus_invoice
-      invoice.update(invoice_name: invoice.generate_invoice_name)
+      shipment.generate_invoice
     end
   end
 end
