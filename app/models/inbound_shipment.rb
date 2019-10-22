@@ -79,7 +79,6 @@ class InboundShipment < ApplicationRecord
       hash[:ship_qty] = ship_qty
       hash[:ship_cost] = ship_cost
       hash[:user] = user
-      hash[:inbound_shipment_items] = inbound_shipment_items.map(&:as_json)
     end
   end
 
