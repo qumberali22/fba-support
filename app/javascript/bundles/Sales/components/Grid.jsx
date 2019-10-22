@@ -318,7 +318,7 @@ class Grid extends React.Component {
       ]
     }, {
       headerName: 'Total Fees',
-      field: 'total_fba_fee',
+      field: 'total_fees',
       width: 150,
       sortable: false,
       cellRenderer: (params) => this.formatAmount(params.value)
