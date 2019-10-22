@@ -304,7 +304,7 @@ class Grid extends React.Component {
       children: [
         {
           headerName: 'Cost',
-          field: 'cost',
+          field: 'total_cost',
           width: 90,
           sortable: false,
           cellRenderer: (params) => this.formatAmount(params.value)
@@ -324,22 +324,16 @@ class Grid extends React.Component {
       cellRenderer: (params) => this.formatAmount(params.value)
     }, {
       headerName: 'Profit',
-      field: 'profit',
+      field: 'percentage_profit',
       width: 110,
       sortable: false,
       cellRenderer: (params) => this.formatPercent(params.value)
     }, {
       headerName: 'ROI',
       width: 120,
+      field: 'return_on_investment',
       sortable: false,
-      cellRenderer: ({data}) => {
-        const {sold_amount_for_sales, cost, total_fba_fee} = data;
-        const roi = ((sold_amount_for_sales - cost - total_fba_fee)/(cost)) * (100);
-        if (roi && Number.isFinite(roi)){
-          return this.formatPercent(roi);
-        }
-        return 'N/A';
-      }
+      cellRenderer: (params) => this.formatPercent(params.value)
     }
   ];
 
