@@ -3,33 +3,40 @@ import ReactOnRails from 'react-on-rails';
 import { findIndex, find } from 'lodash';
 import { notification } from 'antd';
 
-export const setPageNumber = (pageNumber) => (dispatch) => {
-  dispatch({ type: 'SET_PAGINATION_SALES', payload: { pageNumber } });
-}
-
-export const setPageSize = (pageSize) => (dispatch) => {
-  dispatch({ type: 'SET_PAGINATION_SALES', payload: { pageSize } });
-}
-
-export const fetchVendorNames = () => (dispatch, getState) => {
-  dispatch({ type: 'GET_VENDOR_NAMES_REQUEST_FOR_CUSTOMERS' });
+export const getCustomerInvoices = () => (dispatch, getState) => {
+  const { pageSize, pageNumber } = getState().customerInvoices.pagination;
+  const { filters, sortOptions } = getState().customerInvoices;
+  dispatch({ type: 'GET_CUSTOMER_INVOICES_REQUEST' });
 
   return axios({
     method: 'get',
-    url: '/api/v2/seller_skus/vendors',
+    url: '/api/v2/invoices',
+    params: {
+      page: (pageNumber || 1),
+      per_page: (pageSize || 25),
+      filters: (filters || []),
+      sortOptions: (sortOptions || {})
+    }
   }).then(({ data }) => {
-    const { message } = data;
-    return dispatch({ type: 'GET_VENDOR_NAMES_SUCCESS_FOR_CUSTOMERS', payload: message });
+    return dispatch({ type: 'GET_CUSTOMER_INVOICES_SUCCESS', payload: data });
   }).catch((error) => {
     notification.error({
-      message: 'FetchVendorNames',
+      message: 'GET CUSTOMER INVOICES',
       description: error.message,
       top: 65
     });
 
-    return dispatch({ type: 'GET_VENDOR_NAMES_FAILED_FOR_CUSTOMERS' });
+    return dispatch({ type: 'GET_CUSTOMER_INVOICES_FAILED' });
   });
-};
+}
+
+export const setPageNumber = (pageNumber) => (dispatch) => {
+  dispatch({ type: 'SET_PAGINATION_CUSTOMER_INVOICES', payload: { pageNumber } });
+}
+
+export const setPageSize = (pageSize) => (dispatch) => {
+  dispatch({ type: 'SET_PAGINATION_CUSTOMER_INVOICES', payload: { pageSize } });
+}
 
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   const { filters } = getState().sales;

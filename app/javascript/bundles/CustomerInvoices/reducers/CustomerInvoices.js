@@ -15,7 +15,26 @@ const initialState = {
 
 const customerInvoices = (state = initialState, action) => {
   switch (action.type) {
-    case 'SET_PAGINATION_SALES': {
+    case 'GET_CUSTOMER_INVOICES_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'GET_CUSTOMER_INVOICES_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        ...action.payload
+      };
+    }
+    case 'GET_CUSTOMER_INVOICES_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'SET_PAGINATION_CUSTOMER_INVOICES': {
       return {
         ...state,
         pagination: {
@@ -23,37 +42,6 @@ const customerInvoices = (state = initialState, action) => {
           ...action.payload
         }
       }
-    }
-    case 'SET_FILTERS_SALES': {
-      return {
-        ...state,
-        ...action.payload
-      };
-    }
-    case 'SET_SORT_OPTIONS_SALES': {
-      return {
-        ...state,
-        ...action.payload
-      };
-    }
-    case 'GET_VENDOR_NAMES_REQUEST_FOR_CUSTOMERS': {
-      return {
-        ...state,
-        fetching: true
-      };
-    }
-    case 'GET_VENDOR_NAMES_SUCCESS_FOR_CUSTOMERS': {
-      return {
-        ...state,
-        fetching: false,
-        users: [...action.payload]
-      };
-    }
-    case 'GET_VENDOR_NAMES_FAILED_FOR_CUSTOMERS': {
-      return {
-        ...state,
-        fetching: false
-      };
     }
     default:
       return state;

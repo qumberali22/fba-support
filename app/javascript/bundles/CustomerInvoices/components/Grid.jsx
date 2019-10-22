@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, find, isEmpty } from 'lodash';
 import moment from 'moment';
-import { notification, Spin, Badge, Pagination, Skeleton, Modal, Icon, Typography, PageHeader, InputNumber, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker } from 'antd';
+import { Spin, Tooltip, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker } from 'antd';
 import ReactOnRails from 'react-on-rails';
 import axios from 'axios';
 import { AgGridReact } from 'ag-grid-react';
@@ -34,6 +34,8 @@ const sideBar = {
 
 class Grid extends React.Component {
   componentDidMount() {
+    const { getCustomerInvoices } = this.props;
+    getCustomerInvoices();
   }
 
   formatAmount = (amount) => {
@@ -60,57 +62,127 @@ class Grid extends React.Component {
   columnDefinitions = [
     {
       headerName: 'Invoice',
-      field: 'invoice',
-      width: 250
+      field: 'invoice_name',
+      width: 250,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
     }, {
       headerName: 'Created At',
-      field: 'created',
+      field: 'created_at',
       width: 160,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
      }, {
       headerName: 'User',
-      field: 'user',
-      width: 200
+      field: 'inbound_shipment.user.full_name',
+      width: 200,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
     }, {
       headerName: 'Shipment ID',
-      field: 'shipID',
-      width: 150
+      field: 'inbound_shipment.shipment_id',
+      width: 150,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
     }, {
       headerName: 'Shipment Name',
-      field: 'shipName',
-      width: 180
+      field: 'inbound_shipment.shipment_name',
+      width: 180,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
     }, {
       headerName: 'Paid Date',
-      field: 'paid',
-      width: 180
+      field: 'paid_date',
+      width: 180,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
     }, {
-      headerName: 'Product',
-      field: 'product',
-      width: 100
+      headerName: 'Total SKUs',
+      field: 'inbound_shipment.sku_count',
+      width: 130,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
     }, {
       headerName: 'Cost',
-      field: 'cost',
-      width: 100
+      field: 'inbound_shipment.ship_cost',
+      width: 100,
+      cellRenderer: ({ value }) => {
+        return this.formatAmount(value);
+      }
     }, {
       headerName: 'Quantity',
-      field: 'qty',
+      field: 'inbound_shipment.ship_qty',
       width: 100
+    },{
+      headerName: 'Actions',
+      width: 120,
+      sortable: false,
+      pinned: 'right',
+      cellRendererFramework: ({ data }) => {
+        return (
+          <div>
+            <Tooltip title='Download invoice'>
+              <Button
+                style={{width:50,marginRight:5}}
+                size='small'
+                >
+                <Icon type='download' />
+              </Button>
+            </Tooltip>
+            <Tooltip title='Edit invoice'>
+              <Button
+                style={{width:50,marginRight:2}}
+                size='small'
+                >
+                <Icon type='edit' />
+              </Button>
+            </Tooltip>
+          </div>
+        );
+      }
     }
   ];
 
   onPageSizeChange = (current, pageSize) => {
-    // const { startDate, endDate } = this.state;
-    // const { setPageNumber, setPageSize, getProducts } = this.props;
+    const { setPageNumber, setPageSize, getCustomerInvoices } = this.props;
 
-    // setPageNumber(1);
-    // setPageSize(pageSize);
-    // getProducts(startDate, endDate);
+    setPageNumber(1);
+    setPageSize(pageSize);
+    getCustomerInvoices();
   }
 
   onPageChange = (pageNumber) => {
-    // const { startDate, endDate } = this.state;
-    // const { setPageNumber, getProducts } = this.props;
-    // setPageNumber(pageNumber);
-    // getProducts(startDate, endDate);
+    const { getCustomerInvoices,setPageNumber } = this.props;
+    setPageNumber(pageNumber);
+    getCustomerInvoices();
   }
 
   onSortChange = (params) => {
@@ -151,6 +223,8 @@ class Grid extends React.Component {
   }
 
   refreshGrid = () => {
+    const { getCustomerInvoices } = this.props;
+    getCustomerInvoices();
   }
 
   defaultColDef = {
@@ -174,7 +248,7 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { users, pagination, total_records } = this.props;
+    const { users, pagination, total_records, invoices,fetching } = this.props;
     let usersList = [];
     if (users && users.length) {
       usersList = users.map(({id, name}) => {
@@ -182,7 +256,7 @@ class Grid extends React.Component {
       });
     }
     return (
-      <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+      <div id='mainDivForCustomerInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
           title='Customer Invoices'
@@ -201,29 +275,30 @@ class Grid extends React.Component {
             <Input key='2' onChange={this.setKeywordFilter} placeholder="Search by Invoice/ShipmentID/Shipment Name" style={{ width: 330 }} />,
           ]}
         />
-        <div className='ag-theme-balham' style={{ height: 'calc(100% - 54px - 23px)', padding: '10px' }}>
-          <AgGridReact
-            reactNext={true}
-            onGridReady={this.gridReady}
-            rowSelection='multiple'
-            deltaRowDataMode={false}
-            animateRows={true}
-            columnDefs={this.columnDefinitions}
-            // rowData={[{invoice:'GRO43242-254-3',created: 'May 31, 2019',user:'Shiva Teja Bodapati',shipID:'FBA15H0WMCQP',shipName:'Dan_06_04_2019_ABE8',paid:'Dan_06_04_2019_ABE8',product:213,cost:'123.3',qty:43}]}
-            rowData={[]}
-            rowHeight={30}
-            getRowNodeId={({ id }) => id}
-            pagination={false}
-            suppressRowClickSelection={true}
-            suppressPaginationPanel={true}
-            suppressScrollOnNewData={true}
-            sideBar={sideBar}
-            onSelectionChanged={this.handleSelectionChange}
-            defaultColDef={this.defaultColDef}
-            onSortChanged={this.onSortChange}
-            onFilterChanged={this.onFilterChange}
-          />
-        </div>
+        <Spin tip='Loading...' spinning={fetching}>
+          <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
+            <AgGridReact
+              reactNext={true}
+              onGridReady={this.gridReady}
+              rowSelection='multiple'
+              deltaRowDataMode={false}
+              animateRows={true}
+              columnDefs={this.columnDefinitions}
+              rowData={invoices}
+              rowHeight={30}
+              getRowNodeId={({ id }) => id}
+              pagination={false}
+              suppressRowClickSelection={true}
+              suppressPaginationPanel={true}
+              suppressScrollOnNewData={true}
+              sideBar={sideBar}
+              onSelectionChanged={this.handleSelectionChange}
+              defaultColDef={this.defaultColDef}
+              onSortChanged={this.onSortChange}
+              onFilterChanged={this.onFilterChange}
+            />
+          </div>
+        </Spin>
         <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
           <Row gutter={24}>
             <Col span={22}>
