@@ -12,12 +12,12 @@
             <li> <a href="#features">Features</a> </li>
             <li> <a href="#services">Services</a> </li>
             <li> <a href="#contact">Contact</a> </li>
-          
+
             <% if !current_user.present? %>
               <li class="font_Playfair"><%= link_to('SIGN UP', new_user_registration_path)  %> </li>
               <li class="font_Playfair"><%= link_to('SIGN IN', new_user_session_path)  %> </li>
             <% else %>
-              <li class="font_Playfair"><%= link_to('SUBSCRIPTION', new_skynet_path) %></li>
+              <li class="font_Playfair"><%= link_to('SUBSCRIPTION', react_catalog_jobs_path) %></li>
               <li class="font_Playfair"><%= link_to('SIGN OUT', destroy_user_session_path, :method => :delete) %></li>
             <% end %>
           </ul>
@@ -33,7 +33,7 @@
       <div>
         <%= link_to(' Click here to start your free trial!', new_user_registration_path)  %>
       </div>
-    </div> 
+    </div>
   </div>
 </header>
 </div>
