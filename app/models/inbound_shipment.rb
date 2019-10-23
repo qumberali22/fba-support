@@ -180,4 +180,9 @@ class InboundShipment < ApplicationRecord
   def cancelled?
     shipment_status == "CANCELLED"
   end
+
+  def generate_invoice
+    invoice = ship_cus_invoice.presence || build_ship_cus_invoice
+    invoice.update(invoice_name: invoice.generate_invoice_name)
+  end
 end

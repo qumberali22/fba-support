@@ -195,7 +195,7 @@ Rails.application.routes.draw do
           get :get_records
         end
       end
-      
+
       resources :reports do
         collection do
           get :sales
@@ -224,6 +224,8 @@ Rails.application.routes.draw do
         collection do
           post :update_columns
         end
+      end
+      resources :invoices do
       end
     end
   end

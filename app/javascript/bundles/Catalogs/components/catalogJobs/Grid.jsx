@@ -1,18 +1,13 @@
-import PropTypes from 'prop-types';
 import React from 'react';
 import downloadCsv from 'download-csv';
-import { round, find, chunk, isEmpty } from 'lodash';
+import { round, find, chunk, isEmpty, trim } from 'lodash';
 import moment from 'moment';
 import papa from 'papaparse';
-import { notification, Form, Divider, Spin, Progress, Upload,Tooltip, message, Pagination, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
-import ReactOnRails from 'react-on-rails';
-import axios from 'axios';
+import { notification, Form, Spin, Progress, Upload,Tooltip, message, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import customDropDownFilter from './ag-grid/customDropdownFilter';
 
-const FormItem = Form.Item;
-const { Option } = Select;
 const { Dragger } = Upload;
+const { Option } = Select;
 
 const sideBar = {
   toolPanels: [{
@@ -196,12 +191,14 @@ class Grid extends React.Component {
       showPreviewIcon: true,
       showRemoveIcon: true
     },
-    action: 'https://www.mocky.io/v2/5cc8019d300000980a055e76'
+    action: 'https://www.mocky.io/v2/5cc8019d300000980a055e76',
+    headers: {
+      authorization: 'authorization-text',
+    }
   };
 
-  populateFieldsFromFile = () => {
-    const { uploadedFileList } = this.state;
-    const {originFileObj} = uploadedFileList[0];
+  populateFieldsFromFile = (uploadedFile) => {
+    const {originFileObj} = uploadedFile[0];
 
     papa.parse(originFileObj, {
       header: true,
@@ -220,20 +217,15 @@ class Grid extends React.Component {
   }
 
   uploadFile = (info) =>{
-    let fileList = [...info.fileList];
-    fileList = fileList.splice(0,1);
-    this.setState({ fileList });
-
-    message.config({ top: 60 });
-    const { status } = info.file;
-    if (status !== 'uploading') {
-    }
-    if (status === 'done') {
+    if (info.fileList.length <= 1){
+      let fileList = [...info.fileList];
+      fileList = fileList.splice(0,1);
+      this.setState({ fileList });
+  
+      message.config({ top: 60 });
       message.success(`${info.file.name} file uploaded successfully.`);
       this.setState({ uploadedFileList: fileList });
-      this.populateFieldsFromFile();
-    } else if (status === 'error') {
-      message.error(`${info.file.name} file upload failed.`);
+      this.populateFieldsFromFile(fileList);
     }
   }
 
@@ -296,7 +288,7 @@ class Grid extends React.Component {
                     },
                   ],
                 })(
-                  <Select allowClear={true} onChange={this.saveVendorId} style={{ width: 150 }}>
+                  <Select allowClear={true} showSearch optionFilterProp='children' onChange={this.saveVendorId} style={{ width: 150 }}>
                   {vendorsList}
                   </Select>
                 )}
@@ -315,7 +307,7 @@ class Grid extends React.Component {
             <Select allowClear={true} onChange={this.saveProductIdentifier} style={{ width: 150 }}>
                 <Option key='asin' value='ASIN'>ASIN</Option>
                 <Option key='upc' value='UPC'>UPC</Option>
-                <Option key='asin' value='EAN'>EAN</Option>
+                <Option key='ean' value='EAN'>EAN</Option>
                 <Option key='isbn' value='ISBN'>ISBN</Option>
               </Select>
             )}
@@ -344,7 +336,7 @@ class Grid extends React.Component {
               rules: [
                 {
                   required: true,
-                message: 'Select a value',
+                  message: 'Select a value',
                   initialValue: ''
                 },
             ],
@@ -403,27 +395,59 @@ class Grid extends React.Component {
 
         let productIdentifierValue;
         if ( fieldForUniqueIdentifier && product[fieldForUniqueIdentifier] ){
-          productIdentifierValue = product[fieldForUniqueIdentifier].trim();
+          productIdentifierValue = trim(product[fieldForUniqueIdentifier]);
+          productIdentifierValue = trim(productIdentifierValue,'\\t');
         }
 
-        if ( (fieldForUniqueIdentifier === 'ISBN') && productIdentifierValue && !( (/^(97(8|9))?\d{9}(\d|X)$/.test(productIdentifierValue)) ) ){
+        if ( (fieldForUniqueIdentifier.toLowerCase().includes('isbn')) && productIdentifierValue && (productIdentifierValue.includes('-')) ){
+          productIdentifierValue = productIdentifierValue.replace('-','');
+        }
+
+        if ( (fieldForUniqueIdentifier.toLowerCase().includes('isbn')) && productIdentifierValue && !( (/^(97(8|9))?\d{9}(\d|X)$/.test(productIdentifierValue)) ) ){
           isInvalid = true;
           errorMessage = 'needs to be a valid 10 or 13 digit ISBN number';
         }
 
-        if ((fieldForUniqueIdentifier === 'UPC') && productIdentifierValue && ((((/^\d{0,8}$/.test(productIdentifierValue))) || ((/^\d{13,}$/.test(productIdentifierValue)))) || (!(/^[0-9]+$/.test(productIdentifierValue))))){
-          isInvalid = true;
-          errorMessage = 'needs to be a valid UPC';
-        }
+        if ((fieldForUniqueIdentifier.toLowerCase().includes('upc')) && productIdentifierValue && (!(/^[0-9]{12}$/.test(productIdentifierValue)))){
+          if (productIdentifierValue.includes('E')){
+            isInvalid = true;
+            errorMessage = 'needs to be a valid UPC';
+          } else {
+            if (productIdentifierValue.length < 12){
+              productIdentifierValue = productIdentifierValue.padStart(12,'0');
+              isInvalid = false;
+            } else if (productIdentifierValue.length > 12){
+              const zeroRemoval = productIdentifierValue.substring(0,(productIdentifierValue.length - 12));
+              if (Number(zeroRemoval) === 0){
+                productIdentifierValue = productIdentifierValue.substring(zeroRemoval.length,(productIdentifierValue.length));
+                isInvalid = false;
+              } else {
+                isInvalid = true;
+                errorMessage = 'needs to be a valid UPC';
+              }  
+            }
+          }
+        } 
 
-        if ((fieldForUniqueIdentifier === 'ASIN') && productIdentifierValue && ((!(/^[0-9A-Z]{10}$/.test(productIdentifierValue))))){
+        if ((fieldForUniqueIdentifier.toLowerCase().includes('asin')) && productIdentifierValue && ((!(/^[0-9A-Z]{10}$/.test(productIdentifierValue))))){
           isInvalid = true;
           errorMessage = 'needs to contain 10 charachters exact';
         }
 
-        if ((fieldForUniqueIdentifier === 'EAN') && productIdentifierValue && ((!(/^[0-9]{13}$/.test(productIdentifierValue))))){
-          isInvalid = true;
-          errorMessage = 'needs to be a valid 13 digit number';
+        if ((fieldForUniqueIdentifier.toLowerCase().includes('ean')) && productIdentifierValue && ((!(/^[0-9]{13}$/.test(productIdentifierValue))))){
+          if (productIdentifierValue.length < 13){
+            productIdentifierValue = productIdentifierValue.padStart(13,'0');
+            isInvalid = false;
+          } else if (productIdentifierValue.length > 13){
+            const zeroRemoval = productIdentifierValue.substring(0,(productIdentifierValue.length - 13));
+            if (Number(zeroRemoval) === 0){
+              productIdentifierValue = productIdentifierValue.substring(zeroRemoval.length,(productIdentifierValue.length));
+              isInvalid = false;
+            } else {
+              isInvalid = true;
+              errorMessage = 'needs to be a valid EAN';
+            }  
+          }
         }
         const item = {};
         Object.keys(product).forEach((key) => {
@@ -432,11 +456,7 @@ class Grid extends React.Component {
             if (product[fieldForUniqueIdentifier]){
               if (newKey === 'upc' || newKey === 'isbn' || newKey === 'asin' || newKey === 'ean'){
                 item['product_id_type'] = productIdentifier;
-                if (newKey === 'upc' && (!isInvalid)){
-                  item['product_id_value'] = product[key].padStart(12,'0');
-                } else {
-                  item['product_id_value'] = product[key];
-                }
+                item['product_id_value'] = productIdentifierValue;
 
                 if (isInvalid){
                   item['isInvalid'] = isInvalid;
@@ -617,7 +637,7 @@ class Grid extends React.Component {
       });
       return false;
     } else {
-      return true;
+      return false;
     }
   }
 

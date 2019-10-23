@@ -39,6 +39,8 @@ gem 'stripe', :git => 'https://github.com/stripe/stripe-ruby'
 # gem 'unicorn'
 
 # Use Capistrano for deployment
+gem 'mechanize'
+gem 'spreadsheet'
 
 group :development do
   gem 'web-console', '>= 3.3.0'
@@ -65,7 +67,6 @@ gem 'aws-sdk'
 # Gem for background workers
 gem 'sidekiq'
 gem 'sidekiq-status'
-
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem 'tzinfo-data', platforms: [:mingw, :mswin, :x64_mingw, :jruby]

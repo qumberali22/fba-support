@@ -18,6 +18,8 @@ class SkynetsController < ApplicationController
   skip_params_parsing ['testxml','/skynets/testxml']
 
   def new
+    redirect_to react_catalog_jobs_path
+    return 
     @vendor_id = params[:vendor]
 
     if @vendor_id.nil? || @vendor_id.empty?
