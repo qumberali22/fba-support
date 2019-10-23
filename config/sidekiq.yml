@@ -6,3 +6,4 @@ production:
   - critical
   - default
   - low
+  - heigh
