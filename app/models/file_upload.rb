@@ -63,7 +63,7 @@ class FileUpload < ApplicationRecord
   def generate_csv
     directory_name = "output_files"
     Dir.mkdir(directory_name) unless File.exists?(directory_name)
-    headers = ["ASIN", "UPC", "COST", "BuyBox Price", "Item Name", "Product Description", "Brand", "Sales Rank", "Package Quantity", "Reference Offer", "Reference Offer Type", "Amazon Offers", "FBA Fee", "Storage Fee", "Variable Closing Fee", "Comm. Pct", "Comm. Fee", "Inbound Shipping", "Profit", "Est Sales/Month", "# Total Offers", "# FBA Offers", "# FBM Offers", "Lowest FBA Offer", "Lowest MFN Offer", "IsBuybox FBA", "Product Type", "Ranked Category", "Weigth", "Length", "Width", "Height", "Package Weight", "Package Length", "Package Width", "Package Height"]
+    headers = ["ASIN", "UPC", "COST", "BuyBox Price", "Item Name", "Product Description", "Brand", "Sales Rank", "Package Quantity", "Reference Offer", "Reference Offer Type", "Amazon Offers", "FBA Fee", "Storage Fee", "Variable Closing Fee", "Comm. Pct", "Comm. Fee", "Inbound Shipping", "Profit", "Est Sales/Month", "# Total Offers", "# FBA Offers", "# FBM Offers", "Lowest FBA Offer", "Lowest MFN Offer", "IsBuybox FBA", "Product Type", "Ranked Category", "Weigth", "Length", "Width", "Height", "Package Weight", "Package Length", "Package Width", "Package Height", "SIZE TIER"]
 
     book = Spreadsheet::Workbook.new title: "Catalog"
     sheet = book.create_worksheet name: "Catalog File Upload’s Output"
@@ -85,7 +85,7 @@ class FileUpload < ApplicationRecord
     id_type = entries.first.id_type
     id_values = entries.processed.map(&:id_value)
     vendor_items = user.vendoritems.joins(:vendorasin).where(vendor_id: vendor.id, vendorasins: {id_type => id_values})
-    output_file_name = "#{file_name.gsub('.csv', '')}-#{id}-#{created_at.strftime("%d%m%Y")}.csv"
+    output_file_name = "#{file_name.gsub('.csv', '')}-#{id}-#{created_at.strftime("%d%m%Y")}.xls"
     output_file_url = "#{Rails.root}/output_files/#{output_file_name}"
     update(output_file_name: output_file_name, output_file_url: output_file_url)
     batches_count = (vendor_items.count < 10) ? 1 : (vendor_items.count / 10)
@@ -114,7 +114,7 @@ class FileUpload < ApplicationRecord
         sheet.row(row_num).push item.vendorasin.commissiionfee
         sheet.row(row_num).push item.vendorasin.inboundshipping
         sheet.row(row_num).push item.profit
-        sheet.row(row_num).push item.try(:seller_sku).try(:last30daysales)
+        sheet.row(row_num).push item.vendorasin.salespermonth
         sheet.row(row_num).push item.vendorasin.totaloffers
         sheet.row(row_num).push item.vendorasin.fbaoffers
         sheet.row(row_num).push item.vendorasin.fbmoffers
@@ -131,6 +131,7 @@ class FileUpload < ApplicationRecord
         sheet.row(row_num).push item.vendorasin.packagelength
         sheet.row(row_num).push item.vendorasin.packagewidth
         sheet.row(row_num).push item.vendorasin.packageheight
+        sheet.row(row_num).push item.vendorasin.current_size_tier
         row_num +=1
       end
     # }
