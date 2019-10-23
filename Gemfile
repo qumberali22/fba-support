@@ -40,6 +40,7 @@ gem 'stripe', :git => 'https://github.com/stripe/stripe-ruby'
 
 # Use Capistrano for deployment
 gem 'mechanize'
+gem 'spreadsheet'
 
 group :development do
   gem 'web-console', '>= 3.3.0'

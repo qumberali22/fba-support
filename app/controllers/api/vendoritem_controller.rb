@@ -385,33 +385,38 @@ class Api::VendoritemController < ActionController::Base
 
     def refres_estimated_sales(ids)
       asins = Vendorasin.where(id: ids).map(&:asin)
-      thread_size = asins.count < 8 ? asins.count : 8
-      client = AmazonProductDetail.new(asins, thread_size, proxy = true)
-      client.start
+      thread_size = asins.count < 16 ? asins.count : 16
+      AmazonProductDetail.new(asins, thread_size, true).start
+      JungleScoutEstSale.new(asins, thread_size, true).start
     end
 
     def update_asin(item)
       asin_str = item["ASIN"].to_s
       asin = Vendorasin.where(:asin => asin_str).first_or_create
       url = "";
-      url = item["SmallImage"]["URL"].to_s unless item["SmallImage"]["URL"].blank?
+      if item["ImageSets"].present?
+        images_array = [item["ImageSets"]["ImageSet"]].flatten
+        image_info = images_array.first
+      else
+        image_info = item
+      end
+
+      url = image_info["SmallImage"]["URL"].to_s unless image_info["SmallImage"]["URL"].blank?
       url.sub! 'images-na.ssl-images-amazon.com', 'ecx.wraithco.com'
       url.sub! 'https://', 'http://'
       asin.small_image = url unless url.blank?
 
       url = "";
-      url = item["MediumImage"]["URL"].to_s unless item["MediumImage"]["URL"].blank?
+      url = image_info["MediumImage"]["URL"].to_s unless image_info["MediumImage"]["URL"].blank?
       url.sub! 'images-na.ssl-images-amazon.com', 'ecx.wraithco.com'
       url.sub! 'https://', 'http://'
       asin.medium_image = url unless url.blank?
 
       url = "";
-      url = item["LargeImage"]["URL"].to_s unless item["LargeImage"]["URL"].blank?
+      url = image_info["LargeImage"]["URL"].to_s unless image_info["LargeImage"]["URL"].blank?
       url.sub! 'images-na.ssl-images-amazon.com', 'ecx.wraithco.com'
       url.sub! 'https://', 'http://'
       asin.large_image = url unless url.blank?
-
-
 
       item_attributes = item["ItemAttributes"]
 
