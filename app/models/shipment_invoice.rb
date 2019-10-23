@@ -26,9 +26,10 @@ class ShipmentInvoice < ApplicationRecord
   belongs_to :inbound_shipment
   has_many :shipment_invoice_items
 
-  def as_json(option={})
+  def as_json(attrs = {})
+    include_shipment_items = attrs[:include_shipment_items].present? || false
     super.tap do |hash|
-      hash[:shipment_invoice_items] = shipment_invoice_items
+      hash[:shipment_invoice_items] = shipment_invoice_items if include_shipment_items
     end
   end
 end

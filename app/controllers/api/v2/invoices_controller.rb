@@ -12,7 +12,8 @@ class Api::V2::InvoicesController < ActionController::API
   def show
     @shipment_invoice = ShipmentInvoice.find_by(id: params[:id])
     render json: {
-      invoice: @shipment_invoice.as_json
+      shipment_invoice: @shipment_invoice.as_json,
+      shipment_invoice_items: @shipment_invoice.shipment_invoice_items.as_json
     }
   end
 end
