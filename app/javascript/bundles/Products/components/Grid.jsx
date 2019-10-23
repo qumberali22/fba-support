@@ -205,6 +205,14 @@ const columnsForAggregateData = [
   {
     title: 'Last 360 Days',
     dataIndex: 'day360',
+  },
+  {
+    title: 'Inbound',
+    dataIndex: 'inbound',
+  },
+  {
+    title: 'Sellable',
+    dataIndex: 'sellable',
   }
 ];
 const sideBar = {
@@ -941,7 +949,7 @@ class Grid extends React.Component {
     const columnsListForRestocks = this.completeColumnsList.filter(columns => columns.colId === 'actions' || columns.colId === 'estimated_profit_for_7_days' || columns.colId === 'estimated_profit_for_30_days' || columns.colId === 'estimated_profit_for_60_days' || columns.colId === 'inbound_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'fulfillable_quantity' || columns.colId === 'unsellable_quantity' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'sales_velocity_for' || columns.colId === 'stock_days_remaining' || columns.colId === 'excess_units' || columns.colId === 'reorder_quantity' || columns.colId === 'days_of_sale' || columns.colId === 'last30daysales')
     this.columnApi.setColumnState(columnsListForRestocks);
     this.columnApi.setColumnsPinned(['estimated_profit_for_7_days', 'estimated_profit_for_30_days', 'estimated_profit_for_60_days'], 'right');
-    this.gridApi.setSortModel([{ 
+    this.gridApi.setSortModel([{
       colId: 'reorder_quantity',
       sort: 'desc'
     }]);
@@ -985,12 +993,12 @@ class Grid extends React.Component {
   selectVendorFilter = (vendorIds) => {
     const { setVendorNameFilter, setPageNumber, getProducts, getAggregateDataForProducts } = this.props;
     vendorIds = vendorIds.map((vendorId) => Number(vendorId));
-    
+
     setVendorNameFilter(vendorIds);
     setPageNumber(1);
     getProducts();
     getAggregateDataForProducts();
-  }  
+  }
 
   performSync = () => {
     const { syncInventory } = this.props;
@@ -1015,7 +1023,7 @@ class Grid extends React.Component {
 
   placeOrder = e => {
     const { reorder_quantity, selectedVendor, selectedVendorId } = this.state;
-    
+
     const { placeOrder, clearPOData, vendor_items, getProducts } = this.props;
     const vendorItemForOrder = (Object.keys(selectedVendor).length !== 0) ? vendor_items.find((item) => (item.vendor_id === selectedVendor.vendor_id))
       : vendor_items.find((item) => (item.vendor_id === selectedVendorId));
@@ -1091,7 +1099,7 @@ class Grid extends React.Component {
 
   render() {
     const { vendor_items, fetchingDataForPO, items, fetching, fetchingAggregateData, pagination, total, net_total, margin, aggregateData, vendors } = this.props;
-    const { income_data, sales_data } = aggregateData;
+    const { income_data, sales_data, total_inbound_cost, total_inbound_quantity, total_sellable_cost, total_sellable_quantity } = aggregateData;
     const { isInventoryRendered, isReStockRendered, isSalesRendered, isModalVisible, selectedVendor, reorder_quantity, selectedVendorId } = this.state;
     let vendorNamesList = [];
 
@@ -1103,7 +1111,7 @@ class Grid extends React.Component {
     } else {
       headerTitle = 'Sales';
     }
-    
+
     const data = [
       {
         key: '1',
@@ -1113,7 +1121,9 @@ class Grid extends React.Component {
         day30: formatValue(sales_data && sales_data.last30daysales),
         day60: formatValue(sales_data && sales_data.last60daysales),
         day90: formatValue(sales_data && sales_data.last90daysales),
-        day360: formatValue(sales_data && sales_data.last360daysales)
+        day360: formatValue(sales_data && sales_data.last360daysales),
+        inbound: formatValue(total_inbound_quantity && total_inbound_quantity),
+        sellable: formatValue(total_sellable_quantity && total_sellable_quantity)
       },
       {
         key: '2',
@@ -1123,7 +1133,9 @@ class Grid extends React.Component {
         day30: formatAmount(income_data && income_data.last30dayincome),
         day60: formatAmount(income_data && income_data.last60dayincome),
         day90: formatAmount(income_data && income_data.last90dayincome),
-        day360: formatAmount(income_data && income_data.last360dayincome)
+        day360: formatAmount(income_data && income_data.last360dayincome),
+        inbound: formatAmount(total_inbound_cost && total_inbound_cost),
+        sellable: formatAmount(total_sellable_cost && total_sellable_cost)
       },
     ];
     let dataForPO = [];
@@ -1193,7 +1205,9 @@ class Grid extends React.Component {
               <Button type='primary'>Sync Inventory</Button>
             </Popconfirm>,
             <Select
-                key='5'
+                key='4'
+                showSearch
+                optionFilterProp='children'
                 maxTagCount={1}
                 maxTagTextLength={6}
                 showSearch
@@ -1302,6 +1316,3 @@ class Grid extends React.Component {
 }
 
 export default Grid;
-
-
-

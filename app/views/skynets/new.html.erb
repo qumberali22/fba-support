@@ -668,21 +668,33 @@
           <div class="col-md-6 parameters-section">
             <div class="parameters_inner_box">
               <div class="skyent-id-types">
-        Search by <span class="tabs tab1">UPC</span> enabled, Change to <span class="tabs tab2">ASIN</span>, <span class="tabs tab3">ISBN</span>, or <span class="tabs tab4">EAN</span>
-      </div>
-              <h3>Select Parameters to finish uploading</h3>
+                  Search by <span class="tabs tab1">UPC</span> enabled, Change to <span class="tabs tab2">ASIN</span>, <span class="tabs tab3">ISBN</span>, or <span class="tabs tab4">EAN</span>
+              </div>
+              <h3>Choose vendor and match the boxes to appropriate columns!</h3>
               <%= form_for @skynet, html: {class: 'form-signin'} do |f| %>
               <div class="select-style"> <%= hidden_field_tag 'form_type' ,'selectheader' %> <%= hidden_field_tag 'file_path' ,@tempfile %> <%= hidden_field_tag 'file_name' ,@name %>
                 <input type="hidden" name="skynet[skynet_id_type_id]" id="skynet_id_type_id">
+                <span class="table-column-span">VENDOR</span>
                 <%= select_tag(:vendor_id, options_from_collection_for_select(current_user.get_vendors, :id, :name), {:prompt => 'Vendor'}) %>
               </div>
               <!---->
-              <div class="select-style"> <%= select_tag :index_header, options_for_select(@row), {prompt: 'Column',:class => 'csvheader'} %> </div>
+              <div class="select-style">
+                <span class="table-column-span">MAIN COLUMN</span>
+                <%= select_tag :index_header, options_for_select(@row), {prompt: 'Column',:class => 'csvheader'} %>
+              </div>
               <!---->
-              <div class="select-style"> <%= select_tag :cost_header, options_for_select(@row), {prompt: 'Cost',:class => 'csvheader'} %> </div>
+              <div class="select-style">
+                <span class="table-column-span">COST COLUMN</span>
+                <%= select_tag :cost_header, options_for_select(@row), {prompt: 'Cost',:class => 'csvheader'} %>
+              </div>
+              <div class="clear20">
 
+              </div>
               <!---->
-              <div class="select-style"> <%= select_tag :vendorsku_header, options_for_select(@row), {prompt: 'Vendor SKU',:class => 'csvheader'} %> </div>
+              <div class="select-style" style="margin-top: 20px; margin-bottom: 20px;">
+                <span class="table-column-span">VENDOR SKU</span>
+                <%= select_tag :vendorsku_header, options_for_select(@row), {prompt: 'Vendor SKU',:class => 'csvheader'} %>
+              </div>
               <!---->
               <button class="btn btn-large csv-btn-finish" type="submit" disabled="true" id="uploading-finish">Finish Uploading</button>
               <% end %>
@@ -697,7 +709,7 @@
                 <tr style="background-color: #f5f7fa;">
                   <th style="width:10%; color: #000; text-align: left; padding-left: 2.5%;">FileName</th>
                   <th style="width:10%; color: #000; text-align: left; padding-left: 2.5%;">Vendor</th>
-                  <th style="width:10%; color: #000; text-align: left; padding-left: 2.5%;"></th>
+                  <th style="width:10%; color: #000; text-align: left; padding-left: 2.5%;">FileStatus</th>
                   <th style="width:10%; color: #000; text-align: left; padding-left: 2.5%;">OutPut</th>
                   <th style="width:10%; color: #000; text-align: left; padding-left: 2.5%;">Created At</th>
                   <th style="width:10%; color: #000; text-align: left; padding-left: 2.5%;"></th>
