@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20191021161625) do
+ActiveRecord::Schema.define(version: 20191023105714) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string  "seller_id"
@@ -700,6 +700,40 @@ ActiveRecord::Schema.define(version: 20191021161625) do
     t.index ["inbound_shipment_id"], name: "index_ship_cus_invoices_on_inbound_shipment_id", using: :btree
   end
 
+  create_table "shipment_invoice_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+    t.string   "title"
+    t.string   "vendor_sku"
+    t.string   "upc"
+    t.integer  "quantity",                    default: 0
+    t.integer  "quantity_in_case",            default: 0
+    t.float    "cost",             limit: 24, default: 0.0
+    t.float    "total_price",      limit: 24, default: 0.0
+    t.boolean  "include_cost",                default: true
+    t.integer  "pack_quantity",               default: 0
+    t.datetime "created_at",                                 null: false
+    t.datetime "updated_at",                                 null: false
+  end
+
+  create_table "shipment_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+    t.string   "name"
+    t.string   "shipment_id"
+    t.string   "fulfillment_center_id"
+    t.string   "ship_to"
+    t.string   "bill_to"
+    t.float    "new_box_charges",       limit: 24, default: 0.0
+    t.float    "pallete_label_charges", limit: 24, default: 0.0
+    t.float    "pallete_charges",       limit: 24, default: 0.0
+    t.float    "box_label_charges",     limit: 24, default: 0.0
+    t.float    "mix_2d_label_charges",  limit: 24, default: 0.0
+    t.float    "sold_as_set_charges",   limit: 24, default: 0.0
+    t.float    "discount",              limit: 24, default: 0.0
+    t.float    "tax_rate",              limit: 24, default: 0.0
+    t.float    "shipping_handling_fee", limit: 24, default: 0.0
+    t.integer  "inbound_shipment_id"
+    t.datetime "created_at",                                     null: false
+    t.datetime "updated_at",                                     null: false
+  end
+
   create_table "skynet_id_types", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string "name"
   end
@@ -992,7 +1026,6 @@ ActiveRecord::Schema.define(version: 20191021161625) do
     t.integer "vendor_category_id"
     t.boolean "inactive",           default: false
     t.string  "supplier_prefix",    default: ""
-    t.index ["name"], name: "index_vendors_on_name", unique: true, using: :btree
     t.index ["user_id"], name: "index_vendors_on_user_id", using: :btree
     t.index ["vendor_category_id"], name: "index_vendors_on_vendor_category_id", using: :btree
   end

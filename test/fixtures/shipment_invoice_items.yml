@@ -1,0 +1,29 @@
+# == Schema Information
+#
+# Table name: shipment_invoice_items
+#
+#  id               :integer          not null, primary key
+#  title            :string(255)
+#  vendor_sku       :string(255)
+#  upc              :string(255)
+#  quantity         :integer          default(0)
+#  quantity_in_case :integer          default(0)
+#  cost             :float(24)        default(0.0)
+#  total_price      :float(24)        default(0.0)
+#  include_cost     :boolean          default(TRUE)
+#  pack_quantity    :integer          default(0)
+#  created_at       :datetime         not null
+#  updated_at       :datetime         not null
+#
+
+# Read about fixtures at http://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+# This model initially had no columns defined. If you add columns to the
+# model remove the '{}' from the fixture names and add the columns immediately
+# below each fixture, per the syntax in the comments below
+#
+one: {}
+# column: value
+#
+two: {}
+# column: value
