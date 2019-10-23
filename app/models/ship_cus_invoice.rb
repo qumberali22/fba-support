@@ -39,5 +39,7 @@ class ShipCusInvoice < ApplicationRecord
     "#{Date.today.strftime('%m%d%Y')}_#{name}"
   end
 
-
+  def self.joins_for_api_response
+    joins(inbound_shipment: [{inbound_shipment_items: :pending_po}, :user]).includes(inbound_shipment: [{inbound_shipment_items: :pending_po}, :user])
+  end
 end

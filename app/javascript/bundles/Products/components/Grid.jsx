@@ -28,6 +28,15 @@ const formatAmount = (amount) => {
   return value;
 }
 
+const formatPercent = (amount) => {
+  let value = 'N/A';
+  if (amount || amount === 0) {
+    value = round(amount, 2).toFixed(2);
+    value = `${value}%`;
+  }
+  return value;
+}
+
 const formatValue = (data) => {
   let value = 'N/A';
   if (data || data === 0) {
@@ -73,12 +82,12 @@ const columnsForPO = [
     width: 130
   },
   {
-    title: 'Buy box profiit',
+    title: 'Buy box profit',
     dataIndex: 'buy_box_profit',
     width: 150
   },
   {
-    title: 'Sales price profiit',
+    title: 'Sales price profit',
     dataIndex: 'sale_price_profit',
     width: 150
   },
@@ -830,7 +839,7 @@ class Grid extends React.Component {
           <div></div>
         );
       }
-    }];
+  }];
 
 
   state = {
@@ -1046,16 +1055,53 @@ class Grid extends React.Component {
     }
   };
 
+  createDataListForPO = (vendor_items) => {
+    const { selectedVendorId } = this.state;
+    return vendor_items.map((vendor_item, index) => {
+      if (vendor_item.vendor_id === selectedVendorId) {
+        this.isVendorAvailable = true;
+      }
+
+      return {
+        key: index,
+        vendor_name: vendor_item && (vendor_item.vendor ? vendor_item.vendor : 'N/A'),
+        vendor_title: vendor_item && (vendor_item.vendortitle ? vendor_item.vendortitle : 'N/A'),
+        full_name: vendor_item && (vendor_item.full_name ? vendor_item.full_name : 'N/A'),
+        cost: vendor_item && (vendor_item.cost ? formatAmount(vendor_item.cost) : 'N/A'),
+        packcost: vendor_item && (vendor_item.packcost ? formatAmount(vendor_item.packcost) : 'N/A'),
+        packcount: vendor_item && (vendor_item.packcount ? vendor_item.packcount : 'N/A'),
+        sale_price_profit: vendor_item && ((vendor_item.seller_sku && vendor_item.seller_sku.sale_price_profit) ? formatAmount(vendor_item.seller_sku.sale_price_profit) : 'N/A'),
+        buy_box_profit: vendor_item && ((vendor_item.seller_sku && vendor_item.seller_sku.buy_box_profit) ? formatAmount(vendor_item.seller_sku.buy_box_profit) : 'N/A'),
+        margin: vendor_item && (vendor_item.margin ? formatPercent(vendor_item.margin) : 'N/A'),
+        salespermonth: vendor_item && (vendor_item.salespermonth ? vendor_item.salespermonth : 'N/A'),
+        storagefee: vendor_item && (vendor_item.storagefee ? vendor_item.storagefee : 'N/A'),
+        sku: vendor_item && (vendor_item.sku ? vendor_item.sku : 'N/A'),
+        break_even: vendor_item && ((vendor_item.seller_sku && vendor_item.seller_sku.break_even) ? vendor_item.seller_sku.break_even : 'N/A'),
+        list_price: vendor_item && ((vendor_item.seller_sku && vendor_item.seller_sku.list_price) ? formatAmount(vendor_item.seller_sku.list_price) : 'N/A'),
+        max_price: vendor_item && ((vendor_item.seller_sku && vendor_item.seller_sku.max_price) ? formatAmount(vendor_item.seller_sku.max_price) : 'N/A'),
+        min_price: vendor_item && ((vendor_item.seller_sku && vendor_item.seller_sku.min_price) ? formatAmount(vendor_item.seller_sku.min_price) : 'N/A'),
+        net: vendor_item && ((vendor_item.seller_sku && vendor_item.seller_sku.net) ? vendor_item.seller_sku.net : 'N/A'),
+        vendor_id: vendor_item && (vendor_item.vendor_id ? vendor_item.vendor_id : 'N/A'),
+        asin: vendor_item && (vendor_item.asin ? vendor_item.asin : 'N/A'),
+        bbs: vendor_item && (vendor_item.bbs ? vendor_item.bbs : 'N/A'),
+        vendor_id: vendor_item && (vendor_item.vendor_id ? vendor_item.vendor_id : 'N/A'),
+        buyboxprice: vendor_item && (vendor_item.buyboxprice ? vendor_item.buyboxprice : 'N/A'),
+        commissiionfee: vendor_item && (vendor_item.commissiionfee ? vendor_item.commissiionfee : 'N/A'),
+        fbafee: vendor_item && (vendor_item.fbafee ? vendor_item.fbafee : 'N/A'),
+        lowest_fba_offer: vendor_item && ((vendor_item.seller_sku && vendor_item.seller_sku.lowest_fba_offer) ? vendor_item.seller_sku.lowest_fba_offer : 'N/A'),
+        lowest_fbm_offer: vendor_item && ((vendor_item.seller_sku && vendor_item.seller_sku.lowest_fbm_offer) ? vendor_item.seller_sku.lowest_fbm_offer : 'N/A'),
+        lowest_offer_price: vendor_item && ((vendor_item.seller_sku && vendor_item.seller_sku.lowest_offer_price) ? vendor_item.seller_sku.lowest_offer_price : 'N/A'),
+        small_image: vendor_item && ((vendor_item.vendorasin && vendor_item.vendorasin.small_image) ? vendor_item.vendorasin.small_image : 'N/A'),
+        vendorasin_name: vendor_item && ((vendor_item.vendorasin && vendor_item.vendorasin.name) ? vendor_item.vendorasin.name : 'N/A')
+      }
+    })
+  }
+
   render() {
     const { vendor_items, fetchingDataForPO, items, fetching, fetchingAggregateData, pagination, total, net_total, margin, aggregateData, vendors } = this.props;
     const { income_data, sales_data, total_inbound_cost, total_inbound_quantity, total_sellable_cost, total_sellable_quantity } = aggregateData;
     const { isInventoryRendered, isReStockRendered, isSalesRendered, isModalVisible, selectedVendor, reorder_quantity, selectedVendorId } = this.state;
     let vendorNamesList = [];
-    if (this.gridApi && (items && items.length === 0)) {
-      fetching ? this.gridApi.showLoadingOverlay() : this.gridApi.showNoRowsOverlay();
-    } else {
-      fetching ? this.gridApi && this.gridApi.showLoadingOverlay() : this.gridApi && this.gridApi.hideOverlay();
-    }
 
     let headerTitle = '';
     if (isInventoryRendered) {
@@ -1093,44 +1139,8 @@ class Grid extends React.Component {
       },
     ];
     let dataForPO = [];
-    dataForPO = (vendor_items && vendor_items.length !== 0) ? vendor_items.map((vendor_item, index) => {
-      if (vendor_item.vendor_id === selectedVendorId) {
-        this.isVendorAvailable = true;
-      }
+    dataForPO = (vendor_items && vendor_items.length !== 0) ? this.createDataListForPO(vendor_items) : []
 
-      return {
-        key: index,
-        vendor_name: vendor_item && (vendor_item.vendor ? vendor_item.vendor : 'N/A'),
-        vendor_title: vendor_item && (vendor_item.vendortitle ? vendor_item.vendortitle : 'N/A'),
-        full_name: vendor_item && (vendor_item.full_name ? vendor_item.full_name : 'N/A'),
-        cost: vendor_item && (vendor_item.cost ? vendor_item.cost : 'N/A'),
-        packcost: vendor_item && (vendor_item.packcost ? vendor_item.packcost : 'N/A'),
-        packcount: vendor_item && (vendor_item.packcount ? vendor_item.packcount : 'N/A'),
-        sale_price_profit: vendor_item && (vendor_item.sale_price_profit ? vendor_item.sale_price_profit : 'N/A'),
-        buy_box_profit: vendor_item && (vendor_item.buy_box_profit ? vendor_item.buy_box_profit : 'N/A'),
-        margin: vendor_item && (vendor_item.margin ? vendor_item.margin : 'N/A'),
-        salespermonth: vendor_item && (vendor_item.salespermonth ? vendor_item.salespermonth : 'N/A'),
-        storagefee: vendor_item && (vendor_item.storagefee ? vendor_item.storagefee : 'N/A'),
-        sku: vendor_item && (vendor_item.sku ? vendor_item.sku : 'N/A'),
-        break_even: vendor_item && ((vendor_item.seller_sku && vendor_item.seller_sku.break_even) ? vendor_item.seller_sku.break_even : 'N/A'),
-        list_price: vendor_item && ((vendor_item.seller_sku && vendor_item.seller_sku.list_price) ? vendor_item.seller_sku.list_price : 'N/A'),
-        max_price: vendor_item && ((vendor_item.seller_sku && vendor_item.seller_sku.max_price) ? vendor_item.seller_sku.max_price : 'N/A'),
-        min_price: vendor_item && ((vendor_item.seller_sku && vendor_item.seller_sku.min_price) ? vendor_item.seller_sku.min_price : 'N/A'),
-        net: vendor_item && ((vendor_item.seller_sku && vendor_item.seller_sku.net) ? vendor_item.seller_sku.net : 'N/A'),
-        vendor_id: vendor_item && (vendor_item.vendor_id ? vendor_item.vendor_id : 'N/A'),
-        asin: vendor_item && (vendor_item.asin ? vendor_item.asin : 'N/A'),
-        bbs: vendor_item && (vendor_item.bbs ? vendor_item.bbs : 'N/A'),
-        vendor_id: vendor_item && (vendor_item.vendor_id ? vendor_item.vendor_id : 'N/A'),
-        buyboxprice: vendor_item && (vendor_item.buyboxprice ? vendor_item.buyboxprice : 'N/A'),
-        commissiionfee: vendor_item && (vendor_item.commissiionfee ? vendor_item.commissiionfee : 'N/A'),
-        fbafee: vendor_item && (vendor_item.fbafee ? vendor_item.fbafee : 'N/A'),
-        lowest_fba_offer: vendor_item && ((vendor_item.seller_sku && vendor_item.seller_sku.lowest_fba_offer) ? vendor_item.seller_sku.lowest_fba_offer : 'N/A'),
-        lowest_fbm_offer: vendor_item && ((vendor_item.seller_sku && vendor_item.seller_sku.lowest_fbm_offer) ? vendor_item.seller_sku.lowest_fbm_offer : 'N/A'),
-        lowest_offer_price: vendor_item && ((vendor_item.seller_sku && vendor_item.seller_sku.lowest_offer_price) ? vendor_item.seller_sku.lowest_offer_price : 'N/A'),
-        small_image: vendor_item && ((vendor_item.vendorasin && vendor_item.vendorasin.small_image) ? vendor_item.vendorasin.small_image : 'N/A'),
-        vendorasin_name: vendor_item && ((vendor_item.vendorasin && vendor_item.vendorasin.name) ? vendor_item.vendorasin.name : 'N/A')
-      }
-    }) : []
     if (this.isVendorAvailable) {
       dataForPO = dataForPO.filter(item => {
         if (item.vendor_id !== selectedVendorId) {
@@ -1160,24 +1170,24 @@ class Grid extends React.Component {
       <Row>
         <Description term="ASIN">{dataForPO.length !== 0 && dataForPO[0].asin}</Description>
         <Description term="Fullfillment by">{dataForPO.length !== 0 && dataForPO[0].bbs}</Description>
-        <Description term="Buy box price">{dataForPO.length !== 0 && dataForPO[0].buyboxprice}</Description>
-        <Description term="Comission fee">{dataForPO.length !== 0 && dataForPO[0].commissiionfee}</Description>
-        <Description term="FBA fee">{dataForPO.length !== 0 && dataForPO[0].fbafee}</Description>
-        <Description term="Lowest FBA offer">{dataForPO.length !== 0 && dataForPO[0].lowest_fba_offer}</Description>
-        <Description term="Lowest FBM offer">{dataForPO.length !== 0 && dataForPO[0].lowest_fbm_offer}</Description>
-        <Description term="Lowest offer price">{dataForPO.length !== 0 && dataForPO[0].lowest_offer_price}</Description>
-        <Description term="Storage Fee">{dataForPO.length !== 0 && dataForPO[0].storagefee}</Description>
+        <Description term="Buy box price">{dataForPO.length !== 0 && formatAmount(dataForPO[0].buyboxprice)}</Description>
+        <Description term="Comission fee">{dataForPO.length !== 0 && formatAmount(dataForPO[0].commissiionfee)}</Description>
+        <Description term="FBA fee">{dataForPO.length !== 0 && formatAmount(dataForPO[0].fbafee)}</Description>
+        <Description term="Lowest FBA offer">{dataForPO.length !== 0 && formatAmount(dataForPO[0].lowest_fba_offer)}</Description>
+        <Description term="Lowest FBM offer">{dataForPO.length !== 0 && formatAmount(dataForPO[0].lowest_fbm_offer)}</Description>
+        <Description term="Lowest offer price">{dataForPO.length !== 0 && formatAmount(dataForPO[0].lowest_offer_price)}</Description>
+        <Description term="Storage Fee">{dataForPO.length !== 0 && formatAmount(dataForPO[0].storagefee)}</Description>
         <Description term="Pack cost">{dataForPO.length !== 0 && dataForPO[0].packcost}</Description>
       </Row>
     );
-
+    
     if (vendors && vendors.length) {
       vendorNamesList = vendors.map(({id, name}) => {
         return <Option key={id}>{name}</Option>;
       });
     }
     return (
-      <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+      <div id='mainDivForProductsModule' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px', marginTop: '-15px' }}
           title={headerTitle}
@@ -1209,32 +1219,33 @@ class Grid extends React.Component {
                 {vendorNamesList && vendorNamesList}
             </Select>,
             <Input key='6' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder="Search by Title/ASIN/SKU/FNSKU" style={{ width: 240 }} />
-
           ]}
         />
         <h5 style={{ marginLeft: '25px', height: '15px', marginTop: 10 }}>If you just recently created skus on Amazon.com, Please allow up to 20 minutes for them to sync with FBA.support</h5>
-        <div className='ag-theme-balham' style={{ height: 'calc(100% - 54px - 50px - 105px - 15px)', padding: '10px' }}>
-          <AgGridReact
-            reactNext={true}
-            onGridReady={this.gridReady}
-            rowSelection='multiple'
-            deltaRowDataMode={false}
-            animateRows={true}
-            columnDefs={this.columnDefinitions}
-            rowData={items}
-            rowHeight={30}
-            getRowNodeId={({ id }) => id}
-            pagination={false}
-            suppressRowClickSelection={true}
-            suppressPaginationPanel={true}
-            suppressScrollOnNewData={true}
-            sideBar={sideBar}
-            onSelectionChanged={this.handleSelectionChange}
-            defaultColDef={this.defaultColDef}
-            onSortChanged={this.onSortChange}
-            onFilterChanged={this.onFilterChange}
-          />
-        </div>
+        <Spin tip='Loading...' spinning={fetching}>
+          <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
+            <AgGridReact
+              reactNext={true}
+              onGridReady={this.gridReady}
+              rowSelection='multiple'
+              deltaRowDataMode={false}
+              animateRows={true}
+              columnDefs={this.columnDefinitions}
+              rowData={items}
+              rowHeight={30}
+              getRowNodeId={({ id }) => id}
+              pagination={false}
+              suppressRowClickSelection={true}
+              suppressPaginationPanel={true}
+              suppressScrollOnNewData={true}
+              sideBar={sideBar}
+              onSelectionChanged={this.handleSelectionChange}
+              defaultColDef={this.defaultColDef}
+              onSortChanged={this.onSortChange}
+              onFilterChanged={this.onFilterChange}
+            />
+          </div>
+        </Spin>
         <div style={{ marginTop: '5px', marginBottom: '3px', height: '50px' }}>
           <Row gutter={24}>
             <Col span={22}>
@@ -1258,15 +1269,17 @@ class Grid extends React.Component {
             </Col>
           </Row>
         </div>
-        <Spin tip="Loading..." spinning={fetchingAggregateData} style={{ height: '100%' }}>
-          <div style={{ height: '105px', backgroundColor: '#FAFAFA', borderTop: '1px', solid: '#DDDDDD', boxShadow: '0px 2px 3px rgba(0, 0, 0, 0.08) inset' }}>
-            <Table bordered={true} pagination={false} columns={columnsForAggregateData} dataSource={data} size="small" />
-          </div>
-        </Spin>
+        <div id='divForAggregateDataTable'>
+          <Spin tip="Loading..." spinning={fetchingAggregateData}>
+            <div style={{ height: '105px', backgroundColor: '#FAFAFA', borderTop: '1px', solid: '#DDDDDD', boxShadow: '0px 2px 3px rgba(0, 0, 0, 0.08) inset' }}>
+              <Table bordered={true} pagination={false} columns={columnsForAggregateData} dataSource={data} size="small" />
+            </div>
+          </Spin>
+        </div>
 
         <Modal
           width="70%"
-          bodyStyle={dataForPO.length !== 0 ? { height: '50%' } : { height: '30%' }}
+          bodyStyle={dataForPO.length ? { height: '50%' } : { height: '30%' }}
           title="Purchase Order"
           visible={isModalVisible}
           okText='Place order'
@@ -1279,12 +1292,12 @@ class Grid extends React.Component {
           onCancel={this.closeModal}>
           <Spin tip="Loading..." spinning={fetchingDataForPO} style={{ height: '100%' }}>
             <div>
-              {dataForPO.length !== 0 &&
+              {dataForPO.length !==0 &&
                 <div>
                   <PageHeader
-                    title={dataForPO.length !== 0 && dataForPO[0].vendorasin_name}
+                    title={dataForPO[0].vendorasin_name}
                     extra={[
-                      <img key={1} height={80} width={80} src={dataForPO.length !== 0 && dataForPO[0].small_image} />
+                      <img key={1} style={{border: '1px solid'}} height={80} width={80} src={(dataForPO[0].small_image && dataForPO[0].small_image !== 'N/A') ? dataForPO[0].small_image : '/assets/no-image.png'} />
                     ]}>
                     <div className="wrap">
                       <div className="content padding">{content}</div>
@@ -1294,7 +1307,7 @@ class Grid extends React.Component {
               }
               <Table scroll={{ x: 'max-content', y: 240 }} rowSelection={rowSelection} pagination={false} columns={columnsForPO} dataSource={dataForPO} size="small" />
               <InputNumber style={{ marginTop: 20 }} min={1} defaultValue={reorder_quantity} onChange={this.saveReorderQuantity} /> Reorder Quantity
-              </div>
+            </div>
           </Spin>
         </Modal>
       </div>

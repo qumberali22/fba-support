@@ -381,9 +381,9 @@ class Api::VendoritemController < ActionController::Base
 
     def refres_estimated_sales(ids)
       asins = Vendorasin.where(id: ids).map(&:asin)
-      thread_size = asins.count < 8 ? asins.count : 8
-      client = AmazonProductDetail.new(asins, thread_size, proxy = true)
-      client.start
+      thread_size = asins.count < 16 ? asins.count : 16
+      AmazonProductDetail.new(asins, thread_size, true).start
+      JungleScoutEstSale.new(asins, thread_size, true).start
     end
 
     def update_asin(item)

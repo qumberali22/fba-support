@@ -15,8 +15,13 @@ class ParseDataFromAmazonService
     end
     SaveDataSetForEntriesService.new(data_set).map_data
     asins = data_set.map{|elem| elem[:asins_list]}.flatten
+    if asins.present?
+      FetchDataFromAmazonService.new(@file_upload, "ASIN", asins).get_data_from_services([FetchFeeEstimateService])
+      thread_size = asins.count < 80 ? asins.count : 80
+      AmazonProductDetail.new(asins, thread_size, true).start
+      JungleScoutEstSale.new(asins, thread_size, true).start
+    end
 
-    FetchDataFromAmazonService.new(@file_upload, "ASIN", asins).get_data_from_services([FetchFeeEstimateService]) if asins.present?
     @entries.where.not(status: "error").update_all(status: "processed")
     {status: "Processed", items_processed: @file_upload.entries.count, items_successful: @file_upload.entries.processed.count, items_with_error: @file_upload.entries.errored.count}
   end

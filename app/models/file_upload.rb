@@ -63,52 +63,78 @@ class FileUpload < ApplicationRecord
   def generate_csv
     directory_name = "output_files"
     Dir.mkdir(directory_name) unless File.exists?(directory_name)
+    headers = ["ASIN", "UPC", "COST", "BuyBox Price", "Item Name", "Product Description", "Brand", "Sales Rank", "Package Quantity", "Reference Offer", "Reference Offer Type", "Amazon Offers", "FBA Fee", "Storage Fee", "Variable Closing Fee", "Comm. Pct", "Comm. Fee", "Inbound Shipping", "Profit", "Est Sales/Month", "# Total Offers", "# FBA Offers", "# FBM Offers", "Lowest FBA Offer", "Lowest MFN Offer", "IsBuybox FBA", "Product Type", "Ranked Category", "Weigth", "Length", "Width", "Height", "Package Weight", "Package Length", "Package Width", "Package Height"]
 
-    headers = ["ASIN", "UPC", "COST", "Buy Box Price", "Item Name", "Product Description",
-              "Brand", "Sales Rank", "Package Quantity", "Reference Offer",
-              "Reference Offer Type",	"Amazon Offers",	"FBA Fee",
-              "Storage Fee",	"Variable Closing Fee",	"Comm. Pct",
-              "Comm. Fee",	"Inbound Shipping",	"Profit",	"Est Sales/Month",
-              "# Total Offers",	"# FBA Offers",	"# FBM Offers",
-              "Lowest FBA Offer",	"Lowest MFN Offer",	"IsBuybox FBA",
-              "Product Type",	"Ranked Category",	"Weigth",	"Length",	"Width",
-              "Height", "Package Weight", "Package Length", "Package Width",
-              "Package Height"]
+    book = Spreadsheet::Workbook.new title: "Catalog"
+    sheet = book.create_worksheet name: "Catalog File Upload’s Output"
+
+    header_format = Spreadsheet::Format.new align: :center, horizontal_align: :center, vertical_align: :bottom, bottom: :hair, font: Spreadsheet::Font.new("Calibri (Body)", size: 8, bold: true)
+    header_format.shrink = true
+
+    row_format = Spreadsheet::Format.new horizontal_align: :center, vertical_align: :bottom, font: Spreadsheet::Font.new("Calibri (Body)", size: 8)
+
+    headers.each_with_index do |header, index|
+      if index == 0
+        sheet.row(0).default_format = header_format
+        sheet.row(0).height = 25
+      end
+      sheet.column(index).width = 12
+      sheet.row(0).push header
+    end
+
     id_type = entries.first.id_type
     id_values = entries.processed.map(&:id_value)
     vendor_items = user.vendoritems.joins(:vendorasin).where(vendor_id: vendor.id, vendorasins: {id_type => id_values})
     output_file_name = "#{file_name.gsub('.csv', '')}-#{id}-#{created_at.strftime("%d%m%Y")}.csv"
     output_file_url = "#{Rails.root}/output_files/#{output_file_name}"
-    update(output_file_name: output_file_name,
-           output_file_url: output_file_url)
-    csv_data = CSV.open(output_file_url, "wb") do |csv|
-      csv << headers
-      batches_count = (vendor_items.count < 10) ? 1 : (vendor_items.count / 10)
-      Parallel.map(vendor_items.each_slice(batches_count), in_threads: 10) { |list|
-        list.each do |item|
-          next unless item.vendorasin
-          csv << [ item.asin, item.vendorasin.upc, item.cost.to_f,
-                   item.vendorasin.buyboxprice,
-                   item.vendortitle, item.vendorasin.name,
-                   item.vendorasin.try(:brand).try(:name),
-                   item.vendorasin.salesrank, item.vendorasin.packagequantity,
-                   item.vendorasin.referenceoffer, item.vendorasin.referenceoffertype,
-                   item.vendorasin.fbaoffers, item.vendorasin.fbafee,
-                   item.vendorasin.storagefee, item.vendorasin.variableclosingfee,
-                   item.vendorasin.commissionpct, item.vendorasin.commissiionfee,
-                   item.vendorasin.inboundshipping, item.profit,
-                   item.try(:seller_sku).try(:last30daysales),
-                   item.vendorasin.totaloffers, item.vendorasin.fbaoffers,
-                   item.vendorasin.fbmoffers, item.vendorasin.lowestfbaoffer, item.vendorasin.lowestfbmoffer, item.vendorasin.isbuyboxfba,
-                   item.vendorasin.try(:product_type).try(:name), item.vendorasin.try(:raked_category).try(:name),
-                   item.vendorasin.weight, item.vendorasin.length,
-                   item.vendorasin.width, item.vendorasin.height,
-                   item.vendorasin.packageweight, item.vendorasin.packagelength,
-                   item.vendorasin.packagewidth, item.vendorasin.packageheight
-                  ]
-        end
-      }
-    end
+    update(output_file_name: output_file_name, output_file_url: output_file_url)
+    batches_count = (vendor_items.count < 10) ? 1 : (vendor_items.count / 10)
 
+    # Parallel.map(vendor_items.each_slice(batches_count), in_threads: 10) { |list|
+      row_num = 1
+      vendor_items.all.each_with_index do |item|
+        next unless item.vendorasin
+        sheet.row(row_num).default_format = row_format
+        sheet.row(row_num).push Spreadsheet::Link.new("https://www.amazon.com/dp/#{item.asin}", item.asin)
+        sheet.row(row_num).push item.vendorasin.upc
+        sheet.row(row_num).push item.cost.to_f
+        sheet.row(row_num).push item.vendorasin.buyboxprice
+        sheet.row(row_num).push item.vendortitle
+        sheet.row(row_num).push item.vendorasin.name
+        sheet.row(row_num).push item.vendorasin.try(:brand).try(:name)
+        sheet.row(row_num).push item.vendorasin.salesrank
+        sheet.row(row_num).push item.vendorasin.packagequantity
+        sheet.row(row_num).push item.vendorasin.referenceoffer
+        sheet.row(row_num).push item.vendorasin.referenceoffertype
+        sheet.row(row_num).push item.vendorasin.fbaoffers
+        sheet.row(row_num).push item.vendorasin.fbafee
+        sheet.row(row_num).push item.vendorasin.storagefee
+        sheet.row(row_num).push item.vendorasin.variableclosingfee
+        sheet.row(row_num).push item.vendorasin.commissionpct
+        sheet.row(row_num).push item.vendorasin.commissiionfee
+        sheet.row(row_num).push item.vendorasin.inboundshipping
+        sheet.row(row_num).push item.profit
+        sheet.row(row_num).push item.try(:seller_sku).try(:last30daysales)
+        sheet.row(row_num).push item.vendorasin.totaloffers
+        sheet.row(row_num).push item.vendorasin.fbaoffers
+        sheet.row(row_num).push item.vendorasin.fbmoffers
+        sheet.row(row_num).push item.vendorasin.lowestfbaoffer
+        sheet.row(row_num).push item.vendorasin.lowestfbmoffer
+        sheet.row(row_num).push item.vendorasin.isbuyboxfba
+        sheet.row(row_num).push item.vendorasin.try(:product_type).try(:name)
+        sheet.row(row_num).push item.vendorasin.try(:raked_category).try(:name)
+        sheet.row(row_num).push item.vendorasin.weight
+        sheet.row(row_num).push item.vendorasin.length
+        sheet.row(row_num).push item.vendorasin.width
+        sheet.row(row_num).push item.vendorasin.height
+        sheet.row(row_num).push item.vendorasin.packageweight
+        sheet.row(row_num).push item.vendorasin.packagelength
+        sheet.row(row_num).push item.vendorasin.packagewidth
+        sheet.row(row_num).push item.vendorasin.packageheight
+        row_num +=1
+      end
+    # }
+    book.write output_file_url
   end
+
 end
