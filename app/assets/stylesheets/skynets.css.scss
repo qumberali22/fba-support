@@ -36,6 +36,10 @@ table.dataTable {
   /*table-layout: fixed*/
 }
 
+.table-column-span {
+	font-weight: bold;
+}
+
 
 @media screen and (max-width: 375px) {
   .top-step-style .box-style{
