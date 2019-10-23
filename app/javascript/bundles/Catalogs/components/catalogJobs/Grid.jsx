@@ -1,18 +1,13 @@
-import PropTypes from 'prop-types';
 import React from 'react';
 import downloadCsv from 'download-csv';
-import { round, find, chunk, isEmpty } from 'lodash';
+import { isEmpty } from 'lodash';
 import moment from 'moment';
 import papa from 'papaparse';
-import { notification, Form, Divider, Spin, Progress, Upload,Tooltip, message, Pagination, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
-import ReactOnRails from 'react-on-rails';
-import axios from 'axios';
+import { notification, Form, Spin, Progress, Upload,Tooltip, message, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import customDropDownFilter from './ag-grid/customDropdownFilter';
 
-const FormItem = Form.Item;
-const { Option } = Select;
 const { Dragger } = Upload;
+const { Option } = Select;
 
 const sideBar = {
   toolPanels: [{
@@ -196,12 +191,14 @@ class Grid extends React.Component {
       showPreviewIcon: true,
       showRemoveIcon: true
     },
-    action: 'https://www.mocky.io/v2/5cc8019d300000980a055e76'
+    action: 'https://www.mocky.io/v2/5cc8019d300000980a055e76',
+    headers: {
+      authorization: 'authorization-text',
+    }
   };
 
-  populateFieldsFromFile = () => {
-    const { uploadedFileList } = this.state;
-    const {originFileObj} = uploadedFileList[0];
+  populateFieldsFromFile = (uploadedFile) => {
+    const {originFileObj} = uploadedFile[0];
 
     papa.parse(originFileObj, {
       header: true,
@@ -220,20 +217,15 @@ class Grid extends React.Component {
   }
 
   uploadFile = (info) =>{
-    let fileList = [...info.fileList];
-    fileList = fileList.splice(0,1);
-    this.setState({ fileList });
-
-    message.config({ top: 60 });
-    const { status } = info.file;
-    if (status !== 'uploading') {
-    }
-    if (status === 'done') {
+    if (info.fileList.length <= 1){
+      let fileList = [...info.fileList];
+      fileList = fileList.splice(0,1);
+      this.setState({ fileList });
+  
+      message.config({ top: 60 });
       message.success(`${info.file.name} file uploaded successfully.`);
       this.setState({ uploadedFileList: fileList });
-      this.populateFieldsFromFile();
-    } else if (status === 'error') {
-      message.error(`${info.file.name} file upload failed.`);
+      this.populateFieldsFromFile(fileList);
     }
   }
 
@@ -416,18 +408,23 @@ class Grid extends React.Component {
         }
 
         if ((fieldForUniqueIdentifier.toLowerCase().includes('upc')) && productIdentifierValue && (!(/^[0-9]{12}$/.test(productIdentifierValue)))){
-          if (productIdentifierValue.length < 12){
-            productIdentifierValue = productIdentifierValue.padStart(12,'0');
-            isInvalid = false;
-          } else if (productIdentifierValue.length > 12){
-            const zeroRemoval = productIdentifierValue.substring(0,(productIdentifierValue.length - 12));
-            if (Number(zeroRemoval) === 0){
-              productIdentifierValue = productIdentifierValue.substring(zeroRemoval.length,(productIdentifierValue.length));
+          if (productIdentifierValue.includes('E')){
+            isInvalid = true;
+            errorMessage = 'needs to be a valid UPC';
+          } else {
+            if (productIdentifierValue.length < 12){
+              productIdentifierValue = productIdentifierValue.padStart(12,'0');
               isInvalid = false;
-            } else {
-              isInvalid = true;
-              errorMessage = 'needs to be a valid UPC';
-            }  
+            } else if (productIdentifierValue.length > 12){
+              const zeroRemoval = productIdentifierValue.substring(0,(productIdentifierValue.length - 12));
+              if (Number(zeroRemoval) === 0){
+                productIdentifierValue = productIdentifierValue.substring(zeroRemoval.length,(productIdentifierValue.length));
+                isInvalid = false;
+              } else {
+                isInvalid = true;
+                errorMessage = 'needs to be a valid UPC';
+              }  
+            }
           }
         } 
 
@@ -639,7 +636,7 @@ class Grid extends React.Component {
       });
       return false;
     } else {
-      return true;
+      return false;
     }
   }
 
