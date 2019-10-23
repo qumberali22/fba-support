@@ -45,8 +45,9 @@ class InboundShipment < ApplicationRecord
   belongs_to  :user
   has_many    :inbound_shipment_items
 
-  has_many    :transport_contents
+  has_many  :transport_contents
   has_one   :ship_cus_invoice
+  has_one   :shipment_invoice
   accepts_nested_attributes_for :ship_cus_invoice
 
 
@@ -183,6 +184,15 @@ class InboundShipment < ApplicationRecord
 
   def generate_invoice
     invoice = ship_cus_invoice.presence || build_ship_cus_invoice
-    invoice.update(invoice_name: invoice.generate_invoice_name)
+    invoice.update(invoice_name: generate_invoice_name)
+  end
+
+  def generate_invoice_name
+    name = user.first_name.upcase
+    "#{Date.today.strftime('%m%d%Y')}_#{name}"
+  end
+
+  def generate_shipment_invoice
+    InvoiceGenerationService.new(self).generate_invoice_data
   end
 end

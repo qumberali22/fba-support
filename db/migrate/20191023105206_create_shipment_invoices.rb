@@ -6,12 +6,12 @@ class CreateShipmentInvoices < ActiveRecord::Migration[5.0]
       t.string    :fulfillment_center_id
       t.string    :ship_to
       t.string    :bill_to
-      t.float     :new_box_charges, default: 0.0
-      t.float     :pallete_label_charges, default: 0.0
-      t.float     :pallete_charges, default: 0.0
-      t.float     :box_label_charges, default: 0.0
-      t.float     :mix_2d_label_charges, default: 0.0
-      t.float     :sold_as_set_charges, default: 0.0
+      t.float     :new_boxes, default: 0.0
+      t.float     :pallete_labels, default: 0.0
+      t.float     :pallets, default: 0.0
+      t.float     :box_labels, default: 0.0
+      t.float     :mix_2d_labels, default: 0.0
+      t.integer   :sold_as_set_count, default: 0
       t.float     :discount, default: 0.0
       t.float     :tax_rate, default: 0.0
       t.float     :shipping_handling_fee, default: 0.0

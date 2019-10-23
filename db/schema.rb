@@ -704,14 +704,15 @@ ActiveRecord::Schema.define(version: 20191023105714) do
     t.string   "title"
     t.string   "vendor_sku"
     t.string   "upc"
-    t.integer  "quantity",                    default: 0
-    t.integer  "quantity_in_case",            default: 0
-    t.float    "cost",             limit: 24, default: 0.0
-    t.float    "total_price",      limit: 24, default: 0.0
-    t.boolean  "include_cost",                default: true
-    t.integer  "pack_quantity",               default: 0
-    t.datetime "created_at",                                 null: false
-    t.datetime "updated_at",                                 null: false
+    t.integer  "quantity",                       default: 0
+    t.integer  "quantity_in_case",               default: 0
+    t.float    "cost",                limit: 24, default: 0.0
+    t.float    "total_price",         limit: 24, default: 0.0
+    t.boolean  "include_cost",                   default: true
+    t.integer  "pack_quantity",                  default: 0
+    t.integer  "shipment_invoice_id"
+    t.datetime "created_at",                                    null: false
+    t.datetime "updated_at",                                    null: false
   end
 
   create_table "shipment_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
@@ -720,12 +721,12 @@ ActiveRecord::Schema.define(version: 20191023105714) do
     t.string   "fulfillment_center_id"
     t.string   "ship_to"
     t.string   "bill_to"
-    t.float    "new_box_charges",       limit: 24, default: 0.0
-    t.float    "pallete_label_charges", limit: 24, default: 0.0
-    t.float    "pallete_charges",       limit: 24, default: 0.0
-    t.float    "box_label_charges",     limit: 24, default: 0.0
-    t.float    "mix_2d_label_charges",  limit: 24, default: 0.0
-    t.float    "sold_as_set_charges",   limit: 24, default: 0.0
+    t.float    "new_boxes",             limit: 24, default: 0.0
+    t.float    "pallete_labels",        limit: 24, default: 0.0
+    t.float    "pallets",               limit: 24, default: 0.0
+    t.float    "box_labels",            limit: 24, default: 0.0
+    t.float    "mix_2d_labels",         limit: 24, default: 0.0
+    t.integer  "sold_as_set_count",                default: 0
     t.float    "discount",              limit: 24, default: 0.0
     t.float    "tax_rate",              limit: 24, default: 0.0
     t.float    "shipping_handling_fee", limit: 24, default: 0.0

@@ -10,6 +10,7 @@ class CreateShipmentInvoiceItems < ActiveRecord::Migration[5.0]
       t.float     :total_price, default: 0.0
       t.boolean   :include_cost, default: true
       t.integer   :pack_quantity, default: 0
+      t.integer   :shipment_invoice_id
       t.timestamps
     end
   end
