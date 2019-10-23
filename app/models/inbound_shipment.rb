@@ -193,6 +193,6 @@ class InboundShipment < ApplicationRecord
   end
 
   def generate_shipment_invoice
-    InvoiceGenerationService.new(self).generate_invoice_data
+    InvoiceGenerationService.new(self).generate_shipment_invoice
   end
 end
