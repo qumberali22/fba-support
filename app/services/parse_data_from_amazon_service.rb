@@ -11,6 +11,7 @@ class ParseDataFromAmazonService
     data_to_be_requested.keys.each do |data_type|
       data_to_be_processed = data_to_be_requested[data_type]
       valid_entries = data_to_be_processed.map(&:id_value).reject { |c| c.empty? || c.nil? }
+
       data_set << FetchDataFromAmazonService.new(@file_upload, data_type, valid_entries).get_data_from_services([FetchLowestPriceListingService, FetchCompetitivePricingDataService])
     end
     SaveDataSetForEntriesService.new(data_set).map_data

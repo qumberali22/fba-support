@@ -7,10 +7,9 @@ class ProcessFileJsonWorker
     user = User.find_by(id: user_id)
     vendor = Vendor.find_by(id: vendor_id)
     file_upload = FileUpload.find_by(id: file_id)
-    puts "start_time #{Time.now}"
     unless retry_file
       file_entry_data = []
-      file_upload_entry_columns = [:entry_id, :file_upload_id, :cost, :vendor_sku]
+      file_upload_entry_columns = [:entry_id, :file_upload_id, :cost, :vendor_sku, :item_description]
       json_content = JSON.parse open("http://" + file_upload.file_url).read
       batches_count = (json_content.count < 20) ? 1 : (json_content.count / 20)
       puts "WORKING ON FILE"
@@ -31,7 +30,7 @@ class ProcessFileJsonWorker
             end
             file_entry_data << {
               entry_id: entry.id, file_upload_id: file_upload.id,
-              cost: item["cost_price"], vendor_sku: item["sku"]
+              cost: item["cost_price"], vendor_sku: item["sku"], item_description: item["item_description"]
             }
           rescue => e
             next

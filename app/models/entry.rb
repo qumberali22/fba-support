@@ -32,7 +32,7 @@ class Entry < ApplicationRecord
     puts "MY START TIME #{Time.now}"
     data_arr = []
     columns = [:vendorasin_id, :asin, :cost, :vendortitle, :upc,
-               :packcount, :vendorsku, :seller_sku_id, :vendor_id]
+               :packcount, :vendorsku, :seller_sku_id, :vendor_id, :item_description]
     file_entries = FileUploadEntry.where(entry_id: self.ids, file_upload_id: file_upload.id)
     user = file_upload.user
     vendor = file_upload.vendor
@@ -58,7 +58,8 @@ class Entry < ApplicationRecord
           packcount:     vendor_asin.pack_count_for_vendor_item,
           vendorsku:     file_upload_entry.vendor_sku,
           seller_sku_id: seller_sku.try(:id),
-          vendor_id:     vendor.id
+          vendor_id:     vendor.id,
+          item_description: file_upload_entry.item_description
         }
       end
     }
@@ -67,7 +68,7 @@ class Entry < ApplicationRecord
                       validate: true,
                       on_duplicate_key_update: [:asin, :cost, :vendortitle,
                                                 :upc, :packcount, :vendorsku,
-                                                :seller_sku_id])
+                                                :seller_sku_id, :item_description])
     puts "MY END TIME #{Time.now}"
   end
 end

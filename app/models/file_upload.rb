@@ -100,7 +100,7 @@ class FileUpload < ApplicationRecord
         sheet.row(row_num).push item.cost.to_f
         sheet.row(row_num).push item.vendorasin.buyboxprice
         sheet.row(row_num).push item.vendortitle
-        sheet.row(row_num).push item.vendorasin.name
+        sheet.row(row_num).push item.item_description.present? ? item.item_description : item.vendorasin.notes
         sheet.row(row_num).push item.vendorasin.try(:brand).try(:name)
         sheet.row(row_num).push item.vendorasin.salesrank
         sheet.row(row_num).push item.vendorasin.packagequantity

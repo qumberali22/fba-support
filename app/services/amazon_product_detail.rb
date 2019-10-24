@@ -6,7 +6,7 @@ class AmazonProductDetail < BaseService
     @proxy_index_semaphore = Mutex.new
     @search_key_semaphore = Mutex.new
 
-    @_cached_records = Vendorasin.where(asin: @asins, outer_category: nil).to_a
+    @_cached_records = Vendorasin.where(asin: @asins).where("outer_category IS NULL OR outer_category = '' OR notes IS NULL OR notes = ''").to_a
 
     @proxy_usage = proxy_usage
     @proxy_array = Proxy.order("user DESC, id ASC").all
@@ -71,11 +71,14 @@ class AmazonProductDetail < BaseService
 
     outer_category_text = page.xpath(".//td[contains(., 'Best Sellers Rank')]/following-sibling::td[1]").text.strip
     outer_category = outer_category_text[/\in.*?\(/].to_s.gsub('in', '').to_s.gsub('(', '').to_s.squish if outer_category_text.present?
+    product_description = page.xpath(".//div[@id='productDescription']/p").text.strip
+    product_description = "NO" if product_description.blank?
 
-    if outer_category.present?
+    if (outer_category.present?) || (product_description.present?)
       outer_category = 'Kitchen & Dining' if outer_category == 'Kitchen & Dg'
-      vendor_asin.update(outer_category: outer_category)
+      vendor_asin.update(outer_category: outer_category, notes: product_description)
     end
+
   end
 
 
