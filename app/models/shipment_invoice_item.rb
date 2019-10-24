@@ -2,21 +2,28 @@
 #
 # Table name: shipment_invoice_items
 #
-#  id                  :integer          not null, primary key
-#  title               :string(255)
-#  vendor_sku          :string(255)
-#  upc                 :string(255)
-#  quantity            :integer          default(0)
-#  quantity_in_case    :integer          default(0)
-#  cost                :float(24)        default(0.0)
-#  total_price         :float(24)        default(0.0)
-#  include_cost        :boolean          default(TRUE)
-#  pack_quantity       :integer          default(0)
-#  shipment_invoice_id :integer
-#  created_at          :datetime         not null
-#  updated_at          :datetime         not null
+#  id                       :integer          not null, primary key
+#  title                    :string(255)
+#  vendor_sku               :string(255)
+#  upc                      :string(255)
+#  quantity                 :integer          default(0)
+#  quantity_in_case         :integer          default(0)
+#  cost                     :float(24)        default(0.0)
+#  total_price              :float(24)        default(0.0)
+#  include_cost             :boolean          default(TRUE)
+#  pack_quantity            :integer          default(0)
+#  shipment_invoice_id      :integer
+#  created_at               :datetime         not null
+#  updated_at               :datetime         not null
+#  inbound_shipment_item_id :integer
 #
 
 class ShipmentInvoiceItem < ApplicationRecord
   belongs_to :shipment_invoice
+  belongs_to :inbound_shipment_item
+  def as_json(attrs = {})
+    super.tap do |hash|
+      hash[:prep_instructions] = inbound_shipment_item.as_json[:prep_instruction] if inbound_shipment_item
+    end
+  end
 end

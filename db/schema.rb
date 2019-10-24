@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20191023105714) do
+ActiveRecord::Schema.define(version: 20191024104831) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string  "seller_id"
@@ -704,15 +704,16 @@ ActiveRecord::Schema.define(version: 20191023105714) do
     t.string   "title"
     t.string   "vendor_sku"
     t.string   "upc"
-    t.integer  "quantity",                       default: 0
-    t.integer  "quantity_in_case",               default: 0
-    t.float    "cost",                limit: 24, default: 0.0
-    t.float    "total_price",         limit: 24, default: 0.0
-    t.boolean  "include_cost",                   default: true
-    t.integer  "pack_quantity",                  default: 0
+    t.integer  "quantity",                            default: 0
+    t.integer  "quantity_in_case",                    default: 0
+    t.float    "cost",                     limit: 24, default: 0.0
+    t.float    "total_price",              limit: 24, default: 0.0
+    t.boolean  "include_cost",                        default: true
+    t.integer  "pack_quantity",                       default: 0
     t.integer  "shipment_invoice_id"
-    t.datetime "created_at",                                    null: false
-    t.datetime "updated_at",                                    null: false
+    t.datetime "created_at",                                         null: false
+    t.datetime "updated_at",                                         null: false
+    t.integer  "inbound_shipment_item_id"
   end
 
   create_table "shipment_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|

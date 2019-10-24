@@ -31,7 +31,8 @@ class InvoiceGenerationService
         quantity_in_case: item_hash[:quantity_in_case],
         cost: item_hash[:cost_price],
         total_price: item_hash[:total_price],
-        include_cost: item_hash["include_cost"]
+        include_cost: item_hash["include_cost"],
+        inbound_shipment_item_id: item.id
       )
     end
   end
