@@ -1,6 +1,3 @@
-require 'net/http'
-require 'peddler'
-
 class SyncSellerSkusForAllUsers
   include Sidekiq::Worker
   include Sidekiq::Status::Worker
