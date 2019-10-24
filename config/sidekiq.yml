@@ -5,5 +5,3 @@ production:
 :queues:
   - critical
   - default
-  - low
-  - heigh
