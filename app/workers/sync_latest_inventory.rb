@@ -1,6 +1,3 @@
-require 'net/http'
-require 'peddler'
-
 class SyncLatestInventory
   include Sidekiq::Worker
   include Sidekiq::Status::Worker
