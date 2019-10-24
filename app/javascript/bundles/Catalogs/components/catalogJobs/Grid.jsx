@@ -496,9 +496,9 @@ class Grid extends React.Component {
                 }
               }else if (newKey === 'case_quantity'){
                 item[newKey] = Number(product[key]);
-              }
-              else {
-                item[newKey] = product[key];
+              }else {
+                const value = trim(product[key]);
+                item[newKey] = value;
               }
             }
           }
