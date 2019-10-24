@@ -8,6 +8,7 @@ class SyncLatestInventory
   sidekiq_options :retry => false, :backtrace => true, :queue => :critical
 
   def perform(user_id = nil)
+    return if job_already_working?
     puts "TIME START >>>> #{Time.now}"
     report = "_GET_MERCHANT_LISTINGS_ALL_DATA_"
     users = if user_id.present?
@@ -44,5 +45,17 @@ class SyncLatestInventory
     sleep(10)
     GlobalReadReportWorker.new.perform(users.ids)
     puts "TIME END >>>> #{Time.now}"
+  end
+
+  def job_already_working?
+    job_running = false
+    workers = Sidekiq::Workers.new
+    workers.each do |_process_id, _thread_id, work|
+      if work["payload"]["class"] == "SyncLatestInventory"
+        job_running =  true
+        break
+      end
+    end
+    job_running
   end
 end
