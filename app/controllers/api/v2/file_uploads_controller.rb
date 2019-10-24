@@ -1,7 +1,7 @@
 class Api::V2::FileUploadsController < ActionController::API
   before_action :set_file_and_filter_records, only: [:processing, :errored, :processed]
   before_action :authenticate_user!
-  
+
   def index
     @file_uploads = current_user.file_uploads.order(created_at: :desc)
     filter_records
@@ -43,7 +43,7 @@ class Api::V2::FileUploadsController < ActionController::API
       file_url: "#{ENV['AWS_BUCKET_FOR_FILE_UPLOAD']}.s3.amazonaws.com/#{params[:uniqueId]}",
       vendor_id: vendor.id
     )
-    ProcessFileJsonWorker.perform_async(file_upload.id, vendor.id, current_user.id)
+    ProcessFileJsonWorker.perform_async(file_upload.id)
     render json: {
       success: true,
       message: "We have started working on the file!"
@@ -52,10 +52,7 @@ class Api::V2::FileUploadsController < ActionController::API
 
   def retry_file_processing
     @file_upload = FileUpload.find_by(id: params[:id])
-    ProcessFileJsonWorker.perform_async(@file_upload.id,
-                                        @file_upload.vendor_id,
-                                        @file_upload.user_id,
-                                        true)
+    ProcessFileJsonWorker.perform_async(@file_upload.id, true)
     render json: {
       success: true,
     }
