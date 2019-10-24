@@ -838,6 +838,8 @@ GEM
     capistrano-sidekiq (1.0.2)
       capistrano (>= 3.9.0)
       sidekiq (>= 3.4)
+    capistrano-systemd-multiservice (0.1.0.beta7)
+      capistrano (>= 3.7.0, < 3.12.0)
     capistrano-yarn (2.0.2)
       capistrano (~> 3.0)
     chronic (0.10.2)
@@ -1130,6 +1132,7 @@ DEPENDENCIES
   capistrano-rails (~> 1.4)
   capistrano-rvm
   capistrano-sidekiq
+  capistrano-systemd-multiservice
   capistrano-yarn
   chunky_png
   coffee-rails (~> 4.2)
