@@ -6,7 +6,9 @@ class AmazonProductDetail < BaseService
     @proxy_index_semaphore = Mutex.new
     @search_key_semaphore = Mutex.new
 
-    @_cached_records = Vendorasin.where(asin: @asins, outer_category: nil).to_a
+    file = FileUpload.where("progress <> 100 AND error_message IS NULL").order("scraping_last_processed_at asc").limit(1)
+    file.entries.where()
+    @_cached_records = Vendorasin.where(asin: @asins).where("outer_category IS NULL OR outer_category = '' OR notes IS NULL OR notes = ''").to_a
 
     @proxy_usage = proxy_usage
     @proxy_array = Proxy.order("user DESC, id ASC").all
