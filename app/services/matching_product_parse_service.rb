@@ -5,10 +5,12 @@ class MatchingProductParseService < BaseService
     @proxy_index_semaphore = Mutex.new
     @search_key_semaphore = Mutex.new
 
-    @file = FileUpload.joins(:entries).where(entries: {status: "in_progress"}).where.not("progress <> 100").order("matching_last_processed_at asc").uniq.first
+    @file = FileUpload.joins(:entries).where(entries: {status: "in_progress"}).where.not("progress <> 100").order("matching_last_processed_at asc").distinct.first
     entries = @file.entries.where(status: "in_progress").limit(100)
+    @users = User.where(mws_key_valid: true)
     @excluded_ids = []
     @_cached_records = entries.to_a
+    @data_set = []
 
     @proxy_usage = proxy_usage
     @proxy_array = Proxy.order("user DESC, id ASC").all
@@ -20,7 +22,7 @@ class MatchingProductParseService < BaseService
   def start
     @threads = []
     (0...@thread_size).each do |thread_cnt|
-      @threads << Thread.new { do_scrap() }
+      @threads << Thread.new { process_agent() }
     end
 
     @threads.each { |t| t.join }
@@ -30,12 +32,20 @@ class MatchingProductParseService < BaseService
     puts "*********** Died ************"
   end
 
-  def do_scrap
+
+  def process_agent
+    while(agent = get_available_agent())
+      do_scrap(agent)
+    end
+  end
+
+  def do_scrap(agent)
     while(current_entries = get_available())
       next if current_entries.blank?
       retries = 0
       begin
-        process_entries(current_entries)
+        entry_type = current_entries.first.id_type
+        @data_set << FetchMatchingProductDataService(agent, entry_type, current_entries)
       rescue StandardError => ex
         puts ex
         puts ex.backtrace.join("\n")
@@ -48,19 +58,18 @@ class MatchingProductParseService < BaseService
 
     puts  "Scraper thread is finished."
     @file.update(matching_last_processed_at: Time.now)
+    SaveDataSetForEntriesService.new(@data_set).map_data
     Thread.exit()
   end
 
   def process_entries(current_entries)
+
     agent = User.set_user_for_client
-    if current_entries.present?
-      entry_type = current_entries.first.id_type
-      FetchMatchingProductDataService(agent, entry_type, current_entries)
-    end
+
   end
 
   def parse_data_set(agent, current_entries)
-    
+
   end
 
 
@@ -71,5 +80,13 @@ class MatchingProductParseService < BaseService
       current_entries.present? ? current_entries : false
     }
   end
+
+    def get_available_user
+      @search_key_semaphore.synchronize {
+        puts "Remaining: #{@_cached_records.count}"
+        agent = @users.shift
+        agent.present? ? agent : User.set_user_for_client
+      }
+    end
 
 end
