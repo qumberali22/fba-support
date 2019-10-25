@@ -426,6 +426,7 @@ Rails.application.routes.draw do
     resources :fba_removal_shipments
     resources :catalogs
     resources :catalog_jobs
+    resources :invoices
   end
 
 end
