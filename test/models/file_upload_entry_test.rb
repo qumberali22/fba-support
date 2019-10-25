@@ -2,16 +2,15 @@
 #
 # Table name: file_upload_entries
 #
-#  id               :integer          not null, primary key
-#  file_upload_id   :integer
-#  entry_id         :integer
-#  cost             :float(24)
-#  pack_count       :integer
-#  created_at       :datetime         not null
-#  updated_at       :datetime         not null
-#  vendor_sku       :string(255)
-#  vendoritem_id    :integer
-#  item_description :text(65535)
+#  id             :integer          not null, primary key
+#  file_upload_id :integer
+#  entry_id       :integer
+#  cost           :float(24)
+#  pack_count     :integer
+#  created_at     :datetime         not null
+#  updated_at     :datetime         not null
+#  vendor_sku     :string(255)
+#  vendoritem_id  :integer
 #
 # Indexes
 #
