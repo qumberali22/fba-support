@@ -86,7 +86,7 @@ class JungleScoutEstSale < BaseService
 
   def get_available
     @search_key_semaphore.synchronize {
-      puts "Remaining: #{@_cached_records.count}"
+      puts "Remaining: JungleScoutEstSale #{@_cached_records.count}"
       vendor_asin = @_cached_records.shift
       vendor_asin ? vendor_asin : false
     }

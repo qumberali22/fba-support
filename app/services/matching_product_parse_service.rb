@@ -57,7 +57,7 @@ class MatchingProductParseService < BaseService
 
   def get_available
     @search_key_semaphore.synchronize {
-      puts "Remaining: #{@_cached_records.count}"
+      puts "Remaining: FOR MatchingProductParseService #{@_cached_records.count}"
       current_entries = @_cached_records.shift(5)
       current_entries.present? ? current_entries : false
     }
@@ -65,7 +65,6 @@ class MatchingProductParseService < BaseService
 
   def get_available_user
     @search_user_semaphore.synchronize {
-      puts "Remaining: #{@_cached_records.count}"
       agent = @users.shift
       agent.present? ? agent : User.set_user_for_client
     }

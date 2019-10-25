@@ -63,7 +63,7 @@ class LowestPriceListingParseService < BaseService
 
   def get_available_user
     @search_user_semaphore.synchronize {
-      puts "Remaining: #{@_cached_records.count}"
+      puts "Remaining: LowestPriceListingParseService #{@_cached_records.count}"
       agent = @users.shift
       agent.present? ? agent : User.set_user_for_client
     }

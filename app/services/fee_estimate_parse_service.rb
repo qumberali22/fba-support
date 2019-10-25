@@ -52,7 +52,7 @@ class FeeEstimateParseService < BaseService
 
   def get_available
     @search_key_semaphore.synchronize {
-      puts "Remaining: #{@_cached_records.count}"
+      puts "Remaining: FeeEstimateParseService #{@_cached_records.count}"
       current_entries = @_cached_records.shift(5)
       current_entries.present? ? current_entries : false
     }
