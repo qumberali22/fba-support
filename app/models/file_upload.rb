@@ -42,6 +42,7 @@ class FileUpload < ApplicationRecord
       hash["processing_entries"] = count_by_status("processing")
       hash["processed_entries"] = count_by_status("processed")
       hash["errored_entries"] = count_by_status("error")
+      hash["current_progress"] = entries.where(service_status: "6")
     end
   end
 
@@ -142,6 +143,17 @@ class FileUpload < ApplicationRecord
       end
     # }
     book.write output_file_url
+  end
+
+  def current_progress
+    return 100 if output_file_url.present?
+    return 5 if entries.count == 0
+    total = entries.count
+    done  = entries.where(service_status: "6").count
+    entry_percentage = 5
+    percentage = ((done / total) * 100)
+    percentage == 100 ? percentage : entry_percentage + percentage
+    percentage == 100 ? (percentage-10) : percentage
   end
 
 end

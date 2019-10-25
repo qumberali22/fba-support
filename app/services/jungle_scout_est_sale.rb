@@ -10,7 +10,7 @@ class JungleScoutEstSale < BaseService
     return if @file.blank?
 
     @entries = @file.entries.where(service_status: '5').limit(100)
-    @_cached_records = Vendorasin.where(asin: @entries.pluck(:asin)).where.not(outer_category: nil).to_a
+    @_cached_records = Vendorasin.where(asin: @entries.reject_nil_asins.pluck(:asin)).where.not(outer_category: nil).to_a
 
     @proxy_usage = proxy_usage
     @proxy_array = Proxy.order("user DESC, id ASC").all

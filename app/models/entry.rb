@@ -30,6 +30,8 @@ class Entry < ApplicationRecord
   scope :processing, -> {where(status: "processing")}
   scope :errored, -> {where(status: "error")}
 
+  scope :reject_nil_asins, -> { where.not(asin: nil) }
+
   def self.generate_vendor_items(file_upload)
     puts "MY START TIME #{Time.now}"
     data_arr = []
