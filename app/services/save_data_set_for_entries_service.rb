@@ -68,6 +68,7 @@ class SaveDataSetForEntriesService
     asins = [product_data["Products"]["Product"]].flatten
     asins.each do |asin_data|
       asin = asin_data["Identifiers"]["MarketplaceASIN"]["ASIN"]
+      Entry.where(id_type: product_data["IdType"], id_value: product_data["Id"]).update_all(asin: asin)
       if product_data["IdType"] == "UPC"
         upc = product_data["Id"]
       elsif product_data["IdType"] == "EAN"

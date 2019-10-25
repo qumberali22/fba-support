@@ -20,9 +20,9 @@ class MatchingProductParseService < BaseService
     (0...@thread_size).each do |thread_cnt|
       @threads << Thread.new { do_scrap() }
     end
+    @threads.each { |t| t.join }
     @file.update(matching_last_processed_at: Time.now)
     SaveDataSetForEntriesService.new({"FetchMatchingProductDataService" => @data_set.flatten}).map_data
-    @threads.each { |t| t.join }
   rescue => ex
     puts ex.message
     puts ex.backtrace.join("\n")
@@ -49,14 +49,6 @@ class MatchingProductParseService < BaseService
     end
     puts  "Scraper thread is finished."
     Thread.exit()
-  end
-
-  def process_entries(current_entries)
-    agent = User.set_user_for_client
-  end
-
-  def parse_data_set(agent, current_entries)
-
   end
 
   def get_available
