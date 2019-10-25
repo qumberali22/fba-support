@@ -44,17 +44,14 @@ class JungleScoutEstSale < BaseService
   def do_scrap
     agent = agent_object()
     change_proxy(agent) if @proxy_usage
+
     while(vendor_asin = get_available())
-      retries = 0
       begin
         process_query(agent, vendor_asin)
       rescue StandardError => ex
         puts ex
         puts ex.backtrace.join("\n")
         puts "*********** Retry ************"
-        retries += 1
-        retry if retries <= 3
-        change_proxy(agent)
       end
     end
 
