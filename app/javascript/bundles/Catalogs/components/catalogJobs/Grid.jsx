@@ -1,6 +1,6 @@
 import React from 'react';
 import downloadCsv from 'download-csv';
-import { isEmpty } from 'lodash';
+import { round, find, chunk, isEmpty, trim } from 'lodash';
 import moment from 'moment';
 import papa from 'papaparse';
 import { notification, Form, Spin, Progress, Upload,Tooltip, message, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
@@ -395,7 +395,8 @@ class Grid extends React.Component {
 
         let productIdentifierValue;
         if ( fieldForUniqueIdentifier && product[fieldForUniqueIdentifier] ){
-          productIdentifierValue = product[fieldForUniqueIdentifier].trim();
+          productIdentifierValue = trim(product[fieldForUniqueIdentifier]);
+          productIdentifierValue = trim(productIdentifierValue,'\\t');
         }
 
         if ( (fieldForUniqueIdentifier.toLowerCase().includes('isbn')) && productIdentifierValue && (productIdentifierValue.includes('-')) ){

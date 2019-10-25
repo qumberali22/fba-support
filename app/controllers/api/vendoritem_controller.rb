@@ -61,7 +61,6 @@ class Api::VendoritemController < ActionController::Base
     i=0
     true_search = ""
     search = params["sSearch"]
-
     unless params["sSearch"].nil? || params["sSearch"] == ''
       # inventories = inventories.joins(:vendorasin).where(:vendorasins => {:upc like "%#{search}%"}).or(inventories.where(:vendorasins => {:asin like "%#{search}%"}))
       inventories = inventories.where("vendorasins.asin like :l_search or vendoritems.vendortitle like :l_search or vendoritems.upc like :l_search or vendorasins.name like :l_search", {:l_search =>"%#{search}%"})
@@ -71,7 +70,6 @@ class Api::VendoritemController < ActionController::Base
       unless search.nil? || search == ''
         true_search = search
         search_column = params["mDataProp_#{i}"]
-
         unless notsearch_columns.include? search_column
           if vendoritem_columns.include? search_column
             # inventories = inventories.where("cast(vendoritems.#{search_column} AS text) LIKE :l_name",{:l_name => "%#{search}%"}) unless search.blank?
@@ -94,11 +92,10 @@ class Api::VendoritemController < ActionController::Base
               else
                 exp = '='
               end
-
               inventories = inventories.number_compare(exp,val, search_column)
             end
           elsif sku_columns.include? search_column
-            inventories = inventories.where("seller_skus.#{search_column} LIKE :l_name",{:l_name => "%#{search}%"}) unless search.blank?
+            inventories = inventories.joins(:seller_sku).where("seller_skus.#{search_column} LIKE :l_name",{:l_name => "%#{search}%"}) unless search.blank?
           elsif search_column == "bbs"
             inventories = inventories.bbs_search(search)
           else
@@ -109,11 +106,10 @@ class Api::VendoritemController < ActionController::Base
       end
       i = i + 1
     end
-
     if sort_columnName == 'margin'
-      inventories = inventories.order("(vendorasins.buyboxprice-cost-vendorasins.totalfbafee) / vendoritems.cost #{sort_order}")
+      inventories = inventories.order("(vendorasins.buyboxprice-vendoritems.cost-vendorasins.totalfbafee) / vendoritems.cost #{sort_order}")
     elsif sort_columnName == 'profit'
-      inventories = inventories.order("vendorasins.buyboxprice-cost-vendorasins.totalfbafee #{sort_order}")
+      inventories = inventories.order("vendorasins.buyboxprice-vendoritems.cost-vendorasins.totalfbafee #{sort_order}")
     elsif sort_columnName == 'packcost'
       inventories = inventories.order("vendoritems.cost*vendoritems.packcount #{sort_order}")
     else
@@ -127,7 +123,7 @@ class Api::VendoritemController < ActionController::Base
     end
 
     filtered = inventories.count
-    inventories =inventories.includes(:vendorasin, {vendor: :user}, :seller_sku).limit(limit).offset(start)
+    inventories = inventories.includes(:vendorasin, {vendor: :user}, :seller_sku).limit(limit).offset(start)
     render json: {'aaData'=>inventories,"iTotalRecords": total,"iTotalDisplayRecords": filtered}
   end
 
