@@ -7,5 +7,10 @@ namespace :generate_invoices do
     shipments_without_invoices.each do |shipment|
       shipment.generate_invoice
     end
+    shipments_with_new_invoices = processed_shipments.joins(:shipment_invoice)
+    shipments_without_new_invoices = processed_shipments.where.not(id: shipments_with_new_invoices.ids)
+    shipments_without_new_invoices.each do |shipment|
+      shipment.generate_shipment_invoice
+    end
   end
 end

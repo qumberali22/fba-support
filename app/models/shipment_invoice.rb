@@ -1,0 +1,35 @@
+# == Schema Information
+#
+# Table name: shipment_invoices
+#
+#  id                    :integer          not null, primary key
+#  name                  :string(255)
+#  shipment_id           :string(255)
+#  fulfillment_center_id :string(255)
+#  ship_to               :string(255)
+#  bill_to               :string(255)
+#  new_boxes             :float(24)        default(0.0)
+#  pallete_labels        :float(24)        default(0.0)
+#  pallets               :float(24)        default(0.0)
+#  box_labels            :float(24)        default(0.0)
+#  mix_2d_labels         :float(24)        default(0.0)
+#  sold_as_set_count     :integer          default(0)
+#  discount              :float(24)        default(0.0)
+#  tax_rate              :float(24)        default(0.0)
+#  shipping_handling_fee :float(24)        default(0.0)
+#  inbound_shipment_id   :integer
+#  created_at            :datetime         not null
+#  updated_at            :datetime         not null
+#
+
+class ShipmentInvoice < ApplicationRecord
+  belongs_to :inbound_shipment
+  has_many :shipment_invoice_items
+
+  def as_json(attrs = {})
+    include_shipment_items = attrs[:include_shipment_items].present? || false
+    super.tap do |hash|
+      hash[:shipment_invoice_items] = shipment_invoice_items if include_shipment_items
+    end
+  end
+end
