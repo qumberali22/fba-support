@@ -9,7 +9,7 @@ class AmazonProductDetail < BaseService
     @file = FileUpload.joins(:entries).where(entries: {service_status: "4"}).where("progress <> 100").order("scraping_last_processed_at asc").distinct.first
     return if @file.blank?
 
-    @entries = @file.entries.where(service_status: '4').limit(100)
+    @entries = @file.entries.where(service_status: '4').limit(200)
     @_cached_records = Vendorasin.where(asin: @entries.pluck(:asin)).where("outer_category IS NULL OR outer_category = '' OR notes IS NULL OR notes = ''").to_a
     @proxy_usage = proxy_usage
     @proxy_array = Proxy.order("user DESC, id ASC").all
@@ -44,16 +44,12 @@ class AmazonProductDetail < BaseService
     change_proxy(agent) if @proxy_usage
     while(vendor_asin = get_available())
       next if vendor_asin.asin.blank?
-      retries = 0
       begin
         process_query(agent, vendor_asin)
       rescue StandardError => ex
         puts ex
         puts ex.backtrace.join("\n")
         puts "*********** Retry ************"
-        retries += 1
-        retry if retries <= 3
-        change_proxy(agent)
       end
     end
 
