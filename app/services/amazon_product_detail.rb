@@ -1,6 +1,6 @@
 class AmazonProductDetail < BaseService
 
-  def initialize(thread_size = 60, proxy_usage = true)
+  def initialize(thread_size = 80, proxy_usage = true)
     @thread_size = thread_size
     @proxy_index_semaphore = Mutex.new
     @search_key_semaphore = Mutex.new

@@ -1,6 +1,6 @@
 class JungleScoutEstSale < BaseService
 
-  def initialize(thread_size = 60, proxy_usage = false)
+  def initialize(thread_size = 80, proxy_usage = false)
     @thread_size = thread_size
     @proxy_index_semaphore = Mutex.new
     @search_key_semaphore = Mutex.new

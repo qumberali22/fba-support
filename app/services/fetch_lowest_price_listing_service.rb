@@ -11,8 +11,8 @@ class FetchLowestPriceListingService
     errored_asins = []
     puts "**************************CAME IN FetchLowestPriceListingService******************************"
     @list.each_slice(10).each do |list_item|
+      retries = 0
       begin
-        retries = 0
         response = @client.get_lowest_offer_listings_for_asin(ENV['MARKETPLACE_ID'], list_item)
         percentage_remaining = (response.headers["x-mws-quota-remaining"].to_i.to_f / response.headers["x-mws-quota-max"].to_i.to_f * 100).to_i
         puts "-=-=-=-=-=-=-=- #{percentage_remaining} -=-=-=-=-=-=-=-=-=-=-=-=-"
@@ -25,6 +25,7 @@ class FetchLowestPriceListingService
           sleep(3)
           retry
         else
+          puts e, "--=-=-=-=-"
           @user.update(mws_key_valid: false) if e.message.include?("denied") || e.message.include?("Missing required parameter")
           update_user_and_client
           retry if retries <=3

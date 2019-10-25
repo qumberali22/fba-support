@@ -1,6 +1,6 @@
 class MatchingProductParseService < BaseService
 
-  def initialize(thread_size = 20, proxy_usage = false)
+  def initialize(thread_size = 30, proxy_usage = false)
     @thread_size = thread_size
     @proxy_index_semaphore = Mutex.new
     @search_key_semaphore = Mutex.new
