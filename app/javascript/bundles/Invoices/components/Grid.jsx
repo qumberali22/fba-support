@@ -46,8 +46,10 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
 
     let packString = '';
 
-    let prepInstructions = (invoiceItem.prep_instructions || '');
-    prepInstructions = prepInstructions.split(',');
+    let prepInstructions = [];
+    if (invoiceItem.prep_instructions) {
+      prepInstructions = prepInstructions.split(',');
+    }
 
     prepInstructions.forEach((key) => {
       key = key.replace(/\s+/g, '').toLowerCase();
