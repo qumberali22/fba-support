@@ -20,6 +20,8 @@
 #  inbound_shipment_id   :integer
 #  created_at            :datetime         not null
 #  updated_at            :datetime         not null
+#  paid_date             :datetime
+#  shipment_name         :string(255)
 #
 
 require 'test_helper'

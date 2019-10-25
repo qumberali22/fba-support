@@ -7,6 +7,7 @@ class InvoiceGenerationService
     shipment_invoice = @shipment.build_shipment_invoice
     shipment_invoice.update(
       name: @shipment.generate_invoice_name,
+      shipment_name: @shipment.name,
       shipment_id: @shipment.shipment_id,
       fulfillment_center_id: @shipment.destination_fulfillment_center_id,
       ship_to: "SHIP TO ADDRESS HERE",
