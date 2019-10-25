@@ -140,18 +140,12 @@ ActiveRecord::Schema.define(version: 20191025103831) do
     t.string   "output_file_name"
     t.integer  "user_id"
     t.integer  "vendor_id"
-    t.datetime "created_at",                                                          null: false
-    t.datetime "updated_at",                                                          null: false
-    t.datetime "last_processed_at",              default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "created_at",                                             null: false
+    t.datetime "updated_at",                                             null: false
+    t.datetime "last_processed_at", default: -> { "CURRENT_TIMESTAMP" }
     t.string   "status"
-    t.integer  "progress",                       default: 0
+    t.integer  "progress",          default: 0
     t.string   "error_message"
-    t.datetime "matching_last_processed_at",     default: '2019-10-24 17:27:46'
-    t.datetime "lowest_price_last_processed_at", default: '2019-10-24 17:27:46'
-    t.datetime "competitive_last_processed_at",  default: '2019-10-24 17:27:46'
-    t.datetime "estimate_fee_last_processed_at", default: '2019-10-24 17:27:46'
-    t.datetime "scraping_last_processed_at",     default: '2019-10-24 17:27:46'
-    t.datetime "est_sale_last_processed_at",     default: '2019-10-24 17:27:46'
     t.index ["status"], name: "index_file_uploads_on_status", using: :btree
     t.index ["user_id"], name: "index_file_uploads_on_user_id", using: :btree
     t.index ["vendor_id"], name: "index_file_uploads_on_vendor_id", using: :btree

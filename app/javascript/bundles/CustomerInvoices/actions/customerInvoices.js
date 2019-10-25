@@ -14,8 +14,8 @@ export const getCustomerInvoices = () => (dispatch, getState) => {
     params: {
       page: (pageNumber || 1),
       per_page: (pageSize || 25),
-      filters: (filters || []),
-      sortOptions: (sortOptions || {})
+      filters_hash: {
+      }
     }
   }).then(({ data }) => {
     return dispatch({ type: 'GET_CUSTOMER_INVOICES_SUCCESS', payload: data });

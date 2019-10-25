@@ -101,7 +101,7 @@ class Grid extends React.Component {
       }
     }, {
       headerName: 'Shipment Name',
-      field: 'inbound_shipment.shipment_name',
+      field: 'shipment_name',
       width: 180,
       cellRenderer: ({ value }) => {
         if (value) {
@@ -113,12 +113,7 @@ class Grid extends React.Component {
       headerName: 'Paid Date',
       field: 'paid_date',
       width: 180,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
+      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
     }, {
       headerName: 'Total SKUs',
       field: 'inbound_shipment.sku_count',
