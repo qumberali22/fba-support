@@ -18,19 +18,19 @@ class AmazonProductDetail < BaseService
   end
 
   def start()
-      puts "Proxy usage: #{@proxy_usage}"
-      puts "Total proxies: #{@proxy_array.size}"
+    puts "Proxy usage: #{@proxy_usage}"
+    puts "Total proxies: #{@proxy_array.size}"
 
-      @threads = []
-      (0...@thread_size).each do |thread_cnt|
-        @threads << Thread.new { do_scrap() }
-      end
+    @threads = []
+    (0...@thread_size).each do |thread_cnt|
+      @threads << Thread.new { do_scrap() }
+    end
 
-      @threads.each { |t| t.join }
-    rescue => ex
-      puts ex.message
-      puts ex.backtrace.join("\n")
-      puts "*********** Died ************"
+    @threads.each { |t| t.join }
+  rescue => ex
+    puts ex.message
+    puts ex.backtrace.join("\n")
+    puts "*********** Died ************"
   end
 
   def do_scrap
