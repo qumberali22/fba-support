@@ -68,6 +68,7 @@ class Grid extends React.Component {
     this.costRef = React.createRef();
     this.skuRef = React.createRef();
     this.quantityRef = React.createRef();
+    this.descriptionRef = React.createRef();
     this.vendorRef = React.createRef();
   }
 
@@ -221,7 +222,6 @@ class Grid extends React.Component {
       let fileList = [...info.fileList];
       fileList = fileList.splice(0,1);
       this.setState({ fileList });
-  
       message.config({ top: 60 });
       message.success(`${info.file.name} file uploaded successfully.`);
       this.setState({ uploadedFileList: fileList });
@@ -259,6 +259,10 @@ class Grid extends React.Component {
 
   mapQuantity = (val) => {
     this.setState({ mappedFields: { ...this.state.mappedFields, [val]: "case_quantity" } });
+  }
+
+  mapDescription = (val) => {
+    this.setState({ mappedFields: { ...this.state.mappedFields, [val]: "item_description" } });
   }
 
   saveProductIdentifier = (productIdentifier) => {
@@ -380,6 +384,25 @@ class Grid extends React.Component {
             )}
             </Form.Item>
           </Col>
+
+          <Col key='8' span={6}>
+          </Col>
+          <Col key='9' span={14}>
+              <Form.Item style={{ marginBottom: '-1px' }} label='Product Description '>
+                {getFieldDecorator(`descriptionField`, {
+                  rules: [
+                  {
+                    message: 'Select a value',
+                    initialValue: ''
+                  },
+                ],
+              })(
+                <Select ref={this.descriptionRef} allowClear={true} onSelect={this.mapDescription} style={{ width: 150 }}>
+                  {selectOptions}
+                </Select>
+              )}
+              </Form.Item>
+          </Col>
       </Row>
     );
     return children;
@@ -424,10 +447,10 @@ class Grid extends React.Component {
               } else {
                 isInvalid = true;
                 errorMessage = 'needs to be a valid 12 digit UPC';
-              }  
+              }
             }
           }
-        } 
+        }
 
         if ((fieldForUniqueIdentifier.toLowerCase().includes('asin')) && productIdentifierValue && ((!(/^[0-9A-Z]{10}$/.test(productIdentifierValue))))){
           isInvalid = true;
@@ -477,9 +500,9 @@ class Grid extends React.Component {
                 }
               }else if (newKey === 'case_quantity'){
                 item[newKey] = Number(product[key]);
-              }
-              else {
-                item[newKey] = product[key];
+              }else {
+                const value = trim(product[key]);
+                item[newKey] = value;
               }
             }
           }

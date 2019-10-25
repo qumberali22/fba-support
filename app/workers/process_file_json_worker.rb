@@ -49,8 +49,9 @@ class ProcessFileJsonWorker
       file_upload.set_progress_according_to_step("SavingVendorItems")
       file_upload.update(status: "completed")
       puts "end_time #{Time.now}"
-    rescue => e
-      file_upload.update(status: "error", progress: 0, error_message: e.message)
+    rescue Exception => e
+      error_details = [e.message, e.backtrace.join("\n")].join("\n")
+      file_upload.update(status: "error", progress: 0, error_message: error_details)
       puts "-=-=-=-=-=-", e, "-=-=-=-=-=-=-"
     end
   end
