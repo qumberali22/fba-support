@@ -1,7 +1,8 @@
 development:
-  :concurrency: 5
-production:
   :concurrency: 22
+production:
+  :concurrency: 50
 :queues:
   - critical
   - default
+  - low
