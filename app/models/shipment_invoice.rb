@@ -32,7 +32,7 @@ class ShipmentInvoice < ApplicationRecord
     include_shipment_items = attrs[:include_shipment_items].present? || false
     super.tap do |hash|
       hash["shipment_name"] = shipment_name.presence || inbound_shipment.name
-      hash["inbound_shipment"] = inbound_shipment
+      hash["inbound_shipment"] = inbound_shipment.as_json
       hash["shipment_invoice_items"] = shipment_invoice_items if include_shipment_items
     end
   end
