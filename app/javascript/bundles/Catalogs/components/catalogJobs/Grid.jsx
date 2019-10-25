@@ -411,7 +411,7 @@ class Grid extends React.Component {
         if ((fieldForUniqueIdentifier.toLowerCase().includes('upc')) && productIdentifierValue && (!(/^[0-9]{12}$/.test(productIdentifierValue)))){
           if (productIdentifierValue.includes('E')){
             isInvalid = true;
-            errorMessage = 'needs to be a valid UPC';
+            errorMessage = 'needs to be a valid 12 digit UPC';
           } else {
             if (productIdentifierValue.length < 12){
               productIdentifierValue = productIdentifierValue.padStart(12,'0');
@@ -423,7 +423,7 @@ class Grid extends React.Component {
                 isInvalid = false;
               } else {
                 isInvalid = true;
-                errorMessage = 'needs to be a valid UPC';
+                errorMessage = 'needs to be a valid 12 digit UPC';
               }  
             }
           }
@@ -437,7 +437,7 @@ class Grid extends React.Component {
         if ((fieldForUniqueIdentifier.toLowerCase().includes('ean')) && productIdentifierValue && ((!(/^[0-9]{13}$/.test(productIdentifierValue))))){
           if (productIdentifierValue.includes('E')){
             isInvalid = true;
-            errorMessage = 'needs to be a valid UPC';
+            errorMessage = 'needs to be a valid 13 digit EAN';
           } else {
             if (productIdentifierValue.length < 13){
               productIdentifierValue = productIdentifierValue.padStart(13,'0');
@@ -449,7 +449,7 @@ class Grid extends React.Component {
                 isInvalid = false;
               } else {
                 isInvalid = true;
-                errorMessage = 'needs to be a valid EAN';
+                errorMessage = 'needs to be a valid 13 digit EAN';
               }  
             }
           }
