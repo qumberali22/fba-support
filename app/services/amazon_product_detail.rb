@@ -11,7 +11,6 @@ class AmazonProductDetail < BaseService
 
     @entries = @file.entries.where(service_status: '4').limit(100)
     @_cached_records = Vendorasin.where(asin: @entries.pluck(:asin)).where("outer_category IS NULL OR outer_category = '' OR notes IS NULL OR notes = ''").to_a
-
     @proxy_usage = proxy_usage
     @proxy_array = Proxy.order("user DESC, id ASC").all
     @proxy_count = @proxy_array.count
@@ -20,24 +19,24 @@ class AmazonProductDetail < BaseService
   end
 
   def start()
-      return if @file.blank?
-      puts "Proxy usage: #{@proxy_usage}"
-      puts "Total proxies: #{@proxy_array.size}"
+    return if @file.blank?
+    puts "Proxy usage: #{@proxy_usage}"
+    puts "Total proxies: #{@proxy_array.size}"
 
-      @threads = []
-      @data_set = []
-      columns = [:asin, :outer_category, :notes]
-      (0...@thread_size).each do |thread_cnt|
-        @threads << Thread.new { do_scrap() }
-      end
-      @threads.each { |t| t.join }
-      Vendorasin.import(columns, @data_set, validate: true, on_duplicate_key_update: [:outer_category, :notes])
-      @entries.update_all(service_status: '5')
-      @file.update(scraping_last_processed_at: Time.now)
-    rescue => ex
-      puts ex.message
-      puts ex.backtrace.join("\n")
-      puts "*********** Died ************"
+    @threads = []
+    @data_set = []
+    columns = [:asin, :outer_category, :notes]
+    (0...@thread_size).each do |thread_cnt|
+      @threads << Thread.new { do_scrap() }
+    end
+    @threads.each { |t| t.join }
+    Vendorasin.import(columns, @data_set, validate: true, on_duplicate_key_update: [:outer_category, :notes])
+    @entries.update_all(service_status: '5')
+    @file.update(scraping_last_processed_at: Time.now)
+  rescue => ex
+    puts ex.message
+    puts ex.backtrace.join("\n")
+    puts "*********** Died ************"
   end
 
   def do_scrap
