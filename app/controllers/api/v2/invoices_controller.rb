@@ -18,6 +18,17 @@ class Api::V2::InvoicesController < ActionController::API
     }
   end
 
+  def update
+    @shipment_invoice = ShipmentInvoice.find_by(id: params[:id])
+    @shipment_invoice.update(shipment_invoice_params)
+    if @shipment_invoice.save
+      response = {status: 200, shipment_invoice: @shipment_invoice.as_json({include_shipment_items: true})}
+    else
+      response = {status: 400, error: @shipment_invoice.errors.full_messages}
+    end
+    render json: response
+  end
+
   def filter_records
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     filters = params[:filters_hash][:filters] || [];
@@ -38,6 +49,36 @@ class Api::V2::InvoicesController < ActionController::API
         filter[:value] = filter[:value].select{|val| val.present? }
       end
     end
+  end
+
+  private
+
+  def shipment_invoice_params
+    params.require(:shipment_invoice).permit(
+      :ship_to,
+      :bill_to,
+      :new_boxes,
+      :pallete_labels,
+      :pallets,
+      :box_labels,
+      :mix_2d_labels,
+      :sold_as_set_count,
+      :discount,
+      :tax_rate,
+      :shipping_handling_fee,
+      :paid_date,
+      :shipment_name,
+      shipment_invoice_items_attributes: [:id,
+                                        :title,
+                                        :vendor_sku,
+                                        :upc,
+                                        :quantity,
+                                        :quantity_in_case,
+                                        :cost,
+                                        :total_price,
+                                        :include_cost,
+                                        :pack_quantity]
+    )
   end
 
 end
