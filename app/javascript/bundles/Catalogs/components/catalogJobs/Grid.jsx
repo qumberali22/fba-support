@@ -434,18 +434,23 @@ class Grid extends React.Component {
         }
 
         if ((fieldForUniqueIdentifier.toLowerCase().includes('ean')) && productIdentifierValue && ((!(/^[0-9]{13}$/.test(productIdentifierValue))))){
-          if (productIdentifierValue.length < 13){
-            productIdentifierValue = productIdentifierValue.padStart(13,'0');
-            isInvalid = false;
-          } else if (productIdentifierValue.length > 13){
-            const zeroRemoval = productIdentifierValue.substring(0,(productIdentifierValue.length - 13));
-            if (Number(zeroRemoval) === 0){
-              productIdentifierValue = productIdentifierValue.substring(zeroRemoval.length,(productIdentifierValue.length));
+          if (productIdentifierValue.includes('E')){
+            isInvalid = true;
+            errorMessage = 'needs to be a valid UPC';
+          } else {
+            if (productIdentifierValue.length < 13){
+              productIdentifierValue = productIdentifierValue.padStart(13,'0');
               isInvalid = false;
-            } else {
-              isInvalid = true;
-              errorMessage = 'needs to be a valid EAN';
-            }  
+            } else if (productIdentifierValue.length > 13){
+              const zeroRemoval = productIdentifierValue.substring(0,(productIdentifierValue.length - 13));
+              if (Number(zeroRemoval) === 0){
+                productIdentifierValue = productIdentifierValue.substring(zeroRemoval.length,(productIdentifierValue.length));
+                isInvalid = false;
+              } else {
+                isInvalid = true;
+                errorMessage = 'needs to be a valid EAN';
+              }  
+            }
           }
         }
         const item = {};
@@ -740,7 +745,7 @@ class Grid extends React.Component {
           />
           <div style={{ height: '45%', width:'100%', marginTop:10 }}>
             <div style={{ marginLeft:20 ,height:'80%', width:'30%',float:'left'}}>
-              <Dragger className="ant-advanced-search-form" {...this.fileUploadProps} onRemove={this.clearFieldsAndFileData} beforeUpload={this.checkMultipleFileSelection} onChange={this.uploadFile} fileList={fileList}  >
+              <Dragger className="ant-advanced-search-form" {...this.fileUploadProps} onRemove={this.clearFieldsAndFileData} beforeUpload={this.checkMultipleFileSelection} onChange={this.uploadFile} fileList={fileList}>
                 <p className="ant-upload-drag-icon">
                   <Icon type="inbox" />
                 </p>
