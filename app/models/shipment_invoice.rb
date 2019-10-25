@@ -20,6 +20,8 @@
 #  inbound_shipment_id   :integer
 #  created_at            :datetime         not null
 #  updated_at            :datetime         not null
+#  paid_date             :datetime
+#  shipment_name         :string(255)
 #
 
 class ShipmentInvoice < ApplicationRecord
@@ -29,7 +31,9 @@ class ShipmentInvoice < ApplicationRecord
   def as_json(attrs = {})
     include_shipment_items = attrs[:include_shipment_items].present? || false
     super.tap do |hash|
-      hash[:shipment_invoice_items] = shipment_invoice_items if include_shipment_items
+      hash["shipment_name"] = shipment_name.presence || inbound_shipment.name
+      hash["inbound_shipment"] = inbound_shipment
+      hash["shipment_invoice_items"] = shipment_invoice_items if include_shipment_items
     end
   end
 end
