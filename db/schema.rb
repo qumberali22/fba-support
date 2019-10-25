@@ -149,12 +149,12 @@ ActiveRecord::Schema.define(version: 20191024185704) do
     t.string   "status"
     t.integer  "progress",                       default: 0
     t.string   "error_message"
-    t.datetime "matching_last_processed_at",     default: '2019-10-24 17:27:46'
-    t.datetime "lowest_price_last_processed_at", default: '2019-10-24 17:27:46'
-    t.datetime "competitive_last_processed_at",  default: '2019-10-24 17:27:46'
-    t.datetime "estimate_fee_last_processed_at", default: '2019-10-24 17:27:46'
-    t.datetime "scraping_last_processed_at",     default: '2019-10-24 17:27:46'
-    t.datetime "est_sale_last_processed_at",     default: '2019-10-24 17:27:46'
+    t.datetime "matching_last_processed_at",     default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "lowest_price_last_processed_at", default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "competitive_last_processed_at",  default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "estimate_fee_last_processed_at", default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "scraping_last_processed_at",     default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "est_sale_last_processed_at",     default: -> { "CURRENT_TIMESTAMP" }
     t.index ["status"], name: "index_file_uploads_on_status", using: :btree
     t.index ["user_id"], name: "index_file_uploads_on_user_id", using: :btree
     t.index ["vendor_id"], name: "index_file_uploads_on_vendor_id", using: :btree
@@ -705,42 +705,6 @@ ActiveRecord::Schema.define(version: 20191024185704) do
     t.float    "box_charges",         limit: 24
     t.integer  "new_box_count",                  default: 0
     t.index ["inbound_shipment_id"], name: "index_ship_cus_invoices_on_inbound_shipment_id", using: :btree
-  end
-
-  create_table "shipment_invoice_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
-    t.string   "title"
-    t.string   "vendor_sku"
-    t.string   "upc"
-    t.integer  "quantity",                            default: 0
-    t.integer  "quantity_in_case",                    default: 0
-    t.float    "cost",                     limit: 24, default: 0.0
-    t.float    "total_price",              limit: 24, default: 0.0
-    t.boolean  "include_cost",                        default: true
-    t.integer  "pack_quantity",                       default: 0
-    t.integer  "shipment_invoice_id"
-    t.datetime "created_at",                                         null: false
-    t.datetime "updated_at",                                         null: false
-    t.integer  "inbound_shipment_item_id"
-  end
-
-  create_table "shipment_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
-    t.string   "name"
-    t.string   "shipment_id"
-    t.string   "fulfillment_center_id"
-    t.string   "ship_to"
-    t.string   "bill_to"
-    t.float    "new_boxes",             limit: 24, default: 0.0
-    t.float    "pallete_labels",        limit: 24, default: 0.0
-    t.float    "pallets",               limit: 24, default: 0.0
-    t.float    "box_labels",            limit: 24, default: 0.0
-    t.float    "mix_2d_labels",         limit: 24, default: 0.0
-    t.integer  "sold_as_set_count",                default: 0
-    t.float    "discount",              limit: 24, default: 0.0
-    t.float    "tax_rate",              limit: 24, default: 0.0
-    t.float    "shipping_handling_fee", limit: 24, default: 0.0
-    t.integer  "inbound_shipment_id"
-    t.datetime "created_at",                                     null: false
-    t.datetime "updated_at",                                     null: false
   end
 
   create_table "skynet_id_types", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
