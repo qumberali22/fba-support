@@ -98,7 +98,7 @@ ActiveRecord::Schema.define(version: 20191025103831) do
     t.datetime "created_at",                            null: false
     t.datetime "updated_at",                            null: false
     t.string   "error_message",  default: "N/A"
-    t.string   "service_status", default: "Initial"
+    t.string   "service_status", default: "0"
     t.string   "asin"
     t.index ["vendorasin_id"], name: "index_entries_on_vendorasin_id", using: :btree
   end
