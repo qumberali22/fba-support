@@ -94,7 +94,6 @@ class GlobalReadReportWorker
             if newly_created
               puts "#{new_sku.sku} newly added"
               new_asin_ids << asin.id
-
             end
             report.report_read_status = "read"
             report.save
