@@ -1,14 +1,11 @@
 import PropTypes from 'prop-types';
 import React from 'react';
-import { round, find, isEmpty } from 'lodash';
+import { round } from 'lodash';
 import moment from 'moment';
 import { Spin, Tooltip, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker } from 'antd';
-import ReactOnRails from 'react-on-rails';
-import axios from 'axios';
 import { AgGridReact } from 'ag-grid-react';
 
 const { Option } = Select;
-const { MonthPicker, RangePicker, WeekPicker } = DatePicker;
 
 const sideBar = {
   toolPanels: [{
@@ -59,10 +56,17 @@ class Grid extends React.Component {
   state = {
   }
 
+  openInvoiceEditor = (invoiceId) => {
+    this.props.history.push({
+      pathname: '/react/invoices',
+      search: `?id=${invoiceId}`
+    });
+  }
+
   columnDefinitions = [
     {
       headerName: 'Invoice',
-      field: 'invoice_name',
+      field: 'name',
       width: 250,
       cellRenderer: ({ value }) => {
         if (value) {
@@ -74,15 +78,10 @@ class Grid extends React.Component {
       headerName: 'Created At',
       field: 'created_at',
       width: 160,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
-     }, {
+      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
+    }, {
       headerName: 'User',
-      field: 'inbound_shipment.user.full_name',
+      field: 'bill_to',
       width: 200,
       cellRenderer: ({ value }) => {
         if (value) {
@@ -92,7 +91,7 @@ class Grid extends React.Component {
       }
     }, {
       headerName: 'Shipment ID',
-      field: 'inbound_shipment.shipment_id',
+      field: 'shipment_id',
       width: 150,
       cellRenderer: ({ value }) => {
         if (value) {
@@ -143,25 +142,28 @@ class Grid extends React.Component {
       width: 100
     },{
       headerName: 'Actions',
-      width: 120,
+      width: 85,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: ({ data }) => {
+        const { id } = data;
         return (
-          <div>
-            <Tooltip title='Download invoice'>
+          <div style={{textAlign:'center'}}>
+            {/* <Tooltip title='Download invoice'>
               <Button
                 style={{width:50,marginRight:5}}
                 size='small'
                 >
                 <Icon type='download' />
               </Button>
-            </Tooltip>
+            </Tooltip> */}
             <Tooltip title='Edit invoice'>
               <Button
-                style={{width:50,marginRight:2}}
+                style={{width:50}}
                 size='small'
-                >
+                onClick={() => {
+                  this.openInvoiceEditor(id);
+                }}>
                 <Icon type='edit' />
               </Button>
             </Tooltip>
@@ -260,20 +262,20 @@ class Grid extends React.Component {
         <PageHeader
           style={{ height: '54px' }}
           title='Customer Invoices'
-          extra={[
-            <Select
-                key='1'
-                maxTagTextLength={10}
-                showSearch
-                allowClear
-                optionFilterProp='children'
-                style={{ width: '200px', marginRight: 10 }}
-                placeholder='Search by Users'
-                onChange={this.selectVendorFilter}>
-                {usersList && usersList}
-            </Select>,
-            <Input key='2' onChange={this.setKeywordFilter} placeholder="Search by Invoice/ShipmentID/Shipment Name" style={{ width: 330 }} />,
-          ]}
+          // extra={[
+          //   <Select
+          //       key='1'
+          //       maxTagTextLength={10}
+          //       showSearch
+          //       allowClear
+          //       optionFilterProp='children'
+          //       style={{ width: '200px', marginRight: 10 }}
+          //       placeholder='Search by Users'
+          //       onChange={this.selectVendorFilter}>
+          //       {usersList && usersList}
+          //   </Select>,
+          //   <Input key='2' onChange={this.setKeywordFilter} placeholder="Search by Invoice/ShipmentID/Shipment Name" style={{ width: 330 }} />,
+          // ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
           <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>

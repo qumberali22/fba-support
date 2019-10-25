@@ -1,5 +1,6 @@
 import React from 'react';
 import { Provider } from 'react-redux';
+import { BrowserRouter, Switch,  Route } from 'react-router-dom'
 
 import configureStore from '../store/customerInvoicesStore';
 import CustomerInvoiceContainer from '../containers/CustomerInvoicesContainer';
@@ -15,8 +16,19 @@ LicenseManager.setLicenseKey(null);
 // This code here binds your smart component to the redux store.
 const CustomerinvoicesApp = (props) => (
   <Provider store={configureStore(props)}>
-    <CustomerInvoiceContainer />
+    <BrowserRouter>
+      <Switch>
+        <ContainerRoute exact path="/react/customer_invoices" component={CustomerInvoiceContainer} />
+        <ContainerRoute exact path="/react/invoices" component={CustomerInvoiceContainer} />
+      </Switch>
+    </BrowserRouter>
   </Provider>
+);
+
+const ContainerRoute = ({ component: Component, ...rest }) => (
+  <Route {...rest} render={props => (
+    <Component {...props} />
+   )} />
 );
 
 export default CustomerinvoicesApp;
