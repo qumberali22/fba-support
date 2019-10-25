@@ -3,7 +3,7 @@ import downloadCsv from 'download-csv';
 import { round, find, chunk, isEmpty, trim } from 'lodash';
 import moment from 'moment';
 import papa from 'papaparse';
-import { notification, Form, Spin, Progress, Upload,Tooltip, message, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
+import { notification, Form, Spin, Modal, Progress, Upload,Tooltip, message, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 const { Dragger } = Upload;
@@ -72,6 +72,8 @@ class Grid extends React.Component {
   }
 
   state = {
+    newVendorName: null,
+    isNewVendorModalOpen: false,
     productIdentifier: '',
     vendorId: -1,
     intervalId: -1,
@@ -292,6 +294,9 @@ class Grid extends React.Component {
                   {vendorsList}
                   </Select>
                 )}
+                {/* <Tooltip title='Add a new vendor'>
+                  <Button style={{marginLeft:5}} onClick={() => this.setState({isNewVendorModalOpen: true})} type="primary" icon="plus"/>
+                </Tooltip> */}
               </Form.Item>
             </Col>
         <Col key='3' span={12}>
@@ -646,8 +651,40 @@ class Grid extends React.Component {
     }
   }
 
+  createNewVendor = () => {
+    const { newVendorName } = this.state;
+    const { saveNewVendor, fetchVendorNames } = this.props;
+    fetchVendorNames();
+    notification.success({
+      message: 'New Vendor',
+      description: `Vendor ${newVendorName} added successfully!`,
+      top: 60
+    });
+    this.setState({isNewVendorModalOpen: false, newVendorName: null});
+  }
+
+  openModalForVendorCreation = () => {
+    const { isNewVendorModalOpen, newVendorName } = this.state;
+    return (
+      <Modal
+        title='New Vendor'
+        visible={isNewVendorModalOpen}
+        closable={false}
+        destroyOnClose={true}
+        maskClosable={false}
+        onOk={this.createNewVendor}
+        okText='Create'
+        okButtonProps={(newVendorName && newVendorName.length)  ? { disabled: false } : { disabled: true }}
+        onCancel={() => this.setState({isNewVendorModalOpen: false, newVendorName: null})}
+        cancelText='Close'>
+          <b><p>Name:</p></b>
+          <Input onChange={(e) => this.setState({newVendorName:e.target.value.trim()})}></Input>
+        </Modal>
+    );
+  }
+
   render() {
-    const { ListForFileIssues, fileUploading, fileList } = this.state;
+    const { ListForFileIssues, fileUploading, fileList, isNewVendorModalOpen } = this.state;
     const { fetching, fetchingForFileUploading, files, pagination, total_records } = this.props;
 
     const columnDefinitions = [
@@ -817,6 +854,7 @@ class Grid extends React.Component {
               </Col>
             </Row>
           </div>
+          {/* {this.openModalForVendorCreation()} */}
         </div>
     );
   }
