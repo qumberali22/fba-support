@@ -92,11 +92,20 @@ const invoices = (state = initialState, action) => {
       };
     }
     case 'UPDATE_INVOICE_DATA_SUCCESS': {
-      const { invoice } = state;
+      let { invoice, chargeList } = state;
+
+      const { payload } = action;
+      const [key] = Object.keys(payload);
+
+      const index = findIndex(chargeList, { _id: key });
+      const charge = chargeList[index];
+
+      chargeList[index].total = payload[key] * charge.price;
 
       return {
         ...state,
         fetching: false,
+        chargeList,
         invoice: {
           ...invoice,
           ...action.payload

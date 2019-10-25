@@ -5,7 +5,7 @@ import { notification } from 'antd';
 
 import { AGGREGATE_LIST, AGGREGATE_CHARGE_LIST } from '../constants/invoices';
 
-export const getInvoice = () => (dispatch, getState) => {
+export const getInvoice = (updateCharges) => (dispatch, getState) => {
   const { keyword, invoiceId } = getState().invoices;
   dispatch({ type: 'GET_INVOICE_REQUEST' });
 
@@ -28,29 +28,34 @@ export const getInvoice = () => (dispatch, getState) => {
     }
   }).then(({ data }) => {
     const { shipment_invoice, shipment_invoice_items } = data;
+    const invoiceItems = shipment_invoice_items.filter(({ vendor_sku }) => (vendor_sku !== null));
 
-    const chargeList = [];
-    AGGREGATE_LIST.forEach(({ name, key }) => {
-      const quantity = shipment_invoice[key];
-      const price = AGGREGATE_CHARGE_LIST[name];
-      const total = (quantity || 0) * (price || 0);
-
-      chargeList.push({
-        _id: key,
-        name,
-        quantity,
-        price,
-        total
-      });
-    });
-
-    const invoiceItems = shipment_invoice_items.filter(({ vendor_sku }) => (vendor_sku !== null))
-
-    return dispatch({ type: 'GET_INVOICE_SUCCESS', payload: {
+    const payload = {
       invoice: shipment_invoice,
-      invoiceItems,
-      chargeList
-    } });
+      invoiceItems
+    };
+
+    if (updateCharges) {
+      const chargeList = [];
+      AGGREGATE_LIST.forEach(({ name, key }) => {
+        const quantity = shipment_invoice[key];
+        const price = AGGREGATE_CHARGE_LIST[name];
+        const total = (quantity || 0) * (price || 0);
+
+        chargeList.push({
+          _id: key,
+          name,
+          quantity,
+          price,
+          total
+        });
+      });
+
+      payload.chargeList = chargeList;
+    }
+
+
+    return dispatch({ type: 'GET_INVOICE_SUCCESS', payload });
   }).catch((error) => {
     notification['error']({
       message: 'Get Invoice',

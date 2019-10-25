@@ -17,7 +17,7 @@ class ParseDataFromAmazonService
     asins = data_set.map{|elem| elem[:asins_list]}.flatten
     if asins.present?
       FetchDataFromAmazonService.new(@file_upload, "ASIN", asins).get_data_from_services([FetchFeeEstimateService])
-      thread_size = asins.count < 80 ? asins.count : 80
+      thread_size = asins.count < 50 ? asins.count : 50
       AmazonProductDetail.new(asins, thread_size, true).start
       JungleScoutEstSale.new(asins, thread_size, true).start
     end

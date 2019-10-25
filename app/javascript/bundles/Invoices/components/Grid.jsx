@@ -280,7 +280,7 @@ class Grid extends React.Component {
 
   componentDidMount() {
     const { getInvoice } = this.props;
-    getInvoice();
+    getInvoice(true);
   }
 
   componentWillReceiveProps(nextProps, nextState) {

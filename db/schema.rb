@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20191024104831) do
+ActiveRecord::Schema.define(version: 20191025103831) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string  "seller_id"
@@ -734,6 +734,8 @@ ActiveRecord::Schema.define(version: 20191024104831) do
     t.integer  "inbound_shipment_id"
     t.datetime "created_at",                                     null: false
     t.datetime "updated_at",                                     null: false
+    t.datetime "paid_date"
+    t.string   "shipment_name"
   end
 
   create_table "skynet_id_types", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|

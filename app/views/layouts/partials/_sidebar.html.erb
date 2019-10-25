@@ -91,6 +91,9 @@
                   <li class="<%= 'active' if controller?('ship_cus_invoices')  && action?('index') %>">
                      <%= link_to 'Customer', ship_cus_invoices_path %>
                   </li>
+                  <li class="<%= 'active' if controller?('react/customer_invoices')  && action?('index') %>">
+                     <%= link_to 'Customer', react_customer_invoices_path %>
+                  </li>
                </ul>
             </li>
          <% end %>
