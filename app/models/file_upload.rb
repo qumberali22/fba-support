@@ -94,54 +94,52 @@ class FileUpload < ApplicationRecord
     vendor_items = user.vendoritems.joins(:vendorasin).where(vendor_id: vendor.id, vendorasins: {id_type => id_values})
     output_file_name = "#{file_name.gsub('.csv', '')}-#{id}-#{created_at.strftime("%d%m%Y")}.xls"
     output_file_url = "#{Rails.root}/output_files/#{output_file_name}"
-    update(output_file_name: output_file_name, output_file_url: output_file_url)
-    batches_count = (vendor_items.count < 10) ? 1 : (vendor_items.count / 10)
 
-    # Parallel.map(vendor_items.each_slice(batches_count), in_threads: 10) { |list|
-      row_num = 1
-      vendor_items.all.each_with_index do |item|
-        next unless item.vendorasin
-        sheet.row(row_num).default_format = row_format
-        sheet.row(row_num).push Spreadsheet::Link.new("https://www.amazon.com/dp/#{item.asin}", item.asin)
-        sheet.row(row_num).push item.vendorasin.upc
-        sheet.row(row_num).push item.cost.to_f
-        sheet.row(row_num).push item.vendorasin.buyboxprice
-        sheet.row(row_num).push item.vendortitle
-        sheet.row(row_num).push item.vendorasin.name
-        sheet.row(row_num).push item.vendorasin.try(:brand).try(:name)
-        sheet.row(row_num).push item.vendorasin.salesrank
-        sheet.row(row_num).push item.vendorasin.packagequantity
-        sheet.row(row_num).push item.vendorasin.referenceoffer
-        sheet.row(row_num).push item.vendorasin.referenceoffertype
-        sheet.row(row_num).push item.vendorasin.fbaoffers
-        sheet.row(row_num).push item.vendorasin.fbafee
-        sheet.row(row_num).push item.vendorasin.storagefee
-        sheet.row(row_num).push item.vendorasin.variableclosingfee
-        sheet.row(row_num).push item.vendorasin.commissionpct
-        sheet.row(row_num).push item.vendorasin.commissiionfee
-        sheet.row(row_num).push item.vendorasin.inboundshipping
-        sheet.row(row_num).push item.profit
-        sheet.row(row_num).push item.vendorasin.salespermonth
-        sheet.row(row_num).push item.vendorasin.totaloffers
-        sheet.row(row_num).push item.vendorasin.fbaoffers
-        sheet.row(row_num).push item.vendorasin.fbmoffers
-        sheet.row(row_num).push item.vendorasin.lowestfbaoffer
-        sheet.row(row_num).push item.vendorasin.lowestfbmoffer
-        sheet.row(row_num).push item.vendorasin.isbuyboxfba
-        sheet.row(row_num).push item.vendorasin.try(:product_type).try(:name)
-        sheet.row(row_num).push item.vendorasin.try(:raked_category).try(:name)
-        sheet.row(row_num).push item.vendorasin.weight
-        sheet.row(row_num).push item.vendorasin.length
-        sheet.row(row_num).push item.vendorasin.width
-        sheet.row(row_num).push item.vendorasin.height
-        sheet.row(row_num).push item.vendorasin.packageweight
-        sheet.row(row_num).push item.vendorasin.packagelength
-        sheet.row(row_num).push item.vendorasin.packagewidth
-        sheet.row(row_num).push item.vendorasin.packageheight
-        sheet.row(row_num).push item.vendorasin.current_size_tier
-        row_num +=1
-      end
-    # }
+    batches_count = (vendor_items.count < 10) ? 1 : (vendor_items.count / 10)
+    row_num = 1
+    vendor_items.all.each_with_index do |item|
+      next unless item.vendorasin
+      sheet.row(row_num).default_format = row_format
+      sheet.row(row_num).push Spreadsheet::Link.new("https://www.amazon.com/dp/#{item.asin}", item.asin)
+      sheet.row(row_num).push item.vendorasin.upc
+      sheet.row(row_num).push item.cost.to_f
+      sheet.row(row_num).push item.vendorasin.buyboxprice
+      sheet.row(row_num).push item.vendortitle
+      sheet.row(row_num).push item.vendorasin.name
+      sheet.row(row_num).push item.vendorasin.try(:brand).try(:name)
+      sheet.row(row_num).push item.vendorasin.salesrank
+      sheet.row(row_num).push item.vendorasin.packagequantity
+      sheet.row(row_num).push item.vendorasin.referenceoffer
+      sheet.row(row_num).push item.vendorasin.referenceoffertype
+      sheet.row(row_num).push item.vendorasin.fbaoffers
+      sheet.row(row_num).push item.vendorasin.fbafee
+      sheet.row(row_num).push item.vendorasin.storagefee
+      sheet.row(row_num).push item.vendorasin.variableclosingfee
+      sheet.row(row_num).push item.vendorasin.commissionpct
+      sheet.row(row_num).push item.vendorasin.commissiionfee
+      sheet.row(row_num).push item.vendorasin.inboundshipping
+      sheet.row(row_num).push item.profit
+      sheet.row(row_num).push item.vendorasin.salespermonth
+      sheet.row(row_num).push item.vendorasin.totaloffers
+      sheet.row(row_num).push item.vendorasin.fbaoffers
+      sheet.row(row_num).push item.vendorasin.fbmoffers
+      sheet.row(row_num).push item.vendorasin.lowestfbaoffer
+      sheet.row(row_num).push item.vendorasin.lowestfbmoffer
+      sheet.row(row_num).push item.vendorasin.isbuyboxfba
+      sheet.row(row_num).push item.vendorasin.try(:product_type).try(:name)
+      sheet.row(row_num).push item.vendorasin.try(:raked_category).try(:name)
+      sheet.row(row_num).push item.vendorasin.weight
+      sheet.row(row_num).push item.vendorasin.length
+      sheet.row(row_num).push item.vendorasin.width
+      sheet.row(row_num).push item.vendorasin.height
+      sheet.row(row_num).push item.vendorasin.packageweight
+      sheet.row(row_num).push item.vendorasin.packagelength
+      sheet.row(row_num).push item.vendorasin.packagewidth
+      sheet.row(row_num).push item.vendorasin.packageheight
+      sheet.row(row_num).push item.vendorasin.current_size_tier
+      row_num +=1
+    end
+    update(output_file_name: output_file_name, output_file_url: output_file_url)
     book.write output_file_url
   end
 
