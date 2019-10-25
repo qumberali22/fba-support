@@ -44,6 +44,8 @@ namespace :deploy do
   after :finishing, :'deploy:update_cron'
   after :finishing, :'passenger:restart'
 end
+
+after 'deploy:publishing', 'systemd:sidekiq_restart:reload-or-restart'
 #
 # namespace :flock_assets do
 #   desc "npm install"

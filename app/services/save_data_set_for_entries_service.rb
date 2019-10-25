@@ -6,21 +6,18 @@ class SaveDataSetForEntriesService
   def map_data
     puts "WORKING ON SAVING DATA NOW"
     vendor_asins = []
-    @data_set.each do |datum|
-      parseable_data = datum[:data]
-      parseable_data.keys.each do |report_name|
-        if report_name == "FetchMatchingProductDataService"
-          parseable_data[report_name].each do |product_data|
-            vendor_asins << (parse_product_data product_data)
-          end
-        elsif report_name == "FetchLowestPriceListingService"
-          parseable_data[report_name].each do |pricing_data_set|
-            parse_pricing_data pricing_data_set
-          end
-        elsif report_name == "FetchCompetitivePricingDataService"
-          parseable_data[report_name].each do |competitive_data_set|
-            parse_competitive_data competitive_data_set
-          end
+    @data_set.keys.each do |report_name|
+      if report_name == "FetchMatchingProductDataService"
+        @data_set[report_name].each do |product_data|
+          vendor_asins << (parse_product_data product_data)
+        end
+      elsif report_name == "FetchLowestPriceListingService"
+        @data_set[report_name].each do |pricing_data_set|
+          parse_pricing_data pricing_data_set
+        end
+      elsif report_name == "FetchCompetitivePricingDataService"
+        @data_set[report_name].each do |competitive_data_set|
+          parse_competitive_data competitive_data_set
         end
       end
     end
