@@ -1,4 +1,6 @@
 class Api::V2::InvoicesController < ActionController::API
+  before_action :authenticate_user!
+  
   def index
     @invoices = ShipmentInvoice.joins(:shipment_invoice_items)
     filter_records
