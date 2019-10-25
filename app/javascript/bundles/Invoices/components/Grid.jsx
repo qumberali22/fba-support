@@ -447,18 +447,18 @@ class Grid extends React.Component {
       headerName: "Price",
       field: "price",
       width: 100,
-      editable: true,
-      cellRendererFramework: (params) => {
-        let { value } = params;
-        value = (value || 0).toFixed(2);
+      // editable: true,
+      // cellRendererFramework: (params) => {
+      //   let { value } = params;
+      //   value = (value || 0).toFixed(2);
 
-        return (
-          <div>
-            ${value}
-            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-          </div>
-        );
-      },
+      //   return (
+      //     <div>
+      //       ${value}
+      //       <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+      //     </div>
+      //   );
+      // },
     },
     {
       headerName: "Total",
