@@ -18,6 +18,7 @@ class InvoiceGenerationService
       box_labels: @shipment.box_label_charges,
       mix_2d_labels: @shipment.mix_label_count.to_i,
       sold_as_set_count: @shipment.sold_as_set_count.to_i,
+      inbound_shipment_id: @shipment.id
     )
     @shipment.inbound_shipment_items.each do |item|
       item_hash = item.as_json
