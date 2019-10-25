@@ -1,14 +1,16 @@
 class AmazonProductDetail < BaseService
 
-  def initialize(asins, thread_size = 1, proxy_usage = false)
+  def initialize(thread_size = 60, proxy_usage = false)
     @thread_size = thread_size
-    @asins = asins
     @proxy_index_semaphore = Mutex.new
     @search_key_semaphore = Mutex.new
+    @data_set_semaphore = Mutex.new
 
-    file = FileUpload.where("progress <> 100 AND error_message IS NULL").order("scraping_last_processed_at asc").limit(1)
-    file.entries.where()
-    @_cached_records = Vendorasin.where(asin: @asins).where("outer_category IS NULL OR outer_category = '' OR notes IS NULL OR notes = ''").to_a
+    @file = FileUpload.joins(:entries).where(entries: {service_status: "4"}).where("progress <> 100").order("scraping_last_processed_at asc").distinct.first
+    return if @file.blank?
+
+    @entries = @file.entries.where(service_status: '4').limit(100)
+    @_cached_records = Vendorasin.where(asin: @entries.pluck(:asin)).where("outer_category IS NULL OR outer_category = '' OR notes IS NULL OR notes = ''").to_a
 
     @proxy_usage = proxy_usage
     @proxy_array = Proxy.order("user DESC, id ASC").all
@@ -22,11 +24,15 @@ class AmazonProductDetail < BaseService
     puts "Total proxies: #{@proxy_array.size}"
 
     @threads = []
+    @data_set = []
+    columns = [:asin, :outer_category, :notes]
     (0...@thread_size).each do |thread_cnt|
       @threads << Thread.new { do_scrap() }
     end
-
     @threads.each { |t| t.join }
+    Vendorasin.import(columns, @data_set, validate: true, on_duplicate_key_update: [:outer_category, :notes])
+    @entries.update_all(service_status: '5')
+    @file.update(scraping_last_processed_at: Time.now)
   rescue => ex
     puts ex.message
     puts ex.backtrace.join("\n")
@@ -73,13 +79,20 @@ class AmazonProductDetail < BaseService
 
     outer_category_text = page.xpath(".//td[contains(., 'Best Sellers Rank')]/following-sibling::td[1]").text.strip
     outer_category = outer_category_text[/\in.*?\(/].to_s.gsub('in', '').to_s.gsub('(', '').to_s.squish if outer_category_text.present?
+    product_description = page.xpath(".//div[@id='productDescription']/p").text.strip.gsub("\t", "").gsub("\n", "")
+    product_description = "NO" if product_description.blank?
 
-    if outer_category.present?
+    if (outer_category.present?) || (product_description.present?)
       outer_category = 'Kitchen & Dining' if outer_category == 'Kitchen & Dg'
-      vendor_asin.update(outer_category: outer_category)
+      add_to_data_set({asin: vendor_asin.asin, outer_category: outer_category, notes: product_description})
     end
   end
 
+  def add_to_data_set(data)
+    @data_set_semaphore.synchronize {
+      @data_set << data
+    }
+  end
 
   def get_available
     @search_key_semaphore.synchronize {
