@@ -98,15 +98,9 @@ class GlobalReadReportWorker
             end
             report.report_read_status = "read"
             report.save
-
-            skus_to_be_archived = user.seller_skus.where.not(id: sku_ids)
-            skus_to_be_archived.update_all(status: "Archived")
-            # Not remove the archived sku for stranded item
-            # Vendoritem.where(vendor_id: vendor_ids).where.not(seller_sku_id: sku_ids).update_all(:seller_sku_id => nil)
-            # user.seller_skus.where.not(id: sku_ids).delete_all
-            # Vendoritem.where(vendor_id: vendor_ids).where(vendorasin_id: new_asin_ids).joins("INNER JOIN seller_skus on vendoritems.vendorasin_id = seller_skus.vendorasin_id").update_all("vendoritems.seller_sku_id = seller_skus.id")
-
           end
+          skus_to_be_archived = user.seller_skus.where.not(id: sku_ids)
+          skus_to_be_archived.update_all(status: "Archived")
         rescue Exception => error
           puts error
         end

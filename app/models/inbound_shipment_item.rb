@@ -95,7 +95,7 @@ class InboundShipmentItem < ApplicationRecord
 
   def as_json(option={})
     super.except("created_at", "updated_at").tap do |hash|
-      next unless pending_po
+      next if pending_po.nil? || pending_po.vendoritem.nil?
       hash[:title] = pending_po&.vendoritem&.vendorasin&.name
       hash[:vendor_sku] = pending_po&.vendoritem&.vendorsku
       hash[:upc] = pending_po&.vendoritem&.upc
