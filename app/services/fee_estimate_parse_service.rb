@@ -1,26 +1,29 @@
 class FeeEstimateParseService < BaseService
 
-  def initialize(thread_size = 1, proxy_usage = false)
+  def initialize(thread_size = 20, proxy_usage = false)
     @thread_size = thread_size
     @proxy_index_semaphore = Mutex.new
     @search_key_semaphore = Mutex.new
     @search_user_semaphore = Mutex.new
+    @file = FileUpload.joins(:entries).where(entries: {service_status: "3"}).where("progress <> 100").order("estimate_fee_last_processed_at asc").distinct.first
+    return unless @file
+    @entries = @file.entries.where(service_status: "3").limit(100)
 
-    @file = FileUpload.joins(:entries).where(entries: {status: "in_progress"}).where.not("progress <> 100").order("estimate_fee_last_processed_at asc").distinct.first
-    entries = @file.entries.where(status: "in_progress").limit(100)
     @users = User.where(mws_key_valid: true).to_a
     @excluded_ids = []
-    @_cached_records = entries.to_a
+    @_cached_records = @entries.to_a
     @data_set = []
   end
 
   def start
+    return if @file.blank? || @_cached_records.count == 0
     @threads = []
     (0...@thread_size).each do |thread_cnt|
       @threads << Thread.new { do_scrap() }
     end
     @threads.each { |t| t.join }
-    @file.update(matching_last_processed_at: Time.now)
+    @entries.update_all(service_status: "4")
+    @file.update(estimate_fee_last_processed_at: Time.now)
   rescue => ex
     puts ex.message
     puts ex.backtrace.join("\n")
@@ -41,7 +44,6 @@ class FeeEstimateParseService < BaseService
         puts "*********** Retry ************"
         retries += 1
         retry if retries <= 3
-        change_proxy(agent)
       end
     end
     puts  "Scraper thread is finished."

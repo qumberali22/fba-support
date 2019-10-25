@@ -11,13 +11,13 @@ class GenerateEntriesWorker
       begin
         entry = Entry.find_or_create_by(id_type: item['product_id_type'],
                                         id_value: item['product_id_value'],
-                                        title: item['NAME']
+                                        title: item['NAME'],
                                         )
         if item["isInvalid"]
           entry.update(status: "error", error_message: item["error_message"])
         else
           if !(entry.status == "error") && !(entry.updated_at.between?(DateTime.now - 24.hours, DateTime.now))
-            entry.update(status: "processing")
+            entry.update(status: "processing", service_status: "0")
           end
         end
         file_entry_data << {
