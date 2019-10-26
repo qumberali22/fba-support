@@ -11,7 +11,7 @@ class FeeEstimateParseService < BaseService
 
     @users = User.where(mws_key_valid: true).to_a
     @excluded_ids = []
-    @_cached_records = @entries.to_a
+    @_cached_records = @entries.reject_nil_asins.to_a
     @data_set = []
   end
 
