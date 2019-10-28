@@ -479,7 +479,7 @@ class Grid extends React.Component {
               } else {
                 isInvalid = true;
                 errorMessage = 'needs to be a valid 13 digit EAN';
-              }  
+              }
             }
           }
         }
@@ -728,13 +728,13 @@ class Grid extends React.Component {
         }
       }, {
         headerName: 'File Status',
-        field: 'progress',
+        field: 'current_progress',
         width: 200,
         cellRendererFramework: ({data}) => {
-          const { status, progress } = data;
+          const { status, current_progress } = data;
           return (
             <div>
-                <Progress percent={progress} status={status === 'error' ? 'exception' : (progress === 100 ? 'success' : 'active') } />
+                <Progress percent={current_progress} status={status === 'error' ? 'exception' : (current_progress === 100 ? 'success' : 'active') } />
             </div>
           );
         }

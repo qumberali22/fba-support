@@ -42,7 +42,7 @@ class FileUpload < ApplicationRecord
       hash["processing_entries"] = count_by_status("processing")
       hash["processed_entries"] = count_by_status("processed")
       hash["errored_entries"] = count_by_status("error")
-      hash["current_progress"] = entries.where(service_status: "6")
+      hash["current_progress"] = current_progress
     end
   end
 
