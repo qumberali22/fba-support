@@ -39,7 +39,7 @@ class Api::V2::InvoicesController < ActionController::API
     return if filters.count <= 0
 
     format_filters
-    shipment_filter_string = "lower(shipment_invoice_items.upc) LIKE :search_term OR lower(shipment_invoice_items.vendor_sku) LIKE :search_term OR lower(shipment_invoice_items.title) LIKE :search_term OR lower(shipment_invoices.name) LIKE :search_term OR lower(inbound_shipments.shipment_id) LIKE :search_term OR lower(shipment_invoices.shipment_name) LIKE :search_term"
+    shipment_filter_string = "lower(shipment_invoice_items.upc) LIKE :search_term OR lower(shipment_invoice_items.vendor_sku) LIKE :search_term OR lower(shipment_invoice_items.title) LIKE :search_term OR lower(shipment_invoices.name) LIKE :search_term OR lower(inbound_shipments.shipment_id) LIKE :search_term OR lower(shipment_invoices.shipment_name) LIKE :search_term OR lower(inbound_shipments.name) LIKE :search_term"
     filters.each do |filter|
       @invoices = @invoices.joins(:inbound_shipment).where(shipment_filter_string, search_term: "%#{filter[:value].downcase}%") if (filter[:field] == "keyword" and filter[:value].present?)
       @invoices = @invoices.where(user_id: filter[:value]) if filter[:field] == "user_id" and filter[:value].present?
