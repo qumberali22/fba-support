@@ -140,6 +140,23 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTERS_CATALOG_JOBS', payload: { filters } });
 }
 
+// export const saveNewVendor = (vendorName) => (dispatch, getState) => {
+//   return dispatch({ type: 'SAVE_FILENAME_AND_VENDORID_REQUEST' });
+//   return axios({
+//     method: 'post',
+//     url: '/api/v2/file_uploads/initiate_file_processing',
+//     params: {
+//       original_file_name,
+//       uniqueId,
+//       vendor_id: vendorId
+//     }
+//   }).then(({ data }) => {
+//     return dispatch({ type: 'SAVE_FILENAME_AND_VENDORID_SUCCESS' });
+//   }).catch((error) => {
+//     return dispatch({ type: 'SAVE_FILENAME_AND_VENDORID_FAILED' });
+//   });
+// }
+
 export const setGridFilters = (gridfilters) => (dispatch, getState) => {
   const { filters } = getState();
   const keywordFilter = find(filters, { field: 'keyword' });
