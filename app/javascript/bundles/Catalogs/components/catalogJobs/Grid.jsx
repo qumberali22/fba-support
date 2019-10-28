@@ -224,6 +224,7 @@ class Grid extends React.Component {
       let fileList = [...info.fileList];
       fileList = fileList.splice(0,1);
       this.setState({ fileList });
+
       message.config({ top: 60 });
       message.success(`${info.file.name} file uploaded successfully.`);
       this.setState({ uploadedFileList: fileList });
