@@ -63,7 +63,7 @@ class PullAsinSellerWorker
 
           offers = any_offer_change_notification.xpath("Offers")
           offers.xpath("Offer").each do |offer|
-            
+
             is_fulfilled_by_amazon = (offer.xpath("IsFulfilledByAmazon").text == "true")
             is_buy_box_winner = (offer.xpath("IsBuyBoxWinner").text == "true")
             is_featured_merchant = (offer.xpath("IsFeaturedMerchant").text == "true")

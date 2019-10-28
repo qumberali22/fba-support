@@ -63,7 +63,7 @@
 set :stage, :staging
 set :rails_env, :staging
 set :branch, "staging"
-# 
+#
 # set :nvm_type, :user
 # set :use_sudo, true
 # set :nvm_node, 'v7.10.0'
@@ -92,4 +92,4 @@ set :branch, "staging"
 # after 'webpacker:install'# 'npm:install',
 
 
-server "54.184.212.98", user: "ubuntu", roles: %w{app web db}
+server "54.202.241.123", user: "ubuntu", roles: %w{app web db}

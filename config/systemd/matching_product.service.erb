@@ -1,0 +1,32 @@
+[Unit]
+Description = fba_support matching_product
+After=syslog.target network.target
+
+# See these pages for lots of options:
+# http://0pointer.de/public/systemd-man/systemd.service.html
+# http://0pointer.de/public/systemd-man/systemd.exec.html
+[Service]
+Type=simple
+Environment = RAILS_ENV=<%= fetch(:rails_env) %>
+WorkingDirectory=/home/ubuntu/apps/fba_support/current
+
+ExecStart=/bin/bash -lc "bundle exec bin/rails runner 'MatchingProductParseService.new.start()' >> log/matching_product.log"
+User=ubuntu
+Group=ubuntu
+UMask=0002
+
+RestartSec=1
+Restart=on-failure
+
+# output goes to /var/log/syslog
+StandardOutput=syslog
+StandardError=syslog
+
+# This will default to "bundler" if we don't specify it
+SyslogIdentifier=sidekiq
+
+[Install]
+WantedBy=multi-user.target
+
+
+
