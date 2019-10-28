@@ -109,7 +109,7 @@ class Api::V2::FileUploadsController < ActionController::API
       }
     render json: response
     else
-      send_file @file_upload.output_file_url, disposition: :attachment
+      redirect_to @file_upload.output_file_url
     end
   end
 

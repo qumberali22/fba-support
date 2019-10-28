@@ -139,8 +139,10 @@ class FileUpload < ApplicationRecord
       sheet.row(row_num).push item.vendorasin.current_size_tier
       row_num +=1
     end
-    update(output_file_name: output_file_name, output_file_url: output_file_url)
-    book.write output_file_url
+
+    csv_output = book.write output_file_url
+    s3_object = S3_BUCKET.put_object({ key: generate_file_name, body: open(output_file_url, 'rb'), acl: 'public-read'})
+    update(output_file_name: output_file_name, output_file_url: s3_object.public_url)
   end
 
   def current_progress
@@ -152,6 +154,10 @@ class FileUpload < ApplicationRecord
     percentage = ((done / total) * 100)
     percentage == 100 ? percentage : entry_percentage + percentage
     percentage == 100 ? (percentage-10) : percentage
+  end
+
+  def generate_file_name
+    "#{file_name.gsub('.csv', '')}-#{id}-#{created_at.strftime("%d%m%Y")}.xls"
   end
 
 end
