@@ -28,6 +28,8 @@ class ShipmentInvoice < ApplicationRecord
   belongs_to :inbound_shipment
   has_many :shipment_invoice_items
 
+  accepts_nested_attributes_for :shipment_invoice_items
+
   def as_json(attrs = {})
     include_shipment_items = attrs[:include_shipment_items].present? || false
     super.tap do |hash|
