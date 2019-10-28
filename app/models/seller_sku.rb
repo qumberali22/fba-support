@@ -231,10 +231,13 @@ class SellerSku < ApplicationRecord
     #   related_vendor_items.first.profit rescue 0.0
     # end
 
+    def total_vendoritems
+      @total_vendoritems ||= vendoritems.count
+    end
+
     def already_ordered_amount
-      return 0 if vendoritems.count == 0
-      pos = Po.where(vendoritem_id: vendoritems.ids)
-      pos.sum(:order_quantity)
+      return 0 if total_vendoritems == 0
+      @already_ordered_amount ||= Po.where(vendoritem_id: vendoritems.ids).sum(:order_quantity)
     end
 
     def is_type_of_prep (type)
@@ -280,9 +283,12 @@ class SellerSku < ApplicationRecord
   end
 
   def sales_velocity_for days = 30
+    @sales_velocity_for_hash ||= {}
+    return @sales_velocity_for_hash[days] if @sales_velocity_for_hash[days].present?
+
     return 0.0 unless VALID_DAYS.include? days
     velocity = (send("last#{days}daysales").to_f) / (days - (days - item_available_in_inventory_for(days)))
-    (velocity.nan? or velocity.infinite?) ? 0.0 : velocity
+    @sales_velocity_for_hash[days] = (velocity.nan? or velocity.infinite?) ? 0.0 : velocity
   end
 
   def formatted_sales_velocity days = 30
@@ -295,7 +301,10 @@ class SellerSku < ApplicationRecord
   end
 
   def item_available_in_inventory_for days = 30
-    (inventory_histories.with_stock.within_days(days).order("DATE(created_at)").group("DATE(created_at)").count.count)
+    @item_available_in_inventory_for_hash ||= {}
+    return @item_available_in_inventory_for_hash[days] if @item_available_in_inventory_for_hash[days].present?
+
+    @item_available_in_inventory_for_hash[days] = (inventory_histories.with_stock.within_days(days).order("DATE(created_at)").group("DATE(created_at)").count.count)
   end
 
   def re_order_amount days = 30
@@ -350,7 +359,7 @@ class SellerSku < ApplicationRecord
   end
 
   def quantity_for_restocking
-    fulfillment_channel == "DEFAULT" ? item_quantity : inventory_histories.last.try(:fulfillable_quantity).to_i
+    @quantity_for_restocking ||= fulfillment_channel == "DEFAULT" ? item_quantity : inventory_histories.last.try(:fulfillable_quantity).to_i
   end
 
   def update_filterable_data
