@@ -15,7 +15,7 @@ class Api::SkynetController < ActionController::Base
     if current_user.role.name='Manager'
       skynets = current_user.company.skynets.all
     else
-      skynets = current_user.skynets.all
+      skynets = current_user.skynets.order(created_at: :desc).all
     end
     total = skynets.count
 

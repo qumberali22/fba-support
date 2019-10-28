@@ -25,6 +25,7 @@
 class InboundShipmentItem < ApplicationRecord
   belongs_to  :inbound_shipment
   belongs_to  :pending_po
+  has_many :shipment_invoice_items
 
   def prep_fee_summary
     prep_fee_summary = ""
@@ -103,6 +104,7 @@ class InboundShipmentItem < ApplicationRecord
       hash[:quantity_in_case] = pending_po&.vendoritem&.packcount
       hash[:cost_price] = pending_po.try(:cost)
       hash[:total_price] = pending_po.try(:cost).to_f * quantity_shipped.to_f * try(:pending_po).try(:vendoritem).try(:packcount)
+      hash[:prep_instruction] = pending_po.try(:vendoritem).try(:seller_sku).try(:prepinstruction)
     end
   end
 
