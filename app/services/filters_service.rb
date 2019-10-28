@@ -135,4 +135,12 @@ class FiltersService
     order_string
   end
 
+  def self.get_order_string_for_invoies sortOptions
+    order_string = ''
+    sortOptions.each do |key, value|
+      order_string = "#{key} #{value.upcase} "
+    end
+    order_string
+  end
+
 end
