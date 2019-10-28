@@ -6,19 +6,11 @@ class VendorsController < ApplicationController
   end
 
   def create
-    @vendor = Vendor.new(vendor_param)
-    @vendor.user_id = current_user.id
-
-    if Vendor.exists?(name: vendor_param[:name])
-      flash[:notice] = 'Vendor name is already exist.'
+    @vendor = current_user.vendors.create(vendor_param)
+    if @vendor.save
       redirect_to vendors_path(:user => current_user.id)
-      return
     else
-      if @vendor.save
-        redirect_to vendors_path(:user => current_user.id)
-      else
-        redirect_to :back
-      end
+      redirect_to new_vendor_path, flash: {error: @vendor.errors.full_messages}
     end
   end
 
