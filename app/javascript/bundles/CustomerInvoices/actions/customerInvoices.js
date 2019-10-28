@@ -31,6 +31,47 @@ export const updateInvoice = (id, field, value) => (dispatch, getState) => {
   });
 }
 
+export const setUserFilter = (userId) => (dispatch, getState) => {
+  const { filters } = getState().customerInvoices;
+  const filterIndex = findIndex(filters, { field: 'user_id' });
+  if (filterIndex === -1) {
+    if (userId) {
+      filters.push({
+        field: 'user_id',
+        operator: 'in',
+        value: userId
+      });
+    }
+  } else {
+    if (userId) {
+      filters[filterIndex].value = userId;
+    } else if (!userId) {
+      filters.splice(filterIndex, 1);
+    }
+  }
+
+  dispatch({ type: 'SET_FILTERS_CUSTOMER_INVOICES', payload: { filters } });
+}
+
+export const getUsers = () => (dispatch, getState) => {
+  dispatch({ type: 'GET_USERS_FOR_CUSTOMER_INVOICES_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/users'
+  }).then(({ data }) => {
+    return dispatch({ type: 'GET_USERS_FOR_CUSTOMER_INVOICES_SUCCESS', payload: data });
+  }).catch((error) => {
+    notification.error({
+      message: 'GET USERS FOR CUSTOMER INVOICES',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_USERS_FOR_CUSTOMER_INVOICES_FAILED' });
+  });
+}
+
 export const getCustomerInvoices = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().customerInvoices.pagination;
   const { filters, sortOptions } = getState().customerInvoices;

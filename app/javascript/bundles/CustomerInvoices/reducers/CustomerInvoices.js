@@ -15,6 +15,22 @@ const initialState = {
 
 const customerInvoices = (state = initialState, action) => {
   switch (action.type) {
+    case 'GET_USERS_FOR_CUSTOMER_INVOICES_REQUEST': {
+      return {
+        ...state
+      };
+    }
+    case 'GET_USERS_FOR_CUSTOMER_INVOICES_SUCCESS': {
+      return {
+        ...state,
+        ...action.payload
+      };
+    }
+    case 'GET_USERS_FOR_CUSTOMER_INVOICES_FAILED': {
+      return {
+        ...state
+      };
+    }
     case 'SET_FILTERS_CUSTOMER_INVOICES': {
       return {
         ...state,

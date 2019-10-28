@@ -34,8 +34,10 @@ let nodeToBeUpdated;
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getCustomerInvoices } = this.props;
-    getCustomerInvoices();
+    const { getCustomerInvoices,getUsers } = this.props;
+    getCustomerInvoices().then(() => {
+      getUsers();
+    });
   }
 
   formatAmount = (amount) => {
@@ -251,23 +253,9 @@ class Grid extends React.Component {
       width: 180,
       sortable: true,
       // editable: true,
-      valueSetter: this.updatePaidDate,
-      cellRendererFramework: datePicker
-      // cellRendererFramework: (params) => {
-      //   let { value } = params;
-      //   if (value) {
-      //     value = moment(value).format('LL');
-      //   } else {
-      //     value = 'N/A';
-      //   }
-
-      //   return (
-      //     <div>
-      //       {value}
-      //     </div>
-      //   );
-      // }
-      
+      // valueSetter: this.updatePaidDate,
+      // cellRendererFramework: datePicker
+      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
     }, {
       headerName: 'Total SKUs',
       field: 'inbound_shipment.sku_count',
@@ -288,7 +276,13 @@ class Grid extends React.Component {
     }, {
       headerName: 'Quantity',
       field: 'inbound_shipment.ship_qty',
-      width: 100
+      width: 100,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
     },{
       headerName: 'Actions',
       width: 85,
@@ -398,12 +392,26 @@ class Grid extends React.Component {
     getCustomerInvoices();
   }, 500)
 
+  selectUserFilter = (userId) => {
+    const { setUserFilter, setPageNumber, getCustomerInvoices } = this.props;
+    
+    setUserFilter(Number(userId));
+    setPageNumber(1);
+    getCustomerInvoices();
+  } 
+
   render() {
     const { users, pagination, total_records, invoices,fetching } = this.props;
     let usersList = [];
     if (users && users.length) {
-      usersList = users.map(({id, name}) => {
-        return <Option key={id}>{name}</Option>;
+      usersList = users.map(({id, full_name}) => {
+        let user_name;
+        if (full_name){
+          user_name = full_name.trim();
+        } else {
+          user_name = 'N/A';
+        }
+        return <Option key={id}>{user_name ? user_name : 'N/A'}</Option>;
       });
     }
     return (
@@ -418,9 +426,9 @@ class Grid extends React.Component {
             //     showSearch
             //     allowClear
             //     optionFilterProp='children'
-            //     style={{ width: '200px', marginRight: 10 }}
+            //     style={{ width: '250px', marginRight: 10 }}
             //     placeholder='Search by Users'
-            //     onChange={this.selectVendorFilter}>
+            //     onChange={this.selectUserFilter}>
             //     {usersList && usersList}
             // </Select>,
             <Input key='2' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by Invoice/ShipmentID/Shipment Name" style={{ width: 330 }} />,
