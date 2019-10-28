@@ -6,8 +6,6 @@ class GlobalReadReportWorker
   sidekiq_options retry: false, backtrace: true, queue: :default
 
   def perform(user_id = nil)
-    mws_developer_id = ENV["AWS_ACCESS_KEY_ID"]
-    mws_developer_secret = ENV["AWS_SECRET_ACCESS_KEY"]
     users = User.where(mws_key_valid: true)
 
     unless user_id.nil?
@@ -22,20 +20,23 @@ class GlobalReadReportWorker
       if report.nil?
         next
       end
-
       puts "Repport ID: #{report.id}"
 
       client = MWS.reports(
         marketplace: user.mws_market_place_id,
         merchant_id: user.seller_id,
-        aws_access_key_id: mws_developer_id,
+        aws_access_key_id: ENV["AWS_ACCESS_KEY_ID"],
         auth_token: user.mws_access_token,
-        aws_secret_access_key: mws_developer_secret
+        aws_secret_access_key: ENV["AWS_SECRET_ACCESS_KEY"]
       )
 
       response = client.get_report(report.report_id).parse
 
-      columns_to_be_updated = [ :item_name ,:item_description ,:listing_id ,:price ,:item_quantity ,:open_date ,:image_url ,:product_id_type ,:item_note ,:item_condition ,:fulfillment_channel ,:sku_status ,:status ,:vendorasin_id ]
+      columns_to_be_updated = [ :item_name, :item_description, :listing_id ,
+                                :price, :item_quantity, :open_date ,
+                                :image_url, :product_id_type, :item_note ,
+                                :item_condition, :fulfillment_channel ,
+                                :sku_status, :status, :vendorasin_id ]
 
       active_skus = []
       seller_skus = []
@@ -96,6 +97,7 @@ class GlobalReadReportWorker
       end
 
       seller_asins = seller_asins.uniq
+      # THIS NEED TO BE CHANGED AS IT WILL ALWAYS ASK SKYNET TO FETCH THESE ASINs ON fetched: 0
       seller_asins_hash = seller_asins.uniq.map{ |asin| { asin: asin, fetched: 0 } }
       Vendorasin.import(seller_asins_hash, on_duplicate_key_ignore: true)
       seller_asins_vendorasin_id_mapping = Vendorasin.where(asin: seller_asins).pluck(:asin, :id).to_h
@@ -109,8 +111,7 @@ class GlobalReadReportWorker
 
       SellerSku.where(sku: active_skus).map(&:update_filterable_data)
 
-      report.report_read_status = "read"
-      report.save
+      report.update(report_read_status: "read")
 
       user.seller_skus.where.not(sku: active_skus).update_all(status: "Archived")
 
