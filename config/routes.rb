@@ -227,6 +227,7 @@ Rails.application.routes.draw do
       end
       resources :invoices do
       end
+      resources :users
     end
   end
 
