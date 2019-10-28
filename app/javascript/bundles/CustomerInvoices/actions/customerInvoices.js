@@ -3,6 +3,34 @@ import ReactOnRails from 'react-on-rails';
 import { findIndex, find } from 'lodash';
 import { notification } from 'antd';
 
+export const updateInvoice = (id, field, value) => (dispatch, getState) => {
+  dispatch({ type: 'UPDATE_INVOICE_REQUEST' });
+  const shipment_invoice = {
+      [field] : value
+  };
+  return axios({
+    method: 'patch',
+    url: `/api/v2/invoices/${id}`,
+    params: {
+      shipment_invoice
+    }
+  }).then(({ data }) => {
+    const { success } = data;
+    if (success){
+      return dispatch({ type: 'UPDATE_INVOICE_SUCCESS', payload: data });
+    }
+    return dispatch({ type: 'UPDATE_INVOICE_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'UPDATE_INVOICE',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'UPDATE_INVOICE_FAILED' });
+  });
+}
+
 export const getCustomerInvoices = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().customerInvoices.pagination;
   const { filters, sortOptions } = getState().customerInvoices;
@@ -15,6 +43,8 @@ export const getCustomerInvoices = () => (dispatch, getState) => {
       page: (pageNumber || 1),
       per_page: (pageSize || 25),
       filters_hash: {
+        filters: (filters || []),
+        sortOptions: (sortOptions || {})
       }
     }
   }).then(({ data }) => {
@@ -39,7 +69,7 @@ export const setPageSize = (pageSize) => (dispatch) => {
 }
 
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
-  const { filters } = getState().sales;
+  const { filters } = getState().customerInvoices;
   
   const filterIndex = findIndex(filters, { field: 'keyword'  });
   if (filterIndex === -1) {
@@ -58,7 +88,7 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
     }
   }
 
-  dispatch({ type: 'SET_FILTERS_SALES', payload: { filters } });
+  dispatch({ type: 'SET_FILTERS_CUSTOMER_INVOICES', payload: { filters } });
 }
 
 export const setGridFilters = (gridfilters) => (dispatch, getState) => {
@@ -66,5 +96,5 @@ export const setGridFilters = (gridfilters) => (dispatch, getState) => {
 }
 
 export const setSortOptions = (sortOptions) => (dispatch) => {
-  dispatch({ type: 'SET_SORT_OPTIONS_SALES', payload: { sortOptions } });
+  dispatch({ type: 'SET_SORT_OPTIONS_CUSTOMER_INVOICES', payload: { sortOptions } });
 }

@@ -15,6 +15,37 @@ const initialState = {
 
 const customerInvoices = (state = initialState, action) => {
   switch (action.type) {
+    case 'SET_FILTERS_CUSTOMER_INVOICES': {
+      return {
+        ...state,
+        ...action.payload
+      };
+    }
+    case 'SET_SORT_OPTIONS_CUSTOMER_INVOICES': {
+      return {
+        ...state,
+        ...action.payload
+      };
+    }
+    case 'UPDATE_INVOICE_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'UPDATE_INVOICE_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        ...action.payload
+      };
+    }
+    case 'UPDATE_INVOICE_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
     case 'GET_CUSTOMER_INVOICES_REQUEST': {
       return {
         ...state,

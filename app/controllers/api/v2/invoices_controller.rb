@@ -2,7 +2,7 @@ class Api::V2::InvoicesController < ActionController::API
   before_action :authenticate_user!
 
   def index
-    @invoices = ShipmentInvoice.joins(:shipment_invoice_items)
+    @invoices = ShipmentInvoice.joins(:shipment_invoice_items).distinct
     filter_records
     sort_records
 
@@ -70,6 +70,7 @@ class Api::V2::InvoicesController < ActionController::API
   end
 
   def shipment_invoice_params
+    JSON.parse(params);
     params.require(:shipment_invoice).permit(
       :ship_to,
       :bill_to,
