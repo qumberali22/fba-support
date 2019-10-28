@@ -13,6 +13,7 @@ class FinalizeFileUploadsService
 
   def start
     return if @file.blank?
+    @file.entries.where(service_status: "6").where.not(status: "error").update_all(status: "processed")
     @file.entries.generate_vendor_items(@file)
   end
 end
