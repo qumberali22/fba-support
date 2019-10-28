@@ -34,7 +34,6 @@ install_plugin Capistrano::Systemd::MultiService.new_service('finalize_file_uplo
 install_plugin Capistrano::Systemd::MultiService.new_service('fee_estimate')
 install_plugin Capistrano::Systemd::MultiService.new_service('competitive_price')
 install_plugin Capistrano::Systemd::MultiService.new_service('amazon_scraping')
-install_plugin Capistrano::Systemd::MultiService.new_service('finalize_file_upload')
 
 # Include tasks from other gems included in your Gemfile
 #
