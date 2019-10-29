@@ -1,23 +1,23 @@
 class LowestPriceListingParseService < BaseService
 
-  def initialize(thread_size = 30, proxy_usage = false)
-    @thread_size = thread_size
-    @proxy_index_semaphore = Mutex.new
+  def initialize(records_limit = 5000)
     @search_key_semaphore = Mutex.new
     @search_user_semaphore = Mutex.new
     @data_set_semaphore = Mutex.new
     @file = FileUpload.joins(:entries).where(entries: {service_status: "2"}).where("progress <> 100").order("lowest_price_last_processed_at asc").distinct.first
     return unless @file
-    @entries = @file.entries.where(service_status: "2").limit(5000)
+    @entries = @file.entries.where(service_status: "2").limit(records_limit)
 
     @users = User.where(mws_key_valid: true).to_a
-    @excluded_ids = []
     @_cached_records = @entries.reject_nil_asins.to_a
+    @user_count = @users.count
+    @thread_size = @_cached_records.count < @user_count ? @_cached_records.count : @user_count
     @data_set = []
+    @cur_user_index = 0
   end
 
   def start
-    return if @file.blank? || @_cached_records.count == 0
+    return if @file.blank?
     @threads = []
     (0...@thread_size).each do |thread_cnt|
       @threads << Thread.new { do_scrap() }
@@ -63,8 +63,7 @@ class LowestPriceListingParseService < BaseService
 
   def get_available_user
     @search_user_semaphore.synchronize {
-      puts "Remaining: LowestPriceListingParseService #{@_cached_records.count}"
-      agent = @users.shift
+      agent = @users[get_user_index]
       agent.present? ? agent : User.set_user_for_client
     }
   end

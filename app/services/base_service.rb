@@ -56,12 +56,14 @@ class BaseService
   end
 
   def get_proxy_index
-    while (true)
-      @cur_proxy_index += 1
-      @cur_proxy_index = 0 if @cur_proxy_index == @proxy_count
+    @cur_proxy_index += 1
+    @cur_proxy_index = 0 if @cur_proxy_index == @proxy_count
+  end
 
-      break unless @blocked_proxy_index_array.include?(@proxy_array[@cur_proxy_index].ip)
-    end
+  def get_user_index
+    @cur_user_index += 1
+    @cur_user_index = 0 if @cur_user_index == @user_count
+    @cur_user_index
   end
 
   def refresh_agent(agent)

@@ -1,7 +1,7 @@
 class AmazonProductDetail < BaseService
 
-  def initialize(thread_size = 80, proxy_usage = true)
-    @thread_size = thread_size
+  def initialize(records_limit = 5000, proxy_usage = true)
+
     @proxy_index_semaphore = Mutex.new
     @search_key_semaphore = Mutex.new
     @data_set_semaphore = Mutex.new
@@ -9,13 +9,14 @@ class AmazonProductDetail < BaseService
     @file = FileUpload.joins(:entries).where(entries: {service_status: "4"}).where("progress <> 100").order("scraping_last_processed_at asc").distinct.first
     return if @file.blank?
 
-    @entries = @file.entries.where(service_status: '4').limit(5000)
+    @entries = @file.entries.where(service_status: '4').limit(records_limit)
     @_cached_records = Vendorasin.where(asin: @entries.reject_nil_asins.pluck(:asin)).where("outer_category IS NULL OR outer_category = '' OR notes IS NULL OR notes = ''").to_a
+
+    @thread_size = @_cached_records.count < 100 ? @_cached_records.count : 100
     @proxy_usage = proxy_usage
     @proxy_array = Proxy.order("user DESC, id ASC").all
     @proxy_count = @proxy_array.count
     @cur_proxy_index = 0
-    @blocked_proxy_index_array = []
   end
 
   def start()
