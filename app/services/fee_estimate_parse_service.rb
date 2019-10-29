@@ -1,7 +1,6 @@
 class FeeEstimateParseService < BaseService
 
   def initialize(records_limit = 5000)
-    @proxy_index_semaphore = Mutex.new
     @search_key_semaphore = Mutex.new
     @search_user_semaphore = Mutex.new
     @file = FileUpload.joins(:entries).where(entries: {service_status: "3"}).where("progress <> 100").order("estimate_fee_last_processed_at asc").distinct.first
@@ -14,7 +13,6 @@ class FeeEstimateParseService < BaseService
 
     @user_count = @users.count
     @thread_size = @_cached_records.count < @user_count ? @_cached_records.count : @user_count
-    @data_set = []
     @cur_user_index = 0
   end
 

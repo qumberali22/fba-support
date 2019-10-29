@@ -70,7 +70,12 @@ class CompetitivePriceParseService < BaseService
 
   def add_to_array(data)
     @data_set_semaphore.synchronize {
+    if @data_set.size >= 500
+      SaveDataSetForEntriesService.new({"FetchCompetitivePricingDataService" => @data_set.flatten}).map_data
+      @data_set = [data]
+    else
       @data_set << data
+    end
     }
   end
 

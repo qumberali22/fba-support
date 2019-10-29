@@ -26,12 +26,12 @@ class AmazonProductDetail < BaseService
 
     @threads = []
     @data_set = []
-    columns = [:asin, :outer_category, :notes]
+    @columns = [:asin, :outer_category, :notes]
     (0...@thread_size).each do |thread_cnt|
       @threads << Thread.new { do_scrap() }
     end
     @threads.each { |t| t.join }
-    Vendorasin.import(columns, @data_set, validate: true, on_duplicate_key_update: [:outer_category, :notes])
+    Vendorasin.import(@columns, @data_set, validate: true, on_duplicate_key_update: [:outer_category, :notes])
     @entries.update_all(service_status: '5')
     @file.update(scraping_last_processed_at: Time.now)
   rescue => ex
@@ -87,7 +87,12 @@ class AmazonProductDetail < BaseService
 
   def add_to_data_set(data)
     @data_set_semaphore.synchronize {
-      @data_set << data
+      if @data_set.size >= 500
+        Vendorasin.import(@columns, @data_set, validate: true, on_duplicate_key_update: [:outer_category, :notes])
+        @data_set = [data]
+      else
+        @data_set << data
+      end
     }
   end
 

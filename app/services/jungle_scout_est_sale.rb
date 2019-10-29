@@ -26,13 +26,13 @@ class JungleScoutEstSale < BaseService
 
       @threads = []
       @data_set = []
-      columns = [:asin, :salespermonth]
+      @columns = [:asin, :salespermonth]
       (0...@thread_size).each do |thread_cnt|
         @threads << Thread.new { do_scrap() }
       end
       @threads.each { |t| t.join }
 
-      Vendorasin.import(columns, @data_set, validate: true, on_duplicate_key_update: [:salespermonth])
+      Vendorasin.import(@columns, @data_set, validate: true, on_duplicate_key_update: [:salespermonth])
       @entries.update_all(service_status: '6')
       @file.update(est_sale_last_processed_at: Time.now)
     rescue => ex
@@ -80,7 +80,12 @@ class JungleScoutEstSale < BaseService
 
   def add_to_data_set(data)
     @data_set_semaphore.synchronize {
-      @data_set << data
+      if @data_set.size >= 500
+        Vendorasin.import(@columns, @data_set, validate: true, on_duplicate_key_update: [:salespermonth])
+        @data_set = [data]
+      else
+        @data_set << data
+      end
     }
   end
 
