@@ -75,6 +75,30 @@ class Api::V2::InvoicesController < ActionController::API
       @shipment_invoice_items = @shipment_invoice_items.where('lower(upc) LIKE :search_term OR lower(vendor_sku) LIKE :search_term OR lower(title) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "keyword" and filter[:value].present?
     end
   end
+  
+  def manage_prep_fee
+    shipment_invoice = ShipmentInvoice.find_by(id: params[:id])
+    prep_charges = shipment_invoice.preparation_charges.find_or_create_by(
+                    charge_type: params[:charge_type],
+                  )
+    prep_charges.update(
+      unit_price: params[:unit_price],
+      units: params[:units]
+    )
+    render json: {
+      shipment_invoice: shipment_invoice.as_json
+    }
+  end
+
+  def remove_prep_fee
+    prep_charge  = PreparationCharge.find_by(id: params[:preparation_charge_id])
+    prep_charge.destroy
+    render json: {
+      success: true
+    }
+  end
+
+  private
 
   def format_filters
     params[:filters_hash][:filters].each do |filter|
@@ -98,7 +122,6 @@ class Api::V2::InvoicesController < ActionController::API
   end
 
   def shipment_invoice_params
-    params[:shipment_invoice] = JSON.parse(params[:shipment_invoice]);
     params.require(:shipment_invoice).permit(
       :ship_to,
       :bill_to,
@@ -122,7 +145,14 @@ class Api::V2::InvoicesController < ActionController::API
                                         :cost,
                                         :total_price,
                                         :include_cost,
-                                        :pack_quantity]
+                                        :pack_quantity],
+     preparation_charges_attributes: [
+                                      :id,
+                                      :charge_type,
+                                      :units,
+                                      :unit_price,
+                                      :_destroy
+     ]
     )
   end
 

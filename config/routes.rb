@@ -228,6 +228,10 @@ Rails.application.routes.draw do
       resources :invoices do
         collection do
           get :users
+          delete :remove_prep_fee
+        end
+        member do
+          post :manage_prep_fee
         end
       end
       resources :users
@@ -418,7 +422,8 @@ Rails.application.routes.draw do
   get '/react/catalogs/processed' => 'react/catalogs#index'
   get '/react/catalogs/errors' => 'react/catalogs#index'
 
-  get '/react/invoices' => 'react/customer_invoices#index'
+  get '/react/invoices' => 'react/invoices#index'
+  get '/react/invoices/settings' => 'react/invoices#settings'
 
   namespace :react do
     resources :seller_skus do
