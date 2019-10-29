@@ -57,12 +57,14 @@
           <% end %>
         </li>
 
-        <li class="<%= 'active' if controller?('react/invoices') && action?('index') %>">
-          <%= link_to react_invoices_path do  %>
-             <em class="fa fa-list"></em>
-             <span>Invoices</span>
-          <% end %>
-        </li>
+        <% if Rails.env.staging? %>
+          <li class="<%= 'active' if controller?('react/invoices') && action?('index')%>">
+            <%= link_to react_invoices_path do  %>
+               <em class="fa fa-list"></em>
+               <span>Invoices</span>
+            <% end %>
+          </li>
+        <% end %>
 
          <li class="<%= 'active' if controller?('po') || controller?('pending_po_indices') || controller?('pos') %>">
             <a href='#pos' data-toggle="collapse">

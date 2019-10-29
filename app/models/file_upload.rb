@@ -147,8 +147,7 @@ class FileUpload < ApplicationRecord
 
   def current_progress
     return 100 if output_file_url.present?
-    return 5 if entries.count == 0
-    
+
     total = entries.count
     done  = entries.where(service_status: "6").count
     entry_percentage = 5
