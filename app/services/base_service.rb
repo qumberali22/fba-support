@@ -6,12 +6,12 @@ class BaseService
 
   def agent_object
     agent = Mechanize.new
-    agent.read_timeout = 5
-    agent.open_timeout = 5
+    agent.read_timeout = 3
+    agent.open_timeout = 3
     agent.keep_alive = false
     agent.verify_mode = OpenSSL::SSL::VERIFY_NONE
     agent.user_agent = UserAgent.random
-    agent.idle_timeout = 5
+    agent.idle_timeout = 3
     agent.pluggable_parser.default = Mechanize::Page
 
     agent

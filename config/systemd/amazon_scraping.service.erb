@@ -11,7 +11,7 @@ Environment = RAILS_ENV=<%= fetch(:rails_env) %>
 WorkingDirectory=/home/ubuntu/apps/fba_support/current
 
 
-ExecStart=/bin/bash -lc "bundle exec bin/rails runner 'AmazonProductDetail.new.start()' >> log/amazon_scraping.log"
+ExecStart=/bin/bash -lc "bundle exec bin/rails runner 'AmazonProductDetail.new().start()' >> log/amazon_scraping.log"
 User=ubuntu
 Group=ubuntu
 UMask=0002
