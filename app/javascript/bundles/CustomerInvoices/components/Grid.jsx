@@ -420,17 +420,17 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title='Customer Invoices'
           extra={[
-            // <Select
-            //     key='1'
-            //     maxTagTextLength={10}
-            //     showSearch
-            //     allowClear
-            //     optionFilterProp='children'
-            //     style={{ width: '250px', marginRight: 10 }}
-            //     placeholder='Search by Users'
-            //     onChange={this.selectUserFilter}>
-            //     {usersList && usersList}
-            // </Select>,
+            <Select
+                key='1'
+                maxTagTextLength={10}
+                showSearch
+                allowClear
+                optionFilterProp='children'
+                style={{ width: '250px', marginRight: 10 }}
+                placeholder='Search by Users'
+                onChange={this.selectUserFilter}>
+                {usersList && usersList}
+            </Select>,
             <Input key='2' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by Invoice/ShipmentID/Shipment Name" style={{ width: 330 }} />,
           ]}
         />
