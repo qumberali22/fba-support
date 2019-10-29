@@ -3,6 +3,10 @@ import ReactOnRails from 'react-on-rails';
 import { findIndex, find } from 'lodash';
 import { notification } from 'antd';
 
+export const clearUpdatedRow = () => (dispatch) => {
+  dispatch({ type: 'CLEAR_UPDATED_ROW_FOR_INVOICE' });
+}
+
 export const updateInvoice = (id, field, value) => (dispatch, getState) => {
   dispatch({ type: 'UPDATE_INVOICE_REQUEST' });
   const shipment_invoice = {
@@ -15,9 +19,9 @@ export const updateInvoice = (id, field, value) => (dispatch, getState) => {
       shipment_invoice
     }
   }).then(({ data }) => {
-    const { success } = data;
-    if (success){
-      return dispatch({ type: 'UPDATE_INVOICE_SUCCESS', payload: data });
+    const { status,shipment_invoice } = data;
+    if (status === 200){
+      return dispatch({ type: 'UPDATE_INVOICE_SUCCESS', payload: shipment_invoice });
     }
     return dispatch({ type: 'UPDATE_INVOICE_FAILED' });
   }).catch((error) => {
@@ -28,6 +32,47 @@ export const updateInvoice = (id, field, value) => (dispatch, getState) => {
     });
 
     return dispatch({ type: 'UPDATE_INVOICE_FAILED' });
+  });
+}
+
+export const setUserFilter = (userId) => (dispatch, getState) => {
+  const { filters } = getState().customerInvoices;
+  const filterIndex = findIndex(filters, { field: 'user_id' });
+  if (filterIndex === -1) {
+    if (userId) {
+      filters.push({
+        field: 'user_id',
+        operator: 'in',
+        value: userId
+      });
+    }
+  } else {
+    if (userId) {
+      filters[filterIndex].value = userId;
+    } else if (!userId) {
+      filters.splice(filterIndex, 1);
+    }
+  }
+
+  dispatch({ type: 'SET_FILTERS_CUSTOMER_INVOICES', payload: { filters } });
+}
+
+export const getUsers = () => (dispatch, getState) => {
+  dispatch({ type: 'GET_USERS_FOR_CUSTOMER_INVOICES_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/users'
+  }).then(({ data }) => {
+    return dispatch({ type: 'GET_USERS_FOR_CUSTOMER_INVOICES_SUCCESS', payload: data });
+  }).catch((error) => {
+    notification.error({
+      message: 'GET USERS FOR CUSTOMER INVOICES',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_USERS_FOR_CUSTOMER_INVOICES_FAILED' });
   });
 }
 

@@ -10,11 +10,28 @@ const initialState = {
     pageNumber: 1,
     pageSize: 25
   },
+  updatedInvoice: {},
   users: []
 };
 
 const customerInvoices = (state = initialState, action) => {
   switch (action.type) {
+    case 'GET_USERS_FOR_CUSTOMER_INVOICES_REQUEST': {
+      return {
+        ...state
+      };
+    }
+    case 'GET_USERS_FOR_CUSTOMER_INVOICES_SUCCESS': {
+      return {
+        ...state,
+        ...action.payload
+      };
+    }
+    case 'GET_USERS_FOR_CUSTOMER_INVOICES_FAILED': {
+      return {
+        ...state
+      };
+    }
     case 'SET_FILTERS_CUSTOMER_INVOICES': {
       return {
         ...state,
@@ -37,7 +54,7 @@ const customerInvoices = (state = initialState, action) => {
       return {
         ...state,
         fetching: false,
-        ...action.payload
+        updatedInvoice: action.payload
       };
     }
     case 'UPDATE_INVOICE_FAILED': {
@@ -45,6 +62,12 @@ const customerInvoices = (state = initialState, action) => {
         ...state,
         fetching: false
       };
+    }
+    case 'CLEAR_UPDATED_ROW_FOR_INVOICE': {
+      return {
+        ...state,
+        updatedInvoice: {}
+      }
     }
     case 'GET_CUSTOMER_INVOICES_REQUEST': {
       return {

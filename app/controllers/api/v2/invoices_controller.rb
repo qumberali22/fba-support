@@ -70,7 +70,7 @@ class Api::V2::InvoicesController < ActionController::API
   end
 
   def shipment_invoice_params
-    JSON.parse(params);
+    params[:shipment_invoice] = JSON.parse(params[:shipment_invoice]);
     params.require(:shipment_invoice).permit(
       :ship_to,
       :bill_to,

@@ -16,10 +16,11 @@ class ReactDatePicker extends React.Component {
       const { value } = this.props;
       return (
         <div>
-          <DatePicker 
+          <DatePicker
+            style={{width:180}} 
             size='small' 
             allowClear={false} 
-            value={moment(value)} 
+            value={value ? moment(value) : null} 
             format='LL'
             onChange={this.selectDate}/>
         </div>
