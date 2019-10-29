@@ -3,6 +3,10 @@ import ReactOnRails from 'react-on-rails';
 import { findIndex, find } from 'lodash';
 import { notification } from 'antd';
 
+export const clearUpdatedRow = () => (dispatch) => {
+  dispatch({ type: 'CLEAR_UPDATED_ROW_FOR_INVOICE' });
+}
+
 export const updateInvoice = (id, field, value) => (dispatch, getState) => {
   dispatch({ type: 'UPDATE_INVOICE_REQUEST' });
   const shipment_invoice = {
@@ -15,9 +19,9 @@ export const updateInvoice = (id, field, value) => (dispatch, getState) => {
       shipment_invoice
     }
   }).then(({ data }) => {
-    const { success } = data;
-    if (success){
-      return dispatch({ type: 'UPDATE_INVOICE_SUCCESS', payload: data });
+    const { status,shipment_invoice } = data;
+    if (status === 200){
+      return dispatch({ type: 'UPDATE_INVOICE_SUCCESS', payload: shipment_invoice });
     }
     return dispatch({ type: 'UPDATE_INVOICE_FAILED' });
   }).catch((error) => {

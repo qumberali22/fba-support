@@ -10,6 +10,7 @@ const initialState = {
     pageNumber: 1,
     pageSize: 25
   },
+  updatedInvoice: {},
   users: []
 };
 
@@ -53,7 +54,7 @@ const customerInvoices = (state = initialState, action) => {
       return {
         ...state,
         fetching: false,
-        ...action.payload
+        updatedInvoice: action.payload
       };
     }
     case 'UPDATE_INVOICE_FAILED': {
@@ -61,6 +62,12 @@ const customerInvoices = (state = initialState, action) => {
         ...state,
         fetching: false
       };
+    }
+    case 'CLEAR_UPDATED_ROW_FOR_INVOICE': {
+      return {
+        ...state,
+        updatedInvoice: {}
+      }
     }
     case 'GET_CUSTOMER_INVOICES_REQUEST': {
       return {
