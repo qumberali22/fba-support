@@ -62,7 +62,7 @@ export const getUsers = () => (dispatch, getState) => {
 
   return axios({
     method: 'get',
-    url: '/api/v2/users'
+    url: '/api/v2/invoices/users'
   }).then(({ data }) => {
     return dispatch({ type: 'GET_USERS_FOR_CUSTOMER_INVOICES_SUCCESS', payload: data });
   }).catch((error) => {
