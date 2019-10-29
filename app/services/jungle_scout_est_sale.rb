@@ -1,7 +1,6 @@
 class JungleScoutEstSale < BaseService
 
   def initialize(records_limit = 5000, proxy_usage = true)
-    @thread_size = thread_size
     @proxy_index_semaphore = Mutex.new
     @search_key_semaphore = Mutex.new
     @data_set_semaphore = Mutex.new
