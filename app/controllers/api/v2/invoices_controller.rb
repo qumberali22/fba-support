@@ -37,13 +37,29 @@ class Api::V2::InvoicesController < ActionController::API
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     filters = params[:filters_hash][:filters] || [];
     return if filters.count <= 0
-
+    @invoices = @invoices.joins(:inbound_shipment)
     format_filters
     shipment_filter_string = "lower(shipment_invoice_items.upc) LIKE :search_term OR lower(shipment_invoice_items.vendor_sku) LIKE :search_term OR lower(shipment_invoice_items.title) LIKE :search_term OR lower(shipment_invoices.name) LIKE :search_term OR lower(inbound_shipments.shipment_id) LIKE :search_term OR lower(shipment_invoices.shipment_name) LIKE :search_term OR lower(inbound_shipments.name) LIKE :search_term"
     filters.each do |filter|
-      @invoices = @invoices.where(user_id: filter[:value]) if filter[:field] == "user_id" and filter[:value].present?
-      @invoices = @invoices.joins(:inbound_shipment).where(shipment_filter_string, search_term: "%#{filter[:value].downcase}%") if (filter[:field] == "keyword" and filter[:value].present?)
+      @invoices = @invoices.where(inbound_shipments: {user_id: filter[:value]}) if filter[:field] == "user_id" and filter[:value].present?
+      @invoices = @invoices.where(shipment_filter_string, search_term: "%#{filter[:value].downcase}%") if (filter[:field] == "keyword" and filter[:value].present?)
     end
+  end
+
+  def users
+    if current_user.admin?
+      @users = User.joins(inbound_shipments: :shipment_invoice).distinct
+      response = {
+        users: @users
+      }
+    else
+      response = {
+        status: 404,
+        message: "You are not allowed to do this action",
+        users: []
+      }
+    end
+    render json: response
   end
 
   private
