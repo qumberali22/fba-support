@@ -97,9 +97,10 @@ class Grid extends React.Component {
 
   openInvoiceEditor = (invoiceId) => {
     this.props.history.push({
-      pathname: '/react/invoices',
-      search: `?id=${invoiceId}`
+      pathname: `/react/invoices/${invoiceId}`
     });
+
+    location.reload();
   }
 
   columnDefinitions = [

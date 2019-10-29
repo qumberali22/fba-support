@@ -27,6 +27,13 @@ install_plugin Capistrano::SCM::Git
 
 require 'capistrano/systemd/multiservice'
 install_plugin Capistrano::Systemd::MultiService.new_service('sidekiq_restart')
+install_plugin Capistrano::Systemd::MultiService.new_service('matching_product')
+install_plugin Capistrano::Systemd::MultiService.new_service('lowest_price')
+install_plugin Capistrano::Systemd::MultiService.new_service('jungle_scout')
+install_plugin Capistrano::Systemd::MultiService.new_service('finalize_file_upload')
+install_plugin Capistrano::Systemd::MultiService.new_service('fee_estimate')
+install_plugin Capistrano::Systemd::MultiService.new_service('competitive_price')
+install_plugin Capistrano::Systemd::MultiService.new_service('amazon_scraping')
 
 # Include tasks from other gems included in your Gemfile
 #

@@ -1,13 +1,16 @@
 class AmazonProductDetail < BaseService
 
-  def initialize(asins, thread_size = 1, proxy_usage = false)
+  def initialize(thread_size = 80, proxy_usage = true)
     @thread_size = thread_size
-    @asins = asins
     @proxy_index_semaphore = Mutex.new
     @search_key_semaphore = Mutex.new
+    @data_set_semaphore = Mutex.new
 
-    @_cached_records = Vendorasin.where(asin: @asins, outer_category: nil).to_a
+    @file = FileUpload.joins(:entries).where(entries: {service_status: "4"}).where("progress <> 100").order("scraping_last_processed_at asc").distinct.first
+    return if @file.blank?
 
+    @entries = @file.entries.where(service_status: '4').limit(5000)
+    @_cached_records = Vendorasin.where(asin: @entries.reject_nil_asins.pluck(:asin)).where("outer_category IS NULL OR outer_category = '' OR notes IS NULL OR notes = ''").to_a
     @proxy_usage = proxy_usage
     @proxy_array = Proxy.order("user DESC, id ASC").all
     @proxy_count = @proxy_array.count
@@ -16,19 +19,24 @@ class AmazonProductDetail < BaseService
   end
 
   def start()
-      puts "Proxy usage: #{@proxy_usage}"
-      puts "Total proxies: #{@proxy_array.size}"
+    return if @file.blank?
+    puts "Proxy usage: #{@proxy_usage}"
+    puts "Total proxies: #{@proxy_array.size}"
 
-      @threads = []
-      (0...@thread_size).each do |thread_cnt|
-        @threads << Thread.new { do_scrap() }
-      end
-
-      @threads.each { |t| t.join }
-    rescue => ex
-      puts ex.message
-      puts ex.backtrace.join("\n")
-      puts "*********** Died ************"
+    @threads = []
+    @data_set = []
+    columns = [:asin, :outer_category, :notes]
+    (0...@thread_size).each do |thread_cnt|
+      @threads << Thread.new { do_scrap() }
+    end
+    @threads.each { |t| t.join }
+    Vendorasin.import(columns, @data_set, validate: true, on_duplicate_key_update: [:outer_category, :notes])
+    @entries.update_all(service_status: '5')
+    @file.update(scraping_last_processed_at: Time.now)
+  rescue => ex
+    puts ex.message
+    puts ex.backtrace.join("\n")
+    puts "*********** Died ************"
   end
 
   def do_scrap
@@ -36,16 +44,12 @@ class AmazonProductDetail < BaseService
     change_proxy(agent) if @proxy_usage
     while(vendor_asin = get_available())
       next if vendor_asin.asin.blank?
-      retries = 0
       begin
         process_query(agent, vendor_asin)
       rescue StandardError => ex
         puts ex
         puts ex.backtrace.join("\n")
         puts "*********** Retry ************"
-        retries += 1
-        retry if retries <= 3
-        change_proxy(agent)
       end
     end
 
@@ -71,17 +75,24 @@ class AmazonProductDetail < BaseService
 
     outer_category_text = page.xpath(".//td[contains(., 'Best Sellers Rank')]/following-sibling::td[1]").text.strip
     outer_category = outer_category_text[/\in.*?\(/].to_s.gsub('in', '').to_s.gsub('(', '').to_s.squish if outer_category_text.present?
+    product_description = page.xpath(".//div[@id='productDescription']/p").text.strip.gsub("\t", "").gsub("\n", "")
+    product_description = "NO" if product_description.blank?
 
-    if outer_category.present?
+    if (outer_category.present?) || (product_description.present?)
       outer_category = 'Kitchen & Dining' if outer_category == 'Kitchen & Dg'
-      vendor_asin.update(outer_category: outer_category)
+      add_to_data_set({asin: vendor_asin.asin, outer_category: outer_category, notes: product_description})
     end
   end
 
+  def add_to_data_set(data)
+    @data_set_semaphore.synchronize {
+      @data_set << data
+    }
+  end
 
   def get_available
     @search_key_semaphore.synchronize {
-      puts "Remaining: #{@_cached_records.count}"
+      puts "Remaining: AmazonProductDetail #{@_cached_records.count}"
       vendor_asin = @_cached_records.shift
       vendor_asin ? vendor_asin : false
     }

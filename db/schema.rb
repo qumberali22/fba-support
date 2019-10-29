@@ -89,15 +89,17 @@ ActiveRecord::Schema.define(version: 20191025103831) do
   end
 
   create_table "entries", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
-    t.string   "id_type",       default: "ASIN"
+    t.string   "id_type",        default: "ASIN"
     t.string   "id_value"
     t.string   "title"
     t.string   "description"
     t.integer  "vendorasin_id"
-    t.string   "status",        default: "processing"
-    t.datetime "created_at",                           null: false
-    t.datetime "updated_at",                           null: false
-    t.string   "error_message", default: "N/A"
+    t.string   "status",         default: "processing"
+    t.datetime "created_at",                            null: false
+    t.datetime "updated_at",                            null: false
+    t.string   "error_message",  default: "N/A"
+    t.string   "service_status", default: "0"
+    t.string   "asin"
     t.index ["vendorasin_id"], name: "index_entries_on_vendorasin_id", using: :btree
   end
 
@@ -140,12 +142,18 @@ ActiveRecord::Schema.define(version: 20191025103831) do
     t.string   "output_file_name"
     t.integer  "user_id"
     t.integer  "vendor_id"
-    t.datetime "created_at",                                             null: false
-    t.datetime "updated_at",                                             null: false
-    t.datetime "last_processed_at", default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "created_at",                                                          null: false
+    t.datetime "updated_at",                                                          null: false
+    t.datetime "last_processed_at",              default: -> { "CURRENT_TIMESTAMP" }
     t.string   "status"
-    t.integer  "progress",          default: 0
+    t.integer  "progress",                       default: 0
     t.string   "error_message"
+    t.datetime "matching_last_processed_at",     default: '2019-10-24 17:27:46'
+    t.datetime "lowest_price_last_processed_at", default: '2019-10-24 17:27:46'
+    t.datetime "competitive_last_processed_at",  default: '2019-10-24 17:27:46'
+    t.datetime "estimate_fee_last_processed_at", default: '2019-10-24 17:27:46'
+    t.datetime "scraping_last_processed_at",     default: '2019-10-24 17:27:46'
+    t.datetime "est_sale_last_processed_at",     default: '2019-10-24 17:27:46'
     t.index ["status"], name: "index_file_uploads_on_status", using: :btree
     t.index ["user_id"], name: "index_file_uploads_on_user_id", using: :btree
     t.index ["vendor_id"], name: "index_file_uploads_on_vendor_id", using: :btree
@@ -1030,7 +1038,6 @@ ActiveRecord::Schema.define(version: 20191025103831) do
     t.integer "vendor_category_id"
     t.boolean "inactive",           default: false
     t.string  "supplier_prefix",    default: ""
-    t.index ["name"], name: "index_vendors_on_name", unique: true, using: :btree
     t.index ["user_id"], name: "index_vendors_on_user_id", using: :btree
     t.index ["vendor_category_id"], name: "index_vendors_on_vendor_category_id", using: :btree
   end

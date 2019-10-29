@@ -16,9 +16,11 @@ class Api::V2::InvoicesController < ActionController::API
 
   def show
     @shipment_invoice = ShipmentInvoice.find_by(id: params[:id])
+    @shipment_invoice_items = @shipment_invoice.shipment_invoice_items
+    filter_invoice_items_records
     render json: {
       shipment_invoice: @shipment_invoice.as_json,
-      shipment_invoice_items: @shipment_invoice.shipment_invoice_items.as_json
+      shipment_invoice_items: @shipment_invoice_items.as_json
     }
   end
 
@@ -62,7 +64,17 @@ class Api::V2::InvoicesController < ActionController::API
     render json: response
   end
 
-  private
+  def filter_invoice_items_records
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    filters = params[:filters_hash][:filters] || [];
+    return if filters.count <= 0
+
+    format_filters
+
+    filters.each do |filter|
+      @shipment_invoice_items = @shipment_invoice_items.where('lower(upc) LIKE :search_term OR lower(vendor_sku) LIKE :search_term OR lower(title) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "keyword" and filter[:value].present?
+    end
+  end
 
   def format_filters
     params[:filters_hash][:filters].each do |filter|
