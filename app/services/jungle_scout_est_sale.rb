@@ -9,7 +9,7 @@ class JungleScoutEstSale < BaseService
     @file = FileUpload.joins(:entries).where(entries: {service_status: "5"}).where("progress <> 100").order("est_sale_last_processed_at asc").distinct.first
     return if @file.blank?
 
-    @entries = @file.entries.where(service_status: '5').limit(100)
+    @entries = @file.entries.where(service_status: '5').limit(5000)
     @_cached_records = Vendorasin.where(asin: @entries.reject_nil_asins.pluck(:asin)).where.not(outer_category: nil).to_a
 
     @proxy_usage = proxy_usage

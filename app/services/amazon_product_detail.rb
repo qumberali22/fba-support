@@ -9,7 +9,7 @@ class AmazonProductDetail < BaseService
     @file = FileUpload.joins(:entries).where(entries: {service_status: "4"}).where("progress <> 100").order("scraping_last_processed_at asc").distinct.first
     return if @file.blank?
 
-    @entries = @file.entries.where(service_status: '4').limit(200)
+    @entries = @file.entries.where(service_status: '4').limit(5000)
     @_cached_records = Vendorasin.where(asin: @entries.reject_nil_asins.pluck(:asin)).where("outer_category IS NULL OR outer_category = '' OR notes IS NULL OR notes = ''").to_a
     @proxy_usage = proxy_usage
     @proxy_array = Proxy.order("user DESC, id ASC").all

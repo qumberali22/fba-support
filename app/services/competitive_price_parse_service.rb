@@ -9,7 +9,7 @@ class CompetitivePriceParseService < BaseService
 
     @file = FileUpload.joins(:entries).where(entries: {service_status: "1"}).where("progress <> 100").order("competitive_last_processed_at asc").distinct.first
     return unless @file
-    @entries = @file.entries.where(service_status: "1").limit(100)
+    @entries = @file.entries.where(service_status: "1").limit(5000)
 
     @users = User.where(mws_key_valid: true).to_a
     @excluded_ids = []
