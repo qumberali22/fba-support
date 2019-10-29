@@ -2,5 +2,21 @@
     #productsApp-parent-component{
         height: 100%;
     }
+
+    #mainDivForProductsModule .ant-spin-container{
+        height: 100%;
+    }
+
+    #mainDivForProductsModule .ant-spin-nested-loading{
+        height: calc(100% - 54px - 50px - 105px - 15px);
+    }
+
+    #mainDivForProductsModule #divForAggregateDataTable .ant-spin-container{
+        height: 100%;
+    }
+
+    #mainDivForProductsModule #divForAggregateDataTable .ant-spin-nested-loading{
+        height: 100%;
+    }
 </style>
 <%= react_component("ProductsApp", prerender: false, id: "productsApp-parent-component") %>

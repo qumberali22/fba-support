@@ -10,13 +10,13 @@ Type=simple
 Environment = RAILS_ENV=<%= fetch(:rails_env) %>
 WorkingDirectory=/home/ubuntu/apps/fba_support/current
 
-ExecStart=/bin/bash -lc "bundle exec bin/rails runner 'JungleScoutEstSale.new.start(100, true)' >> log/jungle_scout.log"
+ExecStart=/bin/bash -lc "bundle exec bin/rails runner 'JungleScoutEstSale.new(100, true).start' >> log/jungle_scout.log"
 User=ubuntu
 Group=ubuntu
 UMask=0002
 
 RestartSec=1
-Restart=on-failure
+Restart=always
 
 # output goes to /var/log/syslog
 StandardOutput=syslog

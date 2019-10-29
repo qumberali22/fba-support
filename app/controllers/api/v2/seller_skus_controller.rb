@@ -35,44 +35,12 @@ class Api::V2::SellerSkusController < ApplicationController
     filter_records
     sort_records
 
-    last1daysales = @inventories.sum(:last1daysales)
-    last7daysales = @inventories.sum(:last7daysales)
-    last30daysales = @inventories.sum(:last30daysales)
-    last60daysales = @inventories.sum(:last60daysales)
-    last90daysales = @inventories.sum(:last90daysales)
-    last360daysales = @inventories.sum(:last360daysales)
-
-    order_items = MwsOrderItem.where(sku: @inventories.map(&:sku))
-
-    last1dayincome = order_items.records_within(1).sum(:item_price).to_f
-    last7dayincome = order_items.records_within(7).sum(:item_price).to_f
-    last30dayincome = order_items.records_within(30).sum(:item_price).to_f
-    last60dayincome = order_items.records_within(60).sum(:item_price).to_f
-    last90dayincome = order_items.records_within(90).sum(:item_price).to_f
-    last360dayincome = order_items.records_within(360).sum(:item_price).to_f
-
-    render json: {
-                 sales_data: {
-                   last1daysales:   last1daysales,
-                   last7daysales:   last7daysales,
-                   last30daysales:  last30daysales,
-                   last60daysales:  last60daysales,
-                   last90daysales:  last90daysales,
-                   last360daysales: last360daysales,
-                 },
-                 income_data: {
-                   last1dayincome:   last1dayincome,
-                   last7dayincome:   last7dayincome,
-                   last30dayincome:  last30dayincome,
-                   last60dayincome:  last60dayincome,
-                   last90dayincome:  last90dayincome,
-                   last360dayincome: last360dayincome
-                 }
-
-    }
+    data_hash = FiltersService.make_aggregate_records_hash(@inventories)
+    render json: data_hash
   end
 
   def filter_records
+    return if params[:filters_hash].nil?
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     filters = params[:filters_hash][:filters] || [];
     return if filters.count <= 0
@@ -145,6 +113,7 @@ class Api::V2::SellerSkusController < ApplicationController
   private
 
   def sort_records
+    return if params[:filters_hash].nil?
     sortOptions = params[:filters_hash][:sortOptions] || {};
     return if sortOptions.length <= 0
 
