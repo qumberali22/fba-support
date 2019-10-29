@@ -14,6 +14,7 @@ class CompetitivePriceParseService < BaseService
     @user_count = @users.count
     @thread_size = @_cached_records.count < @user_count ? @_cached_records.count : @user_count
     @data_set = []
+    @cur_user_index = 0
   end
 
   def start
