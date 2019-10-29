@@ -5,7 +5,7 @@ import { notification } from 'antd';
 
 import { AGGREGATE_LIST, AGGREGATE_CHARGE_LIST } from '../constants/invoices';
 
-export const getInvoice = (updateCharges) => (dispatch, getState) => {
+export const getInvoice = () => (dispatch, getState) => {
   const { keyword, invoiceId } = getState().invoices;
   dispatch({ type: 'GET_INVOICE_REQUEST' });
 
@@ -35,25 +35,19 @@ export const getInvoice = (updateCharges) => (dispatch, getState) => {
       invoiceItems
     };
 
-    if (updateCharges) {
-      const chargeList = [];
-      AGGREGATE_LIST.forEach(({ name, key }) => {
-        const quantity = shipment_invoice[key];
-        const price = AGGREGATE_CHARGE_LIST[name];
-        const total = (quantity || 0) * (price || 0);
+    const chargeList = [];
+    AGGREGATE_LIST.forEach(({ name, key }) => {
+      const units = shipment_invoice[key];
+      const unit_price = AGGREGATE_CHARGE_LIST[name];
 
-        chargeList.push({
-          _id: key,
-          name,
-          quantity,
-          price,
-          total
-        });
+      chargeList.push({
+        charge_type: name,
+        units,
+        unit_price
       });
+    });
 
-      payload.chargeList = chargeList;
-    }
-
+    payload.chargeList = chargeList;
 
     return dispatch({ type: 'GET_INVOICE_SUCCESS', payload });
   }).catch((error) => {
@@ -92,13 +86,22 @@ export const updateCostIncludedOfInvoiceItems = ({ vendorSkuList }) => (di
   return dispatch({ type: 'UPDATE_INVOICE_ITEMS_COST_INCLUDED_SUCCESS', payload });
 };
 
-export const updateInvoiceData = (payload) => (dispatch, getState) => {
-  dispatch({ type: 'UPDATE_INVOICE_DATA_REQUEST' });
-
-  return dispatch({ type: 'UPDATE_INVOICE_DATA_SUCCESS', payload });
-};
-
 export const updateKeywordFilter = (keyword) => (dispatch, getState) => {
   const payload = { keyword };
   return dispatch({ type: 'UPDATE_KEYWORD_FILTER', payload });
+}
+
+export const updateCharge = (charge) => (dispatch, getState) => {
+  const payload = { charge };
+  return dispatch({ type: 'UPDATE_CHARGE', payload });
+};
+
+export const addCharge = (charge) => (dispatch, getState) => {
+  const payload = { charge };
+  return dispatch({ type: 'ADD_CHARGE', payload });
+}
+
+export const removeCharge = (charge_type) => (dispatch, getState) => {
+  const payload = { charge_type };
+  return dispatch({ type: 'REMOVE_CHARGE', payload });
 }

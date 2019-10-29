@@ -1,7 +1,11 @@
 class Api::V2::InvoicesController < ActionController::API
+  before_action :authenticate_user!
+
   def index
-    @invoices = ShipmentInvoice.joins(:shipment_invoice_items)
+    @invoices = ShipmentInvoice.joins(:shipment_invoice_items).distinct
     filter_records
+    sort_records
+
     total_invoices = @invoices.count
     @invoices = @invoices.page(params[:page] || 1).per(params[:per_page] || 10)
     render json: {
@@ -20,16 +24,44 @@ class Api::V2::InvoicesController < ActionController::API
     }
   end
 
+  def update
+    @shipment_invoice = ShipmentInvoice.find_by(id: params[:id])
+    @shipment_invoice.update(shipment_invoice_params)
+    if @shipment_invoice.save
+      response = {status: 200, shipment_invoice: @shipment_invoice.as_json({include_shipment_items: true})}
+    else
+      response = {status: 400, error: @shipment_invoice.errors.full_messages}
+    end
+    render json: response
+  end
+
   def filter_records
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     filters = params[:filters_hash][:filters] || [];
     return if filters.count <= 0
-
+    @invoices = @invoices.joins(:inbound_shipment)
     format_filters
-
+    shipment_filter_string = "lower(shipment_invoice_items.upc) LIKE :search_term OR lower(shipment_invoice_items.vendor_sku) LIKE :search_term OR lower(shipment_invoice_items.title) LIKE :search_term OR lower(shipment_invoices.name) LIKE :search_term OR lower(inbound_shipments.shipment_id) LIKE :search_term OR lower(shipment_invoices.shipment_name) LIKE :search_term OR lower(inbound_shipments.name) LIKE :search_term"
     filters.each do |filter|
-      @invoices = @invoices.where('lower(shipment_invoice_items.upc) LIKE :search_term OR lower(shipment_invoice_items.vendor_sku) LIKE :search_term OR lower(shipment_invoice_items.title) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "keyword" and filter[:value].present?
+      @invoices = @invoices.where(inbound_shipments: {user_id: filter[:value]}) if filter[:field] == "user_id" and filter[:value].present?
+      @invoices = @invoices.where(shipment_filter_string, search_term: "%#{filter[:value].downcase}%") if (filter[:field] == "keyword" and filter[:value].present?)
     end
+  end
+
+  def users
+    if current_user.admin?
+      @users = User.joins(inbound_shipments: :shipment_invoice).distinct
+      response = {
+        users: @users
+      }
+    else
+      response = {
+        status: 404,
+        message: "You are not allowed to do this action",
+        users: []
+      }
+    end
+    render json: response
   end
 
   def filter_invoice_items_records
@@ -44,6 +76,30 @@ class Api::V2::InvoicesController < ActionController::API
     end
   end
 
+  def manage_prep_fee
+    shipment_invoice = ShipmentInvoice.find_by(id: params[:id])
+    prep_charges = shipment_invoice.preparation_charges.find_or_create_by(
+                    charge_type: params[:charge_type],
+                  )
+    prep_charges.update(
+      unit_price: params[:unit_price],
+      units: params[:units]
+    )
+    render json: {
+      shipment_invoice: shipment_invoice.as_json
+    }
+  end
+
+  def remove_prep_fee
+    prep_charge  = PreparationCharge.find_by(id: params[:preparation_charge_id])
+    prep_charge.destroy
+    render json: {
+      success: true
+    }
+  end
+
+  private
+
   def format_filters
     params[:filters_hash][:filters].each do |filter|
       if filter[:field] == "status" or filter[:field] == "condition"
@@ -52,6 +108,52 @@ class Api::V2::InvoicesController < ActionController::API
         filter[:value] = filter[:value].select{|val| val.present? }
       end
     end
+  end
+
+  def sort_records
+    sortOptions = params[:filters_hash][:sortOptions] || {};
+    return if sortOptions.length <= 0
+
+    order_string = FiltersService.get_order_string_for_invoies sortOptions
+
+    if order_string != ''
+      @invoices = @invoices.order(order_string)
+    end
+  end
+
+  def shipment_invoice_params
+    params.require(:shipment_invoice).permit(
+      :ship_to,
+      :bill_to,
+      :new_boxes,
+      :pallete_labels,
+      :pallets,
+      :box_labels,
+      :mix_2d_labels,
+      :sold_as_set_count,
+      :discount,
+      :tax_rate,
+      :shipping_handling_fee,
+      :paid_date,
+      :shipment_name,
+      shipment_invoice_items_attributes: [:id,
+                                        :title,
+                                        :vendor_sku,
+                                        :upc,
+                                        :quantity,
+                                        :quantity_in_case,
+                                        :cost,
+                                        :total_price,
+                                        :include_cost,
+                                        :pack_quantity],
+     preparation_charges_attributes: [
+                                      :id,
+                                      :charge_type,
+                                      :units,
+                                      :unit_price,
+                                      :_destroy
+     ]
+    )
   end
 
 end

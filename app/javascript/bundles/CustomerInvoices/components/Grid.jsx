@@ -1,9 +1,10 @@
 import PropTypes from 'prop-types';
 import React from 'react';
-import { round } from 'lodash';
+import { round, isEmpty } from 'lodash';
 import moment from 'moment';
 import { Spin, Tooltip, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
+import datePicker from './ag-grid/datePicker';
 
 const { Option } = Select;
 
@@ -29,10 +30,14 @@ const sideBar = {
   defaultToolPanel: false
 };
 
+let nodeToBeUpdated;
+
 class Grid extends React.Component {
   componentDidMount() {
-    const { getCustomerInvoices } = this.props;
-    getCustomerInvoices();
+    const { getCustomerInvoices,getUsers } = this.props;
+    getCustomerInvoices().then(() => {
+      getUsers();
+    });
   }
 
   formatAmount = (amount) => {
@@ -56,6 +61,40 @@ class Grid extends React.Component {
   state = {
   }
 
+  componentDidUpdate(prevProps) {
+    if (!this.props.fetching && this.gridApi) {
+      if (this.props.invoices && this.props.invoices.length > 0) {
+        if (nodeToBeUpdated && this.props.updatedInvoice && (!(isEmpty(this.props.updatedInvoice)))) {
+          nodeToBeUpdated.data = this.props.updatedInvoice;
+          this.gridApi.redrawRows({
+            rowNodes: [nodeToBeUpdated]
+          });
+
+          nodeToBeUpdated = undefined;
+          const { clearUpdatedRow } = this.props;
+          clearUpdatedRow();
+        }
+      }
+    }
+  }
+
+  updatePaidDate = (params) => {
+    const newUpdatedDate = moment(params.newValue).format('LL');
+    const oldDate = moment(params.oldValue).format('LL');
+    if (newUpdatedDate !== oldDate) {
+      const { data, colDef, node } = params;
+      const { field } = colDef;
+      const { id } = data;
+
+      nodeToBeUpdated = node;
+      const { updateInvoice } = this.props;
+      updateInvoice(id,field,newUpdatedDate);
+      return true;
+    }
+
+    return false;
+  }
+
   openInvoiceEditor = (invoiceId) => {
     this.props.history.push({
       pathname: `/react/invoices/${invoiceId}`
@@ -69,6 +108,7 @@ class Grid extends React.Component {
       headerName: 'Invoice',
       field: 'name',
       width: 250,
+      sortable: true,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -79,6 +119,7 @@ class Grid extends React.Component {
       headerName: 'Created At',
       field: 'created_at',
       width: 160,
+      sortable: true,
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
     }, {
       headerName: 'User',
@@ -113,8 +154,10 @@ class Grid extends React.Component {
     }, {
       headerName: 'Paid Date',
       field: 'paid_date',
-      width: 180,
-      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
+      width: 200,
+      sortable: true,
+      valueSetter: this.updatePaidDate,
+      cellRendererFramework: datePicker
     }, {
       headerName: 'Total SKUs',
       field: 'inbound_shipment.sku_count',
@@ -135,7 +178,13 @@ class Grid extends React.Component {
     }, {
       headerName: 'Quantity',
       field: 'inbound_shipment.ship_qty',
-      width: 100
+      width: 100,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
     },{
       headerName: 'Actions',
       width: 85,
@@ -184,18 +233,17 @@ class Grid extends React.Component {
   }
 
   onSortChange = (params) => {
-    // const { startDate, endDate } = this.state;
-    // const { setSortOptions, getProducts } = this.props;
-    // const sort = params.api.getSortModel();
-    // let sortOptions = {};
-    // if (sort.length > 0) {
-    //   sort.forEach(({ colId, sort }) => {
-    //     sortOptions[colId] = sort
-    //   });
-    // }
+    const { setSortOptions, getCustomerInvoices } = this.props;
+    const sort = params.api.getSortModel();
+    let sortOptions = {};
+    if (sort.length > 0) {
+      sort.forEach(({ colId, sort }) => {
+        sortOptions[colId] = sort
+      });
+    }
 
-    // setSortOptions(sortOptions);
-    // getProducts(startDate,endDate);
+    setSortOptions(sortOptions);
+    getCustomerInvoices();
   }
 
   onFilterChange = (params) => {
@@ -227,7 +275,8 @@ class Grid extends React.Component {
 
   defaultColDef = {
     singleClickEdit: true,
-    resizable: true
+    resizable: true,
+    sortable: false
   }
 
   gridReady = (params) => {
@@ -236,21 +285,35 @@ class Grid extends React.Component {
     this.columnApi = params.columnApi;
   }
 
-  setKeywordFilter = (event) => {
-    // const { setKeywordFilter, setPageNumber, getProducts } = this.props;
-    // const keyword = event.target.value;
+  setKeywordFilter = _.debounce(function (event) {
+    const { setKeywordFilter, setPageNumber, getCustomerInvoices } = this.props;
+    const keyword = event.target.value;
 
-    // setKeywordFilter(keyword);
-    // setPageNumber(1);
-    // getProducts();
-  }
+    setKeywordFilter(keyword);
+    setPageNumber(1);
+    getCustomerInvoices();
+  }, 500)
+
+  selectUserFilter = (userId) => {
+    const { setUserFilter, setPageNumber, getCustomerInvoices } = this.props;
+    
+    setUserFilter(Number(userId));
+    setPageNumber(1);
+    getCustomerInvoices();
+  } 
 
   render() {
     const { users, pagination, total_records, invoices,fetching } = this.props;
     let usersList = [];
     if (users && users.length) {
-      usersList = users.map(({id, name}) => {
-        return <Option key={id}>{name}</Option>;
+      usersList = users.map(({id, full_name}) => {
+        let user_name;
+        if (full_name){
+          user_name = full_name.trim();
+        } else {
+          user_name = 'N/A';
+        }
+        return <Option key={id}>{user_name ? user_name : 'N/A'}</Option>;
       });
     }
     return (
@@ -258,20 +321,20 @@ class Grid extends React.Component {
         <PageHeader
           style={{ height: '54px' }}
           title='Customer Invoices'
-          // extra={[
-          //   <Select
-          //       key='1'
-          //       maxTagTextLength={10}
-          //       showSearch
-          //       allowClear
-          //       optionFilterProp='children'
-          //       style={{ width: '200px', marginRight: 10 }}
-          //       placeholder='Search by Users'
-          //       onChange={this.selectVendorFilter}>
-          //       {usersList && usersList}
-          //   </Select>,
-          //   <Input key='2' onChange={this.setKeywordFilter} placeholder="Search by Invoice/ShipmentID/Shipment Name" style={{ width: 330 }} />,
-          // ]}
+          extra={[
+            <Select
+                key='1'
+                maxTagTextLength={10}
+                showSearch
+                allowClear
+                optionFilterProp='children'
+                style={{ width: '250px', marginRight: 10 }}
+                placeholder='Search by Users'
+                onChange={this.selectUserFilter}>
+                {usersList && usersList}
+            </Select>,
+            <Input key='2' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by Invoice/ShipmentID/Shipment Name" style={{ width: 330 }} />,
+          ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
           <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>

@@ -226,7 +226,15 @@ Rails.application.routes.draw do
         end
       end
       resources :invoices do
+        collection do
+          get :users
+          delete :remove_prep_fee
+        end
+        member do
+          post :manage_prep_fee
+        end
       end
+      resources :users
     end
   end
 

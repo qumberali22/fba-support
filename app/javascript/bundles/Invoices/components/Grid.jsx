@@ -1,5 +1,5 @@
 import React from "react";
-import { Row, Col, PageHeader, Divider, Icon, Input, InputNumber, Checkbox, Button } from 'antd';
+import { Row, Col, PageHeader, Divider, Icon, Input, InputNumber, Checkbox, Button, Modal, notification } from 'antd';
 import JsPDF from 'jspdf';
 import { AgGridReact } from "ag-grid-react";
 import 'jspdf-autotable';
@@ -89,12 +89,14 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
   });
 
   chargeList.forEach((charge) => {
-    const { name, quantity, price, total } = charge;
-    if (quantity > 0) {
+    const { charge_type, units, unit_price } = charge;
+    const total = (units || 0) * (unit_price || 0);
+
+    if (units > 0) {
       mappedData.push({
-        title: name,
-        quantity: quantity,
-        costPrice: formatValue(price),
+        title: charge_type,
+        quantity: units,
+        costPrice: formatValue(unit_price),
         totalPrice: formatValue(total)
       });
 
@@ -246,10 +248,6 @@ const redrawPDF = ({ invoice, invoiceItems, chargeList }) => {
     const key = aggregateColumnList[i];
     const value = aggregateValueList[i];
 
-    if (i === 0) {
-
-    }
-
     pdfDoc.text(key, 510, tableHeight, 'right');
     pdfDoc.text(value, 535, tableHeight);
 
@@ -278,6 +276,7 @@ const redrawPDF = ({ invoice, invoiceItems, chargeList }) => {
 
 class Grid extends React.Component {
   state = {
+    showChargeModal: false
   }
 
   componentDidMount() {
@@ -291,13 +290,20 @@ class Grid extends React.Component {
 
       const previewPDF = redrawPDF({ invoice, invoiceItems, chargeList });
       this.setState({ previewPDF });
+
+      if (this.chargeGridApi) {
+        this.chargeGridApi.setRowData(chargeList);
+      }
     }
   }
 
+  quantityInput = React.createRef()
+  nameInput = React.createRef()
+  priceInput = React.createRef()
+
   chargeQuantitySetter = (params) => {
-    const {  updateInvoiceData } = this.props;
+    const { updateCharge } = this.props;
     let { newValue, oldValue } = params;
-    const { _id } = params.data;
 
     let isValueChanged = false;
     if (newValue) {
@@ -305,12 +311,30 @@ class Grid extends React.Component {
       oldValue = parseInt(oldValue, 10);
 
       if (newValue >= 0 && newValue !== oldValue) {
-        params.data.quantity = newValue;
+        params.data.units = newValue;
         isValueChanged = true;
 
-        const payload = {};
-        payload[_id] = newValue;
-        updateInvoiceData(payload);
+        updateCharge(params.data);
+      }
+    }
+
+    return isValueChanged;
+  }
+
+  chargePriceSetter = (params) => {
+    const { updateCharge } = this.props;
+    let { newValue, oldValue } = params;
+
+    let isValueChanged = false;
+    if (newValue) {
+      newValue = parseFloat(newValue);
+      oldValue = parseFloat(oldValue);
+
+      if (newValue >= 0 && newValue !== oldValue) {
+        params.data.unit_price = newValue;
+        isValueChanged = true;
+
+        updateCharge(params.data);
       }
     }
 
@@ -424,13 +448,13 @@ class Grid extends React.Component {
   chargeListColumnDefinitions = [
     {
       headerName: "Name",
-      field: "name",
+      field: "charge_type",
       width: 190,
       pinned: 'left'
     },
     {
       headerName: "Units",
-      field: "quantity",
+      field: "units",
       width: 100,
       editable: true,
       cellRendererFramework: (params) => {
@@ -447,25 +471,9 @@ class Grid extends React.Component {
     },
     {
       headerName: "Price",
-      field: "price",
+      field: "unit_price",
       width: 100,
-      // editable: true,
-      // cellRendererFramework: (params) => {
-      //   let { value } = params;
-      //   value = (value || 0).toFixed(2);
-
-      //   return (
-      //     <div>
-      //       ${value}
-      //       <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-      //     </div>
-      //   );
-      // },
-    },
-    {
-      headerName: "Total",
-      field: "total",
-      width: 100,
+      editable: true,
       cellRendererFramework: (params) => {
         let { value } = params;
         value = (value || 0).toFixed(2);
@@ -473,11 +481,56 @@ class Grid extends React.Component {
         return (
           <div>
             ${value}
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+          </div>
+        );
+      },
+      valueSetter: this.chargePriceSetter
+    },
+    {
+      headerName: "Total",
+      width: 100,
+      cellRendererFramework: (params) => {
+        const { units, unit_price } = params.data;
+        let value = (units || 0) * (unit_price || 0);
+        value = value.toFixed(2);
+
+        return (
+          <div>
+            ${value}
+          </div>
+        );
+      },
+    },
+    {
+      headerName: "Actions",
+      width: 100,
+      pinned: 'right',
+      cellRendererFramework: (params) => {
+        const { removeCharge } = this.props;
+
+        const { charge_type } = params.data;
+
+        return (
+          <div style={{ textAlign: 'center' }}>
+            <Button
+              key="delete"
+              className="primary"
+              style={{ height: '25px', padding: '5px' }}
+              onClick={() => this.handleRemoveCharge(charge_type)}
+              >
+                <Icon type="delete" theme="filled" />
+            </Button>
           </div>
         );
       },
     }
   ];
+
+  handleRemoveCharge = (charge_type) => {
+    const { removeCharge } = this.props;
+    removeCharge(charge_type);
+  }
 
   defaultColDef = {
     singleClickEdit: true,
@@ -513,6 +566,63 @@ class Grid extends React.Component {
     getInvoice();
   }, 500)
 
+  handleOk = (e) => {
+    let name = this.nameInput.current.state.value;
+    let quantity = this.quantityInput.current.state.value;
+    let price = this.priceInput.current.state.value;
+
+    const { addCharge, chargeList } = this.props;
+
+    if (name && quantity && price) {
+      quantity = parseInt(quantity, 10);
+      price = parseFloat(price);
+
+      const index = findIndex(chargeList, { name });
+      if (index === -1 && quantity >= 1 && price > 0) {
+        addCharge({
+          charge_type: name,
+          units: quantity,
+          unit_price: price
+        });
+
+        this.setState({ showChargeModal: false });
+
+        this.nameInput.current.state.value = '';
+        this.quantityInput.current.state.value = '1';
+        this.priceInput.current.state.value = '';
+
+      } else {
+        if (index !== -1) {
+          notification['error']({
+            placement: 'bottomRight',
+            message: 'Add Charge',
+            description: 'Charge already exist by this name!',
+          });
+        } else {
+          notification['error']({
+            placement: 'bottomRight',
+            message: 'Add Charge',
+            description: 'Please enter valid values !',
+          });
+        }
+      }
+    } else {
+      notification['error']({
+        placement: 'bottomRight',
+        message: 'Add Charge',
+        description: 'Please enter valid values !',
+      });
+    }
+  };
+
+  handleCancel = (e) => {
+    this.setState({ showChargeModal: false });
+  };
+
+  showModal = () => {
+    this.setState({ showChargeModal: true });
+  };
+
   render() {
     const { previewPDF } = this.state;
     const { invoice, invoiceItems, chargeList } = this.props;
@@ -543,7 +653,11 @@ class Grid extends React.Component {
                  key="1"
                  onChange={(e) => { e.persist(); this.handleKeywordChange(e); }}
                  placeholder="Search by SKU/Description/UPC"
-                 style={{ width: 250, marginRight: '-20px' }} />
+                 style={{ width: 250 }} />,
+                 <Button key="chargeButton" className="primary" onClick={this.showModal}>
+                  <Icon type="plus-circle" />
+                   Charge
+                 </Button>
               ]}
             />
 
@@ -574,6 +688,7 @@ class Grid extends React.Component {
               style={{ height: "40%", padding: "5px" }}
             >
               <AgGridReact
+                onGridReady={(params) => this.chargeGridApi = params.api}
                 reactNext={true}
                 rowSelection="multiple"
                 deltaRowDataMode={false}
@@ -581,15 +696,37 @@ class Grid extends React.Component {
                 columnDefs={this.chargeListColumnDefinitions}
                 rowData={chargeList}
                 rowHeight={30}
-                getRowNodeId={({ _id }) => (_id)}
+                getRowNodeId={({ name }) => (name)}
                 pagination={false}
                 suppressRowClickSelection={true}
                 suppressPaginationPanel={true}
                 suppressScrollOnNewData={true}
                 defaultColDef={this.defaultColDef}
-                onSelectionChanged={this.handleSelectionChange}
               />
             </div>
+
+            {this.state.showChargeModal
+              ? (<Modal
+                    title="Add New Charge"
+                    visible={this.state.showChargeModal}
+                    onOk={this.handleOk}
+                    onCancel={this.handleCancel}
+                    maskClosable={false}
+                  >
+                    <div style={{ marginBottom: 16 }}>
+                      <Input key='name' addonBefore="Name: " ref={this.nameInput} />
+                    </div>
+
+                    <div style={{ marginBottom: 16 }}>
+                      <Input key='quantity' addonBefore="Units: " ref={this.quantityInput} defaultValue={1}/>
+                    </div>
+
+                    <div style={{ marginBottom: 16 }}>
+                      <Input key='price' addonBefore="Price: " ref={this.priceInput}/>
+                    </div>
+                  </Modal>)
+              : (<div/>)
+            }
           </Col>
           <Col span={11} style={{ height: '100%', overflowY: 'auto' }}>
             <PageHeader style={{ border: '1px solid rgb(235, 237, 240)', marginTop: '-9px', backgroundColor: '#FAFAFA' }} title="Preview" />
