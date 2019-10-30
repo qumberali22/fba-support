@@ -84,6 +84,7 @@ class AmazonProductDetail < BaseService
       outer_category = 'Kitchen & Dining' if outer_category == 'Kitchen & Dg'
       add_to_data_set({asin: vendor_asin.asin, outer_category: outer_category, notes: product_description})
     end
+
   end
 
   def add_to_data_set(data)
