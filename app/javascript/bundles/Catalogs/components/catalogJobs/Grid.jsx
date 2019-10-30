@@ -51,6 +51,9 @@ class Grid extends React.Component {
 
   componentDidUpdate(nextProps){
     const { vendors } = this.props;
+    const { files } = nextProps;
+    const { intervalId } = this.state;
+
     if (this.gridApi && (vendors.length !== nextProps.vendors.length)){
       const vendorFilterList = vendors.map(({ name }) => (name));
 
@@ -58,6 +61,19 @@ class Grid extends React.Component {
       vendorFilter.setFilterValues(vendorFilterList, false, false, vendorFilterList);
       vendorFilter.selectEverything();
       this.gridApi.onFilterChanged();
+    }
+
+    if (files && files.length && intervalId !== -1){
+      const unCompletedFiles = files.filter(({current_progress}) => (current_progress < 100));
+      if (!unCompletedFiles.length){
+        const { intervalId } = this.state;
+        clearInterval(intervalId);
+        this.setState({intervalId: -1});
+      }
+    } else if (files && (!files.length) && intervalId !== -1){
+      const { intervalId } = this.state;
+      clearInterval(intervalId);
+      this.setState({intervalId: -1});
     }
   }
 
@@ -552,7 +568,7 @@ class Grid extends React.Component {
     const { importProducts, saveFileNameAndVendorId, getUploadedFiles } = this.props;
     const promise = importProducts(importedData);
     promise.then(() => {
-      const { result, uploaded_file_id } = this.props;
+      const { result } = this.props;
       if (!result.status) {
         notification.error({
           message: 'File Upload:',
@@ -569,9 +585,13 @@ class Grid extends React.Component {
         });
         this.setState({ fileUploading: false });
         this.clearFieldsAndFileData();
+        
 
         saveFileNameAndVendorId(fileName , uniqueId, vendorId).then(() => {
-          getUploadedFiles();
+          getUploadedFiles().then(() => {
+            const intervalId = setInterval(getUploadedFiles,30000);
+            this.setState({intervalId});
+          });
         });
       }
     }).catch((error) => {

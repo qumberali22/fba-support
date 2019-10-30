@@ -26,7 +26,7 @@ Environment = RAILS_ENV=<%= fetch(:rails_env) %>
 WorkingDirectory=/home/ubuntu/apps/fba_support/current
 
 #ExecStart=/home/ubuntu/.rvm/gems/ruby-2.4.0/bin/bundle exec sidekiq -e staging -C config/sidekiq.yml -P /home/ubuntu/apps/fba_support/shared/tmp/pids/sidekiq-0.pid
-ExecStart=/bin/bash -lc 'bundle exec sidekiq -e <%= fetch(:rails_env) %> -C config/sidekiq.yml -P /home/ubuntu/apps/fba_support/shared/tmp/pids/sidekiq-0.pid'
+ExecStart=/bin/bash -lc 'bundle exec sidekiq -e <%= fetch(:rails_env) %> -L log/sidekiq.log -C config/sidekiq.yml -P /home/ubuntu/apps/fba_support/shared/tmp/pids/sidekiq-0.pid'
 User=ubuntu
 Group=ubuntu
 UMask=0002
