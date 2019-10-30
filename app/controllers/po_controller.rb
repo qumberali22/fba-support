@@ -392,11 +392,10 @@ class PoController < ApplicationController
 		  i = i + 1
 		end
 
-
 		if sort_columnName == 'margin'
-		  inventories = inventories.order("(vendorasins.buyboxprice-cost-vendorasins.totalfbafee) / vendoritems.cost #{sort_order}")
+		  inventories = inventories.order("(vendorasins.buyboxprice-vendoritems.cost-vendorasins.fbafee) / vendoritems.cost #{sort_order}")
 		elsif sort_columnName == 'profit'
-		  inventories = inventories.order("vendorasins.buyboxprice-cost-vendorasins.totalfbafee #{sort_order}")
+		  inventories = inventories.order("vendorasins.buyboxprice-vendoritems.cost-vendorasins.fbafee #{sort_order}")
 		elsif sort_columnName == 'packcost'
 		  inventories = inventories.order("vendoritems.cost*vendoritems.packcount #{sort_order}")
 		else
