@@ -5,18 +5,19 @@ const invoiceId = location.pathname.split('/react/invoices/')[1];
 
 const initialState = {
   fetching: false,
-  keyword: null,
   invoiceId,
   invoice: {
   },
-  invoiceItems: [{
-  }],
-  chargeList: [{}]
+  invoiceItems: [],
+  chargeList: []
 };
 
 const invoices = (state = initialState, action) => {
   switch (action.type) {
+    case 'UPDATE_INVOICE_REQUEST':
+    case 'EMAIL_INVOICE_REQUEST':
     case  'GET_INVOICE_REQUEST':
+    case 'UPDATE_CHARGE_REQUEST':
     case 'UPDATE_INVOICE_DATA_REQUEST':
     case 'UPDATE_INVOICE_ITEMS_COST_INCLUDED_REQUEST':
     case 'UPDATE_INVOICE_ITEM_PACK_QUANTITY_REQUEST':
@@ -26,7 +27,10 @@ const invoices = (state = initialState, action) => {
         fetching: true
       };
     }
-    case 'GET_INVOICE_FAILED': {
+    case 'GET_INVOICE_FAILED':
+    case 'EMAIL_INVOICE_SUCCESS':
+    case 'EMAIL_INVOICE_FAILED':
+    case 'UPDATE_INVOICE_FAILED': {
       return {
         ...state,
         fetching: false
@@ -45,7 +49,7 @@ const invoices = (state = initialState, action) => {
 
       const index = findIndex(invoiceItems, { vendor_sku: vendorSku });
       if (index >= 0) {
-        invoiceItems[index].cost_price = costPrice;
+        invoiceItems[index].cost = costPrice;
       }
 
       return {
@@ -91,32 +95,63 @@ const invoices = (state = initialState, action) => {
         invoiceItems
       };
     }
-    case 'UPDATE_INVOICE_DATA_SUCCESS': {
-      let { invoice, chargeList } = state;
+    case 'UPDATE_CHARGE': {
+      const { chargeList } = state;
+      const { charge } = action.payload;
 
-      const { payload } = action;
-      const [key] = Object.keys(payload);
-
-      const index = findIndex(chargeList, { _id: key });
-      const charge = chargeList[index];
-
-      chargeList[index].total = payload[key] * charge.price;
+      const newChargeList = [...chargeList];
+      const index = findIndex(chargeList, { charge_type: charge.charge_type });
+      newChargeList[index] = charge;
 
       return {
         ...state,
         fetching: false,
-        chargeList,
+        chargeList: newChargeList
+      };
+    }
+    case 'ADD_CHARGE': {
+      const { charge } = action.payload;
+      const { chargeList } = state;
+
+      const newChargeList = [...chargeList, charge];
+
+      return {
+        ...state,
+        chargeList: newChargeList
+      };
+    }
+    case 'REMOVE_CHARGE': {
+      const { charge_type } = action.payload;
+      const { chargeList } = state;
+
+      const index = findIndex(chargeList, { charge_type });
+      chargeList.splice(index, 1);
+
+      const newChargeList = [...chargeList];
+
+      return {
+        ...state,
+        fetching: false,
+        chargeList: newChargeList
+      };
+    }
+    case 'UPDATE_INVOICE_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        ...action.payload
+      };
+    }
+    case 'UPDATE_INVOICE_LOCAL_SUCCESS': {
+      const { invoice } = state;
+
+      return {
+        ...state,
+        fetching: false,
         invoice: {
           ...invoice,
           ...action.payload
         }
-      };
-    }
-    case 'UPDATE_KEYWORD_FILTER': {
-      const { keyword } = action.payload;
-      return {
-        ...state,
-        keyword
       };
     }
 
