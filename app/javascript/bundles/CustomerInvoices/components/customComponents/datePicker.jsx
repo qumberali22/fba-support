@@ -2,7 +2,7 @@ import React from 'react';
 import { DatePicker } from 'antd';
 import moment from 'moment';
 
-class ReactDatePicker extends React.Component {
+class AntDatePicker extends React.Component {
     constructor(props) {
         super(props);
     }
@@ -28,4 +28,4 @@ class ReactDatePicker extends React.Component {
     }
 }
 
-export default ReactDatePicker
+export default AntDatePicker
