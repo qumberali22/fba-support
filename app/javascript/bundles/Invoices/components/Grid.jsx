@@ -676,7 +676,7 @@ class Grid extends React.Component {
     confirm({
       title: 'Are you sure, you want to send Email',
       onOk() {
-         sendEmail(previewPDF);
+        sendEmail(previewPDF);
       },
       onCancel() {
       },
@@ -699,11 +699,11 @@ class Grid extends React.Component {
                 onChange={this.onInvoiceNameChange}
                 value={invoice.name} />}
               extra={[
-                 <Button key="chargeButton" className="primary" onClick={this.showModal}>
+                 <Button key="chargeButton" onClick={this.showModal}>
                   <Icon type="plus-circle" />
                    Charge
                  </Button>,
-                 <Button key="saveButton" style={{ backgroundColor: '#1890ff' }} onClick={this.handleInvoiceUpdate}>
+                 <Button key="saveButton" type="primary" onClick={this.handleInvoiceUpdate}>
                   <Icon type="save" />
                    Save Changes
                  </Button>
@@ -805,11 +805,11 @@ class Grid extends React.Component {
               style={{ border: '1px solid rgb(235, 237, 240)', marginTop: '-9px', backgroundColor: '#FAFAFA' }}
               title="PDF Preview"
               extra={[
-                <Button key="downloadButton" className="primary" onClick={this.downloadPDF}>
+                <Button key="downloadButton" onClick={this.downloadPDF}>
                  <Icon type="download" />
                   Download
                 </Button>,
-                <Button key="emailButton" className="primary" onClick={this.emailPDF}>
+                <Button key="emailButton" onClick={this.emailPDF}>
                  <Icon type="mail" />
                   Email
                 </Button>
@@ -819,7 +819,7 @@ class Grid extends React.Component {
                 overflow: 'auto',
                 width: '100%',
                 height: 'calc(100% - 56px)',
-              }} internalinstanceid="30">
+              }} internalinstanceid="30" >
             </iframe>
           </Col>
         </Row>
