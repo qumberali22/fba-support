@@ -20,6 +20,25 @@
 #  index_entries_on_vendorasin_id  (vendorasin_id)
 #
 
+#  id             :integer          not null, primary key
+#  id_type        :string(255)      default("ASIN")
+#  id_value       :string(255)
+#  title          :string(255)
+#  description    :string(255)
+#  vendorasin_id  :integer
+#  status         :string(255)      default("processing")
+#  created_at     :datetime         not null
+#  updated_at     :datetime         not null
+#  error_message  :string(255)      default("N/A")
+#  service_status :string(255)      default("0")
+#  asin           :string(255)
+
+#
+# Indexes
+#
+#  index_entries_on_vendorasin_id  (vendorasin_id)
+#
+
 class Entry < ApplicationRecord
   has_many :file_upload_entries
   has_many :file_uploads, through: :file_upload_entries

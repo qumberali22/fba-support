@@ -135,6 +135,14 @@ class FiltersService
     order_string
   end
 
+  def self.get_order_string_for_invoies sortOptions
+    order_string = ''
+    sortOptions.each do |key, value|
+      order_string = "#{key} #{value.upcase} "
+    end
+    order_string
+  end
+  
   def self.make_aggregate_records_hash(inventories)
     last1daysales = inventories.sum(:last1daysales)
     last7daysales = inventories.sum(:last7daysales)
