@@ -35,6 +35,13 @@
                </li>
             <% end %>
 
+         <li class="<%= 'active' if controller?('vendoritems') || controller?('skynets')%>">
+           <%= link_to new_skynet_path do  %>
+              <em class="fa fa-archive"></em>
+              <span>Inventory</span>
+           <% end %>
+         </li>
+
          <li class="<%= 'active' if controller?('react/catalog_jobs') && action?('index') %>">
             <%= link_to react_catalog_jobs_path do  %>
                <em class="fa fa-list-alt"></em>
@@ -49,6 +56,23 @@
              <span>Products</span>
           <% end %>
         </li>
+
+        <% if current_user.is_warehouse %>
+            <li class="<%= 'active' if controller?('react/invoices') %>">
+               <a href='#customer-invoices' data-toggle="collapse">
+                  <em class="fa fa-tags"></em>
+                  <span>Invoice</span>
+               </a>
+               <ul id="customer-invoices" class="nav sidebar-subnav collapse">
+                  <li class="<%= 'active' if controller?('react/invoices') && action?('index') %>">
+                     <%= link_to 'Customer', react_invoices_path %>
+                  </li>
+                  <li class="<%= 'active' if controller?('react/invoices') && action?('settings') %>">
+                     <%= link_to 'Settings', react_invoices_settings_path %>
+                  </li>
+               </ul>
+            </li>
+         <% end %>
 
          <li class="<%= 'active' if controller?('po') || controller?('pending_po_indices') || controller?('pos') %>">
             <a href='#pos' data-toggle="collapse">
@@ -78,14 +102,11 @@
                   <span>Invoice</span>
                </a>
                <ul id="invoices" class="nav sidebar-subnav collapse">
-                  <li class="<%= 'active' if controller?('invoices')  && action?('index') %>">
+                  <li class="<%= 'active' if controller?('invoices') && action?('index') %>">
                      <%= link_to 'Warehouse', invoices_path %>
                   </li>
-                  <li class="<%= 'active' if controller?('ship_cus_invoices')  && action?('index') %>">
+                  <li class="<%= 'active' if controller?('ship_cus_invoices') && action?('index') %>">
                      <%= link_to 'Customer', ship_cus_invoices_path %>
-                  </li>
-                  <li class="<%= 'active' if controller?('react/customer_invoices')  && action?('index') %>">
-                     <%= link_to 'Customer', react_customer_invoices_path %>
                   </li>
                </ul>
             </li>

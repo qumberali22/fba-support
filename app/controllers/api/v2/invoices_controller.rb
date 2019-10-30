@@ -16,9 +16,10 @@ class Api::V2::InvoicesController < ActionController::API
 
   def show
     @shipment_invoice = ShipmentInvoice.find_by(id: params[:id])
+    @shipment_invoice_items = @shipment_invoice.shipment_invoice_items
     render json: {
       shipment_invoice: @shipment_invoice.as_json,
-      shipment_invoice_items: @shipment_invoice.shipment_invoice_items.as_json
+      shipment_invoice_items: @shipment_invoice_items.as_json
     }
   end
 
@@ -108,7 +109,9 @@ class Api::V2::InvoicesController < ActionController::API
   end
 
   def shipment_invoice_params
+    params[:shipment_invoice] = JSON.parse(params[:shipment_invoice])
     params.require(:shipment_invoice).permit(
+      :name,
       :ship_to,
       :bill_to,
       :new_boxes,

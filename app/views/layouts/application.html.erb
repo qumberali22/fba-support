@@ -30,7 +30,7 @@
    <%= stylesheet_link_tag 'base' %>
    <!-- =============== VIEW VENDOR STYLES ===============-->
    <% unless (controller?('users') && action?('edit')) %>
-     <% unless controller?("react/products") or controller?("react/fba_removal_shipments") or controller?("react/catalogs") or controller?("react/catalog_jobs") or controller?("react/sales") or controller?("react/customer_invoices") %>
+     <% unless controller.class.parent.to_s == "React" %>
       <%= stylesheet_link_tag params[:controller] %>
      <% end %>
    <% end %>
@@ -42,7 +42,7 @@
    <%= javascript_tag "window._token = '#{form_authenticity_token}'" %>
 
    <!-- =============== React Frontend styles and javascript ===============-->
-   <% if controller?("react/products") or controller?("react/fba_removal_shipments") or controller?("react/catalogs") or controller?("react/catalog_jobs") or controller?("react/sales") or controller?("react/customer_invoices") %>
+   <% if controller.class.parent.to_s == "React" %>
      <%= javascript_pack_tag 'vendor' %>
      <%= stylesheet_pack_tag 'vendor' %>
    <% end %>
@@ -63,12 +63,12 @@
     <%= javascript_pack_tag 'sales-bundle' %>
    <% end %>
 
-   <% if controller?("react/customer_invoices") %>
-    <%= javascript_pack_tag 'customer-invoice-bundle' %>
+   <% if controller?("react/invoices") %>
+     <%= javascript_pack_tag 'invoices-bundle' %>
    <% end %>
 </head>
 <body>
-   <div class="wrapper" style='<%= "height: 100%;" if controller?("react/products") or controller?("react/catalogs") or controller?("react/catalog_jobs") or controller?("react/sales") or controller?("react/customer_invoices")%>'>
+   <div class="wrapper" style='<%= "height: 100%;" if controller.class.parent.to_s == "React" %>'>
       <!-- top navbar-->
       <header style="height:55px" class="topnavbar-wrapper">
          <%= render partial: "layouts/partials/topnavbar" %>
@@ -104,7 +104,7 @@
    <!-- =============== APP SCRIPTS ===============-->
    <%= javascript_include_tag 'application' %>
    <!-- =============== VIEW VENDOR SCRIPTS ===============-->
-   <% unless controller?("react/products") or controller?("react/fba_removal_shipments") or controller?("react/catalogs") or controller?("react/catalog_jobs") or controller?("react/sales") or controller?("react/customer_invoices") %>
+   <% unless controller.class.parent.to_s == "React" %>
      <%= javascript_include_tag params[:controller] %>
    <% end %>
 

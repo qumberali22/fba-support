@@ -15,12 +15,40 @@
 #  status                         :string(255)
 #  progress                       :integer          default(0)
 #  error_message                  :string(255)
-#  matching_last_processed_at     :datetime         default(Thu, 24 Oct 2019 17:27:46 UTC +00:00)
-#  lowest_price_last_processed_at :datetime         default(Thu, 24 Oct 2019 17:27:46 UTC +00:00)
-#  competitive_last_processed_at  :datetime         default(Thu, 24 Oct 2019 17:27:46 UTC +00:00)
-#  estimate_fee_last_processed_at :datetime         default(Thu, 24 Oct 2019 17:27:46 UTC +00:00)
-#  scraping_last_processed_at     :datetime         default(Thu, 24 Oct 2019 17:27:46 UTC +00:00)
-#  est_sale_last_processed_at     :datetime         default(Thu, 24 Oct 2019 17:27:46 UTC +00:00)
+#  matching_last_processed_at     :datetime
+#  lowest_price_last_processed_at :datetime
+#  competitive_last_processed_at  :datetime
+#  estimate_fee_last_processed_at :datetime
+#  scraping_last_processed_at     :datetime
+#  est_sale_last_processed_at     :datetime
+#
+# Indexes
+#
+#  index_file_uploads_on_status     (status)
+#  index_file_uploads_on_user_id    (user_id)
+#  index_file_uploads_on_vendor_id  (vendor_id)
+#
+
+#  id                             :integer          not null, primary key
+#  file_name                      :string(255)
+#  file_url                       :string(255)
+#  output_file_url                :string(255)
+#  output_file_name               :string(255)
+#  user_id                        :integer
+#  vendor_id                      :integer
+#  created_at                     :datetime         not null
+#  updated_at                     :datetime         not null
+#  last_processed_at              :datetime
+#  status                         :string(255)
+#  progress                       :integer          default(0)
+#  error_message                  :string(255)
+#  matching_last_processed_at     :datetime
+#  lowest_price_last_processed_at :datetime
+#  competitive_last_processed_at  :datetime
+#  estimate_fee_last_processed_at :datetime
+#  scraping_last_processed_at     :datetime
+#  est_sale_last_processed_at     :datetime
+
 #
 # Indexes
 #
@@ -42,6 +70,7 @@ class FileUpload < ApplicationRecord
       hash["processing_entries"] = count_by_status("processing")
       hash["processed_entries"] = count_by_status("processed")
       hash["errored_entries"] = count_by_status("error")
+      hash["current_progress"] = current_progress
     end
   end
 
@@ -93,55 +122,71 @@ class FileUpload < ApplicationRecord
     vendor_items = user.vendoritems.joins(:vendorasin).where(vendor_id: vendor.id, vendorasins: {id_type => id_values})
     output_file_name = "#{file_name.gsub('.csv', '')}-#{id}-#{created_at.strftime("%d%m%Y")}.xls"
     output_file_url = "#{Rails.root}/output_files/#{output_file_name}"
-    update(output_file_name: output_file_name, output_file_url: output_file_url)
-    batches_count = (vendor_items.count < 10) ? 1 : (vendor_items.count / 10)
 
-    # Parallel.map(vendor_items.each_slice(batches_count), in_threads: 10) { |list|
-      row_num = 1
-      vendor_items.all.each_with_index do |item|
-        next unless item.vendorasin
-        sheet.row(row_num).default_format = row_format
-        sheet.row(row_num).push Spreadsheet::Link.new("https://www.amazon.com/dp/#{item.asin}", item.asin)
-        sheet.row(row_num).push item.vendorasin.upc
-        sheet.row(row_num).push item.cost.to_f
-        sheet.row(row_num).push item.vendorasin.buyboxprice
-        sheet.row(row_num).push item.vendortitle
-        sheet.row(row_num).push item.vendorasin.name
-        sheet.row(row_num).push item.vendorasin.try(:brand).try(:name)
-        sheet.row(row_num).push item.vendorasin.salesrank
-        sheet.row(row_num).push item.vendorasin.packagequantity
-        sheet.row(row_num).push item.vendorasin.referenceoffer
-        sheet.row(row_num).push item.vendorasin.referenceoffertype
-        sheet.row(row_num).push item.vendorasin.fbaoffers
-        sheet.row(row_num).push item.vendorasin.fbafee
-        sheet.row(row_num).push item.vendorasin.storagefee
-        sheet.row(row_num).push item.vendorasin.variableclosingfee
-        sheet.row(row_num).push item.vendorasin.commissionpct
-        sheet.row(row_num).push item.vendorasin.commissiionfee
-        sheet.row(row_num).push item.vendorasin.inboundshipping
-        sheet.row(row_num).push item.profit
-        sheet.row(row_num).push item.vendorasin.salespermonth
-        sheet.row(row_num).push item.vendorasin.totaloffers
-        sheet.row(row_num).push item.vendorasin.fbaoffers
-        sheet.row(row_num).push item.vendorasin.fbmoffers
-        sheet.row(row_num).push item.vendorasin.lowestfbaoffer
-        sheet.row(row_num).push item.vendorasin.lowestfbmoffer
-        sheet.row(row_num).push item.vendorasin.isbuyboxfba
-        sheet.row(row_num).push item.vendorasin.try(:product_type).try(:name)
-        sheet.row(row_num).push item.vendorasin.try(:raked_category).try(:name)
-        sheet.row(row_num).push item.vendorasin.weight
-        sheet.row(row_num).push item.vendorasin.length
-        sheet.row(row_num).push item.vendorasin.width
-        sheet.row(row_num).push item.vendorasin.height
-        sheet.row(row_num).push item.vendorasin.packageweight
-        sheet.row(row_num).push item.vendorasin.packagelength
-        sheet.row(row_num).push item.vendorasin.packagewidth
-        sheet.row(row_num).push item.vendorasin.packageheight
-        sheet.row(row_num).push item.vendorasin.current_size_tier
-        row_num +=1
-      end
-    # }
-    book.write output_file_url
+    batches_count = (vendor_items.count < 10) ? 1 : (vendor_items.count / 10)
+    row_num = 1
+    vendor_items.all.each_with_index do |item|
+      next unless item.vendorasin
+      sheet.row(row_num).default_format = row_format
+      sheet.row(row_num).push Spreadsheet::Link.new("https://www.amazon.com/dp/#{item.asin}", item.asin)
+      sheet.row(row_num).push item.vendorasin.upc
+      sheet.row(row_num).push item.cost.to_f
+      sheet.row(row_num).push item.vendorasin.buyboxprice
+      sheet.row(row_num).push item.vendortitle
+      sheet.row(row_num).push item.vendorasin.name
+      sheet.row(row_num).push item.vendorasin.try(:brand).try(:name)
+      sheet.row(row_num).push item.vendorasin.salesrank
+      sheet.row(row_num).push item.vendorasin.packagequantity
+      sheet.row(row_num).push item.vendorasin.referenceoffer
+      sheet.row(row_num).push item.vendorasin.referenceoffertype
+      sheet.row(row_num).push item.vendorasin.fbaoffers
+      sheet.row(row_num).push item.vendorasin.fbafee
+      sheet.row(row_num).push item.vendorasin.storagefee
+      sheet.row(row_num).push item.vendorasin.variableclosingfee
+      sheet.row(row_num).push item.vendorasin.commissionpct
+      sheet.row(row_num).push item.vendorasin.commissiionfee
+      sheet.row(row_num).push item.vendorasin.inboundshipping
+      sheet.row(row_num).push item.profit
+      sheet.row(row_num).push item.vendorasin.salespermonth
+      sheet.row(row_num).push item.vendorasin.totaloffers
+      sheet.row(row_num).push item.vendorasin.fbaoffers
+      sheet.row(row_num).push item.vendorasin.fbmoffers
+      sheet.row(row_num).push item.vendorasin.lowestfbaoffer
+      sheet.row(row_num).push item.vendorasin.lowestfbmoffer
+      sheet.row(row_num).push item.vendorasin.isbuyboxfba
+      sheet.row(row_num).push item.vendorasin.try(:product_type).try(:name)
+      sheet.row(row_num).push item.vendorasin.try(:raked_category).try(:name)
+      sheet.row(row_num).push item.vendorasin.weight
+      sheet.row(row_num).push item.vendorasin.length
+      sheet.row(row_num).push item.vendorasin.width
+      sheet.row(row_num).push item.vendorasin.height
+      sheet.row(row_num).push item.vendorasin.packageweight
+      sheet.row(row_num).push item.vendorasin.packagelength
+      sheet.row(row_num).push item.vendorasin.packagewidth
+      sheet.row(row_num).push item.vendorasin.packageheight
+      sheet.row(row_num).push item.vendorasin.current_size_tier
+      row_num +=1
+    end
+
+    csv_output = book.write output_file_url
+    s3_object = S3_BUCKET.put_object({ key: generate_file_name, body: open(output_file_url, 'rb'), acl: 'public-read'})
+    update(output_file_name: output_file_name, output_file_url: s3_object.public_url)
+  end
+
+  def current_progress
+    return 100 if output_file_url.present?
+    return 5 if entries.count == 0
+
+    total = entries.count
+    done  = entries.where(service_status: "6").count
+    entry_percentage = 5
+    percentage = ((done.to_f / total.to_f) * 100)
+    percentage == 100 ? percentage : entry_percentage + percentage
+    percentage == 100 ? (percentage - 10).to_i : percentage.to_i
+  end
+
+  def generate_file_name
+    "#{file_name.gsub('.csv', '')}-#{id}-#{created_at.strftime("%d%m%Y")}.xls"
   end
 
 end

@@ -22,7 +22,7 @@ set :deploy_to, "/home/ubuntu/apps/fba_support"
 
 
 # Default value for linked_dirs is []
-set :linked_dirs, fetch(:linked_dirs, []).push('log', 'tmp/pids', 'tmp/cache', 'tmp/sockets', 'vendor/bundle', 'tmp/files', 'public/images', 'public/packs', 'public/skynets', 'public/temp', 'public/template')
+set :linked_dirs, fetch(:linked_dirs, []).push('log', 'output_files', 'node_modules', 'public/reports', 'tmp/pids', 'tmp/cache', 'tmp/sockets', 'vendor/bundle', 'tmp/files', 'public/images', 'public/packs', 'public/skynets', 'public/temp', 'public/template')
 
 # Default value for :linked_files is []
 append :linked_files, "config/database.yml"
@@ -46,6 +46,13 @@ namespace :deploy do
 end
 
 after 'deploy:publishing', 'systemd:sidekiq_restart:reload-or-restart'
+after 'deploy:publishing', 'systemd:matching_product:reload-or-restart'
+after 'deploy:publishing', 'systemd:lowest_price:reload-or-restart'
+after 'deploy:publishing', 'systemd:jungle_scout:reload-or-restart'
+after 'deploy:publishing', 'systemd:finalize_file_upload:reload-or-restart'
+after 'deploy:publishing', 'systemd:fee_estimate:reload-or-restart'
+after 'deploy:publishing', 'systemd:competitive_price:reload-or-restart'
+after 'deploy:publishing', 'systemd:amazon_scraping:reload-or-restart'
 #
 # namespace :flock_assets do
 #   desc "npm install"

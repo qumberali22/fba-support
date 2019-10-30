@@ -1,12 +1,16 @@
 class JungleScoutEstSale < BaseService
 
-  def initialize(asins, thread_size = 1, proxy_usage = false)
+  def initialize(thread_size = 80, proxy_usage = false)
     @thread_size = thread_size
-    @asins = asins
     @proxy_index_semaphore = Mutex.new
     @search_key_semaphore = Mutex.new
+    @data_set_semaphore = Mutex.new
 
-    @_cached_records = Vendorasin.where(asin: @asins).where.not(outer_category: nil).to_a
+    @file = FileUpload.joins(:entries).where(entries: {service_status: "5"}).where("progress <> 100").order("est_sale_last_processed_at asc").distinct.first
+    return if @file.blank?
+
+    @entries = @file.entries.where(service_status: '5').limit(5000)
+    @_cached_records = Vendorasin.where(asin: @entries.reject_nil_asins.pluck(:asin)).where.not(outer_category: nil).to_a
 
     @proxy_usage = proxy_usage
     @proxy_array = Proxy.order("user DESC, id ASC").all
@@ -16,15 +20,21 @@ class JungleScoutEstSale < BaseService
   end
 
   def start()
+      return if @file.blank?
       puts "Proxy usage: #{@proxy_usage}"
       puts "Total proxies: #{@proxy_array.size}"
 
       @threads = []
+      @data_set = []
+      columns = [:asin, :salespermonth]
       (0...@thread_size).each do |thread_cnt|
         @threads << Thread.new { do_scrap() }
       end
-
       @threads.each { |t| t.join }
+
+      Vendorasin.import(columns, @data_set, validate: true, on_duplicate_key_update: [:salespermonth])
+      @entries.update_all(service_status: '6')
+      @file.update(est_sale_last_processed_at: Time.now)
     rescue => ex
       puts ex.message
       puts ex.backtrace.join("\n")
@@ -34,17 +44,14 @@ class JungleScoutEstSale < BaseService
   def do_scrap
     agent = agent_object()
     change_proxy(agent) if @proxy_usage
+
     while(vendor_asin = get_available())
-      retries = 0
       begin
         process_query(agent, vendor_asin)
       rescue StandardError => ex
         puts ex
         puts ex.backtrace.join("\n")
         puts "*********** Retry ************"
-        retries += 1
-        retry if retries <= 3
-        change_proxy(agent)
       end
     end
 
@@ -66,16 +73,20 @@ class JungleScoutEstSale < BaseService
   def import_sales_rank_for_asin(result, vendor_asin)
     result = JSON.parse(result.body)
     if result["status"]
-      puts result
       sales_per_month = result["estSalesResult"] == "N.A." ? 0 : result["estSalesResult"].to_i
-
-      vendor_asin.update(salespermonth: sales_per_month)
+      add_to_data_set({asin: vendor_asin.asin, salespermonth: sales_per_month})
     end
+  end
+
+  def add_to_data_set(data)
+    @data_set_semaphore.synchronize {
+      @data_set << data
+    }
   end
 
   def get_available
     @search_key_semaphore.synchronize {
-      puts "Remaining: #{@_cached_records.count}"
+      puts "Remaining: JungleScoutEstSale #{@_cached_records.count}"
       vendor_asin = @_cached_records.shift
       vendor_asin ? vendor_asin : false
     }

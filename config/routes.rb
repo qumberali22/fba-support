@@ -423,7 +423,8 @@ Rails.application.routes.draw do
   get '/react/catalogs/processed' => 'react/catalogs#index'
   get '/react/catalogs/errors' => 'react/catalogs#index'
 
-  get '/react/invoices' => 'react/customer_invoices#index'
+  get '/react/invoices' => 'react/invoices#index'
+  get '/react/invoices/settings' => 'react/invoices#settings'
 
   namespace :react do
     resources :seller_skus do
@@ -437,6 +438,7 @@ Rails.application.routes.draw do
     resources :fba_removal_shipments
     resources :catalogs
     resources :catalog_jobs
+    resources :invoices
     resources :customer_invoices
   end
 

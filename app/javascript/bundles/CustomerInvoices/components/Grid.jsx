@@ -4,7 +4,7 @@ import { round, isEmpty } from 'lodash';
 import moment from 'moment';
 import { Spin, Tooltip, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import datePicker from './ag-grid/datePicker';
+import datePicker from './customComponents/datePicker';
 
 const { Option } = Select;
 
@@ -97,9 +97,10 @@ class Grid extends React.Component {
 
   openInvoiceEditor = (invoiceId) => {
     this.props.history.push({
-      pathname: '/react/invoices',
-      search: `?id=${invoiceId}`
+      pathname: `/react/invoices/${invoiceId}`
     });
+
+    location.reload();
   }
 
   columnDefinitions = [
