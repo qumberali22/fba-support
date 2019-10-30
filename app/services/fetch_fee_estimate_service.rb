@@ -7,9 +7,9 @@ class FetchFeeEstimateService
 
   def get_data
     response_arr = []
-    retries = 0
     puts "**************************CAME IN FetchFeeEstimateService ******************************"
     @list.each_slice(5).each do |list_item|
+      retries = 0
       fee_params = []
       list_item.each_with_index do |asin, index|
         vendor_asin = Vendorasin.find_by(asin: asin)

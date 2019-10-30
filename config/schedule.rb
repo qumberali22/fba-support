@@ -86,7 +86,11 @@ when 'production'
   end
 
   every 30.minutes do
-    runner "SyncLatestInventory.perform_async()", :environment => :production
+    runner "SyncSellerSkusForAllUsers.perform_async()", :environment => :production
+  end
+
+  every 1.hour do
+    rake "financials:save_financial_data", :environment => :production
   end
 
   every 1.hour do
@@ -138,9 +142,7 @@ when 'staging'
   end
 
 when 'development'
-  every 30.minutes do
-    runner "SyncLatestInventory.perform_async()", :environment => :development
-  end
+
 end
 
 # every 2.minutes do

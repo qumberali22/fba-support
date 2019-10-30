@@ -2,19 +2,25 @@
 #
 # Table name: file_uploads
 #
-#  id                :integer          not null, primary key
-#  file_name         :string(255)
-#  file_url          :string(255)
-#  output_file_url   :string(255)
-#  output_file_name  :string(255)
-#  user_id           :integer
-#  vendor_id         :integer
-#  created_at        :datetime         not null
-#  updated_at        :datetime         not null
-#  last_processed_at :datetime
-#  status            :string(255)
-#  progress          :integer          default(0)
-#  error_message     :string(255)
+#  id                             :integer          not null, primary key
+#  file_name                      :string(255)
+#  file_url                       :string(255)
+#  output_file_url                :string(255)
+#  output_file_name               :string(255)
+#  user_id                        :integer
+#  vendor_id                      :integer
+#  created_at                     :datetime         not null
+#  updated_at                     :datetime         not null
+#  last_processed_at              :datetime
+#  status                         :string(255)
+#  progress                       :integer          default(0)
+#  error_message                  :string(255)
+#  matching_last_processed_at     :datetime         default(Thu, 24 Oct 2019 17:27:46 UTC +00:00)
+#  lowest_price_last_processed_at :datetime         default(Thu, 24 Oct 2019 17:27:46 UTC +00:00)
+#  competitive_last_processed_at  :datetime         default(Thu, 24 Oct 2019 17:27:46 UTC +00:00)
+#  estimate_fee_last_processed_at :datetime         default(Thu, 24 Oct 2019 17:27:46 UTC +00:00)
+#  scraping_last_processed_at     :datetime         default(Thu, 24 Oct 2019 17:27:46 UTC +00:00)
+#  est_sale_last_processed_at     :datetime         default(Thu, 24 Oct 2019 17:27:46 UTC +00:00)
 #
 # Indexes
 #
@@ -36,6 +42,7 @@ class FileUpload < ApplicationRecord
       hash["processing_entries"] = count_by_status("processing")
       hash["processed_entries"] = count_by_status("processed")
       hash["errored_entries"] = count_by_status("error")
+      hash["current_progress"] = current_progress
     end
   end
 
@@ -87,7 +94,6 @@ class FileUpload < ApplicationRecord
     vendor_items = user.vendoritems.joins(:vendorasin).where(vendor_id: vendor.id, vendorasins: {id_type => id_values})
     output_file_name = "#{file_name.gsub('.csv', '')}-#{id}-#{created_at.strftime("%d%m%Y")}.xls"
     output_file_url = "#{Rails.root}/output_files/#{output_file_name}"
-    update(output_file_name: output_file_name, output_file_url: output_file_url)
     batches_count = (vendor_items.count < 10) ? 1 : (vendor_items.count / 10)
 
     # Parallel.map(vendor_items.each_slice(batches_count), in_threads: 10) { |list|

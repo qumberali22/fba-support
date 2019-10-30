@@ -2,16 +2,18 @@
 #
 # Table name: entries
 #
-#  id            :integer          not null, primary key
-#  id_type       :string(255)      default("ASIN")
-#  id_value      :string(255)
-#  title         :string(255)
-#  description   :string(255)
-#  vendorasin_id :integer
-#  status        :string(255)      default("processing")
-#  created_at    :datetime         not null
-#  updated_at    :datetime         not null
-#  error_message :string(255)      default("N/A")
+#  id             :integer          not null, primary key
+#  id_type        :string(255)      default("ASIN")
+#  id_value       :string(255)
+#  title          :string(255)
+#  description    :string(255)
+#  vendorasin_id  :integer
+#  status         :string(255)      default("processing")
+#  created_at     :datetime         not null
+#  updated_at     :datetime         not null
+#  error_message  :string(255)      default("N/A")
+#  service_status :string(255)      default("0")
+#  asin           :string(255)
 #
 # Indexes
 #
@@ -28,8 +30,9 @@ class Entry < ApplicationRecord
   scope :processing, -> {where(status: "processing")}
   scope :errored, -> {where(status: "error")}
 
+  scope :reject_nil_asins, -> { where.not(asin: nil) }
+
   def self.generate_vendor_items(file_upload)
-    puts "MY START TIME #{Time.now}"
     data_arr = []
     columns = [:vendorasin_id, :asin, :cost, :vendortitle, :upc,
                :packcount, :vendorsku, :seller_sku_id, :vendor_id, :item_description]
@@ -62,13 +65,13 @@ class Entry < ApplicationRecord
           item_description: file_upload_entry.item_description
         }
       end
+      Vendoritem.import(columns,
+                        data_arr,
+                        validate: true,
+                        on_duplicate_key_update: [:asin, :cost, :vendortitle,
+                                                  :upc, :packcount, :vendorsku,
+                                                  :seller_sku_id, :item_description])
     }
-    Vendoritem.import(columns,
-                      data_arr,
-                      validate: true,
-                      on_duplicate_key_update: [:asin, :cost, :vendortitle,
-                                                :upc, :packcount, :vendorsku,
-                                                :seller_sku_id, :item_description])
-    puts "MY END TIME #{Time.now}"
+    file_upload.generate_csv
   end
 end

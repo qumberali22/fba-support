@@ -3,7 +3,7 @@ import downloadCsv from 'download-csv';
 import { round, find, chunk, isEmpty, trim } from 'lodash';
 import moment from 'moment';
 import papa from 'papaparse';
-import { notification, Form, Spin, Progress, Upload,Tooltip, message, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
+import { notification, Form, Spin, Modal, Progress, Upload,Tooltip, message, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 const { Dragger } = Upload;
@@ -73,6 +73,8 @@ class Grid extends React.Component {
   }
 
   state = {
+    newVendorName: null,
+    isNewVendorModalOpen: false,
     productIdentifier: '',
     vendorId: -1,
     intervalId: -1,
@@ -297,6 +299,9 @@ class Grid extends React.Component {
                   {vendorsList}
                   </Select>
                 )}
+                {/* <Tooltip title='Add a new vendor'>
+                  <Button style={{marginLeft:5}} onClick={() => this.setState({isNewVendorModalOpen: true})} type="primary" icon="plus"/>
+                </Tooltip> */}
               </Form.Item>
             </Col>
         <Col key='3' span={12}>
@@ -435,7 +440,7 @@ class Grid extends React.Component {
         if ((fieldForUniqueIdentifier.toLowerCase().includes('upc')) && productIdentifierValue && (!(/^[0-9]{12}$/.test(productIdentifierValue)))){
           if (productIdentifierValue.includes('E')){
             isInvalid = true;
-            errorMessage = 'needs to be a valid UPC';
+            errorMessage = 'needs to be a valid 12 digit UPC';
           } else {
             if (productIdentifierValue.length < 12){
               productIdentifierValue = productIdentifierValue.padStart(12,'0');
@@ -447,7 +452,7 @@ class Grid extends React.Component {
                 isInvalid = false;
               } else {
                 isInvalid = true;
-                errorMessage = 'needs to be a valid UPC';
+                errorMessage = 'needs to be a valid 12 digit UPC';
               }
             }
           }
@@ -459,17 +464,22 @@ class Grid extends React.Component {
         }
 
         if ((fieldForUniqueIdentifier.toLowerCase().includes('ean')) && productIdentifierValue && ((!(/^[0-9]{13}$/.test(productIdentifierValue))))){
-          if (productIdentifierValue.length < 13){
-            productIdentifierValue = productIdentifierValue.padStart(13,'0');
-            isInvalid = false;
-          } else if (productIdentifierValue.length > 13){
-            const zeroRemoval = productIdentifierValue.substring(0,(productIdentifierValue.length - 13));
-            if (Number(zeroRemoval) === 0){
-              productIdentifierValue = productIdentifierValue.substring(zeroRemoval.length,(productIdentifierValue.length));
+          if (productIdentifierValue.includes('E')){
+            isInvalid = true;
+            errorMessage = 'needs to be a valid 13 digit EAN';
+          } else {
+            if (productIdentifierValue.length < 13){
+              productIdentifierValue = productIdentifierValue.padStart(13,'0');
               isInvalid = false;
-            } else {
-              isInvalid = true;
-              errorMessage = 'needs to be a valid EAN';
+            } else if (productIdentifierValue.length > 13){
+              const zeroRemoval = productIdentifierValue.substring(0,(productIdentifierValue.length - 13));
+              if (Number(zeroRemoval) === 0){
+                productIdentifierValue = productIdentifierValue.substring(zeroRemoval.length,(productIdentifierValue.length));
+                isInvalid = false;
+              } else {
+                isInvalid = true;
+                errorMessage = 'needs to be a valid 13 digit EAN';
+              }
             }
           }
         }
@@ -665,8 +675,40 @@ class Grid extends React.Component {
     }
   }
 
+  createNewVendor = () => {
+    const { newVendorName } = this.state;
+    const { saveNewVendor, fetchVendorNames } = this.props;
+    fetchVendorNames();
+    notification.success({
+      message: 'New Vendor',
+      description: `Vendor ${newVendorName} added successfully!`,
+      top: 60
+    });
+    this.setState({isNewVendorModalOpen: false, newVendorName: null});
+  }
+
+  openModalForVendorCreation = () => {
+    const { isNewVendorModalOpen, newVendorName } = this.state;
+    return (
+      <Modal
+        title='New Vendor'
+        visible={isNewVendorModalOpen}
+        closable={false}
+        destroyOnClose={true}
+        maskClosable={false}
+        onOk={this.createNewVendor}
+        okText='Create'
+        okButtonProps={(newVendorName && newVendorName.length)  ? { disabled: false } : { disabled: true }}
+        onCancel={() => this.setState({isNewVendorModalOpen: false, newVendorName: null})}
+        cancelText='Close'>
+          <b><p>Name:</p></b>
+          <Input onChange={(e) => this.setState({newVendorName:e.target.value.trim()})}></Input>
+        </Modal>
+    );
+  }
+
   render() {
-    const { ListForFileIssues, fileUploading, fileList } = this.state;
+    const { ListForFileIssues, fileUploading, fileList, isNewVendorModalOpen } = this.state;
     const { fetching, fetchingForFileUploading, files, pagination, total_records } = this.props;
 
     const columnDefinitions = [
@@ -686,13 +728,13 @@ class Grid extends React.Component {
         }
       }, {
         headerName: 'File Status',
-        field: 'progress',
+        field: 'current_progress',
         width: 200,
         cellRendererFramework: ({data}) => {
-          const { status, progress } = data;
+          const { status, current_progress } = data;
           return (
             <div>
-                <Progress percent={progress} status={status === 'error' ? 'exception' : (progress === 100 ? 'success' : 'active') } />
+                <Progress percent={current_progress} status={status === 'error' ? 'exception' : (current_progress === 100 ? 'success' : 'active') } />
             </div>
           );
         }
@@ -765,7 +807,7 @@ class Grid extends React.Component {
           />
           <div style={{ height: '45%', width:'100%', marginTop:10 }}>
             <div style={{ marginLeft:20 ,height:'80%', width:'30%',float:'left'}}>
-              <Dragger className="ant-advanced-search-form" {...this.fileUploadProps} onRemove={this.clearFieldsAndFileData} beforeUpload={this.checkMultipleFileSelection} onChange={this.uploadFile} fileList={fileList}  >
+              <Dragger className="ant-advanced-search-form" {...this.fileUploadProps} onRemove={this.clearFieldsAndFileData} beforeUpload={this.checkMultipleFileSelection} onChange={this.uploadFile} fileList={fileList}>
                 <p className="ant-upload-drag-icon">
                   <Icon type="inbox" />
                 </p>
@@ -836,6 +878,7 @@ class Grid extends React.Component {
               </Col>
             </Row>
           </div>
+          {/* {this.openModalForVendorCreation()} */}
         </div>
     );
   }
