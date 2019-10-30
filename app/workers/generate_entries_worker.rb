@@ -3,32 +3,43 @@ class GenerateEntriesWorker
   include Sidekiq::Status::Worker
 
   sidekiq_options retry: false, backtrace: true, queue: :default
-  def perform(file_id, json_batch)
+  def perform(file_id)
     file_upload = FileUpload.find_by(id: file_id)
-    file_entry_data = []
-    file_upload_entry_columns = [:entry_id, :file_upload_id, :cost, :vendor_sku, :pack_count]
-    json_batch.each do |item|
-      begin
-        entry = Entry.find_or_create_by(id_type: item['product_id_type'],
-                                        id_value: item['product_id_value'],
-                                        title: item['NAME'],
-                                        )
-        if item["isInvalid"]
-          entry.update(status: "error", error_message: item["error_message"])
-        else
-          if !(entry.status == "error") && !(entry.updated_at.between?(DateTime.now - 24.hours, DateTime.now))
-            entry.update(status: "processing", service_status: "0")
-          end
-        end
+    json_content = JSON.parse open("http://" + file_upload.file_url).read
+
+    json_content.each_slice(2000).to_a.each do |json_batch|
+      entry_data = []
+      file_entry_data = []
+      entry_columns = [:id_type, :id_value]
+      file_upload_entry_columns = [:entry_id, :file_upload_id, :cost, :vendor_sku, :pack_count]
+      json_batch.each do |item|
+        entry_data << {
+          id_type: item['product_id_type'],
+          id_value: item['product_id_value'],
+          title: item['item_description'],
+          status: (item["isInvalid"] ? "error" : "processing"),
+          service_status: "0",
+        }
         file_entry_data << {
-          entry_id: entry.id, file_upload_id: file_upload.id,
-          cost: item["cost_price"], vendor_sku: item["sku"],
+          entry_id: item['product_id_value'],
+          file_upload_id: file_upload.id,
+          cost: item["cost_price"],
+          vendor_sku: item["sku"],
           pack_count: item["case_quantity"]
         }
-      rescue => e
-        next
       end
+      Entry.import(entry_columns,
+                   entry_data,
+                   validate: true,
+                   on_duplicate_key_update: [:status, :service_status])
+      entries_hash = Entry.where(id_value: file_entry_data.map{|fed| fed[:entry_id]}).pluck(:id_value, :id).to_h
+      entries_hash.each do |entry_data|
+        updateable_data = file_entry_data.select{|fed| fed[:entry_id] == entry_data[0]}
+        updateable_data.each do |data|
+          data[:entry_id] = entry_data[1]
+        end
+      end
+      FileUploadEntry.import(file_upload_entry_columns, file_entry_data)
     end
-    FileUploadEntry.import(file_upload_entry_columns, file_entry_data)
   end
 end
