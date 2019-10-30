@@ -6,6 +6,7 @@ class AmazonProductDetail < BaseService
     @search_key_semaphore = Mutex.new
     @data_set_semaphore = Mutex.new
 
+
     @file = FileUpload.joins(:entries).where(entries: {service_status: "4"}).where("progress <> 100").order("scraping_last_processed_at asc").distinct.first
     return if @file.blank?
 
@@ -82,6 +83,7 @@ class AmazonProductDetail < BaseService
       outer_category = 'Kitchen & Dining' if outer_category == 'Kitchen & Dg'
       add_to_data_set({asin: vendor_asin.asin, outer_category: outer_category, notes: product_description})
     end
+
   end
 
   def add_to_data_set(data)
