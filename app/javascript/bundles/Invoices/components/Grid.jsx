@@ -64,12 +64,10 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
       return {
         title,
         vendorSku,
-        upc: (upc || '--'),
+        upc,
         quantity: (quantity || 0),
         quantityInCase: (quantityInCase || 0),
-        packString: (packString || '--'),
-        costPrice: '--',
-        totalPrice: '--'
+        packString
       };
     }
 
@@ -80,8 +78,8 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
       title,
       vendorSku,
       upc,
-      quantity,
-      quantityInCase,
+      quantity: (quantity || 0),
+      quantityInCase: (quantityInCase || 0),
       packString,
       costPrice: formatValue(costPrice),
       totalPrice: formatValue(totalPrice)
@@ -166,11 +164,6 @@ const redrawPDF = ({ invoice, invoiceItems, chargeList }) => {
     { title: "Total", dataKey: "totalPrice" },
   ];
 
-  const footColumns = [
-    ['title', 'quantity', 'costPrice', 'totalPrice'],
-    ['WAREHOUSE CHARGES', 12, 3.79, 20]
-  ];
-
   const totalDataRows = invoiceItems.length;
 
   let tableHeight;
@@ -200,6 +193,11 @@ const redrawPDF = ({ invoice, invoiceItems, chargeList }) => {
               && (data.column.index === 0)) {
         data.cell.colSpan = 3;
       }
+
+      if (data.section === 'body' && ['', undefined, null, NaN].includes(data.cell.raw)) {
+        data.cell.styles.halign = 'center';
+        data.cell.text = ['--']
+      }
     },
     didDrawCell: function (hookData) {
       const row = hookData.row;
@@ -215,14 +213,14 @@ const redrawPDF = ({ invoice, invoiceItems, chargeList }) => {
   ];
 
 
-  let subTotalLessDiscount = (subTotal - DISCOUNT);
-  let totalTax = (TAX_RATE * subTotal * 0.01);
+  let subTotalLessDiscount = (subTotal - (invoice.discount || 0));
+  let totalTax = ((invoice.tax_rate || 0) * subTotal * 0.01);
   const balanceDue = (subTotalLessDiscount + prepTotal - totalTax - (invoice.shipping_handling_fee || 0));
 
   subTotal = formatValue(subTotal);
-  const discount = formatValue(DISCOUNT);
+  const discount = formatValue(invoice.discount);
   subTotalLessDiscount = formatValue(subTotalLessDiscount);
-  const taxRate = `${TAX_RATE.toFixed(2)}%`;
+  const taxRate = `${(invoice.tax_rate || 0).toFixed(2)}%`;
   totalTax = formatValue(totalTax);
   const shippingHandlingFee = formatValue(invoice.shipping_handling_fee);
   prepTotal = formatValue(prepTotal);
@@ -271,6 +269,8 @@ const redrawPDF = ({ invoice, invoiceItems, chargeList }) => {
   pdfDoc.line(400, (tableHeight + 30), maxY, (tableHeight + 30));
 
   const previewPDF = pdfDoc.output('datauristring');
+
+  // pdfDoc.save(`${invoice.name}.pdf`);
   return previewPDF;
 }
 
@@ -281,7 +281,7 @@ class Grid extends React.Component {
 
   componentDidMount() {
     const { getInvoice } = this.props;
-    getInvoice(true);
+    getInvoice();
   }
 
   componentWillReceiveProps(nextProps, nextState) {
@@ -348,8 +348,8 @@ class Grid extends React.Component {
 
     let isValueChanged = false;
     if (newValue) {
-      newValue = parseFloat(newValue.toFixed(2));
-      oldValue = parseFloat(oldValue.toFixed(2));
+      newValue = parseFloat(newValue);
+      oldValue = parseFloat(oldValue);
 
       if (newValue >= 0 && newValue !== oldValue) {
         params.data.cost = newValue;
@@ -389,23 +389,37 @@ class Grid extends React.Component {
     return isValueChanged;
   }
 
+  handleInvoiceUpdate = () => {
+    const { updateInvoice } = this.props;
+    updateInvoice();
+  }
+
   columnDefinitions = [
     {
-      headerName: "Description",
+      headerName: "Item Description",
       field: "title",
       width: 190,
-      pinned: 'left'
+      pinned: 'left',
+      filter: "agTextColumnFilter",
+      filterParams: {
+        filterOptions:['contains']
+      }
     },
     {
       headerName: "SKU",
       field: "vendor_sku",
       width: 100,
+      filter: "agTextColumnFilter",
+      filterParams: {
+        filterOptions:['contains']
+      }
     },
     {
       headerName: "Pack Quantity",
       field: "pack_quantity",
       width: 100,
       editable: true,
+      filter: false,
       cellRendererFramework: (params) => {
         let { value } = params;
 
@@ -423,6 +437,7 @@ class Grid extends React.Component {
       field: "cost",
       width: 100,
       editable: true,
+      filter: false,
       cellRendererFramework: (params) => {
         let { value } = params;
         value = (value || 0).toFixed(2);
@@ -440,14 +455,25 @@ class Grid extends React.Component {
       headerName: "Remove Cost",
       width: 120,
       pinned: 'right',
+      filter: false,
       checkboxSelection: true,
-      headerCheckboxSelection: true
+      headerCheckboxSelection: true,
+      cellRenderer: (params) => {
+        const { vendor_sku } = params.data;
+        const { invoiceItems } = this.props;
+
+        const index = findIndex(invoiceItems, { vendor_sku, include_cost: false });
+
+        if (index !== -1) {
+          params.node.setSelected(true);
+        }
+      }
     }
   ];
 
   chargeListColumnDefinitions = [
     {
-      headerName: "Name",
+      headerName: "Charge Name",
       field: "charge_type",
       width: 190,
       pinned: 'left'
@@ -535,36 +561,43 @@ class Grid extends React.Component {
   defaultColDef = {
     singleClickEdit: true,
     resizable: true,
-    // sortable: true
+    filter: true
   };
 
   handleSelectionChange = (params) => {
     const { updateCostIncludedOfInvoiceItems } = this.props;
     const vendorSkuList = params.api.getSelectedNodes().map(({ data }) => data.vendor_sku);
 
-     updateCostIncludedOfInvoiceItems({ vendorSkuList });
+    updateCostIncludedOfInvoiceItems({ vendorSkuList });
   }
 
-  handleChargesChange = (event, key) => {
-    const { updateInvoiceData } =  this.props;
+  onInvoiceNameChange = (event) => {
+    const { updateInvoiceData } =  this.props;
+    const name = event.target.value;
 
-    const updateObj = {};
-    updateObj[key] = parseInt((event.target.value || 0), 10);
+    if (name) {
+      updateInvoiceData({ name });
+    } else {
+      notification['error']({
+        placement: 'bottomRight',
+        message: 'Invoice',
+        description: 'Please enter valid name !!',
+      });
+    }
+  };
 
-    if (updateObj[key] >= 0) {
-       updateInvoiceData(updateObj);
+  handleInvoiceDataUpdate = (event, key) => {
+    const { updateInvoiceData } =  this.props;
+
+    let value = event.target.value;
+    if (value === '') value = 0;
+
+    if (parseFloat(value) >= 0) {
+      const payload = {};
+      payload[key] = parseFloat(value);
+      updateInvoiceData(payload);
     }
   }
-
-  handleKeywordChange = _.debounce(function (event) {
-    const { updateKeywordFilter, getInvoice } =  this.props;
-
-    let keyword = event.target.value;
-    keyword = (isEmpty(keyword) ? null : keyword);
-
-    updateKeywordFilter(keyword);
-    getInvoice();
-  }, 500)
 
   handleOk = (e) => {
     let name = this.nameInput.current.state.value;
@@ -646,28 +679,32 @@ class Grid extends React.Component {
         <Row gutter={16} style={{ height: '100%', backgroundColor: '#FAFAFA' }}>
           <Col span={13} style={{ height: '100%', overflowY: 'auto' }}>
             <PageHeader
-              style={{ border: '1px solid rgb(235, 237, 240)', marginTop: '-9px' }}
-              title="Invoice"
+              style={{ border: '1px solid rgb(235, 237, 240)', marginTop: '-9px', marginRight: '-20px', height:'56px' }}
+              title="Invoice:"
+              subTitle={<Input
+                key='invoice_name'
+                onChange={this.onInvoiceNameChange}
+                value={invoice.name} />}
               extra={[
-                <Input
-                 key="1"
-                 onChange={(e) => { e.persist(); this.handleKeywordChange(e); }}
-                 placeholder="Search by SKU/Description/UPC"
-                 style={{ width: 250 }} />,
                  <Button key="chargeButton" className="primary" onClick={this.showModal}>
                   <Icon type="plus-circle" />
                    Charge
+                 </Button>,
+                 <Button key="saveButton" onClick={this.handleInvoiceUpdate}>
+                  <Icon type="save" />
+                   Save Changes
                  </Button>
               ]}
             />
 
             <div
               className="ag-theme-balham"
-              style={{ height: "calc(100% - 56px - 40%)", padding: "10px" }}
+              style={{ height: "calc(100% - 56px - 35px - 40%)", padding: "5px" }}
             >
               <AgGridReact
                 reactNext={true}
                 rowSelection="multiple"
+                floatingFilter="true"
                 deltaRowDataMode={false}
                 animateRows={true}
                 columnDefs={this.columnDefinitions}
@@ -696,7 +733,7 @@ class Grid extends React.Component {
                 columnDefs={this.chargeListColumnDefinitions}
                 rowData={chargeList}
                 rowHeight={30}
-                getRowNodeId={({ name }) => (name)}
+                getRowNodeId={({ charge_type }) => (charge_type)}
                 pagination={false}
                 suppressRowClickSelection={true}
                 suppressPaginationPanel={true}
@@ -704,6 +741,28 @@ class Grid extends React.Component {
                 defaultColDef={this.defaultColDef}
               />
             </div>
+
+            <Divider style={{ marginTop: '5px', marginBottom: '5px' }} />
+
+            <Row gutter={16}>
+              <Col span={12}>
+                <Input
+                  key='discount'
+                  addonBefore="Discount: "
+                  addonAfter="$"
+                  onChange={(e) => this.handleInvoiceDataUpdate(e, 'discount')}
+                  value={invoice.discount} />
+              </Col>
+
+              <Col span={12}>
+                <Input
+                  key='taxRate'
+                  addonBefore="Tax Rate: "
+                  addonAfter="%"
+                  onChange={(e) => this.handleInvoiceDataUpdate(e, 'tax_rate')}
+                  value={invoice.tax_rate} />
+              </Col>
+            </Row>
 
             {this.state.showChargeModal
               ? (<Modal
@@ -730,13 +789,12 @@ class Grid extends React.Component {
           </Col>
           <Col span={11} style={{ height: '100%', overflowY: 'auto' }}>
             <PageHeader style={{ border: '1px solid rgb(235, 237, 240)', marginTop: '-9px', backgroundColor: '#FAFAFA' }} title="Preview" />
-            {/*<br/>*/}
-            <embed src={ previewPDF } type="application/pdf" style={{
+            <iframe src={ previewPDF } type="application/pdf" style={{
                 overflow: 'auto',
                 width: '100%',
                 height: 'calc(100% - 56px)',
               }} internalinstanceid="30">
-            </embed>
+            </iframe>
           </Col>
         </Row>
       </div>

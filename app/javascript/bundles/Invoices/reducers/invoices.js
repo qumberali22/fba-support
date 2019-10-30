@@ -5,17 +5,16 @@ const invoiceId = location.pathname.split('/react/invoices/')[1];
 
 const initialState = {
   fetching: false,
-  keyword: null,
   invoiceId,
   invoice: {
   },
-  invoiceItems: [{
-  }],
-  chargeList: [{}]
+  invoiceItems: [],
+  chargeList: []
 };
 
 const invoices = (state = initialState, action) => {
   switch (action.type) {
+    case 'UPDATE_INVOICE_REQUEST':
     case  'GET_INVOICE_REQUEST':
     case 'UPDATE_CHARGE_REQUEST':
     case 'UPDATE_INVOICE_DATA_REQUEST':
@@ -27,7 +26,8 @@ const invoices = (state = initialState, action) => {
         fetching: true
       };
     }
-    case 'GET_INVOICE_FAILED': {
+    case 'GET_INVOICE_FAILED':
+    case 'UPDATE_INVOICE_FAILED': {
       return {
         ...state,
         fetching: false
@@ -92,13 +92,6 @@ const invoices = (state = initialState, action) => {
         invoiceItems
       };
     }
-    case 'UPDATE_KEYWORD_FILTER': {
-      const { keyword } = action.payload;
-      return {
-        ...state,
-        keyword
-      };
-    }
     case 'UPDATE_CHARGE': {
       const { chargeList } = state;
       const { charge } = action.payload;
@@ -137,6 +130,25 @@ const invoices = (state = initialState, action) => {
         ...state,
         fetching: false,
         chargeList: newChargeList
+      };
+    }
+    case 'UPDATE_INVOICE_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        ...action.payload
+      };
+    }
+    case 'UPDATE_INVOICE_LOCAL_SUCCESS': {
+      const { invoice } = state;
+
+      return {
+        ...state,
+        fetching: false,
+        invoice: {
+          ...invoice,
+          ...action.payload
+        }
       };
     }
 
