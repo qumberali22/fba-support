@@ -1,18 +1,12 @@
 class AmazonProductDetail < BaseService
 
   def initialize(records_limit = 5000, proxy_usage = true)
-
+    @records_limit = records_limit
     @proxy_index_semaphore = Mutex.new
     @search_key_semaphore = Mutex.new
     @data_set_semaphore = Mutex.new
+    @file_semaphore = Mutex.new
 
-    @file = FileUpload.joins(:entries).where(entries: {service_status: "4"}).where("progress <> 100").order("scraping_last_processed_at asc").distinct.first
-    return if @file.blank?
-
-    @entries = @file.entries.where(service_status: '4').limit(records_limit)
-    @_cached_records = Vendorasin.where(asin: @entries.reject_nil_asins.pluck(:asin)).where("outer_category IS NULL OR outer_category = '' OR notes IS NULL OR notes = ''").to_a
-
-    @thread_size = @_cached_records.count < 100 ? @_cached_records.count : 100
     @proxy_usage = proxy_usage
     @proxy_array = Proxy.order("user DESC, id ASC").all
     @proxy_count = @proxy_array.count
@@ -20,24 +14,31 @@ class AmazonProductDetail < BaseService
   end
 
   def start()
-    return if @file.blank?
-    puts "Proxy usage: #{@proxy_usage}"
     puts "Total proxies: #{@proxy_array.size}"
+    while (file = get_available_file())
+      puts "File Id: #{file.id}, File Name: #{file.file_name}"
+      entries = file.entries.where(service_status: '4').limit(@records_limit)
+      @_cached_records = Vendorasin.where(asin: entries.reject_nil_asins.pluck(:asin)).where("outer_category IS NULL OR outer_category = '' OR notes IS NULL OR notes = ''").to_a
 
-    @threads = []
-    @data_set = []
-    @columns = [:asin, :outer_category, :notes]
-    (0...@thread_size).each do |thread_cnt|
-      @threads << Thread.new { do_scrap() }
+      thread_size = @_cached_records.count < 100 ? @_cached_records.count : 100
+      begin
+        threads = []
+        @data_set = []
+        @columns = [:asin, :outer_category, :notes]
+        (0...thread_size).each do |thread_cnt|
+          threads << Thread.new { do_scrap() }
+        end
+
+        threads.each { |t| t.join }
+        Vendorasin.import(@columns, @data_set, validate: true, on_duplicate_key_update: [:outer_category, :notes])
+        entries.update_all(service_status: '5')
+        file.update(scraping_last_processed_at: Time.now)
+      rescue => ex
+        puts ex.message
+        puts ex.backtrace.join("\n")
+        puts "*********** Died ************"
+      end
     end
-    @threads.each { |t| t.join }
-    Vendorasin.import(@columns, @data_set, validate: true, on_duplicate_key_update: [:outer_category, :notes])
-    @entries.update_all(service_status: '5')
-    @file.update(scraping_last_processed_at: Time.now)
-  rescue => ex
-    puts ex.message
-    puts ex.backtrace.join("\n")
-    puts "*********** Died ************"
   end
 
   def do_scrap
@@ -104,4 +105,10 @@ class AmazonProductDetail < BaseService
     }
   end
 
+  def get_available_file
+    @file_semaphore.synchronize {
+      file = FileUpload.joins(:entries).where(entries: {service_status: "4"}).where("progress <> 100").order("scraping_last_processed_at asc").distinct.first
+      file ? file : false
+    }
+  end
 end
