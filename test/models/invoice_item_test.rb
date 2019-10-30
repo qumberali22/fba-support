@@ -2,13 +2,11 @@
 #
 # Table name: invoice_items
 #
-#  id            :integer          not null, primary key
-#  invoice_id    :integer
-#  pending_po_id :integer
-#  quantity      :integer          default(0), not null
-#  cost          :decimal(11, 2)   default(0.0)
-#  created_at    :datetime         not null
-#  updated_at    :datetime         not null
+#  id                   :integer          not null, primary key
+#  invoice_id           :integer
+#  pending_po_id        :integer
+#  invoice_received_qty :integer          default(0)
+#  paid_amount          :decimal(15, 2)   default(0.0)
 #
 # Indexes
 #
