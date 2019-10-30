@@ -48,7 +48,7 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
     let packString = '';
 
     let prepInstructions = [];
-    if (invoiceItem.prep_instructions) {
+    if (!isEmpty(invoiceItem.prep_instructions)) {
       prepInstructions = invoiceItem.prep_instructions.split(',');
     }
 
@@ -216,7 +216,7 @@ const redrawPDF = ({ invoice, invoiceItems, chargeList }) => {
 
   let subTotalLessDiscount = (subTotal - (invoice.discount || 0));
   let totalTax = ((invoice.tax_rate || 0) * subTotal * 0.01);
-  const balanceDue = (subTotalLessDiscount + prepTotal - totalTax - (invoice.shipping_handling_fee || 0));
+  const balanceDue = (subTotalLessDiscount + prepTotal + totalTax + (invoice.shipping_handling_fee || 0));
 
   subTotal = formatValue(subTotal);
   const discount = formatValue(invoice.discount);
@@ -270,9 +270,7 @@ const redrawPDF = ({ invoice, invoiceItems, chargeList }) => {
   pdfDoc.line(400, (tableHeight + 30), maxY, (tableHeight + 30));
 
   const previewPDF = pdfDoc.output('datauristring');
-
-  // pdfDoc.save(`${invoice.name}.pdf`);
-  return previewPDF;
+  return [pdfDoc, previewPDF];
 }
 
 class Grid extends React.Component {
@@ -289,8 +287,9 @@ class Grid extends React.Component {
     if (!nextProps.fetching) {
       const { invoice, invoiceItems, chargeList } = nextProps;
 
-      const previewPDF = redrawPDF({ invoice, invoiceItems, chargeList });
+      const [pdfDoc, previewPDF] = redrawPDF({ invoice, invoiceItems, chargeList });
       this.setState({ previewPDF });
+      this.pdfDoc = pdfDoc;
 
       if (this.chargeGridApi) {
         this.chargeGridApi.setRowData(chargeList);
@@ -567,6 +566,11 @@ class Grid extends React.Component {
     });
   }
 
+  downloadPDF = () => {
+    const { invoice } = this.props;
+    this.pdfDoc.save(`${invoice.name}.pdf`);
+  }
+
   defaultColDef = {
     singleClickEdit: true,
     resizable: true,
@@ -665,23 +669,23 @@ class Grid extends React.Component {
     this.setState({ showChargeModal: true });
   };
 
+  emailPDF = () => {
+    const { previewPDF } = this.state;
+    const { sendEmail } = this.props;
+
+    confirm({
+      title: 'Are you sure, you want to send Email',
+      onOk() {
+         sendEmail(previewPDF);
+      },
+      onCancel() {
+      },
+    });
+  }
+
   render() {
     const { previewPDF } = this.state;
     const { invoice, invoiceItems, chargeList } = this.props;
-
-    const {
-      new_boxes: newBoxesCount,
-      sold_as_set_count: soldAsSetCount,
-      mix_2d_labels: mix2DLablesCount,
-      pallets,
-      pallete_labels
-    } = invoice;
-
-    const totalWarehouseCharges = ((newBoxesCount || 0) * (WAREHOUSE_CHARGES || 0));
-    const totalSoldAsSetCharges = ((soldAsSetCount || 0) * (SOLD_AS_SET_CHARGES || 0));
-    const totalMix2DLablesCharges = ((mix2DLablesCount || 0) * (MIX_2D_LABEL_CHARGES || 0));
-    const totalPalleteCharges = ((pallets || 0) * (PALLETE_CHARGES || 0));
-    const totalPalleteLabelCharges = ((pallete_labels || 0) * (PALLETE_LABEL_CHARGES || 0));
 
     return (
       <div style={{ height: '100%' }}>
@@ -801,12 +805,15 @@ class Grid extends React.Component {
               style={{ border: '1px solid rgb(235, 237, 240)', marginTop: '-9px', backgroundColor: '#FAFAFA' }}
               title="PDF Preview"
               extra={[
-                <Button key="chargeButton" className="primary" onClick={this.emailPDF}>
+                <Button key="downloadButton" className="primary" onClick={this.downloadPDF}>
+                 <Icon type="download" />
+                  Download
+                </Button>,
+                <Button key="emailButton" className="primary" onClick={this.emailPDF}>
                  <Icon type="mail" />
                   Email
                 </Button>
               ]}
-
               />
             <iframe src={ previewPDF } type="application/pdf" style={{
                 overflow: 'auto',

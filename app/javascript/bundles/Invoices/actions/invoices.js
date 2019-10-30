@@ -160,3 +160,44 @@ export const updateInvoice = () => (dispatch, getState) => {
 export const updateInvoiceData = (payload) => (dispatch, getState) => {
   return dispatch({ type: 'UPDATE_INVOICE_LOCAL_SUCCESS', payload });
 }
+
+export const sendEmail = (base64Pdf) => (dispatch, getState) => {
+  dispatch({ type: 'EMAIL_INVOICE_REQUEST' });
+
+  const { invoiceId, invoice } = getState().invoices;
+
+  const byteString = atob(base64Pdf.split(',')[1]);
+  const ab = new ArrayBuffer(byteString.length);
+  const ia = new Uint8Array(ab);
+
+  for (let i = 0; i < byteString.length; i += 1) {
+    ia[i] = byteString.charCodeAt(i);
+  }
+
+  const blob = new Blob([ia], {
+    type: 'application/pdf'
+  });
+
+  const data = new FormData();
+  data.append(invoice.name, blob);
+
+  axios({
+    method: 'post',
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    },
+    url: `/api/v2/invoices/${invoiceId}/email_invoice`,
+    data
+  }).then(({ data }) => {
+    return dispatch({ type: 'EMAIL_INVOICE_SUCCESS' });
+  }).catch((error) => {
+    notification['error']({
+      placement: 'bottomRight',
+      message: 'Email Invoice',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'EMAIL_INVOICE_FAILED' });
+  });
+}
