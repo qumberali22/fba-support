@@ -94,7 +94,7 @@ class Api::V2::InvoicesController < ActionController::API
       file.write(base64_file)
     end
 
-    UserMailer.send_shipment_invoice(user, shipment_invoice).deliver_now
+    UserMailer.send_shipment_invoice(user, shipment_invoice.name).deliver_now
     render json: {success: true}
   end
 
