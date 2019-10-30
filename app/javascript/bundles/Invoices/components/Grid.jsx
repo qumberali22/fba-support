@@ -9,10 +9,10 @@ const InputGroup = Input.Group;
 const { confirm } = Modal;
 
 const PREP_FEE_LIST = {
-  polybag: 0.46,
+  polybagging: 0.46,
   taping: 0.24,
   bundle: 0.46,
-  bublewrap: 0.80,
+  bubblewrapping: 0.80,
   labeling: 0.22
 };
 
@@ -55,7 +55,7 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
     prepInstructions.forEach((key) => {
       key = key.replace(/\s+/g, '').toLowerCase();
 
-      const value = ((packQuantity || 0) * PREP_FEE_LIST[key]);
+      const value = ((packQuantity || 0) * (PREP_FEE_LIST[key] || 0));
       prepTotal += value;
 
       packString += `${upperFirst(key)}: ${formatValue(value)}, `;
@@ -797,7 +797,17 @@ class Grid extends React.Component {
             }
           </Col>
           <Col span={11} style={{ height: '100%', overflowY: 'auto' }}>
-            <PageHeader style={{ border: '1px solid rgb(235, 237, 240)', marginTop: '-9px', backgroundColor: '#FAFAFA' }} title="Preview" />
+            <PageHeader
+              style={{ border: '1px solid rgb(235, 237, 240)', marginTop: '-9px', backgroundColor: '#FAFAFA' }}
+              title="PDF Preview"
+              extra={[
+                <Button key="chargeButton" className="primary" onClick={this.emailPDF}>
+                 <Icon type="mail" />
+                  Email
+                </Button>
+              ]}
+
+              />
             <iframe src={ previewPDF } type="application/pdf" style={{
                 overflow: 'auto',
                 width: '100%',

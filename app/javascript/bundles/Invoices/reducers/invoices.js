@@ -46,7 +46,7 @@ const invoices = (state = initialState, action) => {
 
       const index = findIndex(invoiceItems, { vendor_sku: vendorSku });
       if (index >= 0) {
-        invoiceItems[index].cost_price = costPrice;
+        invoiceItems[index].cost = costPrice;
       }
 
       return {
