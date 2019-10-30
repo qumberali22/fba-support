@@ -53,7 +53,6 @@ class Grid extends React.Component {
     const { vendors } = this.props;
     const { files } = nextProps;
     const { intervalId } = this.state;
-    let numberOfCompletedFiles = 0;
 
     if (this.gridApi && (vendors.length !== nextProps.vendors.length)){
       const vendorFilterList = vendors.map(({ name }) => (name));
@@ -65,13 +64,8 @@ class Grid extends React.Component {
     }
 
     if (files && files.length && intervalId !== -1){
-      files.filter(({current_progress}) => {
-        if (current_progress === 100){
-          numberOfCompletedFiles += 1;
-        }
-      });
-      
-      if (numberOfCompletedFiles === files.length){
+      const unCompletedFiles = files.filter(({current_progress}) => (current_progress < 100));
+      if (!unCompletedFiles.length){
         const { intervalId } = this.state;
         clearInterval(intervalId);
         this.setState({intervalId: -1});
