@@ -6,12 +6,12 @@ class BaseService
 
   def agent_object
     agent = Mechanize.new
-    agent.read_timeout = 5
-    agent.open_timeout = 5
+    agent.read_timeout = 3
+    agent.open_timeout = 3
     agent.keep_alive = false
     agent.verify_mode = OpenSSL::SSL::VERIFY_NONE
     agent.user_agent = UserAgent.random
-    agent.idle_timeout = 5
+    agent.idle_timeout = 3
     agent.pluggable_parser.default = Mechanize::Page
 
     agent
@@ -56,12 +56,14 @@ class BaseService
   end
 
   def get_proxy_index
-    while (true)
-      @cur_proxy_index += 1
-      @cur_proxy_index = 0 if @cur_proxy_index == @proxy_count
+    @cur_proxy_index += 1
+    @cur_proxy_index = 0 if @cur_proxy_index == @proxy_count
+  end
 
-      break unless @blocked_proxy_index_array.include?(@proxy_array[@cur_proxy_index].ip)
-    end
+  def get_user_index
+    @cur_user_index += 1
+    @cur_user_index = 0 if @cur_user_index == @user_count
+    @cur_user_index
   end
 
   def refresh_agent(agent)
