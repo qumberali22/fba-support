@@ -116,8 +116,6 @@ export const updateInvoice = () => (dispatch, getState) => {
     preparation_charges_attributes
   };
 
-  console.log('B: ', shipment_invoice);
-
   return axios({
     method: 'put',
     url: `/api/v2/invoices/${invoiceId}`,
@@ -127,8 +125,6 @@ export const updateInvoice = () => (dispatch, getState) => {
   }).then(({ data }) => {
     const { shipment_invoice } = data;
     const { shipment_invoice_items, preparation_charges } = shipment_invoice;
-
-    console.log('A: ', data);
 
     const invoiceItems = shipment_invoice_items.filter(({ vendor_sku }) => (vendor_sku !== null));
 
@@ -141,7 +137,7 @@ export const updateInvoice = () => (dispatch, getState) => {
       payload.chargeList = [...preparation_charges];
     }
 
-    notification['error']({
+    notification['success']({
       placement: 'bottomRight',
       message: 'Update Invoice',
       description: 'Completed successfully !!',

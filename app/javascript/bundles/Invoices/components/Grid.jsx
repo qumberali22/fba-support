@@ -6,6 +6,7 @@ import 'jspdf-autotable';
 import { findIndex, upperFirst, isEmpty } from 'lodash';
 
 const InputGroup = Input.Group;
+const { confirm } = Modal;
 
 const PREP_FEE_LIST = {
   polybag: 0.46,
@@ -114,7 +115,7 @@ const redrawPDF = ({ invoice, invoiceItems, chargeList }) => {
   const maxY = 765;
 
   pdfDoc.setDrawColor(0);
-  pdfDoc.setFillColor(255, 0, 0);
+  pdfDoc.setFillColor(69, 194, 233);
   pdfDoc.rect(25, 25, 561, 15, 'F');
 
   pdfDoc.setFillColor(245, 245, 245);
@@ -168,7 +169,7 @@ const redrawPDF = ({ invoice, invoiceItems, chargeList }) => {
 
   let tableHeight;
   pdfDoc.autoTable(columns, mappedData, {
-    headStyles: { fillColor: [255, 0, 0] },
+    headStyles: { fillColor: [69, 194, 233] },
     margin: { left: 25, right: 25 },
     columnStyles: {
       'title': { cellWidth: 125 },
@@ -555,7 +556,15 @@ class Grid extends React.Component {
 
   handleRemoveCharge = (charge_type) => {
     const { removeCharge } = this.props;
-    removeCharge(charge_type);
+
+    confirm({
+      title: 'Are you sure, you want to remove the charge?',
+      onOk() {
+        removeCharge(charge_type);
+      },
+      onCancel() {
+      },
+    });
   }
 
   defaultColDef = {
@@ -690,7 +699,7 @@ class Grid extends React.Component {
                   <Icon type="plus-circle" />
                    Charge
                  </Button>,
-                 <Button key="saveButton" onClick={this.handleInvoiceUpdate}>
+                 <Button key="saveButton" style={{ backgroundColor: '#1890ff' }} onClick={this.handleInvoiceUpdate}>
                   <Icon type="save" />
                    Save Changes
                  </Button>
