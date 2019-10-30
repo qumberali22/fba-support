@@ -232,6 +232,7 @@ Rails.application.routes.draw do
         end
         member do
           post :manage_prep_fee
+          post :email_invoice
         end
       end
       resources :users
