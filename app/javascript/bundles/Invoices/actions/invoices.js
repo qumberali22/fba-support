@@ -179,7 +179,7 @@ export const sendEmail = (base64Pdf) => (dispatch, getState) => {
   });
 
   const data = new FormData();
-  data.append(invoice.name, blob);
+  data.append('file', blob);
 
   axios({
     method: 'post',

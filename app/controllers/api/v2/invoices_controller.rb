@@ -1,5 +1,6 @@
 class Api::V2::InvoicesController < ActionController::API
   before_action :authenticate_user!
+  before_action :generate_invoices_folder, only: :email_invoice
 
   def index
     @invoices = ShipmentInvoice.joins(:shipment_invoice_items).distinct
@@ -85,6 +86,18 @@ class Api::V2::InvoicesController < ActionController::API
     }
   end
 
+  def email_invoice
+    shipment_invoice = ShipmentInvoice.find_by(id: params[:id])
+    user = shipment_invoice.inbound_shipment.user
+    base64_file = params[:file].tempfile.open.read
+    File.open(Rails.root.join('public', 'invoices', "#{shipment_invoice.name}.pdf"), 'wb') do |file|
+      file.write(base64_file)
+    end
+
+    UserMailer.send_shipment_invoice(user, shipment_invoice).deliver_now
+    render json: {success: true}
+  end
+
   private
 
   def format_filters
@@ -106,6 +119,11 @@ class Api::V2::InvoicesController < ActionController::API
     if order_string != ''
       @invoices = @invoices.order(order_string)
     end
+  end
+
+  def generate_invoices_folder
+    directory_name = "public/invoices"
+    Dir.mkdir(directory_name) unless File.exists?(directory_name)
   end
 
   def shipment_invoice_params
