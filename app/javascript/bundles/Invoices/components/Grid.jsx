@@ -809,7 +809,8 @@ class Grid extends React.Component {
                  <Icon type="download" />
                   Download
                 </Button>,
-                <Button key="emailButton" onClick={this.emailPDF}>
+                // <Button key="emailButton" disabled onClick={this.emailPDF}>
+                <Button key="emailButton" disabled>
                  <Icon type="mail" />
                   Email
                 </Button>
