@@ -6,7 +6,7 @@ class GenerateEntriesWorker
   def perform(file_id, json_batch)
     file_upload = FileUpload.find_by(id: file_id)
     file_entry_data = []
-    file_upload_entry_columns = [:entry_id, :file_upload_id, :cost, :vendor_sku]
+    file_upload_entry_columns = [:entry_id, :file_upload_id, :cost, :vendor_sku, :pack_count]
     json_batch.each do |item|
       begin
         entry = Entry.find_or_create_by(id_type: item['product_id_type'],
@@ -22,7 +22,8 @@ class GenerateEntriesWorker
         end
         file_entry_data << {
           entry_id: entry.id, file_upload_id: file_upload.id,
-          cost: item["cost_price"], vendor_sku: item["sku"]
+          cost: item["cost_price"], vendor_sku: item["sku"],
+          pack_count: item["case_quantity"]
         }
       rescue => e
         next

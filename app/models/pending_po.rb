@@ -194,9 +194,9 @@ class PendingPo < ApplicationRecord
 
   def self.number_compare(op, value, field)
     if field == 'profit'
-      where("(vendorasins.buyboxprice-pending_pos.cost*packcount-vendorasins.totalfbafee) #{op} #{value}")
+      where("(vendorasins.buyboxprice-pending_pos.cost*packcount-vendorasins.fbafee) #{op} #{value}")
     elsif field == 'margin'
-      where("(vendorasins.buyboxprice-pending_pos.cost*packcount-vendorasins.totalfbafee)/pending_pos.cost*100 #{op} #{value}")
+      where("(vendorasins.buyboxprice-pending_pos.cost*packcount-vendorasins.fbafee)/pending_pos.cost*100 #{op} #{value}")
     else
       where("#{field} #{op} #{value}")
     end
