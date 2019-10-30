@@ -5,6 +5,7 @@ class AmazonProductDetail < BaseService
     @proxy_index_semaphore = Mutex.new
     @search_key_semaphore = Mutex.new
     @data_set_semaphore = Mutex.new
+    @file_semaphore = Mutex.new
 
     @proxy_usage = proxy_usage
     @proxy_array = Proxy.order("user DESC, id ASC").all
@@ -105,7 +106,9 @@ class AmazonProductDetail < BaseService
   end
 
   def get_available_file
-    file = FileUpload.joins(:entries).where(entries: {service_status: "4"}).where("progress <> 100").order("scraping_last_processed_at asc").distinct.first
-    file ? file : false
+    @file_semaphore.synchronize {
+      file = FileUpload.joins(:entries).where(entries: {service_status: "4"}).where("progress <> 100").order("scraping_last_processed_at asc").distinct.first
+      file ? file : false
+    }
   end
 end
