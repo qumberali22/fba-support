@@ -25,8 +25,8 @@ class AmazonProductDetail < BaseService
         threads = []
         @data_set = []
         @columns = [:asin, :outer_category, :notes]
-        (0...thread_size).each do |thread_cnt|
-          threads << Thread.new { do_scrap() }
+        (0...thread_size).each_with_index do |thread_cnt, thread_num|
+          threads << Thread.new { do_scrap(thread_num) }
         end
 
         threads.each { |t| t.join }
@@ -41,13 +41,15 @@ class AmazonProductDetail < BaseService
     end
   end
 
-  def do_scrap
+  def do_scrap(thread_num)
     agent = agent_object()
     change_proxy(agent) if @proxy_usage
     while(vendor_asin = get_available())
+      puts "#{Time.now}, Thread: #{thread_num}, End fetching vendor_asin"
       next if vendor_asin.asin.blank?
       begin
-        process_query(agent, vendor_asin)
+        process_query(agent, vendor_asin, thread_num)
+        puts "#{Time.now}, Thread: #{thread_num}, Start fetching vendor_asin"
       rescue StandardError => ex
         puts ex
         puts ex.backtrace.join("\n")
@@ -59,13 +61,15 @@ class AmazonProductDetail < BaseService
     Thread.exit()
   end
 
-  def process_query(agent, vendor_asin)
+  def process_query(agent, vendor_asin, thread_num)
     url = "https://www.amazon.com/dp/#{vendor_asin.asin}"
+    puts "#{Time.now}, Thread: #{thread_num}, Start Request"
     seller_page = send_request(agent, url)
-    parse_detail(agent, seller_page, vendor_asin) if seller_page.present?
+    puts "#{Time.now}, Thread: #{thread_num}, Start Scrapeing"
+    parse_detail(agent, seller_page, vendor_asin, thread_num) if seller_page.present?
   end
 
-  def parse_detail(agent, page, vendor_asin)
+  def parse_detail(agent, page, vendor_asin, thread_num)
     outer_category = ''
     prime_category_text = page.xpath(".//th[contains(., 'Best Sellers Rank')]/following-sibling::td[1]/span/span").text.strip
     outer_category = prime_category_text[/\in.*?\(/].to_s.gsub('in', '').to_s.gsub('(', '').to_s.squish if prime_category_text.present?
@@ -79,9 +83,10 @@ class AmazonProductDetail < BaseService
     outer_category = outer_category_text[/\in.*?\(/].to_s.gsub('in', '').to_s.gsub('(', '').to_s.squish if outer_category_text.present?
     product_description = page.xpath(".//div[@id='productDescription']/p").text.strip.gsub("\t", "").gsub("\n", "")
     product_description = "NO" if product_description.blank?
-
+    puts "#{Time.now}, Thread: #{thread_num}, End Scrapeing"
     if (outer_category.present?) || (product_description.present?)
       outer_category = 'Kitchen & Dining' if outer_category == 'Kitchen & Dg'
+      puts "#{Time.now}, Thread: #{thread_num}, Start adding to dataset"
       add_to_data_set({asin: vendor_asin.asin, outer_category: outer_category, notes: product_description})
     end
   end
