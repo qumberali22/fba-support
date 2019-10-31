@@ -38,12 +38,14 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
     const {
       title,
       vendor_sku: vendorSku,
-      upc,
       quantity,
+      single,
       quantity_in_case: quantityInCase,
       cost: costPrice,
       pack_quantity: packQuantity,
     } = invoiceItem;
+
+    let { upc } = invoiceItem;
 
     let packString = '';
 
@@ -61,26 +63,28 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
       packString += `${upperFirst(key)}: ${formatValue(value)}, `;
     });
 
+    upc = upc || '--';
+
     if (invoiceItem.include_cost === false) {
       return {
         title,
-        vendorSku,
-        upc,
+        vendorSku: `${vendorSku}\n${upc}`,
+        single: (single || 0),
         quantity: (quantity || 0),
-        quantityInCase: (quantityInCase || 0),
+        quantityInCase: (quantityInCase || 1),
         packString
       };
     }
 
-    const totalPrice = ((costPrice || 0) * (quantity || 0));
+    const totalPrice = ((costPrice || 0) * (single || 0));
     subTotal += totalPrice;
 
     return {
       title,
-      vendorSku,
-      upc,
+      vendorSku: `${vendorSku}\n${upc}`,
+      single: (single || 0),
       quantity: (quantity || 0),
-      quantityInCase: (quantityInCase || 0),
+      quantityInCase: (quantityInCase || 1),
       packString,
       costPrice: formatValue(costPrice),
       totalPrice: formatValue(totalPrice)
@@ -156,11 +160,11 @@ const redrawPDF = ({ invoice, invoiceItems, chargeList }) => {
 
   const columns = [
     { title: "Description", dataKey: "title"  },
-    { title: "Vendor SKU", dataKey: "vendorSku", colSpan: 2 },
-    { title: "UPC", dataKey: "upc" },
+    { title: "Vendor SKU\nUPC", dataKey: "vendorSku" },
     { title: "Pack Fees", dataKey: "packString" },
-    { title: "Units", dataKey: "quantity" },
+    { title: "Single", dataKey: "single" },
     { title: "PC", dataKey: "quantityInCase" },
+    { title: "Shipped", dataKey: "quantity" },
     { title: "Price", dataKey: "costPrice" },
     { title: "Total", dataKey: "totalPrice" },
   ];
@@ -173,12 +177,12 @@ const redrawPDF = ({ invoice, invoiceItems, chargeList }) => {
     margin: { left: 25, right: 25 },
     columnStyles: {
       'title': { cellWidth: 125 },
-      'vendorSku': { cellWidth: 60 },
-      'upc': { cellWidth: 90 },
-      'quantity': { cellWidth: 40 },
+      'vendorSku': { cellWidth: 95 },
+      'single': { cellWidth: 40 },
+      'quantity': { cellWidth: 50 },
       'quantityInCase': { cellWidth: 30 },
       'costPrice': { cellWidth: 50 },
-      'totalPrice': { cellWidth: 50 },
+      'totalPrice': { cellWidth: 60 },
       'packString': { cellWidth: 110 },
     },
     startY: 230,
@@ -192,7 +196,7 @@ const redrawPDF = ({ invoice, invoiceItems, chargeList }) => {
       if ((data.section === 'body')
             && (data.row.index >= totalDataRows)
               && (data.column.index === 0)) {
-        data.cell.colSpan = 3;
+        data.cell.colSpan = 2;
       }
 
       if (data.section === 'body' && ['', undefined, null, NaN].includes(data.cell.raw)) {
@@ -344,7 +348,7 @@ class Grid extends React.Component {
   costPriceSetter = (params) => {
     const { updateCostPriceOfInvoiceItem } = this.props;
     let { newValue, oldValue } = params;
-    const { vendor_sku: vendorSku } = params.data;
+    const { id } = params.data;
 
     let isValueChanged = false;
     if (newValue) {
@@ -356,7 +360,7 @@ class Grid extends React.Component {
         isValueChanged = true;
 
         updateCostPriceOfInvoiceItem({
-          vendorSku,
+          id,
           costPrice: newValue
         });
       }
@@ -368,7 +372,7 @@ class Grid extends React.Component {
   packQuantitySetter = (params) => {
     const { updatePackQuantityOfInvoiceItem } = this.props;
     let { newValue, oldValue } = params;
-    const { vendor_sku: vendorSku } = params.data;
+    const { id } = params.data;
 
     let isValueChanged = false;
     if (newValue) {
@@ -380,7 +384,7 @@ class Grid extends React.Component {
         isValueChanged = true;
 
         updatePackQuantityOfInvoiceItem({
-          vendorSku,
+          id,
           packQuantity: newValue
         });
       }
@@ -542,7 +546,7 @@ class Grid extends React.Component {
             <Button
               key="delete"
               className="primary"
-              style={{ height: '25px', padding: '5px' }}
+              style={{ height: '25px', padding: '5px', paddingTop: '2px' }}
               onClick={() => this.handleRemoveCharge(charge_type)}
               >
                 <Icon type="delete" theme="filled" />
@@ -578,10 +582,10 @@ class Grid extends React.Component {
   };
 
   handleSelectionChange = (params) => {
-    const { updateCostIncludedOfInvoiceItems } = this.props;
-    const vendorSkuList = params.api.getSelectedNodes().map(({ data }) => data.vendor_sku);
+    const { updateCostIncludedOfInvoiceItems } = this.props;
+    const invoiceItemIdList = params.api.getSelectedNodes().map(({ data }) => data.id);
 
-    updateCostIncludedOfInvoiceItems({ vendorSkuList });
+    updateCostIncludedOfInvoiceItems({ invoiceItemIdList });
   }
 
   onInvoiceNameChange = (event) => {
@@ -676,7 +680,7 @@ class Grid extends React.Component {
     confirm({
       title: 'Are you sure, you want to send Email',
       onOk() {
-         sendEmail(previewPDF);
+        sendEmail(previewPDF);
       },
       onCancel() {
       },
@@ -699,11 +703,11 @@ class Grid extends React.Component {
                 onChange={this.onInvoiceNameChange}
                 value={invoice.name} />}
               extra={[
-                 <Button key="chargeButton" className="primary" onClick={this.showModal}>
+                 <Button key="chargeButton" onClick={this.showModal}>
                   <Icon type="plus-circle" />
                    Charge
                  </Button>,
-                 <Button key="saveButton" style={{ backgroundColor: '#1890ff' }} onClick={this.handleInvoiceUpdate}>
+                 <Button key="saveButton" type="primary" onClick={this.handleInvoiceUpdate}>
                   <Icon type="save" />
                    Save Changes
                  </Button>
@@ -723,7 +727,7 @@ class Grid extends React.Component {
                 columnDefs={this.columnDefinitions}
                 rowData={invoiceItems}
                 rowHeight={30}
-                getRowNodeId={({ vendor_sku }) => (vendor_sku)}
+                getRowNodeId={({ id }) => (id)}
                 pagination={false}
                 suppressRowClickSelection={true}
                 suppressPaginationPanel={true}
@@ -805,11 +809,12 @@ class Grid extends React.Component {
               style={{ border: '1px solid rgb(235, 237, 240)', marginTop: '-9px', backgroundColor: '#FAFAFA' }}
               title="PDF Preview"
               extra={[
-                <Button key="downloadButton" className="primary" onClick={this.downloadPDF}>
+                <Button key="downloadButton" onClick={this.downloadPDF}>
                  <Icon type="download" />
                   Download
                 </Button>,
-                <Button key="emailButton" className="primary" onClick={this.emailPDF}>
+                // <Button key="emailButton" disabled onClick={this.emailPDF}>
+                <Button key="emailButton" disabled>
                  <Icon type="mail" />
                   Email
                 </Button>
@@ -819,7 +824,7 @@ class Grid extends React.Component {
                 overflow: 'auto',
                 width: '100%',
                 height: 'calc(100% - 56px)',
-              }} internalinstanceid="30">
+              }} internalinstanceid="30" >
             </iframe>
           </Col>
         </Row>

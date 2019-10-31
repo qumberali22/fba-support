@@ -24,7 +24,7 @@ class InvoiceSettings extends React.Component {
           style={{ height: '54px' }}
           title='Invoice Settings'
         />
-        <div style={{height: 'calc(100% - 54px)', marginTop:15}}>
+        <div style={{ height: 'calc(100% - 54px)', marginTop: 15, overflowY: 'auto' }}>
           <List
             style={{backgroundColor: 'white'}}
             bordered

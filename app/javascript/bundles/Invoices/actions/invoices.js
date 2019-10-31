@@ -15,11 +15,9 @@ export const getInvoice = () => (dispatch, getState) => {
   }).then(({ data }) => {
     const { shipment_invoice, shipment_invoice_items } = data;
 
-    const invoiceItems = shipment_invoice_items.filter(({ vendor_sku }) => (vendor_sku !== null));
-
     const payload = {
       invoice: shipment_invoice,
-      invoiceItems
+      invoiceItems: shipment_invoice_items
     };
 
     if (shipment_invoice.preparation_charges) {
@@ -40,29 +38,29 @@ export const getInvoice = () => (dispatch, getState) => {
 };
 
 
-export const updateCostPriceOfInvoiceItem = ({ vendorSku, costPrice }) => (dispatch, getState) => {
-  dispatch({ type: 'UPDATE_INVOICE_ITEM_COST_REQUEST' });
+export const updateCostPriceOfInvoiceItem = ({ id, costPrice }) => (dispatch, getState) => {
+  dispatch({ type: 'UPDATE_INVOICE_ITEM_COST_REQUEST' });
 
-  const payload = { vendorSku, costPrice };
+  const payload = { id, costPrice };
 
-  return dispatch({ type: 'UPDATE_INVOICE_ITEM_COST_SUCCESS', payload });
+  return dispatch({ type: 'UPDATE_INVOICE_ITEM_COST_SUCCESS', payload });
 };
 
-export const updatePackQuantityOfInvoiceItem = ({ vendorSku, packQuantity }) => (dispatch, getState) => {
-  dispatch({ type: 'UPDATE_INVOICE_ITEM_PACK_QUANTITY_REQUEST' });
+export const updatePackQuantityOfInvoiceItem = ({ id, packQuantity }) => (dispatch, getState) => {
+  dispatch({ type: 'UPDATE_INVOICE_ITEM_PACK_QUANTITY_REQUEST' });
 
-  const payload = { vendorSku, packQuantity };
+  const payload = { id, packQuantity };
 
-  return dispatch({ type: 'UPDATE_INVOICE_ITEM_PACK_QUANTITY_SUCCESS', payload });
+  return dispatch({ type: 'UPDATE_INVOICE_ITEM_PACK_QUANTITY_SUCCESS', payload });
 };
 
-export const updateCostIncludedOfInvoiceItems = ({ vendorSkuList }) => (dispatch, getState) => {
-  dispatch({ type: 'UPDATE_INVOICE_ITEMS_COST_INCLUDED_REQUEST' });
+export const updateCostIncludedOfInvoiceItems = ({ invoiceItemIdList }) => (dispatch, getState) => {
+  dispatch({ type: 'UPDATE_INVOICE_ITEMS_COST_INCLUDED_REQUEST' });
 
-  const payload = { vendorSkuList };
+  const payload = { invoiceItemIdList };
 
-  return dispatch({ type: 'UPDATE_INVOICE_ITEMS_COST_INCLUDED_SUCCESS', payload });
-};
+  return dispatch({ type: 'UPDATE_INVOICE_ITEMS_COST_INCLUDED_SUCCESS', payload });
+}
 
 export const updateCharge = (charge) => (dispatch, getState) => {
   const payload = { charge };
@@ -126,11 +124,9 @@ export const updateInvoice = () => (dispatch, getState) => {
     const { shipment_invoice } = data;
     const { shipment_invoice_items, preparation_charges } = shipment_invoice;
 
-    const invoiceItems = shipment_invoice_items.filter(({ vendor_sku }) => (vendor_sku !== null));
-
     const payload = {
       invoice: shipment_invoice,
-      invoiceItems
+      invoiceItems: shipment_invoice_items
     };
 
     if (preparation_charges) {

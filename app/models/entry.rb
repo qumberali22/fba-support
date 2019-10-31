@@ -12,15 +12,12 @@
 #  created_at     :datetime         not null
 #  updated_at     :datetime         not null
 #  error_message  :string(255)      default("N/A")
-#  service_status :string(255)      default("Initial")
+#  service_status :string(255)      default("0")
 #  asin           :string(255)
 #
 # Indexes
 #
-#  index_entries_on_id_type               (id_type)
-#  index_entries_on_id_type_and_id_value  (id_type,id_value) UNIQUE
-#  index_entries_on_id_value              (id_value)
-#  index_entries_on_vendorasin_id         (vendorasin_id)
+#  index_entries_on_vendorasin_id  (vendorasin_id)
 #
 
 #  id             :integer          not null, primary key
