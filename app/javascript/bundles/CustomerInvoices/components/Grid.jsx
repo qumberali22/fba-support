@@ -156,7 +156,7 @@ class Grid extends React.Component {
       valueSetter: this.updatePaidDate,
       cellRendererFramework: datePicker
     }, {
-      headerName: 'Total SKUs',
+      headerName: 'SKUs',
       field: 'inbound_shipment.sku_count',
       width: 130,
       cellRenderer: ({ value }) => {
@@ -166,14 +166,7 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
-      headerName: 'Cost',
-      field: 'inbound_shipment.ship_cost',
-      width: 100,
-      cellRenderer: ({ value }) => {
-        return this.formatAmount(value);
-      }
-    }, {
-      headerName: 'Quantity',
+      headerName: 'Units',
       field: 'inbound_shipment.ship_qty',
       width: 100,
       cellRenderer: ({ value }) => {
@@ -181,6 +174,13 @@ class Grid extends React.Component {
           return value;
         }
         return 'N/A';
+      }
+    }, {
+      headerName: 'Total Cost',
+      field: 'ship_cost',
+      width: 100,
+      cellRenderer: ({ value }) => {
+        return this.formatAmount(value);
       }
     },{
       headerName: 'Actions',
