@@ -90,11 +90,12 @@ class Api::V2::InvoicesController < ActionController::API
     shipment_invoice = ShipmentInvoice.find_by(id: params[:id])
     user = shipment_invoice.inbound_shipment.user
     base64_file = params[:file].tempfile.open.read
-    File.open(Rails.root.join('public', 'invoices', "#{shipment_invoice.name}.pdf"), 'wb') do |file|
+    invoice_name = "#{shipment_invoice.name} #{shipment_invoice.shipment_id}"
+    File.open(Rails.root.join('public', 'invoices', "#{invoice_name}.pdf"), 'wb') do |file|
       file.write(base64_file)
     end
 
-    UserMailer.send_shipment_invoice(user, shipment_invoice.name).deliver_now
+    UserMailer.send_shipment_invoice(user, invoice_name).deliver_now
     render json: {success: true}
   end
 

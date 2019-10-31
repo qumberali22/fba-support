@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20191029095220) do
+ActiveRecord::Schema.define(version: 20191031091658) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string  "seller_id"
@@ -98,8 +98,11 @@ ActiveRecord::Schema.define(version: 20191029095220) do
     t.datetime "created_at",                            null: false
     t.datetime "updated_at",                            null: false
     t.string   "error_message",  default: "N/A"
-    t.string   "service_status", default: "0"
+    t.string   "service_status", default: "Initial"
     t.string   "asin"
+    t.index ["id_type", "id_value"], name: "index_entries_on_id_type_and_id_value", unique: true, using: :btree
+    t.index ["id_type"], name: "index_entries_on_id_type", using: :btree
+    t.index ["id_value"], name: "index_entries_on_id_value", using: :btree
     t.index ["vendorasin_id"], name: "index_entries_on_vendorasin_id", using: :btree
   end
 
@@ -148,12 +151,12 @@ ActiveRecord::Schema.define(version: 20191029095220) do
     t.string   "status"
     t.integer  "progress",                       default: 0
     t.string   "error_message"
-    t.datetime "matching_last_processed_at",     default: -> { "CURRENT_TIMESTAMP" }
-    t.datetime "lowest_price_last_processed_at", default: -> { "CURRENT_TIMESTAMP" }
-    t.datetime "competitive_last_processed_at",  default: -> { "CURRENT_TIMESTAMP" }
-    t.datetime "estimate_fee_last_processed_at", default: -> { "CURRENT_TIMESTAMP" }
-    t.datetime "scraping_last_processed_at",     default: -> { "CURRENT_TIMESTAMP" }
-    t.datetime "est_sale_last_processed_at",     default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "matching_last_processed_at",     default: '2019-10-24 17:27:46'
+    t.datetime "lowest_price_last_processed_at", default: '2019-10-24 17:27:46'
+    t.datetime "competitive_last_processed_at",  default: '2019-10-24 17:27:46'
+    t.datetime "estimate_fee_last_processed_at", default: '2019-10-24 17:27:46'
+    t.datetime "scraping_last_processed_at",     default: '2019-10-24 17:27:46'
+    t.datetime "est_sale_last_processed_at",     default: '2019-10-24 17:27:46'
     t.index ["status"], name: "index_file_uploads_on_status", using: :btree
     t.index ["user_id"], name: "index_file_uploads_on_user_id", using: :btree
     t.index ["vendor_id"], name: "index_file_uploads_on_vendor_id", using: :btree
@@ -731,6 +734,7 @@ ActiveRecord::Schema.define(version: 20191029095220) do
     t.datetime "created_at",                                         null: false
     t.datetime "updated_at",                                         null: false
     t.integer  "inbound_shipment_item_id"
+    t.integer  "single",                              default: 0
   end
 
   create_table "shipment_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
