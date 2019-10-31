@@ -5,6 +5,17 @@ class ApplicationController < ActionController::Base
   rescue_from ActiveRecord::RecordNotFound, :with => :render_not_found
   rescue_from ActionController::RoutingError, :with => :render_not_found
   before_action :configure_permitted_parameters, if: :devise_controller?
+  before_action :check_mws_keys
+
+  def check_mws_keys
+    return unless current_user
+    if current_user.admin?
+      # DO NOTHING
+    elsif !(current_user.mws_key_valid)
+      redirect_to profile_path, flash: { alert: "Please input Valid MWS keys to proceed"}
+      return
+    end
+  end
 
   def dashboard
   end
@@ -34,11 +45,9 @@ class ApplicationController < ActionController::Base
   end
 
   def after_sign_up_path_for_plan(resource)
-     root_path
   end
 
   def after_sign_up_path_for(resource)
-    super
     flash[:alert] = "Signed up successfully!"
     case current_user.role.name
       when 'Buyer'

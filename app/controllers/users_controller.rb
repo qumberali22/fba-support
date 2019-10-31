@@ -1,6 +1,7 @@
 class UsersController < ApplicationController
   layout 'application'
   before_action :authenticate_user!
+  skip_before_action :check_mws_keys
 
   def edit
     @user = User.find(params[:id])
@@ -23,12 +24,7 @@ class UsersController < ApplicationController
     updated = @user.key_changed(params[:user])
     if params[:user][:password].blank?
       if @user.update(user_params_without_password)
-
-        if updated
-          CheckUserMwsValidWorker.perform_async(@user.id)
-        end
-
-        flash[:notice] = "Edit Successful."
+        set_flash_for_user
         # redirect_to company_path(@user.company_id)
       else
         flash[:notice] = 'User data is not updated.'
@@ -36,10 +32,7 @@ class UsersController < ApplicationController
       end
     else
       if @user.update(user_params)
-        if updated
-          CheckUserMwsValidWorker.perform_async(@user.id)
-        end
-        flash[:notice] = 'Edit Successful.'
+        set_flash_for_user
       else
         flash[:notice] = 'User data is not updated.'
       end
@@ -118,8 +111,16 @@ class UsersController < ApplicationController
 
   end
 
-
   def user_updateparams
     params.require(:user).permit(:email, :password, :password_confirmation, :role_id, :company_id)
+  end
+
+  def set_flash_for_user
+    @user.reload
+    if @user.mws_key_valid
+      flash[:notice] = "Edit Successful."
+    else
+      flash[:alert] = "Please input Valid MWS keys to proceed"
+    end
   end
 end
