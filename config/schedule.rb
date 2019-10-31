@@ -25,7 +25,7 @@ when 'production'
     runner "User.send_notification", :environment => :production
   end
 
-  every 6.hours do
+  every 4.hours do
     rake "reports:run_real_time", :environment => :production
   end
 
@@ -49,7 +49,7 @@ when 'production'
     runner "PullStrandedInventoryWorker.perform_async()", :environment => :production
   end
 
-  every 4.hours do
+  every '30 */4 * * *' do
     runner "PullInventoryOrderWorker.perform_async()", :environment => :production
   end
 
@@ -120,7 +120,7 @@ when 'staging'
     runner "PullStrandedInventoryWorker.perform_async()", :environment => :staging
   end
 
-  every 4.hours do
+  every '30 */4 * * *' do
     runner "PullInventoryOrderWorker.perform_async()", :environment => :staging
   end
 
