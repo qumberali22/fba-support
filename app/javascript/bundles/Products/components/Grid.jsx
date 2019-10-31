@@ -1205,7 +1205,7 @@ class Grid extends React.Component {
               <Button type='primary'>Sync Inventory</Button>
             </Popconfirm>,
             <Select
-                key='4'
+                key='5'
                 showSearch
                 optionFilterProp='children'
                 maxTagCount={1}
