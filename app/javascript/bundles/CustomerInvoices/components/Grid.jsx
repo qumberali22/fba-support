@@ -104,7 +104,7 @@ class Grid extends React.Component {
     {
       headerName: 'Invoice',
       field: 'name',
-      width: 250,
+      width: 150,
       sortable: true,
       cellRenderer: ({ value }) => {
         if (value) {
@@ -113,15 +113,9 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
-      headerName: 'Created At',
-      field: 'created_at',
-      width: 160,
-      sortable: true,
-      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
-    }, {
       headerName: 'User',
       field: 'bill_to',
-      width: 200,
+      width: 150,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -149,16 +143,9 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
-      headerName: 'Paid Date',
-      field: 'paid_date',
-      width: 200,
-      sortable: true,
-      valueSetter: this.updatePaidDate,
-      cellRendererFramework: datePicker
-    }, {
       headerName: 'SKUs',
       field: 'inbound_shipment.sku_count',
-      width: 130,
+      width: 80,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -168,7 +155,7 @@ class Grid extends React.Component {
     }, {
       headerName: 'Units',
       field: 'inbound_shipment.ship_qty',
-      width: 100,
+      width: 80,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -182,6 +169,20 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => {
         return this.formatAmount(value);
       }
+    }, {
+      headerName: 'Created At',
+      field: 'created_at',
+      width: 160,
+      sortable: true,
+      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
+    }, {
+      headerName: 'Paid Date',
+      field: 'paid_date',
+      width: 200,
+      sortable: true,
+      pinned: 'right',
+      valueSetter: this.updatePaidDate,
+      cellRendererFramework: datePicker
     },{
       headerName: 'Actions',
       width: 85,

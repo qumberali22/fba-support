@@ -45,9 +45,9 @@ const invoices = (state = initialState, action) => {
     }
     case 'UPDATE_INVOICE_ITEM_COST_SUCCESS': {
       const { invoiceItems } = state;
-      const { costPrice, vendorSku } = action.payload;
+      const { costPrice, id } = action.payload;
 
-      const index = findIndex(invoiceItems, { vendor_sku: vendorSku });
+      const index = findIndex(invoiceItems, { id });
       if (index >= 0) {
         invoiceItems[index].cost = costPrice;
       }
@@ -60,9 +60,9 @@ const invoices = (state = initialState, action) => {
     }
     case 'UPDATE_INVOICE_ITEM_PACK_QUANTITY_SUCCESS': {
       const { invoiceItems } = state;
-      const { packQuantity, vendorSku } = action.payload;
+      const { packQuantity, id } = action.payload;
 
-      const index = findIndex(invoiceItems, { vendor_sku: vendorSku });
+      const index = findIndex(invoiceItems, { id });
       if (index >= 0) {
         invoiceItems[index].pack_quantity = packQuantity;
       }
@@ -75,12 +75,12 @@ const invoices = (state = initialState, action) => {
     }
     case 'UPDATE_INVOICE_ITEMS_COST_INCLUDED_SUCCESS': {
       let { invoiceItems } = state;
-      const { vendorSkuList } = action.payload;
+      const { invoiceItemIdList } = action.payload;
 
       invoiceItems = invoiceItems.map((invoiceItem) => {
-        const { vendor_sku } = invoiceItem;
+        const { id } = invoiceItem;
 
-        if (vendorSkuList.includes(vendor_sku)) {
+        if (invoiceItemIdList.includes(id)) {
           invoiceItem.include_cost = false;
         } else {
           invoiceItem.include_cost = true;

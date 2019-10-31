@@ -45,7 +45,7 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
       pack_quantity: packQuantity,
     } = invoiceItem;
 
-    let { upc } = invoiceItems;
+    let { upc } = invoiceItem;
 
     let packString = '';
 
@@ -348,7 +348,7 @@ class Grid extends React.Component {
   costPriceSetter = (params) => {
     const { updateCostPriceOfInvoiceItem } = this.props;
     let { newValue, oldValue } = params;
-    const { vendor_sku: vendorSku } = params.data;
+    const { id } = params.data;
 
     let isValueChanged = false;
     if (newValue) {
@@ -360,7 +360,7 @@ class Grid extends React.Component {
         isValueChanged = true;
 
         updateCostPriceOfInvoiceItem({
-          vendorSku,
+          id,
           costPrice: newValue
         });
       }
@@ -372,7 +372,7 @@ class Grid extends React.Component {
   packQuantitySetter = (params) => {
     const { updatePackQuantityOfInvoiceItem } = this.props;
     let { newValue, oldValue } = params;
-    const { vendor_sku: vendorSku } = params.data;
+    const { id } = params.data;
 
     let isValueChanged = false;
     if (newValue) {
@@ -384,7 +384,7 @@ class Grid extends React.Component {
         isValueChanged = true;
 
         updatePackQuantityOfInvoiceItem({
-          vendorSku,
+          id,
           packQuantity: newValue
         });
       }
@@ -582,10 +582,10 @@ class Grid extends React.Component {
   };
 
   handleSelectionChange = (params) => {
-    const { updateCostIncludedOfInvoiceItems } = this.props;
-    const vendorSkuList = params.api.getSelectedNodes().map(({ data }) => data.vendor_sku);
+    const { updateCostIncludedOfInvoiceItems } = this.props;
+    const invoiceItemIdList = params.api.getSelectedNodes().map(({ data }) => data.id);
 
-    updateCostIncludedOfInvoiceItems({ vendorSkuList });
+    updateCostIncludedOfInvoiceItems({ invoiceItemIdList });
   }
 
   onInvoiceNameChange = (event) => {
@@ -727,7 +727,7 @@ class Grid extends React.Component {
                 columnDefs={this.columnDefinitions}
                 rowData={invoiceItems}
                 rowHeight={30}
-                getRowNodeId={({ vendor_sku }) => (vendor_sku)}
+                getRowNodeId={({ id }) => (id)}
                 pagination={false}
                 suppressRowClickSelection={true}
                 suppressPaginationPanel={true}
