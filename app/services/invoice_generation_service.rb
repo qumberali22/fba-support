@@ -28,7 +28,7 @@ class InvoiceGenerationService
       invoice_item.update(
         title: (item_hash[:title].present? ? item_hash[:title].first(200) : "N/A"),
         vendor_sku: item_hash[:vendor_sku],
-        upc: item[:upc],
+        upc: item_hash[:upc],
         quantity: item_hash[:quantity],
         quantity_in_case: item_hash[:quantity_in_case],
         pack_quantity: item_hash[:quantity],
