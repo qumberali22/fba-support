@@ -530,7 +530,7 @@ ActiveRecord::Schema.define(version: 20191030152805) do
     t.index ["vendoritem_id"], name: "index_pos_on_vendoritem_id", using: :btree
   end
 
-  create_table "preparation_charges", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
+  create_table "preparation_charges", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string   "charge_type"
     t.integer  "units",                          default: 0
     t.float    "unit_price",          limit: 24, default: 0.0

@@ -27,16 +27,42 @@
 
 class ShipmentInvoice < ApplicationRecord
   belongs_to :inbound_shipment
+
   has_many :shipment_invoice_items
+  has_many :preparation_charges
 
   accepts_nested_attributes_for :shipment_invoice_items
+  accepts_nested_attributes_for :preparation_charges, allow_destroy: true
+
+  after_create :generate_preparation_charges
+
+  DEFAULT_PREPARATION_CHARGES = {
+    "Warehouse Charges" => 2,
+    "Sold as Set Count" => 0.18,
+    "Mix 2D Labels" => 0.22,
+    "Pallets" => 15,
+    "Pallete Labels" => 0.18
+  }
 
   def as_json(attrs = {})
     include_shipment_items = attrs[:include_shipment_items].present? || false
     super.tap do |hash|
       hash["shipment_name"] = shipment_name.presence || inbound_shipment.name
       hash["inbound_shipment"] = inbound_shipment.as_json
+      hash["preparation_charges"] = preparation_charges.as_json
       hash["shipment_invoice_items"] = shipment_invoice_items if include_shipment_items
+    end
+  end
+
+  def generate_preparation_charges
+    DEFAULT_PREPARATION_CHARGES.keys.each do |charge_type|
+      prep_charge = preparation_charges.find_or_create_by(
+                      charge_type: charge_type
+                    )
+      prep_charge.update(
+        units: (send(charge_type.downcase.split(" ").join("_"))).to_i,
+        unit_price: DEFAULT_PREPARATION_CHARGES[charge_type]
+      )
     end
   end
 end

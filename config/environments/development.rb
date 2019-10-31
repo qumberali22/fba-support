@@ -10,7 +10,7 @@ config.webpacker.check_yarn_integrity = true
   config.cache_classes = false
 
   # Do not eager load code on boot.
-  config.eager_load = true
+  config.eager_load = false
 
   # Show full error reports and disable caching.
   config.consider_all_requests_local       = true
@@ -52,15 +52,8 @@ config.webpacker.check_yarn_integrity = true
   #   :password               => Rails.application.secrets.email_provider_password
   # }
   #ses-smtp-user.20181218-180040
-  config.action_mailer.smtp_settings = {
-    :address        => 'email-smtp.us-west-2.amazonaws.com',
-    :port           => '587',
-    :authentication => :login,
-    :user_name      => 'AKIAIUOFHIO5W7XKHGAA',
-    :password       => 'BETFCNvyqkv8/I1b/ytP2BR/Df/20vICnupVQr25g0YD5',
-
-    :enable_starttls_auto => true
-  }
+  config.action_mailer.delivery_method = :smtp
+  config.action_mailer.smtp_settings = { :address => "localhost", :port => 1025 }
 
   config.sass.preferred_syntax = :sass
   config.sass.line_comments = false
