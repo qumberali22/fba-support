@@ -57,23 +57,6 @@
           <% end %>
         </li>
 
-        <% if Rails.env.staging? %>
-          <li class="<%= 'active' if controller?('react/invoices') %>">
-             <a href='#customer-invoices' data-toggle="collapse">
-                <em class="fa fa-tags"></em>
-                <span>Invoice</span>
-             </a>
-             <ul id="customer-invoices" class="nav sidebar-subnav collapse">
-                <li class="<%= 'active' if controller?('react/invoices') && action?('index') %>">
-                   <%= link_to 'Customer', react_invoices_path %>
-                </li>
-                <li class="<%= 'active' if controller?('react/invoices') && action?('settings') %>">
-                   <%= link_to 'Settings', react_invoices_settings_path %>
-                </li>
-             </ul>
-          </li>
-        <% end %>
-
          <li class="<%= 'active' if controller?('po') || controller?('pending_po_indices') || controller?('pos') %>">
             <a href='#pos' data-toggle="collapse">
                <em class="fa fa-wpforms"></em>
