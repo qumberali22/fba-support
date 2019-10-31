@@ -63,7 +63,7 @@ class AmazonProductDetail < BaseService
 
   def process_query(agent, vendor_asin, thread_num)
     url = "https://www.amazon.com/dp/#{vendor_asin.asin}"
-    seller_page = send_request(agent, url)
+    seller_page = send_request(agent, url, nil, {}, thread_num: thread_num)
     puts "#{Time.now}, Thread: #{thread_num}, Start Scrapeing"
     parse_detail(agent, seller_page, vendor_asin, thread_num) if seller_page.present?
   end
