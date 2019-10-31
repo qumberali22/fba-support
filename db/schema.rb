@@ -10,8 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-
-ActiveRecord::Schema.define(version: 20191029095220) do
+ActiveRecord::Schema.define(version: 20191030152805) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string  "seller_id"
@@ -99,8 +98,11 @@ ActiveRecord::Schema.define(version: 20191029095220) do
     t.datetime "created_at",                            null: false
     t.datetime "updated_at",                            null: false
     t.string   "error_message",  default: "N/A"
-    t.string   "service_status", default: "0"
+    t.string   "service_status", default: "Initial"
     t.string   "asin"
+    t.index ["id_type", "id_value"], name: "index_entries_on_id_type_and_id_value", unique: true, using: :btree
+    t.index ["id_type"], name: "index_entries_on_id_type", using: :btree
+    t.index ["id_value"], name: "index_entries_on_id_value", using: :btree
     t.index ["vendorasin_id"], name: "index_entries_on_vendorasin_id", using: :btree
   end
 
@@ -191,8 +193,8 @@ ActiveRecord::Schema.define(version: 20191029095220) do
     t.float    "total_sale_price_profit", limit: 24, default: 0.0
     t.float    "total_buy_box_profit",    limit: 24, default: 0.0
     t.float    "total_income",            limit: 24, default: 0.0
-    t.float    "total_taxes",             limit: 24
-    t.float    "total_promotions",        limit: 24
+    t.float    "total_taxes",             limit: 24, default: 0.0
+    t.float    "total_promotions",        limit: 24, default: 0.0
     t.index ["asin", "sku", "purchase_date"], name: "index_financials_data_on_asin_and_sku_and_purchase_date", unique: true, using: :btree
     t.index ["asin"], name: "index_financials_data_on_asin", using: :btree
     t.index ["sku"], name: "index_financials_data_on_sku", using: :btree
@@ -318,10 +320,12 @@ ActiveRecord::Schema.define(version: 20191029095220) do
   end
 
   create_table "invoice_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
-    t.integer "invoice_id"
-    t.integer "pending_po_id"
-    t.integer "invoice_received_qty",                          default: 0
-    t.decimal "paid_amount",          precision: 15, scale: 2, default: "0.0"
+    t.integer  "invoice_id"
+    t.integer  "pending_po_id"
+    t.integer  "quantity",                               default: 0,     null: false
+    t.decimal  "cost",          precision: 11, scale: 2, default: "0.0"
+    t.datetime "created_at",                                             null: false
+    t.datetime "updated_at",                                             null: false
     t.index ["invoice_id"], name: "index_invoice_items_on_invoice_id", using: :btree
     t.index ["pending_po_id"], name: "index_invoice_items_on_pending_po_id", using: :btree
   end
@@ -545,7 +549,7 @@ ActiveRecord::Schema.define(version: 20191029095220) do
     t.index ["name"], name: "index_product_types_on_name", unique: true, using: :btree
   end
 
-  create_table "proxies", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+  create_table "proxies", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "ip"
     t.integer  "port"
     t.string   "proxies"
@@ -584,9 +588,9 @@ ActiveRecord::Schema.define(version: 20191029095220) do
   create_table "report_logs", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string   "report_type"
     t.datetime "last_ran_at"
-    t.json     "report_params"
-    t.datetime "created_at",      null: false
-    t.datetime "updated_at",      null: false
+    t.text     "report_params",   limit: 4294967295,              collation: "utf8mb4_bin"
+    t.datetime "created_at",                         null: false
+    t.datetime "updated_at",                         null: false
     t.string   "reportable_type"
     t.integer  "reportable_id"
     t.string   "status"
@@ -1018,6 +1022,7 @@ ActiveRecord::Schema.define(version: 20191029095220) do
     t.index ["vendor_id"], name: "index_vendoritems_on_vendor_id", using: :btree
     t.index ["vendorasin_id", "vendor_id"], name: "index_vendoritems_on_vendorasin_id_and_vendor_id", unique: true, using: :btree
     t.index ["vendorasin_id"], name: "index_vendoritems_on_vendorasin_id", using: :btree
+    t.index ["vendorsku"], name: "index_vendoritems_on_vendorsku", using: :btree
   end
 
   create_table "vendors", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|

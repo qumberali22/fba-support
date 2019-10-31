@@ -107,9 +107,9 @@ class Api::VendoritemController < ActionController::Base
       i = i + 1
     end
     if sort_columnName == 'margin'
-      inventories = inventories.order("(vendorasins.buyboxprice-vendoritems.cost-vendorasins.totalfbafee) / vendoritems.cost #{sort_order}")
+      inventories = inventories.order("(vendorasins.buyboxprice-vendoritems.cost-vendorasins.fbafee) / vendoritems.cost #{sort_order}")
     elsif sort_columnName == 'profit'
-      inventories = inventories.order("vendorasins.buyboxprice-vendoritems.cost-vendorasins.totalfbafee #{sort_order}")
+      inventories = inventories.order("vendorasins.buyboxprice-vendoritems.cost-vendorasins.fbafee #{sort_order}")
     elsif sort_columnName == 'packcost'
       inventories = inventories.order("vendoritems.cost*vendoritems.packcount #{sort_order}")
     else
@@ -382,8 +382,7 @@ class Api::VendoritemController < ActionController::Base
     def refres_estimated_sales(ids)
       asins = Vendorasin.where(id: ids).map(&:asin)
       thread_size = asins.count < 16 ? asins.count : 16
-      AmazonProductDetail.new(asins, thread_size, true).start
-      JungleScoutEstSale.new(asins, thread_size, true).start
+      EstimateSale.new(asins, thread_size, true).start
     end
 
     def update_asin(item)
