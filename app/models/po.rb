@@ -82,18 +82,18 @@ class Po < ApplicationRecord
 
   def self.profit(op, value)
     if op == '='
-      where("(vendorasins.buyboxprice-cost*vendoritems.packcount-vendorasins.totalfbafee) = #{value}")
+      where("(vendorasins.buyboxprice-cost*vendoritems.packcount-vendorasins.fbafee) = #{value}")
     elsif op == '<'
 
-      where("(vendorasins.buyboxprice-cost*vendoritems.packcount-vendorasins.totalfbafee) < #{value}")
+      where("(vendorasins.buyboxprice-cost*vendoritems.packcount-vendorasins.fbafee) < #{value}")
     end
   end
 
   def self.number_compare(op, value, field)
     if field == 'profit'
-      where("(vendorasins.buyboxprice-cost*vendoritems.packcount-vendorasins.totalfbafee) #{op} #{value}")
+      where("(vendorasins.buyboxprice-cost*vendoritems.packcount-vendorasins.fbafee) #{op} #{value}")
     elsif field == 'margin'
-      where("(vendorasins.buyboxprice-cost*vendoritems.packcount-vendorasins.totalfbafee)/cost/vendoritems.packcount*100 #{op} #{value}")
+      where("(vendorasins.buyboxprice-cost*vendoritems.packcount-vendorasins.fbafee)/cost/vendoritems.packcount*100 #{op} #{value}")
     else
       where("#{field} #{op} #{value}")
     end
