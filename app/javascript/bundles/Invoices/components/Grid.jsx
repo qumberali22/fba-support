@@ -39,6 +39,7 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
       title,
       vendor_sku: vendorSku,
       quantity,
+      single,
       quantity_in_case: quantityInCase,
       cost: costPrice,
       pack_quantity: packQuantity,
@@ -68,20 +69,20 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
       return {
         title,
         vendorSku: `${vendorSku}\n${upc}`,
-        single: ((quantity || 0) * (quantityInCase || 1)),
+        single: (single || 0),
         quantity: (quantity || 0),
         quantityInCase: (quantityInCase || 1),
         packString
       };
     }
 
-    const totalPrice = ((costPrice || 0) * (quantity || 0));
+    const totalPrice = ((costPrice || 0) * (single || 0));
     subTotal += totalPrice;
 
     return {
       title,
       vendorSku: `${vendorSku}\n${upc}`,
-      single: ((quantity || 0) * (quantityInCase || 1)),
+      single: (single || 0),
       quantity: (quantity || 0),
       quantityInCase: (quantityInCase || 1),
       packString,
@@ -176,12 +177,12 @@ const redrawPDF = ({ invoice, invoiceItems, chargeList }) => {
     margin: { left: 25, right: 25 },
     columnStyles: {
       'title': { cellWidth: 125 },
-      'vendorSku': { cellWidth: 100 },
+      'vendorSku': { cellWidth: 95 },
       'single': { cellWidth: 40 },
       'quantity': { cellWidth: 50 },
       'quantityInCase': { cellWidth: 30 },
       'costPrice': { cellWidth: 50 },
-      'totalPrice': { cellWidth: 50 },
+      'totalPrice': { cellWidth: 60 },
       'packString': { cellWidth: 110 },
     },
     startY: 230,
