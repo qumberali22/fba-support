@@ -750,6 +750,7 @@ class Grid extends React.Component {
         headerName: 'File Status',
         field: 'current_progress',
         width: 200,
+        sortable: false,
         cellRendererFramework: ({data}) => {
           const { status, current_progress } = data;
           return (
