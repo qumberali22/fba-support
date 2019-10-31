@@ -38,12 +38,13 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
     const {
       title,
       vendor_sku: vendorSku,
-      upc,
       quantity,
       quantity_in_case: quantityInCase,
       cost: costPrice,
       pack_quantity: packQuantity,
     } = invoiceItem;
+
+    let { upc } = invoiceItems;
 
     let packString = '';
 
@@ -61,13 +62,15 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
       packString += `${upperFirst(key)}: ${formatValue(value)}, `;
     });
 
+    upc = upc || '--';
+
     if (invoiceItem.include_cost === false) {
       return {
         title,
-        vendorSku,
-        upc,
+        vendorSku: `${vendorSku}\n${upc}`,
+        single: ((quantity || 0) * (quantityInCase || 1)),
         quantity: (quantity || 0),
-        quantityInCase: (quantityInCase || 0),
+        quantityInCase: (quantityInCase || 1),
         packString
       };
     }
@@ -77,10 +80,10 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
 
     return {
       title,
-      vendorSku,
-      upc,
+      vendorSku: `${vendorSku}\n${upc}`,
+      single: ((quantity || 0) * (quantityInCase || 1)),
       quantity: (quantity || 0),
-      quantityInCase: (quantityInCase || 0),
+      quantityInCase: (quantityInCase || 1),
       packString,
       costPrice: formatValue(costPrice),
       totalPrice: formatValue(totalPrice)
@@ -156,11 +159,11 @@ const redrawPDF = ({ invoice, invoiceItems, chargeList }) => {
 
   const columns = [
     { title: "Description", dataKey: "title"  },
-    { title: "Vendor SKU", dataKey: "vendorSku", colSpan: 2 },
-    { title: "UPC", dataKey: "upc" },
+    { title: "Vendor SKU\nUPC", dataKey: "vendorSku" },
     { title: "Pack Fees", dataKey: "packString" },
-    { title: "Units", dataKey: "quantity" },
+    { title: "Single", dataKey: "single" },
     { title: "PC", dataKey: "quantityInCase" },
+    { title: "Shipped", dataKey: "quantity" },
     { title: "Price", dataKey: "costPrice" },
     { title: "Total", dataKey: "totalPrice" },
   ];
@@ -173,9 +176,9 @@ const redrawPDF = ({ invoice, invoiceItems, chargeList }) => {
     margin: { left: 25, right: 25 },
     columnStyles: {
       'title': { cellWidth: 125 },
-      'vendorSku': { cellWidth: 60 },
-      'upc': { cellWidth: 90 },
-      'quantity': { cellWidth: 40 },
+      'vendorSku': { cellWidth: 100 },
+      'single': { cellWidth: 40 },
+      'quantity': { cellWidth: 50 },
       'quantityInCase': { cellWidth: 30 },
       'costPrice': { cellWidth: 50 },
       'totalPrice': { cellWidth: 50 },
@@ -192,7 +195,7 @@ const redrawPDF = ({ invoice, invoiceItems, chargeList }) => {
       if ((data.section === 'body')
             && (data.row.index >= totalDataRows)
               && (data.column.index === 0)) {
-        data.cell.colSpan = 3;
+        data.cell.colSpan = 2;
       }
 
       if (data.section === 'body' && ['', undefined, null, NaN].includes(data.cell.raw)) {
@@ -542,7 +545,7 @@ class Grid extends React.Component {
             <Button
               key="delete"
               className="primary"
-              style={{ height: '25px', padding: '5px' }}
+              style={{ height: '25px', padding: '5px', paddingTop: '2px' }}
               onClick={() => this.handleRemoveCharge(charge_type)}
               >
                 <Icon type="delete" theme="filled" />
