@@ -96,11 +96,8 @@ class Grid extends React.Component {
   }
 
   openInvoiceEditor = (invoiceId) => {
-    this.props.history.push({
-      pathname: `/react/invoices/${invoiceId}`
-    });
-
-    location.reload();
+    const win = window.open(`/react/invoices/${invoiceId}`, '_self');
+    win.focus();
   }
 
   columnDefinitions = [
@@ -296,11 +293,11 @@ class Grid extends React.Component {
 
   selectUserFilter = (userId) => {
     const { setUserFilter, setPageNumber, getCustomerInvoices } = this.props;
-    
+
     setUserFilter(Number(userId));
     setPageNumber(1);
     getCustomerInvoices();
-  } 
+  }
 
   render() {
     const { users, pagination, total_records, invoices,fetching } = this.props;
