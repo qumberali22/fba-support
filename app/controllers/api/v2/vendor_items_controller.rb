@@ -52,7 +52,6 @@ class Api::V2::VendorItemsController < ActionController::API
           else
             vendor_item
           end
-
     obj.update(column_to_be_updated => params[:value])
     render json: {
       success: true,
@@ -74,8 +73,8 @@ class Api::V2::VendorItemsController < ActionController::API
       @vendor_items = @vendor_items.where('lower(vendorasins.asin) LIKE :search_term OR lower(vendorasins.upc) LIKE :search_term OR lower(vendortitle) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "search_term" and filter[:value].present?
       @vendor_items = @vendor_items.where(vendor_id: filter[:value]) if filter[:field] == "vendor_id" and filter[:value].present?
       @vendor_items = @vendor_items.where("vendorasins.salesrank #{filter[:operator]} #{filter[:value]}") if filter[:field].include?("salesrank") and filter[:value].present? and filter[:operator].present?
-      @vendor_items = @vendor_items.where("(vendorasins.buyboxprice - cost * packcount - vendorasins.totalfbafee) #{filter[:operator]} #{filter[:value]}") if filter[:field].include?("profit") and filter[:value].present? and filter[:operator].present?
-      @vendor_items = @vendor_items.where("(vendorasins.buyboxprice - cost * packcount - vendorasins.totalfbafee) / cost * 100 #{filter[:operator]} #{filter[:value]}") if filter[:field].include?("margin") and filter[:value].present? and filter[:operator].present?
+      @vendor_items = @vendor_items.where("(vendorasins.buyboxprice - cost * packcount - vendorasins.fbafee) #{filter[:operator]} #{filter[:value]}") if filter[:field].include?("profit") and filter[:value].present? and filter[:operator].present?
+      @vendor_items = @vendor_items.where("(vendorasins.buyboxprice - cost * packcount - vendorasins.fbafee) / cost * 100 #{filter[:operator]} #{filter[:value]}") if filter[:field].include?("margin") and filter[:value].present? and filter[:operator].present?
     end
   end
 

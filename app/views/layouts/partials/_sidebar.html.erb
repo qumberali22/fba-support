@@ -35,12 +35,6 @@
                </li>
             <% end %>
 
-         <li class="<%= 'active' if controller?('vendoritems') || controller?('skynets')%>">
-           <%= link_to new_skynet_path do  %>
-              <em class="fa fa-archive"></em>
-              <span>Inventory</span>
-           <% end %>
-         </li>
 
          <li class="<%= 'active' if controller?('react/catalog_jobs') && action?('index') %>">
             <%= link_to react_catalog_jobs_path do  %>
@@ -49,7 +43,6 @@
             <% end %>
          </li>
 
-
         <li class="<%= 'active' if controller?('products') && action?('index') %>">
           <%= link_to react_products_path do  %>
              <em class="fa fa-cubes"></em>
@@ -57,12 +50,14 @@
           <% end %>
         </li>
 
-        <li class="<%= 'active' if controller?('react/invoices') && action?('index') %>">
-          <%= link_to react_invoices_path do  %>
-             <em class="fa fa-list"></em>
-             <span>Invoices</span>
-          <% end %>
-        </li>
+        <% if Rails.env.staging? %>
+          <li class="<%= 'active' if controller?('react/invoices') && action?('index')%>">
+            <%= link_to react_invoices_path do  %>
+               <em class="fa fa-list"></em>
+               <span>Invoices</span>
+            <% end %>
+          </li>
+        <% end %>
 
          <li class="<%= 'active' if controller?('po') || controller?('pending_po_indices') || controller?('pos') %>">
             <a href='#pos' data-toggle="collapse">

@@ -317,11 +317,11 @@ class SellerSku < ApplicationRecord
   end
 
   def break_even
-    cost.to_f + vendorasin.try(:totalfbafee).to_f
+    cost.to_f + vendorasin.try(:fbafee).to_f
   end
 
   def net
-    price.to_f - cost.to_f - vendorasin.try(:totalfbafee).to_f
+    price.to_f - cost.to_f - vendorasin.try(:fbafee).to_f
   end
 
   def lowest_offer_price
