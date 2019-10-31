@@ -29,6 +29,7 @@ node_modules/
 /public/proxies.csv
 /public/images/barcode
 /output_files
+/public/invoices
 Gemfile.loc
 Output.zip
 # Mac finder artifacts

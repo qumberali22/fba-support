@@ -1,17 +1,18 @@
 import React from "react";
-import { Row, Col, PageHeader, Divider, Icon, Input, InputNumber, Checkbox, Button } from 'antd';
+import { Row, Col, PageHeader, Divider, Icon, Input, InputNumber, Checkbox, Button, Modal, notification } from 'antd';
 import JsPDF from 'jspdf';
 import { AgGridReact } from "ag-grid-react";
 import 'jspdf-autotable';
 import { findIndex, upperFirst, isEmpty } from 'lodash';
 
 const InputGroup = Input.Group;
+const { confirm } = Modal;
 
 const PREP_FEE_LIST = {
-  polybag: 0.46,
+  polybagging: 0.46,
   taping: 0.24,
   bundle: 0.46,
-  bublewrap: 0.80,
+  bubblewrapping: 0.80,
   labeling: 0.22
 };
 
@@ -37,51 +38,53 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
     const {
       title,
       vendor_sku: vendorSku,
-      upc,
       quantity,
+      single,
       quantity_in_case: quantityInCase,
       cost: costPrice,
       pack_quantity: packQuantity,
     } = invoiceItem;
 
+    let { upc } = invoiceItem;
+
     let packString = '';
 
     let prepInstructions = [];
-    if (invoiceItem.prep_instructions) {
+    if (!isEmpty(invoiceItem.prep_instructions)) {
       prepInstructions = invoiceItem.prep_instructions.split(',');
     }
 
     prepInstructions.forEach((key) => {
       key = key.replace(/\s+/g, '').toLowerCase();
 
-      const value = ((packQuantity || 0) * PREP_FEE_LIST[key]);
+      const value = ((packQuantity || 0) * (PREP_FEE_LIST[key] || 0));
       prepTotal += value;
 
       packString += `${upperFirst(key)}: ${formatValue(value)}, `;
     });
 
+    upc = upc || '--';
+
     if (invoiceItem.include_cost === false) {
       return {
         title,
-        vendorSku,
-        upc: (upc || '--'),
+        vendorSku: `${vendorSku}\n${upc}`,
+        single: (single || 0),
         quantity: (quantity || 0),
-        quantityInCase: (quantityInCase || 0),
-        packString: (packString || '--'),
-        costPrice: '--',
-        totalPrice: '--'
+        quantityInCase: (quantityInCase || 1),
+        packString
       };
     }
 
-    const totalPrice = ((costPrice || 0) * (quantity || 0));
+    const totalPrice = ((costPrice || 0) * (single || 0));
     subTotal += totalPrice;
 
     return {
       title,
-      vendorSku,
-      upc,
-      quantity,
-      quantityInCase,
+      vendorSku: `${vendorSku}\n${upc}`,
+      single: (single || 0),
+      quantity: (quantity || 0),
+      quantityInCase: (quantityInCase || 1),
       packString,
       costPrice: formatValue(costPrice),
       totalPrice: formatValue(totalPrice)
@@ -89,12 +92,14 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
   });
 
   chargeList.forEach((charge) => {
-    const { name, quantity, price, total } = charge;
-    if (quantity > 0) {
+    const { charge_type, units, unit_price } = charge;
+    const total = (units || 0) * (unit_price || 0);
+
+    if (units > 0) {
       mappedData.push({
-        title: name,
-        quantity: quantity,
-        costPrice: formatValue(price),
+        title: charge_type,
+        quantity: units,
+        costPrice: formatValue(unit_price),
         totalPrice: formatValue(total)
       });
 
@@ -114,7 +119,7 @@ const redrawPDF = ({ invoice, invoiceItems, chargeList }) => {
   const maxY = 765;
 
   pdfDoc.setDrawColor(0);
-  pdfDoc.setFillColor(255, 0, 0);
+  pdfDoc.setFillColor(69, 194, 233);
   pdfDoc.rect(25, 25, 561, 15, 'F');
 
   pdfDoc.setFillColor(245, 245, 245);
@@ -155,34 +160,29 @@ const redrawPDF = ({ invoice, invoiceItems, chargeList }) => {
 
   const columns = [
     { title: "Description", dataKey: "title"  },
-    { title: "Vendor SKU", dataKey: "vendorSku", colSpan: 2 },
-    { title: "UPC", dataKey: "upc" },
+    { title: "Vendor SKU\nUPC", dataKey: "vendorSku" },
     { title: "Pack Fees", dataKey: "packString" },
-    { title: "Units", dataKey: "quantity" },
+    { title: "Single", dataKey: "single" },
     { title: "PC", dataKey: "quantityInCase" },
+    { title: "Shipped", dataKey: "quantity" },
     { title: "Price", dataKey: "costPrice" },
     { title: "Total", dataKey: "totalPrice" },
-  ];
-
-  const footColumns = [
-    ['title', 'quantity', 'costPrice', 'totalPrice'],
-    ['WAREHOUSE CHARGES', 12, 3.79, 20]
   ];
 
   const totalDataRows = invoiceItems.length;
 
   let tableHeight;
   pdfDoc.autoTable(columns, mappedData, {
-    headStyles: { fillColor: [255, 0, 0] },
+    headStyles: { fillColor: [69, 194, 233] },
     margin: { left: 25, right: 25 },
     columnStyles: {
       'title': { cellWidth: 125 },
-      'vendorSku': { cellWidth: 60 },
-      'upc': { cellWidth: 90 },
-      'quantity': { cellWidth: 40 },
+      'vendorSku': { cellWidth: 95 },
+      'single': { cellWidth: 40 },
+      'quantity': { cellWidth: 50 },
       'quantityInCase': { cellWidth: 30 },
       'costPrice': { cellWidth: 50 },
-      'totalPrice': { cellWidth: 50 },
+      'totalPrice': { cellWidth: 60 },
       'packString': { cellWidth: 110 },
     },
     startY: 230,
@@ -196,7 +196,12 @@ const redrawPDF = ({ invoice, invoiceItems, chargeList }) => {
       if ((data.section === 'body')
             && (data.row.index >= totalDataRows)
               && (data.column.index === 0)) {
-        data.cell.colSpan = 3;
+        data.cell.colSpan = 2;
+      }
+
+      if (data.section === 'body' && ['', undefined, null, NaN].includes(data.cell.raw)) {
+        data.cell.styles.halign = 'center';
+        data.cell.text = ['--']
       }
     },
     didDrawCell: function (hookData) {
@@ -213,14 +218,14 @@ const redrawPDF = ({ invoice, invoiceItems, chargeList }) => {
   ];
 
 
-  let subTotalLessDiscount = (subTotal - DISCOUNT);
-  let totalTax = (TAX_RATE * subTotal * 0.01);
-  const balanceDue = (subTotalLessDiscount + prepTotal - totalTax - (invoice.shipping_handling_fee || 0));
+  let subTotalLessDiscount = (subTotal - (invoice.discount || 0));
+  let totalTax = ((invoice.tax_rate || 0) * subTotal * 0.01);
+  const balanceDue = (subTotalLessDiscount + prepTotal + totalTax + (invoice.shipping_handling_fee || 0));
 
   subTotal = formatValue(subTotal);
-  const discount = formatValue(DISCOUNT);
+  const discount = formatValue(invoice.discount);
   subTotalLessDiscount = formatValue(subTotalLessDiscount);
-  const taxRate = `${TAX_RATE.toFixed(2)}%`;
+  const taxRate = `${(invoice.tax_rate || 0).toFixed(2)}%`;
   totalTax = formatValue(totalTax);
   const shippingHandlingFee = formatValue(invoice.shipping_handling_fee);
   prepTotal = formatValue(prepTotal);
@@ -246,10 +251,6 @@ const redrawPDF = ({ invoice, invoiceItems, chargeList }) => {
     const key = aggregateColumnList[i];
     const value = aggregateValueList[i];
 
-    if (i === 0) {
-
-    }
-
     pdfDoc.text(key, 510, tableHeight, 'right');
     pdfDoc.text(value, 535, tableHeight);
 
@@ -273,31 +274,40 @@ const redrawPDF = ({ invoice, invoiceItems, chargeList }) => {
   pdfDoc.line(400, (tableHeight + 30), maxY, (tableHeight + 30));
 
   const previewPDF = pdfDoc.output('datauristring');
-  return previewPDF;
+  return [pdfDoc, previewPDF];
 }
 
 class Grid extends React.Component {
   state = {
+    showChargeModal: false
   }
 
   componentDidMount() {
     const { getInvoice } = this.props;
-    getInvoice(true);
+    getInvoice();
   }
 
   componentWillReceiveProps(nextProps, nextState) {
     if (!nextProps.fetching) {
       const { invoice, invoiceItems, chargeList } = nextProps;
 
-      const previewPDF = redrawPDF({ invoice, invoiceItems, chargeList });
+      const [pdfDoc, previewPDF] = redrawPDF({ invoice, invoiceItems, chargeList });
       this.setState({ previewPDF });
+      this.pdfDoc = pdfDoc;
+
+      if (this.chargeGridApi) {
+        this.chargeGridApi.setRowData(chargeList);
+      }
     }
   }
 
+  quantityInput = React.createRef()
+  nameInput = React.createRef()
+  priceInput = React.createRef()
+
   chargeQuantitySetter = (params) => {
-    const {  updateInvoiceData } = this.props;
+    const { updateCharge } = this.props;
     let { newValue, oldValue } = params;
-    const { _id } = params.data;
 
     let isValueChanged = false;
     if (newValue) {
@@ -305,12 +315,30 @@ class Grid extends React.Component {
       oldValue = parseInt(oldValue, 10);
 
       if (newValue >= 0 && newValue !== oldValue) {
-        params.data.quantity = newValue;
+        params.data.units = newValue;
         isValueChanged = true;
 
-        const payload = {};
-        payload[_id] = newValue;
-        updateInvoiceData(payload);
+        updateCharge(params.data);
+      }
+    }
+
+    return isValueChanged;
+  }
+
+  chargePriceSetter = (params) => {
+    const { updateCharge } = this.props;
+    let { newValue, oldValue } = params;
+
+    let isValueChanged = false;
+    if (newValue) {
+      newValue = parseFloat(newValue);
+      oldValue = parseFloat(oldValue);
+
+      if (newValue >= 0 && newValue !== oldValue) {
+        params.data.unit_price = newValue;
+        isValueChanged = true;
+
+        updateCharge(params.data);
       }
     }
 
@@ -320,19 +348,19 @@ class Grid extends React.Component {
   costPriceSetter = (params) => {
     const { updateCostPriceOfInvoiceItem } = this.props;
     let { newValue, oldValue } = params;
-    const { vendor_sku: vendorSku } = params.data;
+    const { id } = params.data;
 
     let isValueChanged = false;
     if (newValue) {
-      newValue = parseFloat(newValue.toFixed(2));
-      oldValue = parseFloat(oldValue.toFixed(2));
+      newValue = parseFloat(newValue);
+      oldValue = parseFloat(oldValue);
 
       if (newValue >= 0 && newValue !== oldValue) {
         params.data.cost = newValue;
         isValueChanged = true;
 
         updateCostPriceOfInvoiceItem({
-          vendorSku,
+          id,
           costPrice: newValue
         });
       }
@@ -344,7 +372,7 @@ class Grid extends React.Component {
   packQuantitySetter = (params) => {
     const { updatePackQuantityOfInvoiceItem } = this.props;
     let { newValue, oldValue } = params;
-    const { vendor_sku: vendorSku } = params.data;
+    const { id } = params.data;
 
     let isValueChanged = false;
     if (newValue) {
@@ -356,7 +384,7 @@ class Grid extends React.Component {
         isValueChanged = true;
 
         updatePackQuantityOfInvoiceItem({
-          vendorSku,
+          id,
           packQuantity: newValue
         });
       }
@@ -365,23 +393,37 @@ class Grid extends React.Component {
     return isValueChanged;
   }
 
+  handleInvoiceUpdate = () => {
+    const { updateInvoice } = this.props;
+    updateInvoice();
+  }
+
   columnDefinitions = [
     {
-      headerName: "Description",
+      headerName: "Item Description",
       field: "title",
       width: 190,
-      pinned: 'left'
+      pinned: 'left',
+      filter: "agTextColumnFilter",
+      filterParams: {
+        filterOptions:['contains']
+      }
     },
     {
       headerName: "SKU",
       field: "vendor_sku",
       width: 100,
+      filter: "agTextColumnFilter",
+      filterParams: {
+        filterOptions:['contains']
+      }
     },
     {
       headerName: "Pack Quantity",
       field: "pack_quantity",
       width: 100,
       editable: true,
+      filter: false,
       cellRendererFramework: (params) => {
         let { value } = params;
 
@@ -399,6 +441,7 @@ class Grid extends React.Component {
       field: "cost",
       width: 100,
       editable: true,
+      filter: false,
       cellRendererFramework: (params) => {
         let { value } = params;
         value = (value || 0).toFixed(2);
@@ -416,21 +459,32 @@ class Grid extends React.Component {
       headerName: "Remove Cost",
       width: 120,
       pinned: 'right',
+      filter: false,
       checkboxSelection: true,
-      headerCheckboxSelection: true
+      headerCheckboxSelection: true,
+      cellRenderer: (params) => {
+        const { vendor_sku } = params.data;
+        const { invoiceItems } = this.props;
+
+        const index = findIndex(invoiceItems, { vendor_sku, include_cost: false });
+
+        if (index !== -1) {
+          params.node.setSelected(true);
+        }
+      }
     }
   ];
 
   chargeListColumnDefinitions = [
     {
-      headerName: "Name",
-      field: "name",
+      headerName: "Charge Name",
+      field: "charge_type",
       width: 190,
       pinned: 'left'
     },
     {
       headerName: "Units",
-      field: "quantity",
+      field: "units",
       width: 100,
       editable: true,
       cellRendererFramework: (params) => {
@@ -447,25 +501,9 @@ class Grid extends React.Component {
     },
     {
       headerName: "Price",
-      field: "price",
+      field: "unit_price",
       width: 100,
-      // editable: true,
-      // cellRendererFramework: (params) => {
-      //   let { value } = params;
-      //   value = (value || 0).toFixed(2);
-
-      //   return (
-      //     <div>
-      //       ${value}
-      //       <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-      //     </div>
-      //   );
-      // },
-    },
-    {
-      headerName: "Total",
-      field: "total",
-      width: 100,
+      editable: true,
       cellRendererFramework: (params) => {
         let { value } = params;
         value = (value || 0).toFixed(2);
@@ -473,93 +511,223 @@ class Grid extends React.Component {
         return (
           <div>
             ${value}
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+          </div>
+        );
+      },
+      valueSetter: this.chargePriceSetter
+    },
+    {
+      headerName: "Total",
+      width: 100,
+      cellRendererFramework: (params) => {
+        const { units, unit_price } = params.data;
+        let value = (units || 0) * (unit_price || 0);
+        value = value.toFixed(2);
+
+        return (
+          <div>
+            ${value}
+          </div>
+        );
+      },
+    },
+    {
+      headerName: "Actions",
+      width: 100,
+      pinned: 'right',
+      cellRendererFramework: (params) => {
+        const { removeCharge } = this.props;
+
+        const { charge_type } = params.data;
+
+        return (
+          <div style={{ textAlign: 'center' }}>
+            <Button
+              key="delete"
+              className="primary"
+              style={{ height: '25px', padding: '5px', paddingTop: '2px' }}
+              onClick={() => this.handleRemoveCharge(charge_type)}
+              >
+                <Icon type="delete" theme="filled" />
+            </Button>
           </div>
         );
       },
     }
   ];
 
+  handleRemoveCharge = (charge_type) => {
+    const { removeCharge } = this.props;
+
+    confirm({
+      title: 'Are you sure, you want to remove the charge?',
+      onOk() {
+        removeCharge(charge_type);
+      },
+      onCancel() {
+      },
+    });
+  }
+
+  downloadPDF = () => {
+    const { invoice } = this.props;
+    this.pdfDoc.save(`${invoice.name}.pdf`);
+  }
+
   defaultColDef = {
     singleClickEdit: true,
     resizable: true,
-    // sortable: true
+    filter: true
   };
 
   handleSelectionChange = (params) => {
-    const { updateCostIncludedOfInvoiceItems } = this.props;
-    const vendorSkuList = params.api.getSelectedNodes().map(({ data }) => data.vendor_sku);
+    const { updateCostIncludedOfInvoiceItems } = this.props;
+    const invoiceItemIdList = params.api.getSelectedNodes().map(({ data }) => data.id);
 
-     updateCostIncludedOfInvoiceItems({ vendorSkuList });
+    updateCostIncludedOfInvoiceItems({ invoiceItemIdList });
   }
 
-  handleChargesChange = (event, key) => {
-    const { updateInvoiceData } =  this.props;
+  onInvoiceNameChange = (event) => {
+    const { updateInvoiceData } =  this.props;
+    const name = event.target.value;
 
-    const updateObj = {};
-    updateObj[key] = parseInt((event.target.value || 0), 10);
+    if (name) {
+      updateInvoiceData({ name });
+    } else {
+      notification['error']({
+        placement: 'bottomRight',
+        message: 'Invoice',
+        description: 'Please enter valid name !!',
+      });
+    }
+  };
 
-    if (updateObj[key] >= 0) {
-       updateInvoiceData(updateObj);
+  handleInvoiceDataUpdate = (event, key) => {
+    const { updateInvoiceData } =  this.props;
+
+    let value = event.target.value;
+    if (value === '') value = 0;
+
+    if (parseFloat(value) >= 0) {
+      const payload = {};
+      payload[key] = parseFloat(value);
+      updateInvoiceData(payload);
     }
   }
 
-  handleKeywordChange = _.debounce(function (event) {
-    const { updateKeywordFilter, getInvoice } =  this.props;
+  handleOk = (e) => {
+    let name = this.nameInput.current.state.value;
+    let quantity = this.quantityInput.current.state.value;
+    let price = this.priceInput.current.state.value;
 
-    let keyword = event.target.value;
-    keyword = (isEmpty(keyword) ? null : keyword);
+    const { addCharge, chargeList } = this.props;
 
-    updateKeywordFilter(keyword);
-    getInvoice();
-  }, 500)
+    if (name && quantity && price) {
+      quantity = parseInt(quantity, 10);
+      price = parseFloat(price);
+
+      const index = findIndex(chargeList, { name });
+      if (index === -1 && quantity >= 1 && price > 0) {
+        addCharge({
+          charge_type: name,
+          units: quantity,
+          unit_price: price
+        });
+
+        this.setState({ showChargeModal: false });
+
+        this.nameInput.current.state.value = '';
+        this.quantityInput.current.state.value = '1';
+        this.priceInput.current.state.value = '';
+
+      } else {
+        if (index !== -1) {
+          notification['error']({
+            placement: 'bottomRight',
+            message: 'Add Charge',
+            description: 'Charge already exist by this name!',
+          });
+        } else {
+          notification['error']({
+            placement: 'bottomRight',
+            message: 'Add Charge',
+            description: 'Please enter valid values !',
+          });
+        }
+      }
+    } else {
+      notification['error']({
+        placement: 'bottomRight',
+        message: 'Add Charge',
+        description: 'Please enter valid values !',
+      });
+    }
+  };
+
+  handleCancel = (e) => {
+    this.setState({ showChargeModal: false });
+  };
+
+  showModal = () => {
+    this.setState({ showChargeModal: true });
+  };
+
+  emailPDF = () => {
+    const { previewPDF } = this.state;
+    const { sendEmail } = this.props;
+
+    confirm({
+      title: 'Are you sure, you want to send Email',
+      onOk() {
+        sendEmail(previewPDF);
+      },
+      onCancel() {
+      },
+    });
+  }
 
   render() {
     const { previewPDF } = this.state;
     const { invoice, invoiceItems, chargeList } = this.props;
-
-    const {
-      new_boxes: newBoxesCount,
-      sold_as_set_count: soldAsSetCount,
-      mix_2d_labels: mix2DLablesCount,
-      pallets,
-      pallete_labels
-    } = invoice;
-
-    const totalWarehouseCharges = ((newBoxesCount || 0) * (WAREHOUSE_CHARGES || 0));
-    const totalSoldAsSetCharges = ((soldAsSetCount || 0) * (SOLD_AS_SET_CHARGES || 0));
-    const totalMix2DLablesCharges = ((mix2DLablesCount || 0) * (MIX_2D_LABEL_CHARGES || 0));
-    const totalPalleteCharges = ((pallets || 0) * (PALLETE_CHARGES || 0));
-    const totalPalleteLabelCharges = ((pallete_labels || 0) * (PALLETE_LABEL_CHARGES || 0));
 
     return (
       <div style={{ height: '100%' }}>
         <Row gutter={16} style={{ height: '100%', backgroundColor: '#FAFAFA' }}>
           <Col span={13} style={{ height: '100%', overflowY: 'auto' }}>
             <PageHeader
-              style={{ border: '1px solid rgb(235, 237, 240)', marginTop: '-9px' }}
-              title="Invoice"
+              style={{ border: '1px solid rgb(235, 237, 240)', marginTop: '-9px', marginRight: '-20px', height:'56px' }}
+              title="Invoice:"
+              subTitle={<Input
+                key='invoice_name'
+                onChange={this.onInvoiceNameChange}
+                value={invoice.name} />}
               extra={[
-                <Input
-                 key="1"
-                 onChange={(e) => { e.persist(); this.handleKeywordChange(e); }}
-                 placeholder="Search by SKU/Description/UPC"
-                 style={{ width: 250, marginRight: '-20px' }} />
+                 <Button key="chargeButton" onClick={this.showModal}>
+                  <Icon type="plus-circle" />
+                   Charge
+                 </Button>,
+                 <Button key="saveButton" type="primary" onClick={this.handleInvoiceUpdate}>
+                  <Icon type="save" />
+                   Save Changes
+                 </Button>
               ]}
             />
 
             <div
               className="ag-theme-balham"
-              style={{ height: "calc(100% - 56px - 40%)", padding: "10px" }}
+              style={{ height: "calc(100% - 56px - 35px - 40%)", padding: "5px" }}
             >
               <AgGridReact
                 reactNext={true}
                 rowSelection="multiple"
+                floatingFilter="true"
                 deltaRowDataMode={false}
                 animateRows={true}
                 columnDefs={this.columnDefinitions}
                 rowData={invoiceItems}
                 rowHeight={30}
-                getRowNodeId={({ vendor_sku }) => (vendor_sku)}
+                getRowNodeId={({ id }) => (id)}
                 pagination={false}
                 suppressRowClickSelection={true}
                 suppressPaginationPanel={true}
@@ -574,6 +742,7 @@ class Grid extends React.Component {
               style={{ height: "40%", padding: "5px" }}
             >
               <AgGridReact
+                onGridReady={(params) => this.chargeGridApi = params.api}
                 reactNext={true}
                 rowSelection="multiple"
                 deltaRowDataMode={false}
@@ -581,25 +750,82 @@ class Grid extends React.Component {
                 columnDefs={this.chargeListColumnDefinitions}
                 rowData={chargeList}
                 rowHeight={30}
-                getRowNodeId={({ _id }) => (_id)}
+                getRowNodeId={({ charge_type }) => (charge_type)}
                 pagination={false}
                 suppressRowClickSelection={true}
                 suppressPaginationPanel={true}
                 suppressScrollOnNewData={true}
                 defaultColDef={this.defaultColDef}
-                onSelectionChanged={this.handleSelectionChange}
               />
             </div>
+
+            <Divider style={{ marginTop: '5px', marginBottom: '5px' }} />
+
+            <Row gutter={16}>
+              <Col span={12}>
+                <Input
+                  key='discount'
+                  addonBefore="Discount: "
+                  addonAfter="$"
+                  onChange={(e) => this.handleInvoiceDataUpdate(e, 'discount')}
+                  value={invoice.discount} />
+              </Col>
+
+              <Col span={12}>
+                <Input
+                  key='taxRate'
+                  addonBefore="Tax Rate: "
+                  addonAfter="%"
+                  onChange={(e) => this.handleInvoiceDataUpdate(e, 'tax_rate')}
+                  value={invoice.tax_rate} />
+              </Col>
+            </Row>
+
+            {this.state.showChargeModal
+              ? (<Modal
+                    title="Add New Charge"
+                    visible={this.state.showChargeModal}
+                    onOk={this.handleOk}
+                    onCancel={this.handleCancel}
+                    maskClosable={false}
+                  >
+                    <div style={{ marginBottom: 16 }}>
+                      <Input key='name' addonBefore="Name: " ref={this.nameInput} />
+                    </div>
+
+                    <div style={{ marginBottom: 16 }}>
+                      <Input key='quantity' addonBefore="Units: " ref={this.quantityInput} defaultValue={1}/>
+                    </div>
+
+                    <div style={{ marginBottom: 16 }}>
+                      <Input key='price' addonBefore="Price: " ref={this.priceInput}/>
+                    </div>
+                  </Modal>)
+              : (<div/>)
+            }
           </Col>
           <Col span={11} style={{ height: '100%', overflowY: 'auto' }}>
-            <PageHeader style={{ border: '1px solid rgb(235, 237, 240)', marginTop: '-9px', backgroundColor: '#FAFAFA' }} title="Preview" />
-            {/*<br/>*/}
-            <embed src={ previewPDF } type="application/pdf" style={{
+            <PageHeader
+              style={{ border: '1px solid rgb(235, 237, 240)', marginTop: '-9px', backgroundColor: '#FAFAFA' }}
+              title="PDF Preview"
+              extra={[
+                <Button key="downloadButton" onClick={this.downloadPDF}>
+                 <Icon type="download" />
+                  Download
+                </Button>,
+                // <Button key="emailButton" disabled onClick={this.emailPDF}>
+                <Button key="emailButton" disabled>
+                 <Icon type="mail" />
+                  Email
+                </Button>
+              ]}
+              />
+            <iframe src={ previewPDF } type="application/pdf" style={{
                 overflow: 'auto',
                 width: '100%',
                 height: 'calc(100% - 56px)',
-              }} internalinstanceid="30">
-            </embed>
+              }} internalinstanceid="30" >
+            </iframe>
           </Col>
         </Row>
       </div>

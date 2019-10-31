@@ -5,59 +5,29 @@ import { notification } from 'antd';
 
 import { AGGREGATE_LIST, AGGREGATE_CHARGE_LIST } from '../constants/invoices';
 
-export const getInvoice = (updateCharges) => (dispatch, getState) => {
-  const { keyword, invoiceId } = getState().invoices;
+export const getInvoice = () => (dispatch, getState) => {
+  const { invoiceId } = getState().invoices;
   dispatch({ type: 'GET_INVOICE_REQUEST' });
-
-  let filters_hash = {};
-  if (keyword) {
-    const filters = [];
-    filters.push({
-      field: 'keyword',
-      value: keyword
-    });
-
-    filters_hash.filters = filters;
-  }
 
   return axios({
     method: 'get',
-    url: `/api/v2/invoices/${invoiceId}`,
-    params: {
-      filters_hash
-    }
+    url: `/api/v2/invoices/${invoiceId}`
   }).then(({ data }) => {
     const { shipment_invoice, shipment_invoice_items } = data;
-    const invoiceItems = shipment_invoice_items.filter(({ vendor_sku }) => (vendor_sku !== null));
 
     const payload = {
       invoice: shipment_invoice,
-      invoiceItems
+      invoiceItems: shipment_invoice_items
     };
 
-    if (updateCharges) {
-      const chargeList = [];
-      AGGREGATE_LIST.forEach(({ name, key }) => {
-        const quantity = shipment_invoice[key];
-        const price = AGGREGATE_CHARGE_LIST[name];
-        const total = (quantity || 0) * (price || 0);
-
-        chargeList.push({
-          _id: key,
-          name,
-          quantity,
-          price,
-          total
-        });
-      });
-
-      payload.chargeList = chargeList;
+    if (shipment_invoice.preparation_charges) {
+      payload.chargeList = [...shipment_invoice.preparation_charges];
     }
-
 
     return dispatch({ type: 'GET_INVOICE_SUCCESS', payload });
   }).catch((error) => {
     notification['error']({
+      placement: 'bottomRight',
       message: 'Get Invoice',
       description: error.message,
       top: 65
@@ -68,37 +38,162 @@ export const getInvoice = (updateCharges) => (dispatch, getState) => {
 };
 
 
-export const updateCostPriceOfInvoiceItem = ({ vendorSku, costPrice }) => (dispatch, getState) => {
-  dispatch({ type: 'UPDATE_INVOICE_ITEM_COST_REQUEST' });
+export const updateCostPriceOfInvoiceItem = ({ id, costPrice }) => (dispatch, getState) => {
+  dispatch({ type: 'UPDATE_INVOICE_ITEM_COST_REQUEST' });
 
-  const payload = { vendorSku, costPrice };
+  const payload = { id, costPrice };
 
-  return dispatch({ type: 'UPDATE_INVOICE_ITEM_COST_SUCCESS', payload });
+  return dispatch({ type: 'UPDATE_INVOICE_ITEM_COST_SUCCESS', payload });
 };
 
-export const updatePackQuantityOfInvoiceItem = ({ vendorSku, packQuantity }) => (dispatch, getState) => {
-  dispatch({ type: 'UPDATE_INVOICE_ITEM_PACK_QUANTITY_REQUEST' });
+export const updatePackQuantityOfInvoiceItem = ({ id, packQuantity }) => (dispatch, getState) => {
+  dispatch({ type: 'UPDATE_INVOICE_ITEM_PACK_QUANTITY_REQUEST' });
 
-  const payload = { vendorSku, packQuantity };
+  const payload = { id, packQuantity };
 
-  return dispatch({ type: 'UPDATE_INVOICE_ITEM_PACK_QUANTITY_SUCCESS', payload });
+  return dispatch({ type: 'UPDATE_INVOICE_ITEM_PACK_QUANTITY_SUCCESS', payload });
 };
 
-export const updateCostIncludedOfInvoiceItems = ({ vendorSkuList }) => (dispatch, getState) => {
-  dispatch({ type: 'UPDATE_INVOICE_ITEMS_COST_INCLUDED_REQUEST' });
+export const updateCostIncludedOfInvoiceItems = ({ invoiceItemIdList }) => (dispatch, getState) => {
+  dispatch({ type: 'UPDATE_INVOICE_ITEMS_COST_INCLUDED_REQUEST' });
 
-  const payload = { vendorSkuList };
+  const payload = { invoiceItemIdList };
 
-  return dispatch({ type: 'UPDATE_INVOICE_ITEMS_COST_INCLUDED_SUCCESS', payload });
+  return dispatch({ type: 'UPDATE_INVOICE_ITEMS_COST_INCLUDED_SUCCESS', payload });
+}
+
+export const updateCharge = (charge) => (dispatch, getState) => {
+  const payload = { charge };
+  return dispatch({ type: 'UPDATE_CHARGE', payload });
 };
 
-export const updateInvoiceData = (payload) => (dispatch, getState) => {
-  dispatch({ type: 'UPDATE_INVOICE_DATA_REQUEST' });
+export const addCharge = (charge) => (dispatch, getState) => {
+  const payload = { charge };
+  return dispatch({ type: 'ADD_CHARGE', payload });
+}
 
-  return dispatch({ type: 'UPDATE_INVOICE_DATA_SUCCESS', payload });
-};
+export const removeCharge = (charge_type) => (dispatch, getState) => {
+  const payload = { charge_type };
+  return dispatch({ type: 'REMOVE_CHARGE', payload });
+}
 
-export const updateKeywordFilter = (keyword) => (dispatch, getState) => {
-  const payload = { keyword };
-  return dispatch({ type: 'UPDATE_KEYWORD_FILTER', payload });
+export const updateInvoice = () => (dispatch, getState) => {
+  const { invoiceId, invoice, invoiceItems, chargeList } = getState().invoices;
+
+  const preparation_charges_attributes = invoice.preparation_charges.map((charge) => {
+    const index = findIndex(chargeList, { id: charge.id });
+
+    if (index === -1) {
+      return {
+        ...charge,
+        _destroy: true
+      };
+    }
+
+    return chargeList[index];
+  });
+
+  chargeList.filter(({ id }) => (!id)).forEach((charge) => {
+    preparation_charges_attributes.push(charge);
+  });
+
+  const shipment_invoice_items_attributes = invoiceItems.map(({ id, include_cost, pack_quantity, cost }) => {
+    return {
+      id,
+      include_cost,
+      pack_quantity,
+      cost
+    }
+  });
+
+  const shipment_invoice = {
+    name: invoice.name,
+    discount: invoice.discount,
+    tax_rate: invoice.tax_rate,
+    shipment_invoice_items_attributes,
+    preparation_charges_attributes
+  };
+
+  return axios({
+    method: 'put',
+    url: `/api/v2/invoices/${invoiceId}`,
+    params: {
+      shipment_invoice
+    }
+  }).then(({ data }) => {
+    const { shipment_invoice } = data;
+    const { shipment_invoice_items, preparation_charges } = shipment_invoice;
+
+    const payload = {
+      invoice: shipment_invoice,
+      invoiceItems: shipment_invoice_items
+    };
+
+    if (preparation_charges) {
+      payload.chargeList = [...preparation_charges];
+    }
+
+    notification['success']({
+      placement: 'bottomRight',
+      message: 'Update Invoice',
+      description: 'Completed successfully !!',
+      top: 65
+    });
+
+    return dispatch({ type: 'UPDATE_INVOICE_SUCCESS', payload });
+  }).catch((error) => {
+    notification['error']({
+      placement: 'bottomRight',
+      message: 'Update Invoice',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'UPDATE_INVOICE_FAILED' });
+  });
+}
+
+export const updateInvoiceData = (payload) => (dispatch, getState) => {
+  return dispatch({ type: 'UPDATE_INVOICE_LOCAL_SUCCESS', payload });
+}
+
+export const sendEmail = (base64Pdf) => (dispatch, getState) => {
+  dispatch({ type: 'EMAIL_INVOICE_REQUEST' });
+
+  const { invoiceId, invoice } = getState().invoices;
+
+  const byteString = atob(base64Pdf.split(',')[1]);
+  const ab = new ArrayBuffer(byteString.length);
+  const ia = new Uint8Array(ab);
+
+  for (let i = 0; i < byteString.length; i += 1) {
+    ia[i] = byteString.charCodeAt(i);
+  }
+
+  const blob = new Blob([ia], {
+    type: 'application/pdf'
+  });
+
+  const data = new FormData();
+  data.append('file', blob);
+
+  axios({
+    method: 'post',
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    },
+    url: `/api/v2/invoices/${invoiceId}/email_invoice`,
+    data
+  }).then(({ data }) => {
+    return dispatch({ type: 'EMAIL_INVOICE_SUCCESS' });
+  }).catch((error) => {
+    notification['error']({
+      placement: 'bottomRight',
+      message: 'Email Invoice',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'EMAIL_INVOICE_FAILED' });
+  });
 }

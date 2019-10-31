@@ -92,6 +92,7 @@ class Grid extends React.Component {
       },
       tooltip: {
         shared: true,
+        split: false,
         valueDecimals: 2,
         useHTML: true,
         formatter: function () {
@@ -807,7 +808,7 @@ class Grid extends React.Component {
   selectVendorFilter = (vendorId) => {
     const { startDate, endDate } = this.state;
     const { setVendorNameFilter, setPageNumber, getProducts, getGraphAndAggregateData } = this.props;
-    
+
     setVendorNameFilter(Number(vendorId));
     setPageNumber(1);
     getGraphAndAggregateData(startDate,endDate);
