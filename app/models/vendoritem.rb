@@ -28,7 +28,6 @@
 #  index_vendoritems_on_vendor_id                    (vendor_id)
 #  index_vendoritems_on_vendorasin_id                (vendorasin_id)
 #  index_vendoritems_on_vendorasin_id_and_vendor_id  (vendorasin_id,vendor_id) UNIQUE
-#  index_vendoritems_on_vendorsku                    (vendorsku)
 #
 
 class Vendoritem < ApplicationRecord
@@ -45,21 +44,21 @@ class Vendoritem < ApplicationRecord
 
   belongs_to :vendor
 
-  scope :profitable, -> {joins(:vendorasin).where("vendorasins.buyboxprice-vendoritems.cost*packcount-vendorasins.totalfbafee > 0")}
+  scope :profitable, -> {joins(:vendorasin).where("vendorasins.buyboxprice-vendoritems.cost*packcount-vendorasins.fbafee > 0")}
 
   scope :find_sellersku, -> (column, value) {joins(:seller_sku).where("seller_skus.#{column} LIKE ?", "%#{value}%")}
 
   scope :missing_asin, -> {where("vendorasin_id = 0")}
   def profit
-    if vendorasin.nil? || vendorasin.buyboxprice.nil? || cost.nil? || vendorasin.totalfbafee.nil?
+    if vendorasin.nil? || vendorasin.buyboxprice.nil? || cost.nil? || vendorasin.fbafee.nil?
       return 0
     else
-      return (vendorasin.buyboxprice-cost*packcount-vendorasin.totalfbafee - prep_fee).to_f.round(2)
+      return (vendorasin.buyboxprice-cost*packcount-vendorasin.fbafee - prep_fee).to_f.round(2)
     end
   end
 
   def margin
-    if vendorasin.nil? || vendorasin.buyboxprice.nil? || cost.nil? || vendorasin.totalfbafee.nil?
+    if vendorasin.nil? || vendorasin.buyboxprice.nil? || cost.nil? || vendorasin.fbafee.nil?
       return 0
     else
       return (profit / cost / packcount * 100).to_f.round(2)
@@ -154,12 +153,12 @@ class Vendoritem < ApplicationRecord
 
   def self.profit()
     # if op == '='
-    #   where("(vendorasins.buyboxprice-cost*packcount-vendorasins.totalfbafee) = #{value}")
+    #   where("(vendorasins.buyboxprice-cost*packcount-vendorasins.fbafee) = #{value}")
     # elsif op == '<'
 
-    #   where("(vendorasins.buyboxprice-cost*packcount-vendorasins.totalfbafee) < #{value}")
+    #   where("(vendorasins.buyboxprice-cost*packcount-vendorasins.fbafee) < #{value}")
     # end
-    # if vendorasin.buyboxprice.nil? || cost.nil? || vendorasin.totalfbafee.nil?
+    # if vendorasin.buyboxprice.nil? || cost.nil? || vendorasin.fbafee.nil?
     #   return 0
     # else
     #   return (profit / cost / packcount * 100).to_f.round(2)
@@ -169,9 +168,9 @@ class Vendoritem < ApplicationRecord
 
   def self.number_compare(op, value, field)
     if field == 'profit'
-      where("(vendorasins.buyboxprice-vendoritems.cost*vendoritems.packcount-vendorasins.totalfbafee) #{op} #{value}")
+      where("(vendorasins.buyboxprice-vendoritems.cost*vendoritems.packcount-vendorasins.fbafee) #{op} #{value}")
     elsif field == 'margin'
-      where("(vendorasins.buyboxprice-vendoritems.cost*vendoritems.packcount-vendorasins.totalfbafee)/cost*100 #{op} #{value}")
+      where("(vendorasins.buyboxprice-vendoritems.cost*vendoritems.packcount-vendorasins.fbafee)/cost*100 #{op} #{value}")
     else
         where("#{field} #{op} #{value}")
     end

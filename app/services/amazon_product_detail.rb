@@ -1,51 +1,55 @@
 class AmazonProductDetail < BaseService
 
-  def initialize(thread_size = 80, proxy_usage = true)
-    @thread_size = thread_size
+  def initialize(records_limit = 5000, proxy_usage = true)
+    @records_limit = records_limit
     @proxy_index_semaphore = Mutex.new
     @search_key_semaphore = Mutex.new
     @data_set_semaphore = Mutex.new
+    @file_semaphore = Mutex.new
 
-    @file = FileUpload.joins(:entries).where(entries: {service_status: "4"}).where("progress <> 100").order("scraping_last_processed_at asc").distinct.first
-    return if @file.blank?
-
-    @entries = @file.entries.where(service_status: '4').limit(5000)
-    @_cached_records = Vendorasin.where(asin: @entries.reject_nil_asins.pluck(:asin)).where("outer_category IS NULL OR outer_category = '' OR notes IS NULL OR notes = ''").to_a
     @proxy_usage = proxy_usage
     @proxy_array = Proxy.order("user DESC, id ASC").all
     @proxy_count = @proxy_array.count
     @cur_proxy_index = 0
-    @blocked_proxy_index_array = []
   end
 
   def start()
-    return if @file.blank?
-    puts "Proxy usage: #{@proxy_usage}"
     puts "Total proxies: #{@proxy_array.size}"
+    while (file = get_available_file())
+      puts "File Id: #{file.id}, File Name: #{file.file_name}"
+      entries = file.entries.where(service_status: '4').limit(@records_limit)
+      @_cached_records = Vendorasin.where(asin: entries.reject_nil_asins.pluck(:asin)).where("outer_category IS NULL OR outer_category = '' OR notes IS NULL OR notes = ''").to_a
 
-    @threads = []
-    @data_set = []
-    columns = [:asin, :outer_category, :notes]
-    (0...@thread_size).each do |thread_cnt|
-      @threads << Thread.new { do_scrap() }
+      thread_size = @_cached_records.count < 100 ? @_cached_records.count : 100
+      begin
+        threads = []
+        @data_set = []
+        @columns = [:asin, :outer_category, :notes]
+        (0...thread_size).each_with_index do |thread_cnt, thread_num|
+          threads << Thread.new { do_scrap(thread_num) }
+        end
+
+        threads.each { |t| t.join }
+        Vendorasin.import(@columns, @data_set, validate: true, on_duplicate_key_update: [:outer_category, :notes])
+        entries.update_all(service_status: '5')
+        file.update(scraping_last_processed_at: Time.now)
+      rescue => ex
+        puts ex.message
+        puts ex.backtrace.join("\n")
+        puts "*********** Died ************"
+      end
     end
-    @threads.each { |t| t.join }
-    Vendorasin.import(columns, @data_set, validate: true, on_duplicate_key_update: [:outer_category, :notes])
-    @entries.update_all(service_status: '5')
-    @file.update(scraping_last_processed_at: Time.now)
-  rescue => ex
-    puts ex.message
-    puts ex.backtrace.join("\n")
-    puts "*********** Died ************"
   end
 
-  def do_scrap
+  def do_scrap(thread_num)
     agent = agent_object()
     change_proxy(agent) if @proxy_usage
     while(vendor_asin = get_available())
+      puts "#{Time.now}, Thread: #{thread_num}, End fetching vendor_asin"
       next if vendor_asin.asin.blank?
       begin
-        process_query(agent, vendor_asin)
+        process_query(agent, vendor_asin, thread_num)
+        puts "#{Time.now}, Thread: #{thread_num}, Start fetching vendor_asin"
       rescue StandardError => ex
         puts ex
         puts ex.backtrace.join("\n")
@@ -57,13 +61,14 @@ class AmazonProductDetail < BaseService
     Thread.exit()
   end
 
-  def process_query(agent, vendor_asin)
+  def process_query(agent, vendor_asin, thread_num)
     url = "https://www.amazon.com/dp/#{vendor_asin.asin}"
-    seller_page = send_request(agent, url)
-    parse_detail(agent, seller_page, vendor_asin) if seller_page.present?
+    seller_page = send_request(agent, url, nil, {}, thread_num: thread_num)
+    puts "#{Time.now}, Thread: #{thread_num}, Start Scrapeing"
+    parse_detail(agent, seller_page, vendor_asin, thread_num) if seller_page.present?
   end
 
-  def parse_detail(agent, page, vendor_asin)
+  def parse_detail(agent, page, vendor_asin, thread_num)
     outer_category = ''
     prime_category_text = page.xpath(".//th[contains(., 'Best Sellers Rank')]/following-sibling::td[1]/span/span").text.strip
     outer_category = prime_category_text[/\in.*?\(/].to_s.gsub('in', '').to_s.gsub('(', '').to_s.squish if prime_category_text.present?
@@ -77,16 +82,22 @@ class AmazonProductDetail < BaseService
     outer_category = outer_category_text[/\in.*?\(/].to_s.gsub('in', '').to_s.gsub('(', '').to_s.squish if outer_category_text.present?
     product_description = page.xpath(".//div[@id='productDescription']/p").text.strip.gsub("\t", "").gsub("\n", "")
     product_description = "NO" if product_description.blank?
-
+    puts "#{Time.now}, Thread: #{thread_num}, End Scrapeing"
     if (outer_category.present?) || (product_description.present?)
       outer_category = 'Kitchen & Dining' if outer_category == 'Kitchen & Dg'
+      puts "#{Time.now}, Thread: #{thread_num}, Start adding to dataset"
       add_to_data_set({asin: vendor_asin.asin, outer_category: outer_category, notes: product_description})
     end
   end
 
   def add_to_data_set(data)
     @data_set_semaphore.synchronize {
-      @data_set << data
+      if @data_set.size >= 500
+        Vendorasin.import(@columns, @data_set, validate: true, on_duplicate_key_update: [:outer_category, :notes])
+        @data_set = [data]
+      else
+        @data_set << data
+      end
     }
   end
 
@@ -98,4 +109,10 @@ class AmazonProductDetail < BaseService
     }
   end
 
+  def get_available_file
+    @file_semaphore.synchronize {
+      file = FileUpload.joins(:entries).where(entries: {service_status: "4"}).where("progress <> 100").order("scraping_last_processed_at asc").distinct.first
+      file ? file : false
+    }
+  end
 end

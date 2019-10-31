@@ -16,7 +16,7 @@ class FiltersService
       elsif key == "buy_box_profit"
         order_string += "vendorasins.buyboxprice - cost - total_fba_fee"
       elsif key == "net"
-        order_string += "price - cost - vendorasins.totalfbafee"
+        order_string += "price - cost - vendorasins.fbafee"
       elsif key == "stock_days_remaining"
         order_string += "stock_days_remaining_for_#{days_of_sale}_days"
       elsif key.include?("estimated_profit_for")
@@ -92,9 +92,9 @@ class FiltersService
                       elsif key == "salesrank"
                         "vendorasins.salesrank"
                       elsif key == "margin"
-                        "(vendorasins.buyboxprice - cost * packcount - vendorasins.totalfbafee) / cost * 100"
+                        "(vendorasins.buyboxprice - cost * packcount - vendorasins.fbafee) / cost * 100"
                       elsif key == "profit"
-                        "(vendorasins.buyboxprice - cost * packcount - vendorasins.totalfbafee)"
+                        "(vendorasins.buyboxprice - cost * packcount - vendorasins.fbafee)"
                       elsif key == "sku"
                         "seller_skus.sku"
                       elsif key.include?("referenceoffer")
