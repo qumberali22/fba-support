@@ -97,6 +97,10 @@ when 'production'
     rake "financials:save_financial_data", :environment => :production
   end
 
+  every 1.day, at: '9:00 am' do
+    runner "CheckValidCredentialsWorker", environment: :production
+  end
+
 
 when 'staging'
 
