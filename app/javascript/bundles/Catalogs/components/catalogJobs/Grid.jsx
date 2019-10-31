@@ -816,7 +816,7 @@ class Grid extends React.Component {
       }
     ];
     return (
-        <div id='mainDivForInventoryJobs' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+        <div id='mainDivForInventoryJobs' style={{ height: '100%', marginLeft: '-20px', marginRight: '15px' }}>
           <PageHeader
             style={{ height: '54px', marginTop: '-19px' }}
             title='CSV Catalogs Uploader'
@@ -831,13 +831,13 @@ class Grid extends React.Component {
                 <p className="ant-upload-drag-icon">
                   <Icon type="inbox" />
                 </p>
-                <p className="ant-upload-text">Drag CSV file to upload or click here</p>
+                <p style={{marginTop: '-25px'}} className="ant-upload-text">Drag CSV file to upload or click here</p>
                 <p className="ant-upload-hint">
                   Only CSV and Tab-Separated files are supported
                 </p>
               </Dragger>
             </div>
-            <div style={{ height: '100%', marginRight:'25px', width: '65%', float: 'right', border:'1px solid', borderRadius: 10 }}>
+            <div style={{ height: '100%', width: '65%', float: 'right', border:'1px solid', borderRadius: 10 }}>
               <h4 style={{ textAlign: 'center', height: '25px', marginTop: 10 }}>Select Parameters to finish uploading</h4>
               <Form style={{height:'calc(100% - 25px)'}} layout='inline' labelCol={{sm: {span: 8}}} onSubmit={this.handleSubmit}>
                   {this.getFields()}
@@ -852,7 +852,7 @@ class Grid extends React.Component {
             </div>
           </div>
           <Spin tip='Loading...' spinning={fetching}>
-            <div className='ag-theme-balham' style={{ height: '100%', paddingLeft:'25px', paddingRight: '25px', paddingTop: '10px' }}>
+            <div className='ag-theme-balham' style={{ height: '100%', paddingLeft:'25px', paddingRight: '5px', paddingTop: '10px' }}>
               <AgGridReact
                 reactNext={true}
                 onGridReady={this.gridReady}

@@ -119,7 +119,9 @@ class FileUpload < ApplicationRecord
 
     id_type = entries.first.id_type
     id_values = entries.processed.map(&:id_value)
-    vendor_items = user.vendoritems.joins(:vendorasin).where(vendor_id: vendor.id, vendorasins: {id_type => id_values})
+    asins = entries.processed.map(&:asin).uniq.reject(&:blank?)
+    
+    vendor_items = user.vendoritems.joins(:vendorasin).where(vendor_id: vendor.id, vendorasins: {id_type => id_values}).or(user.vendoritems.joins(:vendorasin).where(vendor_id: vendor.id, vendorasins: {asin: asins}))
     output_file_name = "#{file_name.gsub('.csv', '')}-#{id}-#{created_at.strftime("%d%m%Y")}.xls"
     output_file_url = "#{Rails.root}/output_files/#{output_file_name}"
 
@@ -136,7 +138,7 @@ class FileUpload < ApplicationRecord
       sheet.row(row_num).push item.item_description.present? ? item.item_description : item.vendorasin.notes
       sheet.row(row_num).push item.vendorasin.try(:brand).try(:name)
       sheet.row(row_num).push item.vendorasin.salesrank
-      sheet.row(row_num).push item.vendorasin.packagequantity
+      sheet.row(row_num).push item.packcount
       sheet.row(row_num).push item.vendorasin.referenceoffer
       sheet.row(row_num).push item.vendorasin.referenceoffertype
       sheet.row(row_num).push item.vendorasin.fbaoffers
@@ -175,10 +177,11 @@ class FileUpload < ApplicationRecord
 
   def current_progress
     return 100 if output_file_url.present?
-    return 0 if total == 0 and done == 0
 
     total = entries.count
     done  = entries.where(service_status: "6").count
+    return 0 if total == 0 and done == 0
+
     entry_percentage = 5
     percentage = ((done.to_f / total.to_f) * 100)
     percentage == 100 ? percentage : entry_percentage + percentage

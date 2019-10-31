@@ -427,9 +427,9 @@ class PendingPosController < ApplicationController
 
 
     if sort_columnName == 'margin'
-      inventories = inventories.order("(vendorasins.buyboxprice-pending_pos.cost*vendoritems.packcount-vendorasins.totalfbafee) / vendoritems.cost #{sort_order}")
+      inventories = inventories.order("(vendorasins.buyboxprice-pending_pos.cost*vendoritems.packcount-vendorasins.fbafee) / vendoritems.cost #{sort_order}")
     elsif sort_columnName == 'profit'
-      inventories = inventories.order("vendorasins.buyboxprice-pending_pos.cost*vendoritems.packcount-vendorasins.totalfbafee #{sort_order}")
+      inventories = inventories.order("vendorasins.buyboxprice-pending_pos.cost*vendoritems.packcount-vendorasins.fbafee #{sort_order}")
     elsif sort_columnName == 'packcost'
       inventories = inventories.order("vendoritems.cost*vendoritems.packcount #{sort_order}")
     elsif sort_columnName == 'order_cost'
