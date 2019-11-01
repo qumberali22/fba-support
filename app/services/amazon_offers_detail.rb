@@ -66,7 +66,7 @@ class AmazonOffersDetail  < BaseService
   end
 
   def parse_detail(agent, offers_page, vendor_asin)
-    add_to_data_set({asin: vendor_asin.asin, is_amazon_seller: offers_page.xpath("//img[@alt='Amazon.com']").size > 0})
+    add_to_data_set({asin: vendor_asin.asin, amazon_selling: offers_page.xpath("//img[@alt='Amazon.com']").size > 0})
   end
 
   def add_to_data_set(data)
