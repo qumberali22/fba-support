@@ -425,6 +425,7 @@ Rails.application.routes.draw do
 
   get '/react/invoices' => 'react/invoices#index'
   get '/react/invoices/settings' => 'react/invoices#settings'
+  get '/react/invoices/test' => 'react/invoices#test'
 
   namespace :react do
     resources :seller_skus do
