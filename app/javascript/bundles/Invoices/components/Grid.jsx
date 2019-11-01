@@ -37,7 +37,6 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
   const mappedData = invoiceItems.map((invoiceItem) => {
     const {
       title,
-      vendor_sku: vendorSku,
       quantity,
       single,
       quantity_in_case: quantityInCase,
@@ -45,7 +44,7 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
       pack_quantity: packQuantity,
     } = invoiceItem;
 
-    let { upc } = invoiceItem;
+    let { upc, vendor_sku: vendorSku } = invoiceItem;
 
     let packString = '';
 
@@ -60,10 +59,18 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
       const value = ((packQuantity || 0) * (PREP_FEE_LIST[key] || 0));
       prepTotal += value;
 
-      packString += `${upperFirst(key)}: ${formatValue(value)}, `;
+      packString += `${upperFirst(key)}: ${formatValue(value)}\n`;
     });
 
+    if (quantityInCase >= 2) {
+      const packFee = ((quantity || 0) * 0.46);
+      packString += `Pack: ${formatValue(packFee)}`;
+
+      prepTotal += packFee;
+    }
+
     upc = upc || '--';
+    vendorSku = vendorSku || '--';
 
     if (invoiceItem.include_cost === false) {
       return {
