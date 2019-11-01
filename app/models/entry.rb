@@ -12,7 +12,7 @@
 #  created_at     :datetime         not null
 #  updated_at     :datetime         not null
 #  error_message  :string(255)      default("N/A")
-#  service_status :string(255)      default("Initial")
+#  service_status :string(255)      default("0")
 #  asin           :string(255)
 #
 # Indexes
