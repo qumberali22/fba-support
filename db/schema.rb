@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20191031091658) do
+ActiveRecord::Schema.define(version: 20191031122038) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string  "seller_id"
@@ -126,13 +126,12 @@ ActiveRecord::Schema.define(version: 20191031091658) do
   create_table "file_upload_entries", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.integer  "file_upload_id"
     t.integer  "entry_id"
-    t.float    "cost",             limit: 24
+    t.float    "cost",           limit: 24
     t.integer  "pack_count"
-    t.datetime "created_at",                     null: false
-    t.datetime "updated_at",                     null: false
+    t.datetime "created_at",                null: false
+    t.datetime "updated_at",                null: false
     t.string   "vendor_sku"
     t.integer  "vendoritem_id"
-    t.text     "item_description", limit: 65535
     t.index ["entry_id"], name: "index_file_upload_entries_on_entry_id", using: :btree
     t.index ["file_upload_id"], name: "index_file_upload_entries_on_file_upload_id", using: :btree
     t.index ["vendor_sku"], name: "index_file_upload_entries_on_vendor_sku", using: :btree
@@ -152,12 +151,12 @@ ActiveRecord::Schema.define(version: 20191031091658) do
     t.string   "status"
     t.integer  "progress",                       default: 0
     t.string   "error_message"
-    t.datetime "matching_last_processed_at",     default: -> { "CURRENT_TIMESTAMP" }
-    t.datetime "lowest_price_last_processed_at", default: -> { "CURRENT_TIMESTAMP" }
-    t.datetime "competitive_last_processed_at",  default: -> { "CURRENT_TIMESTAMP" }
-    t.datetime "estimate_fee_last_processed_at", default: -> { "CURRENT_TIMESTAMP" }
-    t.datetime "scraping_last_processed_at",     default: -> { "CURRENT_TIMESTAMP" }
-    t.datetime "est_sale_last_processed_at",     default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "matching_last_processed_at",     default: '2019-10-24 17:27:46'
+    t.datetime "lowest_price_last_processed_at", default: '2019-10-24 17:27:46'
+    t.datetime "competitive_last_processed_at",  default: '2019-10-24 17:27:46'
+    t.datetime "estimate_fee_last_processed_at", default: '2019-10-24 17:27:46'
+    t.datetime "scraping_last_processed_at",     default: '2019-10-24 17:27:46'
+    t.datetime "est_sale_last_processed_at",     default: '2019-10-24 17:27:46'
     t.index ["status"], name: "index_file_uploads_on_status", using: :btree
     t.index ["user_id"], name: "index_file_uploads_on_user_id", using: :btree
     t.index ["vendor_id"], name: "index_file_uploads_on_vendor_id", using: :btree
@@ -372,6 +371,7 @@ ActiveRecord::Schema.define(version: 20191031091658) do
     t.integer  "mws_order_id"
     t.index ["asin"], name: "index_mws_order_items_on_asin", using: :btree
     t.index ["mws_order_id"], name: "index_mws_order_items_on_mws_order_id", using: :btree
+    t.index ["sku", "mws_order_id"], name: "index_mws_order_items_on_sku_and_mws_order_id", unique: true, using: :btree
     t.index ["sku"], name: "index_mws_order_items_on_sku", using: :btree
   end
 
@@ -1001,23 +1001,22 @@ ActiveRecord::Schema.define(version: 20191031091658) do
   end
 
   create_table "vendoritems", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
-    t.decimal  "cost",                           precision: 64, scale: 2, default: "0.0", null: false
-    t.text     "vendortitle",      limit: 65535
+    t.decimal  "cost",                          precision: 64, scale: 2, default: "0.0", null: false
+    t.text     "vendortitle",     limit: 65535
     t.integer  "vendorasin_id"
     t.integer  "vendor_id"
-    t.string   "asin",             limit: 11
-    t.string   "upc",              limit: 20
+    t.string   "asin",            limit: 11
+    t.string   "upc",             limit: 20
     t.string   "isbn"
     t.string   "ean"
-    t.datetime "created_at",                                                              null: false
-    t.datetime "updated_at",                                                              null: false
-    t.string   "vendorsku",        limit: 120,                            default: ""
-    t.integer  "packcount",                                               default: 1
+    t.datetime "created_at",                                                             null: false
+    t.datetime "updated_at",                                                             null: false
+    t.string   "vendorsku",       limit: 120,                            default: ""
+    t.integer  "packcount",                                              default: 1
     t.integer  "seller_sku_id"
     t.string   "pre_defined_sku"
-    t.decimal  "min_price",                      precision: 10, scale: 2, default: "0.0"
-    t.decimal  "max_price",                      precision: 10, scale: 2, default: "0.0"
-    t.text     "item_description", limit: 65535
+    t.decimal  "min_price",                     precision: 10, scale: 2, default: "0.0"
+    t.decimal  "max_price",                     precision: 10, scale: 2, default: "0.0"
     t.index ["asin", "upc"], name: "index_vendoritems_on_asin_and_upc", using: :btree
     t.index ["seller_sku_id"], name: "index_vendoritems_on_seller_sku_id", using: :btree
     t.index ["vendor_id"], name: "index_vendoritems_on_vendor_id", using: :btree

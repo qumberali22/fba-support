@@ -37,15 +37,21 @@ class RequestReportService
           aws_access_key_id: mws_developer_id,
           auth_token: user.mws_access_token,
           aws_secret_access_key: mws_developer_secret)
-        start_date =  @days.day.ago
-        end_date =  Time.current
 
-        opt = {
-          marketplace_id_list: user.mws_market_place_id,
-          start_date: start_date.iso8601,
-          end_date: end_date.iso8601,
-        }
+        end_date =  Time.current
         @report_list.each do |report|
+          if report == "_GET_FLAT_FILE_ALL_ORDERS_DATA_BY_LAST_UPDATE_"
+            start_date =  @days > 1 ? @days.day.ago : 1.month.ago
+          else
+            start_date = @days.day.ago
+          end
+
+          opt = {
+            marketplace_id_list: user.mws_market_place_id,
+            start_date: start_date.iso8601,
+            end_date: end_date.iso8601,
+          }
+
           response = client.request_report(report, opt).parse
           response = response["ReportRequestInfo"]
 
