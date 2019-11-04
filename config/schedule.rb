@@ -90,11 +90,7 @@ when 'production'
   end
 
   every 1.hour do
-    rake "financials:save_financial_data", :environment => :production
-  end
-
-  every 1.hour do
-    rake "financials:save_financial_data", :environment => :production
+    rake "GenerateFinancialDataWorker.perform_async()", :environment => :production
   end
 
 
