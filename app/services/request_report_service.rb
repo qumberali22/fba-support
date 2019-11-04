@@ -41,7 +41,7 @@ class RequestReportService
         end_date =  Time.current
         @report_list.each do |report|
           if report == "_GET_FLAT_FILE_ALL_ORDERS_DATA_BY_LAST_UPDATE_"
-            start_date =  @days > 1 ? @days.day.ago : 1.month.ago
+            start_date =  @days > 1 ? @days.day.ago : 1.week.ago
           else
             start_date = @days.day.ago
           end
