@@ -3,7 +3,12 @@ class Api::V2::InvoicesController < ActionController::API
   before_action :generate_invoices_folder, only: :email_invoice
 
   def index
-    @invoices = ShipmentInvoice.joins(:shipment_invoice_items).distinct
+    if params[:onlyCurrentUser]
+      @invoices = ShipmentInvoice.joins(:inbound_shipment).where(inbound_shipments: {user_id: current_user.id})
+    else
+      @invoices = ShipmentInvoice.all
+    end
+    @invoices = @invoices.joins(:shipment_invoice_items).distinct
     filter_records
     sort_records
 
