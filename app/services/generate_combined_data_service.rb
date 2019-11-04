@@ -26,7 +26,6 @@ class GenerateCombinedDataService
           reconcile_status = (order.order_status == "Shipped") ? "done" : "pending"
           order.update(reconcile_status: reconcile_status)
           financial_events = FinancialEvent.where(amazon_order_id: order.amazon_order_id, seller_sku_id: seller_sku.id)
-          puts seller_sku.sku, order.amazon_order_id, range, financial_events.count, "*****************************************"
           @values << [
             seller_sku.vendorasin.asin,
             seller_sku.sku,
