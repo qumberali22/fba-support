@@ -76,4 +76,10 @@ class UserMailer < ApplicationMailer
 		mail(to: email, subject: "Action failed")
 	end
 
+	def send_shipment_invoice(user, shipment_invoice_name)
+		attachments["#{shipment_invoice_name}.pdf"] = File.read(Rails.root + "public/invoices/#{shipment_invoice_name}.pdf")
+		@user = user
+		mail(to: @user.email, from: "info@fba.support", subject: "Shipment Invoice for #{@user.full_name}")
+	end
+
 end

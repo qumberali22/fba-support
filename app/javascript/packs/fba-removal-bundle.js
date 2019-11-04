@@ -1,5 +1,5 @@
 import ReactOnRails from 'react-on-rails';
-import FbaremovalshipmentsApp from '../bundles/Fbaremovalshipments/startup/FbaremovalshipmentsApp';
+import FbaremovalshipmentsApp from '../bundles/startup/FbaremovalshipmentsApp';
 
 ReactOnRails.register({
   FbaremovalshipmentsApp
