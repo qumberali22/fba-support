@@ -1,0 +1,908 @@
+import React from 'react';
+import downloadCsv from 'download-csv';
+import { round, find, chunk, isEmpty, trim } from 'lodash';
+import moment from 'moment';
+import papa from 'papaparse';
+import { notification, Form, Spin, Modal, Progress, Upload,Tooltip, message, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
+import { AgGridReact } from 'ag-grid-react';
+
+const { Dragger } = Upload;
+const { Option } = Select;
+
+const sideBar = {
+  toolPanels: [{
+    id: 'columns',
+    labelDefault: 'Columns',
+    labelKey: 'columns',
+    iconKey: 'columns',
+    toolPanel: 'agColumnsToolPanel',
+    toolPanelParams: {
+      suppressPivots: true,
+      suppressPivotMode: true,
+      suppressValues: true
+    }
+  }, {
+    id: 'filters',
+    labelDefault: 'Filters',
+    labelKey: 'filters',
+    iconKey: 'filter',
+    toolPanel: 'agFiltersToolPanel'
+  }],
+  defaultToolPanel: false
+};
+
+class Grid extends React.Component {
+
+  componentDidMount() {
+    const { getUploadedFiles,fetchVendorNames } = this.props;
+    getUploadedFiles().then(() => {
+      fetchVendorNames();
+    }).then(() => {
+      const intervalId = setInterval(getUploadedFiles,30000);
+      this.setState({intervalId});
+    });
+  }
+
+  componentWillUnmount(){
+    const { intervalId } = this.state;
+    clearInterval(intervalId);
+    this.setState({intervalId: -1});
+  }
+
+  componentDidUpdate(nextProps){
+    const { vendors } = this.props;
+    const { files } = nextProps;
+    const { intervalId } = this.state;
+
+    if (this.gridApi && (vendors.length !== nextProps.vendors.length)){
+      const vendorFilterList = vendors.map(({ name }) => (name));
+
+      const vendorFilter = this.gridApi.getFilterInstance('vendor.name');
+      vendorFilter.setFilterValues(vendorFilterList, false, false, vendorFilterList);
+      vendorFilter.selectEverything();
+      this.gridApi.onFilterChanged();
+    }
+
+    if (files && files.length && intervalId !== -1){
+      const unCompletedFiles = files.filter(({current_progress}) => (current_progress < 100));
+      if (!unCompletedFiles.length){
+        const { intervalId } = this.state;
+        clearInterval(intervalId);
+        this.setState({intervalId: -1});
+      }
+    } else if (files && (!files.length) && intervalId !== -1){
+      const { intervalId } = this.state;
+      clearInterval(intervalId);
+      this.setState({intervalId: -1});
+    }
+  }
+
+  constructor(props) {
+    super(props);
+    this.fileInputRef = React.createRef();
+    this.upcRef = React.createRef();
+    this.costRef = React.createRef();
+    this.skuRef = React.createRef();
+    this.quantityRef = React.createRef();
+    this.descriptionRef = React.createRef();
+    this.vendorRef = React.createRef();
+  }
+
+  state = {
+    newVendorName: null,
+    isNewVendorModalOpen: false,
+    productIdentifier: '',
+    vendorId: -1,
+    intervalId: -1,
+    uploadedFileList: [],
+    fieldForUniqueIdentifier: '',
+    fieldsToMap: [],
+    mappedFields: {},
+    data: null,
+    fileUploading: false,
+    ListForFileIssues: [],
+    fileList: []
+  }
+
+  renderProcessedCatalogsListings = (fileId) => {
+    this.props.history.push({
+      pathname: '/react/catalogs/processed',
+      search: `?id=${fileId}`
+    });
+  }
+
+  onPageSizeChange = (current, pageSize) => {
+    const { setPageNumber, setPageSize, getUploadedFiles } = this.props;
+
+    setPageNumber(1);
+    setPageSize(pageSize);
+    getUploadedFiles();
+  }
+
+  onPageChange = (pageNumber) => {
+    const { setPageNumber, getUploadedFiles } = this.props;
+    setPageNumber(pageNumber);
+    getUploadedFiles();
+  }
+
+  onSortChange = (params) => {
+    const { setSortOptions, getUploadedFiles } = this.props;
+    const sort = params.api.getSortModel();
+    let sortOptions = {};
+    if (sort.length > 0) {
+      sort.forEach(({ colId, sort }) => {
+        sortOptions[colId] = sort
+      });
+    }
+
+    setSortOptions(sortOptions);
+    getUploadedFiles();
+  }
+
+  onFilterChange = (params) => {
+    const { setPageNumber, setGridFilters, getUploadedFiles, vendors } = this.props;
+    let filters = params.api.getFilterModel();
+    filters = Object.keys(filters).map((key) => {
+      let { values } = filters[key];
+      if (values.length !== 0) {
+        if (key === 'vendor.name') {
+          const { vendors } = this.props;
+          const vendorIds = values && values.map((name) => {
+            const { id } = vendors.find((vendor) => vendor.name === name);
+            return id;
+          });
+
+          values = vendorIds;
+          key = 'vendor_id'
+        }
+        return {
+          field: key,
+          operator: 'in',
+          value: values
+        }
+      }
+    });
+    filters = filters.filter((filter) => {
+      return filter && filter.value;
+    });
+    setGridFilters(filters);
+    setPageNumber(1);
+    getUploadedFiles();
+  }
+
+  refreshGrid = () => {
+    const { getUploadedFiles } = this.props;
+    getUploadedFiles();
+  }
+
+  defaultColDef = {
+    singleClickEdit: true,
+    resizable: true,
+    sortable: true
+  }
+
+  gridReady = (params) => {
+    window.grid = params;
+    this.gridApi = params.api;
+    this.columnApi = params.columnApi;
+  }
+
+  sendDataForPo = () => {
+  }
+
+  exportData = () => {
+
+    const sampleList = [
+      {upc: '89382112303', item:'AK702', name:'AK ORIGINAL SALSA', cost: '$2.58', quantity:12, sku:'WCF-AK702'},
+      {upc: '89382112808', item:'AK712', name:'AK STEAK SAUCE', cost: '$2.93', quantity:12, sku:'WCF-AK712'},
+      {upc: '89382116295', item:'AK729', name:'AK BBQ SAUCE AZ STYLE', cost: '$2.93', quantity:12, sku:'WCF-AK729'}
+    ];
+
+    const headers = { upc: 'UPC', item: 'ITEM', name: 'NAME', cost: 'COST', quantity: 'CASE QTY', sku: 'SKU' };
+
+    downloadCsv(sampleList, headers, 'sample_template.csv');
+  }
+
+  fileUploadProps = {
+    name: 'file',
+    accept:'.csv',
+    showUploadList:{
+      showPreviewIcon: true,
+      showRemoveIcon: true
+    },
+    action: 'https://www.mocky.io/v2/5cc8019d300000980a055e76',
+    headers: {
+      authorization: 'authorization-text',
+    }
+  };
+
+  populateFieldsFromFile = (uploadedFile) => {
+    const {originFileObj} = uploadedFile[0];
+
+    papa.parse(originFileObj, {
+      header: true,
+      skipEmptyLines: 'greedy',
+      trimHeaders: true,
+      dynamicTyping: false,
+      complete: res => {
+        const fieldsToMap = res.meta.fields;
+        this.setState({
+          fieldsToMap,
+          data: res.data
+        });
+      }
+    });
+
+  }
+
+  uploadFile = (info) =>{
+    if (info.fileList.length <= 1){
+      let fileList = [...info.fileList];
+      fileList = fileList.splice(0,1);
+      this.setState({ fileList });
+
+      message.config({ top: 60 });
+      message.success(`${info.file.name} file uploaded successfully.`);
+      this.setState({ uploadedFileList: fileList });
+      this.populateFieldsFromFile(fileList);
+    }
+  }
+
+  formItemLayout = {
+    labelCol: {
+      xs: { span: 24 },
+      sm: { span: 8 },
+    },
+    wrapperCol: {
+      xs: { span: 24 },
+      sm: { span: 16 },
+    },
+  };
+
+  saveVendorId = (vendorId) => {
+    this.setState({ vendorId });
+  }
+
+  mapUniqueIdentifier = (val) => {
+    const { productIdentifier } = this.state;
+    this.setState({ fieldForUniqueIdentifier: val, mappedFields: { ...this.state.mappedFields, [val]: productIdentifier.toLowerCase() } });
+  }
+
+  mapCost = (val) => {
+    this.setState({ mappedFields: { ...this.state.mappedFields, [val]: "cost_price" } });
+  }
+
+  mapSku = (val) => {
+    this.setState({ mappedFields: { ...this.state.mappedFields, [val]: "sku" } });
+  }
+
+  mapQuantity = (val) => {
+    this.setState({ mappedFields: { ...this.state.mappedFields, [val]: "case_quantity" } });
+  }
+
+  mapDescription = (val) => {
+    this.setState({ mappedFields: { ...this.state.mappedFields, [val]: "item_description" } });
+  }
+
+  saveProductIdentifier = (productIdentifier) => {
+    this.setState({productIdentifier});
+  }
+  getFields() {
+    const { fieldsToMap, productIdentifier } = this.state;
+    const {vendors} = this.props;
+    const selectOptions = fieldsToMap.map(field => {
+      return <Option key={field} value={field}>{field}</Option>
+    });
+    const vendorsList = vendors.map(({id, name}) => {
+      return <Option key={id} value={id}>{name}</Option>
+    });
+
+    const { getFieldDecorator } = this.props.form;
+    const children = [];
+    children.push(
+      <Row key='1' gutter={8} style={{height: 'calc(100% - 60px)', overflowY: 'auto'}}>
+        <Col key='2' span={12}>
+                <Form.Item style={{ marginBottom: '-1px' }} label='Vendors'>
+                  {getFieldDecorator(`vendorName`, {
+                    rules: [
+                    {
+                      required: true,
+                      message: 'Select a value'
+                    },
+                  ],
+                })(
+                  <Select allowClear={true} showSearch optionFilterProp='children' onChange={this.saveVendorId} style={{ width: 150 }}>
+                  {vendorsList}
+                  </Select>
+                )}
+                {/* <Tooltip title='Add a new vendor'>
+                  <Button style={{marginLeft:5}} onClick={() => this.setState({isNewVendorModalOpen: true})} type="primary" icon="plus"/>
+                </Tooltip> */}
+              </Form.Item>
+            </Col>
+        <Col key='3' span={12}>
+            <Form.Item style={{ marginBottom: '-1px' }} label='Search by'>
+            {getFieldDecorator(`searchby`, {
+              rules: [
+              {
+                required: true,
+                message: 'Select a value'
+              },
+              ],
+            })(
+            <Select allowClear={true} onChange={this.saveProductIdentifier} style={{ width: 150 }}>
+                <Option key='asin' value='ASIN'>ASIN</Option>
+                <Option key='upc' value='UPC'>UPC</Option>
+                <Option key='ean' value='EAN'>EAN</Option>
+                <Option key='isbn' value='ISBN'>ISBN</Option>
+              </Select>
+            )}
+            </Form.Item>
+          </Col>
+        <Col key='4' span={12}>
+            <Form.Item style={{ marginBottom: '-1px' }} label={productIdentifier ? productIdentifier : 'Identifier'}>
+              {getFieldDecorator(`identifierField`, {
+                rules: [
+                {
+                  required: true,
+                  message: 'Select a value',
+                  initialValue: ''
+                },
+              ],
+            })(
+              <Select ref={this.upcRef} allowClear={true} disabled={productIdentifier ? false: true } onSelect={this.mapUniqueIdentifier} style={{ width: 150 }}>
+                {selectOptions}
+              </Select>
+            )}
+            </Form.Item>
+          </Col>
+        <Col key='5' span={12}>
+          <Form.Item style={{ marginBottom: '-1px' }} label='Cost'>
+            {getFieldDecorator(`costField`, {
+              rules: [
+                {
+                  required: true,
+                  message: 'Select a value',
+                  initialValue: ''
+                },
+            ],
+            })(
+              <Select ref={this.costRef} allowClear={true} onSelect={this.mapCost} style={{ width: 150 }}>
+                {selectOptions}
+              </Select>
+            )}
+          </Form.Item>
+        </Col>
+        <Col key='6' span={12}>
+          <Form.Item style={{ marginBottom: '-1px' }} label='SKU'>
+            {getFieldDecorator(`skuField`, {
+              rules: [
+                {
+                  required: true,
+                  message: 'Select a value',
+                  initialValue: ''
+                },
+              ],
+            })(
+            <Select ref={this.skuRef} allowClear={true} onSelect={this.mapSku} style={{ width: 150 }}>
+              {selectOptions}
+            </Select>
+            )}
+          </Form.Item>
+        </Col>
+        <Col key='7' span={12}>
+            <Form.Item style={{ marginBottom: '-1px' }} label='Case Quantity'>
+              {getFieldDecorator(`quantityField`, {
+                rules: [
+                {
+                  message: 'Select a value',
+                  initialValue: ''
+                },
+              ],
+            })(
+              <Select ref={this.quantityRef} allowClear={true} onSelect={this.mapQuantity} style={{ width: 150 }}>
+                {selectOptions}
+              </Select>
+            )}
+            </Form.Item>
+          </Col>
+
+          <Col key='8' span={6}>
+          </Col>
+          <Col key='9' span={14}>
+              <Form.Item style={{ marginBottom: '-1px' }} label='Product Description '>
+                {getFieldDecorator(`descriptionField`, {
+                  rules: [
+                  {
+                    message: 'Select a value',
+                    initialValue: ''
+                  },
+                ],
+              })(
+                <Select ref={this.descriptionRef} allowClear={true} onSelect={this.mapDescription} style={{ width: 150 }}>
+                  {selectOptions}
+                </Select>
+              )}
+              </Form.Item>
+          </Col>
+      </Row>
+    );
+    return children;
+  }
+
+  validateFileProducts = (fileProducts) => {
+    const { fieldForUniqueIdentifier, mappedFields, productIdentifier } = this.state;
+    const fileProductIssues = [];
+    const validatedProducts = [];
+    fileProducts.forEach((product) => {
+        let isInvalid = false;
+        let errorMessage = '';
+
+        let productIdentifierValue;
+        if ( fieldForUniqueIdentifier && product[fieldForUniqueIdentifier] ){
+          productIdentifierValue = trim(product[fieldForUniqueIdentifier]);
+          productIdentifierValue = trim(productIdentifierValue,'\\t');
+        }
+
+        if ( (fieldForUniqueIdentifier.toLowerCase().includes('isbn')) && productIdentifierValue && (productIdentifierValue.includes('-')) ){
+          productIdentifierValue = productIdentifierValue.replace('-','');
+        }
+
+        if ( (fieldForUniqueIdentifier.toLowerCase().includes('isbn')) && productIdentifierValue && !( (/^(97(8|9))?\d{9}(\d|X)$/.test(productIdentifierValue)) ) ){
+          isInvalid = true;
+          errorMessage = 'needs to be a valid 10 or 13 digit ISBN number';
+        }
+
+        if ((fieldForUniqueIdentifier.toLowerCase().includes('upc')) && productIdentifierValue && (!(/^[0-9]{12}$/.test(productIdentifierValue)))){
+          if (productIdentifierValue.includes('E')){
+            isInvalid = true;
+            errorMessage = 'needs to be a valid 12 digit UPC';
+          } else {
+            if (productIdentifierValue.length < 12){
+              productIdentifierValue = productIdentifierValue.padStart(12,'0');
+              isInvalid = false;
+            } else if (productIdentifierValue.length > 12){
+              const zeroRemoval = productIdentifierValue.substring(0,(productIdentifierValue.length - 12));
+              if (Number(zeroRemoval) === 0){
+                productIdentifierValue = productIdentifierValue.substring(zeroRemoval.length,(productIdentifierValue.length));
+                isInvalid = false;
+              } else {
+                isInvalid = true;
+                errorMessage = 'needs to be a valid 12 digit UPC';
+              }
+            }
+          }
+        }
+
+        if ((fieldForUniqueIdentifier.toLowerCase().includes('asin')) && productIdentifierValue && ((!(/^[0-9A-Z]{10}$/.test(productIdentifierValue))))){
+          isInvalid = true;
+          errorMessage = 'needs to contain 10 charachters exact';
+        }
+
+        if ((fieldForUniqueIdentifier.toLowerCase().includes('ean')) && productIdentifierValue && ((!(/^[0-9]{13}$/.test(productIdentifierValue))))){
+          if (productIdentifierValue.includes('E')){
+            isInvalid = true;
+            errorMessage = 'needs to be a valid 13 digit EAN';
+          } else {
+            if (productIdentifierValue.length < 13){
+              productIdentifierValue = productIdentifierValue.padStart(13,'0');
+              isInvalid = false;
+            } else if (productIdentifierValue.length > 13){
+              const zeroRemoval = productIdentifierValue.substring(0,(productIdentifierValue.length - 13));
+              if (Number(zeroRemoval) === 0){
+                productIdentifierValue = productIdentifierValue.substring(zeroRemoval.length,(productIdentifierValue.length));
+                isInvalid = false;
+              } else {
+                isInvalid = true;
+                errorMessage = 'needs to be a valid 13 digit EAN';
+              }
+            }
+          }
+        }
+        const item = {};
+        Object.keys(product).forEach((key) => {
+          const newKey = mappedFields[key];
+          if (newKey) {
+            if (product[fieldForUniqueIdentifier]){
+              if (newKey === 'upc' || newKey === 'isbn' || newKey === 'asin' || newKey === 'ean'){
+                item['product_id_type'] = productIdentifier;
+                item['product_id_value'] = productIdentifierValue;
+
+                if (isInvalid){
+                  item['isInvalid'] = isInvalid;
+                  item['error_message'] = errorMessage;
+                } else {
+                  item['isInvalid'] = isInvalid;
+                }
+              }else if (newKey === 'cost_price'){
+                if (typeof(product[key]) === 'string' && product[key].includes('$')){
+                  item[newKey] = Number(product[key].split('$')[1]);
+                } else {
+                  item[newKey] = Number(product[key]);
+                }
+              }else if (newKey === 'case_quantity'){
+                item[newKey] = Number(product[key]);
+              }else {
+                const value = trim(product[key]);
+                item[newKey] = value;
+              }
+            }
+          }
+        });
+        Object.keys(item).length && validatedProducts.push(item);
+
+        isInvalid = false;
+        errorMessage = '';
+    });
+    return {fileProductIssues, validatedProducts};
+  }
+
+
+
+
+  generateUniqueIds() {
+    const length = 8;
+    const timestamp = +new Date;
+
+    const timestampList = timestamp.toString();
+    const parts = timestampList.split( "" ).reverse();
+    let id = "";
+
+    for( let i = 0; i < length; ++i ) {
+      let index = Math.floor( Math.random() * ( (parts.length - 1) - 0 + 1 ) ) + 0;
+      id += parts[index];
+    }
+
+    return id;
+  }
+
+
+  addDataToProducts = (products, importedAt, fileName) => {
+    const { vendorId, fileList } = this.state;
+    const uniqueId = this.generateUniqueIds() + '.json';
+    const importedData = {
+      data: products,
+      importedAt,
+      uniqueId
+    };
+    const { importProducts, saveFileNameAndVendorId, getUploadedFiles } = this.props;
+    const promise = importProducts(importedData);
+    promise.then(() => {
+      const { result } = this.props;
+      if (!result.status) {
+        notification.error({
+          message: 'File Upload:',
+          description: `Error: ${result.message}`,
+          top: 60
+        });
+        this.setState({ fileUploading: false });
+        this.clearFieldsAndFileData();
+      } else {
+        notification.success({
+          message: 'File Upload:',
+          description: `${result.message}`,
+          top: 60
+        });
+        this.setState({ fileUploading: false });
+        this.clearFieldsAndFileData();
+        
+
+        saveFileNameAndVendorId(fileName , uniqueId, vendorId).then(() => {
+          getUploadedFiles().then(() => {
+            const intervalId = setInterval(getUploadedFiles,30000);
+            this.setState({intervalId});
+          });
+        });
+      }
+    }).catch((error) => {
+      notification.error({
+        message: 'File Upload:',
+        description: `Error: ${error}`,
+        top: 60
+      });
+      this.setState({ fileUploading: false });
+      this.clearFieldsAndFileData();
+    });
+  }
+
+  handleSubmit = (e) => {
+    e.preventDefault();
+    const { form } = this.props;
+    form.validateFieldsAndScroll((err, values) => {
+      if (!err) {
+        const { data, mappedFields, fileList } = this.state;
+        const fileData = data;
+        if (fileData.length !== 0){
+            if (!isEmpty(mappedFields)) {
+              const {fileProductIssues, validatedProducts} = this.validateFileProducts(fileData);
+              this.setState({
+                fileUploading: true
+              });
+              const importedAt = new Date();
+              const { name } = fileList[0];
+              this.addDataToProducts(validatedProducts, importedAt, name);
+            }
+        } else if (fileData && fileData.length===0){
+          notification.error({
+            top: 60,
+            message: 'File Upload:',
+            description: 'Imported file contains no Data ...',
+            duration: 3
+          });
+          this.clearFieldsAndFileData();
+        }
+      }
+    });
+  }
+
+  clearFieldsAndFileData = () => {
+    const { form } = this.props;
+    form.resetFields();
+    this.setState({
+      fileList:[],
+      productIdentifier: '',
+      vendorId: -1,
+      ListForFileIssues: [],
+      uploadedFileList: [],
+      fieldForUniqueIdentifier: '',
+      fieldsToMap: [],
+      mappedFields: {},
+      data: null,
+      fileUploading: false
+    });
+
+  }
+
+  onKeywordFilterChange = (event) => {
+    const { setKeywordFilter, setPageNumber, getUploadedFiles } = this.props;
+    const keyword = event.target.value;
+
+    setKeywordFilter(keyword);
+    setPageNumber(1);
+    getUploadedFiles();
+  }
+
+  retryFileProcessing = (fileId) => {
+    const { retryFileProcessing } = this.props;
+    retryFileProcessing(fileId);
+  }
+
+  downloadFile = (fileId) => {
+    if (fileId){
+      const fileUrl = `/api/v2/file_uploads/${fileId}/download_csv`;
+      window.open(fileUrl, '_blank');
+    }
+    else {
+      notification.error({
+        message: 'DOWNLOAD FILE',
+        description: 'FileId does not exist',
+        top: 65
+      });
+    }
+  }
+
+  checkMultipleFileSelection = (file) => {
+    const { fileList } = this.state;
+    if (fileList && fileList.length){
+      notification.error({
+        message: 'Upload File',
+        description: 'Only single file upload allowed',
+        top: 65
+      });
+      return false;
+    } else {
+      return false;
+    }
+  }
+
+  createNewVendor = () => {
+    const { newVendorName } = this.state;
+    const { saveNewVendor, fetchVendorNames } = this.props;
+    fetchVendorNames();
+    notification.success({
+      message: 'New Vendor',
+      description: `Vendor ${newVendorName} added successfully!`,
+      top: 60
+    });
+    this.setState({isNewVendorModalOpen: false, newVendorName: null});
+  }
+
+  openModalForVendorCreation = () => {
+    const { isNewVendorModalOpen, newVendorName } = this.state;
+    return (
+      <Modal
+        title='New Vendor'
+        visible={isNewVendorModalOpen}
+        closable={false}
+        destroyOnClose={true}
+        maskClosable={false}
+        onOk={this.createNewVendor}
+        okText='Create'
+        okButtonProps={(newVendorName && newVendorName.length)  ? { disabled: false } : { disabled: true }}
+        onCancel={() => this.setState({isNewVendorModalOpen: false, newVendorName: null})}
+        cancelText='Close'>
+          <b><p>Name:</p></b>
+          <Input onChange={(e) => this.setState({newVendorName:e.target.value.trim()})}></Input>
+        </Modal>
+    );
+  }
+
+  render() {
+    const { ListForFileIssues, fileUploading, fileList, isNewVendorModalOpen } = this.state;
+    const { fetching, fetchingForFileUploading, files, pagination, total_records } = this.props;
+
+    const columnDefinitions = [
+      {
+        headerName: 'FileName',
+        field: 'file_name',
+        width: 230
+      }, {
+        headerName: 'Vendor',
+        field: 'vendor.name',
+        width: 250,
+        sortable: false,
+        filter: true,
+        filterParams: {
+          newRowsAction: 'keep',
+          cellHeight: 20,
+        }
+      }, {
+        headerName: 'File Status',
+        field: 'current_progress',
+        width: 200,
+        sortable: false,
+        cellRendererFramework: ({data}) => {
+          const { status, current_progress } = data;
+          return (
+            <div>
+                <Progress percent={current_progress} status={status === 'error' ? 'exception' : (current_progress === 100 ? 'success' : 'active') } />
+            </div>
+          );
+        }
+      }, {
+        headerName: 'Output',
+        field: 'file_url',
+        width: 130,
+        sortable: false,
+        cellRendererFramework: ({data}) => {
+          const { id, output_file_name } = data;
+          return (
+            <div>
+              {output_file_name ? <Button type="primary" icon="cloud-download" onClick={() => this.downloadFile(id)} size='small'>Download</Button> : 'Not available'}
+            </div>
+          );
+        }
+      }, {
+        headerName: 'Created At',
+        field: 'created_at',
+        width: 200,
+        cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
+      },
+      {
+        headerName: 'Actions',
+        field: 'actions',
+        width: 120,
+        sortable: false,
+        pinned: 'right',
+        cellRendererFramework: ({ data }) => {
+          const { status, id, vendor_id } = data;
+          return (
+            <div>
+              <Tooltip title='View Results'>
+                <Button
+                  style={{width:50,marginRight:2}}
+                  size='small'
+                  onClick={() => {
+                    this.renderProcessedCatalogsListings(id);
+                  }}>
+                  <Icon type='exclamation-circle' />
+                </Button>
+              </Tooltip>
+
+            {status === 'error' &&
+              <Tooltip title='Retry file processing'>
+                <Button
+                  style={{width:50, marginRight:2}}
+                  size='small'
+                  onClick={() => {
+                    this.retryFileProcessing(id);
+                  }}>
+                  <Icon type="redo" />
+                </Button>
+              </Tooltip>
+            }
+            </div>
+          );
+        }
+      }
+    ];
+    return (
+        <div id='mainDivForInventoryJobs' style={{ height: '100%', marginLeft: '-20px', marginRight: '15px' }}>
+          <PageHeader
+            style={{ height: '54px', marginTop: '-19px' }}
+            title='CSV Catalogs Uploader'
+            extra={[
+              <Button type='primary' icon='info-circle' style={{ marginRight:10 }} onClick={this.exportData} key='1'>Download CSV Template</Button>,
+              <Input key='2' placeholder="Search by File name" onChange={(e) => this.onKeywordFilterChange(e)} style={{ width: 310 }} />
+            ]}
+          />
+          <div style={{ height: '45%', width:'100%', marginTop:10 }}>
+            <div style={{ marginLeft:20 ,height:'80%', width:'30%',float:'left'}}>
+              <Dragger className="ant-advanced-search-form" {...this.fileUploadProps} onRemove={this.clearFieldsAndFileData} beforeUpload={this.checkMultipleFileSelection} onChange={this.uploadFile} fileList={fileList}>
+                <p className="ant-upload-drag-icon">
+                  <Icon type="inbox" />
+                </p>
+                <p style={{marginTop: '-25px'}} className="ant-upload-text">Drag CSV file to upload or click here</p>
+                <p className="ant-upload-hint">
+                  Only CSV and Tab-Separated files are supported
+                </p>
+              </Dragger>
+            </div>
+            <div style={{ height: '100%', width: '65%', float: 'right', border:'1px solid', borderRadius: 10 }}>
+              <h4 style={{ textAlign: 'center', height: '25px', marginTop: 10 }}>Select Parameters to finish uploading</h4>
+              <Form style={{height:'calc(100% - 25px)'}} layout='inline' labelCol={{sm: {span: 8}}} onSubmit={this.handleSubmit}>
+                  {this.getFields()}
+                <Row style={{height: '60px'}}>
+                  <Col span={24} style={{ textAlign: 'center' }}>
+                    <Button loading={fetchingForFileUploading} disabled={(this.state.uploadedFileList && this.state.uploadedFileList.length) ? false : true } style={{ width: '70%'}} type="primary" htmlType="submit">
+                      Finish Uploading
+                    </Button>
+                  </Col>
+                </Row>
+              </Form>
+            </div>
+          </div>
+          <Spin tip='Loading...' spinning={fetching}>
+            <div className='ag-theme-balham' style={{ height: '100%', paddingLeft:'25px', paddingRight: '5px', paddingTop: '10px' }}>
+              <AgGridReact
+                reactNext={true}
+                onGridReady={this.gridReady}
+                rowSelection='multiple'
+                deltaRowDataMode={false}
+                animateRows={true}
+                columnDefs={columnDefinitions}
+                rowData={files}
+                rowHeight={30}
+                getRowNodeId={({ id }) => id}
+                pagination={false}
+                suppressRowClickSelection={true}
+                suppressPaginationPanel={true}
+                suppressScrollOnNewData={true}
+                sideBar={sideBar}
+                onSelectionChanged={this.handleSelectionChange}
+                defaultColDef={this.defaultColDef}
+                onSortChanged={this.onSortChange}
+                onFilterChanged={this.onFilterChange}
+              />
+            </div>
+          </Spin>
+          <div style={{ marginTop: '5px', marginBottom: '3px', height: '29px' }}>
+            <Row gutter={24}>
+              <Col span={22}>
+                <Pagination
+                  style={{ float: 'right' }}
+                  current={pagination.pageNumber}
+                  defaultPageSize={pagination.pageSize}
+                  pageSizeOptions={['25', '50', '100']}
+                  showSizeChanger
+                  onShowSizeChange={this.onPageSizeChange}
+                  showQuickJumper
+                  total={total_records}
+                  onChange={this.onPageChange}
+                  showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+                />
+              </Col>
+              <Col span={1}>
+                <div>
+                  <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+                </div>
+              </Col>
+            </Row>
+          </div>
+          {/* {this.openModalForVendorCreation()} */}
+        </div>
+    );
+  }
+}
+const WrappedAdvancedSearchForm = Form.create({ name: 'advanced_search' })(Grid);
+export default WrappedAdvancedSearchForm;
