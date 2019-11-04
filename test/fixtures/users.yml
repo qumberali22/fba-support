@@ -45,11 +45,6 @@
 #  competitive_pricing_access       :boolean          default(TRUE)
 #  matching_product_access          :boolean          default(TRUE)
 #  lowest_offer_listing_access      :boolean          default(TRUE)
-#  warehouse_charges                :float(24)        default(2.0)
-#  sold_as_set_charges              :float(24)        default(0.18)
-#  mix_2d_labels_charges            :float(24)        default(0.22)
-#  pallete_charges                  :float(24)        default(15.0)
-#  pallete_label_charges            :float(24)        default(0.18)
 #
 # Indexes
 #
