@@ -230,6 +230,7 @@ Rails.application.routes.draw do
         collection do
           get :users
           delete :remove_prep_fee
+          get :user_invoices
         end
         member do
           post :manage_prep_fee

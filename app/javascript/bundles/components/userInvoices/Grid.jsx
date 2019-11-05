@@ -27,12 +27,7 @@ const sideBar = {
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getUserInvoices, current_user, setGridFilters } = this.props;
-    const { id } = current_user;
-
-    const userFilter = [{field: 'user_id', operator: 'in', value: id}];
-    const filters = userFilter;
-    setGridFilters(filters);
+    const { getUserInvoices } = this.props;
     getUserInvoices();
   }
 
@@ -206,8 +201,7 @@ class Grid extends React.Component {
   }, 500)
 
   render() {
-    const { userInvoices } = this.props;
-    const { pagination, total_records, invoices,fetching } = userInvoices; 
+    const { pagination, total_records, invoices,fetching } = this.props;
     return (
       <div id='mainDivForUserInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader

@@ -15,7 +15,6 @@
 #  status                         :string(255)
 #  progress                       :integer          default(0)
 #  error_message                  :string(255)
-
 #  matching_last_processed_at     :datetime         default(Thu, 24 Oct 2019 17:27:46 UTC +00:00)
 #  lowest_price_last_processed_at :datetime         default(Thu, 24 Oct 2019 17:27:46 UTC +00:00)
 #  competitive_last_processed_at  :datetime         default(Thu, 24 Oct 2019 17:27:46 UTC +00:00)

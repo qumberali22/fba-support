@@ -83,7 +83,7 @@ export const getUserInvoices = () => (dispatch, getState) => {
 
   return axios({
     method: 'get',
-    url: '/api/v2/invoices',
+    url: '/api/v2/invoices/user_invoices',
     params: {
       page: (pageNumber || 1),
       per_page: (pageSize || 25),

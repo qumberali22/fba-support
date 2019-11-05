@@ -1099,10 +1099,10 @@ class Grid extends React.Component {
 
   render() {
     const { vendor_items, fetchingDataForPO, items, fetching, fetchingAggregateData, pagination, total, net_total, margin, aggregateData, vendors } = this.props;
-    const { income_data, sales_data, total_inbound_cost, total_inbound_quantity, total_sellable_cost, total_sellable_quantity } = aggregateData;
+    const { income_data, inventory_cost_data, sales_data, total_inbound_cost, total_inbound_quantity, total_sellable_cost, total_sellable_quantity } = aggregateData;
     const { isInventoryRendered, isReStockRendered, isSalesRendered, isModalVisible, selectedVendor, reorder_quantity, selectedVendorId } = this.state;
     let vendorNamesList = [];
-
+    
     let headerTitle = '';
     if (isInventoryRendered) {
       headerTitle = 'Inventory';
@@ -1137,6 +1137,18 @@ class Grid extends React.Component {
         inbound: formatAmount(total_inbound_cost && total_inbound_cost),
         sellable: formatAmount(total_sellable_cost && total_sellable_cost)
       },
+      {
+        key: '3',
+        Headers: <h5>Cost</h5>,
+        day1: formatAmount(inventory_cost_data && inventory_cost_data.last1daycost),
+        day7: formatAmount(inventory_cost_data && inventory_cost_data.last7daycost),
+        day30: formatAmount(inventory_cost_data && inventory_cost_data.last30daycost),
+        day60: formatAmount(inventory_cost_data && inventory_cost_data.last60daycost),
+        day90: formatAmount(inventory_cost_data && inventory_cost_data.last90daycost),
+        day360: formatAmount(inventory_cost_data && inventory_cost_data.last360daycost),
+        inbound: 'N/A',
+        sellable: 'N/A'
+      }
     ];
     let dataForPO = [];
     dataForPO = (vendor_items && vendor_items.length !== 0) ? this.createDataListForPO(vendor_items) : []
@@ -1246,7 +1258,7 @@ class Grid extends React.Component {
             />
           </div>
         </Spin>
-        <div style={{ marginTop: '5px', marginBottom: '3px', height: '50px' }}>
+        <div style={{ marginTop: '5px', marginBottom: '3px', height: '32px' }}>
           <Row gutter={24}>
             <Col span={22}>
               <Pagination
@@ -1269,9 +1281,9 @@ class Grid extends React.Component {
             </Col>
           </Row>
         </div>
-        <div id='divForAggregateDataTable'>
+        <div style={{marginTop:'14px'}} id='divForAggregateDataTable'>
           <Spin tip="Loading..." spinning={fetchingAggregateData}>
-            <div style={{ height: '105px', backgroundColor: '#FAFAFA', borderTop: '1px', solid: '#DDDDDD', boxShadow: '0px 2px 3px rgba(0, 0, 0, 0.08) inset' }}>
+            <div style={{ height: '156px', backgroundColor: '#FAFAFA', borderTop: '1px', solid: '#DDDDDD', boxShadow: '0px 2px 3px rgba(0, 0, 0, 0.08) inset' }}>
               <Table bordered={true} pagination={false} columns={columnsForAggregateData} dataSource={data} size="small" />
             </div>
           </Spin>
