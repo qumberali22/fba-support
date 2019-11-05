@@ -43,6 +43,13 @@
             <% end %>
          </li>
 
+         <li class="<%= 'active' if controller?('react/sales') && action?('index') %>">
+            <%= link_to react_sales_path do  %>
+               <em class="fa fa-list-alt"></em>
+               <span>Sales</span>
+            <% end %>
+         </li>
+
         <li class="<%= 'active' if controller?('products') && action?('index') %>">
           <%= link_to react_products_path do  %>
              <em class="fa fa-cubes"></em>
