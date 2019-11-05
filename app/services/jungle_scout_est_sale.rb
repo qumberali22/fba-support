@@ -5,10 +5,10 @@ class JungleScoutEstSale < BaseService
     @search_key_semaphore = Mutex.new
     @data_set_semaphore = Mutex.new
 
-    @file = FileUpload.joins(:entries).where(entries: {service_status: '6'}).where("progress <> 100").order("est_sale_last_processed_at asc").distinct.first
+    @file = FileUpload.joins(:entries).where(entries: {service_status: '5'}).where("progress <> 100").order("est_sale_last_processed_at asc").distinct.first
     return if @file.blank?
 
-    @entries = @file.entries.where(service_status: '6').limit(records_limit)
+    @entries = @file.entries.where(service_status: '5').limit(records_limit)
     @_cached_records = Vendorasin.where(asin: @entries.reject_nil_asins.pluck(:asin)).where.not(outer_category: nil).to_a
     @thread_size = @_cached_records.count < 100 ? @_cached_records.count : 100
 
@@ -32,7 +32,7 @@ class JungleScoutEstSale < BaseService
       @threads.each { |t| t.join }
 
       Vendorasin.import(@columns, @data_set, validate: true, on_duplicate_key_update: [:salespermonth])
-      @entries.update_all(service_status: '7')
+      @entries.update_all(service_status: '6')
       @file.update(est_sale_last_processed_at: Time.now)
     rescue => ex
       puts ex.message
