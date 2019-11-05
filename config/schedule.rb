@@ -93,6 +93,10 @@ when 'production'
     rake "GenerateFinancialDataWorker.perform_async()", :environment => :production
   end
 
+  every 1.day, at: '9:00 am' do
+    runner "CheckValidCredentialsWorker", environment: :production
+  end
+
 
 when 'staging'
 

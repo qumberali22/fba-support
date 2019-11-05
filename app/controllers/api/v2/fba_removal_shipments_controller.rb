@@ -6,7 +6,7 @@ class Api::V2::FbaRemovalShipmentsController < ApplicationController
     else
       @fba_removal_shipments = current_user.fba_removal_shipments.includes(:seller_sku)
     end
-    
+
     total = @fba_removal_shipments.count
     filter_records
     sort_records
@@ -14,6 +14,14 @@ class Api::V2::FbaRemovalShipmentsController < ApplicationController
     render json: {
       total: total,
       items: @fba_removal_shipments.as_json(include: {seller_sku: {include: {user: {methods: :full_name}}}})
+    }
+  end
+
+  def show
+    @fba_removal_shipment = FbaRemovalShipment.where(tracking_number: params[:id])
+
+    render json: {
+      removal_shipment: @fba_removal_shipment.as_json()
     }
   end
 

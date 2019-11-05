@@ -89,6 +89,8 @@ class User < ApplicationRecord
 
   has_many :file_uploads
 
+  after_save :validate_mws_credentials
+
   def strip_whitespace
     self.first_name = self.first_name.strip unless self.first_name.nil?
     self.last_name = self.last_name.strip unless self.last_name.nil?
@@ -262,6 +264,10 @@ class User < ApplicationRecord
       marketplace: ENV['MARKETPLACE_ID'],
       aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
       auth_token: self.try(:mws_access_token).try(:presence))
+  end
+
+  def validate_mws_credentials
+    CheckValidCredentialsWorker.new.perform(self.id)
   end
 
 end

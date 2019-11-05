@@ -7,4 +7,7 @@ class React::InvoicesController < ApplicationController
 
   def settings
   end
+
+  def test
+  end
 end
