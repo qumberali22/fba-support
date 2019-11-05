@@ -229,6 +229,7 @@ Rails.application.routes.draw do
         collection do
           get :users
           delete :remove_prep_fee
+          get :user_invoices
         end
         member do
           post :manage_prep_fee
@@ -440,6 +441,7 @@ Rails.application.routes.draw do
     resources :catalog_jobs
     resources :invoices
     resources :customer_invoices
+    resources :user_invoices
   end
 
 end
