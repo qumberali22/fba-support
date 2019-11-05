@@ -97,6 +97,10 @@ when 'production'
     runner "CheckValidCredentialsWorker", environment: :production
   end
 
+  every 1.hour do
+    rake "GenerateWorkersForCombinedDataService.perform_async()", :environment => :production
+  end
+
 
 when 'staging'
 
