@@ -44,17 +44,16 @@ class MwsOrderItem < ApplicationRecord
     after_save  :set_sku_sales
 
     def set_sku_sales
-      sql = "SELECT SUM(CASE WHEN mws_orders.purchase_date > DATE_SUB(NOW(), INTERVAL 1 DAY) THEN quantity Else 0 END) AS '1_day',SUM(CASE WHEN mws_orders.purchase_date > DATE_SUB(NOW(), INTERVAL 7 DAY) THEN quantity Else 0 END) AS '7_days',SUM(CASE WHEN mws_orders.purchase_date > DATE_SUB(NOW(), INTERVAL 1 MONTH) THEN quantity Else 0 END) AS '1_months',SUM(CASE WHEN mws_orders.purchase_date > DATE_SUB(NOW(), INTERVAL 2 MONTH) THEN quantity Else 0 END) AS '2_months',SUM(CASE WHEN mws_orders.purchase_date > DATE_SUB(NOW(), INTERVAL 3 MONTH) THEN quantity Else 0 END) AS '3_months',SUM(CASE WHEN mws_orders.purchase_date > DATE_SUB(NOW(), INTERVAL 1 YEAR) THEN quantity Else 0 END) AS '1 Year' FROM mws_order_items INNER JOIN mws_orders ON mws_order_items.mws_order_id = mws_orders.id WHERE mws_order_items.sku = '#{self.sku}'"
+      sql = "SUM(CASE WHEN mws_orders.purchase_date > DATE_SUB(NOW(), INTERVAL 1 DAY) THEN quantity Else 0 END) AS one_day, SUM(CASE WHEN mws_orders.purchase_date > DATE_SUB(NOW(), INTERVAL 7 DAY) THEN quantity Else 0 END) AS seven_days, SUM(CASE WHEN mws_orders.purchase_date > DATE_SUB(NOW(), INTERVAL 1 MONTH) THEN quantity Else 0 END) AS one_months, SUM(CASE WHEN mws_orders.purchase_date > DATE_SUB(NOW(), INTERVAL 2 MONTH) THEN quantity Else 0 END) AS two_months, SUM(CASE WHEN mws_orders.purchase_date > DATE_SUB(NOW(), INTERVAL 3 MONTH) THEN quantity Else 0 END) AS three_months, SUM(CASE WHEN mws_orders.purchase_date > DATE_SUB(NOW(), INTERVAL 1 YEAR) THEN quantity Else 0 END) AS one_year"
 
-      records_array = ActiveRecord::Base.connection.execute(sql).first
-
-      if seller_sku.present?
-        self.seller_sku.last1daysales = records_array[0]
-        self.seller_sku.last7daysales = records_array[1]
-        self.seller_sku.last30daysales = records_array[2]
-        self.seller_sku.last60daysales = records_array[3]
-        self.seller_sku.last90daysales = records_array[4]
-        self.seller_sku.last360daysales = records_array[5]
+      sales = MwsOrderItem.select(sql).joins(:mws_order).where(sku: self.sku).first
+      if seller_sku.present? && sales.present?
+        self.seller_sku.last1daysales = sales.one_day
+        self.seller_sku.last7daysales = sales.seven_days
+        self.seller_sku.last30daysales = sales.one_months
+        self.seller_sku.last60daysales = sales.two_months
+        self.seller_sku.last90daysales = sales.three_months
+        self.seller_sku.last360daysales = sales.one_year
 
         self.seller_sku.save
       end
