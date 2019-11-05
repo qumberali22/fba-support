@@ -193,6 +193,7 @@ Rails.application.routes.draw do
       resources :fba_removal_shipments do
         collection do
           get :get_records
+          get :show
         end
       end
 
@@ -425,6 +426,7 @@ Rails.application.routes.draw do
 
   get '/react/invoices' => 'react/invoices#index'
   get '/react/invoices/settings' => 'react/invoices#settings'
+  get '/react/invoices/test' => 'react/invoices#test'
 
   namespace :react do
     resources :seller_skus do
@@ -440,6 +442,7 @@ Rails.application.routes.draw do
     resources :catalog_jobs
     resources :invoices
     resources :customer_invoices
+    resources :user_invoices
   end
 
 end

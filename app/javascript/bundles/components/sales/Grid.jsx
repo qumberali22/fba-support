@@ -92,7 +92,7 @@ class Grid extends React.Component {
       },
       tooltip: {
         shared: true,
-        split: false,
+        split:false,
         valueDecimals: 2,
         useHTML: true,
         formatter: function () {

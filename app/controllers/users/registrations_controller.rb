@@ -1,4 +1,5 @@
 class Users::RegistrationsController < Devise::RegistrationsController
+  skip_before_action :check_mws_keys
   # layout "users", only: [:new, :create]
   layout :resolve_layout
   # before_action :configure_sign_up_params, only: [:create]
@@ -14,7 +15,6 @@ class Users::RegistrationsController < Devise::RegistrationsController
   # POST /resource
   def create
     super
-    
   end
 
   # GET /resource/edit
@@ -24,10 +24,10 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   # PUT /resource
   def update
-    
-   
+
+
     # super
-    
+
     self.resource = resource_class.to_adapter.get!(send(:"current_#{resource_name}").to_key)
     prev_unconfirmed_email = resource.unconfirmed_email if resource.respond_to?(:unconfirmed_email)
 
@@ -75,29 +75,29 @@ class Users::RegistrationsController < Devise::RegistrationsController
   def after_update_path_for(resource)
     # flash[:notice] = "Account succesfully updated"
     edit_user_registration_path
-      
+
   end
 
   # If you have extra params to permit, append them to the sanitizer.
   # def configure_sign_up_params
-  #   
+  #
   #   devise_parameter_sanitizer.permit(:sign_up, keys: [:eamil, :password, :password_confirmation])
   # end
 
   # If you have extra params to permit, append them to the sanitizer.
   # def configure_account_update_params
-  #   
+  #
   #   devise_parameter_sanitizer.permit(:account_update, keys: [:email, :password, :mws_access_key_id])
   # end
 
   # The path used after sign up.
   def after_sign_up_path_for(resource)
-    
+
     # super(resource)
     company_name = params[:user][:company][:name]
 
     company = Company.where(:name => company_name).first_or_create
-    
+
     role_id = 2
     if company.users.count == 0
       role_id = 2
@@ -122,7 +122,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
     else
       "/"
     end
-    
+
   end
 
   # The path used after sign up for inactive accounts.
@@ -132,7 +132,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   protected
 
- 
+
   def update_resource(resource, params)
     if params[:password].blank? && params[:password_confirmation].blank?
       params.delete(:password)
@@ -141,15 +141,15 @@ class Users::RegistrationsController < Devise::RegistrationsController
       resource.update_without_password(params)
     else
       resource.update_with_password(params)
-    end 
+    end
 
     if resource.key_changed(params)
       CheckUserMwsValidWorker.perform_async(resource.id)
-    end    
-    
+    end
+
   end
 
- 
+
 
   private
     def sign_up_params
@@ -157,8 +157,8 @@ class Users::RegistrationsController < Devise::RegistrationsController
       params.require(:user).permit(:first_name, :last_name, :email, :password, :password_confirmation, company_attributes: [:name])
     end
 
-    
-    
+
+
 
   def resolve_layout
     case action_name
