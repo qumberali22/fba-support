@@ -180,7 +180,7 @@ class FileUpload < ApplicationRecord
     return 100 if output_file_url.present?
 
     total = entries.count
-    done  = entries.where(service_status: "7").count
+    done  = entries.where(service_status: "6").count
     return 0 if total == 0 and done == 0
 
     entry_percentage = 5
