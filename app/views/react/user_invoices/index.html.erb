@@ -1,0 +1,14 @@
+<style>
+    #UserInvoicesApp-parent-component{
+        height: 100%;
+    }
+
+    #mainDivForUserInvoices .ant-spin-container{
+        height: 100%;
+    }
+
+    #mainDivForUserInvoices .ant-spin-nested-loading{
+        height: calc(100% - 54px - 23px);
+    }
+</style>
+<%= react_component("UserInvoicesApp",props: {current_user: current_user}, prerender: false, id: "UserInvoicesApp-parent-component") %>

@@ -440,6 +440,7 @@ Rails.application.routes.draw do
     resources :catalog_jobs
     resources :invoices
     resources :customer_invoices
+    resources :user_invoices
   end
 
 end
