@@ -100,6 +100,20 @@ class Api::V2::InvoicesController < ActionController::API
     render json: {success: true}
   end
 
+  def user_invoices
+    @invoices = ShipmentInvoice.joins(:inbound_shipment).where(inbound_shipments: {user_id: current_user.id})
+    @invoices = @invoices.joins(:shipment_invoice_items).distinct
+    filter_records
+    sort_records
+
+    total_invoices = @invoices.count
+    @invoices = @invoices.page(params[:page] || 1).per(params[:per_page] || 10)
+    render json: {
+      invoices: @invoices,
+      total_records: total_invoices
+    }
+  end
+
   private
 
   def format_filters

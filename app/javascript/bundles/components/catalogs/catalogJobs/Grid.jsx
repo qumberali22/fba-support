@@ -51,6 +51,9 @@ class Grid extends React.Component {
 
   componentDidUpdate(nextProps){
     const { vendors } = this.props;
+    const { files } = nextProps;
+    const { intervalId } = this.state;
+
     if (this.gridApi && (vendors.length !== nextProps.vendors.length)){
       const vendorFilterList = vendors.map(({ name }) => (name));
 
@@ -58,6 +61,19 @@ class Grid extends React.Component {
       vendorFilter.setFilterValues(vendorFilterList, false, false, vendorFilterList);
       vendorFilter.selectEverything();
       this.gridApi.onFilterChanged();
+    }
+
+    if (files && files.length && intervalId !== -1){
+      const unCompletedFiles = files.filter(({current_progress}) => (current_progress < 100));
+      if (!unCompletedFiles.length){
+        const { intervalId } = this.state;
+        clearInterval(intervalId);
+        this.setState({intervalId: -1});
+      }
+    } else if (files && (!files.length) && intervalId !== -1){
+      const { intervalId } = this.state;
+      clearInterval(intervalId);
+      this.setState({intervalId: -1});
     }
   }
 
@@ -552,7 +568,7 @@ class Grid extends React.Component {
     const { importProducts, saveFileNameAndVendorId, getUploadedFiles } = this.props;
     const promise = importProducts(importedData);
     promise.then(() => {
-      const { result, uploaded_file_id } = this.props;
+      const { result } = this.props;
       if (!result.status) {
         notification.error({
           message: 'File Upload:',
@@ -569,9 +585,13 @@ class Grid extends React.Component {
         });
         this.setState({ fileUploading: false });
         this.clearFieldsAndFileData();
+        
 
         saveFileNameAndVendorId(fileName , uniqueId, vendorId).then(() => {
-          getUploadedFiles();
+          getUploadedFiles().then(() => {
+            const intervalId = setInterval(getUploadedFiles,30000);
+            this.setState({intervalId});
+          });
         });
       }
     }).catch((error) => {
@@ -730,6 +750,7 @@ class Grid extends React.Component {
         headerName: 'File Status',
         field: 'current_progress',
         width: 200,
+        sortable: false,
         cellRendererFramework: ({data}) => {
           const { status, current_progress } = data;
           return (
@@ -796,7 +817,7 @@ class Grid extends React.Component {
       }
     ];
     return (
-        <div id='mainDivForInventoryJobs' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+        <div id='mainDivForInventoryJobs' style={{ height: '100%', marginLeft: '-20px', marginRight: '15px' }}>
           <PageHeader
             style={{ height: '54px', marginTop: '-19px' }}
             title='CSV Catalogs Uploader'
@@ -811,13 +832,13 @@ class Grid extends React.Component {
                 <p className="ant-upload-drag-icon">
                   <Icon type="inbox" />
                 </p>
-                <p className="ant-upload-text">Drag CSV file to upload or click here</p>
+                <p style={{marginTop: '-25px'}} className="ant-upload-text">Drag CSV file to upload or click here</p>
                 <p className="ant-upload-hint">
                   Only CSV and Tab-Separated files are supported
                 </p>
               </Dragger>
             </div>
-            <div style={{ height: '100%', marginRight:'25px', width: '65%', float: 'right', border:'1px solid', borderRadius: 10 }}>
+            <div style={{ height: '100%', width: '65%', float: 'right', border:'1px solid', borderRadius: 10 }}>
               <h4 style={{ textAlign: 'center', height: '25px', marginTop: 10 }}>Select Parameters to finish uploading</h4>
               <Form style={{height:'calc(100% - 25px)'}} layout='inline' labelCol={{sm: {span: 8}}} onSubmit={this.handleSubmit}>
                   {this.getFields()}
@@ -832,7 +853,7 @@ class Grid extends React.Component {
             </div>
           </div>
           <Spin tip='Loading...' spinning={fetching}>
-            <div className='ag-theme-balham' style={{ height: '100%', paddingLeft:'25px', paddingRight: '25px', paddingTop: '10px' }}>
+            <div className='ag-theme-balham' style={{ height: '100%', paddingLeft:'25px', paddingRight: '5px', paddingTop: '10px' }}>
               <AgGridReact
                 reactNext={true}
                 onGridReady={this.gridReady}

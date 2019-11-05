@@ -45,6 +45,11 @@
 #  competitive_pricing_access       :boolean          default(TRUE)
 #  matching_product_access          :boolean          default(TRUE)
 #  lowest_offer_listing_access      :boolean          default(TRUE)
+#  warehouse_charges                :float(24)        default(2.0)
+#  sold_as_set_charges              :float(24)        default(0.18)
+#  mix_2d_labels_charges            :float(24)        default(0.22)
+#  pallete_charges                  :float(24)        default(15.0)
+#  pallete_label_charges            :float(24)        default(0.18)
 #
 # Indexes
 #
@@ -83,6 +88,8 @@ class User < ApplicationRecord
   attr_accessor :current_password
 
   has_many :file_uploads
+
+  after_save :validate_mws_credentials
 
   def strip_whitespace
     self.first_name = self.first_name.strip unless self.first_name.nil?
@@ -257,6 +264,10 @@ class User < ApplicationRecord
       marketplace: ENV['MARKETPLACE_ID'],
       aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
       auth_token: self.try(:mws_access_token).try(:presence))
+  end
+
+  def validate_mws_credentials
+    CheckValidCredentialsWorker.new.perform(self.id)
   end
 
 end

@@ -4,4 +4,6 @@ class React::FbaRemovalShipmentsController < ApplicationController
   def index
   end
 
+  def show
+  end
 end
