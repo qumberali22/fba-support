@@ -100,7 +100,7 @@ class InboundShipmentItem < ApplicationRecord
       hash[:title] = pending_po&.vendoritem&.vendorasin&.name
       hash[:vendor_sku] = pending_po&.vendoritem&.vendorsku
       hash[:upc] = pending_po&.vendoritem&.upc
-      hash[:quantity] = pending_po&.received_quantity
+      hash[:quantity] = quantity_shipped
       hash[:quantity_in_case] = pending_po&.vendoritem&.packcount
       hash[:cost_price] = pending_po.try(:cost)
       hash[:total_price] = pending_po.try(:cost).to_f * quantity_shipped.to_f * try(:pending_po).try(:vendoritem).try(:packcount)

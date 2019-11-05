@@ -28,7 +28,7 @@ class BaseService
       while (page.body.include? "re not a robot") && (tries < max_tries)
         puts "re not a robot"
         refresh_agent(agent)
-        change_proxy(agent) if @proxy_usage
+        # change_proxy(agent) if @proxy_usage
         page = params.nil? ? agent.get(uri, [], nil, headers) : agent.post(uri, params, headers)
         tries += 1
       end
@@ -37,7 +37,7 @@ class BaseService
       refresh_agent(agent)
       tries += 1
       if (tries < max_tries) && (ex.response_code.to_s != '404')
-        change_proxy(agent) if @proxy_usage
+        # change_proxy(agent) if @proxy_usage
 
         retry
       end
@@ -48,7 +48,7 @@ class BaseService
 
       tries += 1
       if tries < max_tries
-        change_proxy(agent) if @proxy_usage
+        # change_proxy(agent) if @proxy_usage
         retry
       end
     end
@@ -74,15 +74,16 @@ class BaseService
 
   def change_proxy(agent)
     @proxy_index_semaphore.synchronize do
-      if @proxy_array[@cur_proxy_index]
-        get_proxy_index()
-        if @proxy_array[@cur_proxy_index].user
-          agent.set_proxy(@proxy_array[@cur_proxy_index].ip, @proxy_array[@cur_proxy_index].port, @proxy_array[@cur_proxy_index].user, @proxy_array[@cur_proxy_index].password)
-          puts "#{@proxy_array[@cur_proxy_index].ip}"
-        else
-          agent.set_proxy(@proxy_array[@cur_proxy_index].ip, @proxy_array[@cur_proxy_index].port)
-        end
-      end
+      agent.set_proxy('zproxy.lum-superproxy.io', 22225, 'lum-customer-qbatch-zone-residential', 'sdt9v3altjio')
+      # if @proxy_array[@cur_proxy_index]
+      #   get_proxy_index()
+      #   if @proxy_array[@cur_proxy_index].user
+      #     agent.set_proxy(@proxy_array[@cur_proxy_index].ip, @proxy_array[@cur_proxy_index].port, @proxy_array[@cur_proxy_index].user, @proxy_array[@cur_proxy_index].password)
+      #     puts "#{@proxy_array[@cur_proxy_index].ip}"
+      #   else
+      #     agent.set_proxy(@proxy_array[@cur_proxy_index].ip, @proxy_array[@cur_proxy_index].port)
+      #   end
+      # end
     end
   end
 
