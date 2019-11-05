@@ -1,98 +1,129 @@
 import React from "react";
-import { Row, Col, PageHeader, Divider, Icon, Input, InputNumber, Checkbox, Button, Modal, notification, Upload } from 'antd';
-import javascriptBarcodeReader from 'javascript-barcode-reader';
+import { Row, Col, Spin, PageHeader, Divider, Icon, Input, InputNumber, Checkbox, Button, Alert, notification, Upload } from 'antd';
 
-const getBase64 = (file) => {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = error => reject(error);
-  });
-}
+import adapter from 'webrtc-adapter';
+import Quagga from 'quagga';
 
 class Test extends React.Component {
   state = {
     showChargeModal: false,
-    fileList: []
+    fileList: [],
+    result: ''
   }
 
   componentDidMount() {
-  }
+    let screenWidth = this.container.offsetWidth;
+    let screenHeight = this.container.offsetHeight;
 
-  toBase64 = (file) => new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = error => reject(error);
-  });
-
-  verifyFile = async (file) => {
-    const ref = this;
-    const base64 = await this.toBase64(file);
-
-    const img = new Image();
-    img.src = base64;
-
-    img.onload = () => {
-      javascriptBarcodeReader(
-        img, { barcode: 'code-128' }
-      )
-      .then(code => {
-        console.log('Result: ', code);
-
-        ref.setState({ result: code });
-
-        this.checked = false;
-      })
-      .catch(err => {
-        console.log(err)
-
-        ref.setState({ result: err.message });
-
-        this.checked = false;
-      })
+    if (screenWidth > 400) {
+      screenWidth = 600;
     }
-  }
 
+    screenHeight -= 150;
+
+    Quagga.init({
+      inputStream: {
+        type : "LiveStream",
+        constraints: {
+          width: screenWidth,
+          height: screenHeight,
+          facingMode: "environment" // or user
+        }
+      },
+      locator: {
+        patchSize: "medium",
+        halfSample: true
+      },
+      debug: {
+        drawBoundingBox: true,
+        showFrequency: true,
+        drawScanline: true,
+        showPattern: true
+      },
+      numOfWorkers: 2,
+      frequency: 10,
+      decoder: {
+        readers : [ "code_128_reader"]
+      },
+      locate: true
+    }, (err) =>  {
+      if (err) {
+        return console.log(err);
+      }
+      Quagga.start();
+    });
+
+    const { getRemovalShipment  } = this.props;
+    const ref = this;
+
+    Quagga.onDetected((result) => {
+      const value = (result && result.codeResult && result.codeResult.code);
+      if (value && value.length === 18) {
+        ref.setState({ result: result.codeResult.code });
+        Quagga.stop();
+        getRemovalShipment(result.codeResult.code);
+      }
+    });
+  }
 
   handleChange = ({ fileList }) => {
     this.setState({ fileList });
 
     if (fileList[0] && fileList[0].originFileObj && !this.checked) {
       this.checked = true;
-      this.verifyFile(fileList[0].originFileObj);
+
+      const file = fileList[0].originFileObj;
+      const base64 = URL.createObjectURL(file);
+
+      Quagga.decodeSingle({
+        decoder: {
+          readers: ["code_128_reader"]
+        },
+        locate: true,
+        src: base64
+      }, (result) => {
+        if (result.codeResult) {
+          this.setState({ result: result.codeResult.code })
+          this.checked = false;
+        } else {
+          this.checked = false;
+          this.setState({ result: 'Error !!!!' })
+        }
+      });
     }
   }
 
-  render() {
-    const { fileList, result } = this.state;
+  showAlert = () => {
+    let { result } = this.state;
+    const { removal_shipment, fetched } = this.props;
 
-    const uploadButton = (
-      <div>
-        <Icon type="plus" />
-        <div className="ant-upload-text">Upload</div>
-      </div>
-    );
+    if (fetched === 'no') {
+      return (<div/>);
+    } else if (fetched === 'success') {
+      return (<Alert
+          message={`Tracking Number: ${result}`}
+          type="success"
+          description={`Removal Shipment found with Order: ${removal_shipment.order_id}`}
+        />);
+    }
+
+    return (<Alert
+      message={`Tracking Number: ${result}`}
+      type="error"
+      description="No relative shipment found !"
+    />);
+  }
+
+  render() {
+    const { fetching } = this.props;
 
     return (
-      <div style={{ height: '100%' }}>
+      <div style={{ height: '100%' }} ref={el => (this.container = el)}>
+        <div id="interactive" style={{ height: "calc(100% - 85px)" }} className="viewport"/>
         <br/>
-        <br/>
-        <br/>
-        <br/>
-        <br/>
-
-        <Upload
-          listType="picture-card"
-          fileList={fileList}
-          onChange={this.handleChange}
-          beforeUpload={() => (false)}
-        >
-           { uploadButton }
-        </Upload>
-
-        Result: { result }
+        <div style={{ height: '85px'}}>
+          {this.showAlert()}
+        </div>
       </div>
     );
   }

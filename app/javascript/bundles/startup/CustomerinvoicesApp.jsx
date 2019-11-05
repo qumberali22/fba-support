@@ -5,7 +5,7 @@ import { BrowserRouter, Switch,  Route } from 'react-router-dom'
 import configureStore from '../store/customerInvoicesStore';
 import CustomerInvoiceContainer from '../containers/CustomerInvoicesContainer';
 import InvoiceSettingsPage from '../components/customerInvoices/Settings';
-import TestPage from '../components/customerInvoices/Test';
+import TestContainer from '../containers/TestContainer';
 
 import "ag-grid-community/dist/styles/ag-grid.css";
 import "ag-grid-community/dist/styles/ag-theme-balham.css";
@@ -22,7 +22,7 @@ const CustomerinvoicesApp = (props) => (
       <Switch>
         <ContainerRoute exact path="/react/invoices" component={CustomerInvoiceContainer} />
         <ContainerRoute exact path="/react/invoices/settings" component={InvoiceSettingsPage} />
-        <ContainerRoute exact path="/react/invoices/test" component={TestPage} />
+        <ContainerRoute exact path="/react/invoices/test" component={TestContainer} />
       </Switch>
     </BrowserRouter>
   </Provider>

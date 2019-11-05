@@ -193,6 +193,7 @@ Rails.application.routes.draw do
       resources :fba_removal_shipments do
         collection do
           get :get_records
+          get :show
         end
       end
 
