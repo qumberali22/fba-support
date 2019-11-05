@@ -115,6 +115,6 @@ const userInvoices = (state = initialState, action) => {
   }
 };
 
-const userInvoicesReducer = combineReducers({ userInvoices,current_user: (state=initialState) => state });
+const userInvoicesReducer = combineReducers({ userInvoices });
 
 export default userInvoicesReducer;
