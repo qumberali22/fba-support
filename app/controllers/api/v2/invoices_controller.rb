@@ -3,7 +3,8 @@ class Api::V2::InvoicesController < ActionController::API
   before_action :generate_invoices_folder, only: :email_invoice
 
   def index
-    @invoices = ShipmentInvoice.joins(:shipment_invoice_items).distinct
+    @invoices = ShipmentInvoice.all
+    @invoices = @invoices.joins(:shipment_invoice_items).distinct
     filter_records
     sort_records
 

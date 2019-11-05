@@ -15,12 +15,13 @@
 #  status                         :string(255)
 #  progress                       :integer          default(0)
 #  error_message                  :string(255)
-#  matching_last_processed_at     :datetime
-#  lowest_price_last_processed_at :datetime
-#  competitive_last_processed_at  :datetime
-#  estimate_fee_last_processed_at :datetime
-#  scraping_last_processed_at     :datetime
-#  est_sale_last_processed_at     :datetime
+
+#  matching_last_processed_at     :datetime         default(Thu, 24 Oct 2019 17:27:46 UTC +00:00)
+#  lowest_price_last_processed_at :datetime         default(Thu, 24 Oct 2019 17:27:46 UTC +00:00)
+#  competitive_last_processed_at  :datetime         default(Thu, 24 Oct 2019 17:27:46 UTC +00:00)
+#  estimate_fee_last_processed_at :datetime         default(Thu, 24 Oct 2019 17:27:46 UTC +00:00)
+#  scraping_last_processed_at     :datetime         default(Thu, 24 Oct 2019 17:27:46 UTC +00:00)
+#  est_sale_last_processed_at     :datetime         default(Thu, 24 Oct 2019 17:27:46 UTC +00:00)
 #
 # Indexes
 #

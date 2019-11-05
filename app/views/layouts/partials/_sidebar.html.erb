@@ -50,6 +50,24 @@
           <% end %>
         </li>
 
+        <% if current_user.admin? %>
+            <li class="<%= 'active' if controller?('react/invoices') %>">
+               <a href='#customer-invoices' data-toggle="collapse">
+                  <em class="fa fa-tags"></em>
+                  <span>Invoice</span>
+               </a>
+               <ul id="customer-invoices" class="nav sidebar-subnav collapse">
+                  <li class="<%= 'active' if controller?('react/invoices') && action?('index') %>">
+                     <%= link_to 'Customer', react_invoices_path %>
+                  </li>
+                  <li class="<%= 'active' if controller?('react/invoices') && action?('settings') %>">
+                     <%= link_to 'Settings', react_invoices_settings_path %>
+                  </li>
+               </ul>
+            </li>
+         <% end %>
+
+
          <li class="<%= 'active' if controller?('po') || controller?('pending_po_indices') || controller?('pos') %>">
             <a href='#pos' data-toggle="collapse">
                <em class="fa fa-wpforms"></em>
@@ -70,6 +88,13 @@
 
             </ul>
          </li>
+
+         <li class="<%= 'active' if controller?('react/user_invoices') && action?('index') %>">
+          <%= link_to react_user_invoices_path do  %>
+             <em class="fa fa-cubes"></em>
+             <span>Invoices</span>
+          <% end %>
+        </li>  
 
          <% if current_user.is_warehouse %>
             <li class="<%= 'active' if controller?('invoices') || controller?('ship_cus_invoices') || controller?('react/invoices') %>">
