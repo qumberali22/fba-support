@@ -9,6 +9,9 @@ class GraphDataService
     data_hash[:total_taxes] = []
     data_hash[:total_promotions] = []
     data_hash[:total_other_finances] = []
+    data_hash[:total_gross_profit] = []
+    data_hash[:total_net_profit] = []
+    data_hash[:total_units_sold] = []
     (start_date..end_date).each do |date|
       skus_between_dates = inventories.where(mws_order_items: {mws_orders: {purchase_date: (date.beginning_of_day)..(date.end_of_day)}})
       financials = financial_data.where(purchase_date: (date.beginning_of_day)..(date.end_of_day), sku: skus_between_dates.map(&:sku))
@@ -19,6 +22,9 @@ class GraphDataService
       data_hash[:total_taxes] << [date.strftime("%Q").to_i, (financials.sum('total_taxes')).abs]
       data_hash[:total_promotions] << [date.strftime("%Q").to_i, (financials.sum('total_promotions')).abs]
       data_hash[:total_other_finances] << [date.strftime("%Q").to_i, (financials.sum('total_other_finances')).abs]
+      data_hash[:total_gross_profit] << [date.strftime("%Q").to_i, skus_between_dates.total_gross_profit_between(date.beginning_of_day, date.end_of_day)]
+      data_hash[:total_net_profit] << [date.strftime("%Q").to_i, skus_between_dates.total_net_profit_between(financials, date.beginning_of_day, date.end_of_day)]
+      data_hash[:total_units_sold] << [date.strftime("%Q").to_i, skus_between_dates.count('mws_order_items.quantity')]
     end
     data_hash
   end
