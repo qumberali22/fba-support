@@ -78,6 +78,8 @@ export const removeCharge = (charge_type) => (dispatch, getState) => {
 }
 
 export const updateInvoice = () => (dispatch, getState) => {
+  dispatch({ type: 'UPDATE_INVOICE_REQUEST' });
+
   const { invoiceId, invoice, invoiceItems, chargeList } = getState().invoices;
 
   const preparation_charges_attributes = invoice.preparation_charges.map((charge) => {
@@ -110,6 +112,7 @@ export const updateInvoice = () => (dispatch, getState) => {
     name: invoice.name,
     discount: invoice.discount,
     tax_rate: invoice.tax_rate,
+    shipping_handling_fee: invoice.shipping_handling_fee,
     shipment_invoice_items_attributes,
     preparation_charges_attributes
   };
@@ -124,15 +127,6 @@ export const updateInvoice = () => (dispatch, getState) => {
     const { shipment_invoice } = data;
     const { shipment_invoice_items, preparation_charges } = shipment_invoice;
 
-    const payload = {
-      invoice: shipment_invoice,
-      invoiceItems: shipment_invoice_items
-    };
-
-    if (preparation_charges) {
-      payload.chargeList = [...preparation_charges];
-    }
-
     notification['success']({
       placement: 'bottomRight',
       message: 'Update Invoice',
@@ -140,7 +134,7 @@ export const updateInvoice = () => (dispatch, getState) => {
       top: 65
     });
 
-    return dispatch({ type: 'UPDATE_INVOICE_SUCCESS', payload });
+    return dispatch({ type: 'UPDATE_INVOICE_SUCCESS' });
   }).catch((error) => {
     notification['error']({
       placement: 'bottomRight',
@@ -185,6 +179,17 @@ export const sendEmail = (base64Pdf) => (dispatch, getState) => {
     url: `/api/v2/invoices/${invoiceId}/email_invoice`,
     data
   }).then(({ data }) => {
+    if (data.error) {
+      notification['error']({
+        placement: 'bottomRight',
+        message: 'Email Invoice',
+        description: data.error,
+        top: 65
+      });
+
+      return dispatch({ type: 'EMAIL_INVOICE_FAILED' });
+    }
+
     return dispatch({ type: 'EMAIL_INVOICE_SUCCESS' });
   }).catch((error) => {
     notification['error']({
