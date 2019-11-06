@@ -138,8 +138,7 @@ const invoices = (state = initialState, action) => {
     case 'UPDATE_INVOICE_SUCCESS': {
       return {
         ...state,
-        fetching: false,
-        ...action.payload
+        fetching: false
       };
     }
     case 'UPDATE_INVOICE_LOCAL_SUCCESS': {
