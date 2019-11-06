@@ -2,15 +2,15 @@ class Api::V2::FbaRemovalShipmentsController < ApplicationController
 
   def get_records
     if current_user.is_warehouse
-      @fba_removal_shipments = FbaRemovalShipment.all.includes(:seller_sku)
+      @fba_removal_shipments = FbaRemovalShipment.all.joins(:seller_sku)
     else
-      @fba_removal_shipments = current_user.fba_removal_shipments.includes(:seller_sku)
+      @fba_removal_shipments = current_user.fba_removal_shipments.joins(:seller_sku)
     end
 
-    total = @fba_removal_shipments.count
     filter_records
     sort_records
-    @fba_removal_shipments = @fba_removal_shipments.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10).includes(seller_sku: :user)
+    total = @fba_removal_shipments.count
+    @fba_removal_shipments = @fba_removal_shipments.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10).joins(seller_sku: :user)
     render json: {
       total: total,
       items: @fba_removal_shipments.as_json(include: {seller_sku: {include: {user: {methods: :full_name}}}})
@@ -33,7 +33,8 @@ class Api::V2::FbaRemovalShipmentsController < ApplicationController
     format_filters
 
     filters.each do |filter|
-      @fba_removal_shipments = @fba_removal_shipments.where('lower(seller_skus.fnsku) LIKE :search_term OR lower(seller_skus.sku) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "keyword" and filter[:value].present?
+      @fba_removal_shipments = @fba_removal_shipments.where('lower(seller_skus.fnsku) LIKE :search_term OR lower(seller_skus.sku) LIKE :search_term OR lower(tracking_number) LIKE :search_term OR lower(order_id) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "keyword" and filter[:value].present?
+      @fba_removal_shipments = @fba_removal_shipments.where(user_id: filter[:value]) if filter[:field] == "user_id" and filter[:value].present?
     end
   end
 
@@ -65,17 +66,6 @@ class Api::V2::FbaRemovalShipmentsController < ApplicationController
         filter[:value] = filter[:value].select{|val| val.present? }
       end
     end
-  end
-
-  def set_params
-    params[:filters_hash] = { skip: 1, limit: 10,
-                              filters: [
-                                        { field: 'keyword', operator: 'contains', value: "" },
-                                        { field: 'status', operator: 'in', value: [""] },
-                                        { field: 'condition', operator: 'in', value: "2" }
-                                        ],
-                              sortOptions: { sku: "desc" }
-                            }
   end
 
 end
