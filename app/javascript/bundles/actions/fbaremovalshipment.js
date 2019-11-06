@@ -69,7 +69,7 @@ export const setSortOptions = (sortOptions) => (dispatch) => {
 }
 
 export const getRemovalShipment = (trackingId) => (dispatch, getState) => {
-  dispatch({ type: 'GET_FBA_REMOVAL_SHIPMENT_REQUEST' });
+  dispatch({ type: 'GET_FBA_REMOVAL_SHIPMENT_1_REQUEST' });
 
   axios({
     method: 'get',
