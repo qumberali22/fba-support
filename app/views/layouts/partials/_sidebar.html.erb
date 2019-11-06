@@ -43,6 +43,13 @@
             <% end %>
          </li>
 
+         <li class="<%= 'active' if controller?('react/sales') && action?('index') %>">
+            <%= link_to react_sales_path do  %>
+               <em class="fa fa-list-alt"></em>
+               <span>Sales</span>
+            <% end %>
+         </li>
+
         <li class="<%= 'active' if controller?('products') && action?('index') %>">
           <%= link_to react_products_path do  %>
              <em class="fa fa-cubes"></em>
@@ -57,7 +64,7 @@
                   <span>Invoices</span>
                </a>
                <ul id="customer-invoices" class="nav sidebar-subnav collapse">
-                  <% if current_user.is_warehouse %> 
+                  <% if current_user.is_warehouse %>
                      <li class="<%= 'active' if controller?('invoices') && action?('index') %>">
                         <%= link_to 'Warehouse', invoices_path %>
                      </li>
@@ -103,7 +110,7 @@
                   <em class="fa fa-cubes"></em>
                   <span>Invoices</span>
                <% end %>
-            </li>  
+            </li>
         <% end %>
 
          <li class="<%= 'active' if controller?('outbound_shipments') %>">

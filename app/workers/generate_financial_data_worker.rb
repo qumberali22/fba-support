@@ -21,6 +21,5 @@ class GenerateFinancialDataWorker
       end
     end
     ReportLog.create(report_type: "FinancialEvent", last_ran_at: end_time)
-    GenerateCombinedDataService.new.generate_data
   end
 end
