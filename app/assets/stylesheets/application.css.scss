@@ -764,3 +764,17 @@ form .clearfix:before, form .clearfix:after {
 .transport-label-number {
   padding: 6px 10px;
 }
+
+.clear40 {
+  clear: both;
+  padding-bottom: 40px;
+}
+
+.dashed-border {
+  border-style: dotted;
+  border-radius: 50px;
+}
+
+.underline-text {
+  text-decoration: underline;
+}
