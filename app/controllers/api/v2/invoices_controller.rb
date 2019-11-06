@@ -88,6 +88,13 @@ class Api::V2::InvoicesController < ActionController::API
   end
 
   def email_invoice
+    if !(Rails.env.production?)
+      render json: {
+        status: 500,
+        error: "You cannot send email !"
+      }
+      return
+    end
     shipment_invoice = ShipmentInvoice.find_by(id: params[:id])
     user = shipment_invoice.inbound_shipment.user
     base64_file = params[:file].tempfile.open.read

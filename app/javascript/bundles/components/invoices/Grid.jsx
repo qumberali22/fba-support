@@ -1,5 +1,5 @@
 import React from "react";
-import { Row, Col, PageHeader, Divider, Icon, Input, InputNumber, Checkbox, Button, Modal, notification } from 'antd';
+import { Spin, Row, Col, PageHeader, Divider, Icon, Input, InputNumber, Checkbox, Button, Modal, notification } from 'antd';
 import { AgGridReact } from "ag-grid-react";
 import { findIndex } from 'lodash';
 import { getCustomerInvoicePDF } from '../../actions/utils/generatePDF';
@@ -429,153 +429,154 @@ class Grid extends React.Component {
 
   render() {
     const { previewPDF } = this.state;
-    const { invoice, invoiceItems, chargeList } = this.props;
+    const { invoice, invoiceItems, chargeList, fetching } = this.props;
 
     return (
-      <div style={{ height: '100%' }}>
-        <Row gutter={16} style={{ height: '100%', backgroundColor: '#FAFAFA' }}>
-          <Col span={13} style={{ height: '100%', overflowY: 'auto' }}>
-            <PageHeader
-              style={{ border: '1px solid rgb(235, 237, 240)', marginTop: '-9px', marginRight: '-20px', height:'56px' }}
-              title="Invoice:"
-              subTitle={<Input
-                key='invoice_name'
-                onChange={this.onInvoiceNameChange}
-                value={invoice.name} />}
-              extra={[
-                 <Button key="chargeButton" onClick={this.showModal}>
-                  <Icon type="plus-circle" />
-                   Charge
-                 </Button>,
-                 <Button key="saveButton" type="primary" onClick={this.handleInvoiceUpdate}>
-                  <Icon type="save" />
-                   Save Changes
-                 </Button>
-              ]}
-            />
-
-            <div
-              className="ag-theme-balham"
-              style={{ height: "calc(100% - 56px - 35px - 40%)", padding: "5px" }}
-            >
-              <AgGridReact
-                reactNext={true}
-                rowSelection="multiple"
-                floatingFilter="true"
-                deltaRowDataMode={false}
-                animateRows={true}
-                columnDefs={this.columnDefinitions}
-                rowData={invoiceItems}
-                rowHeight={30}
-                getRowNodeId={({ id }) => (id)}
-                pagination={false}
-                suppressRowClickSelection={true}
-                suppressPaginationPanel={true}
-                suppressScrollOnNewData={true}
-                defaultColDef={this.defaultColDef}
-                onSelectionChanged={this.handleSelectionChange}
+      <div id="mainDivForInvoices" style={{ height: '100%' }}>
+        <Spin tip='Loading...' spinning={fetching}>
+          <Row gutter={16} style={{ height: '100%', backgroundColor: '#FAFAFA' }}>
+            <Col span={13} style={{ height: '100%', overflowY: 'auto' }}>
+              <PageHeader
+                style={{ border: '1px solid rgb(235, 237, 240)', marginTop: '-9px', marginRight: '-20px', height:'56px' }}
+                title="Invoice:"
+                subTitle={<Input
+                  key='invoice_name'
+                  onChange={this.onInvoiceNameChange}
+                  value={invoice.name} />}
+                extra={[
+                   <Button key="chargeButton" onClick={this.showModal}>
+                    <Icon type="plus-circle" />
+                     Charge
+                   </Button>,
+                   <Button key="saveButton" type="primary" onClick={this.handleInvoiceUpdate}>
+                    <Icon type="save" />
+                     Save Changes
+                   </Button>
+                ]}
               />
-            </div>
 
-            <div
-              className="ag-theme-balham"
-              style={{ height: "40%", padding: "5px" }}
-            >
-              <AgGridReact
-                onGridReady={(params) => this.chargeGridApi = params.api}
-                reactNext={true}
-                rowSelection="multiple"
-                deltaRowDataMode={false}
-                animateRows={true}
-                columnDefs={this.chargeListColumnDefinitions}
-                rowData={chargeList}
-                rowHeight={30}
-                getRowNodeId={({ charge_type }) => (charge_type)}
-                pagination={false}
-                suppressRowClickSelection={true}
-                suppressPaginationPanel={true}
-                suppressScrollOnNewData={true}
-                defaultColDef={this.defaultColDef}
-              />
-            </div>
+              <div
+                className="ag-theme-balham"
+                style={{ height: "calc(100% - 56px - 35px - 40%)", padding: "5px" }}
+              >
+                <AgGridReact
+                  reactNext={true}
+                  rowSelection="multiple"
+                  floatingFilter="true"
+                  deltaRowDataMode={false}
+                  animateRows={true}
+                  columnDefs={this.columnDefinitions}
+                  rowData={invoiceItems}
+                  rowHeight={30}
+                  getRowNodeId={({ id }) => (id)}
+                  pagination={false}
+                  suppressRowClickSelection={true}
+                  suppressPaginationPanel={true}
+                  suppressScrollOnNewData={true}
+                  defaultColDef={this.defaultColDef}
+                  onSelectionChanged={this.handleSelectionChange}
+                />
+              </div>
 
-            <Divider style={{ marginTop: '5px', marginBottom: '5px' }} />
+              <div
+                className="ag-theme-balham"
+                style={{ height: "40%", padding: "5px" }}
+              >
+                <AgGridReact
+                  onGridReady={(params) => this.chargeGridApi = params.api}
+                  reactNext={true}
+                  rowSelection="multiple"
+                  deltaRowDataMode={false}
+                  animateRows={true}
+                  columnDefs={this.chargeListColumnDefinitions}
+                  rowData={chargeList}
+                  rowHeight={30}
+                  getRowNodeId={({ charge_type }) => (charge_type)}
+                  pagination={false}
+                  suppressRowClickSelection={true}
+                  suppressPaginationPanel={true}
+                  suppressScrollOnNewData={true}
+                  defaultColDef={this.defaultColDef}
+                />
+              </div>
 
-            <Row gutter={16}>
-              <Col span={8}>
-                <Input
-                  key='discount'
-                  addonBefore="Discount: "
-                  addonAfter="$"
-                  onChange={(e) => this.handleInvoiceDataUpdate(e, 'discount')}
-                  value={invoice.discount} />
-              </Col>
+              <Divider style={{ marginTop: '5px', marginBottom: '5px' }} />
 
-              <Col span={8}>
-                <Input
-                  key='taxRate'
-                  addonBefore="Tax Rate: "
-                  addonAfter="%"
-                  onChange={(e) => this.handleInvoiceDataUpdate(e, 'tax_rate')}
-                  value={invoice.tax_rate} />
-              </Col>
+              <Row gutter={16}>
+                <Col span={8}>
+                  <Input
+                    key='discount'
+                    addonBefore="Discount: "
+                    addonAfter="$"
+                    onChange={(e) => this.handleInvoiceDataUpdate(e, 'discount')}
+                    value={invoice.discount} />
+                </Col>
 
-              <Col span={8}>
-                <Input
-                  key='shippingFee'
-                  addonBefore="Shipping Fee: "
-                  onChange={(e) => this.handleInvoiceDataUpdate(e, 'shipping_handling_fee')}
-                  value={invoice.shipping_handling_fee} />
-              </Col>
-            </Row>
+                <Col span={8}>
+                  <Input
+                    key='taxRate'
+                    addonBefore="Tax Rate: "
+                    addonAfter="%"
+                    onChange={(e) => this.handleInvoiceDataUpdate(e, 'tax_rate')}
+                    value={invoice.tax_rate} />
+                </Col>
 
-            {this.state.showChargeModal
-              ? (<Modal
-                    title="Add New Charge"
-                    visible={this.state.showChargeModal}
-                    onOk={this.handleOk}
-                    onCancel={this.handleCancel}
-                    maskClosable={false}
-                  >
-                    <div style={{ marginBottom: 16 }}>
-                      <Input key='name' addonBefore="Name: " ref={this.nameInput} />
-                    </div>
+                <Col span={8}>
+                  <Input
+                    key='shippingFee'
+                    addonBefore="Shipping Fee: "
+                    onChange={(e) => this.handleInvoiceDataUpdate(e, 'shipping_handling_fee')}
+                    value={invoice.shipping_handling_fee} />
+                </Col>
+              </Row>
 
-                    <div style={{ marginBottom: 16 }}>
-                      <Input key='quantity' addonBefore="Units: " ref={this.quantityInput} defaultValue={1}/>
-                    </div>
+              {this.state.showChargeModal
+                ? (<Modal
+                      title="Add New Charge"
+                      visible={this.state.showChargeModal}
+                      onOk={this.handleOk}
+                      onCancel={this.handleCancel}
+                      maskClosable={false}
+                    >
+                      <div style={{ marginBottom: 16 }}>
+                        <Input key='name' addonBefore="Name: " ref={this.nameInput} />
+                      </div>
 
-                    <div style={{ marginBottom: 16 }}>
-                      <Input key='price' addonBefore="Price: " ref={this.priceInput}/>
-                    </div>
-                  </Modal>)
-              : (<div/>)
-            }
-          </Col>
-          <Col span={11} style={{ height: '100%', overflowY: 'auto' }}>
-            <PageHeader
-              style={{ border: '1px solid rgb(235, 237, 240)', marginTop: '-9px', backgroundColor: '#FAFAFA' }}
-              title="PDF Preview"
-              extra={[
-                <Button key="downloadButton" onClick={this.downloadPDF}>
-                 <Icon type="download" />
-                  Download
-                </Button>,
-                // <Button key="emailButton" disabled onClick={this.emailPDF}>
-                <Button key="emailButton" disabled>
-                 <Icon type="mail" />
-                  Email
-                </Button>
-              ]}
-              />
-            <iframe src={ previewPDF } type="application/pdf" style={{
-                overflow: 'auto',
-                width: '100%',
-                height: 'calc(100% - 56px)',
-              }} internalinstanceid="30" >
-            </iframe>
-          </Col>
-        </Row>
+                      <div style={{ marginBottom: 16 }}>
+                        <Input key='quantity' addonBefore="Units: " ref={this.quantityInput} defaultValue={1}/>
+                      </div>
+
+                      <div style={{ marginBottom: 16 }}>
+                        <Input key='price' addonBefore="Price: " ref={this.priceInput}/>
+                      </div>
+                    </Modal>)
+                : (<div/>)
+              }
+            </Col>
+            <Col span={11} style={{ height: '100%', overflowY: 'auto' }}>
+              <PageHeader
+                style={{ border: '1px solid rgb(235, 237, 240)', marginTop: '-9px', backgroundColor: '#FAFAFA' }}
+                title="PDF Preview"
+                extra={[
+                  <Button key="downloadButton" onClick={this.downloadPDF}>
+                   <Icon type="download" />
+                    Download
+                  </Button>,
+                  <Button key="emailButton" onClick={this.emailPDF}>
+                   <Icon type="mail" />
+                    Email
+                  </Button>
+                ]}
+                />
+              <iframe src={ previewPDF } type="application/pdf" style={{
+                  overflow: 'auto',
+                  width: '100%',
+                  height: 'calc(100% - 56px)',
+                }} internalinstanceid="30" >
+              </iframe>
+            </Col>
+          </Row>
+        </Spin>
       </div>
     );
   }

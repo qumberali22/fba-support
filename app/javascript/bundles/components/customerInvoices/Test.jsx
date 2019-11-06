@@ -1,95 +1,168 @@
 import React from "react";
-import { Row, Col, Spin, PageHeader, Divider, Icon, Input, InputNumber, Checkbox, Button, Alert, notification, Upload } from 'antd';
+import { Row, Col, Spin, PageHeader, Divider, Icon, Input, Radio, Checkbox, Button, Alert, notification, Upload, Card } from 'antd';
 
 import adapter from 'webrtc-adapter';
 import Quagga from 'quagga';
+import moment from 'moment';
 
 class Test extends React.Component {
   state = {
     showChargeModal: false,
     fileList: [],
-    result: ''
+    result: '',
+    scanMode: 'live'
   }
 
   componentDidMount() {
-    let screenWidth = this.container.offsetWidth;
-    let screenHeight = this.container.offsetHeight;
-
-    if (screenWidth > 400) {
-      screenWidth = 600;
+    const { scanMode } = this.state;
+    if (scanMode === 'live') {
+      this.startLiveStreamQuaga();
     }
+  }
 
-    screenHeight -= 150;
+  startLiveStreamQuaga = () => {
+    this.setState({ scanMode: 'live' });
+
+    const screenWidth = this.container.offsetWidth;
+    const screenHeight = this.container.offsetHeight;
 
     Quagga.init({
       inputStream: {
-        type : "LiveStream",
+        type: 'LiveStream',
         constraints: {
           width: screenWidth,
           height: screenHeight,
-          facingMode: "environment" // or user
+          facingMode: "environment"
         }
       },
       locator: {
         patchSize: "medium",
         halfSample: true
       },
-      debug: {
-        drawBoundingBox: true,
-        showFrequency: true,
-        drawScanline: true,
-        showPattern: true
-      },
       numOfWorkers: 2,
       frequency: 10,
       decoder: {
         readers : [ "code_128_reader"]
       },
-      locate: true
+      locate: true,
     }, (err) =>  {
       if (err) {
         return console.log(err);
       }
       Quagga.start();
+
+      this.scanning = true;
     });
 
     const { getRemovalShipment  } = this.props;
     const ref = this;
 
-    Quagga.onDetected((result) => {
-      const value = (result && result.codeResult && result.codeResult.code);
-      if (value && value.length === 18) {
-        ref.setState({ result: result.codeResult.code });
-        Quagga.stop();
-        getRemovalShipment(result.codeResult.code);
-      }
+    Quagga.onDetected(this.onDetectCallback);
+    Quagga.onProcessed(this.onProcessedCallback);
+  }
+
+  startFileStreamQuaga = (imageUrl) => {
+    this.setState({ scanMode: 'file' });
+
+    const screenWidth = this.container.offsetWidth;
+    const screenHeight = this.container.offsetHeight;
+
+    this.scanning = true;
+
+    Quagga.decodeSingle({
+      inputStream: {
+        constraints: {
+          width: screenWidth,
+          height: screenHeight
+        }
+      },
+      decoder: {
+        readers: ["code_128_reader"]
+      },
+      locate: true,
+      src: imageUrl
+    }, (result) => {
+      this.onDetectCallback(result);
     });
   }
 
-  handleChange = ({ fileList }) => {
-    this.setState({ fileList });
+  clearQuaga = () => {
+    Quagga.offDetected();
+    Quagga.offProcessed();
+    document.getElementById('interactive').innerHTML = '';
+    Quagga.stop();
+  }
 
-    if (fileList[0] && fileList[0].originFileObj && !this.checked) {
-      this.checked = true;
+  onProcessedCallback = (result, ctx, canvas) => {
+    let drawingCtx = ctx || Quagga.canvas.ctx.overlay;
+    let drawingCanvas = canvas || Quagga.canvas.dom.overlay;
 
-      const file = fileList[0].originFileObj;
-      const base64 = URL.createObjectURL(file);
+    if (result) {
+      if (result.boxes) {
+        drawingCtx.clearRect(0, 0, parseInt(drawingCanvas.getAttribute("width")), parseInt(drawingCanvas.getAttribute("height")));
+        result.boxes.filter(function (box) {
+            return box !== result.box;
+        }).forEach(function (box) {
+          Quagga.ImageDebug.drawPath(box, {x: 0, y: 1}, drawingCtx, {color: "green", lineWidth: 2});
+        });
+      }
 
-      Quagga.decodeSingle({
-        decoder: {
-          readers: ["code_128_reader"]
-        },
-        locate: true,
-        src: base64
-      }, (result) => {
-        if (result.codeResult) {
-          this.setState({ result: result.codeResult.code })
-          this.checked = false;
-        } else {
-          this.checked = false;
-          this.setState({ result: 'Error !!!!' })
-        }
-      });
+      if (result.box) {
+        Quagga.ImageDebug.drawPath(result.box, {x: 0, y: 1}, drawingCtx, {color: "#00F", lineWidth: 2});
+      }
+
+      if (result.codeResult && result.codeResult.code) {
+        Quagga.ImageDebug.drawPath(result.line, {x: 'x', y: 'y'}, drawingCtx, {color: 'red', lineWidth: 3});
+      }
+    }
+  };
+
+  onDetectCallback = (result) => {
+    const { getRemovalShipment } = this.props;
+    const { scanMode } = this.state;
+
+    const trackingId = (result && result.codeResult && result.codeResult.code);
+
+    const isValid = /^[a-zA-Z\d]+$/.test(trackingId);
+    if (trackingId && (trackingId.length === 18) && isValid) {
+      this.setState({ result: trackingId });
+
+      if (scanMode === 'file') {
+        this.onProcessedCallback(result);
+      } else {
+        const canvas = Quagga.canvas.dom.image;
+        this.clearQuaga();
+        document.getElementById('interactive').innerHTML = `<embed class="imgBuffer" src=${canvas.toDataURL()}> </embed>`;
+      }
+
+      this.scanning = false;
+      getRemovalShipment(trackingId);
+    }
+  };
+
+  componentWillReceiveProps(nextProps, nextState) {
+    if (['error'].includes(nextProps.fetched) && !this.scanning) {
+      this.scanning = true;
+      const { scanMode } = this.state;
+      if (scanMode === 'live') {
+        document.getElementById('interactive').innerHTML = '';
+        this.startLiveStreamQuaga();
+      }
+    }
+  }
+
+  handleFileChange = ({ fileList }) => {
+    const index = fileList.length - 1;
+    const currentFile = fileList[index];
+
+    this.setState({ fileList: [currentFile] })
+
+    if (currentFile && currentFile.originFileObj) {
+      const file = currentFile.originFileObj;
+      const imageUrl = URL.createObjectURL(file);
+
+      this.clearQuaga();
+      this.startFileStreamQuaga(imageUrl);
     }
   }
 
@@ -100,11 +173,17 @@ class Test extends React.Component {
     if (fetched === 'no') {
       return (<div/>);
     } else if (fetched === 'success') {
-      return (<Alert
-          message={`Tracking Number: ${result}`}
-          type="success"
-          description={`Removal Shipment found with Order: ${removal_shipment.order_id}`}
-        />);
+      return (<Card
+          style={{ marginTop: 16 }}
+          type="inner"
+          title={<div><Icon type="dropbox"/> Tracking Number: {result} </div>}
+          extra={<a href="#"> Details <Icon type="caret-right" /> </a>}
+        >
+
+          <p>Order ID: {removal_shipment.order_id}</p>
+          <p>Carrier: {removal_shipment.carrier}</p>
+          <p>Reuested Date: {removal_shipment.request_date}</p>
+        </Card>);
     }
 
     return (<Alert
@@ -114,14 +193,59 @@ class Test extends React.Component {
     />);
   }
 
+  handleScanModeChange = (e) => {
+    const scanMode = e.target.value;
+    this.setState({ scanMode });
+
+    if (scanMode === 'live') {
+      this.clearQuaga();
+      this.startLiveStreamQuaga();
+    } else {
+      this.clearQuaga();
+    }
+  }
+
   render() {
+    const { fileList, scanMode } = this.state;
     const { fetching } = this.props;
 
+    const isFileScanMode = (scanMode === 'file');
+
     return (
-      <div style={{ height: '100%' }} ref={el => (this.container = el)}>
-        <div id="interactive" style={{ height: "calc(100% - 85px)" }} className="viewport"/>
-        <br/>
-        <div style={{ height: '85px'}}>
+      <div className="scanParent" style={{ height: '100%' }}>
+        <PageHeader
+          style={{ border: '1px solid rgb(235, 237, 240)', marginTop: '-9px', marginRight: '-20px', height:'56px' }}
+          title="Scan Mode:"
+          subTitle={<Radio.Group onChange={this.handleScanModeChange} defaultValue={scanMode}>
+              <Radio value={"live"}>Live Scan</Radio>
+              <Radio value={"file"}>Image</Radio>
+            </Radio.Group>
+          }
+        />
+
+        {
+          isFileScanMode
+          ? (<div style={{ height: '32px' }}>
+              <Upload
+                listType='picture'
+                className="upload-list-inline"
+                fileList={fileList}
+                onChange={this.handleFileChange}
+                beforeUpload={() => (false)}
+                showUploadList={false}
+                >
+                <Button block>
+                  <Icon type="upload" /> Upload Image
+                </Button>
+              </Upload>
+            </div>)
+          : null
+        }
+
+        <div id="interactive" ref={el => (this.container = el)} className="viewport" style={{ height: isFileScanMode ? 'calc(100% - 32px - 40% - 56px )' : 'calc(100% - 70px - 30% - 56px)' }} >
+        </div>
+
+        <div style={{ height: '30%', marginTop: '30px'}}>
           {this.showAlert()}
         </div>
       </div>

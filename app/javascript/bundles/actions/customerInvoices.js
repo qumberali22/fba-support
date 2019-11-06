@@ -160,7 +160,7 @@ export const downloadInvoice = (invoiceId) => (dispatch, getState) => {
       chargeList: shipment_invoice.preparation_charges || []
     });
 
-    return dispatch({ type: 'DOWNLOAD_INVOICE_SUCCESS', payload });
+    return dispatch({ type: 'DOWNLOAD_INVOICE_SUCCESS' });
   }).catch((error) => {
     notification['error']({
       placement: 'bottomRight',
