@@ -10,8 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-
-ActiveRecord::Schema.define(version: 20191104095234) do
+ActiveRecord::Schema.define(version: 20191105155250) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string  "seller_id"
@@ -105,6 +104,24 @@ ActiveRecord::Schema.define(version: 20191104095234) do
     t.index ["id_type"], name: "index_entries_on_id_type", using: :btree
     t.index ["id_value"], name: "index_entries_on_id_value", using: :btree
     t.index ["vendorasin_id"], name: "index_entries_on_vendorasin_id", using: :btree
+  end
+
+  create_table "fba_fulfillment_removal_order_details", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+    t.datetime "request_date"
+    t.string   "order_id"
+    t.string   "order_type"
+    t.string   "order_status"
+    t.datetime "last_updated_date"
+    t.string   "sku"
+    t.string   "fnsku"
+    t.string   "disposition"
+    t.string   "requested_quantity"
+    t.string   "cancelled_quantity"
+    t.string   "disposed_quantity"
+    t.string   "shipped_quantity"
+    t.string   "in_process_quantity"
+    t.string   "removal_fee"
+    t.string   "currency"
   end
 
   create_table "fba_removal_shipments", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
@@ -530,7 +547,7 @@ ActiveRecord::Schema.define(version: 20191104095234) do
     t.index ["vendoritem_id"], name: "index_pos_on_vendoritem_id", using: :btree
   end
 
-  create_table "preparation_charges", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
+  create_table "preparation_charges", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string   "charge_type"
     t.integer  "units",                          default: 0
     t.float    "unit_price",          limit: 24, default: 0.0
@@ -549,7 +566,7 @@ ActiveRecord::Schema.define(version: 20191104095234) do
     t.index ["name"], name: "index_product_types_on_name", unique: true, using: :btree
   end
 
-  create_table "proxies", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
+  create_table "proxies", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string   "ip"
     t.integer  "port"
     t.string   "proxies"
@@ -721,7 +738,7 @@ ActiveRecord::Schema.define(version: 20191104095234) do
     t.index ["inbound_shipment_id"], name: "index_ship_cus_invoices_on_inbound_shipment_id", using: :btree
   end
 
-  create_table "shipment_invoice_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
+  create_table "shipment_invoice_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string   "title"
     t.string   "vendor_sku"
     t.string   "upc"
@@ -738,7 +755,7 @@ ActiveRecord::Schema.define(version: 20191104095234) do
     t.integer  "single",                              default: 0
   end
 
-  create_table "shipment_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
+  create_table "shipment_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string   "name"
     t.string   "shipment_id"
     t.string   "fulfillment_center_id"
@@ -758,6 +775,7 @@ ActiveRecord::Schema.define(version: 20191104095234) do
     t.datetime "updated_at",                                     null: false
     t.datetime "paid_date"
     t.string   "shipment_name"
+    t.float    "warehouse_charges",     limit: 24
   end
 
   create_table "skynet_id_types", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
@@ -858,19 +876,19 @@ ActiveRecord::Schema.define(version: 20191104095234) do
   end
 
   create_table "users", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
-    t.string   "email",                            default: "",              null: false
-    t.string   "encrypted_password",               default: "",              null: false
+    t.string   "email",                                       default: "",              null: false
+    t.string   "encrypted_password",                          default: "",              null: false
     t.string   "reset_password_token"
     t.datetime "reset_password_sent_at"
     t.datetime "remember_created_at"
-    t.integer  "sign_in_count",                    default: 0,               null: false
+    t.integer  "sign_in_count",                               default: 0,               null: false
     t.datetime "current_sign_in_at"
     t.datetime "last_sign_in_at"
     t.string   "current_sign_in_ip"
     t.string   "last_sign_in_ip"
-    t.datetime "created_at",                                                 null: false
-    t.datetime "updated_at",                                                 null: false
-    t.boolean  "active",                           default: true
+    t.datetime "created_at",                                                            null: false
+    t.datetime "updated_at",                                                            null: false
+    t.boolean  "active",                                      default: true
     t.integer  "role_id"
     t.integer  "company_id"
     t.string   "subscription_id"
@@ -881,11 +899,11 @@ ActiveRecord::Schema.define(version: 20191104095234) do
     t.string   "aws_api_key"
     t.string   "aws_api_secret_key"
     t.string   "aws_associate_tag"
-    t.boolean  "mws_key_valid",                    default: false
-    t.string   "mws_market_place_id",              default: "ATVPDKIKX0DER"
-    t.string   "first_name",                       default: "",              null: false
-    t.string   "last_name",                        default: "",              null: false
-    t.string   "sku_prefix",                       default: "",              null: false
+    t.boolean  "mws_key_valid",                               default: false
+    t.string   "mws_market_place_id",                         default: "ATVPDKIKX0DER"
+    t.string   "first_name",                                  default: "",              null: false
+    t.string   "last_name",                                   default: "",              null: false
+    t.string   "sku_prefix",                                  default: "",              null: false
     t.string   "warehouse_name"
     t.string   "warehouse_address_line1"
     t.string   "warehouse_address_line2"
@@ -893,13 +911,18 @@ ActiveRecord::Schema.define(version: 20191104095234) do
     t.string   "warehouse_state_or_province_code"
     t.string   "warehouse_postal_code"
     t.string   "warehouse_country_code"
-    t.string   "skynet_key",                       default: ""
-    t.boolean  "skynet_api_enabled",               default: false
+    t.string   "skynet_key",                                  default: ""
+    t.boolean  "skynet_api_enabled",                          default: false
     t.string   "skynet_api_user_id"
-    t.boolean  "financial_data_access",            default: true
-    t.boolean  "competitive_pricing_access",       default: true
-    t.boolean  "matching_product_access",          default: true
-    t.boolean  "lowest_offer_listing_access",      default: true
+    t.boolean  "financial_data_access",                       default: true
+    t.boolean  "competitive_pricing_access",                  default: true
+    t.boolean  "matching_product_access",                     default: true
+    t.boolean  "lowest_offer_listing_access",                 default: true
+    t.float    "warehouse_charges",                limit: 24, default: 2.0
+    t.float    "sold_as_set_charges",              limit: 24, default: 0.18
+    t.float    "mix_2d_labels_charges",            limit: 24, default: 0.22
+    t.float    "pallete_charges",                  limit: 24, default: 15.0
+    t.float    "pallete_label_charges",            limit: 24, default: 0.18
     t.index ["company_id"], name: "index_users_on_company_id", using: :btree
     t.index ["email"], name: "index_users_on_email", unique: true, using: :btree
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true, using: :btree
