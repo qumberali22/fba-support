@@ -99,6 +99,13 @@ const customerInvoices = (state = initialState, action) => {
         }
       }
     }
+    case 'GET_FBA_REMOVAL_SHIPMENT_1_REQUEST': {
+      return {
+        ...state,
+        fetching: true,
+        fetched: 'no'
+      }
+    }
     case 'GET_FBA_REMOVAL_SHIPMENT_1_SUCCESS': {
       if (action.payload) {
         return {
