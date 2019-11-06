@@ -6,7 +6,7 @@ class GenerateWorkersForCombinedDataService
 
   def generate_workers
     User.where(mws_key_valid: true).each do |user|
-      GenerateOneTimeCombinedDataWorker.perform_async(user.id, @start_time)
+      GenerateCombinedDataWorker.perform_async(user.id, @start_time)
     end
   end
 end
