@@ -54,7 +54,7 @@ class Grid extends React.Component {
             { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1' },
             { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A'},
             { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C'},
-            { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A'},
+            { data: total_sale_amount, name: 'Total Sale', color: '#16AA3A'},
             { data: total_taxes, name: 'Total Taxes', color: '#D837FF'},
             { data: total_other_finances, name: 'Others', color: '#965B33'},
             { data: total_orders, name: 'Total Orders', color: '#E9AD02'}
@@ -182,7 +182,7 @@ class Grid extends React.Component {
       series: [
         {
           type: 'column',
-          name: 'Total Net Profit',
+          name: 'Total Sale',
           color: '#16AA3A',
           data: [],
           stack: 'sale'
@@ -418,7 +418,7 @@ class Grid extends React.Component {
           { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1', dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] } },
           { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A',dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  },
           { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C',dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  },
-          { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A',dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  },
+          { data: total_sale_amount, name: 'Total Sale', color: '#16AA3A',dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  },
           { data: total_taxes, name: 'Total Taxes', color: '#D837FF',dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  },
           { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  },
           { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  }
@@ -470,7 +470,7 @@ class Grid extends React.Component {
               { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1', dataGrouping: { forced: true ,units: [['day', [1]]] } },
               { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
               { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
-              { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
+              { data: total_sale_amount, name: 'Total Sale', color: '#16AA3A',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
               { data: total_taxes, name: 'Total Taxes', color: '#D837FF',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
               { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
               { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['day', [1]]] }  }
@@ -496,7 +496,7 @@ class Grid extends React.Component {
               { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1', dataGrouping: { forced: true ,units: [['day', [1]]] } },
               { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
               { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
-              { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
+              { data: total_sale_amount, name: 'Total Sale', color: '#16AA3A',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
               { data: total_taxes, name: 'Total Taxes', color: '#D837FF',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
               { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
               { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['day', [1]]] }  }
@@ -534,7 +534,7 @@ class Grid extends React.Component {
             { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1', dataGrouping: { forced: true ,units: [['day', [1]]] } },
             { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
             { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
-            { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
+            { data: total_sale_amount, name: 'Total Sale', color: '#16AA3A',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
             { data: total_taxes, name: 'Total Taxes', color: '#D837FF',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
             { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
             { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['day', [1]]] }  }
@@ -574,7 +574,7 @@ class Grid extends React.Component {
             { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1', dataGrouping: { forced: true ,units: [['month', [1]]] } },
             { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
             { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
-            { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+            { data: total_sale_amount, name: 'Total Sale', color: '#16AA3A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
             { data: total_taxes, name: 'Total Taxes', color: '#D837FF',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
             { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
             { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['month', [1]]] }  }
@@ -608,7 +608,7 @@ class Grid extends React.Component {
               { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1', dataGrouping: { forced: true ,units: [['month', [1]]] } },
               { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
-              { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: total_sale_amount, name: 'Total Sale', color: '#16AA3A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_taxes, name: 'Total Taxes', color: '#D837FF',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['month', [1]]] }  }
@@ -634,7 +634,7 @@ class Grid extends React.Component {
               { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1', dataGrouping: { forced: true ,units: [['month', [1]]] } },
               { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
-              { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: total_sale_amount, name: 'Total Sale', color: '#16AA3A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_taxes, name: 'Total Taxes', color: '#D837FF',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['month', [1]]] }  }
@@ -660,7 +660,7 @@ class Grid extends React.Component {
               { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1', dataGrouping: { forced: true ,units: [['month', [1]]] } },
               { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
-              { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: total_sale_amount, name: 'Total Sale', color: '#16AA3A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_taxes, name: 'Total Taxes', color: '#D837FF',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['month', [1]]] }  }
@@ -686,7 +686,7 @@ class Grid extends React.Component {
               { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1', dataGrouping: { forced: true ,units: [['month', [1]]] } },
               { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
-              { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
+              { data: total_sale_amount, name: 'Total Sale', color: '#16AA3A',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_taxes, name: 'Total Taxes', color: '#D837FF',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['month', [1]]] }  }
@@ -719,7 +719,7 @@ class Grid extends React.Component {
             { data: total_sale_cost_price, name: 'Total Cost Price', color: '#1679C1' },
             { data: total_amazon_fee, name: 'Total Amazon Fees', color: '#CF191A' },
             { data: total_promotions, name: 'Total Promotions Amount', color: '#FA870C' },
-            { data: total_sale_amount, name: 'Total Net Profit', color: '#16AA3A' },
+            { data: total_sale_amount, name: 'Total Sale', color: '#16AA3A' },
             { data: total_taxes, name: 'Total Taxes', color: '#D837FF' },
             { data: total_other_finances, name: 'Others', color: '#965B33' },
             { data: total_orders, name: 'Total Orders', color: '#E9AD02' }
@@ -769,7 +769,7 @@ class Grid extends React.Component {
         salesList.push({ key: 'Units Sold', value, color: '#27292A' });
       } else if (key.includes('amount')) {
         const sales = this.formatAmount(value);
-        salesList.push({ key: 'Sale', value: sales, color: '#DEDEDE' });
+        salesList.push({ key: 'Sale', value: sales, color: '#16AA3A' });
       } else if (key.includes('cost')) {
         const costPrice = this.formatAmount(value);
         salesList.push({ key: 'Cost Price', value: costPrice, color: '#1679C1' });
@@ -790,7 +790,7 @@ class Grid extends React.Component {
         salesList.push({ key: 'Gross Profit', value: grossProfit, color: '#DEDEDE' });
       } else if (key.includes('net')) {
         const netProfit = this.formatAmount(value);
-        salesList.push({ key: 'Net Profit', value: netProfit, color: '#16AA3A' });
+        salesList.push({ key: 'Net Profit', value: netProfit, color: '#DEDEDE' });
       }
     });
 
