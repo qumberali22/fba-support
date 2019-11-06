@@ -1,12 +1,13 @@
 class GenerateCombinedDataService
-  def initialize(start_date = (Time.now - 3.months), end_date = nil) # 3 Months to one year after generation of all data
+  def initialize(user_id = nil, start_date = (Time.now - 3.months), end_date = nil) # 3 Months to one year after generation of all data
     @columns = [:asin, :sku, :purchase_date, :total_amazon_fee,
                 :total_sale_price_profit, :total_buy_box_profit,
                 :total_income, :total_orders, :total_taxes,
                 :total_promotions, :total_other_finances]
 
     @date_range = []
-    @order_items = MwsOrderItem.joins(:mws_order).where(mws_orders: {reconcile_status: ["pending", "in_progress"], purchase_date: (start_date..Time.now), order_status: ["Shipped", "Pending"]})
+    @order_items = MwsOrderItem.joins(:mws_order).where(mws_orders: {reconcile_status: ["pending", "in_progress"], purchase_date: (start_date..Time.now), order_status: ["Shipped", "Pending"], user_id: user_id})
+    start_date = start_date.to_time
     while(start_date < Time.now)
       @date_range << {start_date: start_date.beginning_of_day, end_date: start_date.end_of_day}
       start_date += 1.day
@@ -20,11 +21,13 @@ class GenerateCombinedDataService
       seller_skus = SellerSku.where(sku: skus_sold_between_range.uniq)
       next unless seller_skus.present?
       seller_skus.each do |seller_sku|
+
         orders = MwsOrder.valid.where(purchase_date: (range[:start_date])..(range[:end_date])).joins(:mws_order_items).where(mws_order_items: {sku: seller_sku.sku})
         orders.update_all(reconcile_status: "in_progress")
         orders.each do |order|
           reconcile_status = (order.order_status == "Shipped") ? "done" : "pending"
           order.update(reconcile_status: reconcile_status)
+          puts seller_sku.sku, order.reconcile_status, order.amazon_order_id, range
           financial_events = FinancialEvent.where(amazon_order_id: order.amazon_order_id, seller_sku_id: seller_sku.id)
           @values << [
             seller_sku.vendorasin.asin,
