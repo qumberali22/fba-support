@@ -764,3 +764,41 @@ form .clearfix:before, form .clearfix:after {
 .transport-label-number {
   padding: 6px 10px;
 }
+
+.clear40 {
+  clear: both;
+  padding-bottom: 40px;
+}
+
+.dashed-border {
+  border-style: dotted;
+  border-radius: 50px;
+}
+
+.underline-text {
+  text-decoration: underline;
+}
+
+.overflow-content {
+  .fixed-height-with-overflow {
+    height: 680px;
+    overflow: -moz-scrollbars-vertical;
+    overflow-y: scroll;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #f1f1f1;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #888;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #555;
+  }
+}
