@@ -3,7 +3,8 @@ class Api::V2::InvoicesController < ActionController::API
   before_action :generate_invoices_folder, only: :email_invoice
 
   def index
-    @invoices = ShipmentInvoice.joins(:shipment_invoice_items).distinct
+    @invoices = ShipmentInvoice.all
+    @invoices = @invoices.joins(:shipment_invoice_items).distinct
     filter_records
     sort_records
 
@@ -97,6 +98,20 @@ class Api::V2::InvoicesController < ActionController::API
 
     UserMailer.send_shipment_invoice(user, invoice_name).deliver_now
     render json: {success: true}
+  end
+
+  def user_invoices
+    @invoices = ShipmentInvoice.joins(:inbound_shipment).where(inbound_shipments: {user_id: current_user.id})
+    @invoices = @invoices.joins(:shipment_invoice_items).distinct
+    filter_records
+    sort_records
+
+    total_invoices = @invoices.count
+    @invoices = @invoices.page(params[:page] || 1).per(params[:per_page] || 10)
+    render json: {
+      invoices: @invoices,
+      total_records: total_invoices
+    }
   end
 
   private

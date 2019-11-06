@@ -57,7 +57,7 @@ class Entry < ApplicationRecord
   def self.generate_vendor_items(file_upload)
     data_arr = []
     columns = [:vendorasin_id, :asin, :cost, :vendortitle, :upc,
-               :packcount, :vendorsku, :seller_sku_id, :vendor_id]
+               :packcount, :vendorsku, :seller_sku_id, :vendor_id, :item_description]
     file_entries = FileUploadEntry.where(entry_id: self.ids, file_upload_id: file_upload.id)
     user = file_upload.user
     vendor = file_upload.vendor
@@ -83,7 +83,8 @@ class Entry < ApplicationRecord
           packcount:     (file_upload_entry.pack_count.to_i > 0 ? file_upload_entry.pack_count.to_i : vendor_asin.pack_count_for_vendor_item),
           vendorsku:     file_upload_entry.vendor_sku,
           seller_sku_id: seller_sku.try(:id),
-          vendor_id:     vendor.id
+          vendor_id:     vendor.id,
+          item_description: file_upload_entry.item_description
         }
       end
       Vendoritem.import(columns,
@@ -91,7 +92,7 @@ class Entry < ApplicationRecord
                         validate: true,
                         on_duplicate_key_update: [:asin, :cost, :vendortitle,
                                                   :upc, :packcount, :vendorsku,
-                                                  :seller_sku_id])
+                                                  :seller_sku_id, :item_description])
     }
     file_upload.generate_csv
   end

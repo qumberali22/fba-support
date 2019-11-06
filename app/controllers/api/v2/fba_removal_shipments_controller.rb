@@ -17,6 +17,14 @@ class Api::V2::FbaRemovalShipmentsController < ApplicationController
     }
   end
 
+  def show
+    @fba_removal_shipment = FbaRemovalShipment.where(tracking_number: params[:id])
+
+    render json: {
+      removal_shipment: @fba_removal_shipment.as_json()
+    }
+  end
+
   def filter_records
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     filters = params[:filters_hash][:filters] || [];
