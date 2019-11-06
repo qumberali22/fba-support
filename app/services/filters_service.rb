@@ -197,4 +197,8 @@ class FiltersService
     }
   end
 
+  def self.purchase_date_query_string start_date, end_date
+    "DATE_FORMAT(CONVERT_TZ(mws_orders.purchase_date,'UTC','America/Los_Angeles'), '%Y-%m-%d %H:%i:%S') >= '#{start_date.strftime("%Y-%m-%d")} 00:00:00' AND DATE_FORMAT(CONVERT_TZ(mws_orders.purchase_date,'UTC','America/Los_Angeles'), '%Y-%m-%d %H:%i:%S') <= '#{end_date.strftime("%Y-%m-%d")} 23:59:59'"
+  end
+
 end
