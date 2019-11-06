@@ -487,7 +487,7 @@ class Grid extends React.Component {
               { data: total_taxes, name: 'Total Taxes', color: '#D837FF',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
               { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
               { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
-              { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  }
+              { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [['day', [1]]] }  }
             ]
           }
         });
@@ -514,7 +514,7 @@ class Grid extends React.Component {
               { data: total_taxes, name: 'Total Taxes', color: '#D837FF',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
               { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
               { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
-              { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  }
+              { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [['day', [1]]] }  }
             ]
           }
         });
@@ -553,7 +553,7 @@ class Grid extends React.Component {
             { data: total_taxes, name: 'Total Taxes', color: '#D837FF',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
             { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
             { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['day', [1]]] }  },
-            { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  }
+            { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [['day', [1]]] }  }
           ]
         }
       });
@@ -594,7 +594,7 @@ class Grid extends React.Component {
             { data: total_taxes, name: 'Total Taxes', color: '#D837FF',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
             { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
             { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
-            { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  }
+            { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [['month', [1]]] }  }
           ]
         }
       });
@@ -629,7 +629,7 @@ class Grid extends React.Component {
               { data: total_taxes, name: 'Total Taxes', color: '#D837FF',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
-              { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  }
+              { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [['month', [1]]] }  }
             ]
           }
         });
@@ -656,7 +656,7 @@ class Grid extends React.Component {
               { data: total_taxes, name: 'Total Taxes', color: '#D837FF',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
-              { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  }
+              { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [['month', [1]]] }  }
             ]
           }
         });
@@ -683,7 +683,7 @@ class Grid extends React.Component {
               { data: total_taxes, name: 'Total Taxes', color: '#D837FF',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
-              { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  }
+              { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [['month', [1]]] }  }
             ]
           }
         });
@@ -710,7 +710,7 @@ class Grid extends React.Component {
               { data: total_taxes, name: 'Total Taxes', color: '#D837FF',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_other_finances, name: 'Others', color: '#965B33',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
               { data: total_orders, name: 'Total Orders', color: '#E9AD02',dataGrouping: { forced: true ,units: [['month', [1]]] }  },
-              { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [[groupPeriod, [1]]] }  }
+              { data: total_units_sold, name: 'Units Sold', color: '#26292A',dataGrouping: { forced: true ,units: [['month', [1]]] }  }
             ]
           }
         });
