@@ -9,12 +9,13 @@ class ApplicationController < ActionController::Base
 
   def check_mws_keys
     return unless current_user
-    if current_user.admin?
-      # DO NOTHING
-    elsif !(current_user.mws_key_valid)
-      redirect_to profile_path, flash: { alert: "Please input Valid MWS keys to proceed"}
-      return
-    end
+    # PLEASE UNCOMMENT WHEN RESTRICTION MODULE IS DONE
+    # if current_user.admin?
+    #   # DO NOTHING
+    # elsif !(current_user.mws_key_valid)
+    #   redirect_to profile_path, flash: { alert: "Please input Valid MWS keys to proceed"}
+    #   return
+    # end
   end
 
   def dashboard
