@@ -13,7 +13,9 @@ const initialState = {
   },
   net_total: 0,
   margin: 0,
-  cogs: 0
+  cogs: 0,
+  removal_shipment: {},
+  fetched: 'no'
 };
 
 const fbaremovalshipments = (state = initialState, action) => {
@@ -51,6 +53,29 @@ const fbaremovalshipments = (state = initialState, action) => {
         ...state,
         ...action.payload
       };
+    }
+    case 'SEARCH_REMOVAL_SHIPMENT_REQUEST': {
+      return {
+        ...state,
+        fetching: true,
+        fetched: 'no'
+      }
+    }
+    case 'SEARCH_REMOVAL_SHIPMENT_SUCCESS': {
+      if (action.payload) {
+        return {
+          ...state,
+          fetching: false,
+          fetched: 'success',
+          removal_shipment: action.payload
+        }
+      }
+
+      return {
+        ...state,
+        fetching: false,
+        fetched: 'error'
+      }
     }
 
     default:
