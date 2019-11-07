@@ -5,7 +5,7 @@ class JungleScoutEstSale < BaseService
     @search_key_semaphore = Mutex.new
     @data_set_semaphore = Mutex.new
 
-    @file = FileUpload.joins(:entries).where(entries: {service_status: "5"}).where("progress <> 100").order("est_sale_last_processed_at asc").distinct.first
+    @file = FileUpload.joins(:entries).where(entries: {service_status: '5'}).where("progress <> 100").order("est_sale_last_processed_at asc").distinct.first
     return if @file.blank?
 
     @entries = @file.entries.where(service_status: '5').limit(records_limit)

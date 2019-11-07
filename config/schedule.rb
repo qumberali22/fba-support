@@ -90,11 +90,15 @@ when 'production'
   end
 
   every 1.hour do
-    rake "financials:save_financial_data", :environment => :production
+    rake "GenerateFinancialDataWorker.perform_async()", :environment => :production
+  end
+
+  every 1.day, at: '9:00 am' do
+    runner "CheckValidCredentialsWorker.perform_async", environment: :production
   end
 
   every 1.hour do
-    rake "financials:save_financial_data", :environment => :production
+    runner "GenerateWorkersForCombinedDataService.new.generate_workers", :environment => :production
   end
 
 

@@ -1,0 +1,52 @@
+<style>
+    #CustomerinvoicesApp-parent-component{
+      height: 100%;
+    }
+
+    #mainDivForCustomerInvoices .ant-spin-container{
+      height: 100%;
+    }
+
+    .drawingBuffer {
+      position: absolute;
+      top: 56px;
+      left: 0;
+      height: calc(100% - 40% - 56px);
+    }
+
+    .imgBuffer {
+      position: absolute;
+      top: 96px;
+      height: calc(100% - 40% - 32px - 56px);
+    }
+
+    @media (min-width: 451px) {
+      .drawingBuffer {
+        top: 56px;
+      }
+
+      .imgBuffer {
+        top: 96px;
+      }
+    }
+
+    @media (max-width: 450px) {
+      .scanParent {
+        margin-top: 50px;
+      }
+
+      .drawingBuffer {
+        top: 106px;
+      }
+
+      .imgBuffer {
+        top: 140px;
+      }
+    }
+
+    .ant-upload-select-picture {
+      width: 100%;
+    }
+</style>
+
+<%= react_component("CustomerinvoicesApp", prerender: false, id: "CustomerinvoicesApp-parent-component") %>

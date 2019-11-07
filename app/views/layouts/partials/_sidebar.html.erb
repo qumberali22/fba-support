@@ -43,6 +43,13 @@
             <% end %>
          </li>
 
+         <li class="<%= 'active' if controller?('react/sales') && action?('index') %>">
+            <%= link_to react_sales_path do  %>
+               <em class="fa fa-list-alt"></em>
+               <span>Sales</span>
+            <% end %>
+         </li>
+
         <li class="<%= 'active' if controller?('products') && action?('index') %>">
           <%= link_to react_products_path do  %>
              <em class="fa fa-cubes"></em>
@@ -54,11 +61,19 @@
             <li class="<%= 'active' if controller?('react/invoices') %>">
                <a href='#customer-invoices' data-toggle="collapse">
                   <em class="fa fa-tags"></em>
-                  <span>Invoice</span>
+                  <span>Invoices</span>
                </a>
                <ul id="customer-invoices" class="nav sidebar-subnav collapse">
+                  <% if current_user.is_warehouse %>
+                     <li class="<%= 'active' if controller?('invoices') && action?('index') %>">
+                        <%= link_to 'Warehouse', invoices_path %>
+                     </li>
+                  <% end %>
                   <li class="<%= 'active' if controller?('react/invoices') && action?('index') %>">
                      <%= link_to 'Customer', react_invoices_path %>
+                  </li>
+                  <li class="<%= 'active' if controller?('react/user_invoices') && action?('index') %>">
+                     <%= link_to 'User', react_user_invoices_path %>
                   </li>
                   <li class="<%= 'active' if controller?('react/invoices') && action?('settings') %>">
                      <%= link_to 'Settings', react_invoices_settings_path %>
@@ -89,32 +104,14 @@
             </ul>
          </li>
 
-         <% if current_user.is_warehouse %>
-            <li class="<%= 'active' if controller?('invoices') || controller?('ship_cus_invoices') || controller?('react/invoices') %>">
-               <a href='#invoices' data-toggle="collapse">
-                  <em class="fa fa-tags"></em>
-                  <span>Invoice</span>
-               </a>
-               <ul id="invoices" class="nav sidebar-subnav collapse">
-                  <li class="<%= 'active' if controller?('invoices') && action?('index') %>">
-                     <%= link_to 'Warehouse', invoices_path %>
-                  </li>
-
-                  <% if Rails.env.staging? || Rails.env.development? %>
-                     <li class="<%= 'active' if controller?('react/invoices') && action?('settings') %>">
-                       <%= link_to 'Settings[new]', react_invoices_settings_path %>
-                     </li>
-                     <li class="<%= 'active' if controller?('react/invoices') && action?('index') %>">
-                       <%= link_to 'Customer[new]', react_invoices_path %>
-                     </li>
-                  <% else %>
-                     <li class="<%= 'active' if controller?('ship_cus_invoices') && action?('index') %>">
-                       <%= link_to 'Customer', ship_cus_invoices_path %>
-                     </li>
-                  <% end %>
-               </ul>
+         <% unless current_user.admin? %>
+            <li class="<%= 'active' if controller?('react/user_invoices') && action?('index') %>">
+               <%= link_to react_user_invoices_path do  %>
+                  <em class="fa fa-cubes"></em>
+                  <span>Invoices</span>
+               <% end %>
             </li>
-         <% end %>
+        <% end %>
 
          <li class="<%= 'active' if controller?('outbound_shipments') %>">
             <a href="#outbound_shipments" title="Layouts" data-toggle="collapse">

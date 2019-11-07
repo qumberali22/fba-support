@@ -11,7 +11,9 @@ const initialState = {
     pageSize: 25
   },
   updatedInvoice: {},
-  users: []
+  users: [],
+  removal_shipment: {},
+  fetched: 'no'
 };
 
 const customerInvoices = (state = initialState, action) => {
@@ -96,6 +98,42 @@ const customerInvoices = (state = initialState, action) => {
           ...action.payload
         }
       }
+    }
+    case 'GET_FBA_REMOVAL_SHIPMENT_1_REQUEST': {
+      return {
+        ...state,
+        fetching: true,
+        fetched: 'no'
+      }
+    }
+    case 'GET_FBA_REMOVAL_SHIPMENT_1_SUCCESS': {
+      if (action.payload) {
+        return {
+          ...state,
+          fetching: false,
+          fetched: 'success',
+          removal_shipment: action.payload
+        }
+      }
+
+      return {
+        ...state,
+        fetching: false,
+        fetched: 'error'
+      }
+    }
+    case 'DOWNLOAD_INVOICE_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'DOWNLOAD_INVOICE_SUCCESS':
+    case 'DOWNLOAD_INVOICE_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
     }
     default:
       return state;
