@@ -1,4 +1,5 @@
-class Api::V2::FbaRemovalShipmentsController < ApplicationController
+class Api::V2::FbaRemovalShipmentsController < ActionController::API
+  before_action :authenticate_user!
 
   def get_records
     if current_user.is_warehouse
