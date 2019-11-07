@@ -12,7 +12,7 @@ class GraphDataService
     data_hash[:total_gross_profit] = []
     data_hash[:total_net_profit] = []
     data_hash[:total_units_sold] = []
-    # return if inventories.count == 0 and orders.count == 0 and financial_data.count == 0
+    return if inventories.count == 0 and orders.count == 0 and financial_data.count == 0
     (start_date..end_date).each do |date|
       skus_between_dates = inventories.where(FiltersService.purchase_date_query_string(date, date))
       orders_between_dates = orders.where(FiltersService.purchase_date_query_string(date, date))
