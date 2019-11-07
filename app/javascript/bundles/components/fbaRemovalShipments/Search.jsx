@@ -26,6 +26,10 @@ class Search extends React.Component {
     const screenWidth = this.container.offsetWidth;
     const screenHeight = this.container.offsetHeight;
 
+    console.log('Height: ', this.container, screenHeight, this.container.scrollHeight, this.container.clientHeight);
+    console.log('Width: ', screenWidth, this.container.scrollWidth,  this.container.clientWidth);
+
+
     Quagga.init({
       inputStream: {
         type: 'LiveStream',
