@@ -438,7 +438,7 @@ class SellerSku < ApplicationRecord
   end
 
   def self.total_sales_amount
-    sum('mws_order_items.item_price * mws_order_items.quantity').to_f
+    sum('mws_order_items.item_price').to_f
   end
 
   def self.sold_items_cost
