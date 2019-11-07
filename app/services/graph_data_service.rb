@@ -16,7 +16,7 @@ class GraphDataService
     (start_date..end_date).each do |date|
       skus_between_dates = inventories.where(FiltersService.purchase_date_query_string(date, date))
       orders_between_dates = orders.where(FiltersService.purchase_date_query_string(date, date))
-      financials = financial_data.where(purchase_date: (date.beginning_of_day)..(date.end_of_day), sku: skus_between_dates.map(&:sku))
+      financials = financial_data.where(sku: skus_between_dates.map(&:sku)).where(FiltersService.purchase_date_query_string_for_financials(date, date))
       data_hash[:total_orders] << [date.strftime("%Q").to_i, orders_between_dates.joins(:mws_order_items).count]
       data_hash[:total_sale_amount] << [date.strftime("%Q").to_i, orders_between_dates.joins(:mws_order_items).sum('mws_order_items.item_price').to_f]
       data_hash[:total_sale_cost_price] << [date.strftime("%Q").to_i, skus_between_dates.sum('mws_order_items.quantity * cost').to_f]
