@@ -5,7 +5,7 @@ import adapter from 'webrtc-adapter';
 import Quagga from 'quagga';
 import moment from 'moment';
 
-class Test extends React.Component {
+class Search extends React.Component {
   state = {
     showChargeModal: false,
     fileList: [],
@@ -174,15 +174,13 @@ class Test extends React.Component {
       return (<div/>);
     } else if (fetched === 'success') {
       return (<Card
-          style={{ marginTop: 16 }}
           type="inner"
-          title={<div><Icon type="dropbox"/> Tracking Number: {result} </div>}
-          extra={<a href="#"> Details <Icon type="caret-right" /> </a>}
+          title={<div><Icon type="dropbox"/> Tracking ID: {result} </div>}
+          extra={<a href="#"> Go <Icon type="caret-right" /> </a>}
         >
 
           <p>Order ID: {removal_shipment.order_id}</p>
           <p>Carrier: {removal_shipment.carrier}</p>
-          <p>Reuested Date: {removal_shipment.request_date}</p>
         </Card>);
     }
 
@@ -223,29 +221,31 @@ class Test extends React.Component {
           }
         />
 
-        {
-          isFileScanMode
-          ? (<div style={{ height: '32px' }}>
-              <Upload
-                listType='picture'
-                className="upload-list-inline"
-                fileList={fileList}
-                onChange={this.handleFileChange}
-                beforeUpload={() => (false)}
-                showUploadList={false}
-                >
-                <Button block>
-                  <Icon type="upload" /> Upload Image
-                </Button>
-              </Upload>
-            </div>)
-          : null
-        }
+        <div style={{ height: "calc(100% - 56px - 25%)"}}>
+          {
+            isFileScanMode
+            ? (<div style={{ height: '32px' }}>
+                <Upload
+                  listType='picture'
+                  className="upload-list-inline"
+                  fileList={fileList}
+                  onChange={this.handleFileChange}
+                  beforeUpload={() => (false)}
+                  showUploadList={false}
+                  >
+                  <Button block>
+                    <Icon type="upload" /> Upload Image
+                  </Button>
+                </Upload>
+              </div>)
+            : null
+          }
 
-        <div id="interactive" ref={el => (this.container = el)} className="viewport" style={{ height: isFileScanMode ? 'calc(100% - 32px - 40% - 56px )' : 'calc(100% - 70px - 30% - 56px)' }} >
+          <div id="interactive" className={isFileScanMode ? 'viewport fileScanDiv' : 'viewport liveScanDiv' } ref={el => (this.container = el)} style={{ height: isFileScanMode ? 'calc(100% - 32px)' : '100%' }} >
+          </div>
         </div>
 
-        <div style={{ height: '30%', marginTop: '30px'}}>
+        <div style={{ height: '25%', marginTop: '5px'}}>
           {this.showAlert()}
         </div>
       </div>
@@ -253,4 +253,4 @@ class Test extends React.Component {
   }
 }
 
-export default Test;
+export default Search;
