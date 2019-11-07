@@ -13,7 +13,7 @@
       height: calc(100% - 66px - 25% - 32px);
     }
 
-    .liveScanDiv .drawingBuffer {
+    .liveScanDiv .drawingBuffer, video {
       position: absolute;
       left: 12px;
       height: calc(100% - 66px - 25% );
@@ -31,7 +31,7 @@
 
     @media (min-width: 451px) {
       .liveScanDiv .imgBuffer,
-      .liveScanDiv .drawingBuffer {
+      .liveScanDiv .drawingBuffer, video {
         top: 56px;
       }
 
@@ -46,8 +46,9 @@
         margin-top: 50px;
       }
 
-      .liveScanDiv .drawingBuffer {
+      .liveScanDiv .drawingBuffer, video {
         top: 106px;
+        width: 100%;
       }
 
       .fileScanDiv .drawingBuffer {
@@ -56,6 +57,7 @@
 
       .liveScanDiv .imgBuffer {
         top: 106px;
+        width: 100%;
       }
 
       .fileScanDiv .imgBuffer {

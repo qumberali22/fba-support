@@ -26,16 +26,15 @@ class Search extends React.Component {
     const screenWidth = this.container.offsetWidth;
     const screenHeight = this.container.offsetHeight;
 
-    console.log('Height: ', this.container, screenHeight, this.container.scrollHeight, this.container.clientHeight);
-    console.log('Width: ', screenWidth, this.container.scrollWidth,  this.container.clientWidth);
-
+    // console.log('Height: ', this.container, screenHeight, this.container.scrollHeight, this.container.clientHeight);
+    // console.log('Width: ', screenWidth, this.container.scrollWidth,  this.container.clientWidth);
 
     Quagga.init({
       inputStream: {
         type: 'LiveStream',
         constraints: {
-          width: screenWidth,
-          height: screenHeight,
+          // height: screenHeight,
+          // width: screenWidth,
           facingMode: "environment"
         }
       },
@@ -127,8 +126,20 @@ class Search extends React.Component {
 
     const trackingId = (result && result.codeResult && result.codeResult.code);
 
+    if (!trackingId && (scanMode === 'file')) {
+      notification['error']({
+        placement: 'bottomRight',
+        message: 'Scan Image',
+        description: 'Unable to scan image !',
+        top: 100
+      });
+
+      this.scanning = false;
+      return;
+    }
+
     const isValid = /^[a-zA-Z\d]+$/.test(trackingId);
-    if (trackingId && (trackingId.length === 18) && isValid) {
+    if ((trackingId && (trackingId.length === 18) && isValid) || (scanMode === 'file')) {
       this.setState({ result: trackingId });
 
       if (scanMode === 'file') {
