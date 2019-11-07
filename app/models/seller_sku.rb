@@ -424,17 +424,17 @@ class SellerSku < ApplicationRecord
 
   def self.total_gross_profit_between(start_date = (DateTime.now - 3.month), end_date = DateTime.now)
     sold_in_range = sold_between(start_date, end_date)
-    sale_amount = total_sales_amount
-    total_cost = sold_items_cost
+    sale_amount = sold_in_range.total_sales_amount
+    total_cost = sold_in_range.sold_items_cost
     (sale_amount - total_cost).round(2)
   end
 
   def self.total_net_profit_between(financial_data, start_date = (DateTime.now - 3.month), end_date = DateTime.now)
     sold_in_range = sold_between(start_date, end_date)
-    sale_amount = total_sales_amount
-    total_cost = sold_items_cost
+    sale_amount = sold_in_range.total_sales_amount
+    total_cost = sold_in_range.sold_items_cost
     total_fee = financial_data.sum('total_amazon_fee + total_taxes + total_promotions + total_other_finances')
-    ((sale_amount - total_fee) - total_cost).round(2)
+    ((sale_amount - (total_fee).abs) - total_cost).round(2)
   end
 
   def self.total_sales_amount
