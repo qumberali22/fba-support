@@ -24,6 +24,11 @@ export const updateInvoice = (id, field, value) => (dispatch, getState) => {
     if (status === 200){
       return dispatch({ type: 'UPDATE_INVOICE_SUCCESS', payload: shipment_invoice });
     }
+    notification.error({
+      message: 'UPDATE_INVOICE',
+      description: 'Invoice not updated successfully',
+      top: 65
+    });
     return dispatch({ type: 'UPDATE_INVOICE_FAILED' });
   }).catch((error) => {
     notification.error({
@@ -129,6 +134,27 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   } else {
     if (keyword) {
       filters[filterIndex].value = keyword;
+    } else {
+      filters.splice(filterIndex, 1);
+    }
+  }
+
+  dispatch({ type: 'SET_FILTERS_CUSTOMER_INVOICES', payload: { filters } });
+}
+
+export const setApprovalStatusFilter = (status) => (dispatch, getState) => {
+  const { filters } = getState().customerInvoices;
+  const filterIndex = findIndex(filters, { field: 'pending_approval'  });
+  if (filterIndex === -1) {
+    if (status === true || status === false) {
+      filters.push({
+        field: 'pending_approval',
+        value: status
+      });
+    }
+  } else {
+    if (status === true || status === false) {
+      filters[filterIndex].value = status;
     } else {
       filters.splice(filterIndex, 1);
     }
