@@ -411,7 +411,7 @@ class SellerSku < ApplicationRecord
   end
 
   def self.sold_between(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
-    joins(mws_order_items: :mws_order).where(mws_order_items: {mws_orders: {purchase_date: (start_date.beginning_of_day)..(end_date.end_of_day)}}).uniq
+    joins(mws_order_items: :mws_order).where(FiltersService.purchase_date_query_string(start_date, end_date)).uniq
   end
 
   def items_sold_between(start_date = (DateTime.now - 1.month), end_date = DateTime.now)

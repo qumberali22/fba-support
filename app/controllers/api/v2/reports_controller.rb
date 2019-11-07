@@ -6,7 +6,7 @@ class Api::V2::ReportsController < ApplicationController
       end_date = Date.strptime(params[:endDate], '%d/%m/%Y')
       @orders = current_user.mws_orders.valid.where(FiltersService.purchase_date_query_string(start_date, end_date))
       @inventories = current_user.seller_skus.valid.sold_between(start_date, end_date)
-      financial_data = FinancialsDatum.where(sku: @inventories.map(&:sku), purchase_date: start_date..end_date)
+      financial_data = FinancialsDatum.where(sku: @inventories.map(&:sku)).where(FiltersService.purchase_date_query_string_for_financials start_date, end_date)
       graph_data = GraphDataService.generate(@inventories, @orders, financial_data, start_date, end_date)
       render json: {
         status: 200,
