@@ -64,29 +64,8 @@ class FbaRemovalShipmentDetails extends React.Component {
                 title='Removal Shipment Details'
             />
             <div style={{textAlign:'center',marginTop:20}}>
-                <Row gutter={8}>
-                    <Col span={8}><Statistic title="Active Users" value={112893} /></Col>
-                    <Col span={8}><Statistic title="Active Users" value={112893} /></Col>
-                    <Col span={8}><Statistic title="Active Users" value={112893} /></Col>
-                </Row>
-                <Row gutter={8}>
-                    <Col span={8}><Statistic title="Active Users" value={112893} /></Col>
-                    <Col span={8}><Statistic title="Active Users" value={112893} /></Col>
-                    <Col span={8}><Statistic title="Active Users" value={112893} /></Col>
-                </Row>
-                <div className='clearfix'>
-                  <Upload
-                    action='https://www.mocky.io/v2/5cc8019d300000980a055e76'
-                    listType='picture-card'
-                    fileList={fileList}
-                    onPreview={this.handlePreview}
-                    onChange={this.handleChange}>
-                    {fileList && fileList.length >= 8 ? null : this.uploadButton}
-                  </Upload>
-                  <Modal visible={previewVisible} footer={null} onCancel={this.handleCancel}>
-                    <img alt='example' style={{ width: '100%' }} src={previewImage} />
-                  </Modal>
-                </div>
+                <Button type='primary' style={{marginRight:5}}>SKU 32454234</Button>
+                <Button type='primary' style={{marginRight:5}}>SKU 32454234</Button>
             </div>
         </div>
     );
