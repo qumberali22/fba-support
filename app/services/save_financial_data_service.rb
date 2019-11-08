@@ -7,6 +7,7 @@ class SaveFinancialDataService
       aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
       auth_token: user.mws_access_token,
       aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'])
+    @user = user
   end
 
   def save_financial_report_data(financial_type, start_time, end_time, options = {})
@@ -142,6 +143,7 @@ class SaveFinancialDataService
     mws_order = MwsOrder.find_by(amazon_order_id: financial_event['amazon_order_id'])
 
     mws_order.update(reconcile_status: "pending") if mws_order
+    financial_event["user_id"] = @user.id
     record.update(financial_event.except("seller_sku"))
   end
 
