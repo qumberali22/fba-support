@@ -203,8 +203,12 @@ class SellerSku < ApplicationRecord
         hash["total_cost"] = items_sold_between(start_date, end_date).sum('quantity') * cost
         hash["percentage_profit"] = (sale_price_profit / price) * 100
         hash["return_on_investment"] = (sale_price_profit / cost) * 100
-        hash["total_fees"] = quantity_sold_between(start_date, end_date) * total_fba_fee
+        hash["total_fees"] = total_amazon_fee(start_date, end_date)
       end
+    end
+
+    def total_amazon_fee(start_date, end_date)
+      financial_events.where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).total_amount_for_financials.sum(:amount)
     end
 
     # def current_min_price
