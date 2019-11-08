@@ -121,6 +121,12 @@ class Grid extends React.Component {
       sortable: true,
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
     },{
+      headerName: 'Approval Date',
+      field: 'approval_date',
+      width: 200,
+      sortable: true,
+      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
+    },{
       headerName: 'Actions',
       width: 70,
       sortable: false,

@@ -206,6 +206,7 @@ class User < ApplicationRecord
   def as_json(option={})
     super.except("created_at", "updated_at").tap do |hash|
       hash[:full_name] = full_name
+      hash[:role] = role
     end
   end
 
