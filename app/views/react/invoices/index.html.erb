@@ -11,4 +11,4 @@
         height: calc(100% - 54px - 23px);
     }
 </style>
-<%= react_component("CustomerinvoicesApp", prerender: false, id: "CustomerinvoicesApp-parent-component") %>
+<%= react_component("CustomerinvoicesApp", props: {current_user_role: current_user.role_id}, prerender: false, id: "CustomerinvoicesApp-parent-component") %>
