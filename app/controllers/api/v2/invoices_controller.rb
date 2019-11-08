@@ -46,6 +46,7 @@ class Api::V2::InvoicesController < ActionController::API
     filters.each do |filter|
       @invoices = @invoices.where(inbound_shipments: {user_id: filter[:value]}) if filter[:field] == "user_id" and filter[:value].present?
       @invoices = @invoices.where(shipment_filter_string, search_term: "%#{filter[:value].downcase}%") if (filter[:field] == "keyword" and filter[:value].present?)
+      @invoices = @invoices.where(approval_date: nil) if (filter[:field] == "pending_approval" and filter[:value] == true)
     end
   end
 
@@ -166,6 +167,7 @@ class Api::V2::InvoicesController < ActionController::API
       :shipping_handling_fee,
       :paid_date,
       :shipment_name,
+      :approval_date,
       shipment_invoice_items_attributes: [:id,
                                         :title,
                                         :vendor_sku,
