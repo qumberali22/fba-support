@@ -235,6 +235,8 @@ class Grid extends React.Component {
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
+        const { current_user_role } = this.props;
+
         const { data, node } = params;
         const { approval_date } = data;
         const { id } = data;
@@ -261,7 +263,7 @@ class Grid extends React.Component {
                 <Icon type='edit' />
               </Button>
             </Tooltip>
-            {!approval_date && 
+            {(current_user_role === 1) && (!approval_date) && 
               <Tooltip title='Approve Invoice'>
                 <Button 
                   style={{width:35}} 
@@ -376,7 +378,8 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { users, pagination, total_records, invoices,fetching } = this.props;
+    const { customerInvoices, current_user_role } = this.props;
+    const { users, pagination, total_records, invoices,fetching } = customerInvoices;
     const { invoiceStatus } = this.state;
     let usersList = [];
     if (users && users.length) {
@@ -396,8 +399,8 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title='Customer Invoices'
           extra={[
-            <Text key='1' strong style={{marginRight:10}}>{invoiceStatus}</Text>,
-            <Switch key='2' style={{marginRight:5}} onChange={this.toggleInvoiceStatus}/>,
+            (current_user_role === 1 && <Text key='1' strong style={{marginRight:10}}>{invoiceStatus}</Text>),
+            (current_user_role === 1 && <Switch key='2' style={{marginRight:5}} onChange={this.toggleInvoiceStatus}/>),
             <Select
                 key='3'
                 maxTagTextLength={10}
