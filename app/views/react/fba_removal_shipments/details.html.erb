@@ -7,15 +7,16 @@
         margin-bottom: 20px;
     }
 
-    #SkusDiv
-    {
-        width: 30em;
-        overflow-x: auto;
-        white-space: nowrap;
+    .ant-carousel .slick-slide {
+        text-align: center;
+        height: 160px;
+        line-height: 160px;
+        background: #364d79;
+        overflow: hidden;
     }
 
-    #SkusDiv::-webkit-scrollbar-thumb {
-        background-color: #808080;
+    .ant-carousel .slick-slide h3 {
+        color: #fff;
     }
 </style>
 <%= react_component("FbaremovalshipmentsApp", prerender: false, id: "FbaremovalshipmentsDetailsApp-parent-component") %>
