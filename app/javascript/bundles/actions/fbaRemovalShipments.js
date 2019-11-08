@@ -69,7 +69,7 @@ export const setSortOptions = (sortOptions) => (dispatch) => {
 }
 
 export const getRemovalShipment = (trackingId) => (dispatch, getState) => {
-  dispatch({ type: 'GET_FBA_REMOVAL_SHIPMENT_1_REQUEST' });
+  dispatch({ type: 'SEARCH_REMOVAL_SHIPMENT_REQUEST' });
 
   axios({
     method: 'get',
@@ -77,7 +77,7 @@ export const getRemovalShipment = (trackingId) => (dispatch, getState) => {
   }).then(({ data }) => {
     const { removal_shipment } = data;
     if (removal_shipment.length) {
-      return dispatch({ type: 'GET_FBA_REMOVAL_SHIPMENT_1_SUCCESS', payload: removal_shipment[0] });
+      return dispatch({ type: 'SEARCH_REMOVAL_SHIPMENT_SUCCESS', payload: removal_shipment[0] });
     } else {
       notification['error']({
         placement: 'bottomRight',
@@ -86,7 +86,7 @@ export const getRemovalShipment = (trackingId) => (dispatch, getState) => {
         top: 65
       });
 
-      return dispatch({ type: 'GET_FBA_REMOVAL_SHIPMENT_1_SUCCESS' });
+      return dispatch({ type: 'SEARCH_REMOVAL_SHIPMENT_SUCCESS' });
     }
 
   });
