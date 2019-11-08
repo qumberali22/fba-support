@@ -63,9 +63,17 @@ class FbaRemovalShipmentDetails extends React.Component {
                 style={{height: '54px', marginTop: '-15px'}}
                 title='Removal Shipment Details'
             />
-            <div style={{textAlign:'center',marginTop:20}}>
+            <div id='SkusDiv' style={{textAlign:'center',marginTop:20}}>
                 <Button type='primary' style={{marginRight:5}}>SKU 32454234</Button>
-                <Button type='primary' style={{marginRight:5}}>SKU 32454234</Button>
+                <Button style={{marginRight:5}}>SKU 32454234</Button>
+                <Button style={{marginRight:5}}>SKU 32454234</Button>
+                <Button style={{marginRight:5}}>SKU 32454234</Button>
+                <Button style={{marginRight:5}}>SKU 32454234</Button>
+                <Button style={{marginRight:5}}>SKU 32454234</Button>
+                <Button style={{marginRight:5}}>SKU 32454234</Button>
+                <Button style={{marginRight:5}}>SKU 32454234</Button>
+                <Button style={{marginRight:5}}>SKU 32454234</Button>
+                <Button style={{marginRight:5}}>SKU 32454234</Button>
             </div>
         </div>
     );

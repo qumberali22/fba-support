@@ -6,5 +6,16 @@
     .ant-statistic-content{
         margin-bottom: 20px;
     }
+
+    #SkusDiv
+    {
+        width: 30em;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    #SkusDiv::-webkit-scrollbar-thumb {
+        background-color: #808080;
+    }
 </style>
 <%= react_component("FbaremovalshipmentsApp", prerender: false, id: "FbaremovalshipmentsDetailsApp-parent-component") %>
