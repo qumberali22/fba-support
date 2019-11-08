@@ -213,11 +213,11 @@ class SellerSku < ApplicationRecord
       financial_events.where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).total_amount_for_financials.sum(:amount)
     end
 
-    def others_amazon_financials
+    def others_amazon_financials(start_date, end_date)
       financial_events.where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).others_for_financials.sum(:amount)
     end
 
-    def amazon_promotions
+    def amazon_promotions(start_date, end_date)
       financial_events.where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).promotional_for_financials.sum(:amount)
     end
     # def current_min_price
