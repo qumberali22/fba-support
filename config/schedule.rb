@@ -98,7 +98,7 @@ when 'production'
   end
 
   every 1.hour do
-    runner "GenerateWorkersForCombinedDataService.new.generate_workers", :environment => :production
+    # runner "GenerateWorkersForCombinedDataService.new.generate_workers", :environment => :production
   end
 
 
