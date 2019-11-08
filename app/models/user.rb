@@ -81,6 +81,7 @@ class User < ApplicationRecord
   has_many  :inbound_shipplans
   has_many  :inbound_shipments
   has_many  :fba_removal_shipments
+  has_many :financial_events
   validates :email, presence: true, uniqueness: true
   # validates :company_exists
   # validates_presence_of :company

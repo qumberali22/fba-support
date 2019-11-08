@@ -14,14 +14,17 @@
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
 #  reconcile_status :string(255)      default("pending")
+#  user_id          :integer
 #
 # Indexes
 #
 #  index_financial_events_on_seller_sku_id  (seller_sku_id)
+#  index_financial_events_on_user_id        (user_id)
 #
 
 class FinancialEvent < ApplicationRecord
   belongs_to :seller_sku
+  belongs_to :user
   scope :principal, ->             { where(amount_type:  "Principal") }
   scope :comission, ->             { where(amount_type:  "Commission") }
   scope :tax, ->                   { where(amount_type:  "Tax") }
