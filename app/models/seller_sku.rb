@@ -204,6 +204,8 @@ class SellerSku < ApplicationRecord
         hash["percentage_profit"] = (sale_price_profit / price) * 100
         hash["return_on_investment"] = (sale_price_profit / cost) * 100
         hash["total_fees"] = total_amazon_fee(start_date, end_date)
+        hash["others"] = others_amazon_financials(start_date, end_date)
+        hash["promotions"] = amazon_promotions(start_date, end_date)
       end
     end
 
@@ -211,6 +213,13 @@ class SellerSku < ApplicationRecord
       financial_events.where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).total_amount_for_financials.sum(:amount)
     end
 
+    def others_amazon_financials
+      financial_events.where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).others_for_financials.sum(:amount)
+    end
+
+    def amazon_promotions
+      financial_events.where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).promotional_for_financials.sum(:amount)
+    end
     # def current_min_price
     #   related_vendor_items.first.min_price rescue 0.0
     # end
