@@ -133,11 +133,12 @@ class SaveFinancialDataService
   def save_financial_event(financial_event)
     financial_event = financial_event.transform_keys { |key| key.to_s.underscore }
     seller_sku = SellerSku.find_by(sku: financial_event['seller_sku'])
-    return unless seller_sku
-    record = seller_sku.financial_events.where(posted_date: @datetime.to_time,
-                                               amount_type: financial_event["amount_type"],
-                                               amazon_order_id: financial_event['amazon_order_id'],
-                                               transaction_type: financial_event['transaction_type']).first_or_create
+
+    record = FinancialEvent.where(posted_date: @datetime.to_time,
+                                  amount_type: financial_event["amount_type"],
+                                  amazon_order_id: financial_event['amazon_order_id'],
+                                  transaction_type: financial_event['transaction_type'],
+                                  seller_sku_id: seller_sku.try(:id)).first_or_create
     mws_order = MwsOrder.find_by(amazon_order_id: financial_event['amazon_order_id'])
 
     mws_order.update(reconcile_status: "pending") if mws_order
