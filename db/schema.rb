@@ -10,9 +10,9 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20191107071541) do
+ActiveRecord::Schema.define(version: 20191111073041) do
 
-  create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+  create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string  "seller_id"
     t.string  "sub_condition"
     t.integer "seller_positive_feedback_rating"
@@ -28,7 +28,7 @@ ActiveRecord::Schema.define(version: 20191107071541) do
     t.index ["seller_id"], name: "index_asin_sellers_on_seller_id", using: :btree
   end
 
-  create_table "boxes", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+  create_table "boxes", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string   "dimenstion_unit"
     t.float    "length",               limit: 24
     t.float    "width",                limit: 24
@@ -98,7 +98,7 @@ ActiveRecord::Schema.define(version: 20191107071541) do
     t.datetime "created_at",                            null: false
     t.datetime "updated_at",                            null: false
     t.string   "error_message",  default: "N/A"
-    t.string   "service_status", default: "Initial"
+    t.string   "service_status", default: "0"
     t.string   "asin"
     t.index ["id_type", "id_value"], name: "index_entries_on_id_type_and_id_value", unique: true, using: :btree
     t.index ["id_type"], name: "index_entries_on_id_type", using: :btree
@@ -164,19 +164,20 @@ ActiveRecord::Schema.define(version: 20191107071541) do
     t.string   "output_file_name"
     t.integer  "user_id"
     t.integer  "vendor_id"
-    t.datetime "created_at",                                                           null: false
-    t.datetime "updated_at",                                                           null: false
-    t.datetime "last_processed_at",               default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "created_at",                                                            null: false
+    t.datetime "updated_at",                                                            null: false
+    t.datetime "last_processed_at",                default: -> { "CURRENT_TIMESTAMP" }
     t.string   "status"
-    t.integer  "progress",                        default: 0
+    t.integer  "progress",                         default: 0
     t.string   "error_message"
-    t.datetime "matching_last_processed_at",      default: '2019-10-24 17:27:46'
-    t.datetime "lowest_price_last_processed_at",  default: '2019-10-24 17:27:46'
-    t.datetime "competitive_last_processed_at",   default: '2019-10-24 17:27:46'
-    t.datetime "estimate_fee_last_processed_at",  default: '2019-10-24 17:27:46'
-    t.datetime "scraping_last_processed_at",      default: '2019-10-24 17:27:46'
-    t.datetime "est_sale_last_processed_at",      default: '2019-10-24 17:27:46'
-    t.datetime "last_file_finalize_processed_at", default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "matching_last_processed_at",       default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "lowest_price_last_processed_at",   default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "competitive_last_processed_at",    default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "estimate_fee_last_processed_at",   default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "scraping_last_processed_at",       default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "est_sale_last_processed_at",       default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "last_file_finalize_processed_at",  default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "outer_category_last_processed_at", default: -> { "CURRENT_TIMESTAMP" }
     t.index ["status"], name: "index_file_uploads_on_status", using: :btree
     t.index ["user_id"], name: "index_file_uploads_on_user_id", using: :btree
     t.index ["vendor_id"], name: "index_file_uploads_on_vendor_id", using: :btree
@@ -194,7 +195,9 @@ ActiveRecord::Schema.define(version: 20191107071541) do
     t.datetime "created_at",                                      null: false
     t.datetime "updated_at",                                      null: false
     t.string   "reconcile_status",            default: "pending"
+    t.integer  "user_id"
     t.index ["seller_sku_id"], name: "index_financial_events_on_seller_sku_id", using: :btree
+    t.index ["user_id"], name: "index_financial_events_on_user_id", using: :btree
   end
 
   create_table "financials_data", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|

@@ -263,10 +263,10 @@ class Grid extends React.Component {
                 <Icon type='edit' />
               </Button>
             </Tooltip>
-            {(current_user_role === 1) && (!approval_date) && 
+            {(current_user_role === 'Manager') && (!approval_date) &&
               <Tooltip title='Approve Invoice'>
                 <Button 
-                  style={{width:35}} 
+                  style={{width:35}}
                   size='small'
                   onClick={() => this.showConfirm(id,node)}>
                   <Icon type='check-circle'/>
@@ -399,8 +399,8 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title='Customer Invoices'
           extra={[
-            (current_user_role === 1 && <Text key='1' strong style={{marginRight:10}}>{invoiceStatus}</Text>),
-            (current_user_role === 1 && <Switch key='2' style={{marginRight:5}} onChange={this.toggleInvoiceStatus}/>),
+            (current_user_role === 'Manager' && <Text key='1' strong style={{marginRight:10}}>{invoiceStatus}</Text>),
+            (current_user_role === 'Manager' && <Switch key='2' style={{marginRight:5}} onChange={this.toggleInvoiceStatus}/>),
             <Select
                 key='3'
                 maxTagTextLength={10}
