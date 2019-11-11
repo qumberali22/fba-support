@@ -69,4 +69,22 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     end
   end
 
+  def set_params
+    params[:filters_hash] = { skip: 1, limit: 10,
+                              filters: [
+                                        { field: 'keyword', operator: 'contains', value: "" },
+                                        { field: 'status', operator: 'in', value: [""] },
+                                        { field: 'condition', operator: 'in', value: "2" }
+                                        ],
+                              sortOptions: { sku: "desc" }
+                            }
+  end
+
+  def by_tracking_id
+    @fba_removal_shipments = FbaRemovalShipment.where(tracking_number: params[:tracking_id])
+
+    render json: {
+      removal_shipments: @fba_removal_shipments.as_json()
+    }
+  end
 end
