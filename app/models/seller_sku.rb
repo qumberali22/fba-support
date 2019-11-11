@@ -194,15 +194,15 @@ class SellerSku < ApplicationRecord
         hash["my_price"] = my_price
         hash["formatted_condition"] = formatted_condition
         hash["recent_vendor"] = recent_vendor
-        hash["buy_box_profit"] = buy_box_profit.to_f
-        hash["sale_price_profit"] = sale_price_profit.to_f
+        hash["buy_box_profit"] = buy_box_profit(start_date, end_date).to_f
+        hash["sale_price_profit"] = (sale_price_profit(start_date, end_date)).to_f
         hash["fulfillable_quantity"] = quantity_for_restocking
         hash["sold_units"] = quantity_sold_between(start_date, end_date)
         hash["cost_of_sales"] = cost_of_sales(start_date, end_date)
         hash["sold_amount_for_sales"] = sold_amount_between(start_date, end_date)
         hash["total_cost"] = items_sold_between(start_date, end_date).sum('quantity') * cost
-        hash["percentage_profit"] = (sale_price_profit / price) * 100
-        hash["return_on_investment"] = (sale_price_profit / cost) * 100
+        hash["percentage_profit"] = ((sale_price_profit(start_date, end_date)) / price) * 100
+        hash["return_on_investment"] = ((sale_price_profit(start_date, end_date)) / cost) * 100
         hash["total_fees"] = total_amazon_fee(start_date, end_date)
         hash["others"] = others_amazon_financials(start_date, end_date)
         hash["promotions"] = amazon_promotions(start_date, end_date)
@@ -363,12 +363,12 @@ class SellerSku < ApplicationRecord
     Vendor.find_by(id: vendor_id) if vendor_id
   end
 
-  def sale_price_profit
-    price - cost - total_fba_fee
+  def sale_price_profit(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
+    price - cost - total_amazon_fee(start_date, end_date)
   end
 
-  def buy_box_profit
-    vendorasin.buyboxprice.to_f - cost - total_fba_fee
+  def buy_box_profit(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
+    try(:vendorasin).try(:buyboxprice).to_f - cost - total_amazon_fee(start_date, end_date)
   end
 
   def quantity_for_restocking
