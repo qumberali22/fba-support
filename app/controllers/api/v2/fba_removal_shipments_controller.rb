@@ -69,15 +69,11 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     end
   end
 
-  def set_params
-    params[:filters_hash] = { skip: 1, limit: 10,
-                              filters: [
-                                        { field: 'keyword', operator: 'contains', value: "" },
-                                        { field: 'status', operator: 'in', value: [""] },
-                                        { field: 'condition', operator: 'in', value: "2" }
-                                        ],
-                              sortOptions: { sku: "desc" }
-                            }
+  def presigned_urls
+    ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if params[:file_list].blank?
+    render json: {
+      urls: FbaRemovalShipment.generate_presigned_urls(current_user, params)
+    }
   end
 
   def by_tracking_id
