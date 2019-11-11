@@ -228,7 +228,7 @@ class Grid extends React.Component {
             lineColor: Highcharts.getOptions().colors[2],
             fillColor: 'white'
           },
-          yAxis: 1  
+          yAxis: 1
         },{
           type: 'line',
           name: 'Units Sold',
@@ -239,7 +239,7 @@ class Grid extends React.Component {
             lineColor: Highcharts.getOptions().colors[2],
             fillColor: 'white'
           },
-          yAxis: 1  
+          yAxis: 1
         }
       ]
     },
@@ -334,11 +334,26 @@ class Grid extends React.Component {
       field: 'total_fees',
       width: 150,
       sortable: false,
+      cellRenderer: (params) => {
+        const value = Math.abs(params.value);
+        return this.formatAmount(value);
+      }
+    }, {
+      headerName: 'Promos',
+      field: 'promotions',
+      width: 110,
+      sortable: false,
+      cellRenderer: (params) => this.formatAmount(params.value)
+    }, {
+      headerName: 'Others',
+      field: 'others',
+      width: 100,
+      sortable: false,
       cellRenderer: (params) => this.formatAmount(params.value)
     }, {
       headerName: 'Profit',
       field: 'percentage_profit',
-      width: 110,
+      width: 100,
       sortable: false,
       cellRenderer: (params) => this.formatPercent(params.value)
     }, {
