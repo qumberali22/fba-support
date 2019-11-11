@@ -1,6 +1,6 @@
 import React from 'react';
 import { round,isEmpty } from 'lodash';
-import { notification, Popconfirm, Tooltip, Statistic, Spin, Divider, Row, Input, Pagination, PageHeader, Col, Select, Button } from 'antd';
+import { notification, Popconfirm, Icon, Statistic, Spin, Divider, Row, Input, Pagination, PageHeader, Col, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 const { Option } = Select;
@@ -584,6 +584,7 @@ class Grid extends React.Component {
           return (
             <div>
               {value}
+              <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
             </div>
           );
         }

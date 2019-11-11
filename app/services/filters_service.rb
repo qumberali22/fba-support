@@ -142,7 +142,7 @@ class FiltersService
     end
     order_string
   end
-  
+
   def self.make_aggregate_records_hash(inventories)
     last1daysales = inventories.sum(:last1daysales)
     last7daysales = inventories.sum(:last7daysales)
@@ -180,6 +180,14 @@ class FiltersService
         last60dayincome:  order_items_of_60_days.sum(:item_price).to_f,
         last90dayincome:  order_items_of_90_days.sum(:item_price).to_f,
         last360dayincome: order_items_of_360_days.sum(:item_price).to_f
+      },
+      inventory_cost_data: {
+        last1daycost: order_items_of_1_days.sum("quantity * seller_skus.cost").to_f,
+        last7daycost: order_items_of_7_days.sum("quantity * seller_skus.cost").to_f,
+        last30daycost: order_items_of_30_days.sum("quantity * seller_skus.cost").to_f,
+        last60daycost: order_items_of_60_days.sum("quantity * seller_skus.cost").to_f,
+        last90daycost: order_items_of_90_days.sum("quantity * seller_skus.cost").to_f,
+        last360daycost: order_items_of_360_days.sum("quantity * seller_skus.cost").to_f
       },
       total_inbound_quantity:  total_inbound_quantity,
       total_sellable_quantity:  total_sellable_quantity,

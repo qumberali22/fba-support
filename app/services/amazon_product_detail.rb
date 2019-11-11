@@ -88,6 +88,7 @@ class AmazonProductDetail < BaseService
       puts "#{Time.now}, Thread: #{thread_num}, Start adding to dataset"
       add_to_data_set({asin: vendor_asin.asin, outer_category: outer_category, notes: product_description})
     end
+
   end
 
   def add_to_data_set(data)

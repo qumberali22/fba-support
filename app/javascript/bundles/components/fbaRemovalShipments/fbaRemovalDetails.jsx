@@ -2,13 +2,16 @@ import React from "react";
 import {
   Upload, 
   Icon,
-  Modal,
+  Typography,
   PageHeader,
   Input,
+  Col,
   Row,
   Carousel,
   Button
 } from "antd";
+
+const { Text } = Typography;
 
 class FbaRemovalShipmentDetails extends React.Component {
   constructor(props) {
@@ -19,27 +22,34 @@ class FbaRemovalShipmentDetails extends React.Component {
 
   componentDidMount(){
     const skusList = [
-      {id:1, sku: 'ghjfdk'},
-      {id:2, sku: 'vcxvxcvxc'},
-      {id:3, sku: '42423423'},
-      {id:4, sku: '978978'},
-      {id:5, sku: 'ghjghkgjkg'},
-      {id:6, sku: 'bdfgbdfgbdf'},
-      {id:7, sku: 'jghjghjgfhjf'},
-      {id:8, sku: 'mdd'},
-      {id:9, sku: 'k'},
-      {id:10, sku: 'sbgs'},
-      {id:11, sku: 'yuyiiu'}
+      {id:1, sku: 'ghjfdk', order_id: '645645',tracking_no:'423',disposition:'sellable',sellerID: '63-gs-6345'},
+      {id:2, sku: 'vcxvxcvxc',order_id: '645645',tracking_no:'423',disposition:'unsellable',sellerID: 'hgf-534'},
+      {id:3, sku: '42423423',order_id: '645645',tracking_no:'423',disposition:'sellable',sellerID: 'hd5'},
+      {id:4, sku: '978978',order_id: '645645',tracking_no:'423',disposition:'unsellable',sellerID: 'ghsd-f-534'},
+      {id:5, sku: 'ghjghkgjkg',order_id: '645645',tracking_no:'423',disposition:'sellable',sellerID: '6gdf-543fds5'},
+      {id:6, sku: 'bdfgbdfgbdf',order_id: '645645',tracking_no:'423',disposition:'sellable',sellerID: '63gdf-543'},
+      {id:7, sku: 'jghjghjgfhjf',order_id: '645645',tracking_no:'423',disposition:'unsellable',sellerID: 'gfd564345'},
+      {id:8, sku: 'mdd',order_id: '645645',tracking_no:'423',disposition:'unsellable',sellerID: '63-54365'},
+      {id:9, sku: 'k',order_id: '645645',tracking_no:'423',disposition:'sellable',sellerID: '3-gs-66345'},
+      {id:10, sku: 'sbgs',order_id: '645645',tracking_no:'423',disposition:'unsellable',sellerID: '543g-5634'},
+      {id:11, sku: 'yuyiiu',order_id: '645645',tracking_no:'423',disposition:'unsellable',sellerID: '53345g-54fs'}
     ];
+
+    const { getSkusForTrackingID } = this.props;
+    getSkusForTrackingID('1Z2929AE0330093739');
+
     if (skusList && skusList.length){
-      this.setState({list: skusList, selectedSKU: skusList[0].sku});
+      this.setState({list: skusList, selectedSKU: skusList[0]});
     }
   }
   state = {
     previewVisible: false,
     list: [],
+    numberOfUploadedImages: 0,
     base64Images: [],
-    selectedSKU: 'SKU 32454234'
+    selectedSKU: {},
+    quantityValue: '',
+    productStatusValue: ''
   }
 
   getBase64 = file => {
@@ -55,11 +65,12 @@ class FbaRemovalShipmentDetails extends React.Component {
 
   getImageAsBase64 = (file) => {
     this.getBase64(file).then((base64Image) => {
-      const { base64Images } = this.state;
-      base64Images.push(base64Image);
+      const { base64Images, numberOfUploadedImages } = this.state;
+      let imagesCount = numberOfUploadedImages;
+      imagesCount += 1;
 
-      this.setState({ base64Images });
-      // this.carousel.goTo(base64Images.length-1, false);
+      base64Images.push({image: base64Image,file_name:imagesCount});
+      this.setState({ base64Images, numberOfUploadedImages: imagesCount });
     });
   };
 
@@ -70,44 +81,61 @@ class FbaRemovalShipmentDetails extends React.Component {
   };
 
   render() {
-    const { base64Images, fileList, selectedSKU, list } = this.state;
+    const { base64Images, fileList, selectedSKU, list, quantityValue, productStatusValue } = this.state;
     return (
-        <div id='FbaremovalshipmentsDetailsApp' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+        <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+            <PageHeader
+              style={{height:'54px',marginTop:'50px',marginBottom:'-60px',backgroundColor:'#6B6B6B'}}
+              extra={[
+                <Text style={{color:'white'}} key={1}><b>OrderID: </b>{selectedSKU.order_id}</Text>,
+                <Text style={{color:'white'}} key={2}><b>Tracking#: </b>{selectedSKU.tracking_no}</Text>
+              ]}
+            />
             <div style={{textAlign:'center',marginTop:70,whiteSpace:'nowrap',overflowX:'auto'}}>
               {
-                (list && list.length) && (list.map(({id,sku}) => {
-                  return <Button key={id} type={selectedSKU === sku ? 'primary' : 'default'} onClick={() => this.setState({selectedSKU:sku})} style={{marginRight:5}}>{sku}</Button>
+                (list && list.length) && (list.map((orderSku) => {
+                  return <Button key={orderSku.id} type={selectedSKU.sku === orderSku.sku ? 'primary' : 'default'} onClick={() => this.setState({selectedSKU:orderSku,quantityValue:'',productStatusValue:''})} style={{marginRight:5}}>{orderSku.sku}</Button>
                 }))
               }
             </div>
-            <div style={{textAlign:'center',marginTop:20}}>
+            <div style={{textAlign:'center',marginTop:15}}>
+              <Row gutter={8}>
+                <Col span={12}><b>Disposition: </b>{selectedSKU.disposition}</Col>
+                <Col span={12}><b>Seller skuID: </b>{selectedSKU.sellerID}</Col>
+              </Row>
+            </div>
+            <div style={{textAlign:'center',marginTop:10}}>
               <Carousel ref={node => (this.carousel = node)}>
-                {(base64Images && base64Images.length) ? base64Images.map((image,index) => {
-                    return <img key={index} src={image}></img>
+                {(base64Images && base64Images.length) ? base64Images.map(({image, file_name}) => {
+                    return <img key={file_name} src={image}></img>
                 }) : <h3>No Image Uploaded</h3>}
               </Carousel>
             </div>
-            <div style={{textAlign:'center',marginTop:20}}>
+            <div style={{display:'none'}}>
+              {(base64Images && base64Images.length) && this.carousel.goTo(base64Images.length - 1, false)}
+            </div>
+            <div style={{textAlign:'center',marginTop:5}}>
               <Upload
                 showUploadList={false}
                 action='https://www.mocky.io/v2/5cc8019d300000980a055e76'
                 fileList={fileList}
                 beforeUpload={() => {return false}}
                 onChange={this.handleChange}>
-                {(fileList && fileList.length >= 6) ? <Button disabled>
-                    <Icon type='upload' /> Upload
-                  </Button> : 
-                  (<Button>
-                    <Icon type='upload' /> Upload
-                  </Button>)
+                {
+                  <Button disabled={(fileList && fileList.length >= 6) ? true : false}>
+                    <Icon type='upload'/> Upload
+                  </Button>
                 }
               </Upload>
             </div>
-            <div style={{textAlign:'center'}}>
-              <Input size='small' style={{width:'70%',marginTop:5}} placeholder='ASIN'></Input>
-              <Input size='small' style={{width:'70%',marginTop:5}} placeholder='FNSKU'></Input>
-              <Input size='small' style={{width:'70%',marginTop:5}} placeholder='Quantity'></Input>
-              <Input size='small' style={{width:'70%',marginTop:5}} placeholder='Product status'></Input>
+            <div style={{textAlign:'center',marginTop:10}}>
+              <Input addonBefore='Quantity' size='small' style={{width:'70%',marginTop:5}} value={quantityValue} onChange={(event) => this.setState({quantityValue:event.target.value})}></Input>
+              <Input addonBefore='Product status' size='small' style={{width:'70%',marginTop:5}} value={productStatusValue} onChange={(event) => this.setState({productStatusValue:event.target.value})}></Input>
+            </div>
+            <div style={{textAlign:'center',marginTop:25}}>
+                <Button type='primary'>
+                  Submit
+                </Button>
             </div>
         </div>
     );

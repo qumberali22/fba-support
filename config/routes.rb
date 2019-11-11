@@ -192,7 +192,10 @@ Rails.application.routes.draw do
       end
       resources :fba_removal_shipments do
         collection do
+          get '/by_tracking_id/:tracking_id' => 'fba_removal_shipments#by_tracking_id'
+          post :presigned_urls
           get :get_records
+          get :show
         end
       end
 
@@ -229,6 +232,7 @@ Rails.application.routes.draw do
         collection do
           get :users
           delete :remove_prep_fee
+          get :user_invoices
         end
         member do
           post :manage_prep_fee
@@ -425,6 +429,7 @@ Rails.application.routes.draw do
 
   get '/react/invoices' => 'react/invoices#index'
   get '/react/invoices/settings' => 'react/invoices#settings'
+  get '/react/invoices/test' => 'react/invoices#test'
 
   get '/react/fba_removal_shipments' => 'react/fba_removal_shipments#index'
   get '/react/fba_removal_shipments/details' => 'react/fba_removal_shipments#details'
@@ -443,6 +448,7 @@ Rails.application.routes.draw do
     resources :catalog_jobs
     resources :invoices
     resources :customer_invoices
+    resources :user_invoices
   end
 
 end

@@ -100,6 +100,12 @@ class Grid extends React.Component {
     win.focus();
   }
 
+  handleDownloadInvoice = (invoiceId) => {
+    const { downloadInvoice } = this.props;
+
+    downloadInvoice(invoiceId);
+  }
+
   columnDefinitions = [
     {
       headerName: 'Invoice',
@@ -185,24 +191,27 @@ class Grid extends React.Component {
       cellRendererFramework: datePicker
     },{
       headerName: 'Actions',
-      width: 85,
+      width: 100,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: ({ data }) => {
         const { id } = data;
         return (
           <div style={{textAlign:'center'}}>
-            {/* <Tooltip title='Download invoice'>
+            <Tooltip title='Download invoice'>
               <Button
-                style={{width:50,marginRight:5}}
+                style={{width:35,marginRight:5}}
                 size='small'
+                onClick={() => {
+                  this.handleDownloadInvoice(id);
+                }}
                 >
                 <Icon type='download' />
               </Button>
-            </Tooltip> */}
+            </Tooltip>
             <Tooltip title='Edit invoice'>
               <Button
-                style={{width:50}}
+                style={{width:35}}
                 size='small'
                 onClick={() => {
                   this.openInvoiceEditor(id);

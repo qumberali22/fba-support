@@ -1,26 +1,18 @@
 import axios from 'axios';
 import { findIndex, find } from 'lodash';
 
-
-
-export const getFbaremovalshipments = () => (dispatch, getState) => {
-  const { pageSize, pageNumber } = getState().fbaremovalshipments.pagination;
-  const { filters, sortOptions } = getState().fbaremovalshipments;
-  dispatch({ type: 'GET_FBA_REMOVAL_SHIPMENT_REQUEST' });
+export const getSkusForTrackingID = (trackingID) => (dispatch, getState) => {
+  // dispatch({ type: 'GET_FBA_REMOVAL_SHIPMENT_DETAILS_REQUEST' });
 
   axios({
     method: 'get',
-    url: '/api/v2/fba_removal_shipments/get_records',
+    url: '/api/v2/fba_removal_shipments/by_tracking_id',
     params: {
-      filters_hash: {
-        pageNumber: (pageNumber || 1),
-        limit: (pageSize || 25),
-        filters: (filters || []),
-        sortOptions: (sortOptions || {})
-      }
+      tracking_id: trackingID
     }
   }).then(({ data }) => {
-    return dispatch({ type: 'GET_FBA_REMOVAL_SHIPMENT_SUCCESS', payload: data });
+    console.log({data});
+    // return dispatch({ type: 'GET_FBA_REMOVAL_SHIPMENT_DETAILS_SUCCESS', payload: data });
   });
 };
 
