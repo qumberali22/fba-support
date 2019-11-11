@@ -237,7 +237,11 @@ Rails.application.routes.draw do
           post :email_invoice
         end
       end
-      resources :users
+      resources :users do
+        collection do
+          post :add_vendor
+        end
+      end
     end
   end
 
