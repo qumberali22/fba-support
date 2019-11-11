@@ -134,7 +134,11 @@ class SaveFinancialDataService
   def save_financial_event(financial_event)
     financial_event = financial_event.transform_keys { |key| key.to_s.underscore }
     seller_sku = SellerSku.find_by(sku: financial_event['seller_sku'])
-
+    puts "SAVING RECORD FOR #{@datetime.to_time}"
+    puts "AMOUNT TYPE : #{financial_event["amount_type"]}"
+    puts "Amazon : #{financial_event['amazon_order_id']}"
+    puts "SKU : #{seller_sku.try(:id)}"
+    # REMOVE AFTER RUNNING FOR 1 MONTH
     record = FinancialEvent.where(posted_date: @datetime.to_time,
                                   amount_type: financial_event["amount_type"],
                                   amazon_order_id: financial_event['amazon_order_id'],
