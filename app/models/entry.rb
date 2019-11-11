@@ -17,9 +17,10 @@
 #
 # Indexes
 #
-#  index_entries_on_id_type        (id_type)
-#  index_entries_on_id_value       (id_value)
-#  index_entries_on_vendorasin_id  (vendorasin_id)
+#  index_entries_on_id_type               (id_type)
+#  index_entries_on_id_type_and_id_value  (id_type,id_value) UNIQUE
+#  index_entries_on_id_value              (id_value)
+#  index_entries_on_vendorasin_id         (vendorasin_id)
 #
 
 #  id             :integer          not null, primary key
