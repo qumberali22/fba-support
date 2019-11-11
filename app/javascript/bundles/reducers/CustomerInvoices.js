@@ -97,11 +97,24 @@ const customerInvoices = (state = initialState, action) => {
         }
       }
     }
+    case 'DOWNLOAD_INVOICE_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'DOWNLOAD_INVOICE_SUCCESS':
+    case 'DOWNLOAD_INVOICE_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
     default:
       return state;
   }
 };
 
-const customerInvoicesReducer = combineReducers({ customerInvoices });
+const customerInvoicesReducer = combineReducers({ customerInvoices, current_user_role: (state = initialState) => state });
 
 export default customerInvoicesReducer;

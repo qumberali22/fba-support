@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { findIndex, find } from 'lodash';
+import { notification } from 'antd';
 
 export const getFbaremovalshipments = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().fbaremovalshipments.pagination;
@@ -65,4 +66,28 @@ export const setGridFilters = (gridfilters) => (dispatch, getState) => {
 
 export const setSortOptions = (sortOptions) => (dispatch) => {
   dispatch({ type: 'SET_SORT_OPTIONS_FBA_REMOVAL_SHIPMENTS', payload: { sortOptions } });
+}
+
+export const getRemovalShipment = (trackingId) => (dispatch, getState) => {
+  dispatch({ type: 'SEARCH_REMOVAL_SHIPMENT_REQUEST' });
+
+  axios({
+    method: 'get',
+    url: `/api/v2/fba_removal_shipments/${trackingId}`,
+  }).then(({ data }) => {
+    const { removal_shipment } = data;
+    if (removal_shipment.length) {
+      return dispatch({ type: 'SEARCH_REMOVAL_SHIPMENT_SUCCESS', payload: removal_shipment[0] });
+    } else {
+      notification['error']({
+        placement: 'bottomRight',
+        message: 'Search Removal Shipment',
+        description: 'No shipment found !!!',
+        top: 65
+      });
+
+      return dispatch({ type: 'SEARCH_REMOVAL_SHIPMENT_SUCCESS' });
+    }
+
+  });
 }

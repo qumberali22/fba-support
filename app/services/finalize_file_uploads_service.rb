@@ -1,9 +1,9 @@
 class FinalizeFileUploadsService
 
   def initialize()
-    FileUpload.where(output_file_url: nil).each do |current_file|
+    FileUpload.where(output_file_url: nil).where(status: nil).order(last_file_finalize_processed_at: :asc).each do |current_file|
       current_statuses = current_file.entries.map(&:service_status).uniq
-      if current_statuses.count == 1 and current_statuses == ["7"]
+      if current_statuses.count == 1 and current_statuses == ["6"]
         @file = current_file
         break
       end
@@ -13,7 +13,22 @@ class FinalizeFileUploadsService
 
   def start
     return if @file.blank?
-    @file.entries.where(service_status: "7").where.not(status: "error").update_all(status: "processed")
-    @file.entries.generate_vendor_items(@file)
+    retry_count = 0
+    begin
+      @file.entries.where(service_status: "6").where.not(status: "error").update_all(status: "processed")
+      @file.entries.generate_vendor_items(@file)
+    rescue => e
+      retry_count += 1
+      if retry_count > 3
+        ExceptionNotifier.notify_exception(
+          e,
+          data: { file_upload_id: @file.id}
+        )
+        @file.update(status: "errored", error_message: e.message.first(200))
+      else
+        retry
+      end
+    end
+    @file.update(last_file_finalize_processed_at: Time.now)
   end
 end

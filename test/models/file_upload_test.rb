@@ -49,6 +49,7 @@
 #  estimate_fee_last_processed_at :datetime
 #  scraping_last_processed_at     :datetime
 #  est_sale_last_processed_at     :datetime
+
 #
 # Indexes
 #

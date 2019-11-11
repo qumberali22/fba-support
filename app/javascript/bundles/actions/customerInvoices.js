@@ -2,6 +2,7 @@ import axios from 'axios';
 import ReactOnRails from 'react-on-rails';
 import { findIndex, find } from 'lodash';
 import { notification } from 'antd';
+import { downloadCustomerInvoice } from './utils/generatePDF';
 
 export const clearUpdatedRow = () => (dispatch) => {
   dispatch({ type: 'CLEAR_UPDATED_ROW_FOR_INVOICE' });
@@ -23,6 +24,11 @@ export const updateInvoice = (id, field, value) => (dispatch, getState) => {
     if (status === 200){
       return dispatch({ type: 'UPDATE_INVOICE_SUCCESS', payload: shipment_invoice });
     }
+    notification.error({
+      message: 'UPDATE_INVOICE',
+      description: 'Invoice not updated successfully',
+      top: 65
+    });
     return dispatch({ type: 'UPDATE_INVOICE_FAILED' });
   }).catch((error) => {
     notification.error({
@@ -115,7 +121,7 @@ export const setPageSize = (pageSize) => (dispatch) => {
 
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   const { filters } = getState().customerInvoices;
-  
+
   const filterIndex = findIndex(filters, { field: 'keyword'  });
   if (filterIndex === -1) {
     if (keyword) {
@@ -136,6 +142,27 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTERS_CUSTOMER_INVOICES', payload: { filters } });
 }
 
+export const setApprovalStatusFilter = (status) => (dispatch, getState) => {
+  const { filters } = getState().customerInvoices;
+  const filterIndex = findIndex(filters, { field: 'pending_approval'  });
+  if (filterIndex === -1) {
+    if (status === true || status === false) {
+      filters.push({
+        field: 'pending_approval',
+        value: status
+      });
+    }
+  } else {
+    if (status === true || status === false) {
+      filters[filterIndex].value = status;
+    } else {
+      filters.splice(filterIndex, 1);
+    }
+  }
+
+  dispatch({ type: 'SET_FILTERS_CUSTOMER_INVOICES', payload: { filters } });
+}
+
 export const setGridFilters = (gridfilters) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTERS_SALES', payload: { filters: gridfilters } });
 }
@@ -143,3 +170,31 @@ export const setGridFilters = (gridfilters) => (dispatch, getState) => {
 export const setSortOptions = (sortOptions) => (dispatch) => {
   dispatch({ type: 'SET_SORT_OPTIONS_CUSTOMER_INVOICES', payload: { sortOptions } });
 }
+
+export const downloadInvoice = (invoiceId) => (dispatch, getState) => {
+  dispatch({ type: 'DOWNLOAD_INVOICE_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/invoices/${invoiceId}`
+  }).then(({ data }) => {
+    const { shipment_invoice, shipment_invoice_items } = data;
+
+    downloadCustomerInvoice({
+      invoice: shipment_invoice,
+      invoiceItems: shipment_invoice_items,
+      chargeList: shipment_invoice.preparation_charges || []
+    });
+
+    return dispatch({ type: 'DOWNLOAD_INVOICE_SUCCESS' });
+  }).catch((error) => {
+    notification['error']({
+      placement: 'bottomRight',
+      message: 'Get Invoice',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'DOWNLOAD_INVOICE_FAILED' });
+  });
+};

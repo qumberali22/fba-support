@@ -3,7 +3,8 @@ class Api::V2::InvoicesController < ActionController::API
   before_action :generate_invoices_folder, only: :email_invoice
 
   def index
-    @invoices = ShipmentInvoice.joins(:shipment_invoice_items).distinct
+    @invoices = ShipmentInvoice.all
+    @invoices = @invoices.joins(:shipment_invoice_items).distinct
     filter_records
     sort_records
 
@@ -45,6 +46,7 @@ class Api::V2::InvoicesController < ActionController::API
     filters.each do |filter|
       @invoices = @invoices.where(inbound_shipments: {user_id: filter[:value]}) if filter[:field] == "user_id" and filter[:value].present?
       @invoices = @invoices.where(shipment_filter_string, search_term: "%#{filter[:value].downcase}%") if (filter[:field] == "keyword" and filter[:value].present?)
+      @invoices = @invoices.where(approval_date: nil) if (filter[:field] == "pending_approval" and filter[:value] == true)
     end
   end
 
@@ -87,6 +89,13 @@ class Api::V2::InvoicesController < ActionController::API
   end
 
   def email_invoice
+    if !(Rails.env.production?)
+      render json: {
+        status: 500,
+        error: "You cannot send email !"
+      }
+      return
+    end
     shipment_invoice = ShipmentInvoice.find_by(id: params[:id])
     user = shipment_invoice.inbound_shipment.user
     base64_file = params[:file].tempfile.open.read
@@ -97,6 +106,20 @@ class Api::V2::InvoicesController < ActionController::API
 
     UserMailer.send_shipment_invoice(user, invoice_name).deliver_now
     render json: {success: true}
+  end
+
+  def user_invoices
+    @invoices = ShipmentInvoice.joins(:inbound_shipment).where(inbound_shipments: {user_id: current_user.id})
+    @invoices = @invoices.joins(:shipment_invoice_items).distinct
+    filter_records
+    sort_records
+
+    total_invoices = @invoices.count
+    @invoices = @invoices.page(params[:page] || 1).per(params[:per_page] || 10)
+    render json: {
+      invoices: @invoices,
+      total_records: total_invoices
+    }
   end
 
   private
@@ -144,6 +167,7 @@ class Api::V2::InvoicesController < ActionController::API
       :shipping_handling_fee,
       :paid_date,
       :shipment_name,
+      :approval_date,
       shipment_invoice_items_attributes: [:id,
                                         :title,
                                         :vendor_sku,

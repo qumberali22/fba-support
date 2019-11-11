@@ -14,14 +14,17 @@
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
 #  reconcile_status :string(255)      default("pending")
+#  user_id          :integer
 #
 # Indexes
 #
 #  index_financial_events_on_seller_sku_id  (seller_sku_id)
+#  index_financial_events_on_user_id        (user_id)
 #
 
 class FinancialEvent < ApplicationRecord
   belongs_to :seller_sku
+  belongs_to :user
   scope :principal, ->             { where(amount_type:  "Principal") }
   scope :comission, ->             { where(amount_type:  "Commission") }
   scope :tax, ->                   { where(amount_type:  "Tax") }
@@ -82,5 +85,5 @@ class FinancialEvent < ApplicationRecord
   scope :total_amount_for_financials, -> { where(amount_type: TOTAL_AMOUNT_FINANCIAL_EVENTS) }
   scope :total_tax_for_financials,    -> { where(amount_type:  TOTAL_TAX_FINANCIAL_EVENTS) }
   scope :promotional_for_financials,  -> { where(amount_type:  "PromotionalRebate") }
-  scope :others_for_financials,       -> { where.not(amount_type:  "Principal") }
+  scope :others_for_financials,       -> { where.not(amount_type:  [TOTAL_AMOUNT_FINANCIAL_EVENTS, TOTAL_TAX_FINANCIAL_EVENTS, "PromotionalRebate", "Principal"].flatten) }
 end

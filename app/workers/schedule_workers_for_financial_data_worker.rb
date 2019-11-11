@@ -14,7 +14,6 @@ class ScheduleWorkersForFinancialDataWorker
         start_time = (start_date.to_time + n.hours).iso8601
         end_time = (start_date.to_time + (n+1).hours).iso8601
         SyncHistoricalDataForFinancials.perform_at(min_diff.seconds.from_now,
-                                                   'list_financial_events',
                                                    nil,
                                                    start_time,
                                                    end_time)
