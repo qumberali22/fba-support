@@ -6,8 +6,9 @@ class ChangeEncoding < ActiveRecord::Migration[5.0]
     char_set = 'utf8mb4'
 
     execute("ALTER DATABASE #{db_name} CHARACTER SET #{char_set} COLLATE #{collate};")
-
+    tables_for_collation_change = ["vendoritems", "vendorasins", "file_uploads", "entries"]
     ActiveRecord::Base.connection.tables.each do |table|
+      next unless tables_for_collation_change.include?(table)
       puts table
       execute("ALTER TABLE #{table} CONVERT TO CHARACTER SET #{char_set} COLLATE #{collate};")
     end
