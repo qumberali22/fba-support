@@ -36,7 +36,7 @@ class FbaRemovalShipment < ApplicationRecord
     end
   end
 
-  def self.generate_presiged_urls(current_user, params)
+  def self.generate_presigned_urls(current_user, params)
     Aws.config[:s3] = {
       region: 'us-west-1',
       credentials: Aws::Credentials.new(
@@ -45,7 +45,7 @@ class FbaRemovalShipment < ApplicationRecord
       retry_limit: 0
     }
     presigner = Aws::S3::Presigner.new(client: Aws::S3::Client.new)
-    presiged_urls = []
+    presigned_urls = []
 
     file_list = params[:file_list]
     file_list.each do |file|
@@ -57,9 +57,9 @@ class FbaRemovalShipment < ApplicationRecord
         acl: 'public-read',
         expires_in: 86400,
       }
-      presiged_urls << {file_name: file[:file_name], url: presigner.presigned_url(:put_object, amz_params)}
+      presigned_urls << {file_name: file[:file_name], url: presigner.presigned_url(:put_object, amz_params)}
     end
-    presiged_urls
+    presigned_urls
   end
 
 end

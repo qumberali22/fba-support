@@ -69,10 +69,10 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     end
   end
 
-  def presiged_urls
+  def presigned_urls
     ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if params[:file_list].blank?
     render json: {
-      urls: FbaRemovalShipment.generate_presiged_urls(current_user, params)
+      urls: FbaRemovalShipment.generate_presigned_urls(current_user, params)
     }
   end
 
