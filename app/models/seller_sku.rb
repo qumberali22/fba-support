@@ -34,12 +34,12 @@
 #  user_id                                  :integer
 #  created_at                               :datetime         not null
 #  updated_at                               :datetime         not null
-#  item_name                                :text(65535)
-#  item_description                         :text(65535)
+#  item_name                                :text(16777215)
+#  item_description                         :text(16777215)
 #  open_date                                :date
 #  image_url                                :string(255)
 #  product_id_type                          :string(255)
-#  item_note                                :text(65535)
+#  item_note                                :text(16777215)
 #  item_condition                           :string(255)
 #  fulfillment_channel                      :string(255)
 #  listing_id                               :string(255)
@@ -194,8 +194,8 @@ class SellerSku < ApplicationRecord
         hash["my_price"] = my_price
         hash["formatted_condition"] = formatted_condition
         hash["recent_vendor"] = recent_vendor
-        hash["buy_box_profit"] = buy_box_profit(start_date, end_date).to_f
-        hash["sale_price_profit"] = (sale_price_profit(start_date, end_date)).to_f
+        hash["buy_box_profit"] = buy_box_profit.to_f
+        hash["sale_price_profit"] = sale_price_profit.to_f
         hash["fulfillable_quantity"] = quantity_for_restocking
         hash["sold_units"] = quantity_sold_between(start_date, end_date)
         hash["cost_of_sales"] = cost_of_sales(start_date, end_date)
@@ -363,12 +363,16 @@ class SellerSku < ApplicationRecord
     Vendor.find_by(id: vendor_id) if vendor_id
   end
 
-  def sale_price_profit(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
-    price - cost - total_amazon_fee(start_date, end_date)
+  def sale_price_profit(start_date = nil, end_date = nil)
+    if start_date.present? and end_date.present?
+      sold_amount_between(start_date, end_date) - cost_of_sales(start_date, end_date) - total_amazon_fee(start_date, end_date)
+    else
+      price - cost - total_fba_fee
+    end
   end
 
-  def buy_box_profit(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
-    try(:vendorasin).try(:buyboxprice).to_f - cost - total_amazon_fee(start_date, end_date)
+  def buy_box_profit
+    vendorasin.buyboxprice.to_f - cost - total_fba_fee
   end
 
   def quantity_for_restocking
