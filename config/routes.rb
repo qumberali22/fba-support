@@ -193,6 +193,7 @@ Rails.application.routes.draw do
       resources :fba_removal_shipments do
         collection do
           get '/by_tracking_id/:tracking_id' => 'fba_removal_shipments#by_tracking_id'
+          post :presiged_urls
           get :get_records
           get :show
         end

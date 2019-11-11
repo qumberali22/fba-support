@@ -35,4 +35,31 @@ class FbaRemovalShipment < ApplicationRecord
       hash["fba_removal_order"] = fba_removal_order.as_json
     end
   end
+
+  def self.generate_presiged_urls(current_user, params)
+    Aws.config[:s3] = {
+      region: 'us-west-1',
+      credentials: Aws::Credentials.new(
+        ENV['AWS_ACCESS_KEY_ID'],
+        ENV['AWS_SECRET_ACCESS_KEY']),
+      retry_limit: 0
+    }
+    presigner = Aws::S3::Presigner.new(client: Aws::S3::Client.new)
+    presiged_urls = []
+
+    file_list = params[:file_list]
+    file_list.each do |file|
+      key = "fba_removal_images/user_#{current_user.id}/#{file[:file_name]}"
+      amz_params = {
+        bucket: ENV["AWS_BUCKET_FOR_FILE_UPLOAD"],
+        key: key,
+        content_type: file[:content_type],
+        acl: 'public-read',
+        expires_in: 86400,
+      }
+      presiged_urls << {file_name: file[:file_name], url: presigner.presigned_url(:put_object, amz_params)}
+    end
+    presiged_urls
+  end
+
 end
