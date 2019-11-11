@@ -100,6 +100,7 @@ ActiveRecord::Schema.define(version: 20191111073041) do
     t.string   "error_message",  default: "N/A"
     t.string   "service_status", default: "0"
     t.string   "asin"
+    t.index ["id_type", "id_value"], name: "index_entries_on_id_type_and_id_value", unique: true, using: :btree
     t.index ["id_type"], name: "index_entries_on_id_type", using: :btree
     t.index ["id_value"], name: "index_entries_on_id_value", using: :btree
     t.index ["vendorasin_id"], name: "index_entries_on_vendorasin_id", using: :btree
@@ -176,6 +177,7 @@ ActiveRecord::Schema.define(version: 20191111073041) do
     t.datetime "scraping_last_processed_at",       default: -> { "CURRENT_TIMESTAMP" }
     t.datetime "est_sale_last_processed_at",       default: -> { "CURRENT_TIMESTAMP" }
     t.datetime "outer_category_last_processed_at", default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "last_file_finalize_processed_at",  default: -> { "CURRENT_TIMESTAMP" }
     t.index ["status"], name: "index_file_uploads_on_status", using: :btree
     t.index ["user_id"], name: "index_file_uploads_on_user_id", using: :btree
     t.index ["vendor_id"], name: "index_file_uploads_on_vendor_id", using: :btree
@@ -213,8 +215,8 @@ ActiveRecord::Schema.define(version: 20191111073041) do
     t.float    "total_sale_price_profit", limit: 24, default: 0.0
     t.float    "total_buy_box_profit",    limit: 24, default: 0.0
     t.float    "total_income",            limit: 24, default: 0.0
-    t.float    "total_taxes",             limit: 24, default: 0.0
-    t.float    "total_promotions",        limit: 24, default: 0.0
+    t.float    "total_taxes",             limit: 24
+    t.float    "total_promotions",        limit: 24
     t.index ["asin", "sku", "purchase_date"], name: "index_financials_data_on_asin_and_sku_and_purchase_date", unique: true, using: :btree
     t.index ["asin"], name: "index_financials_data_on_asin", using: :btree
     t.index ["sku"], name: "index_financials_data_on_sku", using: :btree
@@ -390,7 +392,7 @@ ActiveRecord::Schema.define(version: 20191111073041) do
     t.integer  "mws_order_id"
     t.index ["asin"], name: "index_mws_order_items_on_asin", using: :btree
     t.index ["mws_order_id"], name: "index_mws_order_items_on_mws_order_id", using: :btree
-    t.index ["sku", "mws_order_id"], name: "index_mws_order_items_on_sku_and_mws_order_id", using: :btree
+    t.index ["sku", "mws_order_id"], name: "index_mws_order_items_on_sku_and_mws_order_id", unique: true, using: :btree
     t.index ["sku"], name: "index_mws_order_items_on_sku", using: :btree
   end
 
@@ -607,9 +609,9 @@ ActiveRecord::Schema.define(version: 20191111073041) do
   create_table "report_logs", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string   "report_type"
     t.datetime "last_ran_at"
-    t.text     "report_params",   limit: 4294967295,              collation: "utf8mb4_bin"
-    t.datetime "created_at",                         null: false
-    t.datetime "updated_at",                         null: false
+    t.json     "report_params"
+    t.datetime "created_at",      null: false
+    t.datetime "updated_at",      null: false
     t.string   "reportable_type"
     t.integer  "reportable_id"
     t.string   "status"
@@ -1043,7 +1045,6 @@ ActiveRecord::Schema.define(version: 20191111073041) do
     t.index ["vendor_id"], name: "index_vendoritems_on_vendor_id", using: :btree
     t.index ["vendorasin_id", "vendor_id"], name: "index_vendoritems_on_vendorasin_id_and_vendor_id", unique: true, using: :btree
     t.index ["vendorasin_id"], name: "index_vendoritems_on_vendorasin_id", using: :btree
-    t.index ["vendorsku"], name: "index_vendoritems_on_vendorsku", using: :btree
   end
 
   create_table "vendors", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
