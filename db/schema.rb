@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20191105155250) do
+ActiveRecord::Schema.define(version: 20191111144827) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string  "seller_id"
@@ -136,6 +136,8 @@ ActiveRecord::Schema.define(version: 20191105155250) do
     t.integer  "user_id"
     t.datetime "created_at",                               null: false
     t.datetime "updated_at",                               null: false
+    t.integer  "received_quantity"
+    t.string   "user_recorded_condition"
     t.index ["seller_sku_id", "order_id", "tracking_number"], name: "unique_index", unique: true, using: :btree
     t.index ["seller_sku_id"], name: "index_fba_removal_shipments_on_seller_sku_id", using: :btree
     t.index ["user_id"], name: "index_fba_removal_shipments_on_user_id", using: :btree
@@ -626,6 +628,15 @@ ActiveRecord::Schema.define(version: 20191105155250) do
   create_table "roles", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string "name", null: false
     t.index ["name"], name: "index_roles_on_name", unique: true, using: :btree
+  end
+
+  create_table "rs_images", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+    t.string   "name"
+    t.text     "url",                     limit: 65535
+    t.integer  "fba_removal_shipment_id"
+    t.datetime "created_at",                            null: false
+    t.datetime "updated_at",                            null: false
+    t.index ["fba_removal_shipment_id"], name: "index_rs_images_on_fba_removal_shipment_id", using: :btree
   end
 
   create_table "seller_skus", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
