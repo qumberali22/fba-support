@@ -93,12 +93,8 @@ when 'production'
     rake "GenerateFinancialDataWorker.perform_async()", :environment => :production
   end
 
-  every 1.day, at: '9:00 am' do
-    runner "CheckValidCredentialsWorker.perform_async", environment: :production
-  end
-
-  every 1.hour do
-    runner "GenerateWorkersForCombinedDataService.new.generate_workers", :environment => :production
+  every 1.day, at: '01:00 am' do
+    runner "MwsDaily.new.process()", :environment => :production
   end
 
 
@@ -143,6 +139,10 @@ when 'staging'
   every 1.day, at: '9:00 am' do
     runner "UpdateDailyInventoryWorker.perform_async()", :environment => :staging
     runner "CheckValidCredentialsWorker", environment: :staging
+  end
+
+  every 1.day, at: '01:30 am' do
+    runner "MwsDaily.new.process()", :environment => :staging
   end
 
 when 'development'

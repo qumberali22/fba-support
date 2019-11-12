@@ -442,6 +442,8 @@ class Grid extends React.Component {
         if ( fieldForUniqueIdentifier && product[fieldForUniqueIdentifier] ){
           productIdentifierValue = trim(product[fieldForUniqueIdentifier]);
           productIdentifierValue = trim(productIdentifierValue,'\\t');
+
+          productIdentifierValue = productIdentifierValue.replace(/[&\/\\#,+()$~%.'":*?<>{}]/g, '');
         }
 
         if ( (fieldForUniqueIdentifier.toLowerCase().includes('isbn')) && productIdentifierValue && (productIdentifierValue.includes('-')) ){
@@ -614,7 +616,7 @@ class Grid extends React.Component {
         const fileData = data;
         if (fileData.length !== 0){
             if (!isEmpty(mappedFields)) {
-              const {fileProductIssues, validatedProducts} = this.validateFileProducts(fileData);
+              const { validatedProducts } = this.validateFileProducts(fileData);
               this.setState({
                 fileUploading: true
               });
