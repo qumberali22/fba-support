@@ -50,16 +50,21 @@ class FbaRemovalShipmentDetails extends React.Component {
   }
 
   saveShipmentForRemoval = () => {
-    const { base64Images, quantityValue, productStatusValue } = this.state;
+    const { base64Images, quantityValue, productStatusValue, selectedSKU } = this.state;
     const shipmentHash = {
       received_quantity: Number(quantityValue),
       condition: productStatusValue,
       pictures: base64Images
     }
 
-    const { uploadImagesToS3 } = this.props;
+    const { uploadImagesToS3, saveShipmentForRemoval } = this.props;
+    const { id } = selectedSKU;
+
     uploadImagesToS3(base64Images).then(() => {
-      this.setState({quantityValue:'',productStatusValue:'',base64Images: []})
+      const {uploadedImages} = this.props;
+      saveShipmentForRemoval({id,quantityValue,productStatusValue,uploadedImages}).then(() => {
+        this.setState({quantityValue:'',productStatusValue:'',base64Images: []})
+      });
     });
   }
 
@@ -96,11 +101,11 @@ class FbaRemovalShipmentDetails extends React.Component {
         <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
             <Spin tip='Loading...' spinning={fetching} style={{ height: '100%' }}>
               <PageHeader
-                  style={{ textAlign:'center',marginTop:'50px',marginBottom:'-60px',backgroundColor:'#6B6B6B',width:'100%',whiteSpace:'nowrap',overflowX:'auto' }}
-                  extra={[
-                    <Text style={{color:'white'}} key={1}><b>OrderID: </b>{(selectedSKU && selectedSKU.order_id) ? selectedSKU.order_id : 'N/A'}</Text>,
-                    <Text style={{color:'white'}} key={2}><b>Tracking#: </b>{(selectedSKU && selectedSKU.tracking_number) ? selectedSKU.tracking_number : 'N/A'}</Text>
-                  ]}
+                style={{ textAlign:'center',marginTop:'50px',marginBottom:'-60px',backgroundColor:'#6B6B6B',width:'100%',whiteSpace:'nowrap',overflowX:'auto' }}
+                extra={[
+                  <Text style={{color:'white'}} key={1}><b>OrderID: </b>{(selectedSKU && selectedSKU.order_id) ? selectedSKU.order_id : 'N/A'}</Text>,
+                  <Text style={{color:'white'}} key={2}><b>Tracking#: </b>{(selectedSKU && selectedSKU.tracking_number) ? selectedSKU.tracking_number : 'N/A'}</Text>
+                ]}
               />
               <div style={{textAlign:'center',marginTop:70,whiteSpace:'nowrap',overflowX:'auto'}}>
                 {

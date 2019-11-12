@@ -45,6 +45,25 @@ const removalDetails = (state = initialState, action) => {
         fetching: false
       };
     }
+    case 'UPDATE_SHIPMENT_FOR_REMOVAL_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'UPDATE_SHIPMENT_FOR_REMOVAL_SUCCESS': {
+      return {
+        ...state,
+        ...action.payload,
+        fetching: false
+      };
+    }
+    case 'UPDATE_SHIPMENT_FOR_REMOVAL_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
     default:
       return state;
   }

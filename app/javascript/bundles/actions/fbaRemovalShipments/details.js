@@ -14,6 +14,25 @@ export const getSkusForTrackingID = (trackingID) => (dispatch, getState) => {
   });
 };
 
+export const saveShipmentForRemoval = ({id,quantityValue,productStatusValue,uploadedImages}) => (dispatch, getState) => {
+  dispatch({ type: 'UPDATE_SHIPMENT_FOR_REMOVAL_REQUEST' });
+  console.log('id: ',id,'\n','received_quantity: ',quantityValue,'\n','user_recorded_condition: ',productStatusValue,'\n','pictures: ', uploadedImages);
+  return axios({
+    method: 'put',
+    url: `/api/v2/fba_removal_shipments/${id}`,
+    params: {
+      received_quantity: quantityValue,
+      user_recorded_condition: productStatusValue,
+      pictures: uploadedImages
+    }
+  }).then(({ data }) => {
+    console.log({data})
+    return dispatch({ type: 'UPDATE_SHIPMENT_FOR_REMOVAL_SUCCESS', payload: data });
+  }).catch((error) => {
+    return dispatch({ type: 'UPDATE_SHIPMENT_FOR_REMOVAL_FAILED' });
+  });
+};
+
 export const uploadImagesToS3 = (base64ImageList) => (dispatch, getState) => {
   dispatch({ type: 'UPLOAD_IMAGES_REQUEST' });
 
@@ -61,11 +80,17 @@ export const uploadImagesToS3 = (base64ImageList) => (dispatch, getState) => {
     return Promise.all(uploadList).then((res) => {
       const uploadedImages = res.map(({config}) => {
         const { url } = config;
+        const formatedUrl = url.substring(0, url.indexOf('?'));
+        const { file_name } = file_list.find(({file_name}) => {
+          if (formatedUrl.includes(file_name)){
+            return file_name;
+          }
+        });
         return {
-          url
+          image_url: formatedUrl,
+          name: file_name
         }
       });
-
       return dispatch({ type: 'UPLOAD_IMAGES_SUCCESS', payload: uploadedImages});
     });
 
