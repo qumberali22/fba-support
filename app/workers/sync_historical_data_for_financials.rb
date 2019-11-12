@@ -16,10 +16,7 @@ class SyncHistoricalDataForFinancials
                                  user_id: user.id)
         end
         puts "saving financial data of #{user.email} for dates #{start_time} --  #{end_time}"
-        SaveFinancialDataService.new(user)
-                                .save_financial_report_data(report_type,
-                                                            start_time,
-                                                            end_time)
+        SaveFinancialDataWorker.perform_async(user.id, start_time, end_time)
       rescue => e
         p "Error for financials for user #{user.email} and error: #{e}"
       end
