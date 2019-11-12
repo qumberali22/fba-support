@@ -1,6 +1,6 @@
 class AmazonProductDetail < BaseService
 
-  def initialize(records_limit = 5000, proxy_usage = true)
+  def initialize(records_limit = 2000, proxy_usage = true)
     @records_limit = records_limit
     @proxy_index_semaphore = Mutex.new
     @search_key_semaphore = Mutex.new
