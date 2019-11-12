@@ -19,7 +19,7 @@ class GetCategoryByAsinService
         sleep(3)
         retry
       elsif e.message.include?("invalid ASIN")
-        return []
+
       else
         @user.update(mws_key_valid: false) if e.message.include?("denied") || e.message.include?("Missing required parameter")
         update_user_and_client
