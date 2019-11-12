@@ -18,6 +18,8 @@ class AmazonProductDetail < BaseService
     while (file = get_available_file())
       puts "File Id: #{file.id}, File Name: #{file.file_name}"
       entries = file.entries.where(service_status: '4').limit(@records_limit)
+      entries.update_all(service_status: "4.5")
+
       @_cached_records = Vendorasin.where(asin: entries.reject_nil_asins.pluck(:asin)).where("outer_category IS NULL OR outer_category = '' OR notes IS NULL OR notes = ''").to_a
 
       thread_size = @_cached_records.count < 100 ? @_cached_records.count : 100
