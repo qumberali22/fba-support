@@ -2,11 +2,13 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, isEmpty } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker } from 'antd';
+import { Spin, Tooltip, notification, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import datePicker from '../ag-grid/datePicker';
 
+const { confirm } = Modal;
 const { Option } = Select;
+const { Text } = Typography;
 
 const sideBar = {
   toolPanels: [{
@@ -34,10 +36,15 @@ let nodeToBeUpdated;
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getCustomerInvoices,getUsers } = this.props;
+    const { getCustomerInvoices,getUsers, setApprovalStatusFilter} = this.props;
+    setApprovalStatusFilter(false);
     getCustomerInvoices().then(() => {
       getUsers();
     });
+  }
+
+  state = {
+    invoiceStatus: 'All Invoices'
   }
 
   formatAmount = (amount) => {
@@ -56,9 +63,6 @@ class Grid extends React.Component {
       value = `${value}%`;
     }
     return value;
-  }
-
-  state = {
   }
 
   componentDidUpdate(prevProps) {
@@ -104,6 +108,36 @@ class Grid extends React.Component {
     const { downloadInvoice } = this.props;
 
     downloadInvoice(invoiceId);
+  }
+
+  showConfirm = (invoiceId,node) => {
+    if (invoiceId){
+      const { updateInvoice, getCustomerInvoices } = this.props;
+      confirm({
+        okText: 'Yes',
+        cancelText: 'No',
+        title: 'Are you sure you want to approve this invoice?',
+        onOk() {
+          nodeToBeUpdated = node;
+          updateInvoice(invoiceId,'approval_date',moment().format('LL')).then(() => {
+            getCustomerInvoices();
+            notification.success({
+              message: 'Invoice Approval',
+              description: 'Approved Invoice Successfully',
+              top: 65
+            });
+          });
+        },
+        onCancel() {
+        },
+      });
+    } else {
+      notification.warning({
+        message: 'Invoice Approval',
+        description: 'Invoice ID does not exist',
+        top: 65
+      });
+    }
   }
 
   columnDefinitions = [
@@ -190,14 +224,24 @@ class Grid extends React.Component {
       valueSetter: this.updatePaidDate,
       cellRendererFramework: datePicker
     },{
+      headerName: 'Approval Date',
+      field: 'approval_date',
+      width: 200,
+      sortable: true,
+      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
+    },{
       headerName: 'Actions',
-      width: 100,
+      width: 150,
       sortable: false,
       pinned: 'right',
-      cellRendererFramework: ({ data }) => {
+      cellRendererFramework: (params) => {
+        const { current_user_role } = this.props;
+
+        const { data, node } = params;
+        const { approval_date } = data;
         const { id } = data;
         return (
-          <div style={{textAlign:'center'}}>
+          <div>
             <Tooltip title='Download invoice'>
               <Button
                 style={{width:35,marginRight:5}}
@@ -211,7 +255,7 @@ class Grid extends React.Component {
             </Tooltip>
             <Tooltip title='Edit invoice'>
               <Button
-                style={{width:35}}
+                style={{width:35, marginRight:5}}
                 size='small'
                 onClick={() => {
                   this.openInvoiceEditor(id);
@@ -219,6 +263,16 @@ class Grid extends React.Component {
                 <Icon type='edit' />
               </Button>
             </Tooltip>
+            {(current_user_role === 'Manager') && (!approval_date) &&
+              <Tooltip title='Approve Invoice'>
+                <Button 
+                  style={{width:35}}
+                  size='small'
+                  onClick={() => this.showConfirm(id,node)}>
+                  <Icon type='check-circle'/>
+                </Button>
+              </Tooltip>
+            }
           </div>
         );
       }
@@ -309,8 +363,24 @@ class Grid extends React.Component {
     getCustomerInvoices();
   }
 
+  toggleInvoiceStatus = (isStatusForInvoiceWaiting) => {
+    const { setApprovalStatusFilter, getCustomerInvoices } = this.props;
+
+    if (isStatusForInvoiceWaiting){
+      this.setState({invoiceStatus:'Waiting for Approval'});
+      setApprovalStatusFilter(true);
+      getCustomerInvoices();
+    } else {
+      this.setState({invoiceStatus:'All Invoices'});
+      setApprovalStatusFilter(false);
+      getCustomerInvoices();
+    }
+  }
+
   render() {
-    const { users, pagination, total_records, invoices,fetching } = this.props;
+    const { customerInvoices, current_user_role } = this.props;
+    const { users, pagination, total_records, invoices,fetching } = customerInvoices;
+    const { invoiceStatus } = this.state;
     let usersList = [];
     if (users && users.length) {
       usersList = users.map(({id, full_name}) => {
@@ -329,18 +399,20 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title='Customer Invoices'
           extra={[
+            (current_user_role === 'Manager' && <Text key='1' strong style={{marginRight:10}}>{invoiceStatus}</Text>),
+            (current_user_role === 'Manager' && <Switch key='2' style={{marginRight:5}} onChange={this.toggleInvoiceStatus}/>),
             <Select
-                key='1'
+                key='3'
                 maxTagTextLength={10}
                 showSearch
                 allowClear
                 optionFilterProp='children'
-                style={{ width: '250px', marginRight: 10 }}
+                style={{ width: '200px', marginRight: 10 }}
                 placeholder='Search by Users'
                 onChange={this.selectUserFilter}>
                 {usersList && usersList}
             </Select>,
-            <Input key='2' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by Invoice/ShipmentID/Shipment Name" style={{ width: 330 }} />,
+            <Input key='4' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by Invoice/ShipmentID/Shipment Name" style={{ width: 330 }} />,
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
@@ -360,7 +432,6 @@ class Grid extends React.Component {
               suppressPaginationPanel={true}
               suppressScrollOnNewData={true}
               sideBar={sideBar}
-              onSelectionChanged={this.handleSelectionChange}
               defaultColDef={this.defaultColDef}
               onSortChanged={this.onSortChange}
               onFilterChanged={this.onFilterChange}

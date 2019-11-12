@@ -16,7 +16,7 @@ const initialState = {
   cogs: 0
 };
 
-const fbaremovalshipments = (state = initialState, action) => {
+const removalDetails = (state = initialState, action) => {
   switch (action.type) {
     case 'GET_FBA_REMOVAL_SHIPMENT_REQUEST': {
       return {
@@ -58,6 +58,6 @@ const fbaremovalshipments = (state = initialState, action) => {
   }
 };
 
-const fbaremovalshipmentsReducer = combineReducers({ fbaremovalshipments });
+const fbaremovalshipmentsDetailsReducer = combineReducers({ removalDetails });
 
-export default fbaremovalshipmentsReducer;
+export default fbaremovalshipmentsDetailsReducer;

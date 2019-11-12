@@ -429,7 +429,8 @@ Rails.application.routes.draw do
 
   get '/react/invoices' => 'react/invoices#index'
   get '/react/invoices/settings' => 'react/invoices#settings'
-  get '/react/invoices/test' => 'react/invoices#test'
+
+  get '/react/fba_removal_shipments/search' => 'react/fba_removal_shipments#search'
 
   get '/react/fba_removal_shipments' => 'react/fba_removal_shipments#index'
   get '/react/fba_removal_shipments/details' => 'react/fba_removal_shipments#details'

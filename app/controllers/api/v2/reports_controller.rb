@@ -4,10 +4,10 @@ class Api::V2::ReportsController < ApplicationController
     begin
       start_date = Date.strptime(params[:startDate], '%d/%m/%Y')
       end_date = Date.strptime(params[:endDate], '%d/%m/%Y')
-      @orders = current_user.mws_orders.valid.where("DATE_FORMAT(CONVERT_TZ(mws_orders.purchase_date,'UTC','America/Los_Angeles'), '%Y-%m-%d %H:%i:%S') >= '#{start_date.strftime("%Y-%m-%d")} 00:00:00' AND DATE_FORMAT(CONVERT_TZ(mws_orders.purchase_date,'UTC','America/Los_Angeles'), '%Y-%m-%d %H:%i:%S') <= '#{end_date.strftime("%Y-%m-%d")} 23:59:59'")
+      @orders = current_user.mws_orders.valid.where(FiltersService.purchase_date_query_string(start_date, end_date))
       @inventories = current_user.seller_skus.valid.sold_between(start_date, end_date)
-      financial_data = FinancialsDatum.where(sku: @inventories.map(&:sku), purchase_date: start_date..end_date)
-      graph_data = GraphDataService.generate(@inventories, financial_data, start_date, end_date)
+      financial_data = FinancialsDatum.where(sku: @inventories.map(&:sku)).where(FiltersService.purchase_date_query_string_for_financials start_date, end_date)
+      graph_data = GraphDataService.generate(@inventories, @orders, financial_data, start_date, end_date)
       render json: {
         status: 200,
         range: {

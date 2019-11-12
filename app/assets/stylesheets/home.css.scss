@@ -67,7 +67,7 @@ ul.feature_right li:nth-child(2) { padding: 0 0 80px 20px; }
 .our_services .head-title p { font-size: 18px; padding: 0 15%; }
 .dashboard img { position: absolute; z-index: -1; }
 /***** Signin ******/
-header { background: image-url("back/signin_banner.jpg") no-repeat scroll 100% 100% / cover rgba(0, 0, 0, 0); height: 700px; }
+header { background: image-url("back/signin_banner.jpg") no-repeat scroll 100% 100% / cover rgba(0, 0, 0, 0); height: 370px; }
 .banner2 { }
 .banner2 .pddng_zero { padding: 200px 0 0 0; }
 .banner2 .banner_caption { top: 0; width: 511px; margin: 0 auto; color: #fff; text-align: center; }
@@ -202,7 +202,7 @@ header .navbar-toggle { padding: 0; }
 	top: 91px;
 	position: relative;
 }
-.home_video > iframe, .home_video > video {    
+.home_video > iframe, .home_video > video {
 	position: relative;
     left: 25vw;
     width: 50vw;
@@ -214,11 +214,11 @@ header .navbar-toggle { padding: 0; }
 	.home_video {
 	height:500px;
 	}
-.home_video > iframe, .home_video > video {    
+.home_video > iframe, .home_video > video {
 	position: relative;
     left: 15vw;
     width: 70vw;
-    
+
     top:10%;
 }
 }
@@ -227,11 +227,11 @@ header .navbar-toggle { padding: 0; }
 	.home_video {
 	height:500px;
 	}
-.home_video > iframe, .home_video > video {    
+.home_video > iframe, .home_video > video {
 	position: relative;
     left: 10vw;
     width: 80vw;
-    
+
     top:0px;
 }
 }
@@ -240,11 +240,11 @@ header .navbar-toggle { padding: 0; }
 	.home_video {
 	height:500px;
 	}
-.home_video > iframe, .home_video > video {    
+.home_video > iframe, .home_video > video {
 	position: relative;
     left: 5vw;
     width: 90vw;
-    
+
     top:0px;
 }
 }
@@ -259,15 +259,15 @@ header .navbar-toggle { padding: 0; }
 #contact_form fieldset{
 		margin:0;
 		padding:0;
-		border:none;	
+		border:none;
 		float:left;
-		display:inline;																																				
+		display:inline;
 		width:40%;
-		margin-left:25px;																																			
-}	
+		margin-left:25px;
+}
 #contact_form label{
-	display:block;															
-	text-align:left;	
+	display:block;
+	text-align:left;
 	font-size:24px;
 	color:white;
 }
@@ -275,14 +275,14 @@ header .navbar-toggle { padding: 0; }
 	background-color:transparent;
 	border: 1px solid #ddd
 }
-	
+
 #contact_form button{
 	border-radius:3px;
 	width:150px;
 	height:37px;
-	line-height:37px;		
+	line-height:37px;
 	border:none;
 	cursor:pointer;
 	text-align:center;
 	font-size:18px;
-	}	
+	}

@@ -1140,7 +1140,7 @@ class Grid extends React.Component {
           style={{ height: '54px', marginBottom:'10px' }}
           title='Inventory Listings'
           extra={[
-            <Input key='1' onChange={(e) => this.onKeywordFilterChange(e)} placeholder="Search by Title/ASIN/UPC" style={{ width: 200 }} />,
+            <Input key='1' onChange={(e) => this.onKeywordFilterChange(e)} placeholder="Search by Title/ASIN/UPC" style={{ width: 192,marginRight:5 }} />,
             <Select
                 key='2'
                 disabled={fetchingVendorsList}

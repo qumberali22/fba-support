@@ -6,7 +6,8 @@ module VendoritemsHelper
     return nil if id_value.blank? || vendor.nil?
     if type == 'asin' || type == 'upc'
       asin = Vendorasin.where(type => id_value).first
-      seller_sku = SellerSku.find_by(sku: seller_sku)
+      user = vendor.user
+      seller_sku = user.seller_skus.find_by(sku: seller_sku)
       if asin.nil?
         asin = Vendorasin.find_or_create_by(type => id_value)
         asin.update(fetched: 0)
