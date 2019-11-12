@@ -55,14 +55,14 @@ class Entry < ApplicationRecord
   scope :reject_nil_asins, -> { where.not(asin: nil) }
 
   def self.generate_vendor_items(file_upload)
-    data_arr = []
+
     columns = [:vendorasin_id, :asin, :cost, :vendortitle, :upc,
                :packcount, :vendorsku, :seller_sku_id, :vendor_id, :item_description]
     file_entries = FileUploadEntry.where(entry_id: self.ids, file_upload_id: file_upload.id)
     user = file_upload.user
     vendor = file_upload.vendor
-    batches_count = (file_entries.count < 10) ? 1 : (file_entries.count / 10)
-    Parallel.map(file_entries.each_slice(batches_count), in_threads: 10) { |list|
+    file_entries.each_slice(2000).each do |list|
+      data_arr = []
       list.each do |file_upload_entry|
         next if file_upload_entry.entry.status == "error"
         vendor_asin = file_upload_entry.entry.vendorasin
@@ -93,7 +93,7 @@ class Entry < ApplicationRecord
                         on_duplicate_key_update: [:asin, :cost, :vendortitle,
                                                   :upc, :packcount, :vendorsku,
                                                   :seller_sku_id, :item_description])
-    }
+    end
     file_upload.generate_csv
   end
 end
