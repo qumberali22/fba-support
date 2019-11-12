@@ -2,57 +2,49 @@ import { combineReducers } from 'redux';
 
 const initialState = {
   fetching: false,
-  items: [],
-  total: 0,
-  filters: [],
-  sortOptions: {},
-  selectedItems: [],
-  pagination: {
-    pageNumber: 1,
-    pageSize: 25
-  },
-  net_total: 0,
-  margin: 0,
-  cogs: 0
+  uploadedImages: []
 };
 
 const removalDetails = (state = initialState, action) => {
   switch (action.type) {
-    case 'GET_FBA_REMOVAL_SHIPMENT_REQUEST': {
+    case 'GET_FBA_REMOVAL_SHIPMENT_DETAILS_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
-    case 'GET_FBA_REMOVAL_SHIPMENT_SUCCESS': {
+    case 'GET_FBA_REMOVAL_SHIPMENT_DETAILS_SUCCESS': {
       return {
         ...state,
         fetching: false,
         ...action.payload
       };
     }
-    case 'SET_PAGINATION_FBA_REMOVAL_SHIPMENTS': {
+    case 'GET_FBA_REMOVAL_SHIPMENT_DETAILS_FAILED': {
       return {
         ...state,
-        pagination: {
-          ...state.pagination,
-          ...action.payload
-        }
-      }
-    }
-    case 'SET_FILTERS_FBA_REMOVAL_SHIPMENTS': {
-      return {
-        ...state,
-        ...action.payload
+        fetching: false
       };
     }
-    case 'SET_SORT_OPTIONS_FBA_REMOVAL_SHIPMENTS': {
+    case 'UPLOAD_IMAGES_REQUEST': {
       return {
         ...state,
-        ...action.payload
+        fetching: true
       };
     }
-
+    case 'UPLOAD_IMAGES_SUCCESS': {
+      return {
+        ...state,
+        uploadedImages: action.payload,
+        fetching: false
+      };
+    }
+    case 'UPLOAD_IMAGES_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
     default:
       return state;
   }

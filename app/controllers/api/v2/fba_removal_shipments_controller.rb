@@ -26,6 +26,15 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     }
   end
 
+  def update
+    ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [params[:received_quantity], params[:user_recorded_condition]].any?(&:blank?)
+
+    @removal_shipment = FbaRemovalShipment.find(params[:id])
+    @removal_shipment.update(received_quantity: params[:received_quantity], user_recorded_condition: params[:user_recorded_condition])
+    @removal_shipment.save_images(params[:pictures])
+    render json: {success: true, message: 'Updated Successfully!'}, status: 200
+  end
+
   def filter_records
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     filters = params[:filters_hash][:filters] || [];
@@ -70,6 +79,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
   end
 
   def presigned_urls
+    params[:file_list] = JSON.parse(params[:file_list])
     ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if params[:file_list].blank?
     render json: {
       urls: FbaRemovalShipment.generate_presigned_urls(current_user, params)
@@ -83,4 +93,5 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
       removal_shipments: @fba_removal_shipments.as_json()
     }
   end
+
 end
