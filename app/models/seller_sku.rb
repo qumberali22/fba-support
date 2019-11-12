@@ -34,12 +34,12 @@
 #  user_id                                  :integer
 #  created_at                               :datetime         not null
 #  updated_at                               :datetime         not null
-#  item_name                                :text(65535)
-#  item_description                         :text(65535)
+#  item_name                                :text(16777215)
+#  item_description                         :text(16777215)
 #  open_date                                :date
 #  image_url                                :string(255)
 #  product_id_type                          :string(255)
-#  item_note                                :text(65535)
+#  item_note                                :text(16777215)
 #  item_condition                           :string(255)
 #  fulfillment_channel                      :string(255)
 #  listing_id                               :string(255)
@@ -201,8 +201,8 @@ class SellerSku < ApplicationRecord
         hash["cost_of_sales"] = cost_of_sales(start_date, end_date)
         hash["sold_amount_for_sales"] = sold_amount_between(start_date, end_date)
         hash["total_cost"] = items_sold_between(start_date, end_date).sum('quantity') * cost
-        hash["percentage_profit"] = (sale_price_profit / price) * 100
-        hash["return_on_investment"] = (sale_price_profit / cost) * 100
+        hash["percentage_profit"] = ((sale_price_profit(start_date, end_date)) / price) * 100
+        hash["return_on_investment"] = ((sale_price_profit(start_date, end_date)) / cost) * 100
         hash["total_fees"] = total_amazon_fee(start_date, end_date)
         hash["others"] = others_amazon_financials(start_date, end_date)
         hash["promotions"] = amazon_promotions(start_date, end_date)
@@ -363,8 +363,12 @@ class SellerSku < ApplicationRecord
     Vendor.find_by(id: vendor_id) if vendor_id
   end
 
-  def sale_price_profit
-    price - cost - total_fba_fee
+  def sale_price_profit(start_date = nil, end_date = nil)
+    if start_date.present? and end_date.present?
+      sold_amount_between(start_date, end_date) - cost_of_sales(start_date, end_date) - total_amazon_fee(start_date, end_date)
+    else
+      price - cost - total_fba_fee
+    end
   end
 
   def buy_box_profit
