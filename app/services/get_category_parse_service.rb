@@ -9,7 +9,6 @@ class GetCategoryParseService < BaseService
     @entries = @file.entries.where(service_status: "4").limit(records_limit)
 
     @entries.update_all(service_status: "4.5")
-
     @_cached_records = Vendorasin.where(asin: @entries.reject_nil_asins.pluck(:asin)).where("outer_category IS NULL OR outer_category = ''").to_a
 
     @users = User.where(mws_key_valid: true).to_a
@@ -41,7 +40,6 @@ class GetCategoryParseService < BaseService
     while(vendor_asin = get_available())
       next if vendor_asin.asin.blank?
       retries = 0
-    ]
       begin
         data_set = GetCategoryByAsinService.new(agent, vendor_asin.asin).get_data
         add_to_array(data_set)
