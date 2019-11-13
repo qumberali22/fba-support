@@ -6,11 +6,12 @@ class GetCategoryParseService < BaseService
     @data_set_semaphore = Mutex.new
     @file = FileUpload.joins(:entries).where(entries: {service_status: "4"}).order("outer_category_last_processed_at asc").distinct.first
     return unless @file
-    entries = @file.entries.where(service_status: "4").where.not(asin: nil).limit(records_limit)
+    entries = @file.entries.where(service_status: "4").limit(records_limit)
+    asins = entries.where.not(asin: nil).pluck(:asin)
     @ids = entries.ids
     entries.update_all(service_status: "4.5")
 
-    @_cached_records = Vendorasin.where(asin: entries.pluck(:asin)).where("outer_category IS NULL OR outer_category = ''").to_a
+    @_cached_records = Vendorasin.where(asin: asins).where("outer_category IS NULL OR outer_category = ''").to_a
 
     @users = User.where(mws_key_valid: true).to_a
     @user_count = @users.count
