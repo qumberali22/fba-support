@@ -3,7 +3,7 @@
 # Table name: mws_order_items
 #
 #  id                      :integer          not null, primary key
-#  product_name            :string(255)
+#  product_name            :text(65535)
 #  sku                     :string(255)
 #  asin                    :string(255)
 #  number_of_items         :integer
@@ -28,9 +28,10 @@
 #
 # Indexes
 #
-#  index_mws_order_items_on_asin          (asin)
-#  index_mws_order_items_on_mws_order_id  (mws_order_id)
-#  index_mws_order_items_on_sku           (sku)
+#  index_mws_order_items_on_asin                  (asin)
+#  index_mws_order_items_on_mws_order_id          (mws_order_id)
+#  index_mws_order_items_on_sku                   (sku)
+#  index_mws_order_items_on_sku_and_mws_order_id  (sku,mws_order_id) UNIQUE
 #
 
 class MwsOrderItem < ApplicationRecord
@@ -43,13 +44,16 @@ class MwsOrderItem < ApplicationRecord
     after_save  :set_sku_sales
 
     def set_sku_sales
-      if seller_sku.present?
-        self.seller_sku.last1daysales = self.seller_sku.mws_order_items.last_day_sales(1)
-        self.seller_sku.last7daysales = self.seller_sku.mws_order_items.last_day_sales(7)
-        self.seller_sku.last30daysales = self.seller_sku.mws_order_items.last_day_sales(30)
-        self.seller_sku.last60daysales = self.seller_sku.mws_order_items.last_day_sales(60)
-        self.seller_sku.last90daysales = self.seller_sku.mws_order_items.last_day_sales(90)
-        self.seller_sku.last360daysales = self.seller_sku.mws_order_items.last_day_sales(360)
+      sql = "SUM(CASE WHEN mws_orders.purchase_date > DATE_SUB(NOW(), INTERVAL 1 DAY) THEN quantity Else 0 END) AS one_day, SUM(CASE WHEN mws_orders.purchase_date > DATE_SUB(NOW(), INTERVAL 7 DAY) THEN quantity Else 0 END) AS seven_days, SUM(CASE WHEN mws_orders.purchase_date > DATE_SUB(NOW(), INTERVAL 1 MONTH) THEN quantity Else 0 END) AS one_months, SUM(CASE WHEN mws_orders.purchase_date > DATE_SUB(NOW(), INTERVAL 2 MONTH) THEN quantity Else 0 END) AS two_months, SUM(CASE WHEN mws_orders.purchase_date > DATE_SUB(NOW(), INTERVAL 3 MONTH) THEN quantity Else 0 END) AS three_months, SUM(CASE WHEN mws_orders.purchase_date > DATE_SUB(NOW(), INTERVAL 1 YEAR) THEN quantity Else 0 END) AS one_year"
+
+      sales = MwsOrderItem.select(sql).joins(:mws_order).where(sku: self.sku).first
+      if seller_sku.present? && sales.present?
+        self.seller_sku.last1daysales = sales.one_day
+        self.seller_sku.last7daysales = sales.seven_days
+        self.seller_sku.last30daysales = sales.one_months
+        self.seller_sku.last60daysales = sales.two_months
+        self.seller_sku.last90daysales = sales.three_months
+        self.seller_sku.last360daysales = sales.one_year
 
         self.seller_sku.save
       end

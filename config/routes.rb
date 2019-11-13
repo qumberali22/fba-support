@@ -193,6 +193,7 @@ Rails.application.routes.draw do
       resources :fba_removal_shipments do
         collection do
           get :get_records
+          get :show
         end
       end
 
@@ -226,7 +227,17 @@ Rails.application.routes.draw do
         end
       end
       resources :invoices do
+        collection do
+          get :users
+          delete :remove_prep_fee
+          get :user_invoices
+        end
+        member do
+          post :manage_prep_fee
+          post :email_invoice
+        end
       end
+      resources :users
     end
   end
 
@@ -414,7 +425,10 @@ Rails.application.routes.draw do
   get '/react/catalogs/processed' => 'react/catalogs#index'
   get '/react/catalogs/errors' => 'react/catalogs#index'
 
-  get '/react/invoices' => 'react/customer_invoices#index'
+  get '/react/invoices' => 'react/invoices#index'
+  get '/react/invoices/settings' => 'react/invoices#settings'
+
+  get '/react/fba_removal_shipments/search' => 'react/fba_removal_shipments#search'
 
   namespace :react do
     resources :seller_skus do
@@ -430,6 +444,7 @@ Rails.application.routes.draw do
     resources :catalog_jobs
     resources :invoices
     resources :customer_invoices
+    resources :user_invoices
   end
 
 end

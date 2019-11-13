@@ -1,6 +1,6 @@
 import ReactOnRails from 'react-on-rails';
-import FbaremovalshipmentsApp from '../bundles/Fbaremovalshipments/startup/FbaremovalshipmentsApp';
+import FbaRemovalShipmentsApp from '../bundles/startup/FbaRemovalShipmentsApp';
 
 ReactOnRails.register({
-  FbaremovalshipmentsApp
+  FbaRemovalShipmentsApp
 });

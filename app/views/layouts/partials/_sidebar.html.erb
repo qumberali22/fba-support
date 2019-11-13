@@ -50,7 +50,6 @@
             <% end %>
          </li>
 
-
         <li class="<%= 'active' if controller?('products') && action?('index') %>">
           <%= link_to react_products_path do  %>
              <em class="fa fa-cubes"></em>
@@ -58,14 +57,31 @@
           <% end %>
         </li>
 
-        <% if Rails.env.staging? %>
-          <li class="<%= 'active' if controller?('react/invoices') && action?('index')%>">
-            <%= link_to react_invoices_path do  %>
-               <em class="fa fa-list"></em>
-               <span>Invoices</span>
-            <% end %>
-          </li>
-        <% end %>
+        <% if current_user.admin? %>
+            <li class="<%= 'active' if controller?('react/invoices') %>">
+               <a href='#customer-invoices' data-toggle="collapse">
+                  <em class="fa fa-tags"></em>
+                  <span>Invoices</span>
+               </a>
+               <ul id="customer-invoices" class="nav sidebar-subnav collapse">
+                  <% if current_user.is_warehouse %>
+                     <li class="<%= 'active' if controller?('invoices') && action?('index') %>">
+                        <%= link_to 'Warehouse', invoices_path %>
+                     </li>
+                  <% end %>
+                  <li class="<%= 'active' if controller?('react/invoices') && action?('index') %>">
+                     <%= link_to 'Customer', react_invoices_path %>
+                  </li>
+                  <li class="<%= 'active' if controller?('react/user_invoices') && action?('index') %>">
+                     <%= link_to 'User', react_user_invoices_path %>
+                  </li>
+                  <li class="<%= 'active' if controller?('react/invoices') && action?('settings') %>">
+                     <%= link_to 'Settings', react_invoices_settings_path %>
+                  </li>
+               </ul>
+            </li>
+         <% end %>
+
 
          <li class="<%= 'active' if controller?('po') || controller?('pending_po_indices') || controller?('pos') %>">
             <a href='#pos' data-toggle="collapse">
@@ -88,25 +104,15 @@
             </ul>
          </li>
 
-         <% if current_user.is_warehouse %>
-            <li class="<%= 'active' if controller?('invoices') || controller?('ship_cus_invoices') %>">
-               <a href='#invoices' data-toggle="collapse">
-                  <em class="fa fa-tags"></em>
-                  <span>Invoice</span>
-               </a>
-               <ul id="invoices" class="nav sidebar-subnav collapse">
-                  <li class="<%= 'active' if controller?('invoices')  && action?('index') %>">
-                     <%= link_to 'Warehouse', invoices_path %>
-                  </li>
-                  <li class="<%= 'active' if controller?('ship_cus_invoices')  && action?('index') %>">
-                     <%= link_to 'Customer', ship_cus_invoices_path %>
-                  </li>
-                  <li class="<%= 'active' if controller?('react/customer_invoices')  && action?('index') %>">
-                     <%= link_to 'Customer', react_customer_invoices_path %>
-                  </li>
-               </ul>
+         <% unless current_user.admin? %>
+            <li class="<%= 'active' if controller?('react/user_invoices') && action?('index') %>">
+               <%= link_to react_user_invoices_path do  %>
+                  <em class="fa fa-cubes"></em>
+                  <span>Invoices</span>
+               <% end %>
             </li>
-         <% end %>
+        <% end %>
+
          <li class="<%= 'active' if controller?('outbound_shipments') %>">
             <a href="#outbound_shipments" title="Layouts" data-toggle="collapse">
                <em class="fa fa-universal-access"></em>
@@ -130,9 +136,13 @@
                <span>Reimbursement</span>
             </a>
             <ul id="reimbursement" class="nav sidebar-subnav collapse">
+              <li class="<%= 'active' if controller?('react_fba_removal_shipments') && action?('search') %>">
+                 <%= link_to 'Search Removal', react_fba_removal_shipments_search_path %>
+              </li>
                <li class="<%= 'active' if controller?('react_fba_removal_shipments') && action?('index') %>">
                   <%= link_to 'FBA Removal Shipment', react_fba_removal_shipments_path %>
                </li>
+
             </ul>
          </li>
 

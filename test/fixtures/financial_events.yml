@@ -14,10 +14,12 @@
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
 #  reconcile_status :string(255)      default("pending")
+#  user_id          :integer
 #
 # Indexes
 #
 #  index_financial_events_on_seller_sku_id  (seller_sku_id)
+#  index_financial_events_on_user_id        (user_id)
 #
 
 # Read about fixtures at http://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html

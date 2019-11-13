@@ -1,11 +1,19 @@
 <style>
-    #invoices-parent-component{
+    #CustomerinvoicesApp-parent-component{
         height: 100%;
     }
 
     .ag-theme-balham .ag-row-selected {
         background-color: #fff;
     }
+
+    #mainDivForInvoices .ant-spin-container{
+        height: 100%;
+    }
+
+    #mainDivForInvoices .ant-spin-nested-loading{
+        height: 100%;
+    }
 </style>
 
-<%= react_component("InvoicesApp", prerender: false, id: "invoices-parent-component") %>
+<%= react_component("InvoicesApp", prerender: false, id: "CustomerinvoicesApp-parent-component") %>

@@ -1,0 +1,73 @@
+<style>
+    #FbaRemovalShipmentsApp-parent-component{
+      height: 100%;
+    }
+
+    .scanParent .ant-spin-container{
+      height: 100%;
+    }
+
+    .fileScanDiv .drawingBuffer {
+      position: absolute;
+      left: 12px;
+      height: calc(100% - 66px - 25% - 32px);
+    }
+
+    .liveScanDiv .drawingBuffer, video {
+      position: absolute;
+      left: 12px;
+      height: calc(100% - 66px - 25% );
+    }
+
+    .liveScanDiv .imgBuffer {
+      position: absolute;
+      height: calc(100% - 66px - 25%);
+    }
+
+    .fileScanDiv .imgBuffer {
+      position: absolute;
+      height: calc(100% - 66px - 25% - 32px);
+    }
+
+    @media (min-width: 451px) {
+      .liveScanDiv .imgBuffer,
+      .liveScanDiv .drawingBuffer, video {
+        top: 56px;
+      }
+
+      .fileScanDiv .imgBuffer,
+      .fileScanDiv .drawingBuffer {
+        top: 96px;
+      }
+    }
+
+    @media (max-width: 450px) {
+      .scanParent {
+        margin-top: 50px;
+      }
+
+      .liveScanDiv .drawingBuffer, video {
+        top: 106px;
+        width: 100%;
+      }
+
+      .fileScanDiv .drawingBuffer {
+        top: 140px;
+      }
+
+      .liveScanDiv .imgBuffer {
+        top: 106px;
+        width: 100%;
+      }
+
+      .fileScanDiv .imgBuffer {
+        top: 140px;
+      }
+    }
+
+    .ant-upload-select-picture {
+      width: 100%;
+    }
+</style>
+
+<%= react_component("FbaRemovalShipmentsApp", prerender: false, id: "FbaRemovalShipmentsApp-parent-component") %>

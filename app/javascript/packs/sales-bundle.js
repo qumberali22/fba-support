@@ -1,5 +1,5 @@
 import ReactOnRails from 'react-on-rails';
-import SalesApp from '../bundles/Sales/startup/SalesApp';
+import SalesApp from '../bundles/startup/SalesApp';
 
 ReactOnRails.register({
   SalesApp

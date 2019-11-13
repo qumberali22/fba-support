@@ -12,7 +12,7 @@
    <meta property="og:type" content="website"/>
    <meta property="og:image" content="<%= image_path('angle/logo.png') %>"/>
 
-   <title>FBA.support</title>
+   <title>sales.support</title>
    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/select/1.2.7/css/select.dataTables.min.css">
    <!-- Global site tag (gtag.js) - Google AdWords: 935748330 -->
    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-935748330"></script>
@@ -51,6 +51,10 @@
      <%= javascript_pack_tag 'products-bundle' %>
    <% end %>
 
+   <% if controller?("react/user_invoices") %>
+     <%= javascript_pack_tag 'user-invoices-bundle' %>
+   <% end %>
+
    <% if controller?("react/fba_removal_shipments") %>
      <%= javascript_pack_tag 'fba-removal-bundle' %>
    <% end %>
@@ -61,10 +65,6 @@
 
    <% if controller?("react/sales") %>
     <%= javascript_pack_tag 'sales-bundle' %>
-   <% end %>
-
-   <% if controller?("react/customer_invoices") %>
-    <%= javascript_pack_tag 'customer-invoice-bundle' %>
    <% end %>
 
    <% if controller?("react/invoices") %>

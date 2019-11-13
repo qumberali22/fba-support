@@ -93,5 +93,11 @@ class ApplicationController < ActionController::Base
     end
   end
 
+  def authenticate_admin
+    unless current_user.admin?
+      redirect_to react_catalog_jobs_path, notice: "You are not allowed to do this action"
+    end
+  end
+
 
 end

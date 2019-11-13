@@ -2,6 +2,35 @@
 #
 # Table name: file_uploads
 #
+#  id                               :integer          not null, primary key
+#  file_name                        :string(255)
+#  file_url                         :string(255)
+#  output_file_url                  :string(255)
+#  output_file_name                 :string(255)
+#  user_id                          :integer
+#  vendor_id                        :integer
+#  created_at                       :datetime         not null
+#  updated_at                       :datetime         not null
+#  last_processed_at                :datetime
+#  status                           :string(255)
+#  progress                         :integer          default(0)
+#  error_message                    :string(255)
+#  matching_last_processed_at       :datetime
+#  lowest_price_last_processed_at   :datetime
+#  competitive_last_processed_at    :datetime
+#  estimate_fee_last_processed_at   :datetime
+#  scraping_last_processed_at       :datetime
+#  est_sale_last_processed_at       :datetime
+#  outer_category_last_processed_at :datetime
+#  last_file_finalize_processed_at  :datetime
+#
+# Indexes
+#
+#  index_file_uploads_on_status     (status)
+#  index_file_uploads_on_user_id    (user_id)
+#  index_file_uploads_on_vendor_id  (vendor_id)
+#
+
 #  id                             :integer          not null, primary key
 #  file_name                      :string(255)
 #  file_url                       :string(255)
@@ -15,12 +44,13 @@
 #  status                         :string(255)
 #  progress                       :integer          default(0)
 #  error_message                  :string(255)
-#  matching_last_processed_at     :datetime         default(Thu, 24 Oct 2019 17:27:46 UTC +00:00)
-#  lowest_price_last_processed_at :datetime         default(Thu, 24 Oct 2019 17:27:46 UTC +00:00)
-#  competitive_last_processed_at  :datetime         default(Thu, 24 Oct 2019 17:27:46 UTC +00:00)
-#  estimate_fee_last_processed_at :datetime         default(Thu, 24 Oct 2019 17:27:46 UTC +00:00)
-#  scraping_last_processed_at     :datetime         default(Thu, 24 Oct 2019 17:27:46 UTC +00:00)
-#  est_sale_last_processed_at     :datetime         default(Thu, 24 Oct 2019 17:27:46 UTC +00:00)
+#  matching_last_processed_at     :datetime
+#  lowest_price_last_processed_at :datetime
+#  competitive_last_processed_at  :datetime
+#  estimate_fee_last_processed_at :datetime
+#  scraping_last_processed_at     :datetime
+#  est_sale_last_processed_at     :datetime
+
 #
 # Indexes
 #
@@ -70,7 +100,7 @@ class FileUpload < ApplicationRecord
   def generate_csv
     directory_name = "output_files"
     Dir.mkdir(directory_name) unless File.exists?(directory_name)
-    headers = ["ASIN", "UPC", "COST", "BuyBox Price", "Item Name", "Product Description", "Brand", "Sales Rank", "Package Quantity", "Reference Offer", "Reference Offer Type", "Amazon Offers", "FBA Fee", "Storage Fee", "Variable Closing Fee", "Comm. Pct", "Comm. Fee", "Inbound Shipping", "Profit", "Est Sales/Month", "# Total Offers", "# FBA Offers", "# FBM Offers", "Lowest FBA Offer", "Lowest MFN Offer", "IsBuybox FBA", "Product Type", "Ranked Category", "Weigth", "Length", "Width", "Height", "Package Weight", "Package Length", "Package Width", "Package Height", "SIZE TIER"]
+    headers = ["ASIN", "UPC", "COST", "BuyBox Price", "Item Name", "Product Description", "Brand", "Sales Rank", "Package Quantity", "Reference Offer", "Reference Offer Type", "Amazon Offers", "FBA Fee", "Storage Fee", "Variable Closing Fee", "Comm. Pct", "Comm. Fee", "Inbound Shipping", "Profit", "Est Sales/Month", "# Total Offers", "# FBA Offers", "# FBM Offers", "Lowest FBA Offer", "Lowest MFN Offer", "IsBuybox FBA", "Product Type", "Ranked Category", "Weigth", "Length", "Width", "Height", "Package Weight", "Package Length", "Package Width", "Package Height", "SIZE TIER", "Amazon Selling"]
 
     book = Spreadsheet::Workbook.new title: "Catalog"
     sheet = book.create_worksheet name: "Catalog File Upload’s Output"
@@ -92,12 +122,11 @@ class FileUpload < ApplicationRecord
     id_type = entries.first.id_type
     id_values = entries.processed.map(&:id_value)
     asins = entries.processed.map(&:asin).uniq.reject(&:blank?)
-    
+
     vendor_items = user.vendoritems.joins(:vendorasin).where(vendor_id: vendor.id, vendorasins: {id_type => id_values}).or(user.vendoritems.joins(:vendorasin).where(vendor_id: vendor.id, vendorasins: {asin: asins}))
     output_file_name = "#{file_name.gsub('.csv', '')}-#{id}-#{created_at.strftime("%d%m%Y")}.xls"
     output_file_url = "#{Rails.root}/output_files/#{output_file_name}"
 
-    batches_count = (vendor_items.count < 10) ? 1 : (vendor_items.count / 10)
     row_num = 1
     vendor_items.all.each_with_index do |item|
       next unless item.vendorasin
@@ -107,7 +136,7 @@ class FileUpload < ApplicationRecord
       sheet.row(row_num).push item.cost.to_f
       sheet.row(row_num).push item.vendorasin.buyboxprice
       sheet.row(row_num).push item.vendortitle
-      sheet.row(row_num).push item.vendorasin.name
+      sheet.row(row_num).push item.item_description.present? ? item.item_description : item.vendorasin.notes
       sheet.row(row_num).push item.vendorasin.try(:brand).try(:name)
       sheet.row(row_num).push item.vendorasin.salesrank
       sheet.row(row_num).push item.packcount
@@ -139,6 +168,7 @@ class FileUpload < ApplicationRecord
       sheet.row(row_num).push item.vendorasin.packagewidth
       sheet.row(row_num).push item.vendorasin.packageheight
       sheet.row(row_num).push item.vendorasin.current_size_tier
+      sheet.row(row_num).push item.vendorasin.amazon_selling
       row_num +=1
     end
 

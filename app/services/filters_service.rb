@@ -135,6 +135,14 @@ class FiltersService
     order_string
   end
 
+  def self.get_order_string_for_invoies sortOptions
+    order_string = ''
+    sortOptions.each do |key, value|
+      order_string = "#{key} #{value.upcase} "
+    end
+    order_string
+  end
+
   def self.make_aggregate_records_hash(inventories)
     last1daysales = inventories.sum(:last1daysales)
     last7daysales = inventories.sum(:last7daysales)
@@ -173,12 +181,32 @@ class FiltersService
         last90dayincome:  order_items_of_90_days.sum(:item_price).to_f,
         last360dayincome: order_items_of_360_days.sum(:item_price).to_f
       },
+      inventory_cost_data: {
+        last1daycost: order_items_of_1_days.sum("quantity * seller_skus.cost").to_f,
+        last7daycost: order_items_of_7_days.sum("quantity * seller_skus.cost").to_f,
+        last30daycost: order_items_of_30_days.sum("quantity * seller_skus.cost").to_f,
+        last60daycost: order_items_of_60_days.sum("quantity * seller_skus.cost").to_f,
+        last90daycost: order_items_of_90_days.sum("quantity * seller_skus.cost").to_f,
+        last360daycost: order_items_of_360_days.sum("quantity * seller_skus.cost").to_f
+      },
       total_inbound_quantity:  total_inbound_quantity,
       total_sellable_quantity:  total_sellable_quantity,
 
       total_sellable_cost: (total_inventory_cost * total_sellable_quantity).round(2),
       total_inbound_cost: (total_inventory_cost * total_inbound_quantity).round(2)
     }
+  end
+
+  def self.purchase_date_query_string start_date, end_date
+    "DATE_FORMAT(CONVERT_TZ(mws_orders.purchase_date,'UTC','America/Los_Angeles'), '%Y-%m-%d %H:%i:%S') >= '#{start_date.strftime("%Y-%m-%d")} 00:00:00' AND DATE_FORMAT(CONVERT_TZ(mws_orders.purchase_date,'UTC','America/Los_Angeles'), '%Y-%m-%d %H:%i:%S') <= '#{end_date.strftime("%Y-%m-%d")} 23:59:59'"
+  end
+
+  def self.purchase_date_query_string_for_financials start_date, end_date
+    "DATE_FORMAT(CONVERT_TZ(financials_data.purchase_date,'UTC','America/Los_Angeles'), '%Y-%m-%d %H:%i:%S') >= '#{start_date.strftime("%Y-%m-%d")} 00:00:00' AND DATE_FORMAT(CONVERT_TZ(financials_data.purchase_date,'UTC','America/Los_Angeles'), '%Y-%m-%d %H:%i:%S') <= '#{end_date.strftime("%Y-%m-%d")} 23:59:59'"
+  end
+
+  def self.purchase_date_query_string_for_events start_date, end_date
+    "DATE_FORMAT(CONVERT_TZ(financial_events.posted_date,'UTC','America/Los_Angeles'), '%Y-%m-%d %H:%i:%S') >= '#{start_date.strftime("%Y-%m-%d")} 00:00:00' AND DATE_FORMAT(CONVERT_TZ(financial_events.posted_date,'UTC','America/Los_Angeles'), '%Y-%m-%d %H:%i:%S') <= '#{end_date.strftime("%Y-%m-%d")} 23:59:59'"
   end
 
 end
