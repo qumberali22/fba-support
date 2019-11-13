@@ -17,7 +17,7 @@ class AmazonProductDetail < BaseService
     puts "Total proxies: #{@proxy_array.size}"
     while (file = get_available_file())
       puts "File Id: #{file.id}, File Name: #{file.file_name}"
-      entries = file.entries.where(service_status: "4").limit(records_limit)
+      entries = file.entries.where(service_status: "4").limit(@records_limit)
       asins = entries.where.not(asin: nil).pluck(:asin)
       ids = entries.ids
       entries.update_all(service_status: "4.5")
