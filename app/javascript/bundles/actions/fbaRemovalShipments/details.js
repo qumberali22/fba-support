@@ -16,17 +16,15 @@ export const getSkusForTrackingID = (trackingID) => (dispatch, getState) => {
 
 export const saveShipmentForRemoval = ({id,quantityValue,productStatusValue,uploadedImages}) => (dispatch, getState) => {
   dispatch({ type: 'UPDATE_SHIPMENT_FOR_REMOVAL_REQUEST' });
-  console.log('id: ',id,'\n','received_quantity: ',quantityValue,'\n','user_recorded_condition: ',productStatusValue,'\n','pictures: ', uploadedImages);
   return axios({
     method: 'put',
     url: `/api/v2/fba_removal_shipments/${id}`,
     params: {
       received_quantity: quantityValue,
       user_recorded_condition: productStatusValue,
-      pictures: uploadedImages
+      pictures: JSON.stringify(uploadedImages)
     }
   }).then(({ data }) => {
-    console.log({data})
     return dispatch({ type: 'UPDATE_SHIPMENT_FOR_REMOVAL_SUCCESS', payload: data });
   }).catch((error) => {
     return dispatch({ type: 'UPDATE_SHIPMENT_FOR_REMOVAL_FAILED' });

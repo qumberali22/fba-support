@@ -5,8 +5,8 @@ import {
   Typography,
   PageHeader,
   Input,
-  Col,
-  Row,
+  Divider,
+  Descriptions,
   Spin,
   Carousel,
   Button
@@ -51,18 +51,14 @@ class FbaRemovalShipmentDetails extends React.Component {
 
   saveShipmentForRemoval = () => {
     const { base64Images, quantityValue, productStatusValue, selectedSKU } = this.state;
-    const shipmentHash = {
-      received_quantity: Number(quantityValue),
-      condition: productStatusValue,
-      pictures: base64Images
-    }
 
     const { uploadImagesToS3, saveShipmentForRemoval } = this.props;
     const { id } = selectedSKU;
 
     uploadImagesToS3(base64Images).then(() => {
-      const {uploadedImages} = this.props;
-      saveShipmentForRemoval({id,quantityValue,productStatusValue,uploadedImages}).then(() => {
+      const { uploadedImages } = this.props;
+
+      saveShipmentForRemoval({id, quantityValue, productStatusValue, uploadedImages}).then(() => {
         this.setState({quantityValue:'',productStatusValue:'',base64Images: []})
       });
     });
@@ -98,62 +94,71 @@ class FbaRemovalShipmentDetails extends React.Component {
     const { base64Images, fileList, selectedSKU, quantityValue, productStatusValue, uploading } = this.state;
     const { removal_shipments, fetching } = this.props;
     return (
-        <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+        <div id='mainDivForFbaRemovalDetails' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
             <Spin tip='Loading...' spinning={fetching} style={{ height: '100%' }}>
               <PageHeader
-                style={{ textAlign:'center',marginTop:'50px',marginBottom:'-60px',backgroundColor:'#6B6B6B',width:'100%',whiteSpace:'nowrap',overflowX:'auto' }}
-                extra={[
-                  <Text style={{color:'white'}} key={1}><b>OrderID: </b>{(selectedSKU && selectedSKU.order_id) ? selectedSKU.order_id : 'N/A'}</Text>,
-                  <Text style={{color:'white'}} key={2}><b>Tracking#: </b>{(selectedSKU && selectedSKU.tracking_number) ? selectedSKU.tracking_number : 'N/A'}</Text>
-                ]}
-              />
-              <div style={{textAlign:'center',marginTop:70,whiteSpace:'nowrap',overflowX:'auto'}}>
+                title="FBA Removal /"
+                subTitle={selectedSKU.tracking_number}
+                style={{ height: '70px', marginTop: '50px', backgroundColor: '#b3b3b3' }}>
+                <div style={{ marginTop: '-12px', marginBottom: '-20px' }}>
+                  <Descriptions size="small" column={2}>
+                    <Descriptions.Item label="Order ID">{selectedSKU.order_id}</Descriptions.Item>
+                    <Descriptions.Item label="Carrier">{selectedSKU.carrier}</Descriptions.Item>
+                  </Descriptions>
+                </div>
+              </PageHeader>
+
+              <Divider style={{ marginTop: '5px', marginBottom: '5px'}}>SKU's</Divider>
+              <div style={{textAlign:'center',whiteSpace:'nowrap',overflowX:'auto'}}>
                 {
                   (removal_shipments && removal_shipments.length) && (removal_shipments.map((shipment) => {
                     return <Button key={shipment.id} type={selectedSKU.seller_sku_id === shipment.seller_sku_id ? 'primary' : 'default'} onClick={() => this.setState({selectedSKU:shipment,quantityValue:'',productStatusValue:'',base64Images: []})} style={{marginRight:5}}>{shipment.seller_sku_id}</Button>
                   }))
                 }
               </div>
-              <div style={{textAlign:'center',marginTop:15}}>
-                <Row gutter={8}>
-                  <Col span={12}><b>Disposition: </b>{(selectedSKU && selectedSKU.disposition) ? selectedSKU.disposition : 'N/A'}</Col>
-                  <Col span={12}><b>Seller skuID: </b>{(selectedSKU && selectedSKU.seller_sku_id) ? selectedSKU.seller_sku_id : 'N/A'}</Col>
-                </Row>
-              </div>
-              <Spin tip='Loading...' spinning={uploading} style={{ height: '100%' }}>
-                <div style={{textAlign:'center',marginTop:10}}>
-                  <Carousel ref={node => (this.carousel = node)}>
-                    {(base64Images && base64Images.length) ? base64Images.map(({image, file_name}) => {
-                        return <img key={file_name} src={image}></img>
-                    }) : <h3>No Image Uploaded</h3>}
-                  </Carousel>
+              <Divider style={{ marginTop: '5px', marginBottom: '5px'}} ></Divider>
+              <div id='skutContentDiv' style={{height:'calc(100% - 24px - 32px - 70px - 1px)'}}>
+                <div style={{ textAlign: 'center', marginTop: '5px', marginBottom: '-20px' }}>
+                  <Descriptions size="small" column={2}>
+                    <Descriptions.Item label="Quantity">{selectedSKU.shipped_quantity}</Descriptions.Item>
+                    <Descriptions.Item label="Disposition">{selectedSKU.disposition}</Descriptions.Item>
+                  </Descriptions>
                 </div>
-              </Spin>
-              <div style={{display:'none'}}>
-                {(base64Images && base64Images.length) && this.carousel.goTo(base64Images.length - 1, false)}
-              </div>
-              <div style={{textAlign:'center',marginTop:5}}>
-                <Upload
-                  showUploadList={false}
-                  action='https://www.mocky.io/v2/5cc8019d300000980a055e76'
-                  fileList={fileList}
-                  beforeUpload={() => {return false}}
-                  onChange={this.handleChange}>
-                  {
-                    <Button disabled={(fileList && fileList.length >= 6) ? true : false}>
-                      <Icon type='upload'/> Upload
-                    </Button>
-                  }
-                </Upload>
-              </div>
-              <div style={{textAlign:'center',marginTop:10}}>
-                <Input addonBefore='Quantity' size='small' style={{width:'70%',marginTop:5}} value={quantityValue} onChange={this.validateQuantity}></Input>
-                <Input addonBefore='Product status' size='small' style={{width:'70%',marginTop:5}} value={productStatusValue} onChange={(event) => this.setState({productStatusValue:event.target.value})}></Input>
-              </div>
-              <div style={{textAlign:'center',marginTop:25}}>
-                <Button onClick={this.saveShipmentForRemoval} disabled={(quantityValue && productStatusValue && base64Images && base64Images.length) ? false : true} type='primary'>
-                  Submit
-                </Button>
+                <Spin tip='Loading...' spinning={uploading} style={{ height: '100%' }}>
+                  <div style={{textAlign:'center',marginTop:10}}>
+                    <Carousel ref={node => (this.carousel = node)}>
+                      {(base64Images && base64Images.length) ? base64Images.map(({image, file_name}) => {
+                          return <img key={file_name} src={image}></img>
+                      }) : <h3>No Image Uploaded</h3>}
+                    </Carousel>
+                  </div>
+                </Spin>
+                <div style={{display:'none'}}>
+                  {(base64Images && base64Images.length) && this.carousel.goTo(base64Images.length - 1, false)}
+                </div>
+                <div style={{textAlign:'center',marginTop:5}}>
+                  <Upload
+                    showUploadList={false}
+                    action='https://www.mocky.io/v2/5cc8019d300000980a055e76'
+                    fileList={fileList}
+                    beforeUpload={() => {return false}}
+                    onChange={this.handleChange}>
+                    {
+                      <Button disabled={(fileList && fileList.length >= 6) ? true : false}>
+                        <Icon type='upload'/> Upload
+                      </Button>
+                    }
+                  </Upload>
+                </div>
+                <div style={{textAlign:'center',marginTop:10}}>
+                  <Input addonBefore='Received quantity' size='small' style={{width:'70%',marginTop:5}} value={quantityValue} onChange={this.validateQuantity}></Input>
+                  <Input addonBefore='Condition' size='small' style={{width:'70%',marginTop:5}} value={productStatusValue} onChange={(event) => this.setState({productStatusValue:event.target.value})}></Input>
+                </div>
+                <div style={{textAlign:'center',marginTop:25}}>
+                  <Button onClick={this.saveShipmentForRemoval} disabled={(quantityValue && productStatusValue && base64Images && base64Images.length) ? false : true} type='primary'>
+                    Submit
+                  </Button>
+                </div>
               </div>
             </Spin>
         </div>

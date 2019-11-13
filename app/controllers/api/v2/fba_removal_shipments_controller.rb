@@ -27,8 +27,9 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
   end
 
   def update
-    ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [params[:received_quantity], params[:user_recorded_condition]].any?(&:blank?)
+    params[:pictures] = JSON.parse(params[:pictures])
 
+    ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [params[:received_quantity], params[:user_recorded_condition]].any?(&:blank?)
     @removal_shipment = FbaRemovalShipment.find(params[:id])
     @removal_shipment.update(received_quantity: params[:received_quantity], user_recorded_condition: params[:user_recorded_condition])
     @removal_shipment.save_images(params[:pictures])
@@ -88,7 +89,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
 
   def by_tracking_id
     @fba_removal_shipments = FbaRemovalShipment.where("tracking_number LIKE ?", "%#{params[:tracking_id]}%")
-
+    @fba_removal_shipments = @fba_removal_shipments.joins(:rs_images).distinct
     render json: {
       removal_shipments: @fba_removal_shipments.as_json()
     }
