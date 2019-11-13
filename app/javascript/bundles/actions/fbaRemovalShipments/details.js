@@ -25,7 +25,12 @@ export const saveShipmentForRemoval = ({id,quantityValue,productStatusValue,uplo
       pictures: JSON.stringify(uploadedImages)
     }
   }).then(({ data }) => {
-    return dispatch({ type: 'UPDATE_SHIPMENT_FOR_REMOVAL_SUCCESS', payload: data });
+    const { success } = data;
+    if (success){
+      return dispatch({ type: 'UPDATE_SHIPMENT_FOR_REMOVAL_SUCCESS'});
+    } else {
+      return dispatch({ type: 'UPDATE_SHIPMENT_FOR_REMOVAL_FAILED' });
+    }
   }).catch((error) => {
     return dispatch({ type: 'UPDATE_SHIPMENT_FOR_REMOVAL_FAILED' });
   });
@@ -38,7 +43,7 @@ export const uploadImagesToS3 = (base64ImageList) => (dispatch, getState) => {
     const content_type = image.split(';base64')[0].split('data:')[1];
     const extension = content_type.split('/')[1];
 
-    let fileName = `SKU_${index}.${extension}`;
+    let fileName = `${file_name}.${extension}`;
     base64ImageList[index].file_name = fileName;
 
     return {
@@ -86,10 +91,11 @@ export const uploadImagesToS3 = (base64ImageList) => (dispatch, getState) => {
         });
         return {
           image_url: formatedUrl,
-          name: file_name
+          name: file_name,
+          isUploadedOnS3: true
         }
       });
-      return dispatch({ type: 'UPLOAD_IMAGES_SUCCESS', payload: uploadedImages});
+      return dispatch({ type: 'UPLOAD_IMAGES_SUCCESS', uploadedImages});
     });
 
   }).catch((error) => {

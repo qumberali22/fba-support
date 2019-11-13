@@ -1,8 +1,7 @@
 import { combineReducers } from 'redux';
 
 const initialState = {
-  fetching: false,
-  uploadedImages: []
+  fetching: false
 };
 
 const removalDetails = (state = initialState, action) => {
@@ -35,7 +34,6 @@ const removalDetails = (state = initialState, action) => {
     case 'UPLOAD_IMAGES_SUCCESS': {
       return {
         ...state,
-        uploadedImages: action.payload,
         fetching: false
       };
     }

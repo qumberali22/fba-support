@@ -89,7 +89,6 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
 
   def by_tracking_id
     @fba_removal_shipments = FbaRemovalShipment.where("tracking_number LIKE ?", "%#{params[:tracking_id]}%")
-    @fba_removal_shipments = @fba_removal_shipments.joins(:rs_images).distinct
     render json: {
       removal_shipments: @fba_removal_shipments.as_json()
     }

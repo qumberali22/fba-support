@@ -20,24 +20,34 @@ class FbaRemovalShipmentDetails extends React.Component {
     this.carousel = React.createRef();
   }
  
-
+  
   componentDidMount(){
     const { getSkusForTrackingID } = this.props;
-    getSkusForTrackingID('1Z2929AE0329906363').then(({payload}) => {
+    getSkusForTrackingID('1Z445FW3YN42209433').then(({payload}) => {
       const { removal_shipments } = payload;
-
+      const { rs_images } = removal_shipments[0];
       if (removal_shipments && removal_shipments.length){
-        this.setState({selectedSKU: removal_shipments[0]});
+        let images = [];
+        if (rs_images && rs_images.length){
+          images = rs_images.map(({ name,url }) => {
+            return {
+              image: url,
+              file_name: name,
+              isUploadedOnS3: true
+            }
+          });
+        }
+        this.setState({selectedSKU: removal_shipments[0], quantityValue: removal_shipments[0].received_quantity, productStatusValue: removal_shipments[0].user_recorded_condition,base64Images: images, dontAnimate: true});
       }
     });
   }
   state = {
-    numberOfUploadedImages: 0,
     base64Images: [],
     selectedSKU: {},
     quantityValue: '',
     productStatusValue: '',
-    uploading: false
+    uploading: false,
+    dontAnimate: false
   }
 
   validateQuantity = (event) => {
@@ -49,19 +59,60 @@ class FbaRemovalShipmentDetails extends React.Component {
     }
   }
 
+  changeSKU = (shipment) => {
+    const { selectedSKU } = this.state;
+    if (selectedSKU.seller_sku_id !== shipment.seller_sku_id) {
+      const { rs_images } = shipment;
+      let images = [];
+      if (rs_images && rs_images.length){
+        images = rs_images.map(({ name,url }) => {
+          return {
+            image: url,
+            file_name: name,
+            isUploadedOnS3: true
+          }
+        });
+      }
+      this.setState({selectedSKU:shipment, quantityValue:shipment.received_quantity, productStatusValue:shipment.user_recorded_condition, base64Images: images, dontAnimate: true});
+    } 
+  }
+
   saveShipmentForRemoval = () => {
     const { base64Images, quantityValue, productStatusValue, selectedSKU } = this.state;
 
-    const { uploadImagesToS3, saveShipmentForRemoval } = this.props;
+    const { uploadImagesToS3, saveShipmentForRemoval, getSkusForTrackingID } = this.props;
     const { id } = selectedSKU;
 
-    uploadImagesToS3(base64Images).then(() => {
-      const { uploadedImages } = this.props;
-
-      saveShipmentForRemoval({id, quantityValue, productStatusValue, uploadedImages}).then(() => {
-        this.setState({quantityValue:'',productStatusValue:'',base64Images: []})
-      });
+    const imagesToBeUploaded = (base64Images && base64Images.length) && base64Images.filter((image) => {
+      if (!image.isUploadedOnS3){
+        return image
+      }
     });
+    if (imagesToBeUploaded && imagesToBeUploaded.length){
+      uploadImagesToS3(imagesToBeUploaded).then(({uploadedImages}) => {
+        saveShipmentForRemoval({id, quantityValue, productStatusValue, uploadedImages}).then(() => {
+          getSkusForTrackingID('1Z445FW3YN42209433').then(({payload}) => {
+            const { removal_shipments } = payload;
+
+            if (removal_shipments && removal_shipments.length){
+              const shipment = removal_shipments.find(({seller_sku_id}) => seller_sku_id === selectedSKU.seller_sku_id);
+              this.setState({selectedSKU: shipment, quantityValue: shipment.received_quantity, productStatusValue: shipment.user_recorded_condition});
+            }
+          });
+        });
+      });
+    } else {
+      saveShipmentForRemoval({id, quantityValue, productStatusValue, uploadedImages: base64Images}).then(() => {
+        getSkusForTrackingID('1Z445FW3YN42209433').then(({payload}) => {
+          const { removal_shipments } = payload;
+
+          if (removal_shipments && removal_shipments.length){
+            const shipment = removal_shipments.find(({seller_sku_id}) => seller_sku_id === selectedSKU.seller_sku_id);
+            this.setState({selectedSKU: shipment, quantityValue: shipment.received_quantity, productStatusValue: shipment.user_recorded_condition});
+          }
+        });
+      });
+    }
   }
 
   getBase64 = file => {
@@ -75,12 +126,16 @@ class FbaRemovalShipmentDetails extends React.Component {
 
   getImageAsBase64 = (file) => {
     this.getBase64(file).then((base64Image) => {
-      const { base64Images, numberOfUploadedImages } = this.state;
-      let imagesCount = numberOfUploadedImages;
-      imagesCount += 1;
+      const { base64Images, selectedSKU } = this.state;
+      let imageCount = 1;
 
-      base64Images.push({image: base64Image,file_name:imagesCount});
-      this.setState({ base64Images, numberOfUploadedImages: imagesCount, uploading: false });
+      if (base64Images && base64Images.length){
+        const fileNameWithOutExtension = base64Images[base64Images.length - 1].file_name.split('.');
+        const imageCountValue = fileNameWithOutExtension[0].split('_');
+        imageCount = Number(imageCountValue[2]) + 1;
+      }
+      base64Images.push({image: base64Image,file_name:`${selectedSKU.order_id}_${selectedSKU.seller_sku_id}_${imageCount}`, isUploadedOnS3: false});
+      this.setState({ base64Images, uploading: false, dontAnimate: false });
     });
   };
 
@@ -91,7 +146,7 @@ class FbaRemovalShipmentDetails extends React.Component {
   };
 
   render() {
-    const { base64Images, fileList, selectedSKU, quantityValue, productStatusValue, uploading } = this.state;
+    const { base64Images, fileList, selectedSKU, quantityValue, productStatusValue, uploading, dontAnimate } = this.state;
     const { removal_shipments, fetching } = this.props;
     return (
         <div id='mainDivForFbaRemovalDetails' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -112,19 +167,19 @@ class FbaRemovalShipmentDetails extends React.Component {
               <div style={{textAlign:'center',whiteSpace:'nowrap',overflowX:'auto'}}>
                 {
                   (removal_shipments && removal_shipments.length) && (removal_shipments.map((shipment) => {
-                    return <Button key={shipment.id} type={selectedSKU.seller_sku_id === shipment.seller_sku_id ? 'primary' : 'default'} onClick={() => this.setState({selectedSKU:shipment,quantityValue:'',productStatusValue:'',base64Images: []})} style={{marginRight:5}}>{shipment.seller_sku_id}</Button>
+                    return <Button key={shipment.id} type={selectedSKU.seller_sku_id === shipment.seller_sku_id ? 'primary' : 'default'} onClick={() => this.changeSKU(shipment)} style={{marginRight:5}}>{shipment.seller_sku_id}</Button>
                   }))
                 }
               </div>
               <Divider style={{ marginTop: '5px', marginBottom: '5px'}} ></Divider>
-              <div id='skutContentDiv' style={{height:'calc(100% - 24px - 32px - 70px - 1px)'}}>
+              <div id='skutContentDiv' style={{height:'calc(100% - 25px - 32px - 120px - 40px)', overflowY:'auto'}}>
                 <div style={{ textAlign: 'center', marginTop: '5px', marginBottom: '-20px' }}>
                   <Descriptions size="small" column={2}>
-                    <Descriptions.Item label="Quantity">{selectedSKU.shipped_quantity}</Descriptions.Item>
+                    <Descriptions.Item label="Shipped quantity">{selectedSKU.shipped_quantity}</Descriptions.Item>
                     <Descriptions.Item label="Disposition">{selectedSKU.disposition}</Descriptions.Item>
                   </Descriptions>
                 </div>
-                <Spin tip='Loading...' spinning={uploading} style={{ height: '100%' }}>
+                <Spin tip='Loading...' spinning={((!uploading) && fetching) ? fetching : uploading} style={{ height: '100%' }}>
                   <div style={{textAlign:'center',marginTop:10}}>
                     <Carousel ref={node => (this.carousel = node)}>
                       {(base64Images && base64Images.length) ? base64Images.map(({image, file_name}) => {
@@ -133,9 +188,9 @@ class FbaRemovalShipmentDetails extends React.Component {
                     </Carousel>
                   </div>
                 </Spin>
-                <div style={{display:'none'}}>
+                {(!dontAnimate) && <div style={{display:'none'}}>
                   {(base64Images && base64Images.length) && this.carousel.goTo(base64Images.length - 1, false)}
-                </div>
+                </div>}
                 <div style={{textAlign:'center',marginTop:5}}>
                   <Upload
                     showUploadList={false}
@@ -143,11 +198,9 @@ class FbaRemovalShipmentDetails extends React.Component {
                     fileList={fileList}
                     beforeUpload={() => {return false}}
                     onChange={this.handleChange}>
-                    {
-                      <Button disabled={(fileList && fileList.length >= 6) ? true : false}>
+                    <Button>
                         <Icon type='upload'/> Upload
-                      </Button>
-                    }
+                    </Button>
                   </Upload>
                 </div>
                 <div style={{textAlign:'center',marginTop:10}}>
@@ -155,7 +208,7 @@ class FbaRemovalShipmentDetails extends React.Component {
                   <Input addonBefore='Condition' size='small' style={{width:'70%',marginTop:5}} value={productStatusValue} onChange={(event) => this.setState({productStatusValue:event.target.value})}></Input>
                 </div>
                 <div style={{textAlign:'center',marginTop:25}}>
-                  <Button onClick={this.saveShipmentForRemoval} disabled={(quantityValue && productStatusValue && base64Images && base64Images.length) ? false : true} type='primary'>
+                  <Button onClick={this.saveShipmentForRemoval} disabled={(quantityValue && productStatusValue) ? false : true} type='primary'>
                     Submit
                   </Button>
                 </div>
