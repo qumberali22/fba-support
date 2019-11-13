@@ -127,7 +127,6 @@ class FileUpload < ApplicationRecord
     output_file_name = "#{file_name.gsub('.csv', '')}-#{id}-#{created_at.strftime("%d%m%Y")}.xls"
     output_file_url = "#{Rails.root}/output_files/#{output_file_name}"
 
-    batches_count = (vendor_items.count < 10) ? 1 : (vendor_items.count / 10)
     row_num = 1
     vendor_items.all.each_with_index do |item|
       next unless item.vendorasin

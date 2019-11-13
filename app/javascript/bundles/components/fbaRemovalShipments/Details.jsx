@@ -154,7 +154,7 @@ class FbaRemovalShipmentDetails extends React.Component {
               <PageHeader
                 title="FBA Removal /"
                 subTitle={selectedSKU.tracking_number}
-                style={{ height: '70px', marginTop: '50px', backgroundColor: '#b3b3b3' }}>
+                style={{ height: '70px', marginTop: '-3px', backgroundColor: '#b3b3b3' }}>
                 <div style={{ marginTop: '-12px', marginBottom: '-20px' }}>
                   <Descriptions size="small" column={2}>
                     <Descriptions.Item label="Order ID">{selectedSKU.order_id}</Descriptions.Item>
@@ -172,14 +172,14 @@ class FbaRemovalShipmentDetails extends React.Component {
                 }
               </div>
               <Divider style={{ marginTop: '5px', marginBottom: '5px'}} ></Divider>
-              <div id='skutContentDiv' style={{height:'calc(100% - 25px - 32px - 120px - 40px)', overflowY:'auto'}}>
+              <div id='skutContentDiv' style={{height:'calc(100% - 25px - 32px - 70px)', overflowY:'auto'}}>
                 <div style={{ textAlign: 'center', marginTop: '5px', marginBottom: '-20px' }}>
                   <Descriptions size="small" column={2}>
                     <Descriptions.Item label="Shipped quantity">{selectedSKU.shipped_quantity}</Descriptions.Item>
                     <Descriptions.Item label="Disposition">{selectedSKU.disposition}</Descriptions.Item>
                   </Descriptions>
                 </div>
-                <Spin tip='Loading...' spinning={((!uploading) && fetching) ? fetching : uploading} style={{ height: '100%' }}>
+                <Spin tip='Loading...' spinning={uploading} style={{ height: '100%' }}>
                   <div style={{textAlign:'center',marginTop:10}}>
                     <Carousel ref={node => (this.carousel = node)}>
                       {(base64Images && base64Images.length) ? base64Images.map(({image, file_name}) => {
