@@ -35,7 +35,7 @@ install_plugin Capistrano::Systemd::MultiService.new_service('fee_estimate')
 install_plugin Capistrano::Systemd::MultiService.new_service('competitive_price')
 install_plugin Capistrano::Systemd::MultiService.new_service('amazon_scraping')
 install_plugin Capistrano::Systemd::MultiService.new_service('categories_by_api')
-# install_plugin Capistrano::Systemd::MultiService.new_service('amazon_offers')
+install_plugin Capistrano::Systemd::MultiService.new_service('amazon_offers')
 
 # Include tasks from other gems included in your Gemfile
 #

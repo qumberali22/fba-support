@@ -15,7 +15,7 @@ class GetCategoryParseService < BaseService
 
     @users = User.where(mws_key_valid: true).to_a
     @user_count = @users.count
-    @thread_size = @_cached_records.count < 100 ? @_cached_records.count : 100
+    @thread_size = @_cached_records.count < 60 ? @_cached_records.count : 60
     @data_set = []
     @cur_user_index = 0
   end
