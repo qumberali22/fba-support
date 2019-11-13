@@ -84,6 +84,7 @@ class User < ApplicationRecord
   has_many  :fba_fulfillment_removal_order_details
   has_many  :financial_events
   validates :email, presence: true, uniqueness: true
+  validates :mws_access_token, uniqueness: true
   # validates :company_exists
   # validates_presence_of :company
   before_save :strip_whitespace, on: [:create, :update]

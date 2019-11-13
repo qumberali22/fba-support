@@ -27,14 +27,14 @@ class UsersController < ApplicationController
         set_flash_for_user(updated)
         # redirect_to company_path(@user.company_id)
       else
-        flash[:notice] = 'User data is not updated.'
+        flash[:notice] = @user.errors.full_messages
         # redirect_to edit_user_path(@user)
       end
     else
       if @user.update(user_params)
         set_flash_for_user(updated)
       else
-        flash[:notice] = 'User data is not updated.'
+        flash[:notice] = @user.errors.full_messages
       end
     end
 
