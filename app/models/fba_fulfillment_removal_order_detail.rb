@@ -18,7 +18,25 @@
 #  in_process_quantity :string(255)
 #  removal_fee         :string(255)
 #  currency            :string(255)
+#  user_id             :integer
+#
+# Indexes
+#
+#  index_fba_fulfillment_removal_order_details_on_user_id  (user_id)
 #
 
 class FbaFulfillmentRemovalOrderDetail < ApplicationRecord
+  belongs_to :user
+
+  def fba_removal_shipments(current_user)
+    seller_sku_id = current_user.seller_skus.find_by_sku(sku).id rescue nil
+    FbaRemovalShipment.where(order_id: order_id, seller_sku_id: seller_sku_id)
+  end
+
+  def as_json(attrs = {})
+    current_user = attrs[:current_user]
+    super.tap do |hash|
+      hash["received_quantity"] = fba_removal_shipments(current_user).sum(:received_quantity)
+    end
+  end
 end

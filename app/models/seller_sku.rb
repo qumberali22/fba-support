@@ -366,7 +366,7 @@ class SellerSku < ApplicationRecord
 
   def sale_price_profit(start_date = nil, end_date = nil)
     if start_date.present? and end_date.present?
-      sold_amount_between(start_date, end_date) - cost_of_sales(start_date, end_date) - total_amazon_fee(start_date, end_date).abs
+      sold_amount_between(start_date, end_date) - cost_of_sales(start_date, end_date) - total_amazon_fee(start_date, end_date).abs - amazon_promotions(start_date, end_date).abs - others_amazon_financials(start_date, end_date).abs
     else
       price - cost - total_fba_fee
     end
