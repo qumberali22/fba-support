@@ -203,10 +203,23 @@ class SellerSku < ApplicationRecord
         hash["total_cost"] = items_sold_between(start_date, end_date).sum('quantity') * cost
         hash["percentage_profit"] = (sale_price_profit / price) * 100
         hash["return_on_investment"] = (sale_price_profit / cost) * 100
-        hash["total_fees"] = quantity_sold_between(start_date, end_date) * total_fba_fee
+        hash["total_fees"] = total_amazon_fee(start_date, end_date)
+        hash["others"] = others_amazon_financials(start_date, end_date)
+        hash["promotions"] = amazon_promotions(start_date, end_date)
       end
     end
 
+    def total_amazon_fee(start_date, end_date)
+      financial_events.where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).total_amount_for_financials.sum(:amount)
+    end
+
+    def others_amazon_financials(start_date, end_date)
+      financial_events.where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).others_for_financials.sum(:amount)
+    end
+
+    def amazon_promotions(start_date, end_date)
+      financial_events.where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).promotional_for_financials.sum(:amount)
+    end
     # def current_min_price
     #   related_vendor_items.first.min_price rescue 0.0
     # end
@@ -411,7 +424,7 @@ class SellerSku < ApplicationRecord
   end
 
   def self.sold_between(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
-    joins(mws_order_items: :mws_order).where(mws_order_items: {mws_orders: {purchase_date: (start_date.beginning_of_day)..(end_date.end_of_day)}}).uniq
+    joins(mws_order_items: :mws_order).where(FiltersService.purchase_date_query_string(start_date, end_date)).uniq
   end
 
   def items_sold_between(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
@@ -424,21 +437,21 @@ class SellerSku < ApplicationRecord
 
   def self.total_gross_profit_between(start_date = (DateTime.now - 3.month), end_date = DateTime.now)
     sold_in_range = sold_between(start_date, end_date)
-    sale_amount = total_sales_amount
-    total_cost = sold_items_cost
+    sale_amount = sold_in_range.total_sales_amount
+    total_cost = sold_in_range.sold_items_cost
     (sale_amount - total_cost).round(2)
   end
 
   def self.total_net_profit_between(financial_data, start_date = (DateTime.now - 3.month), end_date = DateTime.now)
     sold_in_range = sold_between(start_date, end_date)
-    sale_amount = total_sales_amount
-    total_cost = sold_items_cost
+    sale_amount = sold_in_range.total_sales_amount
+    total_cost = sold_in_range.sold_items_cost
     total_fee = financial_data.sum('total_amazon_fee + total_taxes + total_promotions + total_other_finances')
-    ((sale_amount - total_fee) - total_cost).round(2)
+    ((sale_amount - (total_fee).abs) - total_cost).round(2)
   end
 
   def self.total_sales_amount
-    sum('mws_order_items.item_price * mws_order_items.quantity').to_f
+    sum('mws_order_items.item_price').to_f
   end
 
   def self.sold_items_cost

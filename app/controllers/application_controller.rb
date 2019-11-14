@@ -12,7 +12,7 @@ class ApplicationController < ActionController::Base
     if current_user.admin?
       # DO NOTHING
     elsif !(current_user.mws_key_valid)
-      redirect_to profile_path, flash: { alert: "Please input Valid MWS keys to proceed"}
+      redirect_to profile_path, flash: { alert: "Please provide MWS credentials before proceeding to next steps. "}
       return
     end
   end
