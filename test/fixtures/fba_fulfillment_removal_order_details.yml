@@ -19,6 +19,7 @@
 #  removal_fee         :string(255)
 #  currency            :string(255)
 #  user_id             :integer
+#  inventory_action    :string(255)
 #
 # Indexes
 #

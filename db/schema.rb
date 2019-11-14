@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20191114082010) do
+ActiveRecord::Schema.define(version: 20191114114615) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string  "seller_id"
@@ -56,7 +56,7 @@ ActiveRecord::Schema.define(version: 20191114082010) do
     t.datetime "created_at",          null: false
     t.datetime "updated_at",          null: false
   end
-  
+
   create_table "companies", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string "name"
     t.string "addressline1"
@@ -135,6 +135,7 @@ ActiveRecord::Schema.define(version: 20191114082010) do
     t.string   "removal_fee"
     t.string   "currency"
     t.integer  "user_id"
+    t.string   "inventory_action"
     t.index ["user_id"], name: "index_fba_fulfillment_removal_order_details_on_user_id", using: :btree
   end
 
