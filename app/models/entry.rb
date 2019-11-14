@@ -64,7 +64,7 @@ class Entry < ApplicationRecord
     file_entries.each_slice(2000).each do |list|
       data_arr = []
       list.each do |file_upload_entry|
-        next if file_upload_entry.entry.status == "error"
+        next if file_upload_entry.entry.status == "error" || file_upload_entry.entry.id_value.blank?
         vendor_asins = Vendorasin.where(file_upload_entry.entry.id_type.downcase => file_upload_entry.entry.id_value).or(Vendorasin.where(asin: file_upload_entry.entry.asin))
         next if vendor_asins.blank?
         vendor_asins.each do |vendor_asin|

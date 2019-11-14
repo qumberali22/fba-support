@@ -58,7 +58,7 @@ class FbaRemovalShipment < ApplicationRecord
 
     file_list = params[:file_list]
     file_list.each do |file|
-      key = "fba_removal_images/user_#{current_user.id}/#{file[:file_name]}"
+      key = "fba_removal_images/#{current_user.full_name.to_s.strip.gsub(' ', '_')}/#{file[:file_name]}"
       amz_params = {
         bucket: ENV["AWS_BUCKET_FOR_FILE_UPLOAD"],
         key: key,

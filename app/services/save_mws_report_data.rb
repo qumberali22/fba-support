@@ -6,6 +6,7 @@ class SaveMwsReportData
 
   def save_report_data(report_type, user_id, options = {})
     data = fetch_and_parse(report_type, options)
+    @current_user = User.find(user_id)
     begin
       case report_type
       when '_GET_FBA_FULFILLMENT_REMOVAL_ORDER_DETAIL_DATA_'
@@ -65,11 +66,9 @@ class SaveMwsReportData
   def fba_fulfillment_removal_order_detail(csv_rows)
     csv_rows.each do |row|
       fr_data = formate_row(row)
-      record = FbaFulfillmentRemovalOrderDetail.where(sku: fr_data.delete('sku'), disposition: fr_data.delete('disposition'), order_id: fr_data.delete('order_id'), request_date: fr_data.delete('request_date')).first_or_create
-
+      record = @current_user.fba_fulfillment_removal_order_details.where(sku: fr_data.delete('sku'), order_id: fr_data.delete('order_id')).first_or_create
       record.update_columns(fr_data)
     end
-    @total_record = FbaFulfillmentRemovalOrderDetail.count
   end
 
   def formate_row(row)

@@ -199,6 +199,8 @@ Rails.application.routes.draw do
         end
       end
 
+      resources :fba_removal_orders, only: [:index, :update]
+
       resources :reports do
         collection do
           get :sales
