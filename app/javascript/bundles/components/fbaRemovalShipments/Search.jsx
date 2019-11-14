@@ -1,13 +1,11 @@
 import React from "react";
-import { Row, Col, Spin, PageHeader, Divider, Icon, Input, Radio, Checkbox, Button, Alert, notification, Upload, Card } from 'antd';
+import { Spin, PageHeader, Icon, Radio, Button, Alert, notification, Upload, Card, Modal } from 'antd';
 
 import adapter from 'webrtc-adapter';
 import Quagga from 'quagga';
-import moment from 'moment';
 
 class Search extends React.Component {
   state = {
-    showChargeModal: false,
     fileList: [],
     result: '',
     scanMode: 'live'
@@ -23,18 +21,10 @@ class Search extends React.Component {
   startLiveStreamQuaga = () => {
     this.setState({ scanMode: 'live' });
 
-    const screenWidth = this.container.offsetWidth;
-    const screenHeight = this.container.offsetHeight;
-
-    // console.log('Height: ', this.container, screenHeight, this.container.scrollHeight, this.container.clientHeight);
-    // console.log('Width: ', screenWidth, this.container.scrollWidth,  this.container.clientWidth);
-
     Quagga.init({
       inputStream: {
         type: 'LiveStream',
         constraints: {
-          // height: screenHeight,
-          // width: screenWidth,
           facingMode: "environment"
         }
       },
@@ -56,9 +46,6 @@ class Search extends React.Component {
 
       this.scanning = true;
     });
-
-    const { getRemovalShipment  } = this.props;
-    const ref = this;
 
     Quagga.onDetected(this.onDetectCallback);
     Quagga.onProcessed(this.onProcessedCallback);
@@ -118,7 +105,7 @@ class Search extends React.Component {
         Quagga.ImageDebug.drawPath(result.line, {x: 'x', y: 'y'}, drawingCtx, {color: 'red', lineWidth: 3});
       }
     }
-  };
+  }
 
   onDetectCallback = (result) => {
     const { getRemovalShipment } = this.props;
@@ -139,7 +126,7 @@ class Search extends React.Component {
     }
 
     const isValid = /^[a-zA-Z\d]+$/.test(trackingId);
-    if ((trackingId && (trackingId.length === 18) && isValid) || (scanMode === 'file')) {
+    if ((trackingId && [10, 18, 22].includes(trackingId.length) && isValid) || (scanMode === 'file')) {
       this.setState({ result: trackingId });
 
       if (scanMode === 'file') {
@@ -156,12 +143,15 @@ class Search extends React.Component {
   };
 
   componentWillReceiveProps(nextProps, nextState) {
-    if (['error'].includes(nextProps.fetched) && !this.scanning) {
-      this.scanning = true;
-      const { scanMode } = this.state;
-      if (scanMode === 'live') {
-        document.getElementById('interactive').innerHTML = '';
-        this.startLiveStreamQuaga();
+    if (!this.scanning) {
+      const { fetched } = nextProps;
+      if (fetched === 'error') {
+        this.scanning = true;
+        const { scanMode } = this.state;
+        if (scanMode === 'live') {
+          document.getElementById('interactive').innerHTML = '';
+          this.startLiveStreamQuaga();
+        }
       }
     }
   }
@@ -179,31 +169,6 @@ class Search extends React.Component {
       this.clearQuaga();
       this.startFileStreamQuaga(imageUrl);
     }
-  }
-
-  showAlert = () => {
-    let { result } = this.state;
-    const { removal_shipment, fetched } = this.props;
-
-    if (fetched === 'no') {
-      return (<div/>);
-    } else if (fetched === 'success') {
-      return (<Card
-          type="inner"
-          title={<div><Icon type="dropbox"/> Tracking ID: {result} </div>}
-          extra={<a href="#"> Go <Icon type="caret-right" /> </a>}
-        >
-
-          <p>Order ID: {removal_shipment.order_id}</p>
-          <p>Carrier: {removal_shipment.carrier}</p>
-        </Card>);
-    }
-
-    return (<Alert
-      message={`Tracking Number: ${result}`}
-      type="error"
-      description="No relative shipment found !"
-    />);
   }
 
   handleScanModeChange = (e) => {
@@ -225,44 +190,42 @@ class Search extends React.Component {
     const isFileScanMode = (scanMode === 'file');
 
     return (
-      <div className="scanParent" style={{ height: '100%' }}>
-        <PageHeader
-          style={{ border: '1px solid rgb(235, 237, 240)', marginTop: '-9px', marginRight: '-20px', height:'56px' }}
-          title="Scan Mode:"
-          subTitle={<Radio.Group onChange={this.handleScanModeChange} defaultValue={scanMode}>
-              <Radio value={"live"}>Live Scan</Radio>
-              <Radio value={"file"}>Image</Radio>
-            </Radio.Group>
-          }
-        />
+      <div className="scanParent" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+        <Spin tip='Searching...' spinning={fetching} style={{ height: '100%' }}>
+          <PageHeader
+            style={{ backgroundColor: '#07070833', marginTop: '-2px', height:'56px' }}
+            title="Scan Mode:"
+            subTitle={<Radio.Group onChange={this.handleScanModeChange} defaultValue={scanMode}>
+                <Radio value={"live"}>Live Scan</Radio>
+                <Radio value={"file"}>Image</Radio>
+              </Radio.Group>
+            }
+          />
 
-        <div style={{ height: "calc(100% - 56px - 25%)"}}>
-          {
-            isFileScanMode
-            ? (<div style={{ height: '32px' }}>
-                <Upload
-                  listType='picture'
-                  className="upload-list-inline"
-                  fileList={fileList}
-                  onChange={this.handleFileChange}
-                  beforeUpload={() => (false)}
-                  showUploadList={false}
-                  >
-                  <Button block>
-                    <Icon type="upload" /> Upload Image
-                  </Button>
-                </Upload>
-              </div>)
-            : null
-          }
+          <div style={{ height: "calc(100% - 56px)"}}>
+            {
+              isFileScanMode
+              ? (<div style={{ height: '32px' }}>
+                  <Upload
+                    listType='picture'
+                    className="upload-list-inline"
+                    fileList={fileList}
+                    onChange={this.handleFileChange}
+                    beforeUpload={() => (false)}
+                    showUploadList={false}
+                    >
+                    <Button block>
+                      <Icon type="upload" /> Upload Image
+                    </Button>
+                  </Upload>
+                </div>)
+              : null
+            }
 
-          <div id="interactive" className={isFileScanMode ? 'viewport fileScanDiv' : 'viewport liveScanDiv' } ref={el => (this.container = el)} style={{ height: isFileScanMode ? 'calc(100% - 32px)' : '100%' }} >
+            <div id="interactive" className={isFileScanMode ? 'viewport fileScanDiv' : 'viewport liveScanDiv' } ref={el => (this.container = el)} style={{ height: isFileScanMode ? 'calc(100% - 32px)' : '100%' }} >
+            </div>
           </div>
-        </div>
-
-        <div style={{ height: '25%', marginTop: '5px'}}>
-          {this.showAlert()}
-        </div>
+        </Spin>
       </div>
     );
   }
