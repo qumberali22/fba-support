@@ -1,6 +1,6 @@
 class AmazonProductDetail < BaseService
 
-  def initialize(records_limit = 5000, proxy_usage = true)
+  def initialize(records_limit = 2000, proxy_usage = true)
     @records_limit = records_limit
     @proxy_index_semaphore = Mutex.new
     @search_key_semaphore = Mutex.new
@@ -17,8 +17,12 @@ class AmazonProductDetail < BaseService
     puts "Total proxies: #{@proxy_array.size}"
     while (file = get_available_file())
       puts "File Id: #{file.id}, File Name: #{file.file_name}"
-      entries = file.entries.where(service_status: '4').limit(@records_limit)
-      @_cached_records = Vendorasin.where(asin: entries.reject_nil_asins.pluck(:asin)).where("outer_category IS NULL OR outer_category = '' OR notes IS NULL OR notes = ''").to_a
+      entries = file.entries.where(service_status: "4").limit(@records_limit)
+      asins = entries.where.not(asin: nil).pluck(:asin)
+      ids = entries.ids
+      entries.update_all(service_status: "4.5")
+
+      @_cached_records = Vendorasin.where(asin: asins).where("outer_category IS NULL OR outer_category = '' OR notes IS NULL OR notes = ''").to_a
 
       thread_size = @_cached_records.count < 100 ? @_cached_records.count : 100
       begin
@@ -31,7 +35,7 @@ class AmazonProductDetail < BaseService
 
         threads.each { |t| t.join }
         Vendorasin.import(@columns, @data_set, validate: true, on_duplicate_key_update: [:outer_category, :notes])
-        entries.update_all(service_status: '5')
+        Entry.where(id: @ids).update_all(service_status: '5')
         file.update(scraping_last_processed_at: Time.now)
       rescue => ex
         puts ex.message
