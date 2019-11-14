@@ -211,7 +211,7 @@ class FbaRemovalShipmentDetails extends React.Component {
                 }
               </div>
               <Divider style={{ marginTop: '5px', marginBottom: '5px'}} ></Divider>
-              <div id='skutContentDiv' style={{height:'calc(100% - 25px - 32px - 70px)', overflowY:'auto'}}>
+              <div id='skutContentDiv' style={{height:'calc(100% - 25px - 32px - 70px - 40px)', overflowY:'auto'}}>
                 <List.Item>
                   <List.Item.Meta
                     avatar={<Avatar style={{borderRadius: '0px'}} src={imageUrl} />}
