@@ -434,6 +434,9 @@ Rails.application.routes.draw do
 
   get '/react/fba_removal_shipments/search' => 'react/fba_removal_shipments#search'
 
+  get '/react/fba_removal_shipments' => 'react/fba_removal_shipments#index'
+  get '/react/fba_removal_shipments/:id' => 'react/fba_removal_shipments#details'
+
   namespace :react do
     resources :seller_skus do
       collection do

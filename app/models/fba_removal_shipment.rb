@@ -33,10 +33,15 @@ class FbaRemovalShipment < ApplicationRecord
     FbaFulfillmentRemovalOrderDetail.find_by(order_id: order_id, sku: seller_sku.sku)
   end
 
+  def seller_sku
+    SellerSku.find(seller_sku_id)
+  end
+
   def as_json(attrs = {})
     super.tap do |hash|
       hash["fba_removal_order"] = fba_removal_order.as_json
       hash["rs_images"] = rs_images.as_json
+      hash["seller_sku"] = seller_sku.as_json
     end
   end
 

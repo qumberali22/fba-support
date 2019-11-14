@@ -118,7 +118,7 @@ ActiveRecord::Schema.define(version: 20191114082010) do
     t.index ["vendorasin_id"], name: "index_entries_on_vendorasin_id", using: :btree
   end
 
-  create_table "fba_fulfillment_removal_order_details", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+  create_table "fba_fulfillment_removal_order_details", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.datetime "request_date"
     t.string   "order_id"
     t.string   "order_type"
@@ -140,16 +140,16 @@ ActiveRecord::Schema.define(version: 20191114082010) do
 
   create_table "fba_removal_shipments", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.datetime "request_date"
-    t.string   "order_id",         limit: 120
+    t.string   "order_id",                limit: 120
     t.datetime "shipment_date"
-    t.string   "disposition",      limit: 20
-    t.integer  "shipped_quantity",             default: 0
-    t.string   "carrier",          limit: 70
-    t.string   "tracking_number",  limit: 100
+    t.string   "disposition",             limit: 20
+    t.integer  "shipped_quantity",                    default: 0
+    t.string   "carrier",                 limit: 70
+    t.string   "tracking_number",         limit: 100
     t.integer  "seller_sku_id"
     t.integer  "user_id"
-    t.datetime "created_at",                               null: false
-    t.datetime "updated_at",                               null: false
+    t.datetime "created_at",                                      null: false
+    t.datetime "updated_at",                                      null: false
     t.integer  "received_quantity"
     t.string   "user_recorded_condition"
     t.index ["seller_sku_id", "order_id", "tracking_number"], name: "unique_index", unique: true, using: :btree
