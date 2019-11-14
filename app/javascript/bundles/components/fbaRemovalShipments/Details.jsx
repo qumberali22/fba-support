@@ -9,6 +9,8 @@ import {
   Spin,
   Carousel,
   Button,
+  List,
+  Avatar,
   notification
 } from "antd";
 
@@ -173,15 +175,18 @@ class FbaRemovalShipmentDetails extends React.Component {
 
   render() {
     const { fileList, selectedSKU, uploading, dontAnimate, tracking_id } = this.state;
-    const { order_id, carrier, tracking_number, seller_sku_id, shipped_quantity, disposition, received_quantity, user_recorded_condition, rs_images } = selectedSKU;
+    const {  seller_sku, order_id, carrier, tracking_number, seller_sku_id, shipped_quantity, disposition, received_quantity, user_recorded_condition, rs_images } = selectedSKU;
     const { removal_shipments, fetching } = this.props;
+    const { image_url } = seller_sku || {};
+
+    const imageUrl = ((seller_sku && seller_sku.imageUrl) ? seller_sku.imageUrl : '/assets/no-image.png');
+
     return (
         <div id='mainDivForFbaRemovalDetails' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
             <Spin tip='Loading...' spinning={fetching} style={{ height: '100%' }}>
               <PageHeader
                 title="FBA Removal /"
                 subTitle={tracking_number ? tracking_number : 'N/A'}
-                onBack={() => window.history.back()}
                 style={{ height: '70px', marginTop: '-3px', backgroundColor: '#07070833' }}>
                 <div style={{ marginTop: '-12px', marginBottom: '-20px' }}>
                   <Descriptions size="small" column={2}>
@@ -191,22 +196,38 @@ class FbaRemovalShipmentDetails extends React.Component {
                 </div>
               </PageHeader>
 
-              <Divider style={{ marginTop: '5px', marginBottom: '5px'}}>SKU's</Divider>
+              <Divider style={{ marginTop: '5px', marginBottom: '5px'}}>FNSKU's</Divider>
               <div style={{textAlign:'center',whiteSpace:'nowrap',overflowX:'auto'}}>
                 {
                   (removal_shipments && removal_shipments.length) && (removal_shipments.map((shipment) => {
-                    return <Button key={shipment.id} type={seller_sku_id === shipment.seller_sku_id ? 'primary' : 'default'} onClick={() => this.changeSKU(shipment)} style={{marginRight:5}}>{shipment.seller_sku_id}</Button>
+                    return <Button
+                      key={shipment.id}
+                      type={seller_sku_id === shipment.seller_sku_id ? 'primary' : 'default'}
+                      onClick={() => this.changeSKU(shipment)}
+                      style={{marginRight:5}}>
+                      {shipment.seller_sku.fnsku || shipment.seller_sku.asin}
+                    </Button>
                   }))
                 }
               </div>
               <Divider style={{ marginTop: '5px', marginBottom: '5px'}} ></Divider>
               <div id='skutContentDiv' style={{height:'calc(100% - 25px - 32px - 70px)', overflowY:'auto'}}>
-                <div style={{ textAlign: 'center', marginTop: '5px', marginBottom: '-20px' }}>
-                  <Descriptions size="small" column={2}>
-                    <Descriptions.Item label="Shipped quantity">{shipped_quantity ? shipped_quantity : 'N/A'}</Descriptions.Item>
-                    <Descriptions.Item label="Disposition">{disposition ? disposition : 'N/A'}</Descriptions.Item>
-                  </Descriptions>
-                </div>
+                <List.Item>
+                  <List.Item.Meta
+                    avatar={<Avatar style={{borderRadius: '0px'}} src={imageUrl} />}
+                    title={<div style={{ overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', width: '300px' }}>
+                      {seller_sku ? seller_sku.item_name : 'N/A'}
+                    </div>}
+                    description={
+                      <div style={{ marginBottom: '-20px', marginTop: '-5px', }}>
+                      <Descriptions size="small" column={2}>
+                        <Descriptions.Item label="Shipped quantity">{shipped_quantity ? shipped_quantity : 'N/A'}</Descriptions.Item>
+                        <Descriptions.Item label="Disposition">{disposition ? disposition : 'N/A'}</Descriptions.Item>
+                      </Descriptions>
+                   </div>
+                    }
+                  />
+                </List.Item>
                 <Spin tip='Loading...' spinning={uploading} style={{ height: '100%' }}>
                   <div style={{textAlign:'center',marginTop:10}}>
                     <Carousel ref={node => (this.carousel = node)}>
