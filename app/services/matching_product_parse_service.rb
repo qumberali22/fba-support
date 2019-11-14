@@ -27,10 +27,14 @@ class MatchingProductParseService < BaseService
     @threads.each { |t| t.join }
     @entries.update_all(service_status: '1')
     @file.update(matching_last_processed_at: Time.now)
-    # SaveDataSetForEntriesService.new({"FetchMatchingProductDataService" => @data_set.flatten}).map_data
   rescue => ex
     puts ex.message
     puts ex.backtrace.join("\n")
+    ExceptionNotifier.notify_exception(
+      ex,
+      data: { file_upload_id: @file.id, error: ex.message.first(200)}
+    )
+    @file.update(matching_last_processed_at: Time.now)
     puts "*********** Died ************"
   end
 
