@@ -24,17 +24,17 @@ class UsersController < ApplicationController
     updated = @user.key_changed(params[:user])
     if params[:user][:password].blank?
       if @user.update(user_params_without_password)
-        set_flash_for_user
+        set_flash_for_user(updated)
         # redirect_to company_path(@user.company_id)
       else
-        flash[:notice] = 'User data is not updated.'
+        flash[:notice] = @user.errors.full_messages
         # redirect_to edit_user_path(@user)
       end
     else
       if @user.update(user_params)
-        set_flash_for_user
+        set_flash_for_user(updated)
       else
-        flash[:notice] = 'User data is not updated.'
+        flash[:notice] = @user.errors.full_messages
       end
     end
 
@@ -115,12 +115,15 @@ class UsersController < ApplicationController
     params.require(:user).permit(:email, :password, :password_confirmation, :role_id, :company_id)
   end
 
-  def set_flash_for_user
+  def set_flash_for_user(data_updated)
     @user.reload
     if @user.mws_key_valid
       flash[:notice] = "Edit Successful."
+    elsif @user.mws_access_token.blank? and @user.seller_id.blank? and data_updated
+      flash[:error] = "It seems we have lost access to your MWS account, please regenerate refresh token and input in the below fields."
     else
-      flash[:alert] = "Please input Valid MWS keys to proceed"
+      message = data_updated ? "Your entered amazon credentials seems to be invalid, please update fields with correct credentials." : "Please provide valid MWS credentials before proceeding to next steps."
+      flash[:error] = message
     end
   end
 end
