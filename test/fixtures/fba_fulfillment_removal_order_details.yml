@@ -18,6 +18,11 @@
 #  in_process_quantity :string(255)
 #  removal_fee         :string(255)
 #  currency            :string(255)
+#  user_id             :integer
+#
+# Indexes
+#
+#  index_fba_fulfillment_removal_order_details_on_user_id  (user_id)
 #
 
 # Read about fixtures at http://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
