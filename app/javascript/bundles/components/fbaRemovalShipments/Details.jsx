@@ -1,6 +1,6 @@
 import React from "react";
 import {
-  Upload, 
+  Upload,
   Icon,
   Typography,
   PageHeader,
@@ -19,8 +19,8 @@ class FbaRemovalShipmentDetails extends React.Component {
     super(props);
     this.carousel = React.createRef();
   }
- 
-  
+
+
   componentDidMount(){
     const { getSkusForTrackingID } = this.props;
     getSkusForTrackingID('1Z445FW3YN42209433').then(({payload}) => {
@@ -74,7 +74,7 @@ class FbaRemovalShipmentDetails extends React.Component {
         });
       }
       this.setState({selectedSKU:shipment, quantityValue:shipment.received_quantity, productStatusValue:shipment.user_recorded_condition, base64Images: images, dontAnimate: true});
-    } 
+    }
   }
 
   saveShipmentForRemoval = () => {
@@ -154,7 +154,7 @@ class FbaRemovalShipmentDetails extends React.Component {
               <PageHeader
                 title="FBA Removal /"
                 subTitle={selectedSKU.tracking_number}
-                style={{ height: '70px', marginTop: '-3px', backgroundColor: '#b3b3b3' }}>
+                style={{ height: '70px', marginTop: '-3px', backgroundColor: '#07070833' }}>
                 <div style={{ marginTop: '-12px', marginBottom: '-20px' }}>
                   <Descriptions size="small" column={2}>
                     <Descriptions.Item label="Order ID">{selectedSKU.order_id}</Descriptions.Item>

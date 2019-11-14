@@ -225,9 +225,9 @@ class Search extends React.Component {
     const isFileScanMode = (scanMode === 'file');
 
     return (
-      <div className="scanParent" style={{ height: '100%' }}>
+      <div className="scanParent" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
-          style={{ border: '1px solid rgb(235, 237, 240)', marginTop: '-9px', marginRight: '-20px', height:'56px' }}
+          style={{ backgroundColor: '#07070833', marginTop: '-2px', height:'56px' }}
           title="Scan Mode:"
           subTitle={<Radio.Group onChange={this.handleScanModeChange} defaultValue={scanMode}>
               <Radio value={"live"}>Live Scan</Radio>
