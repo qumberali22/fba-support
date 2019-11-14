@@ -2,18 +2,20 @@
 #
 # Table name: fba_removal_shipments
 #
-#  id               :integer          not null, primary key
-#  request_date     :datetime
-#  order_id         :string(120)
-#  shipment_date    :datetime
-#  disposition      :string(20)
-#  shipped_quantity :integer          default(0)
-#  carrier          :string(70)
-#  tracking_number  :string(100)
-#  seller_sku_id    :integer
-#  user_id          :integer
-#  created_at       :datetime         not null
-#  updated_at       :datetime         not null
+#  id                      :integer          not null, primary key
+#  request_date            :datetime
+#  order_id                :string(120)
+#  shipment_date           :datetime
+#  disposition             :string(20)
+#  shipped_quantity        :integer          default(0)
+#  carrier                 :string(70)
+#  tracking_number         :string(100)
+#  seller_sku_id           :integer
+#  user_id                 :integer
+#  created_at              :datetime         not null
+#  updated_at              :datetime         not null
+#  received_quantity       :integer
+#  user_recorded_condition :string(255)
 #
 # Indexes
 #
