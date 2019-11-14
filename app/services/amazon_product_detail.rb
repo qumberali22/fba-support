@@ -1,7 +1,6 @@
 class AmazonProductDetail < BaseService
 
-  def initialize(records_limit = 2000, proxy_usage = true)
-    @records_limit = records_limit
+  def initialize(records_limit = 500, proxy_usage = true)
     @proxy_index_semaphore = Mutex.new
     @search_key_semaphore = Mutex.new
     @data_set_semaphore = Mutex.new
@@ -35,7 +34,7 @@ class AmazonProductDetail < BaseService
 
         threads.each { |t| t.join }
         Vendorasin.import(@columns, @data_set, validate: true, on_duplicate_key_update: [:outer_category, :notes])
-        Entry.where(id: @ids).update_all(service_status: '5')
+        Entry.where(id: ids).update_all(service_status: '5')
         file.update(scraping_last_processed_at: Time.now)
       rescue => ex
         puts ex.message
