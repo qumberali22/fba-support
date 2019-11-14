@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { findIndex, find } from 'lodash';
+import { notification } from "antd";
 
 export const getSkusForTrackingID = (trackingID) => (dispatch, getState) => {
   dispatch({ type: 'GET_FBA_REMOVAL_SHIPMENT_DETAILS_REQUEST' });
@@ -10,35 +11,50 @@ export const getSkusForTrackingID = (trackingID) => (dispatch, getState) => {
   }).then(({ data }) => {
     return dispatch({ type: 'GET_FBA_REMOVAL_SHIPMENT_DETAILS_SUCCESS', payload: data });
   }).catch((error) => {
+    notification.error({
+      top:80,
+      message: 'Error in getSkusForTrackingID',
+    });
     return dispatch({ type: 'GET_FBA_REMOVAL_SHIPMENT_DETAILS_FAILED' });
   });
 };
 
-export const saveShipmentForRemoval = ({id,quantityValue,productStatusValue,uploadedImages}) => (dispatch, getState) => {
+export const saveShipmentForRemoval = ({id,received_quantity,user_recorded_condition,uploadedImages}) => (dispatch, getState) => {
   dispatch({ type: 'UPDATE_SHIPMENT_FOR_REMOVAL_REQUEST' });
   return axios({
     method: 'put',
     url: `/api/v2/fba_removal_shipments/${id}`,
     params: {
-      received_quantity: quantityValue,
-      user_recorded_condition: productStatusValue,
+      received_quantity,
+      user_recorded_condition,
       pictures: JSON.stringify(uploadedImages)
     }
   }).then(({ data }) => {
     const { success } = data;
     if (success){
+      notification.success({
+        top:80,
+        message: 'Successfully updated!',
+      });
       return dispatch({ type: 'UPDATE_SHIPMENT_FOR_REMOVAL_SUCCESS'});
     } else {
+      notification.warning({
+        top:80,
+        message: 'Update not successful!',
+      });
       return dispatch({ type: 'UPDATE_SHIPMENT_FOR_REMOVAL_FAILED' });
     }
   }).catch((error) => {
+    notification.error({
+      top:80,
+      message: 'Error in Updating shipment',
+    });
     return dispatch({ type: 'UPDATE_SHIPMENT_FOR_REMOVAL_FAILED' });
   });
 };
 
 export const uploadImagesToS3 = (base64ImageList) => (dispatch, getState) => {
   dispatch({ type: 'UPLOAD_IMAGES_REQUEST' });
-
   const file_list = base64ImageList.map(({ file_name, image }, index) => {
     const content_type = image.split(';base64')[0].split('data:')[1];
     const extension = content_type.split('/')[1];
@@ -99,8 +115,10 @@ export const uploadImagesToS3 = (base64ImageList) => (dispatch, getState) => {
     });
 
   }).catch((error) => {
-
-    console.log('Error: ', error);
+    notification.error({
+      top:80,
+      message: 'Error in Uploading images on S3',
+    });
     return dispatch({ type: 'UPLOAD_IMAGES_FAILED' });
   });
 }
