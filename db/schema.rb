@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20191111073041) do
+ActiveRecord::Schema.define(version: 20191114082010) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string  "seller_id"
@@ -45,6 +45,18 @@ ActiveRecord::Schema.define(version: 20191111073041) do
     t.index ["name"], name: "index_brands_on_name", unique: true, using: :btree
   end
 
+  create_table "categories", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+    t.string   "asin"
+    t.string   "browse_node_name"
+    t.string   "browse_path_by_name"
+    t.boolean  "has_children"
+    t.string   "browse_node_id"
+    t.string   "browse_path_by_id"
+    t.string   "marketplace_id"
+    t.datetime "created_at",          null: false
+    t.datetime "updated_at",          null: false
+  end
+  
   create_table "companies", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string "name"
     t.string "addressline1"
@@ -106,6 +118,26 @@ ActiveRecord::Schema.define(version: 20191111073041) do
     t.index ["vendorasin_id"], name: "index_entries_on_vendorasin_id", using: :btree
   end
 
+  create_table "fba_fulfillment_removal_order_details", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+    t.datetime "request_date"
+    t.string   "order_id"
+    t.string   "order_type"
+    t.string   "order_status"
+    t.datetime "last_updated_date"
+    t.string   "sku"
+    t.string   "fnsku"
+    t.string   "disposition"
+    t.string   "requested_quantity"
+    t.string   "cancelled_quantity"
+    t.string   "disposed_quantity"
+    t.string   "shipped_quantity"
+    t.string   "in_process_quantity"
+    t.string   "removal_fee"
+    t.string   "currency"
+    t.integer  "user_id"
+    t.index ["user_id"], name: "index_fba_fulfillment_removal_order_details_on_user_id", using: :btree
+  end
+
   create_table "fba_removal_shipments", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.datetime "request_date"
     t.string   "order_id",         limit: 120
@@ -118,6 +150,8 @@ ActiveRecord::Schema.define(version: 20191111073041) do
     t.integer  "user_id"
     t.datetime "created_at",                               null: false
     t.datetime "updated_at",                               null: false
+    t.integer  "received_quantity"
+    t.string   "user_recorded_condition"
     t.index ["seller_sku_id", "order_id", "tracking_number"], name: "unique_index", unique: true, using: :btree
     t.index ["seller_sku_id"], name: "index_fba_removal_shipments_on_seller_sku_id", using: :btree
     t.index ["user_id"], name: "index_fba_removal_shipments_on_user_id", using: :btree
@@ -613,6 +647,15 @@ ActiveRecord::Schema.define(version: 20191111073041) do
   create_table "roles", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string "name", null: false
     t.index ["name"], name: "index_roles_on_name", unique: true, using: :btree
+  end
+
+  create_table "rs_images", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+    t.string   "name"
+    t.text     "url",                     limit: 65535
+    t.integer  "fba_removal_shipment_id"
+    t.datetime "created_at",                            null: false
+    t.datetime "updated_at",                            null: false
+    t.index ["fba_removal_shipment_id"], name: "index_rs_images_on_fba_removal_shipment_id", using: :btree
   end
 
   create_table "seller_skus", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|

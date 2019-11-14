@@ -8,6 +8,9 @@ class GlobalReadFbaRemovalWorker
     users = users.where(:id => user_id) unless user_id.nil?
     users.each do |user|
       vendor_ids =  Vendor.where(user_id: user.id).pluck(:id)
+      shipments_data = []
+      columns = [:seller_sku_id, :order_id, :tracking_number, :shipment_date,
+                 :disposition, :request_date, :shipped_quantity, :carrier, :user_id]
       report = user.mws_report_requests.readable_listed.where(report_type: '_GET_FBA_FULFILLMENT_REMOVAL_SHIPMENT_DETAIL_DATA_').last
       if report.nil?
         next
@@ -28,22 +31,29 @@ class GlobalReadFbaRemovalWorker
           sku = user.seller_skus.where(:sku => sku_str).first_or_create
           sku.fnsku = line["fnsku"].to_s
 
-          
+
           request_date = line["request-date"].to_datetime
           order_id = line["order-id"].to_s
           shipment_date = line["shipment-date"].to_datetime
-          
+
           disposition = line["disposition"].to_s
           shipped_quantity = line["shipped-quantity"].to_i
           carrier = line["carrier"].to_s
           tracking_number = line["tracking-number"].to_s
-
-          fba_removal_shipment = user.fba_removal_shipments.where(:seller_sku_id => sku.id).where(:tracking_number => tracking_number).where(:order_id => order_id).first_or_create
-
-          fba_removal_shipment.update(shipment_date: shipment_date, disposition: disposition, request_date: request_date, shipped_quantity: shipped_quantity, carrier: carrier)
+          shipments_data << {
+            seller_sku_id: sku.id,
+            order_id: order_id,
+            tracking_number: tracking_number,
+            shipment_date: shipment_date,
+            disposition: disposition,
+            request_date: request_date,
+            shipped_quantity: shipped_quantity,
+            carrier: carrier,
+            user_id: user.id
+          }
         end
-        report.report_read_status = "read"
-        report.save
+        FbaRemovalShipment.import(columns, shipments_data, validate: true, on_duplicate_key_update: [:shipment_date, :disposition, :request_date, :shipped_quantity, :carrier, :user_id])
+        report.update(report_read_status: "read")
 
       rescue Exception => error
         puts error

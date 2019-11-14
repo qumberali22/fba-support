@@ -11,17 +11,12 @@ class RequestReportService
         "_GET_FBA_ESTIMATED_FBA_FEES_TXT_DATA_",
         "_GET_FBA_FULFILLMENT_INVENTORY_HEALTH_DATA_",
       ]
-    elsif @reports_type == "ONETIME"
-      @report_list = [
-        "_GET_FBA_FULFILLMENT_REMOVAL_SHIPMENT_DETAIL_DATA_",
-      ]
     else
       @report_list = [
         "_GET_FLAT_FILE_ALL_ORDERS_DATA_BY_LAST_UPDATE_",
         "_GET_FBA_MYI_ALL_INVENTORY_DATA_",
         "_GET_FBA_MYI_UNSUPPRESSED_INVENTORY_DATA_",
         "_GET_STRANDED_INVENTORY_UI_DATA_",
-        "_GET_FBA_FULFILLMENT_REMOVAL_SHIPMENT_DETAIL_DATA_",
       ]
     end
   end

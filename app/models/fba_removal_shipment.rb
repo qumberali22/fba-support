@@ -2,18 +2,20 @@
 #
 # Table name: fba_removal_shipments
 #
-#  id               :integer          not null, primary key
-#  request_date     :datetime
-#  order_id         :string(120)
-#  shipment_date    :datetime
-#  disposition      :string(20)
-#  shipped_quantity :integer          default(0)
-#  carrier          :string(70)
-#  tracking_number  :string(100)
-#  seller_sku_id    :integer
-#  user_id          :integer
-#  created_at       :datetime         not null
-#  updated_at       :datetime         not null
+#  id                      :integer          not null, primary key
+#  request_date            :datetime
+#  order_id                :string(120)
+#  shipment_date           :datetime
+#  disposition             :string(20)
+#  shipped_quantity        :integer          default(0)
+#  carrier                 :string(70)
+#  tracking_number         :string(100)
+#  seller_sku_id           :integer
+#  user_id                 :integer
+#  created_at              :datetime         not null
+#  updated_at              :datetime         not null
+#  received_quantity       :integer
+#  user_recorded_condition :string(255)
 #
 # Indexes
 #
@@ -25,4 +27,49 @@
 class FbaRemovalShipment < ApplicationRecord
   belongs_to :user
   belongs_to :seller_sku
+  has_many   :rs_images
+
+  def fba_removal_order
+    FbaFulfillmentRemovalOrderDetail.find_by(order_id: order_id, sku: seller_sku.sku)
+  end
+
+  def as_json(attrs = {})
+    super.tap do |hash|
+      hash["fba_removal_order"] = fba_removal_order.as_json
+      hash["rs_images"] = rs_images.as_json
+    end
+  end
+
+  def self.generate_presigned_urls(current_user, params)
+    Aws.config[:s3] = {
+      region: 'us-west-1',
+      credentials: Aws::Credentials.new(
+        ENV['AWS_ACCESS_KEY_ID'],
+        ENV['AWS_SECRET_ACCESS_KEY']),
+      retry_limit: 0
+    }
+    presigner = Aws::S3::Presigner.new(client: Aws::S3::Client.new)
+    presigned_urls = []
+
+    file_list = params[:file_list]
+    file_list.each do |file|
+      key = "fba_removal_images/#{current_user.full_name.to_s.strip.gsub(' ', '_')}/#{file[:file_name]}"
+      amz_params = {
+        bucket: ENV["AWS_BUCKET_FOR_FILE_UPLOAD"],
+        key: key,
+        content_type: file[:content_type],
+        acl: 'public-read',
+        expires_in: 86400,
+      }
+      presigned_urls << {file_name: file[:file_name], url: presigner.presigned_url(:put_object, amz_params)}
+    end
+    presigned_urls
+  end
+
+  def save_images(images)
+    images.each do |image|
+      rs_images.where(name: image[:name], url: image[:image_url]).first_or_create
+    end
+  end
+
 end
