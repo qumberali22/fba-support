@@ -45,6 +45,18 @@ ActiveRecord::Schema.define(version: 20191114082010) do
     t.index ["name"], name: "index_brands_on_name", unique: true, using: :btree
   end
 
+  create_table "categories", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+    t.string   "asin"
+    t.string   "browse_node_name"
+    t.string   "browse_path_by_name"
+    t.boolean  "has_children"
+    t.string   "browse_node_id"
+    t.string   "browse_path_by_id"
+    t.string   "marketplace_id"
+    t.datetime "created_at",          null: false
+    t.datetime "updated_at",          null: false
+  end
+  
   create_table "companies", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string "name"
     t.string "addressline1"
