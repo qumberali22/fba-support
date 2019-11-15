@@ -34,12 +34,12 @@
 #  user_id                                  :integer
 #  created_at                               :datetime         not null
 #  updated_at                               :datetime         not null
-#  item_name                                :text(65535)
-#  item_description                         :text(65535)
+#  item_name                                :text(16777215)
+#  item_description                         :text(16777215)
 #  open_date                                :date
 #  image_url                                :string(255)
 #  product_id_type                          :string(255)
-#  item_note                                :text(65535)
+#  item_note                                :text(16777215)
 #  item_condition                           :string(255)
 #  fulfillment_channel                      :string(255)
 #  listing_id                               :string(255)
@@ -113,6 +113,7 @@ class SellerSku < ApplicationRecord
     has_many    :mws_order_items, foreign_key: :sku, primary_key: :sku
     has_many    :inventory_histories, dependent: :destroy
     has_many    :financial_events
+    has_many    :fba_removal_shipments
 
     VALID_DAYS = [1, 7, 30, 60, 90, 360]
     CONDITIONS = {"1" => "UsedLikeNew", "2" => "UsedVeryGood", "3" => "UsedGood", "4" => "UsedAcceptable",
