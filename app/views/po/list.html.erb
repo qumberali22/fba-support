@@ -150,7 +150,7 @@
     (function(window, document, $, undefined){
       editor = new $.fn.DataTable.Editor( {
         ajax: {
-             url: '/pending_po_indices/updateitem',
+             url: '/pending_po_indices/update_name_for_user',
              type: 'POST',
              success: function(data){
                window.location.reload() // AS WE NEED TO UPDATE THE DROPDOWN FOR PAGE
