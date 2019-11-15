@@ -96,7 +96,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
   end
 
   def check_authorise_user
-    ((render json: {success: false, message: 'User is not Authorised for this action!'}, status: 401);return) if ['Manager', 'Warehouse'].include? current_user.role.name
+    ((render json: {success: false, message: 'User is not Authorised for this action!'}, status: 401);return) unless authenticate_admin
   end
 
 end
