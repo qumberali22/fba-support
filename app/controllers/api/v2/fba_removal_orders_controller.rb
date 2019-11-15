@@ -4,7 +4,7 @@ class Api::V2::FbaRemovalOrdersController < ActionController::API
 
   def index
     render json: {
-      fba_removal_orders: current_user.fba_fulfillment_removal_order_details.as_json(current_user: current_user)
+      fba_removal_orders: current_user.fba_fulfillment_removal_order_details.page(params[:page_num] || 1).per(params[:per_page] || 10).as_json(current_user: current_user)
     }
   end
 
@@ -12,7 +12,10 @@ class Api::V2::FbaRemovalOrdersController < ActionController::API
     ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if params[:inventory_action].blank?
     ((render json: {success: false, message: 'Invalid inventory action!'}, status: 422);return) unless FbaFulfillmentRemovalOrderDetail::INVENTORY_ACTIONS.include? params[:inventory_action]
     @fba_removal_order.update(inventory_action: params[:inventory_action])
-    render json: {success: false, message: 'Updated Successfully!'}, status: 200
+
+    render json: {
+      fba_removal_order: @fba_removal_order.as_json(current_user: current_user)
+    }
   end
 
   private
