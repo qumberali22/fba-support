@@ -1,6 +1,6 @@
 class MatchingProductParseService < BaseService
 
-  def initialize(records_limit = 5000)
+  def initialize(records_limit = 1000)
     @search_key_semaphore = Mutex.new
     @search_user_semaphore = Mutex.new
     @data_set_semaphore = Mutex.new
@@ -27,7 +27,7 @@ class MatchingProductParseService < BaseService
     @threads.each { |t| t.join }
     @entries.update_all(service_status: '1')
     @file.update(matching_last_processed_at: Time.now)
-    SaveDataSetForEntriesService.new({"FetchMatchingProductDataService" => @data_set.flatten}).map_data
+    # SaveDataSetForEntriesService.new({"FetchMatchingProductDataService" => @data_set.flatten}).map_data
   rescue => ex
     puts ex.message
     puts ex.backtrace.join("\n")
@@ -42,7 +42,8 @@ class MatchingProductParseService < BaseService
       begin
         entry_type = current_entries.first.id_type
         data_set = FetchMatchingProductDataService.new(agent, entry_type, current_entries.map(&:id_value)).get_data
-        add_to_array(data_set)
+        SaveDataSetForEntriesService.new({"FetchMatchingProductDataService" => [data_set].flatten}).map_data
+        # add_to_array(data_set)
       rescue StandardError => ex
         puts ex
         puts ex.backtrace.join("\n")

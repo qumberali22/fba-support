@@ -2,9 +2,10 @@ import React from 'react';
 import { Provider } from 'react-redux';
 import { BrowserRouter, Switch, Route } from 'react-router-dom'
 
-import configureStore from '../store/fbaremovalshipmentsStore';
-import ListContainer from '../containers/fbaRemovalShipments/List';
-import SearchContainer from '../containers/fbaRemovalShipments/Search'
+import configureStore from '../../store/fbaRemovalShipmentsStore/Grid';
+import ListContainer from '../../containers/fbaRemovalShipments/List';
+import SearchContainer from '../../containers/fbaRemovalShipments/Search'
+import DetailsContainer from '../../containers/fbaRemovalShipments/Details'
 
 import "ag-grid-community/dist/styles/ag-grid.css";
 import "ag-grid-community/dist/styles/ag-theme-balham.css";
@@ -21,6 +22,7 @@ const FbaRemovalShipmentsApp = (props) => (
       <Switch>
         <ContainerRoute exact path="/react/fba_removal_shipments" component={ListContainer} />
         <ContainerRoute exact path="/react/fba_removal_shipments/search" component={SearchContainer} />
+        <ContainerRoute exact path="/react/fba_removal_shipments/:id" component={DetailsContainer} />
       </Switch>
     </BrowserRouter>
   </Provider>

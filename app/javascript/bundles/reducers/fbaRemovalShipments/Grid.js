@@ -62,20 +62,18 @@ const fbaremovalshipments = (state = initialState, action) => {
       }
     }
     case 'SEARCH_REMOVAL_SHIPMENT_SUCCESS': {
-      if (action.payload) {
-        return {
-          ...state,
-          fetching: false,
-          fetched: 'success',
-          removal_shipment: action.payload
-        }
-      }
-
+      return {
+        ...state,
+        fetching: false,
+        fetched: 'success'
+      };
+    }
+    case 'SEARCH_REMOVAL_SHIPMENT_FAILED': {
       return {
         ...state,
         fetching: false,
         fetched: 'error'
-      }
+      };
     }
 
     default:

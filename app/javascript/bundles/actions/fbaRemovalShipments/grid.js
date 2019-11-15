@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { findIndex, find } from 'lodash';
-import { notification } from 'antd';
+import { Modal } from 'antd';
 
 export const getFbaremovalshipments = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().fbaremovalshipments.pagination;
@@ -68,26 +68,25 @@ export const setSortOptions = (sortOptions) => (dispatch) => {
   dispatch({ type: 'SET_SORT_OPTIONS_FBA_REMOVAL_SHIPMENTS', payload: { sortOptions } });
 }
 
-export const getRemovalShipment = (trackingId) => (dispatch, getState) => {
+export const getRemovalShipment = (trackingId) => (dispatch) => {
   dispatch({ type: 'SEARCH_REMOVAL_SHIPMENT_REQUEST' });
 
   axios({
     method: 'get',
-    url: `/api/v2/fba_removal_shipments/${trackingId}`,
+    url: `/api/v2/fba_removal_shipments/by_tracking_id/${trackingId}`,
   }).then(({ data }) => {
-    const { removal_shipment } = data;
-    if (removal_shipment.length) {
-      return dispatch({ type: 'SEARCH_REMOVAL_SHIPMENT_SUCCESS', payload: removal_shipment[0] });
-    } else {
-      notification['error']({
-        placement: 'bottomRight',
-        message: 'Search Removal Shipment',
-        description: 'No shipment found !!!',
-        top: 65
-      });
-
+    const { removal_shipments } = data;
+    if (removal_shipments.length) {
+      window.open(`/react/fba_removal_shipments/${trackingId}`, '_self');
       return dispatch({ type: 'SEARCH_REMOVAL_SHIPMENT_SUCCESS' });
     }
 
+    Modal.error({
+      centered: true,
+      title: `Tracking ID: ${trackingId}`,
+      content: 'No Removal Shipment found !!!',
+    });
+
+    return dispatch({ type: 'SEARCH_REMOVAL_SHIPMENT_FAILED' });
   });
 }
