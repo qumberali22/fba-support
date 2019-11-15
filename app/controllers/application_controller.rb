@@ -29,7 +29,9 @@ class ApplicationController < ActionController::Base
       profile_path
     else
       flash[:alert] = "Signed in successfully!"
-      if current_user.role_id
+      if mobile_device?
+        react_fba_removal_shipments_search_path
+      elsif current_user.role_id
         case current_user.role.name
         when 'Admin'
           dashboard_dashboard_admin_path
@@ -99,5 +101,12 @@ class ApplicationController < ActionController::Base
     end
   end
 
+  def mobile_device?
+    if session[:mobile_param]
+      session[:mobile_param] == "1"
+    else
+      request.user_agent =~ /Mobile|webOS/
+    end
+  end
 
 end

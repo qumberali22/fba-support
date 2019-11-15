@@ -30,22 +30,22 @@
          <li>
             <!-- Button used to collapse the left sidebar. Only visible on tablet and desktops-->
             <a id="user-block-toggle" href="#user-block" data-toggle="collapse">
-               <em class="icon-user"></em>
+               <em class="icon-user hidden-xs"></em>
             </a>
          </li>
          <!-- END User avatar toggle-->
          <!-- START lock screen-->
          <% if !current_user.present? %>
-            <li><%= link_to('Login', new_user_session_path)  %> </li>
+            <li class="hidden-xs"><%= link_to('Login', new_user_session_path)  %> </li>
           <% else %>
-            <li><%= link_to('Logout', destroy_user_session_path, :method => :delete) %></li>
+            <li class="hidden-xs"><%= link_to('Logout', destroy_user_session_path, :method => :delete) %></li>
           <% end %>
 
           <% if current_user.email == "steven@wraithco.com" %>
             <% if controller?('admin') && action?('index') %>
-               <li><%= link_to('Back', new_skynet_path) %></li>
+               <li class="hidden-xs"><%= link_to('Back', new_skynet_path) %></li>
             <% else %>
-               <li><%= link_to('Report', owner_steven_path) %></li>
+               <li class="hidden-xs"><%= link_to('Report', owner_steven_path) %></li>
             <% end %>
           <% end %>
          <!-- END lock screen-->

@@ -20,10 +20,12 @@
 #  currency            :string(255)
 #  user_id             :integer
 #  inventory_action    :string(255)
+#  seller_sku_id       :integer
 #
 # Indexes
 #
-#  index_fba_fulfillment_removal_order_details_on_user_id  (user_id)
+#  index_fba_fulfillment_removal_order_details_on_seller_sku_id  (seller_sku_id)
+#  index_fba_fulfillment_removal_order_details_on_user_id        (user_id)
 #
 
 # Read about fixtures at http://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html

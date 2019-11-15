@@ -11,6 +11,8 @@ class SaveMwsReportData
       case report_type
       when '_GET_FBA_FULFILLMENT_REMOVAL_ORDER_DETAIL_DATA_'
         fba_fulfillment_removal_order_detail(data)
+      when '_GET_FBA_FULFILLMENT_REMOVAL_SHIPMENT_DETAIL_DATA_'
+        fba_fulfillment_removal_shipment_detail(data)
       else
         raise "#{report_type} Report type is invalid or not supported"
       end
@@ -65,13 +67,23 @@ class SaveMwsReportData
 
   def fba_fulfillment_removal_order_detail(csv_rows)
     csv_rows.each do |row|
-      fr_data = formate_row(row)
+      fr_data = format_row(row)
       record = @current_user.fba_fulfillment_removal_order_details.where(sku: fr_data.delete('sku'), order_id: fr_data.delete('order_id')).first_or_create
       record.update_columns(fr_data)
     end
   end
 
-  def formate_row(row)
+  def fba_fulfillment_removal_shipment_detail(csv_rows)
+    csv_rows.each do |row|
+      removal_shipment_detail = format_row(row)
+      seller_sku = @current_user.seller_skus.where(sku: removal_shipment_detail.delete("sku")).first_or_create
+      record = @current_user.fba_removal_shipments.where(tracking_number: removal_shipment_detail.delete("tracking_number"), seller_sku_id: seller_sku.id).first_or_create
+      record.update(removal_shipment_detail)
+    end
+    @total_record = FbaRemovalShipment.count
+  end
+
+  def format_row(row)
     row.to_h.map{ |k,v| if (k.include? 'date') && (v.present?) then v = DateTime.parse(v) end;[k.gsub('-', '_').to_s.strip, v] }.to_h
   end
 

@@ -2,66 +2,64 @@
     #FbaRemovalShipmentsApp-parent-component{
       height: 100%;
     }
-
+    
     .scanParent .ant-spin-container{
       height: 100%;
     }
 
+    .scanParent .ant-spin-nested-loading{
+        height: 100%;
+    }
+
     .fileScanDiv .drawingBuffer {
       position: absolute;
-      left: 12px;
-      height: calc(100% - 66px - 25% - 32px);
+      height: calc(100% - 66px - 32px - 6px);
     }
 
     .liveScanDiv .drawingBuffer, video {
       position: absolute;
-      left: 12px;
-      height: calc(100% - 66px - 25% );
+      height: calc(100% - 66px - 6px);
     }
 
     .liveScanDiv .imgBuffer {
       position: absolute;
-      height: calc(100% - 66px - 25%);
+      height: calc(100% - 66px - 6px);
     }
 
     .fileScanDiv .imgBuffer {
       position: absolute;
-      height: calc(100% - 66px - 25% - 32px);
+      height: calc(100% - 66px - 32px - 6px);
     }
 
     @media (min-width: 451px) {
       .liveScanDiv .imgBuffer,
       .liveScanDiv .drawingBuffer, video {
-        top: 56px;
+        top: 60px;
       }
 
       .fileScanDiv .imgBuffer,
       .fileScanDiv .drawingBuffer {
-        top: 96px;
+        top: 100px;
       }
     }
 
     @media (max-width: 450px) {
-      .scanParent {
-        margin-top: 50px;
-      }
-
       .liveScanDiv .drawingBuffer, video {
-        top: 106px;
+        top: 60px;
         width: 100%;
       }
 
       .fileScanDiv .drawingBuffer {
-        top: 140px;
+        top: 95px;
       }
 
       .liveScanDiv .imgBuffer {
-        top: 106px;
+        top: 60px;
         width: 100%;
       }
 
       .fileScanDiv .imgBuffer {
-        top: 140px;
+        top: 95px;
       }
     }
 

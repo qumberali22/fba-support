@@ -66,10 +66,12 @@ class Grid extends React.Component {
   }
 
   componentDidUpdate(prevProps) {
-    if (!this.props.fetching && this.gridApi) {
-      if (this.props.invoices && this.props.invoices.length > 0) {
-        if (nodeToBeUpdated && this.props.updatedInvoice && (!(isEmpty(this.props.updatedInvoice)))) {
-          nodeToBeUpdated.data = this.props.updatedInvoice;
+    const { customerInvoices } = this.props;
+    const { fetching, invoices, updatedInvoice } = customerInvoices;
+    if (!fetching && this.gridApi) {
+      if (invoices && invoices.length > 0) {
+        if (nodeToBeUpdated && updatedInvoice && (!(isEmpty(updatedInvoice)))) {
+          nodeToBeUpdated.data = updatedInvoice;
           this.gridApi.redrawRows({
             rowNodes: [nodeToBeUpdated]
           });
@@ -89,7 +91,7 @@ class Grid extends React.Component {
       const { data, colDef, node } = params;
       const { field } = colDef;
       const { id } = data;
-
+      
       nodeToBeUpdated = node;
       const { updateInvoice } = this.props;
       updateInvoice(id,field,newUpdatedDate);
