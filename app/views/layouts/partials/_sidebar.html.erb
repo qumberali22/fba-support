@@ -147,6 +147,13 @@
             </ul>
          </li>
 
+         <li class="<%= 'active' if controller?('removal_orders') && action?('index') %>">
+            <%= link_to react_removal_orders_path do  %>
+               <em class="fa fa-cubes"></em>
+               <span>Removal Orders</span>
+            <% end %>
+         </li>
+
          <li class="<%= 'active' if controller?('transport_plans') && action?('index') %>">
             <a href="#transport_plans" title="Layouts" data-toggle="collapse">
                <em class="fa fa-truck"></em>
