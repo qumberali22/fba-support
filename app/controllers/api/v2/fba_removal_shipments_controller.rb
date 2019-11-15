@@ -1,6 +1,6 @@
 class Api::V2::FbaRemovalShipmentsController < ActionController::API
   before_action :authenticate_user!
-  before_action :check_authorise_user
+  before_action :check_authorise_user, only: [:update, :by_tracking_id, :presigned_urls]
 
   def get_records
     if current_user.is_warehouse
