@@ -1,5 +1,6 @@
 class Api::V2::FbaRemovalShipmentsController < ActionController::API
   before_action :authenticate_user!
+  before_action :check_authorise_user
 
   def get_records
     if current_user.is_warehouse
@@ -92,6 +93,10 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     render json: {
       removal_shipments: @fba_removal_shipments.as_json()
     }
+  end
+
+  def check_authorise_user
+    ((render json: {success: false, message: 'User is not Authorised for this action!'}, status: 401);return) if ['Manager', 'Warehouse'].include? current_user.role.name
   end
 
 end
