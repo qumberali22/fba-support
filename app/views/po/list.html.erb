@@ -2,6 +2,12 @@
   <script>
     var po_list;
     var pending_list;
+    var editor; // use a global for the submit and return data rendering in the examples
+    var deletor;
+    var table;
+    var pending_po_table;
+    var buttonCommon
+
     $(document).ready(function(){
         if ( $.fn.dataTable.isDataTable( '#datatable_po_list' ) ) {
             po_list = $('#datatable_po_list').dataTable();
@@ -44,9 +50,11 @@
                               .draw();
                       } );
 
-                  column.data().unique().sort().each( function ( d, j ) {
-                      select.append( '<option value="'+d+'">'+d+'</option>' )
-                  } );
+                column.data().unique().sort().each( function ( d, j ) {
+                     select.append( '<option value="'+d+'">'+d+'</option>' )
+                 } );
+
+
                 }
 
               } );
@@ -77,7 +85,7 @@
             aoColumns: [
 
             { mData: 'vendor.name' },
-            { mData: 'po_name', render: function (data, type, full, meta) {
+            { mData: 'po_name', 'className':'editable number_cell', render: function (data, type, full, meta) {
                     return '<span data-toggle="tooltip" title="' + data + '"><a href="/pending_po_indices/' + full.id +'">' + data + '</a></span>';
                 } },
             { mData: 'created_at',
@@ -105,14 +113,15 @@
                               .draw();
                       } );
 
-                  column.data().unique().sort().each( function ( d, j ) {
+                 column.data().unique().sort().each( function ( d, j ) {
                       select.append( '<option value="'+d+'">'+d+'</option>' )
-                  } );
+                 } );
+
+
                 }
 
               } );
             },
-            order: [[1, 'asc']]
         });
 
         $('#datable_pending_po_list thead tr#filterrow th').each( function (i) {
@@ -122,6 +131,10 @@
             }
             // var title = $(this).text();
             // $(this).html( '<input type="text" onclick="stopPropagation(event);" data-toggle="tooltip" data-placement="top" title="Search '+title+'" data-index="'+i+'" />' );
+        } );
+
+        $('#datable_pending_po_list').on( 'click', 'tbody td.editable', function (e) {
+          editor.inline( this);
         } );
 
         $('#datable_pending_po_list tbody').on('dblclick', 'tr', function () {
@@ -134,6 +147,25 @@
            $(location).attr('href','/pos/'+data.id);
         } );
     });
+    (function(window, document, $, undefined){
+      editor = new $.fn.DataTable.Editor( {
+        ajax: {
+             url: '/pending_po_indices/updateitem',
+             type: 'POST',
+             success: function(data){
+               window.location.reload() // AS WE NEED TO UPDATE THE DROPDOWN FOR PAGE
+             }
+        },
+        table: "#datable_pending_po_list",
+        idSrc:  'id',
+        fields: [ {
+                label: "PO NAME",
+                name: "po_name"
+            }
+        ]
+    } );
+
+    })(window, document, window.jQuery);
   </script>
 <% end %>
 <style type="text/css">
