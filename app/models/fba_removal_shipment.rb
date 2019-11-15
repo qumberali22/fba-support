@@ -16,6 +16,7 @@
 #  updated_at              :datetime         not null
 #  received_quantity       :integer
 #  user_recorded_condition :string(255)
+#  fnsku                   :string(255)
 #
 # Indexes
 #

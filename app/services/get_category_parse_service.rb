@@ -9,7 +9,7 @@ class GetCategoryParseService < BaseService
     entries = @file.entries.where(service_status: "4").limit(records_limit)
     asins = entries.where.not(asin: nil).pluck(:asin)
     @ids = entries.ids
-    entries.update_all(service_status: "4.5")
+    # entries.update_all(service_status: "4.5")
 
     @_cached_records = Vendorasin.where(asin: asins).where("outer_category IS NULL OR outer_category = ''").to_a
 
