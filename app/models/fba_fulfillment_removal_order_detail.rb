@@ -19,6 +19,7 @@
 #  removal_fee         :string(255)
 #  currency            :string(255)
 #  user_id             :integer
+#  inventory_action    :string(255)
 #
 # Indexes
 #
@@ -27,6 +28,8 @@
 
 class FbaFulfillmentRemovalOrderDetail < ApplicationRecord
   belongs_to :user
+
+  INVENTORY_ACTIONS = ['PUT_TO_STORAGE', 'DISPOSE','SHIP_BACK']
 
   def fba_removal_shipments(current_user)
     seller_sku_id = current_user.seller_skus.find_by_sku(sku).id rescue nil
