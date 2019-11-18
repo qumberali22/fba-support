@@ -40,9 +40,13 @@ class FbaRemovalShipment < ApplicationRecord
 
   def as_json(attrs = {})
     super.tap do |hash|
-      hash["fba_removal_order"] = fba_removal_order.as_json
-      hash["rs_images"] = rs_images.as_json
-      hash["seller_sku"] = seller_sku.as_json
+      if attrs[:include_detail] == false
+        hash["rs_images"] = rs_images.as_json
+      else
+        hash["fba_removal_order"] = fba_removal_order.as_json(include_detail: false)
+        hash["rs_images"] = rs_images.as_json
+        hash["seller_sku"] = seller_sku.as_json
+      end
     end
   end
 
