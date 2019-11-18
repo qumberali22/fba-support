@@ -42,6 +42,10 @@ class FbaFulfillmentRemovalOrderDetail < ApplicationRecord
     current_user = attrs[:current_user]
     super.tap do |hash|
       hash["received_quantity"] = fba_removal_shipments(current_user).sum(:received_quantity)
+      if attrs[:include_detail] == false
+      else
+        hash["fba_removal_shipments"] = fba_removal_shipments(current_user).as_json({include_detail: false})
+      end
     end
   end
 end
