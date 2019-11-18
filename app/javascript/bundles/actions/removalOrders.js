@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { isEmpty } from 'lodash';
 import { notification } from 'antd';
 
 export const getRemovalOrders = () => (dispatch, getState) => {
@@ -10,7 +11,7 @@ export const getRemovalOrders = () => (dispatch, getState) => {
     method: 'get',
     url: '/api/v2/fba_removal_orders',
     params: {
-      page: (pageNumber || 1),
+      page_num: (pageNumber || 1),
       per_page: (pageSize || 25),
       filters_hash: {
         filters: (filters || []),
@@ -30,6 +31,31 @@ export const getRemovalOrders = () => (dispatch, getState) => {
   });
 };
 
+export const saveReListing = (id,asin,sku) => (dispatch, getState) => {
+  dispatch({ type: 'SAVE_RELISTING_REQUEST' });
+  
+  return axios({
+    method: 'patch',
+    url: `/api/v2/fba_removal_orders/relistapi/${id}`,
+    params: {
+      asin,
+      sku
+    }
+  }).then(({ data }) => {
+    // return dispatch({ type: 'SAVE_RELISTING_SUCCESS', payload: fba_removal_order });
+
+    // return dispatch({ type: 'SAVE_RELISTING_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'RELISTING',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'SAVE_RELISTING_FAILED' });
+  });
+}
+
 export const updateRemovalOrder = (id, field, value) => (dispatch, getState) => {
   dispatch({ type: 'UPDATE_REMOVAL_ORDER_REQUEST' });
   
@@ -40,18 +66,18 @@ export const updateRemovalOrder = (id, field, value) => (dispatch, getState) => 
       [field]: value
     }
   }).then(({ data }) => {
-    const { success, message } = data;
-    if (success){
+    const { fba_removal_order } = data;
+    if (!(isEmpty(fba_removal_order))){
       notification.success({
         message: 'UPDATE REMOVAL ORDER',
-        description: message,
+        description: 'Updated successfully!',
         top: 65
       });
-      return dispatch({ type: 'UPDATE_REMOVAL_ORDER_SUCCESS' });
+      return dispatch({ type: 'UPDATE_REMOVAL_ORDER_SUCCESS', payload: fba_removal_order });
     }
     notification.warning({
       message: 'UPDATE REMOVAL ORDER',
-      description: message,
+      description: 'Update not successfull',
       top: 65
     });
     return dispatch({ type: 'UPDATE_REMOVAL_ORDER_FAILED' });
@@ -64,6 +90,14 @@ export const updateRemovalOrder = (id, field, value) => (dispatch, getState) => 
 
     return dispatch({ type: 'UPDATE_REMOVAL_ORDER_FAILED' });
   });
+}
+
+export const setPageNumber = (pageNumber) => (dispatch) => {
+  dispatch({ type: 'SET_PAGINATION_REMOVAL_ORDERS', payload: { pageNumber } });
+}
+
+export const setPageSize = (pageSize) => (dispatch) => {
+  dispatch({ type: 'SET_PAGINATION_REMOVAL_ORDERS', payload: { pageSize } });
 }
 
 export const clearUpdatedRow = () => (dispatch) => {

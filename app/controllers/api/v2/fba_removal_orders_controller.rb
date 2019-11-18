@@ -3,8 +3,11 @@ class Api::V2::FbaRemovalOrdersController < ActionController::API
   before_action :set_fba_removal_order, only: [:update]
 
   def index
+    @removal_orders = current_user.fba_fulfillment_removal_order_details.page(params[:page_num] || 1).per(params[:per_page] || 10).as_json(current_user: current_user)
+    total_records = @removal_orders.count
     render json: {
-      fba_removal_orders: current_user.fba_fulfillment_removal_order_details.page(params[:page_num] || 1).per(params[:per_page] || 10).as_json(current_user: current_user)
+      fba_removal_orders: @removal_orders,
+      total_records: total_records
     }
   end
 

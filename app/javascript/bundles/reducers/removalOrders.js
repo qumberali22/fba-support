@@ -15,6 +15,18 @@ const initialState = {
 
 const removal_orders = (state = initialState, action) => {
   switch (action.type) {
+    case 'SAVE_RELISTING_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      }
+    }
+    case 'SAVE_RELISTING_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      }
+    }
     case 'CLEAR_UPDATED_ROW_FOR_INVOICE': {
       return {
         ...state,
@@ -49,7 +61,8 @@ const removal_orders = (state = initialState, action) => {
     case 'UPDATE_REMOVAL_ORDER_SUCCESS': {
       return {
         ...state,
-        fetching: false
+        fetching: false,
+        updatedRemovalOrder: action.payload
       };
     }
     case 'UPDATE_REMOVAL_ORDER_FAILED': {
@@ -57,6 +70,15 @@ const removal_orders = (state = initialState, action) => {
         ...state,
         fetching: false
       };
+    }
+    case 'SET_PAGINATION_REMOVAL_ORDERS': {
+      return {
+        ...state,
+        pagination: {
+          ...state.pagination,
+          ...action.payload
+        }
+      }
     }
     default:
       return state;

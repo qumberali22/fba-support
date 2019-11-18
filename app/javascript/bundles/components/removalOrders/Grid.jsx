@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, isEmpty } from 'lodash';
 import moment from 'moment';
-import { Spin, notification, Modal, Typography, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
+import { Spin, Drawer, Modal, Tooltip, Pagination, Icon, PageHeader, Input, Row, Col, Button, Carousel } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import customDropDown from '../ag-grid/dropDownSelector';
 
@@ -36,6 +36,14 @@ class Grid extends React.Component {
     getRemovalOrders();
   }
 
+  state = {
+    selectedRow: {},
+    isDrawerVisible: false,
+    isModalVisible: false,
+    asin: '',
+    sku: ''
+  }
+
   formatAmount = (amount) => {
     let value = 'N/A';
     if (amount || amount === 0) {
@@ -54,23 +62,23 @@ class Grid extends React.Component {
     return value;
   }
 
-  // componentDidUpdate(prevProps) {
-  //   const { fetching, fba_removal_orders, updateRemovalOrder } = this.props;
-  //   if (!fetching && this.gridApi) {
-  //     if (fba_removal_orders && fba_removal_orders.length > 0) {
-  //       if (nodeToBeUpdated && updateRemovalOrder && (!(isEmpty(updateRemovalOrder)))) {
-  //         nodeToBeUpdated.data = updateRemovalOrder;
-  //         this.gridApi.redrawRows({
-  //           rowNodes: [nodeToBeUpdated]
-  //         });
+  componentDidUpdate(prevProps) {
+    const { fetching, fba_removal_orders, updatedRemovalOrder } = this.props;
+    if (!fetching && this.gridApi) {
+      if (fba_removal_orders && fba_removal_orders.length > 0) {
+        if (nodeToBeUpdated && updatedRemovalOrder && (!(isEmpty(updatedRemovalOrder)))) {
+          nodeToBeUpdated.data = updatedRemovalOrder;
+          this.gridApi.redrawRows({
+            rowNodes: [nodeToBeUpdated]
+          });
 
-  //         nodeToBeUpdated = undefined;
-  //         const { clearUpdatedRow } = this.props;
-  //         clearUpdatedRow();
-  //       }
-  //     }
-  //   }
-  // }
+          nodeToBeUpdated = undefined;
+          const { clearUpdatedRow } = this.props;
+          clearUpdatedRow();
+        }
+      }
+    }
+  }
 
   updateInventoryAction = (params) => {
     const { newValue, oldValue } = params;
@@ -80,10 +88,8 @@ class Grid extends React.Component {
       const { id } = data;
       
       nodeToBeUpdated = node;
-      const { updateRemovalOrder, getRemovalOrders } = this.props;
-      updateRemovalOrder(id,field,newValue).then(() => {
-        getRemovalOrders();
-      });
+      const { updateRemovalOrder } = this.props;
+      updateRemovalOrder(id,field,newValue);
       return true;
     }
 
@@ -183,13 +189,58 @@ class Grid extends React.Component {
       pinned: 'right',
       valueSetter: this.updateInventoryAction,
       cellRendererFramework: customDropDown
+    }, {
+      headerName: 'Actions',
+      width: 110,
+      sortable: false,
+      pinned: 'right',
+      cellRendererFramework: (params) => {
+        const { data } = params;
+        const { id, fnsku } = data;
+        return (
+          <div>
+              <Tooltip title='Relist'>
+                <Button
+                  style={{width:40,marginRight:5}}
+                  size='small'
+                  onClick={() => this.showModalForReList(data)}>
+                  <Icon type='exclamation-circle' />
+                </Button>
+              </Tooltip>
+              <Tooltip title='Show images'>
+                <Button
+                  style={{width:40}}
+                  size='small'
+                  onClick={() => this.showImages(data)}
+                  >
+                  <Icon type='picture' />
+                </Button>
+              </Tooltip>
+          </div>
+        );
+      }
     }
   ];
 
+  showImages = (selectedRow) => {
+    this.setState({
+      selectedRow,
+      isDrawerVisible: true,
+    });
+  }
+
   onPageSizeChange = (current, pageSize) => {
+    const { setPageNumber, setPageSize, getRemovalOrders } = this.props;
+
+    setPageNumber(1);
+    setPageSize(pageSize);
+    getRemovalOrders();
   }
 
   onPageChange = (pageNumber) => {
+    const { setPageNumber, getRemovalOrders } = this.props;
+    setPageNumber(pageNumber);
+    getRemovalOrders();
   }
 
   onSortChange = (params) => {
@@ -215,8 +266,69 @@ class Grid extends React.Component {
     this.columnApi = params.columnApi;
   }
 
+  clearLocalState = () => {
+    this.setState({
+      selectedRow: {},
+      isDrawerVisible: false,
+      isModalVisible: false,
+      asin: '',
+      sku: ''
+    });
+  }
+
+  saveForRelisting = e => {
+    const { saveReListing } = this.props;
+    const { selectedRow, asin, sku } = this.state;
+    saveReListing(selectedRow.id, asin, sku).then(() => {
+      this.clearLocalState();
+    }).catch(() => {
+      this.clearLocalState();
+    });
+  };
+
+  showModalForReList = (selectedRow) => {
+    this.setState({
+      isModalVisible: true,
+      selectedRow
+    });
+  };
+
+  renderDrawerContent = () => {
+    const { selectedRow } = this.state;
+    const { sku, order_id, order_status, removal_fee, disposition, requested_quantity, fba_removal_shipments } = selectedRow;
+    const { rs_images } = (fba_removal_shipments && fba_removal_shipments.length) ? fba_removal_shipments: [];
+    
+    return (
+      <div>
+        <Row type='flex' style={{marginBottom:30, textAlign:'center'}} justify='center'>
+          <Col span={12}><b>SKU: </b>{sku ? sku : 'N/A'}</Col>
+          <Col span={12}><b>OrderID: </b>{order_id ? order_id : 'N/A'}</Col>
+        </Row>
+        <Row type='flex' style={{marginBottom:30, textAlign:'center'}} justify='center'>
+          <Col span={12}><b>Order status: </b>{order_status ? order_status : 'N/A'}</Col>
+          <Col span={12}><b>Removal fee: </b>{this.formatAmount(removal_fee)}</Col>
+        </Row>
+        <Row type='flex' style={{marginBottom:20, textAlign:'center'}} justify='center'>
+          <Col span={12}><b>Disposition: </b>{disposition ? disposition : 'N/A'}</Col>
+          <Col span={12}><b>Requested quantity: </b>{requested_quantity ? requested_quantity : 'N/A'}</Col>
+        </Row>
+        <Carousel afterChange={() => console.log(1)}>
+          {(rs_images && rs_images.length) ? rs_images.map(({id,url}) => {
+            return (
+              <div key={id}>
+                <img src={url}></img>
+              </div>
+            );
+          }) : <div><h2 style={{color:'white'}}>Image not available</h2></div>}
+        </Carousel>
+      </div>
+    );
+  }
+
   render() {
     const { fba_removal_orders, fetching, total_records, pagination } = this.props;
+    const { isModalVisible, asin, isDrawerVisible, selectedRow } = this.state;
+    const { fnsku } = selectedRow;
     const { pageSize, pageNumber } = pagination;
     return (
       <div id='mainDivForRemovalOrders' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -273,6 +385,32 @@ class Grid extends React.Component {
             </Col>
           </Row>
         </div>
+        <Modal
+          title={`Relist for ${fnsku ? fnsku : 'N/A'}`}
+          visible={isModalVisible}
+          closable={false}
+          destroyOnClose={true}
+          maskClosable={false}
+          onOk={this.saveForRelisting}
+          okButtonProps={(!(/^[0-9A-Za-z]{10}$/.test(asin))) ? {disabled: true} : {disabled: false}}
+          okText='Save'
+          onCancel={this.clearLocalState}
+          cancelText='Close'>
+            <Input addonBefore='New ASIN' style={{marginBottom:10}} onChange={(e) => this.setState({asin:e.target.value})}></Input>
+            <Input addonBefore='New SKU' onChange={(e) => this.setState({sku:e.target.value})}></Input>
+        </Modal>
+        <Drawer
+          title={`Uploaded images for ${fnsku ? fnsku : 'N/A'}`}
+          style={{marginTop:'55px'}}
+          width='35%'
+          placement='right'
+          closable={true}
+          onClose={this.clearLocalState}
+          maskClosable={false}
+          destroyOnClose={true}
+          visible={isDrawerVisible}>
+          {this.renderDrawerContent()}
+        </Drawer>
       </div>
     );
   }
