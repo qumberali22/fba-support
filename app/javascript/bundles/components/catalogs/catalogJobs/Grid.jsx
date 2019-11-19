@@ -315,9 +315,9 @@ class Grid extends React.Component {
                   {vendorsList}
                   </Select>
                 )}
-                {/* <Tooltip title='Add a new vendor'>
-                  <Button style={{marginLeft:5}} onClick={() => this.setState({isNewVendorModalOpen: true})} type="primary" icon="plus"/>
-                </Tooltip> */}
+                <Tooltip title='Add a new vendor'>
+                  <Button style={{marginLeft:5}} onClick={() => this.setState({isNewVendorModalOpen: true})} type='primary' icon='plus'/>
+                </Tooltip>
               </Form.Item>
             </Col>
         <Col key='3' span={12}>
@@ -700,11 +700,9 @@ class Grid extends React.Component {
   createNewVendor = () => {
     const { newVendorName } = this.state;
     const { saveNewVendor, fetchVendorNames } = this.props;
-    fetchVendorNames();
-    notification.success({
-      message: 'New Vendor',
-      description: `Vendor ${newVendorName} added successfully!`,
-      top: 60
+    
+    saveNewVendor(newVendorName).then(() => {
+      fetchVendorNames();
     });
     this.setState({isNewVendorModalOpen: false, newVendorName: null});
   }
@@ -901,7 +899,7 @@ class Grid extends React.Component {
               </Col>
             </Row>
           </div>
-          {/* {this.openModalForVendorCreation()} */}
+          {this.openModalForVendorCreation()}
         </div>
     );
   }

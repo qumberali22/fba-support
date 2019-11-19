@@ -140,22 +140,44 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTERS_CATALOG_JOBS', payload: { filters } });
 }
 
-// export const saveNewVendor = (vendorName) => (dispatch, getState) => {
-//   return dispatch({ type: 'SAVE_FILENAME_AND_VENDORID_REQUEST' });
-//   return axios({
-//     method: 'post',
-//     url: '/api/v2/file_uploads/initiate_file_processing',
-//     params: {
-//       original_file_name,
-//       uniqueId,
-//       vendor_id: vendorId
-//     }
-//   }).then(({ data }) => {
-//     return dispatch({ type: 'SAVE_FILENAME_AND_VENDORID_SUCCESS' });
-//   }).catch((error) => {
-//     return dispatch({ type: 'SAVE_FILENAME_AND_VENDORID_FAILED' });
-//   });
-// }
+export const saveNewVendor = (vendorName) => (dispatch, getState) => {
+  dispatch({ type: 'ADD_VENDOR_REQUEST' });
+  const vendor = {
+    name: vendorName
+  };
+  return axios({
+    method: 'post',
+    url: '/api/v2/users/add_vendor',
+    params: {
+      vendor: JSON.stringify(vendor)
+    }
+  }).then(({ data }) => {
+    const { status, message, vendor } = data;
+    const { name } = vendor;
+    if (status === 200){
+      notification.success({
+        message: 'New Vendor',
+        description: `Vendor ${name} added successfully!`,
+        top: 60
+      });
+      return dispatch({ type: 'ADD_VENDOR_SUCCESS' });
+    } else {
+      notification.warning({
+        message: 'New Vendor',
+        description: message,
+        top: 60
+      });
+      return dispatch({ type: 'ADD_VENDOR_FAILED' });
+    }
+  }).catch((error) => {
+    notification.error({
+      message: 'New Vendor',
+      description: error.message,
+      top: 60
+    });
+    return dispatch({ type: 'ADD_VENDOR_FAILED' });
+  });
+}
 
 export const setGridFilters = (gridfilters) => (dispatch, getState) => {
   const { filters } = getState();
