@@ -15,18 +15,20 @@ class InvoiceGenerationService
       new_boxes: @shipment.new_box_count,
       pallete_labels: @shipment.total_pallete_count * 4,
       pallets: @shipment.total_pallete_count,
-      box_labels: @shipment.box_label_charges,
+      box_labels: @shipment.total_box_count,
       mix_2d_labels: @shipment.mix_label_count.to_i,
       sold_as_set_count: @shipment.sold_as_set_count.to_i,
       inbound_shipment_id: @shipment.id
     )
     @shipment.inbound_shipment_items.each do |item|
       item_hash = item.as_json
+      next if item_hash[:title].blank? && item_hash[:vendor_sku].blank?
+
       invoice_item = shipment_invoice.shipment_invoice_items.find_or_create_by(
                        vendor_sku: item_hash[:vendor_sku]
                      )
       invoice_item.update(
-        title: (item_hash[:title].present? ? item_hash[:title].first(200) : "N/A"),
+        title: (item_hash[:title].first(200)),
         vendor_sku: item_hash[:vendor_sku],
         upc: item_hash[:upc],
         quantity: item_hash[:quantity],
