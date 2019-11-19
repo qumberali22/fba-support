@@ -16,4 +16,27 @@ class Api::V2::UsersController < ActionController::API
     end
     render json: response
   end
+
+  def add_vendor
+    vendor = current_user.vendors.create(vendor_params)
+    if vendor.save
+      response = {
+        vendor: vendor,
+        message: "Vendor Created successfully!",
+        status: 200
+      }
+    else
+      response = {
+        message: vendor.errors.full_messages,
+        status: 404
+      }
+    end
+    render json: response
+  end
+
+  private
+
+  def vendor_params
+    params.require(:vendor).permit(:name)
+  end
 end
