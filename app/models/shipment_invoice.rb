@@ -42,7 +42,8 @@ class ShipmentInvoice < ApplicationRecord
     "Sold as Set Count" => 0.18,
     "Mix 2D Labels" => 0.22,
     "Pallets" => 15,
-    "Pallete Labels" => 0.18
+    "Pallete Labels" => 0.18,
+    "Box Labels" => 0.22
   }
 
   def as_json(attrs = {})
