@@ -37,7 +37,8 @@ class SaveDataSetForEntriesService
                :salesrank,
                :upc,
                :ean,
-               :isbn
+               :isbn,
+               :small_image
               ]
     updateable_columns = [:name,
                           :brand_id,
@@ -54,7 +55,8 @@ class SaveDataSetForEntriesService
                           :salesrank,
                           :upc,
                           :ean,
-                          :isbn]
+                          :isbn,
+                          :small_image]
     Vendorasin.import(columns, vendor_asins.flatten.reject(&:blank?), on_duplicate_key_update: updateable_columns)
     return {status: "Processed", items_processed: @data_set.count, vendor_asins: vendor_asins}
   end
@@ -100,6 +102,7 @@ class SaveDataSetForEntriesService
       package_height = asin_data["AttributeSets"]["ItemAttributes"]["PackageDimensions"]["Height"]["__content__"] rescue 0
       package_length = asin_data["AttributeSets"]["ItemAttributes"]["PackageDimensions"]["Length"]["__content__"] rescue 0
       package_width = asin_data["AttributeSets"]["ItemAttributes"]["PackageDimensions"]["Width"]["__content__"] rescue 0
+      small_image = asin_data["AttributeSets"]["ItemAttributes"]["SmallImage"]["URL"] rescue ""
       asins_data << { asin: asin,
         name: title,
         brand_id: brand.id,
@@ -116,7 +119,8 @@ class SaveDataSetForEntriesService
         salesrank: sales_rank,
         upc: upc,
         ean: ean,
-        isbn: isbn
+        isbn: isbn,
+        small_image: small_image
       }
     end
     asins_data.flatten
