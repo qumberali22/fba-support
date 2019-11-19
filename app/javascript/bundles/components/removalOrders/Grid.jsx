@@ -2,9 +2,11 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, isEmpty } from 'lodash';
 import moment from 'moment';
-import { Spin, Drawer, Modal, Tooltip, Pagination, Icon, PageHeader, Input, Row, Col, Button, Carousel } from 'antd';
+import { Spin, Drawer, Modal, Typography, Tooltip, Divider, Switch, Pagination, Icon, PageHeader, Input, Row, Col, Button, Carousel } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import customDropDown from '../ag-grid/dropDownSelector';
+
+const { Text } = Typography;
 
 const sideBar = {
   toolPanels: [{
@@ -32,11 +34,13 @@ let nodeToBeUpdated;
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getRemovalOrders } = this.props;
+    const { getRemovalOrders, setReceivedQuantityFilter } = this.props;
+    setReceivedQuantityFilter(false);
     getRemovalOrders();
   }
 
   state = {
+    textForQuantityFilter: 'All',
     selectedRow: {},
     isDrawerVisible: false,
     isModalVisible: false,
@@ -293,42 +297,89 @@ class Grid extends React.Component {
     });
   };
 
+
+  extractImagesFromShipments = (fba_removal_shipments) => {
+    const images = [];
+    if (fba_removal_shipments && fba_removal_shipments.length){
+      fba_removal_shipments.forEach(({rs_images}) => {
+        if (rs_images && rs_images.length){
+          rs_images.map((image) => {
+            images.push(image);
+          });
+        }
+      });
+      return images;
+    } else {
+      return images;
+    }
+  }
+
   renderDrawerContent = () => {
     const { selectedRow } = this.state;
-    const { sku, order_id, order_status, removal_fee, disposition, requested_quantity, fba_removal_shipments } = selectedRow;
-    const { rs_images } = (fba_removal_shipments && fba_removal_shipments.length) ? fba_removal_shipments: [];
+    const { sku, order_status, request_date, removal_fee, disposition, requested_quantity, received_quantity, shipped_quantity, cancelled_quantity, disposed_quantity, in_process_quantity, fba_removal_shipments } = selectedRow;
     
+    const images = this.extractImagesFromShipments(fba_removal_shipments);
     return (
-      <div>
-        <Row type='flex' style={{marginBottom:30, textAlign:'center'}} justify='center'>
-          <Col span={12}><b>SKU: </b>{sku ? sku : 'N/A'}</Col>
-          <Col span={12}><b>OrderID: </b>{order_id ? order_id : 'N/A'}</Col>
-        </Row>
-        <Row type='flex' style={{marginBottom:30, textAlign:'center'}} justify='center'>
-          <Col span={12}><b>Order status: </b>{order_status ? order_status : 'N/A'}</Col>
-          <Col span={12}><b>Removal fee: </b>{this.formatAmount(removal_fee)}</Col>
-        </Row>
-        <Row type='flex' style={{marginBottom:20, textAlign:'center'}} justify='center'>
-          <Col span={12}><b>Disposition: </b>{disposition ? disposition : 'N/A'}</Col>
-          <Col span={12}><b>Requested quantity: </b>{requested_quantity ? requested_quantity : 'N/A'}</Col>
-        </Row>
-        <Carousel afterChange={() => console.log(1)}>
-          {(rs_images && rs_images.length) ? rs_images.map(({id,url}) => {
-            return (
-              <div key={id}>
-                <img src={url}></img>
-              </div>
-            );
-          }) : <div><h2 style={{color:'white'}}>Image not available</h2></div>}
-        </Carousel>
+      <div style={{height: '100%'}}>
+        <div style={{height:'40%', overflowY: 'auto'}}>
+          <Row type='flex' style={{marginBottom:10}} justify='center'>
+            <Col span={12}><b>SKU: </b>{sku ? sku : 'N/A'}</Col>
+            <Col span={12}><b>Order status: </b>{order_status ? order_status : 'N/A'}</Col>
+          </Row>
+          <Row type='flex' style={{marginBottom:10}} justify='center'>
+            <Col span={12}><b>Removal fee: </b>{this.formatAmount(removal_fee)}</Col>
+            <Col span={12}><b>Disposition: </b>{disposition ? disposition : 'N/A'}</Col>
+          </Row>
+          <Row>
+            <Col span={12} offset={6}><b>Requested Date: </b>{request_date ? moment(request_date).format('LL') : 'N/A'}</Col>
+          </Row>
+
+          <Divider style={{ marginTop: '30px', marginBottom: '20px'}}>Quantity</Divider>
+
+          <Row type='flex' style={{marginBottom:10}} justify='center'>
+            <Col span={8}><b>Received: </b>{(received_quantity || received_quantity === 0) ? received_quantity : 'N/A'}</Col>
+            <Col span={8}><b>Requested: </b>{(requested_quantity || requested_quantity === 0) ? requested_quantity : 'N/A'}</Col>
+            <Col span={8}><b>Shipped: </b>{(shipped_quantity || shipped_quantity === 0) ? shipped_quantity : 'N/A'}</Col>
+          </Row>
+          <Row type='flex' style={{marginBottom:20}} justify='center'>
+            <Col span={8}><b>Cancelled: </b>{(cancelled_quantity || cancelled_quantity === 0) ? cancelled_quantity : 'N/A'}</Col>
+            <Col span={8}><b>Disposed: </b>{(disposed_quantity || disposed_quantity === 0) ? disposed_quantity : 'N/A'}</Col>
+            <Col span={8}><b>In process: </b>{(in_process_quantity || in_process_quantity === 0) ? in_process_quantity : 'N/A'}</Col>
+          </Row>
+        </div>
+        <div style={{height:'calc(100% - 40% - 22px)'}}>
+          <Carousel afterChange={() => console.log(1)}>
+            {(images && images.length) ? images.map(({id,url}) => {
+              return (
+                <div key={id}>
+                  <img style={{ maxHeight: '160px', display: 'inline-block' }} src={url}></img>
+                </div>
+              );
+            }) : <div><h2>Image not available</h2></div>}
+          </Carousel>
+        </div>
       </div>
     );
   }
 
+  toggleQuantityFilter = (isFilterForQuantityEnabled) => {
+    const { getRemovalOrders, setReceivedQuantityFilter } = this.props;
+
+    if (isFilterForQuantityEnabled){
+      this.setState({textForQuantityFilter:'Received quantity greater than 0'});
+      setReceivedQuantityFilter(true);
+      // getRemovalOrders();
+    } else {
+      this.setState({textForQuantityFilter:'All'});
+      setReceivedQuantityFilter(false);
+      // getRemovalOrders();
+    }
+  }
+
   render() {
     const { fba_removal_orders, fetching, total_records, pagination } = this.props;
-    const { isModalVisible, asin, isDrawerVisible, selectedRow } = this.state;
-    const { fnsku } = selectedRow;
+    const { isModalVisible, asin, isDrawerVisible, selectedRow, textForQuantityFilter } = this.state;
+    const { order_id, fnsku } = selectedRow;
     const { pageSize, pageNumber } = pagination;
     return (
       <div id='mainDivForRemovalOrders' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -336,7 +387,9 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title='Removal Orders'
           extra={[
-            <Input style={{width:'250px'}} key='1' placeholder='Search by ID'></Input>
+            <Text key='1' strong style={{marginRight:10}}>{textForQuantityFilter}</Text>,
+            <Switch key='2' style={{marginRight:15}} onChange={this.toggleQuantityFilter}/>,
+            <Input key='3' style={{width:'250px'}} placeholder='Search by FNSKU'></Input>
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
@@ -392,7 +445,7 @@ class Grid extends React.Component {
           destroyOnClose={true}
           maskClosable={false}
           onOk={this.saveForRelisting}
-          okButtonProps={(!(/^[0-9A-Za-z]{10}$/.test(asin))) ? {disabled: true} : {disabled: false}}
+          okButtonProps={(!(/^[0-9A-Za-z]{10}$/.test(asin))) ? {disabled: true} : {disabled: false,loading:fetching}}
           okText='Save'
           onCancel={this.clearLocalState}
           cancelText='Close'>
@@ -400,7 +453,7 @@ class Grid extends React.Component {
             <Input addonBefore='New SKU' onChange={(e) => this.setState({sku:e.target.value})}></Input>
         </Modal>
         <Drawer
-          title={`Uploaded images for ${fnsku ? fnsku : 'N/A'}`}
+          title={`RemovalOrder/ ${order_id ? order_id : 'N/A'}`}
           style={{marginTop:'55px'}}
           width='35%'
           placement='right'

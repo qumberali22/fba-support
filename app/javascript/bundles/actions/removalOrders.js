@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { isEmpty } from 'lodash';
+import { isEmpty, findIndex } from 'lodash';
 import { notification } from 'antd';
 
 export const getRemovalOrders = () => (dispatch, getState) => {
@@ -90,6 +90,27 @@ export const updateRemovalOrder = (id, field, value) => (dispatch, getState) => 
 
     return dispatch({ type: 'UPDATE_REMOVAL_ORDER_FAILED' });
   });
+}
+
+export const setReceivedQuantityFilter = (isFilterEnabled) => (dispatch, getState) => {
+  const { filters } = getState().removal_orders;
+  const filterIndex = findIndex(filters, { field: 'received_quantity'  });
+  if (filterIndex === -1) {
+    if (isFilterEnabled === true || isFilterEnabled === false) {
+      filters.push({
+        field: 'received_quantity',
+        value: isFilterEnabled
+      });
+    }
+  } else {
+    if (isFilterEnabled === true || isFilterEnabled === false) {
+      filters[filterIndex].value = isFilterEnabled;
+    } else {
+      filters.splice(filterIndex, 1);
+    }
+  }
+
+  dispatch({ type: 'SET_FILTERS_REMOVAL_ORDERS', payload: { filters } });
 }
 
 export const setPageNumber = (pageNumber) => (dispatch) => {

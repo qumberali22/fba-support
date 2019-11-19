@@ -80,6 +80,12 @@ const removal_orders = (state = initialState, action) => {
         }
       }
     }
+    case 'SET_FILTERS_REMOVAL_ORDERS': {
+      return {
+        ...state,
+        ...action.payload
+      };
+    }
     default:
       return state;
   }
