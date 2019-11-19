@@ -5,6 +5,19 @@ import { notification } from 'antd';
 
 import { AGGREGATE_LIST, AGGREGATE_CHARGE_LIST } from '../constants/invoices';
 
+const mapPayload = ({ shipment_invoice, shipment_invoice_items }) => {
+  const payload = {
+    invoice: shipment_invoice,
+    invoiceItems: shipment_invoice_items
+  };
+
+  if (shipment_invoice.preparation_charges) {
+    payload.chargeList = [...shipment_invoice.preparation_charges];
+  }
+
+  return payload;
+}
+
 export const getInvoice = () => (dispatch, getState) => {
   const { invoiceId } = getState().invoices;
   dispatch({ type: 'GET_INVOICE_REQUEST' });
@@ -13,18 +26,23 @@ export const getInvoice = () => (dispatch, getState) => {
     method: 'get',
     url: `/api/v2/invoices/${invoiceId}`
   }).then(({ data }) => {
-    const { shipment_invoice, shipment_invoice_items } = data;
+    const { status } = data;
 
-    const payload = {
-      invoice: shipment_invoice,
-      invoiceItems: shipment_invoice_items
-    };
+    if (status === 200) {
+      const { shipment_invoice, shipment_invoice_items } = data;
+      const payload = mapPayload({ shipment_invoice, shipment_invoice_items });
 
-    if (shipment_invoice.preparation_charges) {
-      payload.chargeList = [...shipment_invoice.preparation_charges];
+      return dispatch({ type: 'GET_INVOICE_SUCCESS', payload });
     }
 
-    return dispatch({ type: 'GET_INVOICE_SUCCESS', payload });
+    notification.error({
+      message: 'Get Invoice',
+      description: data.error,
+      top: 65
+    });
+
+    window.open('/react/invoices', '_self');
+    return dispatch({ type: 'GET_INVOICE_FAILED' });
   }).catch((error) => {
     notification['error']({
       placement: 'bottomRight',
@@ -124,9 +142,6 @@ export const updateInvoice = () => (dispatch, getState) => {
       shipment_invoice
     }
   }).then(({ data }) => {
-    const { shipment_invoice } = data;
-    const { shipment_invoice_items, preparation_charges } = shipment_invoice;
-
     notification['success']({
       placement: 'bottomRight',
       message: 'Update Invoice',
@@ -200,5 +215,55 @@ export const sendEmail = (base64Pdf) => (dispatch, getState) => {
     });
 
     return dispatch({ type: 'EMAIL_INVOICE_FAILED' });
+  });
+}
+
+export const updateInvoiceObj = (field, value) => (dispatch, getState) => {
+  dispatch({ type: 'UPDATE_INVOICE_REQUEST' });
+
+  const { invoiceId } = getState().invoices;
+
+  const shipment_invoice = {
+    [field]: value
+  };
+
+  return axios({
+    method: 'patch',
+    url: `/api/v2/invoices/${invoiceId}`,
+    params: {
+      shipment_invoice
+    }
+  }).then(({ data }) => {
+    const { status } = data;
+    if (status === 200) {
+      const { shipment_invoice } = data;
+      const payload = mapPayload({
+        shipment_invoice,
+        shipment_invoice_items: shipment_invoice.shipment_invoice_items
+      });
+
+      notification.success({
+        message: 'UPDATE_INVOICE',
+        description: 'Invoice updated successfully',
+        top: 65
+      });
+
+      return dispatch({ type: 'GET_INVOICE_SUCCESS', payload });
+    }
+
+    notification.error({
+      message: 'UPDATE_INVOICE',
+      description: 'Invoice not updated successfully',
+      top: 65
+    });
+    return dispatch({ type: 'UPDATE_INVOICE_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'UPDATE_INVOICE',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'UPDATE_INVOICE_FAILED' });
   });
 }

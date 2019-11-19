@@ -1,7 +1,8 @@
 import React from "react";
-import { Spin, Row, Col, PageHeader, Divider, Icon, Input, InputNumber, Checkbox, Button, Modal, notification } from 'antd';
+import { Tooltip, Spin, Row, Col, PageHeader, Divider, Icon, Input, InputNumber, Checkbox, Button, Modal, notification } from 'antd';
 import { AgGridReact } from "ag-grid-react";
 import { findIndex } from 'lodash';
+import moment from 'moment';
 import { getCustomerInvoicePDF } from '../../actions/utils/generatePDF';
 
 const InputGroup = Input.Group;
@@ -26,17 +27,19 @@ class Grid extends React.Component {
     if (!nextProps.fetching) {
       const { invoice, invoiceItems, chargeList } = nextProps;
 
-      const [pdfDoc, previewPDF] = getCustomerInvoicePDF({
-        invoice,
-        invoiceItems,
-        chargeList
-      });
-
-      this.setState({ previewPDF });
-      this.pdfDoc = pdfDoc;
-
-      if (this.chargeGridApi) {
-        this.chargeGridApi.setRowData(chargeList);
+      if (invoice.id) {
+        const [pdfDoc, previewPDF] = getCustomerInvoicePDF({
+          invoice,
+          invoiceItems,
+          chargeList
+        });
+  
+        this.setState({ previewPDF });
+        this.pdfDoc = pdfDoc;
+  
+        if (this.chargeGridApi) {
+          this.chargeGridApi.setRowData(chargeList);
+        }
       }
     }
   }
@@ -427,13 +430,68 @@ class Grid extends React.Component {
     });
   }
 
+  showApproveConfirm = () => {
+    const { updateInvoiceObj, getInvoice } = this.props;
+    confirm({
+      okText: 'Yes',
+      cancelText: 'No',
+      title: 'Are you sure you want to approve this invoice?',
+      onOk() {
+        updateInvoiceObj('approval_date', moment().format('LL'));
+      },
+      onCancel() {
+      },
+    });
+  }
+
+  showUnApproveConfirm = () => {
+    const { updateInvoiceObj, getInvoice } = this.props;
+    confirm({
+      okText: 'Yes',
+      cancelText: 'No',
+      title: 'Are you sure you want to unapprove this invoice?',
+      onOk() {
+        updateInvoiceObj('approval_date', null);
+      },
+      onCancel() {
+      },
+    });
+  }
+
+  showApproveOrUnApproveButton = () => {
+    const { invoice } = this.props;
+
+    if (!invoice.approval_date) {
+      return (
+        <Tooltip key="approve" title='Approve Invoice'>
+          <Button
+            onClick={() => this.showApproveConfirm()}>
+            <Icon type='check-circle'/> Approve
+          </Button>
+        </Tooltip>
+      )
+    }
+
+    return (
+      <Tooltip key="unapprove" title='Unapprove Invoice'>
+        <Button
+          onClick={() => this.showUnApproveConfirm()}>
+          <Icon type="close-square" /> Unapprove
+        </Button>
+      </Tooltip>
+    );
+  }
+
   render() {
     const { previewPDF } = this.state;
     const { invoice, invoiceItems, chargeList, fetching } = this.props;
 
+    const showLoading = (fetching || !invoice.id);
+
+    console.log('Loading: ', showLoading, fetching, !invoice.id)
     return (
       <div id="mainDivForInvoices" style={{ height: '100%' }}>
-        <Spin tip='Loading...' spinning={fetching}>
+        <Spin tip='Loading...' spinning={showLoading}>
           <Row gutter={16} style={{ height: '100%', backgroundColor: '#FAFAFA' }}>
             <Col span={13} style={{ height: '100%', overflowY: 'auto' }}>
               <PageHeader
@@ -444,14 +502,18 @@ class Grid extends React.Component {
                   onChange={this.onInvoiceNameChange}
                   value={invoice.name} />}
                 extra={[
-                   <Button key="chargeButton" onClick={this.showModal}>
-                    <Icon type="plus-circle" />
-                     Charge
-                   </Button>,
-                   <Button key="saveButton" type="primary" onClick={this.handleInvoiceUpdate}>
+                  <Tooltip key="charge" title='Add New Charge'>
+                    <Button key="chargeButton" onClick={this.showModal}>
+                      <Icon type="plus-circle" />
+                      Charge
+                    </Button>
+                  </Tooltip>,
+                  <Tooltip key="save" title='Update Invoice'>
+                    <Button key="saveButton" type="primary" onClick={this.handleInvoiceUpdate}>
                     <Icon type="save" />
-                     Save Changes
-                   </Button>
+                      Save Changes
+                    </Button>
+                  </Tooltip>
                 ]}
               />
 
@@ -556,16 +618,21 @@ class Grid extends React.Component {
             <Col span={11} style={{ height: '100%', overflowY: 'auto' }}>
               <PageHeader
                 style={{ border: '1px solid rgb(235, 237, 240)', marginTop: '-9px', backgroundColor: '#FAFAFA' }}
-                title="PDF Preview"
+                title="Preview"
                 extra={[
-                  <Button key="downloadButton" onClick={this.downloadPDF}>
-                   <Icon type="download" />
-                    Download
-                  </Button>,
-                  <Button key="emailButton" onClick={this.emailPDF}>
-                   <Icon type="mail" />
-                    Email
-                  </Button>
+                  this.showApproveOrUnApproveButton(),
+                  <Tooltip key="download" title='Download Invoice'>
+                    <Button key="downloadButton" onClick={this.downloadPDF}>
+                    <Icon type="download" />
+                      Download
+                    </Button>
+                  </Tooltip>,
+                  <Tooltip key="email" title='Email Invoice'>
+                    <Button key="emailButton" onClick={this.emailPDF}>
+                    <Icon type="mail" />
+                      Email
+                    </Button>
+                  </Tooltip>
                 ]}
                 />
               <iframe src={ previewPDF } type="application/pdf" style={{
