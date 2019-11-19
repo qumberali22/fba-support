@@ -1,9 +1,6 @@
 import axios from 'axios';
-import ReactOnRails from 'react-on-rails';
-import { findIndex, find } from 'lodash';
+import { findIndex } from 'lodash';
 import { notification } from 'antd';
-
-import { AGGREGATE_LIST, AGGREGATE_CHARGE_LIST } from '../constants/invoices';
 
 const mapPayload = ({ shipment_invoice, shipment_invoice_items }) => {
   const payload = {
@@ -30,19 +27,20 @@ export const getInvoice = () => (dispatch, getState) => {
 
     if (status === 200) {
       const { shipment_invoice, shipment_invoice_items } = data;
-      const payload = mapPayload({ shipment_invoice, shipment_invoice_items });
 
-      return dispatch({ type: 'GET_INVOICE_SUCCESS', payload });
+      if (!shipment_invoice.approval_date) {
+        const payload = mapPayload({ shipment_invoice, shipment_invoice_items });
+        return dispatch({ type: 'GET_INVOICE_SUCCESS', payload });
+      }
+
+      notification.error({
+        message: 'Get Invoice',
+        description: 'Approved invoice cannot be edited !',
+        top: 65
+      });
+      window.open('/react/invoices', '_self');
+      return dispatch({ type: 'GET_INVOICE_FAILED' });
     }
-
-    notification.error({
-      message: 'Get Invoice',
-      description: data.error,
-      top: 65
-    });
-
-    window.open('/react/invoices', '_self');
-    return dispatch({ type: 'GET_INVOICE_FAILED' });
   }).catch((error) => {
     notification['error']({
       placement: 'bottomRight',
