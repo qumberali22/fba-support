@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20191115103332) do
+ActiveRecord::Schema.define(version: 20191119054049) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string  "seller_id"
@@ -137,6 +137,7 @@ ActiveRecord::Schema.define(version: 20191115103332) do
     t.integer  "user_id"
     t.string   "inventory_action"
     t.integer  "seller_sku_id"
+    t.boolean  "fulfilled",           default: false
     t.index ["seller_sku_id"], name: "index_fba_fulfillment_removal_order_details_on_seller_sku_id", using: :btree
     t.index ["user_id"], name: "index_fba_fulfillment_removal_order_details_on_user_id", using: :btree
   end
@@ -249,6 +250,13 @@ ActiveRecord::Schema.define(version: 20191115103332) do
     t.index ["total_orders"], name: "index_financials_data_on_total_orders", using: :btree
     t.index ["total_other_finances"], name: "index_financials_data_on_total_other_finances", using: :btree
     t.index ["total_sale_price_profit"], name: "index_financials_data_on_total_sale_price_profit", using: :btree
+  end
+
+  create_table "fulfilled_removal_orders", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+    t.string   "order_id"
+    t.string   "sku"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "inbound_shipment_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|

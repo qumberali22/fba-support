@@ -21,6 +21,7 @@
 #  user_id             :integer
 #  inventory_action    :string(255)
 #  seller_sku_id       :integer
+#  fulfilled           :boolean          default(FALSE)
 #
 # Indexes
 #
