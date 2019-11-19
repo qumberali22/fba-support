@@ -1,6 +1,7 @@
 class Api::V2::FbaRemovalOrdersController < ActionController::API
   before_action :authenticate_user!
-  before_action :set_fba_removal_order, only: [:update]
+  before_action :set_fba_removal_order, only: [:update, :relist]
+  before_action :validate_new_sku, only: [:relist]
 
   def index
     render json: {
@@ -8,20 +9,33 @@ class Api::V2::FbaRemovalOrdersController < ActionController::API
     }
   end
 
-  def update
-    ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if params[:inventory_action].blank?
-    ((render json: {success: false, message: 'Invalid inventory action!'}, status: 422);return) unless FbaFulfillmentRemovalOrderDetail::INVENTORY_ACTIONS.include? params[:inventory_action]
-    @fba_removal_order.update(inventory_action: params[:inventory_action])
+  def relist
+    vendor_category = VendorCategory.where(name: 'Removal').first_or_create
+    vendor = current_user.vendors.where(name: 'Removal Order').first_or_create
 
-    render json: {
-      fba_removal_order: @fba_removal_order.as_json(current_user: current_user)
-    }
+    vendor.update(vendor_category_id: vendor_category.id)
+    vendoritem = vendor.vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
+    vendoritem.update(packcount: vendorasin.packagequantity, asin: vendorasin.asin, vendortitle: vendorasin.name)
+    @fba_removal_order.update(fulfilled_status: 'Pending')
+
+    ReListSkuWorker.perform_async(@fba_removal_order.id, vendorasin.id, vendoritem.id, params[:new_sku])
+    render json: {success: false, message: "ReList Job Added Successfully!"}, status: 200
   end
 
   private
 
   def set_fba_removal_order
     @fba_removal_order = FbaFulfillmentRemovalOrderDetail.find(params[:id])
+  end
+
+  def validate_new_sku
+    ((render json: {success: false, message: "The provided sku is already exist, please provide a new sku or leave this field blank to auto generate"}, status: 422);return) if current_user.seller_skus.find_by_sku(params[:new_sku]).present?
+    current_user.seller_skus.find_or_create_by(sku: params[:new_sku])
+
+  end
+
+  def vendorasin
+    Vendorasin.where(asin: params[:new_asin]).first_or_create
   end
 
 end

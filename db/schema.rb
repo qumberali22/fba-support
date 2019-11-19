@@ -137,7 +137,8 @@ ActiveRecord::Schema.define(version: 20191119054049) do
     t.integer  "user_id"
     t.string   "inventory_action"
     t.integer  "seller_sku_id"
-    t.boolean  "fulfilled",           default: false
+    t.string   "fulfilled_status"
+    t.text     "fulfilled_message",   limit: 65535
     t.index ["seller_sku_id"], name: "index_fba_fulfillment_removal_order_details_on_seller_sku_id", using: :btree
     t.index ["user_id"], name: "index_fba_fulfillment_removal_order_details_on_user_id", using: :btree
   end
@@ -255,8 +256,10 @@ ActiveRecord::Schema.define(version: 20191119054049) do
   create_table "fulfilled_removal_orders", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string   "order_id"
     t.string   "sku"
+    t.integer  "user_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_fulfilled_removal_orders_on_user_id", using: :btree
   end
 
   create_table "inbound_shipment_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
