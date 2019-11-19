@@ -21,7 +21,7 @@
 #  user_id             :integer
 #  inventory_action    :string(255)
 #  seller_sku_id       :integer
-#  fulfilled           :boolean          default(TRUE)
+#  fulfilled           :boolean          default(FALSE)
 #  relist_status       :string(255)
 #  relist_message      :text(65535)
 #
