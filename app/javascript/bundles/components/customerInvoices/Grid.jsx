@@ -112,7 +112,7 @@ class Grid extends React.Component {
     downloadInvoice(invoiceId);
   }
 
-  showConfirm = (invoiceId,node) => {
+  showApproveConfirm = (invoiceId,node) => {
     if (invoiceId){
       const { updateInvoice, getCustomerInvoices } = this.props;
       confirm({
@@ -125,7 +125,7 @@ class Grid extends React.Component {
             getCustomerInvoices();
             notification.success({
               message: 'Invoice Approval',
-              description: 'Approved Invoice Successfully',
+              description: 'Invoice approved successfully !',
               top: 65
             });
           });
@@ -136,7 +136,38 @@ class Grid extends React.Component {
     } else {
       notification.warning({
         message: 'Invoice Approval',
-        description: 'Invoice ID does not exist',
+        description: 'Invalid Invoice',
+        top: 65
+      });
+    }
+  }
+
+
+  showUnApproveConfirm = (invoiceId, node) => {
+    if (invoiceId){
+      const { updateInvoice, getCustomerInvoices } = this.props;
+      confirm({
+        okText: 'Yes',
+        cancelText: 'No',
+        title: 'Are you sure you want to unapprove this invoice?',
+        onOk() {
+          nodeToBeUpdated = node;
+          updateInvoice(invoiceId, 'approval_date', null).then(() => {
+            getCustomerInvoices();
+            notification.success({
+              message: 'Invoice UnApproval',
+              description: 'Approved unapproved successfully !',
+              top: 65
+            });
+          });
+        },
+        onCancel() {
+        },
+      });
+    } else {
+      notification.warning({
+        message: 'Invoice Approval',
+        description: 'Invalid Invoice',
         top: 65
       });
     }
@@ -242,6 +273,51 @@ class Grid extends React.Component {
         const { data, node } = params;
         const { approval_date } = data;
         const { id } = data;
+
+        const showApproveOrUnApproveButton = () => {
+          if (!approval_date) {
+            return (
+              <Tooltip title='Approve Invoice'>
+                <Button
+                  style={{width:35}}
+                  size='small'
+                  onClick={() => this.showApproveConfirm(id,node)}>
+                  <Icon type='check-circle'/>
+                </Button>
+              </Tooltip>
+            )
+          }
+
+          return (
+            <Tooltip title='Unapprove Invoice'>
+              <Button
+                style={{width:35}}
+                size='small'
+                onClick={() => this.showUnApproveConfirm(id,node)}>
+                <Icon type="close-square" />
+              </Button>
+            </Tooltip>
+          )
+        }
+
+        const showEditableButton = () => {
+          if (!approval_date) {
+            return (
+              <Tooltip title='Edit invoice'>
+                <Button
+                  style={{width:35, marginRight:5}}
+                  size='small'
+                  onClick={() => {
+                    this.openInvoiceEditor(id);
+                  }}>
+                  <Icon type='edit' />
+                </Button>
+              </Tooltip>
+            );
+          }
+          return null;
+        }
+
         return (
           <div>
             <Tooltip title='Download invoice'>
@@ -255,26 +331,8 @@ class Grid extends React.Component {
                 <Icon type='download' />
               </Button>
             </Tooltip>
-            <Tooltip title='Edit invoice'>
-              <Button
-                style={{width:35, marginRight:5}}
-                size='small'
-                onClick={() => {
-                  this.openInvoiceEditor(id);
-                }}>
-                <Icon type='edit' />
-              </Button>
-            </Tooltip>
-            {(current_user_role === 'Manager') && (!approval_date) &&
-              <Tooltip title='Approve Invoice'>
-                <Button 
-                  style={{width:35}}
-                  size='small'
-                  onClick={() => this.showConfirm(id,node)}>
-                  <Icon type='check-circle'/>
-                </Button>
-              </Tooltip>
-            }
+            {showEditableButton()}
+            {showApproveOrUnApproveButton()}
           </div>
         );
       }
@@ -401,8 +459,8 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title='Customer Invoices'
           extra={[
-            (current_user_role === 'Manager' && <Text key='1' strong style={{marginRight:10}}>{invoiceStatus}</Text>),
-            (current_user_role === 'Manager' && <Switch key='2' style={{marginRight:5}} onChange={this.toggleInvoiceStatus}/>),
+            <Text key='1' strong style={{marginRight:10}}>{invoiceStatus}</Text>,
+            <Switch key='2' style={{marginRight:5}} onChange={this.toggleInvoiceStatus}/>,
             <Select
                 key='3'
                 maxTagTextLength={10}
