@@ -4,19 +4,19 @@ class ReListSkuWorker < BaseWorker
   sidekiq_options retry: 3
 
   def perform(removal_order_id, vendorasin_id, vendoritem_id, new_sku)
-    # begin
+    begin
       @removal_order = FbaFulfillmentRemovalOrderDetail.find(removal_order_id)
       fill_vendorasin([vendorasin_id])
       result = create_skus_from_vendor([vendoritem_id], new_sku)
       if result[:status] == 200
         message = result[:error_message].blank? ? 'Compeleted Successfully!' : result[:error_message]
-        @removal_order.update(fulfilled_status: 'Compeleted', fulfilled_message: message)
+        @removal_order.update(relist_status: 'Compeleted', relist_message: message)
       else
-        @removal_order.update(fulfilled_status: 'Error', fulfilled_message: result[:error_message])
+        @removal_order.update(relist_status: 'Error', relist_message: result[:error_message])
       end
-    # rescue Exception => e
-    #   @removal_order.update(fulfilled_status: 'Error', fulfilled_message: e.message)
-    # end
+    rescue Exception => e
+      @removal_order.update(relist_status: 'Error', relist_message: e.message)
+    end
 
   end
 

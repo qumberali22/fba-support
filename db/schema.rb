@@ -137,8 +137,9 @@ ActiveRecord::Schema.define(version: 20191119054049) do
     t.integer  "user_id"
     t.string   "inventory_action"
     t.integer  "seller_sku_id"
-    t.string   "fulfilled_status"
-    t.text     "fulfilled_message",   limit: 65535
+    t.boolean  "fulfilled",                         default: true
+    t.string   "relist_status"
+    t.text     "relist_message",      limit: 65535
     t.index ["seller_sku_id"], name: "index_fba_fulfillment_removal_order_details_on_seller_sku_id", using: :btree
     t.index ["user_id"], name: "index_fba_fulfillment_removal_order_details_on_user_id", using: :btree
   end

@@ -21,8 +21,9 @@
 #  user_id             :integer
 #  inventory_action    :string(255)
 #  seller_sku_id       :integer
-#  fulfilled_status    :string(255)
-#  fulfilled_message   :text(65535)
+#  fulfilled           :boolean          default(TRUE)
+#  relist_status       :string(255)
+#  relist_message      :text(65535)
 #
 # Indexes
 #

@@ -16,10 +16,10 @@ class Api::V2::FbaRemovalOrdersController < ActionController::API
     vendor.update(vendor_category_id: vendor_category.id)
     vendoritem = vendor.vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
     vendoritem.update(packcount: vendorasin.packagequantity, asin: vendorasin.asin, vendortitle: vendorasin.name)
-    @fba_removal_order.update(fulfilled_status: 'Pending')
+    @fba_removal_order.update(relist_status: 'Pending')
 
     ReListSkuWorker.perform_async(@fba_removal_order.id, vendorasin.id, vendoritem.id, params[:new_sku])
-    render json: {success: false, message: "ReList Job Added Successfully!"}, status: 200
+    render json: {success: true, message: "ReList Job Added Successfully!"}, status: 200
   end
 
   private
