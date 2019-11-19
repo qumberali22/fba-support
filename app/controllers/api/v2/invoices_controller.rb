@@ -19,13 +19,6 @@ class Api::V2::InvoicesController < ActionController::API
   def show
     @shipment_invoice = ShipmentInvoice.find_by(id: params[:id])
 
-    if @shipment_invoice.approval_date
-      return render json: {
-        status: 500,
-        error: "Approved invoice cannot be edited !"
-      }
-    end
-
     @shipment_invoice_items = @shipment_invoice.shipment_invoice_items
     render json: {
       status: 200,
