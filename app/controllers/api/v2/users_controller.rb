@@ -37,6 +37,7 @@ class Api::V2::UsersController < ActionController::API
   private
 
   def vendor_params
+    params[:vendor] = JSON.parse(params[:vendor]);
     params.require(:vendor).permit(:name)
   end
 end
