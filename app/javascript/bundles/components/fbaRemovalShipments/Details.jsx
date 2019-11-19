@@ -153,7 +153,7 @@ class FbaRemovalShipmentDetails extends React.Component {
   getImageAsBase64 = (file) => {
     this.getBase64(file).then((base64Image) => {
       const { selectedSKU } = this.state;
-      const { rs_images, order_id, seller_sku_id } = selectedSKU;
+      const { rs_images, tracking_number,  seller_sku_id } = selectedSKU;
       let imageCount = 1;
 
       if (rs_images && rs_images.length){
@@ -161,7 +161,7 @@ class FbaRemovalShipmentDetails extends React.Component {
         const imageCountValue = fileNameWithOutExtension[0].split('_');
         imageCount = Number(imageCountValue[2]) + 1;
       }
-      rs_images.push({url: base64Image,name:`${order_id}_${seller_sku_id}_${imageCount}`, isUploadedOnS3: false});
+      rs_images.push({url: base64Image,name:`${tracking_number}_${seller_sku_id}_${imageCount}`, isUploadedOnS3: false});
       selectedSKU.rs_images = rs_images;
       this.setState({ selectedSKU, uploading: false, dontAnimate: false });
     });
@@ -173,16 +173,19 @@ class FbaRemovalShipmentDetails extends React.Component {
     this.getImageAsBase64(file);
   };
 
+  handleEnter = (e) => {
+    event.preventDefault();
+    event.target.blur()
+  }
+
   render() {
     const { fileList, selectedSKU, uploading, dontAnimate, tracking_id } = this.state;
     const {  seller_sku, order_id, carrier, tracking_number, seller_sku_id, shipped_quantity, disposition, received_quantity, user_recorded_condition, rs_images } = selectedSKU;
     const { removal_shipments, fetching } = this.props;
-    const { image_url } = seller_sku || {};
 
-    const imageUrl = ((seller_sku && seller_sku.imageUrl) ? seller_sku.imageUrl : '/assets/no-image.png');
-
+    const imageUrl = ((seller_sku && seller_sku.small_image) ? seller_sku.small_image : '/assets/no-image.png');
     return (
-        <div id='mainDivForFbaRemovalDetails' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+        <div id='mainDivForFbaRemovalDetails' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px', overflowY: 'auto' }}>
             <Spin tip='Loading...' spinning={fetching} style={{ height: '100%' }}>
               <PageHeader
                 title="FBA Removal /"
@@ -211,11 +214,12 @@ class FbaRemovalShipmentDetails extends React.Component {
                 }
               </div>
               <Divider style={{ marginTop: '5px', marginBottom: '5px'}} ></Divider>
-              <div id='skutContentDiv' style={{height:'calc(100% - 25px - 32px - 70px)', overflowY:'auto'}}>
+              <div id='skutContentDiv' style={{height:'calc(100% - 25px - 32px - 70px - 40px)'}}>
                 <List.Item>
                   <List.Item.Meta
+                    style={{ width: '100%' }}
                     avatar={<Avatar style={{borderRadius: '0px'}} src={imageUrl} />}
-                    title={<div style={{ overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', width: '300px' }}>
+                    title={<div style={{ overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', width: 'calc(100% - 10px)' }}>
                       {seller_sku ? seller_sku.item_name : 'N/A'}
                     </div>}
                     description={
@@ -224,15 +228,19 @@ class FbaRemovalShipmentDetails extends React.Component {
                         <Descriptions.Item label="Shipped quantity">{shipped_quantity ? shipped_quantity : 'N/A'}</Descriptions.Item>
                         <Descriptions.Item label="Disposition">{disposition ? disposition : 'N/A'}</Descriptions.Item>
                       </Descriptions>
-                   </div>
-                    }
+                  </div>
+                  }
                   />
                 </List.Item>
                 <Spin tip='Loading...' spinning={uploading} style={{ height: '100%' }}>
                   <div style={{textAlign:'center',marginTop:10}}>
                     <Carousel ref={node => (this.carousel = node)}>
                       {(rs_images && rs_images.length) ? rs_images.map(({url, name}) => {
-                          return <img key={name} src={url}></img>
+                          return (
+                            <div key={name}>
+                              <img style={{ maxHeight: '160px', display: 'inline-block' }} src={url}></img>
+                            </div>
+                          )
                       }) : <h3>No Image Uploaded</h3>}
                     </Carousel>
                   </div>
@@ -243,6 +251,7 @@ class FbaRemovalShipmentDetails extends React.Component {
                 <div style={{textAlign:'center',marginTop:5}}>
                   <Upload
                     showUploadList={false}
+                    accept={'.jpg,.jpeg,.png'}
                     action='https://www.mocky.io/v2/5cc8019d300000980a055e76'
                     fileList={fileList}
                     beforeUpload={() => {return false}}
@@ -253,10 +262,10 @@ class FbaRemovalShipmentDetails extends React.Component {
                   </Upload>
                 </div>
                 <div style={{textAlign:'center',marginTop:10}}>
-                  <Input addonBefore='Received quantity' size='small' style={{width:'70%',marginTop:5}} value={received_quantity} onChange={this.validateQuantity}></Input>
-                  <Input addonBefore='Condition' size='small' style={{width:'70%',marginTop:5}} value={user_recorded_condition} onChange={this.onChangeCondition}></Input>
+                  <Input onPressEnter={this.handleEnter} addonBefore='Received quantity' size='small' style={{width:'70%',marginTop:5}} value={received_quantity} onChange={this.validateQuantity}></Input>
+                  <Input onPressEnter={this.handleEnter} addonBefore='Condition' size='small' style={{width:'70%',marginTop:5}} value={user_recorded_condition} onChange={this.onChangeCondition}></Input>
                 </div>
-                <div style={{textAlign:'center',marginTop:25}}>
+                <div style={{ textAlign: 'center', marginTop: '10px', marginBottom: '25px' }}>
                   <Button onClick={this.saveShipmentForRemoval} disabled={(received_quantity && user_recorded_condition) ? false : true} type='primary'>
                     Submit
                   </Button>
