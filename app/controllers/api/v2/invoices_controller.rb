@@ -18,8 +18,17 @@ class Api::V2::InvoicesController < ActionController::API
 
   def show
     @shipment_invoice = ShipmentInvoice.find_by(id: params[:id])
+
+    if @shipment_invoice.approval_date
+      return render json: {
+        status: 500,
+        error: "Approved invoice cannot be edited !"
+      }
+    end
+
     @shipment_invoice_items = @shipment_invoice.shipment_invoice_items
     render json: {
+      status: 200,
       shipment_invoice: @shipment_invoice.as_json,
       shipment_invoice_items: @shipment_invoice_items.as_json
     }
@@ -109,7 +118,7 @@ class Api::V2::InvoicesController < ActionController::API
   end
 
   def user_invoices
-    @invoices = ShipmentInvoice.joins(:inbound_shipment).where(inbound_shipments: {user_id: current_user.id})
+    @invoices = ShipmentInvoice.where.not(approval_date: nil).joins(:inbound_shipment).where(inbound_shipments: {user_id: current_user.id})
     @invoices = @invoices.joins(:shipment_invoice_items).distinct
     filter_records
     sort_records
