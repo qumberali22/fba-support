@@ -15,8 +15,8 @@ class PendingPoIndicesController < ApplicationController
       @user_option = [current_user]
       @po_option = current_user.pending_po_indices
 		  @vendor_option = current_user.vendors.where(id: PendingPoIndex.all.pluck("vendor_id"))
-    end  
-    
+    end
+
   end
 
   # GET /pending_po_indices/1
@@ -84,7 +84,7 @@ class PendingPoIndicesController < ApplicationController
     else
       pending_po_indices = current_user.pending_po_indices.all
     end
-    
+
     pending_po_indices = pending_po_indices.joins(:vendor)
     # pending_filter = false
     pending_po_indices = pending_po_indices.per_status(filter_status)
@@ -112,7 +112,7 @@ class PendingPoIndicesController < ApplicationController
     # unless pending_filter
     #   pending_po_indices = pending_po_indices.per_status(filter_status)
     # end
-    
+
     filtered = pending_po_indices.load.size
     pending_po_indices = pending_po_indices.limit(limit).offset(start).joins({pending_pos: :vendoritem}, {vendor: :user}).includes({pending_pos: :vendoritem}, {vendor: [:warehouse_vendor, :user]})
     render json: {
@@ -126,7 +126,7 @@ class PendingPoIndicesController < ApplicationController
   end
 
   def list
-    render json: {'aaData'=>current_user.pending_po_indices} 
+    render json: {'aaData'=>current_user.pending_po_indices}
   end
 
   def list_options
@@ -134,6 +134,14 @@ class PendingPoIndicesController < ApplicationController
   end
 
   def updateitem
+    update_pending_po_index_information
+  end
+
+  def update_name_for_user
+    update_pending_po_index_information
+  end
+
+  def update_pending_po_index_information
     pending_po_index = nil
     data = params[:data]
     data.each do |key, item|
@@ -143,7 +151,7 @@ class PendingPoIndicesController < ApplicationController
       end
       pending_po_index.save
     end
-    render json: {'data'=>pending_po_index}
+    render json: {'data'=>pending_po_index.as_json}
   end
 
   private

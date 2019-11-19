@@ -94,6 +94,7 @@ Rails.application.routes.draw do
       get :loadsummary
       get :list
       post :updateitem
+      post :update_name_for_user
     end
   end
   resources :ship_cus_invoices do
