@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, isEmpty } from 'lodash';
 import moment from 'moment';
-import { Spin, Drawer, Modal, Typography, Tooltip, Divider, Switch, Pagination, Icon, PageHeader, Input, Row, Col, Button, Carousel } from 'antd';
+import { Spin, Drawer, Modal, Typography, Tooltip, Divider, Switch, Pagination, Icon, Tag, PageHeader, Input, Row, Col, Button, Carousel } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import customDropDown from '../ag-grid/dropDownSelector';
 
@@ -46,6 +46,31 @@ class Grid extends React.Component {
     isModalVisible: false,
     asin: '',
     sku: ''
+  }
+
+  showRelistButton = (status) => {
+    if (['Completed', 'Pending'].includes(status)) {
+      return (
+        <Button
+          style={{marginRight:5}}
+          disabled
+          size='small'
+          icon='retweet'>
+          Relist
+        </Button>
+      );
+    }
+
+    return (
+      <Button
+        style={{marginRight:5}}
+        size='small'
+        onClick={() => this.showModalForReList(data)}
+        icon='retweet'>
+        Relist
+      </Button>
+    );
+
   }
 
   formatAmount = (amount) => {
@@ -112,12 +137,12 @@ class Grid extends React.Component {
         }, {
           headerName: 'SKU',
           field: 'sku',
-          width: 210,
+          width: 130,
           cellRenderer: ({ value }) => (value ? value : 'N/A')
         }, {
           headerName: 'ID',
           field: 'order_id',
-          width: 120,
+          width: 100,
           cellRenderer: ({ value }) => (value ? value : 'N/A')
         }, {
           headerName: 'Status',
@@ -129,22 +154,52 @@ class Grid extends React.Component {
     }, {
       headerName: 'Disposition',
       field: 'disposition',
-      width: 110,
+      width: 100,
       cellRenderer: ({ value }) => (value ? value : 'N/A')
     }, {
       headerName: 'Removal Fee',
       field: 'removal_fee',
-      width: 120,
+      width: 100,
       cellRenderer: ({value}) => this.formatAmount(value),
     },{
-      headerName: 'Quantity',
+      headerName: 'Relist',
       children: [
         {
-          headerName: 'Received',
-          field: 'received_quantity',
+          headerName: 'Status',
+          field: 'relist_status',
           width: 90,
-          cellRenderer: ({ value }) => ((value || value === 0) ? value : 'N/A')
-        }, {
+          cellRendererFramework: ({value}) => {
+            return (
+              <div>
+                {value ? 
+                  <Tag color={value === 'Pending' ? '#FF7F21' : (value === 'Completed' ? '#4DC300': '#FF5555')}>{value}</Tag> 
+                  : 'N/A'
+                }
+              </div>
+            );
+          }
+        },
+        {
+          headerName: 'Message',
+          field: 'relist_message',
+          width: 150,
+          cellRenderer: ({ value }) => (value ? value : 'N/A')
+        },{
+          headerName: 'New ASIN',
+          field: 'relist_asin',
+          width: 120,
+          cellRenderer: ({ value }) => (value ? value : 'N/A')
+        },{
+          headerName: 'New SKU',
+          field: 'relist_sku',
+          width: 130,
+          cellRenderer: ({ value }) => (value ? value : 'N/A')
+        }
+      ]
+    },{
+      headerName: 'Shipped',
+      children: [
+        {
           headerName: 'Requested',
           field: 'requested_quantity',
           width: 100,
@@ -163,10 +218,30 @@ class Grid extends React.Component {
           headerName: 'Disposed',
           field: 'disposed_quantity',
           width: 80,
-          cellRenderer: ({ value }) => ((value || value === 0) ? value : 'N/A')
+          cellRenderer: ({ value }) => ((value || value === 0) ? value : 0)
         }, {
           headerName: 'In process',
           field: 'in_process_quantity',
+          width: 90,
+          cellRenderer: ({ value }) => ((value || value === 0) ? value : 'N/A')
+        }
+      ]
+    },{
+      headerName: 'Received Quantity',
+      children: [
+        {
+          headerName: 'Sellable',
+          field: 'received_quantity.sellable_quantity',
+          width: 90,
+          cellRenderer: ({ value }) => ((value || value === 0) ? value : 'N/A')
+        }, {
+          headerName: 'Total',
+          field: 'received_quantity.total',
+          width: 80,
+          cellRenderer: ({ value }) => ((value || value === 0) ? value : 'N/A')
+        }, {
+          headerName: 'Unsellable',
+          field: 'received_quantity.unsellable_quantity',
           width: 90,
           cellRenderer: ({ value }) => ((value || value === 0) ? value : 'N/A')
         }
@@ -177,12 +252,12 @@ class Grid extends React.Component {
         {
           headerName: 'Updated',
           field: 'last_updated_date',
-          width: 180,
+          width: 170,
           cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
         }, {
           headerName: 'Requested',
           field: 'request_date',
-          width: 180,
+          width: 170,
           cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
         }
       ]
@@ -195,27 +270,22 @@ class Grid extends React.Component {
       cellRendererFramework: customDropDown
     }, {
       headerName: 'Actions',
-      width: 120,
+      width: 140,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data } = params;
-        const { id, fnsku } = data;
+        const { relist_status } = data;
         return (
           <div>
-              <Button
-                style={{marginRight:5}}
-                size='small'
-                onClick={() => this.showModalForReList(data)}>
-                ReList
-              </Button>
-              <Tooltip title='Show images'>
+              {this.showRelistButton(relist_status)}
+              <Tooltip title='Show Details'>
                 <Button
                   style={{width:40}}
                   size='small'
                   onClick={() => this.showImages(data)}
                   >
-                  <Icon type='picture' />
+                  <Icon type='info-circle' />
                 </Button>
               </Tooltip>
           </div>
@@ -317,16 +387,17 @@ class Grid extends React.Component {
   renderDrawerContent = () => {
     const { selectedRow } = this.state;
     const { sku, order_status, request_date, removal_fee, disposition, requested_quantity, received_quantity, shipped_quantity, cancelled_quantity, disposed_quantity, in_process_quantity, fba_removal_shipments } = selectedRow;
+    const { sellable_quantity, total, unsellable_quantity } = received_quantity || 'N/A';
     
     const images = this.extractImagesFromShipments(fba_removal_shipments);
     return (
       <div style={{height: '100%'}}>
         <div style={{height:'40%', overflowY: 'auto'}}>
-          <Row type='flex' style={{marginBottom:10}} justify='center'>
+          <Row type='flex' justify='center'>
             <Col span={12}><b>SKU: </b>{sku ? sku : 'N/A'}</Col>
             <Col span={12}><b>Order status: </b>{order_status ? order_status : 'N/A'}</Col>
           </Row>
-          <Row type='flex' style={{marginBottom:10}} justify='center'>
+          <Row type='flex' justify='center'>
             <Col span={12}><b>Removal fee: </b>{this.formatAmount(removal_fee)}</Col>
             <Col span={12}><b>Disposition: </b>{disposition ? disposition : 'N/A'}</Col>
           </Row>
@@ -334,18 +405,26 @@ class Grid extends React.Component {
             <Col span={12} offset={6}><b>Requested Date: </b>{request_date ? moment(request_date).format('LL') : 'N/A'}</Col>
           </Row>
 
-          <Divider style={{ marginTop: '30px', marginBottom: '20px'}}>Quantity</Divider>
+          <Divider>Shipped</Divider>
 
-          <Row type='flex' style={{marginBottom:10}} justify='center'>
-            <Col span={8}><b>Received: </b>{(received_quantity || received_quantity === 0) ? received_quantity : 'N/A'}</Col>
+          <Row type='flex' justify='center'>
             <Col span={8}><b>Requested: </b>{(requested_quantity || requested_quantity === 0) ? requested_quantity : 'N/A'}</Col>
             <Col span={8}><b>Shipped: </b>{(shipped_quantity || shipped_quantity === 0) ? shipped_quantity : 'N/A'}</Col>
-          </Row>
-          <Row type='flex' style={{marginBottom:20}} justify='center'>
             <Col span={8}><b>Cancelled: </b>{(cancelled_quantity || cancelled_quantity === 0) ? cancelled_quantity : 'N/A'}</Col>
-            <Col span={8}><b>Disposed: </b>{(disposed_quantity || disposed_quantity === 0) ? disposed_quantity : 'N/A'}</Col>
+          </Row>
+          <Row type='flex'>
+            <Col span={8}><b>Disposed: </b>{(disposed_quantity || disposed_quantity === 0) ? disposed_quantity : 0}</Col>
             <Col span={8}><b>In process: </b>{(in_process_quantity || in_process_quantity === 0) ? in_process_quantity : 'N/A'}</Col>
           </Row>
+
+          <Divider>Received</Divider>
+
+          <Row type='flex' justify='center' style={{marginBottom:10}}>
+            <Col span={8}><b>Sellable: </b>{(sellable_quantity || sellable_quantity === 0) ? sellable_quantity : 'N/A'}</Col>
+            <Col span={8}><b>Total: </b>{(total || total === 0) ? total : 'N/A'}</Col>
+            <Col span={8}><b>Unsellable: </b>{(unsellable_quantity || unsellable_quantity === 0) ? unsellable_quantity : 'N/A'}</Col>
+          </Row>
+
         </div>
         <div style={{height:'calc(100% - 40% - 22px)'}}>
           <Carousel afterChange={() => console.log(1)}>
@@ -448,7 +527,7 @@ class Grid extends React.Component {
           </Row>
         </div>
         <Modal
-          title={`Relist for ${fnsku ? fnsku : 'N/A'}`}
+          title='RELIST PRODUCT'
           visible={isModalVisible}
           closable={false}
           destroyOnClose={true}
@@ -458,13 +537,18 @@ class Grid extends React.Component {
           okText='Save'
           onCancel={this.clearLocalState}
           cancelText='Close'>
+            <div>
+              <p>
+                Enter following details to relist {fnsku ? fnsku : 'N/A'} product
+              </p>
+            </div>
             <Input addonBefore='New ASIN' style={{marginBottom:10}} onChange={(e) => this.setState({asin:e.target.value})}></Input>
             <Input addonBefore='New SKU' onChange={(e) => this.setState({sku:e.target.value})}></Input>
         </Modal>
         <Drawer
-          title={`RemovalOrder/ ${order_id ? order_id : 'N/A'}`}
+          title={`Removal Order -> ${order_id ? order_id : 'N/A'}`}
           style={{marginTop:'55px'}}
-          width='35%'
+          width='60%'
           placement='right'
           closable={true}
           onClose={this.clearLocalState}

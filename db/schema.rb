@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20191119054049) do
+ActiveRecord::Schema.define(version: 20191120085702) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string  "seller_id"
@@ -159,6 +159,9 @@ ActiveRecord::Schema.define(version: 20191119054049) do
     t.integer  "received_quantity"
     t.string   "user_recorded_condition"
     t.string   "fnsku"
+    t.integer  "sellable_quantity",                   default: 0
+    t.integer  "unsellable_quantity",                 default: 0
+    t.string   "user_note"
     t.index ["seller_sku_id", "order_id", "tracking_number"], name: "unique_index", unique: true, using: :btree
     t.index ["seller_sku_id"], name: "index_fba_removal_shipments_on_seller_sku_id", using: :btree
     t.index ["user_id"], name: "index_fba_removal_shipments_on_user_id", using: :btree
