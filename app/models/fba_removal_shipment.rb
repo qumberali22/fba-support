@@ -43,6 +43,7 @@ class FbaRemovalShipment < ApplicationRecord
   end
 
   def as_json(attrs = {})
+    current_user = attrs[:current_user]
     super.tap do |hash|
       if attrs[:include_detail] == false
         hash["rs_images"] = rs_images.as_json
