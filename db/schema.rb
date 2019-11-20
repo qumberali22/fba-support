@@ -10,7 +10,8 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20191120085702) do
+ActiveRecord::Schema.define(version: 20191120124143) do
+
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string  "seller_id"
@@ -140,6 +141,8 @@ ActiveRecord::Schema.define(version: 20191120085702) do
     t.boolean  "fulfilled",                         default: false
     t.string   "relist_status"
     t.text     "relist_message",      limit: 65535
+    t.string   "relist_asin"
+    t.string   "relist_sku"
     t.index ["seller_sku_id"], name: "index_fba_fulfillment_removal_order_details_on_seller_sku_id", using: :btree
     t.index ["user_id"], name: "index_fba_fulfillment_removal_order_details_on_user_id", using: :btree
   end

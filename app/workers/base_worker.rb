@@ -380,7 +380,7 @@ class BaseWorker
     return bbp
   end
 
-  def create_skus_from_vendor(ids, sku_title=nil, recreate=false)
+  def create_skus_from_vendor(ids, removal_order, sku_title=nil, recreate=false)
     success = true
     result = {
       :status => 200,
@@ -431,6 +431,7 @@ class BaseWorker
             sku_title = "#{sku_title}-#{[*('a'..'z'),*('0'..'9')].shuffle[0,4].join}"
           end
         end
+        removal_order.update(relist_sku: sku_title)
       end
 
       creating_list << {sku_title: sku_title, asin_id: vendoritem.vendorasin.id}

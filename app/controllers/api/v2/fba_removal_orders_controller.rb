@@ -24,6 +24,7 @@ class Api::V2::FbaRemovalOrdersController < ActionController::API
     vendoritem.update(packcount: vendorasin.packagequantity, asin: vendorasin.asin, vendortitle: vendorasin.name)
     @fba_removal_order.update(relist_status: 'Pending')
 
+    @fba_removal_order.update(relist_asin: params[:new_asin], relist_sku: params[:new_sku])
     ReListSkuWorker.perform_async(@fba_removal_order.id, vendorasin.id, vendoritem.id, params[:new_sku])
     render json: {success: true, message: "ReList Job Added Successfully!"}, status: 200
   end
@@ -36,7 +37,7 @@ class Api::V2::FbaRemovalOrdersController < ActionController::API
 
   def validate_new_sku
     ((render json: {success: false, message: "The provided sku is already exist, please provide a new sku or leave this field blank to auto generate"}, status: 422);return) if current_user.seller_skus.find_by_sku(params[:new_sku]).present?
-    current_user.seller_skus.find_or_create_by(sku: params[:new_sku])
+    current_user.seller_skus.find_or_create_by(sku: params[:new_sku]) if params[:new_sku].present?
 
   end
 
