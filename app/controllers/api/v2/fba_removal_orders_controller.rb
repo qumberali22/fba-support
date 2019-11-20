@@ -4,8 +4,10 @@ class Api::V2::FbaRemovalOrdersController < ActionController::API
   before_action :validate_new_sku, only: [:relist]
 
   def index
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash])
-    fba_removal_orders = User.find(8).fba_fulfillment_removal_order_details.where(query).page(params[:page_num] || 1).per(params[:per_page] || 10)
+
+    fba_removal_orders = current_user.fba_fulfillment_removal_order_details.where(query).page(params[:page_num] || 1).per(params[:per_page] || 10)
 
     render json: {
       fba_removal_orders: fba_removal_orders.as_json(current_user: current_user)

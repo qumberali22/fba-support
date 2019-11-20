@@ -219,7 +219,11 @@ class FiltersService
   end
 
   def self.like_query(column, value)
-    "( #{column} LIKE '%#{value}%')"
+    if column == 'keyword'
+      "( fnsku LIKE '%#{value}%') OR ( sku LIKE '%#{value}%') OR ( order_id LIKE '%#{value}%')"
+    else
+      "( #{column} LIKE '%#{value}%')"
+    end
   end
 
 end
