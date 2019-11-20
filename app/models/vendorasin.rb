@@ -5,7 +5,7 @@
 #  id                       :integer          not null, primary key
 #  asin                     :string(255)
 #  brand_id                 :integer
-#  name                     :text(16777215)
+#  name                     :text(65535)
 #  salesrank                :integer
 #  packagequantity          :integer          default(1)
 #  buyboxprice              :decimal(64, 2)   default(0.0)
@@ -37,7 +37,7 @@
 #  packageheight            :decimal(64, 2)
 #  packagelength            :decimal(64, 2)
 #  packageweight            :decimal(64, 2)
-#  notes                    :text(16777215)
+#  notes                    :text(65535)
 #  review                   :decimal(10, )    default(0)
 #  numreview                :integer          default(0)
 #  amazonoffer              :boolean          default(FALSE)
