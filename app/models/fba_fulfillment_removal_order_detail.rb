@@ -32,14 +32,23 @@ class FbaFulfillmentRemovalOrderDetail < ApplicationRecord
   belongs_to :user
 
   def fba_removal_shipments(current_user)
-    seller_sku_id = current_user.seller_skus.find_by_sku(sku).id rescue nil
-    FbaRemovalShipment.where(order_id: order_id, seller_sku_id: seller_sku_id)
+    seller_sku = current_user.seller_skus.find_by(sku: sku)
+    FbaRemovalShipment.where(order_id: order_id, seller_sku_id: seller_sku.try(:id))
   end
 
   def as_json(attrs = {})
     current_user = attrs[:current_user]
     super.tap do |hash|
-      hash["received_quantity"] = fba_removal_shipments(current_user).sum(:received_quantity)
+      hash["received_quantity"] = recieved_quantity_hash(current_user)
     end
+  end
+
+  def recieved_quantity_hash(current_user)
+    shipments = fba_removal_shipments(current_user)
+    {
+      total: shipments.sum(:received_quantity),
+      sellable_quantity: shipments.sum(:sellable_quantity),
+      unsellable_quantity: shipments.sum(:unsellable_quantity)
+    }
   end
 end
