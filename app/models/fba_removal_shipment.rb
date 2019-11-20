@@ -17,6 +17,9 @@
 #  received_quantity       :integer
 #  user_recorded_condition :string(255)
 #  fnsku                   :string(255)
+#  sellable_quantity       :integer          default(0)
+#  unsellable_quantity     :integer          default(0)
+#  user_note               :string(255)
 #
 # Indexes
 #
@@ -28,7 +31,8 @@
 class FbaRemovalShipment < ApplicationRecord
   belongs_to :user
   belongs_to :seller_sku
-  has_many   :rs_images
+  has_many :rs_images
+  accepts_nested_attributes_for :rs_images, allow_destroy: true
 
   def fba_removal_order
     FbaFulfillmentRemovalOrderDetail.find_by(order_id: order_id, sku: seller_sku.sku)
