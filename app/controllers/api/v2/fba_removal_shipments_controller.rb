@@ -15,7 +15,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     @fba_removal_shipments = @fba_removal_shipments.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10).joins(seller_sku: :user)
     render json: {
       total: total,
-      items: @fba_removal_shipments.as_json(include: {seller_sku: {include: {user: {methods: :full_name}}}})
+      items: @fba_removal_shipments.as_json(current_user: current_user, include: {seller_sku: {include: {user: {methods: :full_name}}}})
     }
   end
 
@@ -23,7 +23,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     @fba_removal_shipment = FbaRemovalShipment.where(tracking_number: params[:id])
 
     render json: {
-      removal_shipment: @fba_removal_shipment.as_json()
+      removal_shipment: @fba_removal_shipment.as_json(current_user: current_user)
     }
   end
 
@@ -91,7 +91,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
   def by_tracking_id
     @fba_removal_shipments = FbaRemovalShipment.where("tracking_number LIKE ?", "%#{params[:tracking_id]}%")
     render json: {
-      removal_shipments: @fba_removal_shipments.as_json()
+      removal_shipments: @fba_removal_shipments.as_json(current_user: current_user)
     }
   end
 
