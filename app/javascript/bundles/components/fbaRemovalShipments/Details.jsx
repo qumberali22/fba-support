@@ -290,7 +290,7 @@ class FbaRemovalShipmentDetails extends React.Component {
                     <Input
                       onPressEnter={this.handleEnter}
                       addonBefore='Received:'
-                      value={received_quantity}
+                      value={received_quantity || ''}
                       onPressEnter={this.handleEnter}
                       onChange={(e) => this.updateReceivedData(e, 'received_quantity')} />
                   </Col>
@@ -301,7 +301,7 @@ class FbaRemovalShipmentDetails extends React.Component {
                     <Input
                       key='sellable'
                       addonBefore="Sellable: "
-                      value={sellable_quantity}
+                      value={sellable_quantity || ''}
                       onPressEnter={this.handleEnter}
                       onChange={(e) => this.updateReceivedData(e, 'sellable_quantity')}
                       />
@@ -311,7 +311,7 @@ class FbaRemovalShipmentDetails extends React.Component {
                     <Input
                       key='unsellable'
                       addonBefore="Unsellable: "
-                      value={unsellable_quantity}
+                      value={unsellable_quantity || ''}
                       onPressEnter={this.handleEnter}
                       onChange={(e) => this.updateReceivedData(e, 'unsellable_quantity')}
                       />
