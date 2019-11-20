@@ -1,5 +1,7 @@
 import React from "react";
 import {
+  Row,
+  Col,
   Upload,
   Icon,
   PageHeader,
@@ -50,30 +52,22 @@ class FbaRemovalShipmentDetails extends React.Component {
     dontAnimate: false
   }
 
-  validateQuantity = ({target}) => {
-    const { value } = target;
+  updateReceivedData = (e, column) => {
+    const { value } = e.target;
     const { selectedSKU } = this.state;
-    if (value && (parseInt(value) == value) && (parseInt(value) > 0)){
-      selectedSKU.received_quantity = parseInt(value);
-      this.setState({
-        selectedSKU
-      });
+
+    if (column === 'user_note') {
+      selectedSKU[column] = value;
+      this.setState({ selectedSKU });
     } else {
-      selectedSKU.received_quantity = '';
-      this.setState({
-        selectedSKU
-      });
+      if (value && (parseInt(value) == value) && (parseInt(value) > 0)){
+        selectedSKU[column] = parseInt(value);
+        this.setState({ selectedSKU });
+      } else {
+        selectedSKU[column] = null;
+        this.setState({ selectedSKU });
+      }
     }
-  }
-
-  onChangeCondition = ({target}) => {
-    const { value } = target;
-    const { selectedSKU } = this.state;
-    selectedSKU.user_recorded_condition = value
-
-    this.setState({
-      selectedSKU
-    });
   }
 
   changeSKU = (shipment) => {
@@ -104,7 +98,19 @@ class FbaRemovalShipmentDetails extends React.Component {
 
   saveShipmentForRemoval = () => {
     const { selectedSKU, tracking_id } = this.state;
-    const { received_quantity, user_recorded_condition, id, rs_images } = selectedSKU;
+    const { received_quantity, sellable_quantity, unsellable_quantity, user_note, id, rs_images } = selectedSKU;
+
+    const totalQuantity = (sellable_quantity + unsellable_quantity);
+
+    if (received_quantity !== totalQuantity) {
+      notification.error({
+        message: 'Received Quantity',
+        description: 'Sum of sellable and unsellable quantity must be equal to received quantity !',
+        top: 65
+      });
+      return;
+    }
+
     const { uploadImagesToS3, saveShipmentForRemoval, getSkusForTrackingID } = this.props;
 
     const imagesToBeUploaded = (rs_images && rs_images.length) && rs_images.filter((image) => image.hasOwnProperty('isUploadedOnS3') && (!(image.isUploadedOnS3)));
@@ -112,7 +118,14 @@ class FbaRemovalShipmentDetails extends React.Component {
 
     if (formatedImagesList && formatedImagesList.length){
       uploadImagesToS3(formatedImagesList).then(({uploadedImages}) => {
-        saveShipmentForRemoval({id, received_quantity, user_recorded_condition, uploadedImages}).then(() => {
+        saveShipmentForRemoval({
+          id,
+          received_quantity,
+          sellable_quantity,
+          unsellable_quantity,
+          user_note,
+          uploadedImages
+        }).then(() => {
           getSkusForTrackingID(tracking_id).then(({payload}) => {
             const { removal_shipments } = payload;
 
@@ -126,7 +139,14 @@ class FbaRemovalShipmentDetails extends React.Component {
         });
       });
     } else {
-      saveShipmentForRemoval({id, received_quantity, user_recorded_condition, uploadedImages: rs_images}).then(() => {
+      saveShipmentForRemoval({
+        id,
+        received_quantity,
+        sellable_quantity,
+        unsellable_quantity,
+        user_note,
+        uploadedImages: rs_images
+      }).then(() => {
         getSkusForTrackingID(tracking_id).then(({payload}) => {
           const { removal_shipments } = payload;
 
@@ -180,7 +200,7 @@ class FbaRemovalShipmentDetails extends React.Component {
 
   render() {
     const { fileList, selectedSKU, uploading, dontAnimate, tracking_id } = this.state;
-    const {  seller_sku, order_id, carrier, tracking_number, seller_sku_id, shipped_quantity, disposition, received_quantity, user_recorded_condition, rs_images } = selectedSKU;
+    const {  seller_sku, order_id, carrier, tracking_number, seller_sku_id, shipped_quantity, disposition, received_quantity, user_recorded_condition, rs_images, sellable_quantity, unsellable_quantity, user_note } = selectedSKU;
     const { removal_shipments, fetching } = this.props;
 
     const imageUrl = ((seller_sku && seller_sku.small_image) ? seller_sku.small_image : '/assets/no-image.png');
@@ -262,11 +282,55 @@ class FbaRemovalShipmentDetails extends React.Component {
                   </Upload>
                 </div>
                 <div style={{textAlign:'center',marginTop:10}}>
-                  <Input onPressEnter={this.handleEnter} addonBefore='Received quantity' size='small' style={{width:'70%',marginTop:5}} value={received_quantity} onChange={this.validateQuantity}></Input>
-                  <Input onPressEnter={this.handleEnter} addonBefore='Condition' size='small' style={{width:'70%',marginTop:5}} value={user_recorded_condition} onChange={this.onChangeCondition}></Input>
                 </div>
+
+                <Row gutter={16}>
+                  <Col span={4}></Col>
+                  <Col span={16}>
+                    <Input
+                      onPressEnter={this.handleEnter}
+                      addonBefore='Received:'
+                      value={received_quantity}
+                      onPressEnter={this.handleEnter}
+                      onChange={(e) => this.updateReceivedData(e, 'received_quantity')} />
+                  </Col>
+                </Row>
+                <Row gutter={16} style={{marginTop: '5px'}}>
+                  <Col span={2}></Col>
+                  <Col span={9}>
+                    <Input
+                      key='sellable'
+                      addonBefore="Sellable: "
+                      value={sellable_quantity}
+                      onPressEnter={this.handleEnter}
+                      onChange={(e) => this.updateReceivedData(e, 'sellable_quantity')}
+                      />
+                  </Col>
+
+                  <Col span={11}>
+                    <Input
+                      key='unsellable'
+                      addonBefore="Unsellable: "
+                      value={unsellable_quantity}
+                      onPressEnter={this.handleEnter}
+                      onChange={(e) => this.updateReceivedData(e, 'unsellable_quantity')}
+                      />
+                  </Col>
+                </Row>
+                <Row gutter={16} style={{marginTop: '5px'}}>
+                  <Col span={4}></Col>
+                  <Col span={16}>
+                    <Input
+                      key='note'
+                      addonBefore="Note: "
+                      value={user_note}
+                      onPressEnter={this.handleEnter}
+                      onChange={(e) => this.updateReceivedData(e, 'user_note')}
+                      />
+                  </Col>
+                </Row>
                 <div style={{ textAlign: 'center', marginTop: '10px', marginBottom: '25px' }}>
-                  <Button onClick={this.saveShipmentForRemoval} disabled={(received_quantity && user_recorded_condition) ? false : true} type='primary'>
+                  <Button onClick={this.saveShipmentForRemoval} disabled={(received_quantity && sellable_quantity && unsellable_quantity) ? false : true} type='primary'>
                     Submit
                   </Button>
                 </div>
