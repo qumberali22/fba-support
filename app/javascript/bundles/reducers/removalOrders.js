@@ -27,6 +27,12 @@ const removal_orders = (state = initialState, action) => {
         fetching: true
       }
     }
+    case 'SAVE_RELISTING_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      }
+    }
     case 'CLEAR_UPDATED_ROW_FOR_INVOICE': {
       return {
         ...state,

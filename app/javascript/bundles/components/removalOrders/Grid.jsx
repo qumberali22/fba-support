@@ -35,7 +35,7 @@ let nodeToBeUpdated;
 class Grid extends React.Component {
   componentDidMount() {
     const { getRemovalOrders, setReceivedQuantityFilter } = this.props;
-    setReceivedQuantityFilter(false);
+    // setReceivedQuantityFilter(false);
     getRemovalOrders();
   }
 
@@ -195,7 +195,7 @@ class Grid extends React.Component {
       cellRendererFramework: customDropDown
     }, {
       headerName: 'Actions',
-      width: 110,
+      width: 120,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
@@ -203,14 +203,12 @@ class Grid extends React.Component {
         const { id, fnsku } = data;
         return (
           <div>
-              <Tooltip title='Relist'>
-                <Button
-                  style={{width:40,marginRight:5}}
-                  size='small'
-                  onClick={() => this.showModalForReList(data)}>
-                  <Icon type='exclamation-circle' />
-                </Button>
-              </Tooltip>
+              <Button
+                style={{marginRight:5}}
+                size='small'
+                onClick={() => this.showModalForReList(data)}>
+                ReList
+              </Button>
               <Tooltip title='Show images'>
                 <Button
                   style={{width:40}}
@@ -283,7 +281,9 @@ class Grid extends React.Component {
   saveForRelisting = e => {
     const { saveReListing } = this.props;
     const { selectedRow, asin, sku } = this.state;
-    saveReListing(selectedRow.id, asin, sku).then(() => {
+    const { id } = selectedRow;
+
+    saveReListing(id, asin, sku).then(() => {
       this.clearLocalState();
     }).catch(() => {
       this.clearLocalState();
@@ -352,7 +352,7 @@ class Grid extends React.Component {
             {(images && images.length) ? images.map(({id,url}) => {
               return (
                 <div key={id}>
-                  <img style={{ maxHeight: '160px', display: 'inline-block' }} src={url}></img>
+                  <img style={{ maxHeight: '250px', display: 'inline-block' }} src={url}></img>
                 </div>
               );
             }) : <div><h2>Image not available</h2></div>}
@@ -376,6 +376,15 @@ class Grid extends React.Component {
     }
   }
 
+  setKeywordFilter = _.debounce(function (event) {
+    const { setKeywordFilter, setPageNumber, getRemovalOrders } = this.props;
+    const keyword = event.target.value;
+
+    setKeywordFilter(keyword);
+    setPageNumber(1);
+    getRemovalOrders();
+  }, 500)
+
   render() {
     const { fba_removal_orders, fetching, total_records, pagination } = this.props;
     const { isModalVisible, asin, isDrawerVisible, selectedRow, textForQuantityFilter } = this.state;
@@ -387,9 +396,9 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title='Removal Orders'
           extra={[
-            <Text key='1' strong style={{marginRight:10}}>{textForQuantityFilter}</Text>,
-            <Switch key='2' style={{marginRight:15}} onChange={this.toggleQuantityFilter}/>,
-            <Input key='3' style={{width:'250px'}} placeholder='Search by FNSKU'></Input>
+            // <Text key='1' strong style={{marginRight:10}}>{textForQuantityFilter}</Text>,
+            // <Switch key='2' style={{marginRight:15}} onChange={this.toggleQuantityFilter}/>,
+            <Input key='3' style={{width:'250px'}} onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder='Search by FNSKU/SKU/OrderID'></Input>
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>

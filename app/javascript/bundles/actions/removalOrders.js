@@ -31,20 +31,33 @@ export const getRemovalOrders = () => (dispatch, getState) => {
   });
 };
 
-export const saveReListing = (id,asin,sku) => (dispatch, getState) => {
+export const saveReListing = (id,new_asin,new_sku) => (dispatch, getState) => {
   dispatch({ type: 'SAVE_RELISTING_REQUEST' });
   
   return axios({
-    method: 'patch',
-    url: `/api/v2/fba_removal_orders/relistapi/${id}`,
+    method: 'post',
+    url: `/api/v2/fba_removal_orders/${id}/relist`,
     params: {
-      asin,
-      sku
+      new_asin,
+      new_sku
     }
   }).then(({ data }) => {
-    // return dispatch({ type: 'SAVE_RELISTING_SUCCESS', payload: fba_removal_order });
-
-    // return dispatch({ type: 'SAVE_RELISTING_FAILED' });
+    const { message, success } = data;
+    if (success){
+      notification.success({
+        message: 'RE LISTING',
+        description: message,
+        top: 65
+      });
+      return dispatch({ type: 'SAVE_RELISTING_SUCCESS' });
+    } else {
+      notification.warning({
+        message: 'RE LISTING',
+        description: message,
+        top: 65
+      });
+      return dispatch({ type: 'SAVE_RELISTING_FAILED' });
+    }
   }).catch((error) => {
     notification.error({
       message: 'RELISTING',
@@ -105,6 +118,29 @@ export const setReceivedQuantityFilter = (isFilterEnabled) => (dispatch, getStat
   } else {
     if (isFilterEnabled === true || isFilterEnabled === false) {
       filters[filterIndex].value = isFilterEnabled;
+    } else {
+      filters.splice(filterIndex, 1);
+    }
+  }
+
+  dispatch({ type: 'SET_FILTERS_REMOVAL_ORDERS', payload: { filters } });
+}
+
+export const setKeywordFilter = (keyword) => (dispatch, getState) => {
+  const { filters } = getState().removal_orders;
+
+  const filterIndex = findIndex(filters, { field: 'keyword'  });
+  if (filterIndex === -1) {
+    if (keyword) {
+      filters.push({
+        field: 'keyword',
+        operator: 'contains',
+        value: keyword
+      });
+    }
+  } else {
+    if (keyword) {
+      filters[filterIndex].value = keyword;
     } else {
       filters.splice(filterIndex, 1);
     }
