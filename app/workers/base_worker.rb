@@ -404,10 +404,10 @@ class BaseWorker
       return result
     end
 
-    header = ["sku", "product-id", "product-id-type", "priceminimum-seller-allowed-price", "maximum-seller-allowed-price", "item-condition", "quantity", "add-delete", "will-ship-internationally", "expedited-shipping", "standard-plus", "item-note", "fulfillment-center-id", "product-tax-code", "handling-time", "merchant_shipping_group_name", "batteries_required", "are_batteries_included", "battery_cell_composition", "battery_type", "number_of_batteries", "battery_weight", "battery_weight_unit_of_measure", "number_of_lithium_ion_cells", "number_of_lithium_metal_cells", "lithium_battery_packaging", "lithium_battery_energy_content", "lithium_battery_energy_content_unit_of_measure", "lithium_battery_weight", "lithium_battery_weight_unit_of_measure", "supplier_declared_dg_hz_regulation1", "supplier_declared_dg_hz_regulation2", "supplier_declared_dg_hz_regulation3", "supplier_declared_dg_hz_regulation4", "supplier_declared_dg_hz_regulation5", "hazmat_united_nations_regulatory_id", "safety_data_sheet_url, item_weight", "item_weight_unit_of_measure", "item_volume", "item_volume_unit_of_measure", "flash_point", "ghs_classification_class1", "ghs_classification_class2", "ghs_classification_class3", "california-proposition-65-compliance-type", "california-proposition-65-chemical-names1", "california-proposition-65-chemical-names2", "california-proposition-65-chemical-names3", "california-proposition-65-chemical-names4", "california-proposition-65-chemical-names5"]
+    header = ["sku", "product-id", "product-id-type", "price", "minimum-seller-allowed-price", "maximum-seller-allowed-price", "item-condition", "quantity", "add-delete", "will-ship-internationally", "expedited-shipping", "standard-plus", "item-note", "fulfillment-center-id", "product-tax-code", "handling-time", "merchant_shipping_group_name", "batteries_required", "are_batteries_included", "battery_cell_composition", "battery_type", "number_of_batteries", "battery_weight", "battery_weight_unit_of_measure", "number_of_lithium_ion_cells", "number_of_lithium_metal_cells", "lithium_battery_packaging", "lithium_battery_energy_content", "lithium_battery_energy_content_unit_of_measure", "lithium_battery_weight", "lithium_battery_weight_unit_of_measure", "supplier_declared_dg_hz_regulation1", "supplier_declared_dg_hz_regulation2", "supplier_declared_dg_hz_regulation3", "supplier_declared_dg_hz_regulation4", "supplier_declared_dg_hz_regulation5", "hazmat_united_nations_regulatory_id", "safety_data_sheet_url", "item_weight", "item_weight_unit_of_measure", "item_volume", "item_volume_unit_of_measure", "flash_point", "ghs_classification_class1", "ghs_classification_class2", "ghs_classification_class3", "california-proposition-65-compliance-type", "california-proposition-65-chemical-names1", "california-proposition-65-chemical-names2", "california-proposition-65-chemical-names3", "california-proposition-65-chemical-names4", "california-proposition-65-chemical-names5"]
 
-    header.each do |head|
-      feed = "#{feed}#{head}\t"
+    header.each_with_index do |head, index|
+      feed = (index == 0) ? "#{feed}#{head}" : "#{feed}\t#{head}"
     end
     feed = "#{feed}\n"
 
@@ -447,7 +447,8 @@ class BaseWorker
         "sku" => sku_title,
         "product-id" => asin,
         "product-id-type" => id_type,
-        "priceminimum-seller-allowed-price" => bbp-0.1,
+        "price" => bbp,
+        "minimum-seller-allowed-price" => bbp-0.1,
         "maximum-seller-allowed-price" => bbp+1000,
         "item-condition" => 11,
         "add-delete" => 'a',
@@ -457,8 +458,8 @@ class BaseWorker
         "item_weight" => weight,
         "item_weight_unit_of_measure" => "KG"
       }
-      header.each do |head|
-        feed = "#{feed}#{values[head]}\t"
+      header.each_with_index do |head, index|
+        feed = (index == 0) ? "#{feed}#{values[head]}" : "#{feed}\t#{values[head]}"
       end
       feed = "#{feed}\n"
     end
