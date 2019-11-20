@@ -24,6 +24,8 @@
 #  fulfilled           :boolean          default(FALSE)
 #  relist_status       :string(255)
 #  relist_message      :text(65535)
+#  relist_asin         :string(255)
+#  relist_sku          :string(255)
 #
 # Indexes
 #
