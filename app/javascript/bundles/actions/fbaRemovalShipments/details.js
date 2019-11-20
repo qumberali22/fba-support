@@ -11,6 +11,8 @@ export const getSkusForTrackingID = (trackingID) => (dispatch, getState) => {
   }).then(({ data }) => {
     return dispatch({ type: 'GET_FBA_REMOVAL_SHIPMENT_DETAILS_SUCCESS', payload: data });
   }).catch((error) => {
+
+    console.log('Error: ', error);
     notification.error({
       top:80,
       message: 'Error in getSkusForTrackingID',
@@ -19,34 +21,44 @@ export const getSkusForTrackingID = (trackingID) => (dispatch, getState) => {
   });
 };
 
-export const saveShipmentForRemoval = ({id,received_quantity,user_recorded_condition,uploadedImages}) => (dispatch, getState) => {
+export const saveShipmentForRemoval = ({ 
+  id,
+  received_quantity,
+  sellable_quantity,
+  unsellable_quantity,
+  user_note,
+  uploadedImages
+}) => (dispatch) => {
   dispatch({ type: 'UPDATE_SHIPMENT_FOR_REMOVAL_REQUEST' });
   return axios({
     method: 'put',
     url: `/api/v2/fba_removal_shipments/${id}`,
     params: {
-      received_quantity,
-      user_recorded_condition,
-      pictures: JSON.stringify(uploadedImages)
+      fba_removal_shipment: {
+        received_quantity,
+        sellable_quantity,
+        unsellable_quantity,
+        user_note,
+        rs_images_attributes: uploadedImages
+      }
     }
   }).then(({ data }) => {
     const { success } = data;
-    if (success){
+    if (success) {
       notification.success({
-        top:80,
+        top: 80,
         message: 'Successfully updated!',
       });
       return dispatch({ type: 'UPDATE_SHIPMENT_FOR_REMOVAL_SUCCESS'});
-    } else {
-      notification.warning({
-        top:80,
-        message: 'Update not successful!',
-      });
-      return dispatch({ type: 'UPDATE_SHIPMENT_FOR_REMOVAL_FAILED' });
     }
-  }).catch((error) => {
+    notification.warning({
+      top: 80,
+      message: 'Update not successful!',
+    });
+    return dispatch({ type: 'UPDATE_SHIPMENT_FOR_REMOVAL_FAILED' });
+  }).catch(() => {
     notification.error({
-      top:80,
+      top: 80,
       message: 'Error in Updating shipment',
     });
     return dispatch({ type: 'UPDATE_SHIPMENT_FOR_REMOVAL_FAILED' });
@@ -97,21 +109,21 @@ export const uploadImagesToS3 = (base64ImageList) => (dispatch, getState) => {
     });
 
     return Promise.all(uploadList).then((res) => {
-      const uploadedImages = res.map(({config}) => {
+      const uploadedImages = res.map(({ config }) => {
         const { url } = config;
         const formatedUrl = url.substring(0, url.indexOf('?'));
-        const { file_name } = file_list.find(({file_name}) => {
-          if (formatedUrl.includes(file_name)){
+        const { file_name } = file_list.find(({ file_name }) => {
+          if (formatedUrl.includes(file_name)) {
             return file_name;
           }
         });
         return {
-          image_url: formatedUrl,
+          url: formatedUrl,
           name: file_name,
           isUploadedOnS3: true
         }
       });
-      return dispatch({ type: 'UPLOAD_IMAGES_SUCCESS', uploadedImages});
+      return dispatch({ type: 'UPLOAD_IMAGES_SUCCESS', uploadedImages });
     });
 
   }).catch((error) => {

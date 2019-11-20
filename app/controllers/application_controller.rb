@@ -90,7 +90,7 @@ class ApplicationController < ActionController::Base
   end
 
   def authenticate_manager
-    unless current_user&.is_warehouse
+    unless current_user.admin?
       redirect_to destroy_user_session_path, :method => :delete
     end
   end

@@ -22,7 +22,7 @@
 #  total_paid               :decimal(11, 2)   default(0.0)
 #  profit_difference        :decimal(11, 2)   default(0.0)
 #  refund                   :decimal(11, 2)   default(0.0)
-#  note                     :text(16777215)
+#  note                     :text(65535)
 #  created_at               :datetime         not null
 #  updated_at               :datetime         not null
 #  pending_po_index_id      :integer

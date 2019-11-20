@@ -94,6 +94,7 @@ Rails.application.routes.draw do
       get :loadsummary
       get :list
       post :updateitem
+      post :update_name_for_user
     end
   end
   resources :ship_cus_invoices do
@@ -245,7 +246,11 @@ Rails.application.routes.draw do
           post :email_invoice
         end
       end
-      resources :users
+      resources :users do
+        collection do
+          post :add_vendor
+        end
+      end
     end
   end
 
@@ -456,6 +461,7 @@ Rails.application.routes.draw do
     resources :invoices
     resources :customer_invoices
     resources :user_invoices
+    resources :removal_orders
   end
 
 end

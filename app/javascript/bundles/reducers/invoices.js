@@ -5,6 +5,7 @@ const invoiceId = location.pathname.split('/react/invoices/')[1];
 
 const initialState = {
   fetching: false,
+  pendingChanges: false,
   invoiceId,
   invoice: {
   },
@@ -16,7 +17,7 @@ const invoices = (state = initialState, action) => {
   switch (action.type) {
     case 'UPDATE_INVOICE_REQUEST':
     case 'EMAIL_INVOICE_REQUEST':
-    case  'GET_INVOICE_REQUEST':
+    case 'GET_INVOICE_REQUEST':
     case 'UPDATE_CHARGE_REQUEST':
     case 'UPDATE_INVOICE_DATA_REQUEST':
     case 'UPDATE_INVOICE_ITEMS_COST_INCLUDED_REQUEST':
@@ -54,6 +55,7 @@ const invoices = (state = initialState, action) => {
 
       return {
         ...state,
+        pendingChanges: true,
         fetching: false,
         invoiceItems
       };
@@ -70,6 +72,7 @@ const invoices = (state = initialState, action) => {
       return {
         ...state,
         fetching: false,
+        pendingChanges: true,
         invoiceItems
       };
     }
@@ -77,12 +80,21 @@ const invoices = (state = initialState, action) => {
       let { invoiceItems } = state;
       const { invoiceItemIdList } = action.payload;
 
+      let pendingChanges = false;
       invoiceItems = invoiceItems.map((invoiceItem) => {
         const { id } = invoiceItem;
 
         if (invoiceItemIdList.includes(id)) {
+          if (invoiceItem.include_cost === true) {
+            pendingChanges = true;
+          }
+
           invoiceItem.include_cost = false;
         } else {
+          if (invoiceItem.include_cost === false) {
+            pendingChanges = true;
+          }
+
           invoiceItem.include_cost = true;
         }
 
@@ -92,6 +104,7 @@ const invoices = (state = initialState, action) => {
       return {
         ...state,
         fetching: false,
+        pendingChanges,
         invoiceItems
       };
     }
@@ -105,6 +118,7 @@ const invoices = (state = initialState, action) => {
 
       return {
         ...state,
+        pendingChanges: true,
         fetching: false,
         chargeList: newChargeList
       };
@@ -117,6 +131,7 @@ const invoices = (state = initialState, action) => {
 
       return {
         ...state,
+        pendingChanges: true,
         chargeList: newChargeList
       };
     }
@@ -132,12 +147,14 @@ const invoices = (state = initialState, action) => {
       return {
         ...state,
         fetching: false,
+        pendingChanges: true,
         chargeList: newChargeList
       };
     }
     case 'UPDATE_INVOICE_SUCCESS': {
       return {
         ...state,
+        pendingChanges: false,
         fetching: false
       };
     }
@@ -147,6 +164,7 @@ const invoices = (state = initialState, action) => {
       return {
         ...state,
         fetching: false,
+        pendingChanges: true,
         invoice: {
           ...invoice,
           ...action.payload
