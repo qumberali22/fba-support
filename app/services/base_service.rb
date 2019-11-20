@@ -22,9 +22,7 @@ class BaseService
     page = nil?
 
     begin
-      puts "#{Time.now}, Thread: #{optoins[:thread_num]}, Start Request"
       page = params.nil? ? agent.get(uri, [], nil, headers) : agent.post(uri, params, headers)
-      puts "#{Time.now}, Thread: #{optoins[:thread_num]}, End Request"
       while (page.body.include? "re not a robot") && (tries < max_tries)
         puts "re not a robot"
         refresh_agent(agent)

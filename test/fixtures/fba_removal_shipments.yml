@@ -17,6 +17,9 @@
 #  received_quantity       :integer
 #  user_recorded_condition :string(255)
 #  fnsku                   :string(255)
+#  sellable_quantity       :integer          default(0)
+#  unsellable_quantity     :integer          default(0)
+#  user_note               :string(255)
 #
 # Indexes
 #
