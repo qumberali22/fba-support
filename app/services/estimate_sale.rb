@@ -52,7 +52,7 @@ class EstimateSale < BaseService
       "User-Agent" => "Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/49.0.2623.87 Safari/537.36",
       "Referer"  => "http://www.junglescout.com/estimator/"
     }
-    outer_category = vendor_asin.outer_category.gsub(" ", "+").gsub("&", "%26").gsub(",", "%2C")
+    outer_category = vendor_asin.outer_category.to_s.gsub(" ", "+").gsub("&", "%26").gsub(",", "%2C")
     url = "https://api.junglescout.com/api/v1/sales_estimator?rank=#{vendor_asin.salesrank}&category=#{outer_category}&store=us"
     result = send_request(agent, url, nil, headers)
     import_sales_rank_for_asin(result, vendor_asin) if result.present?
