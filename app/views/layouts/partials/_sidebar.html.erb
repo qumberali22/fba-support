@@ -145,6 +145,8 @@
                   </li>
                   <li class="<%= 'active' if controller?('react/removal_orders') && action?('index') %>">
                      <%= link_to 'Removal Orders', react_removal_orders_path %>
+                  <li class="<%= 'active' if controller?('react/master_removal_orders') && action?('index') %>">
+                     <%= link_to 'Master Removal Orders', react_master_removal_orders_path %>
                   </li>
                <% end %>
             </ul>

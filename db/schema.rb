@@ -74,7 +74,7 @@ ActiveRecord::Schema.define(version: 20191121070310) do
   create_table "customer_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.integer  "user_id"
     t.integer  "vendor_id"
-    t.string   "invoice_name",                                                       default: "",    null: false
+    t.string   "invoice_name",                                                    default: "",    null: false
     t.string   "invoice_link"
     t.string   "po_link"
     t.string   "labels"
@@ -85,15 +85,15 @@ ActiveRecord::Schema.define(version: 20191121070310) do
     t.date     "order_date"
     t.integer  "received"
     t.integer  "shipped"
-    t.decimal  "invoice_sales_order_cost",                  precision: 11, scale: 2, default: "0.0"
-    t.decimal  "warehouse_cost",                            precision: 11, scale: 2, default: "0.0"
+    t.decimal  "invoice_sales_order_cost",               precision: 11, scale: 2, default: "0.0"
+    t.decimal  "warehouse_cost",                         precision: 11, scale: 2, default: "0.0"
     t.string   "warehouse_inv"
-    t.decimal  "total_paid",                                precision: 11, scale: 2, default: "0.0"
-    t.decimal  "profit_difference",                         precision: 11, scale: 2, default: "0.0"
-    t.decimal  "refund",                                    precision: 11, scale: 2, default: "0.0"
-    t.text     "note",                     limit: 16777215
-    t.datetime "created_at",                                                                         null: false
-    t.datetime "updated_at",                                                                         null: false
+    t.decimal  "total_paid",                             precision: 11, scale: 2, default: "0.0"
+    t.decimal  "profit_difference",                      precision: 11, scale: 2, default: "0.0"
+    t.decimal  "refund",                                 precision: 11, scale: 2, default: "0.0"
+    t.text     "note",                     limit: 65535
+    t.datetime "created_at",                                                                      null: false
+    t.datetime "updated_at",                                                                      null: false
     t.integer  "pending_po_index_id"
     t.index ["pending_po_index_id"], name: "index_customer_invoices_on_pending_po_index_id", using: :btree
     t.index ["user_id"], name: "index_customer_invoices_on_user_id", using: :btree
@@ -174,11 +174,11 @@ ActiveRecord::Schema.define(version: 20191121070310) do
     t.integer  "entry_id"
     t.float    "cost",             limit: 24
     t.integer  "pack_count"
-    t.datetime "created_at",                        null: false
-    t.datetime "updated_at",                        null: false
+    t.datetime "created_at",                     null: false
+    t.datetime "updated_at",                     null: false
     t.string   "vendor_sku"
     t.integer  "vendoritem_id"
-    t.text     "item_description", limit: 16777215
+    t.text     "item_description", limit: 65535
     t.index ["entry_id"], name: "index_file_upload_entries_on_entry_id", using: :btree
     t.index ["file_upload_id"], name: "index_file_upload_entries_on_file_upload_id", using: :btree
     t.index ["vendor_sku"], name: "index_file_upload_entries_on_vendor_sku", using: :btree
@@ -204,8 +204,8 @@ ActiveRecord::Schema.define(version: 20191121070310) do
     t.datetime "estimate_fee_last_processed_at",   default: -> { "CURRENT_TIMESTAMP" }
     t.datetime "scraping_last_processed_at",       default: -> { "CURRENT_TIMESTAMP" }
     t.datetime "est_sale_last_processed_at",       default: -> { "CURRENT_TIMESTAMP" }
-    t.datetime "outer_category_last_processed_at", default: -> { "CURRENT_TIMESTAMP" }
     t.datetime "last_file_finalize_processed_at",  default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "outer_category_last_processed_at", default: -> { "CURRENT_TIMESTAMP" }
     t.index ["status"], name: "index_file_uploads_on_status", using: :btree
     t.index ["user_id"], name: "index_file_uploads_on_user_id", using: :btree
     t.index ["vendor_id"], name: "index_file_uploads_on_vendor_id", using: :btree
@@ -243,8 +243,8 @@ ActiveRecord::Schema.define(version: 20191121070310) do
     t.float    "total_sale_price_profit", limit: 24, default: 0.0
     t.float    "total_buy_box_profit",    limit: 24, default: 0.0
     t.float    "total_income",            limit: 24, default: 0.0
-    t.float    "total_taxes",             limit: 24
-    t.float    "total_promotions",        limit: 24
+    t.float    "total_taxes",             limit: 24, default: 0.0
+    t.float    "total_promotions",        limit: 24, default: 0.0
     t.index ["asin", "sku", "purchase_date"], name: "index_financials_data_on_asin_and_sku_and_purchase_date", unique: true, using: :btree
     t.index ["asin"], name: "index_financials_data_on_asin", using: :btree
     t.index ["sku"], name: "index_financials_data_on_sku", using: :btree
@@ -379,10 +379,12 @@ ActiveRecord::Schema.define(version: 20191121070310) do
   end
 
   create_table "invoice_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
-    t.integer "invoice_id"
-    t.integer "pending_po_id"
-    t.integer "invoice_received_qty",                          default: 0
-    t.decimal "paid_amount",          precision: 15, scale: 2, default: "0.0"
+    t.integer  "invoice_id"
+    t.integer  "pending_po_id"
+    t.integer  "quantity",                               default: 0,     null: false
+    t.decimal  "cost",          precision: 11, scale: 2, default: "0.0"
+    t.datetime "created_at",                                             null: false
+    t.datetime "updated_at",                                             null: false
     t.index ["invoice_id"], name: "index_invoice_items_on_invoice_id", using: :btree
     t.index ["pending_po_id"], name: "index_invoice_items_on_pending_po_id", using: :btree
   end
@@ -405,27 +407,27 @@ ActiveRecord::Schema.define(version: 20191121070310) do
   end
 
   create_table "mws_order_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
-    t.text     "product_name",            limit: 16777215
+    t.text     "product_name",            limit: 65535
     t.string   "sku"
     t.string   "asin"
     t.integer  "number_of_items"
     t.string   "item_status"
     t.integer  "quantity"
     t.string   "currency"
-    t.decimal  "item_price",                               precision: 10, scale: 2
-    t.decimal  "item_tax",                                 precision: 10, scale: 2
-    t.decimal  "shipping_price",                           precision: 10, scale: 2
-    t.decimal  "shipping_tax",                             precision: 10, scale: 2
-    t.decimal  "gift_wrap_price",                          precision: 10, scale: 2
-    t.decimal  "gift_wrap_tax",                            precision: 10, scale: 2
-    t.decimal  "item_promotion_discount",                  precision: 10, scale: 2
-    t.decimal  "ship_promotion_discount",                  precision: 10, scale: 2
+    t.decimal  "item_price",                            precision: 10, scale: 2
+    t.decimal  "item_tax",                              precision: 10, scale: 2
+    t.decimal  "shipping_price",                        precision: 10, scale: 2
+    t.decimal  "shipping_tax",                          precision: 10, scale: 2
+    t.decimal  "gift_wrap_price",                       precision: 10, scale: 2
+    t.decimal  "gift_wrap_tax",                         precision: 10, scale: 2
+    t.decimal  "item_promotion_discount",               precision: 10, scale: 2
+    t.decimal  "ship_promotion_discount",               precision: 10, scale: 2
     t.string   "promotion_ids"
     t.boolean  "is_business_order"
     t.string   "purchase_order_number"
-    t.decimal  "price_designation",                        precision: 10, scale: 2
-    t.datetime "created_at",                                                        null: false
-    t.datetime "updated_at",                                                        null: false
+    t.decimal  "price_designation",                     precision: 10, scale: 2
+    t.datetime "created_at",                                                     null: false
+    t.datetime "updated_at",                                                     null: false
     t.integer  "mws_order_id"
     t.index ["asin"], name: "index_mws_order_items_on_asin", using: :btree
     t.index ["mws_order_id"], name: "index_mws_order_items_on_mws_order_id", using: :btree
@@ -646,9 +648,9 @@ ActiveRecord::Schema.define(version: 20191121070310) do
   create_table "report_logs", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string   "report_type"
     t.datetime "last_ran_at"
-    t.json     "report_params"
-    t.datetime "created_at",      null: false
-    t.datetime "updated_at",      null: false
+    t.text     "report_params",   limit: 4294967295,              collation: "utf8mb4_bin"
+    t.datetime "created_at",                         null: false
+    t.datetime "updated_at",                         null: false
     t.string   "reportable_type"
     t.integer  "reportable_id"
     t.string   "status"
@@ -679,95 +681,95 @@ ActiveRecord::Schema.define(version: 20191121070310) do
 
   create_table "seller_skus", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string   "sku"
-    t.decimal  "price",                                                     precision: 64, scale: 2, default: "0.0"
+    t.decimal  "price",                                                  precision: 64, scale: 2, default: "0.0"
     t.string   "fnsku"
     t.string   "inbound_destination"
     t.string   "prepinstruction"
     t.string   "age"
-    t.integer  "age_0_90",                                                                           default: 0
-    t.integer  "age_91_180",                                                                         default: 0
-    t.integer  "age_181_270",                                                                        default: 0
-    t.integer  "age_271_360",                                                                        default: 0
-    t.integer  "age_365_plus",                                                                       default: 0
-    t.boolean  "snl",                                                                                default: false
-    t.integer  "last1daysales",                                                                      default: 0
-    t.integer  "last7daysales",                                                                      default: 0
-    t.integer  "last30daysales",                                                                     default: 0
-    t.integer  "last60daysales",                                                                     default: 0
-    t.integer  "last90daysales",                                                                     default: 0
-    t.integer  "last360daysales",                                                                    default: 0
-    t.integer  "item_quantity",                                                                      default: 0
-    t.integer  "inbound_quantity",                                                                   default: 0
-    t.integer  "reserved_quantity",                                                                  default: 0
-    t.integer  "reserved_fc_processing",                                                             default: 0
-    t.integer  "reserved_fc_transfers",                                                              default: 0
-    t.integer  "reserved_customerorders",                                                            default: 0
+    t.integer  "age_0_90",                                                                        default: 0
+    t.integer  "age_91_180",                                                                      default: 0
+    t.integer  "age_181_270",                                                                     default: 0
+    t.integer  "age_271_360",                                                                     default: 0
+    t.integer  "age_365_plus",                                                                    default: 0
+    t.boolean  "snl",                                                                             default: false
+    t.integer  "last1daysales",                                                                   default: 0
+    t.integer  "last7daysales",                                                                   default: 0
+    t.integer  "last30daysales",                                                                  default: 0
+    t.integer  "last60daysales",                                                                  default: 0
+    t.integer  "last90daysales",                                                                  default: 0
+    t.integer  "last360daysales",                                                                 default: 0
+    t.integer  "item_quantity",                                                                   default: 0
+    t.integer  "inbound_quantity",                                                                default: 0
+    t.integer  "reserved_quantity",                                                               default: 0
+    t.integer  "reserved_fc_processing",                                                          default: 0
+    t.integer  "reserved_fc_transfers",                                                           default: 0
+    t.integer  "reserved_customerorders",                                                         default: 0
     t.date     "instock_date"
     t.date     "outstock_date"
     t.integer  "days_instock"
     t.integer  "vendorasin_id"
     t.integer  "user_id"
-    t.datetime "created_at",                                                                                         null: false
-    t.datetime "updated_at",                                                                                         null: false
-    t.text     "item_name",                                limit: 16777215
-    t.text     "item_description",                         limit: 16777215
+    t.datetime "created_at",                                                                                      null: false
+    t.datetime "updated_at",                                                                                      null: false
+    t.text     "item_name",                                limit: 65535
+    t.text     "item_description",                         limit: 65535
     t.date     "open_date"
     t.string   "image_url"
     t.string   "product_id_type"
-    t.text     "item_note",                                limit: 16777215
+    t.text     "item_note",                                limit: 65535
     t.string   "item_condition"
     t.string   "fulfillment_channel"
     t.string   "listing_id"
-    t.boolean  "is_invalid",                                                                         default: false, null: false
-    t.integer  "bagger_number",                                                                      default: 0
-    t.string   "sku_status",                                                                         default: ""
+    t.boolean  "is_invalid",                                                                      default: false, null: false
+    t.integer  "bagger_number",                                                                   default: 0
+    t.string   "sku_status",                                                                      default: ""
     t.float    "sales_velocity",                           limit: 24
-    t.float    "expected_fullfillment_fee",                limit: 24,                                default: 0.0
-    t.float    "expected_order_handling_fee",              limit: 24,                                default: 0.0
-    t.float    "expected_pick_pack_fee",                   limit: 24,                                default: 0.0
-    t.float    "expected_referral_fee",                    limit: 24,                                default: 0.0
-    t.float    "expected_weight_handling_fee",             limit: 24,                                default: 0.0
-    t.float    "my_price",                                 limit: 24,                                default: 0.0
+    t.float    "expected_fullfillment_fee",                limit: 24,                             default: 0.0
+    t.float    "expected_order_handling_fee",              limit: 24,                             default: 0.0
+    t.float    "expected_pick_pack_fee",                   limit: 24,                             default: 0.0
+    t.float    "expected_referral_fee",                    limit: 24,                             default: 0.0
+    t.float    "expected_weight_handling_fee",             limit: 24,                             default: 0.0
+    t.float    "my_price",                                 limit: 24,                             default: 0.0
     t.string   "status"
-    t.float    "total_fba_fee",                            limit: 24,                                default: 0.0
-    t.float    "cost",                                     limit: 24,                                default: 0.0
-    t.float    "profit",                                   limit: 24,                                default: 0.0
-    t.float    "margin",                                   limit: 24,                                default: 0.0
-    t.float    "min_price",                                limit: 24,                                default: 0.0
-    t.float    "max_price",                                limit: 24,                                default: 0.0
+    t.float    "total_fba_fee",                            limit: 24,                             default: 0.0
+    t.float    "cost",                                     limit: 24,                             default: 0.0
+    t.float    "profit",                                   limit: 24,                             default: 0.0
+    t.float    "margin",                                   limit: 24,                             default: 0.0
+    t.float    "min_price",                                limit: 24,                             default: 0.0
+    t.float    "max_price",                                limit: 24,                             default: 0.0
     t.integer  "vendor_id"
-    t.integer  "unsellable_quantity",                                                                default: 0
-    t.float    "sales_velocity_for_1_days",                limit: 24,                                default: 0.0
-    t.float    "sales_velocity_for_7_days",                limit: 24,                                default: 0.0
-    t.float    "sales_velocity_for_30_days",               limit: 24,                                default: 0.0
-    t.float    "sales_velocity_for_60_days",               limit: 24,                                default: 0.0
-    t.float    "sales_velocity_for_90_days",               limit: 24,                                default: 0.0
-    t.float    "sales_velocity_for_360_days",              limit: 24,                                default: 0.0
-    t.integer  "re_order_amount_for_1_days",                                                         default: 0
-    t.integer  "re_order_amount_for_7_days",                                                         default: 0
-    t.integer  "re_order_amount_for_30_days",                                                        default: 0
-    t.integer  "re_order_amount_for_60_days",                                                        default: 0
-    t.integer  "re_order_amount_for_90_days",                                                        default: 0
-    t.integer  "re_order_amount_for_360_days",                                                       default: 0
-    t.integer  "item_available_in_inventory_for_1_days",                                             default: 0
-    t.integer  "item_available_in_inventory_for_7_days",                                             default: 0
-    t.integer  "item_available_in_inventory_for_30_days",                                            default: 0
-    t.integer  "item_available_in_inventory_for_60_days",                                            default: 0
-    t.integer  "item_available_in_inventory_for_90_days",                                            default: 0
-    t.integer  "item_available_in_inventory_for_360_days",                                           default: 0
-    t.integer  "stock_days_remaining_for_1_days",                                                    default: 0
-    t.integer  "stock_days_remaining_for_7_days",                                                    default: 0
-    t.integer  "stock_days_remaining_for_30_days",                                                   default: 0
-    t.integer  "stock_days_remaining_for_60_days",                                                   default: 0
-    t.integer  "stock_days_remaining_for_90_days",                                                   default: 0
-    t.integer  "stock_days_remaining_for_360_days",                                                  default: 0
-    t.integer  "excess_units_for_1_days",                                                            default: 0
-    t.integer  "excess_units_for_7_days",                                                            default: 0
-    t.integer  "excess_units_for_30_days",                                                           default: 0
-    t.integer  "excess_units_for_60_days",                                                           default: 0
-    t.integer  "excess_units_for_90_days",                                                           default: 0
-    t.integer  "excess_units_for_360_days",                                                          default: 0
-    t.integer  "final_fullfillable_quantity",                                                        default: 0
+    t.integer  "unsellable_quantity",                                                             default: 0
+    t.float    "sales_velocity_for_1_days",                limit: 24,                             default: 0.0
+    t.float    "sales_velocity_for_7_days",                limit: 24,                             default: 0.0
+    t.float    "sales_velocity_for_30_days",               limit: 24,                             default: 0.0
+    t.float    "sales_velocity_for_60_days",               limit: 24,                             default: 0.0
+    t.float    "sales_velocity_for_90_days",               limit: 24,                             default: 0.0
+    t.float    "sales_velocity_for_360_days",              limit: 24,                             default: 0.0
+    t.integer  "re_order_amount_for_1_days",                                                      default: 0
+    t.integer  "re_order_amount_for_7_days",                                                      default: 0
+    t.integer  "re_order_amount_for_30_days",                                                     default: 0
+    t.integer  "re_order_amount_for_60_days",                                                     default: 0
+    t.integer  "re_order_amount_for_90_days",                                                     default: 0
+    t.integer  "re_order_amount_for_360_days",                                                    default: 0
+    t.integer  "item_available_in_inventory_for_1_days",                                          default: 0
+    t.integer  "item_available_in_inventory_for_7_days",                                          default: 0
+    t.integer  "item_available_in_inventory_for_30_days",                                         default: 0
+    t.integer  "item_available_in_inventory_for_60_days",                                         default: 0
+    t.integer  "item_available_in_inventory_for_90_days",                                         default: 0
+    t.integer  "item_available_in_inventory_for_360_days",                                        default: 0
+    t.integer  "stock_days_remaining_for_1_days",                                                 default: 0
+    t.integer  "stock_days_remaining_for_7_days",                                                 default: 0
+    t.integer  "stock_days_remaining_for_30_days",                                                default: 0
+    t.integer  "stock_days_remaining_for_60_days",                                                default: 0
+    t.integer  "stock_days_remaining_for_90_days",                                                default: 0
+    t.integer  "stock_days_remaining_for_360_days",                                               default: 0
+    t.integer  "excess_units_for_1_days",                                                         default: 0
+    t.integer  "excess_units_for_7_days",                                                         default: 0
+    t.integer  "excess_units_for_30_days",                                                        default: 0
+    t.integer  "excess_units_for_60_days",                                                        default: 0
+    t.integer  "excess_units_for_90_days",                                                        default: 0
+    t.integer  "excess_units_for_360_days",                                                       default: 0
+    t.integer  "final_fullfillable_quantity",                                                     default: 0
     t.index ["cost"], name: "index_seller_skus_on_cost", using: :btree
     t.index ["margin"], name: "index_seller_skus_on_margin", using: :btree
     t.index ["profit"], name: "index_seller_skus_on_profit", using: :btree
@@ -919,9 +921,9 @@ ActiveRecord::Schema.define(version: 20191121070310) do
   create_table "user_table_sessions", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.integer  "user_id"
     t.string   "table_name"
-    t.text     "state",      limit: 16777215
-    t.datetime "created_at",                  null: false
-    t.datetime "updated_at",                  null: false
+    t.text     "state",      limit: 65535
+    t.datetime "created_at",               null: false
+    t.datetime "updated_at",               null: false
     t.index ["user_id", "table_name"], name: "index_user_table_sessions_on_user_id_and_table_name", unique: true, using: :btree
     t.index ["user_id"], name: "index_user_table_sessions_on_user_id", using: :btree
   end
@@ -988,49 +990,49 @@ ActiveRecord::Schema.define(version: 20191121070310) do
   create_table "vendorasins", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string   "asin"
     t.integer  "brand_id"
-    t.text     "name",                     limit: 16777215
+    t.text     "name",                     limit: 65535
     t.integer  "salesrank"
-    t.integer  "packagequantity",                                                    default: 1
-    t.decimal  "buyboxprice",                               precision: 64, scale: 2, default: "0.0"
-    t.decimal  "referenceoffer",                            precision: 64, scale: 2
+    t.integer  "packagequantity",                                                 default: 1
+    t.decimal  "buyboxprice",                            precision: 64, scale: 2, default: "0.0"
+    t.decimal  "referenceoffer",                         precision: 64, scale: 2
     t.string   "referenceoffertype"
-    t.decimal  "fbafee",                                    precision: 64, scale: 2, default: "0.0"
-    t.decimal  "storagefee",                                precision: 64, scale: 2, default: "0.0"
-    t.decimal  "variableclosingfee",                        precision: 64, scale: 2, default: "0.0"
-    t.decimal  "commissionpct",                             precision: 10,           default: 0
-    t.decimal  "commissiionfee",                            precision: 64, scale: 2, default: "0.0"
-    t.decimal  "inboundshipping",                           precision: 64, scale: 2
-    t.decimal  "salespermonth",                             precision: 10,           default: 0
-    t.integer  "totaloffers",                                                        default: 0
-    t.integer  "fbaoffers",                                                          default: 0
-    t.integer  "fbmoffers",                                                          default: 0
-    t.decimal  "lowestfbaoffer",                            precision: 64, scale: 2, default: "0.0"
-    t.decimal  "lowestfbmoffer",                            precision: 64, scale: 2, default: "0.0"
-    t.boolean  "isbuyboxfba",                                                        default: false
+    t.decimal  "fbafee",                                 precision: 64, scale: 2, default: "0.0"
+    t.decimal  "storagefee",                             precision: 64, scale: 2, default: "0.0"
+    t.decimal  "variableclosingfee",                     precision: 64, scale: 2, default: "0.0"
+    t.decimal  "commissionpct",                          precision: 10,           default: 0
+    t.decimal  "commissiionfee",                         precision: 64, scale: 2, default: "0.0"
+    t.decimal  "inboundshipping",                        precision: 64, scale: 2
+    t.decimal  "salespermonth",                          precision: 10,           default: 0
+    t.integer  "totaloffers",                                                     default: 0
+    t.integer  "fbaoffers",                                                       default: 0
+    t.integer  "fbmoffers",                                                       default: 0
+    t.decimal  "lowestfbaoffer",                         precision: 64, scale: 2, default: "0.0"
+    t.decimal  "lowestfbmoffer",                         precision: 64, scale: 2, default: "0.0"
+    t.boolean  "isbuyboxfba",                                                     default: false
     t.integer  "product_type_id"
     t.integer  "ranked_category_id"
-    t.decimal  "weight",                                    precision: 64, scale: 2
-    t.decimal  "length",                                    precision: 64, scale: 2
-    t.decimal  "width",                                     precision: 64, scale: 2
-    t.decimal  "height",                                    precision: 64, scale: 2
-    t.datetime "created_at",                                                                         null: false
-    t.datetime "updated_at",                                                                         null: false
+    t.decimal  "weight",                                 precision: 64, scale: 2
+    t.decimal  "length",                                 precision: 64, scale: 2
+    t.decimal  "width",                                  precision: 64, scale: 2
+    t.decimal  "height",                                 precision: 64, scale: 2
+    t.datetime "created_at",                                                                      null: false
+    t.datetime "updated_at",                                                                      null: false
     t.integer  "product_groups_id"
-    t.decimal  "packagewidth",                              precision: 64, scale: 2
-    t.decimal  "packageheight",                             precision: 64, scale: 2
-    t.decimal  "packagelength",                             precision: 64, scale: 2
-    t.decimal  "packageweight",                             precision: 64, scale: 2
-    t.text     "notes",                    limit: 16777215
-    t.decimal  "review",                                    precision: 10,           default: 0
-    t.integer  "numreview",                                                          default: 0
-    t.boolean  "amazonoffer",                                                        default: false
-    t.decimal  "totalfbafee",                               precision: 64, scale: 2, default: "0.0"
-    t.string   "mpn",                                                                default: ""
-    t.string   "ean",                                                                default: ""
-    t.string   "upc",                                                                default: ""
-    t.boolean  "invalidid",                                                          default: false
-    t.integer  "fetched",                                                            default: 1
-    t.boolean  "amazon_selling",                                                     default: false
+    t.decimal  "packagewidth",                           precision: 64, scale: 2
+    t.decimal  "packageheight",                          precision: 64, scale: 2
+    t.decimal  "packagelength",                          precision: 64, scale: 2
+    t.decimal  "packageweight",                          precision: 64, scale: 2
+    t.text     "notes",                    limit: 65535
+    t.decimal  "review",                                 precision: 10,           default: 0
+    t.integer  "numreview",                                                       default: 0
+    t.boolean  "amazonoffer",                                                     default: false
+    t.decimal  "totalfbafee",                            precision: 64, scale: 2, default: "0.0"
+    t.string   "mpn",                                                             default: ""
+    t.string   "ean",                                                             default: ""
+    t.string   "upc",                                                             default: ""
+    t.boolean  "invalidid",                                                       default: false
+    t.integer  "fetched",                                                         default: 1
+    t.boolean  "amazon_selling",                                                  default: false
     t.string   "bbp_seller"
     t.string   "small_image"
     t.string   "medium_image"
@@ -1041,21 +1043,21 @@ ActiveRecord::Schema.define(version: 20191121070310) do
     t.string   "inner_category_id"
     t.string   "outer_category"
     t.string   "outer_category_id"
-    t.float    "sales_rank_30_drop_pct",   limit: 24,                                default: 0.0
-    t.float    "sales_rank_90_drop_pct",   limit: 24,                                default: 0.0
-    t.float    "amazon_current",           limit: 24,                                default: 0.0
-    t.float    "amazon_30_avg",            limit: 24,                                default: 0.0
-    t.float    "amazon_60_avg",            limit: 24,                                default: 0.0
-    t.float    "amazon_180_avg",           limit: 24,                                default: 0.0
-    t.float    "new_current",              limit: 24,                                default: 0.0
-    t.float    "new_30_avg",               limit: 24,                                default: 0.0
-    t.float    "new_60_avg",               limit: 24,                                default: 0.0
-    t.float    "new_180_avg",              limit: 24,                                default: 0.0
-    t.float    "bbp_30_drop_pct",          limit: 24,                                default: 0.0
-    t.float    "bbp_90_drop_pct",          limit: 24,                                default: 0.0
-    t.float    "reference_offer",          limit: 24,                                default: 0.0
-    t.string   "reference_offer_type",     limit: 200,                               default: ""
-    t.string   "availability_amazon",      limit: 25,                                default: ""
+    t.float    "sales_rank_30_drop_pct",   limit: 24,                             default: 0.0
+    t.float    "sales_rank_90_drop_pct",   limit: 24,                             default: 0.0
+    t.float    "amazon_current",           limit: 24,                             default: 0.0
+    t.float    "amazon_30_avg",            limit: 24,                             default: 0.0
+    t.float    "amazon_60_avg",            limit: 24,                             default: 0.0
+    t.float    "amazon_180_avg",           limit: 24,                             default: 0.0
+    t.float    "new_current",              limit: 24,                             default: 0.0
+    t.float    "new_30_avg",               limit: 24,                             default: 0.0
+    t.float    "new_60_avg",               limit: 24,                             default: 0.0
+    t.float    "new_180_avg",              limit: 24,                             default: 0.0
+    t.float    "bbp_30_drop_pct",          limit: 24,                             default: 0.0
+    t.float    "bbp_90_drop_pct",          limit: 24,                             default: 0.0
+    t.float    "reference_offer",          limit: 24,                             default: 0.0
+    t.string   "reference_offer_type",     limit: 200,                            default: ""
+    t.string   "availability_amazon",      limit: 25,                             default: ""
     t.string   "isbn"
     t.index ["asin"], name: "index_vendorasins_on_asin", unique: true, using: :btree
     t.index ["brand_id"], name: "index_vendorasins_on_brand_id", using: :btree
@@ -1069,28 +1071,29 @@ ActiveRecord::Schema.define(version: 20191121070310) do
   end
 
   create_table "vendoritems", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
-    t.decimal  "cost",                              precision: 64, scale: 2, default: "0.0", null: false
-    t.text     "vendortitle",      limit: 16777215
+    t.decimal  "cost",                           precision: 64, scale: 2, default: "0.0", null: false
+    t.text     "vendortitle",      limit: 65535
     t.integer  "vendorasin_id"
     t.integer  "vendor_id"
     t.string   "asin",             limit: 11
     t.string   "upc",              limit: 20
     t.string   "isbn"
     t.string   "ean"
-    t.datetime "created_at",                                                                 null: false
-    t.datetime "updated_at",                                                                 null: false
-    t.string   "vendorsku",        limit: 120,                               default: ""
-    t.integer  "packcount",                                                  default: 1
+    t.datetime "created_at",                                                              null: false
+    t.datetime "updated_at",                                                              null: false
+    t.string   "vendorsku",        limit: 120,                            default: ""
+    t.integer  "packcount",                                               default: 1
     t.integer  "seller_sku_id"
     t.string   "pre_defined_sku"
-    t.decimal  "min_price",                         precision: 10, scale: 2, default: "0.0"
-    t.decimal  "max_price",                         precision: 10, scale: 2, default: "0.0"
-    t.text     "item_description", limit: 16777215
+    t.decimal  "min_price",                      precision: 10, scale: 2, default: "0.0"
+    t.decimal  "max_price",                      precision: 10, scale: 2, default: "0.0"
+    t.text     "item_description", limit: 65535
     t.index ["asin", "upc"], name: "index_vendoritems_on_asin_and_upc", using: :btree
     t.index ["seller_sku_id"], name: "index_vendoritems_on_seller_sku_id", using: :btree
     t.index ["vendor_id"], name: "index_vendoritems_on_vendor_id", using: :btree
     t.index ["vendorasin_id", "vendor_id"], name: "index_vendoritems_on_vendorasin_id_and_vendor_id", unique: true, using: :btree
     t.index ["vendorasin_id"], name: "index_vendoritems_on_vendorasin_id", using: :btree
+    t.index ["vendorsku"], name: "index_vendoritems_on_vendorsku", using: :btree
   end
 
   create_table "vendors", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|

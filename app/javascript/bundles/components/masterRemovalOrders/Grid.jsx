@@ -1,0 +1,293 @@
+import PropTypes from 'prop-types';
+import React from 'react';
+import { round } from 'lodash';
+import moment from 'moment';
+import { Spin, Pagination, PageHeader, Input, Row, Col, Select, Button } from 'antd';
+import { AgGridReact } from 'ag-grid-react';
+
+const { Option } = Select;
+
+const sideBar = {
+  toolPanels: [{
+    id: 'columns',
+    labelDefault: 'Columns',
+    labelKey: 'columns',
+    iconKey: 'columns',
+    toolPanel: 'agColumnsToolPanel',
+    toolPanelParams: {
+      suppressPivots: true,
+      suppressPivotMode: true,
+      suppressValues: true
+    }
+  }, {
+    id: 'filters',
+    labelDefault: 'Filters',
+    labelKey: 'filters',
+    iconKey: 'filter',
+    toolPanel: 'agFiltersToolPanel'
+  }],
+  defaultToolPanel: false
+};
+
+class Grid extends React.Component {
+  componentDidMount() {
+    const { getMasterRemovalOrders } = this.props;
+    getMasterRemovalOrders();
+  }
+
+  formatAmount = (amount) => {
+    let value = 'N/A';
+    if (amount || amount === 0) {
+      value = round(amount, 2).toFixed(2);
+      value = `$${value}`;
+    }
+    return value;
+  }
+
+  formatPercent = (amount) => {
+    let value = 'N/A';
+    if (amount || amount === 0) {
+      value = round(amount, 2).toFixed(2);
+      value = `${value}%`;
+    }
+    return value;
+  }
+
+  columnDefinitions = [
+    {
+      headerName: 'Order',
+      children: [
+        {
+          headerName: 'FNSKU',
+          field: 'fnsku',
+          width: 120,
+          cellRenderer: ({ value }) => (value ? value : 'N/A')
+        }, {
+          headerName: 'SKU',
+          field: 'sku',
+          width: 130,
+          cellRenderer: ({ value }) => (value ? value : 'N/A')
+        }, {
+          headerName: 'ID',
+          field: 'order_id',
+          width: 100,
+          cellRenderer: ({ value }) => (value ? value : 'N/A')
+        }, {
+          headerName: 'Status',
+          field: 'order_status',
+          width: 90,
+          cellRenderer: ({ value }) => (value ? value : 'N/A')
+        }
+      ]
+    },{
+      headerName: 'Inventory Action',
+      field: 'inventory_action',
+      width: 130,
+      cellRenderer: ({ value }) => (value ? value : 'N/A')
+    }, {
+      headerName: 'Disposition',
+      field: 'disposition',
+      width: 100,
+      cellRenderer: ({ value }) => (value ? value : 'N/A')
+    }, {
+      headerName: 'Removal Fee',
+      field: 'removal_fee',
+      width: 100,
+      cellRenderer: ({value}) => this.formatAmount(value),
+    },{
+      headerName: 'Received Quantity',
+      children: [
+        {
+          headerName: 'Sellable',
+          field: 'received_quantity.sellable_quantity',
+          width: 90,
+          cellRenderer: ({ value }) => ((value || value === 0) ? value : 'N/A')
+        }, {
+          headerName: 'Total',
+          field: 'received_quantity.total',
+          width: 80,
+          cellRenderer: ({ value }) => ((value || value === 0) ? value : 'N/A')
+        }, {
+          headerName: 'Unsellable',
+          field: 'received_quantity.unsellable_quantity',
+          width: 90,
+          cellRenderer: ({ value }) => ((value || value === 0) ? value : 'N/A')
+        }
+      ]
+    },{
+      headerName: 'Date',
+      children: [
+        {
+          headerName: 'Updated',
+          field: 'last_updated_date',
+          width: 170,
+          cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
+        }, {
+          headerName: 'Requested',
+          field: 'request_date',
+          width: 170,
+          cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
+        }
+      ]
+    }
+  ];
+
+  onPageSizeChange = (current, pageSize) => {
+    const { setPageNumber, setPageSize, getMasterRemovalOrders } = this.props;
+
+    setPageNumber(1);
+    setPageSize(pageSize);
+    getMasterRemovalOrders();
+  }
+
+  onPageChange = (pageNumber) => {
+    const { getMasterRemovalOrders,setPageNumber } = this.props;
+    setPageNumber(pageNumber);
+    getMasterRemovalOrders();
+  }
+
+  onSortChange = (params) => {
+    // const { setSortOptions, getCustomerInvoices } = this.props;
+    // const sort = params.api.getSortModel();
+    // let sortOptions = {};
+    // if (sort.length > 0) {
+    //   sort.forEach(({ colId, sort }) => {
+    //     sortOptions[colId] = sort
+    //   });
+    // }
+
+    // setSortOptions(sortOptions);
+    // getCustomerInvoices();
+  }
+
+  onFilterChange = (params) => {
+    // const { startDate, endDate } = this.state;
+    // const { setPageNumber, setGridFilters, getProducts } = this.props;
+    // let filters = params.api.getFilterModel();
+    // filters = Object.keys(filters).map((key) => {
+    //   let { values } = filters[key];
+    //   if (values.length !== 0) {
+    //     return {
+    //       field: key,
+    //       operator: 'in',
+    //       value: values
+    //     }
+    //   }
+    // });
+    // filters = filters.filter((filter) => {
+    //   return filter && filter.value;
+    // });
+    // setGridFilters(filters);
+    // setPageNumber(1);
+    // getProducts(startDate, endDate);
+  }
+
+  refreshGrid = () => {
+    const { getMasterRemovalOrders } = this.props;
+    getMasterRemovalOrders();
+  }
+
+  defaultColDef = {
+    singleClickEdit: true,
+    resizable: true,
+    sortable: false
+  }
+
+  gridReady = (params) => {
+    window.grid = params;
+    this.gridApi = params.api;
+    this.columnApi = params.columnApi;
+  }
+
+  selectInventoryActionFilter = (inventoryAction) => {
+    const { setInventoryActionFilter, getMasterRemovalOrders, setPageNumber } = this.props;
+    setInventoryActionFilter(inventoryAction);
+    setPageNumber(1);
+    getMasterRemovalOrders();
+  }
+
+  setKeywordFilter = _.debounce(function (event) {
+    const { setKeywordFilter, setPageNumber, getMasterRemovalOrders } = this.props;
+    const keyword = event.target.value;
+
+    setKeywordFilter(keyword);
+    setPageNumber(1);
+    getMasterRemovalOrders();
+  }, 500)
+
+  render() {
+    const { pagination, total_records, fba_removal_orders,fetching } = this.props;
+    return (
+      <div id='mainDivForMasterRemovalOrdersModule' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+        <PageHeader
+          style={{ height: '54px' }}
+          title='Master Removal Orders'
+          extra={[
+            <Select
+                key='1'
+                allowClear
+                style={{ width: '215px', marginRight: 10 }}
+                placeholder='Search by Inventory action'
+                onChange={this.selectInventoryActionFilter}>
+                <Option value='PUT_TO_STORAGE'>PUT TO STORAGE</Option>
+                <Option value='DISPOSE'>DISPOSE</Option>
+                <Option value='SHIP_BACK'>SHIP BACK</Option>
+            </Select>,
+            <Input key='2' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by FNSKU/SKU/OrderID" style={{ width: 240 }} />,
+          ]}
+        />
+        <Spin tip='Loading...' spinning={fetching}>
+          <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
+            <AgGridReact
+              reactNext={true}
+              onGridReady={this.gridReady}
+              rowSelection='multiple'
+              deltaRowDataMode={false}
+              animateRows={true}
+              columnDefs={this.columnDefinitions}
+              rowData={fba_removal_orders}
+              rowHeight={30}
+              getRowNodeId={({ id }) => id}
+              pagination={false}
+              suppressRowClickSelection={true}
+              suppressPaginationPanel={true}
+              suppressScrollOnNewData={true}
+              sideBar={sideBar}
+              defaultColDef={this.defaultColDef}
+              onSortChanged={this.onSortChange}
+              onFilterChanged={this.onFilterChange}
+            />
+          </div>
+        </Spin>
+        <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
+          <Row gutter={24}>
+            <Col span={22}>
+              <Pagination
+                style={{ float: 'right' }}
+                current={pagination.pageNumber}
+                defaultPageSize={pagination.pageSize}
+                pageSizeOptions={['25', '50', '100']}
+                showSizeChanger
+                onShowSizeChange={this.onPageSizeChange}
+                showQuickJumper
+                total={total_records}
+                onChange={this.onPageChange}
+                showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+              />
+            </Col>
+            <Col span={1}>
+              <div>
+                <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+              </div>
+            </Col>
+          </Row>
+        </div>
+      </div>
+    );
+  }
+}
+
+export default Grid;
+
+
+
