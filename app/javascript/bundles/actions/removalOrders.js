@@ -43,7 +43,8 @@ export const saveReListing = (id,new_asin,new_sku) => (dispatch, getState) => {
     }
   }).then(({ data }) => {
     const { message, success } = data;
-    if (success){
+
+    if (success) {
       notification.success({
         message: 'RE LISTING',
         description: message,
@@ -59,9 +60,14 @@ export const saveReListing = (id,new_asin,new_sku) => (dispatch, getState) => {
       return dispatch({ type: 'SAVE_RELISTING_FAILED' });
     }
   }).catch((error) => {
+    let errorMessage = error.message;
+    if (error.response && error.response.data && error.response.data.message) {
+      errorMessage = error.response.data.message;
+    }
+
     notification.error({
       message: 'RELISTING',
-      description: error.message,
+      description: errorMessage,
       top: 65
     });
 
@@ -76,6 +82,7 @@ export const updateRemovalOrder = (id, field, value) => (dispatch, getState) => 
     method: 'patch',
     url: `/api/v2/fba_removal_orders/${id}`,
     params: {
+      
       [field]: value
     }
   }).then(({ data }) => {

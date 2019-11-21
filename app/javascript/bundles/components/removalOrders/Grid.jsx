@@ -49,15 +49,27 @@ class Grid extends React.Component {
   }
 
   showRelistButton = (status, data) => {
+    const { inventory_action } = data;
+
     if (['Completed', 'Pending'].includes(status)) {
       return (
-        <Button
-          style={{marginRight:5}}
-          disabled
-          size='small'
-          icon='retweet'>
-          Relist
-        </Button>
+        <Tooltip key="approve" title='You can reslist only once !'>
+          <Button
+            style={{marginRight:5}} disabled size='small' icon='retweet'>
+            Relist
+          </Button>
+        </Tooltip>
+      );
+    }
+
+    if (inventory_action !== 'SHIP_BACK') {
+      return (
+        <Tooltip key="approve" title='Please select inventory action SHIP_BACK to relist product !'>
+          <Button
+            style={{marginRight:5}} disabled size='small' icon='retweet'>
+            Relist
+          </Button>
+        </Tooltip>
       );
     }
 
