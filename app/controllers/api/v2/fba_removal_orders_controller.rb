@@ -23,7 +23,7 @@ class Api::V2::FbaRemovalOrdersController < ActionController::API
 
     render json: {
       fba_removal_orders: fba_removal_orders.as_json(current_user: current_user),
-      total_records: current_user.fba_fulfillment_removal_order_details.where(fulfilled: true).count
+      total_records: current_user.fba_fulfillment_removal_order_details.where(fulfilled: true).where(query).count
     }
   end
 
