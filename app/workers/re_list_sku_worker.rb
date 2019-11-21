@@ -8,7 +8,7 @@ class ReListSkuWorker < BaseWorker
       @removal_order = FbaFulfillmentRemovalOrderDetail.find(removal_order_id)
       fill_vendorasin([vendorasin_id])
       result = create_skus_from_vendor([vendoritem_id], @removal_order, new_sku)
-      if (result[:error_message])
+      if result[:error_message].present?
         if result[:error_message].include? 'seller account is not approved to offer seller-fulfilled'
           @removal_order.update(relist_status: 'Completed', relist_message: result[:error_message])
         else
