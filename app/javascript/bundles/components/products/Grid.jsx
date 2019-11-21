@@ -21,7 +21,7 @@ const Description = ({ term, children, span = 7 }) => (
 
 const formatAmount = (amount) => {
   let value = 'N/A';
-  if (amount || amount === 0) {
+  if ((amount || amount === 0) && (amount !== 'N/A')) {
     value = round(amount, 2).toFixed(2);
     value = `$${value}`;
   }
@@ -1214,7 +1214,7 @@ class Grid extends React.Component {
               onConfirm={this.performSync}
               okText='Yes'
               cancelText='No'>
-              <Button type='primary'>Sync Inventory</Button>
+              <Button style={{marginRight:5}} type='primary'>Sync Inventory</Button>
             </Popconfirm>,
             <Select
                 key='5'
