@@ -19,7 +19,7 @@
 #  fnsku                   :string(255)
 #  sellable_quantity       :integer          default(0)
 #  unsellable_quantity     :integer          default(0)
-#  user_note               :string(255)
+#  user_note               :text(65535)
 #
 # Indexes
 #
