@@ -83,6 +83,7 @@ class User < ApplicationRecord
   has_many  :fba_removal_shipments
   has_many  :fba_fulfillment_removal_order_details
   has_many  :financial_events
+  has_many  :fulfilled_removal_orders
   validates :email, presence: true, uniqueness: true
   validates :mws_access_token, uniqueness: true, allow_nil: true
   # validates :company_exists

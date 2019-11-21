@@ -7,7 +7,7 @@ class ProcessFulfilledRemovalOrder
       removal_orders.each do |removal_order|
         next if removal_order.fba_removal_shipments(user).count < 1
         next if removal_order.fba_removal_shipments(user).where("received_quantity < 1 OR received_quantity IS NULL").present?
-        FulfilledRemovalOrder.where(sku: removal_order.sku, order_id: removal_order.order_id).first_or_create
+        user.fulfilled_removal_orders.where(sku: removal_order.sku, order_id: removal_order.order_id).first_or_create
         removal_order.update(fulfilled: true)
       end
     end
