@@ -29,6 +29,15 @@ class Api::V2::FbaRemovalOrdersController < ActionController::API
     render json: {success: true, message: "ReList Job Added Successfully!"}, status: 200
   end
 
+  def update
+    ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if params[:inventory_action].blank?
+    ((render json: {success: false, message: 'Invalid inventory action!'}, status: 422);return) unless FbaFulfillmentRemovalOrderDetail::INVENTORY_ACTIONS.include? params[:inventory_action]
+    @fba_removal_order.update(inventory_action: params[:inventory_action])
+    render json: {
+      fba_removal_order: @fba_removal_order.as_json(current_user: current_user)
+    }
+  end
+
   private
 
   def set_fba_removal_order
