@@ -48,7 +48,7 @@ class Grid extends React.Component {
     sku: ''
   }
 
-  showRelistButton = (status) => {
+  showRelistButton = (status, data) => {
     if (['Completed', 'Pending'].includes(status)) {
       return (
         <Button
@@ -278,7 +278,7 @@ class Grid extends React.Component {
         const { relist_status } = data;
         return (
           <div>
-              {this.showRelistButton(relist_status)}
+              {this.showRelistButton(relist_status, data)}
               <Tooltip title='Show Details'>
                 <Button
                   style={{width:40}}
@@ -349,14 +349,16 @@ class Grid extends React.Component {
   }
 
   saveForRelisting = e => {
-    const { saveReListing } = this.props;
+    const { saveReListing, getRemovalOrders  } = this.props;
     const { selectedRow, asin, sku } = this.state;
     const { id } = selectedRow;
 
     saveReListing(id, asin, sku).then(() => {
       this.clearLocalState();
+      getRemovalOrders();
     }).catch(() => {
       this.clearLocalState();
+      getRemovalOrders();
     });
   };
 
