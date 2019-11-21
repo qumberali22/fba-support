@@ -15,6 +15,18 @@ class Api::V2::FbaRemovalOrdersController < ActionController::API
     }
   end
 
+  def fulfilled
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    query = FiltersService.generate_query(params[:filters_hash])
+
+    fba_removal_orders = current_user.fba_fulfillment_removal_order_details.where(fulfilled: true).where(query).page(params[:page_num] || 1).per(params[:per_page] || 10)
+
+    render json: {
+      fba_removal_orders: fba_removal_orders.as_json(current_user: current_user),
+      total_records: current_user.fba_fulfillment_removal_order_details.where(fulfilled: true).where(query).count
+    }
+  end
+
   def relist
     vendor_category = VendorCategory.where(name: 'Removal').first_or_create
     vendor = current_user.vendors.where(name: 'Removal Order').first_or_create

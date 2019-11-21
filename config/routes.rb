@@ -201,6 +201,9 @@ Rails.application.routes.draw do
       end
 
       resources :fba_removal_orders, only: [:index, :update] do
+        collection do
+          get :fulfilled
+        end
         member do
           post :relist
         end
