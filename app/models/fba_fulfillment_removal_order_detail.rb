@@ -21,6 +21,11 @@
 #  user_id             :integer
 #  inventory_action    :string(255)
 #  seller_sku_id       :integer
+#  fulfilled           :boolean          default(FALSE)
+#  relist_status       :string(255)
+#  relist_message      :text(65535)
+#  relist_asin         :string(255)
+#  relist_sku          :string(255)
 #
 # Indexes
 #
@@ -31,6 +36,8 @@
 class FbaFulfillmentRemovalOrderDetail < ApplicationRecord
   belongs_to :user
 
+  INVENTORY_ACTIONS = ['PUT_TO_STORAGE', 'DISPOSE','SHIP_BACK']
+
   def fba_removal_shipments(current_user)
     seller_sku = current_user.seller_skus.find_by(sku: sku)
     FbaRemovalShipment.where(order_id: order_id, seller_sku_id: seller_sku.try(:id))
@@ -39,6 +46,10 @@ class FbaFulfillmentRemovalOrderDetail < ApplicationRecord
   def as_json(attrs = {})
     current_user = attrs[:current_user]
     super.tap do |hash|
+      if attrs[:include_detail] == false
+      else
+        hash["fba_removal_shipments"] = fba_removal_shipments(current_user).as_json({include_detail: false})
+      end
       hash["received_quantity"] = recieved_quantity_hash(current_user)
     end
   end

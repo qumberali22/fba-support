@@ -4,12 +4,12 @@ import moment from 'moment';
 
 class AntDatePicker extends React.Component {
     constructor(props) {
-        super(props);
+      super(props);
     }
 
     selectDate = (updatedDate) => {
-        const {setValue} = this.props;
-        setValue(updatedDate);
+      const {setValue} = this.props;
+      setValue(updatedDate);
     }
 
     render() {
