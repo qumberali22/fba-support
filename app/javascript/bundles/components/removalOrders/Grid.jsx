@@ -49,15 +49,27 @@ class Grid extends React.Component {
   }
 
   showRelistButton = (status, data) => {
+    const { inventory_action } = data;
+
     if (['Completed', 'Pending'].includes(status)) {
       return (
-        <Button
-          style={{marginRight:5}}
-          disabled
-          size='small'
-          icon='retweet'>
-          Relist
-        </Button>
+        <Tooltip key="approve" title='You can reslist only once !'>
+          <Button
+            style={{marginRight:5}} disabled size='small' icon='retweet'>
+            Relist
+          </Button>
+        </Tooltip>
+      );
+    }
+
+    if (inventory_action !== 'SHIP_BACK') {
+      return (
+        <Tooltip key="approve" title='Please select inventory action SHIP_BACK to relist product !'>
+          <Button
+            style={{marginRight:5}} disabled size='small' icon='retweet'>
+            Relist
+          </Button>
+        </Tooltip>
       );
     }
 
@@ -393,8 +405,8 @@ class Grid extends React.Component {
     
     const images = this.extractImagesFromShipments(fba_removal_shipments);
     return (
-      <div style={{height: '100%'}}>
-        <div style={{height:'40%', overflowY: 'auto'}}>
+      <div style={{height: 'calc(100% - 30px)'}}>
+        <div style={{height:'calc(100% - 250px)', overflowY: 'auto'}}>
           <Row type='flex' justify='center'>
             <Col span={12}><b>SKU: </b>{sku ? sku : 'N/A'}</Col>
             <Col span={12}><b>Order status: </b>{order_status ? order_status : 'N/A'}</Col>
@@ -428,12 +440,12 @@ class Grid extends React.Component {
           </Row>
 
         </div>
-        <div style={{height:'calc(100% - 40% - 22px)'}}>
-          <Carousel afterChange={() => console.log(1)}>
+        <div style={{ height: '250px' }}>
+          <Carousel>
             {(images && images.length) ? images.map(({id,url}) => {
               return (
                 <div key={id}>
-                  <img style={{ maxHeight: '250px', display: 'inline-block' }} src={url}></img>
+                  <img style={{ maxHeight: '200px', display: 'inline-block' }} src={url}></img>
                 </div>
               );
             }) : <div><h2>Image not available</h2></div>}
