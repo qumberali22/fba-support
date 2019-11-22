@@ -60,10 +60,14 @@ export const saveReListing = (id,new_asin,new_sku) => (dispatch, getState) => {
       return dispatch({ type: 'SAVE_RELISTING_FAILED' });
     }
   }).catch((error) => {
-    let errorMessage = error.message;
+    let errorMessage = error.message || '';
     if (error.response && error.response.data && error.response.data.message) {
-      errorMessage = error.response.data.message;
+      errorMessage = error.response.data.message || '';
     }
+
+    errorMessage = errorMessage.replace('ATVPDKIKX0DER', 'US');
+    errorMessage = errorMessage.replace('A2EUQ1WTGCTBG2', 'Canada');
+    errorMessage = errorMessage.replace('A1AM78C64UM0Y8', 'Mexico');
 
     notification.error({
       message: 'RELISTING',
