@@ -84,6 +84,16 @@ class Grid extends React.Component {
       field: 'inventory_action',
       width: 130,
       cellRenderer: ({ value }) => (value ? value : 'N/A')
+    },{
+      headerName: 'New ASIN',
+      field: 'relist_asin',
+      width: 120,
+      cellRenderer: ({ value }) => (value ? value : 'N/A')
+    },{
+      headerName: 'New SKU',
+      field: 'relist_sku',
+      width: 130,
+      cellRenderer: ({ value }) => (value ? value : 'N/A')
     }, {
       headerName: 'Disposition',
       field: 'disposition',
