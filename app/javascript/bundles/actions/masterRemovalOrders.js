@@ -56,6 +56,47 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTERS_MASTER_REMOVAL_ORDERS', payload: { filters } });
 }
 
+export const setUserFilter = (userId) => (dispatch, getState) => {
+  const { filters } = getState().masterRemovalOrders;
+  const filterIndex = findIndex(filters, { field: 'user_id' });
+  if (filterIndex === -1) {
+    if (userId) {
+      filters.push({
+        field: 'user_id',
+        operator: 'in',
+        value: userId
+      });
+    }
+  } else {
+    if (userId) {
+      filters[filterIndex].value = userId;
+    } else if (!userId) {
+      filters.splice(filterIndex, 1);
+    }
+  }
+
+  dispatch({ type: 'SET_FILTERS_MASTER_REMOVAL_ORDERS', payload: { filters } });
+}
+
+export const getUsers = () => (dispatch, getState) => {
+  dispatch({ type: 'GET_USERS_FOR_MASTER_REMOVAL_ORDERS_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/invoices/users'
+  }).then(({ data }) => {
+    return dispatch({ type: 'GET_USERS_FOR_MASTER_REMOVAL_ORDERS_SUCCESS', payload: data });
+  }).catch((error) => {
+    notification.error({
+      message: 'GET USERS FOR MASTER REMOVAL ORDERS',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_USERS_FOR_MASTER_REMOVAL_ORDERS_FAILED' });
+  });
+}
+
 export const getMasterRemovalOrders = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().masterRemovalOrders.pagination;
   const { filters, sortOptions } = getState().masterRemovalOrders;

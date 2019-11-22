@@ -31,8 +31,9 @@ const sideBar = {
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getMasterRemovalOrders } = this.props;
+    const { getMasterRemovalOrders, getUsers } = this.props;
     getMasterRemovalOrders();
+    getUsers();
   }
 
   formatAmount = (amount) => {
@@ -74,6 +75,11 @@ class Grid extends React.Component {
           cellRenderer: ({ value }) => (value ? value : 'N/A')
         }
       ]
+    },{
+      headerName: 'User',
+      field: 'user.full_name',
+      width: 130,
+      cellRenderer: ({ value }) => (value ? value : 'N/A')
     },{
       headerName: 'Inventory Action',
       field: 'inventory_action',
@@ -221,8 +227,28 @@ class Grid extends React.Component {
     getMasterRemovalOrders();
   }, 500)
 
+  selectUserFilter = (userId) => {
+    const { setUserFilter, setPageNumber, getMasterRemovalOrders } = this.props;
+
+    setUserFilter(Number(userId));
+    setPageNumber(1);
+    getMasterRemovalOrders();
+  }
+
   render() {
-    const { pagination, total_records, fba_removal_orders,fetching } = this.props;
+    const { pagination, total_records, fba_removal_orders, fetching, users } = this.props;
+    let usersList = [];
+    if (users && users.length) {
+      usersList = users.map(({id, full_name}) => {
+        let user_name;
+        if (full_name){
+          user_name = full_name.trim();
+        } else {
+          user_name = 'N/A';
+        }
+        return <Option key={id}>{user_name ? user_name : 'N/A'}</Option>;
+      });
+    }
     return (
       <div id='mainDivForMasterRemovalOrdersModule' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -230,16 +256,28 @@ class Grid extends React.Component {
           title='Received Removal Orders'
           extra={[
             <Select
-                key='1'
-                allowClear
-                style={{ width: '215px', marginRight: 10 }}
-                placeholder='Search by Inventory action'
-                onChange={this.selectInventoryActionFilter}>
-                <Option value='PUT_TO_STORAGE'>PUT TO STORAGE</Option>
-                <Option value='DISPOSE'>DISPOSE</Option>
-                <Option value='SHIP_BACK'>SHIP BACK</Option>
+              key='1'
+              maxTagTextLength={10}
+              showSearch
+              allowClear
+              optionFilterProp='children'
+              style={{ width: '180px', marginRight: 10 }}
+              placeholder='Search by Users'
+              onChange={this.selectUserFilter}
+              >
+              {usersList && usersList}
             </Select>,
-            <Input key='2' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by FNSKU/SKU/OrderID" style={{ width: 240 }} />,
+            <Select
+              key='2'
+              allowClear
+              style={{ width: '208px', marginRight: 10 }}
+              placeholder='Search by Inventory action'
+              onChange={this.selectInventoryActionFilter}>
+              <Option value='PUT_TO_STORAGE'>PUT TO STORAGE</Option>
+              <Option value='DISPOSE'>DISPOSE</Option>
+              <Option value='SHIP_BACK'>SHIP BACK</Option>
+            </Select>,
+            <Input key='3' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by FNSKU/SKU/OrderID" style={{ width: 224 }} />,
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>

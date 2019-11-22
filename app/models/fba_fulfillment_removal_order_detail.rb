@@ -51,7 +51,12 @@ class FbaFulfillmentRemovalOrderDetail < ApplicationRecord
         hash["fba_removal_shipments"] = fba_removal_shipments(current_user).as_json({include_detail: false})
       end
       hash["received_quantity"] = recieved_quantity_hash(current_user)
+      hash["user"] = user
     end
+  end
+
+  def user
+    User.find(user_id)
   end
 
   def recieved_quantity_hash(current_user)
