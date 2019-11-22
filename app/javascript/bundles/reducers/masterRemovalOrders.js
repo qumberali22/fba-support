@@ -3,6 +3,7 @@ import { combineReducers } from 'redux';
 const initialState = {
   fetching: false,
   fba_removal_orders: [],
+  users: [],
   total_records: 0,
   filters: [],
   sortOptions: {},
@@ -14,6 +15,22 @@ const initialState = {
 
 const masterRemovalOrders = (state = initialState, action) => {
   switch (action.type) {
+    case 'GET_USERS_FOR_MASTER_REMOVAL_ORDERS_REQUEST': {
+      return {
+        ...state
+      };
+    }
+    case 'GET_USERS_FOR_MASTER_REMOVAL_ORDERS_SUCCESS': {
+      return {
+        ...state,
+        ...action.payload
+      };
+    }
+    case 'GET_USERS_FOR_MASTER_REMOVAL_ORDERS_FAILED': {
+      return {
+        ...state
+      };
+    }
     case 'GET_MASTER_REMOVAL_ORDERS_REQUEST': {
       return {
         ...state,
