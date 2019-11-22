@@ -1,4 +1,4 @@
-class React::MasterRemovalOrdersController < ApplicationController
+class React::ReceivedRemovalOrdersController < ApplicationController
     before_action :authenticate_user!
   
     def index

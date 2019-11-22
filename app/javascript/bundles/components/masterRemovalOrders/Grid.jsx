@@ -72,11 +72,6 @@ class Grid extends React.Component {
           field: 'order_id',
           width: 100,
           cellRenderer: ({ value }) => (value ? value : 'N/A')
-        }, {
-          headerName: 'Status',
-          field: 'order_status',
-          width: 90,
-          cellRenderer: ({ value }) => (value ? value : 'N/A')
         }
       ]
     },{
@@ -84,16 +79,22 @@ class Grid extends React.Component {
       field: 'inventory_action',
       width: 130,
       cellRenderer: ({ value }) => (value ? value : 'N/A')
-    },{
-      headerName: 'New ASIN',
-      field: 'relist_asin',
-      width: 120,
-      cellRenderer: ({ value }) => (value ? value : 'N/A')
-    },{
-      headerName: 'New SKU',
-      field: 'relist_sku',
-      width: 130,
-      cellRenderer: ({ value }) => (value ? value : 'N/A')
+    },
+    {
+      headerName: 'Relist',
+      children: [
+        {
+          headerName: 'New ASIN',
+          field: 'relist_asin',
+          width: 120,
+          cellRenderer: ({ value }) => (value ? value : 'N/A')
+        },{
+          headerName: 'New SKU',
+          field: 'relist_sku',
+          width: 130,
+          cellRenderer: ({ value }) => (value ? value : 'N/A')
+        }
+      ]
     }, {
       headerName: 'Disposition',
       field: 'disposition',
@@ -130,11 +131,6 @@ class Grid extends React.Component {
         {
           headerName: 'Updated',
           field: 'last_updated_date',
-          width: 170,
-          cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
-        }, {
-          headerName: 'Requested',
-          field: 'request_date',
           width: 170,
           cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
         }
@@ -231,7 +227,7 @@ class Grid extends React.Component {
       <div id='mainDivForMasterRemovalOrdersModule' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
-          title='Master Removal Orders'
+          title='Received Removal Orders'
           extra={[
             <Select
                 key='1'
