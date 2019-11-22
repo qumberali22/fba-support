@@ -2,16 +2,29 @@ class Api::V2::FbaRemovalOrdersController < ActionController::API
   before_action :authenticate_user!
   before_action :set_fba_removal_order, only: [:update, :relist]
   before_action :validate_new_sku, only: [:relist]
+  before_action :validate_asin, only: [:relist]
 
   def index
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash])
 
     fba_removal_orders = current_user.fba_fulfillment_removal_order_details.where(query).page(params[:page_num] || 1).per(params[:per_page] || 10)
-    total_records = fba_removal_orders.count
+
     render json: {
       fba_removal_orders: fba_removal_orders.as_json(current_user: current_user),
-      total_records: total_records
+      total_records: current_user.fba_fulfillment_removal_order_details.where(query).count
+    }
+  end
+
+  def fulfilled
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    query = FiltersService.generate_query(params[:filters_hash])
+
+    fba_removal_orders = current_user.fba_fulfillment_removal_order_details.where(fulfilled: true).where(query).page(params[:page_num] || 1).per(params[:per_page] || 10)
+
+    render json: {
+      fba_removal_orders: fba_removal_orders.as_json(current_user: current_user),
+      total_records: current_user.fba_fulfillment_removal_order_details.where(fulfilled: true).where(query).count
     }
   end
 
@@ -52,6 +65,12 @@ class Api::V2::FbaRemovalOrdersController < ActionController::API
 
   def vendorasin
     Vendorasin.where(asin: params[:new_asin]).first_or_create
+  end
+
+  def validate_asin
+    ((render json: {success: false, message: "Missing Parameter!"}, status: 422);return) if params[:new_asin].blank?
+    response  = current_user.set_client.get_matching_product_for_id(ENV['MARKETPLACE_ID'], 'ASIN', params[:new_asin]).parse
+    ((render json: {success: false, message: response["Error"]["Message"]}, status: 422);return) if response && (response["Error"]) && (response["Error"]["Message"].include? 'Invalid ASIN')
   end
 
 end

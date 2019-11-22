@@ -433,6 +433,7 @@ class BaseWorker
         end
         removal_order.update(relist_sku: sku_title)
       end
+      sku = user.seller_skus.find_by(vendorasin_id: vendoritem.vendorasin.id, sku: sku_title)
 
       creating_list << {sku_title: sku_title, asin_id: vendoritem.vendorasin.id}
 

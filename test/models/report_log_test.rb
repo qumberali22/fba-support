@@ -5,7 +5,7 @@
 #  id              :integer          not null, primary key
 #  report_type     :string(255)
 #  last_ran_at     :datetime
-#  report_params   :text(4294967295)
+#  report_params   :json
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
 #  reportable_type :string(255)
