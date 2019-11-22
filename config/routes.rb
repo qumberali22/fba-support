@@ -200,7 +200,14 @@ Rails.application.routes.draw do
         end
       end
 
-      resources :fba_removal_orders, only: [:index, :update]
+      resources :fba_removal_orders, only: [:index, :update] do
+        collection do
+          get :fulfilled
+        end
+        member do
+          post :relist
+        end
+      end
 
       resources :reports do
         collection do
@@ -457,6 +464,7 @@ Rails.application.routes.draw do
     resources :invoices
     resources :customer_invoices
     resources :user_invoices
+    resources :removal_orders
   end
 
 end
