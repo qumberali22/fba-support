@@ -465,7 +465,7 @@ Rails.application.routes.draw do
     resources :customer_invoices
     resources :user_invoices
     resources :removal_orders
-    resources :master_removal_orders
+    resources :received_removal_orders
   end
 
 end
