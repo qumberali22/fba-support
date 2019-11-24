@@ -1,6 +1,6 @@
 class GenerateWorkersForCombinedDataService
 
-  def initialize(start_time = Time.now - 1.months)
+  def initialize(start_time = Time.now - 3.months)
     @start_time = start_time
   end
 
