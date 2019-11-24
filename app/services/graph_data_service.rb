@@ -17,7 +17,7 @@ class GraphDataService
       skus_between_dates = financial_data.where(FiltersService.purchase_date_query_string_for_financials(date, date)).pluck(:sku)
 
       financials = financial_data.where(sku: skus_between_dates).where(FiltersService.purchase_date_query_string_for_financials(date, date))
-      data_hash[:total_orders] << [date.strftime("%Q").to_i, financial_data.count(:total_orders)]
+      data_hash[:total_orders] << [date.strftime("%Q").to_i, financials.count(:total_orders)]
       data_hash[:total_sale_amount] << [date.strftime("%Q").to_i, financials.sum(:total_income)]
       data_hash[:total_sale_cost_price] << [date.strftime("%Q").to_i, financials.left_outer_joins(:seller_sku).sum('total_quantity * seller_skus.cost').to_f]
       data_hash[:total_amazon_fee] << [date.strftime("%Q").to_i, (financials.sum('total_amazon_fee')).abs]
@@ -26,7 +26,7 @@ class GraphDataService
       data_hash[:total_other_finances] << [date.strftime("%Q").to_i, (financials.sum('total_other_finances')).abs]
       data_hash[:total_gross_profit] << [date.strftime("%Q").to_i, financials.total_gross_profit_between]
       data_hash[:total_net_profit] << [date.strftime("%Q").to_i, financials.total_net_profit_between]
-      data_hash[:total_units_sold] << [date.strftime("%Q").to_i, financial_data.sum(:total_quantity)]
+      data_hash[:total_units_sold] << [date.strftime("%Q").to_i, financials.sum(:total_quantity)]
     end
     data_hash
   end
