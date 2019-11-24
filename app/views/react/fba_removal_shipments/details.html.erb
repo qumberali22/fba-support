@@ -23,20 +23,23 @@
         margin-bottom: 20px;
     }
 
+    .ant-carousel .slick-dots li button {
+        height: 10px !important;
+        background: black;
+        opacity: 1;
+    }
+
     .ant-carousel .slick-slide {
         text-align: center;
         height: 160px;
         line-height: 160px;
         background: #f0f1f3;
+        border: 1px solid #000000;
         overflow: hidden;
     }
 
     .ant-list-item-meta-content {
         width: calc(100% - 70px);
-    }
-
-    .ant-carousel .slick-slide h3 {
-        color: #fff;
     }
 </style>
 <%= react_component("FbaRemovalShipmentsDetailsApp", prerender: false, id: "FbaremovalshipmentsDetailsApp-parent-component") %>

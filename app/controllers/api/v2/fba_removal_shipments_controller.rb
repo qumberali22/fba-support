@@ -15,7 +15,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     @fba_removal_shipments = @fba_removal_shipments.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10).joins(seller_sku: :user)
     render json: {
       total: total,
-      items: @fba_removal_shipments.as_json(include: {seller_sku: {include: {user: {methods: :full_name}}}})
+      items: @fba_removal_shipments.as_json(current_user: current_user, include: {seller_sku: {include: {user: {methods: :full_name}}}})
     }
   end
 
@@ -23,18 +23,18 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     @fba_removal_shipment = FbaRemovalShipment.where(tracking_number: params[:id])
 
     render json: {
-      removal_shipment: @fba_removal_shipment.as_json()
+      removal_shipment: @fba_removal_shipment.as_json(current_user: current_user)
     }
   end
 
   def update
-    params[:pictures] = JSON.parse(params[:pictures])
-
-    ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [params[:received_quantity], params[:user_recorded_condition]].any?(&:blank?)
     @removal_shipment = FbaRemovalShipment.find(params[:id])
-    @removal_shipment.update(received_quantity: params[:received_quantity], user_recorded_condition: params[:user_recorded_condition])
-    @removal_shipment.save_images(params[:pictures])
-    render json: {success: true, message: 'Updated Successfully!'}, status: 200
+    if @removal_shipment.update(fba_removal_shipment_params)
+      response = {success: true, message: 'Updated Successfully!', status: 200}
+    else
+      response = {success: false, message: @removal_shipment.errors.full_messages, status: 400}
+    end
+    render json: response
   end
 
   def filter_records
@@ -91,12 +91,30 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
   def by_tracking_id
     @fba_removal_shipments = FbaRemovalShipment.where("tracking_number LIKE ?", "%#{params[:tracking_id]}%")
     render json: {
-      removal_shipments: @fba_removal_shipments.as_json()
+      removal_shipments: @fba_removal_shipments.as_json(current_user: current_user)
     }
   end
 
   def check_authorise_user
     ((render json: {success: false, message: 'User is not Authorised for this action!'}, status: 401);return) unless current_user.admin?
+  end
+
+  private
+
+  def fba_removal_shipment_params
+    params[:fba_removal_shipment] = JSON.parse(params[:fba_removal_shipment])
+    params.require(:fba_removal_shipment).permit(
+      :received_quantity,
+      :sellable_quantity,
+      :unsellable_quantity,
+      :user_note,
+      rs_images_attributes: [
+        :id,
+        :name,
+        :url,
+        :_destroy
+      ]
+    )
   end
 
 end

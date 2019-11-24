@@ -273,6 +273,15 @@ ActiveRecord::Schema.define(version: 20191122112548) do
     t.index ["user_id"], name: "index_fulfilled_removal_orders_on_user_id", using: :btree
   end
 
+  create_table "fulfilled_removal_orders", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+    t.string   "order_id"
+    t.string   "sku"
+    t.integer  "user_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_fulfilled_removal_orders_on_user_id", using: :btree
+  end
+
   create_table "inbound_shipment_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.integer  "inbound_shipment_id"
     t.string   "seller_sku"

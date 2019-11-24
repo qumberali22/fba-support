@@ -1,0 +1,38 @@
+<style>
+    #RemovalOrdersApp-parent-component{
+        height: 100%;
+    }
+
+    #mainDivForRemovalOrders .ant-spin-container{
+        height: 100%;
+    }
+
+    #mainDivForRemovalOrders .ant-spin-nested-loading{
+        height: calc(100% - 54px - 23px);
+    }
+
+    .ant-carousel .slick-slide {
+        text-align: center;
+        line-height: 250px;
+        background: #F0F1F3;
+        overflow: hidden;
+        border: 1px solid #000000;
+    }
+
+    .ant-carousel .slick-slide h3 {
+        color: #fff;
+    }
+
+    .ant-carousel .slick-dots li button {
+        height: 10px !important;
+        background: black;
+        opacity: 1;
+    }
+
+    .ant-drawer-body {
+        height: calc(100% - 55px);
+        margin-top: -10px;
+    }
+</style>
+
+<%= react_component("RemovalOrdersApp", prerender: false, id: "RemovalOrdersApp-parent-component") %>
