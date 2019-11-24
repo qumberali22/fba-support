@@ -7,7 +7,8 @@ class GenerateCombinedDataService
 
     @date_range = []
     @user = User.find_by(id: user_id)
-
+    start_date = start_date.to_date
+    end_date = end_date.to_date
     @financial_events = @user.financial_events.where.not(amazon_order_id: nil).where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).where(reconcile_status: ["pending", "in_progress"])
     @skus = SellerSku.where(id: @financial_events.map(&:seller_sku_id))
 

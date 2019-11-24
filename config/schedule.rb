@@ -97,6 +97,10 @@ when 'production'
     runner "ProcessFulfilledRemovalOrder.new.start()", :environment => :production
   end
 
+  every 1.hour do
+    rake "GenerateWorkersForCombinedDataService.new.generate_workers", :environment => :production
+  end
+
 when 'staging'
 
   every 6.hours do
