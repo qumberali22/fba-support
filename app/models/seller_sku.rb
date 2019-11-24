@@ -430,11 +430,11 @@ class SellerSku < ApplicationRecord
   end
 
   def self.sold_between(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
-    joins(mws_order_items: :mws_order).where(FiltersService.purchase_date_query_string(start_date, end_date)).uniq
+    joins(:financial_events).where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).uniq
   end
 
   def items_sold_between(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
-    mws_order_items.joins(:mws_order).where(mws_orders: {purchase_date: (start_date.beginning_of_day)..(end_date.end_of_day)})
+    financial_events.principal.where(FiltersService.purchase_date_query_string_for_events(start_date, end_date))
   end
 
   def quantity_sold_between(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
@@ -470,7 +470,7 @@ class SellerSku < ApplicationRecord
   end
 
   def sold_amount_between(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
-    items_sold_between(start_date, end_date).sum('item_price')
+    items_sold_between(start_date, end_date).sum('amount')
   end
 
 end

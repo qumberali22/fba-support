@@ -202,7 +202,7 @@ class FiltersService
   end
 
   def self.purchase_date_query_string_for_financials start_date, end_date
-    "DATE_FORMAT(CONVERT_TZ(financials_data.purchase_date,'UTC','America/Los_Angeles'), '%Y-%m-%d %H:%i:%S') >= '#{start_date.strftime("%Y-%m-%d")} 00:00:00' AND DATE_FORMAT(CONVERT_TZ(financials_data.purchase_date,'UTC','America/Los_Angeles'), '%Y-%m-%d %H:%i:%S') <= '#{end_date.strftime("%Y-%m-%d")} 23:59:59'"
+    "financials_data.purchase_date >= '#{start_date.strftime("%Y-%m-%d")} 00:00:00' AND financials_data.purchase_date <= '#{end_date.strftime("%Y-%m-%d")} 23:59:59'"
   end
 
   def self.purchase_date_query_string_for_events start_date, end_date
