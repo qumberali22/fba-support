@@ -50,6 +50,8 @@ class FinancialEvent < ApplicationRecord
     where(amount_type:  "PromotionMetaDataDefinitionValue")
   }
 
+  scope :with_orders, -> { where.not(amazon_order_id:  nil) }
+
   TOTAL_AMOUNT_FINANCIAL_EVENTS = ['Commission', 'CouponClipFee',
                                    'CouponRedemptionFee', 'FixedClosingFee',
                                    'FreshInboundTransportationFee',
