@@ -53,10 +53,10 @@ class Grid extends React.Component {
 
     if (['Completed', 'Pending'].includes(status)) {
       return (
-        <Tooltip key="approve" title='You can reslist only once !'>
+        <Tooltip key="approve" title='You can relabel only once !'>
           <Button
             style={{marginRight:5}} disabled size='small' icon='retweet'>
-            Relist
+            Relabel
           </Button>
         </Tooltip>
       );
@@ -64,10 +64,10 @@ class Grid extends React.Component {
 
     if (inventory_action !== 'SHIP_BACK') {
       return (
-        <Tooltip key="approve" title='Please select inventory action SHIP_BACK to relist product !'>
+        <Tooltip key="approve" title='Please select inventory action SHIP_BACK to relabel product !'>
           <Button
             style={{marginRight:5}} disabled size='small' icon='retweet'>
-            Relist
+            Relabel
           </Button>
         </Tooltip>
       );
@@ -79,7 +79,7 @@ class Grid extends React.Component {
         size='small'
         onClick={() => this.showModalForReList(data)}
         icon='retweet'>
-        Relist
+        Relabel
       </Button>
     );
 
@@ -174,7 +174,7 @@ class Grid extends React.Component {
       width: 100,
       cellRenderer: ({value}) => this.formatAmount(value),
     },{
-      headerName: 'Relist',
+      headerName: 'Relabel',
       children: [
         {
           headerName: 'Status',
@@ -541,7 +541,7 @@ class Grid extends React.Component {
           </Row>
         </div>
         <Modal
-          title='RELIST PRODUCT'
+          title='RELABLE PRODUCT'
           visible={isModalVisible}
           closable={false}
           destroyOnClose={true}
@@ -553,7 +553,7 @@ class Grid extends React.Component {
           cancelText='Close'>
             <div>
               <p>
-                Enter following details to relist {fnsku ? fnsku : 'N/A'} product
+                Enter following details to relabel {fnsku ? fnsku : 'N/A'} product
               </p>
             </div>
             <Input addonBefore='New ASIN' style={{marginBottom:10}} onChange={(e) => this.setState({asin:e.target.value})}></Input>
