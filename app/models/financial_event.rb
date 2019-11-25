@@ -25,6 +25,8 @@
 class FinancialEvent < ApplicationRecord
   belongs_to :seller_sku
   belongs_to :user
+  default_scope { where.not(transaction_type: 'RefundEventList') }
+
   scope :principal, ->             { where(amount_type:  "Principal") }
   scope :comission, ->             { where(amount_type:  "Commission") }
   scope :tax, ->                   { where(amount_type:  "Tax") }

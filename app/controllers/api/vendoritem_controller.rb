@@ -129,12 +129,12 @@ class Api::VendoritemController < ActionController::Base
 
   def refreshitems
     vendorasin_ids = params[:ids]
-    base_servcie = BaseService.new
+    base_worker = BaseWorker.new
     begin
-      base_servcie.refresh_bbp_by_asin(vendorasin_ids)
-      base_servcie.refresh_fee_by_asin(vendorasin_ids)
-      base_servcie.refresh_asin_product_adv(vendorasin_ids)
-      base_servcie.refres_estimated_sales(vendorasin_ids)
+      base_worker.refresh_bbp_by_asin(vendorasin_ids)
+      base_worker.refresh_fee_by_asin(vendorasin_ids)
+      base_worker.refresh_asin_product_adv(vendorasin_ids)
+      base_worker.refres_estimated_sales(vendorasin_ids)
     rescue Exception => error
       render json: {'result'=>false, 'msg'=>error}
       return

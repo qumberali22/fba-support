@@ -2,7 +2,7 @@ import axios from 'axios';
 import { isEmpty, findIndex } from 'lodash';
 import { notification } from 'antd';
 
-export const getRemovalOrders = () => (dispatch, getState) => {
+export const getRemovalOrders = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().removal_orders.pagination;
   const { filters, sortOptions } = getState().removal_orders;
   dispatch({ type: 'GET_REMOVAL_ORDERS_REQUEST' });

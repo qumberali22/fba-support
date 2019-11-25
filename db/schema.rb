@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20191121070310) do
+ActiveRecord::Schema.define(version: 20191122112548) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string  "seller_id"
@@ -245,8 +245,12 @@ ActiveRecord::Schema.define(version: 20191121070310) do
     t.float    "total_income",            limit: 24, default: 0.0
     t.float    "total_taxes",             limit: 24
     t.float    "total_promotions",        limit: 24
-    t.index ["asin", "sku", "purchase_date"], name: "index_financials_data_on_asin_and_sku_and_purchase_date", unique: true, using: :btree
+    t.integer  "user_id"
+    t.integer  "seller_sku_id"
+    t.integer  "total_quantity"
+    t.index ["asin", "sku", "purchase_date", "user_id"], name: "aspu_columns_uniq_index", unique: true, using: :btree
     t.index ["asin"], name: "index_financials_data_on_asin", using: :btree
+    t.index ["seller_sku_id"], name: "index_financials_data_on_seller_sku_id", using: :btree
     t.index ["sku"], name: "index_financials_data_on_sku", using: :btree
     t.index ["total_amazon_fee"], name: "index_financials_data_on_total_amazon_fee", using: :btree
     t.index ["total_buy_box_profit"], name: "index_financials_data_on_total_buy_box_profit", using: :btree
@@ -257,6 +261,16 @@ ActiveRecord::Schema.define(version: 20191121070310) do
     t.index ["total_orders"], name: "index_financials_data_on_total_orders", using: :btree
     t.index ["total_other_finances"], name: "index_financials_data_on_total_other_finances", using: :btree
     t.index ["total_sale_price_profit"], name: "index_financials_data_on_total_sale_price_profit", using: :btree
+    t.index ["user_id"], name: "index_financials_data_on_user_id", using: :btree
+  end
+
+  create_table "fulfilled_removal_orders", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+    t.string   "order_id"
+    t.string   "sku"
+    t.integer  "user_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_fulfilled_removal_orders_on_user_id", using: :btree
   end
 
   create_table "fulfilled_removal_orders", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
