@@ -226,4 +226,8 @@ class FiltersService
     end
   end
 
+  def self.remove_special_characters str
+    str.to_s.gsub(/[^0-9A-Za-z]/, ' ').first(200)
+  end
+
 end
