@@ -136,3 +136,5 @@ gem "webpacker", "~> 4" # Newer versions might be supported
 gem 'mini_racer', platforms: :ruby
 
 gem 'parallel'
+
+gem 'axlsx_rails'
