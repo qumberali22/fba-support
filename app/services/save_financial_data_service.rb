@@ -64,18 +64,6 @@ class SaveFinancialDataService
       end
     end
 
-    reports_path = [Rails.root, '/public/reports/', DateTime.now.strftime('%Y-%m-%d').to_s].join
-    unless File.directory?(reports_path)
-      FileUtils.mkdir_p(reports_path)
-    end
-    if financial_type == 'list_financial_event_groups'
-      file_name = [financial_event_group_started_after.to_s, financial_type, options[:financial_event_group_started_before].to_s].join('_')
-    elsif financial_type == 'list_financial_events'
-      file_name = [options[:posted_after].to_s, financial_type, options[:posted_before].to_s].join('_')
-    else
-      raise 'Financial type is invalid or not supported'
-    end
-    File.open(reports_path + "/#{file_name}.txt", 'w') { |file| file.write(response_data.body.to_s) }
     financial_data
   end
 
