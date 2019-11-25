@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round } from 'lodash';
 import moment from 'moment';
-import { Spin, Pagination, PageHeader, Input, Row, Col, Select, Button } from 'antd';
+import { Spin, Pagination, Tooltip, Switch, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 const { Option } = Select;
@@ -141,8 +141,68 @@ class Grid extends React.Component {
           cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
         }
       ]
+    },{
+      headerName: 'Actions',
+      width: 155,
+      sortable: false,
+      pinned: 'right',
+      cellRendererFramework: (params) => {
+        const { data } = params;
+        const { inventory_action, id } = data;
+        return (
+          <div>
+            <Tooltip title='Mark as Complete'>
+              <Button 
+                size='small'
+                onClick={() => this.attachStatus(id)} 
+                icon='check-circle'/>
+            </Tooltip>
+            {
+              inventory_action === 'SHIP_BACK' && (
+                <div style={{float:'left'}}>
+                  <Tooltip title='Download'>
+                    <Button
+                      style={{marginRight:5}}
+                      size='small'
+                      onClick={() => {
+                        this.downloadFnksu(id);
+                      }}
+                      >
+                      <Icon type='download' />
+                    </Button>
+                  </Tooltip>
+                  <Tooltip title='Send to PO'>
+                    <Button
+                      style={{marginRight:5}}
+                      size='small'
+                      icon='shopping'
+                      onClick={() => {
+                        this.sendForOrderPlacement(id);
+                      }}
+                    >
+                    PO
+                    </Button>
+                  </Tooltip>
+                </div>
+              )
+            }
+          </div>
+        );
+      }
     }
   ];
+
+  attachStatus = (id) => {
+    console.log('Confirmed status ', id);
+  }
+
+  sendForOrderPlacement = (id) => {
+    console.log('PO is ', id);
+  }
+
+  downloadFnksu = (id) => {
+    console.log('download is ', id);
+  }
 
   onPageSizeChange = (current, pageSize) => {
     const { setPageNumber, setPageSize, getMasterRemovalOrders } = this.props;
