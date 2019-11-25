@@ -130,13 +130,14 @@ class FileUpload < ApplicationRecord
     row_num = 1
     vendor_items.all.each_with_index do |item|
       next unless item.vendorasin
+      description = item.item_description.present? ? item.item_description : item.vendorasin.notes
       sheet.row(row_num).default_format = row_format
       sheet.row(row_num).push Spreadsheet::Link.new("https://www.amazon.com/dp/#{item.asin}", item.asin)
       sheet.row(row_num).push item.vendorasin.upc
       sheet.row(row_num).push item.cost.to_f
       sheet.row(row_num).push item.vendorasin.buyboxprice
-      sheet.row(row_num).push item.vendortitle
-      sheet.row(row_num).push item.item_description.present? ? item.item_description : item.vendorasin.notes
+      sheet.row(row_num).push FiltersService.remove_special_characters(item.title)
+      sheet.row(row_num).push FiltersService.remove_special_characters(description)
       sheet.row(row_num).push item.vendorasin.try(:brand).try(:name)
       sheet.row(row_num).push item.vendorasin.salesrank
       sheet.row(row_num).push item.packcount
