@@ -227,6 +227,13 @@
                 <% end %>
               </li>
 
+               <li class="<%= 'active' if controller?('react/payments') %>">
+                  <%= link_to react_payments_path do %>
+                     <em class="icon-user"></em>
+                     <span>Payment</span>
+                  <% end %>
+               </li>
+
               <li class="<%= 'active' if controller?('users/registrations') %> visible-xs">
                 <%= link_to(destroy_user_session_path, :method => :delete) do %>
                   <em class="fa fa-times"></em>
