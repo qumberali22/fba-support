@@ -1,7 +1,22 @@
 import React from 'react';
 import { round, isEmpty } from 'lodash';
 import { CardElement, injectStripe } from 'react-stripe-elements';
-import { Spin, Card, Row, Col, Icon, Button, notification, PageHeader, Statistic, Input } from 'antd';
+import { Spin, Row, Col, Tag, Card, Button, List, Avatar, Icon, notification, PageHeader, Statistic, Input } from 'antd';
+
+const data = [
+  {
+    card_number: 'xxxx xxxx xxxx 4356',
+    exp_month: 5,
+    exp_year: '2030',
+    type: 'VISA'
+  },
+  {
+    card_number: 'xxxx xxxx xxxx 9573',
+    exp_month: 1,
+    exp_year: '2021',
+    type: 'MASTER'
+  }
+];
 
 class PaymentForm extends React.Component {
   state = {
@@ -47,49 +62,64 @@ class PaymentForm extends React.Component {
         />
         <div style={{ height:'calc(100% - 54px)'}}>
           <Spin tip='Loading...' spinning={loading} style={{height:'100%'}}>
-            <Row>
-              <Col span={24} offset={6}>
-                <Card
-                  title='Subscription'
-                  description='Enter your credit card details to subscribe.'
-                  actions={[
-                    <Button type='primary' onClick={this.submit}>Activate</Button>
-                  ]}
-                  style={{ width: '50%' }}>
-                  
-                  <Card.Grid style={{ 'width': '100%' }}>
-                    <Input  
-                      style={{ marginBottom:10}} 
-                      defaultValue={name}
-                      disabled
-                      addonBefore='Name'>
-                    </Input>
-                    <Input
-                      disabled 
-                      defaultValue={email}
-                      addonBefore='Email'>
-                    </Input>
-                  </Card.Grid>
+            <div style={{height:'40%', padding: '30px', marginBottom:10}}>
+              <List
+                grid={{ column: 1 }}
+                dataSource={data}
+                renderItem={item => (
+                  <List.Item>
+                    <Card
+                      title={item.card_number} 
+                      extra={[
+                        item.exp_year === '2021' && <Tag key='1' style={{height:'30px', padding: '5px'}} color="#FF4C41">CURRENTLY ENABLED</Tag>,
+                        <Button key='2'>
+                          Select Card
+                        </Button>
+                      ]}>
+                        <Row type="flex" justify="start">
+                          <Col span={8}><b>{`Expiry month: `}</b>{item.exp_month}</Col>
+                          <Col span={8}><b>{`Expiry year: `}</b>{item.exp_year}</Col>
+                          <Col span={8}><b>{`Card type: `}</b>{item.type}</Col>
+                        </Row>
+                    </Card>
+                  </List.Item>
+                )}
+              />
+            </div>
+            <div style={{height:'60%'}}>
+              <Row>
+                <Col span={24} offset={6}>
+                  <Card
+                    title='Subscription'
+                    description='Enter your credit card details to subscribe.'
+                    actions={[
+                      <Button type='primary' onClick={this.submit}>Activate</Button>
+                    ]}
+                    style={{ width: '50%' }}>
+                    
+                    <Card.Grid style={{ 'width': '100%' }}>
+                      <Input  
+                        style={{ marginBottom:10}} 
+                        defaultValue={name}
+                        disabled
+                        addonBefore='Name'>
+                      </Input>
+                      <Input
+                        disabled 
+                        defaultValue={email}
+                        addonBefore='Email'>
+                      </Input>
+                    </Card.Grid>
 
-                  <Card.Grid style={{ 'width': '100%', textAlign: 'center' }}>
-                    {newAmount
-                      ? (<div>
-                            <strike>
-                              <Statistic value={29} prefix={<Icon type='dollar' />} suffix='/ Month' />
-                            </strike>
-                            <Statistic value={newAmount} prefix={<Icon type='dollar' />} suffix='/ Month' />
-                        </div>)
-                      : (<Statistic value={29} prefix={<Icon type='dollar' />} suffix='/ Month' />) }
-                  </Card.Grid>
-
-                  <Card.Grid style={{ 'width': '100%' }}>
-                    <div className='checkout'>
-                      <CardElement />
-                    </div>
-                  </Card.Grid>
-                </Card>
-              </Col>
-            </Row>
+                    <Card.Grid style={{ 'width': '100%' }}>
+                      <div className='checkout'>
+                        <CardElement />
+                      </div>
+                    </Card.Grid>
+                  </Card>
+                </Col>
+              </Row>
+            </div>
           </Spin>
         </div>
       </div>
