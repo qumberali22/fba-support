@@ -107,8 +107,15 @@ class SaveFinancialDataService
         financial_data = nil
       end
     end
-    finances_list.each do |f_event|
-      save_financial_event(f_event)
+    finances_list = finances_list.group_by { |d| [d[:amazon_order_id], d[:amount_type], d[:transaction_type], d[:seller_sku]] }
+    combined_financials = []
+    finances_list.each do |key, financials|
+      financial = financials.first
+      financial[:amount] = financials.pluck(:amount).sum
+      combined_financials << financial
+    end
+    combined_financials.each do |combined_financial|
+      save_financial_event(combined_financial)
     end
   end
 
@@ -136,6 +143,7 @@ class SaveFinancialDataService
     seller_sku = SellerSku.find_by(sku: financial_event['seller_sku'])
     puts "SAVING RECORD FOR #{@datetime.to_time}"
     puts "AMOUNT TYPE : #{financial_event["amount_type"]}"
+    puts "AMOUNT TYPE : #{financial_event["amount"]}"
     puts "Amazon : #{financial_event['amazon_order_id']}"
     puts "SKU : #{seller_sku.try(:id)}"
     # REMOVE AFTER RUNNING FOR 1 MONTH
