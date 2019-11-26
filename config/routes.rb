@@ -197,6 +197,10 @@ Rails.application.routes.draw do
           post :presigned_urls
           get :get_records
           get :show
+          get :fulfilled
+        end
+        member do
+          post :relist
         end
       end
 

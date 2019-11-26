@@ -20,6 +20,11 @@
 #  sellable_quantity       :integer          default(0)
 #  unsellable_quantity     :integer          default(0)
 #  user_note               :text(65535)
+#  relist_status           :string(255)
+#  relist_asin             :string(255)
+#  relist_sku              :string(255)
+#  relist_message          :string(255)
+#  fulfilled               :boolean          default(FALSE)
 #
 # Indexes
 #
@@ -33,6 +38,8 @@ class FbaRemovalShipment < ApplicationRecord
   belongs_to :seller_sku
   has_many :rs_images
   accepts_nested_attributes_for :rs_images, allow_destroy: true
+
+  INVENTORY_ACTIONS = ['PUT_TO_STORAGE', 'DISPOSE','SHIP_BACK']
 
   def fba_removal_order
     FbaFulfillmentRemovalOrderDetail.find_by(order_id: order_id, sku: seller_sku.sku)
