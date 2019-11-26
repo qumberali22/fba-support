@@ -201,6 +201,7 @@ Rails.application.routes.draw do
         end
         member do
           post :relist
+          post :add_to_po
         end
       end
 
