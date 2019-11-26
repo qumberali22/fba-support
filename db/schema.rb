@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20191122112548) do
+ActiveRecord::Schema.define(version: 20191126142220) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string  "seller_id"
@@ -262,15 +262,6 @@ ActiveRecord::Schema.define(version: 20191122112548) do
     t.index ["total_other_finances"], name: "index_financials_data_on_total_other_finances", using: :btree
     t.index ["total_sale_price_profit"], name: "index_financials_data_on_total_sale_price_profit", using: :btree
     t.index ["user_id"], name: "index_financials_data_on_user_id", using: :btree
-  end
-
-  create_table "fulfilled_removal_orders", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
-    t.string   "order_id"
-    t.string   "sku"
-    t.integer  "user_id"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["user_id"], name: "index_fulfilled_removal_orders_on_user_id", using: :btree
   end
 
   create_table "fulfilled_removal_orders", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
@@ -655,6 +646,28 @@ ActiveRecord::Schema.define(version: 20191122112548) do
   create_table "raked_categories", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string "name"
     t.index ["name"], name: "index_raked_categories_on_name", unique: true, using: :btree
+  end
+
+  create_table "removal_box_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+    t.string   "tracking_number"
+    t.integer  "no_of_items"
+    t.integer  "units"
+    t.float    "box_amount",         limit: 24
+    t.float    "units_amount",       limit: 24
+    t.integer  "removal_invoice_id"
+    t.datetime "created_at",                    null: false
+    t.datetime "updated_at",                    null: false
+    t.index ["removal_invoice_id"], name: "index_removal_box_invoices_on_removal_invoice_id", using: :btree
+  end
+
+  create_table "removal_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+    t.string   "name"
+    t.integer  "user_id"
+    t.string   "status"
+    t.string   "month"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_removal_invoices_on_user_id", using: :btree
   end
 
   create_table "report_logs", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|

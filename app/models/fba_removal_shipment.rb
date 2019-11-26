@@ -87,4 +87,11 @@ class FbaRemovalShipment < ApplicationRecord
     end
   end
 
+  def update_invoice(current_user)
+    invoice = current_user.removal_invoices.where(name: 'Removal Invoice', status: 'Open', month: I18n.l(Time.current, format: "%B")).first_or_create
+    removal_box_invoice = invoice.removal_box_invoices.where(tracking_number: tracking_number).first_or_create
+    fba_removal_shipments = current_user.fba_removal_shipments.where(tracking_number: tracking_number)
+    removal_box_invoice.update(box_amount: 1.0, units_amount: (fba_removal_shipments.sum(:sellable_quantity)*0.48).round(2) )
+  end
+
 end
