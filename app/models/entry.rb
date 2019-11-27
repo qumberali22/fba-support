@@ -88,6 +88,6 @@ class Entry < ApplicationRecord
                                                   :upc, :packcount, :vendorsku,
                                                   :item_description])
     end
-    file_upload.generate_csv
+    file_upload.generate_xlsx
   end
 end

@@ -254,6 +254,17 @@ Rails.application.routes.draw do
           post :add_vendor
         end
       end
+      resources :charges do
+        member do
+          get :by_user
+        end
+        collection do
+          post :create_customer
+          post :update_customer
+          post :add_card
+          post :create_charge
+        end
+      end
     end
   end
 
