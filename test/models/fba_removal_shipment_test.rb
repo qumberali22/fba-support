@@ -20,6 +20,11 @@
 #  sellable_quantity       :integer          default(0)
 #  unsellable_quantity     :integer          default(0)
 #  user_note               :text(65535)
+#  relist_status           :string(255)
+#  relist_asin             :string(255)
+#  relist_sku              :string(255)
+#  relist_message          :string(255)
+#  fulfilled               :boolean          default(FALSE)
 #
 # Indexes
 #

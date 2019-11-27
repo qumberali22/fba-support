@@ -1,8 +1,9 @@
 class Api::V2::FbaRemovalOrdersController < ActionController::API
   before_action :authenticate_user!
-  before_action :set_fba_removal_order, only: [:update, :relist]
+  before_action :set_fba_removal_order, only: [:update, :relist, :add_to_po]
   before_action :validate_new_sku, only: [:relist]
   before_action :validate_asin, only: [:relist]
+  before_action :set_vendor, only: [:relist, :add_to_po]
 
   def index
     params[:filters_hash] = JSON.parse(params[:filters_hash])
@@ -20,7 +21,7 @@ class Api::V2::FbaRemovalOrdersController < ActionController::API
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash])
 
-    fba_removal_orders = current_user.fba_fulfillment_removal_order_details.where(fulfilled: true).where(query).page(params[:page_num] || 1).per(params[:per_page] || 10)
+    fba_removal_orders = FbaFulfillmentRemovalOrderDetail.where(fulfilled: true).where(query).page(params[:page_num] || 1).per(params[:per_page] || 10)
 
     render json: {
       fba_removal_orders: fba_removal_orders.as_json(current_user: current_user),
@@ -29,11 +30,8 @@ class Api::V2::FbaRemovalOrdersController < ActionController::API
   end
 
   def relist
-    vendor_category = VendorCategory.where(name: 'Removal').first_or_create
-    vendor = current_user.vendors.where(name: 'Removal Order').first_or_create
-
-    vendor.update(vendor_category_id: vendor_category.id)
-    vendoritem = vendor.vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
+    @vendor.update(vendor_category_id: @vendor_category.id)
+    vendoritem = @vendor.vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
     vendoritem.update(packcount: vendorasin.packagequantity, asin: vendorasin.asin, vendortitle: vendorasin.name)
     @fba_removal_order.update(relist_status: 'Pending')
 
@@ -51,7 +49,27 @@ class Api::V2::FbaRemovalOrdersController < ActionController::API
     }
   end
 
+  def add_to_po
+    ((render json: {success: false, message: "Removal order doesn't attach to any relist asin: #{@fba_removal_order.relist_asin}"}, status: 422);return) if @fba_removal_order.relist_asin.blank?
+    v_asin = Vendorasin.find_by_asin(@fba_removal_order.relist_asin)
+    ((render json: {success: false, message: "Cannot find any asin of value: #{@fba_removal_order.relist_asin}"}, status: 422);return) if v_asin.blank?
+
+    vendoritem = @vendor.vendoritems.find_by_vendorasin_id(v_asin.id)
+    ((render json: {success: false, message: "Cannot find any item with id: #{vendoritem.id}"}, status: 422);return) if vendoritem.blank?
+    quantity = @fba_removal_order.fba_removal_shipments(current_user).sum(:sellable_quantity)
+
+    purchase_order = Po.find_or_create_by(vendoritem_id: vendoritem.id)
+    purchase_order.update(order_quantity: quantity)
+
+    render json: {success: true, message: "Item has been successfully added to PO."}, status: 200
+  end
+
   private
+
+  def set_vendor
+    @vendor_category = VendorCategory.where(name: 'Removal').first_or_create
+    @vendor = current_user.vendors.where(name: 'Removal Order').first_or_create
+  end
 
   def set_fba_removal_order
     @fba_removal_order = FbaFulfillmentRemovalOrderDetail.find(params[:id])
