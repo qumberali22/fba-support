@@ -145,10 +145,13 @@
                      <%= link_to 'FBA Removal Shipment', react_fba_removal_shipments_path %>
                   </li>
                   -->
-                  <li class="<%= 'active' if controller?('react/removal_orders') && action?('index') %>">
-                     <%= link_to 'Removal Orders', react_removal_orders_path %>
+
                   <li class="<%= 'active' if controller?('react/received_removal_orders') && action?('index') %>">
                      <%= link_to 'Received Removal Orders', react_received_removal_orders_path %>
+                  </li>
+                  
+                  <li class="<%= 'active' if controller?('react/user_removals') && action?('index') %>">
+                     <%= link_to 'User Removals', react_user_removals_path %>
                   </li>
                <% end %>
             </ul>

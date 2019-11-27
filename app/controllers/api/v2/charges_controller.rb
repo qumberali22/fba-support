@@ -1,0 +1,117 @@
+class Api::V2::ChargesController < ActionController::API
+  before_action :authenticate_user!
+
+  def index
+
+    if current_user.stripe_id.present?
+      customer = Stripe::Customer.retrieve(current_user.stripe_id)
+      render json: {
+        cards: customer.sources.all,
+        success: true
+      }
+    else
+      render json: {
+        cards: [],
+        success: true
+      }
+    end
+  end
+
+  def by_user
+    user = User.find_by(id: params[:id])
+    if user.stripe_id.present?
+      customer = Stripe::Customer.retrieve(user.stripe_id)
+    else
+      customer = Stripe::Customer.create(email: user.email)
+      user.update_attributes(stripe_id: customer.id)
+    end
+    customer = Stripe::Customer.retrieve(user.stripe_id)
+    render json: {
+      cards: customer.sources.all,
+      success: true
+    }
+  end
+
+  def create_customer
+    begin
+      customer = Stripe::Customer.create(email: current_user.email)
+      current_user.update_columns(stripe_id: customer.id)
+      card = customer.sources.create(source: params[:token])
+      render json: {
+        success: true
+      }
+    rescue => e
+      render json: {
+        success: false,
+        error: e.to_s
+      }
+    end
+  end
+
+  def update_customer
+    begin
+      customer = Stripe::Customer.retrieve(email: current_user.email)
+      card = customer.sources.create(source: params[:token])
+      render json: {
+        success: true
+      }
+    rescue => e
+      render json: {
+        success: false,
+        error: e.to_s
+      }
+    end
+  end
+
+  def add_card
+    begin
+      if current_user.stripe_id.present?
+        customer = Stripe::Customer.retrieve(current_user.stripe_id)
+      else
+        customer = Stripe::Customer.create(email: current_user.email)
+        current_user.update_attributes(stripe_id: customer.id)
+      end
+
+      card = customer.sources.create(source: params[:token])
+      render json: {
+        card: card,
+        success: true
+      }
+    rescue => e
+      render json: {
+        success: false,
+        error: e.to_s
+      }
+    end
+  end
+
+  def create_charge
+    begin
+      user = User.find_by(id: params[:id])
+      if user.stripe_id.present?
+        customer = Stripe::Customer.retrieve(user.stripe_id)
+      else
+        customer = Stripe::Customer.create(email: user.email)
+        user.update_attributes(stripe_id: customer.id)
+      end
+
+
+
+      charge = Stripe::Charge.create(customer: user.stripe_id,
+                                     amount: (params[:amount]).to_i,
+                                     currency: "usd",
+                                     description: "Invoice Payment" )
+      response = {
+        success: true,
+        charge: charge
+      }
+    rescue => e
+      response = {
+        success: false,
+        error: e.to_s
+      }
+    end
+    render json: response
+  end
+
+end
