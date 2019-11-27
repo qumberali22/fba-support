@@ -1,15 +1,15 @@
 import axios from 'axios';
-import { isEmpty, findIndex } from 'lodash';
+import { findIndex } from 'lodash';
 import { notification } from 'antd';
 
-export const getRemovalOrders = () => (dispatch, getState) => {
-  const { pageSize, pageNumber } = getState().removal_orders.pagination;
-  const { filters, sortOptions } = getState().removal_orders;
-  dispatch({ type: 'GET_REMOVAL_ORDERS_REQUEST' });
+export const getUserRemovals = () => (dispatch, getState) => {
+  const { pageSize, pageNumber } = getState().userRemovals.pagination;
+  const { filters, sortOptions } = getState().userRemovals;
+  dispatch({ type: 'GET_USER_REMOVALS_REQUEST' });
 
   return axios({
     method: 'get',
-    url: '/api/v2/fba_removal_orders',
+    url: '/api/v2/fba_removal_shipments/get_records',
     params: {
       page_num: (pageNumber || 1),
       per_page: (pageSize || 25),
@@ -19,7 +19,7 @@ export const getRemovalOrders = () => (dispatch, getState) => {
       }
     }
   }).then(({ data }) => {
-    return dispatch({ type: 'GET_REMOVAL_ORDERS_SUCCESS', payload: data });
+    return dispatch({ type: 'GET_USER_REMOVALS_SUCCESS', payload: data });
   }).catch((error) => {
     notification.error({
       message: 'Get Removal Orders',
@@ -27,16 +27,16 @@ export const getRemovalOrders = () => (dispatch, getState) => {
       top: 65
     });
 
-    return dispatch({ type: 'GET_REMOVAL_ORDERS_FAILED' });
+    return dispatch({ type: 'GET_USER_REMOVALS_FAILED' });
   });
 };
 
-export const saveReListing = (id,new_asin,new_sku) => (dispatch, getState) => {
+export const saveReListing = (id, new_asin, new_sku) => (dispatch) => {
   dispatch({ type: 'SAVE_RELISTING_REQUEST' });
   
   return axios({
     method: 'post',
-    url: `/api/v2/fba_removal_orders/${id}/relist`,
+    url: `/api/v2/fba_removal_shipments/${id}/relist`,
     params: {
       new_asin,
       new_sku
@@ -79,32 +79,31 @@ export const saveReListing = (id,new_asin,new_sku) => (dispatch, getState) => {
   });
 }
 
-export const updateRemovalOrder = (id, field, value) => (dispatch, getState) => {
-  dispatch({ type: 'UPDATE_REMOVAL_ORDER_REQUEST' });
+export const updateRemovalShipment = (id, field, value) => (dispatch) => {
+  dispatch({ type: 'UPDATE_USER_REMOVAL_REQUEST' });
   
   return axios({
     method: 'patch',
-    url: `/api/v2/fba_removal_orders/${id}`,
+    url: `/api/v2/fba_removal_shipments/${id}`,
     params: {
-      
-      [field]: value
+      fba_removal_shipment: {
+        [field]: value
+      }
     }
   }).then(({ data }) => {
-    const { fba_removal_order } = data;
-    if (!(isEmpty(fba_removal_order))){
-      notification.success({
-        message: 'UPDATE REMOVAL ORDER',
-        description: 'Updated successfully!',
-        top: 65
-      });
-      return dispatch({ type: 'UPDATE_REMOVAL_ORDER_SUCCESS', payload: fba_removal_order });
+    const { status } = data;
+    if (status === 200) {
+      return dispatch({ type: 'UPDATE_USER_REMOVAL_SUCCESS' });
     }
-    notification.warning({
-      message: 'UPDATE REMOVAL ORDER',
-      description: 'Update not successfull',
+
+    notification.error({
+      message: 'UPDATE REMOVAL',
+      description: 'Unable to update !',
       top: 65
     });
-    return dispatch({ type: 'UPDATE_REMOVAL_ORDER_FAILED' });
+
+    return dispatch({ type: 'UPDATE_USER_REMOVAL_FAILED' });
+
   }).catch((error) => {
     notification.error({
       message: 'UPDATE REMOVAL ORDER',
@@ -116,31 +115,10 @@ export const updateRemovalOrder = (id, field, value) => (dispatch, getState) => 
   });
 }
 
-export const setReceivedQuantityFilter = (isFilterEnabled) => (dispatch, getState) => {
-  const { filters } = getState().removal_orders;
-  const filterIndex = findIndex(filters, { field: 'received_quantity'  });
-  if (filterIndex === -1) {
-    if (isFilterEnabled === true || isFilterEnabled === false) {
-      filters.push({
-        field: 'received_quantity',
-        value: isFilterEnabled
-      });
-    }
-  } else {
-    if (isFilterEnabled === true || isFilterEnabled === false) {
-      filters[filterIndex].value = isFilterEnabled;
-    } else {
-      filters.splice(filterIndex, 1);
-    }
-  }
-
-  dispatch({ type: 'SET_FILTERS_REMOVAL_ORDERS', payload: { filters } });
-}
-
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
-  const { filters } = getState().removal_orders;
+  const { filters } = getState().userRemovals;
 
-  const filterIndex = findIndex(filters, { field: 'keyword'  });
+  const filterIndex = findIndex(filters, { field: 'keyword' });
   if (filterIndex === -1) {
     if (keyword) {
       filters.push({
@@ -157,17 +135,13 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
     }
   }
 
-  dispatch({ type: 'SET_FILTERS_REMOVAL_ORDERS', payload: { filters } });
+  dispatch({ type: 'SET_FILTERS_USER_REMOVALS', payload: { filters } });
 }
 
 export const setPageNumber = (pageNumber) => (dispatch) => {
-  dispatch({ type: 'SET_PAGINATION_REMOVAL_ORDERS', payload: { pageNumber } });
+  dispatch({ type: 'SET_PAGINATION_USER_REMOVALS', payload: { pageNumber } });
 }
 
 export const setPageSize = (pageSize) => (dispatch) => {
-  dispatch({ type: 'SET_PAGINATION_REMOVAL_ORDERS', payload: { pageSize } });
-}
-
-export const clearUpdatedRow = () => (dispatch) => {
-  dispatch({ type: 'CLEAR_UPDATED_ROW_FOR_INVOICE' });
+  dispatch({ type: 'SET_PAGINATION_USER_REMOVALS', payload: { pageSize } });
 }

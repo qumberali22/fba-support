@@ -71,9 +71,10 @@
      <%= javascript_pack_tag 'invoices-bundle' %>
    <% end %>
 
-   <% if controller?("react/removal_orders") %>
-     <%= javascript_pack_tag 'removal-orders-bundle' %>
+   <% if controller?("react/user_removals") %>
+     <%= javascript_pack_tag 'user-removals-bundle' %>
    <% end %>
+
 </head>
 <body>
    <div class="wrapper" style='<%= "height: 100%;" if controller.class.parent.to_s == "React" %>'>

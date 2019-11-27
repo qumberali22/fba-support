@@ -5,16 +5,12 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
   before_action :set_vendor, only: [:relist, :add_to_po]
 
   def get_records
-    if current_user.admin?
-      @fba_removal_shipments = FbaRemovalShipment.all.joins(:seller_sku)
-    else
-      @fba_removal_shipments = current_user.fba_removal_shipments.joins(:seller_sku)
-    end
+    @fba_removal_shipments = current_user.fba_removal_shipments.joins(:seller_sku)
 
     filter_records
     sort_records
     total = @fba_removal_shipments.count
-    @fba_removal_shipments = @fba_removal_shipments.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10).joins(seller_sku: :user)
+    @fba_removal_shipments = @fba_removal_shipments.page(params[:page_num] || 1).per(params[:per_page] || 10).joins(seller_sku: :user)
     render json: {
       total: total,
       items: @fba_removal_shipments.as_json(current_user: current_user, include: {seller_sku: {include: {user: {methods: :full_name}}}})
@@ -118,12 +114,16 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
 
   def relist
     @vendor.update(vendor_category_id: @vendor_category.id)
-    vendoritem = vendor.vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
+    vendoritem = @vendor.vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
     vendoritem.update(packcount: vendorasin.packagequantity, asin: vendorasin.asin, vendortitle: vendorasin.name)
     @fba_removal_shipment.update(relist_status: 'Pending')
 
     @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: params[:new_sku])
-    ReListSkuWorker.perform_async(@fba_removal_shipment.id, vendorasin.id, vendoritem.id, params[:new_sku]) if Rails.env.production?
+
+    if Rails.env.production? || Rails.env.staging?
+      ReListSkuWorker.perform_async(@fba_removal_shipment.id, vendorasin.id, vendoritem.id, params[:new_sku])
+    end
+
     render json: {success: true, message: "ReList Job Added Successfully!"}, status: 200
   end
 
