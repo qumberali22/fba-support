@@ -21,15 +21,18 @@ class Api::V2::ChargesController < ActionController::API
     user = User.find_by(id: params[:id])
     if user.stripe_id.present?
       customer = Stripe::Customer.retrieve(user.stripe_id)
+      render json: {
+        customer: customer,
+        cards: customer.sources.all,
+        success: true
+      }
     else
-      customer = Stripe::Customer.create(email: user.email)
-      user.update_attributes(stripe_id: customer.id)
+      render json: {
+        customer: {},
+        cards: [],
+        success: false
+      }
     end
-    customer = Stripe::Customer.retrieve(user.stripe_id)
-    render json: {
-      cards: customer.sources.all,
-      success: true
-    }
   end
 
   def create_customer

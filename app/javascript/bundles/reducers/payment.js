@@ -1,11 +1,46 @@
 import { combineReducers } from 'redux';
 
 const initialState = {
-  loading: false
+  loading: false,
+  cards: [],
+  default_card: ''
 };
 
 const payment = (state = initialState, action) => {
   switch (action.type) {
+    case 'INITIALIZE_LOADING_FOR_TOKEN_GENERATION': {
+      return {
+        ...state,
+        loading:true
+      }
+    }
+    case 'TERMINATE_LOADING_FOR_TOKEN_GENERATION': {
+      return {
+        ...state,
+        loading:false
+      }
+    }
+    case 'GET_CUSTOMER_CARDS_REQUEST': {
+      return {
+        ...state,
+        loading: true
+      };
+    }
+    case 'GET_CUSTOMER_CARDS_SUCCESS': {
+      const { cards, default_card } = action.payload;
+      return {
+        ...state,
+        loading: false,
+        cards,
+        default_card
+      };
+    }
+    case 'GET_CUSTOMER_CARDS_FAILED': {
+      return {
+        ...state,
+        loading: false
+      };
+    }
     case 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_REQUEST': {
       return {
         ...state,

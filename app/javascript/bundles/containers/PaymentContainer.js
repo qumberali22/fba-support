@@ -11,7 +11,7 @@ class PaymentContainer extends React.Component {
         return (
             <div key='1' style={{height:'100%'}}>
                 <StripeProvider apiKey={PUBLIC_KEY}>
-                    <div className="example">
+                    <div className="example" style={{height:'100%'}}>
                         <Elements>
                             <PaymentForm paymentFormProps={this.props}/>
                         </Elements>

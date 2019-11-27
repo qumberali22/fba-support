@@ -1,36 +1,37 @@
 import React from 'react';
-import { round, isEmpty } from 'lodash';
 import { CardElement, injectStripe } from 'react-stripe-elements';
-import { Spin, Row, Col, Tag, Card, Button, List, Avatar, Icon, notification, PageHeader, Statistic, Input } from 'antd';
-
-const data = [
-  {
-    card_number: 'xxxx xxxx xxxx 4356',
-    exp_month: 5,
-    exp_year: '2030',
-    type: 'VISA'
-  },
-  {
-    card_number: 'xxxx xxxx xxxx 9573',
-    exp_month: 1,
-    exp_year: '2021',
-    type: 'MASTER'
-  }
-];
+import { Spin, Row, Col, Tag, Card, Button, List, Avatar, Icon, notification, PageHeader, Statistic, Input, Modal } from 'antd';
 
 class PaymentForm extends React.Component {
+  componentDidMount() {
+    const { paymentFormProps } = this.props;
+    const { getCardsForUser, current_user } = paymentFormProps;
+    const { id } = current_user;
+
+    getCardsForUser(id);
+  }
+
   state = {
-    newAmount: null
+    isCardModalOpen: false
   }
 
   submit = (e) => {
     const { stripe, paymentFormProps } = this.props;
-    const { createUserSubscription } = paymentFormProps;
+    const { createUserSubscription, getCardsForUser, current_user, initializeLoading, terminateLoading } = paymentFormProps;
+    const { id } = current_user;
+
+    initializeLoading();
     stripe.createToken()
       .then((response) => {
+        terminateLoading();
         if (response && response.token) {
           const token = response.token.id;
-          createUserSubscription({ token });
+          createUserSubscription({ token }).then(({success}) => {
+            this.setState({isCardModalOpen: false});
+            if (success){
+              getCardsForUser(id);
+            }
+          });
         } else {
           notification.error({
             message: 'Subscription',
@@ -40,6 +41,7 @@ class PaymentForm extends React.Component {
         }
       })
       .catch((err) => {
+        terminateLoading();
         notification.error({
           message: 'Subscription',
           description: err.message,
@@ -49,56 +51,77 @@ class PaymentForm extends React.Component {
   }
 
   render() {
-    const { newAmount } = this.state;
+    const { isCardModalOpen } = this.state;
     const { paymentFormProps } = this.props;
     const { current_user, payment } = paymentFormProps;
-    const { loading } = payment;
+    const { loading, cards, default_card } = payment;
     const { email, name } = current_user;
     return (
       <div id='mainDivForPaymentForm' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px'}}
           title='Payment'
+          extra={[
+            <Button
+              key='1' 
+              type='danger'
+              style={{marginRight:'24px'}} 
+              icon='credit-card' 
+              onClick={() => this.setState({isCardModalOpen: true})}>
+                Add Card
+            </Button>
+          ]}
         />
         <div style={{ height:'calc(100% - 54px)'}}>
           <Spin tip='Loading...' spinning={loading} style={{height:'100%'}}>
-            <div style={{height:'40%', padding: '30px', marginBottom:10}}>
+            <div style={{height:'100%', padding: '30px', marginBottom:10}}>
               <List
+                style={{overflowY:'auto', height:'100%'}}
                 grid={{ column: 1 }}
-                dataSource={data}
-                renderItem={item => (
+                dataSource={cards}
+                renderItem={(card,index) => (
                   <List.Item>
                     <Card
-                      title={item.card_number} 
+                      title={`${index+1}) XXXX XXXX XXXX ${card.last4}`} 
                       extra={[
-                        item.exp_year === '2021' && <Tag key='1' style={{height:'30px', padding: '5px'}} color="#FF4C41">CURRENTLY ENABLED</Tag>,
-                        <Button key='2'>
-                          Select Card
-                        </Button>
+                        card.id === default_card ?
+                          <div key='1'>
+                            <Tag style={{height:'30px', padding: '5px'}} color='purple'>CURRENTLY ENABLED</Tag>
+                            <Button type='primary' disabled>
+                              Select Card
+                            </Button>
+                          </div>
+                          : 
+                          <Button key='1' type='primary' onClick={() => console.log('SELECT THIS CARD')}>
+                            Select Card
+                          </Button>
                       ]}>
-                        <Row type="flex" justify="start">
-                          <Col span={8}><b>{`Expiry month: `}</b>{item.exp_month}</Col>
-                          <Col span={8}><b>{`Expiry year: `}</b>{item.exp_year}</Col>
-                          <Col span={8}><b>{`Card type: `}</b>{item.type}</Col>
-                        </Row>
+                      <Row type="flex" justify="start">
+                        <Col span={6}><b>{`Expiry date: `}</b>{`${card.exp_month}/${card.exp_year}`}</Col>
+                        <Col span={6}><b>{`Brand: `}</b>{card.brand}</Col>
+                      </Row>
                     </Card>
                   </List.Item>
                 )}
               />
             </div>
-            <div style={{height:'60%'}}>
-              <Row>
-                <Col span={24} offset={6}>
+            <Modal
+              width='50%'
+              title='Subscription'
+              visible={isCardModalOpen}
+              destroyOnClose={true}
+              maskClosable={false}
+              footer={null}
+              onCancel={() => this.setState({isCardModalOpen: false})}>
+                <div>
                   <Card
-                    title='Subscription'
-                    description='Enter your credit card details to subscribe.'
                     actions={[
-                      <Button type='primary' onClick={this.submit}>Activate</Button>
+                      <Button type='primary' loading={loading} onClick={this.submit}>{loading ? 'Adding card' : 'Add Card'}</Button>
                     ]}
-                    style={{ width: '50%' }}>
+                    style={{ width: '100%' }}>
                     
                     <Card.Grid style={{ 'width': '100%' }}>
-                      <Input  
+                      <Input
                         style={{ marginBottom:10}} 
                         defaultValue={name}
                         disabled
@@ -117,9 +140,8 @@ class PaymentForm extends React.Component {
                       </div>
                     </Card.Grid>
                   </Card>
-                </Col>
-              </Row>
-            </div>
+                </div>
+            </Modal>
           </Spin>
         </div>
       </div>
