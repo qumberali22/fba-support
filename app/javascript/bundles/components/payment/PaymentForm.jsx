@@ -74,7 +74,7 @@ class PaymentForm extends React.Component {
       <div id='mainDivForPaymentForm' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px'}}
-          title='Payment'
+          title='Credit Cards:'
           extra={[
             <Button
               key='1' 
@@ -100,7 +100,7 @@ class PaymentForm extends React.Component {
                       extra={[
                           id === default_card ?
                           <div key='1'>
-                            <Tag style={{height:'30px', padding: '5px'}} color='purple'>CURRENTLY ENABLED</Tag>
+                            <Tag style={{height:'30px', padding: '5px'}} color='teal'>DEFAULT</Tag>
                             <Button type='primary' disabled>
                               Select Card
                             </Button>
@@ -121,7 +121,7 @@ class PaymentForm extends React.Component {
             </div>
             <Modal
               width='50%'
-              title='Subscription'
+              title='Add New Card'
               visible={isCardModalOpen}
               destroyOnClose={true}
               maskClosable={false}

@@ -16,14 +16,14 @@ export const createUserSubscription = ({ token }) => (dispatch, getState) => {
     }
   }).then(({ data }) => {
     const { success, error } = data;
-    if (success){
+    if (success) {
       notification.success({
         message: 'Create Subscription',
         description: 'Subscription created successfully!',
         top: 65
       });
       return dispatch({ type: 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_SUCCESS', success });
-    } 
+    }
     notification.error({
       message: 'Create Subscription',
       description: error,
@@ -57,7 +57,7 @@ export const getCardsForUser = (id) => (dispatch, getState) => {
     url: `/api/v2/charges/${id}/by_user`
   }).then(({ data }) => {
     const { cards, customer, success } = data;
-    if (success){
+    if (success) {
       const { default_source } = customer;
       return dispatch({ type: 'GET_CUSTOMER_CARDS_SUCCESS', payload: {cards: cards.data, default_card: default_source} });
     }
@@ -79,7 +79,7 @@ export const getCardsForUser = (id) => (dispatch, getState) => {
   });
 }
 
-export const updateCustomersDefaultCard = (card_id) => (dispatch, getState) => {
+export const updateCustomersDefaultCard = (card_id) => (dispatch) => {
   dispatch({ type: 'UPDATE_CUSTOMER_DEFAULT_CARD_REQUEST' });
 
   axios({
@@ -92,12 +92,27 @@ export const updateCustomersDefaultCard = (card_id) => (dispatch, getState) => {
       card_id
     }
   }).then(({ data }) => {
-    notification.success({
+    const { success, customer, error } = data;
+
+    if (success) {
+      const { default_source } = customer;
+
+      notification.success({
+        message: 'UPDATE CUSTOMER DEFAULT CARD',
+        description: 'Default card successfully updated !',
+        top: 65
+      });
+
+      return dispatch({ type: 'UPDATE_CUSTOMER_DEFAULT_CARD_SUCCESS', payload: { default_source } });
+    }
+
+    notification.error({
       message: 'UPDATE CUSTOMER DEFAULT CARD',
-      description: 'Default card successfully updated !',
+      description: error,
       top: 65
     });
-    return dispatch({ type: 'UPDATE_CUSTOMER_DEFAULT_CARD_SUCCESS', payload: data });
+
+    return dispatch({ type: 'UPDATE_CUSTOMER_DEFAULT_CARD_FAILED' });
   }).catch((error) => {
     notification.error({
       message: 'UPDATE CUSTOMER DEFAULT CARD',
@@ -105,6 +120,6 @@ export const updateCustomersDefaultCard = (card_id) => (dispatch, getState) => {
       top: 65
     });
 
-    dispatch({ type: 'UPDATE_CUSTOMER_DEFAULT_CARD_FAILED' });
+    return dispatch({ type: 'UPDATE_CUSTOMER_DEFAULT_CARD_FAILED' });
   });
 };

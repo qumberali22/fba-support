@@ -11,45 +11,47 @@ const payment = (state = initialState, action) => {
     case 'INITIALIZE_LOADING_FOR_TOKEN_GENERATION': {
       return {
         ...state,
-        loading:true
+        loading: true
       }
     }
     case 'TERMINATE_LOADING_FOR_TOKEN_GENERATION': {
       return {
         ...state,
-        loading:false
+        loading: false
       }
     }
     case 'UPDATE_CUSTOMER_DEFAULT_CARD_REQUEST': {
       return {
         ...state,
-        loading: true
+        loading: true
       };
     }
     case 'UPDATE_CUSTOMER_DEFAULT_CARD_SUCCESS': {
+      const { default_source } = action.payload;
+
       return {
         ...state,
-        loading: false,
-        ...action.payload
+        loading: false,
+        default_card: default_source
       };
     }
     case 'UPDATE_CUSTOMER_DEFAULT_CARD_FAILED': {
       return {
         ...state,
-        loading: false
+        loading: false
       };
     }
     case 'GET_CUSTOMER_CARDS_REQUEST': {
       return {
         ...state,
-        loading: true
+        loading: true
       };
     }
     case 'GET_CUSTOMER_CARDS_SUCCESS': {
       const { cards, default_card } = action.payload;
       return {
         ...state,
-        loading: false,
+        loading: false,
         cards,
         default_card
       };

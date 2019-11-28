@@ -98,8 +98,6 @@ class Api::V2::ChargesController < ActionController::API
         user.update_attributes(stripe_id: customer.id)
       end
 
-
-
       charge = Stripe::Charge.create(customer: user.stripe_id,
                                      amount: (params[:amount]).to_i,
                                      currency: "usd",
@@ -118,8 +116,28 @@ class Api::V2::ChargesController < ActionController::API
   end
 
   def update_default_card
-    puts 'APIs parameters are: '
-    puts params[:card_id]
+    begin
+      stripe_id = current_user.stripe_id
+
+      if stripe_id.present?
+        customer = Stripe::Customer.update(stripe_id, { default_source: params[:card_id] })
+        render json: {
+          customer: customer,
+          success: true
+        }
+      else
+        render json: {
+          error: 'User not exist on Stripe !',
+          success: false
+        }
+      end
+    rescue => e
+      response = {
+        success: false,
+        error: e.to_s
+      }
+    end
+
   end
 
 end
