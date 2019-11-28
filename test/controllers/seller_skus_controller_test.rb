@@ -34,12 +34,12 @@
 #  user_id                                  :integer
 #  created_at                               :datetime         not null
 #  updated_at                               :datetime         not null
-#  item_name                                :text(16777215)
-#  item_description                         :text(16777215)
+#  item_name                                :text(65535)
+#  item_description                         :text(65535)
 #  open_date                                :date
 #  image_url                                :string(255)
 #  product_id_type                          :string(255)
-#  item_note                                :text(16777215)
+#  item_note                                :text(65535)
 #  item_condition                           :string(255)
 #  fulfillment_channel                      :string(255)
 #  listing_id                               :string(255)

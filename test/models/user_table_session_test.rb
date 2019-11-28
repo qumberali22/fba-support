@@ -5,7 +5,7 @@
 #  id         :integer          not null, primary key
 #  user_id    :integer
 #  table_name :string(255)
-#  state      :text(16777215)
+#  state      :text(65535)
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
 #

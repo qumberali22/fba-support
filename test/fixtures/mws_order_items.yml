@@ -3,7 +3,7 @@
 # Table name: mws_order_items
 #
 #  id                      :integer          not null, primary key
-#  product_name            :text(16777215)
+#  product_name            :text(65535)
 #  sku                     :string(255)
 #  asin                    :string(255)
 #  number_of_items         :integer
