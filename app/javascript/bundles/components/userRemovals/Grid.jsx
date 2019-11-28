@@ -219,8 +219,8 @@ class Grid extends React.Component {
       children: [
         {
           headerName: 'Updated',
-          field: 'last_updated_date',
-          width: 120,
+          field: 'updated_at',
+          width: 150,
           cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
         }, {
           headerName: 'Requested',

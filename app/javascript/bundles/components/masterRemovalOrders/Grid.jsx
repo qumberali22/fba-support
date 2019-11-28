@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round } from 'lodash';
 import moment from 'moment';
-import { Spin, Pagination, Tooltip, Switch, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
+import { Spin, Pagination, Tooltip, Switch, Icon, PageHeader, Input, Row, Col, Select, Button, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 const { Option } = Select;
@@ -56,16 +56,27 @@ class Grid extends React.Component {
 
   columnDefinitions = [
     {
+      headerName: 'User',
+      field: 'user.full_name',
+      width: 150,
+      cellRenderer: ({ value }) => (value ? value : 'N/A')
+    },
+    {
       headerName: 'Order',
       children: [
         {
+          headerName: 'Tracking ID',
+          field: 'tracking_number',
+          width: 170,
+          cellRenderer: ({ value }) => (value ? value : 'N/A')
+        }, {
           headerName: 'FNSKU',
-          field: 'fnsku',
+          field: 'seller_sku.fnsku',
           width: 120,
           cellRenderer: ({ value }) => (value ? value : 'N/A')
         }, {
           headerName: 'SKU',
-          field: 'sku',
+          field: 'seller_sku.sku',
           width: 130,
           cellRenderer: ({ value }) => (value ? value : 'N/A')
         }, {
@@ -75,21 +86,35 @@ class Grid extends React.Component {
           cellRenderer: ({ value }) => (value ? value : 'N/A')
         }
       ]
-    },{
-      headerName: 'User',
-      field: 'user.full_name',
-      width: 130,
+    }, {
+      headerName: 'Disposition',
+      field: 'disposition',
+      width: 100,
       cellRenderer: ({ value }) => (value ? value : 'N/A')
     },{
-      headerName: 'Inventory Action',
-      field: 'inventory_action',
-      width: 130,
-      cellRenderer: ({ value }) => (value ? value : 'N/A')
-    },
-    {
-      headerName: 'Relist',
+      headerName: 'Relabel',
       children: [
         {
+          headerName: 'Status',
+          field: 'relist_status',
+          width: 90,
+          cellRendererFramework: ({value}) => {
+            return (
+              <div>
+                {value ? 
+                  <Tag color={value === 'Pending' ? '#FF7F21' : (value === 'Completed' ? '#4DC300': '#FF5555')}>{value}</Tag> 
+                  : 'N/A'
+                }
+              </div>
+            );
+          }
+        },
+        {
+          headerName: 'Message',
+          field: 'relist_message',
+          width: 150,
+          cellRenderer: ({ value }) => (value ? value : 'N/A')
+        },{
           headerName: 'New ASIN',
           field: 'relist_asin',
           width: 120,
@@ -101,54 +126,59 @@ class Grid extends React.Component {
           cellRenderer: ({ value }) => (value ? value : 'N/A')
         }
       ]
-    }, {
-      headerName: 'Disposition',
-      field: 'disposition',
-      width: 100,
-      cellRenderer: ({ value }) => (value ? value : 'N/A')
-    }, {
-      headerName: 'Removal Fee',
-      field: 'removal_fee',
-      width: 100,
-      cellRenderer: ({value}) => this.formatAmount(value),
+    },{
+      headerName: 'Shipped',
+      field: 'shipped_quantity',
+      width: 90,
+      cellRenderer: ({ value }) => ((value || value === 0) ? value : 'N/A')
     },{
       headerName: 'Received Quantity',
       children: [
         {
-          headerName: 'Sellable',
-          field: 'received_quantity.sellable_quantity',
-          width: 90,
-          cellRenderer: ({ value }) => ((value || value === 0) ? value : 'N/A')
-        }, {
           headerName: 'Total',
-          field: 'received_quantity.total',
+          field: 'received_quantity',
           width: 80,
           cellRenderer: ({ value }) => ((value || value === 0) ? value : 'N/A')
         }, {
+          headerName: 'Sellable',
+          field: 'sellable_quantity',
+          width: 90,
+          cellRenderer: ({ value }) => ((value || value === 0) ? value : 'N/A')
+        }, {
           headerName: 'Unsellable',
-          field: 'received_quantity.unsellable_quantity',
+          field: 'unsellable_quantity',
           width: 90,
           cellRenderer: ({ value }) => ((value || value === 0) ? value : 'N/A')
         }
       ]
+    },{
+      headerName: 'Inventory Action',
+      field: 'inventory_action',
+      width: 120,
+      cellRenderer: ({ value }) => (value ? value : 'N/A')
     },{
       headerName: 'Date',
       children: [
         {
           headerName: 'Updated',
-          field: 'last_updated_date',
-          width: 170,
+          field: 'updated_at',
+          width: 150,
+          cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
+        }, {
+          headerName: 'Requested',
+          field: 'request_date',
+          width: 120,
           cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
         }
       ]
-    },{
+    }, {
       headerName: 'Actions',
       width: 155,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data } = params;
-        const { inventory_action, id } = data;
+        const { inventory_action, id, sellable_quantity } = data;
         return (
           <div>
             <Tooltip title='Mark as Complete'>
@@ -160,7 +190,7 @@ class Grid extends React.Component {
             {
               inventory_action === 'SHIP_BACK' && (
                 <div style={{float:'left'}}>
-                  <Tooltip title='Download'>
+                  {/* <Tooltip title='Download'>
                     <Button
                       style={{marginRight:5}}
                       size='small'
@@ -170,19 +200,21 @@ class Grid extends React.Component {
                       >
                       <Icon type='download' />
                     </Button>
-                  </Tooltip>
-                  <Tooltip title='Send to PO'>
-                    <Button
-                      style={{marginRight:5}}
-                      size='small'
-                      icon='shopping'
-                      onClick={() => {
-                        this.sendForOrderPlacement(id);
-                      }}
-                    >
-                    PO
-                    </Button>
-                  </Tooltip>
+                  </Tooltip> */}
+                  {sellable_quantity > 0 && 
+                    <Tooltip title='Send to PO'>
+                      <Button
+                        style={{marginRight:5}}
+                        size='small'
+                        icon='shopping'
+                        onClick={() => {
+                          this.sendForOrderPlacement(id);
+                        }}
+                      >
+                      PO
+                      </Button>
+                    </Tooltip>
+                  }
                 </div>
               )
             }
@@ -192,12 +224,22 @@ class Grid extends React.Component {
     }
   ];
 
+
   attachStatus = (id) => {
     console.log('Confirmed status ', id);
   }
 
   sendForOrderPlacement = (id) => {
-    console.log('PO is ', id);
+    if (id){
+      const { sendToPO } = this.props;
+      sendToPO(id);
+    } else {
+      notification.warning({
+        message: 'SEND TO PO',
+        description: 'removal shipment ID does not exist',
+        top: 65
+      });
+    }
   }
 
   downloadFnksu = (id) => {
@@ -296,7 +338,7 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { pagination, total_records, fba_removal_orders, fetching, users } = this.props;
+    const { pagination, total_records, fba_removal_shipments, fetching, users } = this.props;
     let usersList = [];
     if (users && users.length) {
       usersList = users.map(({id, full_name}) => {
@@ -337,7 +379,7 @@ class Grid extends React.Component {
               <Option value='DISPOSE'>DISPOSE</Option>
               <Option value='SHIP_BACK'>SHIP BACK</Option>
             </Select>,
-            <Input key='3' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by FNSKU/SKU/OrderID" style={{ width: 224 }} />,
+            <Input key='3' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by FNSKU/SKU/OrderID/Tracking ID" style={{ width: 289 }} />,
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
@@ -349,7 +391,7 @@ class Grid extends React.Component {
               deltaRowDataMode={false}
               animateRows={true}
               columnDefs={this.columnDefinitions}
-              rowData={fba_removal_orders}
+              rowData={fba_removal_shipments}
               rowHeight={30}
               getRowNodeId={({ id }) => id}
               pagination={false}

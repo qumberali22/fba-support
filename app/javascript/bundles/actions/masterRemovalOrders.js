@@ -33,6 +33,41 @@ export const setPageSize = (pageSize) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_MASTER_REMOVAL_ORDERS', payload: { pageSize } });
 }
 
+export const sendToPO = (id) => (dispatch, getState) => {
+  dispatch({ type: 'PLACE_ORDER_FOR_FBA_REMOVAL_SHIPMENT_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: `/api/v2/fba_removal_shipments/${id}/add_to_po`
+  }).then(({ data }) => {
+    const { success, message } = data;
+    if (success){
+      notification.success({
+        message: 'Place Order',
+        description: message,
+        top: 65
+      });
+      return dispatch({ type: 'PLACE_ORDER_FOR_FBA_REMOVAL_SHIPMENT_SUCCESS' });
+    }
+
+    notification.warning({
+      message: 'Place Order',
+      description: message,
+      top: 65
+    });
+    return dispatch({ type: 'PLACE_ORDER_FOR_FBA_REMOVAL_SHIPMENT_FAILED' });
+
+  }).catch((error) => {
+    notification['error']({
+      message: 'Place Order',
+      description: error.message,
+      top: 65
+    });
+
+    dispatch({ type: 'PLACE_ORDER_FOR_FBA_REMOVAL_SHIPMENT_FAILED' });
+  });
+};
+
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   const { filters } = getState().masterRemovalOrders;
 
@@ -104,7 +139,7 @@ export const getMasterRemovalOrders = () => (dispatch, getState) => {
 
   return axios({
     method: 'get',
-    url: '/api/v2/fba_removal_orders/fulfilled',
+    url: '/api/v2/fba_removal_shipments/get_master_records',
     params: {
       page_num: (pageNumber || 1),
       per_page: (pageSize || 25),

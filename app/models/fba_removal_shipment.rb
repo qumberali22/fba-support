@@ -59,8 +59,13 @@ class FbaRemovalShipment < ApplicationRecord
         hash["fba_removal_order"] = fba_removal_order.as_json(current_user: current_user, include_detail: false)
         hash["rs_images"] = rs_images.as_json
         hash["seller_sku"] = seller_sku.as_json
+        hash["user"] = user
       end
     end
+  end
+  
+  def user
+    User.find(user_id)
   end
 
   def self.generate_presigned_urls(current_user, params)
