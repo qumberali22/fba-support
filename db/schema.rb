@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20191122112548) do
+ActiveRecord::Schema.define(version: 20191127074938) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string  "seller_id"
@@ -156,14 +156,20 @@ ActiveRecord::Schema.define(version: 20191122112548) do
     t.string   "tracking_number",         limit: 100
     t.integer  "seller_sku_id"
     t.integer  "user_id"
-    t.datetime "created_at",                                        null: false
-    t.datetime "updated_at",                                        null: false
+    t.datetime "created_at",                                            null: false
+    t.datetime "updated_at",                                            null: false
     t.integer  "received_quantity"
     t.string   "user_recorded_condition"
     t.string   "fnsku"
     t.integer  "sellable_quantity",                     default: 0
     t.integer  "unsellable_quantity",                   default: 0
     t.text     "user_note",               limit: 65535
+    t.string   "relist_status"
+    t.string   "relist_asin"
+    t.string   "relist_sku"
+    t.string   "relist_message"
+    t.boolean  "fulfilled",                             default: false
+    t.string   "inventory_action"
     t.index ["seller_sku_id", "order_id", "tracking_number"], name: "unique_index", unique: true, using: :btree
     t.index ["seller_sku_id"], name: "index_fba_removal_shipments_on_seller_sku_id", using: :btree
     t.index ["user_id"], name: "index_fba_removal_shipments_on_user_id", using: :btree
@@ -981,6 +987,7 @@ ActiveRecord::Schema.define(version: 20191122112548) do
     t.float    "mix_2d_labels_charges",            limit: 24, default: 0.22
     t.float    "pallete_charges",                  limit: 24, default: 15.0
     t.float    "pallete_label_charges",            limit: 24, default: 0.18
+    t.string   "stripe_id"
     t.index ["company_id"], name: "index_users_on_company_id", using: :btree
     t.index ["email"], name: "index_users_on_email", unique: true, using: :btree
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true, using: :btree

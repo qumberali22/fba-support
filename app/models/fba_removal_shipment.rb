@@ -25,6 +25,7 @@
 #  relist_sku              :string(255)
 #  relist_message          :string(255)
 #  fulfilled               :boolean          default(FALSE)
+#  inventory_action        :string(255)
 #
 # Indexes
 #
