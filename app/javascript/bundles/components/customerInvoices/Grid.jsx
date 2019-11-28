@@ -44,7 +44,8 @@ class Grid extends React.Component {
   }
 
   state = {
-    invoiceStatus: 'All Invoices'
+    invoiceStatus: 'All Invoices',
+    openModalForAmountCharge: false
   }
 
   formatAmount = (amount) => {
@@ -110,6 +111,25 @@ class Grid extends React.Component {
     const { downloadInvoice } = this.props;
 
     downloadInvoice(invoiceId);
+  }
+
+  calculateTotalBalance = (id) => {
+    if (id){
+      const { calculateTotalBalance } = this.props;
+      calculateTotalBalance(id).then(() => {
+        const { customerInvoices } = this.props;
+        const { totalBalanceToCharge } = customerInvoices;
+        if (totalBalanceToCharge !== -1){
+          this.setState({openModalForAmountCharge: true});
+        }
+      });
+    } else {
+      notification.warning({
+        message: 'CALCULATE TOTAL BALANCE',
+        description: 'Invoice ID does not exist',
+        top: 65
+      });
+    }
   }
 
   showApproveConfirm = (invoiceId,node) => {
@@ -291,7 +311,7 @@ class Grid extends React.Component {
           return (
             <Tooltip title='Unapprove Invoice'>
               <Button
-                style={{width:35}}
+                style={{width:35,marginRight:5}}
                 size='small'
                 onClick={() => this.showUnApproveConfirm(id,node)}>
                 <Icon type="close-square" />
@@ -318,6 +338,22 @@ class Grid extends React.Component {
           return null;
         }
 
+        const showChargeAmountButton = () => {
+          if (approval_date) {
+            return (
+              <Tooltip title='Charge Amount'>
+                <Button
+                  style={{ width:35 }}
+                  size='small'
+                  onClick={() => this.calculateTotalBalance(id)}>
+                  <Icon type='credit-card' />
+                </Button>
+              </Tooltip>
+            );
+          }
+          return null;
+        }
+
         return (
           <div>
             <Tooltip title='Download invoice'>
@@ -333,6 +369,7 @@ class Grid extends React.Component {
             </Tooltip>
             {showEditableButton()}
             {showApproveOrUnApproveButton()}
+            {showChargeAmountButton()}
           </div>
         );
       }
@@ -437,10 +474,25 @@ class Grid extends React.Component {
     }
   }
 
+  confirmChargePayment = () => {
+    const { customerInvoices, confirmPayment, clearChargingAmount, current_user_id } = this.props;
+    const { totalBalanceToCharge } = customerInvoices; 
+    confirmPayment(totalBalanceToCharge,current_user_id).then(() => {
+      this.setState({openModalForAmountCharge: false});
+      clearChargingAmount();
+    });
+  }
+
+  closeModalForChargeAmount = () => {
+    this.setState({openModalForAmountCharge: false});
+    const { clearChargingAmount } = this.props;
+    clearChargingAmount();
+  }
+
   render() {
     const { customerInvoices, current_user_role } = this.props;
-    const { users, pagination, total_records, invoices,fetching } = customerInvoices;
-    const { invoiceStatus } = this.state;
+    const { users, pagination, total_records, invoices, fetching, totalBalanceToCharge } = customerInvoices;
+    const { invoiceStatus, openModalForAmountCharge } = this.state;
     let usersList = [];
     if (users && users.length) {
       usersList = users.map(({id, full_name}) => {
@@ -521,6 +573,22 @@ class Grid extends React.Component {
             </Col>
           </Row>
         </div>
+        <Modal
+          width='50%'
+          title='Charge Amount'
+          visible={openModalForAmountCharge}
+          closable={false}
+          destroyOnClose={true}
+          maskClosable={false}
+          onOk={this.confirmChargePayment}
+          okText={fetching ? 'Charging' : 'Charge'}
+          okButtonProps={fetching && {loading}}
+          onCancel={this.closeModalForChargeAmount}
+          cancelText='Close'>
+            <div>
+              <h1>Total balance: {totalBalanceToCharge}</h1>
+            </div>
+        </Modal>
       </div>
     );
   }

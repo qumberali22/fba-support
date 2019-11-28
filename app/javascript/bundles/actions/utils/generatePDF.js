@@ -273,6 +273,16 @@ export const downloadCustomerInvoice = ({ invoice, invoiceItems, chargeList }) =
   pdfDoc.save(`${invoice.name || 'INVOICE'}.pdf`);
 };
 
+export const calculateTotalAmount = ({ invoice, invoiceItems, chargeList }) => {
+  let [mappedData, subTotal, prepTotal ] = getMappedInvoiceItems({ invoice, invoiceItems, chargeList });
+
+  let subTotalLessDiscount = (subTotal - (invoice.discount || 0));
+  let totalTax = ((invoice.tax_rate || 0) * subTotal * 0.01);
+  const balanceDue = (subTotalLessDiscount + prepTotal + totalTax + (invoice.shipping_handling_fee || 0));
+  
+  return balanceDue;
+};
+
 export const getCustomerInvoicePDF = ({ invoice, invoiceItems, chargeList }) => {
   const pdfDoc = generatePDF({ invoice, invoiceItems, chargeList });
   const previewPDF = pdfDoc.output('datauristring');
