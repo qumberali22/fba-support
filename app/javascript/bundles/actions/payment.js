@@ -78,3 +78,33 @@ export const getCardsForUser = (id) => (dispatch, getState) => {
     return dispatch({ type: 'GET_CUSTOMER_CARDS_FAILED' });
   });
 }
+
+export const updateCustomersDefaultCard = (card_id) => (dispatch, getState) => {
+  dispatch({ type: 'UPDATE_CUSTOMER_DEFAULT_CARD_REQUEST' });
+
+  axios({
+    method: 'post',
+    url: '/api/v2/charges/update_default_card',
+    headers: {
+      'X-CSRF-Token': ReactOnRails.authenticityToken()
+    },
+    params: {
+      card_id
+    }
+  }).then(({ data }) => {
+    notification.success({
+      message: 'UPDATE CUSTOMER DEFAULT CARD',
+      description: 'Default card successfully updated !',
+      top: 65
+    });
+    return dispatch({ type: 'UPDATE_CUSTOMER_DEFAULT_CARD_SUCCESS', payload: data });
+  }).catch((error) => {
+    notification.error({
+      message: 'UPDATE CUSTOMER DEFAULT CARD',
+      description: error.message,
+      top: 65
+    });
+
+    dispatch({ type: 'UPDATE_CUSTOMER_DEFAULT_CARD_FAILED' });
+  });
+};

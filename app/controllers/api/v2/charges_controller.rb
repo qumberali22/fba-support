@@ -117,4 +117,9 @@ class Api::V2::ChargesController < ActionController::API
     render json: response
   end
 
+  def update_default_card
+    puts 'APIs parameters are: '
+    puts params[:card_id]
+  end
+
 end

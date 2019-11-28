@@ -20,6 +20,25 @@ const payment = (state = initialState, action) => {
         loading:false
       }
     }
+    case 'UPDATE_CUSTOMER_DEFAULT_CARD_REQUEST': {
+      return {
+        ...state,
+        loading: true
+      };
+    }
+    case 'UPDATE_CUSTOMER_DEFAULT_CARD_SUCCESS': {
+      return {
+        ...state,
+        loading: false,
+        ...action.payload
+      };
+    }
+    case 'UPDATE_CUSTOMER_DEFAULT_CARD_FAILED': {
+      return {
+        ...state,
+        loading: false
+      };
+    }
     case 'GET_CUSTOMER_CARDS_REQUEST': {
       return {
         ...state,

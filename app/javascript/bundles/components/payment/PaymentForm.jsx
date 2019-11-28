@@ -50,6 +50,20 @@ class PaymentForm extends React.Component {
       })
   }
 
+  markCardAsDefault = (card_id) =>{
+    if (card_id){
+      const { paymentFormProps } = this.props;
+      const { updateCustomersDefaultCard } = paymentFormProps;
+      updateCustomersDefaultCard(card_id);
+    } else {
+      notification.warning({
+        message: 'Update Default Card',
+        description: 'CardID does not exist !',
+        top: 65
+      });
+    }
+  }
+
   render() {
     const { isCardModalOpen } = this.state;
     const { paymentFormProps } = this.props;
@@ -65,7 +79,7 @@ class PaymentForm extends React.Component {
             <Button
               key='1' 
               type='danger'
-              style={{marginRight:'24px'}} 
+              style={{marginRight:'45px'}} 
               icon='credit-card' 
               onClick={() => this.setState({isCardModalOpen: true})}>
                 Add Card
@@ -79,12 +93,12 @@ class PaymentForm extends React.Component {
                 style={{overflowY:'auto', height:'100%'}}
                 grid={{ column: 1 }}
                 dataSource={cards}
-                renderItem={(card,index) => (
+                renderItem={({last4, id, exp_month, exp_year, brand },index) => (
                   <List.Item>
                     <Card
-                      title={`${index+1}) XXXX XXXX XXXX ${card.last4}`} 
+                      title={`${index+1}) XXXX XXXX XXXX ${last4}`} 
                       extra={[
-                        card.id === default_card ?
+                          id === default_card ?
                           <div key='1'>
                             <Tag style={{height:'30px', padding: '5px'}} color='purple'>CURRENTLY ENABLED</Tag>
                             <Button type='primary' disabled>
@@ -92,13 +106,13 @@ class PaymentForm extends React.Component {
                             </Button>
                           </div>
                           : 
-                          <Button key='1' type='primary' onClick={() => console.log('SELECT THIS CARD')}>
+                          <Button key='1' type='primary' onClick={() => this.markCardAsDefault(id)}>
                             Select Card
                           </Button>
                       ]}>
                       <Row type="flex" justify="start">
-                        <Col span={6}><b>{`Expiry date: `}</b>{`${card.exp_month}/${card.exp_year}`}</Col>
-                        <Col span={6}><b>{`Brand: `}</b>{card.brand}</Col>
+                        <Col span={6}><b>{`Expiry date: `}</b>{`${exp_month}/${exp_year}`}</Col>
+                        <Col span={6}><b>{`Brand: `}</b>{brand}</Col>
                       </Row>
                     </Card>
                   </List.Item>
