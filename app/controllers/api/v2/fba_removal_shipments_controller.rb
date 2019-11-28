@@ -3,6 +3,8 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
   before_action :check_authorise_user, only: [:update, :by_tracking_id, :presigned_urls]
   before_action :set_fba_removal_shipment, only: [:update, :relist, :add_to_po]
   before_action :set_vendor, only: [:relist, :add_to_po]
+  before_action :validate_new_sku, only: [:relist]
+  before_action :validate_asin, only: [:relist]
 
   def get_records
     @fba_removal_shipments = current_user.fba_removal_shipments.joins(:seller_sku)
