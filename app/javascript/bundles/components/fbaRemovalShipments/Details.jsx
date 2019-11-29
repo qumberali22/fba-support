@@ -60,7 +60,7 @@ class FbaRemovalShipmentDetails extends React.Component {
       selectedSKU[column] = value;
       this.setState({ selectedSKU });
     } else {
-      if (value && (parseInt(value) == value) && (parseInt(value) > 0)){
+      if (value && (parseInt(value) == value) && (parseInt(value) >= 0)){
         selectedSKU[column] = parseInt(value);
         this.setState({ selectedSKU });
       } else {
@@ -200,8 +200,16 @@ class FbaRemovalShipmentDetails extends React.Component {
 
   render() {
     const { fileList, selectedSKU, uploading, dontAnimate, tracking_id } = this.state;
-    const {  seller_sku, order_id, carrier, tracking_number, seller_sku_id, shipped_quantity, disposition, received_quantity, user_recorded_condition, rs_images, sellable_quantity, unsellable_quantity, user_note } = selectedSKU;
+    const {  seller_sku, order_id, carrier, tracking_number, seller_sku_id, shipped_quantity, disposition, user_recorded_condition, rs_images, user_note } = selectedSKU;
     const { removal_shipments, fetching } = this.props;
+
+    let { sellable_quantity, unsellable_quantity, received_quantity } = selectedSKU;
+
+    received_quantity = (!received_quantity && received_quantity !== 0) ? '' : received_quantity;
+    sellable_quantity = (!sellable_quantity && sellable_quantity !== 0) ? '' : sellable_quantity;
+    unsellable_quantity = (!unsellable_quantity && unsellable_quantity !== 0) ? '' : unsellable_quantity;
+
+    const isDisable = (received_quantity === '') || (sellable_quantity === '') || (unsellable_quantity === '');
 
     const imageUrl = ((seller_sku && seller_sku.small_image) ? seller_sku.small_image : '/assets/no-image.png');
     return (
@@ -290,7 +298,7 @@ class FbaRemovalShipmentDetails extends React.Component {
                     <Input
                       onPressEnter={this.handleEnter}
                       addonBefore='Received:'
-                      value={received_quantity || ''}
+                      value={received_quantity}
                       onPressEnter={this.handleEnter}
                       onChange={(e) => this.updateReceivedData(e, 'received_quantity')} />
                   </Col>
@@ -301,7 +309,7 @@ class FbaRemovalShipmentDetails extends React.Component {
                     <Input
                       key='sellable'
                       addonBefore="Sellable: "
-                      value={sellable_quantity || ''}
+                      value={sellable_quantity}
                       onPressEnter={this.handleEnter}
                       onChange={(e) => this.updateReceivedData(e, 'sellable_quantity')}
                       />
@@ -311,7 +319,7 @@ class FbaRemovalShipmentDetails extends React.Component {
                     <Input
                       key='unsellable'
                       addonBefore="Unsellable: "
-                      value={unsellable_quantity || ''}
+                      value={unsellable_quantity}
                       onPressEnter={this.handleEnter}
                       onChange={(e) => this.updateReceivedData(e, 'unsellable_quantity')}
                       />
@@ -330,7 +338,7 @@ class FbaRemovalShipmentDetails extends React.Component {
                   </Col>
                 </Row>
                 <div style={{ textAlign: 'center', marginTop: '10px', marginBottom: '25px' }}>
-                  <Button onClick={this.saveShipmentForRemoval} disabled={(received_quantity && sellable_quantity && unsellable_quantity) ? false : true} type='primary'>
+                  <Button onClick={this.saveShipmentForRemoval} disabled={isDisable} type='primary'>
                     Submit
                   </Button>
                 </div>
