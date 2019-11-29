@@ -140,22 +140,15 @@
                   <li class="<%= 'active' if controller?('react_fba_removal_shipments') && action?('search') %>">
                      <%= link_to 'Search Removal', react_fba_removal_shipments_search_path %>
                   </li>
-                  <!--
-                  <li class="<%= 'active' if controller?('react_fba_removal_shipments') && action?('index') %>">
-                     <%= link_to 'FBA Removal Shipment', react_fba_removal_shipments_path %>
-                  </li>
-                  -->
 
-                  <li class="<%= 'active' if controller?('react/user_removals') && action?('index') %>">
-                     <%= link_to 'User Removals', react_user_removals_path %>
+                  <li class="<%= 'active' if controller?('react/received_removal_orders') && action?('index') %>">
+                     <%= link_to 'All Removals', react_received_removal_orders_path %>
                   </li>
-
-                  <% unless current_user.admin? %>
-                     <li class="<%= 'active' if controller?('react/received_removal_orders') && action?('index') %>">
-                        <%= link_to 'All Removals', react_received_removal_orders_path %>
-                     </li>
-                  <% end %>
                <% end %>
+
+               <li class="<%= 'active' if controller?('react/user_removals') && action?('index') %>">
+                  <%= link_to 'User Removals', react_user_removals_path %>
+               </li>
             </ul>
          </li>
 
