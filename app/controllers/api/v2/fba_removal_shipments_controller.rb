@@ -71,8 +71,13 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
 
     quantity = @fba_removal_shipment.sellable_quantity
 
-    purchase_order = Po.find_or_create_by(vendoritem_id: vendoritem.id)
-    purchase_order.update(order_quantity: quantity)
+    purchase_order = Po.find_by(vendoritem_id: vendoritem.id)
+    if purchase_order
+      total_quantity = (purchase_order.order_quantity || 0) + quantity
+      purchase_order.update(order_quantity: total_quantity)
+    else
+      Po.create(vendoritem_id: vendoritem.id, order_quantity: quantity)
+    end
 
     render json: {success: true, message: "Item has been successfully added to PO."}, status: 200
   end
