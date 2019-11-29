@@ -93,7 +93,7 @@ export const updateCustomersDefaultCard = (card_id) => (dispatch) => {
     }
   }).then(({ data }) => {
     const { success, customer, error } = data;
-
+    
     if (success) {
       const { default_source } = customer;
 

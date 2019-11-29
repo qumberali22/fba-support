@@ -45,7 +45,8 @@ class Grid extends React.Component {
 
   state = {
     invoiceStatus: 'All Invoices',
-    openModalForAmountCharge: false
+    openModalForAmountCharge: false,
+    selectedRow: {}
   }
 
   formatAmount = (amount) => {
@@ -113,14 +114,19 @@ class Grid extends React.Component {
     downloadInvoice(invoiceId);
   }
 
-  calculateTotalBalance = (id) => {
+  calculateTotalBalance = (selectedRow) => {
+    const { data } = selectedRow;
+    const { id } = data;
     if (id){
       const { calculateTotalBalance } = this.props;
       calculateTotalBalance(id).then(() => {
         const { customerInvoices } = this.props;
         const { totalBalanceToCharge } = customerInvoices;
         if (totalBalanceToCharge !== -1){
-          this.setState({openModalForAmountCharge: true});
+          this.setState({
+            openModalForAmountCharge: true,
+            selectedRow
+          });
         }
       });
     } else {
@@ -271,15 +277,13 @@ class Grid extends React.Component {
     }, {
       headerName: 'Paid Date',
       field: 'paid_date',
-      width: 200,
+      width: 160,
       sortable: true,
-      pinned: 'right',
-      valueSetter: this.updatePaidDate,
-      cellRendererFramework: datePicker
+      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
     },{
       headerName: 'Approval Date',
       field: 'approval_date',
-      width: 200,
+      width: 160,
       sortable: true,
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
     },{
@@ -288,10 +292,9 @@ class Grid extends React.Component {
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
-        const { current_user_role } = this.props;
-
         const { data, node } = params;
-        const { approval_date } = data;
+        const { approval_date, paid_date, inbound_shipment } = data;
+        const { user } = inbound_shipment;
         const { id } = data;
 
         const showApproveOrUnApproveButton = () => {
@@ -307,17 +310,18 @@ class Grid extends React.Component {
               </Tooltip>
             )
           }
-
-          return (
-            <Tooltip title='Unapprove Invoice'>
-              <Button
-                style={{width:35,marginRight:5}}
-                size='small'
-                onClick={() => this.showUnApproveConfirm(id,node)}>
-                <Icon type="close-square" />
-              </Button>
-            </Tooltip>
-          )
+          if (!paid_date){
+            return (
+              <Tooltip title='Unapprove Invoice'>
+                <Button
+                  style={{width:35,marginRight:5}}
+                  size='small'
+                  onClick={() => this.showUnApproveConfirm(id,node)}>
+                  <Icon type="close-square" />
+                </Button>
+              </Tooltip>
+            )
+          }
         }
 
         const showEditableButton = () => {
@@ -339,14 +343,14 @@ class Grid extends React.Component {
         }
 
         const showChargeAmountButton = () => {
-          if (approval_date) {
+          if (approval_date && (!paid_date)) {
             return (
               <Tooltip title='Charge Amount'>
                 <Button
                   style={{ width:35 }}
                   size='small'
-                  onClick={() => this.calculateTotalBalance(id)}>
-                  <Icon type='credit-card' />
+                  onClick={() => this.calculateTotalBalance(node)}>
+                  <Icon type='dollar' />
                 </Button>
               </Tooltip>
             );
@@ -404,28 +408,6 @@ class Grid extends React.Component {
     getCustomerInvoices();
   }
 
-  onFilterChange = (params) => {
-    // const { startDate, endDate } = this.state;
-    // const { setPageNumber, setGridFilters, getProducts } = this.props;
-    // let filters = params.api.getFilterModel();
-    // filters = Object.keys(filters).map((key) => {
-    //   let { values } = filters[key];
-    //   if (values.length !== 0) {
-    //     return {
-    //       field: key,
-    //       operator: 'in',
-    //       value: values
-    //     }
-    //   }
-    // });
-    // filters = filters.filter((filter) => {
-    //   return filter && filter.value;
-    // });
-    // setGridFilters(filters);
-    // setPageNumber(1);
-    // getProducts(startDate, endDate);
-  }
-
   refreshGrid = () => {
     const { getCustomerInvoices } = this.props;
     getCustomerInvoices();
@@ -475,24 +457,44 @@ class Grid extends React.Component {
   }
 
   confirmChargePayment = () => {
-    const { customerInvoices, confirmPayment, clearChargingAmount, current_user_id } = this.props;
-    const { totalBalanceToCharge } = customerInvoices; 
-    confirmPayment(totalBalanceToCharge,current_user_id).then(() => {
-      this.setState({openModalForAmountCharge: false});
-      clearChargingAmount();
+    const { customerInvoices, confirmPayment, updateInvoice } = this.props;
+    const { totalBalanceToCharge } = customerInvoices;
+    const { selectedRow } = this.state;
+  
+    const { data } = selectedRow;
+    const { inbound_shipment, id } = data || {};
+    const { user } = inbound_shipment || {};
+
+    confirmPayment(totalBalanceToCharge,user.id).then(({success}) => {
+      if (success){
+        nodeToBeUpdated = selectedRow;
+        updateInvoice(id, 'paid_date', moment().format('LL')).then(() => {
+          this.closeModalForChargeAmount();
+        });
+      } else {
+        this.closeModalForChargeAmount();
+      }
     });
   }
 
   closeModalForChargeAmount = () => {
-    this.setState({openModalForAmountCharge: false});
+    this.setState({
+      openModalForAmountCharge: false,
+      selectedRow: {}
+    });
     const { clearChargingAmount } = this.props;
     clearChargingAmount();
   }
 
   render() {
-    const { customerInvoices, current_user_role } = this.props;
+    const { customerInvoices } = this.props;
     const { users, pagination, total_records, invoices, fetching, totalBalanceToCharge } = customerInvoices;
-    const { invoiceStatus, openModalForAmountCharge } = this.state;
+    const { invoiceStatus, openModalForAmountCharge, selectedRow } = this.state;
+    const { data } = selectedRow;
+    const { inbound_shipment } = data || {}; 
+    const { user } = inbound_shipment || {};
+    const { full_name } = user || {};
+
     let usersList = [];
     if (users && users.length) {
       usersList = users.map(({id, full_name}) => {
@@ -575,7 +577,7 @@ class Grid extends React.Component {
         </div>
         <Modal
           width='50%'
-          title='Charge Amount'
+          title='Create Charge'
           visible={openModalForAmountCharge}
           closable={false}
           destroyOnClose={true}
@@ -586,7 +588,8 @@ class Grid extends React.Component {
           onCancel={this.closeModalForChargeAmount}
           cancelText='Close'>
             <div>
-              <h1>Total balance: {totalBalanceToCharge}</h1>
+              <h4>{`You are about to charge the following invoice amount from user ${full_name}`}</h4>
+              <p style={{fontSize: '20px'}}><b>Invoice amount</b>{`: $${totalBalanceToCharge}`}</p>
             </div>
         </Modal>
       </div>

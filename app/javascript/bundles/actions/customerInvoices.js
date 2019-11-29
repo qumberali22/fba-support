@@ -216,13 +216,12 @@ export const calculateTotalBalance = (invoiceId) => (dispatch, getState) => {
         invoiceItems: shipment_invoice_items,
         chargeList: shipment_invoice.preparation_charges || []
       });
-  
-      if (totalBalanceToCharge && totalBalanceToCharge > 0){
+      if (totalBalanceToCharge || totalBalanceToCharge >= 0){
         return dispatch({ type: 'CALCULATE_TOTAL_BALANCE_SUCCESS', payload: totalBalanceToCharge });
       } else {
         notification.warning({
-          message: 'Get Invoice',
-          description: `Cannot calculate total balance for invoiceID ${invoiceId}`,
+          message: 'Create Charge',
+          description: `Invoice has amount of zero`,
           top: 65
         });
         return dispatch({ type: 'CALCULATE_TOTAL_BALANCE_FAILED' });
@@ -263,23 +262,22 @@ export const confirmPayment = (amount, userId) => (dispatch, getState) => {
       id: userId
     }
   }).then(({ data }) => {
-    const { success, charge } = data;
-    const { status } = charge;
+    const { success, charge, error } = data;
     if (success){
       notification.success({
         message: 'CONFIRM PAYMENT',
         description: 'payment successful!',
         top: 65
       });
-      return dispatch({ type: 'CONFIRM_PAYMENT_SUCCESS' });
+      return dispatch({ type: 'CONFIRM_PAYMENT_SUCCESS', success });
     }
     notification.warning({
       message: 'CONFIRM PAYMENT',
-      description: status,
+      description: error,
       top: 65
     });
 
-    return dispatch({ type: 'CONFIRM_PAYMENT_FAILED' });
+    return dispatch({ type: 'CONFIRM_PAYMENT_FAILED', success });
   }).catch((error) => {
     notification.error({
       message: 'CONFIRM PAYMENT',

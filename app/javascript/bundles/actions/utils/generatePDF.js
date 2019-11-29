@@ -1,11 +1,19 @@
 import JsPDF from 'jspdf';
 import 'jspdf-autotable';
 
-import { upperFirst, isEmpty } from 'lodash';
+import { upperFirst, isEmpty, round } from 'lodash';
 
 const formatValue = (value) => {
   value = (value || 0);
   return `$${value.toFixed(2)}`;
+}
+
+const formatTotalBalance = (amount) => {
+  let value = -1;
+  if (amount || amount === 0) {
+    value = round(amount, 2).toFixed(2);
+  }
+  return value;
 }
 
 const PREP_FEE_LIST = {
@@ -279,8 +287,8 @@ export const calculateTotalAmount = ({ invoice, invoiceItems, chargeList }) => {
   let subTotalLessDiscount = (subTotal - (invoice.discount || 0));
   let totalTax = ((invoice.tax_rate || 0) * subTotal * 0.01);
   const balanceDue = (subTotalLessDiscount + prepTotal + totalTax + (invoice.shipping_handling_fee || 0));
-  
-  return balanceDue;
+
+  return formatTotalBalance(balanceDue);
 };
 
 export const getCustomerInvoicePDF = ({ invoice, invoiceItems, chargeList }) => {

@@ -89,17 +89,32 @@ class Api::V2::ChargesController < ActionController::API
   end
 
   def create_charge
+    params[:amount] = params[:amount] || 0
+    params[:amount] = params[:amount].to_f
+    unless params[:amount] > 0
+      render json: {
+        success: false,
+        error: 'Only valid amount can be charged !'
+      }
+      return 
+    end
+
     begin
       user = User.find_by(id: params[:id])
       if user.stripe_id.present?
         customer = Stripe::Customer.retrieve(user.stripe_id)
       else
-        customer = Stripe::Customer.create(email: user.email)
-        user.update_attributes(stripe_id: customer.id)
+        render json: {
+        success: false,
+        error: 'User has not added the card details!'
+      }
+      return
       end
 
+      amount = params[:amount] * 100
+
       charge = Stripe::Charge.create(customer: user.stripe_id,
-                                     amount: (params[:amount]).to_i,
+                                     amount: (amount).to_i,
                                      currency: "usd",
                                      description: "Invoice Payment" )
       response = {
