@@ -52,13 +52,15 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
 
   def add_to_po
     asin = @fba_removal_shipment.relist_asin
-    unless asin.present?
+    relist_status = @fba_removal_shipment.relist_status
+
+    if asin.present? && relist_status != 'Error'
+      v_asin = Vendorasin.find_by_asin(@fba_removal_shipment.relist_asin)
+    else
       sku = SellerSku.find(@fba_removal_shipment.seller_sku_id)
       v_asin = Vendorasin.find(sku.vendorasin_id)
       vendoritem = @vendor.vendoritems.where(vendorasin_id: v_asin.id).first_or_create
       vendoritem.update(packcount: v_asin.packagequantity, asin: v_asin.asin, vendortitle: v_asin.name)
-    else
-      v_asin = Vendorasin.find_by_asin(@fba_removal_shipment.relist_asin)
     end
 
     ((render json: {success: false, message: "Cannot find any related asin"}, status: 422);return) if v_asin.blank?

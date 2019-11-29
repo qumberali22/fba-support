@@ -54,11 +54,48 @@ class Grid extends React.Component {
     return value;
   }
 
+  showSendToPOButton = (id, sellable_quantity, inventory_action) => {
+    if (inventory_action === 'SHIP_BACK' && sellable_quantity > 0) {
+      return (
+        <Tooltip title='Send to PO'>
+          <Button
+            style={{marginRight:5}}
+            size='small'
+            icon='plus-circle'
+            onClick={() => {
+              this.sendForOrderPlacement(id);
+            }}
+          >
+          PO
+          </Button>
+        </Tooltip>
+      )
+    }
+
+    if (inventory_action !== 'SHIP_BACK') {
+      return (
+        <Tooltip title='You can ADD TO PO only if inventory action is SHIP_BACK'>
+          <Button disabled style={{marginRight:5}} size='small' icon='plus-circle'>
+            PO
+          </Button>
+        </Tooltip>
+      )
+    }
+
+    return (
+      <Tooltip title='Received sellable quantity must be greater than 0'>
+        <Button disabled style={{marginRight:5}} size='small' icon='plus-circle'>
+          PO
+        </Button>
+      </Tooltip>
+    )
+  }
+
   columnDefinitions = [
     {
       headerName: 'User',
       field: 'user.full_name',
-      width: 150,
+      width: 120,
       cellRenderer: ({ value }) => (value ? value : 'N/A')
     },
     {
@@ -92,38 +129,53 @@ class Grid extends React.Component {
       width: 100,
       cellRenderer: ({ value }) => (value ? value : 'N/A')
     },{
-      headerName: 'Relabel',
+      headerName: 'Relabeled as',
       children: [
+        // {
+        //   headerName: 'Status',
+        //   field: 'relist_status',
+        //   width: 90,
+        //   cellRendererFramework: ({value}) => {
+        //     return (
+        //       <div>
+        //         {value ? 
+        //           <Tag color={value === 'Pending' ? '#FF7F21' : (value === 'Completed' ? '#4DC300': '#FF5555')}>{value}</Tag> 
+        //           : 'N/A'
+        //         }
+        //       </div>
+        //     );
+        //   }
+        // },
+        // {
+        //   headerName: 'Message',
+        //   field: 'relist_message',
+        //   width: 150,
+        //   cellRenderer: ({ value }) => (value ? value : 'N/A')
+        // },{
         {
-          headerName: 'Status',
-          field: 'relist_status',
-          width: 90,
-          cellRendererFramework: ({value}) => {
-            return (
-              <div>
-                {value ? 
-                  <Tag color={value === 'Pending' ? '#FF7F21' : (value === 'Completed' ? '#4DC300': '#FF5555')}>{value}</Tag> 
-                  : 'N/A'
-                }
-              </div>
-            );
-          }
-        },
-        {
-          headerName: 'Message',
-          field: 'relist_message',
-          width: 150,
-          cellRenderer: ({ value }) => (value ? value : 'N/A')
-        },{
           headerName: 'New ASIN',
           field: 'relist_asin',
           width: 120,
-          cellRenderer: ({ value }) => (value ? value : 'N/A')
+          cellRenderer: ({ value, data }) => {
+            const { relist_status } = data;
+
+            if (!relist_status || relist_status === 'Completed') {
+              return (value ? value : 'N/A')
+            }
+            return 'N/A';
+          }
         },{
           headerName: 'New SKU',
           field: 'relist_sku',
           width: 130,
-          cellRenderer: ({ value }) => (value ? value : 'N/A')
+          cellRenderer: ({ value, data }) => {
+            const { relist_status } = data;
+
+            if (!relist_status || relist_status === 'Completed') {
+              return (value ? value : 'N/A')
+            }
+            return 'N/A';
+          }
         }
       ]
     },{
@@ -154,7 +206,8 @@ class Grid extends React.Component {
     },{
       headerName: 'Inventory Action',
       field: 'inventory_action',
-      width: 120,
+      width: 130,
+      pinned: 'right',
       cellRenderer: ({ value }) => (value ? value : 'N/A')
     },{
       headerName: 'Date',
@@ -181,15 +234,17 @@ class Grid extends React.Component {
         const { inventory_action, id, sellable_quantity } = data;
         return (
           <div>
-            <Tooltip title='Mark as Complete'>
+            {/* <Tooltip title='Mark as Complete'>
               <Button 
                 size='small'
                 onClick={() => this.attachStatus(id)} 
                 icon='check-circle'/>
-            </Tooltip>
-            {
+            </Tooltip> */}
+            {this.showSendToPOButton(id, sellable_quantity, inventory_action)}
+
+            {/* {
               inventory_action === 'SHIP_BACK' && (
-                <div style={{float:'left'}}>
+                <div style={{float:'left'}}> */}
                   {/* <Tooltip title='Download'>
                     <Button
                       style={{marginRight:5}}
@@ -201,23 +256,9 @@ class Grid extends React.Component {
                       <Icon type='download' />
                     </Button>
                   </Tooltip> */}
-                  {sellable_quantity > 0 && 
-                    <Tooltip title='Send to PO'>
-                      <Button
-                        style={{marginRight:5}}
-                        size='small'
-                        icon='shopping'
-                        onClick={() => {
-                          this.sendForOrderPlacement(id);
-                        }}
-                      >
-                      PO
-                      </Button>
-                    </Tooltip>
-                  }
-                </div>
-              )
-            }
+                {/* </div> */}
+              {/* ) */}
+            {/* } */}
           </div>
         );
       }
@@ -355,7 +396,7 @@ class Grid extends React.Component {
       <div id='mainDivForMasterRemovalOrdersModule' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
-          title='Received Removal Orders'
+          title='Removals'
           extra={[
             <Select
               key='1'

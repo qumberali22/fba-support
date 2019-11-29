@@ -432,7 +432,7 @@ class Grid extends React.Component {
       <div id='mainDivForUserRemovals' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
-          title='Removals'
+          title='User Removals'
           extra={[
             // <Text key='1' strong style={{marginRight:10}}>{textForQuantityFilter}</Text>,
             <Input key='3' style={{width:'320px'}} onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder='Search by FNSKU/SKU/OrderID/Tracking ID'></Input>
