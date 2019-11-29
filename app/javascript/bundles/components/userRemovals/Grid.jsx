@@ -425,8 +425,9 @@ class Grid extends React.Component {
   render() {
     const { fba_removal_shipments, fetching, total_records, pagination } = this.props;
     const { isModalVisible, asin, isDrawerVisible, selectedRow, textForQuantityFilter } = this.state;
-    const { order_id, fnsku } = selectedRow;
+    const { order_id, seller_sku } = selectedRow;
     const { pageSize, pageNumber } = pagination;
+
     return (
       <div id='mainDivForUserRemovals' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -496,7 +497,7 @@ class Grid extends React.Component {
           cancelText='Close'>
             <div>
               <p>
-                Enter following details to relabel {fnsku ? fnsku : 'N/A'} product
+                Enter following details to relabel {seller_sku ? seller_sku.fnsku : 'N/A'} product.
               </p>
             </div>
             <Input addonBefore='New ASIN' style={{marginBottom:10}} onChange={(e) => this.setState({asin:e.target.value})}></Input>
