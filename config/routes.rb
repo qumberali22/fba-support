@@ -196,6 +196,7 @@ Rails.application.routes.draw do
           get '/by_tracking_id/:tracking_id' => 'fba_removal_shipments#by_tracking_id'
           post :presigned_urls
           get :get_records
+          get :get_master_records
           get :show
           get :fulfilled
         end
@@ -481,8 +482,8 @@ Rails.application.routes.draw do
     resources :invoices
     resources :customer_invoices
     resources :user_invoices
-    resources :received_removal_orders
     resources :user_removals
+    resources :received_removal_orders
   end
 
 end

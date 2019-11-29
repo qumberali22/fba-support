@@ -219,8 +219,8 @@ class Grid extends React.Component {
       children: [
         {
           headerName: 'Updated',
-          field: 'last_updated_date',
-          width: 120,
+          field: 'updated_at',
+          width: 150,
           cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
         }, {
           headerName: 'Requested',
@@ -425,13 +425,14 @@ class Grid extends React.Component {
   render() {
     const { fba_removal_shipments, fetching, total_records, pagination } = this.props;
     const { isModalVisible, asin, isDrawerVisible, selectedRow, textForQuantityFilter } = this.state;
-    const { order_id, fnsku } = selectedRow;
+    const { order_id, seller_sku } = selectedRow;
     const { pageSize, pageNumber } = pagination;
+
     return (
       <div id='mainDivForUserRemovals' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
-          title='Removals'
+          title='User Removals'
           extra={[
             // <Text key='1' strong style={{marginRight:10}}>{textForQuantityFilter}</Text>,
             <Input key='3' style={{width:'320px'}} onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder='Search by FNSKU/SKU/OrderID/Tracking ID'></Input>
@@ -496,7 +497,7 @@ class Grid extends React.Component {
           cancelText='Close'>
             <div>
               <p>
-                Enter following details to relabel {fnsku ? fnsku : 'N/A'} product
+                Enter following details to relabel {seller_sku ? seller_sku.fnsku : 'N/A'} product.
               </p>
             </div>
             <Input addonBefore='New ASIN' style={{marginBottom:10}} onChange={(e) => this.setState({asin:e.target.value})}></Input>

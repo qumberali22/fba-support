@@ -2,7 +2,7 @@ import { combineReducers } from 'redux';
 
 const initialState = {
   fetching: false,
-  fba_removal_orders: [],
+  fba_removal_shipments: [],
   users: [],
   total_records: 0,
   filters: [],
@@ -31,6 +31,24 @@ const masterRemovalOrders = (state = initialState, action) => {
         ...state
       };
     }
+    case 'PLACE_ORDER_FOR_FBA_REMOVAL_SHIPMENT_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'PLACE_ORDER_FOR_FBA_REMOVAL_SHIPMENT_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'PLACE_ORDER_FOR_FBA_REMOVAL_SHIPMENT_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
     case 'GET_MASTER_REMOVAL_ORDERS_REQUEST': {
       return {
         ...state,
@@ -38,9 +56,11 @@ const masterRemovalOrders = (state = initialState, action) => {
       };
     }
     case 'GET_MASTER_REMOVAL_ORDERS_SUCCESS': {
+      const { total, items } = action.payload
       return {
         ...state,
-        ...action.payload,
+        total_records: total,
+        fba_removal_shipments: items,
         fetching: false
       };
     }

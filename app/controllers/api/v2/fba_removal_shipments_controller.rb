@@ -19,6 +19,19 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     }
   end
 
+  def get_master_records
+    @fba_removal_shipments = FbaRemovalShipment.all.joins(:seller_sku)
+
+    filter_records
+    sort_records
+    total = @fba_removal_shipments.count
+    @fba_removal_shipments = @fba_removal_shipments.page(params[:page_num] || 1).per(params[:per_page] || 10).joins(seller_sku: :user)
+    render json: {
+      total: total,
+      items: @fba_removal_shipments.as_json(current_user: current_user, include: {seller_sku: {include: {user: {methods: :full_name}}}})
+    }
+  end
+
   def show
     @fba_removal_shipment = FbaRemovalShipment.where(tracking_number: params[:id])
 
@@ -38,16 +51,33 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
   end
 
   def add_to_po
-    ((render json: {success: false, message: "Removal shipment doesn't attach to any relist asin: #{@fba_removal_shipment.relist_asin}"}, status: 422);return) if @fba_removal_shipment.relist_asin.blank?
-    v_asin = Vendorasin.find_by_asin(@fba_removal_shipment.relist_asin)
-    ((render json: {success: false, message: "Cannot find any asin of value: #{@fba_removal_shipment.relist_asin}"}, status: 422);return) if v_asin.blank?
+    asin = @fba_removal_shipment.relist_asin
+    relist_status = @fba_removal_shipment.relist_status
 
+    if asin.present? && relist_status != 'Error'
+      v_asin = Vendorasin.find_by_asin(@fba_removal_shipment.relist_asin)
+    else
+      sku = SellerSku.find(@fba_removal_shipment.seller_sku_id)
+      v_asin = Vendorasin.find(sku.vendorasin_id)
+      vendoritem = @vendor.vendoritems.where(vendorasin_id: v_asin.id).first_or_create
+      vendoritem.update(packcount: v_asin.packagequantity, asin: v_asin.asin, vendortitle: v_asin.name)
+    end
+
+    ((render json: {success: false, message: "Cannot find any related asin"}, status: 422);return) if v_asin.blank?
+  
     vendoritem = @vendor.vendoritems.find_by_vendorasin_id(v_asin.id)
+
     ((render json: {success: false, message: "Cannot find any item with given information"}, status: 422);return) if vendoritem.blank?
+
     quantity = @fba_removal_shipment.sellable_quantity
 
-    purchase_order = Po.find_or_create_by(vendoritem_id: vendoritem.id)
-    purchase_order.update(order_quantity: quantity)
+    purchase_order = Po.find_by(vendoritem_id: vendoritem.id)
+    if purchase_order
+      total_quantity = (purchase_order.order_quantity || 0) + quantity
+      purchase_order.update(order_quantity: total_quantity)
+    else
+      Po.create(vendoritem_id: vendoritem.id, order_quantity: quantity)
+    end
 
     render json: {success: true, message: "Item has been successfully added to PO."}, status: 200
   end
@@ -62,6 +92,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     filters.each do |filter|
       @fba_removal_shipments = @fba_removal_shipments.where('lower(seller_skus.fnsku) LIKE :search_term OR lower(seller_skus.sku) LIKE :search_term OR lower(tracking_number) LIKE :search_term OR lower(order_id) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "keyword" and filter[:value].present?
       @fba_removal_shipments = @fba_removal_shipments.where(user_id: filter[:value]) if filter[:field] == "user_id" and filter[:value].present?
+      @fba_removal_shipments = @fba_removal_shipments.where(inventory_action: filter[:value]) if filter[:field] == "inventory_action" and filter[:value].present?
     end
   end
 
@@ -118,12 +149,17 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     @vendor.update(vendor_category_id: @vendor_category.id)
     vendoritem = @vendor.vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
     vendoritem.update(packcount: vendorasin.packagequantity, asin: vendorasin.asin, vendortitle: vendorasin.name)
+
     @fba_removal_shipment.update(relist_status: 'Pending')
 
-    @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: params[:new_sku])
-
-    if Rails.env.production? || Rails.env.staging?
-      ReListSkuWorker.perform_async(@fba_removal_shipment.id, vendorasin.id, vendoritem.id, params[:new_sku])
+    if vendoritem.seller_sku_id.present?
+      itemSku = SellerSku.find(vendoritem.seller_sku_id)
+      @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: itemSku.sku, relist_status: 'Completed', relist_message: "Attached to existing listing !")
+    else
+      @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: params[:new_sku])
+      if Rails.env.production? || Rails.env.staging?
+        ReListSkuWorker.perform_async(@fba_removal_shipment.id, vendorasin.id, vendoritem.id, params[:new_sku])
+      end
     end
 
     render json: {success: true, message: "ReList Job Added Successfully!"}, status: 200

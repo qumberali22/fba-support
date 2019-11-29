@@ -146,13 +146,15 @@
                   </li>
                   -->
 
-                  <li class="<%= 'active' if controller?('react/received_removal_orders') && action?('index') %>">
-                     <%= link_to 'Received Removal Orders', react_received_removal_orders_path %>
-                  </li>
-                  
                   <li class="<%= 'active' if controller?('react/user_removals') && action?('index') %>">
                      <%= link_to 'User Removals', react_user_removals_path %>
                   </li>
+
+                  <% unless current_user.admin? %>
+                     <li class="<%= 'active' if controller?('react/received_removal_orders') && action?('index') %>">
+                        <%= link_to 'All Removals', react_received_removal_orders_path %>
+                     </li>
+                  <% end %>
                <% end %>
             </ul>
          </li>
