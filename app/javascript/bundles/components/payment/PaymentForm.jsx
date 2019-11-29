@@ -1,0 +1,169 @@
+import React from 'react';
+import { CardElement, injectStripe } from 'react-stripe-elements';
+import { Spin, Row, Col, Tag, Card, Button, List, Avatar, Icon, notification, PageHeader, Statistic, Input, Modal } from 'antd';
+
+class PaymentForm extends React.Component {
+  componentDidMount() {
+    const { paymentFormProps } = this.props;
+    const { getCardsForUser, current_user } = paymentFormProps;
+    const { id } = current_user;
+
+    getCardsForUser(id);
+  }
+
+  state = {
+    isCardModalOpen: false
+  }
+
+  submit = (e) => {
+    const { stripe, paymentFormProps } = this.props;
+    const { createUserSubscription, getCardsForUser, current_user, initializeLoading, terminateLoading } = paymentFormProps;
+    const { id } = current_user;
+
+    initializeLoading();
+    stripe.createToken()
+      .then((response) => {
+        terminateLoading();
+        if (response && response.token) {
+          const token = response.token.id;
+          createUserSubscription({ token }).then(({success}) => {
+            this.setState({isCardModalOpen: false});
+            if (success){
+              getCardsForUser(id);
+            }
+          });
+        } else {
+          notification.error({
+            message: 'Subscription',
+            top:65,
+            description: 'Invalid Card. Please try different card !',
+          });
+        }
+      })
+      .catch((err) => {
+        terminateLoading();
+        notification.error({
+          message: 'Subscription',
+          description: err.message,
+          top: 65
+        });
+      })
+  }
+
+  markCardAsDefault = (card_id) =>{
+    if (card_id){
+      const { paymentFormProps } = this.props;
+      const { updateCustomersDefaultCard } = paymentFormProps;
+      updateCustomersDefaultCard(card_id);
+    } else {
+      notification.warning({
+        message: 'Update Default Card',
+        description: 'CardID does not exist !',
+        top: 65
+      });
+    }
+  }
+
+  render() {
+    const { isCardModalOpen } = this.state;
+    const { paymentFormProps } = this.props;
+    const { current_user, payment } = paymentFormProps;
+    const { loading, cards, default_card } = payment;
+    const { email, name } = current_user;
+    return (
+      <div id='mainDivForPaymentForm' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+        <PageHeader
+          style={{ height: '54px'}}
+          title='Credit Cards:'
+          extra={[
+            <Button
+              key='1' 
+              type='danger'
+              style={{marginRight:'45px'}} 
+              icon='credit-card' 
+              onClick={() => this.setState({isCardModalOpen: true})}>
+                Add Card
+            </Button>
+          ]}
+        />
+        <div style={{ height:'calc(100% - 54px)'}}>
+          <Spin tip='Loading...' spinning={loading} style={{height:'100%'}}>
+            <div style={{height:'100%', padding: '30px', marginBottom:10}}>
+              <List
+                style={{overflowY:'auto', height:'100%'}}
+                grid={{ column: 1 }}
+                dataSource={cards}
+                renderItem={({last4, id, exp_month, exp_year, brand },index) => (
+                  <List.Item>
+                    <Card
+                      title={`${index+1}) XXXX XXXX XXXX ${last4}`} 
+                      extra={[
+                          id === default_card ?
+                          <div key='1'>
+                            <Tag style={{height:'30px', padding: '5px'}} color='teal'>DEFAULT</Tag>
+                            <Button type='primary' disabled>
+                              Select Card
+                            </Button>
+                          </div>
+                          : 
+                          <Button key='1' type='primary' onClick={() => this.markCardAsDefault(id)}>
+                            Select Card
+                          </Button>
+                      ]}>
+                      <Row type="flex" justify="start">
+                        <Col span={6}><b>{`Expiry date: `}</b>{`${exp_month}/${exp_year}`}</Col>
+                        <Col span={6}><b>{`Brand: `}</b>{brand}</Col>
+                      </Row>
+                    </Card>
+                  </List.Item>
+                )}
+              />
+            </div>
+            <Modal
+              width='50%'
+              title='Add New Card'
+              visible={isCardModalOpen}
+              destroyOnClose={true}
+              maskClosable={false}
+              footer={null}
+              onCancel={() => this.setState({isCardModalOpen: false})}>
+                <div>
+                  <Card
+                    actions={[
+                      <Button type='primary' loading={loading} onClick={this.submit}>{loading ? 'Adding card' : 'Add Card'}</Button>
+                    ]}
+                    style={{ width: '100%' }}>
+                    
+                    <Card.Grid style={{ 'width': '100%' }}>
+                      <Input
+                        style={{ marginBottom:10}} 
+                        defaultValue={name}
+                        disabled
+                        addonBefore='Name'>
+                      </Input>
+                      <Input
+                        disabled 
+                        defaultValue={email}
+                        addonBefore='Email'>
+                      </Input>
+                    </Card.Grid>
+
+                    <Card.Grid style={{ 'width': '100%' }}>
+                      <div className='checkout'>
+                        <CardElement />
+                      </div>
+                    </Card.Grid>
+                  </Card>
+                </div>
+            </Modal>
+          </Spin>
+        </div>
+      </div>
+    );
+  }
+}
+
+export default injectStripe(PaymentForm);
+
+
+

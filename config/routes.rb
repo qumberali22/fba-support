@@ -266,6 +266,7 @@ Rails.application.routes.draw do
           get :by_user
         end
         collection do
+          post :update_default_card
           post :create_customer
           post :update_customer
           post :add_card
@@ -484,6 +485,7 @@ Rails.application.routes.draw do
     resources :user_invoices
     resources :user_removals
     resources :received_removal_orders
+    resources :payments
   end
 
 end
