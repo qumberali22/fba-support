@@ -1,0 +1,90 @@
+import { combineReducers } from 'redux';
+
+const initialState = {
+  loading: false,
+  cards: [],
+  default_card: ''
+};
+
+const payment = (state = initialState, action) => {
+  switch (action.type) {
+    case 'INITIALIZE_LOADING_FOR_TOKEN_GENERATION': {
+      return {
+        ...state,
+        loading: true
+      }
+    }
+    case 'TERMINATE_LOADING_FOR_TOKEN_GENERATION': {
+      return {
+        ...state,
+        loading: false
+      }
+    }
+    case 'UPDATE_CUSTOMER_DEFAULT_CARD_REQUEST': {
+      return {
+        ...state,
+        loading: true
+      };
+    }
+    case 'UPDATE_CUSTOMER_DEFAULT_CARD_SUCCESS': {
+      const { default_source } = action.payload;
+
+      return {
+        ...state,
+        loading: false,
+        default_card: default_source
+      };
+    }
+    case 'UPDATE_CUSTOMER_DEFAULT_CARD_FAILED': {
+      return {
+        ...state,
+        loading: false
+      };
+    }
+    case 'GET_CUSTOMER_CARDS_REQUEST': {
+      return {
+        ...state,
+        loading: true
+      };
+    }
+    case 'GET_CUSTOMER_CARDS_SUCCESS': {
+      const { cards, default_card } = action.payload;
+      return {
+        ...state,
+        loading: false,
+        cards,
+        default_card
+      };
+    }
+    case 'GET_CUSTOMER_CARDS_FAILED': {
+      return {
+        ...state,
+        loading: false
+      };
+    }
+    case 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_REQUEST': {
+      return {
+        ...state,
+        loading: true
+      };
+    }
+    case 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_SUCCESS': {
+      return {
+        ...state,
+        loading: false
+      };
+    }
+    case 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_FAILED': {
+      return {
+        ...state,
+        loading: false
+      };
+    }
+    default:
+      return state;
+  }
+};
+
+const paymentReducer = combineReducers({ payment,current_user: (state = initialState) => state });
+
+export default paymentReducer;

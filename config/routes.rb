@@ -254,6 +254,18 @@ Rails.application.routes.draw do
           post :add_vendor
         end
       end
+      resources :charges do
+        member do
+          get :by_user
+        end
+        collection do
+          post :update_default_card
+          post :create_customer
+          post :update_customer
+          post :add_card
+          post :create_charge
+        end
+      end
     end
   end
 
@@ -465,6 +477,7 @@ Rails.application.routes.draw do
     resources :customer_invoices
     resources :user_invoices
     resources :removal_orders
+    resources :payments
   end
 
 end
