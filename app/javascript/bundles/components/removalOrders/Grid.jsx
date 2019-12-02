@@ -5,6 +5,7 @@ import moment from 'moment';
 import { Spin, Drawer, Modal, Typography, Tooltip, Divider, Switch, Pagination, Icon, Tag, PageHeader, Input, Row, Col, Button, Carousel } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import customDropDown from '../ag-grid/dropDownSelector';
+import generateFnskuLabels from '../../../utils/utils';
 
 const { Text } = Typography;
 
@@ -119,6 +120,10 @@ class Grid extends React.Component {
         }
       }
     }
+  }
+
+  printLabels = (fnsku) => {
+    generateFnskuLabels(fnsku);
   }
 
   updateInventoryAction = (params) => {
@@ -282,22 +287,31 @@ class Grid extends React.Component {
       cellRendererFramework: customDropDown
     }, {
       headerName: 'Actions',
-      width: 140,
+      width: 190,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data } = params;
-        const { relist_status } = data;
+        const { relist_status, fnsku } = data;
         return (
           <div>
               {this.showRelistButton(relist_status, data)}
               <Tooltip title='Show Details'>
                 <Button
-                  style={{width:40}}
+                  style={{width:40, marginRight:5}}
                   size='small'
                   onClick={() => this.showImages(data)}
                   >
                   <Icon type='info-circle' />
+                </Button>
+              </Tooltip>
+              <Tooltip title='Print Fnsku Labels'>
+                <Button
+                  style={{width:40}}
+                  size='small'
+                  onClick={() => this.printLabels(fnsku)}
+                  >
+                  <Icon type='barcode' />
                 </Button>
               </Tooltip>
           </div>
