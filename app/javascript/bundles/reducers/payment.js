@@ -12,72 +12,90 @@ const payment = (state = initialState, action) => {
       return {
         ...state,
         loading: true
-      }
+      };
     }
     case 'TERMINATE_LOADING_FOR_TOKEN_GENERATION': {
       return {
         ...state,
         loading: false
-      }
+      };
     }
-    case 'UPDATE_CUSTOMER_DEFAULT_CARD_REQUEST': {
-      return {
+    case 'DELETE_CARD_REQUEST': {
+      return {
         ...state,
         loading: true
       };
     }
-    case 'UPDATE_CUSTOMER_DEFAULT_CARD_SUCCESS': {
+    case 'DELETE_CARD_SUCCESS': {
+      return {
+        ...state,
+        loading: false
+      };
+    }
+    case 'DELETE_CARD_FAILED': {
+      return {
+        ...state,
+        loading: false
+      };
+    }
+    case 'UPDATE_CUSTOMER_DEFAULT_CARD_REQUEST': {
+      return {
+        ...state,
+        loading: true
+      };
+    }
+    case 'UPDATE_CUSTOMER_DEFAULT_CARD_SUCCESS': {
       const { default_source } = action.payload;
 
-      return {
+      return {
         ...state,
         loading: false,
         default_card: default_source
       };
     }
-    case 'UPDATE_CUSTOMER_DEFAULT_CARD_FAILED': {
-      return {
+    case 'UPDATE_CUSTOMER_DEFAULT_CARD_FAILED': {
+      return {
         ...state,
         loading: false
       };
     }
-    case 'GET_CUSTOMER_CARDS_REQUEST': {
-      return {
+    case 'GET_CUSTOMER_CARDS_REQUEST': {
+      return {
         ...state,
         loading: true
       };
     }
-    case 'GET_CUSTOMER_CARDS_SUCCESS': {
+    case 'GET_CUSTOMER_CARDS_SUCCESS': {
       const { cards, default_card } = action.payload;
-      return {
+      return {
         ...state,
         loading: false,
         cards,
         default_card
       };
     }
-    case 'GET_CUSTOMER_CARDS_FAILED': {
-      return {
+    case 'GET_CUSTOMER_CARDS_FAILED': {
+      return {
         ...state,
-        loading: false
+        loading: false
       };
     }
-    case 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_REQUEST': {
-      return {
+    case 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_REQUEST': {
+      return {
         ...state,
-        loading: true
+        loading: true
       };
     }
-    case 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_SUCCESS': {
-      return {
+    case 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_SUCCESS': {
+      return {
         ...state,
-        loading: false
+        loading: false
       };
     }
-    case 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_FAILED': {
-      return {
+    case 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_FAILED': {
+      return {
         ...state,
-        loading: false
+        loading: false
       };
     }
     default:
@@ -85,6 +103,6 @@ const payment = (state = initialState, action) => {
   }
 };
 
-const paymentReducer = combineReducers({ payment,current_user: (state = initialState) => state });
+const paymentReducer = combineReducers({ payment, current_user: (state = initialState) => state });
 
 export default paymentReducer;
