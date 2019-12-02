@@ -1,6 +1,6 @@
 import React from 'react';
 import { CardElement, injectStripe } from 'react-stripe-elements';
-import { Spin, Row, Col, Tag, Card, Button, List, Avatar, Icon, notification, PageHeader, Statistic, Input, Modal } from 'antd';
+import { Spin, Row, Col, Tag, Card, Button, List, Popconfirm, message, notification, PageHeader, Input, Modal } from 'antd';
 
 class PaymentForm extends React.Component {
   componentDidMount() {
@@ -64,6 +64,15 @@ class PaymentForm extends React.Component {
     }
   }
 
+  deleteCard = (card_id) => {
+    const { paymentFormProps } = this.props;
+    const { removeCardFromCustomer, getCardsForUser, current_user } = paymentFormProps;
+    removeCardFromCustomer(card_id).then(() => {
+      const { id } = current_user;
+      getCardsForUser(id);
+    });
+  }
+
   render() {
     const { isCardModalOpen } = this.state;
     const { paymentFormProps } = this.props;
@@ -77,9 +86,8 @@ class PaymentForm extends React.Component {
           title='Credit Cards:'
           extra={[
             <Button
-              key='1' 
-              type='danger'
-              style={{marginRight:'45px'}} 
+              key='1'
+              style={{marginRight:'31px'}}
               icon='credit-card' 
               onClick={() => this.setState({isCardModalOpen: true})}>
                 Add Card
@@ -105,10 +113,22 @@ class PaymentForm extends React.Component {
                               Select Card
                             </Button>
                           </div>
-                          : 
-                          <Button key='1' type='primary' onClick={() => this.markCardAsDefault(id)}>
-                            Select Card
-                          </Button>
+                          :
+                          <div key='2'>
+                            <Button type='primary' style={{marginRight:5}} onClick={() => this.markCardAsDefault(id)}>
+                              Select Card
+                            </Button>
+                            <Popconfirm
+                              title='Are you sure you want to remove this credit card?'
+                              onConfirm={() => this.deleteCard(id)}
+                              okText='Yes'
+                              placement='bottomLeft'
+                              cancelText='No'>
+                              <Button type='danger' icon='delete'>
+                                Remove Card
+                              </Button>
+                            </Popconfirm>
+                          </div> 
                       ]}>
                       <Row type="flex" justify="start">
                         <Col span={6}><b>{`Expiry date: `}</b>{`${exp_month}/${exp_year}`}</Col>
