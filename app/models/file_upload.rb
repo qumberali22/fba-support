@@ -217,8 +217,8 @@ class FileUpload < ApplicationRecord
     header_style = wb.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
     row_style = wb.styles.add_style({alignment: {horizontal: :center, vertical: :top}})
     wb.add_worksheet(name: "Catalog") do |sheet|
-
       sheet.add_row headers, style: header_style, height: 100, b: true, sz: 8, a: true
+      sheet.column_widths 15, 10, 10, 10, 20, 20, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10 ,10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10
       vendor_items.each do |item|
         next unless item.vendorasin
         description = item.item_description.present? ? item.item_description : item.vendorasin.notes
@@ -242,7 +242,6 @@ class FileUpload < ApplicationRecord
                       item.vendorasin.packagelength, item.vendorasin.packagewidth,
                       item.vendorasin.packageheight, item.vendorasin.current_size_tier,
                       item.vendorasin.amazon_selling], style: row_style, sz: 8
-        sheet.column_widths 15, 10, 10, 10, 20, 20, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10 ,10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10
       end
     end
     File.write(output_file_url, xlsx_package.to_stream.read)
