@@ -1,12 +1,12 @@
 import { createStore, applyMiddleware } from 'redux';
 import thunkMiddleware from 'redux-thunk';
 import { createLogger } from 'redux-logger';
-import removalOrdersReducer from '../reducers/removalOrders';
+import removalOrdersReducer from '../reducers/userRemovals';
 
 const configureStore = (railsProps) => {
   const middleware = [
     thunkMiddleware,
-     createLogger()
+    createLogger()
   ];
 
   const createStoreWithMiddleware = applyMiddleware(...middleware)(createStore);

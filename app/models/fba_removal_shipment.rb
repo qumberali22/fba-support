@@ -20,6 +20,12 @@
 #  sellable_quantity       :integer          default(0)
 #  unsellable_quantity     :integer          default(0)
 #  user_note               :text(65535)
+#  relist_status           :string(255)
+#  relist_asin             :string(255)
+#  relist_sku              :string(255)
+#  relist_message          :string(255)
+#  fulfilled               :boolean          default(FALSE)
+#  inventory_action        :string(255)
 #
 # Indexes
 #
@@ -33,6 +39,8 @@ class FbaRemovalShipment < ApplicationRecord
   belongs_to :seller_sku
   has_many :rs_images
   accepts_nested_attributes_for :rs_images, allow_destroy: true
+
+  INVENTORY_ACTIONS = ['PUT_TO_STORAGE', 'DISPOSE','SHIP_BACK']
 
   def fba_removal_order
     FbaFulfillmentRemovalOrderDetail.find_by(order_id: order_id, sku: seller_sku.sku)
@@ -51,8 +59,13 @@ class FbaRemovalShipment < ApplicationRecord
         hash["fba_removal_order"] = fba_removal_order.as_json(current_user: current_user, include_detail: false)
         hash["rs_images"] = rs_images.as_json
         hash["seller_sku"] = seller_sku.as_json
+        hash["user"] = user
       end
     end
+  end
+  
+  def user
+    User.find(user_id)
   end
 
   def self.generate_presigned_urls(current_user, params)

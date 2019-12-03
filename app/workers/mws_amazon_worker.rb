@@ -6,7 +6,7 @@ class MwsAmazonWorker
   def perform(report_type, user_id, start_time, end_time)
     @user = User.find(user_id)
     begin
-      options = {start_time: start_time, end_time: end_time}
+      options = {start_date: start_time, end_date: end_time}
       if report_type.to_s.first == '_'
         init_obj('MWS::Reports::Client')
         request = @client.request_report(report_type, options)
