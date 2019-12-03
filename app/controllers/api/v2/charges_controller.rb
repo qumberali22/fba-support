@@ -185,5 +185,4 @@ class Api::V2::ChargesController < ActionController::API
     end
 
   end
-
 end
