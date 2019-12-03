@@ -264,6 +264,7 @@ Rails.application.routes.draw do
       resources :charges do
         member do
           get :by_user
+          delete :delete_card
         end
         collection do
           post :update_default_card
