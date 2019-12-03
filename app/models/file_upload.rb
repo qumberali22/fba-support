@@ -218,11 +218,15 @@ class FileUpload < ApplicationRecord
     row_style = wb.styles.add_style({alignment: {horizontal: :center, vertical: :top}})
     wb.add_worksheet(name: "Catalog") do |sheet|
       sheet.add_row headers, style: header_style, height: 100, b: true, sz: 8, a: true
-      sheet.column_widths 15, 10, 10, 10, 20, 20, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10 ,10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10
-      vendor_items.each do |item|
+      sheet.column_widths 15, 10, 10, 10, 20, 20, 10, 10, 10, 10, 10, 10, 10,
+                          10, 10, 10, 10, 10, 10, 10, 10, 10 ,10, 10, 10, 10,
+                          10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10
+      vendor_items.each_with_index do |item, index|
+        row_index_for_formula = index + 2
+        formula_string = "=D#{row_index_for_formula}-C#{row_index_for_formula}*I#{row_index_for_formula}-M#{row_index_for_formula}"
+        profit = item.profit.zero? ? 0 : formula_string
         next unless item.vendorasin
         description = item.item_description.present? ? item.item_description : item.vendorasin.notes
-
         sheet.add_row [item.asin, item.vendorasin.upc, item.cost.to_f,
                       item.vendorasin.buyboxprice, FiltersService.remove_special_characters(item.title),
                       FiltersService.remove_special_characters(description),
@@ -232,7 +236,7 @@ class FileUpload < ApplicationRecord
                       item.vendorasin.fbafee, item.vendorasin.storagefee,
                       item.vendorasin.variableclosingfee, item.vendorasin.commissionpct,
                       item.vendorasin.commissiionfee, item.vendorasin.inboundshipping,
-                      item.profit, item.vendorasin.salespermonth, item.vendorasin.totaloffers,
+                      profit, item.vendorasin.salespermonth, item.vendorasin.totaloffers,
                       item.vendorasin.fbaoffers, item.vendorasin.fbmoffers,
                       item.vendorasin.lowestfbaoffer, item.vendorasin.lowestfbmoffer,
                       item.vendorasin.isbuyboxfba, item.vendorasin.try(:product_type).try(:name),
