@@ -13,8 +13,12 @@ import {
   Button,
   List,
   Avatar,
+  Modal,
+  DatePicker,
   notification
 } from "antd";
+import moment from 'moment';
+import { CONDITION_TYPE } from '../../constants/products';
 import printFnskuLabels from '../../../utils/utils';
 
 class FbaRemovalShipmentDetails extends React.Component {
@@ -51,7 +55,9 @@ class FbaRemovalShipmentDetails extends React.Component {
     tracking_id: '',
     uploading: false,
     dontAnimate: false,
-    isSubmitPressed: false
+    isSubmitPressed: false,
+    isLabelsModalOpen: false,
+    selectedExpiryDate: ''
   }
 
   updateReceivedData = (e, column) => {
@@ -167,14 +173,18 @@ class FbaRemovalShipmentDetails extends React.Component {
   }
 
   printLabels = () => {
-    const { selectedSKU } = this.state;
-    const { relist_sku, fnsku, seller_sku } = selectedSKU;
-    const { item_name, formatted_condition } = seller_sku;
-    if (relist_sku || fnsku){
+    const { selectedSKU, selectedExpiryDate } = this.state;
+    const { label_data } = selectedSKU;
+    const { fnsku, item_condition, packagequantity, item_name } = label_data;
+    if (fnsku){
+      const condition = Object.values(CONDITION_TYPE)
+      .find(conditionType => conditionType.value === Number(item_condition));
       printFnskuLabels({
-        sku: relist_sku || fnsku,
-        title: item_name,
-        condition: formatted_condition
+        fnsku,
+        title: item_name ? item_name: 'N/A',
+        condition: (condition && condition.label) ? condition.label : 'N/A',
+        packageQuantity: packagequantity ? packagequantity : 'N/A',
+        expiryDate: selectedExpiryDate ? moment(selectedExpiryDate).format('YYYY-MM-DD') : 'N/A'
       });
     } else {
       notification.warning({
@@ -183,14 +193,17 @@ class FbaRemovalShipmentDetails extends React.Component {
         top:65
       });
     }
+    this.setState({isLabelsModalOpen: false, selectedExpiryDate: ''});
   }
 
   sendForOrderPlacement = () => {
-    const { selectedSKU } = this.state;
+    const { selectedSKU, tracking_id } = this.state;
     const { id } = selectedSKU;
     if (id){
-      const { sendToPO } = this.props;
-      sendToPO(id);
+      const { sendToPO, getSkusForTrackingID } = this.props;
+      sendToPO(id).then(() => {
+        getSkusForTrackingID(tracking_id)
+      });
     } else {
       notification.warning({
         message: 'SEND TO PO',
@@ -237,17 +250,46 @@ class FbaRemovalShipmentDetails extends React.Component {
     event.target.blur()
   }
 
+  renderLabelsModal = () => {
+    const { isLabelsModalOpen, selectedExpiryDate, selectedSKU } = this.state;
+    const { label_data } = selectedSKU || {};
+    const { fnsku } = label_data || {};
+    return (
+      <Modal
+        title={`Print Labels -> ${fnsku}`}
+        visible={isLabelsModalOpen}
+        closable={false}
+        destroyOnClose={true}
+        maskClosable={false}
+        onOk={this.printLabels}
+        okText='Print Label'
+        onCancel={() => this.setState({isLabelsModalOpen: false, selectedExpiryDate: ''})}
+        cancelText='Close'>
+          <div style={{textAlign:'center'}}>
+            <DatePicker
+              placeholder='Select expiry date' 
+              allowClear={false}
+              onChange={(date) => this.setState({selectedExpiryDate: date})} 
+            />
+          </div>
+        </Modal>
+    );
+  }
+
   renderActionButtons = () => {
     const { selectedSKU, isSubmitPressed } = this.state;
-    const { inventory_action,received_quantity, sellable_quantity, unsellable_quantity } = selectedSKU;
+    const { inventory_action,received_quantity, sellable_quantity, unsellable_quantity, inventory_action_completed } = selectedSKU;
     if (inventory_action === 'SHIP_BACK'){
       return (
         <div style={{ textAlign: 'center', marginTop: '10px', marginBottom: '25px', whiteSpace:'nowrap',overflowX:'auto' }}>
-          <Button onClick={this.saveShipmentForRemoval} style={{marginRight:5}} disabled={(received_quantity && sellable_quantity && unsellable_quantity) ? false : true} type='primary'>
+          <Button onClick={this.saveShipmentForRemoval} style={{marginRight:5}} disabled={(received_quantity && sellable_quantity && unsellable_quantity) && (!inventory_action_completed) ? false : true} type='primary'>
                 Submit
           </Button>
-          <Button onClick={this.sendForOrderPlacement} disabled={isSubmitPressed ? false : true } type='primary'>
+          <Button style={{marginRight:5}} onClick={this.sendForOrderPlacement} disabled={isSubmitPressed && (!inventory_action_completed) ? false : true } type='primary'>
               Send to PO
+          </Button>
+          <Button type='primary' onClick={() => this.setState({isLabelsModalOpen: true})}>
+            Print Labels
           </Button>
         </div>
       );
@@ -257,8 +299,19 @@ class FbaRemovalShipmentDetails extends React.Component {
           <Button onClick={this.saveShipmentForRemoval} style={{marginRight:5}} disabled={(received_quantity && sellable_quantity && unsellable_quantity) ? false : true} type='primary'>
             Submit
           </Button>
-          <Button disabled type='primary'>
+          <Button 
+            onClick={() => {
+              notification.warning({
+                message: 'This feature is under implementation',
+                top: 65
+              });
+            }} 
+            type='primary'
+            style={{marginRight:5}}>
             PUT TO STORAGE
+          </Button>
+          <Button type='primary' onClick={() => this.setState({isLabelsModalOpen: true})}>
+            Print Labels
           </Button>
         </div>
       );
@@ -267,10 +320,10 @@ class FbaRemovalShipmentDetails extends React.Component {
 
   render() {
     const { fileList, selectedSKU, uploading, dontAnimate, isSubmitPressed } = this.state;
-    const { inventory_action, seller_sku, order_id, carrier, tracking_number, seller_sku_id, shipped_quantity, disposition, user_recorded_condition, rs_images, user_note } = selectedSKU;
+    const { seller_sku, order_id, carrier, tracking_number, relist_sku, relist_asin, seller_sku_id, shipped_quantity, disposition, user_recorded_condition, rs_images, user_note, inventory_action_completed } = selectedSKU;
     let { sellable_quantity, unsellable_quantity, received_quantity } = selectedSKU;
     const { removal_shipments, fetching } = this.props;
-    console.log({selectedSKU});
+    
     received_quantity = (!received_quantity && received_quantity !== 0) ? '' : received_quantity;
     sellable_quantity = (!sellable_quantity && sellable_quantity !== 0) ? '' : sellable_quantity;
     unsellable_quantity = (!unsellable_quantity && unsellable_quantity !== 0) ? '' : unsellable_quantity;
@@ -327,12 +380,8 @@ class FbaRemovalShipmentDetails extends React.Component {
                 <Divider style={{ marginTop: '5px', marginBottom: '5px'}}>Relabeled as</Divider>
                 <div>
                   <Row style={{textAlign:'center'}} type='flex' justify='center'>
-                    <Col span={12}><b>Asin:</b>B62GKLFB6KL</Col>
-                    <Col span={8}><b>Sku:</b>54-6G-HSDG-56</Col>
-                    <Col span={4}>
-                      <Button onClick={this.printLabels} icon='barcode'>
-                      </Button>
-                    </Col>
+                    <Col span={12}><b>Asin:</b>{relist_asin ? relist_asin : 'N/A'}</Col>
+                    <Col span={12}><b>Sku:</b>{relist_sku ? relist_sku : 'N/A'}</Col>
                   </Row>
                 </div>
                 <Spin tip='Loading...' spinning={uploading} style={{ height: '100%' }}>
@@ -371,6 +420,7 @@ class FbaRemovalShipmentDetails extends React.Component {
                   <Col span={4}></Col>
                   <Col span={16}>
                     <Input
+                      disabled={inventory_action_completed}
                       onPressEnter={this.handleEnter}
                       addonBefore='Received:'
                       value={received_quantity}
@@ -383,6 +433,7 @@ class FbaRemovalShipmentDetails extends React.Component {
                   <Col span={9}>
                     <Input
                       key='sellable'
+                      disabled={inventory_action_completed}
                       addonBefore="Sellable: "
                       value={sellable_quantity}
                       onPressEnter={this.handleEnter}
@@ -393,6 +444,7 @@ class FbaRemovalShipmentDetails extends React.Component {
                   <Col span={11}>
                     <Input
                       key='unsellable'
+                      disabled={inventory_action_completed}
                       addonBefore="Unsellable: "
                       value={unsellable_quantity}
                       onPressEnter={this.handleEnter}
@@ -405,6 +457,7 @@ class FbaRemovalShipmentDetails extends React.Component {
                   <Col span={16}>
                     <Input
                       key='note'
+                      disabled={inventory_action_completed}
                       addonBefore="Note: "
                       value={user_note}
                       onPressEnter={this.handleEnter}
@@ -413,6 +466,7 @@ class FbaRemovalShipmentDetails extends React.Component {
                   </Col>
                 </Row>
                 {this.renderActionButtons()}
+                {this.renderLabelsModal()}
               </div>
             </Spin>
         </div>

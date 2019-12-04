@@ -32,7 +32,7 @@ export const sendToPO = (id) => (dispatch) => {
       top: 65
     });
 
-    dispatch({ type: 'PLACE_ORDER_FOR_FBA_REMOVAL_SHIPMENT_DETAILS_FAILED' });
+    return dispatch({ type: 'PLACE_ORDER_FOR_FBA_REMOVAL_SHIPMENT_DETAILS_FAILED' });
   });
 };
 
