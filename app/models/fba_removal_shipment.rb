@@ -107,6 +107,7 @@ class FbaRemovalShipment < ApplicationRecord
       fnsku: seller_sku.fnsku,
       item_name: seller_sku.vendorasin.name,
       item_condition: seller_sku.item_condition,
+      packagequantity: seller_sku.vendorasin.packagequantity
     }
   end
 

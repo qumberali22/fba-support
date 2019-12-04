@@ -199,6 +199,7 @@ Rails.application.routes.draw do
           get :get_master_records
           get :show
           get :fulfilled
+          get :check_valid_asin
         end
         member do
           post :relist
