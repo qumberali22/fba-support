@@ -1,6 +1,40 @@
 import axios from 'axios';
-import { findIndex, find } from 'lodash';
-import { notification } from "antd";
+import { findIndex } from 'lodash';
+import { notification } from 'antd';
+
+export const sendToPO = (id) => (dispatch) => {
+  dispatch({ type: 'PLACE_ORDER_FOR_FBA_REMOVAL_SHIPMENT_DETAILS_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: `/api/v2/fba_removal_shipments/${id}/add_to_po`
+  }).then(({ data }) => {
+    const { success, message } = data;
+    if (success) {
+      notification.success({
+        message: 'Place Order',
+        description: message,
+        top: 65
+      });
+      return dispatch({ type: 'PLACE_ORDER_FOR_FBA_REMOVAL_SHIPMENT_DETAILS_SUCCESS' });
+    }
+
+    notification.warning({
+      message: 'Place Order',
+      description: message,
+      top: 65
+    });
+    return dispatch({ type: 'PLACE_ORDER_FOR_FBA_REMOVAL_SHIPMENT_DETAILS_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'Place Order',
+      description: error.message,
+      top: 65
+    });
+
+    dispatch({ type: 'PLACE_ORDER_FOR_FBA_REMOVAL_SHIPMENT_DETAILS_FAILED' });
+  });
+};
 
 export const getSkusForTrackingID = (trackingID) => (dispatch, getState) => {
   dispatch({ type: 'GET_FBA_REMOVAL_SHIPMENT_DETAILS_REQUEST' });

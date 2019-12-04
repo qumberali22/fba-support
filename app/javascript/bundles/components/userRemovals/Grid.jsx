@@ -106,10 +106,6 @@ class Grid extends React.Component {
   componentDidUpdate() {
   }
 
-  printLabels = (fnsku) => {
-    generateFnskuLabels(fnsku);
-  }
-
   updateInventoryAction = (params) => {
     const { newValue, oldValue } = params;
     if (newValue !== oldValue) {
@@ -243,7 +239,7 @@ class Grid extends React.Component {
       cellRendererFramework: customDropDown
     }, {
       headerName: 'Actions',
-      width: 190,
+      width: 160,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
@@ -259,15 +255,6 @@ class Grid extends React.Component {
                   onClick={() => this.showImages(data)}
                   >
                   <Icon type='info-circle' />
-                </Button>
-              </Tooltip>
-              <Tooltip title='Print Fnsku Labels'>
-                <Button
-                  style={{width:40}}
-                  size='small'
-                  onClick={() => this.printLabels(fnsku)}
-                  >
-                  <Icon type='barcode' />
                 </Button>
               </Tooltip>
           </div>

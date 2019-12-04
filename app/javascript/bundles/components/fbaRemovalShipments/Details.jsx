@@ -15,6 +15,7 @@ import {
   Avatar,
   notification
 } from "antd";
+import printFnskuLabels from '../../../utils/utils';
 
 class FbaRemovalShipmentDetails extends React.Component {
   constructor(props) {
@@ -49,7 +50,8 @@ class FbaRemovalShipmentDetails extends React.Component {
     selectedSKU: {},
     tracking_id: '',
     uploading: false,
-    dontAnimate: false
+    dontAnimate: false,
+    isSubmitPressed: false
   }
 
   updateReceivedData = (e, column) => {
@@ -77,7 +79,8 @@ class FbaRemovalShipmentDetails extends React.Component {
 
       this.setState({
         selectedSKU,
-        dontAnimate: true
+        dontAnimate: true,
+        isSubmitPressed: false
       });
     } 
   }
@@ -132,7 +135,8 @@ class FbaRemovalShipmentDetails extends React.Component {
             if (removal_shipments && removal_shipments.length){
               const shipment = removal_shipments.find(({seller_sku_id}) => seller_sku_id === selectedSKU.seller_sku_id);
               this.setState({
-                selectedSKU: shipment
+                selectedSKU: shipment,
+                isSubmitPressed: true
               });
             }
           });
@@ -153,10 +157,45 @@ class FbaRemovalShipmentDetails extends React.Component {
           if (removal_shipments && removal_shipments.length){
             const shipment = removal_shipments.find(({seller_sku_id}) => seller_sku_id === selectedSKU.seller_sku_id);
             this.setState({
-              selectedSKU: shipment
+              selectedSKU: shipment,
+              isSubmitPressed: true
             });
           }
         });
+      });
+    }
+  }
+
+  printLabels = () => {
+    const { selectedSKU } = this.state;
+    const { relist_sku, fnsku, seller_sku } = selectedSKU;
+    const { item_name, formatted_condition } = seller_sku;
+    if (relist_sku || fnsku){
+      printFnskuLabels({
+        sku: relist_sku || fnsku,
+        title: item_name,
+        condition: formatted_condition
+      });
+    } else {
+      notification.warning({
+        message: 'Print Labels',
+        description: 'Fnsku does not exist',
+        top:65
+      });
+    }
+  }
+
+  sendForOrderPlacement = () => {
+    const { selectedSKU } = this.state;
+    const { id } = selectedSKU;
+    if (id){
+      const { sendToPO } = this.props;
+      sendToPO(id);
+    } else {
+      notification.warning({
+        message: 'SEND TO PO',
+        description: 'removal shipment ID does not exist',
+        top: 65
       });
     }
   }
@@ -198,19 +237,44 @@ class FbaRemovalShipmentDetails extends React.Component {
     event.target.blur()
   }
 
+  renderActionButtons = () => {
+    const { selectedSKU, isSubmitPressed } = this.state;
+    const { inventory_action,received_quantity, sellable_quantity, unsellable_quantity } = selectedSKU;
+    if (inventory_action === 'SHIP_BACK'){
+      return (
+        <div style={{ textAlign: 'center', marginTop: '10px', marginBottom: '25px', whiteSpace:'nowrap',overflowX:'auto' }}>
+          <Button onClick={this.saveShipmentForRemoval} style={{marginRight:5}} disabled={(received_quantity && sellable_quantity && unsellable_quantity) ? false : true} type='primary'>
+                Submit
+          </Button>
+          <Button onClick={this.sendForOrderPlacement} disabled={isSubmitPressed ? false : true } type='primary'>
+              Send to PO
+          </Button>
+        </div>
+      );
+    } else {
+      return (
+        <div style={{ textAlign: 'center', marginTop: '10px', marginBottom: '25px', whiteSpace:'nowrap',overflowX:'auto' }}>
+          <Button onClick={this.saveShipmentForRemoval} style={{marginRight:5}} disabled={(received_quantity && sellable_quantity && unsellable_quantity) ? false : true} type='primary'>
+            Submit
+          </Button>
+          <Button disabled type='primary'>
+            PUT TO STORAGE
+          </Button>
+        </div>
+      );
+    }
+  }
+
   render() {
-    const { fileList, selectedSKU, uploading, dontAnimate, tracking_id } = this.state;
-    const {  seller_sku, order_id, carrier, tracking_number, seller_sku_id, shipped_quantity, disposition, user_recorded_condition, rs_images, user_note } = selectedSKU;
-    const { removal_shipments, fetching } = this.props;
-
+    const { fileList, selectedSKU, uploading, dontAnimate, isSubmitPressed } = this.state;
+    const { inventory_action, seller_sku, order_id, carrier, tracking_number, seller_sku_id, shipped_quantity, disposition, user_recorded_condition, rs_images, user_note } = selectedSKU;
     let { sellable_quantity, unsellable_quantity, received_quantity } = selectedSKU;
-
+    const { removal_shipments, fetching } = this.props;
+    console.log({selectedSKU});
     received_quantity = (!received_quantity && received_quantity !== 0) ? '' : received_quantity;
     sellable_quantity = (!sellable_quantity && sellable_quantity !== 0) ? '' : sellable_quantity;
     unsellable_quantity = (!unsellable_quantity && unsellable_quantity !== 0) ? '' : unsellable_quantity;
-
-    const isDisable = (received_quantity === '') || (sellable_quantity === '') || (unsellable_quantity === '');
-
+    
     const imageUrl = ((seller_sku && seller_sku.small_image) ? seller_sku.small_image : '/assets/no-image.png');
     return (
         <div id='mainDivForFbaRemovalDetails' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px', overflowY: 'auto' }}>
@@ -260,6 +324,17 @@ class FbaRemovalShipmentDetails extends React.Component {
                   }
                   />
                 </List.Item>
+                <Divider style={{ marginTop: '5px', marginBottom: '5px'}}>Relabeled as</Divider>
+                <div>
+                  <Row style={{textAlign:'center'}} type='flex' justify='center'>
+                    <Col span={12}><b>Asin:</b>B62GKLFB6KL</Col>
+                    <Col span={8}><b>Sku:</b>54-6G-HSDG-56</Col>
+                    <Col span={4}>
+                      <Button onClick={this.printLabels} icon='barcode'>
+                      </Button>
+                    </Col>
+                  </Row>
+                </div>
                 <Spin tip='Loading...' spinning={uploading} style={{ height: '100%' }}>
                   <div style={{textAlign:'center',marginTop:10}}>
                     <Carousel ref={node => (this.carousel = node)}>
@@ -337,11 +412,7 @@ class FbaRemovalShipmentDetails extends React.Component {
                       />
                   </Col>
                 </Row>
-                <div style={{ textAlign: 'center', marginTop: '10px', marginBottom: '25px' }}>
-                  <Button onClick={this.saveShipmentForRemoval} disabled={isDisable} type='primary'>
-                    Submit
-                  </Button>
-                </div>
+                {this.renderActionButtons()}
               </div>
             </Spin>
         </div>
