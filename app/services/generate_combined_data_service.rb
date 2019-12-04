@@ -28,7 +28,7 @@ class GenerateCombinedDataService
         financial_events.update_all(reconcile_status: "done")
         orders = financial_events.count("DISTINCT amazon_order_id")
         @values << [
-          seller_sku.vendorasin.asin,
+          seller_sku.vendorasin.try(:asin),
           seller_sku.sku,
           range[:start_date],
           financial_events.total_amount_for_financials.sum('amount').round(2),
