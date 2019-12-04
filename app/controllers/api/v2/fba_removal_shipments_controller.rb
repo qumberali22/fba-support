@@ -64,7 +64,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     end
 
     ((render json: {success: false, message: "Cannot find any related asin"}, status: 422);return) if v_asin.blank?
-  
+
     vendoritem = @vendor.vendoritems.find_by_vendorasin_id(v_asin.id)
 
     ((render json: {success: false, message: "Cannot find any item with given information"}, status: 422);return) if vendoritem.blank?
@@ -78,7 +78,8 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     else
       Po.create(vendoritem_id: vendoritem.id, order_quantity: quantity)
     end
-
+    @fba_removal_shipment.update(inventory_action_completed: true)
+    
     render json: {success: true, message: "Item has been successfully added to PO."}, status: 200
   end
 
