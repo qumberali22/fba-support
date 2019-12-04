@@ -86,7 +86,7 @@ class Vendoritem < ApplicationRecord
   def as_json(options={})
     {
       id: id,
-      asin: asin,
+      asin: asin.presence || try(:vendorasin).try(:asin),
       vendortitle: vendortitle,
       vendor: vendor&.name,
       vendor_id: vendor_id,
