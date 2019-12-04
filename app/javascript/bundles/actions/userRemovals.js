@@ -145,3 +145,43 @@ export const setPageNumber = (pageNumber) => (dispatch) => {
 export const setPageSize = (pageSize) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_USER_REMOVALS', payload: { pageSize } });
 }
+
+export const lookupExistingListing = (asin) => (dispatch) => {
+  dispatch({ type: 'SEARCH_RELIST_ASIN' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/fba_removal_shipments/check_valid_asin',
+    params: {
+      asin
+    }
+  }).then(({ data }) => {
+    const { found } = data;
+
+    if (found) {
+      const { sku } = data.item;
+
+      notification.success({
+        message: 'RE LABEL',
+        description: 'We found an existing listing against this ASIN !',
+        top: 65
+      });
+
+      return dispatch({ type: 'SEARCH_RELIST_ASIN_SUCCESS', payload: { relist_sku: sku } });
+    }
+
+    return dispatch({ type: 'SEARCH_RELIST_ASIN_FAILED', payload: { relist_sku: '' } });
+  }).catch((error) => {
+    notification.error({
+      message: 'CHECK LISTING',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'SEARCH_RELIST_ASIN_FAILED', payload: { relist_sku: '' } });
+  });
+}
+
+export const clearRelistSKU = () => (dispatch) => {
+  return dispatch({ type: 'SEARCH_RELIST_ASIN_SUCCESS', payload: { relist_sku: '' } });
+}
