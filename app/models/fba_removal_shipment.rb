@@ -60,10 +60,11 @@ class FbaRemovalShipment < ApplicationRecord
         hash["rs_images"] = rs_images.as_json
         hash["seller_sku"] = seller_sku.as_json
         hash["user"] = user
+        hash["label_data"] = label_data
       end
     end
   end
-  
+
   def user
     User.find(user_id)
   end
@@ -98,6 +99,14 @@ class FbaRemovalShipment < ApplicationRecord
     images.each do |image|
       rs_images.where(name: image[:name], url: image[:image_url]).first_or_create
     end
+  end
+
+  def label_data
+    {
+      fnsku: seller_sku.fnsku,
+      item_name: seller_sku.vendorasin.name,
+      item_condition: seller_sku.item_condition,
+    }
   end
 
 end
