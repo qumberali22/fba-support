@@ -122,7 +122,7 @@ class UsersController < ApplicationController
     elsif @user.mws_access_token.blank? and @user.seller_id.blank? and data_updated
       flash[:error] = "It seems we have lost access to your MWS account, please regenerate refresh token and input in the below fields."
     else
-      message = data_updated ? "Your entered amazon credentials seems to be invalid, please update fields with correct credentials." : "Please provide valid MWS credentials before proceeding to next steps."
+      message = data_updated ? "Your entered amazon credentials seems to be invalid, please update fields with the correct credentials. If you created your amazon account less than 24 hours ago, please come back after a full 24 hours has past." : "Please provide valid MWS credentials before proceeding to next steps."
       flash[:error] = message
     end
   end
