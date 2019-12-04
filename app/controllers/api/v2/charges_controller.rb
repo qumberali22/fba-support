@@ -88,6 +88,37 @@ class Api::V2::ChargesController < ActionController::API
     end
   end
 
+  def delete_card
+    begin
+      stripe_id = current_user.stripe_id
+
+      if stripe_id.present?
+        response = Stripe::Customer.delete_source(stripe_id,params[:id])
+        if response.deleted
+          render json: {
+            response: response,
+            success: true
+          }
+        else 
+          render json: {
+            success: false,
+            error: 'Unable to remove credit card!'
+          }
+        end
+      else
+        render json: {
+          error: 'User does not exist on Stripe !',
+          success: false
+        }
+      end
+    rescue => e
+      response = {
+        success: false,
+        error: e.to_s
+      }
+    end
+  end
+
   def create_charge
     params[:amount] = params[:amount] || 0
     params[:amount] = params[:amount].to_f
@@ -154,5 +185,4 @@ class Api::V2::ChargesController < ActionController::API
     end
 
   end
-
 end

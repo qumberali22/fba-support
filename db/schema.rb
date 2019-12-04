@@ -279,11 +279,7 @@ ActiveRecord::Schema.define(version: 20191127074938) do
     t.index ["user_id"], name: "index_fulfilled_removal_orders_on_user_id", using: :btree
   end
 
-<<<<<<< HEAD
-  create_table "inbound_shipment_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
-=======
   create_table "inbound_shipment_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
->>>>>>> feature/payment
     t.integer  "inbound_shipment_id"
     t.string   "seller_sku"
     t.integer  "quantity_shipped",    default: 0,    null: false
@@ -393,27 +389,13 @@ ActiveRecord::Schema.define(version: 20191127074938) do
     t.index ["seller_sku_id"], name: "index_inventory_histories_on_seller_sku_id", using: :btree
   end
 
-<<<<<<< HEAD
   create_table "invoice_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
-<<<<<<< HEAD
-    t.integer "invoice_id"
-    t.integer "pending_po_id"
-    t.integer "invoice_received_qty",                          default: 0
-    t.decimal "paid_amount",          precision: 15, scale: 2, default: "0.0"
-=======
-  create_table "invoice_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
-=======
->>>>>>> feature/payment
     t.integer  "invoice_id"
     t.integer  "pending_po_id"
     t.integer  "quantity",                               default: 0,     null: false
     t.decimal  "cost",          precision: 11, scale: 2, default: "0.0"
     t.datetime "created_at",                                             null: false
     t.datetime "updated_at",                                             null: false
-<<<<<<< HEAD
->>>>>>> feature/revamp-removal
-=======
->>>>>>> feature/payment
     t.index ["invoice_id"], name: "index_invoice_items_on_invoice_id", using: :btree
     t.index ["pending_po_id"], name: "index_invoice_items_on_pending_po_id", using: :btree
   end
@@ -435,17 +417,8 @@ ActiveRecord::Schema.define(version: 20191127074938) do
     t.index ["user_id"], name: "index_invoices_on_user_id", using: :btree
   end
 
-<<<<<<< HEAD
   create_table "mws_order_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
-<<<<<<< HEAD
-    t.text     "product_name",            limit: 16777215
-=======
-  create_table "mws_order_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.text     "product_name",            limit: 65535
->>>>>>> feature/revamp-removal
-=======
-    t.text     "product_name",            limit: 65535
->>>>>>> feature/payment
     t.string   "sku"
     t.string   "asin"
     t.integer  "number_of_items"
@@ -1109,20 +1082,9 @@ ActiveRecord::Schema.define(version: 20191127074938) do
     t.index ["upc"], name: "index_vendorasins_on_upc", using: :btree
   end
 
-<<<<<<< HEAD
   create_table "vendoritems", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
-<<<<<<< HEAD
-    t.decimal  "cost",                              precision: 64, scale: 2, default: "0.0", null: false
-    t.text     "vendortitle",      limit: 16777215
-=======
-  create_table "vendoritems", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.decimal  "cost",                           precision: 64, scale: 2, default: "0.0", null: false
     t.text     "vendortitle",      limit: 65535
->>>>>>> feature/revamp-removal
-=======
-    t.decimal  "cost",                           precision: 64, scale: 2, default: "0.0", null: false
-    t.text     "vendortitle",      limit: 65535
->>>>>>> feature/payment
     t.integer  "vendorasin_id"
     t.integer  "vendor_id"
     t.string   "asin",             limit: 11

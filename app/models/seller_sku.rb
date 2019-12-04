@@ -355,7 +355,7 @@ class SellerSku < ApplicationRecord
   end
 
   def buy_box_profit
-    vendorasin.buyboxprice.to_f - cost - total_fba_fee
+    vendorasin.try(:buyboxprice).to_f - cost - total_fba_fee
   end
 
   def quantity_for_restocking

@@ -199,6 +199,7 @@ Rails.application.routes.draw do
           get :get_master_records
           get :show
           get :fulfilled
+          get :check_valid_asin
         end
         member do
           post :relist
@@ -264,6 +265,7 @@ Rails.application.routes.draw do
       resources :charges do
         member do
           get :by_user
+          delete :delete_card
         end
         collection do
           post :update_default_card

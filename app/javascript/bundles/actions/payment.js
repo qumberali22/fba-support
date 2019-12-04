@@ -2,7 +2,7 @@ import axios from 'axios';
 import ReactOnRails from 'react-on-rails';
 import { notification } from 'antd';
 
-export const createUserSubscription = ({ token }) => (dispatch, getState) => {
+export const createUserSubscription = ({ token }) => (dispatch) => {
   dispatch({ type: 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_REQUEST' });
 
   return axios({
@@ -43,13 +43,47 @@ export const createUserSubscription = ({ token }) => (dispatch, getState) => {
 
 export const initializeLoading = () => (dispatch) => {
   dispatch({ type: 'INITIALIZE_LOADING_FOR_TOKEN_GENERATION' });
-}
+};
 
 export const terminateLoading = () => (dispatch) => {
   dispatch({ type: 'TERMINATE_LOADING_FOR_TOKEN_GENERATION' });
-}
+};
 
-export const getCardsForUser = (id) => (dispatch, getState) => {
+export const removeCardFromCustomer = (cardId) => (dispatch) => {
+  dispatch({ type: 'DELETE_CARD_REQUEST' });
+
+  return axios({
+    method: 'delete',
+    url: `/api/v2/charges/${cardId}/delete_card`
+  }).then(({ data }) => {
+    const { success, error } = data;
+    if (success) {
+      notification.success({
+        message: 'REMOVE CREDIT CARD',
+        description: 'Credit card removed successfully!',
+        top: 65
+      });
+      return dispatch({ type: 'DELETE_CARD_SUCCESS' });
+    }
+    notification.warning({
+      message: 'REMOVE CREDIT CARD',
+      description: error,
+      top: 65
+    });
+
+    return dispatch({ type: 'DELETE_CARD_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'REMOVE CREDIT CARD',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'DELETE_CARD_FAILED' });
+  });
+};
+
+export const getCardsForUser = (id) => (dispatch) => {
   dispatch({ type: 'GET_CUSTOMER_CARDS_REQUEST' });
 
   return axios({
@@ -59,7 +93,7 @@ export const getCardsForUser = (id) => (dispatch, getState) => {
     const { cards, customer, success } = data;
     if (success) {
       const { default_source } = customer;
-      return dispatch({ type: 'GET_CUSTOMER_CARDS_SUCCESS', payload: {cards: cards.data, default_card: default_source} });
+      return dispatch({ type: 'GET_CUSTOMER_CARDS_SUCCESS', payload: { cards: cards.data, default_card: default_source } });
     }
     notification.warning({
       message: 'GET CUSTOMER CARDS',
@@ -77,7 +111,7 @@ export const getCardsForUser = (id) => (dispatch, getState) => {
 
     return dispatch({ type: 'GET_CUSTOMER_CARDS_FAILED' });
   });
-}
+};
 
 export const updateCustomersDefaultCard = (card_id) => (dispatch) => {
   dispatch({ type: 'UPDATE_CUSTOMER_DEFAULT_CARD_REQUEST' });
@@ -93,7 +127,7 @@ export const updateCustomersDefaultCard = (card_id) => (dispatch) => {
     }
   }).then(({ data }) => {
     const { success, customer, error } = data;
-    
+
     if (success) {
       const { default_source } = customer;
 

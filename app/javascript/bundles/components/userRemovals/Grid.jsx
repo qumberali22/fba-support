@@ -4,7 +4,7 @@ import { round, isEmpty } from 'lodash';
 import moment from 'moment';
 import { Spin, Drawer, Modal, Typography, Tooltip, Divider, Switch, Pagination, Icon, Tag, PageHeader, Input, Row, Col, Button, Carousel } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import customDropDown from '../ag-grid/dropDownSelector';
+import CustomDropDown from '../ag-grid/dropDownSelector';
 
 const { Text } = Typography;
 
@@ -44,7 +44,8 @@ class Grid extends React.Component {
     isDrawerVisible: false,
     isModalVisible: false,
     asin: '',
-    sku: ''
+    sku: '',
+    isAsinVefired: false
   }
 
   showRelistButton = (status, data) => {
@@ -235,7 +236,15 @@ class Grid extends React.Component {
       width: 190,
       pinned: 'right',
       valueSetter: this.updateInventoryAction,
-      cellRendererFramework: customDropDown
+      cellRendererFramework: (params) => {
+        const { inventory_action_completed, inventory_action } = params.data;
+
+        if (inventory_action_completed) {
+          return (<div>{inventory_action}</div>);
+        }
+
+        return (<CustomDropDown {...params} />);
+      }
     }, {
       headerName: 'Actions',
       width: 140,
@@ -307,13 +316,17 @@ class Grid extends React.Component {
   }
 
   clearLocalState = () => {
+    const { clearRelistSKU } = this.props;
     this.setState({
       selectedRow: {},
       isDrawerVisible: false,
       isModalVisible: false,
       asin: '',
-      sku: ''
+      sku: '',
+      isAsinVefired: false
     });
+
+    clearRelistSKU();
   }
 
   saveForRelisting = e => {
@@ -336,7 +349,6 @@ class Grid extends React.Component {
       selectedRow
     });
   };
-
 
   extractImagesFromShipments = (fba_removal_shipments) => {
     const images = [];
@@ -413,6 +425,50 @@ class Grid extends React.Component {
     );
   }
 
+  lookupListing = (e) => {
+    const { lookupExistingListing } = this.props;
+    const asin = e.target.value;
+
+    if (asin && asin.length === 10) {
+      lookupExistingListing(asin).then(() => {
+        this.setState({ isAsinVefired: true });
+        this.setState({ asin });
+      });
+    } else {
+      this.setState({ isAsinVefired: false });
+      this.setState({ asin: '' });
+    }
+  }
+
+  modelContent = (seller_sku) => {
+    const { isAsinVefired } = this.state;
+    const { relist_sku } = this.props;
+
+    const showSKUField = () => {
+      if (isAsinVefired) {
+        if (relist_sku) {
+          return (<Input key='existingSKU' disabled value={relist_sku} addonBefore='Existing SKU'></Input>)
+        }
+
+        return (<Input key='newSKU' addonBefore='New SKU' onChange={(e) => this.setState({ sku: e.target.value })}></Input>)
+      }
+
+      return (<div> Please enter valid ASIN !</div>);
+    }
+
+    return (
+      <div>
+        <p>
+          Use this form if you want to relabel the {seller_sku ? seller_sku.fnsku : 'N/A'} with a different ASIN.
+        </p>
+        <Input addonBefore='New ASIN' style={{marginBottom:10}} onChange={this.lookupListing}></Input>
+        <div style={{textAlign: 'center'}}>
+          {showSKUField()}
+        </div>
+      </div>
+    );
+  }
+
   setKeywordFilter = _.debounce(function (event) {
     const { setKeywordFilter, setPageNumber, getUserRemovals } = this.props;
     const keyword = event.target.value;
@@ -424,7 +480,7 @@ class Grid extends React.Component {
 
   render() {
     const { fba_removal_shipments, fetching, total_records, pagination } = this.props;
-    const { isModalVisible, asin, isDrawerVisible, selectedRow, textForQuantityFilter } = this.state;
+    const { isModalVisible, asin, isDrawerVisible, selectedRow, textForQuantityFilter, isAsinVefired } = this.state;
     const { order_id, seller_sku } = selectedRow;
     const { pageSize, pageNumber } = pagination;
 
@@ -485,23 +541,17 @@ class Grid extends React.Component {
           </Row>
         </div>
         <Modal
-          title='RELABLE PRODUCT'
+          title='RELABEL PRODUCT'
           visible={isModalVisible}
           closable={false}
           destroyOnClose={true}
           maskClosable={false}
           onOk={this.saveForRelisting}
-          okButtonProps={(!(/^[0-9A-Za-z]{10}$/.test(asin))) ? {disabled: true} : {disabled: false,loading:fetching}}
+          okButtonProps={(!isAsinVefired) ? {disabled: true} : {disabled: false,loading:fetching}}
           okText='Save'
           onCancel={this.clearLocalState}
           cancelText='Close'>
-            <div>
-              <p>
-                Enter following details to relabel {seller_sku ? seller_sku.fnsku : 'N/A'} product.
-              </p>
-            </div>
-            <Input addonBefore='New ASIN' style={{marginBottom:10}} onChange={(e) => this.setState({asin:e.target.value})}></Input>
-            <Input addonBefore='New SKU' onChange={(e) => this.setState({sku:e.target.value})}></Input>
+            {this.modelContent(seller_sku)}
         </Modal>
         <Drawer
           title={`Removal -> ${order_id ? order_id : 'N/A'}`}
