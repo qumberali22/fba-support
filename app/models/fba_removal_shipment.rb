@@ -47,10 +47,6 @@ class FbaRemovalShipment < ApplicationRecord
     FbaFulfillmentRemovalOrderDetail.find_by(order_id: order_id, sku: seller_sku.sku)
   end
 
-  def seller_sku
-    SellerSku.find(seller_sku_id)
-  end
-
   def as_json(attrs = {})
     current_user = attrs[:current_user]
     super.tap do |hash|
@@ -61,13 +57,9 @@ class FbaRemovalShipment < ApplicationRecord
         hash["rs_images"] = rs_images.as_json
         hash["seller_sku"] = seller_sku.as_json
         hash["user"] = user
-        hash["label_data"] = label_data
+        hash["label_data"] = label_data if relist_asin.present && relist_status != 'Error'
       end
     end
-  end
-
-  def user
-    User.find(user_id)
   end
 
   def self.generate_presigned_urls(current_user, params)
@@ -94,12 +86,6 @@ class FbaRemovalShipment < ApplicationRecord
       presigned_urls << {file_name: file[:file_name], url: presigner.presigned_url(:put_object, amz_params)}
     end
     presigned_urls
-  end
-
-  def save_images(images)
-    images.each do |image|
-      rs_images.where(name: image[:name], url: image[:image_url]).first_or_create
-    end
   end
 
   def label_data
