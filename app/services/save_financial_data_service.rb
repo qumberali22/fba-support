@@ -100,6 +100,7 @@ class SaveFinancialDataService
     finances_list.each do |key, financials|
       financial = financials.first
       financial[:amount] = financials.pluck(:amount).sum
+      financial[:quantity] = financials.pluck(:quantity).sum
       combined_financials << financial
     end
     combined_financials.each do |combined_financial|
