@@ -240,8 +240,8 @@ class PoController < ApplicationController
 
 		  final_sku = GenerateTestShipmentPlanService.new(user, sku, po_item.order_quantity).generate_shipment_plan
 		  if final_sku.sku_status == "OK"
-			   pending_po_index.pending_pos.create([{vendoritem_id: po_item.vendoritem_id, order_quantity: po_item.order_quantity, cost: po_item.vendoritem.cost}])
-			end
+	            pending_po_index.pending_pos.create([{vendoritem_id: po_item.vendoritem_id, order_quantity: po_item.order_quantity, cost: po_item.vendoritem.cost}])
+                  end
 		end
 		po_items.destroy_all
 		render json: {'result'=>200, 'vendor_id'=>vendor_id,'msg'=>'Selected items are added to Pending'}
