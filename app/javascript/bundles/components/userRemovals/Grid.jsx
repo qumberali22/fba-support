@@ -49,7 +49,17 @@ class Grid extends React.Component {
   }
 
   showRelistButton = (status, data) => {
-    const { inventory_action } = data;
+    const { inventory_action, inventory_action_completed } = data;
+    if (inventory_action_completed) {
+      return (
+        <Tooltip key="approve" title='You cannot relabel now as Inventory action has been performed!'>
+          <Button
+            style={{marginRight:5}} disabled size='small' icon='retweet'>
+            Relabel
+          </Button>
+        </Tooltip>
+      );
+    }
 
     if (['Completed', 'Pending'].includes(status)) {
       return (
@@ -240,7 +250,7 @@ class Grid extends React.Component {
         const { inventory_action_completed, inventory_action } = params.data;
 
         if (inventory_action_completed) {
-          return (<div>{inventory_action}</div>);
+          return (<div>{inventory_action || 'PUT_TO_STORAGE'}</div>);
         }
 
         return (<CustomDropDown {...params} />);
