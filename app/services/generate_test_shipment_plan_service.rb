@@ -74,17 +74,13 @@ class GenerateTestShipmentPlanService
       end
       if @seller_sku.present?
         if error_message.downcase.include? "reason HAZMAT".downcase
-          @seller_sku.sku_status = "HAZMAT"
-          @seller_sku.save
+          @seller_sku.update(sku_status: "HAZMAT")
         elsif error_message.downcase.include? "reason ITEM_INELIGIBLE".downcase
-          @seller_sku.sku_status = "ITEM_INELIGIBLE"
-          @seller_sku.save
+          @seller_sku.update(sku_status: "ITEM_INELIGIBLE")
         elsif error_message.downcase.include? "reason ITEM_STRANDED".downcase
-          @seller_sku.sku_status = "ITEM_STRANDED"
-          @seller_sku.save
+          @seller_sku.update(sku_status: "ITEM_STRANDED")
         else
-          @seller_sku.sku_status = error_message
-          @seller_sku.save
+          @seller_sku.update(sku_status: error_message)
         end
       end
     end
