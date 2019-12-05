@@ -188,7 +188,7 @@ class FbaRemovalShipmentDetails extends React.Component {
       });
     } else {
       notification.warning({
-        message: 'Print Labels',
+        message: 'Print Label',
         description: 'Fnsku does not exist',
         top:65
       });
@@ -278,7 +278,7 @@ class FbaRemovalShipmentDetails extends React.Component {
 
   renderActionButtons = () => {
     const { selectedSKU, isSubmitPressed } = this.state;
-    const { inventory_action,received_quantity, sellable_quantity, unsellable_quantity, inventory_action_completed } = selectedSKU;
+    const { inventory_action, received_quantity, sellable_quantity, unsellable_quantity, inventory_action_completed } = selectedSKU;
     if (inventory_action === 'SHIP_BACK'){
       return (
         <div style={{ textAlign: 'center', marginTop: '10px', marginBottom: '25px', whiteSpace:'nowrap',overflowX:'auto' }}>
@@ -288,8 +288,8 @@ class FbaRemovalShipmentDetails extends React.Component {
           <Button style={{marginRight:5}} onClick={this.sendForOrderPlacement} disabled={isSubmitPressed && (!inventory_action_completed) ? false : true } type='primary'>
               Send to PO
           </Button>
-          <Button type='primary' onClick={() => this.setState({isLabelsModalOpen: true})}>
-            Print Labels
+          <Button icon="printer" type='primary' onClick={() => this.setState({isLabelsModalOpen: true})}>
+            Label
           </Button>
         </div>
       );
@@ -320,7 +320,7 @@ class FbaRemovalShipmentDetails extends React.Component {
 
   render() {
     const { fileList, selectedSKU, uploading, dontAnimate, isSubmitPressed } = this.state;
-    const { seller_sku, order_id, carrier, tracking_number, relist_sku, relist_asin, seller_sku_id, shipped_quantity, disposition, user_recorded_condition, rs_images, user_note, inventory_action_completed } = selectedSKU;
+    const { seller_sku, inventory_action, order_id, user, carrier, tracking_number, relist_sku, relist_asin, seller_sku_id, shipped_quantity, disposition, user_recorded_condition, rs_images, user_note, inventory_action_completed } = selectedSKU;
     let { sellable_quantity, unsellable_quantity, received_quantity } = selectedSKU;
     const { removal_shipments, fetching } = this.props;
     
@@ -335,11 +335,14 @@ class FbaRemovalShipmentDetails extends React.Component {
               <PageHeader
                 title="FBA Removal /"
                 subTitle={tracking_number ? tracking_number : 'N/A'}
-                style={{ height: '70px', marginTop: '-3px', backgroundColor: '#07070833' }}>
+                style={{ height: '90px', marginTop: '-10px', backgroundColor: '#07070833' }}>
                 <div style={{ marginTop: '-12px', marginBottom: '-20px' }}>
-                  <Descriptions size="small" column={2}>
-                    <Descriptions.Item label="Order ID">{order_id ? order_id : 'N/A'}</Descriptions.Item>
+                  <Descriptions size="small" column={2} style={{ marginBottom: '-15px' }}>
+                    <Descriptions.Item label="Customer">{user ? user.full_name : 'N/A'}</Descriptions.Item>
                     <Descriptions.Item label="Carrier">{carrier ? carrier : 'N/A'}</Descriptions.Item>
+                  </Descriptions>
+                  <Descriptions size="small" column={1}>
+                    <Descriptions.Item label="Email">{user ? user.email : 'N/A'}</Descriptions.Item>
                   </Descriptions>
                 </div>
               </PageHeader>
@@ -359,16 +362,16 @@ class FbaRemovalShipmentDetails extends React.Component {
                 }
               </div>
               <Divider style={{ marginTop: '5px', marginBottom: '5px'}} ></Divider>
-              <div id='skutContentDiv' style={{height:'calc(100% - 25px - 32px - 70px - 40px)'}}>
+              <div id='skutContentDiv' style={{height:'calc(100% - 25px - 32px - 90px - 40px)'}}>
                 <List.Item>
                   <List.Item.Meta
-                    style={{ width: '100%' }}
+                    style={{ width: '100%', marginLeft: '5px' }}
                     avatar={<Avatar style={{borderRadius: '0px'}} src={imageUrl} />}
-                    title={<div style={{ overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', width: 'calc(100% - 10px)' }}>
+                    title={<div style={{ overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', width: 'calc(100% - 20px)' }}>
                       {seller_sku ? seller_sku.item_name : 'N/A'}
                     </div>}
                     description={
-                      <div style={{ marginBottom: '-20px', marginTop: '-5px', }}>
+                      <div style={{ marginBottom: '-20px', marginTop: '-5px', marginLeft: '-3px' }}>
                       <Descriptions size="small" column={2}>
                         <Descriptions.Item label="Shipped quantity">{shipped_quantity ? shipped_quantity : 'N/A'}</Descriptions.Item>
                         <Descriptions.Item label="Disposition">{disposition ? disposition : 'N/A'}</Descriptions.Item>
@@ -377,11 +380,12 @@ class FbaRemovalShipmentDetails extends React.Component {
                   }
                   />
                 </List.Item>
-                <Divider style={{ marginTop: '5px', marginBottom: '5px'}}>Relabeled as</Divider>
+                <Divider style={{ marginTop: '5px', marginBottom: '5px'}}>Relabeled AS</Divider>
                 <div>
                   <Row style={{textAlign:'center'}} type='flex' justify='center'>
-                    <Col span={12}><b>Asin:</b>{relist_asin ? relist_asin : 'N/A'}</Col>
-                    <Col span={12}><b>Sku:</b>{relist_sku ? relist_sku : 'N/A'}</Col>
+                    <Col span={12}><b>ASIN: </b>{relist_asin ? relist_asin : 'N/A'}</Col>
+                    <Col span={12}><b>SKU: </b>{relist_sku ? relist_sku : 'N/A'}</Col>
+                    <Col span={24}><b>Customer Specified Action: </b>{ inventory_action ? inventory_action : 'PUT_TO_STORAGE'}</Col>
                   </Row>
                 </div>
                 <Spin tip='Loading...' spinning={uploading} style={{ height: '100%' }}>
