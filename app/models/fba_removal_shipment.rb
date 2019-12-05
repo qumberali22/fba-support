@@ -57,7 +57,7 @@ class FbaRemovalShipment < ApplicationRecord
         hash["rs_images"] = rs_images.as_json
         hash["seller_sku"] = seller_sku.as_json
         hash["user"] = user
-        hash["label_data"] = label_data if relist_asin.present && relist_status != 'Error'
+        hash["label_data"] = label_data
       end
     end
   end
@@ -89,12 +89,23 @@ class FbaRemovalShipment < ApplicationRecord
   end
 
   def label_data
-    {
-      fnsku: seller_sku.fnsku,
-      item_name: seller_sku.vendorasin.name,
-      item_condition: seller_sku.item_condition,
-      packagequantity: seller_sku.vendorasin.packagequantity
-    }
+    if relist_asin.present? && relist_status != 'Error'
+      sku = user.seller_skus.find_by(sku: relist_sku)
+      return {} if sku.blank?
+      {
+        fnsku: sku.fnsku,
+        item_name: sku.vendorasin.name,
+        item_condition: sku.item_condition,
+        packagequantity: sku.vendorasin.packagequantity
+      }
+    else
+      {
+        fnsku: seller_sku.fnsku,
+        item_name: seller_sku.vendorasin.name,
+        item_condition: seller_sku.item_condition,
+        packagequantity: seller_sku.vendorasin.packagequantity
+      }
+    end
   end
 
 end
