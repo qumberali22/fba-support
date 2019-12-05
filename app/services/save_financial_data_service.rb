@@ -12,8 +12,8 @@ class SaveFinancialDataService
 
   def save_financial_report_data(financial_type, start_time, end_time, options = {})
     options = {}
-    options[:posted_after] = start_time
-    options[:posted_before] = end_time
+    options[:posted_after] = start_time.to_time.iso8601
+    options[:posted_before] = end_time.to_time.iso8601
     @temp_time = Time.now
     data = fetch_and_parse(financial_type, options)
     begin
@@ -100,6 +100,7 @@ class SaveFinancialDataService
     finances_list.each do |key, financials|
       financial = financials.first
       financial[:amount] = financials.pluck(:amount).sum
+      financial[:quantity] = financials.pluck(:quantity).sum
       combined_financials << financial
     end
     combined_financials.each do |combined_financial|
