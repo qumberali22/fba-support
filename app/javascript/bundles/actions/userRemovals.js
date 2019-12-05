@@ -171,13 +171,7 @@ export const lookupExistingListing = (asin) => (dispatch) => {
     }
 
     return dispatch({ type: 'SEARCH_RELIST_ASIN_FAILED', payload: { relist_sku: '' } });
-  }).catch((error) => {
-    notification.error({
-      message: 'CHECK LISTING',
-      description: error.message,
-      top: 65
-    });
-
+  }).catch(() => {
     return dispatch({ type: 'SEARCH_RELIST_ASIN_FAILED', payload: { relist_sku: '' } });
   });
 }
