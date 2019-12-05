@@ -59,7 +59,7 @@ class GenerateTestShipmentPlanService
 
     begin
       result = client.create_inbound_shipment_plan(@user.warehouse_address, inbound_shipment_plan_request_items,opts).parse
-      @seller_sku.update(status)
+      @seller_sku.update(sku_status: "OK")
     rescue Exception => error
       puts error.message
       error_message = error.message
@@ -68,26 +68,26 @@ class GenerateTestShipmentPlanService
       message_words.each_with_index do |m, index|
         if m == "MSKU" && message_words[index + 2] == "with"
           error_sku = message_words[index + 1]
-          error_sku = @user.seller_skus.find_by(sku: error_sku)
+          @seller_sku = @user.seller_skus.find_by(sku: error_sku)
           break
         end
       end
-      if error_sku.present?
+      if @seller_sku.present?
         if error_message.downcase.include? "reason HAZMAT".downcase
-          error_sku.sku_status = "HAZMAT"
-          error_sku.save
+          @seller_sku.sku_status = "HAZMAT"
+          @seller_sku.save
         elsif error_message.downcase.include? "reason ITEM_INELIGIBLE".downcase
-          error_sku.sku_status = "ITEM_INELIGIBLE"
-          error_sku.save
+          @seller_sku.sku_status = "ITEM_INELIGIBLE"
+          @seller_sku.save
         elsif error_message.downcase.include? "reason ITEM_STRANDED".downcase
-          error_sku.sku_status = "ITEM_STRANDED"
-          error_sku.save
+          @seller_sku.sku_status = "ITEM_STRANDED"
+          @seller_sku.save
         else
-          error_sku.sku_status = error_message
-          error_sku.save
+          @seller_sku.sku_status = error_message
+          @seller_sku.save
         end
       end
-      return {message: error_message, status: false}
     end
+    @seller_sku
   end
 end

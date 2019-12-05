@@ -232,9 +232,16 @@ class PoController < ApplicationController
 
 		vendor_id = po_items[0].vendoritem.vendor_id
 		pending_po_index = Vendor.find(vendor_id).pending_po_indices.create
-		po_items.each do |x|
-			next if x.vendoritem.nil?
-			pending_po_index.pending_pos.create([{vendoritem_id: x.vendoritem_id, order_quantity: x.order_quantity, cost: x.vendoritem.cost}])
+		po_items.each do |po_item|
+		  next if po_item.vendoritem.nil?
+
+		  user = po_item.vendoritem.vendor.user
+		  sku = po_item.vendoritem.seller_sku
+
+		  final_sku = GenerateTestShipmentPlanService.new(user, sku, po_item.order_quantity).generate_shipment_plan
+		  if final_sku.sku_status == "OK"
+			   pending_po_index.pending_pos.create([{vendoritem_id: po_item.vendoritem_id, order_quantity: po_item.order_quantity, cost: po_item.vendoritem.cost}])
+			end
 		end
 		po_items.destroy_all
 		render json: {'result'=>200, 'vendor_id'=>vendor_id,'msg'=>'Selected items are added to Pending'}
