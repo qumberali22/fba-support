@@ -57,7 +57,8 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     if asin.present? && relist_status != 'Error'
       v_asin = Vendorasin.find_by_asin(@fba_removal_shipment.relist_asin)
     else
-      sku = current_user.seller_skus.find(@fba_removal_shipment.seller_sku_id)
+      user = @fba_removal_shipment.user
+      sku = user.seller_skus.find(@fba_removal_shipment.seller_sku_id)
       v_asin = Vendorasin.find(sku.vendorasin_id)
       vendoritem = @vendor.vendoritems.where(vendorasin_id: v_asin.id).first_or_create
       vendoritem.update(packcount: v_asin.packagequantity, asin: v_asin.asin, vendortitle: v_asin.name)
