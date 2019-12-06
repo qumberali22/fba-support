@@ -22,26 +22,25 @@ class PoController < ApplicationController
 		min_price_col = params[:min_price_col].to_i
 		max_price_col = params[:max_price_col].to_i
 		if id_col == -1
-			flash[:error] = I18n.t('po.file_upload.errors.messages.not_selected'), attribute: I18n.t('po.file_upload.attributes.id_column')
+			flash[:error] = I18n.t 'po.file_upload.errors.messages.not_selected', :attribute => I18n.t('po.file_upload.attributes.id_column')
 			redirect_to :back
 			return
 		end
 
 		if packcount_col == -1
-			flash[:error] = I18n.t('po.file_upload.errors.messages.not_selected'), attribute: I18n.t('po.file_upload.attributes.pack_count_column')
+			flash[:error] = I18n.t 'po.file_upload.errors.messages.not_selected', :attribute => I18n.t('po.file_upload.attributes.pack_count_column')
 			redirect_to :back
 			return
 		end
 
 		if buy_qty_col == -1
-			attribute =
-			flash[:error] = I18n.t('po.file_upload.errors.messages.not_selected'), attribute: I18n.t('po.file_upload.attributes.buy_qty_column')
+			flash[:error] = I18n.t 'po.file_upload.errors.messages.not_selected', :attribute => I18n.t('po.file_upload.attributes.buy_qty_column')
 			redirect_to :back
 			return
 		end
 
 		if vendor_id.nil?
-			flash[:error] = I18n.t('po.file_upload.errors.messages.not_selected'), attribute: I18n.t('po.file_upload.attributes.vendor_id')
+			flash[:error] = I18n.t 'po.file_upload.errors.messages.not_selected', :attribute => I18n.t('po.file_upload.attributes.vendor_id')
 			redirect_to :back
 			return
 		end
