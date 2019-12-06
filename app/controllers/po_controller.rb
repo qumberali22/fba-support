@@ -35,6 +35,13 @@ class PoController < ApplicationController
 			return
 		end
 
+		if buy_qty_col == -1
+			attribute = I18n.t 'po.file_upload.attributes.buy_qty_column'
+			flash[:error] = I18n.t 'po.file_upload.errors.messages.not_selected', :attribute => attribute
+			redirect_to :back
+			return
+		end
+
 		if vendor_id.nil?
 			attribute = I18n.t 'po.file_upload.attributes.vendor_id'
 			flash[:error] = I18n.t 'po.file_upload.errors.messages.not_selected', :attribute => attribute
