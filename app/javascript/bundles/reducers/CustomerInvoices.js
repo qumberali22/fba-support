@@ -5,6 +5,7 @@ const initialState = {
   invoices: [],
   total_records: 0,
   filters: [],
+  totalBalanceToCharge: -1,
   sortOptions: {},
   pagination: {
     pageNumber: 1,
@@ -103,6 +104,49 @@ const customerInvoices = (state = initialState, action) => {
         fetching: true
       };
     }
+    case 'CALCULATE_TOTAL_BALANCE_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'CALCULATE_TOTAL_BALANCE_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        totalBalanceToCharge: action.payload
+      };
+    }
+    case 'CALCULATE_TOTAL_BALANCE_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'CONFIRM_PAYMENT_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'CONFIRM_PAYMENT_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'CONFIRM_PAYMENT_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'CLEAR_CHARGING_AMOUNT': {
+      return {
+        ...state,
+        totalBalanceToCharge: -1
+      };
+    }
     case 'DOWNLOAD_INVOICE_SUCCESS':
     case 'DOWNLOAD_INVOICE_FAILED': {
       return {
@@ -115,6 +159,6 @@ const customerInvoices = (state = initialState, action) => {
   }
 };
 
-const customerInvoicesReducer = combineReducers({ customerInvoices, current_user_role: (state = initialState) => state });
+const customerInvoicesReducer = combineReducers({ customerInvoices, current_user_role: (state = initialState) => state, current_user_id: (state = initialState) => state });
 
 export default customerInvoicesReducer;

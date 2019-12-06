@@ -196,7 +196,13 @@ Rails.application.routes.draw do
           get '/by_tracking_id/:tracking_id' => 'fba_removal_shipments#by_tracking_id'
           post :presigned_urls
           get :get_records
+          get :get_master_records
           get :show
+          get :fulfilled
+        end
+        member do
+          post :relist
+          post :add_to_po
         end
       end
 
@@ -253,6 +259,19 @@ Rails.application.routes.draw do
       resources :users do
         collection do
           post :add_vendor
+        end
+      end
+      resources :charges do
+        member do
+          get :by_user
+          delete :delete_card
+        end
+        collection do
+          post :update_default_card
+          post :create_customer
+          post :update_customer
+          post :add_card
+          post :create_charge
         end
       end
     end
@@ -465,7 +484,9 @@ Rails.application.routes.draw do
     resources :invoices
     resources :customer_invoices
     resources :user_invoices
-    resources :removal_orders
+    resources :user_removals
+    resources :received_removal_orders
+    resources :payments
   end
 
 end

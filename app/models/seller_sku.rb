@@ -34,12 +34,12 @@
 #  user_id                                  :integer
 #  created_at                               :datetime         not null
 #  updated_at                               :datetime         not null
-#  item_name                                :text(16777215)
-#  item_description                         :text(16777215)
+#  item_name                                :text(65535)
+#  item_description                         :text(65535)
 #  open_date                                :date
 #  image_url                                :string(255)
 #  product_id_type                          :string(255)
-#  item_note                                :text(16777215)
+#  item_note                                :text(65535)
 #  item_condition                           :string(255)
 #  fulfillment_channel                      :string(255)
 #  listing_id                               :string(255)
@@ -212,39 +212,20 @@ class SellerSku < ApplicationRecord
     end
 
     def total_amazon_fee(start_date, end_date)
-      financial_events.where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).total_amount_for_financials.sum(:amount)
+      financial_events.with_orders.where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).total_amount_for_financials.sum(:amount)
     end
 
     def others_amazon_financials(start_date, end_date)
-      financial_events.where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).others_for_financials.sum(:amount)
+      financial_events.with_orders.where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).others_for_financials.sum(:amount)
     end
 
     def amazon_promotions(start_date, end_date)
-      financial_events.where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).promotional_for_financials.sum(:amount)
+      financial_events.with_orders.where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).promotional_for_financials.sum(:amount)
     end
-    # def current_min_price
-    #   related_vendor_items.first.min_price rescue 0.0
-    # end
-    #
-    # def current_max_price
-    #   related_vendor_items.first.max_price rescue 0.0
-    # end
-
-    # def cost
-    #   related_vendor_items.first.cost rescue 0.0
-    # end
-    #
-    # def margin
-    #   related_vendor_items.first.margin rescue 0.0
-    # end
 
     def related_vendor_items
       vendoritems.joins(:vendor).where(vendors: {user_id: self.user_id})
     end
-
-    # def profit
-    #   related_vendor_items.first.profit rescue 0.0
-    # end
 
     def total_vendoritems
       @total_vendoritems ||= vendoritems.count
@@ -374,7 +355,7 @@ class SellerSku < ApplicationRecord
   end
 
   def buy_box_profit
-    vendorasin.buyboxprice.to_f - cost - total_fba_fee
+    vendorasin.try(:buyboxprice).to_f - cost - total_fba_fee
   end
 
   def quantity_for_restocking

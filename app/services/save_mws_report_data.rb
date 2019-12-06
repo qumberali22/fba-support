@@ -80,7 +80,6 @@ class SaveMwsReportData
       record = @current_user.fba_removal_shipments.where(tracking_number: removal_shipment_detail.delete("tracking_number"), seller_sku_id: seller_sku.id).first_or_create
       record.update(removal_shipment_detail)
     end
-    @total_record = FbaRemovalShipment.count
   end
 
   def format_row(row)

@@ -1,18 +1,31 @@
 class Api::V2::FbaRemovalShipmentsController < ActionController::API
   before_action :authenticate_user!
   before_action :check_authorise_user, only: [:update, :by_tracking_id, :presigned_urls]
+  before_action :set_fba_removal_shipment, only: [:update, :relist, :add_to_po]
+  before_action :set_vendor, only: [:relist, :add_to_po]
+  before_action :validate_new_sku, only: [:relist]
+  before_action :validate_asin, only: [:relist]
 
   def get_records
-    if current_user.is_warehouse
-      @fba_removal_shipments = FbaRemovalShipment.all.joins(:seller_sku)
-    else
-      @fba_removal_shipments = current_user.fba_removal_shipments.joins(:seller_sku)
-    end
+    @fba_removal_shipments = current_user.fba_removal_shipments.joins(:seller_sku)
 
     filter_records
     sort_records
     total = @fba_removal_shipments.count
-    @fba_removal_shipments = @fba_removal_shipments.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10).joins(seller_sku: :user)
+    @fba_removal_shipments = @fba_removal_shipments.page(params[:page_num] || 1).per(params[:per_page] || 10).joins(seller_sku: :user)
+    render json: {
+      total: total,
+      items: @fba_removal_shipments.as_json(current_user: current_user, include: {seller_sku: {include: {user: {methods: :full_name}}}})
+    }
+  end
+
+  def get_master_records
+    @fba_removal_shipments = FbaRemovalShipment.all.joins(:seller_sku)
+
+    filter_records
+    sort_records
+    total = @fba_removal_shipments.count
+    @fba_removal_shipments = @fba_removal_shipments.page(params[:page_num] || 1).per(params[:per_page] || 10).joins(seller_sku: :user)
     render json: {
       total: total,
       items: @fba_removal_shipments.as_json(current_user: current_user, include: {seller_sku: {include: {user: {methods: :full_name}}}})
@@ -38,6 +51,38 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     render json: response
   end
 
+  def add_to_po
+    asin = @fba_removal_shipment.relist_asin
+    relist_status = @fba_removal_shipment.relist_status
+
+    if asin.present? && relist_status != 'Error'
+      v_asin = Vendorasin.find_by_asin(@fba_removal_shipment.relist_asin)
+    else
+      sku = SellerSku.find(@fba_removal_shipment.seller_sku_id)
+      v_asin = Vendorasin.find(sku.vendorasin_id)
+      vendoritem = @vendor.vendoritems.where(vendorasin_id: v_asin.id).first_or_create
+      vendoritem.update(packcount: v_asin.packagequantity, asin: v_asin.asin, vendortitle: v_asin.name)
+    end
+
+    ((render json: {success: false, message: "Cannot find any related asin"}, status: 422);return) if v_asin.blank?
+  
+    vendoritem = @vendor.vendoritems.find_by_vendorasin_id(v_asin.id)
+
+    ((render json: {success: false, message: "Cannot find any item with given information"}, status: 422);return) if vendoritem.blank?
+
+    quantity = @fba_removal_shipment.sellable_quantity
+
+    purchase_order = Po.find_by(vendoritem_id: vendoritem.id)
+    if purchase_order
+      total_quantity = (purchase_order.order_quantity || 0) + quantity
+      purchase_order.update(order_quantity: total_quantity)
+    else
+      Po.create(vendoritem_id: vendoritem.id, order_quantity: quantity)
+    end
+
+    render json: {success: true, message: "Item has been successfully added to PO."}, status: 200
+  end
+
   def filter_records
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     filters = params[:filters_hash][:filters] || [];
@@ -48,6 +93,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     filters.each do |filter|
       @fba_removal_shipments = @fba_removal_shipments.where('lower(seller_skus.fnsku) LIKE :search_term OR lower(seller_skus.sku) LIKE :search_term OR lower(tracking_number) LIKE :search_term OR lower(order_id) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "keyword" and filter[:value].present?
       @fba_removal_shipments = @fba_removal_shipments.where(user_id: filter[:value]) if filter[:field] == "user_id" and filter[:value].present?
+      @fba_removal_shipments = @fba_removal_shipments.where(inventory_action: filter[:value]) if filter[:field] == "inventory_action" and filter[:value].present?
     end
   end
 
@@ -100,6 +146,37 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     ((render json: {success: false, message: 'User is not Authorised for this action!'}, status: 401);return) unless current_user.admin?
   end
 
+  def relist
+    @vendor.update(vendor_category_id: @vendor_category.id)
+    vendoritem = @vendor.vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
+    vendoritem.update(packcount: vendorasin.packagequantity, asin: vendorasin.asin, vendortitle: vendorasin.name)
+
+    @fba_removal_shipment.update(relist_status: 'Pending')
+
+    if vendoritem.seller_sku_id.present?
+      itemSku = SellerSku.find(vendoritem.seller_sku_id)
+      @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: itemSku.sku, relist_status: 'Completed', relist_message: "Attached to existing listing !")
+    else
+      @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: params[:new_sku])
+      if Rails.env.production? || Rails.env.staging?
+        ReListSkuWorker.perform_async(@fba_removal_shipment.id, vendorasin.id, vendoritem.id, params[:new_sku])
+      end
+    end
+
+    render json: {success: true, message: "ReList Job Added Successfully!"}, status: 200
+  end
+
+  def fulfilled
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    query = FiltersService.generate_query(params[:filters_hash], "removal_shipment")
+    fba_removal_shipments = current_user.fba_removal_shipments.where(fulfilled: true).page(params[:page_num] || 1).per(params[:per_page] || 10)
+
+    render json: {
+      fba_removal_shipments: fba_removal_shipments.as_json(current_user: current_user),
+      total_records: current_user.fba_removal_shipments.where(fulfilled: true).count
+    }
+  end
+
   private
 
   def fba_removal_shipment_params
@@ -109,6 +186,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
       :sellable_quantity,
       :unsellable_quantity,
       :user_note,
+      :inventory_action,
       rs_images_attributes: [
         :id,
         :name,
@@ -116,6 +194,30 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
         :_destroy
       ]
     )
+  end
+
+  def vendorasin
+    Vendorasin.where(asin: params[:new_asin]).first_or_create
+  end
+
+  def validate_asin
+    ((render json: {success: false, message: "Missing Parameter!"}, status: 422);return) if params[:new_asin].blank?
+    response  = current_user.set_client.get_matching_product_for_id(ENV['MARKETPLACE_ID'], 'ASIN', params[:new_asin]).parse
+    ((render json: {success: false, message: response["Error"]["Message"]}, status: 422);return) if response && (response["Error"]) && (response["Error"]["Message"].include? 'Invalid ASIN')
+  end
+
+  def set_fba_removal_shipment
+    @fba_removal_shipment = FbaRemovalShipment.find(params[:id])
+  end
+
+  def validate_new_sku
+    ((render json: {success: false, message: "The provided sku is already exist, please provide a new sku or leave this field blank to auto generate"}, status: 422);return) if current_user.seller_skus.find_by_sku(params[:new_sku]).present?
+    current_user.seller_skus.find_or_create_by(sku: params[:new_sku]) if params[:new_sku].present?
+  end
+
+  def set_vendor
+    @vendor_category = VendorCategory.where(name: 'Removal').first_or_create
+    @vendor = current_user.vendors.where(name: 'Removal Order').first_or_create
   end
 
 end

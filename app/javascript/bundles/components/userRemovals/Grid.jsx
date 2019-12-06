@@ -34,9 +34,8 @@ let nodeToBeUpdated;
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getRemovalOrders, setReceivedQuantityFilter } = this.props;
-    // setReceivedQuantityFilter(false);
-    getRemovalOrders();
+    const { getUserRemovals } = this.props;
+    getUserRemovals();
   }
 
   state = {
@@ -53,10 +52,10 @@ class Grid extends React.Component {
 
     if (['Completed', 'Pending'].includes(status)) {
       return (
-        <Tooltip key="approve" title='You can reslist only once !'>
+        <Tooltip key="approve" title='You can relabel only once !'>
           <Button
             style={{marginRight:5}} disabled size='small' icon='retweet'>
-            Relist
+            Relabel
           </Button>
         </Tooltip>
       );
@@ -64,10 +63,10 @@ class Grid extends React.Component {
 
     if (inventory_action !== 'SHIP_BACK') {
       return (
-        <Tooltip key="approve" title='Please select inventory action SHIP_BACK to relist product !'>
+        <Tooltip key="approve" title='Please select inventory action SHIP_BACK to relabel product !'>
           <Button
             style={{marginRight:5}} disabled size='small' icon='retweet'>
-            Relist
+            Relabel
           </Button>
         </Tooltip>
       );
@@ -79,7 +78,7 @@ class Grid extends React.Component {
         size='small'
         onClick={() => this.showModalForReList(data)}
         icon='retweet'>
-        Relist
+        Relabel
       </Button>
     );
 
@@ -103,22 +102,7 @@ class Grid extends React.Component {
     return value;
   }
 
-  componentDidUpdate(prevProps) {
-    const { fetching, fba_removal_orders, updatedRemovalOrder } = this.props;
-    if (!fetching && this.gridApi) {
-      if (fba_removal_orders && fba_removal_orders.length > 0) {
-        if (nodeToBeUpdated && updatedRemovalOrder && (!(isEmpty(updatedRemovalOrder)))) {
-          nodeToBeUpdated.data = updatedRemovalOrder;
-          this.gridApi.redrawRows({
-            rowNodes: [nodeToBeUpdated]
-          });
-
-          nodeToBeUpdated = undefined;
-          const { clearUpdatedRow } = this.props;
-          clearUpdatedRow();
-        }
-      }
-    }
+  componentDidUpdate() {
   }
 
   updateInventoryAction = (params) => {
@@ -129,8 +113,10 @@ class Grid extends React.Component {
       const { id } = data;
       
       nodeToBeUpdated = node;
-      const { updateRemovalOrder } = this.props;
-      updateRemovalOrder(id,field,newValue);
+      const { updateRemovalShipment, getUserRemovals } = this.props;
+      updateRemovalShipment(id, field, newValue).then(() => {
+        getUserRemovals();
+      });
       return true;
     }
 
@@ -142,24 +128,24 @@ class Grid extends React.Component {
       headerName: 'Order',
       children: [
         {
+          headerName: 'Tracking ID',
+          field: 'tracking_number',
+          width: 170,
+          cellRenderer: ({ value }) => (value ? value : 'N/A')
+        }, {
           headerName: 'FNSKU',
-          field: 'fnsku',
+          field: 'seller_sku.fnsku',
           width: 120,
           cellRenderer: ({ value }) => (value ? value : 'N/A')
         }, {
           headerName: 'SKU',
-          field: 'sku',
+          field: 'seller_sku.sku',
           width: 130,
           cellRenderer: ({ value }) => (value ? value : 'N/A')
         }, {
           headerName: 'ID',
           field: 'order_id',
           width: 100,
-          cellRenderer: ({ value }) => (value ? value : 'N/A')
-        }, {
-          headerName: 'Status',
-          field: 'order_status',
-          width: 90,
           cellRenderer: ({ value }) => (value ? value : 'N/A')
         }
       ]
@@ -168,13 +154,8 @@ class Grid extends React.Component {
       field: 'disposition',
       width: 100,
       cellRenderer: ({ value }) => (value ? value : 'N/A')
-    }, {
-      headerName: 'Removal Fee',
-      field: 'removal_fee',
-      width: 100,
-      cellRenderer: ({value}) => this.formatAmount(value),
     },{
-      headerName: 'Relist',
+      headerName: 'Relabel',
       children: [
         {
           headerName: 'Status',
@@ -210,50 +191,25 @@ class Grid extends React.Component {
       ]
     },{
       headerName: 'Shipped',
-      children: [
-        {
-          headerName: 'Requested',
-          field: 'requested_quantity',
-          width: 100,
-          cellRenderer: ({ value }) => ((value || value === 0) ? value : 'N/A')
-        }, {
-          headerName: 'Shipped',
-          field: 'shipped_quantity',
-          width: 90,
-          cellRenderer: ({ value }) => ((value || value === 0) ? value : 'N/A')
-        }, {
-          headerName: 'Cancelled',
-          field: 'cancelled_quantity',
-          width: 90,
-          cellRenderer: ({ value }) => ((value || value === 0) ? value : 'N/A')
-        }, {
-          headerName: 'Disposed',
-          field: 'disposed_quantity',
-          width: 80,
-          cellRenderer: ({ value }) => ((value || value === 0) ? value : 0)
-        }, {
-          headerName: 'In process',
-          field: 'in_process_quantity',
-          width: 90,
-          cellRenderer: ({ value }) => ((value || value === 0) ? value : 'N/A')
-        }
-      ]
+      field: 'shipped_quantity',
+      width: 90,
+      cellRenderer: ({ value }) => ((value || value === 0) ? value : 'N/A')
     },{
       headerName: 'Received Quantity',
       children: [
         {
-          headerName: 'Sellable',
-          field: 'received_quantity.sellable_quantity',
-          width: 90,
-          cellRenderer: ({ value }) => ((value || value === 0) ? value : 'N/A')
-        }, {
           headerName: 'Total',
-          field: 'received_quantity.total',
+          field: 'received_quantity',
           width: 80,
           cellRenderer: ({ value }) => ((value || value === 0) ? value : 'N/A')
         }, {
+          headerName: 'Sellable',
+          field: 'sellable_quantity',
+          width: 90,
+          cellRenderer: ({ value }) => ((value || value === 0) ? value : 'N/A')
+        }, {
           headerName: 'Unsellable',
-          field: 'received_quantity.unsellable_quantity',
+          field: 'unsellable_quantity',
           width: 90,
           cellRenderer: ({ value }) => ((value || value === 0) ? value : 'N/A')
         }
@@ -263,13 +219,13 @@ class Grid extends React.Component {
       children: [
         {
           headerName: 'Updated',
-          field: 'last_updated_date',
-          width: 170,
+          field: 'updated_at',
+          width: 150,
           cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
         }, {
           headerName: 'Requested',
           field: 'request_date',
-          width: 170,
+          width: 120,
           cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
         }
       ]
@@ -314,17 +270,17 @@ class Grid extends React.Component {
   }
 
   onPageSizeChange = (current, pageSize) => {
-    const { setPageNumber, setPageSize, getRemovalOrders } = this.props;
+    const { setPageNumber, setPageSize, getUserRemovals } = this.props;
 
     setPageNumber(1);
     setPageSize(pageSize);
-    getRemovalOrders();
+    getUserRemovals();
   }
 
   onPageChange = (pageNumber) => {
-    const { setPageNumber, getRemovalOrders } = this.props;
+    const { setPageNumber, getUserRemovals } = this.props;
     setPageNumber(pageNumber);
-    getRemovalOrders();
+    getUserRemovals();
   }
 
   onSortChange = (params) => {
@@ -334,8 +290,8 @@ class Grid extends React.Component {
   }
 
   refreshGrid = () => {
-    const { getRemovalOrders } = this.props;
-    getRemovalOrders();
+    const { getUserRemovals } = this.props;
+    getUserRemovals();
   }
 
   defaultColDef = {
@@ -361,16 +317,16 @@ class Grid extends React.Component {
   }
 
   saveForRelisting = e => {
-    const { saveReListing, getRemovalOrders  } = this.props;
+    const { saveReListing, getUserRemovals  } = this.props;
     const { selectedRow, asin, sku } = this.state;
     const { id } = selectedRow;
 
     saveReListing(id, asin, sku).then(() => {
       this.clearLocalState();
-      getRemovalOrders();
+      getUserRemovals();
     }).catch(() => {
       this.clearLocalState();
-      getRemovalOrders();
+      getUserRemovals();
     });
   };
 
@@ -400,42 +356,44 @@ class Grid extends React.Component {
 
   renderDrawerContent = () => {
     const { selectedRow } = this.state;
-    const { sku, order_status, request_date, removal_fee, disposition, requested_quantity, received_quantity, shipped_quantity, cancelled_quantity, disposed_quantity, in_process_quantity, fba_removal_shipments } = selectedRow;
-    const { sellable_quantity, total, unsellable_quantity } = received_quantity || 'N/A';
-    
-    const images = this.extractImagesFromShipments(fba_removal_shipments);
+    const { 
+      tracking_number,
+      seller_sku,
+      request_date,
+      disposition,
+      received_quantity,
+      unsellable_quantity,
+      sellable_quantity,
+      shipped_quantity,
+      rs_images: images
+    } = selectedRow;
+
     return (
       <div style={{height: 'calc(100% - 30px)'}}>
         <div style={{height:'calc(100% - 250px)', overflowY: 'auto'}}>
           <Row type='flex' justify='center'>
-            <Col span={12}><b>SKU: </b>{sku ? sku : 'N/A'}</Col>
-            <Col span={12}><b>Order status: </b>{order_status ? order_status : 'N/A'}</Col>
+            <Col span={12}><b>SKU: </b>{seller_sku ? seller_sku.sku : 'N/A'}</Col>
+            <Col span={12}><b>FNSKU: </b>{seller_sku ? seller_sku.fnsku : 'N/A'}</Col>
           </Row>
           <Row type='flex' justify='center'>
-            <Col span={12}><b>Removal fee: </b>{this.formatAmount(removal_fee)}</Col>
             <Col span={12}><b>Disposition: </b>{disposition ? disposition : 'N/A'}</Col>
+            <Col span={12}><b>Tracking ID: </b>{tracking_number ? tracking_number : 'N/A'}</Col>
           </Row>
           <Row>
             <Col span={12} offset={6}><b>Requested Date: </b>{request_date ? moment(request_date).format('LL') : 'N/A'}</Col>
           </Row>
 
-          <Divider>Shipped</Divider>
-
-          <Row type='flex' justify='center'>
-            <Col span={8}><b>Requested: </b>{(requested_quantity || requested_quantity === 0) ? requested_quantity : 'N/A'}</Col>
-            <Col span={8}><b>Shipped: </b>{(shipped_quantity || shipped_quantity === 0) ? shipped_quantity : 'N/A'}</Col>
-            <Col span={8}><b>Cancelled: </b>{(cancelled_quantity || cancelled_quantity === 0) ? cancelled_quantity : 'N/A'}</Col>
-          </Row>
-          <Row type='flex'>
-            <Col span={8}><b>Disposed: </b>{(disposed_quantity || disposed_quantity === 0) ? disposed_quantity : 0}</Col>
-            <Col span={8}><b>In process: </b>{(in_process_quantity || in_process_quantity === 0) ? in_process_quantity : 'N/A'}</Col>
-          </Row>
-
-          <Divider>Received</Divider>
+          <Divider>Shipped Quantity</Divider>
 
           <Row type='flex' justify='center' style={{marginBottom:10}}>
+            <Col span={8}><b>Total: </b>{(shipped_quantity || shipped_quantity === 0) ? shipped_quantity : 'N/A'}</Col>
+          </Row>
+
+          <Divider>Received Quantity</Divider>
+
+          <Row type='flex' justify='center' style={{marginBottom:10}}>
+            <Col span={8}><b>Total: </b>{(received_quantity || received_quantity === 0) ? received_quantity : 'N/A'}</Col>
             <Col span={8}><b>Sellable: </b>{(sellable_quantity || sellable_quantity === 0) ? sellable_quantity : 'N/A'}</Col>
-            <Col span={8}><b>Total: </b>{(total || total === 0) ? total : 'N/A'}</Col>
             <Col span={8}><b>Unsellable: </b>{(unsellable_quantity || unsellable_quantity === 0) ? unsellable_quantity : 'N/A'}</Col>
           </Row>
 
@@ -455,43 +413,29 @@ class Grid extends React.Component {
     );
   }
 
-  toggleQuantityFilter = (isFilterForQuantityEnabled) => {
-    const { getRemovalOrders, setReceivedQuantityFilter } = this.props;
-
-    if (isFilterForQuantityEnabled){
-      this.setState({textForQuantityFilter:'Received quantity greater than 0'});
-      setReceivedQuantityFilter(true);
-      // getRemovalOrders();
-    } else {
-      this.setState({textForQuantityFilter:'All'});
-      setReceivedQuantityFilter(false);
-      // getRemovalOrders();
-    }
-  }
-
   setKeywordFilter = _.debounce(function (event) {
-    const { setKeywordFilter, setPageNumber, getRemovalOrders } = this.props;
+    const { setKeywordFilter, setPageNumber, getUserRemovals } = this.props;
     const keyword = event.target.value;
 
     setKeywordFilter(keyword);
     setPageNumber(1);
-    getRemovalOrders();
+    getUserRemovals();
   }, 500)
 
   render() {
-    const { fba_removal_orders, fetching, total_records, pagination } = this.props;
+    const { fba_removal_shipments, fetching, total_records, pagination } = this.props;
     const { isModalVisible, asin, isDrawerVisible, selectedRow, textForQuantityFilter } = this.state;
-    const { order_id, fnsku } = selectedRow;
+    const { order_id, seller_sku } = selectedRow;
     const { pageSize, pageNumber } = pagination;
+
     return (
-      <div id='mainDivForRemovalOrders' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+      <div id='mainDivForUserRemovals' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
-          title='Removal Orders'
+          title='User Removals'
           extra={[
             // <Text key='1' strong style={{marginRight:10}}>{textForQuantityFilter}</Text>,
-            // <Switch key='2' style={{marginRight:15}} onChange={this.toggleQuantityFilter}/>,
-            <Input key='3' style={{width:'250px'}} onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder='Search by FNSKU/SKU/OrderID'></Input>
+            <Input key='3' style={{width:'320px'}} onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder='Search by FNSKU/SKU/OrderID/Tracking ID'></Input>
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
@@ -503,7 +447,7 @@ class Grid extends React.Component {
               deltaRowDataMode={false}
               animateRows={true}
               columnDefs={this.columnDefinitions}
-              rowData={fba_removal_orders}
+              rowData={fba_removal_shipments}
               rowHeight={30}
               getRowNodeId={({ id }) => id}
               pagination={false}
@@ -541,7 +485,7 @@ class Grid extends React.Component {
           </Row>
         </div>
         <Modal
-          title='RELIST PRODUCT'
+          title='RELABLE PRODUCT'
           visible={isModalVisible}
           closable={false}
           destroyOnClose={true}
@@ -553,14 +497,14 @@ class Grid extends React.Component {
           cancelText='Close'>
             <div>
               <p>
-                Enter following details to relist {fnsku ? fnsku : 'N/A'} product
+                Enter following details to relabel {seller_sku ? seller_sku.fnsku : 'N/A'} product.
               </p>
             </div>
             <Input addonBefore='New ASIN' style={{marginBottom:10}} onChange={(e) => this.setState({asin:e.target.value})}></Input>
             <Input addonBefore='New SKU' onChange={(e) => this.setState({sku:e.target.value})}></Input>
         </Modal>
         <Drawer
-          title={`Removal Order -> ${order_id ? order_id : 'N/A'}`}
+          title={`Removal -> ${order_id ? order_id : 'N/A'}`}
           style={{marginTop:'55px'}}
           width='60%'
           placement='right'

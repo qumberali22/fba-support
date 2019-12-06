@@ -200,10 +200,9 @@ class Grid extends React.Component {
     const { items, fetching, pagination, total } = this.props;
 
     return (
-      <div
-        style={{ height: "560px", marginLeft: "-20px", marginRight: "-20px" }}
-      >
+      <div id='MainDivForFbaRemovalShipmentsGridModule' style={{ height: '100%', marginLeft: "-20px", marginRight: "-20px" }}>
         <PageHeader
+          style={{ height: '54px' }}
           title="Fba Removal Shipment"
           extra={[
             <Input
@@ -215,10 +214,7 @@ class Grid extends React.Component {
           ]}
         />
         <Spin tip="Loading..." spinning={fetching} style={{ height: "100%" }}>
-          <div
-            className="ag-theme-balham"
-            style={{ height: "431px", padding: "10px" }}
-          >
+         <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
             <AgGridReact
               reactNext={true}
               onGridReady={this.gridReady}
