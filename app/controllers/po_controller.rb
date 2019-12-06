@@ -243,7 +243,7 @@ class PoController < ApplicationController
 		  sku = po_item.vendoritem.seller_sku
 
 		  final_sku = GenerateTestShipmentPlanService.new(user, sku, po_item.order_quantity).generate_shipment_plan
-		  if final_sku.present? and final_sku.try(:sku_status) == "OK"
+		  if final_sku.try(:sku_status) == "OK"
 	            pending_po_index.pending_pos.create([{vendoritem_id: po_item.vendoritem_id, order_quantity: po_item.order_quantity, cost: po_item.vendoritem.cost}])
                   end
 		end
