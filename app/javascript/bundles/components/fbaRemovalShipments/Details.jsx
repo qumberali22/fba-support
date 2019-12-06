@@ -357,7 +357,7 @@ class FbaRemovalShipmentDetails extends React.Component {
           )}
         </div>
       );
-    } else if (inventory_action === 'PUT_TO_STORAGE') {
+    } else if (!inventory_action || inventory_action === 'PUT_TO_STORAGE') {
       return (
         <div style={{ textAlign: 'center', marginTop: '10px', marginBottom: '25px', whiteSpace:'nowrap',overflowX:'auto' }}>
           {isDisable || (inventory_action_completed) ? (
