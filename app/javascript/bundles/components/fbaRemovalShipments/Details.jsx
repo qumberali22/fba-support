@@ -256,7 +256,7 @@ class FbaRemovalShipmentDetails extends React.Component {
       }
       rs_images.push({url: base64Image,name:`${tracking_number}_${seller_sku_id}_${imageCount}`, isUploadedOnS3: false});
       selectedSKU.rs_images = rs_images;
-      this.setState({ selectedSKU, uploading: false, dontAnimate: false });
+      this.setState({ selectedSKU, uploading: false, dontAnimate: false, isReceivedQuantityEntered: true });
     });
   };
 
@@ -499,7 +499,7 @@ class FbaRemovalShipmentDetails extends React.Component {
                     fileList={fileList}
                     beforeUpload={() => {return false}}
                     onChange={this.handleChange}>
-                    <Button>
+                    <Button disabled={inventory_action_completed}>
                         <Icon type='upload'/> Upload
                     </Button>
                   </Upload>
