@@ -1,8 +1,8 @@
 class Api::V2::FbaRemovalShipmentsController < ActionController::API
   before_action :authenticate_user!
-  before_action :check_authorise_user, only: [:update, :by_tracking_id, :presigned_urls]
+  before_action :check_authorise_user, only: [:by_tracking_id, :presigned_urls]
   before_action :set_fba_removal_shipment, only: [:update, :relist, :add_to_po]
-  before_action :set_vendor, only: [:relist, :add_to_po]
+  before_action :set_vendor, only: [:relist, :add_to_po, :check_valid_asin]
   before_action :validate_new_sku, only: [:relist]
   before_action :validate_asin, only: [:relist]
 
@@ -57,14 +57,15 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     if asin.present? && relist_status != 'Error'
       v_asin = Vendorasin.find_by_asin(@fba_removal_shipment.relist_asin)
     else
-      sku = SellerSku.find(@fba_removal_shipment.seller_sku_id)
+      user = @fba_removal_shipment.user
+      sku = user.seller_skus.find(@fba_removal_shipment.seller_sku_id)
       v_asin = Vendorasin.find(sku.vendorasin_id)
       vendoritem = @vendor.vendoritems.where(vendorasin_id: v_asin.id).first_or_create
       vendoritem.update(packcount: v_asin.packagequantity, asin: v_asin.asin, vendortitle: v_asin.name)
     end
 
     ((render json: {success: false, message: "Cannot find any related asin"}, status: 422);return) if v_asin.blank?
-  
+
     vendoritem = @vendor.vendoritems.find_by_vendorasin_id(v_asin.id)
 
     ((render json: {success: false, message: "Cannot find any item with given information"}, status: 422);return) if vendoritem.blank?
@@ -78,6 +79,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     else
       Po.create(vendoritem_id: vendoritem.id, order_quantity: quantity)
     end
+    @fba_removal_shipment.update(inventory_action_completed: true)
 
     render json: {success: true, message: "Item has been successfully added to PO."}, status: 200
   end
@@ -153,7 +155,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     @fba_removal_shipment.update(relist_status: 'Pending')
 
     if vendoritem.seller_sku_id.present?
-      itemSku = SellerSku.find(vendoritem.seller_sku_id)
+      itemSku = current_user.seller_skus.find(vendoritem.seller_sku_id)
       @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: itemSku.sku, relist_status: 'Completed', relist_message: "Attached to existing listing !")
     else
       @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: params[:new_sku])
@@ -174,6 +176,14 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
       fba_removal_shipments: fba_removal_shipments.as_json(current_user: current_user),
       total_records: current_user.fba_removal_shipments.where(fulfilled: true).count
     }
+  end
+
+  def check_valid_asin
+    vendor_asin = Vendorasin.find_by(asin: params[:asin])
+    ((render json: {found: false}, status: 422);return) if vendor_asin.blank?
+    
+    item = @vendor.vendoritems.find_by(vendorasin_id: vendor_asin.id)
+    ((render json: {found: item.present?, item: item}, status: 200))
   end
 
   private
