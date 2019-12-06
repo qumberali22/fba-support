@@ -72,6 +72,9 @@
                   <li class="<%= 'active' if controller?('react/invoices') && action?('index') %>">
                      <%= link_to 'Customer', react_invoices_path %>
                   </li>
+                  <li class="<%= 'active' if controller?('react/removal_invoices') && action?('index') %>">
+                     <%= link_to 'Removal', react_removal_invoices_path %>
+                  </li>
                   <li class="<%= 'active' if controller?('react/user_invoices') && action?('index') %>">
                      <%= link_to 'User', react_user_invoices_path %>
                   </li>
