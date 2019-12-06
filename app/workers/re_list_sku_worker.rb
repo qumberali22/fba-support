@@ -16,13 +16,7 @@ class ReListSkuWorker < BaseWorker
         end
       else
         @removal_shipment.update(relist_status: 'Completed', relist_message: "Completed Successfully!")
-        related_removal_shipments = FbaRemovalShipment.where(seller_sku_id: @removal_shipment.seller_sku_id, order_id: @removal_shipment.order_id)
-        related_removal_shipments.update_all(
-          relist_status: 'Completed',
-          relist_message: 'Completed Successfully!',
-          relist_sku: @removal_shipment.relist_sku,
-          relist_asin: @removal_shipment.relist_asin,
-        )
+        @removal_shipment.assign_same_shipments
       end
     rescue Exception => e
       @removal_shipment.update(relist_status: 'Error', relist_message: e.message)
