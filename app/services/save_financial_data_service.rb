@@ -100,7 +100,7 @@ class SaveFinancialDataService
     finances_list.each do |key, financials|
       financial = financials.first
       financial[:amount] = financials.pluck(:amount).sum
-      financial[:quantity] = financials.pluck(:quantity).sum
+      financial[:quantity] = financials.pluck(:quantity).map { |q| q.to_i}.sum
       combined_financials << financial
     end
     combined_financials.each do |combined_financial|
@@ -131,8 +131,10 @@ class SaveFinancialDataService
     financial_event = financial_event.transform_keys { |key| key.to_s.underscore }
     seller_sku = SellerSku.find_by(sku: financial_event['seller_sku'])
     puts "SAVING RECORD FOR #{@datetime.to_time}"
+    puts "Transaction Type : #{financial_event['transaction_type']}"
     puts "AMOUNT TYPE : #{financial_event["amount_type"]}"
-    puts "AMOUNT TYPE : #{financial_event["amount"]}"
+    puts "AMOUNT : #{financial_event["amount"]}"
+    puts "Quantity : #{financial_event["quantity"]}"
     puts "Amazon : #{financial_event['amazon_order_id']}"
     puts "SKU : #{seller_sku.try(:id)}"
     # REMOVE AFTER RUNNING FOR 1 MONTH
@@ -293,7 +295,8 @@ class SaveFinancialDataService
       shipment_items = shipment_item_list["ShipmentItem"]
       shipment_items = shipment_items.is_a?(Array) ? shipment_items : [shipment_items]
       shipment_items.each do |shipment_item|
-        extra_params = {transaction_type: 'ShipmentEventList', quantity: shipment_item['QuantityShipped'], seller_sku: shipment_item['SellerSKU'], amazon_order_id: shipment_event['AmazonOrderId']}
+        shipment_item_quantity = shipment_items.pluck("QuantityShipped").map { |quantity| quantity.to_i }.sum
+        extra_params = {transaction_type: 'ShipmentEventList', quantity: shipment_item_quantity, seller_sku: shipment_item['SellerSKU'], amazon_order_id: shipment_event['AmazonOrderId']}
         process_shipment_item(shipment_item, finances_list, extra_params)
       end
     end
