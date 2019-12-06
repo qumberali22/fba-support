@@ -49,7 +49,17 @@ class Grid extends React.Component {
   }
 
   showRelistButton = (status, data) => {
-    const { inventory_action } = data;
+    const { inventory_action, inventory_action_completed } = data;
+    if (inventory_action_completed) {
+      return (
+        <Tooltip key="approve" title='You cannot relabel now as Inventory action has been performed!'>
+          <Button
+            style={{marginRight:5}} disabled size='small' icon='retweet'>
+            Relabel
+          </Button>
+        </Tooltip>
+      );
+    }
 
     if (['Completed', 'Pending'].includes(status)) {
       return (
@@ -240,25 +250,25 @@ class Grid extends React.Component {
         const { inventory_action_completed, inventory_action } = params.data;
 
         if (inventory_action_completed) {
-          return (<div>{inventory_action}</div>);
+          return (<div>{inventory_action || 'PUT_TO_STORAGE'}</div>);
         }
 
         return (<CustomDropDown {...params} />);
       }
     }, {
       headerName: 'Actions',
-      width: 140,
+      width: 160,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data } = params;
-        const { relist_status } = data;
+        const { relist_status, fnsku } = data;
         return (
           <div>
               {this.showRelistButton(relist_status, data)}
               <Tooltip title='Show Details'>
                 <Button
-                  style={{width:40}}
+                  style={{width:40, marginRight:5}}
                   size='small'
                   onClick={() => this.showImages(data)}
                   >
@@ -377,6 +387,7 @@ class Grid extends React.Component {
       unsellable_quantity,
       sellable_quantity,
       shipped_quantity,
+      user_note,
       rs_images: images
     } = selectedRow;
 
@@ -407,6 +418,7 @@ class Grid extends React.Component {
             <Col span={8}><b>Total: </b>{(received_quantity || received_quantity === 0) ? received_quantity : 'N/A'}</Col>
             <Col span={8}><b>Sellable: </b>{(sellable_quantity || sellable_quantity === 0) ? sellable_quantity : 'N/A'}</Col>
             <Col span={8}><b>Unsellable: </b>{(unsellable_quantity || unsellable_quantity === 0) ? unsellable_quantity : 'N/A'}</Col>
+            <Col span={24}><b>Note: </b>{ user_note ? user_note : 'N/A'}</Col>
           </Row>
 
         </div>

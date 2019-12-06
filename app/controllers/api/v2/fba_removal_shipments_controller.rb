@@ -1,6 +1,6 @@
 class Api::V2::FbaRemovalShipmentsController < ActionController::API
   before_action :authenticate_user!
-  before_action :check_authorise_user, only: [:update, :by_tracking_id, :presigned_urls]
+  before_action :check_authorise_user, only: [:by_tracking_id, :presigned_urls]
   before_action :set_fba_removal_shipment, only: [:update, :relist, :add_to_po]
   before_action :set_vendor, only: [:relist, :add_to_po, :check_valid_asin]
   before_action :validate_new_sku, only: [:relist]

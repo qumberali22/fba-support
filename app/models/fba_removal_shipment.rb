@@ -47,10 +47,6 @@ class FbaRemovalShipment < ApplicationRecord
     FbaFulfillmentRemovalOrderDetail.find_by(order_id: order_id, sku: seller_sku.sku)
   end
 
-  def seller_sku
-    SellerSku.find(seller_sku_id)
-  end
-
   def as_json(attrs = {})
     current_user = attrs[:current_user]
     super.tap do |hash|
@@ -64,10 +60,6 @@ class FbaRemovalShipment < ApplicationRecord
         hash["label_data"] = label_data
       end
     end
-  end
-
-  def user
-    User.find(user_id)
   end
 
   def self.generate_presigned_urls(current_user, params)
@@ -96,19 +88,24 @@ class FbaRemovalShipment < ApplicationRecord
     presigned_urls
   end
 
-  def save_images(images)
-    images.each do |image|
-      rs_images.where(name: image[:name], url: image[:image_url]).first_or_create
-    end
-  end
-
   def label_data
-    {
-      fnsku: seller_sku.fnsku,
-      item_name: seller_sku.vendorasin.name,
-      item_condition: seller_sku.item_condition,
-      packagequantity: seller_sku.vendorasin.packagequantity
-    }
+    if relist_asin.present? && relist_status != 'Error'
+      sku = user.seller_skus.find_by(sku: relist_sku)
+      return {} if sku.blank?
+      {
+        fnsku: sku.fnsku,
+        item_name: sku.vendorasin && sku.vendorasin.name,
+        item_condition: sku.item_condition,
+        packagequantity: sku.vendorasin && sku.vendorasin.packagequantity
+      }
+    else
+      {
+        fnsku: seller_sku.fnsku,
+        item_name: seller_sku.vendorasin.name,
+        item_condition: seller_sku.item_condition,
+        packagequantity: seller_sku.vendorasin.packagequantity
+      }
+    end
   end
 
 end

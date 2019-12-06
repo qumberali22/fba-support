@@ -6,6 +6,24 @@ const initialState = {
 
 const removalDetails = (state = initialState, action) => {
   switch (action.type) {
+    case 'PLACE_ORDER_FOR_FBA_REMOVAL_SHIPMENT_DETAILS_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'PLACE_ORDER_FOR_FBA_REMOVAL_SHIPMENT_DETAILS_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'PLACE_ORDER_FOR_FBA_REMOVAL_SHIPMENT_DETAILS_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
     case 'GET_FBA_REMOVAL_SHIPMENT_DETAILS_REQUEST': {
       return {
         ...state,

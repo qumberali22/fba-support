@@ -24,7 +24,7 @@ class GenerateCombinedDataService
       seller_skus = SellerSku.where(id: skus_sold_between_range.uniq)
       next unless seller_skus.present?
       seller_skus.each do |seller_sku|
-        financial_events = seller_sku.financial_events.where.not(amazon_order_id: nil).where(FiltersService.purchase_date_query_string_for_events(range[:start_date].to_date, range[:start_date].to_date))
+        financial_events = seller_sku.financial_events.where(user_id: @user.id).where.not(amazon_order_id: nil).where(FiltersService.purchase_date_query_string_for_events(range[:start_date].to_date, range[:start_date].to_date))
         financial_events.update_all(reconcile_status: "done")
         orders = financial_events.count("DISTINCT amazon_order_id")
         @values << [

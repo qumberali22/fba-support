@@ -82,4 +82,9 @@ class UserMailer < ApplicationMailer
 		mail(to: @user.email, from: "info@fba.support", subject: "Shipment Invoice for #{@user.full_name}")
 	end
 
+	def send_invalid_card_notification(user)
+	  @user = user
+	  mail(to: @user.email, from: "info@fba.support", subject: "Please Update your Card Details!")
+	end
+
 end

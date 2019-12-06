@@ -99,7 +99,7 @@ class Api::V2::ChargesController < ActionController::API
             response: response,
             success: true
           }
-        else 
+        else
           render json: {
             success: false,
             error: 'Unable to remove credit card!'
@@ -127,7 +127,7 @@ class Api::V2::ChargesController < ActionController::API
         success: false,
         error: 'Only valid amount can be charged !'
       }
-      return 
+      return
     end
 
     begin
@@ -136,10 +136,11 @@ class Api::V2::ChargesController < ActionController::API
         customer = Stripe::Customer.retrieve(user.stripe_id)
       else
         render json: {
-        success: false,
-        error: 'User has not added the card details!'
-      }
-      return
+          success: false,
+          error: 'User has not added the card details!'
+        }
+        UserMailer.send_invalid_card_notification(user).deliver_now
+        return
       end
 
       amount = params[:amount] * 100
@@ -157,6 +158,7 @@ class Api::V2::ChargesController < ActionController::API
         success: false,
         error: e.to_s
       }
+      UserMailer.send_invalid_card_notification(user).deliver_now
     end
     render json: response
   end
