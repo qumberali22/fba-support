@@ -9,11 +9,13 @@ const initialState = {
   pagination: {
     pageNumber: 1,
     pageSize: 25
-  }
+  },
+  relist_sku: ''
 };
 
 const userRemovals = (state = initialState, action) => {
   switch (action.type) {
+    case 'SEARCH_RELIST_ASIN':
     case 'SAVE_RELISTING_REQUEST':
     case 'UPDATE_USER_REMOVAL_REQUEST':
     case 'GET_USER_REMOVALS_REQUEST': {
@@ -54,6 +56,14 @@ const userRemovals = (state = initialState, action) => {
       return {
         ...state,
         ...action.payload
+      };
+    }
+    case 'SEARCH_RELIST_ASIN_FAILED':
+    case 'SEARCH_RELIST_ASIN_SUCCESS': {
+      return {
+        ...state,
+        ...action.payload,
+        fetching: false
       };
     }
     default:
