@@ -333,7 +333,6 @@ class SaveFinancialDataService
       if (charge[:amount].to_f != 0)
         if f_e_obj.present?
           f_e_obj[:amount] = f_e_obj[:amount].to_f + charge[:amount].to_f
-          f_e_obj[:quantity] = f_e_obj[:quantity].to_i + extra_params[:quantity].to_i
         else
           finances_list << charge.merge!(extra_params)
         end
@@ -359,7 +358,6 @@ class SaveFinancialDataService
       if (prmtn[:amount].to_f != 0)
         if f_e_obj.present?
           f_e_obj[:amount] = f_e_obj[:amount].to_f + prmtn[:amount].to_f
-          f_e_obj[:quantity] = f_e_obj[:quantity].to_i + extra_params[:quantity].to_i
         else
           finances_list << prmtn.merge!(extra_params)
         end
@@ -386,7 +384,6 @@ class SaveFinancialDataService
       if (fee[:amount].to_f != 0)
         if f_e_obj.present?
           f_e_obj[:amount] = f_e_obj[:amount].to_f + fee[:amount].to_f
-          f_e_obj[:quantity] = f_e_obj[:quantity].to_i + extra_params[:quantity].to_i
         else
           finances_list << fee.merge!(extra_params)
         end
