@@ -387,6 +387,7 @@ class Grid extends React.Component {
       unsellable_quantity,
       sellable_quantity,
       shipped_quantity,
+      user_note,
       rs_images: images
     } = selectedRow;
 
@@ -417,6 +418,7 @@ class Grid extends React.Component {
             <Col span={8}><b>Total: </b>{(received_quantity || received_quantity === 0) ? received_quantity : 'N/A'}</Col>
             <Col span={8}><b>Sellable: </b>{(sellable_quantity || sellable_quantity === 0) ? sellable_quantity : 'N/A'}</Col>
             <Col span={8}><b>Unsellable: </b>{(unsellable_quantity || unsellable_quantity === 0) ? unsellable_quantity : 'N/A'}</Col>
+            <Col span={24}><b>Note: </b>{ user_note ? user_note : 'N/A'}</Col>
           </Row>
 
         </div>

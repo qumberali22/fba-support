@@ -256,7 +256,7 @@ class FbaRemovalShipmentDetails extends React.Component {
       }
       rs_images.push({url: base64Image,name:`${tracking_number}_${seller_sku_id}_${imageCount}`, isUploadedOnS3: false});
       selectedSKU.rs_images = rs_images;
-      this.setState({ selectedSKU, uploading: false, dontAnimate: false });
+      this.setState({ selectedSKU, uploading: false, dontAnimate: false, isReceivedQuantityEntered: true });
     });
   };
 
@@ -357,7 +357,7 @@ class FbaRemovalShipmentDetails extends React.Component {
           )}
         </div>
       );
-    } else {
+    } else if (!inventory_action || inventory_action === 'PUT_TO_STORAGE') {
       return (
         <div style={{ textAlign: 'center', marginTop: '10px', marginBottom: '25px', whiteSpace:'nowrap',overflowX:'auto' }}>
           {isDisable || (inventory_action_completed) ? (
@@ -402,6 +402,20 @@ class FbaRemovalShipmentDetails extends React.Component {
               type='primary' 
               onClick={() => this.setState({isLabelsModalOpen: true})}>
               Label
+            </Button>
+          )}
+        </div>
+      );
+    } else {
+      return (
+        <div style={{ textAlign: 'center', marginTop: '10px', marginBottom: '25px', whiteSpace:'nowrap',overflowX:'auto' }}>
+          {isDisable || (inventory_action_completed) ? (
+            <Button style={{marginRight:5}} disabled type='primary'>
+              Submit
+            </Button>
+          ):(
+            <Button onClick={this.saveShipmentForRemoval} style={{marginRight:5}} type='primary'>
+              Submit
             </Button>
           )}
         </div>
@@ -499,7 +513,7 @@ class FbaRemovalShipmentDetails extends React.Component {
                     fileList={fileList}
                     beforeUpload={() => {return false}}
                     onChange={this.handleChange}>
-                    <Button>
+                    <Button disabled={inventory_action_completed}>
                         <Icon type='upload'/> Upload
                     </Button>
                   </Upload>
