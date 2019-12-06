@@ -147,6 +147,7 @@ class SaveFinancialDataService
 
     mws_order.update(reconcile_status: "pending") if mws_order
     financial_event["user_id"] = @user.id
+    financial_event["reconcile_status"] = "pending"
     record.update(financial_event.except("seller_sku"))
   end
 
