@@ -22,8 +22,7 @@ class PoController < ApplicationController
 		min_price_col = params[:min_price_col].to_i
 		max_price_col = params[:max_price_col].to_i
 		if id_col == -1
-			attribute = I18n.t 'po.file_upload.attributes.id_column'
-			flash[:error] = I18n.t 'po.file_upload.errors.messages.not_selected', attribute: attribute
+			flash[:error] = I18n.t('po.file_upload.errors.messages.not_selected'), attribute: I18n.t('po.file_upload.attributes.id_column')
 			redirect_to :back
 			return
 		end
