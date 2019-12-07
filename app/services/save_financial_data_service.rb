@@ -315,7 +315,7 @@ class SaveFinancialDataService
     promotion_values(map_promotion, finances_list, extra_params) if map_promotion.present?
   end
 
-  def charge_component_values(map_charge, finances_list, extra_params, quantity, index)
+  def charge_component_values(map_charge, finances_list, extra_params, quantity = nil, index = nil)
     charge_components = map_charge["ChargeComponent"]
     charge_components = charge_components.is_a?(Array) ? charge_components : [charge_components]
     charge_components.each do |charge_component|
@@ -333,7 +333,7 @@ class SaveFinancialDataService
       if (charge[:amount].to_f != 0)
         if f_e_obj.present?
           f_e_obj[:amount] = f_e_obj[:amount].to_f + charge[:amount].to_f
-          f_e_obj[:quantity] = f_e_obj[:quantity].to_i + quantity.to_i if index == 0
+          f_e_obj[:quantity] = f_e_obj[:quantity].to_i + quantity.to_i if index.present? && quantity.present? && index == 0
         else
           finances_list << charge.merge!(extra_params)
         end
