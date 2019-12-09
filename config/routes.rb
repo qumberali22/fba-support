@@ -1,5 +1,7 @@
 Rails.application.routes.draw do
 
+  mount Rswag::Ui::Engine => '/api-docs'
+  mount Rswag::Api::Engine => '/api-docs'
   get 'hello_world', to: 'hello_world#index'
   resources :user_table_sessions
   resources :file_uploads
