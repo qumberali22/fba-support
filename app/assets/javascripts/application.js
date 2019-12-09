@@ -65,9 +65,7 @@ function asin_link(asin){
     return '<a href="'+"https://sellercentral.amazon.com/productsearch?q="+asin+ '" target="_blank">' + asin + '</a>';
 }
 $('.copy-link-btn').on("click", function(){
-  console.log("Came here")
-  value = $(".repricing-file-path").text();
-
+  value = $(".repricing-file-path").val();
   var $temp = $("<input>");
   $("body").append($temp);
   $temp.val(value).select();

@@ -80,7 +80,7 @@
       <div class="panel-body">
         <div class="form-group has-feedback">
           <% if current_user.repricing_file_path.present? %>
-            <%= text_field_tag :repricing_file_path, current_user.repricing_file_path, class: "form-control" %>
+            <%= text_field_tag :repricing_file_path, current_user.repricing_file_path, class: "form-control repricing-file-path" %>
             <br>
             <span class="btn btn-success btn-sm copy-link-btn">COPY TO CLIPBOARD</span>
           <% else %>
