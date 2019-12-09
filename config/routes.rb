@@ -61,6 +61,11 @@ Rails.application.routes.draw do
 
   resources :pull_inventories
   resources :skynets
+  resources :users do
+    collection do
+      get :generate_link
+    end
+  end
   resources :vendors do
     member do
       get :supplier
