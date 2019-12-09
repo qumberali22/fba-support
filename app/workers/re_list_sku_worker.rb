@@ -16,6 +16,7 @@ class ReListSkuWorker < BaseWorker
         end
       else
         @removal_shipment.update(relist_status: 'Completed', relist_message: "Completed Successfully!")
+        @removal_shipment.assign_same_shipments
       end
     rescue Exception => e
       @removal_shipment.update(relist_status: 'Error', relist_message: e.message)
