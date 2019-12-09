@@ -22,22 +22,25 @@ class PoController < ApplicationController
 		min_price_col = params[:min_price_col].to_i
 		max_price_col = params[:max_price_col].to_i
 		if id_col == -1
-			attribute = I18n.t 'po.file_upload.attributes.id_column'
-			flash[:error] = I18n.t 'po.file_upload.errors.messages.not_selected', :attribute => attribute
+			flash[:error] = I18n.t 'po.file_upload.errors.messages.not_selected', :attribute => I18n.t('po.file_upload.attributes.id_column')
 			redirect_to :back
 			return
 		end
 
 		if packcount_col == -1
-			attribute = I18n.t 'po.file_upload.attributes.pack_count_column'
-			flash[:error] = I18n.t 'po.file_upload.errors.messages.not_selected', :attribute => attribute
+			flash[:error] = I18n.t 'po.file_upload.errors.messages.not_selected', :attribute => I18n.t('po.file_upload.attributes.pack_count_column')
+			redirect_to :back
+			return
+		end
+
+		if buy_qty_col == -1
+			flash[:error] = I18n.t 'po.file_upload.errors.messages.not_selected', :attribute => I18n.t('po.file_upload.attributes.buy_qty_column')
 			redirect_to :back
 			return
 		end
 
 		if vendor_id.nil?
-			attribute = I18n.t 'po.file_upload.attributes.vendor_id'
-			flash[:error] = I18n.t 'po.file_upload.errors.messages.not_selected', :attribute => attribute
+			flash[:error] = I18n.t 'po.file_upload.errors.messages.not_selected', :attribute => I18n.t('po.file_upload.attributes.vendor_id')
 			redirect_to :back
 			return
 		end
@@ -239,7 +242,7 @@ class PoController < ApplicationController
 		  sku = po_item.vendoritem.seller_sku
 
 		  final_sku = GenerateTestShipmentPlanService.new(user, sku, po_item.order_quantity).generate_shipment_plan
-		  if final_sku.sku_status == "OK"
+		  if final_sku.try(:sku_status) == "OK"
 	            pending_po_index.pending_pos.create([{vendoritem_id: po_item.vendoritem_id, order_quantity: po_item.order_quantity, cost: po_item.vendoritem.cost}])
                   end
 		end

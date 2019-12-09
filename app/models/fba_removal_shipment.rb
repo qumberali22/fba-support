@@ -17,8 +17,8 @@
 #  received_quantity          :integer
 #  user_recorded_condition    :string(255)
 #  fnsku                      :string(255)
-#  sellable_quantity          :integer          default(0)
-#  unsellable_quantity        :integer          default(0)
+#  sellable_quantity          :integer
+#  unsellable_quantity        :integer
 #  user_note                  :text(65535)
 #  relist_status              :string(255)
 #  relist_asin                :string(255)
@@ -106,6 +106,16 @@ class FbaRemovalShipment < ApplicationRecord
         packagequantity: seller_sku.vendorasin.packagequantity
       }
     end
+  end
+
+  def assign_same_shipments
+    related_removal_shipments = FbaRemovalShipment.where(seller_sku_id: seller_sku_id, order_id: order_id)
+    related_removal_shipments.update_all(
+      relist_status: 'Completed',
+      relist_message: 'Completed Successfully!',
+      relist_sku: relist_sku,
+      relist_asin: relist_asin,
+    )
   end
 
 end

@@ -100,7 +100,7 @@ class SaveFinancialDataService
     finances_list.each do |key, financials|
       financial = financials.first
       financial[:amount] = financials.pluck(:amount).sum
-      financial[:quantity] = financials.pluck(:quantity).sum
+      financial[:quantity] = financials.pluck(:quantity).map { |q| q.to_i}.sum
       combined_financials << financial
     end
     combined_financials.each do |combined_financial|
@@ -131,8 +131,10 @@ class SaveFinancialDataService
     financial_event = financial_event.transform_keys { |key| key.to_s.underscore }
     seller_sku = SellerSku.find_by(sku: financial_event['seller_sku'])
     puts "SAVING RECORD FOR #{@datetime.to_time}"
+    puts "Transaction Type : #{financial_event['transaction_type']}"
     puts "AMOUNT TYPE : #{financial_event["amount_type"]}"
-    puts "AMOUNT TYPE : #{financial_event["amount"]}"
+    puts "AMOUNT : #{financial_event["amount"]}"
+    puts "Quantity : #{financial_event["quantity"]}"
     puts "Amazon : #{financial_event['amazon_order_id']}"
     puts "SKU : #{seller_sku.try(:id)}"
     # REMOVE AFTER RUNNING FOR 1 MONTH
@@ -145,6 +147,7 @@ class SaveFinancialDataService
 
     mws_order.update(reconcile_status: "pending") if mws_order
     financial_event["user_id"] = @user.id
+    financial_event["reconcile_status"] = "pending"
     record.update(financial_event.except("seller_sku"))
   end
 
@@ -292,26 +295,27 @@ class SaveFinancialDataService
       fee_component_values(shipment_event, shipment_fee_list) if shipment_fee_list.present?
       shipment_items = shipment_item_list["ShipmentItem"]
       shipment_items = shipment_items.is_a?(Array) ? shipment_items : [shipment_items]
-      shipment_items.each do |shipment_item|
-        extra_params = {transaction_type: 'ShipmentEventList', quantity: shipment_item['QuantityShipped'], seller_sku: shipment_item['SellerSKU'], amazon_order_id: shipment_event['AmazonOrderId']}
-        process_shipment_item(shipment_item, finances_list, extra_params)
+      shipment_items.each_with_index do |shipment_item, index|
+        shipment_item_quantity = shipment_items.pluck("QuantityShipped").map { |quantity| quantity.to_i }.sum
+        extra_params = {transaction_type: 'ShipmentEventList', quantity: shipment_item_quantity, seller_sku: shipment_item['SellerSKU'], amazon_order_id: shipment_event['AmazonOrderId']}
+        process_shipment_item(shipment_item, finances_list, extra_params, shipment_item["QuantityShipped"], index)
       end
     end
   end
 
-  def process_shipment_item(shipment_item, finances_list, extra_params)
+  def process_shipment_item(shipment_item, finances_list, extra_params, quantity, index)
     map_charge = shipment_item["ItemChargeList"]
     map_fee = shipment_item["ItemFeeList"]
     map_promotion = shipment_item["PromotionList"]
     map_item_tax_with_held = shipment_item["ItemTaxWithheldList"]
 
     item_tax_withheld_values(map_item_tax_with_held, finances_list, extra_params) if map_item_tax_with_held.present?
-    charge_component_values(map_charge, finances_list, extra_params) if map_charge.present?
+    charge_component_values(map_charge, finances_list, extra_params, quantity, index) if map_charge.present?
     fee_component_values(map_fee, finances_list, extra_params) if map_fee.present?
     promotion_values(map_promotion, finances_list, extra_params) if map_promotion.present?
   end
 
-  def charge_component_values(map_charge, finances_list, extra_params)
+  def charge_component_values(map_charge, finances_list, extra_params, quantity = nil, index = nil)
     charge_components = map_charge["ChargeComponent"]
     charge_components = charge_components.is_a?(Array) ? charge_components : [charge_components]
     charge_components.each do |charge_component|
@@ -329,6 +333,7 @@ class SaveFinancialDataService
       if (charge[:amount].to_f != 0)
         if f_e_obj.present?
           f_e_obj[:amount] = f_e_obj[:amount].to_f + charge[:amount].to_f
+          f_e_obj[:quantity] = f_e_obj[:quantity].to_i + quantity.to_i if index.present? && quantity.present? && index == 0
         else
           finances_list << charge.merge!(extra_params)
         end
