@@ -1,8 +1,7 @@
-import PropTypes from 'prop-types';
 import React from 'react';
-import { round, isEmpty } from 'lodash';
+import { roundp } from 'lodash';
 import moment from 'moment';
-import { Spin, Drawer, Modal, Typography, Tooltip, Divider, Switch, Pagination, Icon, Tag, PageHeader, Input, Row, Col, Button, Carousel } from 'antd';
+import { Spin, Drawer, Modal, Typography, Tooltip, Divider, Pagination, Icon, Tag, PageHeader, Input, Row, Col, Button, Carousel } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import CustomDropDown from '../ag-grid/dropDownSelector';
 
