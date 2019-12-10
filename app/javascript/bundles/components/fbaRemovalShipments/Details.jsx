@@ -438,6 +438,43 @@ class FbaRemovalShipmentDetails extends React.Component {
     }
   }
 
+  showListOfProducts = (removal_shipments, seller_sku_id) => {
+    if (removal_shipments && removal_shipments.length) {
+      return removal_shipments.map((shipment) => {
+        const { seller_sku } = shipment;
+
+        let title = 'N/A';
+        if (seller_sku && seller_sku.item_name) {
+          if (seller_sku.item_name.length > 15) {
+            title = `${seller_sku.item_name.substring(0, 15)} ...`
+          } else {
+            title = seller_sku.item_name;
+          }
+        }
+
+        const imageUrl = ((seller_sku && seller_sku.small_image) ? seller_sku.small_image : '/assets/no-image.png');
+
+        return (
+          <Button
+            key={shipment.id}
+            type={seller_sku_id === shipment.seller_sku_id ? 'primary' : 'default'}
+            onClick={() => this.changeSKU(shipment)}
+            style={{marginRight:5, height: '60px'}}>
+              <List.Item>
+                <List.Item.Meta
+                  avatar={<Avatar style={{borderRadius: '0px'}} src={imageUrl} />}
+                  title={<div>{title}</div>}
+                  description={<div  style={{ marginTop: '-5px' }}> {seller_sku ? `SKU: ${seller_sku.sku}` : 'N/A'} </div> }
+                />
+              </List.Item>
+          </Button>
+        )
+      });
+    }
+
+    return null;
+  }
+
   render() {
     const { fileList, selectedSKU, uploading, dontAnimate } = this.state;
     const { seller_sku, inventory_action, user, carrier, tracking_number, relist_sku, relist_asin, seller_sku_id, shipped_quantity, disposition, rs_images, user_note, inventory_action_completed } = selectedSKU;
@@ -463,19 +500,9 @@ class FbaRemovalShipmentDetails extends React.Component {
                 </div>
               </PageHeader>
 
-              <Divider style={{ marginTop: '5px', marginBottom: '5px'}}>FNSKU's</Divider>
+              <Divider style={{ marginTop: '5px', marginBottom: '5px'}}>Select Product</Divider>
               <div style={{textAlign:'center',whiteSpace:'nowrap',overflowX:'auto'}}>
-                {
-                  (removal_shipments && removal_shipments.length) && (removal_shipments.map((shipment) => {
-                    return <Button
-                      key={shipment.id}
-                      type={seller_sku_id === shipment.seller_sku_id ? 'primary' : 'default'}
-                      onClick={() => this.changeSKU(shipment)}
-                      style={{marginRight:5}}>
-                      {shipment.seller_sku.fnsku || shipment.seller_sku.asin}
-                    </Button>
-                  }))
-                }
+                {this.showListOfProducts(removal_shipments, seller_sku_id)}
               </div>
               <Divider style={{ marginTop: '5px', marginBottom: '5px'}} ></Divider>
               <div id='skutContentDiv' style={{height:'calc(100% - 25px - 32px - 90px - 40px)'}}>
