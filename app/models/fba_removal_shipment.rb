@@ -118,4 +118,16 @@ class FbaRemovalShipment < ApplicationRecord
     )
   end
 
+  def auto_add_to_po vendor_item
+    if relist_status == "Completed"
+      purchase_order = Po.find_by(vendoritem_id: vendor_item.id)
+      if purchase_order
+        total_quantity = (purchase_order.order_quantity || 0) + sellable_quantity
+        purchase_order.update(order_quantity: total_quantity)
+      else
+        Po.create(vendoritem_id: vendor_item.id, order_quantity: sellable_quantity)
+      end
+    end
+  end
+
 end

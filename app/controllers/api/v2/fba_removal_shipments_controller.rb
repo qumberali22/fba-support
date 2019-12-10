@@ -165,16 +165,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
         ReListSkuWorker.perform_async(@fba_removal_shipment.id, vendorasin.id, vendoritem.id, params[:new_sku], params[:assign_to_same_shipments])
       end
     end
-    
-    quantity = @fba_removal_shipment.sellable_quantity
-
-    purchase_order = Po.find_by(vendoritem_id: vendoritem.id)
-    if purchase_order
-      total_quantity = (purchase_order.order_quantity || 0) + quantity
-      purchase_order.update(order_quantity: total_quantity)
-    else
-      Po.create(vendoritem_id: vendoritem.id, order_quantity: quantity)
-    end
+    @fba_removal_shipment.auto_add_to_po(vendoritem)
 
     render json: {success: true, message: "ReList Job Added Successfully!"}, status: 200
   end
