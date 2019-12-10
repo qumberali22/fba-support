@@ -61,7 +61,7 @@ Rails.application.routes.draw do
 
   resources :pull_inventories
   resources :skynets
-  resources :users do
+  resources :users, only: :generate_link do
     collection do
       get :generate_link
     end
