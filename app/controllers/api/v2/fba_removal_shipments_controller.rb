@@ -158,11 +158,22 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
       itemSku = current_user.seller_skus.find(vendoritem.seller_sku_id)
       @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: itemSku.sku, relist_status: 'Completed', relist_message: "Attached to existing listing !")
       @removal_shipment.assign_same_shipments if params[:assign_to_same_shipments]
+
     else
       @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: params[:new_sku])
       if Rails.env.production? || Rails.env.staging?
         ReListSkuWorker.perform_async(@fba_removal_shipment.id, vendorasin.id, vendoritem.id, params[:new_sku], params[:assign_to_same_shipments])
       end
+    end
+    
+    quantity = @fba_removal_shipment.sellable_quantity
+
+    purchase_order = Po.find_by(vendoritem_id: vendoritem.id)
+    if purchase_order
+      total_quantity = (purchase_order.order_quantity || 0) + quantity
+      purchase_order.update(order_quantity: total_quantity)
+    else
+      Po.create(vendoritem_id: vendoritem.id, order_quantity: quantity)
     end
 
     render json: {success: true, message: "ReList Job Added Successfully!"}, status: 200
