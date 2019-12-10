@@ -22,5 +22,5 @@
 #
 
 class AsinSeller < ApplicationRecord
-    belongs_to  :vendorasin, foreign_key: :asin_str, primary_key: :asin_str
+  belongs_to :vendorasin, foreign_key: :asin_str, primary_key: :asin
 end
