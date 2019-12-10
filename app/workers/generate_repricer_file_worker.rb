@@ -4,7 +4,7 @@ class GenerateRepricerFileWorker
 
   sidekiq_options retry: false, backtrace: true, queue: :critical
 
-  def perform()
+  def perform
     User.joins(:seller_skus).uniq.each do |user|
       user.generate_csv_for_repricing
     end

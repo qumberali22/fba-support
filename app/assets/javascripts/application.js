@@ -66,12 +66,12 @@ function asin_link(asin){
 }
 $('.copy-link-btn').on("click", function(){
   var value = $(".repricing-file-path").val();
-  var $temp = $("<input>");
-  $("body").append($temp);
-  $temp.val(value).select();
+  var temp = $("<input>");
+  $("body").append(temp);
+  temp.val(value).select();
   document.execCommand("copy");
-  $temp.remove();
+  temp.remove();
 
-  $('.copy-link-btn').text("COPIED");
-  $('.copy-link-btn').addClass("btn-warning");
+  $(this).text("COPIED");
+  $(this).addClass("btn-warning");
 })
