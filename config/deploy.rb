@@ -30,7 +30,7 @@ append :linked_files, "config/secrets.yml"
 append :linked_files, "config/application.yml"
 append :linked_files, "public/template/sample_po_template.csv"
 append :linked_files, "public/proxies.csv"
-append :linked_files, "public/affiliation-overview.csv"
+append :linked_files, "public/VC_Feed.csv"
 
 namespace :deploy do
   desc "Update crontab with whenever"
