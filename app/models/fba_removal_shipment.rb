@@ -2,24 +2,31 @@
 #
 # Table name: fba_removal_shipments
 #
-#  id                      :integer          not null, primary key
-#  request_date            :datetime
-#  order_id                :string(120)
-#  shipment_date           :datetime
-#  disposition             :string(20)
-#  shipped_quantity        :integer          default(0)
-#  carrier                 :string(70)
-#  tracking_number         :string(100)
-#  seller_sku_id           :integer
-#  user_id                 :integer
-#  created_at              :datetime         not null
-#  updated_at              :datetime         not null
-#  received_quantity       :integer
-#  user_recorded_condition :string(255)
-#  fnsku                   :string(255)
-#  sellable_quantity       :integer          default(0)
-#  unsellable_quantity     :integer          default(0)
-#  user_note               :text(65535)
+#  id                         :integer          not null, primary key
+#  request_date               :datetime
+#  order_id                   :string(120)
+#  shipment_date              :datetime
+#  disposition                :string(20)
+#  shipped_quantity           :integer          default(0)
+#  carrier                    :string(70)
+#  tracking_number            :string(100)
+#  seller_sku_id              :integer
+#  user_id                    :integer
+#  created_at                 :datetime         not null
+#  updated_at                 :datetime         not null
+#  received_quantity          :integer
+#  user_recorded_condition    :string(255)
+#  fnsku                      :string(255)
+#  sellable_quantity          :integer
+#  unsellable_quantity        :integer
+#  user_note                  :text(65535)
+#  relist_status              :string(255)
+#  relist_asin                :string(255)
+#  relist_sku                 :string(255)
+#  relist_message             :string(255)
+#  fulfilled                  :boolean          default(FALSE)
+#  inventory_action           :string(255)
+#  inventory_action_completed :boolean          default(FALSE)
 #
 # Indexes
 #
@@ -34,12 +41,10 @@ class FbaRemovalShipment < ApplicationRecord
   has_many :rs_images
   accepts_nested_attributes_for :rs_images, allow_destroy: true
 
+  INVENTORY_ACTIONS = ['PUT_TO_STORAGE', 'DISPOSE','SHIP_BACK']
+
   def fba_removal_order
     FbaFulfillmentRemovalOrderDetail.find_by(order_id: order_id, sku: seller_sku.sku)
-  end
-
-  def seller_sku
-    SellerSku.find(seller_sku_id)
   end
 
   def as_json(attrs = {})
@@ -51,6 +56,8 @@ class FbaRemovalShipment < ApplicationRecord
         hash["fba_removal_order"] = fba_removal_order.as_json(current_user: current_user, include_detail: false)
         hash["rs_images"] = rs_images.as_json
         hash["seller_sku"] = seller_sku.as_json
+        hash["user"] = user
+        hash["label_data"] = label_data
       end
     end
   end
@@ -81,10 +88,34 @@ class FbaRemovalShipment < ApplicationRecord
     presigned_urls
   end
 
-  def save_images(images)
-    images.each do |image|
-      rs_images.where(name: image[:name], url: image[:image_url]).first_or_create
+  def label_data
+    if relist_asin.present? && relist_status != 'Error'
+      sku = user.seller_skus.find_by(sku: relist_sku)
+      return {} if sku.blank?
+      {
+        fnsku: sku.fnsku,
+        item_name: sku.vendorasin && sku.vendorasin.name,
+        item_condition: sku.item_condition,
+        packagequantity: sku.vendorasin && sku.vendorasin.packagequantity
+      }
+    else
+      {
+        fnsku: seller_sku.fnsku,
+        item_name: seller_sku.vendorasin.name,
+        item_condition: seller_sku.item_condition,
+        packagequantity: seller_sku.vendorasin.packagequantity
+      }
     end
+  end
+
+  def assign_same_shipments
+    related_removal_shipments = FbaRemovalShipment.where(seller_sku_id: seller_sku_id, order_id: order_id)
+    related_removal_shipments.update_all(
+      relist_status: 'Completed',
+      relist_message: 'Completed Successfully!',
+      relist_sku: relist_sku,
+      relist_asin: relist_asin,
+    )
   end
 
 end

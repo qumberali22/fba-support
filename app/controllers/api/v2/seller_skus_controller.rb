@@ -100,7 +100,7 @@ class Api::V2::SellerSkusController < ApplicationController
   end
 
   def vendors
-    render json: {status: 200, message: current_user.vendors.as_json}
+    render json: { status: 200, message: current_user.vendors.includes(:warehouse_vendor).as_json }
   end
 
   def sync
