@@ -32,7 +32,7 @@ class PagesController < ApplicationController
   end
 
   def send_contact_information
-    @contact_information = ContactInformation.create(contact_information_params)
+    @contact_information = ContactInformation.new(contact_information_params)
     if @contact_information.save
       UserMailer.send_contact_information(@contact_information).deliver_now
       redirect_to root_path
