@@ -1,5 +1,7 @@
 import React from "react";
 import {
+  Row,
+  Col,
   Upload,
   Icon,
   PageHeader,
@@ -11,8 +13,13 @@ import {
   Button,
   List,
   Avatar,
+  Modal,
+  DatePicker,
   notification
 } from "antd";
+import moment from 'moment';
+import { CONDITION_TYPE } from '../../constants/products';
+import printFnskuLabels from '../../../utils/utils';
 
 class FbaRemovalShipmentDetails extends React.Component {
   constructor(props) {
@@ -31,10 +38,14 @@ class FbaRemovalShipmentDetails extends React.Component {
 
       if (removal_shipments && removal_shipments.length){
         const selectedSKU = removal_shipments[0];
+        const { received_quantity }  = selectedSKU;
+
         this.setState({
           selectedSKU,
           dontAnimate: true,
-          tracking_id
+          tracking_id,
+          numberOfLabels: selectedSKU.sellable_quantity,
+          isReceivedQuantityEntered: (!received_quantity) ? true:false
         });
       } else {
         const searchUrl = `/react/fba_removal_shipments/search`;
@@ -47,43 +58,42 @@ class FbaRemovalShipmentDetails extends React.Component {
     selectedSKU: {},
     tracking_id: '',
     uploading: false,
-    dontAnimate: false
+    dontAnimate: false,
+    isLabelsModalOpen: false,
+    selectedExpiryDate: '',
+    numberOfLabels: -1,
+    isReceivedQuantityEntered: false
   }
 
-  validateQuantity = ({target}) => {
-    const { value } = target;
+  updateReceivedData = (e, column) => {
+    const { value } = e.target;
     const { selectedSKU } = this.state;
-    if (value && (parseInt(value) == value) && (parseInt(value) > 0)){
-      selectedSKU.received_quantity = parseInt(value);
-      this.setState({
-        selectedSKU
-      });
+
+    if (column === 'user_note') {
+      selectedSKU[column] = value;
+      this.setState({ selectedSKU, isReceivedQuantityEntered: true });
     } else {
-      selectedSKU.received_quantity = '';
-      this.setState({
-        selectedSKU
-      });
+      if (value && (parseInt(value) == value) && (parseInt(value) >= 0)){
+        selectedSKU[column] = parseInt(value);
+        this.setState({ selectedSKU, isReceivedQuantityEntered: true });
+      } else {
+        selectedSKU[column] = null;
+        this.setState({ selectedSKU, isReceivedQuantityEntered: true });
+      }
     }
-  }
-
-  onChangeCondition = ({target}) => {
-    const { value } = target;
-    const { selectedSKU } = this.state;
-    selectedSKU.user_recorded_condition = value
-
-    this.setState({
-      selectedSKU
-    });
   }
 
   changeSKU = (shipment) => {
     const { selectedSKU } = this.state;
+    
     if (selectedSKU.seller_sku_id !== shipment.seller_sku_id) {
       const selectedSKU = shipment;
-
+      const { received_quantity } = shipment;
       this.setState({
         selectedSKU,
-        dontAnimate: true
+        dontAnimate: true,
+        numberOfLabels: selectedSKU.sellable_quantity,
+        isReceivedQuantityEntered: (!received_quantity) ? true:false
       });
     } 
   }
@@ -104,7 +114,20 @@ class FbaRemovalShipmentDetails extends React.Component {
 
   saveShipmentForRemoval = () => {
     const { selectedSKU, tracking_id } = this.state;
-    const { received_quantity, user_recorded_condition, id, rs_images } = selectedSKU;
+    const { shipped_quantity, received_quantity, sellable_quantity, unsellable_quantity, user_note, id, rs_images } = selectedSKU;
+
+    const totalQuantity = (sellable_quantity + unsellable_quantity);
+
+    if (totalQuantity > shipped_quantity) {
+      notification.warning({
+        message: 'Save Details',
+        description: 'Sum of sellable and unsellable received quantity must be less or equal to Shipped Quantity.',
+        top:65
+      });
+
+      return;
+    }
+
     const { uploadImagesToS3, saveShipmentForRemoval, getSkusForTrackingID } = this.props;
 
     const imagesToBeUploaded = (rs_images && rs_images.length) && rs_images.filter((image) => image.hasOwnProperty('isUploadedOnS3') && (!(image.isUploadedOnS3)));
@@ -112,31 +135,111 @@ class FbaRemovalShipmentDetails extends React.Component {
 
     if (formatedImagesList && formatedImagesList.length){
       uploadImagesToS3(formatedImagesList).then(({uploadedImages}) => {
-        saveShipmentForRemoval({id, received_quantity, user_recorded_condition, uploadedImages}).then(() => {
+        saveShipmentForRemoval({
+          id,
+          received_quantity: totalQuantity,
+          sellable_quantity,
+          unsellable_quantity,
+          user_note,
+          uploadedImages
+        }).then(() => {
           getSkusForTrackingID(tracking_id).then(({payload}) => {
             const { removal_shipments } = payload;
 
             if (removal_shipments && removal_shipments.length){
               const shipment = removal_shipments.find(({seller_sku_id}) => seller_sku_id === selectedSKU.seller_sku_id);
               this.setState({
-                selectedSKU: shipment
+                selectedSKU: shipment,
+                numberOfLabels: selectedSKU.sellable_quantity,
+                isReceivedQuantityEntered: (!shipment.received_quantity) ? true:false
               });
             }
           });
         });
       });
     } else {
-      saveShipmentForRemoval({id, received_quantity, user_recorded_condition, uploadedImages: rs_images}).then(() => {
+      saveShipmentForRemoval({
+        id,
+        received_quantity: totalQuantity,
+        sellable_quantity,
+        unsellable_quantity,
+        user_note,
+        uploadedImages: rs_images
+      }).then(() => {
         getSkusForTrackingID(tracking_id).then(({payload}) => {
           const { removal_shipments } = payload;
 
           if (removal_shipments && removal_shipments.length){
             const shipment = removal_shipments.find(({seller_sku_id}) => seller_sku_id === selectedSKU.seller_sku_id);
             this.setState({
-              selectedSKU: shipment
+              selectedSKU: shipment,
+              numberOfLabels: selectedSKU.sellable_quantity,
+              isReceivedQuantityEntered: (!shipment.received_quantity) ? true:false
             });
           }
         });
+      });
+    }
+  }
+
+  clearStateValue = () => {
+    const { selectedSKU } = this.state
+    this.setState({
+      isLabelsModalOpen: false, 
+      selectedExpiryDate: '',
+      numberOfLabels: selectedSKU.sellable_quantity
+    });
+  }
+
+  printLabels = () => {
+    const { selectedSKU, selectedExpiryDate, numberOfLabels } = this.state;
+    const { label_data } = selectedSKU;
+    const { fnsku, item_condition, packagequantity, item_name } = label_data;
+    if (fnsku){
+      const condition = Object.values(CONDITION_TYPE)
+      .find(conditionType => conditionType.value === Number(item_condition));
+      printFnskuLabels({
+        fnsku,
+        title: item_name ? item_name: 'N/A',
+        condition: (condition && condition.label) ? condition.label : 'N/A',
+        packageQuantity: packagequantity ? packagequantity : 'N/A',
+        expiryDate: selectedExpiryDate ? moment(selectedExpiryDate).format('YYYY-MM-DD') : 'N/A',
+        numberOfLabels
+      });
+    } else {
+      notification.warning({
+        message: 'Print Label',
+        description: 'Fnsku does not exist',
+        top:65
+      });
+    }
+    this.clearStateValue();
+  }
+
+  sendForOrderPlacement = () => {
+    const { selectedSKU, tracking_id } = this.state;
+    const { id } = selectedSKU;
+    if (id){
+      const { sendToPO, getSkusForTrackingID } = this.props;
+      sendToPO(id).then(() => {
+        getSkusForTrackingID(tracking_id).then(({payload}) => {
+          const { removal_shipments } = payload;
+
+          if (removal_shipments && removal_shipments.length){
+            const shipment = removal_shipments.find(({seller_sku_id}) => seller_sku_id === selectedSKU.seller_sku_id);
+            this.setState({
+              selectedSKU: shipment,
+              numberOfLabels: selectedSKU.sellable_quantity,
+              isReceivedQuantityEntered: (!shipment.received_quantity) ? true:false
+            });
+          }
+        });
+      });
+    } else {
+      notification.warning({
+        message: 'SEND TO PO',
+        description: 'removal shipment ID does not exist',
+        top: 65
       });
     }
   }
@@ -153,7 +256,7 @@ class FbaRemovalShipmentDetails extends React.Component {
   getImageAsBase64 = (file) => {
     this.getBase64(file).then((base64Image) => {
       const { selectedSKU } = this.state;
-      const { rs_images, order_id, seller_sku_id } = selectedSKU;
+      const { rs_images, tracking_number,  seller_sku_id } = selectedSKU;
       let imageCount = 1;
 
       if (rs_images && rs_images.length){
@@ -161,9 +264,9 @@ class FbaRemovalShipmentDetails extends React.Component {
         const imageCountValue = fileNameWithOutExtension[0].split('_');
         imageCount = Number(imageCountValue[2]) + 1;
       }
-      rs_images.push({url: base64Image,name:`${order_id}_${seller_sku_id}_${imageCount}`, isUploadedOnS3: false});
+      rs_images.push({url: base64Image,name:`${tracking_number}_${seller_sku_id}_${imageCount}`, isUploadedOnS3: false});
       selectedSKU.rs_images = rs_images;
-      this.setState({ selectedSKU, uploading: false, dontAnimate: false });
+      this.setState({ selectedSKU, uploading: false, dontAnimate: false, isReceivedQuantityEntered: true });
     });
   };
 
@@ -173,26 +276,190 @@ class FbaRemovalShipmentDetails extends React.Component {
     this.getImageAsBase64(file);
   };
 
-  render() {
-    const { fileList, selectedSKU, uploading, dontAnimate, tracking_id } = this.state;
-    const {  seller_sku, order_id, carrier, tracking_number, seller_sku_id, shipped_quantity, disposition, received_quantity, user_recorded_condition, rs_images } = selectedSKU;
-    const { removal_shipments, fetching } = this.props;
-    const { image_url } = seller_sku || {};
+  handleEnter = (e) => {
+    event.preventDefault();
+    event.target.blur()
+  }
 
-    const imageUrl = ((seller_sku && seller_sku.imageUrl) ? seller_sku.imageUrl : '/assets/no-image.png');
+  validateEnteredQuantity = (quantity) => {
+    const { selectedSKU } = this.state;
+    quantity = quantity || 0;
+    const numberOfLabels = parseInt(quantity);
+    if (numberOfLabels && numberOfLabels >= 0){
+      this.setState({numberOfLabels})
+    } else {
+      this.setState({numberOfLabels: ''})
+    }
+  }
 
+  disabledDate = (currentDate) => {
+    return currentDate <= moment();
+  }
+
+  renderLabelsModal = () => {
+    const { isLabelsModalOpen, selectedSKU, numberOfLabels } = this.state;
+    const { label_data, sellable_quantity } = selectedSKU || {};
+    const { fnsku } = label_data || {};
     return (
-        <div id='mainDivForFbaRemovalDetails' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+      <Modal
+        title={`Print Labels -> ${fnsku}`}
+        visible={isLabelsModalOpen}
+        closable={false}
+        destroyOnClose={true}
+        maskClosable={false}
+        onOk={this.printLabels}
+        okText='Print Label'
+        onCancel={this.clearStateValue}
+        cancelText='Close'>
+          <div style={{textAlign:'center'}}>
+            <DatePicker
+            style={{width:'50%'}}
+              placeholder='Select expiry date' 
+              allowClear={false}
+              disabledDate={this.disabledDate}
+              onChange={(date) => this.setState({selectedExpiryDate: date})} 
+            />
+            <br></br>
+            <Input
+              value={numberOfLabels} 
+              style={{marginTop:5, width: '50%'}} 
+              addonBefore='No. of Labels'
+              onChange={({target}) => this.validateEnteredQuantity(target.value)}>
+            </Input>
+          </div>
+        </Modal>
+    );
+  }
+
+  renderActionButtons = () => {
+    const { selectedSKU, isReceivedQuantityEntered } = this.state;
+    const { inventory_action, inventory_action_completed } = selectedSKU;
+    let { sellable_quantity, unsellable_quantity } = selectedSKU;
+
+    sellable_quantity = (!sellable_quantity && sellable_quantity !== 0) ? '' : sellable_quantity;
+    unsellable_quantity = (!unsellable_quantity && unsellable_quantity !== 0) ? '' : unsellable_quantity;
+    const isDisable = (sellable_quantity === '') || (unsellable_quantity === '');
+    
+    if (inventory_action === 'SHIP_BACK'){
+      return (
+        <div style={{ textAlign: 'center', marginTop: '10px', marginBottom: '25px', whiteSpace:'nowrap',overflowX:'auto' }}>
+          {(isDisable || (inventory_action_completed)) ? (
+            <Button style={{marginRight:5}} disabled type='primary'>
+              Submit
+            </Button>
+          ) : (
+            <Button onClick={this.saveShipmentForRemoval} style={{marginRight:5}} type='primary'>
+              Submit
+            </Button>
+          )}
+          {(inventory_action_completed) || (isReceivedQuantityEntered) ? (
+            <Button style={{marginRight:5}} disabled type='primary'>
+              Send to PO
+            </Button>
+          ) : (
+            <Button style={{marginRight:5}} onClick={this.sendForOrderPlacement} type='primary'>
+              Send to PO
+            </Button>
+          ) }
+          {isReceivedQuantityEntered ? (
+            <Button disabled icon="printer" type='primary'>
+              Label
+            </Button>
+          ) : (
+            <Button icon="printer" type='primary' onClick={() => this.setState({isLabelsModalOpen: true})}>
+              Label
+            </Button>
+          )}
+        </div>
+      );
+    } else if (!inventory_action || inventory_action === 'PUT_TO_STORAGE') {
+      return (
+        <div style={{ textAlign: 'center', marginTop: '10px', marginBottom: '25px', whiteSpace:'nowrap',overflowX:'auto' }}>
+          {isDisable || (inventory_action_completed) ? (
+            <Button style={{marginRight:5}} disabled type='primary'>
+              Submit
+            </Button>
+          ):(
+            <Button onClick={this.saveShipmentForRemoval} style={{marginRight:5}} type='primary'>
+              Submit
+            </Button>
+          )}
+          {isReceivedQuantityEntered ? (
+            <Button 
+              disabled
+              type='primary'
+              style={{marginRight:5}}>
+              PUT TO STORAGE
+            </Button>
+          ):(
+            <Button
+              onClick={() => {
+                notification.warning({
+                  message: 'This feature is under implementation',
+                  top: 65
+                });
+              }} 
+              type='primary'
+              style={{marginRight:5}}>
+              PUT TO STORAGE
+            </Button>
+          )}
+          {isReceivedQuantityEntered ? (
+            <Button 
+              disabled
+              icon="printer" 
+              type='primary'>
+              Label
+            </Button>
+          ):(
+            <Button 
+              icon="printer" 
+              type='primary' 
+              onClick={() => this.setState({isLabelsModalOpen: true})}>
+              Label
+            </Button>
+          )}
+        </div>
+      );
+    } else {
+      return (
+        <div style={{ textAlign: 'center', marginTop: '10px', marginBottom: '25px', whiteSpace:'nowrap',overflowX:'auto' }}>
+          {isDisable || (inventory_action_completed) ? (
+            <Button style={{marginRight:5}} disabled type='primary'>
+              Submit
+            </Button>
+          ):(
+            <Button onClick={this.saveShipmentForRemoval} style={{marginRight:5}} type='primary'>
+              Submit
+            </Button>
+          )}
+        </div>
+      );
+    }
+  }
+
+  render() {
+    const { fileList, selectedSKU, uploading, dontAnimate } = this.state;
+    const { seller_sku, inventory_action, user, carrier, tracking_number, relist_sku, relist_asin, seller_sku_id, shipped_quantity, disposition, rs_images, user_note, inventory_action_completed } = selectedSKU;
+    let { sellable_quantity, unsellable_quantity } = selectedSKU;
+    const { removal_shipments, fetching } = this.props;
+    sellable_quantity = (!sellable_quantity && sellable_quantity !== 0) ? '' : sellable_quantity;
+    unsellable_quantity = (!unsellable_quantity && unsellable_quantity !== 0) ? '' : unsellable_quantity;
+    
+    const imageUrl = ((seller_sku && seller_sku.small_image) ? seller_sku.small_image : '/assets/no-image.png');
+    return (
+        <div id='mainDivForFbaRemovalDetails' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px', overflowY: 'auto' }}>
             <Spin tip='Loading...' spinning={fetching} style={{ height: '100%' }}>
               <PageHeader
                 title="FBA Removal /"
                 subTitle={tracking_number ? tracking_number : 'N/A'}
-                style={{ height: '70px', marginTop: '-3px', backgroundColor: '#07070833' }}>
+                style={{ height: '90px', marginTop: '-10px', backgroundColor: '#07070833' }}>
                 <div style={{ marginTop: '-12px', marginBottom: '-20px' }}>
-                  <Descriptions size="small" column={2}>
-                    <Descriptions.Item label="Order ID">{order_id ? order_id : 'N/A'}</Descriptions.Item>
-                    <Descriptions.Item label="Carrier">{carrier ? carrier : 'N/A'}</Descriptions.Item>
-                  </Descriptions>
+                  <Row type='flex' justify='center'>
+                    <Col span={18}><b>Customer:</b>{user ? user.full_name : 'N/A'}</Col>
+                    <Col span={6}><b>Carrier:</b>{carrier ? carrier : 'N/A'}</Col>
+                    <Col style={{textAlign:'center'}} span={24}><b>Email: </b>{user ? user.email : 'N/A'}</Col>
+                  </Row>
                 </div>
               </PageHeader>
 
@@ -211,28 +478,41 @@ class FbaRemovalShipmentDetails extends React.Component {
                 }
               </div>
               <Divider style={{ marginTop: '5px', marginBottom: '5px'}} ></Divider>
-              <div id='skutContentDiv' style={{height:'calc(100% - 25px - 32px - 70px - 40px)', overflowY:'auto'}}>
+              <div id='skutContentDiv' style={{height:'calc(100% - 25px - 32px - 90px - 40px)'}}>
                 <List.Item>
                   <List.Item.Meta
+                    style={{ width: '100%', marginLeft: '5px' }}
                     avatar={<Avatar style={{borderRadius: '0px'}} src={imageUrl} />}
-                    title={<div style={{ overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', width: '300px' }}>
+                    title={<div style={{ overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', width: 'calc(100% - 20px)' }}>
                       {seller_sku ? seller_sku.item_name : 'N/A'}
                     </div>}
                     description={
-                      <div style={{ marginBottom: '-20px', marginTop: '-5px', }}>
+                      <div style={{ marginBottom: '-20px', marginTop: '-5px', marginLeft: '-3px' }}>
                       <Descriptions size="small" column={2}>
                         <Descriptions.Item label="Shipped quantity">{shipped_quantity ? shipped_quantity : 'N/A'}</Descriptions.Item>
                         <Descriptions.Item label="Disposition">{disposition ? disposition : 'N/A'}</Descriptions.Item>
                       </Descriptions>
-                   </div>
-                    }
+                  </div>
+                  }
                   />
                 </List.Item>
+                <Divider style={{ marginTop: '5px', marginBottom: '5px'}}>Relabeled AS</Divider>
+                <div>
+                  <Row style={{textAlign:'center'}} type='flex' justify='center'>
+                    <Col span={12}><b>ASIN: </b>{relist_asin ? relist_asin : 'N/A'}</Col>
+                    <Col span={12}><b>SKU: </b>{relist_sku ? relist_sku : 'N/A'}</Col>
+                    <Col span={24}><b>Customer Specified Action: </b>{ inventory_action ? inventory_action : 'PUT_TO_STORAGE'}</Col>
+                  </Row>
+                </div>
                 <Spin tip='Loading...' spinning={uploading} style={{ height: '100%' }}>
                   <div style={{textAlign:'center',marginTop:10}}>
                     <Carousel ref={node => (this.carousel = node)}>
                       {(rs_images && rs_images.length) ? rs_images.map(({url, name}) => {
-                          return <img key={name} src={url}></img>
+                          return (
+                            <div key={name}>
+                              <img style={{ maxHeight: '160px', display: 'inline-block' }} src={url}></img>
+                            </div>
+                          )
                       }) : <h3>No Image Uploaded</h3>}
                     </Carousel>
                   </div>
@@ -243,24 +523,58 @@ class FbaRemovalShipmentDetails extends React.Component {
                 <div style={{textAlign:'center',marginTop:5}}>
                   <Upload
                     showUploadList={false}
+                    accept={'.jpg,.jpeg,.png'}
                     action='https://www.mocky.io/v2/5cc8019d300000980a055e76'
                     fileList={fileList}
                     beforeUpload={() => {return false}}
                     onChange={this.handleChange}>
-                    <Button>
+                    <Button disabled={inventory_action_completed}>
                         <Icon type='upload'/> Upload
                     </Button>
                   </Upload>
                 </div>
                 <div style={{textAlign:'center',marginTop:10}}>
-                  <Input addonBefore='Received quantity' size='small' style={{width:'70%',marginTop:5}} value={received_quantity} onChange={this.validateQuantity}></Input>
-                  <Input addonBefore='Condition' size='small' style={{width:'70%',marginTop:5}} value={user_recorded_condition} onChange={this.onChangeCondition}></Input>
                 </div>
-                <div style={{textAlign:'center',marginTop:25}}>
-                  <Button onClick={this.saveShipmentForRemoval} disabled={(received_quantity && user_recorded_condition) ? false : true} type='primary'>
-                    Submit
-                  </Button>
-                </div>
+
+                <Row gutter={16}>
+                  <Col span={2}></Col>
+                  <Col span={9}>
+                    <Input
+                      key='sellable'
+                      disabled={inventory_action_completed}
+                      addonBefore="Sellable: "
+                      value={sellable_quantity}
+                      onPressEnter={this.handleEnter}
+                      onChange={(e) => this.updateReceivedData(e, 'sellable_quantity')}
+                      />
+                  </Col>
+
+                  <Col span={11}>
+                    <Input
+                      key='unsellable'
+                      disabled={inventory_action_completed}
+                      addonBefore="Unsellable: "
+                      value={unsellable_quantity}
+                      onPressEnter={this.handleEnter}
+                      onChange={(e) => this.updateReceivedData(e, 'unsellable_quantity')}
+                      />
+                  </Col>
+                </Row>
+                <Row gutter={16} style={{marginTop: '5px'}}>
+                  <Col span={4}></Col>
+                  <Col span={16}>
+                    <Input
+                      key='note'
+                      disabled={inventory_action_completed}
+                      addonBefore="Note: "
+                      value={user_note}
+                      onPressEnter={this.handleEnter}
+                      onChange={(e) => this.updateReceivedData(e, 'user_note')}
+                      />
+                  </Col>
+                </Row>
+                {this.renderActionButtons()}
+                {this.renderLabelsModal()}
               </div>
             </Spin>
         </div>

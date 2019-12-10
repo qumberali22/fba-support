@@ -1,7 +1,8 @@
 import React from "react";
-import { Spin, Row, Col, PageHeader, Divider, Icon, Input, InputNumber, Checkbox, Button, Modal, notification } from 'antd';
+import { Empty, Tooltip, Spin, Row, Col, PageHeader, Divider, Icon, Input, InputNumber, Checkbox, Button, Modal, notification } from 'antd';
 import { AgGridReact } from "ag-grid-react";
 import { findIndex } from 'lodash';
+import moment from 'moment';
 import { getCustomerInvoicePDF } from '../../actions/utils/generatePDF';
 
 const InputGroup = Input.Group;
@@ -26,17 +27,19 @@ class Grid extends React.Component {
     if (!nextProps.fetching) {
       const { invoice, invoiceItems, chargeList } = nextProps;
 
-      const [pdfDoc, previewPDF] = getCustomerInvoicePDF({
-        invoice,
-        invoiceItems,
-        chargeList
-      });
-
-      this.setState({ previewPDF });
-      this.pdfDoc = pdfDoc;
-
-      if (this.chargeGridApi) {
-        this.chargeGridApi.setRowData(chargeList);
+      if (invoice.id) {
+        const [pdfDoc, previewPDF] = getCustomerInvoicePDF({
+          invoice,
+          invoiceItems,
+          chargeList
+        });
+  
+        this.setState({ previewPDF });
+        this.pdfDoc = pdfDoc;
+  
+        if (this.chargeGridApi) {
+          this.chargeGridApi.setRowData(chargeList);
+        }
       }
     }
   }
@@ -322,7 +325,7 @@ class Grid extends React.Component {
   };
 
   handleSelectionChange = (params) => {
-    const { updateCostIncludedOfInvoiceItems } = this.props;
+    const { updateCostIncludedOfInvoiceItems, invoiceItems } = this.props;
     const invoiceItemIdList = params.api.getSelectedNodes().map(({ data }) => data.id);
 
     updateCostIncludedOfInvoiceItems({ invoiceItemIdList });
@@ -427,145 +430,309 @@ class Grid extends React.Component {
     });
   }
 
+  showApproveConfirm = () => {
+    const { updateInvoiceObj, getInvoice } = this.props;
+    confirm({
+      okText: 'Yes',
+      cancelText: 'No',
+      title: 'Are you sure you want to approve this invoice?',
+      onOk() {
+        updateInvoiceObj('approval_date', moment().format('LL'));
+      },
+      onCancel() {
+      },
+    });
+  }
+
+  showUnApproveConfirm = () => {
+    const { updateInvoiceObj, getInvoice } = this.props;
+    confirm({
+      okText: 'Yes',
+      cancelText: 'No',
+      title: 'Are you sure you want to unapprove this invoice?',
+      onOk() {
+        updateInvoiceObj('approval_date', null);
+      },
+      onCancel() {
+      },
+    });
+  }
+
+  showApproveOrUnApproveButton = () => {
+    const { invoice, pendingChanges } = this.props;
+
+    if (!invoice.approval_date) {
+      if (!pendingChanges) {
+        return (
+          <Tooltip key="approve" title='Approve Invoice'>
+            <Button
+              onClick={() => this.showApproveConfirm()}>
+              <Icon type='check-circle'/> Approve
+            </Button>
+          </Tooltip>
+        );
+      }
+
+      return (
+        <Tooltip key="approve" title='Please save changes first !'>
+          <Button disabled>
+            <Icon type='check-circle'/> Approve
+          </Button>
+        </Tooltip>
+      );
+    } else {
+      if (!pendingChanges) {
+        return (
+          <Tooltip key="unapprove" title='Unapprove Invoice'>
+            <Button
+              onClick={() => this.showUnApproveConfirm()}>
+              <Icon type="close-square" /> Unapprove
+            </Button>
+          </Tooltip>
+        );
+      }
+
+      return (
+        <Tooltip key="unapprove" title='Please save changes first !'>
+          <Button disabled>
+          <Icon type="close-square" /> Unapprove
+          </Button>
+        </Tooltip>
+      );
+    }
+  }
+
+  showSaveChangesButton = () => {
+    const { invoice, pendingChanges } = this.props;
+
+    if (!invoice.approval_date && pendingChanges) {
+      return (
+        <Tooltip key="save" title='Update Invoice'>
+          <Button key="saveButton" type="primary" onClick={this.handleInvoiceUpdate}>
+          <Icon type="save" />
+            Save Changes
+          </Button>
+        </Tooltip>
+      )
+    }
+
+    if (invoice.approval_date) {
+      return (
+        <Tooltip key="save" title="Approved invoice cannot be updated">
+          <Button disabled key="saveButton" type="primary">
+          <Icon type="save" />
+            Save Changes
+          </Button>
+        </Tooltip>
+      );
+    }
+
+    return (
+      <Tooltip key="save" title="Please made some changes to update">
+        <Button disabled key="saveButton" type="primary">
+        <Icon type="save" />
+          Save Changes
+        </Button>
+      </Tooltip>
+    );
+  }
+
+  showEmailButton = () => {
+    const { pendingChanges } = this.props;
+
+    if (!pendingChanges) {
+      return (
+        <Tooltip key="email" title='Email Invoice'>
+          <Button key="emailButton" onClick={this.emailPDF}>
+          <Icon type="mail" />
+            Email
+          </Button>
+        </Tooltip>
+      );
+    }
+
+    return (
+      <Tooltip key="download" title='Please save changes first !'>
+        <Button disabled key="emailButton">
+        <Icon type="mail" />
+          Email
+        </Button>
+      </Tooltip>
+    )
+  }
+
+  showDownloadButton = () => {
+    const { pendingChanges } = this.props;
+
+    if (!pendingChanges) {
+      return (
+        <Tooltip key="download" title='Download Invoice'>
+          <Button key="downloadButton" onClick={this.downloadPDF}>
+          <Icon type="download" />
+            Download
+          </Button>
+        </Tooltip>
+      );
+    }
+
+    return (
+      <Tooltip key="download" title='Please save changes first !'>
+        <Button disabled key="downloadButton">
+        <Icon type="download" />
+          Download
+        </Button>
+      </Tooltip>
+    );
+  }
+
+  invoiceEditTemplate = () => {
+    const { invoice, invoiceItems, chargeList } = this.props;
+    const showSpinner = !invoice.approval_date;
+
+    const antIcon = <Icon type="warning" style={{ fontSize: 40, color: 'red' }}/>;
+
+    return (
+      <Col span={13} style={{ height: '100%', overflowY: 'auto' }}>
+        <Spin id="editInvoiceTemplate" size="large" tip='You cannot edit approved invoice!' indicator={antIcon} spinning={!showSpinner}>
+        <PageHeader
+          style={{ border: '1px solid rgb(235, 237, 240)', marginTop: '-9px', marginRight: '-20px', height:'56px' }}
+          title="Invoice:"
+          subTitle={<Input
+            key='invoice_name'
+            onChange={this.onInvoiceNameChange}
+            value={invoice.name} />}
+          extra={[
+            <Tooltip key="charge" title='Add New Charge'>
+              <Button key="chargeButton" onClick={this.showModal}>
+                <Icon type="plus-circle" />
+                Charge
+              </Button>
+            </Tooltip>,
+            this.showSaveChangesButton()
+          ]}
+        />
+
+        <div
+          className="ag-theme-balham"
+          style={{ height: "calc(100% - 56px - 35px - 40%)", padding: "5px" }}
+        >
+          <AgGridReact
+            reactNext={true}
+            rowSelection="multiple"
+            floatingFilter="true"
+            deltaRowDataMode={false}
+            animateRows={true}
+            columnDefs={this.columnDefinitions}
+            rowData={invoiceItems}
+            rowHeight={30}
+            getRowNodeId={({ id }) => (id)}
+            pagination={false}
+            suppressRowClickSelection={true}
+            suppressPaginationPanel={true}
+            suppressScrollOnNewData={true}
+            defaultColDef={this.defaultColDef}
+            onSelectionChanged={this.handleSelectionChange}
+          />
+        </div>
+
+        <div
+          className="ag-theme-balham"
+          style={{ height: "40%", padding: "5px" }}
+        >
+          <AgGridReact
+            onGridReady={(params) => this.chargeGridApi = params.api}
+            reactNext={true}
+            rowSelection="multiple"
+            deltaRowDataMode={false}
+            animateRows={true}
+            columnDefs={this.chargeListColumnDefinitions}
+            rowData={chargeList}
+            rowHeight={30}
+            getRowNodeId={({ charge_type }) => (charge_type)}
+            pagination={false}
+            suppressRowClickSelection={true}
+            suppressPaginationPanel={true}
+            suppressScrollOnNewData={true}
+            defaultColDef={this.defaultColDef}
+          />
+        </div>
+
+        <Divider style={{ marginTop: '5px', marginBottom: '5px' }} />
+
+        <Row gutter={16}>
+          <Col span={8}>
+            <Input
+              key='discount'
+              addonBefore="Discount: "
+              addonAfter="$"
+              onChange={(e) => this.handleInvoiceDataUpdate(e, 'discount')}
+              value={invoice.discount} />
+          </Col>
+
+          <Col span={8}>
+            <Input
+              key='taxRate'
+              addonBefore="Tax Rate: "
+              addonAfter="%"
+              onChange={(e) => this.handleInvoiceDataUpdate(e, 'tax_rate')}
+              value={invoice.tax_rate} />
+          </Col>
+
+          <Col span={8}>
+            <Input
+              key='shippingFee'
+              addonBefore="Shipping Fee: "
+              onChange={(e) => this.handleInvoiceDataUpdate(e, 'shipping_handling_fee')}
+              value={invoice.shipping_handling_fee} />
+          </Col>
+        </Row>
+
+        {this.state.showChargeModal
+          ? (<Modal
+                title="Add New Charge"
+                visible={this.state.showChargeModal}
+                onOk={this.handleOk}
+                onCancel={this.handleCancel}
+                maskClosable={false}
+              >
+                <div style={{ marginBottom: 16 }}>
+                  <Input key='name' addonBefore="Name: " ref={this.nameInput} />
+                </div>
+
+                <div style={{ marginBottom: 16 }}>
+                  <Input key='quantity' addonBefore="Units: " ref={this.quantityInput} defaultValue={1}/>
+                </div>
+
+                <div style={{ marginBottom: 16 }}>
+                  <Input key='price' addonBefore="Price: " ref={this.priceInput}/>
+                </div>
+              </Modal>)
+          : (<div/>)
+        }
+        </Spin>
+      </Col>
+    );
+
+  };
+
   render() {
     const { previewPDF } = this.state;
     const { invoice, invoiceItems, chargeList, fetching } = this.props;
 
+    const showLoading = (fetching || !invoice.id);
     return (
       <div id="mainDivForInvoices" style={{ height: '100%' }}>
-        <Spin tip='Loading...' spinning={fetching}>
+        <Spin tip='Loading...' spinning={showLoading}>
           <Row gutter={16} style={{ height: '100%', backgroundColor: '#FAFAFA' }}>
-            <Col span={13} style={{ height: '100%', overflowY: 'auto' }}>
-              <PageHeader
-                style={{ border: '1px solid rgb(235, 237, 240)', marginTop: '-9px', marginRight: '-20px', height:'56px' }}
-                title="Invoice:"
-                subTitle={<Input
-                  key='invoice_name'
-                  onChange={this.onInvoiceNameChange}
-                  value={invoice.name} />}
-                extra={[
-                   <Button key="chargeButton" onClick={this.showModal}>
-                    <Icon type="plus-circle" />
-                     Charge
-                   </Button>,
-                   <Button key="saveButton" type="primary" onClick={this.handleInvoiceUpdate}>
-                    <Icon type="save" />
-                     Save Changes
-                   </Button>
-                ]}
-              />
-
-              <div
-                className="ag-theme-balham"
-                style={{ height: "calc(100% - 56px - 35px - 40%)", padding: "5px" }}
-              >
-                <AgGridReact
-                  reactNext={true}
-                  rowSelection="multiple"
-                  floatingFilter="true"
-                  deltaRowDataMode={false}
-                  animateRows={true}
-                  columnDefs={this.columnDefinitions}
-                  rowData={invoiceItems}
-                  rowHeight={30}
-                  getRowNodeId={({ id }) => (id)}
-                  pagination={false}
-                  suppressRowClickSelection={true}
-                  suppressPaginationPanel={true}
-                  suppressScrollOnNewData={true}
-                  defaultColDef={this.defaultColDef}
-                  onSelectionChanged={this.handleSelectionChange}
-                />
-              </div>
-
-              <div
-                className="ag-theme-balham"
-                style={{ height: "40%", padding: "5px" }}
-              >
-                <AgGridReact
-                  onGridReady={(params) => this.chargeGridApi = params.api}
-                  reactNext={true}
-                  rowSelection="multiple"
-                  deltaRowDataMode={false}
-                  animateRows={true}
-                  columnDefs={this.chargeListColumnDefinitions}
-                  rowData={chargeList}
-                  rowHeight={30}
-                  getRowNodeId={({ charge_type }) => (charge_type)}
-                  pagination={false}
-                  suppressRowClickSelection={true}
-                  suppressPaginationPanel={true}
-                  suppressScrollOnNewData={true}
-                  defaultColDef={this.defaultColDef}
-                />
-              </div>
-
-              <Divider style={{ marginTop: '5px', marginBottom: '5px' }} />
-
-              <Row gutter={16}>
-                <Col span={8}>
-                  <Input
-                    key='discount'
-                    addonBefore="Discount: "
-                    addonAfter="$"
-                    onChange={(e) => this.handleInvoiceDataUpdate(e, 'discount')}
-                    value={invoice.discount} />
-                </Col>
-
-                <Col span={8}>
-                  <Input
-                    key='taxRate'
-                    addonBefore="Tax Rate: "
-                    addonAfter="%"
-                    onChange={(e) => this.handleInvoiceDataUpdate(e, 'tax_rate')}
-                    value={invoice.tax_rate} />
-                </Col>
-
-                <Col span={8}>
-                  <Input
-                    key='shippingFee'
-                    addonBefore="Shipping Fee: "
-                    onChange={(e) => this.handleInvoiceDataUpdate(e, 'shipping_handling_fee')}
-                    value={invoice.shipping_handling_fee} />
-                </Col>
-              </Row>
-
-              {this.state.showChargeModal
-                ? (<Modal
-                      title="Add New Charge"
-                      visible={this.state.showChargeModal}
-                      onOk={this.handleOk}
-                      onCancel={this.handleCancel}
-                      maskClosable={false}
-                    >
-                      <div style={{ marginBottom: 16 }}>
-                        <Input key='name' addonBefore="Name: " ref={this.nameInput} />
-                      </div>
-
-                      <div style={{ marginBottom: 16 }}>
-                        <Input key='quantity' addonBefore="Units: " ref={this.quantityInput} defaultValue={1}/>
-                      </div>
-
-                      <div style={{ marginBottom: 16 }}>
-                        <Input key='price' addonBefore="Price: " ref={this.priceInput}/>
-                      </div>
-                    </Modal>)
-                : (<div/>)
-              }
-            </Col>
+            {this.invoiceEditTemplate()}
             <Col span={11} style={{ height: '100%', overflowY: 'auto' }}>
               <PageHeader
                 style={{ border: '1px solid rgb(235, 237, 240)', marginTop: '-9px', backgroundColor: '#FAFAFA' }}
-                title="PDF Preview"
+                title="Preview"
                 extra={[
-                  <Button key="downloadButton" onClick={this.downloadPDF}>
-                   <Icon type="download" />
-                    Download
-                  </Button>,
-                  <Button key="emailButton" onClick={this.emailPDF}>
-                   <Icon type="mail" />
-                    Email
-                  </Button>
+                  this.showApproveOrUnApproveButton(),
+                  this.showDownloadButton(),
+                  this.showEmailButton()
                 ]}
                 />
               <iframe src={ previewPDF } type="application/pdf" style={{

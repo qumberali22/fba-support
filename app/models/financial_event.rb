@@ -25,6 +25,8 @@
 class FinancialEvent < ApplicationRecord
   belongs_to :seller_sku
   belongs_to :user
+  default_scope { where.not(transaction_type: 'RefundEventList') }
+
   scope :principal, ->             { where(amount_type:  "Principal") }
   scope :comission, ->             { where(amount_type:  "Commission") }
   scope :tax, ->                   { where(amount_type:  "Tax") }
@@ -47,6 +49,8 @@ class FinancialEvent < ApplicationRecord
   scope :promotion_md_definition_value, -> {
     where(amount_type:  "PromotionMetaDataDefinitionValue")
   }
+
+  scope :with_orders, -> { where.not(amazon_order_id:  nil) }
 
   TOTAL_AMOUNT_FINANCIAL_EVENTS = ['Commission', 'CouponClipFee',
                                    'CouponRedemptionFee', 'FixedClosingFee',
@@ -84,6 +88,6 @@ class FinancialEvent < ApplicationRecord
 
   scope :total_amount_for_financials, -> { where(amount_type: TOTAL_AMOUNT_FINANCIAL_EVENTS) }
   scope :total_tax_for_financials,    -> { where(amount_type:  TOTAL_TAX_FINANCIAL_EVENTS) }
-  scope :promotional_for_financials,  -> { where(amount_type:  "PromotionalRebate") }
-  scope :others_for_financials,       -> { where.not(amount_type:  [TOTAL_AMOUNT_FINANCIAL_EVENTS, TOTAL_TAX_FINANCIAL_EVENTS, "PromotionalRebate", "Principal"].flatten) }
+  scope :promotional_for_financials,  -> { where(amount_type:  "PromotionMetaDataDefinitionValue") }
+  scope :others_for_financials,       -> { where.not(amount_type:  [TOTAL_AMOUNT_FINANCIAL_EVENTS, TOTAL_TAX_FINANCIAL_EVENTS, "PromotionMetaDataDefinitionValue", "Principal"].flatten) }
 end

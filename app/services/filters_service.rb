@@ -202,11 +202,33 @@ class FiltersService
   end
 
   def self.purchase_date_query_string_for_financials start_date, end_date
-    "DATE_FORMAT(CONVERT_TZ(financials_data.purchase_date,'UTC','America/Los_Angeles'), '%Y-%m-%d %H:%i:%S') >= '#{start_date.strftime("%Y-%m-%d")} 00:00:00' AND DATE_FORMAT(CONVERT_TZ(financials_data.purchase_date,'UTC','America/Los_Angeles'), '%Y-%m-%d %H:%i:%S') <= '#{end_date.strftime("%Y-%m-%d")} 23:59:59'"
+    "financials_data.purchase_date >= '#{start_date.strftime("%Y-%m-%d")} 00:00:00' AND financials_data.purchase_date <= '#{end_date.strftime("%Y-%m-%d")} 23:59:59'"
   end
 
   def self.purchase_date_query_string_for_events start_date, end_date
     "DATE_FORMAT(CONVERT_TZ(financial_events.posted_date,'UTC','America/Los_Angeles'), '%Y-%m-%d %H:%i:%S') >= '#{start_date.strftime("%Y-%m-%d")} 00:00:00' AND DATE_FORMAT(CONVERT_TZ(financial_events.posted_date,'UTC','America/Los_Angeles'), '%Y-%m-%d %H:%i:%S') <= '#{end_date.strftime("%Y-%m-%d")} 23:59:59'"
+  end
+
+  def self.generate_query(filters_hash, type = nil)
+    search_query = 'true'
+    return search_query if filters_hash.blank? || filters_hash[:filters].blank?
+    filters_hash[:filters].each do |filter|
+      search_query +=  " AND " + like_query(filter[:field], filter[:value], type)
+    end
+    search_query
+  end
+
+  def self.like_query(column, value, type)
+    if column == 'keyword'
+      str = "( fnsku LIKE '%#{value}%') OR ( sku LIKE '%#{value}%') OR ( order_id LIKE '%#{value}%')"
+      str += " OR ( tracking_number LIKE '%#{value}%')" if type == "removal_shipment"
+    else
+      "( #{column} LIKE '%#{value}%')"
+    end
+  end
+
+  def self.remove_special_characters str
+    str.to_s.gsub(/[^0-9A-Za-z]/, ' ').first(200)
   end
 
 end

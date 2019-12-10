@@ -20,8 +20,7 @@ class SyncLastMonthFinancials
       SyncHistoricalDataForFinancials.perform_at(min_diff.seconds.from_now,
                                                   user_id,
                                                   range[:start_time].iso8601,
-                                                  range[:end_time].iso8601,
-                                                  false)
+                                                  range[:end_time].iso8601)
       min_diff += 20
     end
   end

@@ -13,3 +13,4 @@ roles = Role.create([{id: 1, name: 'Manager'}, {id: 2, name: 'Buyer'}, {id: 3, n
 # SkynetStatus.create([{ id: 0, name: 'InQueue'},{ id: 1, name: 'Processing'},{ id: 2, name: 'Nothing'},{ id: 3, name: 'Completed'},{ id: 4, name: 'Failed'},{ id: 5, name: 'Cancelled'},{ id: 6, name: 'AskCancel'}])
 # PoStatus.create([{id: 1, po_status:'PO'}, {id: 2, po_status:'Sent'}])
 PoStatus.create([{id: 3, po_status:'COMPLETED'}])
+VendorCategory.where(name: 'Removal').first_or_create

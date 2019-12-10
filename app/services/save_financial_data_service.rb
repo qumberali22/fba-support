@@ -12,8 +12,8 @@ class SaveFinancialDataService
 
   def save_financial_report_data(financial_type, start_time, end_time, options = {})
     options = {}
-    options[:posted_after] = start_time
-    options[:posted_before] = end_time
+    options[:posted_after] = start_time.to_time.iso8601
+    options[:posted_before] = end_time.to_time.iso8601
     @temp_time = Time.now
     data = fetch_and_parse(financial_type, options)
     begin
@@ -64,18 +64,6 @@ class SaveFinancialDataService
       end
     end
 
-    reports_path = [Rails.root, '/public/reports/', DateTime.now.strftime('%Y-%m-%d').to_s].join
-    unless File.directory?(reports_path)
-      FileUtils.mkdir_p(reports_path)
-    end
-    if financial_type == 'list_financial_event_groups'
-      file_name = [financial_event_group_started_after.to_s, financial_type, options[:financial_event_group_started_before].to_s].join('_')
-    elsif financial_type == 'list_financial_events'
-      file_name = [options[:posted_after].to_s, financial_type, options[:posted_before].to_s].join('_')
-    else
-      raise 'Financial type is invalid or not supported'
-    end
-    File.open(reports_path + "/#{file_name}.txt", 'w') { |file| file.write(response_data.body.to_s) }
     financial_data
   end
 
@@ -107,8 +95,16 @@ class SaveFinancialDataService
         financial_data = nil
       end
     end
-    finances_list.each do |f_event|
-      save_financial_event(f_event)
+    finances_list = finances_list.group_by { |d| [d[:amazon_order_id], d[:amount_type], d[:transaction_type], d[:seller_sku]] }
+    combined_financials = []
+    finances_list.each do |key, financials|
+      financial = financials.first
+      financial[:amount] = financials.pluck(:amount).sum
+      financial[:quantity] = financials.pluck(:quantity).map { |q| q.to_i}.sum
+      combined_financials << financial
+    end
+    combined_financials.each do |combined_financial|
+      save_financial_event(combined_financial)
     end
   end
 
@@ -135,7 +131,10 @@ class SaveFinancialDataService
     financial_event = financial_event.transform_keys { |key| key.to_s.underscore }
     seller_sku = SellerSku.find_by(sku: financial_event['seller_sku'])
     puts "SAVING RECORD FOR #{@datetime.to_time}"
+    puts "Transaction Type : #{financial_event['transaction_type']}"
     puts "AMOUNT TYPE : #{financial_event["amount_type"]}"
+    puts "AMOUNT : #{financial_event["amount"]}"
+    puts "Quantity : #{financial_event["quantity"]}"
     puts "Amazon : #{financial_event['amazon_order_id']}"
     puts "SKU : #{seller_sku.try(:id)}"
     # REMOVE AFTER RUNNING FOR 1 MONTH
@@ -148,6 +147,7 @@ class SaveFinancialDataService
 
     mws_order.update(reconcile_status: "pending") if mws_order
     financial_event["user_id"] = @user.id
+    financial_event["reconcile_status"] = "pending"
     record.update(financial_event.except("seller_sku"))
   end
 
@@ -296,25 +296,25 @@ class SaveFinancialDataService
       shipment_items = shipment_item_list["ShipmentItem"]
       shipment_items = shipment_items.is_a?(Array) ? shipment_items : [shipment_items]
       shipment_items.each do |shipment_item|
-        extra_params = {transaction_type: 'ShipmentEventList', quantity: shipment_item['QuantityShipped'], seller_sku: shipment_item['SellerSKU'], amazon_order_id: shipment_event['AmazonOrderId']}
-        process_shipment_item(shipment_item, finances_list, extra_params)
+        extra_params = {transaction_type: 'ShipmentEventList', quantity: shipment_item["QuantityShipped"].to_i, seller_sku: shipment_item['SellerSKU'], amazon_order_id: shipment_event['AmazonOrderId']}
+        process_shipment_item(shipment_item, finances_list, extra_params, shipment_item["QuantityShipped"].to_i)
       end
     end
   end
 
-  def process_shipment_item(shipment_item, finances_list, extra_params)
+  def process_shipment_item(shipment_item, finances_list, extra_params, quantity)
     map_charge = shipment_item["ItemChargeList"]
     map_fee = shipment_item["ItemFeeList"]
     map_promotion = shipment_item["PromotionList"]
     map_item_tax_with_held = shipment_item["ItemTaxWithheldList"]
 
     item_tax_withheld_values(map_item_tax_with_held, finances_list, extra_params) if map_item_tax_with_held.present?
-    charge_component_values(map_charge, finances_list, extra_params) if map_charge.present?
+    charge_component_values(map_charge, finances_list, extra_params, quantity) if map_charge.present?
     fee_component_values(map_fee, finances_list, extra_params) if map_fee.present?
     promotion_values(map_promotion, finances_list, extra_params) if map_promotion.present?
   end
 
-  def charge_component_values(map_charge, finances_list, extra_params)
+  def charge_component_values(map_charge, finances_list, extra_params, quantity = nil)
     charge_components = map_charge["ChargeComponent"]
     charge_components = charge_components.is_a?(Array) ? charge_components : [charge_components]
     charge_components.each do |charge_component|
@@ -332,6 +332,7 @@ class SaveFinancialDataService
       if (charge[:amount].to_f != 0)
         if f_e_obj.present?
           f_e_obj[:amount] = f_e_obj[:amount].to_f + charge[:amount].to_f
+          f_e_obj[:quantity] = f_e_obj[:quantity].to_i + quantity.to_i
         else
           finances_list << charge.merge!(extra_params)
         end

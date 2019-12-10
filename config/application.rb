@@ -130,7 +130,9 @@ module Angle
                                  'warehouse_vendors.css',
                                  'invoices.css',
                                  'file_uploads.css',
-                                 'api/v2/vendor_items.css'
+                                 'api/v2/vendor_items.css',
+                                 'home-new.css',
+                                 'home-stylesheet.css'
                                 ]
 
 

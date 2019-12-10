@@ -7,8 +7,16 @@
         height: 100%;
     }
 
+    #editInvoiceTemplate .ant-spin-container {
+        height: 100%;
+    }
+
+    #editInvoiceTemplate .ant-spin-text {
+        font-size: 20px;
+    }
+
     #mainDivForCustomerInvoices .ant-spin-nested-loading{
         height: calc(100% - 54px - 23px);
     }
 </style>
-<%= react_component("CustomerinvoicesApp", props: {current_user_role: current_user.role.name}, prerender: false, id: "CustomerinvoicesApp-parent-component") %>
+<%= react_component("CustomerinvoicesApp", props: {current_user_role: current_user.role.name, current_user_id: current_user.id}, prerender: false, id: "CustomerinvoicesApp-parent-component") %>

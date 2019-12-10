@@ -93,6 +93,17 @@ when 'production'
     runner "MwsDaily.new.process()", :environment => :production
   end
 
+  every 1.day, at: '02:00 am' do
+    runner "ProcessFulfilledRemovalOrder.new.start()", :environment => :production
+  end
+
+  every 1.hour do
+    rake "GenerateWorkersForCombinedDataService.new.generate_workers", :environment => :production
+  end
+
+  every 1.day, at: '9:00 am' do
+    runner "GenerateRepricerFileWorker.perform_async()", :environment => :production
+  end
 
 when 'staging'
 
@@ -135,6 +146,10 @@ when 'staging'
 
   every 1.day, at: '01:30 am' do
     runner "MwsDaily.new.process()", :environment => :staging
+  end
+
+  every 1.day, at: '02:30 am' do
+    runner "ProcessFulfilledRemovalOrder.new.start()", :environment => :staging
   end
 
 when 'development'

@@ -18,6 +18,24 @@ const initialState = {
 
 const catalogJobs = (state = initialState, action) => {
   switch (action.type) {
+    case 'ADD_VENDOR_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'ADD_VENDOR_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'ADD_VENDOR_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
     case 'RETRY_FILE_PROCESSING_REQUEST': {
       return {
         ...state,

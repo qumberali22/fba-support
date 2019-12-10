@@ -20,7 +20,7 @@ const FbaRemovalShipmentsApp = (props) => (
   <Provider store={configureStore(props)}>
     <BrowserRouter>
       <Switch>
-        <ContainerRoute exact path="/react/fba_removal_shipments" component={ListContainer} />
+        {/* <ContainerRoute exact path="/react/fba_removal_shipments" component={ListContainer} /> */}
         <ContainerRoute exact path="/react/fba_removal_shipments/search" component={SearchContainer} />
         <ContainerRoute exact path="/react/fba_removal_shipments/:id" component={DetailsContainer} />
       </Switch>

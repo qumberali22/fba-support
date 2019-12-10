@@ -7,9 +7,7 @@
         <div class="panel-title">Edit Profile</div>
       </div>
       <div class="panel-body">
-        <div class="form-group has-feedback">
-          <%= link_to "Allow MWS Access", "https://sellercentral.amazon.com/gp/mws/registration/register.html?signInPageDisplayed=1&developerName=FBA.support&devMWSAccountId=6167-1020-0908", :target => "_blank"  %>
-        </div>
+
         <div class="form-group has-feedback">
           <%= f.label :first_name %><br />
           <%= f.text_field :first_name, :class => 'form-control', autofocus: true %>
@@ -35,14 +33,6 @@
           <%= f.label :password_confirmation %><br />
           <%= f.password_field :password_confirmation, :class => 'form-control', autocomplete: "off" %>
         </div>
-        <div class="form-group has-feedback">
-          <%= f.label :seller_id %><br />
-          <%= f.text_field :seller_id, :class => 'form-control', autocomplete: "off" %>
-        </div>
-        <div class="form-group has-feedback">
-          <%= f.label :"MWS_TOKEN" %><br />
-          <%= f.text_field :mws_access_token, :class => 'form-control', autocomplete: "off"  %>
-        </div>
         <div class="form-group has-feedback" style="display:none">
           <%= f.label :"MARKETPLACE" %><br />
           <%= f.text_field :mws_market_place_id, :class => 'form-control', autocomplete: "off"  %>
@@ -55,6 +45,51 @@
     </div>
     <!-- END panel-->
     <% end %>
+    <%= form_for @user do |f| %>
+      <div class="panel panel-default">
+        <div class="panel-heading">
+          <div class="panel-title">EDIT MWS CREDENTIALS</div>
+        </div>
+        <div class="panel-body">
+          <div class="form-group has-feedback">
+            <%= link_to "Allow MWS Access", "https://sellercentral.amazon.com/gp/mws/registration/register.html?signInPageDisplayed=1&developerName=FBA.support&devMWSAccountId=6167-1020-0908", :target => "_blank"  %>
+          </div>
+          <div class="form-group has-feedback">
+            <%= f.label :seller_id %><br />
+            <%= f.text_field :seller_id, :class => 'form-control', autocomplete: "off" %>
+          </div>
+          <div class="form-group has-feedback">
+            <%= f.label :"MWS_TOKEN" %><br />
+            <%= f.text_field :mws_access_token, :class => 'form-control', autocomplete: "off"  %>
+          </div>
+          <div class="form-group has-feedback" style="display:none">
+            <%= f.label :"MARKETPLACE" %><br />
+            <%= f.text_field :mws_market_place_id, :class => 'form-control', autocomplete: "off"  %>
+          </div>
+          <%= hidden_field_tag(:page, "profile") %>
+          <div class="actions">
+            <%= f.submit "Update" ,:class => 'btn btn-lg btn-primary'%>
+          </div>
+        </div>
+      </div>
+    <% end %>
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <div class="panel-title">Link For informed.co. </div>
+      </div>
+      <div class="panel-body">
+        <div class="form-group has-feedback">
+          <% if current_user.repricing_file_path.present? %>
+            <%= text_field_tag :repricing_file_path, current_user.repricing_file_path, class: "form-control repricing-file-path" %>
+            <br>
+            <span class="btn btn-success btn-sm copy-link-btn">COPY TO CLIPBOARD</span>
+          <% else %>
+            <span>Do not have a link? <%= link_to "Generate One", generate_link_users_path, class: "btn btn-success btn-sm" %></span>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
   </div>
   <div class="fixed-height">
     <div class="overflow-content">
