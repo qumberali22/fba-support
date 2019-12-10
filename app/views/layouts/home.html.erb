@@ -1,67 +1,403 @@
 <!DOCTYPE html>
 <html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>Sales Support</title>
+    <%= stylesheet_link_tag 'home-stylesheet' %>
+    <%= stylesheet_link_tag 'home-new' %>
 
-<head>
-   <meta charset="utf-8">
-   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-   <meta name="keywords" content="FBA, Amazon, Sale, Profit">
-   <meta property="og:url" content="<%= request.protocol + request.host %>"/>
-   <meta property="og:title" content="Amazon FBA Support "/>
-   <meta property="og:description"   content="Looking for more FBA inventory?
-   FBA.support can help you filter through mile long distributor lists and follow them on a daily basis giving you real time insight as trends happen.
-   Try out 14 day trial offer today!" />
-   <meta property="og:type" content="website"/>
-   <meta property="og:image" content="<%= image_path('angle/logo.png') %>"/>
-   <title>sales.support</title>
-   <link rel="shortcut icon" href="favicon.ico" />
+    <link href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" integrity="sha384-wvfXpqpZZVQGK6TAh5PVlGOfQNHSoD2xbE+QkPxCAFlNEevoEH3Sl0sibVcOQVnN" crossorigin="anonymous">
 
-   <!-- =============== VENDOR STYLES ===============-->
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700&display=swap" rel="stylesheet">
 
-   <%= stylesheet_link_tag 'base' %>
-   <!-- =============== VIEW VENDOR STYLES ===============-->
-   <%= stylesheet_link_tag params[:controller] %>
-   <!-- =============== APP STYLES ===============-->
-   <%= stylesheet_link_tag 'application', media: 'all', id: "maincss" %>
-   <!-- =======================Fonts Officina, Playfair, ICT ================== -->
-   <!-- <link href="https://www.fontify.me/wf/ff3b055f0fede5d586bb89322145779d" rel="stylesheet" type="text/css"> -->
-   <!-- <link href="https://www.fontify.me/wf/1cb6151ab7857bda045f4791b5e6a54e" rel="stylesheet" type="text/css"> -->
-   <!-- <link href="https://www.fontify.me/wf/87344a453ee99c8db7cc5087d749522f" rel="stylesheet" type="text/css"> -->
-   <!-- Officina Sans Std Bold-->
-   <!-- <link href="https://www.fontify.me/wf/ad187e4ccaec8125de687dcaa20d9f2c" rel="stylesheet" type="text/css"> -->
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js" integrity="sha256-CSXorXvZcTkaix6Yvo6HppcZGetbYMGWSFlBw8HfCJo=" crossorigin="anonymous"></script>
+    <script>
+      $(document).ready(function(){
+        $(window).scroll(function(){
+          $(window).scroll(function(){
+            $('nav').toggleClass('scrolled', $(this).scrollTop() > 50);
+          });
+        });
+      });
+    </script>
+  </head>
+  <body class="transparent-header">
+    <div class="blue-back">
+      <div class="white-sticky">
+        <nav class="navbar navbar-default navbar-fixed-top" role="navigation">
+          <div class="header-container">
+            <div class="navbar-header">
+              <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-ex1-collapse">
+                <span class="sr-only">Toggle navigation</span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+                <span class="icon-bar"></span>
+              </button>
+              <%= link_to root_path, class: "navbar-brand" do %>
+                <div class="logo"></div>
+              <% end %>
+            </div>
 
-   <%= csrf_meta_tags %>
-</head>
-
-<body class="layout-h">
-
-   <div class="wrapper">
-      <!-- top navbar-->
-      <header class="topnavbar-wrapper">
-         <%= render partial: "layouts/partials/hometopbar" %>
-      </header>
-
-      <!-- Main section-->
-      <div>
-         <!-- Page content-->
-         <div class="">
-            <%= yield %>
-         </div>
+            <div class="collapse navbar-collapse navbar-ex1-collapse">
+              <ul class="nav navbar-nav navbar-right">
+                <li><a href="#">HOME</a></li>
+                <li><a href="#">SERVICES</a></li>
+                <li><a href="#">CONTACT</a></li>
+                <li><a href="#">SIGN IN</a></li>
+                <li class="hidden-lg hidden-md hidden-sm">
+                  <a href="#">SIGN UP</a>
+                </li>
+                <li class="signin-btn hidden-xs"><button type="button" class="outline-btn">SIGN UP</button></li>
+              </ul>
+            </div>
+          </div>
+        </nav>
       </div>
-      <!-- Page footer-->
-      <%= render partial: "layouts/partials/homefooter" %>
-      <!--footer style="margin-left:0px; position:relative; height:auto;">
-      </footer-->
-   </div>
-   <!-- =============== VENDOR SCRIPTS ===============-->
-   <script src="https://js.gleam.io/oi-2uuXe32l.js" async="async"></script>
-  <link href="//vjs.zencdn.net/4.1/video-js.css" rel="stylesheet">
-  <script src="//vjs.zencdn.net/4.1/video.js"></script>   <%= javascript_include_tag 'base' %>
-   <!-- =============== VIEW VENDOR SCRIPTS ===============-->
-   <%= javascript_include_tag params[:controller] %>
-   <!-- =============== APP SCRIPTS ===============-->
-   <%= javascript_include_tag 'application' %>
-   <%= javascript_include_tag :defaults %>
-   <%= yield :body_area %>
-   <%= render partial: "layouts/partials/intercom" %>
-</body>
+      <div class="amazon-screens hidden-xs">
+        <div class="screen1">
+          <%= image_tag "screen.png" %>
+        </div>
+        <div class="screen2">
+          <%= image_tag "half-screen.png" %>
+        </div>
+      </div>
+      <div class="custom-container">
+        <div class="business-amazon">
+          <div class="right-content">
+            <div class="title">Jumpstart your business on Amazon</div>
+            <div class="info">Imagine having exactly what you need to start your Amazon Wholesale business today</div>
+            <div class="btn-wrapper">
+              <button type="button" class="purple-btn">Get started now</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="esential-tools">
+      <div class="esential-amazon hidden-xs">
+        <div class="screen1">
+          <%= image_tag "csv-screen.png" %>
+        </div>
+        <div class="screen2">
+          <%= image_tag "add-amazon.png" %>
+        </div>
+      </div>
+      <div class="custom-container">
+        <div class="business-section">
+          <div class="essential-text">
+            <h2>Essential tools to start your Amazon wholesale business</h2>
+            <p>
+              Starting an Amazon Wholesale business may seem like a daunting project.
+              You may have some goals in mind but aren’t quite sure how to get there.
+              With our Amazon Warehouse Kickstarter, you will get the essential tools you
+              need to get your Amazon Wholesale Business off the ground.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="how-it-works">
+      <div class="custom-container">
+        <h2>How it Works</h2>
+        <ol>
+          <li>
+            <div class="count"></div>
+            <div class="works-info">
+              <div class="title">Educational Training</div>
+              <p>
+                Learn the ins & outs of the Amazon Wholesale business to set you on the right path to success.
+              </p>
+            </div>
+            <div class="learn-more">
+              <button type="button" class="outline-btn">Learn more</button>
+            </div>
+          </li>
+          <li>
+            <div class="count"></div>
+            <div class="works-info">
+              <div class="title">Access Exclusive Product Catalogs</div>
+              <p>
+                Get insider information on top-selling products & access to the catalogs so you can start gettings sales right away.
+              </p>
+            </div>
+            <div class="learn-more">
+              <button type="button" class="outline-btn">Learn more</button>
+            </div>
+          </li>
+          <li>
+            <div class="count"></div>
+            <div class="works-info">
+              <div class="title">Get Your Stock `Amazon-Ready`</div>
+              <p>
+                Send your products to the Prep & Pack Warehouse where we get your products ready for the Amazon Warehouse.
+              </p>
+            </div>
+            <div class="learn-more">
+              <button type="button" class="outline-btn">Learn more</button>
+            </div>
+          </li>
+          <li>
+            <div class="count"></div>
+            <div class="works-info">
+              <div class="title">Automate Inventory Management</div>
+              <p>
+                Don’t try to do it blindly, use out product research & inventory management tool to give you the insights you need.
+              </p>
+            </div>
+            <div class="learn-more">
+              <button type="button" class="outline-btn">Learn more</button>
+            </div>
+          </li>
+          <li>
+            <div class="count"></div>
+            <div class="works-info">
+              <div class="title">Hire the Right Experts</div>
+              <p>
+                It’s hard to do everything by yourself, but hiring the right people is not always that easy, so we provide you Amazon expert virtual assistants.
+              </p>
+            </div>
+            <div class="learn-more">
+              <button type="button" class="outline-btn">Learn more</button>
+            </div>
+          </li>
+        </ol>
+        <div class="try-wrapper">
+          <button type="button" class="purple-btn">Try Now</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="advantage-section">
+      <div class="custom-container">
+        <div class="title-wrapper">
+          <h2>Why try to tackle it on your own when you can take advantage of our Kickstarter?</h2>
+        </div>
+        <ul>
+          <li>
+            <div class="drop-1 drop-img">
+              <div class="checkbox">
+                <label style="font-size: 1em">
+                  <input type="checkbox" value="">
+                  <span class="cr"><i class="cr-icon fa fa-check"></i></span>
+                </label>
+                <span class="value">$497</span>
+              </div>
+            </div>
+            <div class="advantage-info">
+              <div class="title">Educational Training</div>
+              <p>
+                The Amazon Warehouse business is constantly evolving. Take it from our team who has tried, failed & succeeded.
+                Get 2h of video content to give you the necessary training to make this business a success. We’ll give you dos
+                & dont’s of the business, plus our special insider secrets.
+              </p>
+            </div>
+          </li>
+
+          <li>
+            <div class="drop-2 drop-img">
+              <div class="checkbox">
+                <label style="font-size: 1em">
+                  <input type="checkbox" value="">
+                  <span class="cr"><i class="cr-icon fa fa-check"></i></span>
+                </label>
+                <span class="value">$497</span>
+              </div>
+            </div>
+            <div class="advantage-info">
+              <div class="title">Product Catalogs</div>
+              <p>
+                You could try to speculate the hottest products yourself, or you could leave it up to the experts.
+                We have collected a list of over 250K of the most promising products, guaranteed to give you a faster cash turnaround.
+              </p>
+            </div>
+          </li>
+
+          <li>
+            <div class="drop-3 drop-img">
+              <div class="checkbox">
+                <label style="font-size: 1em">
+                  <input type="checkbox" value="">
+                  <span class="cr"><i class="cr-icon fa fa-check"></i></span>
+                </label>
+                <span class="value">$99</span>
+              </div>
+            </div>
+            <div class="advantage-info">
+              <div class="title">Warehouse Prep</div>
+              <p>
+                Regardless of whether you are in Thailand or in Uruguay, you have the same possibilities of getting your products to
+                the Amazon Warehouses without having to lift a finger. Send your stuff to us & we’ll get it repacked to fit the Amazon
+                Warehouse requirements.
+              </p>
+            </div>
+          </li>
+
+          <li>
+            <div class="drop-4 drop-img">
+              <div class="checkbox">
+                <label style="font-size: 1em">
+                  <input type="checkbox" value="">
+                  <span class="cr"><i class="cr-icon fa fa-check"></i></span>
+                </label>
+                <span class="value">$240</span>
+              </div>
+            </div>
+            <div class="advantage-info">
+              <div class="title">Warehouse Automation Software</div>
+              <p>
+                Product Research and Inventory management can be a tedious process that slows down your business. Our software tool has
+                extraordinary features to make these tasks very easy for you. You get access to our popular product research & inventory
+                management tool
+              </p>
+            </div>
+          </li>
+
+          <li>
+            <div class="drop-5 drop-img">
+              <div class="checkbox">
+                <label style="font-size: 1em">
+                  <input type="checkbox" value="">
+                  <span class="cr"><i class="cr-icon fa fa-check"></i></span>
+                </label>
+                <span class="value">$497</span>
+              </div>
+            </div>
+            <div class="advantage-info">
+              <div class="title">Virtual Assistants Network</div>
+              <p>
+                When running a business you will need some help, and what better than experts who have vast experience with Amazon
+                FBA? We have a network of virtual assistants that are highly experienced with this business & may be the key component
+                to your growth.
+              </p>
+            </div>
+          </li>
+        </ul>
+
+        <div class="improve-sale">
+          <button type="button" class="purple-btn">improve my sales</button>
+          <div class="total-link">Total Value: $2,000</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="clearfix"></div>
+    <div class="custom-container">
+      <div class="benefits-section">
+        <h2>Benefits of our tool</h2>
+        <div class="benefits-grid">
+          <div class="tools-box">
+            <div class="icon">
+              <%= image_tag "learning.svg" %>
+            </div>
+            <div class="title">Quick Learning</div>
+            <p>Easy-to-understand content to learn the basics within a few days</p>
+          </div>
+          <div class="tools-box">
+            <div class="icon">
+              <%= image_tag "insider.svg" %>
+            </div>
+            <div class="title">Insider Information</div>
+            <p>Product catalog with over 250K successful products to sell</p>
+          </div>
+          <div class="tools-box">
+            <div class="icon">
+              <%= image_tag "essential-toolkit.svg" %>
+            </div>
+            <div class="title">Essential Toolkit</div>
+            <p>Gives you what you need to put you on the road to a growing business</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ready-amazon">
+      <div class="custom-container">
+        <div class="tile-grid">
+          <div class="wrapper">
+            <button type="button" class="sold-btn">3,240 products sold</button>
+            <div class="amazon-title">
+              Ready to kick your Amazon Warehouse business into high gear?
+            </div>
+          </div>
+          <div class="try-btn"><button type="button" class="purple-btn">Try Now</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="clearfix"></div>
+    <div class="take-advantage-section">
+      <div class="custom-container">
+        <h2>Take advantage of our limited time offer</h2>
+        <div class="tiles-grid">
+          <div class="tiles">
+            <div class="price-grid">
+              <div class="dot green"></div>
+              <div class="price">$99</div>
+            </div>
+            <p>Access to Distributor with Next Day Delivery Profitable Products</p>
+          </div>
+
+          <div class="tiles">
+            <div class="price-grid">
+              <div class="dot orange"></div>
+              <div class="price">$240</div>
+            </div>
+            <p>One Month Membership + Lifetime Discount to FBA.support Profit Analyser Tool!</p>
+          </div>
+
+          <div class="tiles">
+            <div class="price-grid">
+              <div class="dot purple"></div>
+              <div class="price">$497</div>
+            </div>
+            <p>Exclusive Material with Training on How To Approach Vendors + How to Negotiate With Vendors</p>
+          </div>
+
+          <div class="tiles">
+            <div class="price-grid">
+              <div class="dot yellow"></div>
+              <div class="price">$99 Savings!</div>
+            </div>
+            <p>Direct To Amazon Shipping off All Orders Within 24-48 Hours with Exclusive Prep and Pack Membership Rates</p>
+          </div>
+
+          <div class="tiles">
+            <div class="price-grid">
+              <div class="dot blue"></div>
+              <div class="price">$297</div>
+            </div>
+            <p>Preferred Selection over our VA Agency to Help Process Product Research Faster! </p>
+          </div>
+
+          <div class="tiles">
+            <div class="price-grid">
+              <div class="dot dark-purple"></div>
+              <div class="price">$497</div>
+            </div>
+            <p>Bonus PDF with how to find Vendors + How to Approach for Exclusive Pricing!</p>
+          </div>
+
+        </div>
+        <div class="expire">Buy before our offer expires</div>
+        <div class="buy-now"><button type="button" class="purple-btn">Try Now</button></div>
+      </div>
+    </div>
+
+    <div class="clearfix"></div>
+    <div class="custom-container">
+      <footer>
+        <div class="all-rights">© 2018-All Rights reserved. Support.Sales</div>
+        <div class="question">
+            Still have questions?
+            <span><a href="#">CONTACT US</a></span>
+        </div>
+      </footer>
+    </div>
+  </body>
 </html>
