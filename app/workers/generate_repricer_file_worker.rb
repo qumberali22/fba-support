@@ -2,7 +2,7 @@ class GenerateRepricerFileWorker
   include Sidekiq::Worker
   include Sidekiq::Status::Worker
 
-  sidekiq_options :retry => false, :backtrace => true, :queue => :critical
+  sidekiq_options retry: false, backtrace: true, queue: :critical
 
   def perform()
     User.joins(:seller_skus).uniq.each do |user|

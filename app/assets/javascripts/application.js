@@ -65,13 +65,13 @@ function asin_link(asin){
     return '<a href="'+"https://sellercentral.amazon.com/productsearch?q="+asin+ '" target="_blank">' + asin + '</a>';
 }
 $('.copy-link-btn').on("click", function(){
-  value = $(".repricing-file-path").val();
+  var value = $(".repricing-file-path").val();
   var $temp = $("<input>");
   $("body").append($temp);
   $temp.val(value).select();
   document.execCommand("copy");
   $temp.remove();
 
-  $('.copy-link-btn').text("COPIED")
-  $('.copy-link-btn').addClass("btn-warning")
+  $('.copy-link-btn').text("COPIED");
+  $('.copy-link-btn').addClass("btn-warning");
 })
