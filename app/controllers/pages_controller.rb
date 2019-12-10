@@ -1,5 +1,5 @@
 class PagesController < ApplicationController
-  layout 'pages'
+  layout 'contact', only: :contact_us
 
   def login
   end
@@ -25,5 +25,24 @@ class PagesController < ApplicationController
   end
 
   def maintenance
+  end
+
+  def contact_us
+    @contact_information = ContactInformation.new
+  end
+
+  def send_contact_information
+    @contact_information = ContactInformation.create(contact_information_params)
+    if @contact_information.save
+      redirect_to root_path
+    else
+      redirect_to contact_us_pages_path, flash: {error: @contact_information.errors.full_messages.join(", ")}
+    end
+  end
+
+  private
+
+  def contact_information_params
+    params.require(:contact_information).permit(:name, :email, :message)
   end
 end

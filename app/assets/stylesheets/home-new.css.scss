@@ -207,7 +207,7 @@ p {
           }
         }
         &.signin-btn {
-          button {
+          .outline-btn {
             @include outline-btn;
             min-width: 137px;
             justify-content: center;
@@ -769,7 +769,7 @@ body.transparent-header {
     }
     .improve-myself {
       padding: 15px 0px 20px 0px;
-      button {
+      button, input {
         @include purple-btn;
         min-width: 100%;
         font-size: 16px;
@@ -997,7 +997,7 @@ footer {
     .navbar-brand {
       .logo {
         background: url('logo-scroll.svg') no-repeat;
-        width: 155px;
+        width: 185px;
         background-size: 155px;
       }
     }
