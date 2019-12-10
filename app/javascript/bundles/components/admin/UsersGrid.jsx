@@ -1,0 +1,361 @@
+import PropTypes from 'prop-types';
+import React from 'react';
+import { round, isEmpty } from 'lodash';
+import moment from 'moment';
+import { Spin, Divider, Modal, Layout, Menu, Icon, Typography, Pagination, PageHeader, Input, Row, Col, Tag, Select, Button } from 'antd';
+import { AgGridReact } from 'ag-grid-react';
+import {Link} from 'react-router-dom';
+
+const { confirm } = Modal;
+const { Option } = Select;
+const { Text } = Typography;
+const { Header, Content, Footer, Sider } = Layout;
+const { SubMenu } = Menu;
+
+const sideBar = {
+  toolPanels: [{
+    id: 'columns',
+    labelDefault: 'Columns',
+    labelKey: 'columns',
+    iconKey: 'columns',
+    toolPanel: 'agColumnsToolPanel',
+    toolPanelParams: {
+      suppressPivots: true,
+      suppressPivotMode: true,
+      suppressValues: true
+    }
+  }, {
+    id: 'filters',
+    labelDefault: 'Filters',
+    labelKey: 'filters',
+    iconKey: 'filter',
+    toolPanel: 'agFiltersToolPanel'
+  }],
+  defaultToolPanel: false
+};
+
+let nodeToBeUpdated;
+
+class Grid extends React.Component {
+  componentDidMount() {
+    const { getUsers } = this.props;
+    getUsers();
+  }
+
+  state = {
+    affiliateEmail: '',
+    affiliateName: '',
+    collapsed: false,
+    isModalForAffiliatesOpen: false
+  };
+
+  onCollapse = collapsed => {
+    this.setState({ collapsed });
+  };
+
+  formatAmount = (amount) => {
+    let value = 'N/A';
+    if (amount || amount === 0) {
+      value = round(amount, 2).toFixed(2);
+      value = `$${value}`;
+    }
+    return value;
+  }
+
+  formatPercent = (amount) => {
+    let value = 'N/A';
+    if (amount || amount === 0) {
+      value = round(amount, 2).toFixed(2);
+      value = `${value}%`;
+    }
+    return value;
+  }
+
+  columnDefinitions = [
+    {
+      width: 35,
+      headerCheckboxSelection: true,
+      checkboxSelection: true
+    },
+    {
+      headerName: 'Email',
+      field: 'email',
+      width: 240,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    }, {
+      headerName: 'Name',
+      field: 'full_name',
+      width: 200,
+      cellRenderer: ({ value }) => {
+        if (value.trim()) {
+          return value;
+        }
+        return 'N/A';
+      }
+    },{
+      headerName: 'Role',
+      field: 'role.name',
+      width: 90,
+      cellRendererFramework: ({value}) => {
+        if (value){
+          return (
+            <div>
+              <Tag color={value === 'Manager' ? 'red' : (value === 'Buyer' ? 'blue' : 'green')}>{value}</Tag>
+            </div>
+          );
+        }
+        return <div>N/A</div>;
+      }
+    }, {
+      headerName: 'Status',
+      field: 'active',
+      width: 90,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return 'Active';
+        }
+        return 'Inactive';
+      }
+    }, {
+      headerName: 'SignUp Data',
+      field: 'created_at',
+      width: 180,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return moment(value).format('YYYY-MM-DD hh:mm:ss');
+        }
+        return 'N/A';
+      }
+    }, {
+      headerName: 'Last Login Date',
+      field: 'last_sign_in_at',
+      width: 200,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return moment(value).format('YYYY-MM-DD hh:mm:ss');
+        }
+        return 'N/A';
+      }
+    }
+  ];
+
+  onPageSizeChange = (current, pageSize) => {
+    const { setPageNumber, setPageSize, getUsers } = this.props;
+
+    setPageNumber(1);
+    setPageSize(pageSize);
+    getUsers();
+  }
+
+  clearLocalState = () => {
+    this.setState({
+      isModalForAffiliatesOpen: false,
+      affiliateName: '',
+      affiliateEmail: ''
+    })
+  }
+
+  onPageChange = (pageNumber) => {
+    const { getUsers,setPageNumber } = this.props;
+    setPageNumber(pageNumber);
+    getUsers();
+  }
+
+  onSortChange = (params) => {
+    const { setSortOptions, getUsers } = this.props;
+    const sort = params.api.getSortModel();
+    let sortOptions = {};
+    if (sort.length > 0) {
+      sort.forEach(({ colId, sort }) => {
+        sortOptions[colId] = sort
+      });
+    }
+
+    setSortOptions(sortOptions);
+    getUsers();
+  }
+
+  refreshGrid = () => {
+    const { getUsers } = this.props;
+    getUsers();
+  }
+
+  defaultColDef = {
+    singleClickEdit: true,
+    resizable: true,
+    sortable: false
+  }
+
+  gridReady = (params) => {
+    window.grid = params;
+    this.gridApi = params.api;
+    this.columnApi = params.columnApi;
+  }
+
+
+  addAffiliate = () => {
+    const { affiliateEmail, affiliateName } = this.state;
+    console.log({affiliateEmail});
+    console.log({affiliateName});
+    this.clearLocalState();
+  }
+
+  setKeywordFilter = _.debounce(function (event) {
+    // const { setKeywordFilter, setPageNumber, getCustomerInvoices } = this.props;
+    // const keyword = event.target.value;
+
+    // setKeywordFilter(keyword);
+    // setPageNumber(1);
+    // getCustomerInvoices();
+  }, 500)
+
+  selectUsersRow = () => {
+    console.log(this.gridApi.getSelectedRows());
+  }
+
+  selectUsersFilter = (selectedUserIds) => {
+    this.setState({selectedUserIds});
+  }
+
+  validateAffiliateName = (name) => {
+    this.setState({
+      affiliateName: name
+    });
+  }
+
+  validateAffiliateEmail = (email) => {
+    this.setState({
+      affiliateEmail: email
+    });
+  }
+
+  render() {
+    const { adminUsers, currentUser } = this.props;
+    const { name, role, email } = currentUser;
+    const { users, pagination, total_records, fetching, allUsers } = adminUsers;
+    const { collapsed, isModalForAffiliatesOpen, affiliateName, affiliateEmail } = this.state;
+    console.log({affiliateEmail});
+    console.log({affiliateName});
+    return (
+      <div id='mainDivForAdminUsers' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+        <Layout style={{ height: '100%' }}>
+          <Sider
+            collapsible
+            collapsed={collapsed}
+            onCollapse={this.onCollapse}>
+            <div style={{textAlign:'center', marginTop:'11px'}} className='app-layout-logo'>
+              {
+                collapsed ? <img  src='/assets/angle/logo-single.png'></img> : 
+                <div>
+                  <img width='200px' src='/assets/angle/logo.png'></img>
+                  <h5 style={{color:'white', marginTop:30}}><b>{email}</b></h5>
+                  <h6 style={{color:'white'}}>{`(${role.name})`}</h6>
+                </div>
+              }
+            </div>
+            <Menu style={collapsed ? {marginTop:'0px'}: {marginTop:'70px'}} theme='dark' defaultSelectedKeys={['1']} mode='inline'>
+              <SubMenu key='sub0' title={<span><Icon type='user' /><span>{name}</span></span>}>
+                <Menu.Item key='0' onClick={() => window.open('/users/sign_out','_self')}>Logout</Menu.Item>
+              </SubMenu>
+              <Menu.Item key='1'>
+                <Icon type='user' />
+                <span>Users</span>
+              </Menu.Item>
+            </Menu>
+          </Sider>
+          <Layout>
+            <Content>
+            <PageHeader
+                style={{ height: '54px' }}
+                title='Users'
+                extra={[
+                  <Button key='1' style={{marginRight: 5}} onClick={() => this.setState({isModalForAffiliatesOpen: true})} icon='user-add' type='primary'>Add an Affiliate</Button>,
+                  <Input key='2' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder='Search by name/email' style={{ width: 250 }} />
+                ]}
+              />
+              <div style={{textAlign:'center'}}>
+                <Divider style={{backgroundColor:'#FFFFFF', margin: '0px 0px -1px 0px'}}>
+                  <h4 style={{backgroundColor:'#FFFFFF', marginBottom: '0px'}}>{`Now is ${moment().format('LL, hh:mm')}`}</h4>
+                </Divider>
+              </div>
+              <Spin tip='Loading...' spinning={fetching}>
+                <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
+                  <AgGridReact
+                    reactNext={true}
+                    onGridReady={this.gridReady}
+                    rowSelection='multiple'
+                    deltaRowDataMode={false}
+                    animateRows={true}
+                    columnDefs={this.columnDefinitions}
+                    rowData={users}
+                    rowHeight={30}
+                    getRowNodeId={({ id }) => id}
+                    pagination={false}
+                    suppressRowClickSelection={true}
+                    suppressPaginationPanel={true}
+                    suppressScrollOnNewData={true}
+                    sideBar={sideBar}
+                    onSelectionChanged={this.selectUsersRow}
+                    defaultColDef={this.defaultColDef}
+                    onSortChanged={this.onSortChange}
+                    onFilterChanged={this.onFilterChange}
+                  />
+                </div>
+              </Spin>
+              <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
+                <Row gutter={24}>
+                  <Col span={22}>
+                    <Pagination
+                      style={{ float: 'right' }}
+                      current={pagination.pageNumber}
+                      defaultPageSize={pagination.pageSize}
+                      pageSizeOptions={['25', '50', '100']}
+                      showSizeChanger
+                      onShowSizeChange={this.onPageSizeChange}
+                      showQuickJumper
+                      total={total_records}
+                      onChange={this.onPageChange}
+                      showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+                    />
+                  </Col>
+                  <Col span={1}>
+                    <div>
+                      <Button onClick={this.refreshGrid} key='2' type='primary' icon='reload'></Button>
+                    </div>
+                  </Col>
+                </Row>
+              </div>
+              <Modal
+                width='50%'
+                title='Add an Affiliate'
+                visible={isModalForAffiliatesOpen}
+                closable={false}
+                destroyOnClose={true}
+                maskClosable={false}
+                onOk={this.addAffiliate}
+                okText={fetching ? 'Adding' : 'Add'}
+                okButtonProps={fetching ? {loading} : (affiliateEmail && affiliateName && (/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(affiliateEmail))) ? {disabled: false} : {disabled: true}}
+                onCancel={this.clearLocalState}
+                cancelText='Close'>
+                  <div style={{textAlign: 'center'}}>
+                    <Input key='1' style={{marginBottom:10}} onChange={({target}) => this.validateAffiliateName(target.value)} addonBefore='Name:'></Input>
+                    <Input key='2' onChange={({target}) => this.validateAffiliateEmail(target.value)} addonBefore='Email:'></Input>
+                  </div>
+              </Modal>
+            </Content>
+          </Layout>
+        </Layout>
+      </div>
+    );
+  }
+}
+
+export default Grid;
+
+
+
