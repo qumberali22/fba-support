@@ -1,7 +1,7 @@
 class UserMailer < ApplicationMailer
 	default from: 'info@fba.support'
-	# @@sender = "steven@fba.support"
-	@@sender = "kam@fba.support"
+	@@sender = "steven@fba.support"
+
 	def welcome_email(email, message)
 		@email = email
 		@message = message
@@ -85,6 +85,11 @@ class UserMailer < ApplicationMailer
 	def send_invalid_card_notification(user)
 	  @user = user
 	  mail(to: @user.email, from: "info@fba.support", subject: "Please Update your Card Details!")
+	end
+
+	def send_contact_information(contact_information)
+	  @contact_information = contact_information
+	  mail to: @@sender, from: "info@fba.support", 'Reply-to': contact_information.email, subject: "FBA.Support question from " + contact_information.name
 	end
 
 end

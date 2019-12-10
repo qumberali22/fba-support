@@ -1,100 +1,235 @@
-<div class="">
-  <section class="banner">
-    <div class="container">
-    </div>
-  </section>
-  <section class="features" id="features">
-    <div class="container">
-      <div class="head-title">
-        <h3>Features </h3>
-        <p>We developed a software to track real time when trends are happening</p>
+<div class="blue-back">
+  <%= render partial: "layouts/partials/new_header" %>
+  <%= render partial: "layouts/partials/main_images" %>
+</div>
+<%= render partial: "layouts/partials/how_it_works" %>
+
+<!-- Remove HIDDEN CLASS WHEN ALL CONTENT IS OKAY -->
+<div class="hidden">
+  <div class="advantage-section">
+    <div class="custom-container">
+      <div class="title-wrapper">
+        <h2>Why try to tackle it on your own when you can take advantage of our Kickstarter?</h2>
       </div>
-    </div>
-    <div class="feature_image"> <img src="<%= asset_path 'back/features.png' %>" class="img-responsive">
-      <div class="container">
-        <ul class="feature_left">
-          <li><i class="fa fa-check-square-o" aria-hidden="true"></i> Save weeks of tedious research time</li>
-          <li><i class="fa fa-check-square-o" aria-hidden="true"></i> No more unmanageable spreadsheets</li>
-        </ul>
-        <ul class="feature_right">
-          <li><i class="fa fa-check-square-o" aria-hidden="true"></i> Comprehensive data to take the right decision</li>
-          <li><i class="fa fa-check-square-o" aria-hidden="true"></i> No more analysis paralysis for sourcing profitable products</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-  <section class="our_services" id="services">
-    <div class="container">
-      <div class="head-title">
-        <h3>Our services</h3>
-        <p>Our software tells us real time when trends are happening marketplaces, vthis allows buyers process procurement on a larger scale.</p>
-      </div>
-    </div>
-    <div class="services_list">
-      <div class="container">
-        <div class="col-md-4">
-          <div class="tool">
-            <h3>Profitability Analysis Tool</h3>
-            <p>This will help sellers to gain more insight into various fees that amazon charges for the products that they want to sell on amazon. it will also giveinsight into number of sellers currently selling the product, lowest price on amazon, Amazon fees etc.After getting this research data, sellers could easily make the decision to source a particular product or not. </p>
-          </div>
-        </div>
-        <div class="col-md-4">
-          <div class="dashboard"> <img src="<%= asset_path 'back/dashboard.png' %>" class="img-responsive"> </div>
-        </div>
-        <div class="col-md-4">
-          <div class="tool last">
-            <h3>Profitability Analysis Tool</h3>
-            <p>This will help sellers to gain more insight into various fees that amazon charges for the products that they want to sell on amazon. it will also giveinsight into number of sellers currently selling the product, lowest price on amazon, Amazon fees etc.After getting this research data, sellers could easily make the decision to source a particular product or not. </p>
-          </div>
-        </div>
-      </div>
-    </div>
-    </div>
-  </section>
-  <footer id="contact">
-    <div class="container">
-      <div class="foot_caption">
-        <p>Start your million dollar Amazon business today</p>
-        <%= link_to(' Click here to start your free trial!', new_user_registration_path)  %>
-        <h1>Contact US</h1>
-          <form id="contact_form"  method="post">
-            <div class="col-md-12">
-              <div class="col-md-6">
-                <p class="first">
-                  <label for="name">Name</label>
-                  <input type="text" name="name" id="name" size="30" />
-                </p>
-                <p>
-                  <label for="email">Email</label>
-                  <input type="text" name="email" id="email" size="30" />
-                </p>
-              </div>
-              <div class="col-md-6">
-                <p>
-                  <label for="message">Message</label>
-                  <textarea name="message" id="message" cols="40" rows="7"></textarea>
-                </p>
-              </div>
-            </div>
-            <div>
-              <p style="text-align:right; margin-right:10px;"><a type="button">Send</a></p>
-            </div>
-          </form>
-      </div>
-    </div>
-  </footer>
-  <div class="clear"></div>
-  <div class="address">
-  <div class="container">
-    <div class="col-md-4 col-sm-12">
-      <p>36-16 29th Street, Long Island city, NY,11106</p>
-    </div>
-    <div class="col-md-4 col-sm-12">
       <ul>
+        <li>
+          <div class="drop-1 drop-img">
+            <div class="checkbox">
+              <label style="font-size: 1em">
+                <input type="checkbox" value="">
+                <span class="cr"><i class="cr-icon fa fa-check"></i></span>
+              </label>
+              <span class="value">$497</span>
+            </div>
+          </div>
+          <div class="advantage-info">
+            <div class="title">Educational Training</div>
+            <p>
+              The Amazon Warehouse business is constantly evolving. Take it from our team who has tried, failed & succeeded.
+              Get 2h of video content to give you the necessary training to make this business a success. We’ll give you dos
+              & dont’s of the business, plus our special insider secrets.
+            </p>
+          </div>
+        </li>
+
+        <li>
+          <div class="drop-2 drop-img">
+            <div class="checkbox">
+              <label style="font-size: 1em">
+                <input type="checkbox" value="">
+                <span class="cr"><i class="cr-icon fa fa-check"></i></span>
+              </label>
+              <span class="value">$497</span>
+            </div>
+          </div>
+          <div class="advantage-info">
+            <div class="title">Product Catalogs</div>
+            <p>
+              You could try to speculate the hottest products yourself, or you could leave it up to the experts.
+              We have collected a list of over 250K of the most promising products, guaranteed to give you a faster cash turnaround.
+            </p>
+          </div>
+        </li>
+
+        <li>
+          <div class="drop-3 drop-img">
+            <div class="checkbox">
+              <label style="font-size: 1em">
+                <input type="checkbox" value="">
+                <span class="cr"><i class="cr-icon fa fa-check"></i></span>
+              </label>
+              <span class="value">$99</span>
+            </div>
+          </div>
+          <div class="advantage-info">
+            <div class="title">Warehouse Prep</div>
+            <p>
+              Regardless of whether you are in Thailand or in Uruguay, you have the same possibilities of getting your products to
+              the Amazon Warehouses without having to lift a finger. Send your stuff to us & we’ll get it repacked to fit the Amazon
+              Warehouse requirements.
+            </p>
+          </div>
+        </li>
+
+        <li>
+          <div class="drop-4 drop-img">
+            <div class="checkbox">
+              <label style="font-size: 1em">
+                <input type="checkbox" value="">
+                <span class="cr"><i class="cr-icon fa fa-check"></i></span>
+              </label>
+              <span class="value">$240</span>
+            </div>
+          </div>
+          <div class="advantage-info">
+            <div class="title">Warehouse Automation Software</div>
+            <p>
+              Product Research and Inventory management can be a tedious process that slows down your business. Our software tool has
+              extraordinary features to make these tasks very easy for you. You get access to our popular product research & inventory
+              management tool
+            </p>
+          </div>
+        </li>
+
+        <li>
+          <div class="drop-5 drop-img">
+            <div class="checkbox">
+              <label style="font-size: 1em">
+                <input type="checkbox" value="">
+                <span class="cr"><i class="cr-icon fa fa-check"></i></span>
+              </label>
+              <span class="value">$497</span>
+            </div>
+          </div>
+          <div class="advantage-info">
+            <div class="title">Virtual Assistants Network</div>
+            <p>
+              When running a business you will need some help, and what better than experts who have vast experience with Amazon
+              FBA? We have a network of virtual assistants that are highly experienced with this business & may be the key component
+              to your growth.
+            </p>
+          </div>
+        </li>
       </ul>
-    </div>
-    <div class="col-md-4  col-sm-12">
-      <p class="copyright">2018-All Rights reserved</p>
+
+      <div class="improve-sale">
+        <button type="button" class="purple-btn">improve my sales</button>
+        <div class="total-link">Total Value: $2,000</div>
+      </div>
     </div>
   </div>
+  <div class="clearfix"></div>
+  <div class="custom-container">
+    <div class="benefits-section">
+      <h2>Benefits of our tool</h2>
+      <div class="benefits-grid">
+        <div class="tools-box">
+          <div class="icon">
+            <%= image_tag "learning.svg" %>
+          </div>
+          <div class="title">Quick Learning</div>
+          <p>Easy-to-understand content to learn the basics within a few days</p>
+        </div>
+        <div class="tools-box">
+          <div class="icon">
+            <%= image_tag "insider.svg" %>
+          </div>
+          <div class="title">Insider Information</div>
+          <p>Product catalog with over 250K successful products to sell</p>
+        </div>
+        <div class="tools-box">
+          <div class="icon">
+            <%= image_tag "essential-toolkit.svg" %>
+          </div>
+          <div class="title">Essential Toolkit</div>
+          <p>Gives you what you need to put you on the road to a growing business</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ready-amazon">
+    <div class="custom-container">
+      <div class="tile-grid">
+        <div class="wrapper">
+          <button type="button" class="sold-btn">3,240 products sold</button>
+          <div class="amazon-title">
+            Ready to kick your Amazon Warehouse business into high gear?
+          </div>
+        </div>
+        <div class="try-btn"><button type="button" class="purple-btn">Try Now</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="clearfix"></div>
+  <div class="take-advantage-section">
+    <div class="custom-container">
+      <h2>Take advantage of our limited time offer</h2>
+      <div class="tiles-grid">
+        <div class="tiles">
+          <div class="price-grid">
+            <div class="dot green"></div>
+            <div class="price">$99</div>
+          </div>
+          <p>Access to Distributor with Next Day Delivery Profitable Products</p>
+        </div>
+
+        <div class="tiles">
+          <div class="price-grid">
+            <div class="dot orange"></div>
+            <div class="price">$240</div>
+          </div>
+          <p>One Month Membership + Lifetime Discount to FBA.support Profit Analyser Tool!</p>
+        </div>
+
+        <div class="tiles">
+          <div class="price-grid">
+            <div class="dot purple"></div>
+            <div class="price">$497</div>
+          </div>
+          <p>Exclusive Material with Training on How To Approach Vendors + How to Negotiate With Vendors</p>
+        </div>
+
+        <div class="tiles">
+          <div class="price-grid">
+            <div class="dot yellow"></div>
+            <div class="price">$99 Savings!</div>
+          </div>
+          <p>Direct To Amazon Shipping off All Orders Within 24-48 Hours with Exclusive Prep and Pack Membership Rates</p>
+        </div>
+
+        <div class="tiles">
+          <div class="price-grid">
+            <div class="dot blue"></div>
+            <div class="price">$297</div>
+          </div>
+          <p>Preferred Selection over our VA Agency to Help Process Product Research Faster! </p>
+        </div>
+
+        <div class="tiles">
+          <div class="price-grid">
+            <div class="dot dark-purple"></div>
+            <div class="price">$497</div>
+          </div>
+          <p>Bonus PDF with how to find Vendors + How to Approach for Exclusive Pricing!</p>
+        </div>
+
+      </div>
+      <div class="expire">Buy before our offer expires</div>
+      <div class="buy-now"><button type="button" class="purple-btn">Try Now</button></div>
+    </div>
+  </div>
+
+  <div class="clearfix"></div>
+  <div class="custom-container">
+    <footer>
+      <div class="all-rights">© 2018-All Rights reserved. Support.Sales</div>
+      <div class="question">
+          Still have questions?
+          <span><a href="#">CONTACT US</a></span>
+      </div>
+    </footer>
+  </div>
 </div>
+<!-- Remove HIDDEN CLASS WHEN ALL CONTENT IS OKAY -->
