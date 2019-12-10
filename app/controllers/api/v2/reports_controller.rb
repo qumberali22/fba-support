@@ -23,10 +23,10 @@ class Api::V2::ReportsController < ApplicationController
   SQL
   INVENTORY_HISTORY_STATS_SQL = <<-SQL.squish
     inventory_histories.seller_sku_id AS seller_sku_id,
-    SUM(IF(inventory_histories.created_at BETWEEN '#{(Time.now - 1.days).to_s(:db)}' AND '#{Time.now.to_s(:db)}', 1, 0)) AS count_for_1_day,
-    SUM(IF(inventory_histories.created_at BETWEEN '#{(Time.now - 7.days).to_s(:db)}' AND '#{Time.now.to_s(:db)}', 1, 0)) AS count_for_7_days,
-    SUM(IF(inventory_histories.created_at BETWEEN '#{(Time.now - 30.days).to_s(:db)}' AND '#{Time.now.to_s(:db)}', 1, 0)) AS count_for_30_days,
-    SUM(IF(inventory_histories.created_at BETWEEN '#{(Time.now - 60.days).to_s(:db)}' AND '#{Time.now.to_s(:db)}', 1, 0)) AS count_for_60_days
+    COUNT(DISTINCT IF(inventory_histories.created_at BETWEEN '#{(Time.now - 1.days).to_s(:db)}' AND '#{Time.now.to_s(:db)}', DATE(inventory_histories.created_at), null)) AS count_for_1_day,
+    COUNT(DISTINCT IF(inventory_histories.created_at BETWEEN '#{(Time.now - 7.days).to_s(:db)}' AND '#{Time.now.to_s(:db)}', DATE(inventory_histories.created_at), null)) AS count_for_7_days,
+    COUNT(DISTINCT IF(inventory_histories.created_at BETWEEN '#{(Time.now - 30.days).to_s(:db)}' AND '#{Time.now.to_s(:db)}', DATE(inventory_histories.created_at), null)) AS count_for_30_days,
+    COUNT(DISTINCT IF(inventory_histories.created_at BETWEEN '#{(Time.now - 60.days).to_s(:db)}' AND '#{Time.now.to_s(:db)}', DATE(inventory_histories.created_at), null)) AS count_for_60_days
   SQL
 
   def sales

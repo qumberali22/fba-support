@@ -165,8 +165,8 @@ class SellerSku < ApplicationRecord
     financial_events_stats = attrs[:financials_events_stats]&.find { |stats| stats.seller_sku_id == id }
     inventory_history_stats = attrs[:inventory_history_stats]&.find { |stats| stats.seller_sku_id == id }
 
-    update_financial_events_stats(financial_events_stats, start_date: start_date, end_date: end_date)
-    update_inventory_history_stats(inventory_history_stats)
+    memorize_financial_events_stats(financial_events_stats, start_date: start_date, end_date: end_date)
+    memorize_inventory_history_stats(inventory_history_stats)
 
     super.tap do |hash|
       add_json_attributes!(hash, days_for_data: days_for_data, start_date: start_date,
@@ -424,9 +424,20 @@ class SellerSku < ApplicationRecord
     @sold_amount_between["#{start_date}_#{end_date}"] ||= items_sold_between(start_date, end_date).sum('amount')
   end
 
+  def memorize_inventory_history_stats(inventory_history_stats)
+    @item_available_in_inventory_for_hash = {
+      1 => inventory_history_stats.try(:count_for_1_day) || 0,
+      7 => inventory_history_stats.try(:count_for_7_days) || 0,
+      30 => inventory_history_stats.try(:count_for_30_days) || 0,
+      60 => inventory_history_stats.try(:count_for_60_days) || 0,
+      90 => inventory_history_stats.try(:count_for_90_days) || 0,
+      360 => inventory_history_stats.try(:count_for_360_days) || 0
+    }
+  end
+
   private
 
-  def update_financial_events_stats(financial_events_stats, start_date:, end_date:)
+  def memorize_financial_events_stats(financial_events_stats, start_date:, end_date:)
     return unless financial_events_stats
 
     @total_amazon_fee = { "#{start_date}_#{end_date}" => financial_events_stats.amazon_fee_sum }
@@ -434,15 +445,6 @@ class SellerSku < ApplicationRecord
     @amazon_promotions = { "#{start_date}_#{end_date}" => financial_events_stats.amazon_promotions_sum }
     @sold_amount_between = { "#{start_date}_#{end_date}" => financial_events_stats.principal_amount_sum }
     @quantity_sold_between = { "#{start_date}_#{end_date}" => financial_events_stats.principal_quantity_sum }
-  end
-
-  def update_inventory_history_stats(inventory_history_stats)
-    @item_available_in_inventory_for_hash = {
-      1 => inventory_history_stats&.count_for_1_day || 0,
-      7 => inventory_history_stats&.count_for_7_days || 0,
-      30 => inventory_history_stats&.count_for_30_days || 0,
-      60 => inventory_history_stats&.count_for_60_days || 0
-    }
   end
 
   def add_json_attributes!(hash, days_for_data:, start_date:, end_date:, items_sold_between_value: nil)
