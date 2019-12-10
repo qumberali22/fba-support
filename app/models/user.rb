@@ -51,6 +51,7 @@
 #  pallete_charges                  :float(24)        default(15.0)
 #  pallete_label_charges            :float(24)        default(0.18)
 #  stripe_id                        :string(255)
+#  repricing_file_path              :string(255)
 #
 # Indexes
 #
@@ -277,4 +278,26 @@ class User < ApplicationRecord
     CheckValidCredentialsWorker.new.perform(self.id)
   end
 
+  def generate_csv_for_repricing
+    file_path = local_repricing_file_path
+    output_file_url = "#{Rails.root}/#{file_path}"
+
+    CSV.open(file_path, "w") do |csv|
+      csv << ["SKU", "MARKETPLACE_ID", "MIN_PRICE", "MAX_PRICE", "CURRENT_PRICE", "CURRENT_SHIPPING", "CREATED_DATE"]
+      seller_skus.valid.where('min_price > 0 AND max_price > 0').each do |seller_sku|
+        csv << [seller_sku.sku.to_s, seller_sku.user.mws_market_place_id,
+                seller_sku.min_price, seller_sku.max_price,
+                seller_sku.price, 0.0, seller_sku.created_at]
+      end
+    end
+    s3_object = S3_BUCKET.put_object({ key: file_path, body: open(output_file_url, 'rb'), acl: 'public-read'})
+    update_columns(repricing_file_path: s3_object.public_url)
+  end
+
+  def local_repricing_file_path
+    directory_path = "repricing_csvs/#{id}"
+    FileUtils.mkdir_p directory_path
+
+    "#{directory_path}/repricing_feed_output.csv"
+  end
 end
