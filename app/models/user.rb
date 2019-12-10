@@ -295,12 +295,9 @@ class User < ApplicationRecord
   end
 
   def local_repricing_file_path
-    main_directory = "repricing_csvs"
-    Dir.mkdir(main_directory) unless File.exists?(main_directory)
+    directory_path = "repricing_csvs/#{id}"
+    FileUtils.mkdir_p directory_path
 
-    directory_name = "#{main_directory}/#{id}"
-    Dir.mkdir(directory_name) unless File.exists?(directory_name)
-
-    "#{directory_name}/repricing_feed_output.csv"
+    "#{directory_path}/repricing_feed_output.csv"
   end
 end
