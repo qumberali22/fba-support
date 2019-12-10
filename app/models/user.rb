@@ -284,7 +284,7 @@ class User < ApplicationRecord
 
     CSV.open(file_path, "w") do |csv|
       csv << ["SKU", "MARKETPLACE_ID", "MIN_PRICE", "MAX_PRICE", "CURRENT_PRICE", "CURRENT_SHIPPING", "CREATED_DATE"]
-      seller_skus.valid.where.not(min_price: nil, max_price: nil).includes(:user).each do |seller_sku|
+      seller_skus.valid.where('min_price > 0 AND max_price > 0').each do |seller_sku|
         csv << [seller_sku.sku.to_s, seller_sku.user.mws_market_place_id,
                 seller_sku.min_price, seller_sku.max_price,
                 seller_sku.price, 0.0, seller_sku.created_at]
