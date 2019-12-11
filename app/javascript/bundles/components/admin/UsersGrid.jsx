@@ -222,18 +222,6 @@ class Grid extends React.Component {
     this.setState({selectedUserIds});
   }
 
-  validateAffiliateName = (name) => {
-    this.setState({
-      affiliateName: name
-    });
-  }
-
-  validateAffiliateEmail = (email) => {
-    this.setState({
-      affiliateEmail: email
-    });
-  }
-
   render() {
     const { adminUsers, currentUser } = this.props;
     const { name, role, email } = currentUser;
@@ -343,8 +331,8 @@ class Grid extends React.Component {
                 onCancel={this.clearLocalState}
                 cancelText='Close'>
                   <div style={{textAlign: 'center'}}>
-                    <Input key='1' style={{marginBottom:10}} onChange={({target}) => this.validateAffiliateName(target.value)} addonBefore='Name:'></Input>
-                    <Input key='2' onChange={({target}) => this.validateAffiliateEmail(target.value)} addonBefore='Email:'></Input>
+                    <Input key='1' style={{marginBottom:10}} onChange={({target}) => this.setState({affiliateName: target.value.trim()})} addonBefore='Name:'></Input>
+                    <Input key='2' onChange={({target}) => this.setState({affiliateEmail: target.value.trim()})} addonBefore='Email:'></Input>
                   </div>
               </Modal>
             </Content>
