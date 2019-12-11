@@ -146,9 +146,9 @@ class FbaRemovalShipment < ApplicationRecord
     vendor_item.update(packcount: asin.packagequantity, asin: asin.asin, vendortitle: asin.name)
     purchase_order = auto_add_to_po(vendor_item, false)
     return if sellable_quantity >= previous_sellable_quantity
-    
-    quantity_to_be_deducted = (sellable_quantity.to_i > 0 ? sellable_quantity.to_i : shipped_quantity) - (previous_sellable_quantity)
-    purchase_order.update(order_quantity: purchase_order.order_quantity - quantity_to_be_deducted.abs)
+
+    quantity_to_be_deducted = (previous_sellable_quantity) - (sellable_quantity.to_i > 0 ? sellable_quantity.to_i : shipped_quantity)
+    purchase_order.update(order_quantity: purchase_order.order_quantity - quantity_to_be_deducted)
   end
 
 end
