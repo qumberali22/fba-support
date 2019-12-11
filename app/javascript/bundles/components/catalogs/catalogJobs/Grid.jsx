@@ -624,9 +624,10 @@ class Grid extends React.Component {
               const listWithProductIds = validatedProducts.filter(({product_id_value}) => (!product_id_value));
               if (listWithProductIds.length){
                 notification.error({
+                  duration: 20,
                   top: 60,
                   message: 'File Upload:',
-                  description: 'Unable to process file (Please contact the Dev team !)'
+                  description: 'Please re-verify the selection of headers. (If still not able to upload then please contact the Dev team with the file you are trying to upload)'
                 });
                 this.clearFieldsAndFileData();
               } else {
