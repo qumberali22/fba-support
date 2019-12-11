@@ -171,7 +171,7 @@ class SellerSku < ApplicationRecord
     super.tap do |hash|
       add_json_attributes!(hash, days_for_data: days_for_data, start_date: start_date,
                           end_date: end_date,
-                          items_sold_between_value: @quantity_sold_between.fetch("#{start_date}_#{end_date}", nil))
+                          items_sold_between_value: @quantity_sold_between&.fetch("#{start_date}_#{end_date}", nil))
     end
   end
 
