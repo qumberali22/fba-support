@@ -60,22 +60,6 @@ class Grid extends React.Component {
     return value;
   }
 
-  // componentDidUpdate() {
-  //   const { invoice, invoiceItems, chargeList, fetching } = this.props;
-  //   if (!fetching){
-  //     if (invoice && invoice.id) {
-  //       const [pdfDoc, previewPDF] = getRemovalInvoicePDF({
-  //         invoice,
-  //         invoiceItems,
-  //         chargeList
-  //       });
-  
-  //       this.setState({ previewPDF });
-  //       this.pdfDoc = pdfDoc;
-  //     }
-  //   }
-  // }
-
   componentWillReceiveProps(nextProps) {
     if (!nextProps.fetching) {
       const { invoice, invoiceItems, chargeList } = nextProps;
@@ -136,31 +120,31 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
     },{
       headerName: 'Actions',
-      width: 90,
+      width: 120,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data } = params;
-        const { id } = data;
+        const { id, status } = data;
         const { getInvoice } = this.props;
-
-        // return (
-        //   <div style={{textAlign:'center'}}>
-        //     <Tooltip title='View invoice'>
-        //       <Button
-        //         style={{width:35}}
-        //         size='small'
-        //         onClick={() => {
-        //           this.props.history.push({
-        //             pathname: `/react/removal_invoices/${id}`
-        //           });
-        //         }}>
-        //         <Icon type='file-text'/>
-        //       </Button>
-        //     </Tooltip>
-        //   </div>
-        // );
-        return (
-          <div style={{textAlign:'center'}}>
+        
+        const showDownloadInvoiceButton = (id) => {
+          return (
+            <Tooltip title='Download invoice'>
+              <Button
+                style={{marginRight:5}}
+                size='small'
+                onClick={() => {
+                  this.handleDownloadInvoice(id);
+                }}
+                >
+                <Icon type='download' />
+              </Button>
+            </Tooltip>
+          );
+        }
+      
+        const showViewInvoicePDF = (id) => {
+          return (
             <Tooltip title='View invoice'>
               <Button
                 style={{width:35}}
@@ -173,11 +157,52 @@ class Grid extends React.Component {
                 <Icon type='file-text'/>
               </Button>
             </Tooltip>
+          );
+        }
+
+        const showApproveOrUnApproveButton = () => {
+          if (!approval_date) {
+            return (
+              <Tooltip title='Approve Invoice'>
+                <Button
+                  style={{width:35}}
+                  size='small'
+                  onClick={() => this.showApproveConfirm(id,node)}>
+                  <Icon type='check-circle'/>
+                </Button>
+              </Tooltip>
+            )
+          }
+          if (!paid_date){
+            return (
+              <Tooltip title='Unapprove Invoice'>
+                <Button
+                  style={{width:35,marginRight:5}}
+                  size='small'
+                  onClick={() => this.showUnApproveConfirm(id,node)}>
+                  <Icon type="close-square" />
+                </Button>
+              </Tooltip>
+            )
+          }
+        }
+
+        return (
+          <div style={{textAlign:'center'}}>
+            {showDownloadInvoiceButton(id)}
+            {showViewInvoicePDF(id)}
+            {/* {showApproveOrUnApproveButton()} */}
           </div>
         );
       }
     }
   ];
+
+  handleDownloadInvoice = (invoiceId) => {
+    const { downloadInvoice } = this.props;
+
+    downloadInvoice(invoiceId);
+  }
 
   onPageSizeChange = (current, pageSize) => {
     const { setPageNumber, setPageSize, getRemovalInvoices } = this.props;

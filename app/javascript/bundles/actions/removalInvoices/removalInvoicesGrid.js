@@ -232,8 +232,7 @@ export const downloadInvoice = (invoiceId) => (dispatch) => {
     return dispatch({ type: 'DOWNLOAD_REMOVAL_INVOICE_SUCCESS' });
   }).catch((error) => {
     notification.error({
-      placement: 'bottomRight',
-      message: 'Get Invoice',
+      message: 'Get Removal Invoice',
       description: error.message,
       top: 65
     });
