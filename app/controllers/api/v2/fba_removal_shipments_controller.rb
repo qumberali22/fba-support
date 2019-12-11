@@ -19,6 +19,20 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     }
   end
 
+  def removals
+    @removalInvoices = RemovalInvoice.all
+    @removalInvoices = @removalInvoices.joins(:removal_box_invoices).distinct
+    # filter_records
+    # sort_records
+
+    total_invoices = @removalInvoices.count
+    @removalInvoices = @removalInvoices.page(params[:page] || 1).per(params[:per_page] || 10)
+    render json: {
+      removalInvoices: @removalInvoices,
+      total_records: total_invoices
+    }
+  end
+
   def get_master_records
     @fba_removal_shipments = FbaRemovalShipment.all.joins(:seller_sku)
 

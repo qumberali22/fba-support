@@ -4,7 +4,6 @@ import { BrowserRouter, Switch,  Route } from 'react-router-dom'
 
 import configureStore from '../store/removalInvoicesStore';
 import RemovalInvoiceContainer from '../containers/removalInvoices/removalInvoicesContainer';
-import RemovalInvoiceEditorContainer from '../containers/removalInvoices/removalInvoicesEditorContainer';
 
 import "ag-grid-community/dist/styles/ag-grid.css";
 import "ag-grid-community/dist/styles/ag-theme-balham.css";
@@ -20,7 +19,6 @@ const RemovalInvoicesApp = (props) => (
     <BrowserRouter>
       <Switch>
         <ContainerRoute exact path="/react/removal_invoices" component={RemovalInvoiceContainer} />
-        <ContainerRoute exact path='/react/removal_invoices/:id' component={RemovalInvoiceEditorContainer} />
       </Switch>
     </BrowserRouter>
   </Provider>

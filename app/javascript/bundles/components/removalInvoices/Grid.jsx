@@ -2,8 +2,9 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, isEmpty } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, notification, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
+import { Spin, Tooltip, Drawer, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
+import { getRemovalInvoicePDF } from '../../actions/utils/generatePDF';
 
 const { confirm } = Modal;
 const { Option } = Select;
@@ -32,9 +33,13 @@ const sideBar = {
 };
 class Grid extends React.Component {
   componentDidMount() {
-    console.log('THIS IS IT ', this.props);
-    const { getCustomerInvoices } = this.props;
-    getCustomerInvoices();
+    const { getRemovalInvoices } = this.props;
+    getRemovalInvoices();
+  }
+
+  state = {
+    previewPDF: '',
+    isDrawerVisible: false
   }
 
   formatAmount = (amount) => {
@@ -55,15 +60,44 @@ class Grid extends React.Component {
     return value;
   }
 
-  componentDidUpdate(prevProps) {
+  // componentDidUpdate() {
+  //   const { invoice, invoiceItems, chargeList, fetching } = this.props;
+  //   if (!fetching){
+  //     if (invoice && invoice.id) {
+  //       const [pdfDoc, previewPDF] = getRemovalInvoicePDF({
+  //         invoice,
+  //         invoiceItems,
+  //         chargeList
+  //       });
+  
+  //       this.setState({ previewPDF });
+  //       this.pdfDoc = pdfDoc;
+  //     }
+  //   }
+  // }
+
+  componentWillReceiveProps(nextProps) {
+    if (!nextProps.fetching) {
+      const { invoice, invoiceItems, chargeList } = nextProps;
+
+      if (invoice && invoice.id) {
+        const [pdfDoc, previewPDF] = getRemovalInvoicePDF({
+          invoice,
+          invoiceItems,
+          chargeList
+        });
+  
+        this.setState({ previewPDF });
+        this.pdfDoc = pdfDoc;
+      }
+    }
   }
 
   columnDefinitions = [
     {
-      headerName: 'Invoice',
+      headerName: 'Name',
       field: 'name',
       width: 150,
-      sortable: true,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -71,8 +105,8 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
-      headerName: 'User',
-      field: 'bill_to',
+      headerName: 'Status',
+      field: 'status',
       width: 150,
       cellRenderer: ({ value }) => {
         if (value) {
@@ -81,92 +115,62 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
-      headerName: 'Shipment ID',
-      field: 'shipment_id',
+      headerName: 'Month',
+      field: 'month',
       width: 150,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
         }
         return 'N/A';
-      }
-    }, {
-      headerName: 'Shipment Name',
-      field: 'shipment_name',
-      width: 180,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
-    }, {
-      headerName: 'SKUs',
-      field: 'inbound_shipment.sku_count',
-      width: 80,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
-    }, {
-      headerName: 'Units',
-      field: 'inbound_shipment.ship_qty',
-      width: 80,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
-    }, {
-      headerName: 'Total Cost',
-      field: 'ship_cost',
-      width: 100,
-      cellRenderer: ({ value }) => {
-        return this.formatAmount(value);
       }
     }, {
       headerName: 'Created At',
       field: 'created_at',
       width: 160,
-      sortable: true,
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
     }, {
-      headerName: 'Paid Date',
-      field: 'paid_date',
+      headerName: 'Updated At',
+      field: 'updated_at',
       width: 160,
-      sortable: true,
-      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
-    },{
-      headerName: 'Approval Date',
-      field: 'approval_date',
-      width: 160,
-      sortable: true,
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
     },{
       headerName: 'Actions',
       width: 90,
-      sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
-        const { data, node } = params;
-        const { approval_date, paid_date, inbound_shipment, id } = data;
-        const { user } = inbound_shipment;
+        const { data } = params;
+        const { id } = data;
+        const { getInvoice } = this.props;
 
+        // return (
+        //   <div style={{textAlign:'center'}}>
+        //     <Tooltip title='View invoice'>
+        //       <Button
+        //         style={{width:35}}
+        //         size='small'
+        //         onClick={() => {
+        //           this.props.history.push({
+        //             pathname: `/react/removal_invoices/${id}`
+        //           });
+        //         }}>
+        //         <Icon type='file-text'/>
+        //       </Button>
+        //     </Tooltip>
+        //   </div>
+        // );
         return (
           <div style={{textAlign:'center'}}>
-            <Tooltip title='Edit invoice'>
+            <Tooltip title='View invoice'>
               <Button
                 style={{width:35}}
                 size='small'
                 onClick={() => {
-                  this.props.history.push({
-                    pathname: `/react/removal_invoices/${id}`
-                  });
-                }}>
-                <Icon type='edit' />
+                    getInvoice(id).then(() => {
+                      this.setState({isDrawerVisible: true})
+                    });
+                  }}>
+                <Icon type='file-text'/>
               </Button>
             </Tooltip>
           </div>
@@ -176,21 +180,21 @@ class Grid extends React.Component {
   ];
 
   onPageSizeChange = (current, pageSize) => {
-    const { setPageNumber, setPageSize, getCustomerInvoices } = this.props;
+    const { setPageNumber, setPageSize, getRemovalInvoices } = this.props;
 
     setPageNumber(1);
     setPageSize(pageSize);
-    getCustomerInvoices();
+    getRemovalInvoices();
   }
 
   onPageChange = (pageNumber) => {
-    const { getCustomerInvoices,setPageNumber } = this.props;
+    const { getRemovalInvoices,setPageNumber } = this.props;
     setPageNumber(pageNumber);
-    getCustomerInvoices();
+    getRemovalInvoices();
   }
 
   onSortChange = (params) => {
-    const { setSortOptions, getCustomerInvoices } = this.props;
+    const { setSortOptions, getRemovalInvoices } = this.props;
     const sort = params.api.getSortModel();
     let sortOptions = {};
     if (sort.length > 0) {
@@ -200,10 +204,12 @@ class Grid extends React.Component {
     }
 
     setSortOptions(sortOptions);
-    getCustomerInvoices();
+    getRemovalInvoices();
   }
 
   refreshGrid = () => {
+    const { getRemovalInvoices } = this.props;
+    getRemovalInvoices();
   }
 
   defaultColDef = {
@@ -218,9 +224,66 @@ class Grid extends React.Component {
     this.columnApi = params.columnApi;
   }
 
+  clearLocalState = () => {
+    const { clearInvoiceData } = this.props;
+    clearInvoiceData();
+    this.setState({
+      previewPDF: '',
+      isDrawerVisible: false
+    });
+  }
+
+  viewDrawerForInvoiceView = () => {
+    const { isDrawerVisible, previewPDF } = this.state;
+    return (
+      <div>
+        <Drawer
+          title='Invoice'
+          width='50%'
+          bodyStyle={{height:'calc(100% - 56px - 110px)'}}
+          style={{marginTop:'55px'}}
+          placement='right'
+          closable={true}
+          mask={false}
+          onClose={this.clearLocalState}
+          maskClosable={false}
+          destroyOnClose={true}
+          visible={isDrawerVisible}>
+            <div style={{height:'100%'}}>
+              <iframe src={ previewPDF } type='application/pdf' style={{
+                  overflow: 'auto',
+                  width: '100%',
+                  height: '100%'
+                }} internalinstanceid='30' >
+              </iframe>              
+            </div>
+            <div
+              style={{
+                height: '110px',
+                position: 'absolute',
+                bottom: 0,
+                width: '100%',
+                borderTop: '1px solid #e8e8e8',
+                padding: '10px 16px',
+                textAlign: 'right',
+                left: 0,
+                background: '#fff',
+                borderRadius: '0 0 4px 4px',
+              }}>
+              <Button
+                style={{marginRight:'20px'}}
+                type='primary'
+                onClick={this.clearLocalState}>
+                Close
+              </Button>
+            </div>
+        </Drawer>
+      </div>
+    );
+  }
+
   render() {
-    const { pagination, total_records, invoices, fetching } = this.props;
-    
+    const { pagination, total_records, removalInvoices, fetching } = this.props;
     return (
       <div id='mainDivForRemovalInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -236,7 +299,7 @@ class Grid extends React.Component {
               deltaRowDataMode={false}
               animateRows={true}
               columnDefs={this.columnDefinitions}
-              rowData={invoices}
+              rowData={removalInvoices}
               rowHeight={30}
               getRowNodeId={({ id }) => id}
               pagination={false}
@@ -268,11 +331,12 @@ class Grid extends React.Component {
             </Col>
             <Col span={1}>
               <div>
-                <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+                <Button onClick={this.refreshGrid} key='2' type='primary' icon='reload'></Button>
               </div>
             </Col>
           </Row>
         </div>
+        {this.viewDrawerForInvoiceView()}
       </div>
     );
   }
