@@ -86,6 +86,11 @@ class User < ApplicationRecord
   has_many  :financial_events
   has_many  :financials_data
   has_many  :fulfilled_removal_orders
+  has_many  :location_items
+  has_many  :storeditems, class_name: 'Vendoritem', through: :location_items
+  has_many  :locations
+  has_many  :location_histories
+
   validates :email, presence: true, uniqueness: true
   validates :mws_access_token, uniqueness: true, allow_nil: true
   # validates :company_exists

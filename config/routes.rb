@@ -277,6 +277,17 @@ Rails.application.routes.draw do
           post :create_charge
         end
       end
+
+      resources :locations, only: [:create, :update] do
+        collection do
+          get :stored_items_by_user
+          get :stored_items
+        end
+        member do
+          delete :remove_items
+        end
+      end
+
     end
   end
 

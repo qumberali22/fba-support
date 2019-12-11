@@ -418,6 +418,38 @@ ActiveRecord::Schema.define(version: 20191204102751) do
     t.index ["user_id"], name: "index_invoices_on_user_id", using: :btree
   end
 
+  create_table "location_histories", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+    t.integer  "user_id"
+    t.integer  "location_id"
+    t.datetime "start_time"
+    t.datetime "end_time"
+    t.datetime "created_at",  null: false
+    t.datetime "updated_at",  null: false
+    t.index ["location_id"], name: "index_location_histories_on_location_id", using: :btree
+    t.index ["user_id"], name: "index_location_histories_on_user_id", using: :btree
+  end
+
+  create_table "location_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+    t.integer  "user_id"
+    t.integer  "location_id"
+    t.integer  "storeditem_id"
+    t.integer  "quantity"
+    t.datetime "created_at",    null: false
+    t.datetime "updated_at",    null: false
+    t.index ["location_id"], name: "index_location_items_on_location_id", using: :btree
+    t.index ["storeditem_id"], name: "index_location_items_on_storeditem_id", using: :btree
+    t.index ["user_id"], name: "index_location_items_on_user_id", using: :btree
+  end
+
+  create_table "locations", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+    t.string   "pallet"
+    t.string   "row"
+    t.integer  "user_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_locations_on_user_id", using: :btree
+  end
+
   create_table "mws_order_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.text     "product_name",            limit: 65535
     t.string   "sku"
