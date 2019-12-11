@@ -74,6 +74,7 @@ module Angle
                                  'file_uploads.js',
                                  'api/v2/vendor_items.js',
                                  #added
+                                 'users.js',
                                  'companies.js',
                                  'skynets.js',
                                  'home.js',
@@ -115,6 +116,7 @@ module Angle
                                  'vendoritems.css',
                                  'companies.css',
                                  'vendors.css',
+                                 'users.css',
                                  'users/registrations.css',
                                  'users/sessions.css',
                                  'users/passwords.css',
