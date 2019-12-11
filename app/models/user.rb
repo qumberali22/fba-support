@@ -52,9 +52,11 @@
 #  pallete_label_charges            :float(24)        default(0.18)
 #  stripe_id                        :string(255)
 #  repricing_file_path              :string(255)
+#  affiliate_manager_id             :integer
 #
 # Indexes
 #
+#  index_users_on_affiliate_manager_id  (affiliate_manager_id)
 #  index_users_on_company_id            (company_id)
 #  index_users_on_email                 (email) UNIQUE
 #  index_users_on_reset_password_token  (reset_password_token) UNIQUE
@@ -87,6 +89,10 @@ class User < ApplicationRecord
   has_many  :financial_events
   has_many  :financials_data
   has_many  :fulfilled_removal_orders
+
+  has_many :affiliates, class_name: "User", foreign_key: "affiliate_manager_id"
+  belongs_to :affiliate_manager, class_name: "User", optional: true
+
   validates :email, presence: true, uniqueness: true
   validates :mws_access_token, uniqueness: true, allow_nil: true
   # validates :company_exists
@@ -209,10 +215,15 @@ class User < ApplicationRecord
     role.name == "Manager"
   end
 
+  def affiliate?
+    role.name == "Affiliate"
+  end
+
   def as_json(option={})
     super.except("created_at", "updated_at").tap do |hash|
       hash[:full_name] = full_name
       hash[:role] = role
+      hash[:affiliates] = affiliates
     end
   end
 

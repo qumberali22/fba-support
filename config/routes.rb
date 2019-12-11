@@ -280,6 +280,12 @@ Rails.application.routes.draw do
           post :create_charge
         end
       end
+      resources :affiliates do
+        collection do
+          post :add_affiliates_to_manager
+          post :remove_affiliates
+        end
+      end
     end
   end
 
