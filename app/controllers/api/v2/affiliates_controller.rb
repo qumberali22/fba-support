@@ -10,7 +10,8 @@ class Api::V2::AffiliatesController < ActionController::API
   def create
     @affiliate_manager = User.new(affiliate_manager_params)
     if @affiliate_manager.save
-      @affiliate_manager.update(affiliate_manager: true)
+      role = Role.where(name: "Buyer").first_or_create
+      @affiliate_manager.update(is_affiliate_manager: true, role_id: role.id)
       UserMailer.password_reset_for_affiliate(@affiliate_manager).deliver_now
       response = {
         status: 200,

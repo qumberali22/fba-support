@@ -146,18 +146,20 @@
                       <em class="icon-people"></em>
                       <span>Company Setting</span>
                    </a>
-                   <ul id="company" class="nav sidebar-subnav collapse">
-                     <li class="<%= 'active' if controller?('companies') && action?('edit') %>" >
-                       <%= link_to edit_company_path(current_user.company) do %>
-                          <span>Company</span>
-                       <% end %>
-                     </li>
-                     <li class="<%= 'active' if controller?('companies') && action?('show') %>" >
-                      <%= link_to company_path(current_user.company) do %>
-                        <span>Users</span>
-                      <% end %>
-                     </li>
-                   </ul>
+                   <% if current_user.company.present? %>
+                     <ul id="company" class="nav sidebar-subnav collapse">
+                       <li class="<%= 'active' if controller?('companies') && action?('edit') %>" >
+                         <%= link_to edit_company_path(current_user.company) do %>
+                            <span>Company</span>
+                         <% end %>
+                       </li>
+                       <li class="<%= 'active' if controller?('companies') && action?('show') %>" >
+                        <%= link_to company_path(current_user.company) do %>
+                          <span>Users</span>
+                        <% end %>
+                       </li>
+                     </ul>
+                    <% end %>
                  </li>
                <% elsif current_user.role.name == 'Admin' %>
                  <li class="link">

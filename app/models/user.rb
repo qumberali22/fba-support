@@ -53,6 +53,7 @@
 #  stripe_id                        :string(255)
 #  repricing_file_path              :string(255)
 #  affiliate_manager_id             :integer
+#  is_affiliate_manager             :boolean          default(FALSE)
 #
 # Indexes
 #
@@ -94,7 +95,7 @@ class User < ApplicationRecord
   belongs_to :affiliate_manager, class_name: "User", optional: true
 
   validates :email, presence: true, uniqueness: true
-  validates :mws_access_token, uniqueness: true, allow_nil: true
+  validates :mws_access_token, uniqueness: true, allow_blank: true, unless: (:is_affiliate_manager? || Proc.new { |u| u.password_reset_token.present? })
   # validates :company_exists
   # validates_presence_of :company
   before_save :strip_whitespace, on: [:create, :update]
@@ -208,6 +209,7 @@ class User < ApplicationRecord
   end
 
   def admin?
+    return false if role.blank?
     role.name == "Manager" or role.name == "Warehouse"
   end
 
