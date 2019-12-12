@@ -54,43 +54,6 @@ class Grid extends React.Component {
     return value;
   }
 
-  showSendToPOButton = (id, sellable_quantity, inventory_action) => {
-    if (inventory_action === 'SHIP_BACK' && sellable_quantity > 0) {
-      return (
-        <Tooltip title='Send to PO'>
-          <Button
-            style={{marginRight:5}}
-            size='small'
-            icon='plus-circle'
-            onClick={() => {
-              this.sendForOrderPlacement(id);
-            }}
-          >
-          PO
-          </Button>
-        </Tooltip>
-      )
-    }
-
-    if (inventory_action !== 'SHIP_BACK') {
-      return (
-        <Tooltip title='You can ADD TO PO only if inventory action is SHIP_BACK'>
-          <Button disabled style={{marginRight:5}} size='small' icon='plus-circle'>
-            PO
-          </Button>
-        </Tooltip>
-      )
-    }
-
-    return (
-      <Tooltip title='Received sellable quantity must be greater than 0'>
-        <Button disabled style={{marginRight:5}} size='small' icon='plus-circle'>
-          PO
-        </Button>
-      </Tooltip>
-    )
-  }
-
   columnDefinitions = [
     {
       headerName: 'User',
@@ -131,27 +94,6 @@ class Grid extends React.Component {
     },{
       headerName: 'Relabeled as',
       children: [
-        // {
-        //   headerName: 'Status',
-        //   field: 'relist_status',
-        //   width: 90,
-        //   cellRendererFramework: ({value}) => {
-        //     return (
-        //       <div>
-        //         {value ? 
-        //           <Tag color={value === 'Pending' ? '#FF7F21' : (value === 'Completed' ? '#4DC300': '#FF5555')}>{value}</Tag> 
-        //           : 'N/A'
-        //         }
-        //       </div>
-        //     );
-        //   }
-        // },
-        // {
-        //   headerName: 'Message',
-        //   field: 'relist_message',
-        //   width: 150,
-        //   cellRenderer: ({ value }) => (value ? value : 'N/A')
-        // },{
         {
           headerName: 'New ASIN',
           field: 'relist_asin',
@@ -224,68 +166,8 @@ class Grid extends React.Component {
           cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
         }
       ]
-    }, {
-      headerName: 'Actions',
-      width: 155,
-      sortable: false,
-      pinned: 'right',
-      cellRendererFramework: (params) => {
-        const { data } = params;
-        const { inventory_action, id, sellable_quantity } = data;
-        return (
-          <div>
-            {/* <Tooltip title='Mark as Complete'>
-              <Button 
-                size='small'
-                onClick={() => this.attachStatus(id)} 
-                icon='check-circle'/>
-            </Tooltip> */}
-            {this.showSendToPOButton(id, sellable_quantity, inventory_action)}
-
-            {/* {
-              inventory_action === 'SHIP_BACK' && (
-                <div style={{float:'left'}}> */}
-                  {/* <Tooltip title='Download'>
-                    <Button
-                      style={{marginRight:5}}
-                      size='small'
-                      onClick={() => {
-                        this.downloadFnksu(id);
-                      }}
-                      >
-                      <Icon type='download' />
-                    </Button>
-                  </Tooltip> */}
-                {/* </div> */}
-              {/* ) */}
-            {/* } */}
-          </div>
-        );
-      }
     }
   ];
-
-
-  attachStatus = (id) => {
-    console.log('Confirmed status ', id);
-  }
-
-  sendForOrderPlacement = (id) => {
-    if (id){
-      const { sendToPO } = this.props;
-      sendToPO(id);
-    } else {
-      notification.warning({
-        message: 'SEND TO PO',
-        description: 'removal shipment ID does not exist',
-        top: 65
-      });
-    }
-  }
-
-  downloadFnksu = (id) => {
-    console.log('download is ', id);
-  }
 
   onPageSizeChange = (current, pageSize) => {
     const { setPageNumber, setPageSize, getMasterRemovalOrders } = this.props;
@@ -299,42 +181,6 @@ class Grid extends React.Component {
     const { getMasterRemovalOrders,setPageNumber } = this.props;
     setPageNumber(pageNumber);
     getMasterRemovalOrders();
-  }
-
-  onSortChange = (params) => {
-    // const { setSortOptions, getCustomerInvoices } = this.props;
-    // const sort = params.api.getSortModel();
-    // let sortOptions = {};
-    // if (sort.length > 0) {
-    //   sort.forEach(({ colId, sort }) => {
-    //     sortOptions[colId] = sort
-    //   });
-    // }
-
-    // setSortOptions(sortOptions);
-    // getCustomerInvoices();
-  }
-
-  onFilterChange = (params) => {
-    // const { startDate, endDate } = this.state;
-    // const { setPageNumber, setGridFilters, getProducts } = this.props;
-    // let filters = params.api.getFilterModel();
-    // filters = Object.keys(filters).map((key) => {
-    //   let { values } = filters[key];
-    //   if (values.length !== 0) {
-    //     return {
-    //       field: key,
-    //       operator: 'in',
-    //       value: values
-    //     }
-    //   }
-    // });
-    // filters = filters.filter((filter) => {
-    //   return filter && filter.value;
-    // });
-    // setGridFilters(filters);
-    // setPageNumber(1);
-    // getProducts(startDate, endDate);
   }
 
   refreshGrid = () => {

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20191127074938) do
+ActiveRecord::Schema.define(version: 20191209090109) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string  "seller_id"
@@ -148,28 +148,29 @@ ActiveRecord::Schema.define(version: 20191127074938) do
 
   create_table "fba_removal_shipments", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.datetime "request_date"
-    t.string   "order_id",                limit: 120
+    t.string   "order_id",                   limit: 120
     t.datetime "shipment_date"
-    t.string   "disposition",             limit: 20
-    t.integer  "shipped_quantity",                      default: 0
-    t.string   "carrier",                 limit: 70
-    t.string   "tracking_number",         limit: 100
+    t.string   "disposition",                limit: 20
+    t.integer  "shipped_quantity",                         default: 0
+    t.string   "carrier",                    limit: 70
+    t.string   "tracking_number",            limit: 100
     t.integer  "seller_sku_id"
     t.integer  "user_id"
-    t.datetime "created_at",                                            null: false
-    t.datetime "updated_at",                                            null: false
+    t.datetime "created_at",                                               null: false
+    t.datetime "updated_at",                                               null: false
     t.integer  "received_quantity"
     t.string   "user_recorded_condition"
     t.string   "fnsku"
-    t.integer  "sellable_quantity",                     default: 0
-    t.integer  "unsellable_quantity",                   default: 0
-    t.text     "user_note",               limit: 65535
+    t.integer  "sellable_quantity"
+    t.integer  "unsellable_quantity"
+    t.text     "user_note",                  limit: 65535
     t.string   "relist_status"
     t.string   "relist_asin"
     t.string   "relist_sku"
     t.string   "relist_message"
-    t.boolean  "fulfilled",                             default: false
+    t.boolean  "fulfilled",                                default: false
     t.string   "inventory_action"
+    t.boolean  "inventory_action_completed",               default: false
     t.index ["seller_sku_id", "order_id", "tracking_number"], name: "unique_index", unique: true, using: :btree
     t.index ["seller_sku_id"], name: "index_fba_removal_shipments_on_seller_sku_id", using: :btree
     t.index ["user_id"], name: "index_fba_removal_shipments_on_user_id", using: :btree
@@ -656,6 +657,28 @@ ActiveRecord::Schema.define(version: 20191127074938) do
     t.index ["name"], name: "index_raked_categories_on_name", unique: true, using: :btree
   end
 
+  create_table "removal_box_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+    t.string   "tracking_number"
+    t.integer  "no_of_items"
+    t.integer  "units"
+    t.float    "box_amount",         limit: 24
+    t.float    "units_amount",       limit: 24
+    t.integer  "removal_invoice_id"
+    t.datetime "created_at",                    null: false
+    t.datetime "updated_at",                    null: false
+    t.index ["removal_invoice_id"], name: "index_removal_box_invoices_on_removal_invoice_id", using: :btree
+  end
+
+  create_table "removal_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+    t.string   "name"
+    t.integer  "user_id"
+    t.string   "status"
+    t.string   "month"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_removal_invoices_on_user_id", using: :btree
+  end
+
   create_table "report_logs", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string   "report_type"
     t.datetime "last_ran_at"
@@ -988,6 +1011,7 @@ ActiveRecord::Schema.define(version: 20191127074938) do
     t.float    "pallete_charges",                  limit: 24, default: 15.0
     t.float    "pallete_label_charges",            limit: 24, default: 0.18
     t.string   "stripe_id"
+    t.string   "repricing_file_path"
     t.index ["company_id"], name: "index_users_on_company_id", using: :btree
     t.index ["email"], name: "index_users_on_email", unique: true, using: :btree
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true, using: :btree

@@ -26,6 +26,7 @@ en:
       attributes:
         id_column: Id Column
         pack_count_column: Pack Count Column
+        buy_qty_column: Buy Quantity Column
         asin_column: Asin Column
         vendor_id: Vendor Id
       errors:
