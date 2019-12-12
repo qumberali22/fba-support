@@ -47,16 +47,17 @@ class Api::V2::ReportsController < ApplicationController
       },
       data: {
         aggregate_data: {
-          total_orders: financial_data.count(:total_orders),
-          total_units_sold: financial_data.sum(:total_quantity),
-          total_sale_amount: financial_data.sum(:total_income),
-          total_sale_cost_price: financial_data.left_outer_joins(:seller_sku).sum('total_quantity * seller_skus.cost'),
-          total_amazon_fee: financial_data.sum('total_amazon_fee'),
-          total_taxes: financial_data.sum('total_taxes'),
-          total_promotions: financial_data.sum('total_promotions'),
-          total_other_finances: financial_data.sum('total_other_finances'),
-          total_gross_profit: financial_data.total_gross_profit_between,
-          total_net_profit: financial_data.total_net_profit_between
+          total_orders: financials_stats.total_orders_count.to_i,
+          total_units_sold: financials_stats.total_quantity_sum.to_i,
+          total_sale_amount: financials_stats.total_income_sum.to_f,
+          total_sale_cost_price: financials_with_sku_stats.total_sale_cost_price.to_f,
+
+          total_amazon_fee: financials_stats.total_amazon_fee_sum.to_f,
+          total_taxes: financials_stats.total_taxes_sum.to_f,
+          total_promotions: financials_stats.total_promotions_sum.to_f,
+          total_other_finances: financials_stats.total_other_finances_sum.to_f,
+          total_gross_profit: (financials_stats.total_income_sum.to_f - financials_with_sku_stats.total_sale_cost_price.to_f).round(2),
+          total_net_profit: total_net_profit
         },
         graph_data: graph_data,
         skus_without_cost: current_user.seller_skus.valid.where(cost: 0.0).count
