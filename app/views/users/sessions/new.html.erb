@@ -1,29 +1,31 @@
-<section class="banner2">
-  <div class="container">
-    <div class="banner_caption pddng_zero">
-      <div class="sign_in">
-        <h2>Sign in to continue</h2>
-        <div class="input_bx">
-          <%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
-            <%= devise_error_messages! %>
-            <%= render 'shared/error_messages' %>
-            <%= f.email_field :email, placeholder: "Your Email Address", autofocus: true %>
-            <%= f.password_field :password, placeholder: "Enter Password", autocomplete: "off" %>
-            <% if devise_mapping.rememberable? -%>
-              <label>
-                <%= f.check_box :remember_me %>
-                Remember Me
-              </label>
-            <% end %>
-            <div class="clear"></div>
-            <%= f.submit "Sign in", :style => "background:#2f4f98;color:#FFFFFF" %>
-            <div class="forget">
-              <a href="<%= new_password_path(resource_name) %>">Forget Password?</a>
-              <a href="<%= new_registration_path(resource_name) %>">Sign up</a>
-            </div>
-          <% end %>
-        </div>
+<div class="sales-form">
+  <h2>Sign in to continue</h2>
+  <div class="info"/>
+  <div class="clearfix"></div>
+  <div class="form-section">
+    <%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
+      <%= devise_error_messages! %>
+      <%= render 'shared/error_messages' %>
+      <div class="form-group">
+        <%= f.email_field :email, class: "form-control", required: true, placeholder: "Your Email Address" %>
       </div>
-    </div>
+      <div class="form-group">
+        <%= f.password_field :password, autocomplete: "off", placeholder: "Enter Password", required: true, class: "form-control" %>
+      </div>
+      <% if devise_mapping.rememberable? -%>
+        <label>
+          <%= f.check_box :remember_me %>
+          Remember Me
+        </label>
+      <% end %>
+      <div class="improve-myself">
+        <%= f.submit "Sign in", class: "purple-btn" %>
+      </div>
+      <div class="forget">
+        <a href="<%= new_password_path(resource_name) %>">Forget Password?</a>
+        <a href="<%= new_registration_path(resource_name) %>">Sign up</a>
+      </div>
+    <% end %>
+    <div class="copyright">© 2018-All Rights reserved. Support.Sales</div>
   </div>
-</section>
+</div>
