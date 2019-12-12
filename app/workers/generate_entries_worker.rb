@@ -10,7 +10,7 @@ class GenerateEntriesWorker
     json_content.each_slice(2000).to_a.each do |json_batch|
       entry_data = []
       file_entry_data = []
-      entry_columns = [:id_type, :id_value]
+      entry_columns = [:id_type, :id_value, :title, :status, :service_status, :error_message]
       file_upload_entry_columns = [:entry_id, :file_upload_id, :cost, :vendor_sku, :pack_count]
       json_batch.each do |item|
         next if item['product_id_type'].blank? || item['product_id_value'].blank?
@@ -20,6 +20,7 @@ class GenerateEntriesWorker
           title: item['item_description'],
           status: item_status(item),
           service_status: "0",
+          error_message: item["error_message"]
         }
         file_entry_data << {
           entry_id: item['product_id_value'],
@@ -32,7 +33,7 @@ class GenerateEntriesWorker
       Entry.import(entry_columns,
                    entry_data,
                    validate: true,
-                   on_duplicate_key_update: [:status, :service_status])
+                   on_duplicate_key_update: [:status, :service_status, :error_message])
       entries_hash = Entry.where(id_value: file_entry_data.map{|fed| fed[:entry_id]}).pluck(:id_value, :id).to_h
       entries_hash.each do |entry_data|
         updateable_data = file_entry_data.select{|fed| fed[:entry_id] == entry_data[0]}
