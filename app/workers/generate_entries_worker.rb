@@ -14,12 +14,13 @@ class GenerateEntriesWorker
       file_upload_entry_columns = [:entry_id, :file_upload_id, :cost, :vendor_sku, :pack_count]
       json_batch.each do |item|
         next if item['product_id_type'].blank? || item['product_id_value'].blank?
+        current_status = item_status(item)
         entry_data << {
           id_type: item['product_id_type'],
           id_value: item['product_id_value'],
           title: item['item_description'],
-          status: item_status(item),
-          service_status: "0",
+          status: current_status,
+          service_status: (current_status == "error" ? "6" : "0"),
           error_message: item["error_message"]
         }
         file_entry_data << {
