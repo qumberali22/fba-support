@@ -95,6 +95,7 @@
 #  excess_units_for_90_days                 :integer          default(0)
 #  excess_units_for_360_days                :integer          default(0)
 #  final_fullfillable_quantity              :integer          default(0)
+#  pack_count                               :integer          default(1)
 #
 # Indexes
 #
@@ -173,6 +174,12 @@ class SellerSku < ApplicationRecord
                           end_date: end_date,
                           items_sold_between_value: @quantity_sold_between&.fetch("#{start_date}_#{end_date}", nil))
     end
+  end
+
+  def cost
+    current_cost = super
+    return current_cost if pack_count < 2
+    current_cost * pack_count
   end
 
   def total_amazon_fee(start_date, end_date)
