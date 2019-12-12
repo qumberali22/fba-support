@@ -87,4 +87,10 @@ class UserMailer < ApplicationMailer
 	  mail(to: @user.email, from: "info@fba.support", subject: "Please Update your Card Details!")
 	end
 
+	def password_reset_for_affiliate user
+		@user = user
+		@token = @user.send(:set_reset_password_token)
+		mail(to: @user.email, from: "info@fba.support", subject: "Please set your password!")
+	end
+
 end
