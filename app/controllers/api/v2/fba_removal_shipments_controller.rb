@@ -143,27 +143,31 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
 
   def relist
     @vendor.update(vendor_category_id: @vendor_category.id)
-    vendoritem = @vendor.vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
-    vendoritem.update(packcount: vendorasin.packagequantity, asin: vendorasin.asin, vendortitle: vendorasin.name)
+    if vendorasin.present?
+      vendoritem = @vendor.vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
+      vendoritem.update(packcount: vendorasin.packagequantity, asin: vendorasin.asin, vendortitle: vendorasin.name)
 
-    @fba_removal_shipment.update(relist_status: 'Pending')
+      @fba_removal_shipment.update(relist_status: 'Pending')
 
-    if vendoritem.seller_sku_id.present?
-      itemSku = current_user.seller_skus.find(vendoritem.seller_sku_id)
+      if vendoritem.seller_sku_id.present?
+        itemSku = current_user.seller_skus.find(vendoritem.seller_sku_id)
 
-      @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: itemSku.sku, relist_status: 'Completed', relist_message: "Completed Successfully!", assign_to_same_shipments: params[:assign_to_same_shipments])
-      @fba_removal_shipment.assign_same_shipments if @fba_removal_shipment.assign_to_same_shipments
+        @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: itemSku.sku, relist_status: 'Completed', relist_message: "Completed Successfully!", assign_to_same_shipments: params[:assign_to_same_shipments])
+        @fba_removal_shipment.assign_same_shipments if @fba_removal_shipment.assign_to_same_shipments
 
-      @fba_removal_shipment.auto_add_to_po(vendoritem)
-      @fba_removal_shipment.update(inventory_action_completed: true)
-    else
-      @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: params[:new_sku], assign_to_same_shipments: params[:assign_to_same_shipments], inventory_action_completed: true)
-      if Rails.env.production? || Rails.env.staging?
-        ReListSkuWorker.perform_async(@fba_removal_shipment.id, vendorasin.id, vendoritem.id, params[:new_sku], @fba_removal_shipment.assign_to_same_shipments)
+        @fba_removal_shipment.auto_add_to_po(vendoritem)
+        @fba_removal_shipment.update(inventory_action_completed: true)
+      else
+        @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: params[:new_sku], assign_to_same_shipments: params[:assign_to_same_shipments], inventory_action_completed: true)
+        if Rails.env.production? || Rails.env.staging?
+          ReListSkuWorker.perform_async(@fba_removal_shipment.id, vendorasin.id, vendoritem.id, params[:new_sku], @fba_removal_shipment.assign_to_same_shipments)
+        end
       end
-    end
 
-    render json: {success: true, message: "ReList Job Added Successfully!"}, status: 200
+      render json: {success: true, message: "ReList Job Added Successfully!"}, status: 200
+    else
+      render json: {success: false, message: "ASIN not found, Please try again later!"}, status: 200
+    end
   end
 
   def fulfilled
@@ -205,7 +209,11 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
   end
 
   def vendorasin
-    Vendorasin.where(asin: params[:new_asin]).first_or_create
+    asin = Vendorasin.find_by(asin: params[:new_asin])
+    if asin.blank?
+      asin = Vendorasin.create(asin: params[:new_asin], fetched: 0)
+    end
+    asin
   end
 
   def validate_asin
