@@ -2,7 +2,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
   before_action :authenticate_user!
   before_action :check_authorise_user, only: [:by_tracking_id, :presigned_urls]
   before_action :set_fba_removal_shipment, only: [:update, :relist, :add_to_po]
-  before_action :set_vendor, only: [:relist, :add_to_po, :check_valid_asin]
+  before_action :set_vendor, only: [:relist, :add_to_po, :check_valid_asin, :update]
   before_action :validate_new_sku, only: [:relist]
   before_action :validate_asin, only: [:relist]
 
@@ -42,7 +42,9 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
 
   def update
     @removal_shipment = FbaRemovalShipment.find(params[:id])
+    previous_sellable_quantity = @removal_shipment.sellable_quantity
     if @removal_shipment.update(fba_removal_shipment_params)
+      @removal_shipment.manage_po_for_quantity(@vendor, previous_sellable_quantity)
       response = {success: true, message: 'Updated Successfully!', status: 200}
     else
       response = {success: false, message: @removal_shipment.errors.full_messages, status: 400}
@@ -70,15 +72,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
 
     ((render json: {success: false, message: "Cannot find any item with given information"}, status: 422);return) if vendoritem.blank?
 
-    quantity = @fba_removal_shipment.sellable_quantity
-
-    purchase_order = Po.find_by(vendoritem_id: vendoritem.id)
-    if purchase_order
-      total_quantity = (purchase_order.order_quantity || 0) + quantity
-      purchase_order.update(order_quantity: total_quantity)
-    else
-      Po.create(vendoritem_id: vendoritem.id, order_quantity: quantity)
-    end
+    @fba_removal_shipment.auto_add_to_po(vendoritem)
     @fba_removal_shipment.update(inventory_action_completed: true)
 
     render json: {success: true, message: "Item has been successfully added to PO."}, status: 200
@@ -156,12 +150,16 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
 
     if vendoritem.seller_sku_id.present?
       itemSku = current_user.seller_skus.find(vendoritem.seller_sku_id)
-      @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: itemSku.sku, relist_status: 'Completed', relist_message: "Completed Successfully!")
-      @fba_removal_shipment.assign_same_shipments if params[:assign_to_same_shipments]
+
+      @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: itemSku.sku, relist_status: 'Completed', relist_message: "Completed Successfully!", assign_to_same_shipments: params[:assign_to_same_shipments])
+      @fba_removal_shipment.assign_same_shipments if @fba_removal_shipment.assign_to_same_shipments
+
+      @fba_removal_shipment.auto_add_to_po(vendoritem)
+      @fba_removal_shipment.update(inventory_action_completed: true)
     else
-      @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: params[:new_sku])
+      @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: params[:new_sku], assign_to_same_shipments: params[:assign_to_same_shipments], inventory_action_completed: true)
       if Rails.env.production? || Rails.env.staging?
-        ReListSkuWorker.perform_async(@fba_removal_shipment.id, vendorasin.id, vendoritem.id, params[:new_sku], params[:assign_to_same_shipments])
+        ReListSkuWorker.perform_async(@fba_removal_shipment.id, vendorasin.id, vendoritem.id, params[:new_sku], @fba_removal_shipment.assign_to_same_shipments)
       end
     end
 

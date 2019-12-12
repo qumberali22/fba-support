@@ -1,0 +1,29 @@
+<div class="sales-form">
+  <h2>We’d Love to Hear From You!</h2>
+  <div class="info">
+    We’re happy to answer and question you may have about ecomdash. Fill out the form and we will get in touch with you as soon as possible.
+  </div>
+  <% if flash[:error].present? %>
+    <div class="contact-errors">
+      <span class="text-danger">ERRORS: <%= flash[:error] %></span>
+    </div>
+  <% end %>
+  <div class="clearfix"></div>
+  <div class="form-section">
+    <%= form_for @contact_information, url: send_contact_information_pages_path do |f| %>
+      <div class="form-group">
+        <%= f.text_field :name, class: "form-control", required: true, placeholder: "Name" %>
+      </div>
+      <div class="form-group">
+        <%= f.email_field :email, class: "form-control", required: true, placeholder: "Email" %>
+      </div>
+      <div class="form-group">
+        <%= f.text_area :message, class: "form-control", rows: 3 , required: true, placeholder: "Your Message" %>
+      </div>
+      <div class="improve-myself">
+        <%= f.submit "Improve My Sales", class: "purple-btn" %>
+      </div>
+    <% end %>
+    <div class="copyright">© 2018-All Rights reserved. Support.Sales</div>
+  </div>
+</div>

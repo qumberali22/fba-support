@@ -17,8 +17,8 @@
 #  received_quantity          :integer
 #  user_recorded_condition    :string(255)
 #  fnsku                      :string(255)
-#  sellable_quantity          :integer          default(0)
-#  unsellable_quantity        :integer          default(0)
+#  sellable_quantity          :integer
+#  unsellable_quantity        :integer
 #  user_note                  :text(65535)
 #  relist_status              :string(255)
 #  relist_asin                :string(255)

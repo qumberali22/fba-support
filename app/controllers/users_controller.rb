@@ -9,6 +9,7 @@ class UsersController < ApplicationController
 
   def profile
     @user = current_user
+    @display_mws_instructions = session.delete(:display_mws_instructions)
   end
 
   def plans
@@ -91,7 +92,7 @@ class UsersController < ApplicationController
 
   def generate_link
     current_user.generate_csv_for_repricing
-    redirect_to profile_path
+    redirect_to profile_path, flash: {success: "Link created successfully"}
   end
 
   private
@@ -120,9 +121,11 @@ class UsersController < ApplicationController
   end
 
   def set_flash_for_user(data_updated)
+    mws_token_updated = @user.mws_token_updated
     @user.reload
     if @user.mws_key_valid
       flash[:notice] = "Edit Successful."
+      session[:display_mws_instructions] = mws_token_updated
     elsif @user.mws_access_token.blank? and @user.seller_id.blank? and data_updated
       flash[:error] = "It seems we have lost access to your MWS account, please regenerate refresh token and input in the below fields."
     else

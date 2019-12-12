@@ -92,7 +92,7 @@ class User < ApplicationRecord
   # validates :company_exists
   # validates_presence_of :company
   before_save :strip_whitespace, on: [:create, :update]
-  attr_accessor :current_password
+  attr_accessor :current_password, :mws_token_updated
 
   has_many :file_uploads
 
@@ -275,6 +275,7 @@ class User < ApplicationRecord
   end
 
   def validate_mws_credentials
+    @mws_token_updated = mws_access_token_changed?
     CheckValidCredentialsWorker.new.perform(self.id)
   end
 
@@ -284,7 +285,7 @@ class User < ApplicationRecord
 
     CSV.open(file_path, "w") do |csv|
       csv << ["SKU", "MARKETPLACE_ID", "MIN_PRICE", "MAX_PRICE", "CURRENT_PRICE", "CURRENT_SHIPPING", "CREATED_DATE"]
-      seller_skus.valid.where.not(min_price: nil, max_price: nil).includes(:user).each do |seller_sku|
+      seller_skus.valid.where('min_price > 0 AND max_price > 0').each do |seller_sku|
         csv << [seller_sku.sku.to_s, seller_sku.user.mws_market_place_id,
                 seller_sku.min_price, seller_sku.max_price,
                 seller_sku.price, 0.0, seller_sku.created_at]
@@ -295,12 +296,9 @@ class User < ApplicationRecord
   end
 
   def local_repricing_file_path
-    main_directory = "repricing_csvs"
-    Dir.mkdir(main_directory) unless File.exists?(main_directory)
+    directory_path = "repricing_csvs/#{id}"
+    FileUtils.mkdir_p directory_path
 
-    directory_name = "#{main_directory}/#{id}"
-    Dir.mkdir(directory_name) unless File.exists?(directory_name)
-
-    "#{directory_name}/repricing_feed_output.csv"
+    "#{directory_path}/repricing_feed_output.csv"
   end
 end

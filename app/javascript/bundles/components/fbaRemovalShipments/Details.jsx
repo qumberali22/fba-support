@@ -215,35 +215,7 @@ class FbaRemovalShipmentDetails extends React.Component {
     }
     this.clearStateValue();
   }
-
-  sendForOrderPlacement = () => {
-    const { selectedSKU, tracking_id } = this.state;
-    const { id } = selectedSKU;
-    if (id){
-      const { sendToPO, getSkusForTrackingID } = this.props;
-      sendToPO(id).then(() => {
-        getSkusForTrackingID(tracking_id).then(({payload}) => {
-          const { removal_shipments } = payload;
-
-          if (removal_shipments && removal_shipments.length){
-            const shipment = removal_shipments.find(({seller_sku_id}) => seller_sku_id === selectedSKU.seller_sku_id);
-            this.setState({
-              selectedSKU: shipment,
-              numberOfLabels: selectedSKU.sellable_quantity,
-              isReceivedQuantityEntered: (!shipment.received_quantity) ? true:false
-            });
-          }
-        });
-      });
-    } else {
-      notification.warning({
-        message: 'SEND TO PO',
-        description: 'removal shipment ID does not exist',
-        top: 65
-      });
-    }
-  }
-
+  
   getBase64 = file => {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -333,7 +305,7 @@ class FbaRemovalShipmentDetails extends React.Component {
 
   renderActionButtons = () => {
     const { selectedSKU, isReceivedQuantityEntered } = this.state;
-    const { inventory_action, inventory_action_completed } = selectedSKU;
+    const { inventory_action } = selectedSKU;
     let { sellable_quantity, unsellable_quantity } = selectedSKU;
 
     sellable_quantity = (!sellable_quantity && sellable_quantity !== 0) ? '' : sellable_quantity;
@@ -343,7 +315,7 @@ class FbaRemovalShipmentDetails extends React.Component {
     if (inventory_action === 'SHIP_BACK'){
       return (
         <div style={{ textAlign: 'center', marginTop: '10px', marginBottom: '25px', whiteSpace:'nowrap',overflowX:'auto' }}>
-          {(isDisable || (inventory_action_completed)) ? (
+          {(isDisable) ? (
             <Button style={{marginRight:5}} disabled type='primary'>
               Submit
             </Button>
@@ -352,15 +324,6 @@ class FbaRemovalShipmentDetails extends React.Component {
               Submit
             </Button>
           )}
-          {(inventory_action_completed) || (isReceivedQuantityEntered) ? (
-            <Button style={{marginRight:5}} disabled type='primary'>
-              Send to PO
-            </Button>
-          ) : (
-            <Button style={{marginRight:5}} onClick={this.sendForOrderPlacement} type='primary'>
-              Send to PO
-            </Button>
-          ) }
           {isReceivedQuantityEntered ? (
             <Button disabled icon="printer" type='primary'>
               Label
@@ -375,7 +338,7 @@ class FbaRemovalShipmentDetails extends React.Component {
     } else if (!inventory_action || inventory_action === 'PUT_TO_STORAGE') {
       return (
         <div style={{ textAlign: 'center', marginTop: '10px', marginBottom: '25px', whiteSpace:'nowrap',overflowX:'auto' }}>
-          {isDisable || (inventory_action_completed) ? (
+          {isDisable ? (
             <Button style={{marginRight:5}} disabled type='primary'>
               Submit
             </Button>
@@ -424,7 +387,7 @@ class FbaRemovalShipmentDetails extends React.Component {
     } else {
       return (
         <div style={{ textAlign: 'center', marginTop: '10px', marginBottom: '25px', whiteSpace:'nowrap',overflowX:'auto' }}>
-          {isDisable || (inventory_action_completed) ? (
+          {isDisable ? (
             <Button style={{marginRight:5}} disabled type='primary'>
               Submit
             </Button>
@@ -438,9 +401,46 @@ class FbaRemovalShipmentDetails extends React.Component {
     }
   }
 
+  showListOfProducts = (removal_shipments, seller_sku_id) => {
+    if (removal_shipments && removal_shipments.length) {
+      return removal_shipments.map((shipment) => {
+        const { seller_sku } = shipment;
+
+        let title = 'N/A';
+        if (seller_sku && seller_sku.item_name) {
+          if (seller_sku.item_name.length > 15) {
+            title = `${seller_sku.item_name.substring(0, 15)} ...`
+          } else {
+            title = seller_sku.item_name;
+          }
+        }
+
+        const imageUrl = ((seller_sku && seller_sku.small_image) ? seller_sku.small_image : '/assets/no-image.png');
+
+        return (
+          <Button
+            key={shipment.id}
+            type={seller_sku_id === shipment.seller_sku_id ? 'primary' : 'default'}
+            onClick={() => this.changeSKU(shipment)}
+            style={{marginRight:5, height: '60px'}}>
+              <List.Item>
+                <List.Item.Meta
+                  avatar={<Avatar style={{borderRadius: '0px'}} src={imageUrl} />}
+                  title={<div>{title}</div>}
+                  description={<div  style={{ marginTop: '-5px' }}> {seller_sku ? `SKU: ${seller_sku.sku}` : 'N/A'} </div> }
+                />
+              </List.Item>
+          </Button>
+        )
+      });
+    }
+
+    return null;
+  }
+
   render() {
     const { fileList, selectedSKU, uploading, dontAnimate } = this.state;
-    const { seller_sku, inventory_action, user, carrier, tracking_number, relist_sku, relist_asin, seller_sku_id, shipped_quantity, disposition, rs_images, user_note, inventory_action_completed } = selectedSKU;
+    const { seller_sku, inventory_action, user, carrier, tracking_number, relist_sku, relist_asin, seller_sku_id, shipped_quantity, disposition, rs_images, user_note } = selectedSKU;
     let { sellable_quantity, unsellable_quantity } = selectedSKU;
     const { removal_shipments, fetching } = this.props;
     sellable_quantity = (!sellable_quantity && sellable_quantity !== 0) ? '' : sellable_quantity;
@@ -463,19 +463,9 @@ class FbaRemovalShipmentDetails extends React.Component {
                 </div>
               </PageHeader>
 
-              <Divider style={{ marginTop: '5px', marginBottom: '5px'}}>FNSKU's</Divider>
+              <Divider style={{ marginTop: '5px', marginBottom: '5px'}}>Select Product</Divider>
               <div style={{textAlign:'center',whiteSpace:'nowrap',overflowX:'auto'}}>
-                {
-                  (removal_shipments && removal_shipments.length) && (removal_shipments.map((shipment) => {
-                    return <Button
-                      key={shipment.id}
-                      type={seller_sku_id === shipment.seller_sku_id ? 'primary' : 'default'}
-                      onClick={() => this.changeSKU(shipment)}
-                      style={{marginRight:5}}>
-                      {shipment.seller_sku.fnsku || shipment.seller_sku.asin}
-                    </Button>
-                  }))
-                }
+                {this.showListOfProducts(removal_shipments, seller_sku_id)}
               </div>
               <Divider style={{ marginTop: '5px', marginBottom: '5px'}} ></Divider>
               <div id='skutContentDiv' style={{height:'calc(100% - 25px - 32px - 90px - 40px)'}}>
@@ -528,7 +518,7 @@ class FbaRemovalShipmentDetails extends React.Component {
                     fileList={fileList}
                     beforeUpload={() => {return false}}
                     onChange={this.handleChange}>
-                    <Button disabled={inventory_action_completed}>
+                    <Button>
                         <Icon type='upload'/> Upload
                     </Button>
                   </Upload>
@@ -541,7 +531,6 @@ class FbaRemovalShipmentDetails extends React.Component {
                   <Col span={9}>
                     <Input
                       key='sellable'
-                      disabled={inventory_action_completed}
                       addonBefore="Sellable: "
                       value={sellable_quantity}
                       onPressEnter={this.handleEnter}
@@ -552,7 +541,6 @@ class FbaRemovalShipmentDetails extends React.Component {
                   <Col span={11}>
                     <Input
                       key='unsellable'
-                      disabled={inventory_action_completed}
                       addonBefore="Unsellable: "
                       value={unsellable_quantity}
                       onPressEnter={this.handleEnter}
@@ -565,7 +553,6 @@ class FbaRemovalShipmentDetails extends React.Component {
                   <Col span={16}>
                     <Input
                       key='note'
-                      disabled={inventory_action_completed}
                       addonBefore="Note: "
                       value={user_note}
                       onPressEnter={this.handleEnter}

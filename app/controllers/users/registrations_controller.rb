@@ -162,8 +162,8 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   def resolve_layout
     case action_name
-    when "new", "create"
-      "tempusers"
+    when 'new', 'create'
+      'contact'
     when "edit"
       "application"
     else

@@ -61,7 +61,7 @@ Rails.application.routes.draw do
 
   resources :pull_inventories
   resources :skynets
-  resources :users do
+  resources :users, only: :generate_link do
     collection do
       get :generate_link
     end
@@ -445,6 +445,12 @@ Rails.application.routes.draw do
   # get 'pages/notfound'
   # get 'pages/maintenance'
   # get 'pages/error500'
+  resources :pages, path: "" do
+    collection do
+      get :contact_us
+      post :send_contact_information
+    end
+  end
 
   # # api routes
   # get '/api/documentation' => 'api#documentation'
