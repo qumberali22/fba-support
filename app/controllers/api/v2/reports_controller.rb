@@ -51,6 +51,7 @@ class Api::V2::ReportsController < ApplicationController
           total_units_sold: financials_stats.total_quantity_sum.to_i,
           total_sale_amount: financials_stats.total_income_sum.to_f,
           total_sale_cost_price: financials_with_sku_stats.total_sale_cost_price.to_f,
+
           total_amazon_fee: financials_stats.total_amazon_fee_sum.to_f,
           total_taxes: financials_stats.total_taxes_sum.to_f,
           total_promotions: financials_stats.total_promotions_sum.to_f,
@@ -58,7 +59,8 @@ class Api::V2::ReportsController < ApplicationController
           total_gross_profit: (financials_stats.total_income_sum.to_f - financials_with_sku_stats.total_sale_cost_price.to_f).round(2),
           total_net_profit: total_net_profit
         },
-        graph_data: graph_data
+        graph_data: graph_data,
+        skus_without_cost: current_user.seller_skus.valid.where(cost: 0.0).count
       }
     }
   rescue => e
