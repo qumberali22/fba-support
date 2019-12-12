@@ -51,9 +51,9 @@ class GenerateEntriesWorker
 
   def item_status item
     return "error" if item["isInvalid"]
-    if item["product_id_type"] == "ASIN" and item['product_id_value'].length > 9
+    if item["product_id_type"] == "ASIN" and item['product_id_value'].length < 9
       return "error"
-    elsif item["product_id_type"] == "UPC" and item['product_id_value'].length > 12
+    elsif item["product_id_type"] == "UPC" and item['product_id_value'].length < 12
       return "error"
     else
       return "processing"
