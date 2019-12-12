@@ -26,7 +26,8 @@ class Api::V2::ReportsController < ApplicationController
             total_gross_profit: financial_data.total_gross_profit_between,
             total_net_profit: financial_data.total_net_profit_between
           },
-          graph_data: graph_data
+          graph_data: graph_data,
+          skus_without_cost: current_user.seller_skus.valid.where(cost: 0.0).count
         }
       }
     rescue => e
