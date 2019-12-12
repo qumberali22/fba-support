@@ -143,10 +143,11 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
 
   def relist
     @vendor.update(vendor_category_id: @vendor_category.id)
-    vendoritem = @vendor.vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
-    vendoritem.update(packcount: vendorasin.packagequantity, asin: vendorasin.asin, vendortitle: vendorasin.name)
+    if vendorasin.present?
+      vendoritem = @vendor.vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
+      vendoritem.update(packcount: vendorasin.packagequantity, asin: vendorasin.asin, vendortitle: vendorasin.name)
 
-    @fba_removal_shipment.update(relist_status: 'Pending')
+      @fba_removal_shipment.update(relist_status: 'Pending')
 
     if vendoritem.seller_sku_id.present?
       itemSku = current_user.seller_skus.find(vendoritem.seller_sku_id)
@@ -163,7 +164,10 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
       end
     end
 
-    render json: {success: true, message: "ReList Job Added Successfully!"}, status: 200
+      render json: {success: true, message: "ReList Job Added Successfully!"}, status: 200
+    else
+      render json: {success: false, message: "ASIN not found, Please try again later!"}, status: 200
+    end
   end
 
   def fulfilled
@@ -205,7 +209,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
   end
 
   def vendorasin
-    Vendorasin.where(asin: params[:new_asin]).first_or_create
+    Vendorasin.find_by(asin: params[:new_asin])
   end
 
   def validate_asin
