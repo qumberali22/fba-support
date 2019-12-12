@@ -11,7 +11,7 @@ class Api::V2::ReportsController < ApplicationController
     SUM(financials_data.total_amazon_fee + financials_data.total_taxes + financials_data.total_promotions + financials_data.total_other_finances) AS total_fee_sum
   SQL
   FINANCIALS_WITH_SKU_STATS_SQL = <<-SQL.squish
-    SUM(financials_data.total_quantity * seller_skus.cost) AS total_sale_cost_price
+    SUM(financials_data.total_quantity * (seller_skus.pack_count * seller_skus.cost)) AS total_sale_cost_price
   SQL
   FINANCIALS_EVENTS_STATS_SQL = <<-SQL.squish
     financial_events.seller_sku_id AS seller_sku_id,
@@ -51,6 +51,7 @@ class Api::V2::ReportsController < ApplicationController
           total_units_sold: financials_stats.total_quantity_sum.to_i,
           total_sale_amount: financials_stats.total_income_sum.to_f,
           total_sale_cost_price: financials_with_sku_stats.total_sale_cost_price.to_f,
+
           total_amazon_fee: financials_stats.total_amazon_fee_sum.to_f,
           total_taxes: financials_stats.total_taxes_sum.to_f,
           total_promotions: financials_stats.total_promotions_sum.to_f,
@@ -58,7 +59,8 @@ class Api::V2::ReportsController < ApplicationController
           total_gross_profit: (financials_stats.total_income_sum.to_f - financials_with_sku_stats.total_sale_cost_price.to_f).round(2),
           total_net_profit: total_net_profit
         },
-        graph_data: graph_data
+        graph_data: graph_data,
+        skus_without_cost: current_user.seller_skus.valid.where(cost: 0.0).count
       }
     }
   rescue => e

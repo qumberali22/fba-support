@@ -98,7 +98,7 @@ class User < ApplicationRecord
   # validates :company_exists
   # validates_presence_of :company
   before_save :strip_whitespace, on: [:create, :update]
-  attr_accessor :current_password
+  attr_accessor :current_password, :mws_token_updated
 
   has_many :file_uploads
 
@@ -286,6 +286,7 @@ class User < ApplicationRecord
   end
 
   def validate_mws_credentials
+    @mws_token_updated = mws_access_token_changed?
     CheckValidCredentialsWorker.new.perform(self.id)
   end
 

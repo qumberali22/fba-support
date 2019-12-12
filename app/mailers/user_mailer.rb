@@ -1,7 +1,7 @@
 class UserMailer < ApplicationMailer
 	default from: 'info@fba.support'
-	# @@sender = "steven@fba.support"
-	@@sender = "kam@fba.support"
+	ADMIN_EMAIL = "steven@fba.support"
+
 	def welcome_email(email, message)
 		@email = email
 		@message = message
@@ -36,7 +36,7 @@ class UserMailer < ApplicationMailer
 
 	def contact_me(message)
 		@body = message.body
-		mail to: @@sender, from: message.email, 'Reply-to': message.email, subject: "FBA.Support question from " + message.name
+		mail to: ADMIN_EMAIL, from: message.email, 'Reply-to': message.email, subject: "FBA.Support question from " + message.name
 	end
 
 
@@ -45,7 +45,7 @@ class UserMailer < ApplicationMailer
 		@url = skynet.outputfileurl
 		@status = skynet.skynet_status.name
 		@message = "FBA.Support file processing is done."
-		# mail to: user.email, from:  "kam@fba.support", 'Reply-to': @@sender, subject: "FBA.Support file processing is done."
+		# mail to: user.email, from:  "kam@fba.support", 'Reply-to': ADMIN_EMAIL, subject: "FBA.Support file processing is done."
 		mail(to: user.email, subject: @message)
 	end
 
@@ -53,13 +53,13 @@ class UserMailer < ApplicationMailer
 		attachments.inline['logo.png'] = File.read(Rails.root.join('app/assets/images/back/logo.png'))
 		@url = "https://calendly.com/fba-steve"
 		@message = "FBA.Support"
-		# mail to: email, from:  "Steven Rozen<#{@@sender}>", 'Reply-to': @@sender, subject: "FBA.Support"
+		# mail to: email, from:  "Steven Rozen<#{ADMIN_EMAIL}>", 'Reply-to': ADMIN_EMAIL, subject: "FBA.Support"
 		mail(to: email, subject: @message)
 	end
 
 	def send_welcome_email(email)
 		attachments.inline['logo.png'] = File.read(Rails.root.join('app/assets/images/back/logo.png'))
-		# mail to: email, from:  "Steven Rozen<#{@@sender}>", 'Reply-to': @@sender, subject: "Your Account is ready for USE! Start selling Wholesale Today!"
+		# mail to: email, from:  "Steven Rozen<#{ADMIN_EMAIL}>", 'Reply-to': ADMIN_EMAIL, subject: "Your Account is ready for USE! Start selling Wholesale Today!"
 		@message = "Your Account is ready for USE! Start selling Wholesale Today!"
 		mail(to: email, subject: @message)
 	end
@@ -87,10 +87,16 @@ class UserMailer < ApplicationMailer
 	  mail(to: @user.email, from: "info@fba.support", subject: "Please Update your Card Details!")
 	end
 
-	def password_reset_for_affiliate user
-		@user = user
-		@token = @user.send(:set_reset_password_token)
-		mail(to: @user.email, from: "info@fba.support", subject: "Please set your password!")
+	def send_contact_information(contact_information)
+	  @contact_information = contact_information
+	  mail to: ADMIN_EMAIL, from: "info@fba.support", 'Reply-to': contact_information.email, subject: "FBA.Support question from #{contact_information.name}"
 	end
+
+	def password_reset_for_affiliate user
+    @user = user
+	  @token = @user.send(:set_reset_password_token)
+	  mail(to: @user.email, from: "info@fba.support", subject: "Please set your password!")
+	end
+
 
 end
