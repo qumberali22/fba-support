@@ -44,6 +44,9 @@ class GenerateEntriesWorker
       end
       FileUploadEntry.import(file_upload_entry_columns, file_entry_data)
     end
+    if file_upload.entries.count == 0
+      file_upload.update(status: "error", error_message: "There maybe some problem with file content, please upload the file again")
+    end
   end
 
   def item_status item
