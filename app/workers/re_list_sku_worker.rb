@@ -6,6 +6,8 @@ class ReListSkuWorker < BaseWorker
   def perform(removal_shipment_id, vendorasin_id, vendoritem_id, new_sku, assign_to_same_shipments = false)
     begin
       @removal_shipment = FbaRemovalShipment.find(removal_shipment_id)
+      vendoritem = Vendoritem.find_by(id: vendoritem_id)
+      
       fill_vendorasin([vendorasin_id])
       result = create_skus_from_vendor([vendoritem_id], @removal_shipment, new_sku)
       if result[:error_message].present?
