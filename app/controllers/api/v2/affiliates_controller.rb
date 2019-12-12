@@ -7,6 +7,24 @@ class Api::V2::AffiliatesController < ActionController::API
     }
   end
 
+  def create
+    @affiliate_manager = User.new(affiliate_manager_params)
+    if @affiliate_manager.save
+      affiliate_role = Role.find_or_create_by(name: "Affiliate")
+      @affiliate_manager.update(role_id: affiliate_role.id)
+      response = {
+        status: 200,
+        affiliate_manager: @affiliate_manager
+      }
+    else
+      response = {
+        status: 404,
+        message: @affiliate_manager.errors.full_messages.join(", ")
+      }
+    end
+    render json: response
+  end
+
   def add_affiliates_to_manager
     affiliates = User.where(id: params[:affiliate_ids])
     affiliate_manager = User.find_by(id: params[:affiliate_manager_id])
@@ -23,5 +41,18 @@ class Api::V2::AffiliatesController < ActionController::API
     render json: {
       affiliate_manager: affiliate_manager
     }
+  end
+
+  def users_to_be_affiliated
+    users = User.where(affiliate_manager_id: nil)
+    render json: {
+      users: users
+    }
+  end
+
+  private
+
+  def affiliate_manager_params
+    params[:affiliate_manager].permit(:email, :password, :first_name, :last_name)
   end
 end

@@ -284,6 +284,7 @@ Rails.application.routes.draw do
         collection do
           post :add_affiliates_to_manager
           post :remove_affiliates
+          get :users_to_be_affiliated
         end
       end
     end
