@@ -137,6 +137,8 @@ class FbaRemovalShipment < ApplicationRecord
 
   def manage_po_for_quantity vendor, previous_sellable_quantity
     return if inventory_action != "SHIP_BACK"
+    return if previous_sellable_quantity.nil? && sellable_quantity.nil?
+
     if relist_status != 'Error' and relist_asin.present?
       asin = Vendorasin.find_by(asin: relist_asin)
     else
@@ -145,9 +147,13 @@ class FbaRemovalShipment < ApplicationRecord
     vendor_item = vendor.vendoritems.where(vendorasin_id: asin.id).first_or_create
     vendor_item.update(packcount: asin.packagequantity, asin: asin.asin, vendortitle: asin.name)
     purchase_order = auto_add_to_po(vendor_item, false)
-    return if sellable_quantity >= previous_sellable_quantity
 
-    quantity_to_be_deducted = (previous_sellable_quantity) - (sellable_quantity.to_i > 0 ? sellable_quantity.to_i : shipped_quantity)
+    if previous_sellable_quantity.present?
+      quantity_to_be_deducted = previous_sellable_quantity - sellable_quantity.to_i
+    else
+      quantity_to_be_deducted = shipped_quantity - sellable_quantity.to_i
+    end
+
     purchase_order.update(order_quantity: purchase_order.order_quantity - quantity_to_be_deducted)
   end
 
