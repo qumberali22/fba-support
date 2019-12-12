@@ -13,11 +13,12 @@ class GenerateEntriesWorker
       entry_columns = [:id_type, :id_value]
       file_upload_entry_columns = [:entry_id, :file_upload_id, :cost, :vendor_sku, :pack_count]
       json_batch.each do |item|
+        next if item['product_id_type'].blank? || item['product_id_value'].blank?
         entry_data << {
           id_type: item['product_id_type'],
           id_value: item['product_id_value'],
           title: item['item_description'],
-          status: (item["isInvalid"] ? "error" : "processing"),
+          status: item_status(item),
           service_status: "0",
         }
         file_entry_data << {
@@ -40,6 +41,17 @@ class GenerateEntriesWorker
         end
       end
       FileUploadEntry.import(file_upload_entry_columns, file_entry_data)
+    end
+  end
+
+  def item_status item
+    return "error" if item["isInvalid"]
+    if item["product_id_type"] == "ASIN" and item['product_id_value'].length > 9
+      return "error"
+    elsif item["product_id_type"] == "UPC" and item['product_id_value'].length > 12
+      return "error"
+    else
+      return "processing"
     end
   end
 end
