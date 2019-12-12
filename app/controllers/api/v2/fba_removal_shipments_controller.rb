@@ -206,7 +206,11 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
   end
 
   def vendorasin
-    Vendorasin.find_by(asin: params[:new_asin])
+    asin = Vendorasin.find_by(asin: params[:new_asin])
+    if asin.blank?
+      asin = Vendorasin.create(asin: params[:new_asin], fetched: 0)
+    end
+    asin
   end
 
   def validate_asin
