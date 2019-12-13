@@ -321,7 +321,13 @@ class User < ApplicationRecord
     CSV.open(file_path, "w") do |csv|
       csv << ["email", "salestoday", "unitstoday", "salesmonth", "unitsmonth"]
       affiliates.each do |affiliate|
-        csv << [affiliate.email, 1, 2, 3, 4]
+        today_financial_data = affiliate.financials_data.where(FiltersService.purchase_date_query_string_for_financials(Date.today, Date.today))
+        last_month_financial_data = affiliate.financials_data.where(FiltersService.purchase_date_query_string_for_financials((Date.today - 1.month), Date.today))
+        csv << [affiliate.email,
+                today_financial_data.sum(:total_income),
+                today_financial_data.sum(:total_quantity),
+                last_month_financial_data.sum(:total_income),
+                last_month_financial_data.sum(:total_quantity)]
       end
     end
     s3_object = S3_BUCKET.put_object({ key: file_path, body: open(output_file_url, 'rb'), acl: 'public-read'})
