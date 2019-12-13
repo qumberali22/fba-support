@@ -1,9 +1,16 @@
 class Api::V2::AffiliatesController < ActionController::API
   before_action :authenticate_user!
   def index
-    @affiliates = current_user.affiliates
+    if current_user.admin?
+      @users = User.all
+    else
+      @users = current_user.affiliates
+    end
+    filter_records
+    sort_records
     render json: {
-      affiliates: @affiliates.as_json
+      users: @users.as_json,
+      roles: Role.all
     }
   end
 
@@ -51,9 +58,51 @@ class Api::V2::AffiliatesController < ActionController::API
     }
   end
 
+  def generate_csv_for_affiliates
+    affiliate_manager = User.find_by(id: params[:id])
+    csv_file_url = affiliate_manager.generate_csv_for_affiliates
+    render json: {
+      file_url: csv_file_url
+    }
+  end
+
   private
 
   def affiliate_manager_params
     params[:affiliate_manager].permit(:email, :password, :first_name, :last_name)
   end
+
+  def filter_records
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    filters = params[:filters_hash][:filters] || [];
+    return if filters.count <= 0
+    format_filters
+    filters.each do |filter|
+      @users = @users.where('lower(first_name) LIKE :search_term OR lower(last_name) LIKE :search_term OR lower(email) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "keyword" and filter[:value].present?
+      @users = @users.where(is_affiliate_manager: filter[:value]) if (filter[:field] == "is_affiliate_manager" and filter[:value].present?)
+      @users = @users.where(role_id: filter[:value]) if (filter[:field] == "role_id" and filter[:value].present?)
+    end
+  end
+
+  def format_filters
+    params[:filters_hash][:filters].each do |filter|
+      if filter[:field] == "status" or filter[:field] == "condition"
+        next unless filter[:value].present?
+        filter[:value] = [filter[:value]] if !(filter[:value].kind_of?(Array))#converting single string search to array to make search uniform with IN Operator for queries
+        filter[:value] = filter[:value].select{|val| val.present? }
+      end
+    end
+  end
+
+  def sort_records
+    sortOptions = params[:filters_hash][:sortOptions] || {};
+    return if sortOptions.length <= 0
+
+    order_string = FiltersService.get_order_string_for_invoies sortOptions
+
+    if order_string != ''
+      @users = @users.order(order_string)
+    end
+  end
+
 end

@@ -314,4 +314,24 @@ class User < ApplicationRecord
 
     "#{directory_path}/repricing_feed_output.csv"
   end
+
+  def generate_csv_for_affiliates
+    file_path = local_affiliates_file_path
+    output_file_url = "#{Rails.root}/#{file_path}"
+    CSV.open(file_path, "w") do |csv|
+      csv << ["email", "salestoday", "unitstoday", "salesmonth", "unitsmonth"]
+      affiliates.each do |affiliate|
+        csv << [affiliate.email, 1, 2, 3, 4]
+      end
+    end
+    s3_object = S3_BUCKET.put_object({ key: file_path, body: open(output_file_url, 'rb'), acl: 'public-read'})
+    s3_object.public_url
+  end
+
+  def local_affiliates_file_path
+    directory_path = "affiliate_files/#{id}"
+    FileUtils.mkdir_p directory_path
+
+    "#{directory_path}/affiliates.csv"
+  end
 end

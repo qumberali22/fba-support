@@ -286,6 +286,9 @@ Rails.application.routes.draw do
           post :remove_affiliates
           get :users_to_be_affiliated
         end
+        member do
+          get :by_user
+        end
       end
     end
   end
