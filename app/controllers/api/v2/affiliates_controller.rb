@@ -8,13 +8,15 @@ class Api::V2::AffiliatesController < ActionController::API
     end
     filter_records
     sort_records
-
+    total_records = @users.count
     render json: {
       users: @users.page(params[:page] || 1).per(params[:per_page] || 10).as_json,
-      roles: Role.all
+      roles: Role.all,
+      affiliate_managers: User.affiliate_manager_information,
+      total_records: total_records
     }
   end
-
+  
   def create
     @affiliate_manager = User.new(affiliate_manager_params)
     if @affiliate_manager.save
