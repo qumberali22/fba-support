@@ -288,6 +288,7 @@ Rails.application.routes.draw do
         end
         member do
           get :by_user
+          get :generate_csv_for_affiliates
         end
       end
     end
