@@ -9,7 +9,7 @@ class ApplicationController < ActionController::Base
 
   def check_mws_keys
     return unless current_user
-    if current_user.admin?
+    if current_user.admin? || current_user.is_affiliate_manager
       # DO NOTHING
     elsif !(current_user.mws_key_valid)
       redirect_to profile_path, flash: { alert: "Please provide MWS credentials before proceeding to next steps. "}

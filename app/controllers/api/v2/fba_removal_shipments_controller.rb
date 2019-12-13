@@ -156,11 +156,12 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
 
     if vendoritem.seller_sku_id.present?
       itemSku = current_user.seller_skus.find(vendoritem.seller_sku_id)
-      @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: itemSku.sku, relist_status: 'Completed', relist_message: "Attached to existing listing !")
+      @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: itemSku.sku, relist_status: 'Completed', relist_message: "Completed Successfully!")
+      @fba_removal_shipment.assign_same_shipments if params[:assign_to_same_shipments]
     else
       @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: params[:new_sku])
       if Rails.env.production? || Rails.env.staging?
-        ReListSkuWorker.perform_async(@fba_removal_shipment.id, vendorasin.id, vendoritem.id, params[:new_sku])
+        ReListSkuWorker.perform_async(@fba_removal_shipment.id, vendorasin.id, vendoritem.id, params[:new_sku], params[:assign_to_same_shipments])
       end
     end
 
@@ -181,7 +182,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
   def check_valid_asin
     vendor_asin = Vendorasin.find_by(asin: params[:asin])
     ((render json: {found: false}, status: 422);return) if vendor_asin.blank?
-    
+
     item = @vendor.vendoritems.find_by(vendorasin_id: vendor_asin.id)
     ((render json: {found: item.present?, item: item}, status: 200))
   end

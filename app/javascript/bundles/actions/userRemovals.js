@@ -39,7 +39,8 @@ export const saveReListing = (id, new_asin, new_sku) => (dispatch) => {
     url: `/api/v2/fba_removal_shipments/${id}/relist`,
     params: {
       new_asin,
-      new_sku
+      new_sku,
+      assign_to_same_shipments: true
     }
   }).then(({ data }) => {
     const { message, success } = data;
