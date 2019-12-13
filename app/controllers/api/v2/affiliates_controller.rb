@@ -8,8 +8,9 @@ class Api::V2::AffiliatesController < ActionController::API
     end
     filter_records
     sort_records
+
     render json: {
-      users: @users.as_json,
+      users: @users.page(params[:page] || 1).per(params[:per_page] || 10).as_json,
       roles: Role.all
     }
   end
@@ -60,10 +61,15 @@ class Api::V2::AffiliatesController < ActionController::API
 
   def generate_csv_for_affiliates
     affiliate_manager = User.find_by(id: params[:id])
-    csv_file_url = affiliate_manager.generate_csv_for_affiliates
-    render json: {
-      file_url: csv_file_url
-    }
+    begin
+      csv_file_url = affiliate_manager.generate_csv_for_affiliates
+      redirect_to csv_file_url
+    rescue => e
+      render json: {
+        status: 404,
+        message: "File cannot be generated, please try again later!"
+      }
+    end
   end
 
   private
