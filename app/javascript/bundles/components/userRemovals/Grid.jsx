@@ -477,7 +477,7 @@ class Grid extends React.Component {
 
   modelContent = (seller_sku) => {
     const { isAsinVefired, selectedRow } = this.state;
-    const { relist_sku } = this.props;
+    const { relist_sku, fetching } = this.props;
 
     const showSKUField = () => {
       if (isAsinVefired) {
@@ -493,13 +493,15 @@ class Grid extends React.Component {
 
     return (
       <div>
-        <p>
-          Use this form if you want to relabel the {seller_sku ? seller_sku.sku : 'N/A'} with a different ASIN.
-        </p>
-        <Input addonBefore='New ASIN' style={{marginBottom:10}} onChange={this.lookupListing}></Input>
-        <div style={{textAlign: 'center'}}>
-          {showSKUField()}
-        </div>
+        <Spin tip='Loading...' spinning={fetching}>
+          <p>
+            Use this form if you want to relabel the {seller_sku ? seller_sku.sku : 'N/A'} with a different ASIN.
+          </p>
+          <Input addonBefore='New ASIN' style={{marginBottom:10}} onChange={this.lookupListing}></Input>
+          <div style={{textAlign: 'center'}}>
+            {showSKUField()}
+          </div>
+        </Spin>
       </div>
     );
   }
