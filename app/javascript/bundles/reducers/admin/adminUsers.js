@@ -11,36 +11,25 @@ const initialState = {
     pageSize: 25
   },
   users: [],
-  allUsers: []
+  roles: [],
+  affiliate_managers: []
 };
 
 const adminUsers = (state = initialState, action) => {
   switch (action.type) {
-    case 'GET_AFFILIATE_USERS_FOR_ADMIN_DASHBOARD_REQUEST': {
-      return {
-        ...state,
-        fetchingForAffiliateFilter: true
-      };
-    }
-    case 'GET_AFFILIATE_USERS_FOR_ADMIN_DASHBOARD_SUCCESS': {
-      return {
-        ...state,
-        ...action.payload,
-        fetchingForAffiliateFilter: false
-      };
-    }
-    case 'GET_AFFILIATE_USERS_FOR_ADMIN_DASHBOARD_FAILED': {
-      return {
-        ...state,
-        fetchingForAffiliateFilter: false
-      };
-    }
+    case 'GET_CSV_FILE_REQUEST':
+    case 'ADD_AFFILIATE_USER':
     case 'GET_USERS_FOR_ADMIN_DASHBOARD_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
+    case 'GET_CSV_FILE_FAILED':
+    case 'GET_CSV_FILE_SUCCESS':
+    case 'ADD_AFFILIATE_FAILED':
+    case 'ADD_AFFILIATE_SUCCESS':
+    case 'SET_FILTERS_ADMIN':
     case 'GET_USERS_FOR_ADMIN_DASHBOARD_SUCCESS': {
       return {
         ...state,

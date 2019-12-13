@@ -14,6 +14,21 @@
                </div>
             </div>
          </li>
+
+         <% if current_user.admin? %>
+            <li class="<%= 'active' if controller?('react/admin_users') && action?('index') %>">
+               <a href='#admin' data-toggle="collapse">
+                  <em class="fa fa-wpforms"></em>
+                  <span>Admin</span>
+               </a>
+               <ul id="admin" class="nav sidebar-subnav collapse">
+                  <li class="<%= 'active' if controller?('react/admin_users') && action?('index')%>">
+                     <%= link_to 'Users', admin_users_path %>
+                  </li>
+               </ul>
+            </li>
+         <% end %>
+
             <li class="<%= 'active ' if controller?('vendors')%>">
                 <a href="#vendors" title="Layouts" data-toggle="collapse">
                     <em class="fa fa-user"></em>

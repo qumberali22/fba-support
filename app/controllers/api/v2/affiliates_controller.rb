@@ -50,6 +50,7 @@ class Api::V2::AffiliatesController < ActionController::API
     affiliate_manager = User.find_by(id: params[:affiliate_manager_id])
     affiliates.update_all(affiliate_manager_id: affiliate_manager.id)
     render json: {
+      status: 200,
       affiliate_manager: affiliate_manager
     }
   end
@@ -86,6 +87,7 @@ class Api::V2::AffiliatesController < ActionController::API
   private
 
   def affiliate_manager_params
+    params[:affiliate_manager] = JSON.parse(params[:affiliate_manager])
     params[:affiliate_manager].permit(:email, :password, :first_name, :last_name)
   end
 

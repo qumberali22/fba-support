@@ -1,12 +1,9 @@
-import PropTypes from 'prop-types';
 import React from 'react';
-import { round, isEmpty } from 'lodash';
+import { round } from 'lodash';
 import moment from 'moment';
-import { Spin, Divider, Modal, Layout, Menu, Icon, Typography, Pagination, PageHeader, Input, Row, Col, Tag, Select, Button } from 'antd';
+import { Switch, Tooltip, Spin, Divider, Modal, Layout, Menu, Icon, Typography, Pagination, PageHeader, Input, Row, Col, Tag, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import {Link} from 'react-router-dom';
 
-const { confirm } = Modal;
 const { Option } = Select;
 const { Text } = Typography;
 const { Header, Content, Footer, Sider } = Layout;
@@ -44,7 +41,9 @@ class Grid extends React.Component {
 
   state = {
     affiliateEmail: '',
-    affiliateName: '',
+    affiliateFirstName: '',
+    affiliateLastName: '',
+    affiliateText: 'Show Affiliates',
     collapsed: false,
     isModalForAffiliatesOpen: false
   };
@@ -71,6 +70,11 @@ class Grid extends React.Component {
     return value;
   }
 
+  downloadCSVFile = (userId) => {
+    const { getAffiliateCSVFile } = this.props;
+    getAffiliateCSVFile(userId);
+  }
+
   columnDefinitions = [
     {
       width: 35,
@@ -80,7 +84,7 @@ class Grid extends React.Component {
     {
       headerName: 'Email',
       field: 'email',
-      width: 240,
+      width: 170,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -90,7 +94,7 @@ class Grid extends React.Component {
     }, {
       headerName: 'Name',
       field: 'full_name',
-      width: 200,
+      width: 150,
       cellRenderer: ({ value }) => {
         if (value.trim()) {
           return value;
@@ -100,11 +104,18 @@ class Grid extends React.Component {
     },{
       headerName: 'Role',
       field: 'role.name',
-      width: 90,
-      cellRendererFramework: ({value}) => {
+      width: 140,
+      cellRendererFramework: ({ value, data }) => {
+        const { is_affiliate_manager } = data;
+
         if (value){
           return (
             <div>
+              {
+                is_affiliate_manager
+                ? (<Tag color='teal'>Affiliate</Tag>)
+                : null
+              }
               <Tag color={value === 'Manager' ? 'red' : (value === 'Buyer' ? 'blue' : 'green')}>{value}</Tag>
             </div>
           );
@@ -122,7 +133,7 @@ class Grid extends React.Component {
         return 'Inactive';
       }
     }, {
-      headerName: 'SignUp Data',
+      headerName: 'Sign Up At',
       field: 'created_at',
       width: 180,
       cellRenderer: ({ value }) => {
@@ -132,7 +143,7 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
-      headerName: 'Last Login Date',
+      headerName: 'Last Login At',
       field: 'last_sign_in_at',
       width: 200,
       cellRenderer: ({ value }) => {
@@ -140,6 +151,33 @@ class Grid extends React.Component {
           return moment(value).format('YYYY-MM-DD hh:mm:ss');
         }
         return 'N/A';
+      }
+    }, {
+      headerName: 'Actions',
+      width: 100,
+      sortable: false,
+      pinned: 'right',
+      cellRendererFramework: (params) => {
+        const { data } = params;
+        const { is_affiliate_manager, id } = data;
+
+        if (is_affiliate_manager) {
+          return (
+            <div>
+                <Tooltip title='Download Affliate File'>
+                  <Button
+                    style={{width:40, marginRight:5}}
+                    size='small'
+                    onClick={() => this.downloadCSVFile(id)}
+                    >
+                    <Icon type='download' />
+                  </Button>
+                </Tooltip>
+            </div>
+          );
+        }
+
+        return null;
       }
     }
   ];
@@ -155,13 +193,14 @@ class Grid extends React.Component {
   clearLocalState = () => {
     this.setState({
       isModalForAffiliatesOpen: false,
-      affiliateName: '',
+      affiliateFirstName: '',
+      affiliateLastName: '',
       affiliateEmail: ''
     })
   }
 
   onPageChange = (pageNumber) => {
-    const { getUsers,setPageNumber } = this.props;
+    const { getUsers, setPageNumber } = this.props;
     setPageNumber(pageNumber);
     getUsers();
   }
@@ -197,41 +236,75 @@ class Grid extends React.Component {
     this.columnApi = params.columnApi;
   }
 
-
   addAffiliate = () => {
-    const { affiliateEmail, affiliateName } = this.state;
-    console.log({affiliateEmail});
-    console.log({affiliateName});
-    this.clearLocalState();
+    const { createAffliliateUser, getUsers } = this.props;
+    const { affiliateEmail, affiliateFirstName, affiliateLastName } = this.state;
+
+    createAffliliateUser(
+      affiliateEmail,
+      affiliateFirstName,
+      affiliateLastName
+    ).then(() => {
+      this.clearLocalState();
+      getUsers();
+    });
   }
 
   setKeywordFilter = _.debounce(function (event) {
-    // const { setKeywordFilter, setPageNumber, getCustomerInvoices } = this.props;
-    // const keyword = event.target.value;
+    const { setKeywordFilter, getUsers, setPageNumber } = this.props;
+    const keyword = event.target.value;
 
-    // setKeywordFilter(keyword);
-    // setPageNumber(1);
-    // getCustomerInvoices();
+    setKeywordFilter(keyword);
+    setPageNumber(1);
+    getUsers();
   }, 500)
 
   selectUsersRow = () => {
-    console.log(this.gridApi.getSelectedRows());
+    const selectedUserIdList = this.gridApi.getSelectedRows().map((data) => (data.id))
+    this.setState({ selectedUserIdList });
   }
 
   selectUsersFilter = (selectedUserIds) => {
     this.setState({selectedUserIds});
   }
 
+  toggleAffiliate = (showAffilate) => {
+    const { getUsers, setShowAffiliateFilter } = this.props;
+
+    if (showAffilate){
+      this.setState({ affiliateText: 'Show All' });
+      setShowAffiliateFilter(true);
+      getUsers();
+    } else {
+      this.setState({ affiliateText: 'Show Affiliates' });
+      setShowAffiliateFilter(false);
+      getUsers();
+    }
+  }
+
+  handleRoleFilter = (value) => {
+    const { getUsers, setRoleFilter } = this.props;
+    setRoleFilter(value);
+    getUsers();
+  }
+
+  handleAttachToAffiliate = (affiliateId) => {
+    const { selectedUserIdList } = this.state;
+
+    const { getUsers, attachUsersToAffiliate } = this.props;
+    attachUsersToAffiliate(affiliateId, selectedUserIdList).then(() => {
+      getUsers();
+    });
+  }
+
   render() {
-    const { adminUsers, currentUser } = this.props;
-    const { name, role, email } = currentUser;
-    const { users, pagination, total_records, fetching, allUsers } = adminUsers;
-    const { collapsed, isModalForAffiliatesOpen, affiliateName, affiliateEmail } = this.state;
-    console.log({affiliateEmail});
-    console.log({affiliateName});
+    const { adminUsers } = this.props;
+    const { users, pagination, total_records, fetching, roles, affiliate_managers } = adminUsers;
+    const { isModalForAffiliatesOpen, affiliateFirstName, affiliateLastName, affiliateEmail, affiliateText } = this.state;
+
     return (
       <div id='mainDivForAdminUsers' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
-        <Layout style={{ height: '100%' }}>
+        {/* <Layout style={{ height: '100%' }}>
           <Sider
             collapsible
             collapsed={collapsed}
@@ -257,13 +330,47 @@ class Grid extends React.Component {
             </Menu>
           </Sider>
           <Layout>
-            <Content>
+            <Content> */}
             <PageHeader
                 style={{ height: '54px' }}
                 title='Users'
                 extra={[
-                  <Button key='1' style={{marginRight: 5}} onClick={() => this.setState({isModalForAffiliatesOpen: true})} icon='user-add' type='primary'>Add an Affiliate</Button>,
-                  <Input key='2' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder='Search by name/email' style={{ width: 250 }} />
+                  <Select
+                    key='6'
+                    style={{ width: '200px', marginRight: 10 }}
+                    placeholder='Attach Users To Affiliate'
+                    value={'Attach Users To Affiliate'}
+                    onChange={this.handleAttachToAffiliate}>
+                      {
+                        affiliate_managers.map(({ id, email }) => {
+                          return (<Option key={id} value={id}>{email}</Option>)
+                        })
+                      }
+                  </Select>,
+                    <Text key='1' strong style={{marginRight:10}}>{affiliateText}</Text>,
+                  <Switch key='2' style={{marginRight:5}} onChange={this.toggleAffiliate}/>,
+                  <Tooltip key='3' title="Add a new affiliate user">
+                    <Button
+                      style={{marginRight: 5}}
+                      onClick={() => this.setState({ isModalForAffiliatesOpen: true })}
+                      icon='user-add'
+                      type='primary'>
+                        Affiliate User
+                    </Button>
+                  </Tooltip>,
+                  <Select
+                    key='4'
+                    allowClear
+                    style={{ width: '130px', marginRight: 10 }}
+                    placeholder='Search Role'
+                    onChange={this.handleRoleFilter}>
+                      {
+                        roles.map(({ id, name }) => {
+                          return (<Option key={id} value={id}>{name}</Option>)
+                        })
+                      }
+                  </Select>,
+                  <Input key='5' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder='Search by name/email' style={{ width: 200 }} />
                 ]}
               />
               <div style={{textAlign:'center'}}>
@@ -320,24 +427,44 @@ class Grid extends React.Component {
               </div>
               <Modal
                 width='50%'
-                title='Add an Affiliate'
+                title='Add an Affiliate User'
                 visible={isModalForAffiliatesOpen}
                 closable={false}
                 destroyOnClose={true}
                 maskClosable={false}
                 onOk={this.addAffiliate}
-                okText={fetching ? 'Adding' : 'Add'}
-                okButtonProps={fetching ? {loading} : (affiliateEmail && affiliateName && (/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(affiliateEmail))) ? {disabled: false} : {disabled: true}}
+                okText={fetching ? 'Adding' : 'ADD'}
+                okButtonProps={fetching ? {loading} : (affiliateEmail && (affiliateFirstName || affiliateLastName) && (/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(affiliateEmail))) ? {disabled: false} : {disabled: true}}
                 onCancel={this.clearLocalState}
                 cancelText='Close'>
                   <div style={{textAlign: 'center'}}>
-                    <Input key='1' style={{marginBottom:10}} onChange={({target}) => this.setState({affiliateName: target.value.trim()})} addonBefore='Name:'></Input>
-                    <Input key='2' onChange={({target}) => this.setState({affiliateEmail: target.value.trim()})} addonBefore='Email:'></Input>
+                    <Row>
+                      <Col span={12}>
+                        <Input
+                          key='1'
+                          style={{ marginBottom: 10 }}
+                          onChange={( { target }) => this.setState({ affiliateFirstName: target.value.trim() })}
+                          addonBefore='First Name:'>
+                        </Input>
+                      </Col>
+                      <Col span={12}>
+                        <Input key='2'
+                          style={{ marginBottom: 10, marginLeft: 5 }}
+                          onChange={( { target }) => this.setState({ affiliateLastName: target.value.trim() })}
+                          addonBefore='Last Name:'>
+                        </Input>
+                      </Col>
+                      <Col span={24}>
+                        <Input key='3'
+                          onChange={({ target }) => this.setState({ affiliateEmail: target.value.trim() })}
+                          addonBefore='Email:'></Input>
+                      </Col>
+                    </Row>
                   </div>
               </Modal>
-            </Content>
+            {/* </Content>
           </Layout>
-        </Layout>
+        </Layout> */}
       </div>
     );
   }
