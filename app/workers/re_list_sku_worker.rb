@@ -22,6 +22,8 @@ class ReListSkuWorker < BaseWorker
         @removal_shipment.update(relist_status: 'Completed', relist_message: "Completed Successfully!")
         @removal_shipment.assign_same_shipments if assign_to_same_shipments
         @removal_shipment.auto_add_to_po(vendoritem)
+        sku = SellerSku.find_by(sku: new_sku)
+        sku.set_fnsku if sku
       end
     rescue Exception => e
       @removal_shipment.update(relist_status: 'Error', relist_message: e.message, inventory_action_completed: false)
