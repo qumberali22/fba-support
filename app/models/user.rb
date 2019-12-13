@@ -340,4 +340,8 @@ class User < ApplicationRecord
 
     "#{directory_path}/affiliates.csv"
   end
+
+  def self.affiliate_manager_information
+    where(is_affiliate_manager: true).map{|user| {id: user.id, name: user.full_name, email: user.email}}
+  end
 end
