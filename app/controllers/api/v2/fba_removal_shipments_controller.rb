@@ -147,7 +147,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
       vendoritem = @vendor.vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
       vendoritem.update(packcount: vendorasin.packagequantity, asin: vendorasin.asin, vendortitle: vendorasin.name)
 
-      @fba_removal_shipment.update(relist_status: 'Pending')
+      @fba_removal_shipment.update(relist_status: 'Pending', relist_message: nil)
 
       if vendoritem.seller_sku_id.present?
         itemSku = current_user.seller_skus.find(vendoritem.seller_sku_id)
