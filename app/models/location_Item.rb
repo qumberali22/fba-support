@@ -1,6 +1,6 @@
 # == Schema Information
 #
-# Table name: item_locations
+# Table name: location_items
 #
 #  id            :integer          not null, primary key
 #  user_id       :integer
@@ -12,9 +12,9 @@
 #
 # Indexes
 #
-#  index_item_locations_on_location_id    (location_id)
-#  index_item_locations_on_storeditem_id  (storeditem_id)
-#  index_item_locations_on_user_id        (user_id)
+#  index_location_items_on_location_id    (location_id)
+#  index_location_items_on_storeditem_id  (storeditem_id)
+#  index_location_items_on_user_id        (user_id)
 #
 
 class LocationItem < ApplicationRecord

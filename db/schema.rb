@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20191204102751) do
+ActiveRecord::Schema.define(version: 20191216071741) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string  "seller_id"
@@ -388,6 +388,22 @@ ActiveRecord::Schema.define(version: 20191204102751) do
     t.datetime "created_at",                            null: false
     t.datetime "updated_at",                            null: false
     t.index ["seller_sku_id"], name: "index_inventory_histories_on_seller_sku_id", using: :btree
+  end
+
+  create_table "inventory_supply_lists", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+    t.string   "condition"
+    t.integer  "total_supply_quantity"
+    t.string   "earliest_availability_timepoint_type"
+    t.datetime "earliest_availability_date_time"
+    t.float    "earliest_availability_currency_amount", limit: 24
+    t.string   "fnsku"
+    t.integer  "in_stock_supply_quantity"
+    t.string   "asin"
+    t.string   "seller_sku"
+    t.integer  "user_id"
+    t.datetime "created_at",                                       null: false
+    t.datetime "updated_at",                                       null: false
+    t.index ["user_id"], name: "index_inventory_supply_lists_on_user_id", using: :btree
   end
 
   create_table "invoice_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
@@ -917,6 +933,22 @@ ActiveRecord::Schema.define(version: 20191204102751) do
     t.string  "interval"
     t.integer "created"
     t.index ["subscriptionid"], name: "index_subscriptions_on_subscriptionid", unique: true, using: :btree
+  end
+
+  create_table "supply_details", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+    t.string   "asin"
+    t.string   "latest_available_to_pick_timepoint_type"
+    t.datetime "latest_available_to_pick_date_time"
+    t.string   "earliest_available_to_pick_timepoint_type"
+    t.datetime "earliest_available_to_pick_date_time"
+    t.float    "latest_available_to_pick_currency_amount",   limit: 24
+    t.float    "earliest_available_to_pick_currency_amount", limit: 24
+    t.string   "supply_type"
+    t.integer  "quantity"
+    t.integer  "inventory_supply_list_id"
+    t.datetime "created_at",                                            null: false
+    t.datetime "updated_at",                                            null: false
+    t.index ["inventory_supply_list_id"], name: "index_supply_details_on_inventory_supply_list_id", using: :btree
   end
 
   create_table "trackings", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|

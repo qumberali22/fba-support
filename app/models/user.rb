@@ -51,6 +51,7 @@
 #  pallete_charges                  :float(24)        default(15.0)
 #  pallete_label_charges            :float(24)        default(0.18)
 #  stripe_id                        :string(255)
+#  repricing_file_path              :string(255)
 #
 # Indexes
 #
@@ -90,7 +91,7 @@ class User < ApplicationRecord
   has_many  :storeditems, class_name: 'Vendoritem', through: :location_items
   has_many  :locations
   has_many  :location_histories
-
+  has_many  :inventory_supply_lists
   validates :email, presence: true, uniqueness: true
   validates :mws_access_token, uniqueness: true, allow_nil: true
   # validates :company_exists

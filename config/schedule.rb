@@ -89,6 +89,10 @@ when 'production'
     rake "GenerateFinancialDataWorker.perform_async()", :environment => :production
   end
 
+  every 1.hour do
+    rake "MwsHourly.new.process()", :environment => :production
+  end
+
   every 1.day, at: '01:00 am' do
     runner "MwsDaily.new.process()", :environment => :production
   end
