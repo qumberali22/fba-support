@@ -226,6 +226,8 @@ class User < ApplicationRecord
       hash[:full_name] = full_name
       hash[:role] = role
       hash[:affiliates] = affiliates
+      hash[:total_affiliates] = affiliates.count
+      hash[:affiliate_manager_name] = affiliate_manager.try(:full_name)
     end
   end
 
