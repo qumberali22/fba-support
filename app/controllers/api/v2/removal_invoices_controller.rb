@@ -27,6 +27,19 @@ class Api::V2::RemovalInvoicesController < ActionController::API
     }
   end
 
+  def user_invoices
+    @removal_invoices = current_user.removal_invoices.where.not(approval_date: nil)
+    filter_records
+    sort_records
+
+    total_invoices = @removal_invoices.count
+    @removal_invoices = @removal_invoices.page(params[:page] || 1).per(params[:per_page] || 10)
+    render json: {
+      invoices: @removal_invoices,
+      total_records: total_invoices
+    }
+  end
+
   private
 
   def filter_records
