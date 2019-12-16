@@ -77,7 +77,7 @@ class SaveMwsReportData < BaseService
     set_removal_vendor
     csv_rows.each do |row|
       removal_shipment_detail = format_row(row)
-      seller_sku = @current_user.seller_skus.where(sku: removal_shipment_detail.delete("sku")).first_or_create
+      seller_sku = @current_user.seller_skus.valid.where(sku: removal_shipment_detail.delete("sku")).first_or_create
       record = @current_user.fba_removal_shipments.where(tracking_number: removal_shipment_detail.delete("tracking_number"), seller_sku_id: seller_sku.id).first_or_create
       record.update(removal_shipment_detail)
       generate_vendoritems(seller_sku)
@@ -114,6 +114,7 @@ class SaveMwsReportData < BaseService
 
   def create_vendoritem(i_s_list, seller_sku)
     vendorasin = Vendorasin.where(asin: i_s_list.asin).first_or_create
+    return unless vendorasin.id == seller_sku.vendorasin_id
     seller_sku.update(vendorasin_id: vendorasin.id)
     @vendor.update(vendor_category_id: @vendor_category.id)
     vendoritem = @vendor.vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
