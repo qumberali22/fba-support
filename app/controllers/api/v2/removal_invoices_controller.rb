@@ -13,7 +13,7 @@ class Api::V2::RemovalInvoicesController < ActionController::API
 
   def approve
     @removal_invoice = RemovalInvoice.find_by(id: params[:id])
-    @removal_invoice.update(approval_date: Time.now)
+    @removal_invoice.update(approval_date: params[:approval_date])
     render json: {
       removal_invoice: @removal_invoice
     }
@@ -21,7 +21,7 @@ class Api::V2::RemovalInvoicesController < ActionController::API
 
   def paid
     @removal_invoice = RemovalInvoice.find_by(id: params[:id])
-    @removal_invoice.update(paid_at: Time.now)
+    @removal_invoice.update(paid_at: params[:paid_date])
     render json: {
       removal_invoice: @removal_invoice
     }
