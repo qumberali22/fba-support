@@ -105,6 +105,10 @@ when 'production'
     rake "GenerateWorkersForCombinedDataService.new.generate_workers", :environment => :production
   end
 
+  every 1.hour do
+    runner "GenerateRepricerFileWorker.perform_async()", :environment => :production
+  end
+
 when 'staging'
 
   every 6.hours do

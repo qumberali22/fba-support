@@ -97,7 +97,7 @@ config.webpacker.check_yarn_integrity = false
 
     config.middleware.use ExceptionNotification::Rack,
     email: {
-      email_prefix: '[PREFIX] ',
+      email_prefix: "[#{Rails.env}] ",
       sender_address: "info@fba.support",
       exception_recipients: %w{hassan.akram3282@gmail.com steven@fba.support usama.nasir@qbatch.com nayab.tahir@qbatch.com}
     }

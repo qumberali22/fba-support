@@ -64,3 +64,14 @@ function stopPropagation(evt) {
 function asin_link(asin){
     return '<a href="'+"https://sellercentral.amazon.com/productsearch?q="+asin+ '" target="_blank">' + asin + '</a>';
 }
+$('.copy-link-btn').on("click", function(){
+  var value = $(".repricing-file-path").val();
+  var temp = $("<input>");
+  $("body").append(temp);
+  temp.val(value).select();
+  document.execCommand("copy");
+  temp.remove();
+
+  $(this).text("COPIED");
+  $(this).addClass("btn-warning");
+})

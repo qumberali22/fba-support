@@ -112,4 +112,14 @@ class FbaRemovalShipment < ApplicationRecord
     end
   end
 
+  def assign_same_shipments
+    related_removal_shipments = FbaRemovalShipment.where(seller_sku_id: seller_sku_id, order_id: order_id)
+    related_removal_shipments.update_all(
+      relist_status: 'Completed',
+      relist_message: 'Completed Successfully!',
+      relist_sku: relist_sku,
+      relist_asin: relist_asin,
+    )
+  end
+
 end

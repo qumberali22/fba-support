@@ -214,7 +214,8 @@ class Vendoritem < ApplicationRecord
                         margin: formatted_margin,
                         min_price: min_price.to_f,
                         max_price: max_price.to_f,
-                        vendor_id: vendor.try(:id).presence)
+                        vendor_id: vendor.try(:id).presence,
+                        pack_count: packcount)
     end
   end
 end

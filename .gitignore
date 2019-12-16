@@ -31,6 +31,7 @@ node_modules/
 public/reports/
 /public/images/barcode
 /output_files
+/repricing_csvs
 /public/invoices
 Gemfile.loc
 Output.zip
