@@ -51,6 +51,7 @@
 #  pallete_charges                  :float(24)        default(15.0)
 #  pallete_label_charges            :float(24)        default(0.18)
 #  stripe_id                        :string(255)
+#  repricing_file_path              :string(255)
 #
 # Indexes
 #

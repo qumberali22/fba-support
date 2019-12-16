@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20191204102751) do
+ActiveRecord::Schema.define(version: 20191211101603) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string  "seller_id"
@@ -69,6 +69,14 @@ ActiveRecord::Schema.define(version: 20191204102751) do
     t.string "aws_assoicate_tag"
     t.string "mws_api_key"
     t.index ["name"], name: "index_companies_on_name", unique: true, using: :btree
+  end
+
+  create_table "contact_informations", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+    t.string   "name"
+    t.string   "email"
+    t.text     "message",    limit: 65535
+    t.datetime "created_at",               null: false
+    t.datetime "updated_at",               null: false
   end
 
   create_table "customer_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
@@ -161,8 +169,8 @@ ActiveRecord::Schema.define(version: 20191204102751) do
     t.integer  "received_quantity"
     t.string   "user_recorded_condition"
     t.string   "fnsku"
-    t.integer  "sellable_quantity",                        default: 0
-    t.integer  "unsellable_quantity",                      default: 0
+    t.integer  "sellable_quantity"
+    t.integer  "unsellable_quantity"
     t.text     "user_note",                  limit: 65535
     t.string   "relist_status"
     t.string   "relist_asin"
@@ -674,8 +682,10 @@ ActiveRecord::Schema.define(version: 20191204102751) do
     t.integer  "user_id"
     t.string   "status"
     t.string   "month"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
+    t.datetime "created_at",    null: false
+    t.datetime "updated_at",    null: false
+    t.datetime "approval_date"
+    t.datetime "paid_at"
     t.index ["user_id"], name: "index_removal_invoices_on_user_id", using: :btree
   end
 
@@ -1011,6 +1021,7 @@ ActiveRecord::Schema.define(version: 20191204102751) do
     t.float    "pallete_charges",                  limit: 24, default: 15.0
     t.float    "pallete_label_charges",            limit: 24, default: 0.18
     t.string   "stripe_id"
+    t.string   "repricing_file_path"
     t.index ["company_id"], name: "index_users_on_company_id", using: :btree
     t.index ["email"], name: "index_users_on_email", unique: true, using: :btree
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true, using: :btree
