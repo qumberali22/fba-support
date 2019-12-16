@@ -1,7 +1,7 @@
 import React from 'react';
 import { round } from 'lodash';
 import moment from 'moment';
-import { Switch, Tooltip, Spin, Divider, Modal, Layout, Menu, Icon, Typography, Pagination, PageHeader, Input, Row, Col, Tag, Select, Button } from 'antd';
+import { Switch, Tooltip, Spin, Divider, Modal, Layout, Menu, Icon, Typography, Pagination, PageHeader, Input, Row, Col, Tag, Select, Button, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 const { Option } = Select;
@@ -45,7 +45,8 @@ class Grid extends React.Component {
     affiliateLastName: '',
     affiliateText: 'Show Affiliates',
     collapsed: false,
-    isModalForAffiliatesOpen: false
+    isModalForAffiliatesOpen: false,
+    selectedUserIdList: []
   };
 
   onCollapse = collapsed => {
@@ -78,7 +79,7 @@ class Grid extends React.Component {
   columnDefinitions = [
     {
       width: 35,
-      headerCheckboxSelection: true,
+      headerCheckboxSelection: false,
       checkboxSelection: true
     },
     {
@@ -104,23 +105,32 @@ class Grid extends React.Component {
     },{
       headerName: 'Role',
       field: 'role.name',
-      width: 140,
-      cellRendererFramework: ({ value, data }) => {
-        const { is_affiliate_manager } = data;
-
+      width: 100,
+      cellRendererFramework: ({ value }) => {
         if (value){
           return (
             <div>
-              {
-                is_affiliate_manager
-                ? (<Tag color='teal'>Affiliate</Tag>)
-                : null
-              }
               <Tag color={value === 'Manager' ? 'red' : (value === 'Buyer' ? 'blue' : 'green')}>{value}</Tag>
             </div>
           );
         }
         return <div>N/A</div>;
+      }
+    }, {
+      headerName: 'Affiliate',
+      field: 'is_affiliate_manager',
+      width: 80,
+      cellRendererFramework: ({ value }) => {
+
+        if (value){
+          return (
+            <div style={{ textAlign: 'center' }}>
+              <Icon style={{ fontSize: '18px', marginTop: '5px' }} type="check-square" />
+            </div>
+          );
+        }
+
+        return (null);
       }
     }, {
       headerName: 'Status',
@@ -260,7 +270,34 @@ class Grid extends React.Component {
   }, 500)
 
   selectUsersRow = () => {
-    const selectedUserIdList = this.gridApi.getSelectedRows().map((data) => (data.id))
+    const selectedUserIdList = [];
+    this.gridApi.forEachNodeAfterFilter((node) => {
+      const { data } = node;
+      if (node.selected) {
+        if (data.is_affiliate_manager) {
+          notification.error({
+            message: 'Select User',
+            description: 'You cannot select this user as this is Affiliate User',
+            top: 65
+          });
+
+          node.setSelected(false);
+        } else if (data.affiliate_manager_id) {
+          notification.error({
+            message: 'Select User',
+            description: 'You cannot select this user as this is already attached to affiliate',
+            top: 65
+          });
+
+          node.setSelected(false);
+        } else {
+          selectedUserIdList.push(data.id);
+        }
+      }
+    });
+
+    console.log('ID List: ', selectedUserIdList);
+
     this.setState({ selectedUserIdList });
   }
 
@@ -293,13 +330,61 @@ class Grid extends React.Component {
 
     const { getUsers, attachUsersToAffiliate } = this.props;
     attachUsersToAffiliate(affiliateId, selectedUserIdList).then(() => {
+      this.gridApi.deselectAll();
       getUsers();
     });
   }
 
+  showAttachToAffiliateSelect = () => {
+    const { adminUsers } = this.props;
+    const { affiliate_managers } = adminUsers;
+    const { selectedUserIdList } = this.state;
+
+    if (selectedUserIdList.length) {
+      return (
+        <Select
+          key='6'
+          style={{ width: '200px', marginRight: 10 }}
+          placeholder='Attach Users To Affiliate'
+          value={undefined}
+          onChange={this.handleAttachToAffiliate}>
+            {
+              affiliate_managers.map(({ id, email }) => {
+                return (<Option key={id} value={id}>{email}</Option>)
+              })
+            }
+        </Select>
+      );
+    }
+
+    return (
+      <Tooltip key='6' title="Please first select users which you want to attach to affiliate">
+        <Select
+          style={{ width: '200px', marginRight: 10 }}
+          placeholder='Attach Users To Affiliate'
+          value={undefined}
+          disabled={true}>
+            {
+              affiliate_managers.map(({ id, email }) => {
+                return (<Option key={id} value={id}>{email}</Option>)
+              })
+            }
+        </Select>
+      </Tooltip>
+    );
+  }
+
+  rowClassRules = ({ data }) => {
+    if (data.is_affiliate_manager || data.affiliate_manager_id) {
+      return 'affiliated-row';
+    }
+
+    return '';
+  }
+
   render() {
     const { adminUsers } = this.props;
-    const { users, pagination, total_records, fetching, roles, affiliate_managers } = adminUsers;
+    const { users, pagination, total_records, fetching, roles } = adminUsers;
     const { isModalForAffiliatesOpen, affiliateFirstName, affiliateLastName, affiliateEmail, affiliateText } = this.state;
 
     return (
@@ -335,18 +420,7 @@ class Grid extends React.Component {
                 style={{ height: '54px' }}
                 title='Users'
                 extra={[
-                  <Select
-                    key='6'
-                    style={{ width: '200px', marginRight: 10 }}
-                    placeholder='Attach Users To Affiliate'
-                    value={'Attach Users To Affiliate'}
-                    onChange={this.handleAttachToAffiliate}>
-                      {
-                        affiliate_managers.map(({ id, email }) => {
-                          return (<Option key={id} value={id}>{email}</Option>)
-                        })
-                      }
-                  </Select>,
+                  this.showAttachToAffiliateSelect(),
                     <Text key='1' strong style={{marginRight:10}}>{affiliateText}</Text>,
                   <Switch key='2' style={{marginRight:5}} onChange={this.toggleAffiliate}/>,
                   <Tooltip key='3' title="Add a new affiliate user">
@@ -399,6 +473,7 @@ class Grid extends React.Component {
                     defaultColDef={this.defaultColDef}
                     onSortChanged={this.onSortChange}
                     onFilterChanged={this.onFilterChange}
+                    getRowClass={this.rowClassRules}
                   />
                 </div>
               </Spin>
