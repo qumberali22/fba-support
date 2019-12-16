@@ -276,6 +276,12 @@ Rails.application.routes.draw do
           post :create_charge
         end
       end
+      resources :removal_invoices do
+        member do
+          post :approve
+          post :paid
+        end
+      end
     end
   end
 
