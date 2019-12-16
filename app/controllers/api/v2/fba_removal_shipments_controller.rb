@@ -145,14 +145,13 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     @vendor.update(vendor_category_id: @vendor_category.id)
     if vendorasin.present?
       vendoritem = @vendor.vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
-      vendoritem.update(packcount: vendorasin.packagequantity, asin: vendorasin.asin, vendortitle: vendorasin.name)
+      item_sku = current_user.seller_skus.find_by(sku: params[:new_sku])
+      vendoritem.update(packcount: vendorasin.packagequantity, asin: vendorasin.asin, vendortitle: vendorasin.name, seller_sku_id: item_sku.try(:id))
 
       @fba_removal_shipment.update(relist_status: 'Pending', relist_message: nil)
 
       if vendoritem.seller_sku_id.present?
-        itemSku = current_user.seller_skus.find(vendoritem.seller_sku_id)
-
-        @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: itemSku.sku, relist_status: 'Completed', relist_message: "Completed Successfully!", assign_to_same_shipments: params[:assign_to_same_shipments])
+        @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: item_sku.sku, relist_status: 'Completed', relist_message: "Completed Successfully!", assign_to_same_shipments: params[:assign_to_same_shipments])
         @fba_removal_shipment.assign_same_shipments if @fba_removal_shipment.assign_to_same_shipments
 
         @fba_removal_shipment.auto_add_to_po(vendoritem)
