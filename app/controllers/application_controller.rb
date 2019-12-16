@@ -100,6 +100,19 @@ class ApplicationController < ActionController::Base
       redirect_to react_catalog_jobs_path, notice: "You are not allowed to do this action"
     end
   end
+  
+  def authenticate_owner
+    unless current_user.is_owner?
+      redirect_to react_catalog_jobs_path, notice: "You are not allowed to do this action"
+    end
+  end
+
+  
+  def authenticate_affiliate_manager
+    unless current_user.is_affiliate_manager?
+      redirect_to react_catalog_jobs_path, notice: "You are not allowed to do this action"
+    end
+  end
 
   def mobile_device?
     if session[:mobile_param]

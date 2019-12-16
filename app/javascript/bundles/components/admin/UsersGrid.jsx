@@ -418,7 +418,7 @@ class Grid extends React.Component {
             <Content> */}
             <PageHeader
                 style={{ height: '54px' }}
-                title='Users'
+                title='Admin / Users'
                 extra={[
                   this.showAttachToAffiliateSelect(),
                     <Text key='1' strong style={{marginRight:10}}>{affiliateText}</Text>,

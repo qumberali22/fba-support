@@ -512,6 +512,7 @@ Rails.application.routes.draw do
     resources :user_removals
     resources :received_removal_orders
     resources :payments
+    resources :affiliate
   end
 
 end

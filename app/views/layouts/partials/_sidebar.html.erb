@@ -15,7 +15,7 @@
             </div>
          </li>
 
-         <% if current_user.admin? %>
+         <% if current_user.is_owner? %>
             <li class="<%= 'active' if controller?('react/admin_users') && action?('index') %>">
                <a href='#admin' data-toggle="collapse">
                   <em class="fa fa-wpforms"></em>
@@ -24,6 +24,20 @@
                <ul id="admin" class="nav sidebar-subnav collapse">
                   <li class="<%= 'active' if controller?('react/admin_users') && action?('index')%>">
                      <%= link_to 'Users', admin_users_path %>
+                  </li>
+               </ul>
+            </li>
+         <% end %>
+
+         <% if current_user.is_affiliate_manager? %>
+            <li class="<%= 'active' if controller?('react/affiliate') && action?('index') %>">
+               <a href='#affiliate' data-toggle="collapse">
+                  <em class="fa fa-wpforms"></em>
+                  <span>Affiliate</span>
+               </a>
+               <ul id="affiliate" class="nav sidebar-subnav collapse">
+                  <li class="<%= 'active' if controller?('react/affiliate') && action?('index')%>">
+                     <%= link_to 'Users', react_affiliate_index_path %>
                   </li>
                </ul>
             </li>

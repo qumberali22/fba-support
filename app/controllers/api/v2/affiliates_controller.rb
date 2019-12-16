@@ -1,11 +1,12 @@
 class Api::V2::AffiliatesController < ActionController::API
   before_action :authenticate_user!
   def index
-    if current_user.admin?
+    if current_user.is_owner?
       @users = User.all
     else
       @users = current_user.affiliates
     end
+
     filter_records
     sort_records
     total_records = @users.count

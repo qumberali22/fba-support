@@ -208,6 +208,10 @@ class User < ApplicationRecord
     ("#{first_name.presence || 'User'} - #{email}").truncate(30)
   end
 
+  def is_owner?
+    email == 'steven@wraithco.com'
+  end
+
   def admin?
     return false if role.blank?
     role.name == "Manager" or role.name == "Warehouse"
