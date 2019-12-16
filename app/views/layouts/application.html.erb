@@ -83,6 +83,14 @@
    <% if controller?("react/payments") %>
      <%= javascript_pack_tag 'payments-bundle' %>
    <% end %>
+
+   <% if controller?("react/admin_users") %>
+     <%= javascript_pack_tag 'admin-users-bundle' %>
+   <% end %>
+
+   <% if controller?("react/affiliate") %>
+   <%= javascript_pack_tag 'affiliate-bundle' %>
+ <% end %>
 </head>
 <body>
    <div class="wrapper" style='<%= "height: 100%;" if controller.class.parent.to_s == "React" %>'>

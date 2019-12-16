@@ -11,7 +11,7 @@ class Api::V2::ReportsController < ApplicationController
     SUM(financials_data.total_amazon_fee + financials_data.total_taxes + financials_data.total_promotions + financials_data.total_other_finances) AS total_fee_sum
   SQL
   FINANCIALS_WITH_SKU_STATS_SQL = <<-SQL.squish
-    SUM(financials_data.total_quantity * seller_skus.cost) AS total_sale_cost_price
+    SUM(financials_data.total_quantity * (seller_skus.pack_count * seller_skus.cost)) AS total_sale_cost_price
   SQL
   FINANCIALS_EVENTS_STATS_SQL = <<-SQL.squish
     financial_events.seller_sku_id AS seller_sku_id,

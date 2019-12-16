@@ -280,6 +280,17 @@ Rails.application.routes.draw do
           post :create_charge
         end
       end
+      resources :affiliates do
+        collection do
+          post :add_affiliates_to_manager
+          post :remove_affiliates
+          get :users_to_be_affiliated
+        end
+        member do
+          get :by_user
+          get :generate_csv_for_affiliates
+        end
+      end
     end
   end
 
@@ -481,6 +492,8 @@ Rails.application.routes.draw do
   get '/react/fba_removal_shipments' => 'react/fba_removal_shipments#index'
   get '/react/fba_removal_shipments/:id' => 'react/fba_removal_shipments#details'
 
+  get '/admin/users' => 'react/admin_users#index'
+
   namespace :react do
     resources :seller_skus do
       collection do
@@ -499,6 +512,7 @@ Rails.application.routes.draw do
     resources :user_removals
     resources :received_removal_orders
     resources :payments
+    resources :affiliate
   end
 
 end

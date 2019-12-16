@@ -1,0 +1,128 @@
+class Api::V2::AffiliatesController < ActionController::API
+  before_action :authenticate_user!
+  def index
+    if current_user.is_owner?
+      @users = User.all
+    else
+      @users = current_user.affiliates
+    end
+
+    filter_records
+    sort_records
+    total_records = @users.count
+    render json: {
+      users: @users.page(params[:page] || 1).per(params[:per_page] || 10).as_json,
+      roles: Role.all,
+      affiliate_managers: User.affiliate_manager_information,
+      total_records: total_records
+    }
+  end
+  
+  def create
+    @affiliate_manager = User.new(affiliate_manager_params)
+    if @affiliate_manager.save
+      role = Role.where(name: "Buyer").first_or_create
+      @affiliate_manager.update(is_affiliate_manager: true, role_id: role.id)
+      UserMailer.password_reset_for_affiliate(@affiliate_manager).deliver_now
+      response = {
+        status: 200,
+        affiliate_manager: @affiliate_manager
+      }
+    else
+      @affiliate_manager = User.find_by(email: @affiliate_manager.email)
+      if @affiliate_manager.present?
+        @affiliate_manager.update(is_affiliate_manager: true)
+        response = {
+          status: 200,
+          message: "#{@affiliate_manager.email} was already present! We have made that user an affiliate manager!"
+        }
+      else
+        response = {
+          status: 404,
+          message: @affiliate_manager.errors.full_messages.join(", ")
+        }
+      end
+    end
+    render json: response
+  end
+
+  def add_affiliates_to_manager
+    affiliates = User.where(id: params[:affiliate_ids])
+    affiliate_manager = User.find_by(id: params[:affiliate_manager_id])
+    affiliates.update_all(affiliate_manager_id: affiliate_manager.id)
+    render json: {
+      status: 200,
+      affiliate_manager: affiliate_manager
+    }
+  end
+
+  def remove_affiliates
+    affiliates = User.where(id: params[:affiliate_ids])
+    affiliate_manager = User.find_by(id: params[:affiliate_manager_id])
+    affiliates.update_all(affiliate_manager_id: nil)
+    render json: {
+      affiliate_manager: affiliate_manager
+    }
+  end
+
+  def users_to_be_affiliated
+    users = User.where(affiliate_manager_id: nil)
+    render json: {
+      users: users
+    }
+  end
+
+  def generate_csv_for_affiliates
+    affiliate_manager = User.find_by(id: params[:id])
+    begin
+      csv_file_url = affiliate_manager.generate_csv_for_affiliates
+      redirect_to csv_file_url
+    rescue => e
+      render json: {
+        status: 404,
+        message: "File cannot be generated, please try again later!"
+      }
+    end
+  end
+
+  private
+
+  def affiliate_manager_params
+    params[:affiliate_manager] = JSON.parse(params[:affiliate_manager])
+    params[:affiliate_manager].permit(:email, :password, :first_name, :last_name)
+  end
+
+  def filter_records
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    filters = params[:filters_hash][:filters] || [];
+    return if filters.count <= 0
+    format_filters
+    filters.each do |filter|
+      @users = @users.where('lower(first_name) LIKE :search_term OR lower(last_name) LIKE :search_term OR lower(email) LIKE :search_term', search_term: "%#{filter[:value].downcase}%") if filter[:field] == "keyword" and filter[:value].present?
+      @users = @users.where(is_affiliate_manager: filter[:value]) if (filter[:field] == "is_affiliate_manager" and filter[:value].present?)
+      @users = @users.where(role_id: filter[:value]) if (filter[:field] == "role_id" and filter[:value].present?)
+    end
+  end
+
+  def format_filters
+    params[:filters_hash][:filters].each do |filter|
+      if filter[:field] == "status" or filter[:field] == "condition"
+        next unless filter[:value].present?
+        filter[:value] = [filter[:value]] if !(filter[:value].kind_of?(Array))#converting single string search to array to make search uniform with IN Operator for queries
+        filter[:value] = filter[:value].select{|val| val.present? }
+      end
+    end
+  end
+
+  def sort_records
+    sortOptions = params[:filters_hash][:sortOptions] || {};
+    return if sortOptions.length <= 0
+
+    order_string = FiltersService.get_order_string_for_invoies sortOptions
+
+    if order_string != ''
+      @users = @users.order(order_string)
+    end
+  end
+
+end
