@@ -504,11 +504,13 @@ class Grid extends React.Component {
   }, 500)
 
   onMonthChange = (date) => {
-    const { setMonthFilter, setPageNumber, getRemovalInvoices } = this.props;
+    const { setMonthFilter, setYearFilter, setPageNumber, getRemovalInvoices } = this.props;
     if (date){
       setMonthFilter(moment(date).format('MMMM'));
+      setYearFilter(moment(date).year());
     } else {
       setMonthFilter(null);
+      setYearFilter(null);
     }
     setPageNumber(1);
     getRemovalInvoices();
@@ -610,7 +612,7 @@ class Grid extends React.Component {
                 onChange={this.selectUserFilter}>
                 {usersList && usersList}
             </Select>,
-            <MonthPicker key='3' format='MMMM' onChange={this.onMonthChange} style={{width:130, marginRight:5}} placeholder='Select month' />,
+            <MonthPicker key='3' format='MMMM/YYYY' onChange={this.onMonthChange} style={{width:160, marginRight:5}} placeholder='Select month' />,
             <Input key='4' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search" style={{ width: 250 }} />,
           ]}
         />

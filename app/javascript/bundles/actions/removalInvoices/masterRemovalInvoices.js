@@ -8,7 +8,7 @@ export const getUsers = () => (dispatch) => {
 
   return axios({
     method: 'get',
-    url: '/api/v2/invoices/users'
+    url: '/api/v2/removal_invoices/users'
   }).then(({ data }) => dispatch({ type: 'GET_USERS_FOR_REMOVAL_INVOICES_SUCCESS', payload: data })).catch((error) => {
     notification.error({
       message: 'GET USERS FOR CUSTOMER INVOICES',
@@ -97,6 +97,22 @@ export const setApprovalStatusFilter = (status) => (dispatch, getState) => {
     });
   } else if (status) {
     filters[filterIndex].value = status;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_REMOVAL_INVOICES', payload: { filters } });
+};
+
+export const setYearFilter = (selectedYear) => (dispatch, getState) => {
+  const { filters } = getState().removalInvoices;
+  const filterIndex = findIndex(filters, { field: 'year' });
+  if (filterIndex === -1) {
+    filters.push({
+      field: 'year',
+      value: selectedYear
+    });
+  } else if (selectedYear) {
+    filters[filterIndex].value = selectedYear;
   } else {
     filters.splice(filterIndex, 1);
   }
