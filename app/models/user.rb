@@ -201,6 +201,7 @@ class User < ApplicationRecord
     super.except("created_at", "updated_at").tap do |hash|
       hash[:full_name] = full_name
       hash[:role] = role
+      hash[:is_admin] = admin?
     end
   end
 
