@@ -89,8 +89,16 @@
    <% end %>
 
    <% if controller?("react/affiliate") %>
-   <%= javascript_pack_tag 'affiliate-bundle' %>
- <% end %>
+      <%= javascript_pack_tag 'affiliate-bundle' %>
+   <% end %>
+   
+   <% if controller?("react/master_removal_invoices") %>
+     <%= javascript_pack_tag 'master-removal-invoice-bundle' %>
+   <% end %>
+
+   <% if controller?("react/user_removal_invoices") %>
+     <%= javascript_pack_tag 'user-removal-invoice-bundle' %>
+   <% end %>
 </head>
 <body>
    <div class="wrapper" style='<%= "height: 100%;" if controller.class.parent.to_s == "React" %>'>

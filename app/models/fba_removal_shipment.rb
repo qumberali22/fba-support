@@ -111,6 +111,16 @@ class FbaRemovalShipment < ApplicationRecord
     end
   end
 
+  def update_invoice
+    invoice = user.removal_invoices.where(status: 'Open', month: I18n.l(Time.current, format: "%B"), year: I18n.l(Time.current, format: "%Y")).first_or_create
+    invoice.update(name: invoice.generate_removal_invoice_name)
+    removal_box_invoice = invoice.removal_box_invoices.where(tracking_number: tracking_number).first_or_create
+    fba_removal_shipments = user.fba_removal_shipments.where(tracking_number: tracking_number)
+    removal_box_invoice.update(no_of_items: 1, box_amount: 1.0,
+                               units_amount: (fba_removal_shipments.sum(:received_quantity) * 0.48).round(2),
+                               units: fba_removal_shipments.sum(:received_quantity))
+  end
+  
   def assign_same_shipments
     return if relist_sku.blank? || relist_asin.blank?
     related_removal_shipments = FbaRemovalShipment.where(seller_sku_id: seller_sku_id, order_id: order_id, relist_sku: nil, relist_asin: nil)

@@ -19,6 +19,20 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     }
   end
 
+  def removals
+    @removalInvoices = RemovalInvoice.all
+    @removalInvoices = @removalInvoices.joins(:removal_box_invoices).distinct
+    # filter_records
+    # sort_records
+
+    total_invoices = @removalInvoices.count
+    @removalInvoices = @removalInvoices.page(params[:page] || 1).per(params[:per_page] || 10)
+    render json: {
+      removalInvoices: @removalInvoices,
+      total_records: total_invoices
+    }
+  end
+
   def get_master_records
     @fba_removal_shipments = FbaRemovalShipment.all.joins(:seller_sku)
 
@@ -45,6 +59,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     previous_sellable_quantity = @removal_shipment.sellable_quantity
     if @removal_shipment.update(fba_removal_shipment_params)
       @removal_shipment.manage_po_for_quantity(@vendor, previous_sellable_quantity)
+      @removal_shipment.update_invoice
       response = {success: true, message: 'Updated Successfully!', status: 200}
     else
       response = {success: false, message: @removal_shipment.errors.full_messages, status: 400}

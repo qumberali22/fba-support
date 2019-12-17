@@ -18,7 +18,7 @@ class Api::V2::ReportsController < ApplicationController
     SUM(IF(financial_events.amount_type = 'Principal', financial_events.quantity, 0)) AS principal_quantity_sum,
     SUM(IF(financial_events.amount_type = 'Principal', financial_events.amount, 0)) AS principal_amount_sum,
     SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.amount_type IN (#{TOTAL_AMOUNT_FINANCIAL_EVENTS}), financial_events.amount, 0)) AS amazon_fee_sum,
-    SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.amount_type IN (#{OTHERS_FINANCIAL_EVENTS}), financial_events.amount, 0)) AS amazon_financials_sum,
+    SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.amount_type NOT IN (#{OTHERS_FINANCIAL_EVENTS}), financial_events.amount, 0)) AS amazon_financials_sum,
     SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.amount_type = 'PromotionMetaDataDefinitionValue', financial_events.amount, 0)) AS amazon_promotions_sum
   SQL
   INVENTORY_HISTORY_STATS_SQL = <<-SQL.squish
@@ -78,7 +78,7 @@ class Api::V2::ReportsController < ApplicationController
     inventories_count = @inventories.count
     @inventories = @inventories.page(params[:page] || 1).per(params[:per] || 10).load
 
-    financials_events_stats = FinancialEvent.where(seller_sku_id: @inventories.pluck(:id))
+    financials_events_stats = FinancialEvent.with_orders.where(seller_sku_id: @inventories.pluck(:id))
                                             .where(FiltersService.purchase_date_query_string_for_events(start_date, end_date))
                                             .group('financial_events.seller_sku_id')
                                             .select(FINANCIALS_EVENTS_STATS_SQL).to_a
