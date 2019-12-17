@@ -78,7 +78,7 @@ class Api::V2::ReportsController < ApplicationController
     inventories_count = @inventories.count
     @inventories = @inventories.page(params[:page] || 1).per(params[:per] || 10).load
 
-    financials_events_stats = current_user.financial_events.with_orders.where(seller_sku_id: @inventories.pluck(:id))
+    financials_events_stats = FinancialEvent.with_orders.where(seller_sku_id: @inventories.pluck(:id))
                                             .where(FiltersService.purchase_date_query_string_for_events(start_date, end_date))
                                             .group('financial_events.seller_sku_id')
                                             .select(FINANCIALS_EVENTS_STATS_SQL).to_a
