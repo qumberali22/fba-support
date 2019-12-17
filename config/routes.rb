@@ -283,6 +283,7 @@ Rails.application.routes.draw do
         end
         collection do
           get :user_invoices
+          get :users
         end
       end
     end
