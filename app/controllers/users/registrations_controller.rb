@@ -111,13 +111,11 @@ class Users::RegistrationsController < Devise::RegistrationsController
       # UserMailer.send_welcome_email(resource.email).deliver_now
       if resource.role_id
         case current_user.role.name
-          when 'Buyer'
+          when Role::PUBLIC_USER
             new_skynet_path
-          when 'Manager'
-            new_skynet_path
-          when 'Admin'
+          when Role::WAREHOUSE_MANAGER
             dashboard_dashboard_admin_path
-        end
+          end
       end
     else
       "/"

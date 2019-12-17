@@ -120,20 +120,8 @@ class User < ApplicationRecord
     return false
   end
 
-  def is_warehouse
-    # if self.role.name == "Warehouse"
-    #   true
-    # else
-    #   false
-    # end
-    if self.role_id == 3
-      true
-    else
-      false
-    end
-  end
   def get_vendors
-    if self.role.name == 'Manager'
+    if self.admin?
       return self.company.vendors
     else
       return self.vendors
@@ -141,7 +129,7 @@ class User < ApplicationRecord
   end
 
   def get_skynets
-    if self.role.name == 'Manager'
+    if self.admin?
       return self.company.skynets
     else
       return self.skynets
@@ -202,11 +190,11 @@ class User < ApplicationRecord
   end
 
   def admin?
-    role.name == "Manager" or role.name == "Warehouse"
+    role.name == Role::WAREHOUSE_MANAGER or role.name == "Manager" or role.name == "Warehouse"
   end
 
   def manager?
-    role.name == "Manager"
+    role.name == Role::WAREHOUSE_MANAGER
   end
 
   def as_json(option={})

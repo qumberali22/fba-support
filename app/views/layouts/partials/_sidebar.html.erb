@@ -26,7 +26,7 @@
                 </ul>
             </li>
 
-            <% if current_user.is_warehouse %>
+            <% if current_user.admin? %>
                <li class="<%= 'active ' if controller?('warehouse_vendors')%>">
                   <%= link_to warehouse_vendors_path do %>
                      <em class="fa fa-tags"></em>
@@ -62,7 +62,7 @@
                <li class="<%= 'active' if controller?('pending_po_indices') && action?('index') %>">
                   <%= link_to 'My Orders', pending_po_indices_path %>
                </li>
-               <% if current_user.is_warehouse %>
+               <% if current_user.admin? %>
                   <li class="<%= 'active' if controller?('pending_pos') && action?('index') %>">
                      <%= link_to 'All Orders', pending_pos_path %>
                   </li>
@@ -140,7 +140,7 @@
                 <span>Settings</span>
              </a>
              <ul class="nave  sidebar-subnav collapse" id="setting">
-               <% if current_user.role.name == 'Manager' %>
+               <% if current_user.admin? %>
                  <li class="<%= 'active' if controller?('companies')%>">
                    <a href="#company" title="Layouts" data-toggle="collapse">
                       <em class="icon-people"></em>
@@ -159,7 +159,7 @@
                      </li>
                    </ul>
                  </li>
-               <% elsif current_user.role.name == 'Admin' %>
+               <% elsif current_user.admin? %>
                  <li class="link">
                      <%= link_to companies_path do %>
                        <em class="icon-people"></em>
@@ -213,7 +213,7 @@
                   <span>Invoices</span>
                </a>
                <ul id="customer-invoices" class="nav sidebar-subnav collapse">
-                  <% if current_user.is_warehouse %>
+                  <% if current_user.admin? %>
                      <li class="<%= 'active' if controller?('invoices') && action?('index') %>">
                         <%= link_to 'Warehouse', invoices_path %>
                      </li>
