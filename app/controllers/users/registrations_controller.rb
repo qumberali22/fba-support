@@ -98,13 +98,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
     company = Company.where(:name => company_name).first_or_create
 
-    role_id = 2
-    if company.users.count == 0
-      role_id = 2
-    else
-      role_id = 2
-    end
-    resource.role_id = role_id
+    resource.role_id = Role.find_by(name: Role::PUBLIC_USER).id
     resource.company_id = company.id
 
     if resource.save

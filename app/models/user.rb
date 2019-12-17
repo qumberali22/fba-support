@@ -88,7 +88,7 @@ class User < ApplicationRecord
   has_many  :financials_data
   has_many  :fulfilled_removal_orders
   validates :email, presence: true, uniqueness: true
-  validates :mws_access_token, uniqueness: true, allow_nil: true
+  validates :mws_access_token, uniqueness: true, allow_nil: true, allow_blank: true
   # validates :company_exists
   # validates_presence_of :company
   before_save :strip_whitespace, on: [:create, :update]
