@@ -129,7 +129,9 @@ class Grid extends React.Component {
         this.skipRelisting({ selectedRow: data });
       } else {
         const { updateRemovalShipment } = this.props;
-        updateRemovalShipment(id, field, newValue);
+        updateRemovalShipment(id, field, newValue).then(() => {
+          getUserRemovals();
+        });
   
         data.inventory_action = newValue;
         return true;
