@@ -17,8 +17,8 @@
 #  received_quantity          :integer
 #  user_recorded_condition    :string(255)
 #  fnsku                      :string(255)
-#  sellable_quantity          :integer          default(0)
-#  unsellable_quantity        :integer          default(0)
+#  sellable_quantity          :integer
+#  unsellable_quantity        :integer
 #  user_note                  :text(65535)
 #  relist_status              :string(255)
 #  relist_asin                :string(255)
@@ -27,6 +27,7 @@
 #  fulfilled                  :boolean          default(FALSE)
 #  inventory_action           :string(255)
 #  inventory_action_completed :boolean          default(FALSE)
+#  assign_to_same_shipments   :boolean          default(FALSE)
 #
 # Indexes
 #
@@ -108,11 +109,14 @@ class FbaRemovalShipment < ApplicationRecord
     end
   end
 
-  def update_invoice(current_user)
-    invoice = current_user.removal_invoices.where(name: 'Removal Invoice', status: 'Open', month: I18n.l(Time.current, format: "%B")).first_or_create
+  def update_invoice
+    invoice = user.removal_invoices.where(status: 'Open', month: I18n.l(Time.current, format: "%B"), year: I18n.l(Time.current, format: "%Y")).first_or_create
+    invoice.update(name: invoice.generate_removal_invoice_name)
     removal_box_invoice = invoice.removal_box_invoices.where(tracking_number: tracking_number).first_or_create
-    fba_removal_shipments = current_user.fba_removal_shipments.where(tracking_number: tracking_number)
-    removal_box_invoice.update(box_amount: 1.0, units_amount: (fba_removal_shipments.sum(:sellable_quantity)*0.48).round(2) )
+    fba_removal_shipments = user.fba_removal_shipments.where(tracking_number: tracking_number)
+    removal_box_invoice.update(no_of_items: 1, box_amount: 1.0,
+                               units_amount: (fba_removal_shipments.sum(:received_quantity) * 0.48).round(2),
+                               units: fba_removal_shipments.sum(:received_quantity))
   end
 
 end

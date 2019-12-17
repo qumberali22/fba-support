@@ -43,7 +43,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
   def update
     @removal_shipment = FbaRemovalShipment.find(params[:id])
     if @removal_shipment.update(fba_removal_shipment_params)
-      @removal_shipment.update_invoice(current_user)
+      @removal_shipment.update_invoice
       response = {success: true, message: 'Updated Successfully!', status: 200}
     else
       response = {success: false, message: @removal_shipment.errors.full_messages, status: 400}
@@ -181,7 +181,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
   def check_valid_asin
     vendor_asin = Vendorasin.find_by(asin: params[:asin])
     ((render json: {found: false}, status: 422);return) if vendor_asin.blank?
-    
+
     item = @vendor.vendoritems.find_by(vendorasin_id: vendor_asin.id)
     ((render json: {found: item.present?, item: item}, status: 200))
   end
