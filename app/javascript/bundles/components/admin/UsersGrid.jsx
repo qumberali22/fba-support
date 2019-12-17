@@ -85,7 +85,7 @@ class Grid extends React.Component {
     {
       headerName: 'Email',
       field: 'email',
-      width: 170,
+      width: 150,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -95,7 +95,7 @@ class Grid extends React.Component {
     }, {
       headerName: 'Name',
       field: 'full_name',
-      width: 150,
+      width: 120,
       cellRenderer: ({ value }) => {
         if (value.trim()) {
           return value;
@@ -118,20 +118,49 @@ class Grid extends React.Component {
       }
     }, {
       headerName: 'Affiliate',
-      field: 'is_affiliate_manager',
-      width: 80,
-      cellRendererFramework: ({ value }) => {
-
-        if (value){
-          return (
-            <div style={{ textAlign: 'center' }}>
-              <Icon style={{ fontSize: '18px', marginTop: '5px' }} type="check-square" />
-            </div>
-          );
+      children: [
+        {
+          headerName: 'Is Manager',
+          field: 'is_affiliate_manager',
+          width: 90,
+          cellRendererFramework: ({ value }) => {
+            if (value){
+              return (
+                <div style={{ textAlign: 'center' }}>
+                  <Icon style={{ fontSize: '18px', marginTop: '5px' }} type="check-square" />
+                </div>
+              );
+            }
+            return (
+              <div style={{ textAlign: 'center' }}>
+                <Icon style={{ fontSize: '18px', marginTop: '5px' }} type="close-square" />
+              </div>
+            );    
+          }
+        }, {
+          headerName: 'Total Users',
+          field: 'total_affiliates',
+          width: 100,
+          cellRenderer: ({ value, data }) => {
+            const { is_affiliate_manager } = data;
+            if (is_affiliate_manager && (value || value === 0)) {
+              return value;
+            }
+            return 'N/A'
+          }
+        }, {
+          headerName: 'Manager',
+          field: 'affiliate_manager_email',
+          width: 130,
+          cellRenderer: ({ value, data }) => {
+            const { is_affiliate_manager } = data;
+            if (!is_affiliate_manager && value) {
+              return value;
+            }
+            return 'N/A'
+          }
         }
-
-        return (null);
-      }
+      ]
     }, {
       headerName: 'Status',
       field: 'active',
@@ -145,26 +174,26 @@ class Grid extends React.Component {
     }, {
       headerName: 'Sign Up At',
       field: 'created_at',
-      width: 180,
+      width: 170,
       cellRenderer: ({ value }) => {
         if (value) {
-          return moment(value).format('YYYY-MM-DD hh:mm:ss');
+          return moment(value).format('MMM, DD YYYY hh:mm:ss')
         }
         return 'N/A';
       }
     }, {
       headerName: 'Last Login At',
       field: 'last_sign_in_at',
-      width: 200,
+      width: 170,
       cellRenderer: ({ value }) => {
         if (value) {
-          return moment(value).format('YYYY-MM-DD hh:mm:ss');
+          return moment(value).format('MMM, DD YYYY hh:mm:ss')
         }
         return 'N/A';
       }
     }, {
       headerName: 'Actions',
-      width: 100,
+      width: 90,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
