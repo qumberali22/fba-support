@@ -392,13 +392,13 @@ const generateRemovalInvoicePDF = ({
   pdfDoc.setFontSize(12);
   pdfDoc.setFontStyle('bold');
   pdfDoc.text('Daily Distro', 75, 75);
-  pdfDoc.text('INVOICE', 450, 75);
+  pdfDoc.text('INVOICE', 370, 75);
 
   const invoiceCreatedAt = moment(createdAt).format('MMMM DD, YYYY');
   pdfDoc.setFontSize(10);
   pdfDoc.setFontStyle('normal');
   pdfDoc.text(['7001 Anpesil Dr suite C5', 'North Bergen, NJ 07047, United States', '(347) 586-0271'], 75, 90);
-  pdfDoc.text([invoiceCreatedAt, invoiceName], 450, 90);
+  pdfDoc.text([invoiceCreatedAt, invoiceName], 370, 90);
 
   pdfDoc.line(25, 175, 590, 175);
 
