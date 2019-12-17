@@ -450,8 +450,12 @@ ActiveRecord::Schema.define(version: 20191216071741) do
     t.integer  "location_id"
     t.integer  "storeditem_id"
     t.integer  "quantity"
-    t.datetime "created_at",    null: false
-    t.datetime "updated_at",    null: false
+    t.datetime "created_at",     null: false
+    t.datetime "updated_at",     null: false
+    t.string   "relist_status"
+    t.string   "relist_asin"
+    t.string   "relist_sku"
+    t.string   "relist_message"
     t.index ["location_id"], name: "index_location_items_on_location_id", using: :btree
     t.index ["storeditem_id"], name: "index_location_items_on_storeditem_id", using: :btree
     t.index ["user_id"], name: "index_location_items_on_user_id", using: :btree

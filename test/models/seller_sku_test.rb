@@ -93,7 +93,6 @@
 #  excess_units_for_90_days                 :integer          default(0)
 #  excess_units_for_360_days                :integer          default(0)
 #  final_fullfillable_quantity              :integer          default(0)
-#  pack_count                               :integer          default(1)
 #
 # Indexes
 #
