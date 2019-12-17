@@ -432,7 +432,6 @@ class Grid extends React.Component {
 
   validateFileProducts = (fileProducts) => {
     const { fieldForUniqueIdentifier, mappedFields, productIdentifier } = this.state;
-    const fileProductIssues = [];
     const validatedProducts = [];
     fileProducts.forEach((product) => {
         let isInvalid = false;
@@ -536,7 +535,7 @@ class Grid extends React.Component {
         isInvalid = false;
         errorMessage = '';
     });
-    return {fileProductIssues, validatedProducts};
+    return validatedProducts;
   }
 
 
@@ -560,7 +559,7 @@ class Grid extends React.Component {
 
 
   addDataToProducts = (products, importedAt, fileName) => {
-    const { vendorId, fileList } = this.state;
+    const { vendorId } = this.state;
     const uniqueId = this.generateUniqueIds() + '.json';
     const importedData = {
       data: products,
@@ -616,13 +615,24 @@ class Grid extends React.Component {
         const fileData = data;
         if (fileData.length !== 0){
             if (!isEmpty(mappedFields)) {
-              const { validatedProducts } = this.validateFileProducts(fileData);
+              const validatedProducts = this.validateFileProducts(fileData);
               this.setState({
                 fileUploading: true
               });
               const importedAt = new Date();
               const { name } = fileList[0];
-              this.addDataToProducts(validatedProducts, importedAt, name);
+              const listWithProductIds = validatedProducts.filter(({product_id_value}) => (!product_id_value));
+              if (listWithProductIds.length){
+                notification.error({
+                  duration: 20,
+                  top: 60,
+                  message: 'File Upload:',
+                  description: 'Please re-verify the selection of headers. (If still not able to upload then please contact the Dev team with the file you are trying to upload)'
+                });
+                this.clearFieldsAndFileData();
+              } else {
+                this.addDataToProducts(validatedProducts, importedAt, name);
+              }
             }
         } else if (fileData && fileData.length===0){
           notification.error({
