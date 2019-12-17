@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20191211101603) do
+ActiveRecord::Schema.define(version: 20191217074454) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string  "seller_id"
@@ -686,6 +686,7 @@ ActiveRecord::Schema.define(version: 20191211101603) do
     t.datetime "updated_at",    null: false
     t.datetime "approval_date"
     t.datetime "paid_at"
+    t.string   "year"
     t.index ["user_id"], name: "index_removal_invoices_on_user_id", using: :btree
   end
 
