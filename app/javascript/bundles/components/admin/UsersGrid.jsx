@@ -120,7 +120,7 @@ class Grid extends React.Component {
       headerName: 'Affiliate',
       children: [
         {
-          headerName: 'Is Manager',
+          headerName: 'Is Affiliate',
           field: 'is_affiliate_manager',
           width: 90,
           cellRendererFramework: ({ value }) => {
@@ -149,7 +149,7 @@ class Grid extends React.Component {
             return 'N/A'
           }
         }, {
-          headerName: 'Manager',
+          headerName: 'Affiliated To',
           field: 'affiliate_manager_email',
           width: 130,
           cellRenderer: ({ value, data }) => {
