@@ -27,6 +27,7 @@
 #  fulfilled                  :boolean          default(FALSE)
 #  inventory_action           :string(255)
 #  inventory_action_completed :boolean          default(FALSE)
+#  assign_to_same_shipments   :boolean          default(FALSE)
 #
 # Indexes
 #
@@ -116,6 +117,16 @@ class FbaRemovalShipment < ApplicationRecord
     removal_box_invoice.update(no_of_items: 1, box_amount: 1.0,
                                units_amount: (fba_removal_shipments.sum(:received_quantity) * 0.48).round(2),
                                units: fba_removal_shipments.sum(:received_quantity))
+  end
+  
+  def assign_same_shipments
+    related_removal_shipments = FbaRemovalShipment.where(seller_sku_id: seller_sku_id, order_id: order_id)
+    related_removal_shipments.update_all(
+      relist_status: 'Completed',
+      relist_message: 'Completed Successfully!',
+      relist_sku: relist_sku,
+      relist_asin: relist_asin,
+    )
   end
 
 end

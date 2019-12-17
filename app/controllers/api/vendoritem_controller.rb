@@ -136,7 +136,14 @@ class Api::VendoritemController < ActionController::Base
       base_worker.refresh_asin_product_adv(vendorasin_ids)
       base_worker.refres_estimated_sales(vendorasin_ids)
     rescue Exception => error
-      render json: {'result'=>false, 'msg'=>error}
+      message = if error.to_s.downcase.include?("valid marketplace")
+                  "Please click on settings and authorize your marketplace to begin."
+                elsif error.to_s.downcase.include?("throttled")
+                  "Too many requests for this account, please try in 3-4 minutes!"
+                else
+                  error.to_s
+                end
+      render json: {'result'=>false, 'msg'=>message}
       return
     end
 

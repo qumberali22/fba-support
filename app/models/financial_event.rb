@@ -85,9 +85,10 @@ class FinancialEvent < ApplicationRecord
                                   ]
   TOTAL_TAX_FINANCIAL_EVENTS = ['Tax', 'ShippingTax', 'GiftWrapTax',
                                 'MarketplaceFacilitator']
+  OTHERS_FINANCIAL_EVENTS = [TOTAL_AMOUNT_FINANCIAL_EVENTS, TOTAL_TAX_FINANCIAL_EVENTS, "PromotionMetaDataDefinitionValue", "Principal"].flatten
 
   scope :total_amount_for_financials, -> { where(amount_type: TOTAL_AMOUNT_FINANCIAL_EVENTS) }
   scope :total_tax_for_financials,    -> { where(amount_type:  TOTAL_TAX_FINANCIAL_EVENTS) }
   scope :promotional_for_financials,  -> { where(amount_type:  "PromotionMetaDataDefinitionValue") }
-  scope :others_for_financials,       -> { where.not(amount_type:  [TOTAL_AMOUNT_FINANCIAL_EVENTS, TOTAL_TAX_FINANCIAL_EVENTS, "PromotionMetaDataDefinitionValue", "Principal"].flatten) }
+  scope :others_for_financials,       -> { where.not(amount_type:  OTHERS_FINANCIAL_EVENTS) }
 end

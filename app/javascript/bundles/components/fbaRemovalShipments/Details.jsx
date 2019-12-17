@@ -114,9 +114,19 @@ class FbaRemovalShipmentDetails extends React.Component {
 
   saveShipmentForRemoval = () => {
     const { selectedSKU, tracking_id } = this.state;
-    const { received_quantity, sellable_quantity, unsellable_quantity, user_note, id, rs_images } = selectedSKU;
+    const { shipped_quantity, received_quantity, sellable_quantity, unsellable_quantity, user_note, id, rs_images } = selectedSKU;
 
     const totalQuantity = (sellable_quantity + unsellable_quantity);
+
+    if (totalQuantity > shipped_quantity) {
+      notification.warning({
+        message: 'Save Details',
+        description: 'Sum of sellable and unsellable received quantity must be less or equal to Shipped Quantity.',
+        top:65
+      });
+
+      return;
+    }
 
     const { uploadImagesToS3, saveShipmentForRemoval, getSkusForTrackingID } = this.props;
 
@@ -282,6 +292,10 @@ class FbaRemovalShipmentDetails extends React.Component {
     }
   }
 
+  disabledDate = (currentDate) => {
+    return currentDate <= moment();
+  }
+
   renderLabelsModal = () => {
     const { isLabelsModalOpen, selectedSKU, numberOfLabels } = this.state;
     const { label_data, sellable_quantity } = selectedSKU || {};
@@ -302,6 +316,7 @@ class FbaRemovalShipmentDetails extends React.Component {
             style={{width:'50%'}}
               placeholder='Select expiry date' 
               allowClear={false}
+              disabledDate={this.disabledDate}
               onChange={(date) => this.setState({selectedExpiryDate: date})} 
             />
             <br></br>

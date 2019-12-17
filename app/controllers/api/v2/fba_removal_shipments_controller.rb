@@ -72,7 +72,8 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     if asin.present? && relist_status != 'Error'
       v_asin = Vendorasin.find_by_asin(@fba_removal_shipment.relist_asin)
     else
-      sku = current_user.seller_skus.find(@fba_removal_shipment.seller_sku_id)
+      user = @fba_removal_shipment.user
+      sku = user.seller_skus.find(@fba_removal_shipment.seller_sku_id)
       v_asin = Vendorasin.find(sku.vendorasin_id)
       vendoritem = @vendor.vendoritems.where(vendorasin_id: v_asin.id).first_or_create
       vendoritem.update(packcount: v_asin.packagequantity, asin: v_asin.asin, vendortitle: v_asin.name)
@@ -170,11 +171,12 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
 
     if vendoritem.seller_sku_id.present?
       itemSku = current_user.seller_skus.find(vendoritem.seller_sku_id)
-      @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: itemSku.sku, relist_status: 'Completed', relist_message: "Attached to existing listing !")
+      @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: itemSku.sku, relist_status: 'Completed', relist_message: "Completed Successfully!")
+      @fba_removal_shipment.assign_same_shipments if params[:assign_to_same_shipments]
     else
       @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: params[:new_sku])
       if Rails.env.production? || Rails.env.staging?
-        ReListSkuWorker.perform_async(@fba_removal_shipment.id, vendorasin.id, vendoritem.id, params[:new_sku])
+        ReListSkuWorker.perform_async(@fba_removal_shipment.id, vendorasin.id, vendoritem.id, params[:new_sku], params[:assign_to_same_shipments])
       end
     end
 

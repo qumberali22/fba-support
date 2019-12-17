@@ -12,7 +12,7 @@
 
 ActiveRecord::Schema.define(version: 20191217074454) do
 
-  create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+  create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string  "seller_id"
     t.string  "sub_condition"
     t.integer "seller_positive_feedback_rating"
@@ -28,7 +28,7 @@ ActiveRecord::Schema.define(version: 20191217074454) do
     t.index ["seller_id"], name: "index_asin_sellers_on_seller_id", using: :btree
   end
 
-  create_table "boxes", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+  create_table "boxes", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string   "dimenstion_unit"
     t.float    "length",               limit: 24
     t.float    "width",                limit: 24
@@ -120,7 +120,6 @@ ActiveRecord::Schema.define(version: 20191217074454) do
     t.string   "error_message",  default: "N/A"
     t.string   "service_status", default: "0"
     t.string   "asin"
-    t.index ["id_type", "id_value"], name: "index_entries_on_id_type_and_id_value", unique: true, using: :btree
     t.index ["id_type"], name: "index_entries_on_id_type", using: :btree
     t.index ["id_value"], name: "index_entries_on_id_value", using: :btree
     t.index ["vendorasin_id"], name: "index_entries_on_vendorasin_id", using: :btree
@@ -143,8 +142,8 @@ ActiveRecord::Schema.define(version: 20191217074454) do
     t.float    "removal_fee",         limit: 24
     t.string   "currency"
     t.integer  "user_id"
-    t.string   "inventory_action"
     t.integer  "seller_sku_id"
+    t.string   "inventory_action"
     t.boolean  "fulfilled",                         default: false
     t.string   "relist_status"
     t.text     "relist_message",      limit: 65535
@@ -179,6 +178,7 @@ ActiveRecord::Schema.define(version: 20191217074454) do
     t.boolean  "fulfilled",                                default: false
     t.string   "inventory_action"
     t.boolean  "inventory_action_completed",               default: false
+    t.boolean  "assign_to_same_shipments",                 default: false
     t.index ["seller_sku_id", "order_id", "tracking_number"], name: "unique_index", unique: true, using: :btree
     t.index ["seller_sku_id"], name: "index_fba_removal_shipments_on_seller_sku_id", using: :btree
     t.index ["user_id"], name: "index_fba_removal_shipments_on_user_id", using: :btree
@@ -451,7 +451,7 @@ ActiveRecord::Schema.define(version: 20191217074454) do
     t.integer  "mws_order_id"
     t.index ["asin"], name: "index_mws_order_items_on_asin", using: :btree
     t.index ["mws_order_id"], name: "index_mws_order_items_on_mws_order_id", using: :btree
-    t.index ["sku", "mws_order_id"], name: "index_mws_order_items_on_sku_and_mws_order_id", unique: true, using: :btree
+    t.index ["sku", "mws_order_id"], name: "index_mws_order_items_on_sku_and_mws_order_id", using: :btree
     t.index ["sku"], name: "index_mws_order_items_on_sku", using: :btree
   end
 
@@ -815,6 +815,7 @@ ActiveRecord::Schema.define(version: 20191217074454) do
     t.integer  "excess_units_for_90_days",                                                        default: 0
     t.integer  "excess_units_for_360_days",                                                       default: 0
     t.integer  "final_fullfillable_quantity",                                                     default: 0
+    t.integer  "pack_count",                                                                      default: 1
     t.index ["cost"], name: "index_seller_skus_on_cost", using: :btree
     t.index ["margin"], name: "index_seller_skus_on_margin", using: :btree
     t.index ["profit"], name: "index_seller_skus_on_profit", using: :btree
@@ -1023,6 +1024,9 @@ ActiveRecord::Schema.define(version: 20191217074454) do
     t.float    "pallete_label_charges",            limit: 24, default: 0.18
     t.string   "stripe_id"
     t.string   "repricing_file_path"
+    t.integer  "affiliate_manager_id"
+    t.boolean  "is_affiliate_manager",                        default: false
+    t.index ["affiliate_manager_id"], name: "index_users_on_affiliate_manager_id", using: :btree
     t.index ["company_id"], name: "index_users_on_company_id", using: :btree
     t.index ["email"], name: "index_users_on_email", unique: true, using: :btree
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true, using: :btree

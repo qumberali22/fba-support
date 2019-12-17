@@ -1,5 +1,5 @@
 class Users::SessionsController < Devise::SessionsController
-  layout "users"
+  layout :resolve_layout
   before_action :configure_sign_in_params, only: [:create]
   skip_before_filter :verify_authenticity_token, :only => :create
   skip_before_action :check_mws_keys
@@ -26,4 +26,14 @@ class Users::SessionsController < Devise::SessionsController
     flash[:alert] = "Email or Password is not correct."
   end
 
+  private
+
+  def resolve_layout
+    case action_name
+    when 'new', 'create'
+      'contact'
+    else
+      'users'
+    end
+  end
 end
