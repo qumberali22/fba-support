@@ -232,7 +232,7 @@ class User < ApplicationRecord
       hash[:last_sign_in_at] = last_sign_in_at
       hash[:affiliates] = affiliates
       hash[:total_affiliates] = affiliates.count
-      hash[:affiliate_manager_name] = affiliate_manager.try(:full_name)
+      hash[:affiliate_manager_email] = affiliate_manager.try(:email)
     end
   end
 
