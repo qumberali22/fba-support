@@ -1,0 +1,87 @@
+# frozen_string_literal: true
+
+class UserInventoryUpdater < ApplicationService
+  attr_accessor :user, :client
+
+  MWS_DEVELOPER_ID     = ENV['AWS_ACCESS_KEY_ID']
+  MWS_DEVELOPER_SECRET = ENV['AWS_SECRET_ACCESS_KEY']
+
+  INVENTORY_HISTORY_STATS_SQL = <<-SQL.squish
+    COUNT(DISTINCT IF(inventory_histories.created_at BETWEEN '#{(Time.now - 1.days).to_s(:db)}' AND '#{Time.now.to_s(:db)}', DATE(inventory_histories.created_at), null)) AS count_for_1_day,
+    COUNT(DISTINCT IF(inventory_histories.created_at BETWEEN '#{(Time.now - 7.days).to_s(:db)}' AND '#{Time.now.to_s(:db)}', DATE(inventory_histories.created_at), null)) AS count_for_7_days,
+    COUNT(DISTINCT IF(inventory_histories.created_at BETWEEN '#{(Time.now - 30.days).to_s(:db)}' AND '#{Time.now.to_s(:db)}', DATE(inventory_histories.created_at), null)) AS count_for_30_days,
+    COUNT(DISTINCT IF(inventory_histories.created_at BETWEEN '#{(Time.now - 60.days).to_s(:db)}' AND '#{Time.now.to_s(:db)}', DATE(inventory_histories.created_at), null)) AS count_for_60_days,
+    COUNT(DISTINCT IF(inventory_histories.created_at BETWEEN '#{(Time.now - 90.days).to_s(:db)}' AND '#{Time.now.to_s(:db)}', DATE(inventory_histories.created_at), null)) AS count_for_90_days,
+    COUNT(DISTINCT IF(inventory_histories.created_at BETWEEN '#{(Time.now - 360.days).to_s(:db)}' AND '#{Time.now.to_s(:db)}', DATE(inventory_histories.created_at), null)) AS count_for_360_days
+  SQL
+
+  def initialize(user:)
+    @user   = user
+    @client = create_client
+  end
+
+  def call
+    return unless client
+
+    update_inventory
+  end
+
+  private
+
+  def create_client
+    return if user.nil?
+
+    MWS.reports(marketplace: user.mws_market_place_id,
+                merchant_id: user.seller_id,
+                aws_access_key_id: MWS_DEVELOPER_ID,
+                auth_token: user.mws_access_token,
+                aws_secret_access_key: MWS_DEVELOPER_SECRET)
+  end
+
+  def update_inventory
+    report_requests = user.mws_report_requests.readable_listed.where(report_type: '_GET_FBA_MYI_UNSUPPRESSED_INVENTORY_DATA_')
+    report_requests.each do |report_request|
+      begin
+        report = client.get_report(report_request.report_id)&.parse
+        next if report.blank?
+
+        update_seller_skus(report)
+
+        report_request.update(report_read_status: 'read')
+      rescue StandardError => e
+        puts e
+      end
+    end
+  end
+
+  def update_seller_skus(report)
+    report.each  do |row|
+      seller_sku = user.seller_skus.find_by(sku: row['sku'])
+      next if seller_sku.nil?
+
+      add_inventory_history(seller_sku: seller_sku, report_row: row)
+
+      inventory_history_stats = seller_sku.inventory_histories.with_stock.select(INVENTORY_HISTORY_STATS_SQL).first
+      seller_sku.memorize_inventory_history_stats(inventory_history_stats)
+
+      seller_sku.update(
+        sales_velocity: seller_sku.formatted_sales_velocity,
+        unsellable_quantity: row['afn-unsellable-quantity']
+      )
+    end
+  end
+
+  def add_inventory_history(seller_sku:, report_row:)
+    seller_sku.inventory_histories.create(
+      price:                      report_row['your-price'],
+      fulfillable_quantity:       report_row['afn-fulfillable-quantity'],
+      unsellable_quantity:        report_row['afn-unsellable-quantity'],
+      reserved_quantity:          report_row['afn-reserved-quantity'],
+      total_quantity:             report_row['afn-total-quantity'],
+      per_unit_volume:            report_row['per-unit-volume'],
+      inbound_working_quantity:   report_row['afn-inbound-working-quantity'],
+      inbound_shipped_quantity:   report_row['afn-inbound-shipped-quantity'],
+      inbound_receiving_quantity: report_row['afn-inbound-receiving-quantity']
+    )
+  end
+end
