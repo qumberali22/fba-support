@@ -20,4 +20,11 @@
 class RemovalInvoice < ApplicationRecord
   belongs_to :user
   has_many :removal_box_invoices
+  
+  def as_json(option={})
+  super.tap do |hash|
+    hash[:removal_box_invoices] = removal_box_invoices
+    hash[:user_name] = user.full_name
+  end
+end
 end

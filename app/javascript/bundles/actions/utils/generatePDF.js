@@ -369,9 +369,10 @@ const generatePDF = ({
 };
 
 const generateRemovalInvoicePDF = ({
-  invoice,
-  invoiceItems,
-  chargeList
+  invoiceName,
+  userName,
+  createdAt,
+  removalBoxInvoices
 }) => {
   const pdfDoc = new JsPDF('p', 'pt', 'letter');
   const maxY = 765;
@@ -393,11 +394,11 @@ const generateRemovalInvoicePDF = ({
   pdfDoc.text('Daily Distro', 75, 75);
   pdfDoc.text('INVOICE', 450, 75);
 
-  const createdAt = moment(invoice.created_at).format('MMMM DD, YYYY');
+  const invoiceCreatedAt = moment(createdAt).format('MMMM DD, YYYY');
   pdfDoc.setFontSize(10);
   pdfDoc.setFontStyle('normal');
   pdfDoc.text(['7001 Anpesil Dr suite C5', 'North Bergen, NJ 07047, United States', '(347) 586-0271'], 75, 90);
-  pdfDoc.text([createdAt, invoice.name], 450, 90);
+  pdfDoc.text([invoiceCreatedAt, invoiceName], 450, 90);
 
   pdfDoc.line(25, 175, 590, 175);
 
@@ -407,13 +408,7 @@ const generateRemovalInvoicePDF = ({
 
   pdfDoc.setFontSize(12);
   pdfDoc.setFontStyle('normal');
-  pdfDoc.text(invoice.bill_to, 25, 185);
-
-  let [mappedData, subTotal, prepTotal] = getMappedRemovalInvoiceItems({
-    invoice,
-    invoiceItems,
-    chargeList
-  });
+  pdfDoc.text(userName, 25, 185);
 
   const columns = [
     { title: 'TrackingID', dataKey: 'tracking_number' },
@@ -423,19 +418,33 @@ const generateRemovalInvoicePDF = ({
     { title: 'Units Amount', dataKey: 'units_amount' }
   ];
 
-  const tempArray = [
-    { tracking_number: '1ZA1479Y0306071442', no_of_items: 3, units: 43, box_amount: 3, units_amount: 867 },
-    { tracking_number: '1ZA1G5JS7506071442', no_of_items: 6, units: 4, box_amount: 3, units_amount: 64 },
-    { tracking_number: 'F6GH459Y0306071442', no_of_items: 87, units: 3, box_amount: 41, units_amount: 12 },
-    { tracking_number: '1ZA1479Y0MH8GHJ442', no_of_items: 65, units: 12, box_amount: 423, units_amount: 98 },
-    { tracking_number: '1ZA1479YFJG9471442', no_of_items: 13, units: 434, box_amount: 4756, units_amount: 3 },
-    { tracking_number: '1HSKJ4KNK606071442', no_of_items: 54, units: 445, box_amount: 436, units_amount: 45 }
-  ];
+  const arr = removalBoxInvoices.map(({
+    tracking_number,
+    no_of_items,
+    units,
+    box_amount,
+    units_amount
+  }) => ({
+    tracking_number,
+    no_of_items,
+    units,
+    box_amount: formatValue(box_amount),
+    units_amount: formatValue(units_amount)
+  }));
 
-  const totalDataRows = invoiceItems.length;
+  let totalUnitsAmount = 0;
+  let totalBoxAmount = 0;
+  removalBoxInvoices.map(({
+    units_amount,
+    box_amount
+  }) => {
+    totalUnitsAmount += (units_amount || 0);
+    totalBoxAmount += (box_amount || 0);
+  });
+  const totalDataRows = removalBoxInvoices.length;
 
   let tableHeight;
-  pdfDoc.autoTable(columns, tempArray, {
+  pdfDoc.autoTable(columns, arr, {
     headStyles: { fillColor: [69, 194, 233] },
     margin: { left: 25, right: 25 },
     columnStyles: {
@@ -474,30 +483,11 @@ const generateRemovalInvoicePDF = ({
   pdfDoc.setFontSize(12);
 
   const aggregateColumnList = [
-    'SUBTOTAL', 'DISCOUNT', 'SUBTOTAL LESS DISCOUNT', 'TAX RATE', 'TOTAL TAX', 'SHIPPING/HANDLING', 'PREP TOTAL'
+    'TOTAL BOX AMOUNT', 'TOTAL UNITS AMOUNT'
   ];
-
-  let subTotalLessDiscount = (subTotal - (invoice.discount || 0));
-  let totalTax = ((invoice.tax_rate || 0) * subTotal * 0.01);
-  const balanceDue = (subTotalLessDiscount + prepTotal + totalTax
-    + (invoice.shipping_handling_fee || 0));
-
-  subTotal = formatValue(subTotal);
-  const discount = formatValue(invoice.discount);
-  subTotalLessDiscount = formatValue(subTotalLessDiscount);
-  const taxRate = `${(invoice.tax_rate || 0).toFixed(2)}%`;
-  totalTax = formatValue(totalTax);
-  const shippingHandlingFee = formatValue(invoice.shipping_handling_fee);
-  prepTotal = formatValue(prepTotal);
-
   const aggregateValueList = [
-    subTotal,
-    discount,
-    subTotalLessDiscount,
-    taxRate,
-    totalTax,
-    shippingHandlingFee,
-    prepTotal
+    totalBoxAmount,
+    totalUnitsAmount
   ];
 
   pdfDoc.setFontSize(13);
@@ -510,9 +500,8 @@ const generateRemovalInvoicePDF = ({
   while (i < aggregateColumnList.length) {
     const key = aggregateColumnList[i];
     const value = aggregateValueList[i];
-
     pdfDoc.text(key, 510, tableHeight, 'right');
-    pdfDoc.text(value, 535, tableHeight);
+    pdfDoc.text(formatValue(value), 535, tableHeight);
 
     tableHeight += 15;
 
@@ -529,7 +518,7 @@ const generateRemovalInvoicePDF = ({
   pdfDoc.setFontSize(15);
   pdfDoc.setFontStyle('bold');
   pdfDoc.text('BALANCE DUE', 500, tableHeight + 20, 'right');
-  pdfDoc.text(formatValue(balanceDue), 525, tableHeight + 20);
+  pdfDoc.text(formatValue(totalBoxAmount + totalUnitsAmount), 525, tableHeight + 20);
 
   pdfDoc.line(400, (tableHeight + 30), maxY, (tableHeight + 30));
 
@@ -539,6 +528,21 @@ const generateRemovalInvoicePDF = ({
 export const downloadCustomerInvoice = ({ invoice, invoiceItems, chargeList }) => {
   const pdfDoc = generatePDF({ invoice, invoiceItems, chargeList });
   pdfDoc.save(`${invoice.name || 'INVOICE'}.pdf`);
+};
+
+export const downloadRemovalInvoice = ({
+  invoiceName,
+  userName,
+  createdAt,
+  removalBoxInvoices
+}) => {
+  const pdfDoc = generateRemovalInvoicePDF({
+    invoiceName,
+    userName,
+    createdAt,
+    removalBoxInvoices
+  });
+  pdfDoc.save(`${invoiceName || 'INVOICE'}.pdf`);
 };
 
 export const calculateTotalAmount = ({ invoice, invoiceItems, chargeList }) => {
@@ -562,8 +566,18 @@ export const getCustomerInvoicePDF = ({ invoice, invoiceItems, chargeList }) => 
   return [pdfDoc, previewPDF];
 };
 
-export const getRemovalInvoicePDF = ({ invoice, invoiceItems, chargeList }) => {
-  const pdfDoc = generateRemovalInvoicePDF({ invoice, invoiceItems, chargeList });
+export const getRemovalInvoicePDF = ({
+  invoiceName,
+  userName,
+  createdAt,
+  removalBoxInvoices
+}) => {
+  const pdfDoc = generateRemovalInvoicePDF({
+    invoiceName,
+    userName,
+    createdAt,
+    removalBoxInvoices
+  });
   const previewPDF = pdfDoc.output('datauristring');
   return [pdfDoc, previewPDF];
 };

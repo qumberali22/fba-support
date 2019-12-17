@@ -2,111 +2,6 @@ import axios from 'axios';
 import ReactOnRails from 'react-on-rails';
 import { findIndex } from 'lodash';
 import { notification } from 'antd';
-import { downloadCustomerInvoice, calculateTotalAmount } from '../utils/generatePDF';
-
-export const clearInvoiceData = () => (dispatch) => {
-  dispatch({ type: 'CLEAR_UPDATED_ROW_FOR_REMOVAL_INVOICE' });
-};
-
-const mapPayload = ({ shipment_invoice, shipment_invoice_items }) => {
-  const payload = {
-    invoice: shipment_invoice,
-    invoiceItems: shipment_invoice_items
-  };
-
-  if (shipment_invoice.preparation_charges) {
-    payload.chargeList = [...shipment_invoice.preparation_charges];
-  }
-
-  return payload;
-};
-
-export const getInvoice = (invoiceId) => (dispatch) => {
-  dispatch({ type: 'GET_REMOVAL_INVOICE_REQUEST' });
-
-  return axios({
-    method: 'get',
-    url: `/api/v2/invoices/${invoiceId}`
-  }).then(({ data }) => {
-    const { status } = data;
-
-    if (status === 200) {
-      const { shipment_invoice, shipment_invoice_items } = data;
-
-      const payload = mapPayload({ shipment_invoice, shipment_invoice_items });
-      return dispatch({ type: 'GET_REMOVAL_INVOICE_SUCCESS', payload });
-    }
-    notification.error({
-      message: 'Get Removal Invoice',
-      description: `Cannot get InvoiceID: ${invoiceId}`,
-      top: 65
-    });
-    return dispatch({ type: 'GET_REMOVAL_INVOICE_FAILED' });
-  }).catch((error) => {
-    notification.error({
-      message: 'Get Removal Invoice',
-      description: error.message,
-      top: 65
-    });
-
-    return dispatch({ type: 'GET_REMOVAL_INVOICE_FAILED' });
-  });
-};
-
-export const updateInvoice = (id, field, value) => (dispatch) => {
-  dispatch({ type: 'UPDATE_REMOVAL_INVOICE_REQUEST' });
-  const shipment_invoice = {
-    [field]: value
-  };
-  return axios({
-    method: 'patch',
-    url: `/api/v2/invoices/${id}`,
-    params: {
-      shipment_invoice
-    }
-  }).then(({ data }) => {
-    const { status, shipment_invoice } = data;
-    if (status === 200) {
-      return dispatch({ type: 'UPDATE_REMOVAL_INVOICE_SUCCESS', payload: shipment_invoice });
-    }
-    notification.error({
-      message: 'UPDATE_INVOICE',
-      description: 'Invoice not updated successfully',
-      top: 65
-    });
-    return dispatch({ type: 'UPDATE_REMOVAL_INVOICE_FAILED' });
-  }).catch((error) => {
-    notification.error({
-      message: 'UPDATE_INVOICE',
-      description: error.message,
-      top: 65
-    });
-
-    return dispatch({ type: 'UPDATE_REMOVAL_INVOICE_FAILED' });
-  });
-};
-
-export const setUserFilter = (userId) => (dispatch, getState) => {
-  const { filters } = getState().customerInvoices;
-  const filterIndex = findIndex(filters, { field: 'user_id' });
-  if (filterIndex === -1) {
-    if (userId) {
-      filters.push({
-        field: 'user_id',
-        operator: 'in',
-        value: userId
-      });
-    }
-  } else {
-    if (userId) {
-      filters[filterIndex].value = userId;
-    } else if (!userId) {
-      filters.splice(filterIndex, 1);
-    }
-  }
-
-  dispatch({ type: 'SET_FILTERS_REMOVAL_INVOICES', payload: { filters } });
-};
 
 export const getUsers = () => (dispatch) => {
   dispatch({ type: 'GET_USERS_FOR_REMOVAL_INVOICES_REQUEST' });
@@ -132,7 +27,7 @@ export const getRemovalInvoices = () => (dispatch, getState) => {
 
   return axios({
     method: 'get',
-    url: '/api/v2/fba_removal_shipments/removals',
+    url: '/api/v2/removal_invoices',
     params: {
       page: (pageNumber || 1),
       per_page: (pageSize || 25),
@@ -141,9 +36,7 @@ export const getRemovalInvoices = () => (dispatch, getState) => {
         sortOptions: (sortOptions || {})
       }
     }
-  }).then(({ data }) => {
-    return dispatch({ type: 'GET_REMOVAL_INVOICES_SUCCESS', payload: data });
-  }).catch((error) => {
+  }).then(({ data }) => dispatch({ type: 'GET_REMOVAL_INVOICES_SUCCESS', payload: data })).catch((error) => {
     notification.error({
       message: 'GET REMOVAL INVOICES',
       description: error.message,
@@ -154,16 +47,99 @@ export const getRemovalInvoices = () => (dispatch, getState) => {
   });
 };
 
-export const setPageNumber = (pageNumber) => (dispatch) => {
-  dispatch({ type: 'SET_PAGINATION_REMOVAL_INVOICES', payload: { pageNumber } });
+export const updateRemovalInvoiceApprovedDate = (id, value) => (dispatch) => {
+  dispatch({ type: 'APPROVE_REMOVAL_INVOICES_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: `/api/v2/removal_invoices/${id}/approve`,
+    params: {
+      approval_date: value
+    }
+  }).then(({ data }) => dispatch({ type: 'APPROVE_REMOVAL_INVOICES_SUCCESS', payload: data })).catch((error) => {
+    notification.error({
+      message: 'APPROVE REMOVAL INVOICES',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'APPROVE_REMOVAL_INVOICES_FAILED' });
+  });
 };
 
-export const setPageSize = (pageSize) => (dispatch) => {
-  dispatch({ type: 'SET_PAGINATION_REMOVAL_INVOICES', payload: { pageSize } });
+export const updateRemovalInvoicePaidDate = (id, paid_date) => (dispatch) => {
+  dispatch({ type: 'PAYMENT_REMOVAL_INVOICES_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: `/api/v2/removal_invoices/${id}/paid`,
+    params: {
+      paid_date
+    }
+  }).then(({ data }) => dispatch({ type: 'PAYMENT_REMOVAL_INVOICES_SUCCESS', payload: data })).catch((error) => {
+    notification.error({
+      message: 'APPROVE REMOVAL INVOICES',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'PAYMENT_REMOVAL_INVOICES_FAILED' });
+  });
+};
+
+export const setApprovalStatusFilter = (status) => (dispatch, getState) => {
+  const { filters } = getState().removalInvoices;
+  const filterIndex = findIndex(filters, { field: 'status' });
+  if (filterIndex === -1) {
+    filters.push({
+      field: 'status',
+      value: status
+    });
+  } else if (status) {
+    filters[filterIndex].value = status;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_REMOVAL_INVOICES', payload: { filters } });
+};
+
+export const setMonthFilter = (selectedMonth) => (dispatch, getState) => {
+  const { filters } = getState().removalInvoices;
+  const filterIndex = findIndex(filters, { field: 'month' });
+  if (filterIndex === -1) {
+    filters.push({
+      field: 'month',
+      value: selectedMonth
+    });
+  } else if (selectedMonth) {
+    filters[filterIndex].value = selectedMonth;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_REMOVAL_INVOICES', payload: { filters } });
+};
+
+export const setUserFilter = (userId) => (dispatch, getState) => {
+  const { filters } = getState().removalInvoices;
+  const filterIndex = findIndex(filters, { field: 'user_id' });
+  if (filterIndex === -1) {
+    if (userId) {
+      filters.push({
+        field: 'user_id',
+        operator: 'in',
+        value: userId
+      });
+    }
+  } else if (userId) {
+    filters[filterIndex].value = userId;
+  } else if (!userId) {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_REMOVAL_INVOICES', payload: { filters } });
 };
 
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
-  const { filters } = getState().customerInvoices;
+  const { filters } = getState().removalInvoices;
 
   const filterIndex = findIndex(filters, { field: 'keyword' });
   if (filterIndex === -1) {
@@ -174,119 +150,28 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
         value: keyword
       });
     }
+  } else if (keyword) {
+    filters[filterIndex].value = keyword;
   } else {
-    if (keyword) {
-      filters[filterIndex].value = keyword;
-    } else {
-      filters.splice(filterIndex, 1);
-    }
+    filters.splice(filterIndex, 1);
   }
-
   dispatch({ type: 'SET_FILTERS_REMOVAL_INVOICES', payload: { filters } });
 };
 
-export const setApprovalStatusFilter = (status) => (dispatch, getState) => {
-  const { filters } = getState().customerInvoices;
-  const filterIndex = findIndex(filters, { field: 'pending_approval' });
-  if (filterIndex === -1) {
-    if (status === true || status === false) {
-      filters.push({
-        field: 'pending_approval',
-        value: status
-      });
-    }
-  } else {
-    if (status === true || status === false) {
-      filters[filterIndex].value = status;
-    } else {
-      filters.splice(filterIndex, 1);
-    }
-  }
-
-  dispatch({ type: 'SET_FILTERS_REMOVAL_INVOICES', payload: { filters } });
+export const setPageNumber = (pageNumber) => (dispatch) => {
+  dispatch({ type: 'SET_PAGINATION_REMOVAL_INVOICES', payload: { pageNumber } });
 };
 
-export const setGridFilters = (gridfilters) => (dispatch) => {
-  dispatch({ type: 'SET_FILTERS_REMOVAL_INVOICES', payload: { filters: gridfilters } });
+export const setPageSize = (pageSize) => (dispatch) => {
+  dispatch({ type: 'SET_PAGINATION_REMOVAL_INVOICES', payload: { pageSize } });
 };
 
 export const setSortOptions = (sortOptions) => (dispatch) => {
   dispatch({ type: 'SET_SORT_OPTIONS_REMOVAL_INVOICES', payload: { sortOptions } });
 };
 
-export const downloadInvoice = (invoiceId) => (dispatch) => {
-  dispatch({ type: 'DOWNLOAD_REMOVAL_INVOICE_REQUEST' });
-
-  return axios({
-    method: 'get',
-    url: `/api/v2/invoices/${invoiceId}`
-  }).then(({ data }) => {
-    const { shipment_invoice, shipment_invoice_items } = data;
-
-    downloadCustomerInvoice({
-      invoice: shipment_invoice,
-      invoiceItems: shipment_invoice_items,
-      chargeList: shipment_invoice.preparation_charges || []
-    });
-
-    return dispatch({ type: 'DOWNLOAD_REMOVAL_INVOICE_SUCCESS' });
-  }).catch((error) => {
-    notification.error({
-      message: 'Get Removal Invoice',
-      description: error.message,
-      top: 65
-    });
-
-    return dispatch({ type: 'DOWNLOAD_REMOVAL_INVOICE_FAILED' });
-  });
-};
-
-export const calculateTotalBalance = (invoiceId) => (dispatch) => {
-  dispatch({ type: 'CALCULATE_TOTAL_BALANCE_FOR_REMOVAL_INVOICES_REQUEST' });
-
-  return axios({
-    method: 'get',
-    url: `/api/v2/invoices/${invoiceId}`
-  }).then(({ data }) => {
-    const { status } = data;
-
-    if (status === 200) {
-      const { shipment_invoice, shipment_invoice_items } = data;
-
-      const totalBalanceToCharge = calculateTotalAmount({
-        invoice: shipment_invoice,
-        invoiceItems: shipment_invoice_items,
-        chargeList: shipment_invoice.preparation_charges || []
-      });
-      if (totalBalanceToCharge || totalBalanceToCharge >= 0) {
-        return dispatch({ type: 'CALCULATE_TOTAL_BALANCE_FOR_REMOVAL_INVOICES_SUCCESS', payload: totalBalanceToCharge });
-      }
-      notification.warning({
-        message: 'Create Charge',
-        description: 'Invoice has amount of zero',
-        top: 65
-      });
-      return dispatch({ type: 'CALCULATE_TOTAL_BALANCE_FOR_REMOVAL_INVOICES_FAILED' });
-    }
-    notification.warning({
-      message: 'Get Invoice',
-      description: `Could not get shipment invoice items for invoiceID ${invoiceId}`,
-      top: 65
-    });
-    return dispatch({ type: 'CALCULATE_TOTAL_BALANCE_FOR_REMOVAL_INVOICES_FAILED' });
-  }).catch((error) => {
-    notification.error({
-      message: 'Get Invoice',
-      description: error.message,
-      top: 65
-    });
-
-    return dispatch({ type: 'CALCULATE_TOTAL_BALANCE_FOR_REMOVAL_INVOICES_FAILED' });
-  });
-};
-
-export const clearChargingAmount = () => (dispatch) => {
-  dispatch({ type: 'CLEAR_CHARGING_AMOUNT_FOR_REMOVAL_INVOICES' });
+export const clearUpdatedRow = () => (dispatch) => {
+  dispatch({ type: 'CLEAR_UPDATED_ROW_FOR_REMOVAL_INVOICE' });
 };
 
 export const confirmPayment = (amount, userId) => (dispatch) => {

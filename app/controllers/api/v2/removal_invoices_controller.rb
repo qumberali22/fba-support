@@ -6,8 +6,10 @@ class Api::V2::RemovalInvoicesController < ActionController::API
     filter_records
     sort_records
 
+    total_records = @removal_invoices.count
     render json: {
-      removal_invoices: @removal_invoices
+      removal_invoices: @removal_invoices,
+      total_records: total_records
     }
   end
 
@@ -33,7 +35,6 @@ class Api::V2::RemovalInvoicesController < ActionController::API
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     filters = params[:filters_hash][:filters] || [];
     return if filters.count <= 0
-    @removal_invoices = @removal_invoices.joins(:inbound_shipment)
     format_filters
     filters.each do |filter|
       @removal_invoices = @removal_invoices.where('name LIKE ?', "%#{filter[:value]}%") if (filter[:field] == "keyword" and filter[:value].present?)

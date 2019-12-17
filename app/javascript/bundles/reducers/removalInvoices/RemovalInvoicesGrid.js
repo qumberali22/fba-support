@@ -2,17 +2,15 @@ import { combineReducers } from 'redux';
 
 const initialState = {
   fetching: false,
-  removalInvoices: [],
+  removal_invoices: [],
   total_records: 0,
   filters: [],
-  chargeList: [],
-  invoice: {},
-  invoiceItems: [],
   sortOptions: {},
   pagination: {
     pageNumber: 1,
     pageSize: 25
-  }
+  },
+  updatedInvoice: {}
 };
 
 const removalInvoices = (state = initialState, action) => {
@@ -45,37 +43,21 @@ const removalInvoices = (state = initialState, action) => {
         ...action.payload
       };
     }
-    case 'UPDATE_REMOVAL_INVOICE_REQUEST': {
-      return {
-        ...state,
-        fetching: true
-      };
-    }
-    case 'UPDATE_REMOVAL_INVOICE_SUCCESS': {
-      return {
-        ...state,
-        fetching: false,
-        updatedInvoice: action.payload
-      };
-    }
-    case 'UPDATE_REMOVAL_INVOICE_FAILED': {
-      return {
-        ...state,
-        fetching: false
-      };
-    }
-    case 'CLEAR_UPDATED_ROW_FOR_REMOVAL_INVOICE': {
-      return {
-        ...state,
-        chargeList: [],
-        invoice: {},
-        invoiceItems: []
-      };
-    }
+    case 'PAYMENT_REMOVAL_INVOICES_REQUEST':
+    case 'APPROVE_REMOVAL_INVOICES_REQUEST':
     case 'GET_REMOVAL_INVOICES_REQUEST': {
       return {
         ...state,
         fetching: true
+      };
+    }
+    case 'PAYMENT_REMOVAL_INVOICES_SUCCESS':
+    case 'APPROVE_REMOVAL_INVOICES_SUCCESS': {
+      const { removal_invoice } = action.payload;
+      return {
+        ...state,
+        fetching: false,
+        updatedInvoice: removal_invoice
       };
     }
     case 'GET_REMOVAL_INVOICES_SUCCESS': {
@@ -85,10 +67,18 @@ const removalInvoices = (state = initialState, action) => {
         ...action.payload
       };
     }
+    case 'PAYMENT_REMOVAL_INVOICES_FAILED':
+    case 'APPROVE_REMOVAL_INVOICES_FAILED':
     case 'GET_REMOVAL_INVOICES_FAILED': {
       return {
         ...state,
         fetching: false
+      };
+    }
+    case 'CLEAR_UPDATED_ROW_FOR_REMOVAL_INVOICE': {
+      return {
+        ...state,
+        updatedInvoice: {}
       };
     }
     case 'SET_PAGINATION_REMOVAL_INVOICES': {
@@ -98,12 +88,6 @@ const removalInvoices = (state = initialState, action) => {
           ...state.pagination,
           ...action.payload
         }
-      };
-    }
-    case 'DOWNLOAD_REMOVAL_INVOICE_REQUEST': {
-      return {
-        ...state,
-        fetching: true
       };
     }
     case 'CALCULATE_TOTAL_BALANCE_FOR_REMOVAL_INVOICES_REQUEST': {
@@ -147,32 +131,6 @@ const removalInvoices = (state = initialState, action) => {
       return {
         ...state,
         totalBalanceToCharge: -1
-      };
-    }
-    case 'DOWNLOAD_REMOVAL_INVOICE_SUCCESS':
-    case 'DOWNLOAD_REMOVAL_INVOICE_FAILED': {
-      return {
-        ...state,
-        fetching: false
-      };
-    }
-    case 'GET_REMOVAL_INVOICE_REQUEST': {
-      return {
-        ...state,
-        fetching: true
-      };
-    }
-    case 'GET_REMOVAL_INVOICE_SUCCESS': {
-      return {
-        ...state,
-        fetching: false,
-        ...action.payload
-      };
-    }
-    case 'GET_REMOVAL_INVOICE_FAILED': {
-      return {
-        ...state,
-        fetching: false
       };
     }
     default:
