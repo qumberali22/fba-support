@@ -69,6 +69,7 @@ class Api::V2::RemovalInvoicesController < ActionController::API
       @removal_invoices = @removal_invoices.where(user_id: filter[:value]) if (filter[:field] == "user_id" and filter[:value].present?)
       @removal_invoices = @removal_invoices.where(status: filter[:value]) if (filter[:field] == "status" and filter[:value].present?)
       @removal_invoices = @removal_invoices.where(month: filter[:value]) if (filter[:field] == "month" and filter[:value].present?)
+      @removal_invoices = @removal_invoices.where(year: filter[:value]) if (filter[:field] == "year" and filter[:value].present?)
     end
   end
 
