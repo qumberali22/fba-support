@@ -27,6 +27,7 @@
 
 class ReportLog < ApplicationRecord
   belongs_to :reportable, polymorphic: true
+  belongs_to :user
 
   def self.latest_financial_log
     where(report_type: "FinancialEvent").order(last_ran_at: :asc).last
