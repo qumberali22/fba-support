@@ -480,8 +480,8 @@ Rails.application.routes.draw do
   get '/react/fba_removal_shipments' => 'react/fba_removal_shipments#index'
   get '/react/fba_removal_shipments/:id' => 'react/fba_removal_shipments#details'
 
-  get '/react/removal_invoices' => 'react/removal_invoices#index'
-  get '/react/removal_invoices/:id' => 'react/removal_invoices#editor'
+  get '/react/master_removal_invoices' => 'react/master_removal_invoices#index'
+  get '/react/removal_invoices' => 'react/user_removal_invoices#index'
 
   namespace :react do
     resources :seller_skus do

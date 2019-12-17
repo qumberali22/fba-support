@@ -1,7 +1,7 @@
 import ReactOnRails from 'react-on-rails';
 // eslint-disable-next-line import/no-unresolved
-import RemovalInvoicesApp from '../bundles/startup/RemovalInvoicesApp';
+import UserRemovalInvoicesApp from '../bundles/startup/UserRemovalInvoicesApp';
 
 ReactOnRails.register({
-  RemovalInvoicesApp
+  UserRemovalInvoicesApp
 });

@@ -1,7 +1,7 @@
 import { createStore, applyMiddleware } from 'redux';
 import thunkMiddleware from 'redux-thunk';
 import { createLogger } from 'redux-logger';
-import removalInvoicesReducer from '../reducers/removalInvoices/RemovalInvoicesGrid';
+import masterRemovalInvoicesReducer from '../reducers/removalInvoices/masterRemovalInvoices';
 
 const configureStore = (railsProps) => {
   const middleware = [
@@ -11,7 +11,7 @@ const configureStore = (railsProps) => {
 
   const createStoreWithMiddleware = applyMiddleware(...middleware)(createStore);
 
-  const store = createStoreWithMiddleware(removalInvoicesReducer, railsProps);
+  const store = createStoreWithMiddleware(masterRemovalInvoicesReducer, railsProps);
 
   return store;
 };

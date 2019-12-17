@@ -4,7 +4,7 @@ import { round, isEmpty } from 'lodash';
 import moment from 'moment';
 import { Spin, Tooltip, DatePicker, Drawer, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import { getRemovalInvoicePDF, downloadRemovalInvoice } from '../../actions/utils/generatePDF';
+import { getRemovalInvoicePDF, downloadRemovalInvoice } from '../../../actions/utils/generatePDF';
 
 const { MonthPicker } = DatePicker;
 const { Option } = Select;
@@ -36,28 +36,28 @@ const sideBar = {
 let nodeToBeUpdated;
 class Grid extends React.Component {
   componentDidMount() {
-    const { getRemovalInvoices, getUsers } = this.props;
-    getRemovalInvoices();
-    getUsers();
+    const { getUserRemovalInvoices, getUsers } = this.props;
+    getUserRemovalInvoices();
+    // getUsers();
   }
 
-  componentDidUpdate() {
-    const { fetching, removal_invoices, updatedInvoice } = this.props;
-    if (!fetching && this.gridApi) {
-      if (removal_invoices && removal_invoices.length > 0) {
-        if (nodeToBeUpdated && updatedInvoice && (!(isEmpty(updatedInvoice)))) {
-          nodeToBeUpdated.data = updatedInvoice;
-          this.gridApi.redrawRows({
-            rowNodes: [nodeToBeUpdated]
-          });
+  // componentDidUpdate() {
+  //   const { fetching, removal_invoices, updatedInvoice } = this.props;
+  //   if (!fetching && this.gridApi) {
+  //     if (removal_invoices && removal_invoices.length > 0) {
+  //       if (nodeToBeUpdated && updatedInvoice && (!(isEmpty(updatedInvoice)))) {
+  //         nodeToBeUpdated.data = updatedInvoice;
+  //         this.gridApi.redrawRows({
+  //           rowNodes: [nodeToBeUpdated]
+  //         });
 
-          nodeToBeUpdated = undefined;
-          const { clearUpdatedRow } = this.props;
-          clearUpdatedRow();
-        }
-      }
-    }
-  }
+  //         nodeToBeUpdated = undefined;
+  //         const { clearUpdatedRow } = this.props;
+  //         clearUpdatedRow();
+  //       }
+  //     }
+  //   }
+  // }
 
   state = {
     previewPDF: '',
@@ -68,9 +68,9 @@ class Grid extends React.Component {
   }
 
   changeInvoiceStatus = (invoiceStatus) => {
-    const { setApprovalStatusFilter, getRemovalInvoices } = this.props;
+    const { setApprovalStatusFilter, getUserRemovalInvoices } = this.props;
     setApprovalStatusFilter(invoiceStatus);
-    getRemovalInvoices();
+    getUserRemovalInvoices();
   }
 
   formatAmount = (amount) => {
@@ -386,21 +386,21 @@ class Grid extends React.Component {
   }
 
   onPageSizeChange = (current, pageSize) => {
-    const { setPageNumber, setPageSize, getRemovalInvoices } = this.props;
+    const { setPageNumber, setPageSize, getUserRemovalInvoices } = this.props;
 
     setPageNumber(1);
     setPageSize(pageSize);
-    getRemovalInvoices();
+    getUserRemovalInvoices();
   }
 
   onPageChange = (pageNumber) => {
-    const { getRemovalInvoices,setPageNumber } = this.props;
+    const { getUserRemovalInvoices,setPageNumber } = this.props;
     setPageNumber(pageNumber);
-    getRemovalInvoices();
+    getUserRemovalInvoices();
   }
 
   onSortChange = (params) => {
-    const { setSortOptions, getRemovalInvoices } = this.props;
+    const { setSortOptions, getUserRemovalInvoices } = this.props;
     const sort = params.api.getSortModel();
     let sortOptions = {};
     if (sort.length > 0) {
@@ -410,12 +410,12 @@ class Grid extends React.Component {
     }
 
     setSortOptions(sortOptions);
-    getRemovalInvoices();
+    getUserRemovalInvoices();
   }
 
   refreshGrid = () => {
-    const { getRemovalInvoices } = this.props;
-    getRemovalInvoices();
+    const { getUserRemovalInvoices } = this.props;
+    getUserRemovalInvoices();
   }
 
   defaultColDef = {
@@ -487,31 +487,31 @@ class Grid extends React.Component {
   }
 
   selectUserFilter = (userId) => {
-    const { setUserFilter, setPageNumber, getRemovalInvoices } = this.props;
+    const { setUserFilter, setPageNumber, getUserRemovalInvoices } = this.props;
 
     setUserFilter(Number(userId));
     setPageNumber(1);
-    getRemovalInvoices();
+    getUserRemovalInvoices();
   }
 
   setKeywordFilter = _.debounce(function (event) {
-    const { setKeywordFilter, setPageNumber, getRemovalInvoices } = this.props;
+    const { setKeywordFilter, setPageNumber, getUserRemovalInvoices } = this.props;
     const keyword = event.target.value;
 
     setKeywordFilter(keyword);
     setPageNumber(1);
-    getRemovalInvoices();
+    getUserRemovalInvoices();
   }, 500)
 
   onMonthChange = (date) => {
-    const { setMonthFilter, setPageNumber, getRemovalInvoices } = this.props;
+    const { setMonthFilter, setPageNumber, getUserRemovalInvoices } = this.props;
     if (date){
       setMonthFilter(moment(date).format('MMMM'));
     } else {
       setMonthFilter(null);
     }
     setPageNumber(1);
-    getRemovalInvoices();
+    getUserRemovalInvoices();
   }
 
   closeModalForChargeAmount = () => {
@@ -585,7 +585,7 @@ class Grid extends React.Component {
     }
 
     return (
-      <div id='mainDivForRemovalInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+      <div id='mainDivForUserRemovalInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
           title='Removal Invoices'
