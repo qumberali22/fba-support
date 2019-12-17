@@ -40,6 +40,22 @@ class Api::V2::RemovalInvoicesController < ActionController::API
     }
   end
 
+  def users
+    if current_user.admin?
+      @users = User.joins(:removal_invoices).distinct
+      response = {
+        users: @users
+      }
+    else
+      response = {
+        status: 404,
+        message: "You are not allowed to do this action",
+        users: []
+      }
+    end
+    render json: response
+  end
+
   private
 
   def filter_records
