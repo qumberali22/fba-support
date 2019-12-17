@@ -281,6 +281,9 @@ Rails.application.routes.draw do
           post :approve
           post :paid
         end
+        collection do
+          get :user_invoices
+        end
       end
     end
   end
