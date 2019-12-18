@@ -228,7 +228,7 @@ class User < ApplicationRecord
 
   def as_json(options={})
     super.except("updated_at").tap do |hash|
-      user_affiliates = affiliates
+      user_affiliates = affiliates.load
       hash[:full_name] = full_name
       hash[:role] = role
       hash[:last_sign_in_at] = last_sign_in_at
