@@ -92,4 +92,11 @@ class UserMailer < ApplicationMailer
 	  mail to: ADMIN_EMAIL, from: "info@fba.support", 'Reply-to': contact_information.email, subject: "FBA.Support question from #{contact_information.name}"
 	end
 
+	def password_reset_for_affiliate user
+    @user = user
+	  @token = @user.send(:set_reset_password_token)
+	  mail(to: @user.email, from: "info@fba.support", subject: "Welcome to Affiliate Program!")
+	end
+
+
 end

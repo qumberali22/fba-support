@@ -107,4 +107,4 @@ Rails.application.configure do
     }
   # Rails.application.routes.default_url_options[:host] = "XXX"
 end
-Rails.application.routes.default_url_options[:host] = '54.184.212.98'
+Rails.application.routes.default_url_options[:host] = ENV["HOST"]

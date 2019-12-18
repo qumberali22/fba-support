@@ -1,0 +1,38 @@
+<style>
+    #AdminUsersApp-parent-component{
+        height: 100%;
+    }
+    
+    #mainDivForAdminUsers .ant-spin-container{
+        height: 100%;
+    }
+
+    #mainDivForAdminUsers .ant-spin-nested-loading{
+        height: calc(100% - 54px - 23px - 24px);
+    }
+
+    .ant-layout-sider.ant-layout-sider-dark.ant-layout-sider-has-trigger{
+        height: 100%;
+    }
+
+    .app-layout-logo {
+        height: 10%;
+    }
+
+    .affiliated-row .ag-icon-checkbox-unchecked {
+        pointer-events: none;
+        color: #dedede;
+    }
+
+    .ant-menu ant-menu-dark ant-menu-root ant-menu-inline{
+        height: calc(100% - 10%);
+    }
+</style>
+<%= react_component("AdminUsersApp", props: {
+        currentUser: {
+            name: current_user.full_name,
+            role: current_user.role,
+            email: current_user.email
+        }
+    },
+    prerender: false, id: "AdminUsersApp-parent-component") %>
