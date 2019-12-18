@@ -201,6 +201,7 @@ Rails.application.routes.draw do
           get '/by_tracking_id/:tracking_id' => 'fba_removal_shipments#by_tracking_id'
           post :presigned_urls
           get :get_records
+          get :removals
           get :get_master_records
           get :show
           get :fulfilled
@@ -280,6 +281,18 @@ Rails.application.routes.draw do
           post :create_charge
         end
       end
+      
+      resources :removal_invoices do
+        member do
+          post :approve
+          post :paid
+        end
+        collection do
+          get :user_invoices
+          get :users
+        end
+      end
+
       resources :affiliates do
         collection do
           post :add_affiliates_to_manager
@@ -492,6 +505,8 @@ Rails.application.routes.draw do
   get '/react/fba_removal_shipments' => 'react/fba_removal_shipments#index'
   get '/react/fba_removal_shipments/:id' => 'react/fba_removal_shipments#details'
 
+  get '/react/master_removal_invoices' => 'react/master_removal_invoices#index'
+  get '/react/removal_invoices' => 'react/user_removal_invoices#index'
   get '/admin/users' => 'react/admin_users#index'
 
   namespace :react do
