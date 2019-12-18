@@ -91,10 +91,15 @@ class PoController < ApplicationController
           end
 
 				when ".xls", ".xlsx" then
-					if extension == ".xls"
-						data = Roo::Excel.new(temp_path)
-					else
-						data = Roo::Excelx.new(temp_path)
+					begin
+						if extension == ".xls"
+							data = Roo::Excel.new(temp_path)
+						else
+							data = Roo::Excelx.new(temp_path)
+						end
+					rescue => e
+						redirect_to po_list_path, flash: {error: "Please check your file, make sure you upload a CSV with proper format!"}
+						return
 					end
 					begin
 						data.each_row_streaming(offset: 1) do |row|

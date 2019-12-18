@@ -94,6 +94,7 @@ class User < ApplicationRecord
   has_many :affiliates, class_name: "User", foreign_key: "affiliate_manager_id"
   belongs_to :affiliate_manager, class_name: "User", optional: true
 
+  has_many  :report_logs
   validates :email, presence: true, uniqueness: true
   validates :mws_access_token, uniqueness: true, allow_blank: true, unless: (:is_affiliate_manager? || Proc.new { |u| u.password_reset_token.present? })
   # validates :company_exists

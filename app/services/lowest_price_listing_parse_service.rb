@@ -29,6 +29,11 @@ class LowestPriceListingParseService < BaseService
   rescue => ex
     puts ex.message
     puts ex.backtrace.join("\n")
+    ExceptionNotifier.notify_exception(
+      ex,
+      data: { file_upload_id: @file.id, error: ex.message.first(200)}
+    )
+    @file.update(lowest_price_last_processed_at: Time.now)
     puts "*********** Died ************"
   end
 
