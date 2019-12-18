@@ -240,19 +240,26 @@ class PoController < ApplicationController
 
 		vendor_id = po_items[0].vendoritem.vendor_id
 		pending_po_index = Vendor.find(vendor_id).pending_po_indices.create
+		errored_shipment_items = []
 		po_items.each do |po_item|
-		  next if po_item.vendoritem.nil?
+		  next if po_item.vendoritem.nil? || po_item.vendoritem.seller_sku.nil
 
 		  user = po_item.vendoritem.vendor.user
 		  sku = po_item.vendoritem.seller_sku
 
 		  final_sku = GenerateTestShipmentPlanService.new(user, sku, po_item.order_quantity).generate_shipment_plan
 		  if final_sku.try(:sku_status) == "OK"
-	            pending_po_index.pending_pos.create([{vendoritem_id: po_item.vendoritem_id, order_quantity: po_item.order_quantity, cost: po_item.vendoritem.cost}])
-                  end
+	      pending_po_index.pending_pos
+                        .create([{vendoritem_id: po_item.vendoritem_id,
+                                  order_quantity: po_item.order_quantity,
+                                  cost: po_item.vendoritem.cost}])
+				po_item.destroy
+			else
+				errored_shipment_items << po_item
+      end
 		end
-		po_items.destroy_all
-		render json: {'result'=>200, 'vendor_id'=>vendor_id,'msg'=>'Selected items are added to Pending'}
+		message = errored_shipment_items.count > 0 ? 'Some items may not have been added to Pending, Please check their SKU status!' : 'Selected items are added to Pending'
+		render json: {'result'=>200, 'vendor_id'=>vendor_id,'msg'=> message}
 	end
 
 	def index
