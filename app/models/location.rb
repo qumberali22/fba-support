@@ -16,8 +16,9 @@
 
 class Location < ApplicationRecord
   belongs_to :user, optional: true
-  has_many :location_items
   has_many :location_histories
+  has_many :location_items
+  accepts_nested_attributes_for :location_items
 
   def add_items(items)
     lh = location_histories.find_by(user_id: user_id)
