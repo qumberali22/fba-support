@@ -310,7 +310,7 @@ const generatePDF = ({
   ];
 
   let subTotalLessDiscount = (subTotal - (invoice.discount || 0));
-  let totalTax = ((invoice.tax_rate || 0) * subTotal * 0.01);
+  let totalTax = ((invoice.tax_rate || 0) * prepTotal * 0.01);
   const balanceDue = (subTotalLessDiscount + prepTotal + totalTax
     + (invoice.shipping_handling_fee || 0));
 
