@@ -105,6 +105,10 @@ when 'production'
     runner "GenerateRepricerFileWorker.perform_async()", :environment => :production
   end
 
+  every 1.day, at: '12:00 am' do
+    runner "GenerateAffiliateCsvsWorker.perform_async", :environment => :production
+  end
+
 when 'staging'
 
   every 6.hours do

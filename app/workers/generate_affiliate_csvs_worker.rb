@@ -6,11 +6,7 @@ class GenerateAffiliateCsvsWorker
 
   def perform()
     User.where(mws_key_valid: true).each do |user|
-      begin
-        user.generate_csv_for_affiliates
-      rescue
-        next
-      end
+      user.generate_csv_for_affiliates
     end
   end
 end
