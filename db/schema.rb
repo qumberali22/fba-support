@@ -815,6 +815,7 @@ ActiveRecord::Schema.define(version: 20191217074454) do
     t.integer  "excess_units_for_90_days",                                                        default: 0
     t.integer  "excess_units_for_360_days",                                                       default: 0
     t.integer  "final_fullfillable_quantity",                                                     default: 0
+    t.integer  "pack_count",                                                                      default: 1
     t.index ["cost"], name: "index_seller_skus_on_cost", using: :btree
     t.index ["margin"], name: "index_seller_skus_on_margin", using: :btree
     t.index ["profit"], name: "index_seller_skus_on_profit", using: :btree

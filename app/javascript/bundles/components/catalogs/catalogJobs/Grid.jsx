@@ -1,6 +1,6 @@
 import React from 'react';
 import downloadCsv from 'download-csv';
-import { round, find, chunk, isEmpty, trim } from 'lodash';
+import { round, find, chunk, isEmpty, trim, invert } from 'lodash';
 import moment from 'moment';
 import papa from 'papaparse';
 import { notification, Form, Spin, Modal, Progress, Upload,Tooltip, message, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
@@ -89,6 +89,7 @@ class Grid extends React.Component {
   }
 
   state = {
+    excludedList: [],
     newVendorName: null,
     isNewVendorModalOpen: false,
     productIdentifier: '',
@@ -228,6 +229,7 @@ class Grid extends React.Component {
         const fieldsToMap = res.meta.fields;
         this.setState({
           fieldsToMap,
+          excludedList: fieldsToMap,
           data: res.data
         });
       }
@@ -263,34 +265,108 @@ class Grid extends React.Component {
     this.setState({ vendorId });
   }
 
+  excludeSelectedProperty = ({ previousValue, newValue }) => {
+    const { excludedList } = this.state;
+    let updatedList = [];
+    updatedList = excludedList;
+
+    if (newValue && newValue !== "undefined"){
+      updatedList = updatedList.filter((col) => (col !== newValue));
+    }
+    if (previousValue && previousValue !== "undefined"){
+      updatedList.push(previousValue);
+    }
+    this.setState({excludedList: updatedList});
+  }
+
   mapUniqueIdentifier = (val) => {
+    let mappedFields = this.state.mappedFields;
+
     const { productIdentifier } = this.state;
-    this.setState({ fieldForUniqueIdentifier: val, mappedFields: { ...this.state.mappedFields, [val]: productIdentifier.toLowerCase() } });
+    const previousValue = invert(mappedFields)[productIdentifier.toLowerCase()];
+    this.excludeSelectedProperty({ previousValue, newValue: val });
+
+    if (val && val !== 'undefined') {
+      mappedFields = { ...mappedFields, [val]: productIdentifier.toLowerCase() };
+      delete mappedFields[previousValue];
+      this.setState({ fieldForUniqueIdentifier: val, mappedFields });
+    } else if (previousValue) {
+      delete mappedFields[previousValue]
+      this.setState({ mappedFields })
+    }
   }
 
   mapCost = (val) => {
-    this.setState({ mappedFields: { ...this.state.mappedFields, [val]: "cost_price" } });
+    let mappedFields = this.state.mappedFields;
+
+    const previousValue = invert(mappedFields)['cost_price'];
+    this.excludeSelectedProperty({ previousValue, newValue: val });
+
+    if (val && val !== 'undefined') {
+      mappedFields = { ...mappedFields, [val]: "cost_price" };
+      delete mappedFields[previousValue];
+      this.setState({ mappedFields });
+    } else if (previousValue) {
+      delete mappedFields[previousValue]
+      this.setState({ mappedFields })
+    }
   }
 
   mapSku = (val) => {
-    this.setState({ mappedFields: { ...this.state.mappedFields, [val]: "sku" } });
+    let mappedFields = this.state.mappedFields;
+
+    const previousValue = invert(mappedFields)['sku'];
+    this.excludeSelectedProperty({ previousValue, newValue: val });
+
+    if (val && val !== 'undefined') {
+      mappedFields = { ...mappedFields, [val]: "sku" };
+      delete mappedFields[previousValue];
+      this.setState({ mappedFields });
+    } else if (previousValue) {
+      delete mappedFields[previousValue]
+      this.setState({ mappedFields })
+    }
   }
 
   mapQuantity = (val) => {
-    this.setState({ mappedFields: { ...this.state.mappedFields, [val]: "case_quantity" } });
+    let mappedFields = this.state.mappedFields;
+
+    const previousValue = invert(mappedFields)['case_quantity'];
+    this.excludeSelectedProperty({ previousValue, newValue: val });
+
+    if (val && val !== 'undefined') {
+      mappedFields = { ...mappedFields, [val]: "case_quantity" };
+      delete mappedFields[previousValue];
+      this.setState({ mappedFields });
+    } else if (previousValue) {
+      delete mappedFields[previousValue]
+      this.setState({ mappedFields })
+    }
   }
 
   mapDescription = (val) => {
-    this.setState({ mappedFields: { ...this.state.mappedFields, [val]: "item_description" } });
+    let mappedFields = this.state.mappedFields;
+
+    const previousValue = invert(mappedFields)['item_description'];
+    this.excludeSelectedProperty({ previousValue, newValue: val });
+
+    if (val && val !== 'undefined') {
+      mappedFields = { ...mappedFields, [val]: "item_description" };
+      delete mappedFields[previousValue];
+      this.setState({ mappedFields });
+    } else if (previousValue) {
+      delete mappedFields[previousValue]
+      this.setState({ mappedFields })
+    }
   }
 
   saveProductIdentifier = (productIdentifier) => {
     this.setState({productIdentifier});
   }
   getFields() {
-    const { fieldsToMap, productIdentifier } = this.state;
+    const { fieldsToMap, productIdentifier, excludedList } = this.state;
     const {vendors} = this.props;
-    const selectOptions = fieldsToMap.map(field => {
+    const selectOptions = excludedList.map(field => {
       return <Option key={field} value={field}>{field}</Option>
     });
     const vendorsList = vendors.map(({id, name}) => {
@@ -350,7 +426,7 @@ class Grid extends React.Component {
                 },
               ],
             })(
-              <Select ref={this.upcRef} allowClear={true} disabled={productIdentifier ? false: true } onSelect={this.mapUniqueIdentifier} style={{ width: 150 }}>
+              <Select ref={this.upcRef} allowClear={true} disabled={productIdentifier ? false: true } onChange={this.mapUniqueIdentifier} style={{ width: 150 }}>
                 {selectOptions}
               </Select>
             )}
@@ -367,7 +443,7 @@ class Grid extends React.Component {
                 },
             ],
             })(
-              <Select ref={this.costRef} allowClear={true} onSelect={this.mapCost} style={{ width: 150 }}>
+              <Select ref={this.costRef} allowClear={true} onChange={this.mapCost} style={{ width: 150 }}>
                 {selectOptions}
               </Select>
             )}
@@ -384,7 +460,7 @@ class Grid extends React.Component {
                 },
               ],
             })(
-            <Select ref={this.skuRef} allowClear={true} onSelect={this.mapSku} style={{ width: 150 }}>
+            <Select ref={this.skuRef} allowClear={true} onChange={this.mapSku} style={{ width: 150 }}>
               {selectOptions}
             </Select>
             )}
@@ -400,7 +476,7 @@ class Grid extends React.Component {
                 },
               ],
             })(
-              <Select ref={this.quantityRef} allowClear={true} onSelect={this.mapQuantity} style={{ width: 150 }}>
+              <Select ref={this.quantityRef} allowClear={true} onChange={this.mapQuantity} style={{ width: 150 }}>
                 {selectOptions}
               </Select>
             )}
@@ -419,7 +495,7 @@ class Grid extends React.Component {
                   },
                 ],
               })(
-                <Select ref={this.descriptionRef} allowClear={true} onSelect={this.mapDescription} style={{ width: 150 }}>
+                <Select ref={this.descriptionRef} allowClear={true} onChange={this.mapDescription} style={{ width: 150 }}>
                   {selectOptions}
                 </Select>
               )}
@@ -432,72 +508,81 @@ class Grid extends React.Component {
 
   validateFileProducts = (fileProducts) => {
     const { fieldForUniqueIdentifier, mappedFields, productIdentifier } = this.state;
-    const fileProductIssues = [];
     const validatedProducts = [];
     fileProducts.forEach((product) => {
         let isInvalid = false;
         let errorMessage = '';
 
         let productIdentifierValue;
-        if ( fieldForUniqueIdentifier && product[fieldForUniqueIdentifier] ){
+        if ( productIdentifier && product[fieldForUniqueIdentifier] ){
           productIdentifierValue = trim(product[fieldForUniqueIdentifier]);
           productIdentifierValue = trim(productIdentifierValue,'\\t');
 
           productIdentifierValue = productIdentifierValue.replace(/[&\/\\#,+()$~%.'":*?<>{}]/g, '');
         }
 
-        if ( (fieldForUniqueIdentifier.toLowerCase().includes('isbn')) && productIdentifierValue && (productIdentifierValue.includes('-')) ){
+        if ( (productIdentifier === 'ISBN') && productIdentifierValue && (productIdentifierValue.includes('-')) ){
           productIdentifierValue = productIdentifierValue.replace('-','');
         }
 
-        if ( (fieldForUniqueIdentifier.toLowerCase().includes('isbn')) && productIdentifierValue && !( (/^(97(8|9))?\d{9}(\d|X)$/.test(productIdentifierValue)) ) ){
+        if ( (productIdentifier === 'ISBN') && productIdentifierValue && !( (/^(97(8|9))?\d{9}(\d|X)$/.test(productIdentifierValue)) ) ){
           isInvalid = true;
           errorMessage = 'needs to be a valid 10 or 13 digit ISBN number';
         }
 
-        if ((fieldForUniqueIdentifier.toLowerCase().includes('upc')) && productIdentifierValue && (!(/^[0-9]{12}$/.test(productIdentifierValue)))){
+        if ((productIdentifier === 'UPC') && productIdentifierValue && (!(/^[0-9]{12}$/.test(productIdentifierValue)))){
           if (productIdentifierValue.includes('E')){
             isInvalid = true;
             errorMessage = 'needs to be a valid 12 digit UPC';
           } else {
-            if (productIdentifierValue.length < 12){
-              productIdentifierValue = productIdentifierValue.padStart(12,'0');
-              isInvalid = false;
-            } else if (productIdentifierValue.length > 12){
-              const zeroRemoval = productIdentifierValue.substring(0,(productIdentifierValue.length - 12));
-              if (Number(zeroRemoval) === 0){
-                productIdentifierValue = productIdentifierValue.substring(zeroRemoval.length,(productIdentifierValue.length));
+            if (productIdentifierValue.length >= 7 && (/^\d+$/.test(productIdentifierValue))){
+              if (productIdentifierValue.length < 12){
+                productIdentifierValue = productIdentifierValue.padStart(12,'0');
                 isInvalid = false;
-              } else {
-                isInvalid = true;
-                errorMessage = 'needs to be a valid 12 digit UPC';
+              } else if (productIdentifierValue.length > 12){
+                const zeroRemoval = productIdentifierValue.substring(0,(productIdentifierValue.length - 12));
+                if (Number(zeroRemoval) === 0){
+                  productIdentifierValue = productIdentifierValue.substring(zeroRemoval.length,(productIdentifierValue.length));
+                  isInvalid = false;
+                } else {
+                  isInvalid = true;
+                  errorMessage = 'needs to be a valid 12 digit UPC';
+                }
               }
+            } else {
+              isInvalid = true;
+              errorMessage = 'needs to be a valid 12 digit UPC';
             }
           }
         }
 
-        if ((fieldForUniqueIdentifier.toLowerCase().includes('asin')) && productIdentifierValue && ((!(/^[0-9A-Z]{10}$/.test(productIdentifierValue))))){
+        if ((productIdentifier === 'ASIN') && productIdentifierValue && ((!(/^[0-9A-Z]{10}$/.test(productIdentifierValue))))){
           isInvalid = true;
           errorMessage = 'needs to contain 10 charachters exact';
         }
 
-        if ((fieldForUniqueIdentifier.toLowerCase().includes('ean')) && productIdentifierValue && ((!(/^[0-9]{13}$/.test(productIdentifierValue))))){
+        if ((productIdentifier === 'EAN') && productIdentifierValue && ((!(/^[0-9]{13}$/.test(productIdentifierValue))))){
           if (productIdentifierValue.includes('E')){
             isInvalid = true;
             errorMessage = 'needs to be a valid 13 digit EAN';
           } else {
-            if (productIdentifierValue.length < 13){
-              productIdentifierValue = productIdentifierValue.padStart(13,'0');
-              isInvalid = false;
-            } else if (productIdentifierValue.length > 13){
-              const zeroRemoval = productIdentifierValue.substring(0,(productIdentifierValue.length - 13));
-              if (Number(zeroRemoval) === 0){
-                productIdentifierValue = productIdentifierValue.substring(zeroRemoval.length,(productIdentifierValue.length));
+            if (productIdentifierValue.length >= 7 && (/^\d+$/.test(productIdentifierValue))){
+              if (productIdentifierValue.length < 13){
+                productIdentifierValue = productIdentifierValue.padStart(13,'0');
                 isInvalid = false;
-              } else {
-                isInvalid = true;
-                errorMessage = 'needs to be a valid 13 digit EAN';
+              } else if (productIdentifierValue.length > 13){
+                const zeroRemoval = productIdentifierValue.substring(0,(productIdentifierValue.length - 13));
+                if (Number(zeroRemoval) === 0){
+                  productIdentifierValue = productIdentifierValue.substring(zeroRemoval.length,(productIdentifierValue.length));
+                  isInvalid = false;
+                } else {
+                  isInvalid = true;
+                  errorMessage = 'needs to be a valid 13 digit EAN';
+                }
               }
+            } else {
+              isInvalid = true;
+              errorMessage = 'needs to be a valid 13 digit EAN';
             }
           }
         }
@@ -536,7 +621,7 @@ class Grid extends React.Component {
         isInvalid = false;
         errorMessage = '';
     });
-    return {fileProductIssues, validatedProducts};
+    return validatedProducts;
   }
 
 
@@ -560,7 +645,7 @@ class Grid extends React.Component {
 
 
   addDataToProducts = (products, importedAt, fileName) => {
-    const { vendorId, fileList } = this.state;
+    const { vendorId } = this.state;
     const uniqueId = this.generateUniqueIds() + '.json';
     const importedData = {
       data: products,
@@ -616,13 +701,34 @@ class Grid extends React.Component {
         const fileData = data;
         if (fileData.length !== 0){
             if (!isEmpty(mappedFields)) {
-              const { validatedProducts } = this.validateFileProducts(fileData);
+              const validatedProducts = this.validateFileProducts(fileData);
               this.setState({
                 fileUploading: true
               });
               const importedAt = new Date();
               const { name } = fileList[0];
-              this.addDataToProducts(validatedProducts, importedAt, name);
+              if (validatedProducts.length){
+                const finalList = validatedProducts.filter(({isInvalid}) => (!isInvalid));
+                if (!finalList.length){
+                  notification.error({
+                    duration: 10,
+                    top: 60,
+                    message: 'File Upload:',
+                    description: 'Imported file contains invalid data!'
+                  });
+                  this.clearFieldsAndFileData();
+                } else {
+                  this.addDataToProducts(validatedProducts, importedAt, name);
+                }
+              } else {
+                notification.error({
+                  duration: 10,
+                  top: 60,
+                  message: 'File Upload:',
+                  description: 'Imported file contains invalid data!'
+                });
+                this.clearFieldsAndFileData();
+              }
             }
         } else if (fileData && fileData.length===0){
           notification.error({
@@ -641,6 +747,7 @@ class Grid extends React.Component {
     const { form } = this.props;
     form.resetFields();
     this.setState({
+      excludedList: [],
       fileList:[],
       productIdentifier: '',
       vendorId: -1,
@@ -730,7 +837,7 @@ class Grid extends React.Component {
   render() {
     const { ListForFileIssues, fileUploading, fileList, isNewVendorModalOpen } = this.state;
     const { fetching, fetchingForFileUploading, files, pagination, total_records } = this.props;
-
+    
     const columnDefinitions = [
       {
         headerName: 'FileName',

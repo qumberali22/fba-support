@@ -5,7 +5,7 @@
 #  id                       :integer          not null, primary key
 #  asin                     :string(255)
 #  brand_id                 :integer
-#  name                     :text(65535)
+#  name                     :text(16777215)
 #  salesrank                :integer
 #  packagequantity          :integer          default(1)
 #  buyboxprice              :decimal(64, 2)   default(0.0)
@@ -37,7 +37,7 @@
 #  packageheight            :decimal(64, 2)
 #  packagelength            :decimal(64, 2)
 #  packageweight            :decimal(64, 2)
-#  notes                    :text(65535)
+#  notes                    :text(16777215)
 #  review                   :decimal(10, )    default(0)
 #  numreview                :integer          default(0)
 #  amazonoffer              :boolean          default(FALSE)
@@ -98,9 +98,9 @@ class Vendorasin < ApplicationRecord
   # has_many :pos, through: :vendoritems
 
   has_many :entries
+  has_many :seller_skus
+  has_many :asin_sellers, foreign_key: :asin_str, primary_key: :asin
 
-  has_many  :seller_skus
-  has_many    :asin_sellers, foreign_key: :asin, primary_key: :asin
   scope :needed_updated, -> {where(fetched:  0)}
   def self.updatetotalfee
     self.update_attribute(:totalfbafee, fbafee + commissiionfee + storagefee + variableclosingfee)
@@ -108,7 +108,7 @@ class Vendorasin < ApplicationRecord
 
   def buyboxprice
     return super if super.to_f > 0.0
-    asin_seller = AsinSeller.find_by(asin_str: asin)
+    asin_seller = asin_sellers.first
     buy_box_price ||= 0.0
     buy_box_price = asin_seller.listing_price.to_f + asin_seller.shipping.to_f if asin_seller
   end

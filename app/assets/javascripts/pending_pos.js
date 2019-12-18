@@ -326,20 +326,16 @@ function load_all_pendingpotable(){
     });
 }
 
-function initComplete () {
-
-
-    $('#datable_pending_all_po_list_wrapper thead tr#filterrow th').each( function (i) {
-        var title = $(this).text();
-        if(i!=0 && (i < 18 || i > 21) && i != 5){
-        $(this).html('' );
-        }else{
-            $(this).html( '<input type="text" onclick="stopPropagation(event);" data-toggle="tooltip" data-placement="top" title="Search '+title+'" data-index="'+i+'" />' );
-        }
-     } );
-
-
- }
+function initComplete() {
+    $('#datable_pending_all_po_list_wrapper thead tr#filterrow th').each(function (i) {
+      let title = $(this).text();
+      if ((i < 18 || i > 21) && i != 5) {
+        $(this).html('');
+      } else {
+        $(this).html(`<input type="text" onclick="stopPropagation(event);" data-toggle="tooltip" data-placement="top" title="Search ${title}" data-index="${i}" />`);
+      }
+    });
+}
 
  $('#datable_pending_all_po_list').on( 'click', 'tbody td.editable', function (e) {
     editor.inline( pending_po_table.cell(this).index(), {

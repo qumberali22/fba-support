@@ -117,5 +117,15 @@ class FbaRemovalShipment < ApplicationRecord
                                units_amount: (fba_removal_shipments.sum(:received_quantity) * 0.48).round(2),
                                units: fba_removal_shipments.sum(:received_quantity))
   end
+  
+  def assign_same_shipments
+    related_removal_shipments = FbaRemovalShipment.where(seller_sku_id: seller_sku_id, order_id: order_id)
+    related_removal_shipments.update_all(
+      relist_status: 'Completed',
+      relist_message: 'Completed Successfully!',
+      relist_sku: relist_sku,
+      relist_asin: relist_asin,
+    )
+  end
 
 end
