@@ -173,6 +173,7 @@ class Grid extends React.Component {
       headerName: 'Name',
       field: 'name',
       width: 150,
+      sortable: true,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -203,30 +204,36 @@ class Grid extends React.Component {
       headerName: 'Month',
       field: 'month',
       width: 150,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
+      sortable: true,
+      cellRenderer: ({ data }) => {
+        const { month, year } = data;
+        if (month && year) {
+          return `${month}, ${year}`;
         }
         return 'N/A';
       }
     },{
       headerName: 'Approval Date',
       field: 'approval_date',
-      width: 160,
-      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
+      width: 170,
+      sortable: true,
+      cellRenderer: ({ value }) => (value ? moment(value).format('MMM DD, YYYY hh:mm:ss') : 'N/A')
     }, {
       headerName: 'Paid Date',
       field: 'paid_at',
-      width: 160,
-      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
+      width: 170,
+      sortable: true,
+      cellRenderer: ({ value }) => (value ? moment(value).format('MMM DD, YYYY hh:mm:ss') : 'N/A')
     }, {
       headerName: 'Created At',
       field: 'created_at',
       width: 160,
+      sortable: true,
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
     }, {
       headerName: 'Updated At',
       field: 'updated_at',
+      sortable: true,
       width: 160,
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
     },{
