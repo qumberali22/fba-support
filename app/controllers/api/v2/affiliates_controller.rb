@@ -76,7 +76,11 @@ class Api::V2::AffiliatesController < ActionController::API
     affiliate_manager = User.find_by(id: params[:id])
     begin
       csv_file_url = affiliate_manager.generate_csv_for_affiliates
-      redirect_to csv_file_url
+
+      render json: {
+        status: 200,
+        file_url: csv_file_url
+      }
     rescue => e
       render json: {
         status: 404,

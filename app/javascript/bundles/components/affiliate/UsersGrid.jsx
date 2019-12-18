@@ -94,20 +94,6 @@ class Grid extends React.Component {
         }
         return 'N/A';
       }
-    },{
-      headerName: 'Role',
-      field: 'role.name',
-      width: 100,
-      cellRendererFramework: ({ value }) => {
-        if (value){
-          return (
-            <div>
-              <Tag color={value === 'Manager' ? 'red' : (value === 'Buyer' ? 'blue' : 'green')}>{value}</Tag>
-            </div>
-          );
-        }
-        return <div>N/A</div>;
-      }
     }, {
       headerName: 'Status',
       field: 'active',
@@ -195,15 +181,9 @@ class Grid extends React.Component {
     getUsers();
   }, 500)
 
-  handleRoleFilter = (value) => {
-    const { getUsers, setRoleFilter } = this.props;
-    setRoleFilter(value);
-    getUsers();
-  }
-
   render() {
     const { affiliate } = this.props;
-    const { users, pagination, total_records, fetching, roles } = affiliate;
+    const { users, pagination, total_records, fetching } = affiliate;
 
     return (
       <div id='mainDivForAffiliate' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -211,18 +191,6 @@ class Grid extends React.Component {
             style={{ height: '54px' }}
             title='Affiliate / Users'
             extra={[
-              <Select
-                key='1'
-                allowClear
-                style={{ width: '130px', marginRight: 10 }}
-                placeholder='Search Role'
-                onChange={this.handleRoleFilter}>
-                  {
-                    roles.map(({ id, name }) => {
-                      return (<Option key={id} value={id}>{name}</Option>)
-                    })
-                  }
-              </Select>,
               <Input key='2' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder='Search by name/email' style={{ width: 200 }} />
             ]}
           />
