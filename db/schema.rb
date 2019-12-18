@@ -10,8 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-
-ActiveRecord::Schema.define(version: 20191216071741) do
+ActiveRecord::Schema.define(version: 20191217074454) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string  "seller_id"
@@ -70,6 +69,14 @@ ActiveRecord::Schema.define(version: 20191216071741) do
     t.string "aws_assoicate_tag"
     t.string "mws_api_key"
     t.index ["name"], name: "index_companies_on_name", unique: true, using: :btree
+  end
+
+  create_table "contact_informations", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+    t.string   "name"
+    t.string   "email"
+    t.text     "message",    limit: 65535
+    t.datetime "created_at",               null: false
+    t.datetime "updated_at",               null: false
   end
 
   create_table "customer_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
@@ -391,7 +398,7 @@ ActiveRecord::Schema.define(version: 20191216071741) do
     t.index ["seller_sku_id"], name: "index_inventory_histories_on_seller_sku_id", using: :btree
   end
 
-  create_table "inventory_supply_lists", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+  create_table "inventory_supply_lists", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string   "condition"
     t.integer  "total_supply_quantity"
     t.string   "earliest_availability_timepoint_type"
@@ -435,7 +442,7 @@ ActiveRecord::Schema.define(version: 20191216071741) do
     t.index ["user_id"], name: "index_invoices_on_user_id", using: :btree
   end
 
-  create_table "location_histories", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+  create_table "location_histories", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.integer  "user_id"
     t.integer  "location_id"
     t.datetime "start_time"
@@ -446,7 +453,7 @@ ActiveRecord::Schema.define(version: 20191216071741) do
     t.index ["user_id"], name: "index_location_histories_on_user_id", using: :btree
   end
 
-  create_table "location_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+  create_table "location_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.integer  "user_id"
     t.integer  "location_id"
     t.integer  "storeditem_id"
@@ -462,7 +469,7 @@ ActiveRecord::Schema.define(version: 20191216071741) do
     t.index ["user_id"], name: "index_location_items_on_user_id", using: :btree
   end
 
-  create_table "locations", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+  create_table "locations", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string   "pallet"
     t.string   "row"
     t.integer  "user_id"
@@ -727,8 +734,11 @@ ActiveRecord::Schema.define(version: 20191216071741) do
     t.integer  "user_id"
     t.string   "status"
     t.string   "month"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
+    t.datetime "created_at",    null: false
+    t.datetime "updated_at",    null: false
+    t.datetime "approval_date"
+    t.datetime "paid_at"
+    t.string   "year"
     t.index ["user_id"], name: "index_removal_invoices_on_user_id", using: :btree
   end
 
@@ -963,7 +973,7 @@ ActiveRecord::Schema.define(version: 20191216071741) do
     t.index ["subscriptionid"], name: "index_subscriptions_on_subscriptionid", unique: true, using: :btree
   end
 
-  create_table "supply_details", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+  create_table "supply_details", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string   "asin"
     t.string   "latest_available_to_pick_timepoint_type"
     t.datetime "latest_available_to_pick_date_time"
