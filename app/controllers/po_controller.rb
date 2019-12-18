@@ -242,7 +242,7 @@ class PoController < ApplicationController
 		pending_po_index = Vendor.find(vendor_id).pending_po_indices.create
 		errored_shipment_items = []
 		po_items.each do |po_item|
-		  next if po_item.vendoritem.nil? || po_item.vendoritem.seller_sku.nil
+		  next if po_item.vendoritem.nil? || po_item.vendoritem.seller_sku.nil?
 
 		  user = po_item.vendoritem.vendor.user
 		  sku = po_item.vendoritem.seller_sku
