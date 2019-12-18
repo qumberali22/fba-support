@@ -234,7 +234,7 @@ class User < ApplicationRecord
       hash[:last_sign_in_at] = last_sign_in_at
       if options[:affiliates].present?
         hash[:affiliates] = user_affiliates
-        hash[:total_affiliates] = user_affiliates.count
+        hash[:total_affiliates] = user_affiliates.size
         hash[:affiliate_manager_email] = affiliate_manager.try(:email)
       end
     end
