@@ -5,7 +5,7 @@ class MatchingProductParseService < BaseService
     @search_user_semaphore = Mutex.new
     @data_set_semaphore = Mutex.new
 
-    @file = FileUpload.joins(:entries).where(entries: {service_status: "0"}).where("progress <> 100").order("matching_last_processed_at asc").distinct.first
+    @file = FileUpload.processable.joins(:entries).where(entries: {service_status: "0"}).where("progress <> 100").order("matching_last_processed_at asc").distinct.first
     return unless @file
 
     @entries = @file.entries.where(service_status: '0').limit(records_limit)
