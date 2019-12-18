@@ -281,17 +281,6 @@ Rails.application.routes.draw do
           post :create_charge
         end
       end
-      resources :affiliates do
-        collection do
-          post :add_affiliates_to_manager
-          post :remove_affiliates
-          get :users_to_be_affiliated
-        end
-        member do
-          get :by_user
-          get :generate_csv_for_affiliates
-        end
-      end
       
       resources :removal_invoices do
         member do
@@ -301,6 +290,18 @@ Rails.application.routes.draw do
         collection do
           get :user_invoices
           get :users
+        end
+      end
+
+      resources :affiliates do
+        collection do
+          post :add_affiliates_to_manager
+          post :remove_affiliates
+          get :users_to_be_affiliated
+        end
+        member do
+          get :by_user
+          get :generate_csv_for_affiliates
         end
       end
     end

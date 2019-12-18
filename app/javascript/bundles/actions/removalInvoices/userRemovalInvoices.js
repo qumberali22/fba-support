@@ -1,29 +1,28 @@
 import axios from 'axios';
-import ReactOnRails from 'react-on-rails';
 import { findIndex } from 'lodash';
 import { notification } from 'antd';
 
 export const getUsers = () => (dispatch) => {
-  dispatch({ type: 'GET_USERS_FOR_REMOVAL_INVOICES_REQUEST' });
+  dispatch({ type: 'GET_USERS_FOR_USER_REMOVAL_INVOICES_REQUEST' });
 
   return axios({
     method: 'get',
     url: '/api/v2/invoices/users'
-  }).then(({ data }) => dispatch({ type: 'GET_USERS_FOR_REMOVAL_INVOICES_SUCCESS', payload: data })).catch((error) => {
+  }).then(({ data }) => dispatch({ type: 'GET_USERS_FOR_USER_REMOVAL_INVOICES_SUCCESS', payload: data })).catch((error) => {
     notification.error({
       message: 'GET USERS FOR CUSTOMER INVOICES',
       description: error.message,
       top: 65
     });
 
-    return dispatch({ type: 'GET_USERS_FOR_REMOVAL_INVOICES_FAILED' });
+    return dispatch({ type: 'GET_USERS_FOR_USER_REMOVAL_INVOICES_FAILED' });
   });
 };
 
 export const getUserRemovalInvoices = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().removalInvoices.pagination;
   const { filters, sortOptions } = getState().removalInvoices;
-  dispatch({ type: 'GET_REMOVAL_INVOICES_REQUEST' });
+  dispatch({ type: 'GET_REMOVAL_INVOICES_FOR_USER_REQUEST' });
 
   return axios({
     method: 'get',
@@ -37,8 +36,7 @@ export const getUserRemovalInvoices = () => (dispatch, getState) => {
       }
     }
   }).then(({ data }) => {
-    console.log('dasadsadsadsads',data);
-    dispatch({ type: 'GET_REMOVAL_INVOICES_SUCCESS', payload: data });
+    dispatch({ type: 'GET_REMOVAL_INVOICES_FOR_USER_SUCCESS', payload: data });
   }).catch((error) => {
     notification.error({
       message: 'GET REMOVAL INVOICES',
@@ -46,6 +44,70 @@ export const getUserRemovalInvoices = () => (dispatch, getState) => {
       top: 65
     });
 
-    return dispatch({ type: 'GET_REMOVAL_INVOICES_FAILED' });
+    return dispatch({ type: 'GET_REMOVAL_INVOICES_FOR_USER_FAILED' });
   });
+};
+
+export const setPageNumber = (pageNumber) => (dispatch) => {
+  dispatch({ type: 'SET_PAGINATION_USER_REMOVAL_INVOICES', payload: { pageNumber } });
+};
+
+export const setPageSize = (pageSize) => (dispatch) => {
+  dispatch({ type: 'SET_PAGINATION_USER_REMOVAL_INVOICES', payload: { pageSize } });
+};
+
+export const setSortOptions = (sortOptions) => (dispatch) => {
+  dispatch({ type: 'SET_SORT_OPTIONS_USER_REMOVAL_INVOICES', payload: { sortOptions } });
+};
+
+export const setMonthFilter = (selectedMonth) => (dispatch, getState) => {
+  const { filters } = getState().removalInvoices;
+  const filterIndex = findIndex(filters, { field: 'month' });
+  if (filterIndex === -1) {
+    filters.push({
+      field: 'month',
+      value: selectedMonth
+    });
+  } else if (selectedMonth) {
+    filters[filterIndex].value = selectedMonth;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_USER_REMOVAL_INVOICES', payload: { filters } });
+};
+
+export const setYearFilter = (selectedYear) => (dispatch, getState) => {
+  const { filters } = getState().removalInvoices;
+  const filterIndex = findIndex(filters, { field: 'year' });
+  if (filterIndex === -1) {
+    filters.push({
+      field: 'year',
+      value: selectedYear
+    });
+  } else if (selectedYear) {
+    filters[filterIndex].value = selectedYear;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_USER_REMOVAL_INVOICES', payload: { filters } });
+};
+
+export const setKeywordFilter = (keyword) => (dispatch, getState) => {
+  const { filters } = getState().removalInvoices;
+
+  const filterIndex = findIndex(filters, { field: 'keyword' });
+  if (filterIndex === -1) {
+    if (keyword) {
+      filters.push({
+        field: 'keyword',
+        operator: 'contains',
+        value: keyword
+      });
+    }
+  } else if (keyword) {
+    filters[filterIndex].value = keyword;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_USER_REMOVAL_INVOICES', payload: { filters } });
 };

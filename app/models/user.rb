@@ -90,6 +90,7 @@ class User < ApplicationRecord
   has_many  :financial_events
   has_many  :financials_data
   has_many  :fulfilled_removal_orders
+  has_many  :removal_invoices
 
   has_many :affiliates, class_name: "User", foreign_key: "affiliate_manager_id"
   belongs_to :affiliate_manager, class_name: "User", optional: true
@@ -228,14 +229,17 @@ class User < ApplicationRecord
     role.name == "Affiliate"
   end
 
-  def as_json(option={})
+  def as_json(options={})
     super.except("updated_at").tap do |hash|
+      user_affiliates = affiliates.load
       hash[:full_name] = full_name
       hash[:role] = role
       hash[:last_sign_in_at] = last_sign_in_at
-      hash[:affiliates] = affiliates
-      hash[:total_affiliates] = affiliates.count
-      hash[:affiliate_manager_email] = affiliate_manager.try(:email)
+      if options[:affiliates].present?
+        hash[:affiliates] = user_affiliates
+        hash[:total_affiliates] = user_affiliates.size
+        hash[:affiliate_manager_email] = affiliate_manager.try(:email)
+      end
     end
   end
 

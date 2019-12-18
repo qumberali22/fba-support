@@ -60,8 +60,13 @@ function load_all_pendingpotable(){
             { mData: 'vendoritem.packcount', 'className': 'editable number_cell' },
             { mData: 'confirmed_qty', 'className': 'editable number_cell'},
             { mData: 'confiremd_pack_qty'},
-            { mData: 'status','className': 'editable number_cell'},
-            { mData: 'status_date_string', 'className': 'number_cell'},
+            { mData: 'vendoritem.asin', render: function (data) {
+                    if (data == null) {
+                        return '';
+                    }
+                    return `<a href="https://www.amazon.com/dp/${data}" target="_blank">${data}</a>`;
+                }
+            },
             { mData: 'order_quantity' },
             { mData: 'received_quantity'},
             { mData: 'paid_qty'},
@@ -69,7 +74,8 @@ function load_all_pendingpotable(){
             { mData: null},
             { mData: null},
             { mData: 'vendoritem.seller_sku.sku' },
-            { mData: 'vendoritem.asin'},
+            { mData: 'status','className': 'editable number_cell'},
+            { mData: 'status_date_string', 'className': 'number_cell'},
             { mData: 'vendoritem.vendorsku'},
             { mData: 'labeling_fee'},
             { mData: 'bubble_fee'},
@@ -275,7 +281,7 @@ function load_all_pendingpotable(){
                           });
                 }else if (i == 4){
                     option_value = $('#vendor_option').html();
-                }else if(i == 11){
+                }else if(i == 19){
                     // option_value = $('#sel_pending_po_status').html();
                 }else if (i == 27 || i == 29){
                     option_value = '<option value="Yes">Yes</option><option value="No">No</option>';
@@ -329,7 +335,7 @@ function load_all_pendingpotable(){
 function initComplete() {
     $('#datable_pending_all_po_list_wrapper thead tr#filterrow th').each(function (i) {
       let title = $(this).text();
-      if ((i < 18 || i > 21) && i != 5) {
+      if (![5, 11, 18, 21].includes(i)) {
         $(this).html('');
       } else {
         $(this).html(`<input type="text" onclick="stopPropagation(event);" data-toggle="tooltip" data-placement="top" title="Search ${title}" data-index="${i}" />`);

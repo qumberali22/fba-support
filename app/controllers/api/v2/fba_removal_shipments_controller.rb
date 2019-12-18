@@ -59,7 +59,6 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     previous_sellable_quantity = @removal_shipment.sellable_quantity
     if @removal_shipment.update(fba_removal_shipment_params)
       @removal_shipment.manage_po_for_quantity(@vendor, previous_sellable_quantity)
-      @removal_shipment.update_invoice
       response = {success: true, message: 'Updated Successfully!', status: 200}
     else
       response = {success: false, message: @removal_shipment.errors.full_messages, status: 400}
