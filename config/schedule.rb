@@ -85,9 +85,9 @@ when 'production'
     runner "SyncSellerSkusForAllUsers.perform_async()", :environment => :production
   end
 
-  every 1.hour do
-    rake "GenerateFinancialDataWorker.perform_async()", :environment => :production
-  end
+  # every 1.hour do
+  #   rake "GenerateFinancialDataWorker.perform_async()", :environment => :production
+  # end
 
   every 1.day, at: '01:00 am' do
     runner "MwsDaily.new.process()", :environment => :production
@@ -103,6 +103,10 @@ when 'production'
 
   every 1.hour do
     runner "GenerateRepricerFileWorker.perform_async()", :environment => :production
+  end
+
+  every 1.day, at: '12:00 am' do
+    runner "GenerateAffiliateCsvsWorker.perform_async", :environment => :production
   end
 
 when 'staging'

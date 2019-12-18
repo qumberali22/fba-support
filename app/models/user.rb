@@ -96,6 +96,7 @@ class User < ApplicationRecord
 
   has_many  :removal_invoices
   
+  has_many  :report_logs
   validates :email, presence: true, uniqueness: true
   validates :mws_access_token, uniqueness: true, allow_blank: true, unless: (:is_affiliate_manager? || Proc.new { |u| u.password_reset_token.present? })
   # validates :company_exists
