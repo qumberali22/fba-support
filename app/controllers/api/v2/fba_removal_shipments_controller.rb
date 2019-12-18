@@ -43,7 +43,6 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
   def update
     @removal_shipment = FbaRemovalShipment.find(params[:id])
     if @removal_shipment.update(fba_removal_shipment_params)
-      @removal_shipment.update_invoice
       response = {success: true, message: 'Updated Successfully!', status: 200}
     else
       response = {success: false, message: @removal_shipment.errors.full_messages, status: 400}

@@ -42,6 +42,8 @@ class FbaRemovalShipment < ApplicationRecord
   has_many :rs_images
   accepts_nested_attributes_for :rs_images, allow_destroy: true
 
+  after_save :update_invoice, if: :received_quantity_changed?
+
   INVENTORY_ACTIONS = ['PUT_TO_STORAGE', 'DISPOSE','SHIP_BACK']
 
   def fba_removal_order
