@@ -154,29 +154,29 @@ export const getAffiliateCSVFile = (userId) => (dispatch) => {
     method: 'get',
     url: `/api/v2/affiliates/${userId}/generate_csv_for_affiliates`
   }).then(({ data }) => {
-    const { status, message } = data;
+    const { status, file_url } = data;
 
-    if (!data) {
+    if (status !== 200) {
       notification.error({
-        message: 'Download CSV',
-        description: 'Unable to download file',
+        message: 'Generate URL',
+        description: 'Unable to generate file',
         top: 65
       });
       return dispatch({ type: 'GET_CSV_FILE_FAILED' });
     }
 
-    window.open(`data:text/csv;charset=utf-8,${escape(data)}`);
+    // window.open(`data:text/csv;charset=utf-8,${escape(data)}`);
 
     notification.success({
-      message: 'Download CSV',
-      description: 'Downloaded successfully !',
+      message: 'Generate URL',
+      description: 'Link generated successfully !',
       top: 65
     });
 
-    return dispatch({ type: 'GET_CSV_FILE_SUCCESS' });
+    return dispatch({ type: 'GET_CSV_FILE_SUCCESS', payload: { file_url } });
   }).catch((error) => {
     notification.error({
-      message: 'Download CSV',
+      message: 'Generate URL',
       description: error.message,
       top: 65
     });

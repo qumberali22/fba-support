@@ -72,19 +72,3 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
 // export const setSortOptions = (sortOptions) => (dispatch) => {
 //   dispatch({ type: 'SET_SORT_OPTIONS_ADMIN_USERS', payload: { sortOptions } });
 // };
-
-export const setRoleFilter = (roleId) => (dispatch, getState) => {
-  const { filters } = getState().affiliate;
-  const filterIndex = findIndex(filters, { field: 'role_id' });
-  if (filterIndex !== -1) {
-    if (!roleId) {
-      filters.splice(filterIndex, 1);
-    } else {
-      filters[filterIndex].value = roleId;
-    }
-  } else if (roleId) {
-    filters.push({ field: 'role_id', value: roleId });
-  }
-
-  dispatch({ type: 'SET_FILTERS_ADMIN', payload: { filters } });
-}

@@ -73,7 +73,12 @@ class Grid extends React.Component {
 
   downloadCSVFile = (userId) => {
     const { getAffiliateCSVFile } = this.props;
-    getAffiliateCSVFile(userId);
+    getAffiliateCSVFile(userId).then(({ payload }) => {
+      if (payload && payload.file_url) {
+        const { file_url } = payload;
+        window.prompt("Copy to clipboard: Ctrl+C, Enter", file_url);
+      }
+    });
   }
 
   columnDefinitions = [
@@ -203,13 +208,13 @@ class Grid extends React.Component {
         if (is_affiliate_manager) {
           return (
             <div>
-                <Tooltip title='Download Affliate File'>
+                <Tooltip title='Generate Affliate Link'>
                   <Button
                     style={{width:40, marginRight:5}}
                     size='small'
                     onClick={() => this.downloadCSVFile(id)}
                     >
-                    <Icon type='download' />
+                    <Icon type='copy' />
                   </Button>
                 </Tooltip>
             </div>
