@@ -226,6 +226,7 @@ Rails.application.routes.draw do
         collection do
           get :sales
           get :products
+          get :sales_stats
         end
       end
 
