@@ -76,6 +76,28 @@ class OutboundShipmentsController < ApplicationController
     end
   end
 
+  def list_pending_pos
+    search = params[:search]
+    render json: { 'aaData' => {} } && return if search == 'none_xxx'
+
+    seller_sku = user_seller_skus.joins(:vendorasin).where(
+      'seller_skus.fnsku = :search OR seller_skus.sku = :search AND vendorasins.asin != :search',
+      search: search
+    )
+    vendoritem = user_vendoritems.where(
+      'asin LIKE :search OR UPC LIKE :search OR vendorsku LIKE :search',
+      search: "%#{search}%"
+    )
+
+    if seller_sku.exists?
+      render json: { 'aaData' => outbound_shipments_json(search: search, page: params[:page] || 1, per: params[:per] || 12) }
+    elsif vendoritem.exists?
+      render json: { 'aaData' => pending_pos_json(search: search, page: params[:page] || 1, per: params[:per] || 12) }
+    else
+      render json: { 'aaData' => {} }
+    end
+  end
+
   def list_pending
     search  = params[:upc]
     title   = params[:title].to_s
@@ -751,5 +773,69 @@ class OutboundShipmentsController < ApplicationController
 
     def parse_date_for_amazon date
       date.to_date.strftime("%Y-%m-%d")
+    end
+
+    def outbound_shipments_json(search:, page: 1, per: 12)
+      outbound_shipments = user_outbound_shipments.joins(pending_po: [{ vendoritem: [:vendor, { seller_sku: :user }] }, :pending_po_index])
+                                                  .where('seller_skus.fnsku LIKE :search or seller_skus.sku LIKE :search', search: "%#{search}%")
+                                                  .includes(pending_po: [
+                                                              { vendoritem: [{ vendor: :user }, { seller_sku: %i[user vendorasin recent_vendor] },
+                                                                             { vendorasin: :asin_sellers }] },
+                                                              :pending_po_index
+                                                            ])
+                                                  .page(page).per(per)
+
+      outbound_shipments.as_json(
+        methods: %i[received_quantity received_quantity_pack],
+        include: [{ pending_po: {
+          methods: [:missing],
+          include: [:pending_po_index, { vendoritem:
+                {
+                  include: [:vendor, { seller_sku: { include: { user: { methods: :full_name } } } }],
+                  methods: [:title]
+                } }]
+        } }]
+      )
+    end
+
+    def pending_pos_json(search:, page: 1, per: 12)
+      pending_pos = user_pending_pos.joins(:pending_po_index, vendoritem: [{ seller_sku: :user }, :vendorasin])
+                                    .where(
+                                      'vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search OR '\
+                                      'vendoritems.vendorsku like :search OR  seller_skus.sku LIKE :search',
+                                      search: "%#{search}%"
+                                    ).includes({ vendoritem: [{ vendorasin: :asin_sellers }, { seller_sku: :user }, :vendor] },
+                                      :pending_po_index)
+                                    .page(page).per(per)
+
+      pending_pos.as_json(
+        root: true,
+        methods: %i[status_date_string order_cost remained missing shipped_packs confirmed_cost
+                    confiremd_pack_qty labeling_fee bubble_fee polybag_fee bundle_fee box_fee],
+        include: [
+          {
+            vendoritem: {
+              methods: [:title], include: [:vendor, :vendorasin, seller_sku: { include: { user: { methods: :full_name } } }]
+            }
+          },
+          :pending_po_index
+        ]
+      )
+    end
+
+    def user_pending_pos
+      current_user.is_warehouse ? PendingPo.all : current_user.pending_pos
+    end
+
+    def user_outbound_shipments
+      current_user.is_warehouse ? OutboundShipment.all : current_user.outbound_shipments
+    end
+
+    def user_vendoritems
+      current_user.is_warehouse ? Vendoritem.all : current_user.vendoritems
+    end
+
+    def user_seller_skus
+      current_user.is_warehouse ? SellerSku.all : current_user.seller_skus
     end
 end
