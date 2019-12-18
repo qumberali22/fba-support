@@ -52,9 +52,12 @@
 #  pallete_label_charges            :float(24)        default(0.18)
 #  stripe_id                        :string(255)
 #  repricing_file_path              :string(255)
+#  affiliate_manager_id             :integer
+#  is_affiliate_manager             :boolean          default(FALSE)
 #
 # Indexes
 #
+#  index_users_on_affiliate_manager_id  (affiliate_manager_id)
 #  index_users_on_company_id            (company_id)
 #  index_users_on_email                 (email) UNIQUE
 #  index_users_on_reset_password_token  (reset_password_token) UNIQUE
@@ -87,9 +90,13 @@ class User < ApplicationRecord
   has_many  :financial_events
   has_many  :financials_data
   has_many  :fulfilled_removal_orders
+
+  has_many :affiliates, class_name: "User", foreign_key: "affiliate_manager_id"
+  belongs_to :affiliate_manager, class_name: "User", optional: true
+
   has_many  :report_logs
   validates :email, presence: true, uniqueness: true
-  validates :mws_access_token, uniqueness: true, allow_nil: true
+  validates :mws_access_token, uniqueness: true, allow_blank: true, unless: (:is_affiliate_manager? || Proc.new { |u| u.password_reset_token.present? })
   # validates :company_exists
   # validates_presence_of :company
   before_save :strip_whitespace, on: [:create, :update]
@@ -202,7 +209,12 @@ class User < ApplicationRecord
     ("#{first_name.presence || 'User'} - #{email}").truncate(30)
   end
 
+  def is_owner?
+    email == 'steven@wraithco.com'
+  end
+
   def admin?
+    return false if role.blank?
     role.name == "Manager" or role.name == "Warehouse"
   end
 
@@ -210,10 +222,18 @@ class User < ApplicationRecord
     role.name == "Manager"
   end
 
+  def affiliate?
+    role.name == "Affiliate"
+  end
+
   def as_json(option={})
-    super.except("created_at", "updated_at").tap do |hash|
+    super.except("updated_at").tap do |hash|
       hash[:full_name] = full_name
       hash[:role] = role
+      hash[:last_sign_in_at] = last_sign_in_at
+      hash[:affiliates] = affiliates
+      hash[:total_affiliates] = affiliates.count
+      hash[:affiliate_manager_email] = affiliate_manager.try(:email)
     end
   end
 
@@ -301,5 +321,35 @@ class User < ApplicationRecord
     FileUtils.mkdir_p directory_path
 
     "#{directory_path}/repricing_feed_output.csv"
+  end
+
+  def generate_csv_for_affiliates
+    file_path = local_affiliates_file_path
+    output_file_url = "#{Rails.root}/#{file_path}"
+    CSV.open(file_path, "w") do |csv|
+      csv << ["email", "salestoday", "unitstoday", "salesmonth", "unitsmonth"]
+      affiliates.each do |affiliate|
+        today_financial_data = affiliate.financials_data.where(FiltersService.purchase_date_query_string_for_financials(Date.today, Date.today))
+        last_month_financial_data = affiliate.financials_data.where(FiltersService.purchase_date_query_string_for_financials((Date.today - 1.month), Date.today))
+        csv << [affiliate.email,
+                today_financial_data.sum(:total_income),
+                today_financial_data.sum(:total_quantity),
+                last_month_financial_data.sum(:total_income),
+                last_month_financial_data.sum(:total_quantity)]
+      end
+    end
+    s3_object = S3_BUCKET.put_object({ key: file_path, body: open(output_file_url, 'rb'), acl: 'public-read'})
+    s3_object.public_url
+  end
+
+  def local_affiliates_file_path
+    directory_path = "affiliate_files/#{id}"
+    FileUtils.mkdir_p directory_path
+
+    "#{directory_path}/affiliates.csv"
+  end
+
+  def self.affiliate_manager_information
+    where(is_affiliate_manager: true).map{|user| {id: user.id, name: user.full_name, email: user.email}}
   end
 end
