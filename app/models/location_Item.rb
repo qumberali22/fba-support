@@ -29,8 +29,8 @@ class LocationItem < ApplicationRecord
   def as_json(attrs = {})
     {
       id: id,
-      location_id: location_id,
-      user_id: user_id,
+      location: location,
+      user: user,
       stored_item: storeditem,
       relist_status: relist_status,
       relist_message: relist_message,
