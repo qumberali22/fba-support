@@ -9,7 +9,7 @@ class ApplicationController < ActionController::Base
 
   def check_mws_keys
     return unless current_user
-    if current_user.admin?
+    if current_user.admin? || current_user.is_affiliate_manager
       # DO NOTHING
     elsif !(current_user.mws_key_valid)
       redirect_to profile_path, flash: { alert: "Please provide MWS credentials before proceeding to next steps. "}
@@ -95,6 +95,19 @@ class ApplicationController < ActionController::Base
 
   def authenticate_admin
     unless current_user.admin?
+      redirect_to react_catalog_jobs_path, notice: "You are not allowed to do this action"
+    end
+  end
+  
+  def authenticate_owner
+    unless current_user.is_owner?
+      redirect_to react_catalog_jobs_path, notice: "You are not allowed to do this action"
+    end
+  end
+
+  
+  def authenticate_affiliate_manager
+    unless current_user.is_affiliate_manager?
       redirect_to react_catalog_jobs_path, notice: "You are not allowed to do this action"
     end
   end

@@ -120,7 +120,7 @@ class AmazonProductDetail < BaseService
 
   def get_available_file
     @file_semaphore.synchronize {
-      file = FileUpload.joins(:entries).where(entries: {service_status: "4"}).where("progress <> 100").order("scraping_last_processed_at asc").distinct.first
+      file = FileUpload.processable.joins(:entries).where(entries: {service_status: "4"}).where("progress <> 100").order("scraping_last_processed_at asc").distinct.first
       file ? file : false
     }
   end

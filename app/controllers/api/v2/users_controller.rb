@@ -4,8 +4,11 @@ class Api::V2::UsersController < ActionController::API
   def index
     if current_user.admin?
       @users = User.all
+      total_records = @users.count
+      @users = @users.page(params[:page] || 1).per(params[:per_page] || 10)
       response = {
-        users: @users
+        users: @users,
+        total_records: total_records
       }
     else
       response = {

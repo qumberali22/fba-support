@@ -86,7 +86,7 @@ when 'production'
   end
 
   every 1.hour do
-    rake "GenerateFinancialDataWorker.perform_async()", :environment => :production
+    runner "GenerateFinancialDataWorker.perform_async()", :environment => :production
   end
 
   every 1.day, at: '01:00 am' do
@@ -98,11 +98,15 @@ when 'production'
   end
 
   every 1.hour do
-    rake "GenerateWorkersForCombinedDataService.new.generate_workers", :environment => :production
+    runner "GenerateWorkersForCombinedDataService.new.generate_workers", :environment => :production
   end
 
   every 1.hour do
     runner "GenerateRepricerFileWorker.perform_async()", :environment => :production
+  end
+
+  every 1.day, at: '12:00 am' do
+    runner "GenerateAffiliateCsvsWorker.perform_async", :environment => :production
   end
 
 when 'staging'

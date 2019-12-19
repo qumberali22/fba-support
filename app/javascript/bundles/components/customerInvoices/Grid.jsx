@@ -104,7 +104,7 @@ class Grid extends React.Component {
   }
 
   openInvoiceEditor = (invoiceId) => {
-    const win = window.open(`/react/invoices/${invoiceId}`, '_self');
+    const win = window.open(`/react/invoices/${invoiceId}`);
     win.focus();
   }
 

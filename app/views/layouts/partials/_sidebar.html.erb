@@ -14,6 +14,35 @@
                </div>
             </div>
          </li>
+
+         <% if current_user.is_owner? %>
+            <li class="<%= 'active' if controller?('react/admin_users') && action?('index') %>">
+               <a href='#admin' data-toggle="collapse">
+                  <em class="fa fa-wpforms"></em>
+                  <span>Admin</span>
+               </a>
+               <ul id="admin" class="nav sidebar-subnav collapse">
+                  <li class="<%= 'active' if controller?('react/admin_users') && action?('index')%>">
+                     <%= link_to 'Users', admin_users_path %>
+                  </li>
+               </ul>
+            </li>
+         <% end %>
+
+         <% if current_user.is_affiliate_manager? %>
+            <li class="<%= 'active' if controller?('react/affiliate') && action?('index') %>">
+               <a href='#affiliate' data-toggle="collapse">
+                  <em class="fa fa-wpforms"></em>
+                  <span>Affiliate</span>
+               </a>
+               <ul id="affiliate" class="nav sidebar-subnav collapse">
+                  <li class="<%= 'active' if controller?('react/affiliate') && action?('index')%>">
+                     <%= link_to 'Users', react_affiliate_index_path %>
+                  </li>
+               </ul>
+            </li>
+         <% end %>
+
             <li class="<%= 'active ' if controller?('vendors')%>">
                 <a href="#vendors" title="Layouts" data-toggle="collapse">
                     <em class="fa fa-user"></em>
@@ -146,18 +175,20 @@
                       <em class="icon-people"></em>
                       <span>Company Setting</span>
                    </a>
-                   <ul id="company" class="nav sidebar-subnav collapse">
-                     <li class="<%= 'active' if controller?('companies') && action?('edit') %>" >
-                       <%= link_to edit_company_path(current_user.company) do %>
-                          <span>Company</span>
-                       <% end %>
-                     </li>
-                     <li class="<%= 'active' if controller?('companies') && action?('show') %>" >
-                      <%= link_to company_path(current_user.company) do %>
-                        <span>Users</span>
-                      <% end %>
-                     </li>
-                   </ul>
+                   <% if current_user.company.present? %>
+                     <ul id="company" class="nav sidebar-subnav collapse">
+                       <li class="<%= 'active' if controller?('companies') && action?('edit') %>" >
+                         <%= link_to edit_company_path(current_user.company) do %>
+                            <span>Company</span>
+                         <% end %>
+                       </li>
+                       <li class="<%= 'active' if controller?('companies') && action?('show') %>" >
+                        <%= link_to company_path(current_user.company) do %>
+                          <span>Users</span>
+                        <% end %>
+                       </li>
+                     </ul>
+                    <% end %>
                  </li>
                <% elsif current_user.admin? %>
                  <li class="link">
@@ -206,39 +237,43 @@
                <% end %>
              </ul>
          </li>
-        <% if current_user.admin? %>
-            <li class="<%= 'active' if controller?('react/invoices') %>">
-               <a href='#customer-invoices' data-toggle="collapse">
-                  <em class="fa fa-tags"></em>
-                  <span>Invoices</span>
-               </a>
-               <ul id="customer-invoices" class="nav sidebar-subnav collapse">
-                  <% if current_user.admin? %>
-                     <li class="<%= 'active' if controller?('invoices') && action?('index') %>">
-                        <%= link_to 'Warehouse', invoices_path %>
-                     </li>
-                  <% end %>
+         <li class="<%= 'active' if controller?('react/invoices') %>">
+            <a href='#customer-invoices' data-toggle="collapse">
+               <em class="fa fa-tags"></em>
+               <span>Invoices</span>
+            </a>
+            <ul id="customer-invoices" class="nav sidebar-subnav collapse">
+                <li class="<%= 'active' if controller?('invoices') && action?('index') %>">
+                   <%= link_to 'Warehouse', invoices_path %>
+                </li>
+
+               <% if current_user.admin? %>
                   <li class="<%= 'active' if controller?('react/invoices') && action?('index') %>">
-                     <%= link_to 'Customer', react_invoices_path %>
+                     <%= link_to 'Customer [Master]', react_invoices_path %>
                   </li>
-                  <li class="<%= 'active' if controller?('react/user_invoices') && action?('index') %>">
-                     <%= link_to 'User', react_user_invoices_path %>
+               <% end %>
+
+               <li class="<%= 'active' if controller?('react/user_invoices') && action?('index') %>">
+                  <%= link_to 'Customer', react_user_invoices_path %>
+               </li>
+
+               <% if current_user.admin? %>
+                  <li class="<%= 'active' if controller?('react/master_removal_invoices') && action?('index') %>">
+                  <%= link_to 'Removals [Master]', react_master_removal_invoices_path %>
                   </li>
+               <% end %>
+
+               <li class="<%= 'active' if controller?('react/user_removal_invoices') && action?('index') %>">
+                  <%= link_to 'Removals', react_removal_invoices_path %>
+               </li>
+
+               <% if current_user.admin? %>
                   <li class="<%= 'active' if controller?('react/invoices') && action?('settings') %>">
                      <%= link_to 'Settings', react_invoices_settings_path %>
                   </li>
-               </ul>
-            </li>
-         <% end %>
-         <% unless current_user.admin? %>
-            <li class="<%= 'active' if controller?('react/user_invoices') && action?('index') %>">
-               <%= link_to react_user_invoices_path do  %>
-                  <em class="fa fa-cubes"></em>
-                  <span>Invoices</span>
                <% end %>
-            </li>
-        <% end %>
-
+            </ul>
+         </li>
       </ul>
       <!-- END sidebar nav-->
    </nav>
