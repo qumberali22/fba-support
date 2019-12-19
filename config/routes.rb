@@ -229,6 +229,7 @@ Rails.application.routes.draw do
           get :products
           get :sales_stats
           get :pending_pos_stats
+          get :inbound_shipments_stats
         end
       end
 

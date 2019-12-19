@@ -19,7 +19,7 @@ class Api::V2::ReportsController < ApplicationController
     COUNT(DISTINCT IF(inventory_histories.created_at BETWEEN '#{(Time.now - 60.days).to_s(:db)}' AND '#{Time.now.to_s(:db)}', DATE(inventory_histories.created_at), null)) AS count_for_60_days
   SQL
 
-  before_action :authenticate_stats_api!, only: %i[sales_stats pending_pos_stats]
+  before_action :authenticate_stats_api!, only: %i[sales_stats pending_pos_stats inbound_shipments_stats]
 
   def sales
     start_date = Date.strptime(params[:startDate], '%d/%m/%Y')
@@ -86,6 +86,13 @@ class Api::V2::ReportsController < ApplicationController
         total_pending_pos: @user.pending_pos.count,
         received_pending_pos: @user.pending_pos.joins(:outbound_shipments).count
       }
+    }
+  end
+
+  def inbound_shipments_stats
+    render json: {
+      status: 200,
+      data: InboundShipmentStatsGenerator.call(user: @user)
     }
   end
 
