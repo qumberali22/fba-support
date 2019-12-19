@@ -20,20 +20,20 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def create
-    ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [location_params[:pallet], location_params[:row]].any?(&:blank?)
+    ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [location_params["pallet"], location_params["row"]].any?(&:blank?)
     assign_location
-    @location.add_items(location_params[:location_items])
+    @location.add_items(location_params["location_items"])
     render json: {success: true, message: 'Items added successfully!'}, status: 200
   end
 
   def update
-    Location.find(params[:id]).add_items(location_params[:location_items])
+    Location.find(params[:id]).add_items(location_params["location_items"])
     render json: {success: true, message: 'Item Updated successfully!'}, status: 200
   end
 
   def remove_items
     @location = Location.find(params[:id])
-    @location.remove_items_from_location(location_params[:location_items])
+    @location.remove_items_from_location(location_params["location_items"])
     render json: {success: true, message: 'Item Removed from location successfully!'}, status: 200
   end
 
@@ -78,7 +78,7 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def check_location_availability
-    @location = Location.find_by(pallet: location_params[:pallet], row: location_params[:row])
+    @location = Location.find_by(pallet: location_params["pallet"], row: location_params["row"])
     ((render json: {success: false, message: 'Location is already in use bu other user!'}, status: 401);return) if @location && @location.user_id && @location.user_id != @user.id
   end
 
@@ -90,9 +90,9 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def assign_location
-    @location = Location.find_by(pallet: location_params[:pallet], row: location_params[:row])
+    @location = Location.find_by(pallet: location_params["pallet"], row: location_params["row"])
     if @location.blank?
-      @location = @user.locations.create(pallet: location_params[:pallet], row: location_params[:row])
+      @location = @user.locations.create(pallet: location_params["pallet"], row: location_params["row"])
       @user.location_histories.create(location_id: @location.id, start_time: Time.now)
     else
       @location.update(user_id: @user.id)
@@ -100,8 +100,8 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def set_user
-    ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [location_params[:user_id], location_params[:location_items]].any?(&:blank?)
-    @user = User.find(location_params[:user_id])
+    ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [location_params["user_id"], location_params["location_items"]].any?(&:blank?)
+    @user = User.find(location_params["user_id"])
   end
 
   def validate_new_sku
