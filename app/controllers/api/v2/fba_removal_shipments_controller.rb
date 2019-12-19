@@ -161,7 +161,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     else
       @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: params[:new_sku])
       if Rails.env.production? || Rails.env.staging?
-        ReListSkuWorker.perform_async(@fba_removal_shipment.id, vendorasin.id, vendoritem.id, params[:new_sku], params[:assign_to_same_shipments])
+        ReListSkuWorker.perform_async('FbaRemovalShipment', @fba_removal_shipment.id, vendorasin.id, vendoritem.id, params[:new_sku], params[:assign_to_same_shipments])
       end
     end
 
