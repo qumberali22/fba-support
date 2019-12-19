@@ -66,8 +66,8 @@ class FbaRemovalShipmentDetails extends React.Component {
     isReceivedQuantityEntered: false,
     isModalForStorageOpen: false,
     quantityValueForStorage: -1,
-    rowNumberForStorage: -1,
-    palletNumberForStorage: ''
+    rowNumberForStorage: '',
+    palletNumberForStorage: -1
   }
 
   updateReceivedData = (e, column) => {
@@ -441,9 +441,10 @@ class FbaRemovalShipmentDetails extends React.Component {
 
   putItemsForStorage = () => {
     const { rowNumberForStorage, palletNumberForStorage, quantityValueForStorage, selectedSKU } = this.state;
-    const { user_id, id } = selectedSKU;
+    const { user_id, vendoritem } = selectedSKU;
+    const { id } = vendoritem;
     const { saveItemForStorage } = this.props;
-    saveItemForStorage({rowNumberForStorage, palletNumberForStorage, quantityValueForStorage, userID: user_id, id}).then(() => {
+    saveItemForStorage({rowNumberForStorage, palletNumberForStorage, quantityValueForStorage, userID: user_id, vendorItemId: id}).then(() => {
       this.closeModalForStorage();
     });
   }
@@ -453,8 +454,8 @@ class FbaRemovalShipmentDetails extends React.Component {
     const { sellable_quantity } = selectedSKU;
     this.setState({
       quantityValueForStorage: sellable_quantity,
-      rowNumberForStorage: -1,
-      palletNumberForStorage: '',
+      rowNumberForStorage: '',
+      palletNumberForStorage: -1,
       isModalForStorageOpen: false
     });
   }
@@ -473,7 +474,7 @@ class FbaRemovalShipmentDetails extends React.Component {
         maskClosable={false}
         onOk={this.putItemsForStorage}
         okText={fetching ? 'Saving' : 'Put to storage'}
-        okButtonProps={( (palletNumberForStorage.length === 1 && (/^[a-zA-Z]+$/.test(palletNumberForStorage))) && rowNumberForStorage && rowNumberForStorage >= 0 && quantityValueForStorage && quantityValueForStorage >= 0) ? { disabled: false, loading: fetching } : { disabled: true }}
+        okButtonProps={( (rowNumberForStorage.length === 1 && (/^[a-zA-Z]+$/.test(rowNumberForStorage))) && palletNumberForStorage && palletNumberForStorage >= 0 && quantityValueForStorage && quantityValueForStorage >= 0) ? { disabled: false, loading: fetching } : { disabled: true }}
         onCancel={this.closeModalForStorage}
         cancelText='Close'>
           <div style={{textAlign:'center'}}>
@@ -481,14 +482,14 @@ class FbaRemovalShipmentDetails extends React.Component {
               <Col span={12}>
                 <Input 
                 addonBefore='Pallet No'
-                value={palletNumberForStorage}
-                onChange={({target}) => this.setState({palletNumberForStorage: target.value.trim().toUpperCase()})}/>
+                value={palletNumberForStorage >= 0 ? palletNumberForStorage : '' }
+                onChange={({target}) => this.setState({palletNumberForStorage: target.value})}/>
               </Col>
               <Col span={12}>
                 <Input 
                 addonBefore='Row No'
-                value={rowNumberForStorage >= 0 ? rowNumberForStorage : '' }
-                onChange={({target}) => this.setState({rowNumberForStorage: target.value})}/>
+                value={rowNumberForStorage}
+                onChange={({target}) => this.setState({rowNumberForStorage: target.value.trim().toUpperCase()})}/>
               </Col>
             </Row>
             <Row style={{marginTop:5}}>

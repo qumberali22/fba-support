@@ -494,6 +494,8 @@ Rails.application.routes.draw do
   get '/react/fba_removal_shipments' => 'react/fba_removal_shipments#index'
   get '/react/fba_removal_shipments/:id' => 'react/fba_removal_shipments#details'
 
+  get '/react/master-internal-storage' => 'react/internal_storages#index'
+
   namespace :react do
     resources :seller_skus do
       collection do
@@ -512,6 +514,7 @@ Rails.application.routes.draw do
     resources :user_removals
     resources :received_removal_orders
     resources :payments
+    resources :internal_storages
   end
 
 end

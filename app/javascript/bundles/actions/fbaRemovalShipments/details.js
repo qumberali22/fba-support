@@ -58,21 +58,14 @@ export const saveItemForStorage = ({
   palletNumberForStorage,
   quantityValueForStorage,
   userID,
-  id
+  vendorItemId
 }) => (dispatch) => {
   dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_REQUEST' });
 
   const locationItems = [{
-    storeditem_id: id,
+    storeditem_id: vendorItemId,
     quantity: quantityValueForStorage
   }];
-
-  const location = {
-    pallet: palletNumberForStorage,
-    row: rowNumberForStorage,
-    user_id: userID,
-    location_items: locationItems
-  };
 
   return axios({
     method: 'post',
@@ -86,8 +79,19 @@ export const saveItemForStorage = ({
       }
     }
   }).then(({ data }) => {
-    console.log({data});
-    return dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_SUCCESS', payload: data });
+    const { success, message } = data;
+    if (success) {
+      notification.success({
+        top: 80,
+        message
+      });
+      return dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_SUCCESS' });
+    }
+    notification.warning({
+      top: 80,
+      message
+    });
+    return dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_FAILED' });
   }).catch(() => {
     notification.error({
       top: 80,

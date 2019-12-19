@@ -83,6 +83,10 @@
    <% if controller?("react/payments") %>
      <%= javascript_pack_tag 'payments-bundle' %>
    <% end %>
+
+   <% if controller?("react/internal_storages") %>
+     <%= javascript_pack_tag 'internal-storage-bundle' %>
+   <% end %>
 </head>
 <body>
    <div class="wrapper" style='<%= "height: 100%;" if controller.class.parent.to_s == "React" %>'>
