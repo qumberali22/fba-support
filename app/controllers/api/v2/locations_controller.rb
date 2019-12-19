@@ -59,6 +59,10 @@ class Api::V2::LocationsController < ActionController::API
     render json: {success: true, message: "ReList Job Added Successfully!"}, status: 200
   end
 
+  def locations_by_user
+    render json: User.find(params[:user_id]).locations.as_json, status: 200
+  end
+
   private
 
   def vendorasin

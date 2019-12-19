@@ -36,4 +36,12 @@ class Location < ApplicationRecord
     end
   end
 
+  def as_json(attrs = {})
+    {
+      id: id,
+      pallet: pallet,
+      row: row
+    }
+  end
+
 end
