@@ -24,14 +24,14 @@ class Location < ApplicationRecord
     lh = location_histories.find_by(user_id: user_id)
     lh.update(end_time: nil) if lh.present? && location_items.sum(:quantity) < 1
     items.each do |item|
-      location_item = location_items.where(user_id: user_id, storeditem_id: item[:storeditem_id]).first_or_create
-      location_item.update(quantity: item[:quantity])
+      location_item = location_items.where(user_id: user_id, storeditem_id: item["storeditem_id"]).first_or_create
+      location_item.update(quantity: item["quantity"])
     end
   end
 
   def remove_items_from_location(items)
     items.each do |item|
-      item = location_items.find_by(user_id: user_id, storeditem_id: item[:storeditem_id])
+      item = location_items.find_by(user_id: user_id, storeditem_id: item["storeditem_id"])
       item.destroy if item.present?
     end
   end
