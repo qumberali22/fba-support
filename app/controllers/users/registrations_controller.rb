@@ -98,26 +98,18 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
     company = Company.where(:name => company_name).first_or_create
 
-    role_id = 2
-    if company.users.count == 0
-      role_id = 2
-    else
-      role_id = 2
-    end
-    resource.role_id = role_id
+    resource.role_id = Role.find_by(name: Role::PUBLIC_USER).id
     resource.company_id = company.id
 
     if resource.save
       # UserMailer.send_welcome_email(resource.email).deliver_now
       if resource.role_id
         case current_user.role.name
-          when 'Buyer'
+          when Role::PUBLIC_USER
             new_skynet_path
-          when 'Manager'
-            new_skynet_path
-          when 'Admin'
+          when Role::WAREHOUSE_MANAGER
             dashboard_dashboard_admin_path
-        end
+          end
       end
     else
       "/"

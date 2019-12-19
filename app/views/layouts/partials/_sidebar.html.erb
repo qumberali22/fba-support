@@ -55,7 +55,7 @@
                 </ul>
             </li>
 
-            <% if current_user.is_warehouse %>
+            <% if current_user.admin? %>
                <li class="<%= 'active ' if controller?('warehouse_vendors')%>">
                   <%= link_to warehouse_vendors_path do %>
                      <em class="fa fa-tags"></em>
@@ -91,7 +91,7 @@
                <li class="<%= 'active' if controller?('pending_po_indices') && action?('index') %>">
                   <%= link_to 'My Orders', pending_po_indices_path %>
                </li>
-               <% if current_user.is_warehouse %>
+               <% if current_user.admin? %>
                   <li class="<%= 'active' if controller?('pending_pos') && action?('index') %>">
                      <%= link_to 'All Orders', pending_pos_path %>
                   </li>
@@ -116,7 +116,7 @@
                <li class="<%= 'active' if controller?('outbound_shipments') && action?('index') %>">
                   <%= link_to 'Start', outbound_shipments_path %>
                </li>
-               <% if current_user.role != 'Warehouse' %>
+               <% if !(current_user.admin?) %>
                   <li class="<%= 'active' if controller?('outbound_shipments') && action?('bagger_list') %>">
                      <%= link_to 'Bagger', bagger_list_outbound_shipments_path %>
                   </li>
@@ -169,7 +169,7 @@
                 <span>Settings</span>
              </a>
              <ul class="nave  sidebar-subnav collapse" id="setting">
-               <% if current_user.role.name == 'Manager' %>
+               <% if current_user.admin? %>
                  <li class="<%= 'active' if controller?('companies')%>">
                    <a href="#company" title="Layouts" data-toggle="collapse">
                       <em class="icon-people"></em>
@@ -190,7 +190,7 @@
                      </ul>
                     <% end %>
                  </li>
-               <% elsif current_user.role.name == 'Admin' %>
+               <% elsif current_user.admin? %>
                  <li class="link">
                      <%= link_to companies_path do %>
                        <em class="icon-people"></em>
@@ -237,18 +237,15 @@
                <% end %>
              </ul>
          </li>
-        
          <li class="<%= 'active' if controller?('react/invoices') %>">
             <a href='#customer-invoices' data-toggle="collapse">
                <em class="fa fa-tags"></em>
                <span>Invoices</span>
             </a>
             <ul id="customer-invoices" class="nav sidebar-subnav collapse">
-               <% if current_user.is_warehouse %>
-                  <li class="<%= 'active' if controller?('invoices') && action?('index') %>">
-                     <%= link_to 'Warehouse', invoices_path %>
-                  </li>
-               <% end %>
+                <li class="<%= 'active' if controller?('invoices') && action?('index') %>">
+                   <%= link_to 'Warehouse', invoices_path %>
+                </li>
 
                <% if current_user.admin? %>
                   <li class="<%= 'active' if controller?('react/invoices') && action?('index') %>">
@@ -257,7 +254,7 @@
                <% end %>
 
                <li class="<%= 'active' if controller?('react/user_invoices') && action?('index') %>">
-                  <%= link_to 'Customer [User]', react_user_invoices_path %>
+                  <%= link_to 'Customer', react_user_invoices_path %>
                </li>
 
                <% if current_user.admin? %>
@@ -267,7 +264,7 @@
                <% end %>
 
                <li class="<%= 'active' if controller?('react/user_removal_invoices') && action?('index') %>">
-                  <%= link_to 'Removals [User]', react_removal_invoices_path %>
+                  <%= link_to 'Removals', react_removal_invoices_path %>
                </li>
 
                <% if current_user.admin? %>
