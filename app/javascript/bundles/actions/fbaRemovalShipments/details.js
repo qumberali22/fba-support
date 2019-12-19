@@ -36,7 +36,7 @@ export const sendToPO = (id) => (dispatch) => {
   });
 };
 
-export const getSkusForTrackingID = (trackingID) => (dispatch, getState) => {
+export const getSkusForTrackingID = (trackingID) => (dispatch) => {
   dispatch({ type: 'GET_FBA_REMOVAL_SHIPMENT_DETAILS_REQUEST' });
 
   return axios({
@@ -44,18 +44,60 @@ export const getSkusForTrackingID = (trackingID) => (dispatch, getState) => {
     url: `/api/v2/fba_removal_shipments/by_tracking_id/${trackingID}`
   }).then(({ data }) => {
     return dispatch({ type: 'GET_FBA_REMOVAL_SHIPMENT_DETAILS_SUCCESS', payload: data });
-  }).catch((error) => {
-
-    console.log('Error: ', error);
+  }).catch(() => {
     notification.error({
-      top:80,
-      message: 'Error in getSkusForTrackingID',
+      top: 80,
+      message: 'Error in getSkusForTrackingID'
     });
     return dispatch({ type: 'GET_FBA_REMOVAL_SHIPMENT_DETAILS_FAILED' });
   });
 };
 
-export const saveShipmentForRemoval = ({ 
+export const saveItemForStorage = ({
+  rowNumberForStorage,
+  palletNumberForStorage,
+  quantityValueForStorage,
+  userID,
+  id
+}) => (dispatch) => {
+  dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_REQUEST' });
+
+  const locationItems = [{
+    storeditem_id: id,
+    quantity: quantityValueForStorage
+  }];
+
+  const location = {
+    pallet: palletNumberForStorage,
+    row: rowNumberForStorage,
+    user_id: userID,
+    location_items: locationItems
+  };
+
+  return axios({
+    method: 'post',
+    url: '/api/v2/locations',
+    params: {
+      location: {
+        pallet: palletNumberForStorage,
+        row: rowNumberForStorage,
+        user_id: userID,
+        location_items: locationItems
+      }
+    }
+  }).then(({ data }) => {
+    console.log({data});
+    return dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_SUCCESS', payload: data });
+  }).catch(() => {
+    notification.error({
+      top: 80,
+      message: 'Error in saveItemForStorage'
+    });
+    return dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_FAILED' });
+  });
+};
+
+export const saveShipmentForRemoval = ({
   id,
   received_quantity,
   sellable_quantity,
@@ -81,25 +123,25 @@ export const saveShipmentForRemoval = ({
     if (success) {
       notification.success({
         top: 80,
-        message: 'Successfully updated!',
+        message: 'Successfully updated!'
       });
-      return dispatch({ type: 'UPDATE_SHIPMENT_FOR_REMOVAL_SUCCESS'});
+      return dispatch({ type: 'UPDATE_SHIPMENT_FOR_REMOVAL_SUCCESS' });
     }
     notification.warning({
       top: 80,
-      message: 'Update not successful!',
+      message: 'Update not successful!'
     });
     return dispatch({ type: 'UPDATE_SHIPMENT_FOR_REMOVAL_FAILED' });
   }).catch(() => {
     notification.error({
       top: 80,
-      message: 'Error in Updating shipment',
+      message: 'Error in Updating shipment'
     });
     return dispatch({ type: 'UPDATE_SHIPMENT_FOR_REMOVAL_FAILED' });
   });
 };
 
-export const uploadImagesToS3 = (base64ImageList) => (dispatch, getState) => {
+export const uploadImagesToS3 = (base64ImageList) => (dispatch) => {
   dispatch({ type: 'UPLOAD_IMAGES_REQUEST' });
   const file_list = base64ImageList.map(({ file_name, image }, index) => {
     const content_type = image.split(';base64')[0].split('data:')[1];
@@ -155,16 +197,15 @@ export const uploadImagesToS3 = (base64ImageList) => (dispatch, getState) => {
           url: formatedUrl,
           name: file_name,
           isUploadedOnS3: true
-        }
+        };
       });
       return dispatch({ type: 'UPLOAD_IMAGES_SUCCESS', uploadedImages });
     });
-
-  }).catch((error) => {
+  }).catch(() => {
     notification.error({
-      top:80,
+      top: 80,
       message: 'Error in Uploading images on S3',
     });
     return dispatch({ type: 'UPLOAD_IMAGES_FAILED' });
   });
-}
+};

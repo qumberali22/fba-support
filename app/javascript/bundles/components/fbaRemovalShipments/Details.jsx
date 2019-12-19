@@ -45,6 +45,7 @@ class FbaRemovalShipmentDetails extends React.Component {
           dontAnimate: true,
           tracking_id,
           numberOfLabels: selectedSKU.sellable_quantity,
+          quantityValueForStorage: selectedSKU.sellable_quantity,
           isReceivedQuantityEntered: (!received_quantity) ? true:false
         });
       } else {
@@ -62,7 +63,11 @@ class FbaRemovalShipmentDetails extends React.Component {
     isLabelsModalOpen: false,
     selectedExpiryDate: '',
     numberOfLabels: -1,
-    isReceivedQuantityEntered: false
+    isReceivedQuantityEntered: false,
+    isModalForStorageOpen: false,
+    quantityValueForStorage: -1,
+    rowNumberForStorage: -1,
+    palletNumberForStorage: ''
   }
 
   updateReceivedData = (e, column) => {
@@ -93,6 +98,7 @@ class FbaRemovalShipmentDetails extends React.Component {
         selectedSKU,
         dontAnimate: true,
         numberOfLabels: selectedSKU.sellable_quantity,
+        quantityValueForStorage: selectedSKU.sellable_quantity,
         isReceivedQuantityEntered: (!received_quantity) ? true:false
       });
     } 
@@ -393,12 +399,7 @@ class FbaRemovalShipmentDetails extends React.Component {
             </Button>
           ):(
             <Button
-              onClick={() => {
-                notification.warning({
-                  message: 'This feature is under implementation',
-                  top: 65
-                });
-              }} 
+              onClick={() => this.setState({isModalForStorageOpen: true})} 
               type='primary'
               style={{marginRight:5}}>
               PUT TO STORAGE
@@ -436,6 +437,72 @@ class FbaRemovalShipmentDetails extends React.Component {
         </div>
       );
     }
+  }
+
+  putItemsForStorage = () => {
+    const { rowNumberForStorage, palletNumberForStorage, quantityValueForStorage, selectedSKU } = this.state;
+    const { user_id, id } = selectedSKU;
+    const { saveItemForStorage } = this.props;
+    saveItemForStorage({rowNumberForStorage, palletNumberForStorage, quantityValueForStorage, userID: user_id, id}).then(() => {
+      this.closeModalForStorage();
+    });
+  }
+
+  closeModalForStorage = () => {
+    const { selectedSKU } = this.state;
+    const { sellable_quantity } = selectedSKU;
+    this.setState({
+      quantityValueForStorage: sellable_quantity,
+      rowNumberForStorage: -1,
+      palletNumberForStorage: '',
+      isModalForStorageOpen: false
+    });
+  }
+
+  renderStorageModal = () => {
+    const { isModalForStorageOpen, selectedSKU, quantityValueForStorage, rowNumberForStorage, palletNumberForStorage } = this.state;
+    const { fnsku } = selectedSKU || {};
+    const { fetching } = this.props;
+    return (
+      <div>
+        <Modal
+        title={`Put To Storage -> ${fnsku || 'N/A'}`}
+        visible={isModalForStorageOpen}
+        closable={false}
+        destroyOnClose={true}
+        maskClosable={false}
+        onOk={this.putItemsForStorage}
+        okText={fetching ? 'Saving' : 'Put to storage'}
+        okButtonProps={( (palletNumberForStorage.length === 1 && (/^[a-zA-Z]+$/.test(palletNumberForStorage))) && rowNumberForStorage && rowNumberForStorage >= 0 && quantityValueForStorage && quantityValueForStorage >= 0) ? { disabled: false, loading: fetching } : { disabled: true }}
+        onCancel={this.closeModalForStorage}
+        cancelText='Close'>
+          <div style={{textAlign:'center'}}>
+            <Row>
+              <Col span={12}>
+                <Input 
+                addonBefore='Pallet No'
+                value={palletNumberForStorage}
+                onChange={({target}) => this.setState({palletNumberForStorage: target.value.trim().toUpperCase()})}/>
+              </Col>
+              <Col span={12}>
+                <Input 
+                addonBefore='Row No'
+                value={rowNumberForStorage >= 0 ? rowNumberForStorage : '' }
+                onChange={({target}) => this.setState({rowNumberForStorage: target.value})}/>
+              </Col>
+            </Row>
+            <Row style={{marginTop:5}}>
+              <Col span={24}>
+                <Input 
+                  addonBefore='Quantity: ' 
+                  value={quantityValueForStorage >= 0 ? quantityValueForStorage : ''} 
+                  onChange={({target}) => this.setState({quantityValueForStorage: target.value})}/>
+              </Col>
+            </Row>
+          </div>
+        </Modal>
+      </div>
+    );
   }
 
   render() {
@@ -575,6 +642,7 @@ class FbaRemovalShipmentDetails extends React.Component {
                 </Row>
                 {this.renderActionButtons()}
                 {this.renderLabelsModal()}
+                {this.renderStorageModal()}
               </div>
             </Spin>
         </div>
