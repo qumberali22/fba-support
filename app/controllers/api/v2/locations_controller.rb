@@ -121,19 +121,7 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def location_params
-    params[:location] = JSON.parse(params[:location])
-    params.require(:location)
-
-    # params.require(:location).permit(
-    #   :pallet,
-    #   :row,
-    #   :user_id,
-    #   location_items_attributes: [:id,
-    #     :storeditem_id,
-    #     :quantity,
-    #     :_destroy
-    #   ]
-    # )
+    JSON.parse(params[:location])
   end
 
 end
