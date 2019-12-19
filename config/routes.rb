@@ -190,6 +190,7 @@ Rails.application.routes.draw do
           post :add_to_po
           get :vendors
           post :sync
+          get :inventories_stats
         end
         member do
           get :get_vendor_items
