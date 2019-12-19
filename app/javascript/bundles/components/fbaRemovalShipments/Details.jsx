@@ -6,6 +6,7 @@ import {
   Icon,
   PageHeader,
   Input,
+  Select,
   Divider,
   Descriptions,
   Spin,
@@ -20,6 +21,8 @@ import {
 import moment from 'moment';
 import { CONDITION_TYPE } from '../../constants/products';
 import printFnskuLabels from '../../../utils/utils';
+
+const { Option } = Select;
 
 class FbaRemovalShipmentDetails extends React.Component {
   constructor(props) {
@@ -339,7 +342,8 @@ class FbaRemovalShipmentDetails extends React.Component {
 
   renderActionButtons = () => {
     const { selectedSKU, isReceivedQuantityEntered } = this.state;
-    const { inventory_action, inventory_action_completed } = selectedSKU;
+    const { getLocationsForUser } = this.props;
+    const { inventory_action, inventory_action_completed, user_id } = selectedSKU;
     let { sellable_quantity, unsellable_quantity } = selectedSKU;
 
     sellable_quantity = (!sellable_quantity && sellable_quantity !== 0) ? '' : sellable_quantity;
@@ -399,7 +403,11 @@ class FbaRemovalShipmentDetails extends React.Component {
             </Button>
           ):(
             <Button
-              onClick={() => this.setState({isModalForStorageOpen: true})} 
+              onClick={() => {
+                getLocationsForUser(user_id).then(() => {
+                  this.setState({isModalForStorageOpen: true});
+                });
+              }} 
               type='primary'
               style={{marginRight:5}}>
               PUT TO STORAGE
@@ -450,6 +458,7 @@ class FbaRemovalShipmentDetails extends React.Component {
   }
 
   closeModalForStorage = () => {
+    const { clearUserLocations } = this.props;
     const { selectedSKU } = this.state;
     const { sellable_quantity } = selectedSKU;
     this.setState({
@@ -458,12 +467,13 @@ class FbaRemovalShipmentDetails extends React.Component {
       palletNumberForStorage: -1,
       isModalForStorageOpen: false
     });
+    clearUserLocations();
   }
 
   renderStorageModal = () => {
     const { isModalForStorageOpen, selectedSKU, quantityValueForStorage, rowNumberForStorage, palletNumberForStorage } = this.state;
     const { fnsku } = selectedSKU || {};
-    const { fetching } = this.props;
+    const { fetching, userLocations } = this.props;
     return (
       <div>
         <Modal
@@ -490,6 +500,20 @@ class FbaRemovalShipmentDetails extends React.Component {
                 addonBefore='Row No'
                 value={rowNumberForStorage}
                 onChange={({target}) => this.setState({rowNumberForStorage: target.value.trim().toUpperCase()})}/>
+              </Col>
+            </Row>
+            <Row style={{marginTop:10}}>
+              <Col span={12}>
+                <Select style={{width:'100%'}} defaultValue="lucy">
+                  <Option value="jack">Jack</Option>
+                  <Option value="lucy">Lucy</Option>
+                </Select>
+              </Col>
+              <Col span={12}>
+                <Select style={{width:'100%'}} defaultValue="lucy">
+                  <Option value="jack">Jack</Option>
+                  <Option value="lucy">Lucy</Option>
+                </Select>
               </Col>
             </Row>
             <Row style={{marginTop:5}}>

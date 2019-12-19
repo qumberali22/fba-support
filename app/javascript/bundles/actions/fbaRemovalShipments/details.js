@@ -53,6 +53,27 @@ export const getSkusForTrackingID = (trackingID) => (dispatch) => {
   });
 };
 
+export const getLocationsForUser = (userId) => (dispatch) => {
+  dispatch({ type: 'GET_USER_LOCATIONS_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/locations/users/${userId}`
+  }).then(({ data }) => {
+    return dispatch({ type: 'GET_USER_LOCATIONS_SUCCESS', payload: data });
+  }).catch(() => {
+    notification.error({
+      top: 80,
+      message: 'Error in getUserLocations'
+    });
+    return dispatch({ type: 'GGET_USER_LOCATIONS_FAILED' });
+  });
+};
+
+export const clearUserLocations = () => (dispatch) => {
+  dispatch({ type: 'CLEAR_USER_LOCATIONS' });
+};
+
 export const saveItemForStorage = ({
   rowNumberForStorage,
   palletNumberForStorage,
