@@ -287,6 +287,7 @@ Rails.application.routes.draw do
           get :stored_items_by_user
           get :stored_items
           post '/location_items/:id/relist' => 'locations#relist'
+          get '/users/:user_id' => 'locations#locations_by_user'
         end
         member do
           delete :remove_items
