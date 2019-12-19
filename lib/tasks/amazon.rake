@@ -18,7 +18,6 @@ namespace :amazon do
       init_obj('MWS::FulfillmentInventory::Client')
       @current_user.fba_removal_shipments.each do |fba_removal_shipment|
         seller_sku = fba_removal_shipment.seller_sku
-        puts seller_sku.sku
         generate_vendoritems(seller_sku) if seller_sku
         sleep(1)
       end

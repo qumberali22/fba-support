@@ -22,35 +22,37 @@ class Api::V2::LocationsController < ActionController::API
   def create
     ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [location_params[:pallet], location_params[:row]].any?(&:blank?)
     assign_location
-    @location.add_items(params[:location_items])
+    @location.add_items(location_params[:location_items])
     render json: {success: true, message: 'Items added successfully!'}, status: 200
   end
 
   def update
-    Location.find(params[:id]).add_items(params[:location_items])
+    Location.find(params[:id]).add_items(location_params[:location_items])
     render json: {success: true, message: 'Item Updated successfully!'}, status: 200
   end
 
   def remove_items
     @location = Location.find(params[:id])
-    @location.remove_items_from_location(params[:location_items])
+    @location.remove_items_from_location(location_params[:location_items])
     render json: {success: true, message: 'Item Removed from location successfully!'}, status: 200
   end
 
   def relist
     @vendor.update(vendor_category_id: @vendor_category.id)
     vendoritem = @vendor.vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
-    vendoritem.update(packcount: vendorasin.packagequantity, asin: vendorasin.asin, vendortitle: vendorasin.name)
+    item_sku = current_user.seller_skus.find_by(sku: params[:new_sku])
+    vendoritem.update(packcount: vendorasin.packagequantity, asin: vendorasin.asin, vendortitle: vendorasin.name, seller_sku_id: item_sku.try(:id))
 
-    @location_item.update(relist_status: 'Pending')
+    @location_item.update(relist_status: 'Pending', relist_message: nil)
 
     if vendoritem.seller_sku_id.present?
-      itemSku = current_user.seller_skus.find(vendoritem.seller_sku_id)
-      @location_item.update(relist_asin: params[:new_asin], relist_sku: itemSku.sku, relist_status: 'Completed', relist_message: "Attached to existing listing !")
+      @location_item.update(relist_asin: params[:new_asin], relist_sku: item_sku.sku, relist_status: 'Completed', relist_message: "Completed Successfully!")
+
+      @location_item.auto_add_to_po(vendoritem)
     else
       @location_item.update(relist_asin: params[:new_asin], relist_sku: params[:new_sku])
       if Rails.env.production? || Rails.env.staging?
-        ReListSkuWorker.perform_async(@location_item.id, vendorasin.id, vendoritem.id, params[:new_sku])
+        ReListSkuWorker.perform_async('LocationItem', @location_item.id, vendorasin.id, vendoritem.id, params[:new_sku])
       end
     end
 
@@ -58,6 +60,14 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   private
+
+  def vendorasin
+    asin = Vendorasin.find_by(asin: params[:new_asin])
+    if asin.blank?
+      asin = Vendorasin.create(asin: params[:new_asin], fetched: 0)
+    end
+    asin
+  end
 
   def set_location_item
     @location_item = LocationItem.find(params[:id])
@@ -90,7 +100,7 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def set_user
-    ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [location_params[:user_id], params[:location_items]].any?(&:blank?)
+    ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [location_params[:user_id], location_params[:location_items]].any?(&:blank?)
     @user = User.find(location_params[:user_id])
   end
 
@@ -104,17 +114,26 @@ class Api::V2::LocationsController < ActionController::API
     @vendor = current_user.vendors.where(name: 'Removal Order').first_or_create
   end
 
-  def vendorasin
-    Vendorasin.where(asin: params[:new_asin]).first_or_create
+  def validate_asin
+    ((render json: {success: false, message: "Missing Parameter!"}, status: 422);return) if params[:new_asin].blank?
+    response  = current_user.set_client.get_matching_product_for_id(ENV['MARKETPLACE_ID'], 'ASIN', params[:new_asin]).parse
+    ((render json: {success: false, message: response["Error"]["Message"]}, status: 422);return) if response && (response["Error"]) && (response["Error"]["Message"].include? 'Invalid ASIN')
   end
 
   def location_params
     params[:location] = JSON.parse(params[:location])
-    params.require(:location).permit(
-      :row,
-      :pallet,
-      :user_id
-    )
+    params.require(:location)
+
+    # params.require(:location).permit(
+    #   :pallet,
+    #   :row,
+    #   :user_id,
+    #   location_items_attributes: [:id,
+    #     :storeditem_id,
+    #     :quantity,
+    #     :_destroy
+    #   ]
+    # )
   end
 
 end

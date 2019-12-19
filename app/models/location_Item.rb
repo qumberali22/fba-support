@@ -25,6 +25,7 @@ class LocationItem < ApplicationRecord
   belongs_to :storeditem, class_name: 'Vendoritem'
   belongs_to :user
   belongs_to :location
+  validates_uniqueness_of :user_id, scope: [:storeditem_id, :location_id]
 
   def as_json(attrs = {})
     {
@@ -38,4 +39,18 @@ class LocationItem < ApplicationRecord
       relist_asin: relist_asin,
     }
   end
+
+  def auto_add_to_po(vendor_item, update_po = true)
+    purchase_order = Po.find_by(vendoritem_id: vendor_item.id)
+    quantity_to_be_added = quantity.to_i > 0 ? quantity : shipped_quantity
+    if purchase_order and update_po
+      total_quantity = (purchase_order.order_quantity || 0) + quantity
+      purchase_order.update(order_quantity: total_quantity)
+    else
+      purchase_order = Po.find_or_create_by(vendoritem_id: vendor_item.id)
+      purchase_order.update(order_quantity: quantity) if update_po
+    end
+    purchase_order
+  end
+
 end
