@@ -43,7 +43,7 @@ class Api::V2::FileUploadsController < ActionController::API
       file_url: "#{ENV['AWS_BUCKET_FOR_FILE_UPLOAD']}.s3.amazonaws.com/#{params[:uniqueId]}",
       vendor_id: vendor.id
     )
-    ProcessFileJsonWorker.perform_async(file_upload.id)
+    ProcessFileJsonWorker.new.perform(file_upload.id)
     render json: {
       success: true,
       message: "We have started working on the file!"
@@ -52,7 +52,7 @@ class Api::V2::FileUploadsController < ActionController::API
 
   def retry_file_processing
     @file_upload = FileUpload.find_by(id: params[:id])
-    ProcessFileJsonWorker.perform_async(@file_upload.id, true)
+    ProcessFileJsonWorker.new.perform(@file_upload.id, true)
     render json: {
       success: true,
     }

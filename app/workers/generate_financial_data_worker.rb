@@ -2,7 +2,7 @@ class GenerateFinancialDataWorker
   include Sidekiq::Worker
   include Sidekiq::Status::Worker
 
-  sidekiq_options :retry => false, :backtrace => true, :queue => :critical
+  sidekiq_options :retry => false, :backtrace => true
 
   def perform()
     users = User.where(mws_key_valid: true).each do |user|

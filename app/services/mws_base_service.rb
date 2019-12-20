@@ -19,7 +19,7 @@ class MwsBaseService
   def add_to_queue(reports, user_id, historic = false)
     reports.each do |report|
       start_time, end_time = mws_options(report, historic)
-      MwsAmazonWorker.new.perform(report, user_id, start_time, end_time)
+      MwsAmazonWorker.perform_asnyc(report, user_id, start_time, end_time)
     end
   end
 

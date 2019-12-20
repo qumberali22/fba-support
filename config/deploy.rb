@@ -32,6 +32,9 @@ append :linked_files, "public/template/sample_po_template.csv"
 append :linked_files, "public/proxies.csv"
 append :linked_files, "public/VC_Feed.csv"
 
+set :sidekiq_processes, 2
+set :sidekiq_options_per_process, ["--queue mws --queue low --queue default", "--queue critical"]
+
 namespace :deploy do
   desc "Update crontab with whenever"
   task :update_cron do
