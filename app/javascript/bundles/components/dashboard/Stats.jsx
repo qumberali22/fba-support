@@ -60,6 +60,20 @@ class Stats extends React.Component {
       fba_inventory_count,
       fbm_inventory_count
     } = inventoryStats;
+
+    const saleData = [
+      { key: 0, name: 'Orders', y: total_orders },
+      { key: 1, name: 'Unit Sold', y: total_units_sold },
+      { key: 2, name: 'Sale Amount', y: total_sale_amount },
+      { key: 3, name: 'Sale Cost Price', y: total_sale_cost_price },
+      { key: 4, name: 'Amazon Fee', y: total_amazon_fee },
+      { key: 5, name: 'Taxes', y: total_taxes },
+      { key: 6, name: 'Promotions', y: total_promotions },
+      { key: 7, name: 'Other Finance', y: total_other_finances },
+      { key: 8, name: 'Gross Profit', y: total_gross_profit },
+      { key: 9, name: 'Net Profit', y: total_net_profit }
+    ];
+
     return (
         <div id='mainDivForAffiliate' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px', overflowY: 'auto' }}>
             <Spin tip='Loading...' spinning={fetching} style={{ height: '100%' }}>
@@ -89,7 +103,58 @@ class Stats extends React.Component {
                 <Row gutter={16}>
                   <Col span={12}>
                     <Card size="large" title="Sales" style={{ height: '506px' }}>
-                      <Row type='flex'>
+                      <HighchartsReact
+                        highcharts={Highcharts}
+                        options={{
+                          title: '',
+                          Slice: {
+                            categories: [
+                              'Inventory Count',
+                              'Active Inventory',
+                              'Sellable Quantity',
+                              'Sellable Cost',
+                              'FBA Inventory',
+                              'FBM Inventory'
+                            ]
+                          },
+                          tooltip: {
+                            formatter: (params) => {
+                              let i, temp = '';
+                              const data = saleData;
+                              for(i = 0; i < data.length; ++i) {
+                                if (i == data[i].key) {
+                                  if(i < 2) {
+                                    temp += '<span style="color:' + data[i].color + '">' + data[i].name + ': </span>' + data[i].y + '<br>';
+                                  } else {
+                                    temp += '<span style="color:' + data[i].color + '">' + data[i].name + ': </span>$' + data[i].y + '<br>';
+                                  }
+                                }
+                              }
+                              return temp;
+                            }
+                          },
+                          plotOptions: {
+                            pie: {
+                                allowPointSelect: true,
+                                cursor: 'pointer',
+                                dataLabels: {
+                                  enabled: true,
+                                  format: '<b>{point.name}</b>: {point.y}'
+                                }
+                            }
+                          },
+                          series: [{
+                            name: 'Inventory',
+                            type: 'pie',
+                            data: saleData
+                          }],
+                          credits: {
+                            enabled: false
+                          }
+                        }}
+                      />
+                      {
+                        /*<Row type='flex'>
                         <Col span={4}>
                           <Statistic
                             title='Orders'
@@ -99,7 +164,7 @@ class Stats extends React.Component {
                         <Col span={5}>
                           <Statistic
                             title='Unit Sold'
-                            value={this.priceFormate(total_units_sold)}
+                            value={total_units_sold}
                           />
                         </Col>
                         <Col span={5}>
@@ -152,7 +217,8 @@ class Stats extends React.Component {
                             value={this.priceFormate(total_net_profit)}
                           />
                         </Col>
-                      </Row>
+                      </Row>*/
+                    }
                     </Card>
                   </Col>
                   <Col span={12}>
@@ -172,9 +238,7 @@ class Stats extends React.Component {
                             ]
                           },
                           series: [{
-                            title: {
-                              name: 'Inventory'
-                            },
+                            name: 'Inventory',
                             type: 'column',
                             data: [
                               inventory_count,
@@ -190,22 +254,6 @@ class Stats extends React.Component {
                           }
                         }}
                       />
-                    </Card>
-                  </Col>
-                </Row>
-                <Row gutter={16} style={{marginTop: '16px'}}>
-                  <Col span={12}>
-                    <Card size="large" title="Inbound Shipments">
-                      <p>Card content</p>
-                      <p>Card content</p>
-                      <p>Card content</p>
-                    </Card>
-                  </Col>
-                  <Col span={12}>
-                    <Card size="large" title="Small size card">
-                      <p>Card content</p>
-                      <p>Card content</p>
-                      <p>Card content</p>
                     </Card>
                   </Col>
                 </Row>
