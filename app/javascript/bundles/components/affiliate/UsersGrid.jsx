@@ -105,6 +105,21 @@ class Grid extends React.Component {
         return 'Inactive';
       }
     }, {
+      headerName: 'FBA Active Inventory',
+      field: 'active_inventory',
+      width: 150
+    }, {
+      headerName: 'POs',
+      field: 'total_pos',
+      width: 70
+    }, {
+      headerName: 'Last 30 Days Sales Amount',
+      field: 'last_30_day_sales',
+      width: 200,
+      cellRenderer: ({ value }) => {
+        return '$' + round(value).toFixed(2);
+      }
+    }, {
       headerName: 'Sign Up At',
       field: 'created_at',
       width: 180,
