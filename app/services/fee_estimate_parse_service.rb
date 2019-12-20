@@ -3,13 +3,12 @@ class FeeEstimateParseService < BaseService
   def initialize(records_limit = 5000)
     @search_key_semaphore = Mutex.new
     @search_user_semaphore = Mutex.new
-    @file = FileUpload.joins(:entries).where(entries: {service_status: "3"}).where("progress <> 100").order("estimate_fee_last_processed_at asc").distinct.first
+    @file = FileUpload.processable.joins(:entries).where(entries: {service_status: "3"}).where("progress <> 100").order("estimate_fee_last_processed_at asc").distinct.first
     return unless @file
     @entries = @file.entries.where(service_status: "3").limit(records_limit)
 
     @users = User.where(mws_key_valid: true).to_a
     @_cached_records = @entries.reject_nil_asins.to_a
-
 
     @user_count = @users.count
     @thread_size = @_cached_records.count < @user_count ? @_cached_records.count : @user_count
@@ -28,6 +27,11 @@ class FeeEstimateParseService < BaseService
   rescue => ex
     puts ex.message
     puts ex.backtrace.join("\n")
+    ExceptionNotifier.notify_exception(
+      ex,
+      data: { file_upload_id: @file.id, error: ex.message.first(200)}
+    )
+    @file.update(estimate_fee_last_processed_at: Time.now)
     puts "*********** Died ************"
   end
 

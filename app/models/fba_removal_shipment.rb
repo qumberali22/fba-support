@@ -27,6 +27,7 @@
 #  fulfilled                  :boolean          default(FALSE)
 #  inventory_action           :string(255)
 #  inventory_action_completed :boolean          default(FALSE)
+#  assign_to_same_shipments   :boolean          default(FALSE)
 #
 # Indexes
 #
@@ -40,6 +41,8 @@ class FbaRemovalShipment < ApplicationRecord
   belongs_to :seller_sku
   has_many :rs_images
   accepts_nested_attributes_for :rs_images, allow_destroy: true
+
+  after_save :update_invoice, if: :received_quantity_changed?
 
   INVENTORY_ACTIONS = ['PUT_TO_STORAGE', 'DISPOSE','SHIP_BACK']
 
@@ -112,6 +115,16 @@ class FbaRemovalShipment < ApplicationRecord
     end
   end
 
+  def update_invoice
+    invoice = user.removal_invoices.where(status: 'Open', month: I18n.l(Time.current, format: "%B"), year: I18n.l(Time.current, format: "%Y")).first_or_create
+    invoice.update(name: invoice.generate_removal_invoice_name)
+    removal_box_invoice = invoice.removal_box_invoices.where(tracking_number: tracking_number).first_or_create
+    fba_removal_shipments = user.fba_removal_shipments.where(tracking_number: tracking_number)
+    removal_box_invoice.update(no_of_items: 1, box_amount: 1.0,
+                               units_amount: (fba_removal_shipments.sum(:received_quantity) * 0.48).round(2),
+                               units: fba_removal_shipments.sum(:received_quantity))
+  end
+  
   def assign_same_shipments
     related_removal_shipments = FbaRemovalShipment.where(seller_sku_id: seller_sku_id, order_id: order_id)
     related_removal_shipments.update_all(

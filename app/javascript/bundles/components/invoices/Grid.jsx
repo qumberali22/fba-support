@@ -458,6 +458,11 @@ class Grid extends React.Component {
     });
   }
 
+  goToTransport = () => {
+    const { invoice } = this.props;
+    window.open(`/inbound_shipments/${invoice.inbound_shipment_id}`);
+  }
+
   showApproveOrUnApproveButton = () => {
     const { invoice, pendingChanges } = this.props;
 
@@ -602,6 +607,11 @@ class Grid extends React.Component {
             onChange={this.onInvoiceNameChange}
             value={invoice.name} />}
           extra={[
+            <Tooltip key="transport" title='Go to Transport Plan page'>
+              <Button key="transportButton" onClick={this.goToTransport}>
+                <Icon type="car" />
+              </Button>
+            </Tooltip>,
             <Tooltip key="charge" title='Add New Charge'>
               <Button key="chargeButton" onClick={this.showModal}>
                 <Icon type="plus-circle" />

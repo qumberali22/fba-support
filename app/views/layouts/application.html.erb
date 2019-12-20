@@ -86,6 +86,22 @@
 
    <% if controller?("react/internal_storages") %>
      <%= javascript_pack_tag 'internal-storage-bundle' %>
+    <% end %>
+
+   <% if controller?("react/master_removal_invoices") %>
+     <%= javascript_pack_tag 'master-removal-invoice-bundle' %>
+   <% end %>
+
+   <% if controller?("react/user_removal_invoices") %>
+     <%= javascript_pack_tag 'user-removal-invoice-bundle' %>
+   <% end %>
+
+   <% if controller?("react/admin_users") %>
+     <%= javascript_pack_tag 'admin-users-bundle' %>
+   <% end %>
+
+   <% if controller?("react/affiliate") %>
+     <%= javascript_pack_tag 'affiliate-bundle' %>
    <% end %>
 </head>
 <body>

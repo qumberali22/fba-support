@@ -103,4 +103,4 @@ config.webpacker.check_yarn_integrity = false
     }
   # Rails.application.routes.default_url_options[:host] = "XXX"
 end
-Rails.application.routes.default_url_options[:host] = 'fba.support'
+Rails.application.routes.default_url_options[:host] = ENV["HOST"]

@@ -32,6 +32,7 @@ public/reports/
 /public/images/barcode
 /output_files
 /repricing_csvs
+/affiliate_files
 /public/invoices
 Gemfile.loc
 Output.zip

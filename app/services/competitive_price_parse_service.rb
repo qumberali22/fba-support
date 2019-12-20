@@ -4,7 +4,7 @@ class CompetitivePriceParseService < BaseService
     @search_key_semaphore = Mutex.new
     @search_user_semaphore = Mutex.new
     @data_set_semaphore = Mutex.new
-    @file = FileUpload.joins(:entries).where(entries: {service_status: "1"}).where("progress <> 100").order("competitive_last_processed_at asc").distinct.first
+    @file = FileUpload.processable.joins(:entries).where(entries: {service_status: "1"}).where("progress <> 100").order("competitive_last_processed_at asc").distinct.first
 
     return unless @file
     @entries = @file.entries.where(service_status: "1").limit(records_limit)
@@ -30,6 +30,11 @@ class CompetitivePriceParseService < BaseService
   rescue => ex
     puts ex.message
     puts ex.backtrace.join("\n")
+    ExceptionNotifier.notify_exception(
+      ex,
+      data: { file_upload_id: @file.id, error: ex.message.first(200)}
+    )
+    @file.update(competitive_last_processed_at: Time.now)
     puts "*********** Died ************"
   end
 
