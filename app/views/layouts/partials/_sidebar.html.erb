@@ -17,15 +17,10 @@
 
          <% if current_user.is_owner? %>
             <li class="<%= 'active' if controller?('react/admin_users') && action?('index') %>">
-               <a href='#admin' data-toggle="collapse">
-                  <em class="fa fa-wpforms"></em>
-                  <span>Admin</span>
-               </a>
-               <ul id="admin" class="nav sidebar-subnav collapse">
-                  <li class="<%= 'active' if controller?('react/admin_users') && action?('index')%>">
-                     <%= link_to 'Users', admin_users_path %>
-                  </li>
-               </ul>
+            <%= link_to admin_users_path do  %>
+               <em class="fa fa-wpforms"></em>
+               <span>Admin Users</span>
+            <% end %>
             </li>
          <% end %>
 
