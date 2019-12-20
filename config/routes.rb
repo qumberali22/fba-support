@@ -506,9 +506,9 @@ Rails.application.routes.draw do
   get '/react/fba_removal_shipments' => 'react/fba_removal_shipments#index'
   get '/react/fba_removal_shipments/:id' => 'react/fba_removal_shipments#details'
 
+  get '/admin/users' => 'react/admin_users#index'
   get '/react/master_removal_invoices' => 'react/master_removal_invoices#index'
   get '/react/removal_invoices' => 'react/user_removal_invoices#index'
-  get '/admin/users' => 'react/admin_users#index'
 
   namespace :react do
     resources :seller_skus do

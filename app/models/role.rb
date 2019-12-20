@@ -12,4 +12,6 @@
 
 class Role < ApplicationRecord
   has_many :users
+  WAREHOUSE_MANAGER = "Warehouse Manager"
+  PUBLIC_USER = "Public User"
 end

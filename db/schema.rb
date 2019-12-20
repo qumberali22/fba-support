@@ -12,7 +12,7 @@
 
 ActiveRecord::Schema.define(version: 20191217074454) do
 
-  create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+  create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string  "seller_id"
     t.string  "sub_condition"
     t.integer "seller_positive_feedback_rating"
@@ -28,7 +28,7 @@ ActiveRecord::Schema.define(version: 20191217074454) do
     t.index ["seller_id"], name: "index_asin_sellers_on_seller_id", using: :btree
   end
 
-  create_table "boxes", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+  create_table "boxes", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string   "dimenstion_unit"
     t.float    "length",               limit: 24
     t.float    "width",                limit: 24
@@ -398,6 +398,22 @@ ActiveRecord::Schema.define(version: 20191217074454) do
     t.index ["seller_sku_id"], name: "index_inventory_histories_on_seller_sku_id", using: :btree
   end
 
+  create_table "inventory_supply_lists", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+    t.string   "condition"
+    t.integer  "total_supply_quantity"
+    t.string   "earliest_availability_timepoint_type"
+    t.datetime "earliest_availability_date_time"
+    t.float    "earliest_availability_currency_amount", limit: 24
+    t.string   "fnsku"
+    t.integer  "in_stock_supply_quantity"
+    t.string   "asin"
+    t.string   "seller_sku"
+    t.integer  "user_id"
+    t.datetime "created_at",                                       null: false
+    t.datetime "updated_at",                                       null: false
+    t.index ["user_id"], name: "index_inventory_supply_lists_on_user_id", using: :btree
+  end
+
   create_table "invoice_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.integer "invoice_id"
     t.integer "pending_po_id"
@@ -422,6 +438,42 @@ ActiveRecord::Schema.define(version: 20191217074454) do
     t.string   "check_number",                               default: ""
     t.boolean  "reported",                                   default: false
     t.index ["user_id"], name: "index_invoices_on_user_id", using: :btree
+  end
+
+  create_table "location_histories", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+    t.integer  "user_id"
+    t.integer  "location_id"
+    t.datetime "start_time"
+    t.datetime "end_time"
+    t.datetime "created_at",  null: false
+    t.datetime "updated_at",  null: false
+    t.index ["location_id"], name: "index_location_histories_on_location_id", using: :btree
+    t.index ["user_id"], name: "index_location_histories_on_user_id", using: :btree
+  end
+
+  create_table "location_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+    t.integer  "user_id"
+    t.integer  "location_id"
+    t.integer  "storeditem_id"
+    t.integer  "quantity"
+    t.datetime "created_at",     null: false
+    t.datetime "updated_at",     null: false
+    t.string   "relist_status"
+    t.string   "relist_asin"
+    t.string   "relist_sku"
+    t.string   "relist_message"
+    t.index ["location_id"], name: "index_location_items_on_location_id", using: :btree
+    t.index ["storeditem_id"], name: "index_location_items_on_storeditem_id", using: :btree
+    t.index ["user_id"], name: "index_location_items_on_user_id", using: :btree
+  end
+
+  create_table "locations", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+    t.string   "pallet"
+    t.string   "row"
+    t.integer  "user_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_locations_on_user_id", using: :btree
   end
 
   create_table "mws_order_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
@@ -449,6 +501,7 @@ ActiveRecord::Schema.define(version: 20191217074454) do
     t.integer  "mws_order_id"
     t.index ["asin"], name: "index_mws_order_items_on_asin", using: :btree
     t.index ["mws_order_id"], name: "index_mws_order_items_on_mws_order_id", using: :btree
+    t.index ["sku", "mws_order_id"], name: "index_mws_order_items_on_sku_and_mws_order_id", unique: true, using: :btree
     t.index ["sku"], name: "index_mws_order_items_on_sku", using: :btree
   end
 
@@ -916,6 +969,22 @@ ActiveRecord::Schema.define(version: 20191217074454) do
     t.string  "interval"
     t.integer "created"
     t.index ["subscriptionid"], name: "index_subscriptions_on_subscriptionid", unique: true, using: :btree
+  end
+
+  create_table "supply_details", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+    t.string   "asin"
+    t.string   "latest_available_to_pick_timepoint_type"
+    t.datetime "latest_available_to_pick_date_time"
+    t.string   "earliest_available_to_pick_timepoint_type"
+    t.datetime "earliest_available_to_pick_date_time"
+    t.float    "latest_available_to_pick_currency_amount",   limit: 24
+    t.float    "earliest_available_to_pick_currency_amount", limit: 24
+    t.string   "supply_type"
+    t.integer  "quantity"
+    t.integer  "inventory_supply_list_id"
+    t.datetime "created_at",                                            null: false
+    t.datetime "updated_at",                                            null: false
+    t.index ["inventory_supply_list_id"], name: "index_supply_details_on_inventory_supply_list_id", using: :btree
   end
 
   create_table "trackings", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
