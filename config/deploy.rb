@@ -49,8 +49,6 @@ namespace :deploy do
   after :finishing, :'passenger:restart'
 end
 
-after 'deploy:publishing', 'systemd:buybox_alert:reload-or-restart'
-
 after 'deploy:publishing', 'systemd:sidekiq_restart:reload-or-restart'
 after 'deploy:publishing', 'systemd:matching_product:reload-or-restart'
 after 'deploy:publishing', 'systemd:lowest_price:reload-or-restart'
