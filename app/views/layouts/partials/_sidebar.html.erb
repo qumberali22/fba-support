@@ -39,6 +39,9 @@
                   <li class="<%= 'active' if controller?('react/affiliate') && action?('index')%>">
                      <%= link_to 'Users', react_affiliate_index_path %>
                   </li>
+                  <li class="<%= 'active' if controller?('react/affiliate') && action?('dashboard')%>">
+                     <%= link_to 'Dashboard', react_affiliate_dashboard_path %>
+                  </li>
                </ul>
             </li>
          <% end %>
