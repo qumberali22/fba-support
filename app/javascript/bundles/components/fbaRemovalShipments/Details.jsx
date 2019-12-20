@@ -70,7 +70,10 @@ class FbaRemovalShipmentDetails extends React.Component {
     isModalForStorageOpen: false,
     quantityValueForStorage: -1,
     rowNumberForStorage: '',
-    palletNumberForStorage: -1
+    palletNumberForStorage: '',
+    newRowNumberForStorage: '',
+    newPalletNumberForStorage: '',
+    isNewLocationNodeVisible: false
   }
 
   updateReceivedData = (e, column) => {
@@ -452,7 +455,18 @@ class FbaRemovalShipmentDetails extends React.Component {
     const { user_id, vendoritem } = selectedSKU;
     const { id } = vendoritem || {};
     const { saveItemForStorage } = this.props;
-    saveItemForStorage({rowNumberForStorage, palletNumberForStorage, quantityValueForStorage, userID: user_id, vendorItemId: id}).then(() => {
+    saveItemForStorage({rowNumberForStorage, palletNumberForStorage, quantityValueForStorage, userID: user_id, vendorItemId: id}).then(({success}) => {
+      if (success){
+        notification.success({
+          top: 80,
+          message: 'Items added successfully!'
+        });
+      } else {
+        notification.error({
+          top: 80,
+          message: 'Error in saveItemForStorage'
+        });
+      }
       this.closeModalForStorage();
     });
   }
@@ -464,16 +478,61 @@ class FbaRemovalShipmentDetails extends React.Component {
     this.setState({
       quantityValueForStorage: sellable_quantity,
       rowNumberForStorage: '',
-      palletNumberForStorage: -1,
-      isModalForStorageOpen: false
+      palletNumberForStorage: '',
+      newRowNumberForStorage: '',
+      palletNumberForStorage: '',
+      isModalForStorageOpen: false,
+      isNewLocationNodeVisible: false
     });
     clearUserLocations();
   }
 
+  selectLocation = (selectedLocationId) => {
+    const { userLocations } = this.props;
+    const { pallet, row } = userLocations.find(({id}) => id === Number(selectedLocationId));
+    this.setState({
+      rowNumberForStorage: row,
+      palletNumberForStorage: pallet
+    })
+  }
+
+  saveNewLocation = () => {
+    const { newPalletNumberForStorage, newRowNumberForStorage, selectedSKU } = this.state;
+    const { user_id } = selectedSKU;
+    const { saveItemForStorage, getLocationsForUser } = this.props;
+    saveItemForStorage({rowNumberForStorage: newRowNumberForStorage, palletNumberForStorage: newPalletNumberForStorage, quantityValueForStorage: null, userID: user_id, vendorItemId: null}).then(({success}) => {
+      if (success){
+        notification.success({
+          top: 80,
+          message: 'Location added successfully!'
+        });
+      } else {
+        notification.error({
+          top: 80,
+          message: 'Error in saveItemForStorage'
+        });
+      }
+      getLocationsForUser(user_id).then(() => {
+        this.setState({
+          newRowNumberForStorage: '',
+          newPalletNumberForStorage: '',
+          isNewLocationNodeVisible: false
+        });
+      });
+
+    });
+  }
+
   renderStorageModal = () => {
-    const { isModalForStorageOpen, selectedSKU, quantityValueForStorage, rowNumberForStorage, palletNumberForStorage } = this.state;
+    const { isModalForStorageOpen, selectedSKU, quantityValueForStorage, rowNumberForStorage, palletNumberForStorage, isNewLocationNodeVisible, newRowNumberForStorage, newPalletNumberForStorage } = this.state;
     const { fnsku } = selectedSKU || {};
     const { fetching, userLocations } = this.props;
+    let locationOptions = [];
+    if (userLocations && userLocations.length) {
+      locationOptions = userLocations.map(({id, pallet, row}) => {
+        return <Option key={id}>{`${row}${pallet}`}</Option>;
+      });
+    }
     return (
       <div>
         <Modal
@@ -484,46 +543,70 @@ class FbaRemovalShipmentDetails extends React.Component {
         maskClosable={false}
         onOk={this.putItemsForStorage}
         okText={fetching ? 'Saving' : 'Put to storage'}
-        okButtonProps={( (rowNumberForStorage.length === 1 && (/^[a-zA-Z]+$/.test(rowNumberForStorage))) && palletNumberForStorage && palletNumberForStorage >= 0 && quantityValueForStorage && quantityValueForStorage >= 0) ? { disabled: false, loading: fetching } : { disabled: true }}
+        okButtonProps={(rowNumberForStorage && palletNumberForStorage) ? { disabled: false, loading: fetching } : { disabled: true }}
         onCancel={this.closeModalForStorage}
         cancelText='Close'>
           <div style={{textAlign:'center'}}>
             <Row>
-              <Col span={12}>
-                <Input 
-                addonBefore='Pallet No'
-                value={palletNumberForStorage >= 0 ? palletNumberForStorage : '' }
-                onChange={({target}) => this.setState({palletNumberForStorage: target.value})}/>
-              </Col>
-              <Col span={12}>
-                <Input 
-                addonBefore='Row No'
-                value={rowNumberForStorage}
-                onChange={({target}) => this.setState({rowNumberForStorage: target.value.trim().toUpperCase()})}/>
+              <Col span={24}>
+                <Select 
+                  showSearch
+                  optionFilterProp='children'
+                  size='small'
+                  placeholder='Select location'
+                  onChange={this.selectLocation}
+                  style={{width:'100%'}}>
+                    {locationOptions}
+                </Select>
               </Col>
             </Row>
-            {/* <Row style={{marginTop:10}}>
+            <Row style={{ marginTop:5 }}>
               <Col span={12}>
-                <Select style={{width:'100%'}} defaultValue="lucy">
-                  <Option value="jack">Jack</Option>
-                  <Option value="lucy">Lucy</Option>
-                </Select>
-              </Col>
-              <Col span={12}>
-                <Select style={{width:'100%'}} defaultValue="lucy">
-                  <Option value="jack">Jack</Option>
-                  <Option value="lucy">Lucy</Option>
-                </Select>
-              </Col>
-            </Row> */}
-            <Row style={{marginTop:10}}>
-              <Col span={24}>
-                <Input 
+                <Input
+                  size='small' 
                   addonBefore='Quantity: ' 
                   value={quantityValueForStorage >= 0 ? quantityValueForStorage : ''} 
                   onChange={({target}) => this.setState({quantityValueForStorage: target.value})}/>
               </Col>
+              <Col span={12}>
+                <Button 
+                  size='small'
+                  onClick={() => this.setState({isNewLocationNodeVisible: true})} 
+                  type='primary'>
+                    New Location
+                </Button>
+              </Col>
             </Row>
+            {isNewLocationNodeVisible && 
+              <div>
+                <Row style={{ marginTop:20 }}>
+                  <Col span={12}>
+                    <Input
+                    size='small' 
+                    addonBefore='RowNo'
+                    value={newRowNumberForStorage}
+                    onChange={({target}) => this.setState({newRowNumberForStorage: target.value.trim().toUpperCase()})}/>
+                  </Col>
+                  <Col span={12}>
+                    <Input
+                    size='small'  
+                    addonBefore='PalletNo'
+                    value={newPalletNumberForStorage}
+                    onChange={({target}) => this.setState({newPalletNumberForStorage: target.value.trim().toUpperCase()})}/>
+                  </Col>
+                </Row>
+                <Row style={{ marginTop:5 }}>
+                  <Col span={24}>
+                    <Button type='primary' disabled={!(newRowNumberForStorage && newPalletNumberForStorage)} loading={fetching} onClick={this.saveNewLocation} size='small'>{fetching ? 'Saving' : 'Save Location'}</Button>
+                  </Col>
+                  {/* <Col span={12}>
+                    <Button size='small'>
+                      <Icon type="close-circle" theme="filled" />
+                    </Button>
+                  </Col> */}
+                </Row>
+              </div>
+            }
           </div>
         </Modal>
       </div>

@@ -59,9 +59,7 @@ export const getLocationsForUser = (userId) => (dispatch) => {
   return axios({
     method: 'get',
     url: `/api/v2/locations/users/${userId}`
-  }).then(({ data }) => {
-    return dispatch({ type: 'GET_USER_LOCATIONS_SUCCESS', payload: data });
-  }).catch(() => {
+  }).then(({ data }) => dispatch({ type: 'GET_USER_LOCATIONS_SUCCESS', payload: data })).catch(() => {
     notification.error({
       top: 80,
       message: 'Error in getUserLocations'
@@ -83,10 +81,13 @@ export const saveItemForStorage = ({
 }) => (dispatch) => {
   dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_REQUEST' });
 
-  const locationItems = [{
-    storeditem_id: vendorItemId,
-    quantity: quantityValueForStorage
-  }];
+  let locationItems = [];
+  if (vendorItemId >= 0 && quantityValueForStorage >= 0) {
+    locationItems = [{
+      storeditem_id: vendorItemId,
+      quantity: quantityValueForStorage
+    }];
+  }
 
   return axios({
     method: 'post',
@@ -102,24 +103,14 @@ export const saveItemForStorage = ({
   }).then(({ data }) => {
     const { success, message } = data;
     if (success) {
-      notification.success({
-        top: 80,
-        message
-      });
-      return dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_SUCCESS' });
+      return dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_SUCCESS', success });
     }
     notification.warning({
       top: 80,
       message
     });
-    return dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_FAILED' });
-  }).catch(() => {
-    notification.error({
-      top: 80,
-      message: 'Error in saveItemForStorage'
-    });
-    return dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_FAILED' });
-  });
+    return dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_FAILED', success });
+  }).catch(() => dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_FAILED', success: false }));
 };
 
 export const saveShipmentForRemoval = ({
