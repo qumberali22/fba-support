@@ -450,7 +450,7 @@ class FbaRemovalShipmentDetails extends React.Component {
   putItemsForStorage = () => {
     const { rowNumberForStorage, palletNumberForStorage, quantityValueForStorage, selectedSKU } = this.state;
     const { user_id, vendoritem } = selectedSKU;
-    const { id } = vendoritem;
+    const { id } = vendoritem || {};
     const { saveItemForStorage } = this.props;
     saveItemForStorage({rowNumberForStorage, palletNumberForStorage, quantityValueForStorage, userID: user_id, vendorItemId: id}).then(() => {
       this.closeModalForStorage();
@@ -502,21 +502,21 @@ class FbaRemovalShipmentDetails extends React.Component {
                 onChange={({target}) => this.setState({rowNumberForStorage: target.value.trim().toUpperCase()})}/>
               </Col>
             </Row>
+            {/* <Row style={{marginTop:10}}>
+              <Col span={12}>
+                <Select style={{width:'100%'}} defaultValue="lucy">
+                  <Option value="jack">Jack</Option>
+                  <Option value="lucy">Lucy</Option>
+                </Select>
+              </Col>
+              <Col span={12}>
+                <Select style={{width:'100%'}} defaultValue="lucy">
+                  <Option value="jack">Jack</Option>
+                  <Option value="lucy">Lucy</Option>
+                </Select>
+              </Col>
+            </Row> */}
             <Row style={{marginTop:10}}>
-              <Col span={12}>
-                <Select style={{width:'100%'}} defaultValue="lucy">
-                  <Option value="jack">Jack</Option>
-                  <Option value="lucy">Lucy</Option>
-                </Select>
-              </Col>
-              <Col span={12}>
-                <Select style={{width:'100%'}} defaultValue="lucy">
-                  <Option value="jack">Jack</Option>
-                  <Option value="lucy">Lucy</Option>
-                </Select>
-              </Col>
-            </Row>
-            <Row style={{marginTop:5}}>
               <Col span={24}>
                 <Input 
                   addonBefore='Quantity: ' 
