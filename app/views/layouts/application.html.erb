@@ -64,6 +64,10 @@
      <%= javascript_pack_tag 'catalog-bundle' %>
    <% end %>
 
+   <% if controller?("react/test") or controller?("react/test") %>
+     <%= javascript_pack_tag 'test-bundle' %>
+   <% end %>
+
    <% if controller?("react/sales") %>
     <%= javascript_pack_tag 'sales-bundle' %>
    <% end %>

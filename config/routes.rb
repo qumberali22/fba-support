@@ -190,6 +190,7 @@ Rails.application.routes.draw do
           post :add_to_po
           get :vendors
           post :sync
+          get :inventories_stats
         end
         member do
           get :get_vendor_items
@@ -507,6 +508,7 @@ Rails.application.routes.draw do
   get '/react/fba_removal_shipments/:id' => 'react/fba_removal_shipments#details'
 
   get '/admin/users' => 'react/admin_users#index'
+  get '/react/affiliate/dashboard' => 'react/affiliate#dashboard'
   get '/react/master_removal_invoices' => 'react/master_removal_invoices#index'
   get '/react/removal_invoices' => 'react/user_removal_invoices#index'
 
@@ -529,6 +531,7 @@ Rails.application.routes.draw do
     resources :received_removal_orders
     resources :payments
     resources :affiliate
+    resources :test
   end
 
 end
