@@ -46,7 +46,7 @@ when 'production'
   end
 
   every '30 */4 * * *' do
-    runner "PullInventoryOrderWorker.perform_async()", :environment => :production
+    runner "PullInventoryOrderWorker.new.perform()", :environment => :production
   end
 
   every 4.hours do
@@ -70,7 +70,7 @@ when 'production'
   end
 
   every 1.day, at: '9:00 am' do
-    runner "UpdateDailyInventoryWorker.perform_async()", :environment => :production
+    runner "UpdateDailyInventoryWorker.new.perform()", :environment => :production
   end
 
   every 1.day, at: '10:00 am' do
@@ -82,12 +82,16 @@ when 'production'
   end
 
   every 30.minutes do
-    runner "SyncSellerSkusForAllUsers.perform_async()", :environment => :production
+    runner "SyncSellerSkusForAllUsers.new.perform()", :environment => :production
   end
 
-  # every 1.hour do
-  #   rake "GenerateFinancialDataWorker.perform_async()", :environment => :production
-  # end
+  every 1.hour do
+    runner "GenerateFinancialDataWorker.new.perform()", :environment => :production
+  end
+
+  every 1.hour do
+    rake "MwsHourly.new.process()", :environment => :production
+  end
 
   every 1.day, at: '01:00 am' do
     runner "MwsDaily.new.process()", :environment => :production
@@ -98,7 +102,7 @@ when 'production'
   end
 
   every 1.hour do
-    rake "GenerateWorkersForCombinedDataService.new.generate_workers", :environment => :production
+    runner "GenerateWorkersForCombinedDataService.new.generate_workers", :environment => :production
   end
 
   every 1.hour do
@@ -128,7 +132,7 @@ when 'staging'
   end
 
   every '30 */4 * * *' do
-    runner "PullInventoryOrderWorker.perform_async()", :environment => :staging
+    runner "PullInventoryOrderWorker.new.perform()", :environment => :staging
   end
 
   every 4.hours do
@@ -144,7 +148,7 @@ when 'staging'
   end
 
   every 1.day, at: '9:00 am' do
-    runner "UpdateDailyInventoryWorker.perform_async()", :environment => :staging
+    runner "UpdateDailyInventoryWorker.new.perform()", :environment => :staging
     runner "CheckValidCredentialsWorker", environment: :staging
   end
 

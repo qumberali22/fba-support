@@ -90,13 +90,16 @@ class User < ApplicationRecord
   has_many  :financial_events
   has_many  :financials_data
   has_many  :fulfilled_removal_orders
+  has_many  :removal_invoices
 
   has_many :affiliates, class_name: "User", foreign_key: "affiliate_manager_id"
   belongs_to :affiliate_manager, class_name: "User", optional: true
 
+  has_many  :removal_invoices
+  
   has_many  :report_logs
   validates :email, presence: true, uniqueness: true
-  validates :mws_access_token, uniqueness: true, allow_blank: true, unless: (:is_affiliate_manager? || Proc.new { |u| u.password_reset_token.present? })
+  validates :mws_access_token, uniqueness: true, allow_nil: true, allow_blank: true, unless: (:is_affiliate_manager? || Proc.new { |u| u.password_reset_token.present? })
   # validates :company_exists
   # validates_presence_of :company
   before_save :strip_whitespace, on: [:create, :update]
@@ -128,20 +131,8 @@ class User < ApplicationRecord
     return false
   end
 
-  def is_warehouse
-    # if self.role.name == "Warehouse"
-    #   true
-    # else
-    #   false
-    # end
-    if self.role_id == 3
-      true
-    else
-      false
-    end
-  end
   def get_vendors
-    if self.role.name == 'Manager'
+    if self.admin?
       return self.company.vendors
     else
       return self.vendors
@@ -149,7 +140,7 @@ class User < ApplicationRecord
   end
 
   def get_skynets
-    if self.role.name == 'Manager'
+    if self.admin?
       return self.company.skynets
     else
       return self.skynets
@@ -215,11 +206,11 @@ class User < ApplicationRecord
 
   def admin?
     return false if role.blank?
-    role.name == "Manager" or role.name == "Warehouse"
+    role.name == Role::WAREHOUSE_MANAGER or role.name == "Manager" or role.name == "Warehouse"
   end
 
   def manager?
-    role.name == "Manager"
+    role.name == Role::WAREHOUSE_MANAGER
   end
 
   def affiliate?
@@ -231,11 +222,16 @@ class User < ApplicationRecord
       user_affiliates = affiliates.load
       hash[:full_name] = full_name
       hash[:role] = role
+      hash[:is_admin] = admin?
       hash[:last_sign_in_at] = last_sign_in_at
       if options[:affiliates].present?
+        sales_data = FinancialStatsGenerator.call(user: self, start_date: (Date.today - 1.month), end_date: (Date.today))
         hash[:affiliates] = user_affiliates
         hash[:total_affiliates] = user_affiliates.size
         hash[:affiliate_manager_email] = affiliate_manager.try(:email)
+        hash[:active_inventory] = seller_skus.where(status: "Active").count
+        hash[:total_pos] = pending_pos.count
+        hash[:last_30_day_sales] = sales_data[:total_sale_amount]
       end
     end
   end

@@ -9,7 +9,7 @@ import dashboardContainer from '../containers/affiliate/dashboardContainer';
 // See documentation for https://github.com/reactjs/react-redux.
 // This is how you get props from the Rails view into the redux store.
 // This code here binds your smart component to the redux store.
-const AdminUsersApp = (props) => (
+const AffiliateApp = (props) => (
   <Provider store={configureStore(props)}>
     <BrowserRouter>
         <Switch>

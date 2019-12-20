@@ -62,6 +62,8 @@
 class FileUpload < ApplicationRecord
   require 'axlsx'
 
+  scope :processable, -> { where(output_file_url: nil, error_message: nil) }
+
   has_many :file_upload_entries
   has_many :entries, through: :file_upload_entries
   belongs_to :user
@@ -102,20 +104,32 @@ class FileUpload < ApplicationRecord
   def generate_csv
     directory_name = "output_files"
     Dir.mkdir(directory_name) unless File.exists?(directory_name)
-    headers = ["ASIN", "UPC", "COST", "BuyBox Price", "Item Name", "Product Description", "Brand", "Sales Rank", "Package Quantity", "Reference Offer", "Reference Offer Type", "Amazon Offers", "FBA Fee", "Storage Fee", "Variable Closing Fee", "Comm. Pct", "Comm. Fee", "Inbound Shipping", "Profit", "Est Sales/Month", "# Total Offers", "# FBA Offers", "# FBM Offers", "Lowest FBA Offer", "Lowest MFN Offer", "IsBuybox FBA", "Product Type", "Ranked Category", "Weigth", "Length", "Width", "Height", "Package Weight", "Package Length", "Package Width", "Package Height", "SIZE TIER", "Amazon Selling"]
+    headers = ["ASIN", "AMAZON UPC", "YOUR PRICE", "BuyBox Price", "Item Name", "Product Description", "Brand", "Sales Rank", "Package Quantity", "Reference Offer", "Reference Offer Type", "Amazon Offers", "FBA Fee", "Storage Fee", "Variable Closing Fee", "Comm. Pct", "Comm. Fee", "Inbound Shipping", "Profit", "Est Sales/Month", "# Total Offers", "# FBA Offers", "# FBM Offers", "Lowest FBA Offer", "Lowest MFN Offer", "IsBuybox FBA", "Product Type", "Ranked Category", "Weigth", "Length", "Width", "Height", "Package Weight", "Package Length", "Package Width", "Package Height", "SIZE TIER", "Amazon Selling"]
 
     book = Spreadsheet::Workbook.new title: "Catalog"
     sheet = book.create_worksheet name: "Catalog File Upload’s Output"
 
-    header_format = Spreadsheet::Format.new align: :center, horizontal_align: :center, vertical_align: :bottom, bottom: :hair, font: Spreadsheet::Font.new("Calibri (Body)", size: 8, bold: true)
-    header_format.shrink = true
-
+    blue_header_format = Spreadsheet::Format.new align: :top, horizontal_align: :center, vertical_align: :top, font: Spreadsheet::Font.new("Calibri (Body)", size: 8, bold: true), pattern_fg_color: :builtin_cyan, pattern: 1
+    yellow_header_format = Spreadsheet::Format.new align: :top, horizontal_align: :center, vertical_align: :top, font: Spreadsheet::Font.new("Calibri (Body)", size: 8, bold: true), pattern_fg_color: :builtin_yellow, pattern: 1
+    no_format = Spreadsheet::Format.new align: :top, horizontal_align: :center, vertical_align: :top, font: Spreadsheet::Font.new("Calibri (Body)", size: 8, bold: true)
     row_format = Spreadsheet::Format.new horizontal_align: :center, vertical_align: :bottom, font: Spreadsheet::Font.new("Calibri (Body)", size: 8)
+
+    blue_indexes = [0, 1, 2, 4, 19, 9, 12, 6]
+    yellow_indexes = [3, 18, 20, 7]
 
     headers.each_with_index do |header, index|
       if index == 0
-        sheet.row(0).default_format = header_format
-        sheet.row(0).height = 25
+        (0..(headers.count)).each do |header_index|
+          if blue_indexes.include?(header_index)
+            sheet.row(0).set_format(header_index, blue_header_format)
+          elsif yellow_indexes.include?(header_index)
+            sheet.row(0).set_format(header_index, yellow_header_format)
+          else
+            sheet.row(0).set_format(header_index, no_format)
+          end
+        end
+        sheet.row(0).set_format(0, blue_header_format)
+        sheet.row(0).height = 50
       end
       sheet.column(index).width = 12
       sheet.row(0).push header
@@ -178,6 +192,7 @@ class FileUpload < ApplicationRecord
     csv_output = book.write output_file_url
     s3_object = S3_BUCKET.put_object({ key: generate_file_name, body: open(output_file_url, 'rb'), acl: 'public-read'})
     update(output_file_name: output_file_name, output_file_url: s3_object.public_url)
+    s3_object.public_url
   end
 
   def current_progress

@@ -24,6 +24,9 @@ set :deploy_to, "/home/ubuntu/apps/fba_support"
 # Default value for linked_dirs is []
 set :linked_dirs, fetch(:linked_dirs, []).push('log', 'output_files', 'node_modules', 'public/reports', 'tmp/pids', 'tmp/cache', 'tmp/sockets', 'vendor/bundle', 'tmp/files', 'public/images', 'public/packs', 'public/skynets', 'public/temp', 'public/template')
 
+set :sidekiq_processes, 2
+set :sidekiq_options_per_process, ["--queue low --queue default --queue mws", "--queue critical"]
+
 # Default value for :linked_files is []
 append :linked_files, "config/database.yml"
 append :linked_files, "config/secrets.yml"
