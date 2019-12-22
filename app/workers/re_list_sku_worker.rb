@@ -7,7 +7,6 @@ class ReListSkuWorker < BaseWorker
       @relist_object = Object.const_get(relist_model).find(relist_object_id)
       vendoritem = Vendoritem.find_by(id: vendoritem_id)
       fill_vendorasin([vendorasin_id])
-          binding.pry
       result = create_skus_from_vendor([vendoritem_id], @relist_object, new_sku)
       if result[:error_message].present?
         if result[:error_message].include? 'seller account is not approved to offer seller-fulfilled'
