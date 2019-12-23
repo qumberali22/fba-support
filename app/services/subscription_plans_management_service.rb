@@ -43,6 +43,21 @@ class SubscriptionPlansManagementService
     end
   end
 
+  def cancel_subscription
+    begin
+      return {message: "Not Subscribed", status: 401} if @user.stripe_subscription_id.nil?
+      subscription = Stripe::Subscription.retrieve(@user.stripe_subscription_id)
+      Stripe::Subscription.update(
+        subscription.id,
+        cancel_at: (Time.now + 5.minutes).to_i
+      )
+      @user.update(stripe_subscription_id: nil, valid_subscription: false)
+      return { status: 200, subscription: subscription }
+    rescue => e
+      return { status: 401, error: e.to_s }
+    end
+  end
+
   def get_subscription
     begin
       subscription = Stripe::Subscription.retrieve(@user.stripe_subscription_id)
@@ -86,6 +101,7 @@ class SubscriptionPlansManagementService
   def manage_plan
     plan = SubscriptionPlansManagementService.get_plan(@plan_type, @amount)
     plan = SubscriptionPlansManagementService.create_plan(@plan_type, @amount) if plan.nil?
+    plan
   end
 
   private
