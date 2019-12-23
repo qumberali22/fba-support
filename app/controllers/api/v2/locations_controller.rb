@@ -1,6 +1,6 @@
 class Api::V2::LocationsController < ActionController::API
   before_action :set_user, only: [:create, :update, :remove_items]
-  before_action :check_authorise_user, only: [:stored_items, :create, :update, :remove_items, :locations_by_user]
+  before_action :check_authorise_user, only: [:stored_items, :create, :update, :remove_items, :index]
   before_action :check_location_availability, only: [:create]
   after_action :update_log_history, only: [:remove_items]
   before_action :set_removal_vendor, only: [:relist]
@@ -8,6 +8,14 @@ class Api::V2::LocationsController < ActionController::API
   before_action :validate_new_sku, only: [:relist]
   before_action :validate_asin, only: [:relist]
 
+
+  def index
+    if params[:user_id].present?
+      render json: User.find(params[:user_id]).locations.as_json, status: 200
+    else
+      render json: Location.all.as_json, status: 200
+    end
+  end
 
   def stored_items_by_user
     params[:filters_hash] = JSON.parse(params[:filters_hash])
@@ -26,19 +34,16 @@ class Api::V2::LocationsController < ActionController::API
   def create
     ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [location_params["pallet"], location_params["row"]].any?(&:blank?)
     assign_location
-    @location.add_items(location_params["location_items"])
-    render json: {success: true, message: 'Items added successfully!'}, status: 200
+    render json: {success: true, message: @location.add_items(location_params["location_items"])}, status: 200
   end
 
   def update
-    Location.find(params[:id]).add_items(location_params["location_items"])
-    render json: {success: true, message: 'Item Updated successfully!'}, status: 200
+    render json: {success: true, message: Location.find(params[:id]).add_items(location_params["location_items"])}, status: 200
   end
 
   def remove_items
     @location = Location.find(params[:id])
-    @location.remove_items_from_location(location_params["location_items"])
-    render json: {success: true, message: 'Item Removed from location successfully!'}, status: 200
+    render json: {success: true, message: @location.remove_items_from_location(location_params["location_items"])}, status: 200
   end
 
   def relist
@@ -54,10 +59,6 @@ class Api::V2::LocationsController < ActionController::API
     end
 
     render json: {success: true, message: "ReList Job Added Successfully!"}, status: 200
-  end
-
-  def locations_by_user
-    render json: User.find(params[:user_id]).locations.as_json, status: 200
   end
 
   private
@@ -101,7 +102,7 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def set_user
-    ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [location_params["user_id"], location_params["location_items"]].any?(&:blank?)
+    ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [location_params["user_id"]].any?(&:blank?)
     @user = User.find(location_params["user_id"])
   end
 
