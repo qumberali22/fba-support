@@ -1,6 +1,6 @@
 class Api::V2::LocationsController < ActionController::API
   before_action :set_user, only: [:create, :update, :remove_items]
-  before_action :check_authorise_user, only: [:stored_items, :create, :update, :remove_items, :locations_by_user]
+  before_action :check_authorise_user, only: [:stored_items, :create, :update, :remove_items, :index]
   before_action :check_location_availability, only: [:create]
   after_action :update_log_history, only: [:remove_items]
   before_action :set_removal_vendor, only: [:relist]
