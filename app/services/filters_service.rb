@@ -226,7 +226,7 @@ class FiltersService
     if column == 'keyword'
       str = "( fnsku LIKE '%#{value}%') OR ( sku LIKE '%#{value}%') OR ( order_id LIKE '%#{value}%')"
       str += " OR ( tracking_number LIKE '%#{value}%')" if type == "removal_shipment"
-      str = "( sku LIKE '%#{value}%') OR ( asin LIKE '%#{value}%') OR ( vendortitle LIKE '%#{value}%') OR ( item_name LIKE '%#{value}%')" if type == 'location_items'
+      str = "( ( lower(sku) LIKE lower('%#{value}%') ) OR ( lower(asin) LIKE lower('%#{value}%')) OR ( lower(item_name) LIKE lower('%#{value}%')) )" if type == 'location_items'
       str
     else
       "( #{column} LIKE '%#{value}%')"

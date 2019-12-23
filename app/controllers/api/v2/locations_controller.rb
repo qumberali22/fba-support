@@ -1,4 +1,5 @@
 class Api::V2::LocationsController < ActionController::API
+  before_action :authenticate_user!
   before_action :set_user, only: [:create, :update, :remove_items]
   before_action :check_authorise_user, only: [:stored_items, :create, :update, :remove_items, :index]
   before_action :check_location_availability, only: [:create]
@@ -7,7 +8,7 @@ class Api::V2::LocationsController < ActionController::API
   before_action :set_location_item, only: [:relist]
   before_action :validate_new_sku, only: [:relist]
   before_action :validate_asin, only: [:relist]
-  
+
   def index
     if params[:user_id].present?
       render json: User.find(params[:user_id]).locations.as_json, status: 200
