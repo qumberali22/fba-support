@@ -35,7 +35,11 @@ const initialState = {
     fba_inventory_count: 0,
     fbm_inventory_count: 0
   },
-  selectedUser: -1
+  selectedUser: -1,
+  poStats: {
+    total_pending_pos: 0,
+    received_pending_pos: 0
+  }
 };
 
 const affiliate = (state = initialState, action) => {
@@ -135,6 +139,20 @@ const affiliate = (state = initialState, action) => {
       return {
         ...state,
         selectedUser: action.payload
+      };
+    }
+    case 'GET_PO_STATS_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'GET_PO_STATS_SUCCESS': {
+      return {
+        ...state,
+        poStats: {
+          ...action.payload
+        }
       };
     }
     default:

@@ -18,24 +18,25 @@ const { RangePicker } = DatePicker;
 
 class Stats extends React.Component {
   componentDidMount() {
-    const { getUsers, getSaleStats, getInventoryStats } = this.props;
+    const { getUsers, getSaleStats, getInventoryStats, getPoStats } = this.props;
     getUsers();
     getSaleStats();
-    getInventoryStats()
+    getInventoryStats();
+    getPoStats();
   }
 
   onDateChange = ([startDate, endDate]) => {
-    const { setDateRange, getSaleStats, getInventoryStats } = this.props;
+    const { setDateRange, getSaleStats } = this.props;
     setDateRange(startDate, endDate);
     getSaleStats();
-    getInventoryStats()
   }
 
   onDropDownChange = (value) => {
-    const { setSelectedUser, getSaleStats, getInventoryStats } = this.props;
+    const { setSelectedUser, getSaleStats, getInventoryStats, getPoStats } = this.props;
     setSelectedUser(value);
     getSaleStats();
-    getInventoryStats()
+    getInventoryStats();
+    getPoStats();
   }
 
   priceFormate = (amount) => {
@@ -43,8 +44,9 @@ class Stats extends React.Component {
   }
 
   render() {
-    const { users, dateRange, saleStats, fetching, inventoryStats, selectedUser } = this.props;
+    const { users, dateRange, saleStats, fetching, inventoryStats, poStats } = this.props;
     const { startDate, endDate } = dateRange;
+    const { total_pending_pos, received_pending_pos } = poStats;
     const { 
       total_orders,
       total_units_sold,
@@ -95,41 +97,37 @@ class Stats extends React.Component {
                     key={1}
                   >
                     {users.map(user => <Option key={user.id} value={user.id}>{user.full_name}</Option>)}
-                  </Select>,
-                  <RangePicker
-                    style={{ marginLeft: '20px' }}
-                    defaultValue={[startDate, endDate]}
-                    format={'DD/MM/YYYY'}
-                    onChange={this.onDateChange}
-                    key={2}
-                  />
+                  </Select>
                 ]}
               >
               </PageHeader>
               <div style={{ padding: '16px' }}>
                 <Row gutter={16}>
                   <Col span={12}>
-                    <Card size="large" title="Sales" style={{ height: '506px' }}>
+                    <Card
+                      size="large"
+                      title="Sales"
+                      extra={[
+                        <RangePicker
+                          style={{ marginLeft: '20px' }}
+                          defaultValue={[startDate, endDate]}
+                          format={'DD/MM/YYYY'}
+                          onChange={this.onDateChange}
+                          key={1}
+                        />
+                      ]}
+                    >
                       <HighchartsReact
                         highcharts={Highcharts}
                         options={{
                           title: '',
-                          Slice: {
-                            categories: [
-                              'Inventory Count',
-                              'Active Inventory',
-                              'Sellable Quantity',
-                              'Sellable Cost',
-                              'FBA Inventory',
-                              'FBM Inventory'
-                            ]
-                          },
                           tooltip: {
                             formatter: (params) => {
+                              console.log(params)
                               let i, temp = '';
                               const data = saleData;
                               for(i = 0; i < data.length; ++i) {
-                                if (i == data[i].key) {
+                                if (i === data[i].key) {
                                   if(i < 2) {
                                     temp += '<span style="color:' + data[i].color + '">' + data[i].name + ': </span>' + data[i].y + '<br>';
                                   } else {
@@ -163,7 +161,14 @@ class Stats extends React.Component {
                     </Card>
                   </Col>
                   <Col span={12}>
-                    <Card size="large" title="Inventory">
+                    <Card
+                      size="large"
+                      title="Inventory/POs"
+                      headStyle={{
+                        height: '65px',
+                        paddingTop: '5px'
+                      }}
+                    >
                       <HighchartsReact
                         highcharts={Highcharts}
                         options={{
@@ -175,11 +180,13 @@ class Stats extends React.Component {
                               'Sellable Quantity',
                               'Sellable Cost',
                               'FBA Inventory',
-                              'FBM Inventory'
+                              'FBM Inventory',
+                              'Pending POs',
+                              'Received Pending POs'
                             ]
                           },
                           series: [{
-                            name: 'Inventory',
+                            name: 'Inventory/POs',
                             type: 'column',
                             data: [
                               inventory_count,
@@ -187,7 +194,9 @@ class Stats extends React.Component {
                               total_sellable_quantity,
                               total_sellable_cost,
                               fba_inventory_count,
-                              fbm_inventory_count
+                              fbm_inventory_count,
+                              total_pending_pos,
+                              received_pending_pos,
                             ]
                           }],
                           credits: {
