@@ -26,4 +26,4 @@ const ContainerRoute = ({ component: Component, ...rest }) => (
   )} />
 );
 
-export default AdminUsersApp;
+export default AffiliateApp;
