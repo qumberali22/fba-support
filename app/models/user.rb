@@ -55,6 +55,7 @@
 #  affiliate_manager_id             :integer
 #  is_affiliate_manager             :boolean          default(FALSE)
 #  stripe_subscription_id           :string(255)
+#  valid_subscription               :boolean          default(TRUE)
 #
 # Indexes
 #

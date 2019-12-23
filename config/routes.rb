@@ -282,7 +282,7 @@ Rails.application.routes.draw do
           post :create_charge
         end
       end
-      
+
       resources :removal_invoices do
         member do
           post :approve
@@ -529,6 +529,12 @@ Rails.application.routes.draw do
     resources :received_removal_orders
     resources :payments
     resources :affiliate
+  end
+
+  resources :stripe do
+    collection do
+      post :webhooks
+    end
   end
 
 end

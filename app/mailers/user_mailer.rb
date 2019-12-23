@@ -98,5 +98,10 @@ class UserMailer < ApplicationMailer
 	  mail(to: @user.email, from: "info@fba.support", subject: "Welcome to Affiliate Program!")
 	end
 
+	def trial_ending_soon(user)
+	  @user = user
+	  mail(to: @user.email, from: "info@fba.support", subject: "Your trial is ending!")
+	end
+
 
 end
