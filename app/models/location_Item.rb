@@ -30,6 +30,7 @@ class LocationItem < ApplicationRecord
   def as_json(attrs = {})
     {
       id: id,
+      quantity: quantity,
       location: location,
       user: user,
       stored_item: storeditem,

@@ -1,6 +1,6 @@
 class Api::V2::LocationsController < ActionController::API
   before_action :set_user, only: [:create, :update, :remove_items]
-  before_action :check_authorise_user, only: [:stored_items, :create, :update, :remove_items]
+  before_action :check_authorise_user, only: [:stored_items, :create, :update, :remove_items, :locations_by_user]
   before_action :check_location_availability, only: [:create]
   after_action :update_log_history, only: [:remove_items]
   before_action :set_removal_vendor, only: [:relist]
@@ -10,12 +10,16 @@ class Api::V2::LocationsController < ActionController::API
 
 
   def stored_items_by_user
-    location_items = current_user.location_items
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    query = FiltersService.generate_query(params[:filters_hash], "location_items")
+    location_items = current_user.location_items.where(query).page(params[:page_num] || 1).per(params[:per_page] || 10).joins(storeditem: :seller_sku)
     render json: location_items.to_json, status: 200
   end
 
   def stored_items
-    location_items = LocationItem.all
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    query = FiltersService.generate_query(params[:filters_hash], "location_items")
+    location_items = LocationItem.where(query).page(params[:page_num] || 1).per(params[:per_page] || 10).joins(storeditem: :seller_sku)
     render json: location_items.to_json, status: 200
   end
 
@@ -41,19 +45,12 @@ class Api::V2::LocationsController < ActionController::API
     @vendor.update(vendor_category_id: @vendor_category.id)
     vendoritem = @vendor.vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
     item_sku = current_user.seller_skus.find_by(sku: params[:new_sku])
-    vendoritem.update(packcount: vendorasin.packagequantity, asin: vendorasin.asin, vendortitle: vendorasin.name, seller_sku_id: item_sku.try(:id))
+    vendoritem.update(packcount: vendorasin.packagequantity, asin: vendorasin.asin, vendortitle: vendorasin.name)
 
+    @location_item.update(relist_asin: params[:new_asin], relist_sku: params[:new_sku])
     @location_item.update(relist_status: 'Pending', relist_message: nil)
-
-    if vendoritem.seller_sku_id.present?
-      @location_item.update(relist_asin: params[:new_asin], relist_sku: item_sku.sku, relist_status: 'Completed', relist_message: "Completed Successfully!")
-
-      @location_item.auto_add_to_po(vendoritem)
-    else
-      @location_item.update(relist_asin: params[:new_asin], relist_sku: params[:new_sku])
-      if Rails.env.production? || Rails.env.staging?
-        ReListSkuWorker.perform_async('LocationItem', @location_item.id, vendorasin.id, vendoritem.id, params[:new_sku])
-      end
+    if Rails.env.production? || Rails.env.staging?
+      ReListSkuWorker.new.perform('LocationItem', @location_item.id, vendorasin.id, vendoritem.id, params[:new_sku])
     end
 
     render json: {success: true, message: "ReList Job Added Successfully!"}, status: 200
@@ -110,9 +107,8 @@ class Api::V2::LocationsController < ActionController::API
 
   def validate_new_sku
     ((render json: {success: false, message: "The provided sku is already exist, please provide a new sku or leave this field blank to auto generate"}, status: 422);return) if current_user.seller_skus.find_by_sku(params[:new_sku]).present?
-    current_user.seller_skus.find_or_create_by(sku: params[:new_sku]) if params[:new_sku].present?
+    ((render json: {success: false, message: "Jobs for this Sku already Added!"}, status: 422);return) if current_user.location_items.where(relist_sku: params[:new_sku]).present?
   end
-
   def set_removal_vendor
     @vendor_category = VendorCategory.where(name: 'Removal').first_or_create
     @vendor = current_user.vendors.where(name: 'Removal Order').first_or_create
