@@ -474,6 +474,7 @@ Rails.application.routes.draw do
     collection do
       get :contact_us
       post :send_contact_information
+      get :card_information
     end
   end
 
