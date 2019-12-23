@@ -282,12 +282,11 @@ Rails.application.routes.draw do
           post :create_charge
         end
       end
-      resources :locations, only: [:create, :update] do
+      resources :locations, only: [:index, :create, :update] do
         collection do
           get :stored_items_by_user
           get :stored_items
           post '/location_items/:id/relist' => 'locations#relist'
-          get '/users/:user_id' => 'locations#locations_by_user'
         end
         member do
           delete :remove_items
