@@ -116,7 +116,7 @@
                <li class="<%= 'active' if controller?('outbound_shipments') && action?('index') %>">
                   <%= link_to 'Start', outbound_shipments_path %>
                </li>
-               <% if current_user.role != 'Warehouse' %>
+               <% if current_user.admin? %>
                   <li class="<%= 'active' if controller?('outbound_shipments') && action?('bagger_list') %>">
                      <%= link_to 'Bagger', bagger_list_outbound_shipments_path %>
                   </li>
@@ -237,7 +237,7 @@
                <% end %>
              </ul>
          </li>
-        
+
          <li class="<%= 'active' if controller?('react/invoices') %>">
             <a href='#customer-invoices' data-toggle="collapse">
                <em class="fa fa-tags"></em>

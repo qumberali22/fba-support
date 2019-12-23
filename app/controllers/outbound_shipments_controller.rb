@@ -15,6 +15,7 @@ class OutboundShipmentsController < ApplicationController
   include SellerSkusHelper
   before_action :authenticate_user!
   before_action :set_outbound_shipment, only: [:show, :edit, :update, :destroy, :get_previous_address]
+  before_action :authenticate_admin, only: [:bagger_list]
 
   # GET /outbound_shipments
   # GET /outbound_shipments.json
