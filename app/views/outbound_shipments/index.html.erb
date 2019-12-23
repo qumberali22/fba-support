@@ -313,7 +313,7 @@
             { mData: 'pending_po.damaged_qty' },
             { mData: 'pending_po.mispick_qty' },
             { mData: 'pending_po.vendoritem.packcount' },
-            { mData: 'received_quantity_pack', className:"highlight_cell" },
+            { mData: 'received_quantity_pack', className:'number_cell highlight_cell' },
             { mData: null, "mRender": function(data, type, full) {
               var shipment_id = data['shipment_id'];
               var stage_status = data['stage_status'];
@@ -326,6 +326,7 @@
             } },
             { mData: 'pending_po.vendoritem.seller_sku.prepinstruction' },
             { mData: null, render: function (data, type, full, meta) {
+              if (data.datatype === 'pending_po_item') return null;
               return '<button class="btn btn-info btn-sm add_shipment" >' + 'Add Shipment' + '</button>';
             } },
             { mData: null, render: function (data, type, full, meta) {
