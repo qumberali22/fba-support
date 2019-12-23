@@ -7,7 +7,7 @@
         $("#txt_expired_date").datepicker({
           format: 'yyyy-mm-dd'
         });
-        load_outbound_stage("none_xxx");
+        load_outbound_stage("none_xxx", '');
         load_outbound_vendor("none_xxx","none_xxx");
     });
     $('.vendor_search').keyup(function (e) {
@@ -26,9 +26,18 @@
         // if((e.which <= 90 && e.which >= 48 ) || e.which == 8){
         var upc = $('#txt_search_upc').val();
         if (upc.length > 1) {
-          load_outbound_stage(upc);
+          var title = $('#txt_search_title').val();
+          load_outbound_stage(upc, title);
         }
       // }
+    }, 500));
+
+    $('#txt_search_title').keyup(delay(function (e) {
+      var upc = $('#txt_search_upc').val();
+      if (upc.length > 1) {
+        var title = $('#txt_search_title').val();
+        load_outbound_stage(upc, title);
+      }
     }, 500));
 
     $('#btn_outbound_recreate_sku').click(function(){
@@ -269,7 +278,7 @@
       window.open(url);
     });
 
-    function load_outbound_stage(upc){
+    function load_outbound_stage(upc, title = ''){
       if ( $.fn.dataTable.isDataTable( '#datatable_outbound_start_table' ) ) {
             po_list = $('#datatable_outbound_start_table').dataTable();
             po_list.fnDestroy();
@@ -281,7 +290,7 @@
           orderCellsTop: true,
           bLengthChange: false,
           bFilter: false,
-          sAjaxSource: '/outbound_shipments/list_pending?upc='+upc,
+          sAjaxSource: `/outbound_shipments/list_pending?upc=${upc}&title=${title}`,
           aoColumns: [
 
             { mData: 'datatype' },
@@ -490,49 +499,13 @@ tfoot input {
     <div class="panel panel-default">
       <div class="panel-heading col-lg-12">
         <div class="form-group">
-          <div class="col-sm-4">
-            <input type="text" class="form-control vendor_search" id="txt_search_vendor"/>
-            <span class="help-block m-b-none">Vendor</span>
-          </div>
-          <div class="col-sm-4">
-              <input type="text" class="form-control vendor_search" id="txt_search_product"/>
-              <span class="help-block m-b-none">Product Name</span>
-            </div>
-        </div>
-        <div class="col-lg-12">
-            <div class="table-responsive">
-                <table id="datatable_outbound_vendor_table" class="display " style="width: 100%">
-                  <thead>
-                     <tr>
-                      <th>User</th>
-                      <th >PO #</th>
-                      <th >Vendor</th>
-                      <th style="min-width:200px; max-width: 350px;">Title</th>
-                      <th >Vendor SKU</th>
-                      <th >ASIN</th>
-                      <th >SellerSKU</th>
-                      <th> UPC</th>
-                      <th >Stage</th>
-                      <th >Single</th>
-                      <th >Pack</th>
-                      <th >Missing</th>
-                      <th >Note</th>
-                     </tr>
-
-                  </thead>
-                  <tbody></tbody>
-                  <tfoot>
-
-                  </tfoot>
-               </table>
-            </div>
-          </div>
-      </div>
-      <div class="panel-heading col-lg-12">
-        <div class="form-group">
-            <div class="col-sm-4">
+            <div class="col-sm-3">
               <input type="text" class="form-control" id="txt_search_upc"/>
               <span class="help-block m-b-none">UPC/ASIN/SKU</span>
+            </div>
+            <div class="col-sm-3">
+              <input type="text" class="form-control" id="txt_search_title"/>
+              <span class="help-block m-b-none">Product Name</span>
             </div>
             <div class="col-sm-2">
               <input type="text" class="form-control" id="txt_box_qty"/>
