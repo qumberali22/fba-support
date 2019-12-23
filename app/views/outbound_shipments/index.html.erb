@@ -304,7 +304,7 @@
             { mData: 'pending_po.damaged_qty' },
             { mData: 'pending_po.mispick_qty' },
             { mData: 'pending_po.vendoritem.packcount' },
-            { mData: 'received_quantity_pack' },
+            { mData: 'received_quantity_pack', className:"highlight_cell" },
             { mData: null, "mRender": function(data, type, full) {
               var shipment_id = data['shipment_id'];
               var stage_status = data['stage_status'];
@@ -584,7 +584,7 @@ tfoot input {
                       <th >Damage</th>
                       <th >MisPick</th>
                       <th>PC</th>
-                      <th>Pack</th>
+                      <th>Shipped Units</th>
                       <th>Shipment</th>
                       <th >PrepInstruction</th>
                       <th>Add Shipment</th>
