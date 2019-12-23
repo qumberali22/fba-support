@@ -1,6 +1,6 @@
 class Api::V2::LocationsController < ActionController::API
   before_action :set_user, only: [:create, :update, :remove_items]
-  before_action :check_authorise_user, only: [:stored_items, :create, :update, :remove_items]
+  before_action :check_authorise_user, only: [:stored_items, :create, :update, :remove_items, :locations_by_user]
   before_action :check_location_availability, only: [:create]
   after_action :update_log_history, only: [:remove_items]
   before_action :set_removal_vendor, only: [:relist]
@@ -10,12 +10,16 @@ class Api::V2::LocationsController < ActionController::API
 
 
   def stored_items_by_user
-    location_items = current_user.location_items
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    query = FiltersService.generate_query(params[:filters_hash], "location_items")
+    location_items = current_user.location_items.where(query).page(params[:page_num] || 1).per(params[:per_page] || 10).joins(storeditem: :seller_sku)
     render json: location_items.to_json, status: 200
   end
 
   def stored_items
-    location_items = LocationItem.all
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    query = FiltersService.generate_query(params[:filters_hash], "location_items")
+    location_items = LocationItem.where(query).page(params[:page_num] || 1).per(params[:per_page] || 10).joins(storeditem: :seller_sku)
     render json: location_items.to_json, status: 200
   end
 

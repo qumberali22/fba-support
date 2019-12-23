@@ -15,13 +15,14 @@ class ReListSkuWorker < BaseWorker
           @relist_object.auto_add_to_po(vendoritem)
         else
           @relist_object.update(relist_status: 'Error', relist_message: result[:error_message])
+          @relist_object.delete if relist_model == 'LocationItem'
           @relist_object.update(inventory_action_completed: false) if assign_to_same_shipments
-
         end
       else
         @relist_object.update(relist_status: 'Completed', relist_message: "Completed Successfully!")
         @relist_object.assign_same_shipments if assign_to_same_shipments
         @relist_object.auto_add_to_po(vendoritem)
+        @relist_object.delete if relist_model == 'LocationItem'
         sku = SellerSku.find_by(sku: new_sku)
         sku.set_fnsku if sku
       end
