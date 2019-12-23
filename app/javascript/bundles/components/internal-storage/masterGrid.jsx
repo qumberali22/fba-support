@@ -1,723 +1,418 @@
 import React from "react";
-import { Empty, Tooltip, Spin, Row, Col, PageHeader, Divider, Icon, Input, InputNumber, Checkbox, Button, Modal, notification } from 'antd';
+import { Tooltip, Spin, Row, Col, Select, PageHeader, Input, Icon, Pagination, Button, Modal, notification } from 'antd';
 import { AgGridReact } from "ag-grid-react";
-import { findIndex } from 'lodash';
-import moment from 'moment';
-import { getCustomerInvoicePDF } from '../../actions/utils/generatePDF';
+import { isEmpty } from 'lodash';
 
-const InputGroup = Input.Group;
 const { confirm } = Modal;
+const { Option } = Select;
 
-const formatValue = (value) => {
-  value = (value || 0);
-  return `$${value.toFixed(2)}`;
-}
+const sideBar = {
+  toolPanels: [{
+    id: 'columns',
+    labelDefault: 'Columns',
+    labelKey: 'columns',
+    iconKey: 'columns',
+    toolPanel: 'agColumnsToolPanel',
+    toolPanelParams: {
+      suppressPivots: true,
+      suppressPivotMode: true,
+      suppressValues: true
+    }
+  }, {
+    id: 'filters',
+    labelDefault: 'Filters',
+    labelKey: 'filters',
+    iconKey: 'filter',
+    toolPanel: 'agFiltersToolPanel'
+  }],
+  defaultToolPanel: false
+};
 
+
+let nodeToBeUpdated;
 class Grid extends React.Component {
   state = {
     showChargeModal: false
   }
 
   componentDidMount() {
-    // const { getInvoice } = this.props;
-    // getInvoice();
+    const { getStorageLocationsItems, getUsers, getAllLocations } = this.props;
+    getStorageLocationsItems();
+    // getUsers();
+    getAllLocations();
   }
 
-  // componentWillReceiveProps(nextProps, nextState) {
-  //   if (!nextProps.fetching) {
-  //     const { invoice, invoiceItems, chargeList } = nextProps;
+  showDeleteConfirm = (userId, locationId, storedItemId) => {
+    const { removeStoredItem, getStorageLocationsItems } = this.props;
+    confirm({
+      title: 'Are you sure you want to remove this storedItem?',
+      okText: 'Yes',
+      okType: 'danger',
+      cancelText: 'No',
+      onOk() {
+        if (userId && locationId && storedItemId){
+          removeStoredItem(userId, locationId, storedItemId).then(() => {
+            getStorageLocationsItems();
+          });
+        } else {
+          notification.warning({
+            message: 'Remove Stored Item',
+            description: 'Parameters missing',
+            top: 65
+          });
+        }
+      }
+    });
+  }
 
-  //     if (invoice.id) {
-  //       const [pdfDoc, previewPDF] = getCustomerInvoicePDF({
-  //         invoice,
-  //         invoiceItems,
-  //         chargeList
-  //       });
-  
-  //       this.setState({ previewPDF });
-  //       this.pdfDoc = pdfDoc;
-  
-  //       if (this.chargeGridApi) {
-  //         this.chargeGridApi.setRowData(chargeList);
-  //       }
-  //     }
-  //   }
-  // }
+  updateQuantity = (params) => {
+    if (params.newValue !== params.oldValue) {
+      if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
+        const quantity = Number(params.newValue);
+        if (quantity >= 0){
+          const { data, node } = params;
+          const { location, user, stored_item } = data
+          const { id: locationId } = location || {};;
+          const { id: userId } = user || {};;
+          const { id: storedItemId } = stored_item || {};
+          const { updateLocationItems } = this.props;
+          nodeToBeUpdated = node;
 
-  quantityInput = React.createRef()
-  nameInput = React.createRef()
-  priceInput = React.createRef()
+          updateLocationItems(locationId, userId, storedItemId, quantity);
+          return true;
+        } else {
+          notification.warning({
+            message: 'Please enter a valid cost!',
+            duration: 3,
+            top: 60
+          });
+          return false;
+        }
 
-  chargeQuantitySetter = (params) => {
-    const { updateCharge } = this.props;
-    let { newValue, oldValue } = params;
-
-    let isValueChanged = false;
-    if (newValue) {
-      newValue = parseInt(newValue, 10);
-      oldValue = parseInt(oldValue, 10);
-
-      if (newValue >= 0 && newValue !== oldValue) {
-        params.data.units = newValue;
-        isValueChanged = true;
-
-        updateCharge(params.data);
+      } else {
+          notification.warning({
+            message: 'Please enter a valid cost!',
+            duration: 3,
+            top: 60
+          });
       }
     }
 
-    return isValueChanged;
-  }
-
-  chargePriceSetter = (params) => {
-    const { updateCharge } = this.props;
-    let { newValue, oldValue } = params;
-
-    let isValueChanged = false;
-    if (newValue) {
-      newValue = parseFloat(newValue);
-      oldValue = parseFloat(oldValue);
-
-      if (newValue >= 0 && newValue !== oldValue) {
-        params.data.unit_price = newValue;
-        isValueChanged = true;
-
-        updateCharge(params.data);
-      }
-    }
-
-    return isValueChanged;
-  }
-
-  costPriceSetter = (params) => {
-    const { updateCostPriceOfInvoiceItem } = this.props;
-    let { newValue, oldValue } = params;
-    const { id } = params.data;
-
-    let isValueChanged = false;
-    if (newValue) {
-      newValue = parseFloat(newValue);
-      oldValue = parseFloat(oldValue);
-
-      if (newValue >= 0 && newValue !== oldValue) {
-        params.data.cost = newValue;
-        isValueChanged = true;
-
-        updateCostPriceOfInvoiceItem({
-          id,
-          costPrice: newValue
-        });
-      }
-    }
-
-    return isValueChanged;
-  }
-
-  packQuantitySetter = (params) => {
-    const { updatePackQuantityOfInvoiceItem } = this.props;
-    let { newValue, oldValue } = params;
-    const { id } = params.data;
-
-    let isValueChanged = false;
-    if (newValue) {
-      newValue = parseInt(newValue, 10);
-      oldValue = parseInt(oldValue, 10);
-
-      if (newValue >= 0 && newValue !== oldValue) {
-        params.data.pack_quantity = newValue;
-        isValueChanged = true;
-
-        updatePackQuantityOfInvoiceItem({
-          id,
-          packQuantity: newValue
-        });
-      }
-    }
-
-    return isValueChanged;
-  }
-
-  handleInvoiceUpdate = () => {
-    const { updateInvoice } = this.props;
-    updateInvoice();
+    return false;
   }
 
   columnDefinitions = [
     {
-      headerName: "Item Description",
-      field: "title",
+      headerName: "Location",
+      field: "location",
       width: 190,
-      pinned: 'left',
-      filter: "agTextColumnFilter",
-      filterParams: {
-        filterOptions:['contains']
-      }
-    },
-    {
-      headerName: "SKU",
-      field: "vendor_sku",
-      width: 100,
-      filter: "agTextColumnFilter",
-      filterParams: {
-        filterOptions:['contains']
-      }
-    },
-    {
-      headerName: "Pack Quantity",
-      field: "pack_quantity",
-      width: 100,
-      editable: true,
-      filter: false,
-      cellRendererFramework: (params) => {
-        let { value } = params;
-
-        return (
-          <div>
-            {value}
-            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-          </div>
-        );
-      },
-      valueSetter: this.packQuantitySetter
-    },
-    {
-      headerName: "Cost",
-      field: "cost",
-      width: 100,
-      editable: true,
-      filter: false,
-      cellRendererFramework: (params) => {
-        let { value } = params;
-        value = (value || 0).toFixed(2);
-
-        return (
-          <div>
-            ${value}
-            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-          </div>
-        );
-      },
-      valueSetter: this.costPriceSetter
-    },
-    {
-      headerName: "Remove Cost",
-      width: 120,
-      pinned: 'right',
-      filter: false,
-      checkboxSelection: true,
-      headerCheckboxSelection: true,
-      cellRenderer: (params) => {
-        const { vendor_sku } = params.data;
-        const { invoiceItems } = this.props;
-
-        const index = findIndex(invoiceItems, { vendor_sku, include_cost: false });
-
-        if (index !== -1) {
-          params.node.setSelected(true);
+      cellRenderer: ({ value }) => {
+        const { pallet, row } = value || {};
+        if (pallet && row) {
+          return `${pallet}${row}`;
         }
+        return 'N/A';
+      }
+    },
+    {
+      headerName: 'User',
+      field: 'user.full_name',
+      width: 150,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    },
+    {
+      headerName: 'Stored Item',
+      children: [
+        {
+          headerName: 'Asin',
+          field: 'stored_item.asin',
+          width: 120,
+          cellRenderer: ({ value }) => {
+            if (value) {
+              return value;
+            }
+            return 'N/A';
+          }
+        }
+      ]
+    },
+    {
+      headerName: 'Title',
+      field: 'stored_item.seller_sku.item_name',
+      width: 250,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    },
+    {
+      headerName: 'SKU',
+      field: 'stored_item.seller_sku.sku',
+      width: 170,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    },
+    {
+      headerName: 'Quantity',
+      field: 'quantity',
+      width: 100,
+      editable: true,
+      valueSetter: this.updateQuantity,
+      cellRendererFramework: ({value}) => {
+        return (
+          <div>
+            {(value && value >= 0) ? value : 'N/A'}
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+          </div>
+        );
+      }
+    },
+    {
+      headerName: 'ReList',
+      children: [
+        {
+          headerName: 'SKU',
+          field: 'relist_sku',
+          width: 85,
+          cellRenderer: ({ value, data }) => {
+            const { relist_status } = data;
+
+            if (!relist_status || relist_status === 'Completed') {
+              return (value ? value : 'N/A')
+            }
+            return 'N/A';
+          }
+        },
+        {
+          headerName: 'Asin',
+          field: 'relist_asin',
+          width: 85,
+          cellRenderer: ({ value, data }) => {
+            const { relist_status } = data;
+
+            if (!relist_status || relist_status === 'Completed') {
+              return (value ? value : 'N/A')
+            }
+            return 'N/A';
+          }
+        }, {
+          headerName: 'Status',
+          field: 'relist_status',
+          width: 85,
+          cellRenderer: ({ value }) => {
+            if (value) {
+              return value;
+            }
+            return 'N/A';
+          }
+        }, {
+          headerName: 'Message',
+          field: 'relist_message',
+          width: 85,
+          cellRenderer: ({ value }) => {
+            if (value) {
+              return value;
+            }
+            return 'N/A';
+          }
+        }
+      ]
+    },
+    {
+      headerName: 'Actions',
+      field: 'actions',
+      width: 90,
+      sortable: false,
+      pinned: 'right',
+      cellRendererFramework: ({ data }) => {
+        const { location, user, stored_item } = data || {};
+        const { id: locationId } = location || {};;
+        const { id: userId } = user || {};;
+        const { id: storedItemId } = stored_item || {};
+        const showRemoveButton = () => {
+          return (
+            <div>
+              <Tooltip title='Remove Item'>
+                <Button
+                  size='small'
+                  onClick={() => {
+                    this.showDeleteConfirm(userId, locationId, storedItemId);
+                  }}>
+                  <Icon type='delete' />
+                </Button>
+              </Tooltip>
+            </div>
+          );
+        }
+        return (
+          <div style={{textAlign:'center'}}>
+            {showRemoveButton()}
+          </div>
+        );
       }
     }
   ];
 
-  chargeListColumnDefinitions = [
-    {
-      headerName: "Charge Name",
-      field: "charge_type",
-      width: 190,
-      pinned: 'left'
-    },
-    {
-      headerName: "Units",
-      field: "units",
-      width: 100,
-      editable: true,
-      cellRendererFramework: (params) => {
-        let { value } = params;
+  onPageSizeChange = (current, pageSize) => {
+    const { setPageNumber, setPageSize, getStorageLocationsItems } = this.props;
 
-        return (
-          <div>
-            {value}
-            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-          </div>
-        );
-      },
-      valueSetter: this.chargeQuantitySetter
-    },
-    {
-      headerName: "Price",
-      field: "unit_price",
-      width: 100,
-      editable: true,
-      cellRendererFramework: (params) => {
-        let { value } = params;
-        value = (value || 0).toFixed(2);
-
-        return (
-          <div>
-            ${value}
-            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-          </div>
-        );
-      },
-      valueSetter: this.chargePriceSetter
-    },
-    {
-      headerName: "Total",
-      width: 100,
-      cellRendererFramework: (params) => {
-        const { units, unit_price } = params.data;
-        let value = (units || 0) * (unit_price || 0);
-        value = value.toFixed(2);
-
-        return (
-          <div>
-            ${value}
-          </div>
-        );
-      },
-    },
-    {
-      headerName: "Actions",
-      width: 100,
-      pinned: 'right',
-      cellRendererFramework: (params) => {
-        const { removeCharge } = this.props;
-
-        const { charge_type } = params.data;
-
-        return (
-          <div style={{ textAlign: 'center' }}>
-            <Button
-              key="delete"
-              className="primary"
-              style={{ height: '25px', padding: '5px', paddingTop: '2px' }}
-              onClick={() => this.handleRemoveCharge(charge_type)}
-              >
-                <Icon type="delete" theme="filled" />
-            </Button>
-          </div>
-        );
-      },
-    }
-  ];
-
-  handleRemoveCharge = (charge_type) => {
-    const { removeCharge } = this.props;
-
-    confirm({
-      title: 'Are you sure, you want to remove the charge?',
-      onOk() {
-        removeCharge(charge_type);
-      },
-      onCancel() {
-      },
-    });
+    setPageNumber(1);
+    setPageSize(pageSize);
+    getStorageLocationsItems();
   }
 
-  downloadPDF = () => {
-    const { invoice } = this.props;
-    this.pdfDoc.save(`${invoice.name}.pdf`);
+  onPageChange = (pageNumber) => {
+    const { getStorageLocationsItems,setPageNumber } = this.props;
+    setPageNumber(pageNumber);
+    getStorageLocationsItems();
+  }
+
+  onSortChange = (params) => {
+    const { setSortOptions, getStorageLocationsItems } = this.props;
+    const sort = params.api.getSortModel();
+    let sortOptions = {};
+    if (sort.length > 0) {
+      sort.forEach(({ colId, sort }) => {
+        sortOptions[colId] = sort
+      });
+    }
+
+    setSortOptions(sortOptions);
+    getStorageLocationsItems();
+  }
+
+  refreshGrid = () => {
+    const { getStorageLocationsItems } = this.props;
+    getStorageLocationsItems();
   }
 
   defaultColDef = {
     singleClickEdit: true,
     resizable: true,
-    filter: true
-  };
-
-  handleSelectionChange = (params) => {
-    const { updateCostIncludedOfInvoiceItems, invoiceItems } = this.props;
-    const invoiceItemIdList = params.api.getSelectedNodes().map(({ data }) => data.id);
-
-    updateCostIncludedOfInvoiceItems({ invoiceItemIdList });
+    sortable: false
   }
 
-  onInvoiceNameChange = (event) => {
-    const { updateInvoiceData } =  this.props;
-    const name = event.target.value;
-
-    if (name) {
-      updateInvoiceData({ name });
-    } else {
-      notification['error']({
-        placement: 'bottomRight',
-        message: 'Invoice',
-        description: 'Please enter valid name !!',
-      });
-    }
-  };
-
-  handleInvoiceDataUpdate = (event, key) => {
-    const { updateInvoiceData } =  this.props;
-
-    let value = event.target.value;
-    if (value === '') value = 0;
-
-    if (parseFloat(value) >= 0) {
-      const payload = {};
-      payload[key] = parseFloat(value);
-      updateInvoiceData(payload);
-    }
+  gridReady = (params) => {
+    window.grid = params;
+    this.gridApi = params.api;
+    this.columnApi = params.columnApi;
   }
 
-  handleOk = (e) => {
-    let name = this.nameInput.current.state.value;
-    let quantity = this.quantityInput.current.state.value;
-    let price = this.priceInput.current.state.value;
+  selectLocation = (locationId) => {
+    const { setLocationFilter, setPageNumber, getStorageLocationsItems } = this.props;
 
-    const { addCharge, chargeList } = this.props;
-
-    if (name && quantity && price) {
-      quantity = parseInt(quantity, 10);
-      price = parseFloat(price);
-
-      const index = findIndex(chargeList, { name });
-      if (index === -1 && quantity >= 1 && price > 0) {
-        addCharge({
-          charge_type: name,
-          units: quantity,
-          unit_price: price
-        });
-
-        this.setState({ showChargeModal: false });
-
-        this.nameInput.current.state.value = '';
-        this.quantityInput.current.state.value = '1';
-        this.priceInput.current.state.value = '';
-
-      } else {
-        if (index !== -1) {
-          notification['error']({
-            placement: 'bottomRight',
-            message: 'Add Charge',
-            description: 'Charge already exist by this name!',
-          });
-        } else {
-          notification['error']({
-            placement: 'bottomRight',
-            message: 'Add Charge',
-            description: 'Please enter valid values !',
-          });
-        }
-      }
-    } else {
-      notification['error']({
-        placement: 'bottomRight',
-        message: 'Add Charge',
-        description: 'Please enter valid values !',
-      });
-    }
-  };
-
-  handleCancel = (e) => {
-    this.setState({ showChargeModal: false });
-  };
-
-  showModal = () => {
-    this.setState({ showChargeModal: true });
-  };
-
-  emailPDF = () => {
-    const { previewPDF } = this.state;
-    const { sendEmail } = this.props;
-
-    confirm({
-      title: 'Are you sure, you want to send Email',
-      onOk() {
-        sendEmail(previewPDF);
-      },
-      onCancel() {
-      },
-    });
+    setLocationFilter(Number(locationId));
+    setPageNumber(1);
+    getStorageLocationsItems();
   }
 
-  showApproveConfirm = () => {
-    const { updateInvoiceObj, getInvoice } = this.props;
-    confirm({
-      okText: 'Yes',
-      cancelText: 'No',
-      title: 'Are you sure you want to approve this invoice?',
-      onOk() {
-        updateInvoiceObj('approval_date', moment().format('LL'));
-      },
-      onCancel() {
-      },
-    });
-  }
+  setKeywordFilter = _.debounce(function (event) {
+    const { setKeywordFilter, setPageNumber, getStorageLocationsItems } = this.props;
+    const keyword = event.target.value;
 
-  showUnApproveConfirm = () => {
-    const { updateInvoiceObj, getInvoice } = this.props;
-    confirm({
-      okText: 'Yes',
-      cancelText: 'No',
-      title: 'Are you sure you want to unapprove this invoice?',
-      onOk() {
-        updateInvoiceObj('approval_date', null);
-      },
-      onCancel() {
-      },
-    });
-  }
-
-  showApproveOrUnApproveButton = () => {
-    const { invoice, pendingChanges } = this.props;
-
-    if (!invoice.approval_date) {
-      if (!pendingChanges) {
-        return (
-          <Tooltip key="approve" title='Approve Invoice'>
-            <Button
-              onClick={() => this.showApproveConfirm()}>
-              <Icon type='check-circle'/> Approve
-            </Button>
-          </Tooltip>
-        );
-      }
-
-      return (
-        <Tooltip key="approve" title='Please save changes first !'>
-          <Button disabled>
-            <Icon type='check-circle'/> Approve
-          </Button>
-        </Tooltip>
-      );
-    } else {
-      if (!pendingChanges) {
-        return (
-          <Tooltip key="unapprove" title='Unapprove Invoice'>
-            <Button
-              onClick={() => this.showUnApproveConfirm()}>
-              <Icon type="close-square" /> Unapprove
-            </Button>
-          </Tooltip>
-        );
-      }
-
-      return (
-        <Tooltip key="unapprove" title='Please save changes first !'>
-          <Button disabled>
-          <Icon type="close-square" /> Unapprove
-          </Button>
-        </Tooltip>
-      );
-    }
-  }
-
-  showSaveChangesButton = () => {
-    const { invoice, pendingChanges } = this.props;
-
-    if (!invoice.approval_date && pendingChanges) {
-      return (
-        <Tooltip key="save" title='Update Invoice'>
-          <Button key="saveButton" type="primary" onClick={this.handleInvoiceUpdate}>
-          <Icon type="save" />
-            Save Changes
-          </Button>
-        </Tooltip>
-      )
-    }
-
-    if (invoice.approval_date) {
-      return (
-        <Tooltip key="save" title="Approved invoice cannot be updated">
-          <Button disabled key="saveButton" type="primary">
-          <Icon type="save" />
-            Save Changes
-          </Button>
-        </Tooltip>
-      );
-    }
-
-    return (
-      <Tooltip key="save" title="Please made some changes to update">
-        <Button disabled key="saveButton" type="primary">
-        <Icon type="save" />
-          Save Changes
-        </Button>
-      </Tooltip>
-    );
-  }
-
-  showEmailButton = () => {
-    const { pendingChanges } = this.props;
-
-    if (!pendingChanges) {
-      return (
-        <Tooltip key="email" title='Email Invoice'>
-          <Button key="emailButton" onClick={this.emailPDF}>
-          <Icon type="mail" />
-            Email
-          </Button>
-        </Tooltip>
-      );
-    }
-
-    return (
-      <Tooltip key="download" title='Please save changes first !'>
-        <Button disabled key="emailButton">
-        <Icon type="mail" />
-          Email
-        </Button>
-      </Tooltip>
-    )
-  }
-
-  showDownloadButton = () => {
-    const { pendingChanges } = this.props;
-
-    if (!pendingChanges) {
-      return (
-        <Tooltip key="download" title='Download Invoice'>
-          <Button key="downloadButton" onClick={this.downloadPDF}>
-          <Icon type="download" />
-            Download
-          </Button>
-        </Tooltip>
-      );
-    }
-
-    return (
-      <Tooltip key="download" title='Please save changes first !'>
-        <Button disabled key="downloadButton">
-        <Icon type="download" />
-          Download
-        </Button>
-      </Tooltip>
-    );
-  }
-
-  invoiceEditTemplate = () => {
-    const { invoice, invoiceItems, chargeList } = this.props;
-    const showSpinner = !invoice.approval_date;
-
-    const antIcon = <Icon type="warning" style={{ fontSize: 40, color: 'red' }}/>;
-
-    return (
-      <Col span={13} style={{ height: '100%', overflowY: 'auto' }}>
-        <Spin id="editInvoiceTemplate" size="large" tip='You cannot edit approved invoice!' indicator={antIcon} spinning={!showSpinner}>
-        <PageHeader
-          style={{ border: '1px solid rgb(235, 237, 240)', marginTop: '-9px', marginRight: '-20px', height:'56px' }}
-          title="Invoice:"
-          subTitle={<Input
-            key='invoice_name'
-            onChange={this.onInvoiceNameChange}
-            value={invoice.name} />}
-          extra={[
-            <Tooltip key="charge" title='Add New Charge'>
-              <Button key="chargeButton" onClick={this.showModal}>
-                <Icon type="plus-circle" />
-                Charge
-              </Button>
-            </Tooltip>,
-            this.showSaveChangesButton()
-          ]}
-        />
-
-        <div
-          className="ag-theme-balham"
-          style={{ height: "calc(100% - 56px - 35px - 40%)", padding: "5px" }}
-        >
-          <AgGridReact
-            reactNext={true}
-            rowSelection="multiple"
-            floatingFilter="true"
-            deltaRowDataMode={false}
-            animateRows={true}
-            columnDefs={this.columnDefinitions}
-            rowData={invoiceItems}
-            rowHeight={30}
-            getRowNodeId={({ id }) => (id)}
-            pagination={false}
-            suppressRowClickSelection={true}
-            suppressPaginationPanel={true}
-            suppressScrollOnNewData={true}
-            defaultColDef={this.defaultColDef}
-            onSelectionChanged={this.handleSelectionChange}
-          />
-        </div>
-
-        <div
-          className="ag-theme-balham"
-          style={{ height: "40%", padding: "5px" }}
-        >
-          <AgGridReact
-            onGridReady={(params) => this.chargeGridApi = params.api}
-            reactNext={true}
-            rowSelection="multiple"
-            deltaRowDataMode={false}
-            animateRows={true}
-            columnDefs={this.chargeListColumnDefinitions}
-            rowData={chargeList}
-            rowHeight={30}
-            getRowNodeId={({ charge_type }) => (charge_type)}
-            pagination={false}
-            suppressRowClickSelection={true}
-            suppressPaginationPanel={true}
-            suppressScrollOnNewData={true}
-            defaultColDef={this.defaultColDef}
-          />
-        </div>
-
-        <Divider style={{ marginTop: '5px', marginBottom: '5px' }} />
-
-        <Row gutter={16}>
-          <Col span={8}>
-            <Input
-              key='discount'
-              addonBefore="Discount: "
-              addonAfter="$"
-              onChange={(e) => this.handleInvoiceDataUpdate(e, 'discount')}
-              value={invoice.discount} />
-          </Col>
-
-          <Col span={8}>
-            <Input
-              key='taxRate'
-              addonBefore="Tax Rate: "
-              addonAfter="%"
-              onChange={(e) => this.handleInvoiceDataUpdate(e, 'tax_rate')}
-              value={invoice.tax_rate} />
-          </Col>
-
-          <Col span={8}>
-            <Input
-              key='shippingFee'
-              addonBefore="Shipping Fee: "
-              onChange={(e) => this.handleInvoiceDataUpdate(e, 'shipping_handling_fee')}
-              value={invoice.shipping_handling_fee} />
-          </Col>
-        </Row>
-
-        {this.state.showChargeModal
-          ? (<Modal
-                title="Add New Charge"
-                visible={this.state.showChargeModal}
-                onOk={this.handleOk}
-                onCancel={this.handleCancel}
-                maskClosable={false}
-              >
-                <div style={{ marginBottom: 16 }}>
-                  <Input key='name' addonBefore="Name: " ref={this.nameInput} />
-                </div>
-
-                <div style={{ marginBottom: 16 }}>
-                  <Input key='quantity' addonBefore="Units: " ref={this.quantityInput} defaultValue={1}/>
-                </div>
-
-                <div style={{ marginBottom: 16 }}>
-                  <Input key='price' addonBefore="Price: " ref={this.priceInput}/>
-                </div>
-              </Modal>)
-          : (<div/>)
-        }
-        </Spin>
-      </Col>
-    );
-
-  };
+    setKeywordFilter(keyword);
+    setPageNumber(1);
+    getStorageLocationsItems();
+  }, 500)
 
   render() {
+    const { totalRecords, locationsItems, locations, fetching, pagination } = this.props;
+    let locationsList = [];
+    if (locations && locations.length) {
+      locationsList = locations.map(({id, pallet, row}) => {
+        return <Option key={id}>{`${pallet}${row}`}</Option>;
+      });
+    }
     return (
-      <div>HE LLLOADS</div>
+      <div id='mainDivForMastersInternalStorage' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+        <PageHeader
+          style={{ height: '54px' }}
+          title='Internal Storage'
+          extra={[
+            <Select
+              key='1'
+              maxTagTextLength={10}
+              showSearch
+              allowClear
+              optionFilterProp='children'
+              style={{ width: '200px' }}
+              placeholder='Search by Locations'
+              onChange={this.selectLocation}>
+                {locationsList}
+            </Select>,
+            <Select
+              key='2'
+              maxTagTextLength={10}
+              showSearch
+              allowClear
+              optionFilterProp='children'
+              style={{ width: '200px', marginRight: 10 }}
+              placeholder='Search by Users'
+              onChange={this.selectUserFilter}>
+                <Option value="jack">Jack</Option>
+                <Option value="lucy">Lucy</Option>
+            </Select>,
+            <Input key='3' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by ASIN/SKU/TITLE" style={{ width: 250 }} />,
+          ]}
+        />
+        <Spin tip='Loading...' spinning={fetching}>
+          <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
+            <AgGridReact
+              reactNext={true}
+              onGridReady={this.gridReady}
+              rowSelection='multiple'
+              deltaRowDataMode={false}
+              animateRows={true}
+              columnDefs={this.columnDefinitions}
+              rowData={locationsItems}
+              rowHeight={30}
+              getRowNodeId={({ id }) => id}
+              pagination={false}
+              suppressRowClickSelection={true}
+              suppressPaginationPanel={true}
+              suppressScrollOnNewData={true}
+              sideBar={sideBar}
+              defaultColDef={this.defaultColDef}
+              onSortChanged={this.onSortChange}
+              onFilterChanged={this.onFilterChange}
+            />
+          </div>
+        </Spin>
+        <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
+          <Row gutter={24}>
+            <Col span={22}>
+              <Pagination
+                style={{ float: 'right' }}
+                current={pagination.pageNumber}
+                defaultPageSize={pagination.pageSize}
+                pageSizeOptions={['25', '50', '100']}
+                showSizeChanger
+                onShowSizeChange={this.onPageSizeChange}
+                showQuickJumper
+                total={totalRecords}
+                onChange={this.onPageChange}
+                showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+              />
+            </Col>
+            <Col span={1}>
+              <div>
+                <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+              </div>
+            </Col>
+          </Row>
+        </div>
+      </div>
     );
   }
 }

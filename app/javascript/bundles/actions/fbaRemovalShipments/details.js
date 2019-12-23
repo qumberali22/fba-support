@@ -58,7 +58,10 @@ export const getLocationsForUser = (userId) => (dispatch) => {
 
   return axios({
     method: 'get',
-    url: `/api/v2/locations/users/${userId}`
+    url: '/api/v2/locations',
+    params: {
+      user_id: userId
+    }
   }).then(({ data }) => dispatch({ type: 'GET_USER_LOCATIONS_SUCCESS', payload: data })).catch(() => {
     notification.error({
       top: 80,
@@ -82,7 +85,8 @@ export const saveItemForStorage = ({
   dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_REQUEST' });
 
   let locationItems = [];
-  if (vendorItemId >= 0 && quantityValueForStorage >= 0) {
+  // eslint-disable-next-line max-len
+  if (vendorItemId && quantityValueForStorage && vendorItemId >= 0 && quantityValueForStorage >= 0) {
     locationItems = [{
       storeditem_id: vendorItemId,
       quantity: quantityValueForStorage

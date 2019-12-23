@@ -1,30 +1,126 @@
 import axios from 'axios';
+import { findIndex } from 'lodash';
+import { notification } from 'antd';
 
-export const getFbaremovalshipments = () => (dispatch, getState) => {
-  const { pageSize, pageNumber } = getState().fbaremovalshipments.pagination;
-  const { filters, sortOptions } = getState().fbaremovalshipments;
-  dispatch({ type: 'GET_FBA_REMOVAL_SHIPMENT_REQUEST' });
-
+export const getStorageLocationsItems = () => (dispatch, getState) => {
+  const { pageSize, pageNumber } = getState().masterInternalStorage.pagination;
+  const { filters, sortOptions } = getState().masterInternalStorage;
+  const filters_hash = {
+    filters: (filters || []),
+    sortOptions: (sortOptions || {})
+  };
+  dispatch({ type: 'GET_STORAGE_LOCATIONS_FOR_MASTER_REQUEST' });
   axios({
     method: 'get',
-    url: '/api/v2/fba_removal_shipments/get_records',
+    url: '/api/v2/locations/stored_items',
     params: {
-      filters_hash: {
-        pageNumber: (pageNumber || 1),
-        limit: (pageSize || 25),
-        filters: (filters || []),
-        sortOptions: (sortOptions || {})
+      page_num: (pageNumber || 1),
+      per_page: (pageSize || 25),
+      filters_hash
+    }
+  }).then(({ data }) => dispatch({ type: 'GET_STORAGE_LOCATIONS_FOR_MASTER_SUCCESS', payload: data }));
+};
+
+export const removeStoredItem = (userId, locationId, storedItemId) => (dispatch) => {
+  dispatch({ type: 'REMOVE_STORED_ITEM_REQUEST' });
+
+  return axios({
+    method: 'delete',
+    url: `/api/v2/locations/${locationId}/remove_items`,
+    params: {
+      location: {
+        user_id: userId,
+        location_items: [{
+          storeditem_id: storedItemId
+        }]
       }
     }
   }).then(({ data }) => {
-    return dispatch({ type: 'GET_FBA_REMOVAL_SHIPMENT_SUCCESS', payload: data });
+    const { success, message } = data;
+    if (success) {
+      notification.success({
+        message: 'Remove Stored Item',
+        description: message,
+        top: 65
+      });
+      return dispatch({ type: 'REMOVE_STORED_ITEM_SUCCESS' });
+    }
+    notification.warning({
+      message: 'Remove Stored Item',
+      description: message,
+      top: 65
+    });
+
+    return dispatch({ type: 'REMOVE_STORED_ITEM_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'Remove Stored Item',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'REMOVE_STORED_ITEM_FAILED' });
+  });
+};
+
+export const setLocationFilter = (locationId) => (dispatch, getState) => {
+  const { filters } = getState().masterInternalStorage;
+  const filterIndex = findIndex(filters, { field: 'location_id' });
+  if (filterIndex === -1) {
+    if (locationId) {
+      filters.push({
+        field: 'location_id',
+        operator: '=',
+        value: locationId
+      });
+    }
+  } else if (locationId) {
+    filters[filterIndex].value = locationId;
+  } else if (!locationId) {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_MASTER_LOCATIONS', payload: { filters } });
+};
+
+export const setKeywordFilter = (keyword) => (dispatch, getState) => {
+  const { filters } = getState().masterInternalStorage;
+
+  const filterIndex = findIndex(filters, { field: 'keyword' });
+  if (filterIndex === -1) {
+    if (keyword) {
+      filters.push({
+        field: 'keyword',
+        operator: 'like',
+        value: keyword
+      });
+    }
+  } else if (keyword) {
+    filters[filterIndex].value = keyword;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_MASTER_LOCATIONS', payload: { filters } });
+};
+
+export const getAllLocations = () => (dispatch) => {
+  dispatch({ type: 'GET_ALL_USERS_LOCATIONS_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/locations'
+  }).then(({ data }) => dispatch({ type: 'GET_ALL_USERS_LOCATIONS_SUCCESS', payload: data })).catch(() => {
+    notification.error({
+      top: 80,
+      message: 'Error in getAllLocations'
+    });
+    return dispatch({ type: 'GET_ALL_USERS_LOCATIONS_FAILED' });
   });
 };
 
 export const setPageNumber = (pageNumber) => (dispatch) => {
-  dispatch({ type: 'SET_PAGINATION_FBA_REMOVAL_SHIPMENTS', payload: { pageNumber } });
+  dispatch({ type: 'SET_PAGINATION_LOCATIONS_FOR_MASTER', payload: { pageNumber } });
 };
 
 export const setPageSize = (pageSize) => (dispatch) => {
-  dispatch({ type: 'SET_PAGINATION_FBA_REMOVAL_SHIPMENTS', payload: { pageSize } });
+  dispatch({ type: 'SET_PAGINATION_LOCATIONS_FOR_MASTER', payload: { pageSize } });
 };
