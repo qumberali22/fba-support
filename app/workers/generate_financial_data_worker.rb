@@ -21,8 +21,8 @@ class GenerateFinancialDataWorker
           p "Error for financials for user #{user.email} and error: #{e.message}"
         end
         start_time += 1.hour
+        user.report_logs.create(report_type: "FinancialEvent", last_ran_at: start_time)
       end
-      user.report_logs.create(report_type: "FinancialEvent", last_ran_at: start_time)
     end
   end
 end
