@@ -289,13 +289,14 @@ Rails.application.routes.draw do
           get :stored_items_by_user
           get :stored_items
           post '/location_items/:id/relist' => 'locations#relist'
+          get :users
         end
         member do
           delete :remove_items
         end
       end
-      
-      
+
+
       resources :removal_invoices do
         member do
           post :approve

@@ -1,7 +1,7 @@
 class Api::V2::LocationsController < ActionController::API
   before_action :authenticate_user!
   before_action :set_user, only: [:create, :update, :remove_items]
-  before_action :check_authorise_user, only: [:stored_items, :create, :update, :remove_items, :index]
+  before_action :check_authorise_user, only: [:stored_items, :create, :update, :remove_items, :index, :users]
   before_action :check_location_availability, only: [:create]
   after_action :update_log_history, only: [:remove_items]
   before_action :set_removal_vendor, only: [:relist]
@@ -63,6 +63,10 @@ class Api::V2::LocationsController < ActionController::API
     end
 
     render json: {success: true, message: "ReList Job Added Successfully!"}, status: 200
+  end
+
+  def users
+    render json: User.joins(:locations).distinct.as_json, status: 200
   end
 
   private
