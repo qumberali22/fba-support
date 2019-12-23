@@ -34,7 +34,8 @@ const initialState = {
     total_sellable_cost: 0,
     fba_inventory_count: 0,
     fbm_inventory_count: 0
-  }
+  },
+  selectedUser: -1
 };
 
 const affiliate = (state = initialState, action) => {
@@ -128,6 +129,12 @@ const affiliate = (state = initialState, action) => {
         inventoryStats: {
           ...action.payload
         }
+      };
+    }
+    case 'SET_SELECTED_USER': {
+      return {
+        ...state,
+        selectedUser: action.payload
       };
     }
     default:

@@ -6,8 +6,7 @@ import {
   PageHeader,
   Select,
   Spin,
-  DatePicker,
-  Statistic
+  DatePicker
 } from "antd";
 
 import Highcharts from 'highcharts/highstock'
@@ -21,15 +20,22 @@ class Stats extends React.Component {
   componentDidMount() {
     const { getUsers, getSaleStats, getInventoryStats } = this.props;
     getUsers();
-    getSaleStats({ userId: 8 });
-    getInventoryStats({ userId: 8 })
+    getSaleStats();
+    getInventoryStats()
   }
 
   onDateChange = ([startDate, endDate]) => {
-    const { setDateRange, getSaleStats } = this.props;
+    const { setDateRange, getSaleStats, getInventoryStats } = this.props;
     setDateRange(startDate, endDate);
-    getSaleStats({ userId: 8 });
-    getInventoryStats({ userId: 8 })
+    getSaleStats();
+    getInventoryStats()
+  }
+
+  onDropDownChange = (value) => {
+    const { setSelectedUser, getSaleStats, getInventoryStats } = this.props;
+    setSelectedUser(value);
+    getSaleStats();
+    getInventoryStats()
   }
 
   priceFormate = (amount) => {
@@ -37,7 +43,7 @@ class Stats extends React.Component {
   }
 
   render() {
-    const { users, dateRange, saleStats, fetching, inventoryStats } = this.props;
+    const { users, dateRange, saleStats, fetching, inventoryStats, selectedUser } = this.props;
     const { startDate, endDate } = dateRange;
     const { 
       total_orders,
@@ -84,7 +90,8 @@ class Stats extends React.Component {
                   <Select
                     placeholder="Select a user"
                     style={{ width: '200px' }}
-                    defaultValue={8}
+                    defaultActiveFirstOption={true}
+                    onChange={this.onDropDownChange}
                     key={1}
                   >
                     {users.map(user => <Option key={user.id} value={user.id}>{user.full_name}</Option>)}
@@ -153,72 +160,6 @@ class Stats extends React.Component {
                           }
                         }}
                       />
-                      {
-                        /*<Row type='flex'>
-                        <Col span={4}>
-                          <Statistic
-                            title='Orders'
-                            value={total_orders}
-                          />
-                        </Col>
-                        <Col span={5}>
-                          <Statistic
-                            title='Unit Sold'
-                            value={total_units_sold}
-                          />
-                        </Col>
-                        <Col span={5}>
-                          <Statistic
-                            title='Sale Amount'
-                            value={this.priceFormate(total_sale_amount)}
-                          />
-                        </Col>
-                        <Col span={5}>
-                          <Statistic
-                            title='Sale Cost Price'
-                            value={this.priceFormate(total_sale_cost_price)}
-                          />
-                        </Col>
-                        <Col span={4}>
-                          <Statistic
-                            title='Amazon Fee'
-                            value={this.priceFormate(total_amazon_fee)}
-                          />
-                        </Col>
-                      </Row>
-                      <Row type='flex' style={{ marginTop: '10px'}}>
-                        <Col span={4}>
-                          <Statistic
-                            title='Taxes'
-                            value={this.priceFormate(total_taxes)}
-                          />
-                        </Col>
-                        <Col span={5}>
-                          <Statistic
-                            title='Promotions'
-                            value={this.priceFormate(total_promotions)}
-                          />
-                        </Col>
-                        <Col span={5}>
-                          <Statistic
-                            title='Other Finances'
-                            value={this.priceFormate(total_other_finances)}
-                          />
-                        </Col>
-                        <Col span={5}>
-                          <Statistic
-                            title='Gross Profit'
-                            value={this.priceFormate(total_gross_profit)}
-                          />
-                        </Col>
-                        <Col span={4}>
-                          <Statistic
-                            title='Net Profit'
-                            value={this.priceFormate(total_net_profit)}
-                          />
-                        </Col>
-                      </Row>*/
-                    }
                     </Card>
                   </Col>
                   <Col span={12}>
