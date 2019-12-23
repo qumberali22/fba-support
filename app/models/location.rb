@@ -25,10 +25,15 @@ class Location < ApplicationRecord
     lh.update(end_time: nil) if lh.present? && location_items.sum(:quantity) < 1
     items.to_a.each do |item|
       return "Missing Parameters!" if [item["quantity"], item["storeditem_id"]].any?(&:blank?)
-      location_item = location_items.where(user_id: user_id, storeditem_id: item["storeditem_id"]).first_or_create
-      location_item.update(quantity: item["quantity"])
+      update_or_add_location(item)
     end
     'Items Added/Updated successfully!'
+  end
+
+  def update_or_add_location(item)
+    location_item = location_items.where(user_id: user_id, storeditem_id: item["storeditem_id"]).first_or_create
+    location_item.update(quantity: item["quantity"])
+    location_item
   end
 
   def remove_items_from_location(items)
