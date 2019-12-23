@@ -26,7 +26,6 @@ class SubscriptionPlansManagementService
         current_subscription = create_subscription customer, plan
         return subscription_response(current_subscription, 200, "Subscription created successfully!")
       end
-
     rescue => e
       return {status: 401, error: e.to_s}
     end
@@ -38,15 +37,9 @@ class SubscriptionPlansManagementService
       subscription = Stripe::Subscription.retrieve(@user.stripe_subscription_id)
       Stripe::Subscription.delete(subscription.id)
       @user.update(stripe_subscription_id: nil)
-      return {
-        status: 200,
-        subscription: subscription
-      }
+      return { status: 200, subscription: subscription }
     rescue => e
-      return {
-        status: 401,
-        error: e.to_s
-      }
+      return { status: 401, error: e.to_s }
     end
   end
 
@@ -55,10 +48,7 @@ class SubscriptionPlansManagementService
       subscription = Stripe::Subscription.retrieve(@user.stripe_subscription_id)
       subscription_response subscription, 200, "Subscription Object!"
     rescue => e
-      return {
-        status: 401,
-        error: e.to_s
-      }
+      return { status: 401, error: e.to_s }
     end
   end
 
@@ -117,7 +107,6 @@ class SubscriptionPlansManagementService
 
   def self.create_plan(plan_type = "FBA monthly plan", amount = 9999)
     related_plan = get_plan(plan_type)
-    byebug
     if related_plan and related_plan.amount == amount
       return related_plan
     else
