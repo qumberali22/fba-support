@@ -16,8 +16,10 @@ namespace :amazon do
       @vendor = @current_user.vendors.where(name: 'Removal Order').first_or_create
 
       init_obj('MWS::FulfillmentInventory::Client')
+      puts "User ID: #{@current_user.id}"
       @current_user.fba_removal_shipments.each do |fba_removal_shipment|
         seller_sku = fba_removal_shipment.seller_sku
+        puts seller_sku.try(:sku)
         generate_vendoritems(seller_sku) if seller_sku
         sleep(1)
       end
