@@ -107,7 +107,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
     resource.company_id = company.id
 
     if resource.save
-      # UserMailer.send_welcome_email(resource.email).deliver_now
+      response = SubscriptionPlansManagementService.new(current_user).generate_subscription
       if resource.role_id
         case current_user.role.name
           when 'Buyer'

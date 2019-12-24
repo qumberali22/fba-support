@@ -12,9 +12,8 @@ class SubscriptionPlansManagementService
       if @user.stripe_subscription_id.present?
         current_subscription = Stripe::Subscription.retrieve(@user.stripe_subscription_id)
         if current_subscription.canceled_at.present?
-          @user.update(stripe_subscription_id: nil)
           if re_subscribe
-            current_subscription = create_subscription customer, plan
+            current_subscription = create_subscription customer, plan, re_subscribe
             return subscription_response(current_subscription, 200, "Subscription re-enabled!")
           else
             return subscription_response(current_subscription, 200, "Subscription Cancelled!")
@@ -27,6 +26,9 @@ class SubscriptionPlansManagementService
         return subscription_response(current_subscription, 200, "Subscription created successfully!")
       end
     rescue => e
+      if e.to_s.include?("no attached payment source")
+        @user.update(valid_subscription: false)
+      end
       return {status: 401, error: e.to_s}
     end
   end
@@ -51,7 +53,7 @@ class SubscriptionPlansManagementService
         subscription.id,
         cancel_at: (Time.now + 5.minutes).to_i
       )
-      @user.update(stripe_subscription_id: nil, valid_subscription: false)
+      @user.update(valid_subscription: false)
       return { status: 200, subscription: subscription }
     rescue => e
       return { status: 401, error: e.to_s }
@@ -91,11 +93,11 @@ class SubscriptionPlansManagementService
     customer
   end
 
-  def create_subscription customer, plan
+  def create_subscription customer, plan, re_subscribe = false
     current_subscription =  Stripe::Subscription.create({
                               customer: customer.id,
                               items: [{plan: plan.id}],
-                              trial_period_days: 30
+                              trial_period_days: (re_subscribe ? 0 : 30)
                             })
     @user.update(stripe_subscription_id: current_subscription.id)
     current_subscription

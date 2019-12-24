@@ -11,6 +11,8 @@ class ApplicationController < ActionController::Base
     return unless current_user
     if current_user.admin? || current_user.is_affiliate_manager
       # DO NOTHING
+    elsif !(current_user.valid_subscription)
+      redirect_to react_payments_path, flash: { alert: "Seems like your subscription has expired! Please add proper card details to re-subscribe and use our features!"}
     elsif !(current_user.mws_key_valid)
       redirect_to profile_path, flash: { alert: "Please provide MWS credentials before proceeding to next steps. "}
       return
