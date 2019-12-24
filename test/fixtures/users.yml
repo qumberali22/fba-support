@@ -52,9 +52,14 @@
 #  pallete_label_charges            :float(24)        default(0.18)
 #  stripe_id                        :string(255)
 #  repricing_file_path              :string(255)
+#  affiliate_manager_id             :integer
+#  is_affiliate_manager             :boolean          default(FALSE)
+#  stripe_subscription_id           :string(255)
+#  valid_subscription               :boolean          default(TRUE)
 #
 # Indexes
 #
+#  index_users_on_affiliate_manager_id  (affiliate_manager_id)
 #  index_users_on_company_id            (company_id)
 #  index_users_on_email                 (email) UNIQUE
 #  index_users_on_reset_password_token  (reset_password_token) UNIQUE
