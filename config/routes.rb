@@ -539,6 +539,8 @@ Rails.application.routes.draw do
   resources :stripe do
     collection do
       post :webhooks
+      get :manage_subscription
+      get :get_subscription
     end
   end
 

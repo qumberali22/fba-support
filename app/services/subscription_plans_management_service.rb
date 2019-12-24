@@ -20,7 +20,7 @@ class SubscriptionPlansManagementService
             return subscription_response(current_subscription, 200, "Subscription Cancelled!")
           end
         else
-          return subscription_response(current_subscription, 200, "A subscription has already been made on that user's card!")
+          return subscription_response(current_subscription, 200, "A subscription has already been made on your account!")
         end
       else
         current_subscription = create_subscription customer, plan
