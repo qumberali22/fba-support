@@ -157,3 +157,42 @@ export const updateCustomersDefaultCard = (card_id) => (dispatch) => {
     return dispatch({ type: 'UPDATE_CUSTOMER_DEFAULT_CARD_FAILED' });
   });
 };
+
+export const getSubscription = () => (dispatch) => {
+  dispatch({ type: 'GET_SUBSCRIPTION_REQUEST' });
+
+  axios({
+    method: 'get',
+    url: '/stripe/get_subscription'
+  }).then(({ data }) => {
+    const { status } = data;
+
+    if (status === 200) {
+      const { trial_start: trialStart, trial_end: trialEnd, next_charge_on: nextChargeOn } = data;
+
+      notification.success({
+        message: 'GET SUBSCRIPTION',
+        description: 'Subscription found successfully!',
+        top: 65
+      });
+
+      return dispatch({ type: 'GET_SUBSCRIPTION_SUCCESS', payload: { trialStart, trialEnd, nextChargeOn } });
+    }
+
+    notification.error({
+      message: 'GET SUBSCRIPTION',
+      description: 'Something went wrong',
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_SUBSCRIPTION_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'GET SUBSCRIPTION',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_SUBSCRIPTION_FAILED' });
+  });
+};
