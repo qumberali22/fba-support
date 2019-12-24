@@ -53,11 +53,13 @@ class ApplicationController < ActionController::Base
     flash[:alert] = "Signed up successfully!"
     case current_user.role.name
       when 'Buyer'
-        card_information_pages
+        card_information_react_payments_path
       when 'Manager'
         new_skynet_path
       when 'Admin'
         dashboard_dashboard_admin_path
+      else
+        card_information_react_payments_path
     end
   end
 

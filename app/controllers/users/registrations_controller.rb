@@ -92,7 +92,6 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   # The path used after sign up.
   def after_sign_up_path_for(resource)
-
     # super(resource)
     company_name = params[:user][:company][:name]
 
@@ -112,15 +111,17 @@ class Users::RegistrationsController < Devise::RegistrationsController
       if resource.role_id
         case current_user.role.name
           when 'Buyer'
-            new_skynet_path
+            card_information_react_payments_path
           when 'Manager'
             new_skynet_path
           when 'Admin'
             dashboard_dashboard_admin_path
+          else
+            card_information_react_payments_path
         end
       end
     else
-      "/"
+      react_catalog_jobs_path
     end
 
   end
