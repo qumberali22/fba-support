@@ -511,6 +511,8 @@ Rails.application.routes.draw do
   get '/react/removal_invoices' => 'react/user_removal_invoices#index'
   get '/admin/users' => 'react/admin_users#index'
 
+  # get '/react/payments/card_information' => 'react/payments#card_information'
+
   namespace :react do
     resources :seller_skus do
       collection do
@@ -528,7 +530,11 @@ Rails.application.routes.draw do
     resources :user_invoices
     resources :user_removals
     resources :received_removal_orders
-    resources :payments
+    resources :payments do
+      collection do
+        get :card_information
+      end
+    end
     resources :affiliate
   end
 

@@ -88,7 +88,8 @@ class PaymentForm extends React.Component {
             <Button
               key='1'
               style={{marginRight:'31px'}}
-              icon='credit-card' 
+              icon='credit-card'
+              hidden={(cards && cards.length) ? false : true}
               onClick={() => this.setState({isCardModalOpen: true})}>
                 Add Card
             </Button>
