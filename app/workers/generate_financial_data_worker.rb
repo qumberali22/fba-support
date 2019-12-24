@@ -13,14 +13,10 @@ class GenerateFinancialDataWorker
       start_time = log.last_ran_at
       start_time = start_time.strftime("%Y-%m-%d %H:00:00").to_time
       while (start_time < Time.now)
-        begin
-          end_time = (start_time + 1.hour).strftime("%Y-%m-%d %H:00:00").to_time
-          next if end_time > Time.now
-          SaveFinancialDataWorker.perform_async(user.id, start_time, end_time)
-        rescue => e
-          p "Error for financials for user #{user.email} and error: #{e.message}"
-        end
+        end_time = (start_time + 1.hour).strftime("%Y-%m-%d %H:00:00").to_time
         start_time += 1.hour
+        next if end_time > Time.now
+        SaveFinancialDataWorker.perform_async(user.id, start_time, end_time)
         user.report_logs.create(report_type: "FinancialEvent", last_ran_at: start_time)
       end
     end
