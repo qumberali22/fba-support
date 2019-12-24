@@ -1,5 +1,7 @@
 Rails.application.routes.draw do
 
+  mount Rswag::Ui::Engine => '/api-docs'
+  mount Rswag::Api::Engine => '/api-docs'
   get 'hello_world', to: 'hello_world#index'
   resources :user_table_sessions
   resources :file_uploads
@@ -285,6 +287,17 @@ Rails.application.routes.draw do
           post :create_charge
         end
       end
+      resources :locations, only: [:index, :create, :update] do
+        collection do
+          get :stored_items_by_user
+          get :stored_items
+          post '/location_items/:id/relist' => 'locations#relist'
+          get :users
+        end
+        member do
+          delete :remove_items
+        end
+      end
 
       resources :removal_invoices do
         member do
@@ -509,8 +522,12 @@ Rails.application.routes.draw do
   get '/react/fba_removal_shipments' => 'react/fba_removal_shipments#index'
   get '/react/fba_removal_shipments/:id' => 'react/fba_removal_shipments#details'
 
+<<<<<<< HEAD
   get '/admin/users' => 'react/admin_users#index'
   get '/react/affiliate/dashboard' => 'react/affiliate#dashboard'
+=======
+  get '/react/master-internal-storage' => 'react/internal_storages#index'
+>>>>>>> feature/react-internal-storage
   get '/react/master_removal_invoices' => 'react/master_removal_invoices#index'
   get '/react/removal_invoices' => 'react/user_removal_invoices#index'
 

@@ -90,6 +90,11 @@ class User < ApplicationRecord
   has_many  :financial_events
   has_many  :financials_data
   has_many  :fulfilled_removal_orders
+  has_many  :location_items
+  has_many  :storeditems, class_name: 'Vendoritem', through: :location_items
+  has_many  :locations
+  has_many  :location_histories
+  has_many  :inventory_supply_lists
   has_many  :removal_invoices
 
   has_many :affiliates, class_name: "User", foreign_key: "affiliate_manager_id"

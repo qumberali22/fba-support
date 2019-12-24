@@ -84,4 +84,11 @@ class BaseService
     end
   end
 
+  def format_fields(member, data_hash, prefix_name)
+    return if data_hash.blank?
+    data_hash.each do |key, val|
+      member[prefix_name + key] = val
+    end
+  end
+
 end

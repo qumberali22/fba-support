@@ -192,8 +192,8 @@ class FiltersService
       total_inbound_quantity:  total_inbound_quantity,
       total_sellable_quantity:  total_sellable_quantity,
 
-      total_sellable_cost: (total_inventory_cost * total_sellable_quantity).round(2),
-      total_inbound_cost: (total_inventory_cost * total_inbound_quantity).round(2)
+      total_sellable_cost: inventories.sum('seller_skus.final_fullfillable_quantity * seller_skus.cost').round(2),
+      total_inbound_cost: (inventories.sum("cost * inbound_quantity")).round(2)
     }
   end
 
@@ -213,7 +213,11 @@ class FiltersService
     search_query = 'true'
     return search_query if filters_hash.blank? || filters_hash[:filters].blank?
     filters_hash[:filters].each do |filter|
-      search_query +=  " AND " + like_query(filter[:field], filter[:value], type)
+      if filter[:operator] && filter[:operator] == '='
+        search_query +=  " AND " + equal_query(filter[:field], filter[:value], type)
+      else
+        search_query +=  " AND " + like_query(filter[:field], filter[:value], type)
+      end
     end
     search_query
   end
@@ -222,9 +226,15 @@ class FiltersService
     if column == 'keyword'
       str = "( fnsku LIKE '%#{value}%') OR ( sku LIKE '%#{value}%') OR ( order_id LIKE '%#{value}%')"
       str += " OR ( tracking_number LIKE '%#{value}%')" if type == "removal_shipment"
+      str = "( ( lower(sku) LIKE lower('%#{value}%') ) OR ( lower(asin) LIKE lower('%#{value}%')) OR ( lower(item_name) LIKE lower('%#{value}%')) )" if type == 'location_items'
+      str
     else
       "( #{column} LIKE '%#{value}%')"
     end
+  end
+
+  def self.equal_query(column, value, type)
+    "( #{type}.#{column} = #{value})"
   end
 
   def self.remove_special_characters str

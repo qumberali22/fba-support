@@ -54,6 +54,7 @@ class FbaRemovalShipment < ApplicationRecord
 
   def as_json(attrs = {})
     current_user = attrs[:current_user]
+    vendor = current_user.vendors.where(name: 'Removal Order').first_or_create
     super.tap do |hash|
       if attrs[:include_detail] == false
         hash["rs_images"] = rs_images.as_json
@@ -63,6 +64,9 @@ class FbaRemovalShipment < ApplicationRecord
         hash["seller_sku"] = seller_sku.as_json
         hash["user"] = user
         hash["label_data"] = label_data
+        if seller_sku.vendorasin_id
+          hash["vendoritem"] = Vendoritem.find_by(vendorasin_id: seller_sku.vendorasin_id, vendor_id: vendor.id)
+        end
       end
     end
   end

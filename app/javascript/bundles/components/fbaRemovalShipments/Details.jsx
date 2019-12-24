@@ -6,6 +6,7 @@ import {
   Icon,
   PageHeader,
   Input,
+  Select,
   Divider,
   Descriptions,
   Spin,
@@ -21,12 +22,14 @@ import moment from 'moment';
 import { CONDITION_TYPE } from '../../constants/products';
 import printFnskuLabels from '../../../utils/utils';
 
+const { Option } = Select;
+
 class FbaRemovalShipmentDetails extends React.Component {
   constructor(props) {
     super(props);
     this.carousel = React.createRef();
   }
-  
+
   componentDidMount(){
     const { pathname } = location;
     const pathName = pathname.split('/');
@@ -45,6 +48,7 @@ class FbaRemovalShipmentDetails extends React.Component {
           dontAnimate: true,
           tracking_id,
           numberOfLabels: selectedSKU.sellable_quantity,
+          quantityValueForStorage: selectedSKU.sellable_quantity,
           isReceivedQuantityEntered: (!received_quantity) ? true:false
         });
       } else {
@@ -62,7 +66,14 @@ class FbaRemovalShipmentDetails extends React.Component {
     isLabelsModalOpen: false,
     selectedExpiryDate: '',
     numberOfLabels: -1,
-    isReceivedQuantityEntered: false
+    isReceivedQuantityEntered: false,
+    isModalForStorageOpen: false,
+    quantityValueForStorage: -1,
+    rowNumberForStorage: '',
+    palletNumberForStorage: '',
+    newRowNumberForStorage: '',
+    newPalletNumberForStorage: '',
+    isNewLocationNodeVisible: false
   }
 
   updateReceivedData = (e, column) => {
@@ -85,7 +96,7 @@ class FbaRemovalShipmentDetails extends React.Component {
 
   changeSKU = (shipment) => {
     const { selectedSKU } = this.state;
-    
+
     if (selectedSKU.seller_sku_id !== shipment.seller_sku_id) {
       const selectedSKU = shipment;
       const { received_quantity } = shipment;
@@ -93,9 +104,10 @@ class FbaRemovalShipmentDetails extends React.Component {
         selectedSKU,
         dontAnimate: true,
         numberOfLabels: selectedSKU.sellable_quantity,
+        quantityValueForStorage: selectedSKU.sellable_quantity,
         isReceivedQuantityEntered: (!received_quantity) ? true:false
       });
-    } 
+    }
   }
 
   convertListStructure = (imageList) => {
@@ -185,7 +197,7 @@ class FbaRemovalShipmentDetails extends React.Component {
   clearStateValue = () => {
     const { selectedSKU } = this.state
     this.setState({
-      isLabelsModalOpen: false, 
+      isLabelsModalOpen: false,
       selectedExpiryDate: '',
       numberOfLabels: selectedSKU.sellable_quantity
     });
@@ -215,7 +227,7 @@ class FbaRemovalShipmentDetails extends React.Component {
     }
     this.clearStateValue();
   }
-  
+
   getBase64 = file => {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -286,15 +298,15 @@ class FbaRemovalShipmentDetails extends React.Component {
           <div style={{textAlign:'center'}}>
             <DatePicker
             style={{width:'50%'}}
-              placeholder='Select expiry date' 
+              placeholder='Select expiry date'
               allowClear={false}
               disabledDate={this.disabledDate}
-              onChange={(date) => this.setState({selectedExpiryDate: date})} 
+              onChange={(date) => this.setState({selectedExpiryDate: date})}
             />
             <br></br>
             <Input
-              value={numberOfLabels} 
-              style={{marginTop:5, width: '50%'}} 
+              value={numberOfLabels}
+              style={{marginTop:5, width: '50%'}}
               addonBefore='No. of Labels'
               onChange={({target}) => this.validateEnteredQuantity(target.value)}>
             </Input>
@@ -305,13 +317,14 @@ class FbaRemovalShipmentDetails extends React.Component {
 
   renderActionButtons = () => {
     const { selectedSKU, isReceivedQuantityEntered } = this.state;
-    const { inventory_action } = selectedSKU;
+    const { getLocationsForUser } = this.props;
+    const { inventory_action, inventory_action_completed, user_id } = selectedSKU;
     let { sellable_quantity, unsellable_quantity } = selectedSKU;
 
     sellable_quantity = (!sellable_quantity && sellable_quantity !== 0) ? '' : sellable_quantity;
     unsellable_quantity = (!unsellable_quantity && unsellable_quantity !== 0) ? '' : unsellable_quantity;
     const isDisable = (sellable_quantity === '') || (unsellable_quantity === '');
-    
+
     if (inventory_action === 'SHIP_BACK'){
       return (
         <div style={{ textAlign: 'center', marginTop: '10px', marginBottom: '25px', whiteSpace:'nowrap',overflowX:'auto' }}>
@@ -348,7 +361,7 @@ class FbaRemovalShipmentDetails extends React.Component {
             </Button>
           )}
           {isReceivedQuantityEntered ? (
-            <Button 
+            <Button
               disabled
               type='primary'
               style={{marginRight:5}}>
@@ -357,27 +370,29 @@ class FbaRemovalShipmentDetails extends React.Component {
           ):(
             <Button
               onClick={() => {
-                notification.warning({
-                  message: 'This feature is under implementation',
-                  top: 65
+                getLocationsForUser(user_id).then(() => {
+                  this.setState({
+                    isModalForStorageOpen: true,
+                    quantityValueForStorage: selectedSKU.sellable_quantity
+                  });
                 });
-              }} 
+              }}
               type='primary'
               style={{marginRight:5}}>
               PUT TO STORAGE
             </Button>
           )}
           {isReceivedQuantityEntered ? (
-            <Button 
+            <Button
               disabled
-              icon="printer" 
+              icon="printer"
               type='primary'>
               Label
             </Button>
           ):(
-            <Button 
-              icon="printer" 
-              type='primary' 
+            <Button
+              icon="printer"
+              type='primary'
               onClick={() => this.setState({isLabelsModalOpen: true})}>
               Label
             </Button>
@@ -438,6 +453,169 @@ class FbaRemovalShipmentDetails extends React.Component {
     return null;
   }
 
+  putItemsForStorage = () => {
+    const { rowNumberForStorage, palletNumberForStorage, quantityValueForStorage, selectedSKU } = this.state;
+    const { user_id, vendoritem } = selectedSKU;
+    const { id } = vendoritem || {};
+    const { saveItemForStorage } = this.props;
+    saveItemForStorage({rowNumberForStorage, palletNumberForStorage, quantityValueForStorage, userID: user_id, vendorItemId: id}).then(({success}) => {
+      if (success){
+        notification.success({
+          top: 80,
+          message: 'Items added successfully!'
+        });
+      } else {
+        notification.error({
+          top: 80,
+          message: 'Error in saveItemForStorage'
+        });
+      }
+      this.closeModalForStorage();
+    });
+  }
+
+  closeModalForStorage = () => {
+    const { clearUserLocations } = this.props;
+    const { selectedSKU } = this.state;
+    const { sellable_quantity } = selectedSKU;
+    this.setState({
+      quantityValueForStorage: sellable_quantity,
+      rowNumberForStorage: '',
+      palletNumberForStorage: '',
+      newRowNumberForStorage: '',
+      palletNumberForStorage: '',
+      isModalForStorageOpen: false,
+      isNewLocationNodeVisible: false
+    });
+    clearUserLocations();
+  }
+
+  selectLocation = (selectedLocationId) => {
+    const { userLocations } = this.props;
+    const { pallet, row } = userLocations.find(({id}) => id === Number(selectedLocationId));
+    this.setState({
+      rowNumberForStorage: row,
+      palletNumberForStorage: pallet
+    })
+  }
+
+  saveNewLocation = () => {
+    const { newPalletNumberForStorage, newRowNumberForStorage, selectedSKU } = this.state;
+    const { user_id } = selectedSKU;
+    const { saveItemForStorage, getLocationsForUser } = this.props;
+    saveItemForStorage({rowNumberForStorage: newRowNumberForStorage, palletNumberForStorage: newPalletNumberForStorage, quantityValueForStorage: null, userID: user_id, vendorItemId: null}).then(({success}) => {
+      if (success){
+        notification.success({
+          top: 80,
+          message: 'Location added successfully!'
+        });
+      } else {
+        notification.error({
+          top: 80,
+          message: 'Error in saveItemForStorage'
+        });
+      }
+      getLocationsForUser(user_id).then(() => {
+        this.setState({
+          newRowNumberForStorage: '',
+          newPalletNumberForStorage: '',
+          isNewLocationNodeVisible: false
+        });
+      });
+
+    });
+  }
+
+  renderStorageModal = () => {
+    const { isModalForStorageOpen, selectedSKU, quantityValueForStorage, rowNumberForStorage, palletNumberForStorage, isNewLocationNodeVisible, newRowNumberForStorage, newPalletNumberForStorage } = this.state;
+    const { fnsku } = selectedSKU || {};
+    const { fetching, userLocations } = this.props;
+    let locationOptions = [];
+    if (userLocations && userLocations.length) {
+      locationOptions = userLocations.map(({id, pallet, row}) => {
+        return <Option key={id}>{`${row}${pallet}`}</Option>;
+      });
+    }
+    return (
+      <div>
+        <Modal
+        title={`Put To Storage -> ${fnsku || 'N/A'}`}
+        visible={isModalForStorageOpen}
+        closable={false}
+        destroyOnClose={true}
+        maskClosable={false}
+        onOk={this.putItemsForStorage}
+        okText={fetching ? 'Saving' : 'Put to storage'}
+        okButtonProps={(rowNumberForStorage && palletNumberForStorage) ? { disabled: false, loading: fetching } : { disabled: true }}
+        onCancel={this.closeModalForStorage}
+        cancelText='Close'>
+          <div style={{textAlign:'center'}}>
+            <Row>
+              <Col span={24}>
+                <Select
+                  showSearch
+                  optionFilterProp='children'
+                  size='small'
+                  placeholder='Select location'
+                  onChange={this.selectLocation}
+                  style={{width:'100%'}}>
+                    {locationOptions}
+                </Select>
+              </Col>
+            </Row>
+            <Row style={{ marginTop:5 }}>
+              <Col span={12}>
+                <Input
+                  size='small'
+                  addonBefore='Quantity: '
+                  value={quantityValueForStorage >= 0 ? quantityValueForStorage : ''}
+                  onChange={({target}) => this.setState({quantityValueForStorage: target.value})}/>
+              </Col>
+              <Col span={12}>
+                <Button
+                  size='small'
+                  onClick={() => this.setState({isNewLocationNodeVisible: true})}
+                  type='primary'>
+                    New Location
+                </Button>
+              </Col>
+            </Row>
+            {isNewLocationNodeVisible &&
+              <div>
+                <Row style={{ marginTop:20 }}>
+                  <Col span={12}>
+                    <Input
+                    size='small'
+                    addonBefore='RowNo'
+                    value={newRowNumberForStorage}
+                    onChange={({target}) => this.setState({newRowNumberForStorage: target.value.trim().toUpperCase()})}/>
+                  </Col>
+                  <Col span={12}>
+                    <Input
+                    size='small'
+                    addonBefore='PalletNo'
+                    value={newPalletNumberForStorage}
+                    onChange={({target}) => this.setState({newPalletNumberForStorage: target.value.trim().toUpperCase()})}/>
+                  </Col>
+                </Row>
+                <Row style={{ marginTop:5 }}>
+                  <Col span={24}>
+                    <Button type='primary' disabled={!(newRowNumberForStorage && newPalletNumberForStorage)} loading={fetching} onClick={this.saveNewLocation} size='small'>{fetching ? 'Saving' : 'Save Location'}</Button>
+                  </Col>
+                  {/* <Col span={12}>
+                    <Button size='small'>
+                      <Icon type="close-circle" theme="filled" />
+                    </Button>
+                  </Col> */}
+                </Row>
+              </div>
+            }
+          </div>
+        </Modal>
+      </div>
+    );
+  }
+
   render() {
     const { fileList, selectedSKU, uploading, dontAnimate } = this.state;
     const { seller_sku, inventory_action, user, carrier, tracking_number, relist_sku, relist_asin, seller_sku_id, shipped_quantity, disposition, rs_images, user_note } = selectedSKU;
@@ -445,7 +623,7 @@ class FbaRemovalShipmentDetails extends React.Component {
     const { removal_shipments, fetching } = this.props;
     sellable_quantity = (!sellable_quantity && sellable_quantity !== 0) ? '' : sellable_quantity;
     unsellable_quantity = (!unsellable_quantity && unsellable_quantity !== 0) ? '' : unsellable_quantity;
-    
+
     const imageUrl = ((seller_sku && seller_sku.small_image) ? seller_sku.small_image : '/assets/no-image.png');
     return (
         <div id='mainDivForFbaRemovalDetails' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px', overflowY: 'auto' }}>
@@ -562,6 +740,7 @@ class FbaRemovalShipmentDetails extends React.Component {
                 </Row>
                 {this.renderActionButtons()}
                 {this.renderLabelsModal()}
+                {this.renderStorageModal()}
               </div>
             </Spin>
         </div>

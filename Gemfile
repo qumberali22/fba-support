@@ -42,6 +42,7 @@ gem 'stripe', :git => 'https://github.com/stripe/stripe-ruby'
 gem 'mechanize'
 gem 'spreadsheet'
 gem 'capistrano-systemd-multiservice', require: false
+gem 'rswag'
 
 group :development do
   gem 'web-console', '>= 3.3.0'
@@ -55,6 +56,8 @@ group :development do
   gem "capistrano-yarn"
   gem 'capistrano-rvm'
   gem 'capistrano-sidekiq'
+  gem 'rswag-specs'
+  gem 'rspec-rails'
 end
 
 # Use debugger

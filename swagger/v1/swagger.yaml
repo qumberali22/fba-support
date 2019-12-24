@@ -1,0 +1,356 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "API V1",
+    "version": "v1"
+  },
+  "additionalProperties": {
+    "fba_removal_shipments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "request_date": {
+            "type": "string"
+          },
+          "order_id": {
+            "type": "string"
+          },
+          "shipment_date": {
+            "type": "string"
+          },
+          "disposition": {
+            "type": "string"
+          },
+          "shipped_quantity": {
+            "type": "integer"
+          },
+          "carrier": {
+            "type": "string"
+          },
+          "tracking_number": {
+            "type": "string"
+          },
+          "seller_sku_id": {
+            "type": "integer"
+          },
+          "user_id": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          },
+          "fba_removal_order": {
+            "$ref": "#/additionalProperties/fba_removal_order"
+          },
+          "rs_images": {
+            "$ref": "#/additionalProperties/rs_images"
+          }
+        }
+      }
+    },
+    "fba_removal_order": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "request_date": {
+          "type": "string"
+        },
+        "order_id": {
+          "type": "string"
+        },
+        "order_type": {
+          "type": "string"
+        },
+        "order_status": {
+          "type": "string"
+        },
+        "last_updated_date": {
+          "type": "string"
+        },
+        "sku": {
+          "type": "string"
+        },
+        "fnsku": {
+          "type": "string"
+        },
+        "disposition": {
+          "type": "string"
+        },
+        "requested_quantity": {
+          "type": "string"
+        },
+        "cancelled_quantity": {
+          "type": "string"
+        },
+        "disposed_quantity": {
+          "type": "string"
+        },
+        "shipped_quantity": {
+          "type": "string"
+        },
+        "in_process_quantity": {
+          "type": "string"
+        },
+        "removal_fee": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string"
+        }
+      }
+    },
+    "rs_images": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "fba_removal_shipment_id": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "ErrorModel": {
+      "type": "object",
+      "properties": {
+        "success": {
+          "type": "boolean"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "paths": {
+    "/blogs": {
+      "post": {
+        "summary": "Creates a blog",
+        "tags": [
+          "Blogs"
+        ],
+        "consumes": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "name": "blog",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "content": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "title",
+                "content"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "blog created"
+          },
+          "422": {
+            "description": "invalid request"
+          }
+        }
+      }
+    },
+    "/blogs/{id}": {
+      "get": {
+        "summary": "Retrieves a blog",
+        "tags": [
+          "Blogs"
+        ],
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "blog found",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "content": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "content"
+              ]
+            }
+          },
+          "404": {
+            "description": "blog not found"
+          },
+          "406": {
+            "description": "unsupported accept header"
+          }
+        }
+      }
+    },
+    "/api/v2/fba_removal_shipments/by_tracking_id/:tracking_id": {
+      "get": {
+        "summary": "Fba Removal Shipments By Tracking Id",
+        "tags": [
+          "Fba Removal Shipment"
+        ],
+        "consumes": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "name": "seller_id",
+            "in": "query",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "tracking_id",
+            "in": "path",
+            "type": "integer",
+            "description": "Tracking Id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fba Removal Shipment are fetched successfully.",
+            "schema": {
+              "$ref": "#/additionalProperties/fba_removal_shipments"
+            }
+          },
+          "401": {
+            "description": "Permission Denied",
+            "schema": {
+              "$ref": "#/definitions/ErrorModel"
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/pricing/snapshots": {
+      "get": {
+        "summary": "Find snapshots",
+        "tags": [
+          "Snapshots"
+        ],
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "name": "order_by",
+            "in": "query",
+            "type": "string"
+          },
+          {
+            "name": "marketplace_id",
+            "in": "query",
+            "type": "string"
+          },
+          {
+            "name": "asin",
+            "in": "query",
+            "type": "string"
+          },
+          {
+            "name": "item_condition",
+            "in": "query",
+            "type": "string",
+            "enum": [
+              "new",
+              "used"
+            ]
+          },
+          {
+            "name": "start_time",
+            "in": "query",
+            "type": "string"
+          },
+          {
+            "name": "end_time",
+            "in": "query",
+            "type": "string"
+          },
+          {
+            "name": "include_offers",
+            "in": "query",
+            "type": "boolean"
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "type": "integer"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Permission Denied",
+            "schema": {
+              "$ref": "#/definitions/ErrorModel"
+            }
+          }
+        }
+      }
+    }
+  }
+}
