@@ -42,6 +42,24 @@ class Grid extends React.Component {
     getAllLocations();
   }
 
+  componentDidUpdate() {
+    const { fetching, locationsItems, updatedLocationItem } = this.props;
+    if (!fetching && this.gridApi) {
+      if (locationsItems && locationsItems.length > 0) {
+        if (nodeToBeUpdated && updatedLocationItem && (!(isEmpty(updatedLocationItem)))) {
+          nodeToBeUpdated.data = updatedLocationItem;
+          this.gridApi.redrawRows({
+            rowNodes: [nodeToBeUpdated]
+          });
+
+          nodeToBeUpdated = undefined;
+          const { clearUpdatedLocationItem } = this.props;
+          clearUpdatedLocationItem();
+        }
+      }
+    }
+  }
+
   showDeleteConfirm = (userId, locationId, storedItemId) => {
     const { removeStoredItem, getStorageLocationsItems } = this.props;
     confirm({
@@ -82,7 +100,7 @@ class Grid extends React.Component {
           return true;
         } else {
           notification.warning({
-            message: 'Please enter a valid cost!',
+            message: 'Please enter a valid quantity!',
             duration: 3,
             top: 60
           });
@@ -91,13 +109,13 @@ class Grid extends React.Component {
 
       } else {
           notification.warning({
-            message: 'Please enter a valid cost!',
+            message: 'Please enter a valid quantity!',
             duration: 3,
             top: 60
           });
       }
     }
-
+    
     return false;
   }
 
@@ -109,7 +127,7 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => {
         const { pallet, row } = value || {};
         if (pallet && row) {
-          return `${pallet}${row}`;
+          return `${row}${pallet}`;
         }
         return 'N/A';
       }
