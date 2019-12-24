@@ -527,8 +527,8 @@ tfoot input {
             <div class="col-sm-2">
               <select class="form-control selectpicker" id="select_search_user">
                 <option></option>
-                <% User.where.not(first_name: [nil, '']).order(:first_name).all.each do |user| %>
-                  <option value=<%= user.id %>><%= user.full_name %></option>
+                <% User.all.each do |user| %>
+                  <option value=<%= user.id %>><%= "#{user.email} | #{user.first_name}" %></option>
                 <% end %>
               </select>
               <span class="help-block m-b-none">User</span>
