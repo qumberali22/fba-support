@@ -408,7 +408,10 @@ class FbaRemovalShipmentDetails extends React.Component {
             <Button
               onClick={() => {
                 getLocationsForUser(user_id).then(() => {
-                  this.setState({isModalForStorageOpen: true});
+                  this.setState({
+                    isModalForStorageOpen: true,
+                    quantityValueForStorage: selectedSKU.sellable_quantity
+                  });
                 });
               }} 
               type='primary'

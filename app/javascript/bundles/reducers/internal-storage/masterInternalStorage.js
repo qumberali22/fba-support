@@ -3,6 +3,7 @@ const initialState = {
   locationsItems: [],
   totalRecords: 0,
   filters: [],
+  users: [],
   updatedLocationItem: {},
   locations: [],
   sortOptions: {},
@@ -14,6 +15,7 @@ const initialState = {
 
 const masterInternalStorage = (state = initialState, action) => {
   switch (action.type) {
+    case 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_REQUEST':
     case 'UPDATE_LOCATION_ITEM_REQUEST':
     case 'GET_ALL_USERS_LOCATIONS_REQUEST':
     case 'REMOVE_STORED_ITEM_REQUEST':
@@ -29,6 +31,13 @@ const masterInternalStorage = (state = initialState, action) => {
         ...state,
         locationsItems: locations,
         totalRecords,
+        fetching: false
+      };
+    }
+    case 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_SUCCESS': {
+      return {
+        ...state,
+        users: action.payload,
         fetching: false
       };
     }
@@ -52,6 +61,7 @@ const masterInternalStorage = (state = initialState, action) => {
         updatedLocationItem: {}
       };
     }
+    case 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_FAILED':
     case 'UPDATE_LOCATION_ITEM_FAILED':
     case 'GET_ALL_USERS_LOCATIONS_FAILED':
     case 'REMOVE_STORED_ITEM_SUCCESS':

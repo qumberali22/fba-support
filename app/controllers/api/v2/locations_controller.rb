@@ -42,7 +42,7 @@ class Api::V2::LocationsController < ActionController::API
   def update
     item = location_params["location_item"]
     ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [item["quantity"], item["storeditem_id"]].any?(&:blank?)
-    render json: {success: true, message: Location.find(params[:id]).update_or_add_location(item)}, status: 200
+    render json: {location_item: Location.find(params[:id]).update_or_add_location(item), success: true}, status: 200
   end
 
   def remove_items

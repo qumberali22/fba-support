@@ -24,28 +24,28 @@ export const getStorageLocationsItems = () => (dispatch, getState) => {
 export const updateLocationItems = (locationId, userId, storedItemId, quantity) => (dispatch) => {
   dispatch({ type: 'UPDATE_LOCATION_ITEM_REQUEST' });
 
-  const locationItem = [{
+  const locationItem = {
     storeditem_id: storedItemId,
     quantity
-  }];
+  };
   return axios({
     method: 'put',
     url: `/api/v2/locations/${locationId}`,
     params: {
       location: {
         user_id: userId,
-        location_item: JSON.stringify(locationItem)
+        location_item: locationItem
       }
     }
   }).then(({ data }) => {
-    const { success, message } = data;
+    const { success, location_item } = data;
     if (success) {
       notification.success({
         message: 'UPDATE QUANTITY',
         description: 'Location Item updated successfully!',
         top: 65
       });
-      return dispatch({ type: 'UPDATE_LOCATION_ITEM_SUCCESS', payload: message });
+      return dispatch({ type: 'UPDATE_LOCATION_ITEM_SUCCESS', payload: location_item });
     }
     notification.warning({
       message: 'UPDATE QUANTITY',
@@ -162,6 +162,40 @@ export const getAllLocations = () => (dispatch) => {
     });
     return dispatch({ type: 'GET_ALL_USERS_LOCATIONS_FAILED' });
   });
+};
+
+export const getUsers = () => (dispatch) => {
+  dispatch({ type: 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/locations/users'
+  }).then(({ data }) => dispatch({ type: 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_SUCCESS', payload: data })).catch(() => {
+    notification.error({
+      top: 80,
+      message: 'Error in getUsers'
+    });
+    return dispatch({ type: 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_FAILED' });
+  });
+};
+
+export const setUserFilter = (userId) => (dispatch, getState) => {
+  const { filters } = getState().masterInternalStorage;
+  const filterIndex = findIndex(filters, { field: 'user_id' });
+  if (filterIndex === -1) {
+    if (userId) {
+      filters.push({
+        field: 'user_id',
+        operator: '=',
+        value: userId
+      });
+    }
+  } else if (userId) {
+    filters[filterIndex].value = userId;
+  } else if (!userId) {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_MASTER_LOCATIONS', payload: { filters } });
 };
 
 export const setPageNumber = (pageNumber) => (dispatch) => {

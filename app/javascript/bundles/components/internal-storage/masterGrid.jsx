@@ -38,7 +38,7 @@ class Grid extends React.Component {
   componentDidMount() {
     const { getStorageLocationsItems, getUsers, getAllLocations } = this.props;
     getStorageLocationsItems();
-    // getUsers();
+    getUsers();
     getAllLocations();
   }
 
@@ -84,10 +84,10 @@ class Grid extends React.Component {
   }
 
   updateQuantity = (params) => {
-    if (params.newValue !== params.oldValue) {
+    if (params.newValue != params.oldValue) {
       if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
         const quantity = Number(params.newValue);
-        if (quantity >= 0){
+        if (quantity > 0){
           const { data, node } = params;
           const { location, user, stored_item } = data
           const { id: locationId } = location || {};;
@@ -100,7 +100,7 @@ class Grid extends React.Component {
           return true;
         } else {
           notification.warning({
-            message: 'Please enter a valid quantity!',
+            message: (quantity === 0 ? 'You cannot set quantity to 0, you can remove this item!' : 'Please enter a valid quantity!'),
             duration: 3,
             top: 60
           });
@@ -335,6 +335,14 @@ class Grid extends React.Component {
     getStorageLocationsItems();
   }
 
+  selectUserFilter = (userId) => {
+    const { setUserFilter, setPageNumber, getStorageLocationsItems } = this.props;
+
+    setUserFilter(Number(userId));
+    setPageNumber(1);
+    getStorageLocationsItems();
+  }
+
   setKeywordFilter = _.debounce(function (event) {
     const { setKeywordFilter, setPageNumber, getStorageLocationsItems } = this.props;
     const keyword = event.target.value;
@@ -345,11 +353,24 @@ class Grid extends React.Component {
   }, 500)
 
   render() {
-    const { totalRecords, locationsItems, locations, fetching, pagination } = this.props;
+    const { totalRecords, locationsItems, locations, fetching, pagination, users } = this.props;
     let locationsList = [];
+    let usersList = [];
+
     if (locations && locations.length) {
       locationsList = locations.map(({id, pallet, row}) => {
-        return <Option key={id}>{`${pallet}${row}`}</Option>;
+        return <Option key={id}>{`${row}${pallet}`}</Option>;
+      });
+    }
+    if (users && users.length) {
+      usersList = users.map(({id, full_name}) => {
+        let user_name;
+        if (full_name){
+          user_name = full_name.trim();
+        } else {
+          user_name = 'N/A';
+        }
+        return <Option key={id}>{user_name ? user_name : 'N/A'}</Option>;
       });
     }
     return (
@@ -378,8 +399,7 @@ class Grid extends React.Component {
               style={{ width: '200px', marginRight: 10 }}
               placeholder='Search by Users'
               onChange={this.selectUserFilter}>
-                <Option value="jack">Jack</Option>
-                <Option value="lucy">Lucy</Option>
+                {usersList}
             </Select>,
             <Input key='3' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by ASIN/SKU/TITLE" style={{ width: 250 }} />,
           ]}
