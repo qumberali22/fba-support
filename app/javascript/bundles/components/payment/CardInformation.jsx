@@ -1,7 +1,6 @@
 import React from 'react';
 import { CardElement, injectStripe } from 'react-stripe-elements';
 import { Card, Button, message, notification, PageHeader, Input, Row, Col } from 'antd';
-import { Redirect } from 'react-router-dom';
 
 class CardInformation extends React.Component {
   submit = (e) => {
@@ -65,7 +64,15 @@ class CardInformation extends React.Component {
             <div>
               <Card
                 extra={
-                  <Button type='link'>Skip for now</Button>
+                  <Button
+                    type='link'
+                    onClick={() => {
+                      const { origin } = window.location;
+                      window.location = `${origin}/stripe/manage_subscription`;
+                    }}
+                  >
+                    Skip for now
+                  </Button>
                 }
                 actions={[
                   <Button type='primary' loading={loading} onClick={this.submit}>{loading ? 'Subscribing' : 'Subscribe'}</Button>

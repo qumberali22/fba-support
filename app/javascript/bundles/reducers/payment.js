@@ -3,7 +3,8 @@ import { combineReducers } from 'redux';
 const initialState = {
   loading: false,
   cards: [],
-  default_card: ''
+  default_card: '',
+  subscription: {}
 };
 
 const payment = (state = initialState, action) => {
@@ -93,6 +94,27 @@ const payment = (state = initialState, action) => {
       };
     }
     case 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_FAILED': {
+      return {
+        ...state,
+        loading: false
+      };
+    }
+    case 'GET_SUBSCRIPTION_REQUEST': {
+      return {
+        ...state,
+        loading: true
+      };
+    }
+    case 'GET_SUBSCRIPTION_SUCCESS': {
+      return {
+        ...state,
+        loading: false,
+        subscription: {
+          ...action.payload
+        }
+      };
+    }
+    case 'GET_SUBSCRIPTION_FAILED': {
       return {
         ...state,
         loading: false
