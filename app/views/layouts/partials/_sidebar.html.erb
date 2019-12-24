@@ -235,18 +235,19 @@
                <% end %>
              </ul>
          </li>
-
-        <li class="<%= 'active ' if controller?('react/internal_storages')%>">
-               <a href="#internal_storage" title="Layouts" data-toggle="collapse">
-                  <em class="fa fa-user"></em>
-                  <span>Internal Storage</span>
-               </a>
-               <ul id="internal_storage" class="nav sidebar-subnav collapse">
-                  <li class="<%= 'active' if controller?('react/internal_storages') && action?('index') %>">
-                     <%= link_to 'Storage [Master]', react_master_internal_storage_path %>
-                  </li>
-               </ul>
-         </li>
+         <% if current_user.admin? %>
+           <li class="<%= 'active ' if controller?('react/internal_storages')%>">
+             <a href="#internal_storage" title="Layouts" data-toggle="collapse">
+                <em class="fa fa-user"></em>
+                <span>Internal Storage</span>
+             </a>
+             <ul id="internal_storage" class="nav sidebar-subnav collapse">
+                <li class="<%= 'active' if controller?('react/internal_storages') && action?('index') %>">
+                   <%= link_to 'Storage [Master]', react_master_internal_storage_path %>
+                </li>
+             </ul>
+           </li>
+         <% end %>
 
          <li class="<%= 'active' if controller?('react/invoices') %>">
             <a href='#customer-invoices' data-toggle="collapse">
