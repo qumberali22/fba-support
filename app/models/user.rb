@@ -239,9 +239,13 @@ class User < ApplicationRecord
       hash[:role] = role
       hash[:last_sign_in_at] = last_sign_in_at
       if options[:affiliates].present?
+        sales_data = FinancialStatsGenerator.call(user: self, start_date: (Date.today - 1.month), end_date: (Date.today))
         hash[:affiliates] = user_affiliates
         hash[:total_affiliates] = user_affiliates.size
         hash[:affiliate_manager_email] = affiliate_manager.try(:email)
+        hash[:active_inventory] = seller_skus.where(status: "Active").count
+        hash[:total_pos] = pending_pos.count
+        hash[:last_30_day_sales] = sales_data[:total_sale_amount]
       end
     end
   end
