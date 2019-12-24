@@ -1,4 +1,5 @@
 //= require jquery.inputmask/dist/jquery.inputmask.bundle
+//= require select2/dist/js/select2
 
 
 

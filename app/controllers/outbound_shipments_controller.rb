@@ -77,8 +77,9 @@ class OutboundShipmentsController < ApplicationController
   end
 
   def list_pending
-    search = params[:upc]
-    title  = params[:title].to_s
+    search  = params[:upc]
+    title   = params[:title].to_s
+    user_id = params[:user_id]
     if search == "none_xxx"
       render json: {'aaData'=>[]}
       return
@@ -125,6 +126,7 @@ class OutboundShipmentsController < ApplicationController
       outbound_shipments = outbound_shipments.joins(pending_po: [{vendoritem: [:vendor, {seller_sku: :user}]}, :pending_po_index]).where('seller_skus.fnsku LIKE ? or seller_skus.sku LIKE ?', "%#{search}%", "%#{search}%")
                                              .where('vendoritems.vendortitle LIKE ?', "%#{title}%")
       outbound_shipments = outbound_shipments.includes({pending_po: [{vendoritem: [:vendor, {seller_sku: :user}]}, :pending_po_index]})
+      outbound_shipments = outbound_shipments.where(users: { id: user_id }) if user_id.present?
       render json:
       {
         aaData: outbound_shipments.as_json(
@@ -144,6 +146,7 @@ class OutboundShipmentsController < ApplicationController
       pending_pos = pending_pos.joins(:pending_po_index, {vendoritem: [{seller_sku: :user}, :vendorasin]}).where('vendoritems.asin LIKE ? OR vendoritems.upc LIKE ? OR vendoritems.vendorsku like ? OR  seller_skus.sku LIKE ?', "%#{search}%", "%#{search}%", "%#{search}%",  "%#{search}%")
                                .where('vendoritems.vendortitle LIKE :title OR (vendoritems.vendortitle IS NULL AND vendorasins.name LIKE :title)', title: "%#{title}%")
                                .includes({vendoritem: [:vendorasin, {seller_sku: :user}, :vendor]}, :pending_po_index)
+      pending_pos = pending_pos.where(users: { id: user_id }) if user_id.present?
       render json:
       {
         aaData: pending_pos.as_json(

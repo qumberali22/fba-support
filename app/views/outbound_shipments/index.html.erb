@@ -7,7 +7,7 @@
         $("#txt_expired_date").datepicker({
           format: 'yyyy-mm-dd'
         });
-        load_outbound_stage("none_xxx", '');
+        load_outbound_stage("none_xxx", '', null);
         load_outbound_vendor("none_xxx","none_xxx");
     });
     $('.vendor_search').keyup(function (e) {
@@ -27,7 +27,8 @@
         var upc = $('#txt_search_upc').val();
         if (upc.length > 1) {
           var title = $('#txt_search_title').val();
-          load_outbound_stage(upc, title);
+          var userId = $('#select_search_user').val();
+          load_outbound_stage(upc, title, userId);
         }
       // }
     }, 500));
@@ -36,9 +37,23 @@
       var upc = $('#txt_search_upc').val();
       if (upc.length > 1) {
         var title = $('#txt_search_title').val();
-        load_outbound_stage(upc, title);
+        var userId = $('#select_search_user').val();
+        load_outbound_stage(upc, title, userId);
       }
     }, 500));
+
+    $('#select_search_user').select2({
+      theme: 'bootstrap'
+    });
+
+    $('#select_search_user').on('change', function () {
+      var upc = $('#txt_search_upc').val();
+      if (upc.length > 1) {
+        var userId = $(this).val();
+        var title = $('#txt_search_title').val();
+        load_outbound_stage(upc, title, userId);
+      }
+    });
 
     $('#btn_outbound_recreate_sku').click(function(){
       var sData = po_list.rows( { selected: true } ).data();
@@ -278,7 +293,7 @@
       window.open(url);
     });
 
-    function load_outbound_stage(upc, title = ''){
+    function load_outbound_stage(upc, title = '', userId = null){
       if ( $.fn.dataTable.isDataTable( '#datatable_outbound_start_table' ) ) {
             po_list = $('#datatable_outbound_start_table').dataTable();
             po_list.fnDestroy();
@@ -290,7 +305,7 @@
           orderCellsTop: true,
           bLengthChange: false,
           bFilter: false,
-          sAjaxSource: `/outbound_shipments/list_pending?upc=${upc}&title=${title}`,
+          sAjaxSource: `/outbound_shipments/list_pending?upc=${upc}&title=${title}&user_id=${userId}`,
           aoColumns: [
 
             { mData: 'datatype' },
@@ -500,13 +515,23 @@ tfoot input {
     <div class="panel panel-default">
       <div class="panel-heading col-lg-12">
         <div class="form-group">
-            <div class="col-sm-3">
+            <div class="col-sm-2">
               <input type="text" class="form-control" id="txt_search_upc"/>
               <span class="help-block m-b-none">UPC/ASIN/SKU</span>
             </div>
-            <div class="col-sm-3">
+            <div class="col-sm-2">
               <input type="text" class="form-control" id="txt_search_title"/>
               <span class="help-block m-b-none">Product Name</span>
+            </div>
+
+            <div class="col-sm-2">
+              <select class="form-control selectpicker" id="select_search_user">
+                <option></option>
+                <% User.where.not(first_name: [nil, '']).order(:first_name).all.each do |user| %>
+                  <option value=<%= user.id %>><%= user.full_name %></option>
+                <% end %>
+              </select>
+              <span class="help-block m-b-none">User</span>
             </div>
             <div class="col-sm-2">
               <input type="text" class="form-control" id="txt_box_qty"/>
