@@ -14,11 +14,11 @@ class GenerateFinancialDataWorker
       start_time = start_time.strftime("%Y-%m-%d %H:00:00").to_time
       while (start_time < Time.now)
         end_time = (start_time + 1.hour).strftime("%Y-%m-%d %H:00:00").to_time
-        start_time += 1.hour
-        next if end_time > Time.now
+        break if end_time > Time.now
         SaveFinancialDataWorker.perform_async(user.id, start_time, end_time)
-        user.report_logs.create(report_type: "FinancialEvent", last_ran_at: start_time)
+        start_time += 1.hour
       end
+      user.report_logs.create(report_type: "FinancialEvent", last_ran_at: start_time)
     end
   end
 end
