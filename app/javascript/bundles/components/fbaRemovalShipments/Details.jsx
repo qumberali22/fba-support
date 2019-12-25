@@ -464,11 +464,6 @@ class FbaRemovalShipmentDetails extends React.Component {
           top: 80,
           message: 'Items added successfully!'
         });
-      } else {
-        notification.error({
-          top: 80,
-          message: 'Error in saveItemForStorage'
-        });
       }
       this.closeModalForStorage();
     });
@@ -508,11 +503,6 @@ class FbaRemovalShipmentDetails extends React.Component {
         notification.success({
           top: 80,
           message: 'Location added successfully!'
-        });
-      } else {
-        notification.error({
-          top: 80,
-          message: 'Error in saveItemForStorage'
         });
       }
       getLocationsForUser(user_id).then(() => {

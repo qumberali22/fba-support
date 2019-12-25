@@ -114,7 +114,13 @@ export const saveItemForStorage = ({
       message
     });
     return dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_FAILED', success });
-  }).catch(() => dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_FAILED', success: false }));
+  }).catch((error) => {
+    notification.error({
+      top: 80,
+      message: error.message
+    });
+    return dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_FAILED', success: false });
+  });
 };
 
 export const saveShipmentForRemoval = ({
