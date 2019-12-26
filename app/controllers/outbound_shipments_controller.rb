@@ -722,6 +722,7 @@ class OutboundShipmentsController < ApplicationController
     @label_data += ",EXP:#{expiry_date.strftime('%Y%m%d')}" if expiry_date.present?
     @asin_info << {asin: asin, quantity: per_box_quantity}
     @quantity = per_box_quantity
+    @shipment_id = shipment.shipment_id
     pdf = WickedPdf.new.pdf_from_string(
       render_to_string(:template => 'outbound_shipments/2d_label_v1.html.erb', :layout => 'layouts/pdf.html.erb'),
       page_size: 'Letter',
