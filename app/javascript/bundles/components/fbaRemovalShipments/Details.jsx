@@ -528,7 +528,8 @@ class FbaRemovalShipmentDetails extends React.Component {
 
   renderStorageModal = () => {
     const { isModalForStorageOpen, selectedSKU, quantityValueForStorage, rowNumberForStorage, palletNumberForStorage, isNewLocationNodeVisible, newRowNumberForStorage, newPalletNumberForStorage } = this.state;
-    const { fnsku } = selectedSKU || {};
+    const { label_data } = selectedSKU || {};
+    const { fnsku } = label_data || {};
     const { fetching, userLocations } = this.props;
     let locationOptions = [];
     if (userLocations && userLocations.length) {
