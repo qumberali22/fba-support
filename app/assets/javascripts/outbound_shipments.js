@@ -1,4 +1,5 @@
 //= require jquery.inputmask/dist/jquery.inputmask.bundle
+//= require select2/dist/js/select2
 
 
 
@@ -25,6 +26,8 @@ $('#datatable_outbound_start_table tbody').on( 'click', '.add_shipment', functio
             "searching":  true,
             "processing": true,
             "serverSide": true,
+            "paging":     true,
+            "pageLength": 10,
             // "scrollY":        '50vh',
             // "scrollCollapse": true,
             // "paging":         true,
@@ -59,7 +62,7 @@ $('#datatable_outbound_start_table tbody').on( 'click', '.add_shipment', functio
               },
             ],
 
-            dom: "Bfrt",
+            dom: "Bfrtip",
         } );
       $("#dlg_list_updatable_shipment").modal();
 } );

@@ -15,6 +15,7 @@ class OutboundShipmentsController < ApplicationController
   include SellerSkusHelper
   before_action :authenticate_user!
   before_action :set_outbound_shipment, only: [:show, :edit, :update, :destroy, :get_previous_address]
+  before_action :authenticate_admin, only: [:bagger_list]
 
   # GET /outbound_shipments
   # GET /outbound_shipments.json
@@ -76,7 +77,9 @@ class OutboundShipmentsController < ApplicationController
   end
 
   def list_pending
-    search = params[:upc]
+    search  = params[:upc]
+    title   = params[:title].to_s
+    user_id = params[:user_id]
     if search == "none_xxx"
       render json: {'aaData'=>[]}
       return
@@ -121,7 +124,9 @@ class OutboundShipmentsController < ApplicationController
     when "fnsku"
       # render json: {'aaData'=>outbound_shipments.search_fnsku(search)}
       outbound_shipments = outbound_shipments.joins(pending_po: [{vendoritem: [:vendor, {seller_sku: :user}]}, :pending_po_index]).where('seller_skus.fnsku LIKE ? or seller_skus.sku LIKE ?', "%#{search}%", "%#{search}%")
+                                             .where('vendoritems.vendortitle LIKE ?', "%#{title}%")
       outbound_shipments = outbound_shipments.includes({pending_po: [{vendoritem: [:vendor, {seller_sku: :user}]}, :pending_po_index]})
+      outbound_shipments = outbound_shipments.where(users: { id: user_id }) if user_id.present?
       render json:
       {
         aaData: outbound_shipments.as_json(
@@ -138,7 +143,10 @@ class OutboundShipmentsController < ApplicationController
         )
       }
     when "upc"
-      pending_pos = pending_pos.joins(:pending_po_index, {vendoritem: [{seller_sku: :user}, :vendorasin]}).where('vendoritems.asin LIKE ? OR vendoritems.upc LIKE ? OR vendoritems.vendorsku like ? OR  seller_skus.sku LIKE ?', "%#{search}%", "%#{search}%", "%#{search}%",  "%#{search}%").includes({vendoritem: [:vendorasin, {seller_sku: :user}, :vendor]}, :pending_po_index)
+      pending_pos = pending_pos.joins(:pending_po_index, {vendoritem: [{seller_sku: :user}, :vendorasin]}).where('vendoritems.asin LIKE ? OR vendoritems.upc LIKE ? OR vendoritems.vendorsku like ? OR  seller_skus.sku LIKE ?', "%#{search}%", "%#{search}%", "%#{search}%",  "%#{search}%")
+                               .where('vendoritems.vendortitle LIKE :title OR (vendoritems.vendortitle IS NULL AND vendorasins.name LIKE :title)', title: "%#{title}%")
+                               .includes({vendoritem: [:vendorasin, {seller_sku: :user}, :vendor]}, :pending_po_index)
+      pending_pos = pending_pos.where(users: { id: user_id }) if user_id.present?
       render json:
       {
         aaData: pending_pos.as_json(
@@ -714,6 +722,7 @@ class OutboundShipmentsController < ApplicationController
     @label_data += ",EXP:#{expiry_date.strftime('%Y%m%d')}" if expiry_date.present?
     @asin_info << {asin: asin, quantity: per_box_quantity}
     @quantity = per_box_quantity
+    @shipment_id = shipment.shipment_id
     pdf = WickedPdf.new.pdf_from_string(
       render_to_string(:template => 'outbound_shipments/2d_label_v1.html.erb', :layout => 'layouts/pdf.html.erb'),
       page_size: 'Letter',
