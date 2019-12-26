@@ -20,7 +20,7 @@ class Api::V2::LocationsController < ActionController::API
   def stored_items_by_user
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash], "location_items")
-    location_items = LocationItem.where(query).joins(storeditem: :seller_sku)
+    location_items = current_user.where(query).joins(storeditem: :seller_sku)
     totalRecords = location_items.count
     render json: {locations: location_items.page(params[:page_num] || 1).per(params[:per_page] || 10), totalRecords: totalRecords }, status: 200
   end
