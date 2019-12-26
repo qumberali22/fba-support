@@ -113,5 +113,20 @@ class UserMailer < ApplicationMailer
 	  mail(to: @user.email, from: "info@fba.support", subject: "Trial Period Starting!")
 	end
 
+	def payment_success_for_subscription(user, invoice_path, invoice_from, invoice_to)
+		@user = user
+		@invoice_path = invoice_path
+		@invoice_from = invoice_from
+		@invoice_to = invoice_to
+		mail(to: @user.email, from: "info@fba.support", subject: "Subscription Payment Success!")
+	end
+
+	def payment_failure_for_subscription(user, invoice_from, invoice_to)
+		@user = user
+		@invoice_path = invoice_path
+		@invoice_from = invoice_from
+		@invoice_to = invoice_to
+		mail(to: @user.email, from: "info@fba.support", subject: "Subscription Payment Failed!")
+	end
 
 end
