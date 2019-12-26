@@ -76,6 +76,6 @@ namespace :amazon do
     seller_sku.update(vendorasin_id: vendorasin.id)
     @vendor.update(vendor_category_id: @vendor_category.id)
     vendoritem = @vendor.vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
-    vendoritem.update(packcount: vendorasin.packagequantity, asin: vendorasin.asin, vendortitle: vendorasin.name, seller_sku_id: seller_sku.id)
+    vendoritem.update(packcount: vendorasin.pack_count_for_vendor_item, asin: vendorasin.asin, vendortitle: vendorasin.name, seller_sku_id: seller_sku.id)
   end
 end
