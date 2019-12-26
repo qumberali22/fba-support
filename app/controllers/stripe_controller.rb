@@ -34,7 +34,6 @@ class StripeController < ApplicationController
   end
 
   def manage_subscription
-
     redirect_to profile_path
   end
 
@@ -43,14 +42,18 @@ class StripeController < ApplicationController
     render json: current_subscription
   end
 
-  def re_subscribe
+  def resubscribe
     current_subscription = SubscriptionPlansManagementService.new(current_user).generate_subscription(true)
-    render json: current_subscription
+    redirect_to react_payments_path, flash: {
+      notice: current_subscription[:message]
+    }
   end
 
   def cancel_subscription
     current_subscription = SubscriptionPlansManagementService.new(current_user).cancel_subscription
-    render json: current_subscription
+    redirect_to react_payments_path, flash: {
+      notice: "Your subscription will be cancelled on #{current_subscription[:cancel_at]}!"
+    }
   end
 
   def invoices

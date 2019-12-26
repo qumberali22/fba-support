@@ -56,7 +56,7 @@ class SubscriptionPlansManagementService
         }
       )
       @user.update(valid_subscription: false)
-      return { status: 200, subscription: subscription }
+      subscription_response subscription, 200, "Subscription Object!"
     rescue => e
       return { status: 401, error: e.to_s }
     end
@@ -76,7 +76,8 @@ class SubscriptionPlansManagementService
     trial_start = DateTime.strptime(current_subscription.trial_start.to_s,'%s')
     trial_end = DateTime.strptime(current_subscription.trial_end.to_s,'%s')
     next_charge_on = DateTime.strptime(current_subscription.billing_cycle_anchor.to_s,'%s')
-    cancelled = current_subscription.canceled_at.present?
+    cancel_date = DateTime.strptime(current_subscription.cancel_at.to_s,'%s')
+    cancelled = cancel_date < Time.now
     {
       status: status,
       message: message,
@@ -87,6 +88,7 @@ class SubscriptionPlansManagementService
       next_charge_on: (cancelled ? nil : next_charge_on),
       product: product,
       cancelled: cancelled,
+      cancel_at: DateTime.strptime(current_subscription.cancel_at.to_s,'%s'),
       user: @user
     }
   end
