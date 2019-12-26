@@ -115,6 +115,10 @@ class SubscriptionPlansManagementService
     plan
   end
 
+  def all_invoices
+    invoices = Stripe::Invoice.list(customer: @user.stripe_id)
+  end
+
   private
 
   def self.all_plans

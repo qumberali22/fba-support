@@ -6,15 +6,22 @@ class StripeController < ApplicationController
   def webhooks
     begin
       user = User.find_by(stripe_id: params["data"]["object"]["customer"])
-      event = params["type"]
-      if event.include?("subscription.created")
-        user.update(valid_subscription: true)
-      elsif event.include?("subscription.deleted")
-        user.update(valid_subscription: false)
-        UserMailer.subscription_ended(user).deliver_now
-      elsif event.include?("subscription.trial_will_end")
-        UserMailer.trial_ending_soon(user).deliver_now
-      end
+      # if user.present?
+        event = params["type"]
+        if event.include?("subscription.created")
+          user.update(valid_subscription: true)
+        elsif event.include?("subscription.deleted")
+          user.update(valid_subscription: false)
+          UserMailer.subscription_ended(user).deliver_now
+        elsif event.include?("subscription.trial_will_end")
+          UserMailer.trial_ending_soon(user).deliver_now
+        elsif event.include?("invoice.payment_succeeded")
+          invoice_path = params["data"]["object"]["invoice_pdf"]
+          # UserMailer.payment_success_for_subscription(user, invoice_path).deliver_now
+        elsif event.include?("invoice.payment_failed")
+        else
+        end
+      # end
     rescue => e
     end
     render json: { status: 200, message: "Webhook Successfull!" }
@@ -38,5 +45,10 @@ class StripeController < ApplicationController
   def cancel_subscription
     current_subscription = SubscriptionPlansManagementService.new(current_user).cancel_subscription
     render json: current_subscription
+  end
+
+  def invoices
+    invoices = SubscriptionPlansManagementService.new(current_user).all_invoices
+    render json: invoices
   end
 end
