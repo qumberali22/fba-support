@@ -129,4 +129,9 @@ class UserMailer < ApplicationMailer
 		mail(to: @user.email, from: "info@fba.support", subject: "Subscription Payment Failed!")
 	end
 
+	def payment_action_required(user)
+	  @user = user
+	  mail(to: @user.email, from: "info@fba.support", subject: "Payment Action Required!")
+	end
+
 end

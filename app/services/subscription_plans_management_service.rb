@@ -51,7 +51,9 @@ class SubscriptionPlansManagementService
       subscription = Stripe::Subscription.retrieve(@user.stripe_subscription_id)
       Stripe::Subscription.update(
         subscription.id,
-        cancel_at: (Time.now + 5.minutes).to_i
+        {
+          cancel_at_period_end: true
+        }
       )
       @user.update(valid_subscription: false)
       return { status: 200, subscription: subscription }
