@@ -81,10 +81,13 @@
                   <%= link_to 'Products', react_products_path %>
                </li>
                <% if current_user.admin? %>
-               <li class="<%= 'active' if controller?('react/internal_storages') && action?('index') %>">
-                  <%= link_to 'Internal Storage [Master]', react_master_internal_storage_path %>
-               </li>
+                  <li class="<%= 'active' if controller?('react/internal_storages') && action?('index') %>">
+                     <%= link_to 'Internal Storage [Master]', react_master_internal_storage_path %>
+                  </li>
                <% end %>
+               <li class="<%= 'active' if controller?('react/internal_storages') && action?('current_user_storage') %>">
+                     <%= link_to 'Internal Storage [User]', react_internal_storage_path %>
+               </li>
             </ul>
          </li>
 

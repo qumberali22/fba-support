@@ -521,6 +521,7 @@ Rails.application.routes.draw do
   get '/react/fba_removal_shipments/:id' => 'react/fba_removal_shipments#details'
 
   get '/react/master-internal-storage' => 'react/internal_storages#index'
+  get '/react/internal-storage' => 'react/internal_storages#current_user_storage'
   get '/react/master_removal_invoices' => 'react/master_removal_invoices#index'
   get '/react/removal_invoices' => 'react/user_removal_invoices#index'
   get '/admin/users' => 'react/admin_users#index'

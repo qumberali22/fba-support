@@ -89,7 +89,7 @@ class Api::V2::LocationsController < ActionController::API
 
   def check_location_availability
     @location = Location.find_by(pallet: location_params["pallet"], row: location_params["row"])
-    ((render json: {success: false, message: 'Location is already in use bu other user!'}, status: 401);return) if @location && @location.user_id && @location.user_id != @user.id
+    ((render json: {success: false, message: 'Location is already in use by other user!'}, status: 401);return) if @location && @location.user_id && @location.user_id != @user.id
   end
 
   def update_log_history

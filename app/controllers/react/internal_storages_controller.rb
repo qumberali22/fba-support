@@ -4,7 +4,7 @@ class React::InternalStoragesController < ApplicationController
     def index
     end
 
-    def show      
+    def current_user_storage      
     end
   end
   
