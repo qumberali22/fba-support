@@ -199,7 +199,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     vendor_asin = Vendorasin.find_by(asin: params[:asin])
     ((render json: {found: false}, status: 422);return) if vendor_asin.blank?
 
-    item = @vendor.vendoritems.find_by(vendorasin_id: vendor_asin.id)
+    item = current_user.seller_skus.valid.find_by(vendorasin_id: vendor_asin.id)
     ((render json: {found: item.present?, message: "The provided ASIN is already attached with other sku by removal vendor.", item: item}, status: 200))
   end
 
@@ -241,7 +241,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
   end
 
   def validate_new_sku
-    ((render json: {success: false, message: "The provided sku is already exist, please provide a new sku or leave this field blank to auto generate"}, status: 422);return) if current_user.seller_skus.find_by_sku(params[:new_sku]).present?
+    ((render json: {success: false, message: "The provided sku is already exist, please provide a new sku or leave this field blank to auto generate"}, status: 422);return) if current_user.seller_skus.valid.find_by_sku(params[:new_sku]).present?
     current_user.seller_skus.find_or_create_by(sku: params[:new_sku]) if params[:new_sku].present?
   end
 
