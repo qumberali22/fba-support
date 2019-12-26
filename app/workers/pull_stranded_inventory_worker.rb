@@ -73,7 +73,7 @@ class PullStrandedInventoryWorker
           stranded_skus << new_sku.id
           new_sku.save
         end
-        
+
         user.seller_skus.where(status: "ITEM_STRANDED").where.not(id: stranded_skus).update_all(status: "Pending")
 
         report.report_read_status = "read"

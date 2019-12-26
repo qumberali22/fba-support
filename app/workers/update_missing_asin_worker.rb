@@ -3,7 +3,7 @@ include Rails.application.routes.url_helpers
 
 class UpdateMissingAsinWorker
   include Sidekiq::Worker
-  include Sidekiq::Status::Worker 
+  include Sidekiq::Status::Worker
   sidekiq_options :retry => false, :backtrace => true, :queue => :default
   def perform()
     puts "UpdateMissingAsinWorker started"
