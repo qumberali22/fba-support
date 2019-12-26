@@ -62,7 +62,6 @@
                </li>
             <% end %>
 
-
          <li class="<%= 'active' if controller?('react/catalog_jobs') && action?('index') %>">
             <%= link_to react_catalog_jobs_path do  %>
                <em class="fa fa-list-alt"></em>
@@ -70,11 +69,24 @@
             <% end %>
          </li>
 
-         <li class="<%= 'active' if controller?('products') && action?('index') %>">
-           <%= link_to react_products_path do  %>
-              <em class="fa fa-cubes"></em>
-              <span>Inventory</span>
-           <% end %>
+         <li class="<%= 'active' if controller?('react/products') || controller?('react/internal_storages') %>">
+            <a href="#inventory" data-toggle="collapse">
+               <em class="fa fa-cubes"></em>
+               <span>Inventory</span>
+            </a>
+            <ul id="inventory" class="nav sidebar-subnav collapse">
+               <li class="<%= 'active' if controller?('react/products') && action?('index') %>">
+                  <%= link_to 'Products', react_products_path %>
+               </li>
+               <% if current_user.admin? %>
+                  <li class="<%= 'active' if controller?('react/internal_storages') && action?('index') %>">
+                     <%= link_to 'Internal Storage [Master]', react_master_internal_storage_path %>
+                  </li>
+               <% end %>
+               <li class="<%= 'active' if controller?('react/internal_storages') && action?('current_user_storage') %>">
+                     <%= link_to 'Internal Storage [User]', react_internal_storage_path %>
+               </li>
+            </ul>
          </li>
 
          <li class="<%= 'active' if controller?('po') || controller?('pending_po_indices') || controller?('pos') %>">
@@ -235,19 +247,6 @@
                <% end %>
              </ul>
          </li>
-         <% if current_user.admin? %>
-           <li class="<%= 'active ' if controller?('react/internal_storages')%>">
-             <a href="#internal_storage" title="Layouts" data-toggle="collapse">
-                <em class="fa fa-user"></em>
-                <span>Internal Storage</span>
-             </a>
-             <ul id="internal_storage" class="nav sidebar-subnav collapse">
-                <li class="<%= 'active' if controller?('react/internal_storages') && action?('index') %>">
-                   <%= link_to 'Storage [Master]', react_master_internal_storage_path %>
-                </li>
-             </ul>
-           </li>
-         <% end %>
 
          <li class="<%= 'active' if controller?('react/invoices') %>">
             <a href='#customer-invoices' data-toggle="collapse">

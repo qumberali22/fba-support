@@ -1,0 +1,334 @@
+import React from "react";
+import { Tooltip, Spin, Row, Col, Select, PageHeader, Input, Icon, Pagination, Button, Modal, notification } from 'antd';
+import { AgGridReact } from "ag-grid-react";
+import { isEmpty } from 'lodash';
+
+const { confirm } = Modal;
+const { Option } = Select;
+
+const sideBar = {
+  toolPanels: [{
+    id: 'columns',
+    labelDefault: 'Columns',
+    labelKey: 'columns',
+    iconKey: 'columns',
+    toolPanel: 'agColumnsToolPanel',
+    toolPanelParams: {
+      suppressPivots: true,
+      suppressPivotMode: true,
+      suppressValues: true
+    }
+  }, {
+    id: 'filters',
+    labelDefault: 'Filters',
+    labelKey: 'filters',
+    iconKey: 'filter',
+    toolPanel: 'agFiltersToolPanel'
+  }],
+  defaultToolPanel: false
+};
+
+
+let nodeToBeUpdated;
+class Grid extends React.Component {
+  state = {
+    showChargeModal: false
+  }
+
+  componentDidMount() {
+    const { currentUser, getCurrentUserLocationsItems, getUserLocations } = this.props;
+    getCurrentUserLocationsItems();
+    getUserLocations(currentUser.id);
+  }
+
+
+  columnDefinitions = [
+    {
+      headerName: "Location",
+      field: "location",
+      width: 190,
+      cellRenderer: ({ value }) => {
+        const { pallet, row } = value || {};
+        if (pallet && row) {
+          return `${row}${pallet}`;
+        }
+        return 'N/A';
+      }
+    },
+    {
+      headerName: 'Stored Item',
+      children: [
+        {
+          headerName: 'Asin',
+          field: 'stored_item.asin',
+          width: 120,
+          cellRenderer: ({ value }) => {
+            if (value) {
+              return value;
+            }
+            return 'N/A';
+          }
+        }
+      ]
+    },
+    {
+      headerName: 'Title',
+      field: 'stored_item.seller_sku.item_name',
+      width: 250,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    },
+    {
+      headerName: 'SKU',
+      field: 'stored_item.seller_sku.sku',
+      width: 170,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    },
+    {
+      headerName: 'Quantity',
+      field: 'quantity',
+      width: 100,
+      cellRenderer: ({ value }) => {
+        if (value || value >= 0) {
+          return value;
+        }
+        return 'N/A';
+      }
+    },
+    {
+      headerName: 'ReList',
+      children: [
+        {
+          headerName: 'SKU',
+          field: 'relist_sku',
+          width: 85,
+          cellRenderer: ({ value, data }) => {
+            const { relist_status } = data;
+
+            if (!relist_status || relist_status === 'Completed') {
+              return (value ? value : 'N/A')
+            }
+            return 'N/A';
+          }
+        },
+        {
+          headerName: 'Asin',
+          field: 'relist_asin',
+          width: 85,
+          cellRenderer: ({ value, data }) => {
+            const { relist_status } = data;
+
+            if (!relist_status || relist_status === 'Completed') {
+              return (value ? value : 'N/A')
+            }
+            return 'N/A';
+          }
+        }, {
+          headerName: 'Status',
+          field: 'relist_status',
+          width: 85,
+          cellRenderer: ({ value }) => {
+            if (value) {
+              return value;
+            }
+            return 'N/A';
+          }
+        }, {
+          headerName: 'Message',
+          field: 'relist_message',
+          width: 110,
+          cellRenderer: ({ value }) => {
+            if (value) {
+              return value;
+            }
+            return 'N/A';
+          }
+        }
+      ]
+    },
+    // {
+    //   headerName: 'Actions',
+    //   field: 'actions',
+    //   width: 90,
+    //   sortable: false,
+    //   pinned: 'right',
+    //   cellRendererFramework: ({ data }) => {
+    //     const { location, user, stored_item } = data || {};
+    //     const { id: locationId } = location || {};;
+    //     const { id: userId } = user || {};;
+    //     const { id: storedItemId } = stored_item || {};
+    //     const showRemoveButton = () => {
+    //       return (
+    //         <div>
+    //           <Tooltip title='Remove Item'>
+    //             <Button
+    //               size='small'
+    //               onClick={() => {
+    //                 this.showDeleteConfirm(userId, locationId, storedItemId);
+    //               }}>
+    //               <Icon type='delete' />
+    //             </Button>
+    //           </Tooltip>
+    //         </div>
+    //       );
+    //     }
+    //     return (
+    //       <div style={{textAlign:'center'}}>
+    //         {showRemoveButton()}
+    //       </div>
+    //     );
+    //   }
+    // }
+  ];
+
+  onPageSizeChange = (current, pageSize) => {
+    const { setPageNumber, setPageSize, getCurrentUserLocationsItems } = this.props;
+    
+    setPageNumber(1);
+    setPageSize(pageSize);
+    getCurrentUserLocationsItems();
+  }
+
+  onPageChange = (pageNumber) => {
+    const { getCurrentUserLocationsItems,setPageNumber } = this.props;
+    setPageNumber(pageNumber);
+    getCurrentUserLocationsItems();
+  }
+
+  // onSortChange = (params) => {
+  //   const { setSortOptions, getCurrentUserLocationsItems } = this.props;
+  //   const sort = params.api.getSortModel();
+  //   let sortOptions = {};
+  //   if (sort.length > 0) {
+  //     sort.forEach(({ colId, sort }) => {
+  //       sortOptions[colId] = sort
+  //     });
+  //   }
+
+  //   setSortOptions(sortOptions);
+  //   getCurrentUserLocationsItems();
+  // }
+
+  refreshGrid = () => {
+    const { getCurrentUserLocationsItems } = this.props;
+    getCurrentUserLocationsItems();
+  }
+
+  defaultColDef = {
+    singleClickEdit: true,
+    resizable: true,
+    sortable: false
+  }
+
+  gridReady = (params) => {
+    window.grid = params;
+    this.gridApi = params.api;
+    this.columnApi = params.columnApi;
+  }
+
+  selectLocation = (locationId) => {
+    const { setLocationFilter, setPageNumber, getCurrentUserLocationsItems } = this.props;
+    setLocationFilter(Number(locationId));
+    setPageNumber(1);
+    getCurrentUserLocationsItems();
+  }
+
+  setKeywordFilter = _.debounce(function (event) {
+    const { setKeywordFilter, setPageNumber, getCurrentUserLocationsItems } = this.props;
+    const keyword = event.target.value;
+
+    setKeywordFilter(keyword);
+    setPageNumber(1);
+    getCurrentUserLocationsItems();
+  }, 500)
+
+  render() {
+    const { currentUserInternalStorage } = this.props;
+    const { totalRecords, locationsItems, locations, fetching, pagination } = currentUserInternalStorage;
+    let locationsList = [];
+    if (locations && locations.length) {
+      locationsList = locations.map(({id, pallet, row}) => {
+        return <Option key={id}>{`${row}${pallet}`}</Option>;
+      });
+    }
+    return (
+      <div id='mainDivForCurrentUserInternalStorage' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+        <PageHeader
+          style={{ height: '54px' }}
+          title='Internal Storage'
+          extra={[
+            <Select
+              key='1'
+              maxTagTextLength={10}
+              showSearch
+              allowClear
+              optionFilterProp='children'
+              style={{ width: '200px', marginRight: 5 }}
+              placeholder='Search by Locations'
+              onChange={this.selectLocation}>
+                {locationsList}
+            </Select>,
+            <Input key='2' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by ASIN/SKU/TITLE" style={{ width: 250 }} />,
+          ]}
+        />
+        <Spin tip='Loading...' spinning={fetching}>
+          <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
+            <AgGridReact
+              reactNext={true}
+              onGridReady={this.gridReady}
+              rowSelection='multiple'
+              deltaRowDataMode={false}
+              animateRows={true}
+              columnDefs={this.columnDefinitions}
+              rowData={locationsItems}
+              rowHeight={30}
+              getRowNodeId={({ id }) => id}
+              pagination={false}
+              suppressRowClickSelection={true}
+              suppressPaginationPanel={true}
+              suppressScrollOnNewData={true}
+              sideBar={sideBar}
+              defaultColDef={this.defaultColDef}
+              onSortChanged={this.onSortChange}
+              onFilterChanged={this.onFilterChange}
+            />
+          </div>
+        </Spin>
+        <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
+          <Row gutter={24}>
+            <Col span={22}>
+              <Pagination
+                style={{ float: 'right' }}
+                current={pagination.pageNumber}
+                defaultPageSize={pagination.pageSize}
+                pageSizeOptions={['25', '50', '100']}
+                showSizeChanger
+                onShowSizeChange={this.onPageSizeChange}
+                showQuickJumper
+                total={totalRecords}
+                onChange={this.onPageChange}
+                showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+              />
+            </Col>
+            <Col span={1}>
+              <div>
+                <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+              </div>
+            </Col>
+          </Row>
+        </div>
+      </div>
+    );
+  }
+}
+
+export default Grid;

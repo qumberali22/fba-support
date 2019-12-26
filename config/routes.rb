@@ -292,6 +292,7 @@ Rails.application.routes.draw do
           get :stored_items_by_user
           get :stored_items
           post '/location_items/:id/relist' => 'locations#relist'
+          post '/location_items/:id/add_to_po' => 'locations#add_to_po'
           get :users
         end
         member do
@@ -525,6 +526,7 @@ Rails.application.routes.draw do
   get '/admin/users' => 'react/admin_users#index'
   get '/react/affiliate/dashboard' => 'react/affiliate#dashboard'
   get '/react/master-internal-storage' => 'react/internal_storages#index'
+  get '/react/internal-storage' => 'react/internal_storages#current_user_storage'
   get '/react/master_removal_invoices' => 'react/master_removal_invoices#index'
   get '/react/removal_invoices' => 'react/user_removal_invoices#index'
 

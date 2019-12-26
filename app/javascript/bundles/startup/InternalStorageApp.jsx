@@ -4,6 +4,7 @@ import { BrowserRouter, Switch,  Route } from 'react-router-dom'
 
 import configureStore from '../store/internalStorageStore';
 import MasterInternalStorageContainer from '../containers/internal-storage/MasterInternalStorageContainer';
+import CurrentUserInternalStorageContainer from '../containers/internal-storage/CurrentUserInternalStorageContainer';
 
 import "ag-grid-community/dist/styles/ag-grid.css";
 import "ag-grid-community/dist/styles/ag-theme-balham.css";
@@ -19,6 +20,7 @@ const InternalStorageApp = (props) => (
     <BrowserRouter>
       <Switch>
         <ContainerRoute exact path="/react/master-internal-storage" component={MasterInternalStorageContainer} />
+        <ContainerRoute exact path="/react/internal-storage" component={CurrentUserInternalStorageContainer} />
       </Switch>
     </BrowserRouter>
   </Provider>
