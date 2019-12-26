@@ -289,8 +289,8 @@ Rails.application.routes.draw do
           get :stored_items_by_user
           get :stored_items
           post '/location_items/:id/relist' => 'locations#relist'
+          post '/location_items/:id/add_to_po' => 'locations#add_to_po'
           get :users
-          get :check_valid_asin
         end
         member do
           delete :remove_items
