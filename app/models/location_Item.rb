@@ -43,7 +43,6 @@ class LocationItem < ApplicationRecord
 
   def auto_add_to_po(vendor_item, update_po = true)
     purchase_order = Po.find_by(vendoritem_id: vendor_item.id)
-    quantity_to_be_added = quantity.to_i > 0 ? quantity : shipped_quantity
     if purchase_order and update_po
       total_quantity = (purchase_order.order_quantity || 0) + quantity
       purchase_order.update(order_quantity: total_quantity)

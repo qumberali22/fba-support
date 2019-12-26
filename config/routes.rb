@@ -290,6 +290,7 @@ Rails.application.routes.draw do
           get :stored_items
           post '/location_items/:id/relist' => 'locations#relist'
           get :users
+          get :check_valid_asin
         end
         member do
           delete :remove_items

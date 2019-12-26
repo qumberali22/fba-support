@@ -4,8 +4,8 @@ class Api::V2::LocationsController < ActionController::API
   before_action :check_authorise_user, only: [:stored_items, :create, :update, :remove_items, :index, :users]
   before_action :check_location_availability, only: [:create]
   after_action :update_log_history, only: [:remove_items]
-  before_action :set_removal_vendor, only: [:relist]
-  before_action :set_location_item, only: [:relist]
+  before_action :set_removal_vendor, only: [:relist, :add_to_po]
+  before_action :set_location_item, only: [:relist, :add_to_po]
   before_action :validate_new_sku, only: [:relist]
   before_action :validate_asin, only: [:relist]
 
@@ -20,7 +20,7 @@ class Api::V2::LocationsController < ActionController::API
   def stored_items_by_user
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash], "location_items")
-    location_items = LocationItem.where(query).joins(storeditem: :seller_sku)
+    location_items = current_user.location_items.where(query).joins(storeditem: :seller_sku)
     totalRecords = location_items.count
     render json: {locations: location_items.page(params[:page_num] || 1).per(params[:per_page] || 10), totalRecords: totalRecords }, status: 200
   end
@@ -67,6 +67,11 @@ class Api::V2::LocationsController < ActionController::API
 
   def users
     render json: User.joins(:locations).distinct.as_json, status: 200
+  end
+
+  def add_to_po
+    @location_item.auto_add_to_po(@location_item.storeditem)
+    render json: {success: true, message: "Item has been successfully added to PO."}, status: 200
   end
 
   private
@@ -118,6 +123,7 @@ class Api::V2::LocationsController < ActionController::API
     ((render json: {success: false, message: "The provided sku is already exist, please provide a new sku or leave this field blank to auto generate"}, status: 422);return) if current_user.seller_skus.find_by_sku(params[:new_sku]).present?
     ((render json: {success: false, message: "Jobs for this Sku already Added!"}, status: 422);return) if current_user.location_items.where(relist_sku: params[:new_sku]).present?
   end
+
   def set_removal_vendor
     @vendor_category = VendorCategory.where(name: 'Removal').first_or_create
     @vendor = current_user.vendors.where(name: 'Removal Order').first_or_create

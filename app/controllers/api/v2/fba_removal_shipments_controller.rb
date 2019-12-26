@@ -198,7 +198,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
     ((render json: {found: false}, status: 422);return) if vendor_asin.blank?
 
     item = @vendor.vendoritems.find_by(vendorasin_id: vendor_asin.id)
-    ((render json: {found: item.present?, item: item}, status: 200))
+    ((render json: {found: item.present?, message: "The provided ASIN is already attached with other sku by removal vendor.", item: item}, status: 200))
   end
 
   private
