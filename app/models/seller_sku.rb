@@ -519,4 +519,6 @@ class SellerSku < ApplicationRecord
       'promotions' => amazon_promotions(start_date, end_date)
     )
   end
+
+
 end

@@ -1211,6 +1211,7 @@ DEPENDENCIES
   render_anywhere
   roo (= 2.6.0)
   roo-xls
+  rspec-core
   rspec-rails
   rswag
   rswag-specs
