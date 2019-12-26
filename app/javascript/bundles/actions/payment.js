@@ -168,7 +168,13 @@ export const getSubscription = () => (dispatch) => {
     const { status } = data;
 
     if (status === 200) {
-      const { trial_start: trialStart, trial_end: trialEnd, next_charge_on: nextChargeOn } = data;
+      const {
+        trial_start: trialStart,
+        trial_end: trialEnd,
+        next_charge_on: nextChargeOn,
+        cancelled,
+        user: { valid_subscription: validSubscription }
+      } = data;
 
       notification.success({
         message: 'GET SUBSCRIPTION',
@@ -176,7 +182,16 @@ export const getSubscription = () => (dispatch) => {
         top: 65
       });
 
-      return dispatch({ type: 'GET_SUBSCRIPTION_SUCCESS', payload: { trialStart, trialEnd, nextChargeOn } });
+      return dispatch({
+        type: 'GET_SUBSCRIPTION_SUCCESS',
+        payload: {
+          trialStart,
+          trialEnd,
+          nextChargeOn,
+          cancelled,
+          validSubscription
+        }
+      });
     }
 
     notification.error({

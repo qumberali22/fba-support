@@ -1,6 +1,6 @@
 import React from 'react';
 import { CardElement, injectStripe } from 'react-stripe-elements';
-import { Spin, Row, Col, Tag, Card, Button, List, Popconfirm, message, notification, PageHeader, Input, Modal } from 'antd';
+import { Spin, Row, Col, Tag, Card, Button, List, Popconfirm, message, Empty, notification, PageHeader, Input, Modal, Skeleton } from 'antd';
 import SubscriptionInfo from './Subscription';
 
 class PaymentForm extends React.Component {
@@ -96,10 +96,11 @@ class PaymentForm extends React.Component {
             </Button>
           ]}
         />
-        <div style={{ height: 'calc(100% - 74px)' }}>
+        <div style={{ height: 'calc(100% - 134px)' }}>
           <Spin tip='Loading...' spinning={loading} style={{ height: '100%' }}>
             <SubscriptionInfo subscriptionProps={paymentFormProps}/>
             <div style={{ height: '100%', padding: '30px', marginBottom: 10 }}>
+            { cards && cards.length ? 
               <List
                 style={{ overflowY: 'auto', height: '100%' }}
                 grid={{ column: 1 }}
@@ -119,7 +120,7 @@ class PaymentForm extends React.Component {
                           :
                           <div key='2'>
                             <Button type='primary' style={{ marginRight: 5 }} onClick={() => this.markCardAsDefault(id)}>
-                              Select Card
+                              Make Default
                             </Button>
                             <Popconfirm
                               title='Are you sure you want to remove this credit card?'
@@ -140,7 +141,26 @@ class PaymentForm extends React.Component {
                     </Card>
                   </List.Item>
                 )}
-              />
+              /> :
+              <div>
+								<Row>
+									<Col span={24}>
+										<Empty/>
+									</Col>
+                  <Col span={6} offset={9}>
+										<Button
+										  style={{
+												width: '100%',
+												hight: '40px'
+											}}
+											icon='credit-card'
+											onClick={() => this.setState({ isCardModalOpen: true })}>
+											Add Card
+										</Button>
+                  </Col>
+                </Row>
+              </div>
+            }
             </div>
             <Modal
               width='50%'
