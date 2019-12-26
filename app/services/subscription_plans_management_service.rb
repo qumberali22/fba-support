@@ -84,7 +84,8 @@ class SubscriptionPlansManagementService
       trial_end: (Time.now < trial_end ? trial_end : nil),
       next_charge_on: (cancelled ? nil : next_charge_on),
       product: product,
-      cancelled: cancelled
+      cancelled: cancelled,
+      user: @user
     }
   end
 

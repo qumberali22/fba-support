@@ -108,5 +108,10 @@ class UserMailer < ApplicationMailer
 	  mail(to: @user.email, from: "info@fba.support", subject: "Subscription Ended!")
 	end
 
+	def trial_period_start(user)
+	  @user = user
+	  mail(to: @user.email, from: "info@fba.support", subject: "Trial Period Starting!")
+	end
+
 
 end
