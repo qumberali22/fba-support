@@ -16,8 +16,10 @@ namespace :amazon do
       @vendor = @current_user.vendors.where(name: 'Removal Order').first_or_create
 
       init_obj('MWS::FulfillmentInventory::Client')
-      @current_user.fba_removal_shipments.each do |fba_removal_shipment|
+      puts "User ID: #{@current_user.id}"
+      @current_user.fba_removal_shipments.each_with_index do |fba_removal_shipment, index|
         seller_sku = fba_removal_shipment.seller_sku
+        puts "#{index}: #{seller_sku.try(:sku)}"
         generate_vendoritems(seller_sku) if seller_sku
         sleep(1)
       end
@@ -74,6 +76,6 @@ namespace :amazon do
     seller_sku.update(vendorasin_id: vendorasin.id)
     @vendor.update(vendor_category_id: @vendor_category.id)
     vendoritem = @vendor.vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
-    vendoritem.update(packcount: vendorasin.packagequantity, asin: vendorasin.asin, vendortitle: vendorasin.name, seller_sku_id: seller_sku.id)
+    vendoritem.update(packcount: vendorasin.pack_count_for_vendor_item, asin: vendorasin.asin, vendortitle: vendorasin.name, seller_sku_id: seller_sku.id)
   end
 end

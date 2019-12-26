@@ -13,7 +13,7 @@ class InboundShipplansController < ApplicationController
       return
     end
 
-    # if current_user.is_warehouse
+    # if current_user.admin?
     #     @ship_plans = InboundShipplan.all
     # else
     #     @ship_plans = current_user.inbound_shipplans

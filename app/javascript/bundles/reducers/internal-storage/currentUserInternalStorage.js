@@ -3,8 +3,6 @@ const initialState = {
   locationsItems: [],
   totalRecords: 0,
   filters: [],
-  users: [],
-  updatedLocationItem: {},
   locations: [],
   sortOptions: {},
   pagination: {
@@ -13,16 +11,26 @@ const initialState = {
   }
 };
 
-const currentUserInternalStorage = (state = initialState, action) => {
+export const currentUserInternalStorage = (state = initialState, action) => {
   switch (action.type) {
+    case 'GET_CURRENT_USER_LOCATIONS_REQUEST':
+    case 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_REQUEST':
     case 'GET_STORAGE_LOCATIONS_FOR_CURRENT_USER_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
+    case 'GET_CURRENT_USER_LOCATIONS_FAILED':
+    case 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_SUCCESS':
+    case 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_FAILED':
+    case 'GET_STORAGE_LOCATIONS_FOR_CURRENT_USER_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
     case 'GET_STORAGE_LOCATIONS_FOR_CURRENT_USER_SUCCESS': {
-      console.log('action payload is ', action.payload);
       const { totalRecords, locations } = action.payload;
       return {
         ...state,
@@ -31,10 +39,10 @@ const currentUserInternalStorage = (state = initialState, action) => {
         fetching: false
       };
     }
-    case 'GET_STORAGE_LOCATIONS_FOR_CURRENT_USER_FAILED': {
+    case 'SET_FILTERS_CURRENT_USER_LOCATIONS': {
       return {
         ...state,
-        fetching: false
+        ...action.payload
       };
     }
     case 'SET_PAGINATION_LOCATIONS_FOR_CURRENT': {
@@ -46,9 +54,16 @@ const currentUserInternalStorage = (state = initialState, action) => {
         }
       };
     }
+    case 'GET_CURRENT_USER_LOCATIONS_SUCCESS': {
+      return {
+        ...state,
+        locations: action.payload,
+        fetching: false
+      };
+    }
     default:
       return state;
   }
 };
 
-export default currentUserInternalStorage;
+export const currentUser = (state = initialState) => state;

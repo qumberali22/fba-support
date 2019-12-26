@@ -11,4 +11,8 @@
         height: calc(100% - 54px - 23px);
     }
 </style>
-<%= react_component("InternalStorageApp", prerender: false, id: "InternalStorageApp-parent-component") %>
+<%= react_component("InternalStorageApp", props: {
+        currentUser: {
+            id: current_user.id
+        }
+    }, prerender: false, id: "InternalStorageApp-parent-component") %>

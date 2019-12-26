@@ -2,6 +2,7 @@ require 'peddler'
 require "pdfkit"
 
 class TransportPlansController < ApplicationController
+  before_action :authenticate_user!
   before_action :set_shipments, only: :index
 
   def index

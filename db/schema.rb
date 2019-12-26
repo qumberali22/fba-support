@@ -179,6 +179,7 @@ ActiveRecord::Schema.define(version: 20191217074454) do
     t.boolean  "fulfilled",                                default: false
     t.string   "inventory_action"
     t.boolean  "inventory_action_completed",               default: false
+    t.boolean  "assign_to_same_shipments",                 default: false
     t.index ["seller_sku_id", "order_id", "tracking_number"], name: "unique_index", unique: true, using: :btree
     t.index ["seller_sku_id"], name: "index_fba_removal_shipments_on_seller_sku_id", using: :btree
     t.index ["user_id"], name: "index_fba_removal_shipments_on_user_id", using: :btree

@@ -32,7 +32,11 @@ const sideBar = {
 let nodeToBeUpdated;
 class Grid extends React.Component {
   state = {
-    showChargeModal: false
+    isModalForReListVisible: false,
+    selectedRow: {},
+    asin: '',
+    sku: '',
+    isAsinVefired: false
   }
 
   componentDidMount() {
@@ -237,7 +241,7 @@ class Grid extends React.Component {
         }, {
           headerName: 'Message',
           field: 'relist_message',
-          width: 85,
+          width: 110,
           cellRenderer: ({ value }) => {
             if (value) {
               return value;
@@ -260,27 +264,126 @@ class Grid extends React.Component {
         const { id: storedItemId } = stored_item || {};
         const showRemoveButton = () => {
           return (
-            <div>
-              <Tooltip title='Remove Item'>
-                <Button
-                  size='small'
-                  onClick={() => {
-                    this.showDeleteConfirm(userId, locationId, storedItemId);
-                  }}>
-                  <Icon type='delete' />
-                </Button>
-              </Tooltip>
-            </div>
+            
+            <Tooltip title='Remove Item'>
+              <Button
+                size='small'
+                onClick={() => {
+                  this.showDeleteConfirm(userId, locationId, storedItemId);
+                }}>
+                <Icon type='delete' />
+              </Button>
+            </Tooltip>
+          );
+        }
+        const showRelabelButton = () => {
+          return (
+            <Tooltip title='You can relabel only once !'>
+              <Button
+                size='small'
+                style={{marginRight:5}}
+                onClick={() => {
+                  this.setState({
+                    isModalForReListVisible: true,
+                    selectedRow: data
+                  });
+                }}
+                icon='retweet'>
+                Relabel
+              </Button>
+            </Tooltip>
           );
         }
         return (
           <div style={{textAlign:'center'}}>
+            {/* {showRelabelButton()} */}
             {showRemoveButton()}
           </div>
         );
       }
     }
   ];
+
+  verifyAsin = (e) => {
+    const asin = e.target.value;
+
+    if (asin && asin.length === 10) {
+      this.setState({ isAsinVefired: true });
+      this.setState({ asin });
+    } else {
+      this.setState({ isAsinVefired: false });
+      this.setState({ asin: '' });
+    }
+  }
+
+  modelContent = (asin) => {
+    const { isAsinVefired } = this.state;
+
+    const showSKUField = () => {
+      if (isAsinVefired) {
+        return (<Input key='newSKU' addonBefore='New SKU' onChange={(e) => this.setState({ sku: e.target.value })}></Input>)
+      }
+      return (<div> Please enter valid ASIN !</div>);
+    }
+
+    return (
+      <div>
+        <p>
+          Use this form if you want to relabel the {asin ? asin : 'N/A'} with a different ASIN.
+        </p>
+        <Input addonBefore='New ASIN' style={{marginBottom:10}} onChange={this.verifyAsin}></Input>
+        <div style={{textAlign: 'center'}}>
+          {showSKUField()}
+        </div>
+      </div>
+    );
+  }
+
+  clearLocalState = () => {
+    this.setState({
+      isModalForReListVisible: false,
+      selectedRow: {},
+      asin: '',
+      sku: '',
+      isAsinVefired: false
+    });
+  }
+
+  saveForRelisting = e => {
+    const { saveReListing, getStorageLocationsItems } = this.props;
+    const { selectedRow, asin, sku } = this.state;
+    const { id } = selectedRow;
+
+    saveReListing(id, asin, sku).then(() => {
+      this.clearLocalState();
+      getStorageLocationsItems();
+    }).catch(() => {
+      this.clearLocalState();
+      getStorageLocationsItems();
+    });
+  };
+
+  renderModalForRelist = () => {
+    const { isModalForReListVisible, isAsinVefired, selectedRow } = this.state;
+    const { fetching } = this.props
+    return (
+      <div>
+        <Modal
+          title='RELABEL PRODUCT'
+          visible={isModalForReListVisible}
+          closable={false}
+          destroyOnClose={true}
+          maskClosable={false}
+          onOk={this.saveForRelisting}
+          okButtonProps={(!isAsinVefired) ? {disabled: true} : {disabled: false,loading:fetching}}
+          okText='Save'
+          onCancel={this.clearLocalState}
+          cancelText='Close'>
+            {selectedRow && selectedRow.stored_item && this.modelContent(selectedRow.stored_item.asin)}
+        </Modal>
+      </div>
+    );
+  }
 
   onPageSizeChange = (current, pageSize) => {
     const { setPageNumber, setPageSize, getStorageLocationsItems } = this.props;
@@ -450,6 +553,7 @@ class Grid extends React.Component {
             </Col>
           </Row>
         </div>
+        {this.renderModalForRelist()}
       </div>
     );
   }

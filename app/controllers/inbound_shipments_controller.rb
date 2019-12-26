@@ -10,7 +10,7 @@ class InboundShipmentsController < ApplicationController
     start = params[:iDisplayStart].to_i
     limit = params[:iDisplayLength].to_i
     search = params[:sSearch]
-    if current_user.manager?
+    if current_user.admin?
       @inbound_shipments = InboundShipment.all
     else
       @inbound_shipments = current_user.inbound_shipments.all
@@ -43,7 +43,7 @@ class InboundShipmentsController < ApplicationController
       selected_shipment = out_stage_item.shipment_id
       selected_status = out_stage_item.stage_status
     end
-    # if current_user.is_warehouse
+    # if current_user.admin?
     #   inbound_shipments = InboundShipment.all
     # else
     #   inbound_shipments = current_user.inbound_shipments.all
@@ -61,7 +61,9 @@ class InboundShipmentsController < ApplicationController
         destination_fulfillment_center_id: shipment.destination_fulfillment_center_id,
         sku_count: shipment.sku_count,
         ship_qty: shipment.ship_qty,
-        user_name: user.full_name
+        user_name: user.full_name,
+        status: shipment.shipment_status,
+        created_at: shipment.created_at.strftime("%B %d, %Y")
       }
       data[:operation] = 'add'
       if selected_status == "SHIPMENT"

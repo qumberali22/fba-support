@@ -6,6 +6,7 @@ class ReListSkuWorker < BaseWorker
     begin
       @relist_object = Object.const_get(relist_model).find(relist_object_id)
       vendoritem = Vendoritem.find_by(id: vendoritem_id)
+
       fill_vendorasin([vendorasin_id])
       result = create_skus_from_vendor([vendoritem_id], @relist_object, new_sku)
       if result[:error_message].present?
