@@ -15,7 +15,7 @@
     <div class="col-md-9">
       <%= form_for :user, url: transport_plans_path, method: :get, remote: false do %>
       <div class="text-right pull-right">
-        <% if current_user.manager? %>
+        <% if current_user.admin? %>
           <%= label_tag "Select User", nil %>
           <%= select_tag :user_id, options_for_select(@users.collect{ |u| [u.label, u.id] }, selected: params[:user_id]), { onchange: "$(this).form().submit()", prompt: "All", class: "user-search-select"} %>
         <% end %>

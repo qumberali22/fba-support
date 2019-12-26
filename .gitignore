@@ -12,6 +12,7 @@
 /db/*.sqlite3-journal
 
 # Ignore all logfiles and tempfiles.
+*.DS_Store
 /log/*
 /tmp/*
 /config/local_env.yml
@@ -27,6 +28,7 @@ node_modules/
 .byebug_history
 /public/assets
 /public/proxies.csv
+public/reports/
 /public/images/barcode
 /output_files
 /repricing_csvs
@@ -34,6 +36,7 @@ node_modules/
 /public/invoices
 Gemfile.loc
 Output.zip
+short_scrip.rb
 # Mac finder artifacts
 # .DS_Store
 /public/packs

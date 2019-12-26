@@ -17,15 +17,10 @@
 
          <% if current_user.is_owner? %>
             <li class="<%= 'active' if controller?('react/admin_users') && action?('index') %>">
-               <a href='#admin' data-toggle="collapse">
-                  <em class="fa fa-wpforms"></em>
-                  <span>Admin</span>
-               </a>
-               <ul id="admin" class="nav sidebar-subnav collapse">
-                  <li class="<%= 'active' if controller?('react/admin_users') && action?('index')%>">
-                     <%= link_to 'Users', admin_users_path %>
-                  </li>
-               </ul>
+            <%= link_to admin_users_path do  %>
+               <em class="fa fa-wpforms"></em>
+               <span>Admin Users</span>
+            <% end %>
             </li>
          <% end %>
 
@@ -38,6 +33,9 @@
                <ul id="affiliate" class="nav sidebar-subnav collapse">
                   <li class="<%= 'active' if controller?('react/affiliate') && action?('index')%>">
                      <%= link_to 'Users', react_affiliate_index_path %>
+                  </li>
+                  <li class="<%= 'active' if controller?('react/affiliate') && action?('dashboard')%>">
+                     <%= link_to 'Dashboard', react_affiliate_dashboard_path %>
                   </li>
                </ul>
             </li>
@@ -55,7 +53,7 @@
                 </ul>
             </li>
 
-            <% if current_user.is_warehouse %>
+            <% if current_user.admin? %>
                <li class="<%= 'active ' if controller?('warehouse_vendors')%>">
                   <%= link_to warehouse_vendors_path do %>
                      <em class="fa fa-tags"></em>
@@ -91,7 +89,7 @@
                <li class="<%= 'active' if controller?('pending_po_indices') && action?('index') %>">
                   <%= link_to 'My Orders', pending_po_indices_path %>
                </li>
-               <% if current_user.is_warehouse %>
+               <% if current_user.admin? %>
                   <li class="<%= 'active' if controller?('pending_pos') && action?('index') %>">
                      <%= link_to 'All Orders', pending_pos_path %>
                   </li>
@@ -169,7 +167,7 @@
                 <span>Settings</span>
              </a>
              <ul class="nave  sidebar-subnav collapse" id="setting">
-               <% if current_user.role.name == 'Manager' %>
+               <% if current_user.admin? %>
                  <li class="<%= 'active' if controller?('companies')%>">
                    <a href="#company" title="Layouts" data-toggle="collapse">
                       <em class="icon-people"></em>
@@ -190,7 +188,7 @@
                      </ul>
                     <% end %>
                  </li>
-               <% elsif current_user.role.name == 'Admin' %>
+               <% elsif current_user.admin? %>
                  <li class="link">
                      <%= link_to companies_path do %>
                        <em class="icon-people"></em>
@@ -237,6 +235,19 @@
                <% end %>
              </ul>
          </li>
+         <% if current_user.admin? %>
+           <li class="<%= 'active ' if controller?('react/internal_storages')%>">
+             <a href="#internal_storage" title="Layouts" data-toggle="collapse">
+                <em class="fa fa-user"></em>
+                <span>Internal Storage</span>
+             </a>
+             <ul id="internal_storage" class="nav sidebar-subnav collapse">
+                <li class="<%= 'active' if controller?('react/internal_storages') && action?('index') %>">
+                   <%= link_to 'Storage [Master]', react_master_internal_storage_path %>
+                </li>
+             </ul>
+           </li>
+         <% end %>
 
          <li class="<%= 'active' if controller?('react/invoices') %>">
             <a href='#customer-invoices' data-toggle="collapse">
@@ -244,11 +255,9 @@
                <span>Invoices</span>
             </a>
             <ul id="customer-invoices" class="nav sidebar-subnav collapse">
-               <% if current_user.is_warehouse %>
-                  <li class="<%= 'active' if controller?('invoices') && action?('index') %>">
-                     <%= link_to 'Warehouse', invoices_path %>
-                  </li>
-               <% end %>
+                <li class="<%= 'active' if controller?('invoices') && action?('index') %>">
+                   <%= link_to 'Warehouse', invoices_path %>
+                </li>
 
                <% if current_user.admin? %>
                   <li class="<%= 'active' if controller?('react/invoices') && action?('index') %>">
@@ -257,7 +266,7 @@
                <% end %>
 
                <li class="<%= 'active' if controller?('react/user_invoices') && action?('index') %>">
-                  <%= link_to 'Customer [User]', react_user_invoices_path %>
+                  <%= link_to 'Customer', react_user_invoices_path %>
                </li>
 
                <% if current_user.admin? %>
@@ -267,7 +276,7 @@
                <% end %>
 
                <li class="<%= 'active' if controller?('react/user_removal_invoices') && action?('index') %>">
-                  <%= link_to 'Removals [User]', react_removal_invoices_path %>
+                  <%= link_to 'Removals', react_removal_invoices_path %>
                </li>
 
                <% if current_user.admin? %>
@@ -275,8 +284,8 @@
                      <%= link_to 'Settings', react_invoices_settings_path %>
                   </li>
                <% end %>
-            </ul>
          </li>
+
       </ul>
       <!-- END sidebar nav-->
    </nav>

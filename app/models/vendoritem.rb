@@ -28,6 +28,7 @@
 #  index_vendoritems_on_vendor_id                    (vendor_id)
 #  index_vendoritems_on_vendorasin_id                (vendorasin_id)
 #  index_vendoritems_on_vendorasin_id_and_vendor_id  (vendorasin_id,vendor_id) UNIQUE
+#  index_vendoritems_on_vendorsku                    (vendorsku)
 #
 
 class Vendoritem < ApplicationRecord
@@ -36,7 +37,9 @@ class Vendoritem < ApplicationRecord
   belongs_to :seller_sku
   has_one :po, dependent: :destroy
   has_many  :pending_pos, dependent: :destroy
-  has_many  :outbound_shipments, through:  :pending_pos
+  has_many  :outbound_shipments, through: :pending_pos
+  has_many  :location_items, foreign_key: "storeditem_id"
+  has_many  :locations, through: :location_items
 
   accepts_nested_attributes_for :vendorasin, reject_if: proc { |attributes| attributes['name'].blank? }
   validates :packcount, numericality: { greater_than: 0 }

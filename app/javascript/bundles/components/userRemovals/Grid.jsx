@@ -29,8 +29,6 @@ const sideBar = {
   defaultToolPanel: false
 };
 
-let nodeToBeUpdated;
-
 class Grid extends React.Component {
   componentDidMount() {
     const { getUserRemovals } = this.props;
@@ -122,12 +120,22 @@ class Grid extends React.Component {
       const { field } = colDef;
       const { id } = data;
       
-      nodeToBeUpdated = node;
-      const { updateRemovalShipment, getUserRemovals } = this.props;
-      updateRemovalShipment(id, field, newValue).then(() => {
-        getUserRemovals();
-      });
-      return true;
+      const { relist_asin, relist_status } = data;
+      if (newValue === 'SHIP_BACK') {
+        if (!relist_asin || (relist_asin && relist_status === 'Error')) {
+          this.setState({ isModalVisible: true, selectedRow: data });
+          return false;
+        }
+        this.skipRelisting({ selectedRow: data });
+      } else {
+        const { updateRemovalShipment } = this.props;
+        updateRemovalShipment(id, field, newValue).then(() => {
+          getUserRemovals();
+        });
+  
+        data.inventory_action = newValue;
+        return true;
+      }
     }
 
     return false;
@@ -338,19 +346,37 @@ class Grid extends React.Component {
     clearRelistSKU();
   }
 
-  saveForRelisting = e => {
-    const { saveReListing, getUserRemovals  } = this.props;
+  saveForRelisting = (assign_to_same_shipments) => {
+    const { saveReListing, getUserRemovals, updateRemovalShipment } = this.props;
     const { selectedRow, asin, sku } = this.state;
     const { id } = selectedRow;
 
-    saveReListing(id, asin, sku).then(() => {
-      this.clearLocalState();
-      getUserRemovals();
+    saveReListing(id, asin, sku, assign_to_same_shipments).then(() => {
+      updateRemovalShipment(id, 'inventory_action', 'SHIP_BACK').then(() => {
+        this.clearLocalState();
+        getUserRemovals();
+      });
     }).catch(() => {
       this.clearLocalState();
       getUserRemovals();
     });
   };
+
+  skipRelisting = ({ selectedRow }) => {
+    const { sendToPO, getUserRemovals, updateRemovalShipment } = this.props;
+
+    if (!selectedRow) {
+      ({ selectedRow } = this.state);
+    }
+    const { id } = selectedRow;
+
+    sendToPO(id).then(() => {
+      updateRemovalShipment(id, 'inventory_action', 'SHIP_BACK').then(() => {
+        this.clearLocalState();
+        getUserRemovals();
+      });
+    });
+  }
 
   showModalForReList = (selectedRow) => {
     this.setState({
@@ -452,8 +478,8 @@ class Grid extends React.Component {
   }
 
   modelContent = (seller_sku) => {
-    const { isAsinVefired } = this.state;
-    const { relist_sku } = this.props;
+    const { isAsinVefired, selectedRow } = this.state;
+    const { relist_sku, fetching } = this.props;
 
     const showSKUField = () => {
       if (isAsinVefired) {
@@ -469,13 +495,15 @@ class Grid extends React.Component {
 
     return (
       <div>
-        <p>
-          Use this form if you want to relabel the {seller_sku ? seller_sku.fnsku : 'N/A'} with a different ASIN.
-        </p>
-        <Input addonBefore='New ASIN' style={{marginBottom:10}} onChange={this.lookupListing}></Input>
-        <div style={{textAlign: 'center'}}>
-          {showSKUField()}
-        </div>
+        <Spin tip='Loading...' spinning={fetching}>
+          <p>
+            Use this form if you want to relabel the {seller_sku ? seller_sku.sku : 'N/A'} with a different ASIN.
+          </p>
+          <Input addonBefore='New ASIN' style={{marginBottom:10}} onChange={this.lookupListing}></Input>
+          <div style={{textAlign: 'center'}}>
+            {showSKUField()}
+          </div>
+        </Spin>
       </div>
     );
   }
@@ -552,16 +580,44 @@ class Grid extends React.Component {
           </Row>
         </div>
         <Modal
-          title='RELABEL PRODUCT'
+          title='SHIPBACK -> RELABEL PRODUCT'
           visible={isModalVisible}
           closable={false}
           destroyOnClose={true}
           maskClosable={false}
-          onOk={this.saveForRelisting}
-          okButtonProps={(!isAsinVefired) ? {disabled: true} : {disabled: false,loading:fetching}}
-          okText='Save'
-          onCancel={this.clearLocalState}
-          cancelText='Close'>
+          footer={[
+            <Tooltip key="cancel" title='Cancel ..'>
+              <Button onClick={this.clearLocalState} style={{ marginRight: '5px' }}>
+                CANCEL
+              </Button>
+            </Tooltip>,
+            <Tooltip key="skip" title='Skip re labeling step.'>
+              <Button onClick={this.skipRelisting} style={{ marginRight: '5px' }}>
+                SKIP
+              </Button>
+            </Tooltip>,
+            <Tooltip key="relabel" title='Re label current product.'>
+              { isAsinVefired
+                ? (<Button style={{ marginRight: '5px' }} onClick={() => this.saveForRelisting(false)}>
+                    RELABEL
+                  </Button>)
+                : (<Button style={{ marginRight: '5px' }} disabled>
+                    RELABEL
+                  </Button>)
+              }
+            </Tooltip>,
+            <Tooltip key="relabel_all" title='Re label product for all shipments which include this product.'>
+              { isAsinVefired
+                ? (<Button onClick={() => this.saveForRelisting(true)}>
+                    RELABEL ALL
+                  </Button>)
+                : (<Button disabled>
+                    RELABEL ALL
+                  </Button>)
+              }
+            </Tooltip>
+          ]}
+          >
             {this.modelContent(seller_sku)}
         </Modal>
         <Drawer

@@ -85,7 +85,7 @@ class OutboundShipmentsController < ApplicationController
       return
     end
     target = ""
-    if current_user.is_warehouse
+    if current_user.admin?
       # sku = SellerSku.find_by fnsku: search
       sku = SellerSku.where("fnsku = ? or sku = ?", search,search).first
       unless sku.nil?
