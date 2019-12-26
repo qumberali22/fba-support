@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, Button, message, notification, PageHeader, Input, Row, Col, Statistic } from 'antd';
+import { Card, Button, message, Tag, notification, PageHeader, Input, Row, Col, Statistic, Skeleton } from 'antd';
 import moment from 'moment';
 
 class Subscription extends React.Component {
@@ -9,42 +9,118 @@ class Subscription extends React.Component {
     getSubscription();
   }
 
+  cancelledTag = () => (
+    <Col span={6} offset={9}>
+      <div style={{ textAlign: "center" }}>
+        <Tag color="red">
+          Subscription is Cancelled.
+      </Tag>
+      </div>
+    </Col>
+  )
+
+  allStats = (trialStart, trialEnd, nextChargeOn) => {
+    return (
+      <React.Fragment>
+        <Col span={6} offset={5}>
+          <Statistic
+            title="Trial Started At"
+            value={moment(trialStart).format("DD MMM, YYYY")}
+          />
+        </Col>
+        <Col span={6}>
+          <Statistic
+            title="Trial End at"
+            value={moment(trialEnd).format("DD MMM, YYYY")}
+          />
+        </Col>
+        <Col span={6}>
+          <Statistic
+            title="Next Billing Date"
+            value={moment(nextChargeOn).format("DD MMM, YYYY")}
+          />
+        </Col>
+      </React.Fragment>
+    )
+  }
+
+  nextBillingStat = (nextChargeOn) => (
+    <Col span={6} offset={11}>
+      <Statistic
+        title="Next Billing Date"
+        value={moment(nextChargeOn).isValid ? 'N/A' : moment(nextChargeOn).format("DD MMM, YYYY")}
+      />
+    </Col>
+  )
+
+  resubscribeButton = () => (
+    <Row>
+      <Col span={24}>
+        <div style={{ textAlign: "center", marginTop: '30px' }}>
+          <Button
+            onClick={() => {
+              const { origin } = window.location;
+              window.location = `${origin}/stripe/resubscribe`
+            }}
+            type="primary">
+            Re-Subscribe
+              </Button>
+        </div>
+      </Col>
+    </Row>
+  )
+
   render() {
     const { subscriptionProps } = this.props;
     const { payment } = subscriptionProps;
-    const { subscription: { trialStart = 'N/A', trialEnd = "N/A", nextChargeOn = "N/A" } } = payment;
+    const { loading, subscription: { trialStart = 'N/A', trialEnd = "N/A", nextChargeOn = "N/A", cancelled, validSubscription } } = payment;
+
+    if (loading) {
+      return (
+        <Skeleton active />
+      )
+    }
+
+    if (!validSubscription) {
+      this.resubscribeButton()
+    }
 
     return (
       <div>
-        <Row style={{ marginTop: '20px'}}>
-          { moment(trialStart).isValid() ?
+        <Row style={{ marginTop: '20px' }}>
+          {cancelled ?
             <React.Fragment>
-              <Col span={6} offset={4}>
-                <Statistic
-                  title="Trial Started At"
-                  value={moment(trialStart).format("DD MMM, YYYY")}
-                />
-              </Col>
-              <Col span={6}>
-                <Statistic
-                  title="Trial End at"
-                  value={moment(trialEnd).format("DD MMM, YYYY")}
-                />
-              </Col>
-              <Col span={6}>
-                <Statistic
-                  title="Next Billing Date"
-                  value={moment(nextChargeOn).format("DD MMM, YYYY")}
-                />
+              {this.cancelledTag()}
+              {this.resubscribeButton()}
+            </React.Fragment>
+            :
+            <React.Fragment>
+              {moment(trialStart).isValid() ?
+                this.allStats(trialStart, trialEnd, nextChargeOn)
+                :
+                this.nextBillingStat(nextChargeOn)
+              }
+              <Col span={24}>
+                <div style={{ textAlign: "center" }}>
+                  <Button
+                    style={{
+                      hight: '40px',
+                      marginTop: '20px',
+                      backgroundColor: '#f5222d',
+                      color: '#fff'
+                    }}
+                    type="danger"
+                    icon='close'
+                    onClick={() => {
+                      const { origin } = window.location;
+                      window.location = `${origin}/stripe/cancel_subscription`
+                    }}
+                  >
+                    Cancel Subscription
+                  </Button>
+                </div>
               </Col>
             </React.Fragment>
-          :
-            <Col span={6} offset={10}>
-              <Statistic
-                  title="Next Billing Date"
-                  value={moment(nextChargeOn).format("DD MMM, YYYY")}
-                />
-            </Col>
           }
         </Row>
       </div>
