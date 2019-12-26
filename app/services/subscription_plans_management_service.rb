@@ -71,15 +71,20 @@ class SubscriptionPlansManagementService
 
   def subscription_response current_subscription, status, message
     product = Stripe::Product.retrieve(current_subscription.plan.product)
+    trial_start = DateTime.strptime(current_subscription.trial_start.to_s,'%s')
+    trial_end = DateTime.strptime(current_subscription.trial_end.to_s,'%s')
+    next_charge_on = DateTime.strptime(current_subscription.billing_cycle_anchor.to_s,'%s')
+    cancelled = current_subscription.canceled_at.present?
     {
       status: status,
       message: message,
       subscription: current_subscription,
       start_time: DateTime.strptime(current_subscription.start_date.to_s,'%s'),
-      trial_start: DateTime.strptime(current_subscription.trial_start.to_s,'%s'),
-      trial_end: DateTime.strptime(current_subscription.trial_end.to_s,'%s'),
-      next_charge_on: DateTime.strptime(current_subscription.billing_cycle_anchor.to_s,'%s'),
-      product: product
+      trial_start: (Time.now < trial_end ? trial_start : nil),
+      trial_end: (Time.now < trial_end ? trial_end : nil),
+      next_charge_on: (cancelled ? nil : next_charge_on),
+      product: product,
+      cancelled: cancelled
     }
   end
 

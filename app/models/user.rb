@@ -362,4 +362,8 @@ class User < ApplicationRecord
   def self.affiliate_manager_information
     where(is_affiliate_manager: true).map{|user| {id: user.id, name: user.full_name, email: user.email}}
   end
+
+  def current_subscription
+    SubscriptionPlansManagementService.new(self).get_subscription
+  end
 end
