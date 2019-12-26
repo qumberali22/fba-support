@@ -37,6 +37,7 @@ $('#datatable_outbound_start_table tbody').on( 'click', '.add_shipment', functio
               { mData: 'shipment_id' },
               { mData: 'destination_fulfillment_center_id' },
               { mData: 'sku_count' },
+              { mData: 'created_at' },
               { mData: null,
                 "bSortable": false,
                 "mRender": function(data, type, full) {
