@@ -1,8 +1,9 @@
 import { combineReducers } from 'redux';
 import masterInternalStorage from './masterInternalStorage';
-import currentUserInternalStorage from './currentUserInternalStorage';
+import { currentUserInternalStorage, currentUser } from './currentUserInternalStorage';
 
 export default combineReducers({
   masterInternalStorage,
-  currentUserInternalStorage
+  currentUserInternalStorage,
+  currentUser
 });

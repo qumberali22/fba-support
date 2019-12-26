@@ -36,27 +36,11 @@ class Grid extends React.Component {
   }
 
   componentDidMount() {
-    const { getCurrentUserLocationsItems } = this.props;
+    const { currentUser, getCurrentUserLocationsItems, getUserLocations } = this.props;
     getCurrentUserLocationsItems();
+    getUserLocations(currentUser.id);
   }
 
-  // componentDidUpdate() {
-  //   const { fetching, locationsItems, updatedLocationItem } = this.props;
-  //   if (!fetching && this.gridApi) {
-  //     if (locationsItems && locationsItems.length > 0) {
-  //       if (nodeToBeUpdated && updatedLocationItem && (!(isEmpty(updatedLocationItem)))) {
-  //         nodeToBeUpdated.data = updatedLocationItem;
-  //         this.gridApi.redrawRows({
-  //           rowNodes: [nodeToBeUpdated]
-  //         });
-
-  //         nodeToBeUpdated = undefined;
-  //         const { clearUpdatedLocationItem } = this.props;
-  //         clearUpdatedLocationItem();
-  //       }
-  //     }
-  //   }
-  // }
 
   columnDefinitions = [
     {
@@ -67,17 +51,6 @@ class Grid extends React.Component {
         const { pallet, row } = value || {};
         if (pallet && row) {
           return `${row}${pallet}`;
-        }
-        return 'N/A';
-      }
-    },
-    {
-      headerName: 'User',
-      field: 'user.full_name',
-      width: 150,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
         }
         return 'N/A';
       }
@@ -124,15 +97,11 @@ class Grid extends React.Component {
       headerName: 'Quantity',
       field: 'quantity',
       width: 100,
-      editable: true,
-      valueSetter: this.updateQuantity,
-      cellRendererFramework: ({value}) => {
-        return (
-          <div>
-            {(value && value >= 0) ? value : 'N/A'}
-            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-          </div>
-        );
+      cellRenderer: ({ value }) => {
+        if (value || value >= 0) {
+          return value;
+        }
+        return 'N/A';
       }
     },
     {
@@ -176,7 +145,7 @@ class Grid extends React.Component {
         }, {
           headerName: 'Message',
           field: 'relist_message',
-          width: 85,
+          width: 110,
           cellRenderer: ({ value }) => {
             if (value) {
               return value;
@@ -186,44 +155,44 @@ class Grid extends React.Component {
         }
       ]
     },
-    {
-      headerName: 'Actions',
-      field: 'actions',
-      width: 90,
-      sortable: false,
-      pinned: 'right',
-      cellRendererFramework: ({ data }) => {
-        const { location, user, stored_item } = data || {};
-        const { id: locationId } = location || {};;
-        const { id: userId } = user || {};;
-        const { id: storedItemId } = stored_item || {};
-        const showRemoveButton = () => {
-          return (
-            <div>
-              <Tooltip title='Remove Item'>
-                <Button
-                  size='small'
-                  onClick={() => {
-                    this.showDeleteConfirm(userId, locationId, storedItemId);
-                  }}>
-                  <Icon type='delete' />
-                </Button>
-              </Tooltip>
-            </div>
-          );
-        }
-        return (
-          <div style={{textAlign:'center'}}>
-            {showRemoveButton()}
-          </div>
-        );
-      }
-    }
+    // {
+    //   headerName: 'Actions',
+    //   field: 'actions',
+    //   width: 90,
+    //   sortable: false,
+    //   pinned: 'right',
+    //   cellRendererFramework: ({ data }) => {
+    //     const { location, user, stored_item } = data || {};
+    //     const { id: locationId } = location || {};;
+    //     const { id: userId } = user || {};;
+    //     const { id: storedItemId } = stored_item || {};
+    //     const showRemoveButton = () => {
+    //       return (
+    //         <div>
+    //           <Tooltip title='Remove Item'>
+    //             <Button
+    //               size='small'
+    //               onClick={() => {
+    //                 this.showDeleteConfirm(userId, locationId, storedItemId);
+    //               }}>
+    //               <Icon type='delete' />
+    //             </Button>
+    //           </Tooltip>
+    //         </div>
+    //       );
+    //     }
+    //     return (
+    //       <div style={{textAlign:'center'}}>
+    //         {showRemoveButton()}
+    //       </div>
+    //     );
+    //   }
+    // }
   ];
 
   onPageSizeChange = (current, pageSize) => {
     const { setPageNumber, setPageSize, getCurrentUserLocationsItems } = this.props;
-
+    
     setPageNumber(1);
     setPageSize(pageSize);
     getCurrentUserLocationsItems();
@@ -266,38 +235,50 @@ class Grid extends React.Component {
     this.columnApi = params.columnApi;
   }
 
+  selectLocation = (locationId) => {
+    const { setLocationFilter, setPageNumber, getCurrentUserLocationsItems } = this.props;
+    setLocationFilter(Number(locationId));
+    setPageNumber(1);
+    getCurrentUserLocationsItems();
+  }
+
+  setKeywordFilter = _.debounce(function (event) {
+    const { setKeywordFilter, setPageNumber, getCurrentUserLocationsItems } = this.props;
+    const keyword = event.target.value;
+
+    setKeywordFilter(keyword);
+    setPageNumber(1);
+    getCurrentUserLocationsItems();
+  }, 500)
+
   render() {
-    const { totalRecords, locationsItems, locations, fetching, pagination, users } = this.props;
+    const { currentUserInternalStorage } = this.props;
+    const { totalRecords, locationsItems, locations, fetching, pagination } = currentUserInternalStorage;
+    let locationsList = [];
+    if (locations && locations.length) {
+      locationsList = locations.map(({id, pallet, row}) => {
+        return <Option key={id}>{`${row}${pallet}`}</Option>;
+      });
+    }
     return (
       <div id='mainDivForCurrentUserInternalStorage' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
           title='Internal Storage'
-          // extra={[
-          //   <Select
-          //     key='1'
-          //     maxTagTextLength={10}
-          //     showSearch
-          //     allowClear
-          //     optionFilterProp='children'
-          //     style={{ width: '200px' }}
-          //     placeholder='Search by Locations'
-          //     onChange={this.selectLocation}>
-          //       {locationsList}
-          //   </Select>,
-          //   <Select
-          //     key='2'
-          //     maxTagTextLength={10}
-          //     showSearch
-          //     allowClear
-          //     optionFilterProp='children'
-          //     style={{ width: '200px', marginRight: 10 }}
-          //     placeholder='Search by Users'
-          //     onChange={this.selectUserFilter}>
-          //       {usersList}
-          //   </Select>,
-          //   <Input key='3' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by ASIN/SKU/TITLE" style={{ width: 250 }} />,
-          // ]}
+          extra={[
+            <Select
+              key='1'
+              maxTagTextLength={10}
+              showSearch
+              allowClear
+              optionFilterProp='children'
+              style={{ width: '200px', marginRight: 5 }}
+              placeholder='Search by Locations'
+              onChange={this.selectLocation}>
+                {locationsList}
+            </Select>,
+            <Input key='2' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by ASIN/SKU/TITLE" style={{ width: 250 }} />,
+          ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
           <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>

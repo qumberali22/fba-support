@@ -110,6 +110,53 @@ export const removeStoredItem = (userId, locationId, storedItemId) => (dispatch)
   });
 };
 
+export const saveReListing = (id, newAsin, newSku) => (dispatch) => {
+  dispatch({ type: 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_REQUEST' });
+  return axios({
+    method: 'post',
+    url: `/api/v2/locations/location_items/${id}/relist`,
+    params: {
+      new_asin: newAsin,
+      new_sku: newSku
+    }
+  }).then(({ data }) => {
+    console.log('DATA IN RELIST API IS ', data);
+    const { message, success } = data;
+
+    if (success) {
+      notification.success({
+        message: 'RE LISTING',
+        description: message,
+        top: 65
+      });
+      return dispatch({ type: 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_SUCCESS' });
+    }
+    notification.warning({
+      message: 'RE LISTING',
+      description: message,
+      top: 65
+    });
+    return dispatch({ type: 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_FAILED' });
+  }).catch((error) => {
+    let errorMessage = error.message || '';
+    if (error.response && error.response.data && error.response.data.message) {
+      errorMessage = error.response.data.message || '';
+    }
+
+    errorMessage = errorMessage.replace('ATVPDKIKX0DER', 'US');
+    errorMessage = errorMessage.replace('A2EUQ1WTGCTBG2', 'Canada');
+    errorMessage = errorMessage.replace('A1AM78C64UM0Y8', 'Mexico');
+
+    notification.error({
+      message: 'RELISTING',
+      description: errorMessage,
+      top: 65
+    });
+
+    return dispatch({ type: 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_FAILED' });
+  });
+};
+
 export const setLocationFilter = (locationId) => (dispatch, getState) => {
   const { filters } = getState().masterInternalStorage;
   const filterIndex = findIndex(filters, { field: 'location_id' });
