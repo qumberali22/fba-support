@@ -3,7 +3,7 @@ import downloadCsv from 'download-csv';
 import { round, find, chunk, isEmpty, trim, invert } from 'lodash';
 import moment from 'moment';
 import papa from 'papaparse';
-import { notification, Form, Spin, Modal, Progress, Upload,Tooltip, message, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
+import { notification, Table, Form, Spin, Modal, Progress, Upload,Tooltip, message, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 const { Dragger } = Upload;
@@ -89,6 +89,8 @@ class Grid extends React.Component {
   }
 
   state = {
+    isModalForInvalidItemsVisible: false,
+    validatedFileProducts: [],
     excludedList: [],
     newVendorName: null,
     isNewVendorModalOpen: false,
@@ -710,13 +712,10 @@ class Grid extends React.Component {
               if (validatedProducts.length){
                 const finalList = validatedProducts.filter(({isInvalid}) => (!isInvalid));
                 if (!finalList.length){
-                  notification.error({
-                    duration: 10,
-                    top: 60,
-                    message: 'File Upload:',
-                    description: 'Imported file contains invalid data!'
+                  this.setState({
+                    isModalForInvalidItemsVisible: true,
+                    validatedFileProducts: validatedProducts
                   });
-                  this.clearFieldsAndFileData();
                 } else {
                   this.addDataToProducts(validatedProducts, importedAt, name);
                 }
@@ -747,6 +746,8 @@ class Grid extends React.Component {
     const { form } = this.props;
     form.resetFields();
     this.setState({
+      validatedFileProducts: [],
+      isModalForInvalidItemsVisible: false,
       excludedList: [],
       fileList:[],
       productIdentifier: '',
@@ -831,6 +832,75 @@ class Grid extends React.Component {
           <b><p>Name:</p></b>
           <Input onChange={(e) => this.setState({newVendorName:e.target.value.trim()})}></Input>
         </Modal>
+    );
+  }
+
+  openModalForInvalidProducts = () => {
+    const columns = [
+      {
+        title: 'Product Identifier',
+        dataIndex: 'product_id_type',
+        key: 'product_id_type',
+        width: 140,
+        render: (text) => (
+          <div style={{ wordWrap: 'break-word', wordBreak: 'break-word' }}>
+            {text}
+          </div>
+        )
+      },
+      {
+        title: 'Identifier Value',
+        dataIndex: 'product_id_value',
+        key: 'product_id_value',
+        width: 250,
+        render: (text) => (
+          <div style={{ wordWrap: 'break-word', wordBreak: 'break-word' }}>
+            {text}
+          </div>
+        )
+      },
+      {
+        title: 'Error Message',
+        dataIndex: 'error_message',
+        key: 'error_message',
+        render: (text) => (
+          <div style={{ wordWrap: 'break-word', wordBreak: 'break-word' }}>
+            {text}
+          </div>
+        )
+      }
+    ];
+
+    const { isModalForInvalidItemsVisible, fileList, validatedFileProducts } = this.state;
+    let invalidFileItems = [];
+    validatedFileProducts.map((item, index) => {
+      if (index <= 9){
+        invalidFileItems.push({
+          key: index,
+          ...item
+        });
+      }
+    });
+    const { name: fileName } = fileList && fileList.length && fileList[0];
+    return (
+      <Modal
+        width='70%'
+        title={`Kindly Upload (${fileName ? fileName : 'N/A'}) again because we found some errors in it which needs to be fixed!.`} 
+        visible={isModalForInvalidItemsVisible}
+        destroyOnClose={true}
+        maskClosable={false}
+        onCancel={() => this.clearFieldsAndFileData()}
+        footer={null}>
+          <div>
+            {(validatedFileProducts && validatedFileProducts.length > 10) && <p>Currently showing first <b>10</b> items of the imported File</p>}
+            <Table 
+            pagination={false} 
+            size='small'
+            bordered
+            columns={columns} 
+            dataSource={invalidFileItems}/>
+          </div>
+      </Modal>
     );
   }
 
@@ -1007,6 +1077,7 @@ class Grid extends React.Component {
             </Row>
           </div>
           {this.openModalForVendorCreation()}
+          {this.openModalForInvalidProducts()}
         </div>
     );
   }
