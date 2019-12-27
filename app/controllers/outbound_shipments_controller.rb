@@ -708,7 +708,6 @@ class OutboundShipmentsController < ApplicationController
       outbound_shipments = outbound_shipments.where(users: { id: user_id }) if user_id.present?
       total_outbound_shipments = outbound_shipments.count
       outbound_shipments = outbound_shipments.limit(limit).offset(start)
-      outbound_shipments.load
 
       {
         'aaData' => outbound_shipments.as_json(
@@ -740,7 +739,6 @@ class OutboundShipmentsController < ApplicationController
       pending_pos = pending_pos.where(users: { id: user_id }) if user_id.present?
       total_pending_pos = pending_pos.count
       pending_pos = pending_pos.limit(limit).offset(start)
-      pending_pos.load
 
       {
         'aaData' => pending_pos.as_json(
