@@ -88,7 +88,7 @@ class SubscriptionPlansManagementService
       next_charge_on: (cancelled ? nil : next_charge_on),
       product: product,
       cancelled: cancelled,
-      cancel_at: DateTime.strptime(current_subscription.cancel_at.to_s,'%s'),
+      cancel_at: cancel_date,
       user: @user
     }
   end
