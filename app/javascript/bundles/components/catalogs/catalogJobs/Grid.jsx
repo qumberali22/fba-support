@@ -724,7 +724,7 @@ class Grid extends React.Component {
                   duration: 10,
                   top: 60,
                   message: 'File Upload:',
-                  description: 'Imported file contains invalid data!'
+                  description: `Imported file contains invalid data!... \n We cannot find any valid rows in your file, please map the headers correctly`
                 });
                 this.clearFieldsAndFileData();
               }
