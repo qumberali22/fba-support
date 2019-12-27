@@ -315,6 +315,7 @@
 
             { mData: 'box_qty' },
             { mData: 'pending_po.vendoritem.seller_sku.user.full_name'},
+            { mData: 'pending_po.vendoritem.seller_sku.user.company.name' },
             { mData: 'pending_po.missing'},
             { mData: 'pending_po.pending_po_index.po_name'},
             { mData: 'pending_po.vendoritem.title', render: function (data, type, full, meta) {
@@ -572,6 +573,7 @@ tfoot input {
                       <th >Type</th>
                       <th >Box_Qty</th>
                       <th>User</th>
+                      <th>Company</th>
                       <th>Missing</th>
                       <th >PO #</th>
                       <th style="min-width:200px; max-width: 350px;">Title</th>

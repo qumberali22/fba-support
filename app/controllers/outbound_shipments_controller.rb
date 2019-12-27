@@ -700,7 +700,7 @@ class OutboundShipmentsController < ApplicationController
                                                   .where('seller_skus.fnsku LIKE :search or seller_skus.sku LIKE :search', search: "%#{search}%")
                                                   .where('vendoritems.vendortitle LIKE ?', "%#{title}%")
                                                   .includes(pending_po: [
-                                                              { vendoritem: [{ vendor: :user }, { seller_sku: %i[user vendorasin recent_vendor] },
+                                                              { vendoritem: [{ vendor: :user }, { seller_sku: [:vendorasin, :recent_vendor, user: :company] },
                                                                              { vendorasin: :asin_sellers }] },
                                                               :pending_po_index
                                                             ])
@@ -716,7 +716,7 @@ class OutboundShipmentsController < ApplicationController
             methods: [:missing],
             include: [:pending_po_index, { vendoritem:
                   {
-                    include: [:vendor, { seller_sku: { include: { user: { methods: :full_name } } } }],
+                    include: [:vendor, { seller_sku: { include: { user: { methods: :full_name, include: :company } } } }],
                     methods: [:title]
                   } }]
           } }]
@@ -734,7 +734,7 @@ class OutboundShipmentsController < ApplicationController
                                       search: "%#{search}%"
                                     ).where('vendoritems.vendortitle LIKE :title OR '\
                                       '(vendoritems.vendortitle IS NULL AND vendorasins.name LIKE :title)', title: "%#{title}%")
-                                    .includes({ vendoritem: [{ vendorasin: :asin_sellers }, { seller_sku: :user }, :vendor] },
+                                    .includes({ vendoritem: [{ vendorasin: :asin_sellers }, { seller_sku: { user: :company } }, :vendor] },
                                       :pending_po_index)
       pending_pos = pending_pos.where(users: { id: user_id }) if user_id.present?
       total_pending_pos = pending_pos.count
@@ -748,7 +748,7 @@ class OutboundShipmentsController < ApplicationController
           include: [
             {
               vendoritem: {
-                methods: [:title], include: [:vendor, :vendorasin, seller_sku: { include: { user: { methods: :full_name } } }]
+                methods: [:title], include: [:vendor, :vendorasin, seller_sku: { include: { user: { methods: :full_name, include: :company } } }]
               }
             },
             :pending_po_index
