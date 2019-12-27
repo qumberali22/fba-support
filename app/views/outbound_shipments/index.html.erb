@@ -300,11 +300,14 @@
         }
         po_list = $('#datatable_outbound_start_table').DataTable({
           'info':     true,  // Bottom left status text
-          "iDisplayLength" : 12,
           deferRender: true,
           orderCellsTop: true,
           bLengthChange: false,
           bFilter: false,
+          "processing": true,
+          "serverSide": true,
+          "paging":     true,
+          "pageLength": 12,
           sAjaxSource: `/outbound_shipments/list_pending?upc=${upc}&title=${title}&user_id=${userId}`,
           aoColumns: [
 
