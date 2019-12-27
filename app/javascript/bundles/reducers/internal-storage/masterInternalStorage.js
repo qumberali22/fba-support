@@ -15,6 +15,7 @@ const initialState = {
 
 const masterInternalStorage = (state = initialState, action) => {
   switch (action.type) {
+    case 'ADD_LOCATION_ITEM_FOR_PO_MASTER_USER_REQUEST':
     case 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_REQUEST':
     case 'UPDATE_LOCATION_ITEM_REQUEST':
     case 'GET_ALL_USERS_LOCATIONS_REQUEST':
@@ -61,6 +62,8 @@ const masterInternalStorage = (state = initialState, action) => {
         updatedLocationItem: {}
       };
     }
+    case 'ADD_LOCATION_ITEM_FOR_PO_MASTER_USER_FAILED':
+    case 'ADD_LOCATION_ITEM_FOR_PO_MASTER_USER_SUCCESS':
     case 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_FAILED':
     case 'UPDATE_LOCATION_ITEM_FAILED':
     case 'GET_ALL_USERS_LOCATIONS_FAILED':

@@ -64,6 +64,28 @@ class Grid extends React.Component {
     }
   }
 
+  showConfirmModalForPO = (locationItemId) => {
+    const { addItemForPO, getStorageLocationsItems } = this.props;
+    confirm({
+      title: 'Are you sure you want to add this item to PO?',
+      okText: 'Yes',
+      cancelText: 'No',
+      onOk() {
+        if (locationItemId){
+          addItemForPO(locationItemId).then(() => {
+            getStorageLocationsItems();
+          });
+        } else {
+          notification.warning({
+            message: 'ADD TO PO',
+            description: 'LocationItemID does not exist',
+            top: 65
+          });
+        }
+      }
+    });
+  }
+
   showDeleteConfirm = (userId, locationId, storedItemId) => {
     const { removeStoredItem, getStorageLocationsItems } = this.props;
     confirm({
@@ -254,7 +276,7 @@ class Grid extends React.Component {
     {
       headerName: 'Actions',
       field: 'actions',
-      width: 90,
+      width: 170,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: ({ data }) => {
@@ -294,9 +316,24 @@ class Grid extends React.Component {
             </Tooltip>
           );
         }
+        const showAddToPoButton = () => {
+          return (
+            <Tooltip title='Add to PO'>
+              <Button
+                style={{marginRight:5}}
+                size='small'
+                onClick={() => {
+                  this.showConfirmModalForPO(data.id);
+                }}>
+                <Icon type="shopping" />
+              </Button>
+            </Tooltip>
+          );
+        }
         return (
           <div style={{textAlign:'center'}}>
-            {/* {showRelabelButton()} */}
+            {showRelabelButton()}
+            {showAddToPoButton()}
             {showRemoveButton()}
           </div>
         );
@@ -310,6 +347,21 @@ class Grid extends React.Component {
     if (asin && asin.length === 10) {
       this.setState({ isAsinVefired: true });
       this.setState({ asin });
+    } else {
+      this.setState({ isAsinVefired: false });
+      this.setState({ asin: '' });
+    }
+  }
+
+  lookupListing = (e) => {
+    const { lookupExistingListing } = this.props;
+    const asin = e.target.value;
+
+    if (asin && asin.length === 10) {
+      lookupExistingListing(asin).then(() => {
+        this.setState({ isAsinVefired: true });
+        this.setState({ asin });
+      });
     } else {
       this.setState({ isAsinVefired: false });
       this.setState({ asin: '' });
@@ -331,7 +383,7 @@ class Grid extends React.Component {
         <p>
           Use this form if you want to relabel the {asin ? asin : 'N/A'} with a different ASIN.
         </p>
-        <Input addonBefore='New ASIN' style={{marginBottom:10}} onChange={this.verifyAsin}></Input>
+        <Input addonBefore='New ASIN' style={{marginBottom:10}} onChange={this.lookupListing}></Input>
         <div style={{textAlign: 'center'}}>
           {showSKUField()}
         </div>
@@ -379,7 +431,7 @@ class Grid extends React.Component {
           okText='Save'
           onCancel={this.clearLocalState}
           cancelText='Close'>
-            {selectedRow && selectedRow.stored_item && this.modelContent(selectedRow.stored_item.asin)}
+            {this.modelContent(seller_sku)}
         </Modal>
       </div>
     );

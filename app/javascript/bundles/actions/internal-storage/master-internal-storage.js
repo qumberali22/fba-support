@@ -64,6 +64,38 @@ export const updateLocationItems = (locationId, userId, storedItemId, quantity) 
   });
 };
 
+export const addItemForPO = (locationItemId) => (dispatch) => {
+  dispatch({ type: 'ADD_LOCATION_ITEM_FOR_PO_MASTER_USER_REQUEST' });
+  return axios({
+    method: 'post',
+    url: `/api/v2/locations/location_items/${locationItemId}/add_to_po`
+  }).then(({ data }) => {
+    const { success, message } = data;
+    if (success) {
+      notification.success({
+        message: 'ADD TO PO',
+        description: message,
+        top: 65
+      });
+      return dispatch({ type: 'ADD_LOCATION_ITEM_FOR_PO_MASTER_USER_SUCCESS' });
+    }
+    notification.warning({
+      message: 'ADD TO PO',
+      description: message,
+      top: 65
+    });
+    return dispatch({ type: 'ADD_LOCATION_ITEM_FOR_PO_MASTER_USER_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'ADD TO PO',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'ADD_LOCATION_ITEM_FOR_PO_MASTER_USER_FAILED' });
+  });
+};
+
 export const clearUpdatedLocationItem = () => (dispatch) => {
   dispatch({ type: 'CLEAR_UPDATED_LOCATION_ITEM' });
 };
