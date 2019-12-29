@@ -4,7 +4,6 @@ class Api::V2::LocationsController < ActionController::API
   before_action :check_authorise_user, only: [:stored_items, :create, :update, :remove_items, :index, :users]
   before_action :check_location_availability, only: [:create]
   after_action :update_log_history, only: [:remove_items]
-  before_action :set_removal_vendor, only: [:relist, :add_to_po]
   before_action :set_location_item, only: [:relist, :add_to_po]
   before_action :validate_new_sku, only: [:relist]
   before_action :validate_asin, only: [:relist]
@@ -51,15 +50,12 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def relist
-    @vendor.update(vendor_category_id: @vendor_category.id)
-    vendoritem = @vendor.vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
-    item_sku = current_user.seller_skus.find_by(sku: params[:new_sku])
-    vendoritem.update(packcount: vendorasin.packagequantity, asin: vendorasin.asin, vendortitle: vendorasin.name)
-
+    vendoritem = @location_item.storeditem
     @location_item.update(relist_asin: params[:new_asin], relist_sku: params[:new_sku])
     @location_item.update(relist_status: 'Pending', relist_message: nil)
+    @location_item.update(staging_quantity: params[:quantity].to_i) if params[:quantity].to_i > 0
     if Rails.env.production? || Rails.env.staging?
-      ReListSkuWorker.new.perform('LocationItem', @location_item.id, vendorasin.id, vendoritem.id, params[:new_sku])
+      ReListSkuWorker.perform_async('LocationItem', @location_item.id, vendorasin.id, vendoritem.id)
     end
 
     render json: {success: true, message: "ReList Job Added Successfully!"}, status: 200
@@ -70,6 +66,7 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def add_to_po
+    @location_item.update(staging_quantity: params[:quantity])
     @location_item.auto_add_to_po(@location_item.storeditem)
     render json: {success: true, message: "Item has been successfully added to PO."}, status: 200
   end
@@ -124,14 +121,9 @@ class Api::V2::LocationsController < ActionController::API
     ((render json: {success: false, message: "Jobs for this Sku already Added!"}, status: 422);return) if current_user.location_items.where(relist_sku: params[:new_sku]).present?
   end
 
-  def set_removal_vendor
-    @vendor_category = VendorCategory.where(name: 'Removal').first_or_create
-    @vendor = current_user.vendors.where(name: 'Removal Order').first_or_create
-  end
-
   def validate_asin
     ((render json: {success: false, message: "Missing Parameter!"}, status: 422);return) if params[:new_asin].blank?
-    response  = current_user.set_client.get_matching_product_for_id(ENV['MARKETPLACE_ID'], 'ASIN', params[:new_asin]).parse
+    response = current_user.set_client.get_matching_product_for_id(ENV['MARKETPLACE_ID'], 'ASIN', params[:new_asin]).parse
     ((render json: {success: false, message: response["Error"]["Message"]}, status: 422);return) if response && (response["Error"]) && (response["Error"]["Message"].include? 'Invalid ASIN')
   end
 

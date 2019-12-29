@@ -2,18 +2,20 @@
 #
 # Table name: pos
 #
-#  id             :integer          not null, primary key
-#  order_quantity :integer          default(1)
-#  vendoritem_id  :integer
-#  created_at     :datetime         not null
-#  updated_at     :datetime         not null
-#  received_qty   :integer          default(0)
-#  po_status_id   :integer          default(0)
+#  id               :integer          not null, primary key
+#  order_quantity   :integer          default(1)
+#  vendoritem_id    :integer
+#  created_at       :datetime         not null
+#  updated_at       :datetime         not null
+#  received_qty     :integer          default(0)
+#  po_status_id     :integer          default(0)
+#  location_item_id :integer
 #
 # Indexes
 #
-#  index_pos_on_po_status_id   (po_status_id)
-#  index_pos_on_vendoritem_id  (vendoritem_id)
+#  index_pos_on_location_item_id  (location_item_id)
+#  index_pos_on_po_status_id      (po_status_id)
+#  index_pos_on_vendoritem_id     (vendoritem_id)
 #
 
 require 'test_helper'

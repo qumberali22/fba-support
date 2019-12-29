@@ -471,7 +471,7 @@ class BaseWorker
         result[:msg] = "There is no  new SellerSku."
         return result
     end
-    if Rails.env.development?
+    if Rails.env.production? || Rails.env.staging?
       client = MWS.feeds(marketplace: user.mws_market_place_id,
       merchant_id: user.seller_id,
       aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
