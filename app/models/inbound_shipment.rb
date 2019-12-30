@@ -59,6 +59,7 @@ class InboundShipment < ApplicationRecord
   scope :invoiced, ->  { where( invoice_status: true ) }
 
   after_save :set_invoice_status, on: [:update]
+  after_update :update_location_item
 
   # def as_json(options={})
   # {
@@ -195,4 +196,20 @@ class InboundShipment < ApplicationRecord
   def generate_shipment_invoice
     InvoiceGenerationService.new(self).generate_shipment_invoice
   end
+
+  def update_location_item
+    if status == 'SHIPPED'
+      inbound_shipment_items.each do |inbound_shipment_item|
+        if inbound_shipment_item.pending_po
+          if pending_po.location_item_id
+            location_item = pending_po.location_item
+            sellable_quantity = location_item.sellable_quantity
+            staging_quantity = location_item.staging_quantity
+            location_item.update(sellable_quantity: (sellable_quantity - staging_quantity), staging_quantity: 0)
+          end
+        end
+      end
+    end
+  end
+
 end

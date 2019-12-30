@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20191217074454) do
+ActiveRecord::Schema.define(version: 20191227140205) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string  "seller_id"
@@ -465,6 +465,9 @@ ActiveRecord::Schema.define(version: 20191217074454) do
     t.string   "relist_asin"
     t.string   "relist_sku"
     t.string   "relist_message"
+    t.integer  "sellable_quantity",   default: 0
+    t.integer  "unsellable_quantity", default: 0
+    t.integer  "staging_quantity",    default: 0
     t.index ["location_id"], name: "index_location_items_on_location_id", using: :btree
     t.index ["storeditem_id"], name: "index_location_items_on_storeditem_id", using: :btree
     t.index ["user_id"], name: "index_location_items_on_user_id", using: :btree
@@ -641,8 +644,10 @@ ActiveRecord::Schema.define(version: 20191217074454) do
     t.decimal  "warehouse_invoiced_unit_cost", precision: 11, scale: 2,  default: "0.0"
     t.datetime "status_date"
     t.integer  "status",                                                 default: 0
+    t.integer  "location_item_id"
     t.index ["customer_invoice_id"], name: "index_pending_pos_on_customer_invoice_id", using: :btree
     t.index ["invoice_id"], name: "index_pending_pos_on_invoice_id", using: :btree
+    t.index ["location_item_id"], name: "index_pending_pos_on_location_item_id", using: :btree
     t.index ["pending_po_index_id"], name: "index_pending_pos_on_pending_po_index_id", using: :btree
     t.index ["vendoritem_id"], name: "index_pending_pos_on_vendoritem_id", using: :btree
   end
@@ -658,6 +663,8 @@ ActiveRecord::Schema.define(version: 20191217074454) do
     t.datetime "updated_at",                 null: false
     t.integer  "received_qty",   default: 0
     t.integer  "po_status_id",   default: 0
+    t.integer  "location_item_id"
+    t.index ["location_item_id"], name: "index_pos_on_location_item_id", using: :btree
     t.index ["po_status_id"], name: "index_pos_on_po_status_id", using: :btree
     t.index ["vendoritem_id"], name: "index_pos_on_vendoritem_id", using: :btree
   end

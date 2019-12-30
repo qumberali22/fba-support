@@ -24,7 +24,7 @@ class Location < ApplicationRecord
     lh = location_histories.find_by(user_id: user_id)
     lh.update(end_time: nil) if lh.present? && location_items.sum(:quantity) < 1
     items.to_a.each do |item|
-      return "Missing Parameters!" if [item["quantity"], item["storeditem_id"]].any?(&:blank?)
+      return "Missing Parameters!" if [item["storeditem_id"]].any?(&:blank?)
       update_or_add_location(item)
     end
     'Items Added/Updated successfully!'
@@ -32,7 +32,7 @@ class Location < ApplicationRecord
 
   def update_or_add_location(item)
     location_item = location_items.where(user_id: user_id, storeditem_id: item["storeditem_id"]).first_or_create
-    location_item.update(quantity: item["quantity"])
+    location_item.update(quantity: item["quantity"].to_i, sellable_quantity: item["sellable_quantity"].to_i, unsellable_quantity: item["unsellable_quantity"].to_i)
     location_item
   end
 
