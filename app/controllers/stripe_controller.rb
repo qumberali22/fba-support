@@ -29,6 +29,8 @@ class StripeController < ApplicationController
         UserMailer.payment_failure_for_subscription(user, invoice_from, invoice_to).deliver_now
       elsif event.include?("invoice.payment_action_required")
         UserMailer.payment_action_required(user).deliver_now
+      elsif event.include?("customer.subscription.updated")
+        UserMailer.subscription_updated(user).deliver_now
       end
     rescue => e
     end

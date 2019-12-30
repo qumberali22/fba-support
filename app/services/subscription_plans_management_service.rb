@@ -72,9 +72,9 @@ class SubscriptionPlansManagementService
 
   def subscription_response current_subscription, status, message
     product = Stripe::Product.retrieve(current_subscription.plan.product)
-    trial_start = DateTime.strptime(current_subscription.trial_start.to_s,'%s')
-    trial_end = DateTime.strptime(current_subscription.trial_end.to_s,'%s')
-    next_charge_on = DateTime.strptime(current_subscription.current_period_end.to_s,'%s')
+    trial_start = DateTime.strptime(current_subscription.trial_start.to_s,'%s') rescue nil
+    trial_end = DateTime.strptime(current_subscription.trial_end.to_s,'%s') rescue nil
+    next_charge_on = DateTime.strptime(current_subscription.current_period_end.to_s, '%s')
     cancel_date = DateTime.strptime(current_subscription.cancel_at.to_s,'%s') if current_subscription.cancel_at.present?
     cancelled ||= cancel_date < Time.now if cancel_date.present?
     {
@@ -82,8 +82,8 @@ class SubscriptionPlansManagementService
       message: message,
       subscription: current_subscription,
       start_time: DateTime.strptime(current_subscription.start_date.to_s,'%s'),
-      trial_start: (Time.now < trial_end ? trial_start : nil),
-      trial_end: (Time.now < trial_end ? trial_end : nil),
+      trial_start: ((Time.now < trial_end ? trial_start : nil) if trial_end.present?),
+      trial_end: ((Time.now < trial_end ? trial_end : nil) if trial_end.present?),
       next_charge_on: (cancelled ? nil : next_charge_on),
       product: product,
       cancelled: (cancelled.present? ? cancelled : false),
@@ -127,16 +127,7 @@ class SubscriptionPlansManagementService
       begin
         current_subscription = Stripe::Subscription.update(
           current_subscription.id,
-          {
-            cancel_at_period_end: false,
-            trial_end: "now",
-            items: [
-              {
-                id: current_subscription.items.data[0].id,
-                plan: plan.id
-              }
-            ]
-          }
+          (resubscribe_object current_subscription, plan)
         )
       rescue => e
         if e.to_s.include?("No such subscription")
@@ -150,6 +141,22 @@ class SubscriptionPlansManagementService
     else
       return subscription_response(current_subscription, 200, "Subscription Cancelled!")
     end
+  end
+
+  def resubscribe_object current_subscription, plan
+    request_hash = {
+      cancel_at_period_end: false,
+      items: [
+        {
+          id: current_subscription.items.data[0].id,
+          plan: plan.id
+        }
+      ]
+    }
+    if current_subscription.trial_end.present?
+      request_hash[:trial_end] = "now"
+    end
+    request_hash
   end
 
   def self.generate_invoices_hash invoices
