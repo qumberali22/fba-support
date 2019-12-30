@@ -60,7 +60,7 @@ class Subscription extends React.Component {
     <Col span={6} offset={11}>
       <Statistic
         title="Next Billing Date"
-        value={moment(!nextChargeOn).isValid ? ' ' : moment(nextChargeOn).format("DD MMM, YYYY")}
+        value={nextChargeOn === 'N/A' ? ' ' : moment(nextChargeOn).format("DD MMM, YYYY")}
       />
     </Col>
   )
