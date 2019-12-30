@@ -19,7 +19,7 @@ class Subscription extends React.Component {
     </Col>
   )
 
-  allStats = (trialStart, trialEnd, nextChargeOn) => {
+  allStats = (trialStart, trialEnd, nextChargeOn, cancelAt) => {
     return (
       <React.Fragment>
         <Col span={6} offset={5}>
@@ -34,12 +34,24 @@ class Subscription extends React.Component {
             value={moment(trialEnd).format("DD MMM, YYYY")}
           />
         </Col>
-        <Col span={6}>
-          <Statistic
-            title="Next Billing Date"
-            value={moment(nextChargeOn).format("DD MMM, YYYY")}
-          />
-        </Col>
+        {
+          !cancelAt
+          ? (
+              <Col span={6}>
+                <Statistic
+                  title="Next Billing Date"
+                  value={moment(nextChargeOn).format("DD MMM, YYYY")}
+                />
+              </Col>
+            ) : (
+              <Col span={6}>
+                <Statistic
+                  title="Cancelled Date"
+                  value={moment(cancelAt).format("DD MMM, YYYY")}
+                />
+              </Col>
+            )
+        }
       </React.Fragment>
     )
   }
@@ -49,6 +61,15 @@ class Subscription extends React.Component {
       <Statistic
         title="Next Billing Date"
         value={moment(nextChargeOn).isValid ? ' ' : moment(nextChargeOn).format("DD MMM, YYYY")}
+      />
+    </Col>
+  )
+
+  cancelStat = (canceleDate) => (
+    <Col span={6} offset={11}>
+      <Statistic
+        title="Cancelled Date"
+        value={moment(canceleDate).isValid ? ' ' : moment(canceleDate).format("DD MMM, YYYY")}
       />
     </Col>
   )
@@ -96,9 +117,12 @@ class Subscription extends React.Component {
             :
             <React.Fragment>
               {moment(trialStart).isValid() ?
-                this.allStats(trialStart, trialEnd, nextChargeOn)
-                :
-                this.nextBillingStat(nextChargeOn)
+                this.allStats(trialStart, trialEnd, nextChargeOn, cancelAt)
+                : (
+                    !cancelAt
+                    ? this.nextBillingStat(nextChargeOn)
+                    : this.cancelStat(cancelAt)
+                  )
               }
               <Col span={24}>
                 <div style={{ textAlign: "center" }}>
@@ -119,7 +143,7 @@ class Subscription extends React.Component {
                   >
                     Cancel Subscription
                   </Button>
-                  : ""
+                  : this.resubscribeButton()
                 }
                 </div>
               </Col>
