@@ -5,6 +5,7 @@ class Api::V2::LocationsController < ActionController::API
   before_action :check_location_availability, only: [:create]
   after_action :update_log_history, only: [:remove_items]
   before_action :set_location_item, only: [:relist, :add_to_po]
+  before_action :validate_quantity, only: [:relist, :add_to_po]
   before_action :validate_new_sku, only: [:relist]
   before_action :validate_asin, only: [:relist]
 
@@ -53,12 +54,12 @@ class Api::V2::LocationsController < ActionController::API
     vendoritem = @location_item.storeditem
     @location_item.update(relist_asin: params[:new_asin], relist_sku: params[:new_sku])
     @location_item.update(relist_status: 'Pending', relist_message: nil)
-    @location_item.update(staging_quantity: params[:quantity].to_i) if params[:quantity].to_i > 0
+    @location_item.update(staging_quantity: staging_quantity)
     if Rails.env.production? || Rails.env.staging?
       ReListSkuWorker.perform_async('LocationItem', @location_item.id, vendorasin.id, vendoritem.id)
     end
 
-    render json: {success: true, message: "ReList Job Added Successfully!"}, status: 200
+    render json: {location_item: @location_item, success: true, message: "ReList Job Added Successfully!"}, status: 200
   end
 
   def users
@@ -66,12 +67,20 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def add_to_po
-    @location_item.update(staging_quantity: params[:quantity])
+    @location_item.update(staging_quantity: staging_quantity)
     @location_item.auto_add_to_po(@location_item.storeditem)
-    render json: {success: true, message: "Item has been successfully added to PO."}, status: 200
+    render json: {location_item: @location_item, success: true, message: "Item has been successfully added to PO."}, status: 200
+  end
+
+  def staging_quantity
+    params[:quantity].to_i > 0 ? params[:quantity] : @location_item.sellable_quantity
   end
 
   private
+
+  def validate_quantity
+    ((render json: {success: false, message: 'The quantity you want to ship should be less than or equal to sellable quantity!'}, status: 422);return) if params[:quantity].to_i > @location_item.sellable_quantity
+  end
 
   def vendorasin
     asin = Vendorasin.find_by(asin: params[:new_asin])
