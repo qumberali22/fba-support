@@ -80,7 +80,7 @@ class Subscription extends React.Component {
       <div style={{ textAlign: "center" }}>
         <Statistic
           title="Cancellation Date"
-          value={moment(canceleDate).isValid ? ' ' : moment(canceleDate).format("DD MMM, YYYY")}
+          value={canceleDate === 'N/A' ? ' ' : moment(canceleDate).format("DD MMM, YYYY")}
         />
       </div>
     </Col>
@@ -106,7 +106,7 @@ class Subscription extends React.Component {
   render() {
     const { subscriptionProps } = this.props;
     const { payment } = subscriptionProps;
-    const { loading, subscription: { trialStart = 'N/A', trialEnd = "N/A", nextChargeOn = "N/A", cancelled, cancelAt, validSubscription, status } } = payment;
+    const { loading, subscription: { trialStart = 'N/A', trialEnd = "N/A", nextChargeOn = "N/A", cancelled, cancelAt = "N/A", validSubscription, status } } = payment;
 
     if (loading) {
       return (
