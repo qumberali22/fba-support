@@ -12,12 +12,7 @@ class SubscriptionPlansManagementService
       if @user.stripe_subscription_id.present?
         current_subscription = Stripe::Subscription.retrieve(@user.stripe_subscription_id)
         if current_subscription.canceled_at.present?
-          if re_subscribe
-            current_subscription = create_subscription customer, plan, re_subscribe
-            return subscription_response(current_subscription, 200, "Subscription re-enabled!")
-          else
-            return subscription_response(current_subscription, 200, "Subscription Cancelled!")
-          end
+          manage_cancelled_subscription current_subscription, customer, plan, re_subscribe
         else
           return subscription_response(current_subscription, 200, "A subscription has already been made on your account!")
         end
@@ -28,6 +23,8 @@ class SubscriptionPlansManagementService
     rescue => e
       if e.to_s.include?("no attached payment source")
         @user.update(valid_subscription: false)
+      elsif e.to_s.include?("No such subscription")
+        @user.update(valid_subscription: false, stripe_subscription_id: nil)
       end
       return {status: 401, error: e.to_s}
     end
@@ -76,8 +73,8 @@ class SubscriptionPlansManagementService
     trial_start = DateTime.strptime(current_subscription.trial_start.to_s,'%s')
     trial_end = DateTime.strptime(current_subscription.trial_end.to_s,'%s')
     next_charge_on = DateTime.strptime(current_subscription.billing_cycle_anchor.to_s,'%s')
-    cancel_date = DateTime.strptime(current_subscription.cancel_at.to_s,'%s')
-    cancelled = cancel_date < Time.now
+    cancel_date = DateTime.strptime(current_subscription.cancel_at.to_s,'%s') if current_subscription.cancel_at.present?
+    cancelled ||= cancel_date < Time.now if cancel_date.present?
     {
       status: status,
       message: message,
@@ -87,7 +84,7 @@ class SubscriptionPlansManagementService
       trial_end: (Time.now < trial_end ? trial_end : nil),
       next_charge_on: (cancelled ? nil : next_charge_on),
       product: product,
-      cancelled: cancelled,
+      cancelled: (cancelled.present? ? cancelled : false),
       cancel_at: cancel_date,
       user: @user
     }
@@ -121,6 +118,27 @@ class SubscriptionPlansManagementService
 
   def all_invoices
     invoices = Stripe::Invoice.list(customer: @user.stripe_id)
+  end
+
+  def manage_cancelled_subscription current_subscription, customer, plan, re_subscribe
+    if re_subscribe
+      Stripe::Subscription.update(
+        current_subscription.id,
+        {
+          cancel_at_period_end: false,
+          items: [
+            {
+              id: current_subscription.items.data[0].id,
+              plan: plan.id
+            }
+          ]
+        }
+      )
+      # current_subscription = create_subscription customer, plan, re_subscribe
+      return subscription_response(current_subscription, 200, "Subscription re-enabled!")
+    else
+      return subscription_response(current_subscription, 200, "Subscription Cancelled!")
+    end
   end
 
   private

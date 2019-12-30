@@ -51,9 +51,16 @@ class StripeController < ApplicationController
 
   def cancel_subscription
     current_subscription = SubscriptionPlansManagementService.new(current_user).cancel_subscription
-    redirect_to react_payments_path, flash: {
-      notice: "Your subscription will be cancelled on #{current_subscription[:cancel_at]}!"
-    }
+    if current_subscription[:status] == 401
+      current_user.update(stripe_subscription_id: nil)
+      redirect_to react_payments_path, flash: {
+        notice: "No valid subscription found! Please subscribe again!"
+      }
+    else
+      redirect_to react_payments_path, flash: {
+        notice: "Your subscription will be cancelled on #{current_subscription[:cancel_at]}!"
+      }
+    end
   end
 
   def invoices
