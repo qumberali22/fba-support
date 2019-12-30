@@ -64,20 +64,23 @@ export const updateLocationItems = (locationId, userId, storedItemId, quantity) 
   });
 };
 
-export const addItemForPO = (locationItemId) => (dispatch) => {
+export const addItemForPO = (locationItemId, quantity) => (dispatch) => {
   dispatch({ type: 'ADD_LOCATION_ITEM_FOR_PO_MASTER_USER_REQUEST' });
   return axios({
     method: 'post',
-    url: `/api/v2/locations/location_items/${locationItemId}/add_to_po`
+    url: `/api/v2/location_items/${locationItemId}/add_to_po`,
+    params: {
+      quantity
+    }
   }).then(({ data }) => {
-    const { success, message } = data;
+    const { success, message, location_item: updatedLocationItem } = data;
     if (success) {
       notification.success({
         message: 'ADD TO PO',
         description: message,
         top: 65
       });
-      return dispatch({ type: 'ADD_LOCATION_ITEM_FOR_PO_MASTER_USER_SUCCESS' });
+      return dispatch({ type: 'ADD_LOCATION_ITEM_FOR_PO_MASTER_USER_SUCCESS', payload: updatedLocationItem });
     }
     notification.warning({
       message: 'ADD TO PO',
@@ -142,18 +145,45 @@ export const removeStoredItem = (userId, locationId, storedItemId) => (dispatch)
   });
 };
 
-export const saveReListing = (id, newAsin, newSku) => (dispatch) => {
+export const lookupExistingListing = (asin) => (dispatch) => {
+  dispatch({ type: 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/fba_removal_shipments/check_valid_asin',
+    params: {
+      asin
+    }
+  }).then(({ data }) => {
+    const { found } = data;
+
+    if (found) {
+      const { sku } = data.item;
+
+      notification.success({
+        message: 'RE LABEL',
+        description: 'We found an existing listing against this ASIN !',
+        top: 65
+      });
+
+      return dispatch({ type: 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_SUCCESS', payload: { relist_sku: sku } });
+    }
+
+    return dispatch({ type: 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_FAILED', payload: { relist_sku: '' } });
+  }).catch(() => dispatch({ type: 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_FAILED', payload: { relist_sku: '' } }));
+};
+
+export const saveReListing = (id, newAsin, newSku, quantity) => (dispatch) => {
   dispatch({ type: 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_REQUEST' });
   return axios({
     method: 'post',
-    url: `/api/v2/locations/location_items/${id}/relist`,
+    url: `/api/v2/location_items/${id}/relist`,
     params: {
       new_asin: newAsin,
       new_sku: newSku
     }
   }).then(({ data }) => {
-    console.log('DATA IN RELIST API IS ', data);
-    const { message, success } = data;
+    const { message, success, location_item: updatedLocationItem } = data;
 
     if (success) {
       notification.success({
@@ -161,7 +191,7 @@ export const saveReListing = (id, newAsin, newSku) => (dispatch) => {
         description: message,
         top: 65
       });
-      return dispatch({ type: 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_SUCCESS' });
+      return dispatch({ type: 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_SUCCESS', payload: updatedLocationItem });
     }
     notification.warning({
       message: 'RE LISTING',
