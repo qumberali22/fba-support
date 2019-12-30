@@ -170,7 +170,9 @@ class SubscriptionPlansManagementService
         created: DateTime.strptime(invoice.created.to_s,'%s'),
         start_time: DateTime.strptime(line_item.period.start.to_s,'%s'),
         end_time: DateTime.strptime(line_item.period.end.to_s,'%s'),
-        description: line_item.description
+        description: line_item.description,
+        amount_due: invoice.amount_due,
+        amount_paid: invoice.amount_paid
       }
     end
     invoices_array
