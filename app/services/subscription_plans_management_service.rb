@@ -44,7 +44,10 @@ class SubscriptionPlansManagementService
 
   def cancel_subscription
     begin
-      return {message: "Not Subscribed", status: 401} if @user.stripe_subscription_id.nil?
+      if @user.stripe_subscription_id.nil?
+        @user.update(valid_subscription: nil)
+        return {message: "Not Subscribed", status: 401}
+      end
       subscription = Stripe::Subscription.retrieve(@user.stripe_subscription_id)
       canceled_subscription = Stripe::Subscription.update(
         subscription.id,
@@ -149,6 +152,12 @@ class SubscriptionPlansManagementService
     end
   end
 
+  def self.generate_invoices_hash invoices
+    invoices_array = []
+    invoices.each do |invoice|
+    end
+  end
+
   private
 
   def self.all_plans
@@ -179,4 +188,6 @@ class SubscriptionPlansManagementService
       })
     end
   end
+
+
 end
