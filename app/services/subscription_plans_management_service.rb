@@ -154,8 +154,19 @@ class SubscriptionPlansManagementService
 
   def self.generate_invoices_hash invoices
     invoices_array = []
-    invoices.each do |invoice|
+    invoices.data.each do |invoice|
+      next if !(invoice.billing_reason.include?("subscription"))
+      line_item = invoice.lines.data.first;
+      invoices_array << {
+        id: invoice.id,
+        type: invoice.billing_reason,
+        created: DateTime.strptime(invoice.created.to_s,'%s'),
+        start_time: DateTime.strptime(line_item.period.start.to_s,'%s'),
+        end_time: DateTime.strptime(line_item.period.end.to_s,'%s'),
+        description: line_item.description
+      }
     end
+    invoices_array
   end
 
   private

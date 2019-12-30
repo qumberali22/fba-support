@@ -67,6 +67,7 @@ class StripeController < ApplicationController
 
   def invoices
     invoices = SubscriptionPlansManagementService.new(current_user).all_invoices
-    render json: invoices
+    invoices_array = SubscriptionPlansManagementService.generate_invoices_hash invoices
+    render json: invoices_array
   end
 end
