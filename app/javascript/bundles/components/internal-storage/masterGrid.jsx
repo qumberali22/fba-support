@@ -215,18 +215,38 @@ class Grid extends React.Component {
     },
     {
       headerName: 'Quantity',
-      field: 'quantity',
-      width: 100,
-      editable: true,
-      valueSetter: this.updateQuantity,
-      cellRendererFramework: ({value}) => {
-        return (
-          <div>
-            {(value && value >= 0) ? value : 'N/A'}
-            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-          </div>
-        );
-      }
+      children: [
+        {
+          headerName: 'Sellable',
+          field: 'sellable_quantity',
+          width: 100,
+          // editable: true,
+          // valueSetter: this.updateQuantity,
+          cellRendererFramework: ({value}) => {
+            return (
+              <div>
+                {(value >= 0) ? value : 'N/A'}
+                <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+              </div>
+            );
+          }
+        },
+        {
+          headerName: 'Unsellable',
+          field: 'unsellable_quantity',
+          width: 100,
+          // editable: true,
+          // valueSetter: this.updateQuantity,
+          cellRendererFramework: ({value}) => {
+            return (
+              <div>
+                {(value >= 0) ? value : 'N/A'}
+                <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+              </div>
+            );
+          }
+        }
+      ]
     },
     {
       headerName: 'ReList',

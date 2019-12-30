@@ -21,13 +21,20 @@ export const getStorageLocationsItems = () => (dispatch, getState) => {
   }).then(({ data }) => dispatch({ type: 'GET_STORAGE_LOCATIONS_FOR_MASTER_SUCCESS', payload: data }));
 };
 
-export const updateLocationItems = (locationId, userId, storedItemId, quantity) => (dispatch) => {
+export const updateLocationItems = (
+  locationId,
+  userId,
+  storedItemId,
+  sellableQuantity,
+  unSellableQuantity
+) => (dispatch) => {
   dispatch({ type: 'UPDATE_LOCATION_ITEM_REQUEST' });
 
-  const locationItem = {
+  const locationItem = [{
     storeditem_id: storedItemId,
-    quantity
-  };
+    sellable_quantity: sellableQuantity,
+    unsellable_quantity: unSellableQuantity
+  }];
   return axios({
     method: 'put',
     url: `/api/v2/locations/${locationId}`,
