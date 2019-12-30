@@ -1,4 +1,5 @@
 //= require jquery.inputmask/dist/jquery.inputmask.bundle
+//= require select2/dist/js/select2
 
 
 
@@ -25,6 +26,8 @@ $('#datatable_outbound_start_table tbody').on( 'click', '.add_shipment', functio
             "searching":  true,
             "processing": true,
             "serverSide": true,
+            "paging":     true,
+            "pageLength": 10,
             // "scrollY":        '50vh',
             // "scrollCollapse": true,
             // "paging":         true,
@@ -34,6 +37,8 @@ $('#datatable_outbound_start_table tbody').on( 'click', '.add_shipment', functio
               { mData: 'shipment_id' },
               { mData: 'destination_fulfillment_center_id' },
               { mData: 'sku_count' },
+              { mData: 'status' },
+              { mData: 'created_at' },
               { mData: null,
                 "bSortable": false,
                 "mRender": function(data, type, full) {
@@ -59,7 +64,7 @@ $('#datatable_outbound_start_table tbody').on( 'click', '.add_shipment', functio
               },
             ],
 
-            dom: "Bfrt",
+            dom: "Bfrtip",
         } );
       $("#dlg_list_updatable_shipment").modal();
 } );
