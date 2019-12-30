@@ -44,7 +44,10 @@ class SubscriptionPlansManagementService
 
   def cancel_subscription
     begin
-      return {message: "Not Subscribed", status: 401} if @user.stripe_subscription_id.nil?
+      if @user.stripe_subscription_id.nil?
+        @user.update(valid_subscription: nil)
+        return {message: "Not Subscribed", status: 401}
+      end
       subscription = Stripe::Subscription.retrieve(@user.stripe_subscription_id)
       canceled_subscription = Stripe::Subscription.update(
         subscription.id,
@@ -71,7 +74,7 @@ class SubscriptionPlansManagementService
     product = Stripe::Product.retrieve(current_subscription.plan.product)
     trial_start = DateTime.strptime(current_subscription.trial_start.to_s,'%s')
     trial_end = DateTime.strptime(current_subscription.trial_end.to_s,'%s')
-    next_charge_on = DateTime.strptime(current_subscription.billing_cycle_anchor.to_s,'%s')
+    next_charge_on = DateTime.strptime(current_subscription.current_period_end.to_s,'%s')
     cancel_date = DateTime.strptime(current_subscription.cancel_at.to_s,'%s') if current_subscription.cancel_at.present?
     cancelled ||= cancel_date < Time.now if cancel_date.present?
     {
@@ -121,22 +124,49 @@ class SubscriptionPlansManagementService
 
   def manage_cancelled_subscription current_subscription, customer, plan, re_subscribe
     if re_subscribe
-      Stripe::Subscription.update(
-        current_subscription.id,
-        {
-          cancel_at_period_end: false,
-          items: [
-            {
-              id: current_subscription.items.data[0].id,
-              plan: plan.id
-            }
-          ]
-        }
-      )
+      begin
+        current_subscription = Stripe::Subscription.update(
+          current_subscription.id,
+          {
+            cancel_at_period_end: false,
+            trial_end: "now",
+            items: [
+              {
+                id: current_subscription.items.data[0].id,
+                plan: plan.id
+              }
+            ]
+          }
+        )
+      rescue => e
+        if e.to_s.include?("No such subscription")
+          current_subscription = create_subscription customer, plan, true
+        elsif e.to_s.include?("no attached payment source")
+          @user.update(valid_subscription: nil)
+          return subscription_response(current_subscription, 401, "Please add a valid card to continue!")
+        end
+      end
       return subscription_response(current_subscription, 200, "Subscription re-enabled!")
     else
       return subscription_response(current_subscription, 200, "Subscription Cancelled!")
     end
+  end
+
+  def self.generate_invoices_hash invoices
+    invoices_array = []
+    invoices.data.each do |invoice|
+      next if !(invoice.billing_reason.include?("subscription"))
+      line_item = invoice.lines.data.first;
+      invoices_array << {
+        id: invoice.id,
+        type: invoice.billing_reason,
+        created: DateTime.strptime(invoice.created.to_s,'%s'),
+        start_time: DateTime.strptime(line_item.period.start.to_s,'%s'),
+        end_time: DateTime.strptime(line_item.period.end.to_s,'%s'),
+        description: line_item.description
+      }
+    end
+    invoices_array
   end
 
   private
@@ -169,4 +199,6 @@ class SubscriptionPlansManagementService
       })
     end
   end
+
+
 end
