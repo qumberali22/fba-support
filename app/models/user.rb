@@ -216,11 +216,11 @@ class User < ApplicationRecord
 
   def admin?
     return false if role.blank?
-    role.name == "Manager" or role.name == "Warehouse"
+    role.name.include?("Manager") or role.name.include?("Warehouse")
   end
 
   def manager?
-    role.name == "Manager"
+    role.name.include?("Manager")
   end
 
   def affiliate?
