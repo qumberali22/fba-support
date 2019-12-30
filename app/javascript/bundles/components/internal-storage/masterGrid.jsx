@@ -68,16 +68,16 @@ class Grid extends React.Component {
   addItemToPo = (locationItemId, quantity) => {
     const { addItemForPO } = this.props;
     const { selectedRow, quantityForPO } = this.state;
-    const { unsellable_quantity } = selectedRow;
+    const { sellable_quantity } = selectedRow;
     if (locationItemId){
-      if (quantityForPO <= unsellable_quantity) {
+      if (quantityForPO <= sellable_quantity) {
         addItemForPO(locationItemId, quantity).then(() => {
           this.clearLocalState();
         });
       } else {
         notification.warning({
           message: 'ADD TO PO',
-          description: 'Entered quantity must be not greater than unsellable quantity !',
+          description: 'Entered quantity must be not greater than sellable quantity !',
           top: 65
         });
         this.clearLocalState();
