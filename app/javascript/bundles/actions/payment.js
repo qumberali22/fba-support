@@ -190,6 +190,12 @@ export const getSubscription = () => (dispatch) => {
       });
     }
 
+    if (status === 401) {
+      return dispatch({
+        type: 'GET_SUBSCRIPTION_FAILED_WITH_401'
+      });
+    }
+
     notification.error({
       message: 'GET SUBSCRIPTION',
       description: 'Something went wrong',

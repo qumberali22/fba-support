@@ -4,7 +4,9 @@ const initialState = {
   loading: false,
   cards: [],
   default_card: '',
-  subscription: {}
+  subscription: {
+    status: ''
+  }
 };
 
 const payment = (state = initialState, action) => {
@@ -118,6 +120,15 @@ const payment = (state = initialState, action) => {
       return {
         ...state,
         loading: false
+      };
+    }
+    case 'GET_SUBSCRIPTION_FAILED_WITH_401': {
+      return {
+        ...state,
+        subscription: {
+          ...state.subscription,
+          status: 401
+        }
       };
     }
     default:
