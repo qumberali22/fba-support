@@ -550,7 +550,6 @@ class BaseWorker
     else
         error_list = []
     end
-
     if success
       creating_list.each do |item|
         unless error_list.include? item[:sku_title]
