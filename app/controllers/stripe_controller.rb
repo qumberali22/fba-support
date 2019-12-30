@@ -1,4 +1,6 @@
 class StripeController < ApplicationController
+  include ActionView::Helpers::DateHelper
+  
   protect_from_forgery with: :null_session
   before_action :authenticate_user!, except: :webhooks
   skip_before_action :check_mws_keys
@@ -58,7 +60,7 @@ class StripeController < ApplicationController
       }
     else
       redirect_to react_payments_path, flash: {
-        notice: "Your subscription will be cancelled on #{current_subscription[:cancel_at]}!"
+        error: "Your subscription will be cancelled on #{current_subscription[:cancel_at].strftime("%d-%B-%Y")}!, you still have #{distance_of_time_in_words(current_subscription[:cancel_at], Time.now)} left!"
       }
     end
   end

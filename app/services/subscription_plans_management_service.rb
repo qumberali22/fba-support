@@ -46,14 +46,13 @@ class SubscriptionPlansManagementService
     begin
       return {message: "Not Subscribed", status: 401} if @user.stripe_subscription_id.nil?
       subscription = Stripe::Subscription.retrieve(@user.stripe_subscription_id)
-      Stripe::Subscription.update(
+      canceled_subscription = Stripe::Subscription.update(
         subscription.id,
         {
           cancel_at_period_end: true
         }
       )
-      @user.update(valid_subscription: false)
-      subscription_response subscription, 200, "Subscription Object!"
+      subscription_response canceled_subscription, 200, "Subscription Object!"
     rescue => e
       return { status: 401, error: e.to_s }
     end
@@ -134,7 +133,6 @@ class SubscriptionPlansManagementService
           ]
         }
       )
-      # current_subscription = create_subscription customer, plan, re_subscribe
       return subscription_response(current_subscription, 200, "Subscription re-enabled!")
     else
       return subscription_response(current_subscription, 200, "Subscription Cancelled!")
