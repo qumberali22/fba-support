@@ -121,18 +121,24 @@ class SubscriptionPlansManagementService
 
   def manage_cancelled_subscription current_subscription, customer, plan, re_subscribe
     if re_subscribe
-      Stripe::Subscription.update(
-        current_subscription.id,
-        {
-          cancel_at_period_end: false,
-          items: [
-            {
-              id: current_subscription.items.data[0].id,
-              plan: plan.id
-            }
-          ]
-        }
-      )
+      begin
+        Stripe::Subscription.update(
+          current_subscription.id,
+          {
+            cancel_at_period_end: false,
+            items: [
+              {
+                id: current_subscription.items.data[0].id,
+                plan: plan.id
+              }
+            ]
+          }
+        )
+      rescue => e
+        if e.to_s.include?("No such subscription")
+          current_subscription = create_subscription customer, plan, true
+        end
+      end
       return subscription_response(current_subscription, 200, "Subscription re-enabled!")
     else
       return subscription_response(current_subscription, 200, "Subscription Cancelled!")

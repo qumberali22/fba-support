@@ -1,6 +1,6 @@
 class StripeController < ApplicationController
   include ActionView::Helpers::DateHelper
-  
+
   protect_from_forgery with: :null_session
   before_action :authenticate_user!, except: :webhooks
   skip_before_action :check_mws_keys
@@ -18,13 +18,13 @@ class StripeController < ApplicationController
         UserMailer.trial_ending_soon(user).deliver_now
       elsif event.include?("invoice.payment_succeeded")
         invoice_path = params["data"]["object"]["invoice_pdf"]
-        invoice_from = DateTime.strptime(params["data"]["object"]["period_start"].to_s,'%s')
-        invoice_to = DateTime.strptime(params["data"]["object"]["period_end"].to_s,'%s')
+        invoice_from = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["start"].to_s,'%s')
+        invoice_to = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["end"].to_s,'%s')
         UserMailer.payment_success_for_subscription(user, invoice_path, invoice_from, invoice_to).deliver_now
         user.update(valid_subscription: true)
       elsif event.include?("invoice.payment_failed")
-        invoice_from = DateTime.strptime(params["data"]["object"]["period_start"].to_s,'%s')
-        invoice_to = DateTime.strptime(params["data"]["object"]["period_end"].to_s,'%s')
+        invoice_from = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["start"].to_s,'%s')
+        invoice_to = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["end"].to_s,'%s')
         user.update(valid_subscription: false)
         UserMailer.payment_failure_for_subscription(user, invoice_from, invoice_to).deliver_now
       elsif event.include?("invoice.payment_action_required")
