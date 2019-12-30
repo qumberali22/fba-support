@@ -46,7 +46,7 @@ class Subscription extends React.Component {
             ) : (
               <Col span={6}>
                 <Statistic
-                  title="Cancelled Date"
+                  title="Cancellation Date"
                   value={moment(cancelAt).format("DD MMM, YYYY")}
                 />
               </Col>
@@ -68,7 +68,7 @@ class Subscription extends React.Component {
   cancelStat = (canceleDate) => (
     <Col span={6} offset={11}>
       <Statistic
-        title="Cancelled Date"
+        title="Cancellation Date"
         value={moment(canceleDate).isValid ? ' ' : moment(canceleDate).format("DD MMM, YYYY")}
       />
     </Col>
