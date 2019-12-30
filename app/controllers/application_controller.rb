@@ -35,7 +35,7 @@ class ApplicationController < ActionController::Base
         react_fba_removal_shipments_search_path
       elsif current_user.role_id
         case current_user.role.name
-        when 'Admin'
+        when Role::WAREHOUSE_MANAGER
           dashboard_dashboard_admin_path
         else
           react_catalog_jobs_path
@@ -54,11 +54,9 @@ class ApplicationController < ActionController::Base
   def after_sign_up_path_for(resource)
     flash[:alert] = "Signed up successfully!"
     case current_user.role.name
-      when 'Buyer'
+      when Role::PUBLIC_USER
         card_information_react_payments_path
-      when 'Manager'
-        new_skynet_path
-      when 'Admin'
+      when Role::WAREHOUSE_MANAGER
         dashboard_dashboard_admin_path
       else
         card_information_react_payments_path

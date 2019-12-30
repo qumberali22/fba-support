@@ -1,6 +1,9 @@
 // Place all the styles related to the Po controller here.
 // They will automatically be included in application.css.
 // You can use Sass here: http://sass-lang.com/
+// --- Select2
+//= require select2/dist/css/select2.css
+//= require select2-bootstrap-theme/dist/select2-bootstrap.css
 
 
 
@@ -26,4 +29,8 @@
 
 #2dBarcodeTable_wrapper td {
   text-align: center;
+}
+
+.shipped_units_cell {
+    background-color: red;
 }

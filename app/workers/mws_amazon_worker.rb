@@ -22,6 +22,12 @@ class MwsAmazonWorker
           sleep(30)
         end
         SaveMwsReportData.new(@client).save_report_data(report_type, user_id, options)
+      elsif report_type == 'list_inventory_supply'
+
+        init_obj('MWS::FulfillmentInventory::Client')
+        options[:query_start_date_time] = start_time
+        options[:response_group] = 'Detailed'
+        SaveFulfillmentInvenotryData.new(@client).save_fulfillment_inventory_report_data(report_type, user_id, options)
       end
     rescue Exception => e
       error_details = [e.message, e.backtrace.join("\n")].join("\n")

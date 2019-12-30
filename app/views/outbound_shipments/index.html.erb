@@ -7,7 +7,7 @@
         $("#txt_expired_date").datepicker({
           format: 'yyyy-mm-dd'
         });
-        load_outbound_stage("none_xxx");
+        load_outbound_stage("none_xxx", '', null);
         load_outbound_vendor("none_xxx","none_xxx");
     });
     $('.vendor_search').keyup(function (e) {
@@ -26,10 +26,34 @@
         // if((e.which <= 90 && e.which >= 48 ) || e.which == 8){
         var upc = $('#txt_search_upc').val();
         if (upc.length > 1) {
-          load_outbound_stage(upc);
+          var title = $('#txt_search_title').val();
+          var userId = $('#select_search_user').val();
+          load_outbound_stage(upc, title, userId);
         }
       // }
     }, 500));
+
+    $('#txt_search_title').keyup(delay(function (e) {
+      var upc = $('#txt_search_upc').val();
+      if (upc.length > 1) {
+        var title = $('#txt_search_title').val();
+        var userId = $('#select_search_user').val();
+        load_outbound_stage(upc, title, userId);
+      }
+    }, 500));
+
+    $('#select_search_user').select2({
+      theme: 'bootstrap'
+    });
+
+    $('#select_search_user').on('change', function () {
+      var upc = $('#txt_search_upc').val();
+      if (upc.length > 1) {
+        var userId = $(this).val();
+        var title = $('#txt_search_title').val();
+        load_outbound_stage(upc, title, userId);
+      }
+    });
 
     $('#btn_outbound_recreate_sku').click(function(){
       var sData = po_list.rows( { selected: true } ).data();
@@ -269,25 +293,29 @@
       window.open(url);
     });
 
-    function load_outbound_stage(upc){
+    function load_outbound_stage(upc, title = '', userId = null){
       if ( $.fn.dataTable.isDataTable( '#datatable_outbound_start_table' ) ) {
             po_list = $('#datatable_outbound_start_table').dataTable();
             po_list.fnDestroy();
         }
         po_list = $('#datatable_outbound_start_table').DataTable({
           'info':     true,  // Bottom left status text
-          "iDisplayLength" : 12,
           deferRender: true,
           orderCellsTop: true,
           bLengthChange: false,
           bFilter: false,
-          sAjaxSource: '/outbound_shipments/list_pending?upc='+upc,
+          "processing": true,
+          "serverSide": true,
+          "paging":     true,
+          "pageLength": 12,
+          sAjaxSource: `/outbound_shipments/list_pending?upc=${upc}&title=${title}&user_id=${userId}`,
           aoColumns: [
 
             { mData: 'datatype' },
 
             { mData: 'box_qty' },
             { mData: 'pending_po.vendoritem.seller_sku.user.full_name'},
+            { mData: 'pending_po.vendoritem.seller_sku.user.company.name' },
             { mData: 'pending_po.missing'},
             { mData: 'pending_po.pending_po_index.po_name'},
             { mData: 'pending_po.vendoritem.title', render: function (data, type, full, meta) {
@@ -304,7 +332,7 @@
             { mData: 'pending_po.damaged_qty' },
             { mData: 'pending_po.mispick_qty' },
             { mData: 'pending_po.vendoritem.packcount' },
-            { mData: 'received_quantity_pack' },
+            { mData: 'received_quantity_pack', className:'number_cell shipped_units_cell' },
             { mData: null, "mRender": function(data, type, full) {
               var shipment_id = data['shipment_id'];
               var stage_status = data['stage_status'];
@@ -317,6 +345,7 @@
             } },
             { mData: 'pending_po.vendoritem.seller_sku.prepinstruction' },
             { mData: null, render: function (data, type, full, meta) {
+              if (data.datatype === 'pending_po_item') return null;
               return '<button class="btn btn-info btn-sm add_shipment" >' + 'Add Shipment' + '</button>';
             } },
             { mData: null, render: function (data, type, full, meta) {
@@ -490,49 +519,23 @@ tfoot input {
     <div class="panel panel-default">
       <div class="panel-heading col-lg-12">
         <div class="form-group">
-          <div class="col-sm-4">
-            <input type="text" class="form-control vendor_search" id="txt_search_vendor"/>
-            <span class="help-block m-b-none">Vendor</span>
-          </div>
-          <div class="col-sm-4">
-              <input type="text" class="form-control vendor_search" id="txt_search_product"/>
-              <span class="help-block m-b-none">Product Name</span>
-            </div>
-        </div>
-        <div class="col-lg-12">
-            <div class="table-responsive">
-                <table id="datatable_outbound_vendor_table" class="display " style="width: 100%">
-                  <thead>
-                     <tr>
-                      <th>User</th>
-                      <th >PO #</th>
-                      <th >Vendor</th>
-                      <th style="min-width:200px; max-width: 350px;">Title</th>
-                      <th >Vendor SKU</th>
-                      <th >ASIN</th>
-                      <th >SellerSKU</th>
-                      <th> UPC</th>
-                      <th >Stage</th>
-                      <th >Single</th>
-                      <th >Pack</th>
-                      <th >Missing</th>
-                      <th >Note</th>
-                     </tr>
-
-                  </thead>
-                  <tbody></tbody>
-                  <tfoot>
-
-                  </tfoot>
-               </table>
-            </div>
-          </div>
-      </div>
-      <div class="panel-heading col-lg-12">
-        <div class="form-group">
-            <div class="col-sm-4">
+            <div class="col-sm-2">
               <input type="text" class="form-control" id="txt_search_upc"/>
               <span class="help-block m-b-none">UPC/ASIN/SKU</span>
+            </div>
+            <div class="col-sm-2">
+              <input type="text" class="form-control" id="txt_search_title"/>
+              <span class="help-block m-b-none">Product Name</span>
+            </div>
+
+            <div class="col-sm-2">
+              <select class="form-control selectpicker" id="select_search_user">
+                <option></option>
+                <% User.all.each do |user| %>
+                  <option value=<%= user.id %>><%= "#{user.email} | #{user.first_name}" %></option>
+                <% end %>
+              </select>
+              <span class="help-block m-b-none">User</span>
             </div>
             <div class="col-sm-2">
               <input type="text" class="form-control" id="txt_box_qty"/>
@@ -570,6 +573,7 @@ tfoot input {
                       <th >Type</th>
                       <th >Box_Qty</th>
                       <th>User</th>
+                      <th>Company</th>
                       <th>Missing</th>
                       <th >PO #</th>
                       <th style="min-width:200px; max-width: 350px;">Title</th>
@@ -583,8 +587,8 @@ tfoot input {
                       <th>Confirmed Qty</th>
                       <th >Damage</th>
                       <th >MisPick</th>
-                      <th>PC</th>
-                      <th>Pack</th>
+                      <th>Bundle OF</th>
+                      <th>IN SHIPMENT</th>
                       <th>Shipment</th>
                       <th >PrepInstruction</th>
                       <th>Add Shipment</th>

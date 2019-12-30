@@ -42,6 +42,8 @@
 #
 
 class InboundShipment < ApplicationRecord
+  SHIPMENT_STATUSES = ["WORKING", "SHIPPED", "IN_TRANSIT", "DELIVERED", "CHECKED_IN", "RECEIVING", "CANCELLED", "DELETED", "CLOSED"]
+  WORKING_SHIPMENT_STATUSES = ['WORKING', 'ESTIMATED', 'ESTIMATING']
   belongs_to  :user
   has_many    :inbound_shipment_items
 
@@ -53,10 +55,8 @@ class InboundShipment < ApplicationRecord
 
   # scope :search_on, -> (txt) { joins(:inbound_shipment_items).where('inbound_shipments.destination_fulfillment_center_id LIKE ? OR inbound_shipments.shipment_id LIKE ? ', "%#{txt}%", "%#{txt}%") }
   scope :search_on, -> (txt) { where('inbound_shipments.destination_fulfillment_center_id LIKE ? OR inbound_shipments.shipment_id LIKE ? ', "%#{txt}%", "%#{txt}%") }
-  scope :working, ->  { where( shipment_status: ["WORKING", "ESTIMATED", "ESTIMATING"] ) }
+  scope :working, ->  { where(shipment_status: WORKING_SHIPMENT_STATUSES) }
   scope :invoiced, ->  { where( invoice_status: true ) }
-
-  SHIPMENT_STATUSES = ["WORKING", "SHIPPED", "IN_TRANSIT", "DELIVERED", "CHECKED_IN", "RECEIVING", "CANCELLED", "DELETED", "CLOSED"]
 
   after_save :set_invoice_status, on: [:update]
 

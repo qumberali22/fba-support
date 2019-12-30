@@ -1,5 +1,7 @@
 Rails.application.routes.draw do
 
+  mount Rswag::Ui::Engine => '/api-docs'
+  mount Rswag::Api::Engine => '/api-docs'
   get 'hello_world', to: 'hello_world#index'
   resources :user_table_sessions
   resources :file_uploads
@@ -190,6 +192,7 @@ Rails.application.routes.draw do
           post :add_to_po
           get :vendors
           post :sync
+          get :inventories_stats
         end
         member do
           get :get_vendor_items
@@ -228,6 +231,8 @@ Rails.application.routes.draw do
           get :sales
           get :products
           get :sales_stats
+          get :pending_pos_stats
+          get :inbound_shipments_stats
         end
       end
 
@@ -280,6 +285,18 @@ Rails.application.routes.draw do
           post :update_customer
           post :add_card
           post :create_charge
+        end
+      end
+      resources :locations, only: [:index, :create, :update] do
+        collection do
+          get :stored_items_by_user
+          get :stored_items
+          post '/location_items/:id/relist' => 'locations#relist'
+          post '/location_items/:id/add_to_po' => 'locations#add_to_po'
+          get :users
+        end
+        member do
+          delete :remove_items
         end
       end
 
@@ -507,9 +524,12 @@ Rails.application.routes.draw do
   get '/react/fba_removal_shipments' => 'react/fba_removal_shipments#index'
   get '/react/fba_removal_shipments/:id' => 'react/fba_removal_shipments#details'
 
+  get '/admin/users' => 'react/admin_users#index'
+  get '/react/affiliate/dashboard' => 'react/affiliate#dashboard'
+  get '/react/master-internal-storage' => 'react/internal_storages#index'
+  get '/react/internal-storage' => 'react/internal_storages#current_user_storage'
   get '/react/master_removal_invoices' => 'react/master_removal_invoices#index'
   get '/react/removal_invoices' => 'react/user_removal_invoices#index'
-  get '/admin/users' => 'react/admin_users#index'
 
   # get '/react/payments/card_information' => 'react/payments#card_information'
 
@@ -536,6 +556,7 @@ Rails.application.routes.draw do
       end
     end
     resources :affiliate
+    resources :test
   end
 
   resources :stripe do

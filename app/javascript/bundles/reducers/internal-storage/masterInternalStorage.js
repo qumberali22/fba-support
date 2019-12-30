@@ -1,0 +1,101 @@
+const initialState = {
+  fetching: false,
+  locationsItems: [],
+  totalRecords: 0,
+  filters: [],
+  users: [],
+  updatedLocationItem: {},
+  locations: [],
+  sortOptions: {},
+  pagination: {
+    pageNumber: 1,
+    pageSize: 25
+  }
+};
+
+const masterInternalStorage = (state = initialState, action) => {
+  switch (action.type) {
+    case 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_REQUEST':
+    case 'UPDATE_LOCATION_ITEM_REQUEST':
+    case 'GET_ALL_USERS_LOCATIONS_REQUEST':
+    case 'REMOVE_STORED_ITEM_REQUEST':
+    case 'GET_STORAGE_LOCATIONS_FOR_MASTER_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'GET_STORAGE_LOCATIONS_FOR_MASTER_SUCCESS': {
+      const { totalRecords, locations } = action.payload;
+      return {
+        ...state,
+        locationsItems: locations,
+        totalRecords,
+        fetching: false
+      };
+    }
+    case 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_SUCCESS': {
+      return {
+        ...state,
+        users: action.payload,
+        fetching: false
+      };
+    }
+    case 'GET_ALL_USERS_LOCATIONS_SUCCESS': {
+      return {
+        ...state,
+        locations: action.payload,
+        fetching: false
+      };
+    }
+    case 'UPDATE_LOCATION_ITEM_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        updatedLocationItem: action.payload
+      };
+    }
+    case 'CLEAR_UPDATED_LOCATION_ITEM': {
+      return {
+        ...state,
+        updatedLocationItem: {}
+      };
+    }
+    case 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_FAILED':
+    case 'UPDATE_LOCATION_ITEM_FAILED':
+    case 'GET_ALL_USERS_LOCATIONS_FAILED':
+    case 'REMOVE_STORED_ITEM_SUCCESS':
+    case 'REMOVE_STORED_ITEM_FAILED':
+    case 'GET_STORAGE_LOCATIONS_FOR_MASTERS_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'SET_FILTERS_MASTER_LOCATIONS': {
+      return {
+        ...state,
+        ...action.payload
+      };
+    }
+    case 'SET_SORT_OPTIONS_CUSTOMER_INVOICES': {
+      return {
+        ...state,
+        ...action.payload
+      };
+    }
+    case 'SET_PAGINATION_LOCATIONS_FOR_MASTER': {
+      return {
+        ...state,
+        pagination: {
+          ...state.pagination,
+          ...action.payload
+        }
+      };
+    }
+    default:
+      return state;
+  }
+};
+
+export default masterInternalStorage;

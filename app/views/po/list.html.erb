@@ -259,7 +259,7 @@ tfoot input {
                   <%= select_tag(:seller_sku_col,  options_for_select({"None"=>-1}), :class => 'form-control chosen-select csvheader') %>
                 </div>
                 <div class="col-lg-2  col-md-4 col-sm-6 form-group" style="padding-right:30px">
-                  <label>Buy Qty</label>
+                  <label>Buy Qty (in Singles)</label>
                   <%= select_tag(:buy_qty_col, options_for_select({"None"=>-1}), :class => 'form-control chosen-select csvheader') %>
                 </div>
                 <div class="col-lg-2  col-md-4 col-sm-6 form-group" style="padding-right:30px">
@@ -308,7 +308,7 @@ tfoot input {
     <div class="panel panel-default">
       <div class="panel-heading col-lg-12">
         <div class="panel-title col-lg-5">
-          PO
+          Purchase Order Review
         </div>
       </div>
       <p class="po-list-explanation">Once you finish your upload, click on the vendor name below to view your PO. You can review here your PO before submitting to verify BuyBox information has not changed. Once you verify all information, click <strong>Send</strong>  </p>
