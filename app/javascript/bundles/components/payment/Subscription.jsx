@@ -114,7 +114,7 @@ class Subscription extends React.Component {
       )
     }
 
-    if (!validSubscription || status === 401) {
+    if (validSubscription === false || status === 401) {
       return this.resubscribeButton()
     }
 
