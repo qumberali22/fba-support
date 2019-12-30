@@ -173,14 +173,9 @@ export const getSubscription = () => (dispatch) => {
         trial_end: trialEnd,
         next_charge_on: nextChargeOn,
         cancelled,
+        cancel_at: cancelAt,
         user: { valid_subscription: validSubscription }
       } = data;
-
-      notification.success({
-        message: 'GET SUBSCRIPTION',
-        description: 'Subscription found successfully!',
-        top: 65
-      });
 
       return dispatch({
         type: 'GET_SUBSCRIPTION_SUCCESS',
@@ -189,6 +184,7 @@ export const getSubscription = () => (dispatch) => {
           trialEnd,
           nextChargeOn,
           cancelled,
+          cancelAt,
           validSubscription
         }
       });

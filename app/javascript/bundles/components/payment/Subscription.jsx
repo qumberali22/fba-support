@@ -48,7 +48,7 @@ class Subscription extends React.Component {
     <Col span={6} offset={11}>
       <Statistic
         title="Next Billing Date"
-        value={moment(nextChargeOn).isValid ? 'N/A' : moment(nextChargeOn).format("DD MMM, YYYY")}
+        value={moment(nextChargeOn).isValid ? ' ' : moment(nextChargeOn).format("DD MMM, YYYY")}
       />
     </Col>
   )
@@ -73,7 +73,7 @@ class Subscription extends React.Component {
   render() {
     const { subscriptionProps } = this.props;
     const { payment } = subscriptionProps;
-    const { loading, subscription: { trialStart = 'N/A', trialEnd = "N/A", nextChargeOn = "N/A", cancelled, validSubscription } } = payment;
+    const { loading, subscription: { trialStart = 'N/A', trialEnd = "N/A", nextChargeOn = "N/A", cancelled, cancelAt, validSubscription } } = payment;
 
     if (loading) {
       return (
@@ -102,6 +102,7 @@ class Subscription extends React.Component {
               }
               <Col span={24}>
                 <div style={{ textAlign: "center" }}>
+                { !cancelAt ? 
                   <Button
                     style={{
                       hight: '40px',
@@ -118,6 +119,8 @@ class Subscription extends React.Component {
                   >
                     Cancel Subscription
                   </Button>
+                  : ""
+                }
                 </div>
               </Col>
             </React.Fragment>
