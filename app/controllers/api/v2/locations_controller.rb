@@ -41,7 +41,7 @@ class Api::V2::LocationsController < ActionController::API
 
   def update
     item = location_params["location_item"]
-    ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [item["quantity"], item["storeditem_id"]].any?(&:blank?)
+    ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [item["storeditem_id"]].any?(&:blank?)
     render json: {location_item: Location.find(params[:id]).update_or_add_location(item), success: true}, status: 200
   end
 
@@ -56,7 +56,7 @@ class Api::V2::LocationsController < ActionController::API
     @location_item.update(relist_status: 'Pending', relist_message: nil)
     @location_item.update(staging_quantity: staging_quantity)
     if Rails.env.production? || Rails.env.staging?
-      ReListSkuWorker.perform_async('LocationItem', @location_item.id, vendorasin.id, vendoritem.id)
+      ReListSkuWorker.new.perform('LocationItem', @location_item.id, vendorasin.id, vendoritem.id, params[:new_sku])
     end
 
     render json: {location_item: @location_item, success: true, message: "ReList Job Added Successfully!"}, status: 200

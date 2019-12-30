@@ -77,7 +77,7 @@ class SaveMwsReportData < BaseService
     set_removal_vendor
     csv_rows.each do |row|
       removal_shipment_detail = format_row(row)
-      seller_sku = @current_user.seller_skus.valid.where(sku: removal_shipment_detail.delete("sku")).first_or_create
+      seller_sku = @current_user.seller_skus.where(sku: removal_shipment_detail.delete("sku")).first_or_create
       record = @current_user.fba_removal_shipments.where(tracking_number: removal_shipment_detail.delete("tracking_number"), seller_sku_id: seller_sku.id).first_or_create
       record.update(removal_shipment_detail)
       generate_vendoritems(seller_sku)
