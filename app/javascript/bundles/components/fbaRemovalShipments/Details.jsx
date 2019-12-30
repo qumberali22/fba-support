@@ -48,7 +48,6 @@ class FbaRemovalShipmentDetails extends React.Component {
           dontAnimate: true,
           tracking_id,
           numberOfLabels: selectedSKU.sellable_quantity,
-          quantityValueForStorage: selectedSKU.sellable_quantity,
           isReceivedQuantityEntered: (!received_quantity) ? true:false
         });
       } else {
@@ -68,7 +67,6 @@ class FbaRemovalShipmentDetails extends React.Component {
     numberOfLabels: -1,
     isReceivedQuantityEntered: false,
     isModalForStorageOpen: false,
-    quantityValueForStorage: -1,
     rowNumberForStorage: '',
     palletNumberForStorage: '',
     newRowNumberForStorage: '',
@@ -104,7 +102,6 @@ class FbaRemovalShipmentDetails extends React.Component {
         selectedSKU,
         dontAnimate: true,
         numberOfLabels: selectedSKU.sellable_quantity,
-        quantityValueForStorage: selectedSKU.sellable_quantity,
         isReceivedQuantityEntered: (!received_quantity) ? true:false
       });
     }
@@ -372,8 +369,7 @@ class FbaRemovalShipmentDetails extends React.Component {
               onClick={() => {
                 getLocationsForUser(user_id).then(() => {
                   this.setState({
-                    isModalForStorageOpen: true,
-                    quantityValueForStorage: selectedSKU.sellable_quantity
+                    isModalForStorageOpen: true
                   });
                 });
               }}
@@ -454,11 +450,11 @@ class FbaRemovalShipmentDetails extends React.Component {
   }
 
   putItemsForStorage = () => {
-    const { rowNumberForStorage, palletNumberForStorage, quantityValueForStorage, selectedSKU } = this.state;
-    const { user_id, vendoritem } = selectedSKU;
+    const { rowNumberForStorage, palletNumberForStorage, selectedSKU } = this.state;
+    const { user_id, vendoritem, sellable_quantity, unsellable_quantity } = selectedSKU;
     const { id } = vendoritem || {};
     const { saveItemForStorage } = this.props;
-    saveItemForStorage({rowNumberForStorage, palletNumberForStorage, quantityValueForStorage, userID: user_id, vendorItemId: id}).then(({success}) => {
+    saveItemForStorage({rowNumberForStorage, palletNumberForStorage, unSellableQuantity: unsellable_quantity, sellableQuantity: sellable_quantity, userID: user_id, vendorItemId: id}).then(({success}) => {
       if (success){
         notification.success({
           top: 80,
@@ -474,7 +470,6 @@ class FbaRemovalShipmentDetails extends React.Component {
     const { selectedSKU } = this.state;
     const { sellable_quantity } = selectedSKU;
     this.setState({
-      quantityValueForStorage: sellable_quantity,
       rowNumberForStorage: '',
       palletNumberForStorage: '',
       newRowNumberForStorage: '',
@@ -498,7 +493,7 @@ class FbaRemovalShipmentDetails extends React.Component {
     const { newPalletNumberForStorage, newRowNumberForStorage, selectedSKU } = this.state;
     const { user_id } = selectedSKU;
     const { saveItemForStorage, getLocationsForUser } = this.props;
-    saveItemForStorage({rowNumberForStorage: newRowNumberForStorage, palletNumberForStorage: newPalletNumberForStorage, quantityValueForStorage: null, userID: user_id, vendorItemId: null}).then(({success}) => {
+    saveItemForStorage({rowNumberForStorage: newRowNumberForStorage, palletNumberForStorage: newPalletNumberForStorage, sellableQuantity: null, unSellableQuantity: null, userID: user_id, vendorItemId: null}).then(({success}) => {
       if (success){
         notification.success({
           top: 80,
@@ -517,8 +512,9 @@ class FbaRemovalShipmentDetails extends React.Component {
   }
 
   renderStorageModal = () => {
-    const { isModalForStorageOpen, selectedSKU, quantityValueForStorage, rowNumberForStorage, palletNumberForStorage, isNewLocationNodeVisible, newRowNumberForStorage, newPalletNumberForStorage } = this.state;
+    const { isModalForStorageOpen, selectedSKU, rowNumberForStorage, palletNumberForStorage, isNewLocationNodeVisible, newRowNumberForStorage, newPalletNumberForStorage } = this.state;
     const { label_data } = selectedSKU || {};
+    const { sellable_quantity, unsellable_quantity } = selectedSKU;
     const { fnsku } = label_data || {};
     const { fetching, userLocations } = this.props;
     let locationOptions = [];
@@ -558,18 +554,27 @@ class FbaRemovalShipmentDetails extends React.Component {
               <Col span={12}>
                 <Input
                   size='small'
-                  addonBefore='Quantity: '
-                  value={quantityValueForStorage >= 0 ? quantityValueForStorage : ''}
-                  onChange={({target}) => this.setState({quantityValueForStorage: target.value})}/>
+                  disabled
+                  addonBefore='Sellable: '
+                  value={sellable_quantity}/>
               </Col>
               <Col span={12}>
-                <Button
+                <Input
                   size='small'
-                  onClick={() => this.setState({isNewLocationNodeVisible: true})}
-                  type='primary'>
-                    New Location
-                </Button>
+                  disabled
+                  addonBefore='Unsellable: '
+                  value={unsellable_quantity}/>
               </Col>
+              <Row style={{ marginTop:32 }}>
+                <Col span={12} offset={6}>
+                  <Button
+                    size='small'
+                    onClick={() => this.setState({isNewLocationNodeVisible: true})}
+                    type='primary'>
+                      New Location
+                  </Button>
+                </Col>
+              </Row>
             </Row>
             {isNewLocationNodeVisible &&
               <div>
