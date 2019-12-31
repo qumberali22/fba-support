@@ -1,0 +1,45 @@
+# == Schema Information
+#
+# Table name: subscription_invoices
+#
+#  id           :integer          not null, primary key
+#  invoice_name :string(255)
+#  description  :string(255)
+#  stripe_id    :string(255)
+#  user_id      :integer
+#  amount_due   :float(24)
+#  amount_paid  :float(24)
+#  invoice_type :string(255)
+#  invoice_from :datetime
+#  invoice_to   :datetime
+#  status       :string(255)
+#  created_at   :datetime         not null
+#  updated_at   :datetime         not null
+#
+# Indexes
+#
+#  index_subscription_invoices_on_invoice_name  (invoice_name)
+#  index_subscription_invoices_on_status        (status)
+#  index_subscription_invoices_on_stripe_id     (stripe_id) UNIQUE
+#  index_subscription_invoices_on_user_id       (user_id)
+#
+
+class SubscriptionInvoice < ApplicationRecord
+  belongs_to :user
+
+  def update_information params
+    from_date = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["start"].to_s,'%s')
+    to_date = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["end"].to_s,'%s')
+    update(
+      invoice_name: "#{user.full_name} - Subscription Invoice - #{from_date.strftime('%d/%b/%y')} - #{to_date.strftime('%d/%b/%y')}",
+      invoice_from: from_date,
+      invoice_to: to_date,
+      invoice_type: params["data"]["object"]["billing_reason"],
+      description: params["data"]["object"]["description"],
+      amount_due: params["data"]["object"]["amount_due"],
+      amount_paid: params["data"]["object"]["amount_paid"],
+      status: params["data"]["object"]["status"],
+      description: params["data"]["object"]["lines"]["data"][0]["description"]
+    )
+  end
+end
