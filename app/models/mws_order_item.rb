@@ -34,11 +34,6 @@
 #  index_mws_order_items_on_sku_and_mws_order_id  (sku,mws_order_id) UNIQUE
 #
 
-#  index_mws_order_items_on_asin          (asin)
-#  index_mws_order_items_on_mws_order_id  (mws_order_id)
-#  index_mws_order_items_on_sku           (sku)
-#
-
 class MwsOrderItem < ApplicationRecord
     belongs_to :mws_order
     belongs_to  :seller_sku, foreign_key: :sku, primary_key: :sku
