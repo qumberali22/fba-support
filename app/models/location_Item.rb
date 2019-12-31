@@ -63,4 +63,13 @@ class LocationItem < ApplicationRecord
     purchase_order
   end
 
+  def update_staging_quantity(quantity)
+    total_staging_quantity = (staging_quantity || 0) + quantity
+    if total_staging_quantity > sellable_quantity
+      false
+    else
+      update(staging_quantity: total_staging_quantity)
+    end
+  end
+
 end
