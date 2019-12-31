@@ -85,7 +85,7 @@ when 'production'
     runner "SyncSellerSkusForAllUsers.new.perform()", :environment => :production
   end
 
-  every 1.hour do
+  every "5 */1 * * *" do
     runner "GenerateFinancialDataWorker.new.perform()", :environment => :production
   end
 

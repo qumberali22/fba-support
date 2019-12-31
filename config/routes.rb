@@ -491,6 +491,7 @@ Rails.application.routes.draw do
     collection do
       get :contact_us
       post :send_contact_information
+      get :card_information
     end
   end
 
@@ -530,6 +531,8 @@ Rails.application.routes.draw do
   get '/react/master_removal_invoices' => 'react/master_removal_invoices#index'
   get '/react/removal_invoices' => 'react/user_removal_invoices#index'
 
+  # get '/react/payments/card_information' => 'react/payments#card_information'
+
   namespace :react do
     resources :seller_skus do
       collection do
@@ -547,9 +550,24 @@ Rails.application.routes.draw do
     resources :user_invoices
     resources :user_removals
     resources :received_removal_orders
-    resources :payments
+    resources :payments do
+      collection do
+        get :card_information
+      end
+    end
     resources :affiliate
     resources :test
+  end
+
+  resources :stripe do
+    collection do
+      post :webhooks
+      get :manage_subscription
+      get :get_subscription
+      get :resubscribe
+      get :cancel_subscription
+      get :invoices
+    end
   end
 
 end

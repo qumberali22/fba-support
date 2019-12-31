@@ -92,7 +92,6 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   # The path used after sign up.
   def after_sign_up_path_for(resource)
-
     # super(resource)
     company_name = params[:user][:company][:name]
 
@@ -102,17 +101,19 @@ class Users::RegistrationsController < Devise::RegistrationsController
     resource.company_id = company.id
 
     if resource.save
-      # UserMailer.send_welcome_email(resource.email).deliver_now
+      response = SubscriptionPlansManagementService.new(current_user).generate_subscription
       if resource.role_id
         case current_user.role.name
           when Role::PUBLIC_USER
-            new_skynet_path
+            card_information_react_payments_path
           when Role::WAREHOUSE_MANAGER
             dashboard_dashboard_admin_path
-          end
+          else
+            card_information_react_payments_path
+        end
       end
     else
-      "/"
+      react_catalog_jobs_path
     end
 
   end

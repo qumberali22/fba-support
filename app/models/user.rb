@@ -54,6 +54,8 @@
 #  repricing_file_path              :string(255)
 #  affiliate_manager_id             :integer
 #  is_affiliate_manager             :boolean          default(FALSE)
+#  stripe_subscription_id           :string(255)
+#  valid_subscription               :boolean          default(TRUE)
 #
 # Indexes
 #
@@ -355,5 +357,9 @@ class User < ApplicationRecord
 
   def self.affiliate_manager_information
     where(is_affiliate_manager: true).map{|user| {id: user.id, name: user.full_name, email: user.email}}
+  end
+
+  def current_subscription
+    SubscriptionPlansManagementService.new(self).get_subscription
   end
 end
