@@ -3,7 +3,7 @@ class Api::V2::LocationsController < ActionController::API
   before_action :set_user, only: [:create, :update, :remove_items]
   before_action :check_authorise_user, only: [:stored_items, :create, :update, :remove_items, :index, :users]
   before_action :check_location_availability, only: [:create]
-  after_action :update_log_history, only: [:remove_items]
+  after_action  :update_log_history, only: [:remove_items]
   before_action :set_location_item, only: [:relist, :add_to_po]
   before_action :validate_quantity, only: [:relist, :add_to_po]
   before_action :validate_new_sku, only: [:relist]
@@ -72,7 +72,7 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def staging_quantity
-    params[:quantity].to_i > 0 ? params[:quantity] : @location_item.sellable_quantity
+    params[:quantity].to_i > 0 ? params[:quantity].to_i : @location_item.sellable_quantity
   end
 
   private
