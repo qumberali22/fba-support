@@ -122,6 +122,10 @@ class SubscriptionPlansManagementService
     invoices = Stripe::Invoice.list(customer: @user.stripe_id)
   end
 
+  def invoice_by_id(invoice_id)
+    invoice = Stripe::Invoice.retrieve(invoice_id)
+  end
+
   def manage_cancelled_subscription current_subscription, customer, plan, re_subscribe
     if re_subscribe
       begin
@@ -161,21 +165,25 @@ class SubscriptionPlansManagementService
 
   def self.generate_invoices_hash invoices
     invoices_array = []
-    invoices.data.each do |invoice|
+    invoices.each do |invoice|
       next if !(invoice.billing_reason.include?("subscription"))
-      line_item = invoice.lines.data.first;
-      invoices_array << {
-        id: invoice.id,
-        type: invoice.billing_reason,
-        created: DateTime.strptime(invoice.created.to_s,'%s'),
-        start_time: DateTime.strptime(line_item.period.start.to_s,'%s'),
-        end_time: DateTime.strptime(line_item.period.end.to_s,'%s'),
-        description: line_item.description,
-        amount_due: invoice.amount_due,
-        amount_paid: invoice.amount_paid
-      }
+      invoices_array << (self.generate_invoice_data invoice)
     end
     invoices_array
+  end
+
+  def self.generate_invoice_data invoice
+    line_item = invoice.lines.data.first;
+    {
+      id: invoice.id,
+      type: invoice.billing_reason,
+      created: DateTime.strptime(invoice.created.to_s,'%s'),
+      start_time: DateTime.strptime(line_item.period.start.to_s,'%s'),
+      end_time: DateTime.strptime(line_item.period.end.to_s,'%s'),
+      description: line_item.description,
+      amount_due: invoice.amount_due,
+      amount_paid: invoice.amount_paid
+    }
   end
 
   private
