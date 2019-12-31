@@ -198,9 +198,10 @@ class InboundShipment < ApplicationRecord
   end
 
   def update_location_item
-    if status == 'SHIPPED'
+    if shipment_status == 'SHIPPED'
       inbound_shipment_items.each do |inbound_shipment_item|
-        if inbound_shipment_item.pending_po
+        pending_po = inbound_shipment_item.pending_po
+        if pending_po
           if pending_po.location_item_id
             location_item = pending_po.location_item
             sellable_quantity = location_item.sellable_quantity
