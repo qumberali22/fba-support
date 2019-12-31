@@ -118,8 +118,12 @@ class SubscriptionPlansManagementService
     plan
   end
 
-  def all_invoices
-    invoices = Stripe::Invoice.list(customer: @user.stripe_id)
+  def all_invoices(after = nil, per = 10)
+    invoices = Stripe::Invoice.list(
+                                    {customer: @user.stripe_id,
+                                     limit: per,
+                                     starting_after: after
+                                    })
   end
 
   def invoice_by_id(invoice_id)
