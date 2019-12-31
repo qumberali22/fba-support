@@ -36,6 +36,7 @@ class LocationItem < ApplicationRecord
       quantity: quantity,
       sellable_quantity: sellable_quantity,
       unsellable_quantity: unsellable_quantity,
+      staging_quantity: staging_quantity,
       location: location,
       user: user,
       stored_item: storeditem,
@@ -49,10 +50,9 @@ class LocationItem < ApplicationRecord
   def auto_add_to_po(vendor_item, update_po = true)
     purchase_order = Po.find_by(vendoritem_id: vendor_item.id)
     #check if location item already attached but different
-    purchase_order.update(location_item_id: id)
     quantity_to_be_added = staging_quantity.to_i > 0 ? staging_quantity : sellable_quantity
-
     if purchase_order and update_po
+      purchase_order.update(location_item_id: id)
       total_quantity = (purchase_order.order_quantity || 0) + quantity_to_be_added
       purchase_order.update(order_quantity: total_quantity)
     else
