@@ -126,7 +126,7 @@ class FbaRemovalShipment < ApplicationRecord
                                units_amount: (fba_removal_shipments.sum(:received_quantity) * 0.48).round(2),
                                units: fba_removal_shipments.sum(:received_quantity))
   end
-  
+
   def assign_same_shipments
     return if relist_sku.blank? || relist_asin.blank?
     related_removal_shipments = FbaRemovalShipment.where(seller_sku_id: seller_sku_id, order_id: order_id, relist_sku: nil, relist_asin: nil)

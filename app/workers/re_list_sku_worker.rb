@@ -6,28 +6,29 @@ class ReListSkuWorker < BaseWorker
     begin
       @relist_object = Object.const_get(relist_model).find(relist_object_id)
       vendoritem = Vendoritem.find_by(id: vendoritem_id)
-
+      seller_sku_id = vendoritem.seller_sku_id
+      vendoritem.update(seller_sku_id: nil)
       fill_vendorasin([vendorasin_id])
       result = create_skus_from_vendor([vendoritem_id], @relist_object, new_sku)
       if result[:error_message].present?
         if result[:error_message].include? 'seller account is not approved to offer seller-fulfilled'
           @relist_object.update(relist_status: 'Completed', relist_message: result[:error_message])
           @relist_object.assign_same_shipments if assign_to_same_shipments
-          @relist_object.auto_add_to_po(vendoritem)
+          @relist_object.auto_add_to_po(vendoritem) unless relist_model == 'LocationItem'
         else
           @relist_object.update(relist_status: 'Error', relist_message: result[:error_message])
-          @relist_object.delete if relist_model == 'LocationItem'
+          vendoritem.update(seller_sku_id: seller_sku_id)
           @relist_object.update(inventory_action_completed: false) if assign_to_same_shipments
         end
       else
         @relist_object.update(relist_status: 'Completed', relist_message: "Completed Successfully!")
         @relist_object.assign_same_shipments if assign_to_same_shipments
-        @relist_object.auto_add_to_po(vendoritem)
-        @relist_object.delete if relist_model == 'LocationItem'
+        @relist_object.auto_add_to_po(vendoritem) unless relist_model == 'LocationItem'
         sku = SellerSku.find_by(sku: new_sku)
         sku.set_fnsku if sku
       end
     rescue Exception => e
+      vendoritem.update(seller_sku_id: seller_sku_id)
       @relist_object.update(relist_status: 'Error', relist_message: e.message)
       @relist_object.update(inventory_action_completed: false) if assign_to_same_shipments
     end

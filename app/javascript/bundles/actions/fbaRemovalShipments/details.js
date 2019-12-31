@@ -78,21 +78,21 @@ export const clearUserLocations = () => (dispatch) => {
 export const saveItemForStorage = ({
   rowNumberForStorage,
   palletNumberForStorage,
-  quantityValueForStorage,
+  sellableQuantity,
+  unSellableQuantity,
   userID,
   vendorItemId
 }) => (dispatch) => {
   dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_REQUEST' });
-
   let locationItems = [];
   // eslint-disable-next-line max-len
-  if (vendorItemId && quantityValueForStorage && vendorItemId >= 0 && quantityValueForStorage >= 0) {
+  if (vendorItemId) {
     locationItems = [{
       storeditem_id: vendorItemId,
-      quantity: quantityValueForStorage
+      sellable_quantity: sellableQuantity,
+      unsellable_quantity: unSellableQuantity
     }];
   }
-
   return axios({
     method: 'post',
     url: '/api/v2/locations',

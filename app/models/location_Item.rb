@@ -2,17 +2,20 @@
 #
 # Table name: location_items
 #
-#  id             :integer          not null, primary key
-#  user_id        :integer
-#  location_id    :integer
-#  storeditem_id  :integer
-#  quantity       :integer
-#  created_at     :datetime         not null
-#  updated_at     :datetime         not null
-#  relist_status  :string(255)
-#  relist_asin    :string(255)
-#  relist_sku     :string(255)
-#  relist_message :string(255)
+#  id                  :integer          not null, primary key
+#  user_id             :integer
+#  location_id         :integer
+#  storeditem_id       :integer
+#  quantity            :integer
+#  created_at          :datetime         not null
+#  updated_at          :datetime         not null
+#  relist_status       :string(255)
+#  relist_asin         :string(255)
+#  relist_sku          :string(255)
+#  relist_message      :string(255)
+#  sellable_quantity   :integer          default(0)
+#  unsellable_quantity :integer          default(0)
+#  staging_quantity    :integer          default(0)
 #
 # Indexes
 #
@@ -31,6 +34,9 @@ class LocationItem < ApplicationRecord
     {
       id: id,
       quantity: quantity,
+      sellable_quantity: sellable_quantity,
+      unsellable_quantity: unsellable_quantity,
+      staging_quantity: staging_quantity,
       location: location,
       user: user,
       stored_item: storeditem,
@@ -43,14 +49,27 @@ class LocationItem < ApplicationRecord
 
   def auto_add_to_po(vendor_item, update_po = true)
     purchase_order = Po.find_by(vendoritem_id: vendor_item.id)
+    #check if location item already attached but different
+    quantity_to_be_added = staging_quantity.to_i > 0 ? staging_quantity : sellable_quantity
     if purchase_order and update_po
-      total_quantity = (purchase_order.order_quantity || 0) + quantity
+      purchase_order.update(location_item_id: id)
+      total_quantity = (purchase_order.order_quantity || 0) + quantity_to_be_added
       purchase_order.update(order_quantity: total_quantity)
     else
       purchase_order = Po.find_or_create_by(vendoritem_id: vendor_item.id)
-      purchase_order.update(order_quantity: quantity) if update_po
+      purchase_order.update(location_item_id: id)
+      purchase_order.update(order_quantity: quantity_to_be_added) if update_po
     end
     purchase_order
+  end
+
+  def update_staging_quantity(quantity)
+    total_staging_quantity = (staging_quantity || 0) + quantity
+    if total_staging_quantity > sellable_quantity
+      false
+    else
+      update(staging_quantity: total_staging_quantity)
+    end
   end
 
 end
