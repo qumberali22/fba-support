@@ -54,9 +54,8 @@ class Api::V2::LocationsController < ActionController::API
     vendoritem = @location_item.storeditem
     @location_item.update(relist_asin: params[:new_asin], relist_sku: params[:new_sku])
     @location_item.update(relist_status: 'Pending', relist_message: nil)
-    @location_item.update(staging_quantity: staging_quantity)
     if Rails.env.production? || Rails.env.staging?
-      ReListSkuWorker.new.perform('LocationItem', @location_item.id, vendorasin.id, vendoritem.id, params[:new_sku])
+      ReListSkuWorker.perform_async('LocationItem', @location_item.id, vendorasin.id, vendoritem.id, params[:new_sku])
     end
 
     render json: {location_item: @location_item, success: true, message: "ReList Job Added Successfully!"}, status: 200
@@ -67,7 +66,7 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def add_to_po
-    @location_item.update(staging_quantity: staging_quantity)
+    ((render json: {success: false, message: 'The quantity you want to ship should be less than or equal to sellable quantity!'}, status: 422);return) unless @location_item.update_staging_quantity(staging_quantity)
     @location_item.auto_add_to_po(@location_item.storeditem)
     render json: {location_item: @location_item, success: true, message: "Item has been successfully added to PO."}, status: 200
   end
