@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { findIndex } from 'lodash';
+import { findIndex, isEmpty } from 'lodash';
 import { notification } from 'antd';
 
 export const getStorageLocationsItems = () => (dispatch, getState) => {
@@ -18,7 +18,25 @@ export const getStorageLocationsItems = () => (dispatch, getState) => {
       per_page: (pageSize || 25),
       filters_hash
     }
-  }).then(({ data }) => dispatch({ type: 'GET_STORAGE_LOCATIONS_FOR_MASTER_SUCCESS', payload: data }));
+  }).then(({ data }) => dispatch({ type: 'GET_STORAGE_LOCATIONS_FOR_MASTER_SUCCESS', payload: data }))
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      if (!(isEmpty(data))) {
+        notification.error({
+          message: 'GET LOCATION ITEMS',
+          description: data.message,
+          top: 65
+        });
+        return dispatch({ type: 'GET_STORAGE_LOCATIONS_FOR_MASTERS_FAILED' });
+      }
+      notification.error({
+        message: 'GET LOCATION ITEMS',
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'GET_STORAGE_LOCATIONS_FOR_MASTERS_FAILED' });
+    });
 };
 
 export const updateLocationItems = (
@@ -29,12 +47,19 @@ export const updateLocationItems = (
   unSellableQuantity
 ) => (dispatch) => {
   dispatch({ type: 'UPDATE_LOCATION_ITEM_REQUEST' });
+  let locationItem;
 
-  const locationItem = [{
-    storeditem_id: storedItemId,
-    sellable_quantity: sellableQuantity,
-    unsellable_quantity: unSellableQuantity
-  }];
+  if (sellableQuantity === null) {
+    locationItem = {
+      storeditem_id: storedItemId,
+      unsellable_quantity: unSellableQuantity
+    };
+  } else {
+    locationItem = {
+      storeditem_id: storedItemId,
+      sellable_quantity: sellableQuantity
+    };
+  }
   return axios({
     method: 'put',
     url: `/api/v2/locations/${locationId}`,
@@ -61,12 +86,21 @@ export const updateLocationItems = (
     });
     return dispatch({ type: 'UPDATE_LOCATION_ITEM_FAILED' });
   }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    if (!(isEmpty(data))) {
+      notification.error({
+        message: 'UPDATE LOCATION ITEM',
+        description: data.message,
+        top: 65
+      });
+      return dispatch({ type: 'UPDATE_LOCATION_ITEM_FAILED' });
+    }
     notification.error({
-      message: 'UPDATE QUANTITY',
+      message: 'UPDATE LOCATION ITEM',
       description: error.message,
       top: 65
     });
-
     return dispatch({ type: 'UPDATE_LOCATION_ITEM_FAILED' });
   });
 };
@@ -96,12 +130,21 @@ export const addItemForPO = (locationItemId, quantity) => (dispatch) => {
     });
     return dispatch({ type: 'ADD_LOCATION_ITEM_FOR_PO_MASTER_USER_FAILED' });
   }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    if (!(isEmpty(data))) {
+      notification.error({
+        message: 'ADD TO PO',
+        description: data.message,
+        top: 65
+      });
+      return dispatch({ type: 'ADD_LOCATION_ITEM_FOR_PO_MASTER_USER_FAILED' });
+    }
     notification.error({
       message: 'ADD TO PO',
       description: error.message,
       top: 65
     });
-
     return dispatch({ type: 'ADD_LOCATION_ITEM_FOR_PO_MASTER_USER_FAILED' });
   });
 };
@@ -142,12 +185,21 @@ export const removeStoredItem = (userId, locationId, storedItemId) => (dispatch)
 
     return dispatch({ type: 'REMOVE_STORED_ITEM_FAILED' });
   }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    if (!(isEmpty(data))) {
+      notification.error({
+        message: 'REMOVE LOCATION ITEM',
+        description: data.message,
+        top: 65
+      });
+      return dispatch({ type: 'REMOVE_STORED_ITEM_FAILED' });
+    }
     notification.error({
-      message: 'Remove Stored Item',
+      message: 'REMOVE LOCATION ITEM',
       description: error.message,
       top: 65
     });
-
     return dispatch({ type: 'REMOVE_STORED_ITEM_FAILED' });
   });
 };
@@ -277,6 +329,23 @@ export const getAllLocations = () => (dispatch) => {
       message: 'Error in getAllLocations'
     });
     return dispatch({ type: 'GET_ALL_USERS_LOCATIONS_FAILED' });
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    if (!(isEmpty(data))) {
+      notification.error({
+        message: 'GET ALL LOCATIONS',
+        description: data.message,
+        top: 65
+      });
+      return dispatch({ type: 'GET_ALL_USERS_LOCATIONS_FAILED' });
+    }
+    notification.error({
+      message: 'GET ALL LOCATIONS',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'GET_ALL_USERS_LOCATIONS_FAILED' });
   });
 };
 
@@ -286,10 +355,21 @@ export const getUsers = () => (dispatch) => {
   return axios({
     method: 'get',
     url: '/api/v2/locations/users'
-  }).then(({ data }) => dispatch({ type: 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_SUCCESS', payload: data })).catch(() => {
+  }).then(({ data }) => dispatch({ type: 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_SUCCESS', payload: data })).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    if (!(isEmpty(data))) {
+      notification.error({
+        message: 'GET ALL USERS',
+        description: data.message,
+        top: 65
+      });
+      return dispatch({ type: 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_FAILED' });
+    }
     notification.error({
-      top: 80,
-      message: 'Error in getUsers'
+      message: 'GET ALL USERS',
+      description: error.message,
+      top: 65
     });
     return dispatch({ type: 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_FAILED' });
   });

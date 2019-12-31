@@ -115,7 +115,7 @@ class Grid extends React.Component {
     });
   }
 
-  updateQuantity = (params) => {
+  updateUnSellableQuantity = (params) => {
     if (params.newValue != params.oldValue) {
       if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
         const quantity = Number(params.newValue);
@@ -128,7 +128,43 @@ class Grid extends React.Component {
           const { updateLocationItems } = this.props;
           nodeToBeUpdated = node;
 
-          updateLocationItems(locationId, userId, storedItemId, quantity);
+          updateLocationItems(locationId, userId, storedItemId, null, quantity);
+          return true;
+        } else {
+          notification.warning({
+            message: (quantity === 0 ? 'You cannot set quantity to 0, you can remove this item!' : 'Please enter a valid quantity!'),
+            duration: 3,
+            top: 60
+          });
+          return false;
+        }
+
+      } else {
+          notification.warning({
+            message: 'Please enter a valid quantity!',
+            duration: 3,
+            top: 60
+          });
+      }
+    }
+    
+    return false;
+  }
+
+  updateSellableQuantity = (params) => {
+    if (params.newValue != params.oldValue) {
+      if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
+        const quantity = Number(params.newValue);
+        if (quantity > 0){
+          const { data, node } = params;
+          const { location, user, stored_item } = data
+          const { id: locationId } = location || {};;
+          const { id: userId } = user || {};;
+          const { id: storedItemId } = stored_item || {};
+          const { updateLocationItems } = this.props;
+          nodeToBeUpdated = node;
+
+          updateLocationItems(locationId, userId, storedItemId, quantity, null);
           return true;
         } else {
           notification.warning({
@@ -220,8 +256,8 @@ class Grid extends React.Component {
           headerName: 'Sellable',
           field: 'sellable_quantity',
           width: 100,
-          // editable: true,
-          // valueSetter: this.updateQuantity,
+          editable: true,
+          valueSetter: this.updateSellableQuantity,
           cellRendererFramework: ({value}) => {
             return (
               <div>
@@ -235,8 +271,8 @@ class Grid extends React.Component {
           headerName: 'Unsellable',
           field: 'unsellable_quantity',
           width: 100,
-          // editable: true,
-          // valueSetter: this.updateQuantity,
+          editable: true,
+          valueSetter: this.updateUnSellableQuantity,
           cellRendererFramework: ({value}) => {
             return (
               <div>
@@ -244,6 +280,17 @@ class Grid extends React.Component {
                 <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
               </div>
             );
+          }
+        },
+        {
+          headerName: 'Staging',
+          field: 'staging_quantity',
+          width: 100,
+          cellRenderer: ({ value }) => {
+            if (value || value === 0) {
+              return value;
+            }
+            return 'N/A';
           }
         }
       ]
@@ -516,7 +563,7 @@ class Grid extends React.Component {
           destroyOnClose={true}
           onOk={() => this.addItemToPo(id, quantityForPO)}
           okText={fetching ? 'Adding item for PO' : 'Add'}
-          okButtonProps={(quantityForPO >= 0 && quantityForPO.toString().length) ? { loading: fetching, disabled: false } : {disabled: true}}
+          okButtonProps={(quantityForPO > 0 && quantityForPO.toString().length) ? { loading: fetching, disabled: false } : {disabled: true}}
           onCancel={() => this.clearLocalState()}
           maskClosable={false}>
             <Input 
