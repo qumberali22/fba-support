@@ -296,7 +296,7 @@ class Grid extends React.Component {
       ]
     },
     {
-      headerName: 'ReList',
+      headerName: 'ReLabel',
       children: [
         {
           headerName: 'SKU',
@@ -348,7 +348,7 @@ class Grid extends React.Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data, node } = params;
-        const { location, user, stored_item, relist_status, sellable_quantity } = data || {};
+        const { location, user, stored_item, relist_status, sellable_quantity, staging_quantity } = data || {};
         const { id: locationId } = location || {};;
         const { id: userId } = user || {};;
         const { id: storedItemId } = stored_item || {};
@@ -367,7 +367,7 @@ class Grid extends React.Component {
           );
         }
         const showRelistButton = (status, data) => {
-          if (['Completed', 'Pending'].includes(status)) {
+          if (['Completed', 'Pending', 'Error'].includes(status)) {
             return (
               <Tooltip key="approve" title='You can relabel only once !'>
                 <Button
@@ -403,7 +403,7 @@ class Grid extends React.Component {
                   this.setState({
                     isModalForPoVisible: true,
                     selectedRow: data,
-                    quantityForPO: sellable_quantity
+                    quantityForPO: (sellable_quantity - staging_quantity)
                   });
                 }}>
                 <Icon type="shopping" />
@@ -710,6 +710,7 @@ class Grid extends React.Component {
               rowHeight={30}
               getRowNodeId={({ id }) => id}
               pagination={false}
+              // alwaysShowVerticalScroll
               suppressRowClickSelection={true}
               suppressPaginationPanel={true}
               suppressScrollOnNewData={true}
