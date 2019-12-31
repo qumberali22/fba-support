@@ -86,7 +86,7 @@ export const saveItemForStorage = ({
   dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_REQUEST' });
   let locationItems = [];
   // eslint-disable-next-line max-len
-  if (vendorItemId >= 0 && sellableQuantity >= 0 && unSellableQuantity >= 0) {
+  if (vendorItemId) {
     locationItems = [{
       storeditem_id: vendorItemId,
       sellable_quantity: sellableQuantity,

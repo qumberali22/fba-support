@@ -294,7 +294,7 @@ class FbaRemovalShipmentDetails extends React.Component {
         cancelText='Close'>
           <div style={{textAlign:'center'}}>
             <DatePicker
-            style={{width:'50%'}}
+            style={{width:'70%'}}
               placeholder='Select expiry date'
               allowClear={false}
               disabledDate={this.disabledDate}
@@ -303,7 +303,7 @@ class FbaRemovalShipmentDetails extends React.Component {
             <br></br>
             <Input
               value={numberOfLabels}
-              style={{marginTop:5, width: '50%'}}
+              style={{marginTop:5, width: '70%'}}
               addonBefore='No. of Labels'
               onChange={({target}) => this.validateEnteredQuantity(target.value)}>
             </Input>
