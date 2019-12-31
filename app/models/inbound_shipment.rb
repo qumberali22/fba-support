@@ -206,7 +206,7 @@ class InboundShipment < ApplicationRecord
             location_item = pending_po.location_item
             sellable_quantity = location_item.sellable_quantity
             staging_quantity = location_item.staging_quantity
-            location_item.update(sellable_quantity: (sellable_quantity - staging_quantity), staging_quantity: 0)
+            location_item.update(sellable_quantity: (sellable_quantity - inbound_shipment_item.quantity_shipped.to_i), staging_quantity: (staging_quantity - inbound_shipment_item.quantity_shipped.to_i) )
           end
         end
       end
