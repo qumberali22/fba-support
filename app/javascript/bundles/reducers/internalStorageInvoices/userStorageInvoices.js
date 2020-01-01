@@ -14,79 +14,79 @@ const initialState = {
 
 const userStorageInvoices = (state = initialState, action) => {
   switch (action.type) {
-    case 'GET_USERS_FOR_USER_INVOICES_REQUEST': {
+    case 'GET_USERS_FOR_END_USER_STORAGE_INVOICES_REQUEST': {
       return {
         ...state
       };
     }
-    case 'GET_USERS_FOR_USER_INVOICES_SUCCESS': {
+    case 'GET_USERS_FOR_END_USER_STORAGE_INVOICES_SUCCESS': {
       return {
         ...state,
         ...action.payload
       };
     }
-    case 'GET_USERS_FOR_USER_INVOICES_FAILED': {
+    case 'GET_USERS_FOR_END_USER_STORAGE_INVOICES_FAILED': {
       return {
         ...state
       };
     }
-    case 'SET_FILTERS_USER_INVOICES': {
+    case 'SET_FILTERS_END_USER_STORAGE_INVOICES': {
       return {
         ...state,
         ...action.payload
       };
     }
-    case 'SET_SORT_OPTIONS_USER_INVOICES': {
+    case 'SET_SORT_OPTIONS_END_USER_STORAGE_INVOICES': {
       return {
         ...state,
         ...action.payload
       };
     }
-    case 'UPDATE_USER_INVOICE_REQUEST': {
+    case 'UPDATE_END_USER_STORAGE_INVOICE_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
-    case 'UPDATE_USER_INVOICE_SUCCESS': {
+    case 'UPDATE_END_USER_STORAGE_INVOICE_SUCCESS': {
       return {
         ...state,
         fetching: false,
         updatedInvoice: action.payload
       };
     }
-    case 'UPDATE_USER_INVOICE_FAILED': {
+    case 'UPDATE_END_USER_STORAGE_INVOICE_FAILED': {
       return {
         ...state,
         fetching: false
       };
     }
-    case 'CLEAR_UPDATED_ROW_FOR_USER_INVOICE': {
+    case 'CLEAR_UPDATED_ROW_FOR_END_USER_STORAGE_INVOICE': {
       return {
         ...state,
         updatedInvoice: {}
       };
     }
-    case 'GET_USER_INVOICES_REQUEST': {
+    case 'GET_END_USER_STORAGE_INVOICES_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
-    case 'GET_USER_INVOICES_SUCCESS': {
+    case 'GET_END_USER_STORAGE_INVOICES_SUCCESS': {
       return {
         ...state,
         fetching: false,
         ...action.payload
       };
     }
-    case 'GET_USER_INVOICES_FAILED': {
+    case 'GET_END_USER_STORAGE_INVOICES_FAILED': {
       return {
         ...state,
         fetching: false
       };
     }
-    case 'SET_PAGINATION_USER_INVOICES': {
+    case 'SET_PAGINATION_END_USER_STORAGE_INVOICES': {
       return {
         ...state,
         pagination: {
@@ -95,14 +95,14 @@ const userStorageInvoices = (state = initialState, action) => {
         }
       };
     }
-    case 'DOWNLOAD_USER_INVOICE_REQUEST': {
+    case 'DOWNLOAD_END_USER_STORAGE_INVOICE_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
-    case 'DOWNLOAD_USER_INVOICE_SUCCESS':
-    case 'DOWNLOAD_USER_INVOICE_FAILED': {
+    case 'DOWNLOAD_END_USER_STORAGE_INVOICE_SUCCESS':
+    case 'DOWNLOAD_END_USER_STORAGE_INVOICE_FAILED': {
       return {
         ...state,
         fetching: false

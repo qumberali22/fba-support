@@ -25,14 +25,14 @@ export const updateInvoice = (id, field, value) => (dispatch) => {
       return dispatch({ type: 'UPDATE_STORAGE_INVOICE_SUCCESS', payload: shipment_invoice });
     }
     notification.error({
-      message: 'UPDATE_INVOICE',
+      message: 'UPDATE INVOICE',
       description: 'Invoice not updated successfully',
       top: 65
     });
     return dispatch({ type: 'UPDATE_STORAGE_INVOICE_FAILED' });
   }).catch((error) => {
     notification.error({
-      message: 'UPDATE_INVOICE',
+      message: 'UPDATE INVOICE',
       description: error.message,
       top: 65
     });
@@ -211,14 +211,14 @@ export const calculateTotalBalance = (invoiceId) => (dispatch) => {
       }
       notification.warning({
         message: 'Create Charge',
-        description: 'Invoice has amount of zer',
+        description: 'Invoice has amount of zero',
         top: 65
       });
       return dispatch({ type: 'CALCULATE_TOTAL_BALANCE_FOR_STORAGE_INVOICE_FAILED' });
     }
     notification.warning({
       message: 'Get Invoice',
-      description: `Could not get shipment invoice items for invoiceID ${invoiceId}`,
+      description: `Could not get storage invoice items for invoiceID ${invoiceId}`,
       top: 65
     });
     return dispatch({ type: 'CALCULATE_TOTAL_BALANCE_FOR_STORAGE_INVOICE_FAILED' });

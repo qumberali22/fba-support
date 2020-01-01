@@ -27,7 +27,6 @@ const sideBar = {
 
 class Grid extends React.Component {
   componentDidMount() {
-    console.log(this.props)
     const { getUserStorageInvoices } = this.props;
     getUserStorageInvoices();
   }
@@ -129,7 +128,7 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
     },{
       headerName: 'Actions',
-      width: 70,
+      width: 85,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: ({ data }) => {
