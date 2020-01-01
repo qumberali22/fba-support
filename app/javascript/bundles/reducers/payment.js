@@ -6,6 +6,12 @@ const initialState = {
   default_card: '',
   subscription: {
     status: ''
+  },
+  invoice: {
+    invoices: [],
+    total: 0,
+    pageNo: 1,
+    pageSize: 25
   }
 };
 
@@ -128,6 +134,46 @@ const payment = (state = initialState, action) => {
         subscription: {
           ...state.subscription,
           status: 401
+        }
+      };
+    }
+    case 'GET_PAYMENT_INVOICE_REQUEST': {
+      return {
+        ...state,
+        loading: true
+      };
+    }
+    case 'GET_PAYMENT_INVOICE_SUCCESS': {
+      return {
+        ...state,
+        loading: false,
+        invoice: {
+          ...state.invoice,
+          ...action.payload
+        }
+      };
+    }
+    case 'GET_PAYMENT_INVOICE_FAILED': {
+      return {
+        ...state,
+        loading: false
+      };
+    }
+    case 'SET_INVOICE_PAGE_NUMBER': {
+      return {
+        ...state,
+        invoice: {
+          ...state.invoice,
+          ...action.payload
+        }
+      };
+    }
+    case 'SET_INVOICE_PAGE_SIZE': {
+      return {
+        ...state,
+        invoice: {
+          ...state.invoice,
+          ...action.payload
         }
       };
     }

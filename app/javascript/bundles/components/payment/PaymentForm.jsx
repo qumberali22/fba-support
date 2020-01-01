@@ -2,6 +2,7 @@ import React from 'react';
 import { CardElement, injectStripe } from 'react-stripe-elements';
 import { Spin, Row, Col, Tag, Card, Button, List, Popconfirm, message, Empty, notification, PageHeader, Input, Modal, Skeleton } from 'antd';
 import SubscriptionInfo from './Subscription';
+import InvoiceGrid from './InvoiceGrid';
 
 class PaymentForm extends React.Component {
   componentDidMount() {
@@ -96,10 +97,10 @@ class PaymentForm extends React.Component {
             </Button>
           ]}
         />
-        <div style={{ height: 'calc(100% - 134px)' }}>
+        <div style={{ height: 'calc(50% - 120px)' }}>
           <Spin tip='Loading...' spinning={loading} style={{ height: '100%' }}>
             <SubscriptionInfo subscriptionProps={paymentFormProps}/>
-            <div style={{ height: '100%', padding: '30px', marginBottom: 10 }}>
+            <div style={{ height: '100%', padding: '10px', marginBottom: 10 }}>
             { cards && cards.length ? 
               <List
                 style={{ overflowY: 'auto', height: '100%' }}
@@ -161,6 +162,9 @@ class PaymentForm extends React.Component {
                 </Row>
               </div>
             }
+            <div style={{ height: '100%' }}>
+              <InvoiceGrid invoiceProps={paymentFormProps}/>
+            </div>
             </div>
             <Modal
               width='50%'
