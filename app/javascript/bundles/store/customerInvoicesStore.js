@@ -6,7 +6,7 @@ import customerInvoicesReducer from '../reducers/CustomerInvoices';
 const configureStore = (railsProps) => {
   const middleware = [
     thunkMiddleware,
-     createLogger()
+    createLogger()
   ];
 
   const createStoreWithMiddleware = applyMiddleware(...middleware)(createStore);

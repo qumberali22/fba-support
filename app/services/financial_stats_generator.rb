@@ -37,18 +37,18 @@ class FinancialStatsGenerator < ApplicationService
   end
 
   def aggregate_data_hash(financials_stats:, financials_with_sku_stats:)
-    total_net_profit = financials_stats.total_income_sum.to_f - financials_stats.total_fee_sum.to_f.abs
-    total_net_profit = (total_net_profit - financials_with_sku_stats.total_sale_cost_price.to_f).round(2)
+    total_net_profit = financials_stats&.total_income_sum.to_f - financials_stats&.total_fee_sum.to_f.abs
+    total_net_profit = (total_net_profit - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2)
     {
-      total_orders: financials_stats.total_orders_count.to_i,
-      total_units_sold: financials_stats.total_quantity_sum.to_i,
-      total_sale_amount: financials_stats.total_income_sum.to_f,
-      total_sale_cost_price: financials_with_sku_stats.total_sale_cost_price.to_f,
-      total_amazon_fee: financials_stats.total_amazon_fee_sum.to_f,
-      total_taxes: financials_stats.total_taxes_sum.to_f,
-      total_promotions: financials_stats.total_promotions_sum.to_f,
-      total_other_finances: financials_stats.total_other_finances_sum.to_f,
-      total_gross_profit: (financials_stats.total_income_sum.to_f - financials_with_sku_stats.total_sale_cost_price.to_f).round(2),
+      total_orders: financials_stats&.total_orders_count.to_i,
+      total_units_sold: financials_stats&.total_quantity_sum.to_i,
+      total_sale_amount: financials_stats&.total_income_sum.to_f,
+      total_sale_cost_price: financials_with_sku_stats&.total_sale_cost_price.to_f,
+      total_amazon_fee: financials_stats&.total_amazon_fee_sum.to_f,
+      total_taxes: financials_stats&.total_taxes_sum.to_f,
+      total_promotions: financials_stats&.total_promotions_sum.to_f,
+      total_other_finances: financials_stats&.total_other_finances_sum.to_f,
+      total_gross_profit: (financials_stats&.total_income_sum.to_f - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2),
       total_net_profit: total_net_profit
     }
   end

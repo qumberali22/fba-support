@@ -42,6 +42,8 @@
 #
 
 class InboundShipment < ApplicationRecord
+  SHIPMENT_STATUSES = ["WORKING", "SHIPPED", "IN_TRANSIT", "DELIVERED", "CHECKED_IN", "RECEIVING", "CANCELLED", "DELETED", "CLOSED"]
+  WORKING_SHIPMENT_STATUSES = ['WORKING', 'ESTIMATED', 'ESTIMATING']
   belongs_to  :user
   has_many    :inbound_shipment_items
 
@@ -53,12 +55,11 @@ class InboundShipment < ApplicationRecord
 
   # scope :search_on, -> (txt) { joins(:inbound_shipment_items).where('inbound_shipments.destination_fulfillment_center_id LIKE ? OR inbound_shipments.shipment_id LIKE ? ', "%#{txt}%", "%#{txt}%") }
   scope :search_on, -> (txt) { where('inbound_shipments.destination_fulfillment_center_id LIKE ? OR inbound_shipments.shipment_id LIKE ? ', "%#{txt}%", "%#{txt}%") }
-  scope :working, ->  { where( shipment_status: ["WORKING", "ESTIMATED", "ESTIMATING"] ) }
+  scope :working, ->  { where(shipment_status: WORKING_SHIPMENT_STATUSES) }
   scope :invoiced, ->  { where( invoice_status: true ) }
 
-  SHIPMENT_STATUSES = ["WORKING", "SHIPPED", "IN_TRANSIT", "DELIVERED", "CHECKED_IN", "RECEIVING", "CANCELLED", "DELETED", "CLOSED"]
-
   after_save :set_invoice_status, on: [:update]
+  after_update :update_location_item
 
   # def as_json(options={})
   # {
@@ -196,7 +197,26 @@ class InboundShipment < ApplicationRecord
     InvoiceGenerationService.new(self).generate_shipment_invoice
   end
 
+
   def created_on_fba
     inbound_shipment_items.joins(:pending_po).present?
   end
+
+  def update_location_item
+    if shipment_status == 'SHIPPED'
+      inbound_shipment_items.each do |inbound_shipment_item|
+        pending_po = inbound_shipment_item.pending_po
+        if pending_po
+          if pending_po.location_item_id
+            location_item = pending_po.location_item
+            sellable_quantity = location_item.sellable_quantity
+            staging_quantity = location_item.staging_quantity
+            location_quantity_shipped = inbound_shipment_item.quantity_shipped.to_i > staging_quantity ? staging_quantity : inbound_shipment_item.quantity_shipped.to_i
+            location_item.update(sellable_quantity: (sellable_quantity - location_quantity_shipped), staging_quantity: (staging_quantity - location_quantity_shipped) )
+          end
+        end
+      end
+    end
+  end
+
 end

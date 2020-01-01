@@ -54,6 +54,8 @@
 #  repricing_file_path              :string(255)
 #  affiliate_manager_id             :integer
 #  is_affiliate_manager             :boolean          default(FALSE)
+#  stripe_subscription_id           :string(255)
+#  valid_subscription               :boolean          default(TRUE)
 #
 # Indexes
 #
@@ -90,14 +92,21 @@ class User < ApplicationRecord
   has_many  :financial_events
   has_many  :financials_data
   has_many  :fulfilled_removal_orders
+  has_many  :location_items
+  has_many  :storeditems, class_name: 'Vendoritem', through: :location_items
+  has_many  :locations
+  has_many  :location_histories
+  has_many  :inventory_supply_lists
   has_many  :removal_invoices
 
   has_many :affiliates, class_name: "User", foreign_key: "affiliate_manager_id"
   belongs_to :affiliate_manager, class_name: "User", optional: true
 
+  has_many  :removal_invoices
+
   has_many  :report_logs
   validates :email, presence: true, uniqueness: true
-  validates :mws_access_token, uniqueness: true, allow_blank: true, unless: (:is_affiliate_manager? || Proc.new { |u| u.password_reset_token.present? })
+  validates :mws_access_token, uniqueness: true, allow_nil: true, allow_blank: true, unless: (:is_affiliate_manager? || Proc.new { |u| u.password_reset_token.present? })
   # validates :company_exists
   # validates_presence_of :company
   before_save :strip_whitespace, on: [:create, :update]
@@ -129,20 +138,8 @@ class User < ApplicationRecord
     return false
   end
 
-  def is_warehouse
-    # if self.role.name == "Warehouse"
-    #   true
-    # else
-    #   false
-    # end
-    if self.role_id == 3
-      true
-    else
-      false
-    end
-  end
   def get_vendors
-    if self.role.name == 'Manager'
+    if self.admin?
       return self.company.vendors
     else
       return self.vendors
@@ -150,7 +147,7 @@ class User < ApplicationRecord
   end
 
   def get_skynets
-    if self.role.name == 'Manager'
+    if self.admin?
       return self.company.skynets
     else
       return self.skynets
@@ -232,6 +229,7 @@ class User < ApplicationRecord
       user_affiliates = affiliates.load
       hash[:full_name] = full_name
       hash[:role] = role
+      hash[:is_admin] = admin?
       hash[:last_sign_in_at] = last_sign_in_at
       if options[:affiliates].present?
         sales_data = FinancialStatsGenerator.call(user: self, start_date: (Date.today - 1.month), end_date: (Date.today))
@@ -359,5 +357,9 @@ class User < ApplicationRecord
 
   def self.affiliate_manager_information
     where(is_affiliate_manager: true).map{|user| {id: user.id, name: user.full_name, email: user.email}}
+  end
+
+  def current_subscription
+    SubscriptionPlansManagementService.new(self).get_subscription
   end
 end

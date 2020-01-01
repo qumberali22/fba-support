@@ -1,4 +1,4 @@
-class SaveMwsReportData
+class SaveMwsReportData < BaseService
 
   def initialize(client)
     @client = client
@@ -74,12 +74,51 @@ class SaveMwsReportData
   end
 
   def fba_fulfillment_removal_shipment_detail(csv_rows)
+    set_removal_vendor
     csv_rows.each do |row|
       removal_shipment_detail = format_row(row)
       seller_sku = @current_user.seller_skus.where(sku: removal_shipment_detail.delete("sku")).first_or_create
       record = @current_user.fba_removal_shipments.where(tracking_number: removal_shipment_detail.delete("tracking_number"), seller_sku_id: seller_sku.id).first_or_create
       record.update(removal_shipment_detail)
+      generate_vendoritems(seller_sku)
     end
+  end
+
+  def generate_vendoritems(seller_sku)
+    begin
+      i_s_list = @current_user.inventory_supply_lists.find_by_seller_sku(seller_sku.sku)
+      if i_s_list.present?
+        create_vendoritem(i_s_list, seller_sku)
+      else
+        options = {}
+        options[:seller_skus] = seller_sku.sku
+        fulfillment_inventory_data = @client.list_inventory_supply(options).parse
+        inventory_supply_list = fulfillment_inventory_data['InventorySupplyList']
+        return if inventory_supply_list.blank?
+        members = inventory_supply_list['member']
+        members = members.is_a?(Array) ? members : [members]
+        members.each do |member|
+          earliest_availability = member.delete('EarliestAvailability')
+          format_fields(member, earliest_availability, 'EarliestAvailability')
+          member = member.transform_keys { |key| key.to_s.underscore }
+          i_s_list = @current_user.inventory_supply_lists.where(asin: member['asin'], seller_sku: seller_sku).first_or_create
+          i_s_list.update(member)
+
+          create_vendoritem(i_s_list, seller_sku)
+        end
+      end
+    rescue Exception => e
+      puts "In generate items: #{e.message}"
+    end
+  end
+
+  def create_vendoritem(i_s_list, seller_sku)
+    vendorasin = Vendorasin.where(asin: i_s_list.asin).first_or_create
+    return unless vendorasin.id == seller_sku.vendorasin_id
+    seller_sku.update(vendorasin_id: vendorasin.id)
+    @vendor.update(vendor_category_id: @vendor_category.id)
+    vendoritem = @vendor.vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
+    vendoritem.update(packcount: vendorasin.pack_count_for_vendor_item, asin: vendorasin.asin, vendortitle: vendorasin.name, seller_sku_id: seller_sku.id)
   end
 
   def format_row(row)
@@ -92,4 +131,10 @@ class SaveMwsReportData
     order["postal_code"] = order.delete("ship_postal_code")
     order["country"] = order.delete("ship_country")
   end
+
+  def set_removal_vendor
+    @vendor_category = VendorCategory.where(name: 'Removal').first_or_create
+    @vendor = @current_user.vendors.where(name: 'Removal Order').first_or_create
+  end
+
 end
