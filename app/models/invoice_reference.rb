@@ -8,7 +8,7 @@
 #  amount_due       :float(24)        default(0.0)
 #  amount_paid      :float(24)        default(0.0)
 #  tax              :float(24)        default(0.0)
-#  invoice_name     :float(24)
+#  invoice_name     :string(255)
 #  paid_at          :datetime
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
@@ -25,4 +25,10 @@
 class InvoiceReference < ApplicationRecord
   belongs_to :invoiceable, polymorphic: true
   belongs_to :user
+
+  def as_json(attrs = {})
+    super.tap do |hash|
+      hash["invoice"] = invoiceable
+    end
+  end
 end

@@ -8,7 +8,7 @@ class Api::V2::CombinedInvoicesController < ActionController::API
                           current_user.invoice_references
                          end
     render json: {
-      invoices: @combined_invoices
+      invoices: @combined_invoices.as_json
     }
   end
 end
