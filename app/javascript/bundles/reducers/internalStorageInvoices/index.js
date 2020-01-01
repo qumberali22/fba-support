@@ -1,7 +1,6 @@
 import { combineReducers } from 'redux';
-import { masterStorageInvoices, currentUser } from './masterStorageInvoices';
+import masterStorageInvoices from './masterStorageInvoices';
 
 export default combineReducers({
-  masterStorageInvoices,
-  currentUser
+  masterStorageInvoices
 });

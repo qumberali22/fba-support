@@ -68,8 +68,7 @@ class Grid extends React.Component {
   }
 
   componentDidUpdate(prevProps) {
-    const { masterStorageInvoices } = this.props;
-    const { fetching, invoices, updatedInvoice } = masterStorageInvoices;
+    const { fetching, invoices, updatedInvoice } = this.props;
     if (!fetching && this.gridApi) {
       if (invoices && invoices.length > 0) {
         if (nodeToBeUpdated && updatedInvoice && (!(isEmpty(updatedInvoice)))) {
@@ -120,8 +119,7 @@ class Grid extends React.Component {
     if (id){
       const { calculateTotalBalance } = this.props;
       calculateTotalBalance(id).then(() => {
-        const { masterStorageInvoices } = this.props;
-        const { totalBalanceToCharge } = masterStorageInvoices;
+        const { totalBalanceToCharge } = this.props;
         if (totalBalanceToCharge !== -1){
           this.setState({
             openModalForAmountCharge: true,
@@ -487,8 +485,7 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { masterStorageInvoices } = this.props;
-    const { users, pagination, total_records, invoices, fetching, totalBalanceToCharge } = masterStorageInvoices;
+    const { users, pagination, total_records, invoices, fetching, totalBalanceToCharge } = this.props;
     const { invoiceStatus, openModalForAmountCharge, selectedRow } = this.state;
     const { data } = selectedRow;
     const { inbound_shipment } = data || {}; 

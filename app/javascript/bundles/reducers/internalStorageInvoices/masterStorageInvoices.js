@@ -13,7 +13,7 @@ const initialState = {
   users: []
 };
 
-export const masterStorageInvoices = (state = initialState, action) => {
+const masterStorageInvoices = (state = initialState, action) => {
   switch (action.type) {
     case 'GET_USERS_FOR_CUSTOMER_INVOICES_REQUEST': {
       return {
@@ -157,4 +157,4 @@ export const masterStorageInvoices = (state = initialState, action) => {
   }
 };
 
-export const currentUser = (state = initialState) => state;
+export default masterStorageInvoices;

@@ -11,11 +11,4 @@
         height: calc(100% - 54px - 23px);
     }
 </style>
-<%= react_component("InternalStorageInvoicesApp", props: {
-        currentUser: {
-            id: current_user.id,
-            name: current_user.full_name,
-            role: current_user.role,
-            email: current_user.email
-        }
-    }, prerender: false, id: "InternalStorageInvoicesApp-parent-component") %>
+<%= react_component("InternalStorageInvoicesApp", prerender: false, id: "InternalStorageInvoicesApp-parent-component") %>
