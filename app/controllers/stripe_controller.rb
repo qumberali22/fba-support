@@ -85,7 +85,7 @@ class StripeController < ApplicationController
   end
 
   def invoices
-    invoices = current_user.subscription_invoices.page(params[:per]).per(params[:page])
+    invoices = current_user.subscription_invoices.page(params[:page]).per(params[:per])
     render json: {invoices: invoices, total: current_user.subscription_invoices.count}
   end
 
