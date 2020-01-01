@@ -305,6 +305,7 @@ Rails.application.routes.draw do
           get :generate_csv_for_affiliates
         end
       end
+      resources :combined_invoices
     end
   end
 

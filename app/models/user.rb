@@ -98,6 +98,7 @@ class User < ApplicationRecord
   belongs_to :affiliate_manager, class_name: "User", optional: true
 
   has_many :subscription_invoices
+  has_many :invoice_references
 
   has_many  :report_logs
   validates :email, presence: true, uniqueness: true

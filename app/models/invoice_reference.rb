@@ -12,14 +12,17 @@
 #  paid_at          :datetime
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
+#  user_id          :integer
 #
 # Indexes
 #
 #  index_invoice_references_on_invoice_name      (invoice_name)
 #  index_invoice_references_on_invoiceable_id    (invoiceable_id)
 #  index_invoice_references_on_invoiceable_type  (invoiceable_type)
+#  index_invoice_references_on_user_id           (user_id)
 #
 
 class InvoiceReference < ApplicationRecord
   belongs_to :invoiceable, polymorphic: true
+  belongs_to :user
 end

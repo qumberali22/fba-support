@@ -37,7 +37,6 @@ class SubscriptionInvoice < ApplicationRecord
       invoice_from: from_date,
       invoice_to: to_date,
       invoice_type: params["data"]["object"]["billing_reason"],
-      description: params["data"]["object"]["description"],
       amount_due: params["data"]["object"]["amount_due"],
       amount_paid: params["data"]["object"]["amount_paid"],
       status: params["data"]["object"]["status"],
@@ -48,12 +47,13 @@ class SubscriptionInvoice < ApplicationRecord
   def set_invoice_reference
     invoice_ref = invoice_reference.nil? ? self.build_invoice_reference  : invoice_reference
     invoice_ref.update(
-      amount_due: amount_due,
-      amount_paid: amount_paid,
+      amount_due: amount_due.to_f / 100,
+      amount_paid: amount_paid.to_f / 100,
       tax: 0.0,
       invoice_name: invoice_name,
       paid_at: invoice_from,
-      invoiceable: self
+      invoiceable: self,
+      user_id: user.id
     )
   end
 end

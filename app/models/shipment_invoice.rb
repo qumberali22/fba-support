@@ -83,4 +83,14 @@ class ShipmentInvoice < ApplicationRecord
       invoiceable: self
     )
   end
+
+  def total
+    sub_total = shipment_invoice_items.sum("total_price")
+    grand_total = preparation_charges.sum("units * unit_price") + sub_total + prep_total + shipping_handling_fee - discount + (prep_total * tax_rate * 0.01)
+    grand_total
+  end
+
+  def prep_total
+    inbound_shipment.inbound_shipment_items.map(&:prep_fee_total).sum + box_labels * DEFAULT_PREPARATION_CHARGES["Box Labels"]
+  end
 end

@@ -24,7 +24,7 @@ class RemovalInvoice < ApplicationRecord
 
   has_one :invoice_reference, as: :invoiceable
 
-  # after_save :set_invoice_reference
+  after_save :set_invoice_reference
 
   def as_json(option={})
     super.tap do |hash|
@@ -38,14 +38,17 @@ class RemovalInvoice < ApplicationRecord
   end
 
   def set_invoice_reference
+    return if paid_at.blank?
     invoice_ref = invoice_reference.nil? ? self.build_invoice_reference  : invoice_reference
+    total = removal_box_invoices.sum("box_amount + units_amount")
     invoice_ref.update(
-      amount_due: amount_due,
-      amount_paid: amount_paid,
+      amount_due: total,
+      amount_paid: total,
       tax: 0.0,
-      invoice_name: invoice_name,
-      paid_at: invoice_from,
-      invoiceable: self
+      invoice_name: name,
+      paid_at: paid_at,
+      invoiceable: self,
+      user_id: user.id
     )
   end
 
