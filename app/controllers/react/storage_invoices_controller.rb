@@ -3,5 +3,8 @@ class React::StorageInvoicesController < ApplicationController
   
     def index
     end
+
+    def end_user
+    end
   end
   

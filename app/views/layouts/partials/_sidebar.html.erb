@@ -286,8 +286,8 @@
                   </li>
                <% end %>
 
-               <li class="<%= 'active' if controller?('react/storage_invoices') && action?('show') %>">
-                  <%= link_to 'Storage', react_master_storage_invoices_path %>
+               <li class="<%= 'active' if controller?('react/storage_invoices') && action?('end_user') %>">
+                  <%= link_to 'Storage', react_storage_invoices_path %>
                </li>
 
                <% if current_user.admin? %>
