@@ -1,10 +1,8 @@
-import PropTypes from 'prop-types';
 import React from 'react';
 import { round, isEmpty } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, notification, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker } from 'antd';
+import { Spin, Tooltip, notification, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import datePicker from '../ag-grid/datePicker';
 
 const { confirm } = Modal;
 const { Option } = Select;
@@ -36,9 +34,9 @@ let nodeToBeUpdated;
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getCustomerInvoices,getUsers, setApprovalStatusFilter} = this.props;
+    const { getStorageInvoices, getUsers, setApprovalStatusFilter} = this.props;
     setApprovalStatusFilter(false);
-    getCustomerInvoices().then(() => {
+    getStorageInvoices().then(() => {
       getUsers();
     });
   }
@@ -138,7 +136,7 @@ class Grid extends React.Component {
 
   showApproveConfirm = (invoiceId,node) => {
     if (invoiceId){
-      const { updateInvoice, getCustomerInvoices } = this.props;
+      const { updateInvoice, getStorageInvoices } = this.props;
       confirm({
         okText: 'Yes',
         cancelText: 'No',
@@ -146,7 +144,7 @@ class Grid extends React.Component {
         onOk() {
           nodeToBeUpdated = node;
           updateInvoice(invoiceId,'approval_date',moment().format('LL')).then(() => {
-            getCustomerInvoices();
+            getStorageInvoices();
             notification.success({
               message: 'Invoice Approval',
               description: 'Invoice approved successfully !',
@@ -169,7 +167,7 @@ class Grid extends React.Component {
 
   showUnApproveConfirm = (invoiceId, node) => {
     if (invoiceId){
-      const { updateInvoice, getCustomerInvoices } = this.props;
+      const { updateInvoice, getStorageInvoices } = this.props;
       confirm({
         okText: 'Yes',
         cancelText: 'No',
@@ -177,7 +175,7 @@ class Grid extends React.Component {
         onOk() {
           nodeToBeUpdated = node;
           updateInvoice(invoiceId, 'approval_date', null).then(() => {
-            getCustomerInvoices();
+            getStorageInvoices();
             notification.success({
               message: 'Invoice UnApproval',
               description: 'Approved unapproved successfully !',
@@ -379,21 +377,21 @@ class Grid extends React.Component {
   ];
 
   onPageSizeChange = (current, pageSize) => {
-    const { setPageNumber, setPageSize, getCustomerInvoices } = this.props;
+    const { setPageNumber, setPageSize, getStorageInvoices } = this.props;
 
     setPageNumber(1);
     setPageSize(pageSize);
-    getCustomerInvoices();
+    getStorageInvoices();
   }
 
   onPageChange = (pageNumber) => {
-    const { getCustomerInvoices,setPageNumber } = this.props;
+    const { getStorageInvoices,setPageNumber } = this.props;
     setPageNumber(pageNumber);
-    getCustomerInvoices();
+    getStorageInvoices();
   }
 
   onSortChange = (params) => {
-    const { setSortOptions, getCustomerInvoices } = this.props;
+    const { setSortOptions, getStorageInvoices } = this.props;
     const sort = params.api.getSortModel();
     let sortOptions = {};
     if (sort.length > 0) {
@@ -403,12 +401,12 @@ class Grid extends React.Component {
     }
 
     setSortOptions(sortOptions);
-    getCustomerInvoices();
+    getStorageInvoices();
   }
 
   refreshGrid = () => {
-    const { getCustomerInvoices } = this.props;
-    getCustomerInvoices();
+    const { getStorageInvoices } = this.props;
+    getStorageInvoices();
   }
 
   defaultColDef = {
@@ -424,33 +422,33 @@ class Grid extends React.Component {
   }
 
   setKeywordFilter = _.debounce(function (event) {
-    const { setKeywordFilter, setPageNumber, getCustomerInvoices } = this.props;
+    const { setKeywordFilter, setPageNumber, getStorageInvoices } = this.props;
     const keyword = event.target.value;
 
     setKeywordFilter(keyword);
     setPageNumber(1);
-    getCustomerInvoices();
+    getStorageInvoices();
   }, 500)
 
   selectUserFilter = (userId) => {
-    const { setUserFilter, setPageNumber, getCustomerInvoices } = this.props;
+    const { setUserFilter, setPageNumber, getStorageInvoices } = this.props;
 
     setUserFilter(Number(userId));
     setPageNumber(1);
-    getCustomerInvoices();
+    getStorageInvoices();
   }
 
   toggleInvoiceStatus = (isStatusForInvoiceWaiting) => {
-    const { setApprovalStatusFilter, getCustomerInvoices } = this.props;
+    const { setApprovalStatusFilter, getStorageInvoices } = this.props;
 
     if (isStatusForInvoiceWaiting){
       this.setState({invoiceStatus:'Waiting for Approval'});
       setApprovalStatusFilter(true);
-      getCustomerInvoices();
+      getStorageInvoices();
     } else {
       this.setState({invoiceStatus:'All Invoices'});
       setApprovalStatusFilter(false);
-      getCustomerInvoices();
+      getStorageInvoices();
     }
   }
 

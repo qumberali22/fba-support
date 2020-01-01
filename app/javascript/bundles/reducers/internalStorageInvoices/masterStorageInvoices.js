@@ -15,79 +15,79 @@ const initialState = {
 
 const masterStorageInvoices = (state = initialState, action) => {
   switch (action.type) {
-    case 'GET_USERS_FOR_CUSTOMER_INVOICES_REQUEST': {
+    case 'GET_USERS_FOR_MASTER_STORAGE_INVOICES_REQUEST': {
       return {
         ...state
       };
     }
-    case 'GET_USERS_FOR_CUSTOMER_INVOICES_SUCCESS': {
+    case 'GET_USERS_FOR_MASTER_STORAGE_INVOICES_SUCCESS': {
       return {
         ...state,
         ...action.payload
       };
     }
-    case 'GET_USERS_FOR_CUSTOMER_INVOICES_FAILED': {
+    case 'GET_USERS_FOR_MASTER_STORAGE_INVOICES_FAILED': {
       return {
         ...state
       };
     }
-    case 'SET_FILTERS_CUSTOMER_INVOICES': {
+    case 'SET_FILTERS_MASTER_STORAGE_INVOICES': {
       return {
         ...state,
         ...action.payload
       };
     }
-    case 'SET_SORT_OPTIONS_CUSTOMER_INVOICES': {
+    case 'SET_SORT_OPTIONS_MASTER_STORAGE_INVOICES': {
       return {
         ...state,
         ...action.payload
       };
     }
-    case 'UPDATE_INVOICE_REQUEST': {
+    case 'UPDATE_STORAGE_INVOICE_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
-    case 'UPDATE_INVOICE_SUCCESS': {
+    case 'UPDATE_STORAGE_INVOICE_SUCCESS': {
       return {
         ...state,
         fetching: false,
         updatedInvoice: action.payload
       };
     }
-    case 'UPDATE_INVOICE_FAILED': {
+    case 'UPDATE_STORAGE_INVOICE_FAILED': {
       return {
         ...state,
         fetching: false
       };
     }
-    case 'CLEAR_UPDATED_ROW_FOR_INVOICE': {
+    case 'CLEAR_UPDATED_ROW_FOR_MASTER_STORAGE_INVOICE': {
       return {
         ...state,
         updatedInvoice: {}
       };
     }
-    case 'GET_CUSTOMER_INVOICES_REQUEST': {
+    case 'GET_MASTER_STORAGE_INVOICES_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
-    case 'GET_CUSTOMER_INVOICES_SUCCESS': {
+    case 'GET_MASTER_STORAGE_INVOICES_SUCCESS': {
       return {
         ...state,
         fetching: false,
         ...action.payload
       };
     }
-    case 'GET_CUSTOMER_INVOICES_FAILED': {
+    case 'GET_MASTER_STORAGE_INVOICES_FAILED': {
       return {
         ...state,
         fetching: false
       };
     }
-    case 'SET_PAGINATION_CUSTOMER_INVOICES': {
+    case 'SET_PAGINATION_MASTER_STORAGE_INVOICES': {
       return {
         ...state,
         pagination: {
@@ -96,57 +96,57 @@ const masterStorageInvoices = (state = initialState, action) => {
         }
       };
     }
-    case 'DOWNLOAD_INVOICE_REQUEST': {
+    case 'DOWNLOAD_MASTER_STORAGE_INVOICE_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
-    case 'CALCULATE_TOTAL_BALANCE_REQUEST': {
+    case 'CALCULATE_TOTAL_BALANCE_FOR_STORAGE_INVOICE_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
-    case 'CALCULATE_TOTAL_BALANCE_SUCCESS': {
+    case 'CALCULATE_TOTAL_BALANCE_FOR_STORAGE_INVOICE_SUCCESS': {
       return {
         ...state,
         fetching: false,
         totalBalanceToCharge: action.payload
       };
     }
-    case 'CALCULATE_TOTAL_BALANCE_FAILED': {
+    case 'CALCULATE_TOTAL_BALANCE_FOR_STORAGE_INVOICE_FAILED': {
       return {
         ...state,
         fetching: false
       };
     }
-    case 'CONFIRM_PAYMENT_REQUEST': {
+    case 'CONFIRM_PAYMENT_FOR_MASTER_STORAGE_INVOICE_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
-    case 'CONFIRM_PAYMENT_SUCCESS': {
+    case 'CONFIRM_PAYMENT_FOR_MASTER_STORAGE_INVOICE_SUCCESS': {
       return {
         ...state,
         fetching: false
       };
     }
-    case 'CONFIRM_PAYMENT_FAILED': {
+    case 'CONFIRM_PAYMENT_FOR_MASTER_STORAGE_INVOICE_FAILED': {
       return {
         ...state,
         fetching: false
       };
     }
-    case 'CLEAR_CHARGING_AMOUNT': {
+    case 'CLEAR_CHARGING_AMOUNT_FOR_MASTER_STORAGE': {
       return {
         ...state,
         totalBalanceToCharge: -1
       };
     }
-    case 'DOWNLOAD_INVOICE_SUCCESS':
-    case 'DOWNLOAD_INVOICE_FAILED': {
+    case 'DOWNLOAD_MASTER_STORAGE_INVOICE_SUCCESS':
+    case 'DOWNLOAD_MASTER_STORAGE_INVOICE_FAILED': {
       return {
         ...state,
         fetching: false

@@ -5,11 +5,11 @@ import { notification } from 'antd';
 import { downloadCustomerInvoice, calculateTotalAmount } from '../utils/generatePDF';
 
 export const clearUpdatedRow = () => (dispatch) => {
-  dispatch({ type: 'CLEAR_UPDATED_ROW_FOR_INVOICE' });
+  dispatch({ type: 'CLEAR_UPDATED_ROW_FOR_MASTER_STORAGE_INVOICE' });
 };
 
 export const updateInvoice = (id, field, value) => (dispatch) => {
-  dispatch({ type: 'UPDATE_INVOICE_REQUEST' });
+  dispatch({ type: 'UPDATE_STORAGE_INVOICE_REQUEST' });
   const shipment_invoice = {
     [field]: value
   };
@@ -22,14 +22,14 @@ export const updateInvoice = (id, field, value) => (dispatch) => {
   }).then(({ data }) => {
     const { status,shipment_invoice } = data;
     if (status === 200) {
-      return dispatch({ type: 'UPDATE_INVOICE_SUCCESS', payload: shipment_invoice });
+      return dispatch({ type: 'UPDATE_STORAGE_INVOICE_SUCCESS', payload: shipment_invoice });
     }
     notification.error({
       message: 'UPDATE_INVOICE',
       description: 'Invoice not updated successfully',
       top: 65
     });
-    return dispatch({ type: 'UPDATE_INVOICE_FAILED' });
+    return dispatch({ type: 'UPDATE_STORAGE_INVOICE_FAILED' });
   }).catch((error) => {
     notification.error({
       message: 'UPDATE_INVOICE',
@@ -37,7 +37,7 @@ export const updateInvoice = (id, field, value) => (dispatch) => {
       top: 65
     });
 
-    return dispatch({ type: 'UPDATE_INVOICE_FAILED' });
+    return dispatch({ type: 'UPDATE_STORAGE_INVOICE_FAILED' });
   });
 };
 
@@ -58,32 +58,30 @@ export const setUserFilter = (userId) => (dispatch, getState) => {
     filters.splice(filterIndex, 1);
   }
 
-  dispatch({ type: 'SET_FILTERS_CUSTOMER_INVOICES', payload: { filters } });
+  dispatch({ type: 'SET_FILTERS_MASTER_STORAGE_INVOICES', payload: { filters } });
 };
 
 export const getUsers = () => (dispatch) => {
-  dispatch({ type: 'GET_USERS_FOR_CUSTOMER_INVOICES_REQUEST' });
+  dispatch({ type: 'GET_USERS_FOR_MASTER_STORAGE_INVOICES_REQUEST' });
 
   return axios({
     method: 'get',
     url: '/api/v2/invoices/users'
-  }).then(({ data }) => {
-    return dispatch({ type: 'GET_USERS_FOR_CUSTOMER_INVOICES_SUCCESS', payload: data });
-  }).catch((error) => {
+  }).then(({ data }) => dispatch({ type: 'GET_USERS_FOR_MASTER_STORAGE_INVOICES_SUCCESS', payload: data })).catch((error) => {
     notification.error({
       message: 'GET USERS FOR CUSTOMER INVOICES',
       description: error.message,
       top: 65
     });
 
-    return dispatch({ type: 'GET_USERS_FOR_CUSTOMER_INVOICES_FAILED' });
+    return dispatch({ type: 'GET_USERS_FOR_MASTER_STORAGE_INVOICES_FAILED' });
   });
 };
 
-export const getCustomerInvoices = () => (dispatch, getState) => {
+export const getStorageInvoices = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().masterStorageInvoices.pagination;
   const { filters, sortOptions } = getState().masterStorageInvoices;
-  dispatch({ type: 'GET_CUSTOMER_INVOICES_REQUEST' });
+  dispatch({ type: 'GET_MASTER_STORAGE_INVOICES_REQUEST' });
 
   return axios({
     method: 'get',
@@ -96,23 +94,23 @@ export const getCustomerInvoices = () => (dispatch, getState) => {
         sortOptions: (sortOptions || {})
       }
     }
-  }).then(({ data }) => dispatch({ type: 'GET_CUSTOMER_INVOICES_SUCCESS', payload: data })).catch((error) => {
+  }).then(({ data }) => dispatch({ type: 'GET_MASTER_STORAGE_INVOICES_SUCCESS', payload: data })).catch((error) => {
     notification.error({
       message: 'GET CUSTOMER INVOICES',
       description: error.message,
       top: 65
     });
 
-    return dispatch({ type: 'GET_CUSTOMER_INVOICES_FAILED' });
+    return dispatch({ type: 'GET_MASTER_STORAGE_INVOICES_FAILED' });
   });
 };
 
 export const setPageNumber = (pageNumber) => (dispatch) => {
-  dispatch({ type: 'SET_PAGINATION_CUSTOMER_INVOICES', payload: { pageNumber } });
+  dispatch({ type: 'SET_PAGINATION_MASTER_STORAGE_INVOICES', payload: { pageNumber } });
 };
 
 export const setPageSize = (pageSize) => (dispatch) => {
-  dispatch({ type: 'SET_PAGINATION_CUSTOMER_INVOICES', payload: { pageSize } });
+  dispatch({ type: 'SET_PAGINATION_MASTER_STORAGE_INVOICES', payload: { pageSize } });
 };
 
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
@@ -133,7 +131,7 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
     filters.splice(filterIndex, 1);
   }
 
-  dispatch({ type: 'SET_FILTERS_CUSTOMER_INVOICES', payload: { filters } });
+  dispatch({ type: 'SET_FILTERS_MASTER_STORAGE_INVOICES', payload: { filters } });
 };
 
 export const setApprovalStatusFilter = (status) => (dispatch, getState) => {
@@ -152,19 +150,19 @@ export const setApprovalStatusFilter = (status) => (dispatch, getState) => {
     filters.splice(filterIndex, 1);
   }
 
-  dispatch({ type: 'SET_FILTERS_CUSTOMER_INVOICES', payload: { filters } });
+  dispatch({ type: 'SET_FILTERS_MASTER_STORAGE_INVOICES', payload: { filters } });
 };
 
 export const setGridFilters = (gridfilters) => (dispatch) => {
-  dispatch({ type: 'SET_FILTERS_SALES', payload: { filters: gridfilters } });
+  dispatch({ type: 'SET_FILTERS_MASTER_STORAGE_INVOICES', payload: { filters: gridfilters } });
 };
 
 export const setSortOptions = (sortOptions) => (dispatch) => {
-  dispatch({ type: 'SET_SORT_OPTIONS_CUSTOMER_INVOICES', payload: { sortOptions } });
+  dispatch({ type: 'SET_SORT_OPTIONS_MASTER_STORAGE_INVOICES', payload: { sortOptions } });
 };
 
 export const downloadInvoice = (invoiceId) => (dispatch) => {
-  dispatch({ type: 'DOWNLOAD_INVOICE_REQUEST' });
+  dispatch({ type: 'DOWNLOAD_MASTER_STORAGE_INVOICE_REQUEST' });
 
   return axios({
     method: 'get',
@@ -178,7 +176,7 @@ export const downloadInvoice = (invoiceId) => (dispatch) => {
       chargeList: shipment_invoice.preparation_charges || []
     });
 
-    return dispatch({ type: 'DOWNLOAD_INVOICE_SUCCESS' });
+    return dispatch({ type: 'DOWNLOAD_MASTER_STORAGE_INVOICE_SUCCESS' });
   }).catch((error) => {
     notification.error({
       placement: 'bottomRight',
@@ -187,12 +185,12 @@ export const downloadInvoice = (invoiceId) => (dispatch) => {
       top: 65
     });
 
-    return dispatch({ type: 'DOWNLOAD_INVOICE_FAILED' });
+    return dispatch({ type: 'DOWNLOAD_MASTER_STORAGE_INVOICE_FAILED' });
   });
 };
 
 export const calculateTotalBalance = (invoiceId) => (dispatch) => {
-  dispatch({ type: 'CALCULATE_TOTAL_BALANCE_REQUEST' });
+  dispatch({ type: 'CALCULATE_TOTAL_BALANCE_FOR_STORAGE_INVOICE_REQUEST' });
 
   return axios({
     method: 'get',
@@ -209,21 +207,21 @@ export const calculateTotalBalance = (invoiceId) => (dispatch) => {
         chargeList: shipment_invoice.preparation_charges || []
       });
       if (totalBalanceToCharge || totalBalanceToCharge >= 0) {
-        return dispatch({ type: 'CALCULATE_TOTAL_BALANCE_SUCCESS', payload: totalBalanceToCharge });
+        return dispatch({ type: 'CALCULATE_TOTAL_BALANCE_FOR_STORAGE_INVOICE_SUCCESS', payload: totalBalanceToCharge });
       }
       notification.warning({
         message: 'Create Charge',
         description: 'Invoice has amount of zer',
         top: 65
       });
-      return dispatch({ type: 'CALCULATE_TOTAL_BALANCE_FAILED' });
+      return dispatch({ type: 'CALCULATE_TOTAL_BALANCE_FOR_STORAGE_INVOICE_FAILED' });
     }
     notification.warning({
       message: 'Get Invoice',
       description: `Could not get shipment invoice items for invoiceID ${invoiceId}`,
       top: 65
     });
-    return dispatch({ type: 'CALCULATE_TOTAL_BALANCE_FAILED' });
+    return dispatch({ type: 'CALCULATE_TOTAL_BALANCE_FOR_STORAGE_INVOICE_FAILED' });
   }).catch((error) => {
     notification.error({
       message: 'Get Invoice',
@@ -231,16 +229,16 @@ export const calculateTotalBalance = (invoiceId) => (dispatch) => {
       top: 65
     });
 
-    return dispatch({ type: 'CALCULATE_TOTAL_BALANCE_FAILED' });
+    return dispatch({ type: 'CALCULATE_TOTAL_BALANCE_FOR_STORAGE_INVOICE_FAILED' });
   });
 };
 
 export const clearChargingAmount = () => (dispatch) => {
-  dispatch({ type: 'CLEAR_CHARGING_AMOUNT' });
+  dispatch({ type: 'CLEAR_CHARGING_AMOUNT_FOR_MASTER_STORAGE' });
 };
 
 export const confirmPayment = (amount, userId) => (dispatch) => {
-  dispatch({ type: 'CONFIRM_PAYMENT_REQUEST' });
+  dispatch({ type: 'CONFIRM_PAYMENT_FOR_MASTER_STORAGE_INVOICE_REQUEST' });
 
   return axios({
     method: 'post',
@@ -260,7 +258,7 @@ export const confirmPayment = (amount, userId) => (dispatch) => {
         description: 'payment successful!',
         top: 65
       });
-      return dispatch({ type: 'CONFIRM_PAYMENT_SUCCESS', success });
+      return dispatch({ type: 'CONFIRM_PAYMENT_FOR_MASTER_STORAGE_INVOICE_SUCCESS', success });
     }
     notification.warning({
       message: 'CONFIRM PAYMENT',
@@ -268,7 +266,7 @@ export const confirmPayment = (amount, userId) => (dispatch) => {
       top: 65
     });
 
-    return dispatch({ type: 'CONFIRM_PAYMENT_FAILED', success });
+    return dispatch({ type: 'CONFIRM_PAYMENT_FOR_MASTER_STORAGE_INVOICE_FAILED', success });
   }).catch((error) => {
     notification.error({
       message: 'CONFIRM PAYMENT',
@@ -276,6 +274,6 @@ export const confirmPayment = (amount, userId) => (dispatch) => {
       top: 65
     });
 
-    return dispatch({ type: 'CONFIRM_PAYMENT_FAILED' });
+    return dispatch({ type: 'CONFIRM_PAYMENT_FOR_MASTER_STORAGE_INVOICE_FAILED' });
   });
 };
