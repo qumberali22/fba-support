@@ -1,5 +1,5 @@
 import React from "react";
-import { Tooltip, Spin, Row, Col, Select, PageHeader, Input, Icon, Pagination, Button, Modal, notification } from 'antd';
+import { Tooltip, Spin, Row, Col, Tag, Select, PageHeader, Input, Icon, Pagination, Button, Modal, notification } from 'antd';
 import { AgGridReact } from "ag-grid-react";
 import { isEmpty } from 'lodash';
 
@@ -32,7 +32,9 @@ const sideBar = {
 let nodeToBeUpdated;
 class Grid extends React.Component {
   state = {
-    showChargeModal: false
+    quantityForPO: -1,
+    selectedRow: {},
+    isModalForPoVisible: false
   }
 
   componentDidMount() {
@@ -41,6 +43,24 @@ class Grid extends React.Component {
     getUserLocations(currentUser.id);
   }
 
+  componentDidUpdate() {
+    const { currentUserInternalStorage } = this.props;
+    const { fetching, locationsItems, updatedLocationItem } = currentUserInternalStorage;
+    if (!fetching && this.gridApi) {
+      if (locationsItems && locationsItems.length > 0) {
+        if (nodeToBeUpdated && updatedLocationItem && (!(isEmpty(updatedLocationItem)))) {
+          nodeToBeUpdated.data = updatedLocationItem;
+          this.gridApi.redrawRows({
+            rowNodes: [nodeToBeUpdated]
+          });
+
+          nodeToBeUpdated = undefined;
+          const { clearUpdatedLocationItem } = this.props;
+          clearUpdatedLocationItem();
+        }
+      }
+    }
+  }
 
   columnDefinitions = [
     {
@@ -95,52 +115,73 @@ class Grid extends React.Component {
     },
     {
       headerName: 'Quantity',
-      field: 'quantity',
-      width: 100,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0) {
-          return value;
-        }
-        return 'N/A';
-      }
-    },
-    {
-      headerName: 'ReList',
       children: [
         {
-          headerName: 'SKU',
-          field: 'relist_sku',
-          width: 85,
-          cellRenderer: ({ value, data }) => {
-            const { relist_status } = data;
-
-            if (!relist_status || relist_status === 'Completed') {
-              return (value ? value : 'N/A')
+          headerName: 'Sellable',
+          field: 'sellable_quantity',
+          width: 100,
+          cellRenderer: ({ value }) => {
+            if (value || value === 0) {
+              return value;
             }
             return 'N/A';
           }
         },
         {
-          headerName: 'Asin',
-          field: 'relist_asin',
-          width: 85,
-          cellRenderer: ({ value, data }) => {
-            const { relist_status } = data;
-
-            if (!relist_status || relist_status === 'Completed') {
-              return (value ? value : 'N/A')
+          headerName: 'Unsellable',
+          field: 'unsellable_quantity',
+          width: 100,
+          cellRenderer: ({ value }) => {
+            if (value || value === 0) {
+              return value;
             }
             return 'N/A';
+          }
+        },
+        {
+          headerName: 'Staging',
+          field: 'staging_quantity',
+          width: 100,
+          cellRenderer: ({ value }) => {
+            if (value || value === 0) {
+              return value;
+            }
+            return 'N/A';
+          }
+        }
+      ]
+    },
+    {
+      headerName: 'ReLabel',
+      children: [
+        {
+          headerName: 'SKU',
+          field: 'relist_sku',
+          width: 130,
+          cellRenderer: ({ value }) => {
+            return value && value.length ? value : 'N/A';
+          }
+        },
+        {
+          headerName: 'Asin',
+          field: 'relist_asin',
+          width: 110,
+          cellRenderer: ({ value }) => {
+            return value && value.length ? value : 'N/A';
           }
         }, {
           headerName: 'Status',
           field: 'relist_status',
-          width: 85,
-          cellRenderer: ({ value }) => {
-            if (value) {
-              return value;
-            }
-            return 'N/A';
+          width: 100,
+          cellRendererFramework: ({ value }) => {
+            return (
+              <div>
+                {value ? 
+                  <Tag color={value === 'Pending' ? '#FF7F21' : (value === 'Completed' ? '#4DC300': '#FF5555')}>{value}</Tag> 
+                  : 'N/A'
+                }
+              </div>
+            );
           }
         }, {
           headerName: 'Message',
@@ -155,39 +196,40 @@ class Grid extends React.Component {
         }
       ]
     },
-    // {
-    //   headerName: 'Actions',
-    //   field: 'actions',
-    //   width: 90,
-    //   sortable: false,
-    //   pinned: 'right',
-    //   cellRendererFramework: ({ data }) => {
-    //     const { location, user, stored_item } = data || {};
-    //     const { id: locationId } = location || {};;
-    //     const { id: userId } = user || {};;
-    //     const { id: storedItemId } = stored_item || {};
-    //     const showRemoveButton = () => {
-    //       return (
-    //         <div>
-    //           <Tooltip title='Remove Item'>
-    //             <Button
-    //               size='small'
-    //               onClick={() => {
-    //                 this.showDeleteConfirm(userId, locationId, storedItemId);
-    //               }}>
-    //               <Icon type='delete' />
-    //             </Button>
-    //           </Tooltip>
-    //         </div>
-    //       );
-    //     }
-    //     return (
-    //       <div style={{textAlign:'center'}}>
-    //         {showRemoveButton()}
-    //       </div>
-    //     );
-    //   }
-    // }
+    {
+      headerName: 'Actions',
+      field: 'actions',
+      width: 90,
+      sortable: false,
+      pinned: 'right',
+      cellRendererFramework: (params) => {
+        const { node, data } = params;
+        const { sellable_quantity, staging_quantity } = data || {};
+        const showAddToPoButton = () => {
+          return (
+            <Tooltip title='Add to PO'>
+              <Button
+                size='small'
+                onClick={() => {
+                  nodeToBeUpdated = node;
+                  this.setState({
+                    isModalForPoVisible: true,
+                    selectedRow: data,
+                    quantityForPO: (sellable_quantity - staging_quantity)
+                  });
+                }}>
+                <Icon type="shopping" />
+              </Button>
+            </Tooltip>
+          );
+        }
+        return (
+          <div style={{textAlign:'center'}}>
+            {showAddToPoButton()}
+          </div>
+        );
+      }
+    }
   ];
 
   onPageSizeChange = (current, pageSize) => {
@@ -204,19 +246,13 @@ class Grid extends React.Component {
     getCurrentUserLocationsItems();
   }
 
-  // onSortChange = (params) => {
-  //   const { setSortOptions, getCurrentUserLocationsItems } = this.props;
-  //   const sort = params.api.getSortModel();
-  //   let sortOptions = {};
-  //   if (sort.length > 0) {
-  //     sort.forEach(({ colId, sort }) => {
-  //       sortOptions[colId] = sort
-  //     });
-  //   }
-
-  //   setSortOptions(sortOptions);
-  //   getCurrentUserLocationsItems();
-  // }
+  clearLocalState = () => {
+    this.setState({
+      isModalForPoVisible: false,
+      quantityForPO: -1,
+      selectedRow: {},
+    });
+  }
 
   refreshGrid = () => {
     const { getCurrentUserLocationsItems } = this.props;
@@ -234,6 +270,60 @@ class Grid extends React.Component {
     this.gridApi = params.api;
     this.columnApi = params.columnApi;
   }
+
+  addItemToPo = (locationItemId, quantity) => {
+    const { addItemForPO } = this.props;
+    const { selectedRow, quantityForPO } = this.state;
+    const { sellable_quantity } = selectedRow;
+    if (locationItemId){
+      if (quantityForPO <= sellable_quantity) {
+        addItemForPO(locationItemId, quantity).then(() => {
+          this.clearLocalState();
+        });
+      } else {
+        notification.warning({
+          message: 'ADD TO PO',
+          description: 'Entered quantity must be not greater than sellable quantity !',
+          top: 65
+        });
+        this.clearLocalState();
+      }
+    } else {
+      notification.warning({
+        message: 'ADD TO PO',
+        description: 'LocationItemID does not exist',
+        top: 65
+      });
+      this.clearLocalState();
+    }
+  }
+
+  renderModalForPO = () => {
+    const { selectedRow, isModalForPoVisible, quantityForPO } = this.state;
+    const { currentUserInternalStorage } = this.props;
+    const { fetching } = currentUserInternalStorage;
+    const { id } = selectedRow || {};
+    return (
+      <div>
+        <Modal
+          title='Add item to PO'
+          visible={isModalForPoVisible}
+          closable={false}
+          destroyOnClose={true}
+          onOk={() => this.addItemToPo(id, quantityForPO)}
+          okText={fetching ? 'Adding item for PO' : 'Add'}
+          okButtonProps={(quantityForPO > 0 && quantityForPO.toString().length) ? { loading: fetching, disabled: false } : {disabled: true}}
+          onCancel={() => this.clearLocalState()}
+          maskClosable={false}>
+            <Input 
+            addonBefore='Quantity'
+            value={quantityForPO}
+            onChange={({target}) => this.setState({quantityForPO: target.value.trim()})}/>
+        </Modal>
+      </div>
+    );
+  }
+
 
   selectLocation = (locationId) => {
     const { setLocationFilter, setPageNumber, getCurrentUserLocationsItems } = this.props;
@@ -326,6 +416,7 @@ class Grid extends React.Component {
             </Col>
           </Row>
         </div>
+        {this.renderModalForPO()}
       </div>
     );
   }
