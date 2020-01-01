@@ -26,6 +26,8 @@
 
 class SubscriptionInvoice < ApplicationRecord
   belongs_to :user
+  has_one :invoice_reference, as: :invoiceable
+  after_save :set_invoice_reference
 
   def update_information params
     from_date = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["start"].to_s,'%s')
@@ -40,6 +42,18 @@ class SubscriptionInvoice < ApplicationRecord
       amount_paid: params["data"]["object"]["amount_paid"],
       status: params["data"]["object"]["status"],
       description: params["data"]["object"]["lines"]["data"][0]["description"]
+    )
+  end
+
+  def set_invoice_reference
+    invoice_ref = invoice_reference.nil? ? self.build_invoice_reference  : invoice_reference
+    invoice_ref.update(
+      amount_due: amount_due,
+      amount_paid: amount_paid,
+      tax: 0.0,
+      invoice_name: invoice_name,
+      paid_at: invoice_from,
+      invoiceable: self
     )
   end
 end

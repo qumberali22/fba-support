@@ -32,10 +32,13 @@ class ShipmentInvoice < ApplicationRecord
   has_many :shipment_invoice_items
   has_many :preparation_charges
 
+  has_one :invoice_reference, as: :invoiceable
+
   accepts_nested_attributes_for :shipment_invoice_items
   accepts_nested_attributes_for :preparation_charges, allow_destroy: true
 
-  after_create :generate_preparation_charges
+  after_create :generate_preparation_charges, if: :paid_date_present?
+  # after_save :set_invoice_reference
 
   DEFAULT_PREPARATION_CHARGES = {
     "Warehouse Charges" => 2,
@@ -67,5 +70,17 @@ class ShipmentInvoice < ApplicationRecord
         unit_price: DEFAULT_PREPARATION_CHARGES[charge_type]
       )
     end
+  end
+
+  def set_invoice_reference
+    invoice_ref = invoice_reference.nil? ? self.build_invoice_reference  : invoice_reference
+    invoice_ref.update(
+      amount_due: amount_due,
+      amount_paid: amount_paid,
+      tax: 0.0,
+      invoice_name: invoice_name,
+      paid_at: invoice_from,
+      invoiceable: self
+    )
   end
 end

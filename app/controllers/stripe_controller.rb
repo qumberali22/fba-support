@@ -86,13 +86,12 @@ class StripeController < ApplicationController
 
   def invoices
     invoices = current_user.subscription_invoices.page(params[:per]).per(params[:page])
-    render json: {invoices: invoices}
+    render json: {invoices: invoices, total: current_user.subscription_invoices.count}
   end
 
   def invoice_by_id
-    invoice = SubscriptionPlansManagementService.new(current_user).invoice_by_id(params[:id])
-    formatted_invoice = SubscriptionPlansManagementService.generate_invoices_hash [invoice]
-    render json: formatted_invoice
+    invoice = current_user.subscription_invoices.find_by(id: params[:id])
+    render json: invoice
   end
 
 end
