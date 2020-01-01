@@ -11,7 +11,7 @@
 #  updated_at       :datetime         not null
 #  vendor_sku       :string(255)
 #  vendoritem_id    :integer
-#  item_description :text(16777215)
+#  item_description :text(65535)
 #
 # Indexes
 #
