@@ -280,7 +280,9 @@
                   <%= link_to 'Removals', react_removal_invoices_path %>
                </li>
 
-               <% if current_user.admin? %>
+               <%
+=begin%>
+ <% if current_user.admin? %>
                   <li class="<%= 'active' if controller?('react/storage_invoices') && action?('index') %>">
                      <%= link_to 'Storage [Master]', react_master_storage_invoices_path %>
                   </li>
@@ -288,7 +290,9 @@
 
                <li class="<%= 'active' if controller?('react/storage_invoices') && action?('end_user') %>">
                   <%= link_to 'Storage', react_storage_invoices_path %>
-               </li>
+               </li> 
+<%
+=end%>
 
                <% if current_user.admin? %>
                   <li class="<%= 'active' if controller?('react/invoices') && action?('settings') %>">
