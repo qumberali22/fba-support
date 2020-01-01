@@ -56,4 +56,10 @@ class SubscriptionInvoice < ApplicationRecord
       user_id: user.id
     )
   end
+
+  def as_json(attrs = {})
+    super.tap do |hash|
+      hash["user"] = user
+    end
+  end
 end
