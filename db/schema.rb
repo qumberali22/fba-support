@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200101140206) do
+ActiveRecord::Schema.define(version: 20200102113803) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string  "seller_id"
@@ -448,11 +448,9 @@ ActiveRecord::Schema.define(version: 20200101140206) do
     t.integer  "location_id"
     t.datetime "start_time"
     t.datetime "end_time"
-    t.datetime "created_at",         null: false
-    t.datetime "updated_at",         null: false
-    t.integer  "storage_invoice_id"
+    t.datetime "created_at",  null: false
+    t.datetime "updated_at",  null: false
     t.index ["location_id"], name: "index_location_histories_on_location_id", using: :btree
-    t.index ["storage_invoice_id"], name: "index_location_histories_on_storage_invoice_id", using: :btree
     t.index ["user_id"], name: "index_location_histories_on_user_id", using: :btree
   end
 
@@ -975,6 +973,17 @@ ActiveRecord::Schema.define(version: 20200101140206) do
     t.index ["vendor_id"], name: "index_skynets_on_vendor_id", using: :btree
   end
 
+  create_table "storage_invoice_line_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+    t.integer  "location_id"
+    t.integer  "storage_invoice_id"
+    t.string   "month"
+    t.string   "year"
+    t.datetime "created_at",         null: false
+    t.datetime "updated_at",         null: false
+    t.index ["location_id"], name: "index_storage_invoice_line_items_on_location_id", using: :btree
+    t.index ["storage_invoice_id"], name: "index_storage_invoice_line_items_on_storage_invoice_id", using: :btree
+  end
+
   create_table "storage_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string   "name"
     t.integer  "user_id"
@@ -1301,5 +1310,6 @@ ActiveRecord::Schema.define(version: 20200101140206) do
     t.index ["user_id"], name: "index_warehouse_vendors_on_user_id", using: :btree
   end
 
-  add_foreign_key "location_histories", "storage_invoices"
+  add_foreign_key "storage_invoice_line_items", "locations"
+  add_foreign_key "storage_invoice_line_items", "storage_invoices"
 end
