@@ -1,7 +1,7 @@
 class SavePrepInstructionsByAsinService
-  def initialize(seller_sku_ids, user)
-    @skus = SellerSku.where(id: seller_sku_ids)
-    @asins = @skus.map{|sku| sku.vendorasin.asin rescue next }
+  def initialize(skus, user)
+    @skus = skus
+    @asins = @skus.map{|sku| sku.vendorasin.try(:asin)}
     @user = user
   end
 
