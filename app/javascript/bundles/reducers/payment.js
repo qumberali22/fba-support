@@ -188,6 +188,15 @@ const payment = (state = initialState, action) => {
         }
       };
     }
+    case 'SET_SORT_OPTIONS_PAYMENT_INVOICES': {
+      return {
+        ...state,
+        invoice: {
+          ...state.invoice,
+          ...action.payload
+        }
+      };
+    }
     default:
       return state;
   }

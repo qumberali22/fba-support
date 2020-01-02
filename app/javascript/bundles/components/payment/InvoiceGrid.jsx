@@ -54,8 +54,12 @@ class Grid extends React.Component {
       sortable: true,
       cellRendererFramework: ({ value }) => {
         let color = 'magenta';
-        if(value === "SubscriptionInvoice"){
+        if(value === "SubscriptionInvoice") {
           color = 'blue'
+        }
+
+        if(value === 'RemovalInvoice') {
+          color = "red"
         }
 
         return (
@@ -122,6 +126,30 @@ class Grid extends React.Component {
     getPaymentInvoices();
   }
 
+  onSortChange = (params) => {
+    console.log(params);
+    const { setSortOptions, getPaymentInvoices } = this.props;
+    const sort = params.api.getSortModel();
+    let sortOptions = {};
+    if (sort.length > 0) {
+      sort.forEach(({ colId, sort }) => {
+        sortOptions[colId] = sort
+      });
+    }
+
+    setSortOptions(sortOptions);
+    getPaymentInvoices();
+  }
+
+  setKeywordFilter = _.debounce(function (event) {
+    const { setKeywordFilter, setPageNumber, getPaymentInvoices } = this.props;
+    const keyword = event.target.value;
+
+    setKeywordFilter(keyword);
+    setPageNumber(1);
+    getPaymentInvoices();
+  }, 500)
+
   defaultColDef = {
     singleClickEdit: true,
     resizable: true,
@@ -151,6 +179,7 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title='All Invoices'
           extra={[
+            <Input key='2' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by Name" style={{ width: 230 }} />,
             <Select
               key="1"
               placeholder="Invoice Type"
@@ -179,6 +208,7 @@ class Grid extends React.Component {
               rowHeight={30}
               getRowNodeId={({ id }) => id}
               pagination={false}
+              onSortChanged={this.onSortChange}
               suppressRowClickSelection={true}
               suppressPaginationPanel={true}
               suppressScrollOnNewData={true}
