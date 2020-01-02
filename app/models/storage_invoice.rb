@@ -20,7 +20,7 @@
 
 class StorageInvoice < ApplicationRecord
   belongs_to :user
-  has_many :location_histories
+  has_many :location_histories, dependent: :destroy
   has_many :locations, through: :location_histories
   validates :month, uniqueness: { scope: :year }
 
