@@ -17,7 +17,7 @@ class Api::V2::CombinedInvoicesController < ActionController::API
   end
 
   private
-  
+
   def filter_records
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     filters = params[:filters_hash][:filters] || [];
@@ -25,6 +25,7 @@ class Api::V2::CombinedInvoicesController < ActionController::API
     format_filters
     filters.each do |filter|
       @combined_invoices = @combined_invoices.where('invoice_name LIKE ?', "%#{filter[:value]}%") if (filter[:field] == "keyword" and filter[:value].present?)
+      @combined_invoices = @combined_invoices.where('invoiceable_type LIKE ?', "%#{filter[:value]}%") if (filter[:field] == "invoiceable_type" and filter[:value].present?)
     end
   end
 
