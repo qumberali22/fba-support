@@ -84,6 +84,10 @@
      <%= javascript_pack_tag 'payments-bundle' %>
    <% end %>
 
+   <% if controller?("react/subscription_invoices") %>
+     <%= javascript_pack_tag 'subscription-invoices-bundle' %>
+   <% end %>
+
    <% if controller?("react/master_removal_invoices") %>
      <%= javascript_pack_tag 'master-removal-invoice-bundle' %>
    <% end %>

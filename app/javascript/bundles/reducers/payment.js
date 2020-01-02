@@ -11,7 +11,9 @@ const initialState = {
     invoices: [],
     total: 0,
     pageNo: 1,
-    pageSize: 25
+    pageSize: 25,
+    filters: [],
+    sortOptions: {}
   }
 };
 
@@ -169,6 +171,15 @@ const payment = (state = initialState, action) => {
       };
     }
     case 'SET_INVOICE_PAGE_SIZE': {
+      return {
+        ...state,
+        invoice: {
+          ...state.invoice,
+          ...action.payload
+        }
+      };
+    }
+    case 'SET_FILTERS_PAYMENT_INVOICES': {
       return {
         ...state,
         invoice: {

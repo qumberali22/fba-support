@@ -163,7 +163,7 @@ class PaymentForm extends React.Component {
               </div>
             }
             <div style={{ height: '100%' }}>
-              <InvoiceGrid invoiceProps={paymentFormProps}/>
+              <InvoiceGrid/>
             </div>
             </div>
             <Modal

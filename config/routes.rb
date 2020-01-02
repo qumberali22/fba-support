@@ -537,6 +537,7 @@ Rails.application.routes.draw do
       end
     end
     resources :affiliate
+    resources :subscription_invoices
   end
 
   resources :stripe do

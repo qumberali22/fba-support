@@ -1,25 +1,24 @@
 import React from 'react';
 import { round, isEmpty } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, Pagination, Icon, PageHeader, Input, Row, Col, Button, Tag } from 'antd';
+import { Spin, Tooltip, Pagination, Icon, Select, PageHeader, Input, Row, Col, Button, Tag } from 'antd';
+const { Option } = Select;
 import { AgGridReact } from 'ag-grid-react';
+import { connect } from 'react-redux';
+import * as actions from '../../actions/payment';
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { invoiceProps } = this.props;
-    const { getPaymentInvoices } = invoiceProps;
+    const { getPaymentInvoices } = this.props;
     getPaymentInvoices();
   }
 
   handleDownloadInvoice = (invoiceId) => {
-    const { invoiceProps } = this.props;
     const {
       downloadSubscriptionInvoice,
-      payment: {
-        invoice: { invoices }
-      }
-    } = invoiceProps;
-    
+      invoice: { invoices }
+    } = this.props;
+
     const invoiceToDownload = invoices.find(invoice => invoice.id === invoiceId);
     downloadSubscriptionInvoice(invoiceToDownload);
   }
@@ -31,53 +30,52 @@ class Grid extends React.Component {
       width: 400,
       sortable: true
     }, {
-      headerName: 'Description',
-      field: 'description',
-      width: 250
-    }, {
       headerName: 'Amount Due',
       field: 'amount_due',
       width: 100,
       sortable: true,
-      cellRenderer: ({ value}) => value ? `$${round(value).toFixed(2)}` : 'N/A'
+      cellRenderer: ({ value }) => value ? `$${round(value).toFixed(2)}` : 'N/A'
     }, {
       headerName: 'Amount Paid',
       field: 'amount_paid',
       width: 100,
       sortable: true,
-      cellRenderer: ({ value}) => value ? `$${round(value).toFixed(2)}` : 'N/A'
+      cellRenderer: ({ value }) => value ? `$${round(value).toFixed(2)}` : 'N/A'
+    }, {
+      headerName: 'Tax',
+      field: 'tax',
+      width: 100,
+      sortable: true,
+      cellRenderer: ({ value }) => value ? `$${round(value).toFixed(2)}` : 'N/A'
     }, {
       headerName: 'Invoice Type',
-      field: 'invoice_type',
+      field: 'invoiceable_type',
       width: 170,
       sortable: true,
-      cellRendererFramework: ({ value }) => (
-        <Tag color="magenta">
-          {value.toUpperCase()}
-        </Tag>
-      )
+      cellRendererFramework: ({ value }) => {
+        let color = 'magenta';
+        if(value === "SubscriptionInvoice"){
+          color = 'blue'
+        }
+
+        return (
+          <Tag color={color}>
+            {value}
+          </Tag>
+        );
+      }
     }, {
-      headerName: 'Invoice From',
-      field: 'invoice_from',
+      headerName: 'Paid At',
+      field: 'paid_at',
       width: 160,
       sortable: true,
       cellRenderer: ({ value }) => value ? moment(value).format('MMMM DD, YYYY') : 'N/A'
     }, {
-      headerName: 'Invoice To',
-      field: 'invoice_to',
+      headerName: 'Created At',
+      field: 'created_at',
       width: 160,
       sortable: true,
       cellRenderer: ({ value }) => value ? moment(value).format('MMMM DD, YYYY') : 'N/A'
-    }, {
-      headerName: 'Status',
-      field: 'status',
-      width: 80,
-      sortable: true,
-      cellRendererFramework: ({ value }) => (
-        <Tag color="purple">
-          {value.toUpperCase()}
-        </Tag>
-      )
     }, {
       headerName: 'Actions',
       width: 70,
@@ -94,7 +92,7 @@ class Grid extends React.Component {
                 onClick={() => {
                   this.handleDownloadInvoice(id);
                 }}
-                >
+              >
                 <Icon type='download' />
               </Button>
             </Tooltip>
@@ -105,7 +103,7 @@ class Grid extends React.Component {
   ];
 
   onPageSizeChange = (current, pageSize) => {
-    const { invoiceProps: { setPageNumber, getPaymentInvoices, setPageSize } } = this.props;
+    const { setPageNumber, getPaymentInvoices, setPageSize } = this.props;
 
     setPageNumber(1);
     setPageSize(pageSize);
@@ -113,8 +111,14 @@ class Grid extends React.Component {
   }
 
   onPageChange = (pageNumber) => {
-    const { invoiceProps: { setPageNumber, getPaymentInvoices } } = this.props;
+    const { setPageNumber, getPaymentInvoices } = this.props;
     setPageNumber(pageNumber);
+    getPaymentInvoices();
+  }
+
+  onFilterChange = (value) => {
+    const { setInvoiceFilter, getPaymentInvoices } = this.props;
+    setInvoiceFilter(value);
     getPaymentInvoices();
   }
 
@@ -130,34 +134,37 @@ class Grid extends React.Component {
     this.columnApi = params.columnApi;
   }
 
-  setKeywordFilter = _.debounce(function (event) {
-    const { setKeywordFilter, setPageNumber, getUserInvoices } = this.props;
-    const keyword = event.target.value;
-
-    setKeywordFilter(keyword);
-    setPageNumber(1);
-    getUserInvoices();
-  }, 500)
-
   render() {
-    const { invoiceProps } = this.props;
     const {
-      payment: {
-        loading,
-        invoice: {
-          invoices,
-          total,
-          pageNo,
-          pageSize
-        }
+      loading,
+      invoice: {
+        invoices,
+        total,
+        pageNo,
+        pageSize
       }
-    } = invoiceProps;
+    } = this.props;
 
     return (
       <div id='mainDivForUserInvoices' style={{ height: '100%' }}>
         <PageHeader
           style={{ height: '54px' }}
-          title='Subscription Invoices'
+          title='All Invoices'
+          extra={[
+            <Select
+              key="1"
+              placeholder="Invoice Type"
+              style={{
+                width: '150px',
+                marginRight: '-10px'
+              }}
+              onChange={this.onFilterChange}
+            >
+              <Option key="1" value="SubscriptionInvoice">Subscription</Option>
+              <Option key="2" value="ShipmentInvoice">Shipment</Option>
+              <Option key="3" value="RemovalInvoice">Removal</Option>
+            </Select>
+          ]}
         />
         <Spin tip='Loading...' spinning={loading}>
           <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
@@ -202,4 +209,7 @@ class Grid extends React.Component {
   }
 }
 
-export default Grid;
+const mapStateToProps = ({ payment }) => (payment);
+
+
+export default connect(mapStateToProps, actions)(Grid);

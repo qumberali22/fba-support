@@ -1,6 +1,7 @@
 import axios from 'axios';
 import ReactOnRails from 'react-on-rails';
 import { notification } from 'antd';
+import { findIndex } from 'lodash';
 import { downloadSubscriptionInvoicePDF } from './utils/generatePDF';
 
 export const createUserSubscription = ({ token }) => (dispatch) => {
@@ -218,14 +219,23 @@ export const getSubscription = () => (dispatch) => {
 export const getPaymentInvoices = () => (dispatch, getState) => {
   dispatch({ type: 'GET_PAYMENT_INVOICE_REQUEST' });
 
-  const { pageSize, pageNo } = getState().payment.invoice;
+  const {
+    pageSize,
+    pageNo,
+    filters,
+    sortOptions
+  } = getState().payment.invoice;
 
   axios({
     method: 'get',
-    url: '/stripe/invoices',
+    url: '/api/v2/combined_invoices',
     params: {
-      per: pageSize,
-      page: pageNo
+      filters_hash: {
+        filters,
+        sortOptions
+      },
+      page: pageNo,
+      per: pageSize
     }
   }).then(({ data, status }) => {
     if (status === 200) {
@@ -290,4 +300,24 @@ export const downloadSubscriptionInvoice = (invoice) => (dispatch) => {
     invoiceTo
   });
   dispatch({ type: 'DOWNLOAD_SUBSCRIPTION_INVOICE' });
+};
+
+export const setInvoiceFilter = (invoiceType) => (dispatch, getState) => {
+  const { filters } = getState().payment.invoice;
+  const filterIndex = findIndex(filters, { field: 'invoiceable_type' });
+  if (filterIndex === -1) {
+    if (invoiceType) {
+      filters.push({
+        field: 'invoiceable_type',
+        operator: 'in',
+        value: invoiceType
+      });
+    }
+  } else if (invoiceType) {
+    filters[filterIndex].value = invoiceType;
+  } else if (!invoiceType) {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTERS_PAYMENT_INVOICES', payload: { filters } });
 };
