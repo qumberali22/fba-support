@@ -212,11 +212,11 @@ class User < ApplicationRecord
 
   def admin?
     return false if role.blank?
-    role.name == Role::WAREHOUSE_MANAGER or role.name == "Manager" or role.name == "Warehouse"
+    role.name.include?("Manager") or role.name.include?("Warehouse")
   end
 
   def manager?
-    role.name == Role::WAREHOUSE_MANAGER
+    role.name.include?("Manager")
   end
 
   def affiliate?
