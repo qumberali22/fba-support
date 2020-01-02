@@ -300,6 +300,8 @@ Rails.application.routes.draw do
         end
       end
 
+      resources :storage_invoices
+
       resources :removal_invoices do
         member do
           post :approve
