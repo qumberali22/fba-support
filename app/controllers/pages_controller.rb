@@ -1,5 +1,6 @@
 class PagesController < ApplicationController
-  layout 'contact', only: :contact_us
+  skip_before_action :check_mws_keys
+  layout 'contact', only: [:contact_us, :card_information]
 
   def login
   end
@@ -39,6 +40,10 @@ class PagesController < ApplicationController
     else
       redirect_to contact_us_pages_path, flash: {error: @contact_information.errors.full_messages.join(", ")}
     end
+  end
+
+  def card_information
+
   end
 
   private

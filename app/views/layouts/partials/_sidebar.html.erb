@@ -80,12 +80,12 @@
                </li>
                <% if current_user.admin? %>
                   <li class="<%= 'active' if controller?('react/internal_storages') && action?('index') %>">
-                     <%= link_to 'Internal Storage', react_master_internal_storage_path %>
+                     <%= link_to 'Storage', react_master_internal_storage_path %>
                   </li>
                <% end %>
                <% if !current_user.admin? %>
                   <li class="<%= 'active' if controller?('react/internal_storages') && action?('current_user_storage') %>">
-                        <%= link_to 'Internal Storage', react_internal_storage_path %>
+                        <%= link_to 'Storage', react_internal_storage_path %>
                   </li>
                <% end %>
             </ul>
@@ -279,6 +279,20 @@
                <li class="<%= 'active' if controller?('react/user_removal_invoices') && action?('index') %>">
                   <%= link_to 'Removals', react_removal_invoices_path %>
                </li>
+
+               <%
+=begin%>
+ <% if current_user.admin? %>
+                  <li class="<%= 'active' if controller?('react/storage_invoices') && action?('index') %>">
+                     <%= link_to 'Storage [Master]', react_master_storage_invoices_path %>
+                  </li>
+               <% end %>
+
+               <li class="<%= 'active' if controller?('react/storage_invoices') && action?('end_user') %>">
+                  <%= link_to 'Storage', react_storage_invoices_path %>
+               </li> 
+<%
+=end%>
 
                <% if current_user.admin? %>
                   <li class="<%= 'active' if controller?('react/invoices') && action?('settings') %>">
