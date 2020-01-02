@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { findIndex } from 'lodash';
+import { findIndex, isEmpty } from 'lodash';
 import { notification } from 'antd';
 
 export const getCurrentUserLocationsItems = () => (dispatch, getState) => {
@@ -27,6 +27,54 @@ export const getCurrentUserLocationsItems = () => (dispatch, getState) => {
       });
       return dispatch({ type: 'GET_STORAGE_LOCATIONS_FOR_CURRENT_USER_FAILED' });
     });
+};
+
+export const addItemForPO = (locationItemId, quantity) => (dispatch) => {
+  dispatch({ type: 'ADD_LOCATION_ITEM_FOR_PO_END_USER_REQUEST' });
+  return axios({
+    method: 'post',
+    url: `/api/v2/location_items/${locationItemId}/add_to_po`,
+    params: {
+      quantity
+    }
+  }).then(({ data }) => {
+    const { success, message, location_item: updatedLocationItem } = data;
+    if (success) {
+      notification.success({
+        message: 'ADD TO PO',
+        description: message,
+        top: 65
+      });
+      return dispatch({ type: 'ADD_LOCATION_ITEM_FOR_PO_END_USER_SUCCESS', payload: updatedLocationItem });
+    }
+    notification.warning({
+      message: 'ADD TO PO',
+      description: message,
+      top: 65
+    });
+    return dispatch({ type: 'ADD_LOCATION_ITEM_FOR_PO_END_USER_FAILED' });
+  }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    if (!(isEmpty(data))) {
+      notification.error({
+        message: 'ADD TO PO',
+        description: data.message,
+        top: 65
+      });
+      return dispatch({ type: 'ADD_LOCATION_ITEM_FOR_PO_END_USER_FAILED' });
+    }
+    notification.error({
+      message: 'ADD TO PO',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'ADD_LOCATION_ITEM_FOR_PO_END_USER_FAILED' });
+  });
+};
+
+export const clearUpdatedLocationItem = () => (dispatch) => {
+  dispatch({ type: 'CLEAR_UPDATED_LOCATION_ITEM_FOR_END_USER' });
 };
 
 export const getUserLocations = (userId) => (dispatch) => {
