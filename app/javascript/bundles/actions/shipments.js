@@ -1,0 +1,103 @@
+import axios from 'axios';
+import { findIndex } from 'lodash';
+import { notification } from 'antd';
+
+export const setUserFilter = (userId) => (dispatch, getState) => {
+  const { filters } = getState().shipments;
+  const filterIndex = findIndex(filters, { field: 'user_id' });
+  if (filterIndex === -1) {
+    if (userId) {
+      filters.push({
+        field: 'user_id',
+        operator: 'in',
+        value: userId
+      });
+    }
+  } else if (userId) {
+    filters[filterIndex].value = userId;
+  } else if (!userId) {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTERS_SHIPMENTS', payload: { filters } });
+};
+
+export const getUsers = () => (dispatch) => {
+  dispatch({ type: 'GET_USERS_FOR_SHIPMENTS_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/invoices/users'
+  }).then(({ data }) => dispatch({ type: 'GET_USERS_FOR_SHIPMENTS_SUCCESS', payload: data })).catch((error) => {
+    notification.error({
+      message: 'GET USERS FOR CUSTOMER INVOICES',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_USERS_FOR_SHIPMENTS_FAILED' });
+  });
+};
+
+export const getShipments = () => (dispatch, getState) => {
+  const { pageSize, pageNumber } = getState().shipments.pagination;
+  const { filters, sortOptions } = getState().shipments;
+  dispatch({ type: 'GET_SHIPMENTS_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/invoices',
+    params: {
+      page: (pageNumber || 1),
+      per_page: (pageSize || 25),
+      filters_hash: {
+        filters: (filters || []),
+        sortOptions: (sortOptions || {})
+      }
+    }
+  }).then(({ data }) => dispatch({ type: 'GET_SHIPMENTS_SUCCESS', payload: data })).catch((error) => {
+    notification.error({
+      message: 'GET CUSTOMER INVOICES',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_SHIPMENTS_FAILED' });
+  });
+};
+
+export const setPageNumber = (pageNumber) => (dispatch) => {
+  dispatch({ type: 'SET_PAGINATION_SHIPMENTS', payload: { pageNumber } });
+};
+
+export const setKeywordFilter = (keyword) => (dispatch, getState) => {
+  const { filters } = getState().shipments;
+
+  const filterIndex = findIndex(filters, { field: 'keyword' });
+  if (filterIndex === -1) {
+    if (keyword) {
+      filters.push({
+        field: 'keyword',
+        operator: 'contains',
+        value: keyword
+      });
+    }
+  } else if (keyword) {
+    filters[filterIndex].value = keyword;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_SHIPMENTS', payload: { filters } });
+};
+
+export const setPageSize = (pageSize) => (dispatch) => {
+  dispatch({ type: 'SET_PAGINATION_SHIPMENTS', payload: { pageSize } });
+};
+
+export const setGridFilters = (gridfilters) => (dispatch) => {
+  dispatch({ type: 'SET_FILTERS_SHIPMENTS', payload: { filters: gridfilters } });
+};
+
+export const setSortOptions = (sortOptions) => (dispatch) => {
+  dispatch({ type: 'SET_SORT_OPTIONS_SHIPMENTS', payload: { sortOptions } });
+};

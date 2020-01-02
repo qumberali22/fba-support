@@ -146,6 +146,18 @@
             </ul>
          </li>
 
+         <li class="<%= 'active' if controller?('react/shipments') && action?('index') %>">
+            <a href="#shipment_transport_plans" title="Layouts" data-toggle="collapse">
+               <em class="fa fa-truck"></em>
+               <span>FBA shipments</span>
+            </a>
+            <ul id="shipment_transport_plans" class="nav sidebar-subnav collapse">
+               <li class="<%= 'active' if controller?('react/shipments') && action?('index') %>">
+                  <%= link_to 'All Shipments', react_transport_plans_path %>
+               </li>
+            </ul>
+         </li>
+
          <li class="<%= 'active' if controller?('transport_plans') && action?('index') %>">
             <a href="#transport_plans" title="Layouts" data-toggle="collapse">
                <em class="fa fa-truck"></em>

@@ -510,6 +510,8 @@ Rails.application.routes.draw do
   get '/react/removal_invoices' => 'react/user_removal_invoices#index'
   get '/admin/users' => 'react/admin_users#index'
 
+  get '/react/transport_plans' => 'react/shipments#index'
+
   namespace :react do
     resources :seller_skus do
       collection do
