@@ -19,7 +19,7 @@
 class StorageInvoiceLineItem < ApplicationRecord
   belongs_to :location
   belongs_to :storage_invoice
-  validates_uniqueness_of :location_id, scope:  [:year, :month, :storage_invoice_id]
+  # validates_uniqueness_of :location_id, scope:  [:year, :month, :storage_invoice_id]
   before_create :set_month_and_year
 
   def set_month_and_year
