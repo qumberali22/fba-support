@@ -6,63 +6,38 @@ class SaveDataSetForEntriesService
   def map_data
     puts "WORKING ON SAVING DATA NOW"
     vendor_asins = []
+    entries = []
     @data_set.keys.each do |report_name|
+      columns = []
       if report_name == "FetchMatchingProductDataService"
         @data_set[report_name].each do |product_data|
-          vendor_asins << (parse_product_data product_data)
+          result_data, entry_data = parse_product_data(product_data)
+          entries << entry_data
+          vendor_asins << result_data
         end
+        columns = [:asin, :name, :brand_id, :packagequantity, :product_type_id, :height, :width, :length, :weight, :packageweight, :packageheight, :packagelength, :packagewidth, :salesrank, :upc, :ean, :isbn, :small_image ]
+        Entry.import([:id_value, :id_type, :asin], entries.flatten.reject(&:blank?), on_duplicate_key_update: [:asin])
       elsif report_name == "FetchLowestPriceListingService"
         @data_set[report_name].each do |pricing_data_set|
-          parse_pricing_data pricing_data_set
+          vendor_asins << parse_pricing_data(pricing_data_set)
         end
+        columns = [:asin, :totaloffers, :fbaoffers, :fbmoffers, :lowestfbaoffer, :lowestfbmoffer]
       elsif report_name == "FetchCompetitivePricingDataService"
         @data_set[report_name].each do |competitive_data_set|
-          parse_competitive_data competitive_data_set
+          vendor_asins << parse_competitive_data(competitive_data_set)
         end
+        columns = [:asin, :referenceoffertype, :referenceoffer, :reference_offer_type, :reference_offer, :isbuyboxfba, :buyboxprice]
       end
+
+      Vendorasin.import(columns, vendor_asins.flatten.reject(&:blank?), on_duplicate_key_update: columns - [:asin])
     end
-    columns = [:asin,
-               :name,
-               :brand_id,
-               :packagequantity,
-               :product_type_id,
-               :height,
-               :width,
-               :length,
-               :weight,
-               :packageweight,
-               :packageheight,
-               :packagelength,
-               :packagewidth,
-               :salesrank,
-               :upc,
-               :ean,
-               :isbn,
-               :small_image
-              ]
-    updateable_columns = [:name,
-                          :brand_id,
-                          :packagequantity,
-                          :product_type_id,
-                          :height,
-                          :width,
-                          :length,
-                          :weight,
-                          :packageweight,
-                          :packageheight,
-                          :packagelength,
-                          :packagewidth,
-                          :salesrank,
-                          :upc,
-                          :ean,
-                          :isbn,
-                          :small_image]
-    Vendorasin.import(columns, vendor_asins.flatten.reject(&:blank?), on_duplicate_key_update: updateable_columns)
+
     return {status: "Processed", items_processed: @data_set.count, vendor_asins: vendor_asins}
   end
 
   def parse_product_data product_data
     asins_data = []
+    entry_array = []
     if product_data["Error"].present?
       Entry.where(id_value: product_data["Id"]).update_all(status: "error")
       return
@@ -70,7 +45,7 @@ class SaveDataSetForEntriesService
     asins = [product_data["Products"]["Product"]].flatten
     asins.each do |asin_data|
       asin = asin_data["Identifiers"]["MarketplaceASIN"]["ASIN"]
-      Entry.where(id_type: product_data["IdType"], id_value: product_data["Id"]).update_all(asin: asin)
+      entry_array << {id_type: product_data["IdType"], id_value: product_data["Id"], asin: asin}
       if product_data["IdType"] == "UPC"
         upc = product_data["Id"]
       elsif product_data["IdType"] == "EAN"
@@ -78,7 +53,7 @@ class SaveDataSetForEntriesService
       elsif product_data["IdType"] == "ISBN"
         isbn = product_data["Id"]
       end
-      vendor_asin = Vendorasin.find_or_create_by(asin: asin)
+
       title = asin_data["AttributeSets"]["ItemAttributes"]["Title"]
       price = asin_data["AttributeSets"]["ItemAttributes"]["ListPrice"]["Amount"] rescue 0
       brand_str = asin_data["AttributeSets"]["ItemAttributes"]["Brand"]
@@ -123,10 +98,11 @@ class SaveDataSetForEntriesService
         small_image: small_image
       }
     end
-    asins_data.flatten
+    [asins_data, entry_array]
   end
 
   def parse_pricing_data pricing_data_set
+    pricing_data = []
     pricing_data_set[:data].each do |pricing_data|
       asin = pricing_data["ASIN"]
       next if pricing_data["Product"]["LowestOfferListings"].nil?
@@ -136,16 +112,11 @@ class SaveDataSetForEntriesService
       merchant_offers = ([pricing_data["Product"]["LowestOfferListings"]["LowestOfferListing"]]).flatten
                         .select{|item| item["Qualifiers"]["FulfillmentChannel"] == "Merchant"}
                         .sort_by{|item| item["Price"]["ListingPrice"]["Amount"].to_f}
-      vendor_asin = Vendorasin.find_or_create_by(asin: asin)
       lowestfbaoffer = amazon_offers.first["Price"]["ListingPrice"]["Amount"] rescue 0
       lowestfbmoffer = merchant_offers.first["Price"]["ListingPrice"]["Amount"] rescue 0
-      vendor_asin.update(
-        totaloffers: amazon_offers.count + merchant_offers.count,
-        fbaoffers: amazon_offers.count, fbmoffers: merchant_offers.count,
-        lowestfbaoffer: lowestfbaoffer, lowestfbmoffer: lowestfbmoffer
-      )
-      vendor_asin
+      pricing_data << {asin: asin, totaloffers: amazon_offers.count + merchant_offers.count, fbaoffers: amazon_offers.count, fbmoffers: merchant_offers.count, lowestfbaoffer: lowestfbaoffer, lowestfbmoffer: lowestfbmoffer}
     end
+    pricing_data
   end
 
   def parse_competitive_data competitive_data_set
@@ -153,8 +124,8 @@ class SaveDataSetForEntriesService
       Entry.where(id_value: competitive_data_set["ASIN"]).update_all(status: "error")
       return
     end
+    vendor_asin = nil
     asin = competitive_data_set["ASIN"].to_s
-    vendor_asin = Vendorasin.find_or_create_by(asin: asin)
     product = competitive_data_set["Product"]
     if product["CompetitivePricing"].present? and product["CompetitivePricing"]["CompetitivePrices"].present?
       competitive_price = [product["CompetitivePricing"]["CompetitivePrices"]["CompetitivePrice"]].flatten
@@ -170,15 +141,14 @@ class SaveDataSetForEntriesService
                                "Lowest FBA"
                              end
       reference_offer_type = "#{reference_offer["condition"]} - #{reference_offer_type}"
-      vendor_asin.update(referenceoffertype: reference_offer_type, referenceoffer: reference_offer["Price"]["LandedPrice"]["Amount"].to_f,
-                         reference_offer_type: reference_offer_type, reference_offer: reference_offer["Price"]["LandedPrice"]["Amount"].to_f,
-                         isbuyboxfba: is_buybox_fba)
+      vendor_asin = {asin: asin, referenceoffertype: reference_offer_type, referenceoffer: reference_offer["Price"]["LandedPrice"]["Amount"].to_f, reference_offer_type: reference_offer_type, reference_offer: reference_offer["Price"]["LandedPrice"]["Amount"].to_f,isbuyboxfba: is_buybox_fba, buyboxprice: 0.0}
       competitive_price.each do |item|
         if item["condition"].to_s == "New" and item["CompetitivePriceId"] == "1"
           price = item["Price"]["LandedPrice"]["Amount"].to_f rescue 999999
-          vendor_asin.update(buyboxprice: price)
+          vendor_asin[:buyboxprice] = price
         end
       end
     end
+    vendor_asin
   end
 end
