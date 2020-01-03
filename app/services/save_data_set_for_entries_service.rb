@@ -102,7 +102,7 @@ class SaveDataSetForEntriesService
   end
 
   def parse_pricing_data pricing_data_set
-    pricing_data = []
+    price_data = []
     pricing_data_set[:data].each do |pricing_data|
       asin = pricing_data["ASIN"]
       next if pricing_data["Product"]["LowestOfferListings"].nil?
@@ -114,9 +114,9 @@ class SaveDataSetForEntriesService
                         .sort_by{|item| item["Price"]["ListingPrice"]["Amount"].to_f}
       lowestfbaoffer = amazon_offers.first["Price"]["ListingPrice"]["Amount"] rescue 0
       lowestfbmoffer = merchant_offers.first["Price"]["ListingPrice"]["Amount"] rescue 0
-      pricing_data << {asin: asin, totaloffers: amazon_offers.count + merchant_offers.count, fbaoffers: amazon_offers.count, fbmoffers: merchant_offers.count, lowestfbaoffer: lowestfbaoffer, lowestfbmoffer: lowestfbmoffer}
+      price_data << {asin: asin, totaloffers: amazon_offers.count + merchant_offers.count, fbaoffers: amazon_offers.count, fbmoffers: merchant_offers.count, lowestfbaoffer: lowestfbaoffer, lowestfbmoffer: lowestfbmoffer}
     end
-    pricing_data
+    price_data
   end
 
   def parse_competitive_data competitive_data_set
