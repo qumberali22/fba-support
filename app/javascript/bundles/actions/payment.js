@@ -1,8 +1,13 @@
+/* eslint-disable import/no-extraneous-dependencies */
 import axios from 'axios';
 import ReactOnRails from 'react-on-rails';
 import { notification } from 'antd';
 import { findIndex } from 'lodash';
-import { downloadSubscriptionInvoicePDF } from './utils/generatePDF';
+import {
+  downloadSubscriptionInvoicePDF,
+  downloadCustomerInvoice,
+  downloadRemovalInvoice
+} from './utils/generatePDF';
 
 export const createUserSubscription = ({ token }) => (dispatch) => {
   dispatch({ type: 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_REQUEST' });
@@ -277,31 +282,6 @@ export const setPageSize = (pageSize) => (dispatch) => {
   });
 };
 
-export const downloadSubscriptionInvoice = (invoice) => (dispatch) => {
-  const {
-    description,
-    invoice_name: invoiceName,
-    amount_due: amountDue,
-    amount_paid: amountPaid,
-    created_at: createdAt,
-    invoice_from: invoiceFrom,
-    invoice_to: invoiceTo,
-    user: { full_name: userName }
-  } = invoice;
-
-  downloadSubscriptionInvoicePDF({
-    invoiceName,
-    userName,
-    createdAt,
-    description,
-    amountPaid,
-    amountDue,
-    invoiceFrom,
-    invoiceTo
-  });
-  dispatch({ type: 'DOWNLOAD_SUBSCRIPTION_INVOICE' });
-};
-
 export const setInvoiceFilter = (invoiceType) => (dispatch, getState) => {
   const { filters } = getState().payment.invoice;
   const filterIndex = findIndex(filters, { field: 'invoiceable_type' });
@@ -345,4 +325,61 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   }
 
   dispatch({ type: 'SET_FILTERS_PAYMENT_INVOICES', payload: { filters } });
+};
+
+export const downloadSubscriptionInvoice = (invoice) => (dispatch) => {
+  const {
+    description,
+    invoice_name: invoiceName,
+    amount_due: amountDue,
+    amount_paid: amountPaid,
+    created_at: createdAt,
+    invoice_from: invoiceFrom,
+    invoice_to: invoiceTo,
+    user: { full_name: userName }
+  } = invoice;
+
+  downloadSubscriptionInvoicePDF({
+    invoiceName,
+    userName,
+    createdAt,
+    description,
+    amountPaid,
+    amountDue,
+    invoiceFrom,
+    invoiceTo
+  });
+  dispatch({ type: 'DOWNLOAD_SUBSCRIPTION_INVOICE' });
+};
+
+export const downloadShipmentInvoice = (invoice) => (dispatch) => {
+  const {
+    preparation_charges: chargeList = [],
+    shipment_invoice_items: invoiceItems
+  } = invoice;
+
+  downloadCustomerInvoice({
+    invoice,
+    invoiceItems,
+    chargeList
+  });
+  dispatch({ type: 'DOWNLOAD_SHIPMENT_INVOICE' });
+};
+
+export const downloadRemovalInvoices = (invoice) => (dispatch) => {
+  const {
+    name: invoiceName,
+    user_name: userName,
+    created_at: createdAt,
+    removal_box_invoices: removalBoxInvoices
+  } = invoice;
+
+  downloadRemovalInvoice({
+    invoiceName,
+    userName,
+    createdAt,
+    removalBoxInvoices
+  });
+
+  dispatch({ type: 'DOWNLOAD_REMOVAL_INVOICE' });
 };

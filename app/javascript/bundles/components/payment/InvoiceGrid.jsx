@@ -7,6 +7,12 @@ import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
 import * as actions from '../../actions/payment';
 
+const invoiceTypes = {
+  Subscription: 'SubscriptionInvoice',
+  Shipment: 'ShipmentInvoice',
+  Removal: 'RemovalInvoice'
+};
+
 class Grid extends React.Component {
   componentDidMount() {
     const { getPaymentInvoices } = this.props;
@@ -16,11 +22,28 @@ class Grid extends React.Component {
   handleDownloadInvoice = (invoiceId) => {
     const {
       downloadSubscriptionInvoice,
+      downloadShipmentInvoice,
+      downloadRemovalInvoices,
       invoice: { invoices }
     } = this.props;
 
-    const invoiceToDownload = invoices.find(invoice => invoice.id === invoiceId);
-    downloadSubscriptionInvoice(invoiceToDownload);
+    const { Shipment, Removal, Subscription } = invoiceTypes;
+    const { invoiceable_type: invoiceType, invoice } = invoices.find(invoice => invoice.id === invoiceId);
+
+    switch (invoiceType) {
+      case Subscription: {
+        downloadSubscriptionInvoice(invoice);
+        break;
+      }
+      case Shipment: {
+        downloadShipmentInvoice(invoice)
+        break;
+      }
+      case Removal: {
+        downloadRemovalInvoices(invoice)
+        break;
+      }
+    }
   }
 
   columnDefinitions = [
@@ -53,13 +76,21 @@ class Grid extends React.Component {
       width: 170,
       sortable: true,
       cellRendererFramework: ({ value }) => {
+        const { Subscription, Removal, Shipment } = invoiceTypes;
         let color = 'magenta';
-        if(value === "SubscriptionInvoice") {
-          color = 'blue'
-        }
 
-        if(value === 'RemovalInvoice') {
-          color = "red"
+        switch (value) {
+          case Subscription: {
+            color = 'blue';
+            break;
+          }
+          case Removal: {
+            color = "red";
+            break;
+          }
+          default: {
+            color;
+          }
         }
 
         return (
@@ -164,14 +195,16 @@ class Grid extends React.Component {
 
   render() {
     const {
-      loading,
       invoice: {
+        loading,
         invoices,
         total,
         pageNo,
         pageSize
       }
     } = this.props;
+
+    const { Subscription, Shipment, Removal } = invoiceTypes;
 
     return (
       <div id='mainDivForUserInvoices' style={{ height: '100%' }}>
@@ -189,9 +222,9 @@ class Grid extends React.Component {
               }}
               onChange={this.onFilterChange}
             >
-              <Option key="1" value="SubscriptionInvoice">Subscription</Option>
-              <Option key="2" value="ShipmentInvoice">Shipment</Option>
-              <Option key="3" value="RemovalInvoice">Removal</Option>
+              <Option key="1" value={Subscription}>Subscription</Option>
+              <Option key="2" value={Shipment}>Shipment</Option>
+              <Option key="3" value={Removal}>Removal</Option>
             </Select>
           ]}
         />

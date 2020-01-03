@@ -5,9 +5,11 @@ const initialState = {
   cards: [],
   default_card: '',
   subscription: {
+    loading: false,
     status: ''
   },
   invoice: {
+    loading: false,
     invoices: [],
     total: 0,
     pageNo: 1,
@@ -112,14 +114,17 @@ const payment = (state = initialState, action) => {
     case 'GET_SUBSCRIPTION_REQUEST': {
       return {
         ...state,
-        loading: true
+        subscription: {
+          ...state.subscription,
+          loading: true
+        }
       };
     }
     case 'GET_SUBSCRIPTION_SUCCESS': {
       return {
         ...state,
-        loading: false,
         subscription: {
+          loading: false,
           ...action.payload
         }
       };
@@ -127,7 +132,10 @@ const payment = (state = initialState, action) => {
     case 'GET_SUBSCRIPTION_FAILED': {
       return {
         ...state,
-        loading: false
+        subscription: {
+          ...state.subscription,
+          loading: false
+        }
       };
     }
     case 'GET_SUBSCRIPTION_FAILED_WITH_401': {
@@ -142,23 +150,29 @@ const payment = (state = initialState, action) => {
     case 'GET_PAYMENT_INVOICE_REQUEST': {
       return {
         ...state,
-        loading: true
+        invoice: {
+          ...state.invoice,
+          loading: true
+        }
       };
     }
     case 'GET_PAYMENT_INVOICE_SUCCESS': {
       return {
         ...state,
-        loading: false,
         invoice: {
           ...state.invoice,
-          ...action.payload
+          ...action.payload,
+          loading: false
         }
       };
     }
     case 'GET_PAYMENT_INVOICE_FAILED': {
       return {
         ...state,
-        loading: false
+        invoice: {
+          ...state.invoice,
+          loading: false
+        }
       };
     }
     case 'SET_INVOICE_PAGE_NUMBER': {
@@ -194,6 +208,24 @@ const payment = (state = initialState, action) => {
         invoice: {
           ...state.invoice,
           ...action.payload
+        }
+      };
+    }
+    case 'DOWNLOAD_SHIPMENT_REQUEST': {
+      return {
+        ...state,
+        invoice: {
+          ...state.invoice,
+          loading: true
+        }
+      };
+    }
+    case 'DOWNLOAD_SHIPMENT_SUCCESS': {
+      return {
+        ...state,
+        invoice: {
+          ...state.invoice,
+          loading: false
         }
       };
     }
