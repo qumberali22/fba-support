@@ -38,7 +38,7 @@ class RemovalInvoice < ApplicationRecord
   end
 
   def set_invoice_reference
-    return if paid_at.blank?
+    return if approval_date.blank?
     invoice_ref = invoice_reference.nil? ? self.build_invoice_reference  : invoice_reference
     total = removal_box_invoices.sum("box_amount + units_amount")
     invoice_ref.update(
