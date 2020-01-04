@@ -300,7 +300,16 @@ Rails.application.routes.draw do
         end
       end
 
-      resources :storage_invoices
+      resources :storage_invoices do
+        member do
+          post :approve
+          post :paid
+        end
+        collection do
+          get :user_invoices
+          get :users
+        end
+      end
       resources :staging_inventories, only: [:index]
 
       resources :removal_invoices do

@@ -9,9 +9,9 @@
 
 class StorageInvoice < ApplicationRecord
   belongs_to :user
-  has_many :location_histories, dependent: :destroy
-  has_many :locations, through: :location_histories
-  validates :month, uniqueness: { scope: :year }
+  validates_uniqueness_of :user_id, scope:  [:year, :month]
+  has_many :storage_invoice_line_items
+  has_many :locations, through: :storage_invoice_line_items
 
   def generate_storage_invoice_name
     "Removal Invoice - #{user.first_name} - #{month}/#{(Date.today - 1.month).year}"

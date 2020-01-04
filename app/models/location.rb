@@ -16,9 +16,10 @@
 
 class Location < ApplicationRecord
   belongs_to :user, optional: true
-  has_many :location_histories, dependent: :destroy
-  has_many :storage_invoices, through: :location_histories
+  has_many :location_histories
   has_many :location_items
+  has_many :storage_invoice_line_items
+  has_many :storage_invoices, through: :storage_invoice_line_items
   accepts_nested_attributes_for :location_items
 
   def add_items(items)

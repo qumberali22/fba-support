@@ -117,7 +117,11 @@ class Api::V2::LocationsController < ActionController::API
       @location.update(user_id: @user.id)
     end
     storage_invoice = @user.storage_invoices.where(month: I18n.l(Time.current, format: "%B"), year: I18n.l(Time.current, format: "%Y")).first_or_create
-    @user.location_histories.where('location_id = ? AND storage_invoice_id = ? AND end_time IS NOT NULL', @location.id, storage_invoice.id).first_or_create
+    # unless @location.location_histories.where(end_time: nil).present?  ##this can also be used in place of next line
+    unless @location.user.locations.find(@location.id)
+      @user.location_histories.where('location_id = ? AND end_time IS NOT NULL', @location.id).first_or_create
+      storage_invoice.locations << @location
+    end
   end
 
   def set_user

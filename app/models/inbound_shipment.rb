@@ -197,6 +197,11 @@ class InboundShipment < ApplicationRecord
     InvoiceGenerationService.new(self).generate_shipment_invoice
   end
 
+
+  def created_on_fba
+    inbound_shipment_items.joins(:pending_po).present?
+  end
+
   def update_location_item
     if shipment_status == 'SHIPPED'
       inbound_shipment_items.each do |inbound_shipment_item|
