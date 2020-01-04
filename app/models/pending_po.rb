@@ -45,6 +45,7 @@ class PendingPo < ApplicationRecord
   has_many  :invoices, through: :invoice_items
 
   has_many  :outbound_shipments, dependent: :destroy
+  has_one :staging_inventory, as: :stageable
 
   enum status: ['', "Backorder", "Mismatch", "Confirmed", "Discontinued", "Completed", "All", "Cancelled"]
   # belongs_to  :seller_sku
@@ -219,5 +220,16 @@ class PendingPo < ApplicationRecord
       {'name'=>'Completed', 'value' => "Completed"},
       {'name'=>'Cancelled', 'value' => "Cancelled"},
     ]
+  end
+
+  def staging_inventory
+    super || build_staging_inventory
+  end
+
+  def update_staging_inventory(box_qty, case_qty)
+    if location_item.blank? && staging_inventory
+      staging_inventory.quantity +=  (box_qty * case_qty)
+      staging_inventory.save
+    end
   end
 end

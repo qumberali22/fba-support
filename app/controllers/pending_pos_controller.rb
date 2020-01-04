@@ -179,6 +179,8 @@ class PendingPosController < ApplicationController
 				return
 			end
 			pending_po.received_quantity = pending_po.received_quantity + box_qty * case_qty
+      pending_po.update_staging_inventory(box_qty, case_qty)
+
 			if pending_po.save
 				if box_qty > 0 && case_qty > 0
 					begin
