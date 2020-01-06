@@ -25,21 +25,21 @@ export const createUserSubscription = ({ token }) => (dispatch) => {
     const { success, error } = data;
     if (success) {
       notification.success({
-        message: 'Create Subscription',
-        description: 'Subscription created successfully!',
+        message: 'Create Card',
+        description: 'Card created successfully!',
         top: 65
       });
       return dispatch({ type: 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_SUCCESS', success });
     }
     notification.error({
-      message: 'Create Subscription',
+      message: 'Create Card',
       description: error,
       top: 65
     });
     return dispatch({ type: 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_FAILED', success });
   }).catch((error) => {
     notification.error({
-      message: 'Create Subscription',
+      message: 'Create Card',
       description: error.message,
       top: 65
     });
