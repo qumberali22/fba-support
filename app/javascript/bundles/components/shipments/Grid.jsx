@@ -33,7 +33,7 @@ const sideBar = {
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getShipments, getUsers, getShipmentsStatus} = this.props;
+    const { getShipments, getUsers, getShipmentsStatus } = this.props;
     getShipments().then(() => {
       getUsers();
       getShipmentsStatus();
@@ -82,7 +82,7 @@ class Grid extends React.Component {
           </Tag>
         );
       }
-    },{
+    }, {
       headerName: 'Customer',
       children: [
         {
@@ -95,7 +95,7 @@ class Grid extends React.Component {
             }
             return 'N/A';
           }
-        }, 
+        },
         {
           headerName: 'Email',
           field: 'user.email',
@@ -149,12 +149,12 @@ class Grid extends React.Component {
       headerName: 'City',
       field: 'city',
       width: 130
-    },{
+    }, {
       headerName: 'Estimate',
       field: 'partnered_estimate',
       width: 100,
       cellRenderer: ({ value }) => (value ? `$${round(value).toFixed(2)}` : 'N/A')
-    },{
+    }, {
       headerName: 'Date created',
       field: 'created_at',
       width: 120,
@@ -181,7 +181,7 @@ class Grid extends React.Component {
   }
 
   onPageChange = (pageNumber) => {
-    const { getShipments,setPageNumber } = this.props;
+    const { getShipments, setPageNumber } = this.props;
     setPageNumber(pageNumber);
     getShipments();
   }
@@ -243,13 +243,13 @@ class Grid extends React.Component {
   }, 500)
 
   render() {
-    const { users, pagination, total, inboundShipments, fetching, statuses } = this.props;
+    const { users, pagination, total, inboundShipments, fetching, statuses, is_admin: isAdmin } = this.props;
 
     let usersList = [];
     if (users && users.length) {
-      usersList = users.map(({id, full_name}) => {
+      usersList = users.map(({ id, full_name }) => {
         let user_name;
-        if (full_name){
+        if (full_name) {
           user_name = full_name.trim();
         } else {
           user_name = 'N/A';
@@ -260,35 +260,42 @@ class Grid extends React.Component {
 
     const statusOptions = statuses.map((status, index) => <Option key={index} value={status}>{status}</Option>);
 
+    const extras = [
+      <Select
+        key='2'
+        maxTagTextLength={10}
+        showSearch
+        allowClear
+        optionFilterProp='children'
+        style={{ width: '150px', marginRight: 5 }}
+        placeholder='Shipment Status'
+        onChange={this.selectStatusFilter}>
+        {statusOptions}
+      </Select>
+    ];
+
+    if (isAdmin) {
+      extras.push(
+        <Select
+          key='1'
+          maxTagTextLength={10}
+          showSearch
+          allowClear
+          optionFilterProp='children'
+          style={{ width: '200px' }}
+          placeholder='Search by Users'
+          onChange={this.selectUserFilter}>
+          {usersList && usersList}
+        </Select>
+      );
+    }
+
     return (
       <div id='mainDivForShipments' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
           title='Shipments'
-          extra={[
-            <Select
-              key='1'
-              maxTagTextLength={10}
-              showSearch
-              allowClear
-              optionFilterProp='children'
-              style={{ width: '200px' }}
-              placeholder='Search by Users'
-              onChange={this.selectUserFilter}>
-              {usersList && usersList}
-            </Select>,
-            <Select
-              key='2'
-              maxTagTextLength={10}
-              showSearch
-              allowClear
-              optionFilterProp='children'
-              style={{ width: '150px', marginRight: 5 }}
-              placeholder='Shipment Status'
-              onChange={this.selectStatusFilter}>
-                {statusOptions}
-            </Select>
-          ]}
+          extra={extras}
         />
         <Spin tip='Loading...' spinning={fetching}>
           <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
