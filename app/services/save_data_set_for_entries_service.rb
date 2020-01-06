@@ -57,6 +57,7 @@ class SaveDataSetForEntriesService
       title = asin_data["AttributeSets"]["ItemAttributes"]["Title"]
       price = asin_data["AttributeSets"]["ItemAttributes"]["ListPrice"]["Amount"] rescue 0
       brand_str = asin_data["AttributeSets"]["ItemAttributes"]["Brand"]
+      brand_str = brand_str.gsub(/[^[:alnum:][:blank:][:punct:]]/, '').squeeze(' ').strip if brand_str
       brand = Brand.find_or_create_by(name: brand_str)
       if asin_data["SalesRankings"].present?
         sales_rank_arr = [asin_data["SalesRankings"]["SalesRank"]].flatten
