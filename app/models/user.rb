@@ -97,13 +97,12 @@ class User < ApplicationRecord
   has_many  :locations
   has_many  :location_histories
   has_many  :inventory_supply_lists
-  has_many  :removal_invoices
 
   has_many :affiliates, class_name: "User", foreign_key: "affiliate_manager_id"
   belongs_to :affiliate_manager, class_name: "User", optional: true
 
   has_many  :removal_invoices
-  
+  has_many  :storage_invoices
   has_many  :report_logs
   validates :email, presence: true, uniqueness: true
   validates :mws_access_token, uniqueness: true, allow_nil: true, allow_blank: true, unless: (:is_affiliate_manager? || Proc.new { |u| u.password_reset_token.present? })
@@ -213,11 +212,11 @@ class User < ApplicationRecord
 
   def admin?
     return false if role.blank?
-    role.name == Role::WAREHOUSE_MANAGER or role.name == "Manager" or role.name == "Warehouse"
+    role.name.include?("Manager") or role.name.include?("Warehouse")
   end
 
   def manager?
-    role.name == Role::WAREHOUSE_MANAGER
+    role.name.include?("Manager")
   end
 
   def affiliate?
