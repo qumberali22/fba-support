@@ -80,6 +80,8 @@ class InboundShipment < ApplicationRecord
       hash[:ship_qty] = ship_qty
       hash[:ship_cost] = ship_cost
       hash[:user] = user
+      hash[:transport_plan] = latest_transport_plan
+      hash[:created_on_fba] = created_on_fba
     end
   end
 

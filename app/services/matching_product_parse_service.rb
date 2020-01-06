@@ -12,6 +12,7 @@ class MatchingProductParseService < BaseService
 
     @users = User.where(mws_key_valid: true).to_a
     @_cached_records = @entries.to_a
+    @entry_type = @entries.first.id_type
     @user_count = @users.count
     @thread_size = @_cached_records.count < @user_count ? @_cached_records.count : @user_count
     @data_set = []
@@ -27,6 +28,7 @@ class MatchingProductParseService < BaseService
     @threads.each { |t| t.join }
     @entries.update_all(service_status: '1')
     @file.update(matching_last_processed_at: Time.now)
+    SaveDataSetForEntriesService.new({"FetchMatchingProductDataService" => @data_set.flatten}).map_data
   rescue => ex
     puts ex.message
     puts ex.backtrace.join("\n")
@@ -44,10 +46,9 @@ class MatchingProductParseService < BaseService
       next if current_entries.blank?
       retries = 0
       begin
-        entry_type = current_entries.first.id_type
-        data_set = FetchMatchingProductDataService.new(agent, entry_type, current_entries.map(&:id_value)).get_data
-        SaveDataSetForEntriesService.new({"FetchMatchingProductDataService" => [data_set].flatten}).map_data
-        # add_to_array(data_set)
+        data_set = FetchMatchingProductDataService.new(agent, @entry_type, current_entries.map(&:id_value)).get_data
+        # SaveDataSetForEntriesService.new({"FetchMatchingProductDataService" => [data_set].flatten}).map_data
+        add_to_array(data_set)
       rescue StandardError => ex
         puts ex
         puts ex.backtrace.join("\n")
@@ -77,7 +78,7 @@ class MatchingProductParseService < BaseService
 
   def add_to_array(data)
     @data_set_semaphore.synchronize {
-    if @data_set.size >= 500
+    if @data_set.size >= 100
       SaveDataSetForEntriesService.new({"FetchMatchingProductDataService" => @data_set.flatten}).map_data
       @data_set = [data]
     else

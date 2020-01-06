@@ -122,9 +122,8 @@ class OutboundShipmentsController < ApplicationController
     end
     case target
     when "fnsku"
-      # render json: {'aaData'=>outbound_shipments.search_fnsku(search)}
       outbound_shipments = outbound_shipments.joins(pending_po: [{vendoritem: [:vendor, {seller_sku: :user}]}, :pending_po_index]).where('seller_skus.fnsku LIKE ? or seller_skus.sku LIKE ?', "%#{search}%", "%#{search}%")
-                                             .where('vendoritems.vendortitle LIKE ?', "%#{title}%")
+      outbound_shipments = outbound_shipments.where('vendoritems.vendortitle LIKE ?', "%#{title}%") if title.present?
       outbound_shipments = outbound_shipments.includes({pending_po: [{vendoritem: [:vendor, {seller_sku: :user}]}, :pending_po_index]})
       outbound_shipments = outbound_shipments.where(users: { id: user_id }) if user_id.present?
       render json:
