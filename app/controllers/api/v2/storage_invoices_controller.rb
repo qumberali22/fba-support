@@ -53,6 +53,7 @@ class Api::V2::StorageInvoicesController < ActionController::API
   end
 
   def generate_query
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
     @query = FiltersService.generate_query(params[:filters_hash])
   end
 
