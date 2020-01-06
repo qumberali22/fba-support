@@ -26,6 +26,8 @@ class Api::V2::CombinedInvoicesController < ActionController::API
     filters.each do |filter|
       @combined_invoices = @combined_invoices.where('invoice_name LIKE ?', "%#{filter[:value]}%") if (filter[:field] == "keyword" and filter[:value].present?)
       @combined_invoices = @combined_invoices.where('invoiceable_type LIKE ?', "%#{filter[:value]}%") if (filter[:field] == "invoiceable_type" and filter[:value].present?)
+      @combined_invoices = @combined_invoices.where("paid_at IS#{' NOT' if !(filter[:field])} NULL") if (filter[:field] == "paid")
+      @combined_invoices = @combined_invoices.where("approved_at IS#{' NOT' if !(filter[:field])} NULL") if (filter[:field] == "approved")
     end
   end
 

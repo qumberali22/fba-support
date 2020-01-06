@@ -47,6 +47,7 @@ class RemovalInvoice < ApplicationRecord
       tax: 0.0,
       invoice_name: name,
       paid_at: paid_at,
+      approved_at: approval_date,
       invoiceable: self,
       user_id: user.id
     )

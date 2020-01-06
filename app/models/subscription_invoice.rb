@@ -52,6 +52,7 @@ class SubscriptionInvoice < ApplicationRecord
       tax: 0.0,
       invoice_name: invoice_name,
       paid_at: invoice_from,
+      approved_at: invoice_from,
       invoiceable: self,
       user_id: user.id
     )

@@ -38,7 +38,7 @@ class ShipmentInvoice < ApplicationRecord
   accepts_nested_attributes_for :preparation_charges, allow_destroy: true
 
   after_create :generate_preparation_charges, if: :paid_date_present?
-  after_save :set_invoice_reference, if: :approval_date_present?
+  after_save :set_invoice_reference, if: :approval_date?
 
   DEFAULT_PREPARATION_CHARGES = {
     "Warehouse Charges" => 2,
@@ -80,6 +80,7 @@ class ShipmentInvoice < ApplicationRecord
       tax: (prep_total * tax_rate * 0.01),
       invoice_name: shipment_name.presence || inbound_shipment.name,
       paid_at: paid_date,
+      approved_at: approval_date,
       invoiceable: self,
       user_id: inbound_shipment.user.id
     )
