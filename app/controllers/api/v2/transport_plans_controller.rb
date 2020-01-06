@@ -43,7 +43,7 @@ class Api::V2::TransportPlansController < ActionController::API
     filters.each do |filter|
       @inbound_shipments = @inbound_shipments.where(user_id: params[:user_id]) if filter[:field] == "user_id" and filter[:value].present?
       @inbound_shipments = @inbound_shipments.where(shipment_filter_string, search_term: "%#{filter[:value].downcase}%") if (filter[:field] == "keyword" and filter[:value].present?)
-      @inbound_shipments = @inbound_shipments.where(shipment_status: params[:shipment_status]) if filter[:field] == "shipment_status" and filter[:value].present?
+      @inbound_shipments = @inbound_shipments.where(shipment_status: filter[:value]) if filter[:field] == "shipment_status" and filter[:value].present?
     end
   end
 
