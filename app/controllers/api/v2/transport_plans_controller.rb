@@ -20,7 +20,7 @@ class Api::V2::TransportPlansController < ActionController::API
   def users
     @users = current_user.admin? ? User.all : []
     render json: {
-      users: @users
+      users: @users.joins(:inbound_shipments).uniq
     }
   end
 
@@ -41,7 +41,7 @@ class Api::V2::TransportPlansController < ActionController::API
                               lower(users.first_name) LIKE :search_term OR
                               lower(users.last_name) LIKE :search_term"
     filters.each do |filter|
-      @inbound_shipments = @inbound_shipments.where(user_id: params[:user_id]) if filter[:field] == "user_id" and filter[:value].present?
+      @inbound_shipments = @inbound_shipments.where(user_id: filter[:value]) if filter[:field] == "user_id" and filter[:value].present?
       @inbound_shipments = @inbound_shipments.where(shipment_filter_string, search_term: "%#{filter[:value].downcase}%") if (filter[:field] == "keyword" and filter[:value].present?)
       @inbound_shipments = @inbound_shipments.where(shipment_status: filter[:value]) if filter[:field] == "shipment_status" and filter[:value].present?
     end
