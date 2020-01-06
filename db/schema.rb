@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200102113803) do
+ActiveRecord::Schema.define(version: 20200103075937) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string  "seller_id"
@@ -973,6 +973,15 @@ ActiveRecord::Schema.define(version: 20200102113803) do
     t.index ["task_id"], name: "index_skynets_on_task_id", unique: true, using: :btree
     t.index ["user_id"], name: "index_skynets_on_user_id", using: :btree
     t.index ["vendor_id"], name: "index_skynets_on_vendor_id", using: :btree
+  end
+
+  create_table "staging_inventories", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+    t.bigint   "stageable_id"
+    t.string   "stageable_type"
+    t.integer  "quantity",       default: 0
+    t.datetime "created_at",                 null: false
+    t.datetime "updated_at",                 null: false
+    t.index ["stageable_type", "stageable_id"], name: "index_staging_inventories_on_stageable_type_and_stageable_id", using: :btree
   end
 
   create_table "storage_invoice_line_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|

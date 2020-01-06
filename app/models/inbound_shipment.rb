@@ -213,6 +213,10 @@ class InboundShipment < ApplicationRecord
             staging_quantity = location_item.staging_quantity
             location_quantity_shipped = inbound_shipment_item.quantity_shipped.to_i > staging_quantity ? staging_quantity : inbound_shipment_item.quantity_shipped.to_i
             location_item.update(sellable_quantity: (sellable_quantity - location_quantity_shipped), staging_quantity: (staging_quantity - location_quantity_shipped) )
+          else
+            staging_inventory = pending_po.staging_inventory
+            staging_inventory.quantity -= inbound_shipment_item.quantity_shipped
+            staging_inventory.save
           end
         end
       end

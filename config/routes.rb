@@ -310,6 +310,7 @@ Rails.application.routes.draw do
           get :users
         end
       end
+      resources :staging_inventories, only: [:index]
 
       resources :removal_invoices do
         member do
