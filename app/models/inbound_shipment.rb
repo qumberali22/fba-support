@@ -75,7 +75,7 @@ class InboundShipment < ApplicationRecord
   # end
 
   def as_json(option={})
-    super.except("created_at", "updated_at").tap do |hash|
+    super.tap do |hash|
       hash[:sku_count] = sku_count
       hash[:ship_qty] = ship_qty
       hash[:ship_cost] = ship_cost

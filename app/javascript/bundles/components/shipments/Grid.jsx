@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, isEmpty } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, notification, Modal, Input, Typography, Pagination, Icon, PageHeader, Row, Col, Select, Button } from 'antd';
+import { Spin, Tooltip, notification, Modal, Input, Typography, Pagination, Icon, PageHeader, Row, Col, Select, Button, Tag } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 const { confirm } = Modal;
@@ -33,9 +33,10 @@ const sideBar = {
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getShipments, getUsers} = this.props;
+    const { getShipments, getUsers, getShipmentsStatus} = this.props;
     getShipments().then(() => {
       getUsers();
+      getShipmentsStatus();
     });
   }
 
@@ -60,8 +61,8 @@ class Grid extends React.Component {
   columnDefinitions = [
     {
       headerName: 'ShipmentID',
-      field: 'name',
-      width: 150,
+      field: 'shipment_id',
+      width: 140,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -69,21 +70,24 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
-      headerName: 'Created on FBA',
-      field: 'bill_to',
-      width: 150,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
+      headerName: 'On FBA',
+      field: 'created_on_fba',
+      width: 90,
+      cellRendererFramework: ({ value }) => {
+        const icon = value ? 'check-circle' : 'close-circle'
+        const color = value ? 'green' : 'red';
+        return (
+          <Tag color={color}>
+            <Icon type={icon} />
+          </Tag>
+        );
       }
     },{
       headerName: 'Customer',
       children: [
         {
           headerName: 'Name',
-          field: 'bill_to',
+          field: 'user.full_name',
           width: 150,
           cellRenderer: ({ value }) => {
             if (value) {
@@ -94,7 +98,7 @@ class Grid extends React.Component {
         }, 
         {
           headerName: 'Email',
-          field: 'bill_to',
+          field: 'user.email',
           width: 150,
           cellRenderer: ({ value }) => {
             if (value) {
@@ -105,7 +109,7 @@ class Grid extends React.Component {
         }
       ]
     }, {
-      headerName: 'Name',
+      headerName: 'Shipment Name',
       field: 'shipment_name',
       width: 180,
       cellRenderer: ({ value }) => {
@@ -116,17 +120,16 @@ class Grid extends React.Component {
       }
     }, {
       headerName: 'Label Type',
-      field: 'inbound_shipment.sku_count',
+      field: 'label_prep_type',
       width: 120,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
+      cellRendererFramework: ({ value }) => (
+        <Tag color='purple'>
+          {value}
+        </Tag>
+      )
     }, {
       headerName: 'Destination Id',
-      field: 'inbound_shipment.ship_qty',
+      field: 'destination_fulfillment_center_id',
       width: 120,
       cellRenderer: ({ value }) => {
         if (value) {
@@ -136,37 +139,36 @@ class Grid extends React.Component {
       }
     }, {
       headerName: 'State/Province',
-      field: 'ship_cost',
-      width: 130,
-      cellRenderer: ({ value }) => {
-        return this.formatAmount(value);
-      }
+      field: 'state_or_province_code',
+      width: 90
     }, {
-      headerName: 'Postal code',
-      field: 'created_at',
-      width: 160,
-      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
+      headerName: 'Postcode',
+      field: 'postal_code',
+      width: 100
     }, {
       headerName: 'City',
-      field: 'paid_date',
-      width: 160,
-      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
+      field: 'city',
+      width: 130
     },{
       headerName: 'Estimate',
-      field: 'approval_date',
-      width: 160,
-      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
+      field: 'partnered_estimate',
+      width: 100,
+      cellRenderer: ({ value }) => (value ? `$${round(value).toFixed(2)}` : 'N/A')
     },{
       headerName: 'Date created',
-      field: 'approval_date',
-      width: 160,
+      field: 'created_at',
+      width: 120,
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
     },
     {
       headerName: 'Shipment Status',
-      field: 'approval_date',
-      width: 160,
-      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
+      field: 'shipment_status',
+      width: 120,
+      cellRendererFramework: ({ value }) => (
+        <Tag color='magenta'>
+          {value}
+        </Tag>
+      )
     }
   ];
 
@@ -223,6 +225,14 @@ class Grid extends React.Component {
     getShipments();
   }
 
+  selectStatusFilter = (status) => {
+    const { setStatusFilter, setPageNumber, getShipments } = this.props;
+
+    setStatusFilter(status);
+    setPageNumber(1);
+    getShipments();
+  }
+
   setKeywordFilter = _.debounce(function (event) {
     const { setKeywordFilter, setPageNumber, getShipments } = this.props;
     const keyword = event.target.value;
@@ -233,7 +243,7 @@ class Grid extends React.Component {
   }, 500)
 
   render() {
-    const { users, pagination, total, shipmentTransportPlans, fetching } = this.props;
+    const { users, pagination, total, inboundShipments, fetching, statuses } = this.props;
 
     let usersList = [];
     if (users && users.length) {
@@ -247,6 +257,9 @@ class Grid extends React.Component {
         return <Option key={id}>{user_name ? user_name : 'N/A'}</Option>;
       });
     }
+
+    const statusOptions = statuses.map((status, index) => <Option key={index} value={status}>{status}</Option>);
+
     return (
       <div id='mainDivForShipments' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -272,19 +285,9 @@ class Grid extends React.Component {
               optionFilterProp='children'
               style={{ width: '150px', marginRight: 5 }}
               placeholder='Shipment Status'
-              onChange={this.selectUserFilter}>
-                <Option key={1}>ALL</Option>
-                <Option key={2}>WORKING</Option>
-                <Option key={3}>SHIPPED</Option>
-                <Option key={4}>IN_TRANSIT</Option>
-                <Option key={5}>DELIEVERED</Option>
-                <Option key={6}>CHECKED_IN</Option>
-                <Option key={7}>RECEIVING</Option>
-                <Option key={8}>CANCELLED</Option>
-                <Option key={9}>DELETED</Option>
-                <Option key={10}>CLOSED</Option>
-            </Select>,
-            <Input key='3' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search" style={{ width: 250 }} />,
+              onChange={this.selectStatusFilter}>
+                {statusOptions}
+            </Select>
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
@@ -296,7 +299,7 @@ class Grid extends React.Component {
               deltaRowDataMode={false}
               animateRows={true}
               columnDefs={this.columnDefinitions}
-              rowData={shipmentTransportPlans}
+              rowData={inboundShipments}
               rowHeight={30}
               getRowNodeId={({ id }) => id}
               pagination={false}

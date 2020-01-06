@@ -1,4 +1,5 @@
 import axios from 'axios';
+// eslint-disable-next-line import/no-extraneous-dependencies
 import { findIndex } from 'lodash';
 import { notification } from 'antd';
 
@@ -27,7 +28,7 @@ export const getUsers = () => (dispatch) => {
 
   return axios({
     method: 'get',
-    url: '/api/v2/invoices/users'
+    url: '/api/v2/transport_plans/users'
   }).then(({ data }) => dispatch({ type: 'GET_USERS_FOR_SHIPMENTS_SUCCESS', payload: data })).catch((error) => {
     notification.error({
       message: 'GET USERS FOR CUSTOMER INVOICES',
@@ -46,24 +47,36 @@ export const getShipments = () => (dispatch, getState) => {
 
   return axios({
     method: 'get',
-    url: '/api/v2/invoices',
+    url: '/api/v2/transport_plans',
     params: {
       page: (pageNumber || 1),
-      per_page: (pageSize || 25),
+      per: (pageSize || 25),
       filters_hash: {
         filters: (filters || []),
         sortOptions: (sortOptions || {})
       }
     }
-  }).then(({ data }) => dispatch({ type: 'GET_SHIPMENTS_SUCCESS', payload: data })).catch((error) => {
-    notification.error({
-      message: 'GET CUSTOMER INVOICES',
-      description: error.message,
-      top: 65
-    });
+  })
+    .then(({
+      data: {
+        inbound_shipments: inboundShipments,
+        total
+      }
+    }) => {
+      dispatch({
+        type: 'GET_SHIPMENTS_SUCCESS',
+        payload: { inboundShipments, total }
+      });
+    })
+    .catch((error) => {
+      notification.error({
+        message: 'GET CUSTOMER INVOICES',
+        description: error.message,
+        top: 65
+      });
 
-    return dispatch({ type: 'GET_SHIPMENTS_FAILED' });
-  });
+      return dispatch({ type: 'GET_SHIPMENTS_FAILED' });
+    });
 };
 
 export const setPageNumber = (pageNumber) => (dispatch) => {
@@ -100,4 +113,48 @@ export const setGridFilters = (gridfilters) => (dispatch) => {
 
 export const setSortOptions = (sortOptions) => (dispatch) => {
   dispatch({ type: 'SET_SORT_OPTIONS_SHIPMENTS', payload: { sortOptions } });
+};
+
+export const getShipmentsStatus = () => (dispatch) => {
+  dispatch({ type: 'GET_SHIPMENTS_STATUS_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/transport_plans/shipment_statuses'
+  })
+    .then(({ data }) => {
+      dispatch({
+        type: 'GET_SHIPMENTS_STATUS_SUCCESS',
+        payload: data
+      });
+    })
+    .catch((error) => {
+      notification.error({
+        message: 'GET SHIPMENTS STATUS',
+        description: error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'GET_SHIPMENTS_STATUS_FAILED' });
+    });
+};
+
+export const setStatusFilter = (status) => (dispatch, getState) => {
+  const { filters } = getState().shipments;
+  const filterIndex = findIndex(filters, { field: 'shipment_status' });
+  if (filterIndex === -1) {
+    if (status) {
+      filters.push({
+        field: 'shipment_status',
+        operator: 'in',
+        value: status
+      });
+    }
+  } else if (status) {
+    filters[filterIndex].value = status;
+  } else if (!status) {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTERS_SHIPMENTS', payload: { filters } });
 };

@@ -11,4 +11,4 @@
         height: calc(100% - 54px - 23px);
     }
 </style>
-<%= react_component("ShipmentsApp", prerender: false, id: "ShipmentsApp-parent-component") %>
+<%= react_component("ShipmentsApp", props: {current_user: {email: current_user.email, name: current_user.full_name, id: current_user.id, is_admin: current_user.admin?}}, prerender: false, id: "ShipmentsApp-parent-component") %>

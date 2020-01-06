@@ -2,7 +2,7 @@ import { combineReducers } from 'redux';
 
 const initialState = {
   fetching: false,
-  shipmentTransportPlans: [],
+  inboundShipments: [],
   total: 0,
   filters: [],
   users: [],
@@ -10,7 +10,8 @@ const initialState = {
   pagination: {
     pageNumber: 1,
     pageSize: 25
-  }
+  },
+  statuses: []
 };
 
 const shipments = (state = initialState, action) => {
@@ -50,12 +51,10 @@ const shipments = (state = initialState, action) => {
       };
     }
     case 'GET_SHIPMENTS_SUCCESS': {
-      const { total_records, invoices } = action.payload;
       return {
         ...state,
-        fetching: false,
-        total: total_records,
-        shipmentTransportPlans: invoices
+        ...action.payload,
+        fetching: false
       };
     }
     case 'GET_SHIPMENTS_FAILED': {
@@ -73,11 +72,33 @@ const shipments = (state = initialState, action) => {
         }
       };
     }
+    case 'GET_SHIPMENTS_STATUS_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'GET_SHIPMENTS_STATUS_SUCCESS': {
+      return {
+        ...state,
+        ...action.payload,
+        fetching: false
+      };
+    }
+    case 'GET_SHIPMENTS_STATUS_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
     default:
       return state;
   }
 };
 
-const shipmentsReducer = combineReducers({ shipments });
+const shipmentsReducer = combineReducers({
+  shipments,
+  current_user: (state = initialState) => state
+});
 
 export default shipmentsReducer;
