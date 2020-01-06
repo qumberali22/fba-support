@@ -1,7 +1,7 @@
 const initialState = {
   fetching: false,
   storageInvoices: [],
-  total_records: 0,
+  totalRecords: 0,
   filters: [],
   sortOptions: {},
   pagination: {
@@ -51,20 +51,20 @@ const masterStorageInvoices = (state = initialState, action) => {
     }
     case 'PAYMENT_STORAGE_INVOICES_SUCCESS':
     case 'APPROVE_STORAGE_INVOICES_SUCCESS': {
-      const { removal_invoice } = action.payload;
+      const { storage_invoice } = action.payload;
       return {
         ...state,
         fetching: false,
-        updatedInvoice: removal_invoice
+        updatedInvoice: storage_invoice
       };
     }
     case 'GET_MASTER_STORAGE_INVOICES_SUCCESS': {
-      const { total_records, removal_invoices } = action.payload;
+      const { total_records, storage_invoices } = action.payload;
       return {
         ...state,
         fetching: false,
-        total_records,
-        storageInvoices: removal_invoices
+        totalRecords: total_records,
+        storageInvoices: storage_invoices
       };
     }
     case 'PAYMENT_STORAGE_INVOICES_FAILED':

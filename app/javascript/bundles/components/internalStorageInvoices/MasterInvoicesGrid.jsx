@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, isEmpty } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, DatePicker, Drawer, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification } from 'antd';
+import { Spin, Tooltip, DatePicker, Drawer, Modal, Tag, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { getRemovalInvoicePDF, downloadRemovalInvoice } from '../../actions/utils/generatePDF';
 
@@ -183,11 +183,14 @@ class Grid extends React.Component {
       headerName: 'Status',
       field: 'status',
       width: 80,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
+      cellRendererFramework: ({value}) => {
+        return (
+          <div>
+            {value ? 
+              <Tag color={value === 'Closed' ? '#FF4A4A':'#516AE8'}>{value}</Tag> : 'N/A'
+            }
+          </div>
+        );
       }
     },{
       headerName: 'User',
@@ -196,6 +199,16 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
+        }
+        return 'N/A';
+      }
+    },{
+      headerName: 'Locations',
+      field: 'locations',
+      width: 120,
+      cellRenderer: ({ value }) => {
+        if (value && value.length) {
+          return value.toString();
         }
         return 'N/A';
       }
@@ -578,7 +591,7 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { pagination, total_records, storageInvoices, fetching, users } = this.props;
+    const { pagination, totalRecords, storageInvoices, fetching, users } = this.props;
     const { pageNumber, pageSize } = pagination || {};
     let usersList = [];
     if (users && users.length) {
@@ -657,7 +670,7 @@ class Grid extends React.Component {
                 showSizeChanger
                 onShowSizeChange={this.onPageSizeChange}
                 showQuickJumper
-                total={total_records}
+                total={totalRecords}
                 onChange={this.onPageChange}
                 showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
               />
