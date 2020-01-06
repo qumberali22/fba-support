@@ -55,7 +55,7 @@ class Api::V2::LocationsController < ActionController::API
     @location_item.update(relist_asin: params[:new_asin], relist_sku: params[:new_sku])
     @location_item.update(relist_status: 'Pending', relist_message: nil)
     if Rails.env.production? || Rails.env.staging?
-      ReListSkuWorker.perform_async('LocationItem', @location_item.id, vendorasin.id, vendoritem.id, params[:new_sku])
+      ReListSkuWorker.perform_async('LocationItem', @location_item.id, vendorasin.id, vendoritem.id, params[:new_sku], true)
     end
 
     render json: {location_item: @location_item, success: true, message: "ReList Job Added Successfully!"}, status: 200
@@ -117,7 +117,11 @@ class Api::V2::LocationsController < ActionController::API
       @location.update(user_id: @user.id)
     end
     storage_invoice = @user.storage_invoices.where(month: I18n.l(Time.current, format: "%B"), year: I18n.l(Time.current, format: "%Y")).first_or_create
-    @user.location_histories.where('location_id = ? AND storage_invoice_id = ? AND end_time IS NOT NULL', @location.id, storage_invoice.id).first_or_create
+    # unless @location.location_histories.where(end_time: nil).present?  ##this can also be used in place of next line
+    unless @location.user.locations.find(@location.id)
+      @user.location_histories.where('location_id = ? AND end_time IS NOT NULL', @location.id).first_or_create
+      storage_invoice.locations << @location
+    end
   end
 
   def set_user

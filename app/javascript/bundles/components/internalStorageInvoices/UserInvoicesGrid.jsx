@@ -1,8 +1,12 @@
+import PropTypes from 'prop-types';
 import React from 'react';
 import { round, isEmpty } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, Pagination, Icon, PageHeader, Input, Row, Col, Button } from 'antd';
+import { Spin, Tooltip, DatePicker, Drawer, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
+import { getRemovalInvoicePDF, downloadRemovalInvoice } from '../../actions/utils/generatePDF';
+
+const { MonthPicker } = DatePicker;
 const sideBar = {
   toolPanels: [{
     id: 'columns',
@@ -31,6 +35,11 @@ class Grid extends React.Component {
     getUserStorageInvoices();
   }
 
+  state = {
+    previewPDF: '',
+    isDrawerVisible: false
+  }
+
   formatAmount = (amount) => {
     let value = 'N/A';
     if (amount || amount === 0) {
@@ -49,17 +58,11 @@ class Grid extends React.Component {
     return value;
   }
 
-  handleDownloadInvoice = (invoiceId) => {
-    const { downloadInvoice } = this.props;
-
-    downloadInvoice(invoiceId);
-  }
-
   columnDefinitions = [
     {
-      headerName: 'Invoice',
+      headerName: 'Name',
       field: 'name',
-      width: 150,
+      width: 200,
       sortable: true,
       cellRenderer: ({ value }) => {
         if (value) {
@@ -68,8 +71,18 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
-      headerName: 'Shipment ID',
-      field: 'shipment_id',
+      headerName: 'Status',
+      field: 'status',
+      width: 80,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    },{
+      headerName: 'User',
+      field: 'user_name',
       width: 150,
       cellRenderer: ({ value }) => {
         if (value) {
@@ -78,79 +91,129 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
-      headerName: 'Shipment Name',
-      field: 'shipment_name',
-      width: 180,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
+      headerName: 'Month',
+      field: 'month',
+      width: 150,
+      sortable: true,
+      cellRenderer: ({ data }) => {
+        const { month, year } = data;
+        if (month && year) {
+          return `${month}, ${year}`;
         }
         return 'N/A';
       }
+    },{
+      headerName: 'Approval Date',
+      field: 'approval_date',
+      width: 170,
+      sortable: true,
+      cellRenderer: ({ value }) => (value ? moment(value).format('MMM DD, YYYY hh:mm:ss') : 'N/A')
     }, {
-      headerName: 'SKUs',
-      field: 'inbound_shipment.sku_count',
-      width: 80,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
-    }, {
-      headerName: 'Units',
-      field: 'inbound_shipment.ship_qty',
-      width: 80,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
-    }, {
-      headerName: 'Total Cost',
-      field: 'ship_cost',
-      width: 100,
-      cellRenderer: ({ value }) => {
-        return this.formatAmount(value);
-      }
+      headerName: 'Paid Date',
+      field: 'paid_at',
+      width: 170,
+      sortable: true,
+      cellRenderer: ({ value }) => (value ? moment(value).format('MMM DD, YYYY hh:mm:ss') : 'N/A')
     }, {
       headerName: 'Created At',
       field: 'created_at',
       width: 160,
       sortable: true,
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
-    },{
-      headerName: 'Approval Date',
-      field: 'approval_date',
-      width: 200,
+    }, {
+      headerName: 'Updated At',
+      field: 'updated_at',
+      width: 160,
       sortable: true,
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
     },{
       headerName: 'Actions',
       width: 85,
-      sortable: false,
       pinned: 'right',
-      cellRendererFramework: ({ data }) => {
-        const { id } = data;
-        return (
-          <div style={{textAlign:'center'}}>
+      cellRendererFramework: (params) => {
+        const { data } = params;
+        const { id, removal_box_invoices, name, user_name, created_at } = data;
+        
+        const showDownloadInvoiceButton = () => {
+          return (
             <Tooltip title='Download invoice'>
               <Button
-                style={{width:35,marginRight:5}}
+                style={{marginRight:5}}
                 size='small'
                 onClick={() => {
-                  this.handleDownloadInvoice(id);
+                  if (id){
+                    this.handleDownloadInvoice(name, user_name, created_at, removal_box_invoices);
+                  } else {
+                    notification.error({
+                      message: 'PREVIEW INVOICE',
+                      description: 'InvoiceID does not exist !',
+                      top: 60
+                    });
+                  }
                 }}
                 >
                 <Icon type='download' />
               </Button>
             </Tooltip>
+          );
+        }
+      
+        const previewPDF = () => {
+          const [pdfDoc, previewPDF] = getRemovalInvoicePDF({
+            invoiceName: name,
+            userName: user_name,
+            createdAt: created_at,
+            removalBoxInvoices: removal_box_invoices
+          });
+    
+          this.setState({ previewPDF });
+          this.pdfDoc = pdfDoc;
+        }
+
+        const viewInvoicePDF = () => {
+          return (
+            <Tooltip title='View invoice'>
+              <Button
+                style={{marginRight:5}}
+                size='small'
+                onClick={() => {
+                    if (id){
+                      previewPDF();
+                      this.setState({
+                        isDrawerVisible: true
+                      })
+                    } else {
+                      notification.error({
+                        message: 'DOWNLOAD INVOICE',
+                        description: 'InvoiceID does not exist !',
+                        top: 60
+                      });
+                    }
+                  }}>
+                <Icon type='file-text'/>
+              </Button>
+            </Tooltip>
+          );
+        }
+
+        return (
+          <div>
+            {showDownloadInvoiceButton()}
+            {viewInvoicePDF()}
           </div>
         );
       }
     }
   ];
+
+  handleDownloadInvoice = (name, user_name, created_at, removal_box_invoices) => {
+    downloadRemovalInvoice({
+      invoiceName: name,
+      userName: user_name,
+      createdAt: created_at,
+      removalBoxInvoices: removal_box_invoices
+    });
+  }
 
   onPageSizeChange = (current, pageSize) => {
     const { setPageNumber, setPageSize, getUserStorageInvoices } = this.props;
@@ -197,6 +260,62 @@ class Grid extends React.Component {
     this.columnApi = params.columnApi;
   }
 
+  clearLocalState = () => {
+    this.setState({
+      previewPDF: '',
+      isDrawerVisible: false
+    });
+  }
+
+  viewDrawerForInvoiceView = () => {
+    const { isDrawerVisible, previewPDF } = this.state;
+    return (
+      <div>
+        <Drawer
+          title='Invoice'
+          width='50%'
+          bodyStyle={{height:'calc(100% - 56px - 110px)'}}
+          style={{marginTop:'55px'}}
+          placement='right'
+          closable={true}
+          mask={false}
+          onClose={this.clearLocalState}
+          maskClosable={false}
+          destroyOnClose={true}
+          visible={isDrawerVisible}>
+            <div style={{height:'100%'}}>
+              <iframe src={ previewPDF } type='application/pdf' style={{
+                  overflow: 'auto',
+                  width: '100%',
+                  height: '100%'
+                }} internalinstanceid='30' >
+              </iframe>              
+            </div>
+            <div
+              style={{
+                height: '110px',
+                position: 'absolute',
+                bottom: 0,
+                width: '100%',
+                borderTop: '1px solid #e8e8e8',
+                padding: '10px 16px',
+                textAlign: 'right',
+                left: 0,
+                background: '#fff',
+                borderRadius: '0 0 4px 4px',
+              }}>
+              <Button
+                style={{marginRight:'20px'}}
+                type='primary'
+                onClick={this.clearLocalState}>
+                Close
+              </Button>
+            </div>
+        </Drawer>
+      </div>
+    );
+  }
+
   setKeywordFilter = _.debounce(function (event) {
     const { setKeywordFilter, setPageNumber, getUserStorageInvoices } = this.props;
     const keyword = event.target.value;
@@ -206,15 +325,29 @@ class Grid extends React.Component {
     getUserStorageInvoices();
   }, 500)
 
-  render() { 
-    const { pagination, total_records, invoices,fetching } = this.props;
+  onMonthChange = (date) => {
+    const { setMonthFilter, setYearFilter, setPageNumber, getUserStorageInvoices } = this.props;
+    if (date){
+      setMonthFilter(moment(date).format('MMMM'));
+      setYearFilter(moment(date).year());
+    } else {
+      setMonthFilter(null);
+      setYearFilter(null);
+    }
+    setPageNumber(1);
+    getUserStorageInvoices();
+  }
+
+  render() {
+    const { pagination, total_records, invoices, fetching } = this.props;
     return (
       <div id='mainDivForUserStorageInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
           title='Storage Invoices'
           extra={[
-            <Input key='1' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by Invoice/ShipmentID/Shipment Name" style={{ width: 330 }} />,
+            <MonthPicker key='1' format='MMMM/YYYY' onChange={this.onMonthChange} style={{width:150, marginRight:5}} placeholder='Select month' />,
+            <Input key='2' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search" style={{ width: 250 }} />,
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
@@ -234,7 +367,6 @@ class Grid extends React.Component {
               suppressPaginationPanel={true}
               suppressScrollOnNewData={true}
               sideBar={sideBar}
-              onSelectionChanged={this.handleSelectionChange}
               defaultColDef={this.defaultColDef}
               onSortChanged={this.onSortChange}
               onFilterChanged={this.onFilterChange}
@@ -259,11 +391,12 @@ class Grid extends React.Component {
             </Col>
             <Col span={1}>
               <div>
-                <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+                <Button onClick={this.refreshGrid} key='2' type='primary' icon='reload'></Button>
               </div>
             </Col>
           </Row>
         </div>
+        {this.viewDrawerForInvoiceView()}
       </div>
     );
   }

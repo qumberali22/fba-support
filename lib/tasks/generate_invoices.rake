@@ -13,4 +13,19 @@ namespace :generate_invoices do
       shipment.generate_shipment_invoice
     end
   end
+
+  desc "Creates storage invoices for users(run at the start of month)"
+  task storage_invoices: :environment do
+    new_location_hostories = []
+    in_use_location_histories = LocationHistory.where("end_time IS NULL AND MONTH(start_time) = ?", 1.month.ago.month).includes(:user, :location)
+    in_use_location_histories.each do |lh|
+      storage_invoice = lh.user.storage_invoices.where(month: I18n.l(Time.current, format: "%B"), year: I18n.l(Time.current, format: "%Y")).first_or_create
+      storage_invoice.locations << lh.location
+      new_lh = lh.dup
+      new_lh.start_time = Time.current.beginning_of_month
+      new_location_hostories << new_lh
+    end
+    LocationHistory.import new_location_hostories, validate: false
+    in_use_location_histories.update_all(end_time: 1.month.ago.end_of_month)
+  end
 end

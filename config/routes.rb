@@ -300,7 +300,17 @@ Rails.application.routes.draw do
         end
       end
 
-      resources :storage_invoices
+      resources :storage_invoices do
+        member do
+          post :approve
+          post :paid
+        end
+        collection do
+          get :user_invoices
+          get :users
+        end
+      end
+      resources :staging_inventories, only: [:index]
 
       resources :removal_invoices do
         member do
@@ -534,7 +544,8 @@ Rails.application.routes.draw do
   get '/react/removal_invoices' => 'react/user_removal_invoices#index'
   get '/react/master-storage-invoices' => 'react/storage_invoices#index'
   get '/react/storage-invoices' => 'react/storage_invoices#end_user'
-  
+  get '/react/staging-inventories' => 'react/staging_inventories#index'
+
   # get '/react/payments/card_information' => 'react/payments#card_information'
 
   namespace :react do

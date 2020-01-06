@@ -1,16 +1,14 @@
 const initialState = {
   fetching: false,
-  invoices: [],
+  storageInvoices: [],
   total_records: 0,
   filters: [],
-  totalBalanceToCharge: -1,
   sortOptions: {},
   pagination: {
     pageNumber: 1,
     pageSize: 25
   },
-  updatedInvoice: {},
-  users: []
+  updatedInvoice: {}
 };
 
 const masterStorageInvoices = (state = initialState, action) => {
@@ -43,48 +41,44 @@ const masterStorageInvoices = (state = initialState, action) => {
         ...action.payload
       };
     }
-    case 'UPDATE_STORAGE_INVOICE_REQUEST': {
-      return {
-        ...state,
-        fetching: true
-      };
-    }
-    case 'UPDATE_STORAGE_INVOICE_SUCCESS': {
-      return {
-        ...state,
-        fetching: false,
-        updatedInvoice: action.payload
-      };
-    }
-    case 'UPDATE_STORAGE_INVOICE_FAILED': {
-      return {
-        ...state,
-        fetching: false
-      };
-    }
-    case 'CLEAR_UPDATED_ROW_FOR_MASTER_STORAGE_INVOICE': {
-      return {
-        ...state,
-        updatedInvoice: {}
-      };
-    }
+    case 'PAYMENT_STORAGE_INVOICES_REQUEST':
+    case 'APPROVE_STORAGE_INVOICES_REQUEST':
     case 'GET_MASTER_STORAGE_INVOICES_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
-    case 'GET_MASTER_STORAGE_INVOICES_SUCCESS': {
+    case 'PAYMENT_STORAGE_INVOICES_SUCCESS':
+    case 'APPROVE_STORAGE_INVOICES_SUCCESS': {
+      const { removal_invoice } = action.payload;
       return {
         ...state,
         fetching: false,
-        ...action.payload
+        updatedInvoice: removal_invoice
       };
     }
+    case 'GET_MASTER_STORAGE_INVOICES_SUCCESS': {
+      const { total_records, removal_invoices } = action.payload;
+      return {
+        ...state,
+        fetching: false,
+        total_records,
+        storageInvoices: removal_invoices
+      };
+    }
+    case 'PAYMENT_STORAGE_INVOICES_FAILED':
+    case 'APPROVE_STORAGE_INVOICES_FAILED':
     case 'GET_MASTER_STORAGE_INVOICES_FAILED': {
       return {
         ...state,
         fetching: false
+      };
+    }
+    case 'CLEAR_UPDATED_ROW_FOR_STORAGE_INVOICE': {
+      return {
+        ...state,
+        updatedInvoice: {}
       };
     }
     case 'SET_PAGINATION_MASTER_STORAGE_INVOICES': {
@@ -96,57 +90,38 @@ const masterStorageInvoices = (state = initialState, action) => {
         }
       };
     }
-    case 'DOWNLOAD_MASTER_STORAGE_INVOICE_REQUEST': {
+    case 'CALCULATE_TOTAL_BALANCE_FOR_REMOVAL_INVOICES_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
-    case 'CALCULATE_TOTAL_BALANCE_FOR_STORAGE_INVOICE_REQUEST': {
-      return {
-        ...state,
-        fetching: true
-      };
-    }
-    case 'CALCULATE_TOTAL_BALANCE_FOR_STORAGE_INVOICE_SUCCESS': {
+    case 'CALCULATE_TOTAL_BALANCE_FOR_REMOVAL_INVOICES_SUCCESS': {
       return {
         ...state,
         fetching: false,
         totalBalanceToCharge: action.payload
       };
     }
-    case 'CALCULATE_TOTAL_BALANCE_FOR_STORAGE_INVOICE_FAILED': {
+    case 'CALCULATE_TOTAL_BALANCE_FOR_REMOVAL_INVOICES_FAILED': {
       return {
         ...state,
         fetching: false
       };
     }
-    case 'CONFIRM_PAYMENT_FOR_MASTER_STORAGE_INVOICE_REQUEST': {
+    case 'CONFIRM_PAYMENT_FOR_STORAGE_INVOICES_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
-    case 'CONFIRM_PAYMENT_FOR_MASTER_STORAGE_INVOICE_SUCCESS': {
+    case 'CONFIRM_PAYMENT_FOR_STORAGE_INVOICES_SUCCESS': {
       return {
         ...state,
         fetching: false
       };
     }
-    case 'CONFIRM_PAYMENT_FOR_MASTER_STORAGE_INVOICE_FAILED': {
-      return {
-        ...state,
-        fetching: false
-      };
-    }
-    case 'CLEAR_CHARGING_AMOUNT_FOR_MASTER_STORAGE': {
-      return {
-        ...state,
-        totalBalanceToCharge: -1
-      };
-    }
-    case 'DOWNLOAD_MASTER_STORAGE_INVOICE_SUCCESS':
-    case 'DOWNLOAD_MASTER_STORAGE_INVOICE_FAILED': {
+    case 'CONFIRM_PAYMENT_FOR_STORAGE_INVOICES_FAILED': {
       return {
         ...state,
         fetching: false
