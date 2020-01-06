@@ -111,6 +111,10 @@
    <% if controller?("react/storage_invoices") %>
      <%= javascript_pack_tag 'storage-invoices-bundle' %>
    <% end %>
+
+   <% if controller?("react/staging_inventories") %>
+     <%= javascript_pack_tag 'staging-inventory-bundle' %>
+   <% end %>
 </head>
 <body>
    <div class="wrapper" style='<%= "height: 100%;" if controller.class.parent.to_s == "React" %>'>
