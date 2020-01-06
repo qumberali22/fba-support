@@ -1,7 +1,7 @@
 import React from 'react';
 import { round, isEmpty } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, Pagination, Icon, Select, PageHeader, Input, Row, Col, Button, Tag } from 'antd';
+import { Spin, Tooltip, Pagination, Icon, Select, PageHeader, Checkbox, Input, Row, Col, Button, Tag } from 'antd';
 const { Option } = Select;
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
@@ -172,6 +172,18 @@ class Grid extends React.Component {
     getPaymentInvoices();
   }
 
+  handleIsPaid = ({ target: { checked }}) => {
+    const { setPaidFilter, getPaymentInvoices } = this.props;
+    setPaidFilter(checked);
+    getPaymentInvoices();
+  }
+
+  handleIsApproved = ({ target: { checked }}) => {
+    const { setApprovedFilter, getPaymentInvoices } = this.props;
+    setApprovedFilter(checked);
+    getPaymentInvoices();
+  }
+
   setKeywordFilter = _.debounce(function (event) {
     const { setKeywordFilter, setPageNumber, getPaymentInvoices } = this.props;
     const keyword = event.target.value;
@@ -212,9 +224,28 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title='All Invoices'
           extra={[
-            <Input key='2' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by Name" style={{ width: 230 }} />,
-            <Select
+            <Checkbox
               key="1"
+              style={{ marginRight: '10px' }}
+              onChange={this.handleIsApproved}
+            >
+              Approved
+            </Checkbox>,
+            <Checkbox
+              key="2"
+              style={{ marginRight: '10px' }}
+              onChange={this.handleIsPaid}
+            >
+              Paid
+            </Checkbox>,
+            <Input
+              key='3'
+              onChange={(e) => { e.persist(); this.setKeywordFilter(e); }}
+              placeholder="Search by Name"
+              style={{ width: 230 }}
+            />,
+            <Select
+              key="4"
               placeholder="Invoice Type"
               style={{
                 width: '150px',
