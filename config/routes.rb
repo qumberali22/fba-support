@@ -282,7 +282,7 @@ Rails.application.routes.draw do
           post :create_charge
         end
       end
-      
+
       resources :removal_invoices do
         member do
           post :approve
@@ -303,6 +303,12 @@ Rails.application.routes.draw do
         member do
           get :by_user
           get :generate_csv_for_affiliates
+        end
+      end
+      resources :transport_plans do
+        collection do
+          get :shipment_statuses
+          get :users
         end
       end
     end
