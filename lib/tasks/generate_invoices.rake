@@ -15,7 +15,7 @@ namespace :generate_invoices do
   end
 
   desc "Creates storage invoices for users(run at the start of month)"
-  task execute: :environment do
+  task storage_invoices: :environment do
     new_location_hostories = []
     in_use_location_histories = LocationHistory.where("end_time IS NULL AND MONTH(start_time) = ?", 1.month.ago.month).includes(:user, :location)
     in_use_location_histories.each do |lh|
