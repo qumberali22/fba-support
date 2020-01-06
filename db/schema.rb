@@ -975,7 +975,7 @@ ActiveRecord::Schema.define(version: 20200103075937) do
     t.index ["vendor_id"], name: "index_skynets_on_vendor_id", using: :btree
   end
 
-  create_table "staging_inventories", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+  create_table "staging_inventories", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.bigint   "stageable_id"
     t.string   "stageable_type"
     t.integer  "quantity",       default: 0
