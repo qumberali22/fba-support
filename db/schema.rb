@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200101143659) do
+ActiveRecord::Schema.define(version: 20200106104704) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string  "seller_id"
@@ -109,20 +109,21 @@ ActiveRecord::Schema.define(version: 20200101143659) do
   end
 
   create_table "entries", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
-    t.string   "id_type",        default: "ASIN"
+    t.string   "id_type",                  default: "ASIN"
     t.string   "id_value"
     t.string   "title"
     t.string   "description"
     t.integer  "vendorasin_id"
-    t.string   "status",         default: "processing"
-    t.datetime "created_at",                            null: false
-    t.datetime "updated_at",                            null: false
-    t.string   "error_message",  default: "N/A"
-    t.string   "service_status", default: "0"
+    t.string   "status",                   default: "processing"
+    t.datetime "created_at",                                      null: false
+    t.datetime "updated_at",                                      null: false
+    t.string   "error_message",            default: "N/A"
+    t.string   "service_status", limit: 5, default: "0"
     t.string   "asin"
     t.index ["id_type", "id_value"], name: "index_entries_on_id_type_and_id_value", unique: true, using: :btree
     t.index ["id_type"], name: "index_entries_on_id_type", using: :btree
     t.index ["id_value"], name: "index_entries_on_id_value", using: :btree
+    t.index ["service_status"], name: "index_entries_on_service_status", using: :btree
     t.index ["vendorasin_id"], name: "index_entries_on_vendorasin_id", using: :btree
   end
 
@@ -420,6 +421,7 @@ ActiveRecord::Schema.define(version: 20200101143659) do
     t.datetime "created_at",                                null: false
     t.datetime "updated_at",                                null: false
     t.integer  "user_id"
+    t.datetime "approved_at"
     t.index ["invoice_name"], name: "index_invoice_references_on_invoice_name", using: :btree
     t.index ["invoiceable_id"], name: "index_invoice_references_on_invoiceable_id", using: :btree
     t.index ["invoiceable_type"], name: "index_invoice_references_on_invoiceable_type", using: :btree
@@ -848,6 +850,7 @@ ActiveRecord::Schema.define(version: 20200101143659) do
     t.index ["cost"], name: "index_seller_skus_on_cost", using: :btree
     t.index ["margin"], name: "index_seller_skus_on_margin", using: :btree
     t.index ["profit"], name: "index_seller_skus_on_profit", using: :btree
+    t.index ["sku"], name: "index_seller_skus_on_sku", using: :btree
     t.index ["status"], name: "index_seller_skus_on_status", using: :btree
     t.index ["user_id", "sku"], name: "index_seller_skus_on_user_id_and_sku", unique: true, using: :btree
     t.index ["user_id"], name: "index_seller_skus_on_user_id", using: :btree
