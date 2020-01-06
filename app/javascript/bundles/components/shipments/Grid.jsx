@@ -60,6 +60,16 @@ class Grid extends React.Component {
 
   columnDefinitions = [
     {
+      headerName: 'Shipment Name',
+      field: 'shipment_name',
+      width: 180,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    }, {
       headerName: 'ShipmentID',
       field: 'shipment_id',
       width: 140,
@@ -70,16 +80,22 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
+      headerName: 'Shipment Status',
+      field: 'shipment_status',
+      width: 120,
+      cellRendererFramework: ({ value }) => (
+        <Tag color='magenta'>
+          {value}
+        </Tag>
+      )
+    }, {
       headerName: 'On FBA',
       field: 'created_on_fba',
       width: 90,
       cellRendererFramework: ({ value }) => {
-        const icon = value ? 'check-circle' : 'close-circle'
-        const color = value ? 'green' : 'red';
+        const icon = value ? 'check' : 'close'
         return (
-          <Tag color={color}>
-            <Icon type={icon} />
-          </Tag>
+          <Icon type={icon} />
         );
       }
     }, {
@@ -108,16 +124,6 @@ class Grid extends React.Component {
           }
         }
       ]
-    }, {
-      headerName: 'Shipment Name',
-      field: 'shipment_name',
-      width: 180,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
     }, {
       headerName: 'Label Type',
       field: 'label_prep_type',
@@ -159,16 +165,29 @@ class Grid extends React.Component {
       field: 'created_at',
       width: 120,
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
-    },
-    {
-      headerName: 'Shipment Status',
-      field: 'shipment_status',
-      width: 120,
-      cellRendererFramework: ({ value }) => (
-        <Tag color='magenta'>
-          {value}
-        </Tag>
-      )
+    }, {
+      headerName: 'Actions',
+      width: 85,
+      sortable: false,
+      pinned: 'right',
+      cellRendererFramework: ({ data }) => {
+        const { id } = data;
+        return (
+          <div style={{ textAlign: 'center' }}>
+            <Tooltip title='Delete shipment'>
+              <Button
+                style={{ width: 35, marginRight: 5 }}
+                size='small'
+                onClick={() => {
+                  this.handleDownloadInvoice(id);
+                }}
+                >
+                <Icon type='delete' />
+              </Button>
+            </Tooltip>
+          </div>
+        );
+      }
     }
   ];
 
