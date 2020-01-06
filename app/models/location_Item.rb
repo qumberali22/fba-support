@@ -29,6 +29,7 @@ class LocationItem < ApplicationRecord
   belongs_to :user
   belongs_to :location
   validates_uniqueness_of :user_id, scope: [:storeditem_id, :location_id]
+  has_one :staging_inventory, as: :stageable
 
   def as_json(attrs = {})
     {

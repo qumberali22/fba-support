@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200103075937) do
+ActiveRecord::Schema.define(version: 20200106134239) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string  "seller_id"
@@ -981,7 +981,9 @@ ActiveRecord::Schema.define(version: 20200103075937) do
     t.integer  "quantity",       default: 0
     t.datetime "created_at",                 null: false
     t.datetime "updated_at",                 null: false
+    t.integer  "vendoritem_id"
     t.index ["stageable_type", "stageable_id"], name: "index_staging_inventories_on_stageable_type_and_stageable_id", using: :btree
+    t.index ["vendoritem_id"], name: "index_staging_inventories_on_vendoritem_id", using: :btree
   end
 
   create_table "storage_invoice_line_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
@@ -1163,40 +1165,40 @@ ActiveRecord::Schema.define(version: 20200103075937) do
     t.decimal  "fbafee",                                 precision: 64, scale: 2, default: "0.0"
     t.decimal  "storagefee",                             precision: 64, scale: 2, default: "0.0"
     t.decimal  "variableclosingfee",                     precision: 64, scale: 2, default: "0.0"
-    t.decimal  "commissionpct",                          precision: 10,           default: 0
+    t.decimal  "commissionpct",                             precision: 10,           default: 0
     t.decimal  "commissiionfee",                         precision: 64, scale: 2, default: "0.0"
     t.decimal  "inboundshipping",                        precision: 64, scale: 2
-    t.decimal  "salespermonth",                          precision: 10,           default: 0
-    t.integer  "totaloffers",                                                     default: 0
-    t.integer  "fbaoffers",                                                       default: 0
-    t.integer  "fbmoffers",                                                       default: 0
+    t.decimal  "salespermonth",                             precision: 10,           default: 0
+    t.integer  "totaloffers",                                                        default: 0
+    t.integer  "fbaoffers",                                                          default: 0
+    t.integer  "fbmoffers",                                                          default: 0
     t.decimal  "lowestfbaoffer",                         precision: 64, scale: 2, default: "0.0"
     t.decimal  "lowestfbmoffer",                         precision: 64, scale: 2, default: "0.0"
-    t.boolean  "isbuyboxfba",                                                     default: false
+    t.boolean  "isbuyboxfba",                                                        default: false
     t.integer  "product_type_id"
     t.integer  "ranked_category_id"
-    t.decimal  "weight",                                 precision: 64, scale: 2
-    t.decimal  "length",                                 precision: 64, scale: 2
-    t.decimal  "width",                                  precision: 64, scale: 2
-    t.decimal  "height",                                 precision: 64, scale: 2
-    t.datetime "created_at",                                                                      null: false
-    t.datetime "updated_at",                                                                      null: false
+    t.decimal  "weight",                                    precision: 64, scale: 2
+    t.decimal  "length",                                    precision: 64, scale: 2
+    t.decimal  "width",                                     precision: 64, scale: 2
+    t.decimal  "height",                                    precision: 64, scale: 2
+    t.datetime "created_at",                                                                         null: false
+    t.datetime "updated_at",                                                                         null: false
     t.integer  "product_groups_id"
-    t.decimal  "packagewidth",                           precision: 64, scale: 2
-    t.decimal  "packageheight",                          precision: 64, scale: 2
-    t.decimal  "packagelength",                          precision: 64, scale: 2
-    t.decimal  "packageweight",                          precision: 64, scale: 2
+    t.decimal  "packagewidth",                              precision: 64, scale: 2
+    t.decimal  "packageheight",                             precision: 64, scale: 2
+    t.decimal  "packagelength",                             precision: 64, scale: 2
+    t.decimal  "packageweight",                             precision: 64, scale: 2
     t.text     "notes",                    limit: 65535
-    t.decimal  "review",                                 precision: 10,           default: 0
-    t.integer  "numreview",                                                       default: 0
-    t.boolean  "amazonoffer",                                                     default: false
-    t.decimal  "totalfbafee",                            precision: 64, scale: 2, default: "0.0"
-    t.string   "mpn",                                                             default: ""
-    t.string   "ean",                                                             default: ""
-    t.string   "upc",                                                             default: ""
-    t.boolean  "invalidid",                                                       default: false
-    t.integer  "fetched",                                                         default: 1
-    t.boolean  "amazon_selling",                                                  default: false
+    t.decimal  "review",                                    precision: 10,           default: 0
+    t.integer  "numreview",                                                          default: 0
+    t.boolean  "amazonoffer",                                                        default: false
+    t.decimal  "totalfbafee",                               precision: 64, scale: 2, default: "0.0"
+    t.string   "mpn",                                                                default: ""
+    t.string   "ean",                                                                default: ""
+    t.string   "upc",                                                                default: ""
+    t.boolean  "invalidid",                                                          default: false
+    t.integer  "fetched",                                                            default: 1
+    t.boolean  "amazon_selling",                                                     default: false
     t.string   "bbp_seller"
     t.string   "small_image"
     t.string   "medium_image"
@@ -1243,14 +1245,14 @@ ActiveRecord::Schema.define(version: 20200103075937) do
     t.string   "upc",              limit: 20
     t.string   "isbn"
     t.string   "ean"
-    t.datetime "created_at",                                                              null: false
-    t.datetime "updated_at",                                                              null: false
-    t.string   "vendorsku",        limit: 120,                            default: ""
-    t.integer  "packcount",                                               default: 1
+    t.datetime "created_at",                                                                 null: false
+    t.datetime "updated_at",                                                                 null: false
+    t.string   "vendorsku",        limit: 120,                               default: ""
+    t.integer  "packcount",                                                  default: 1
     t.integer  "seller_sku_id"
     t.string   "pre_defined_sku"
-    t.decimal  "min_price",                      precision: 10, scale: 2, default: "0.0"
-    t.decimal  "max_price",                      precision: 10, scale: 2, default: "0.0"
+    t.decimal  "min_price",                         precision: 10, scale: 2, default: "0.0"
+    t.decimal  "max_price",                         precision: 10, scale: 2, default: "0.0"
     t.text     "item_description", limit: 65535
     t.index ["asin", "upc"], name: "index_vendoritems_on_asin_and_upc", using: :btree
     t.index ["seller_sku_id"], name: "index_vendoritems_on_seller_sku_id", using: :btree
@@ -1321,6 +1323,7 @@ ActiveRecord::Schema.define(version: 20200103075937) do
     t.index ["user_id"], name: "index_warehouse_vendors_on_user_id", using: :btree
   end
 
+  add_foreign_key "staging_inventories", "vendoritems"
   add_foreign_key "storage_invoice_line_items", "locations"
   add_foreign_key "storage_invoice_line_items", "storage_invoices"
 end

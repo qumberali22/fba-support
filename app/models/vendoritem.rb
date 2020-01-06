@@ -4,7 +4,7 @@
 #
 #  id               :integer          not null, primary key
 #  cost             :decimal(64, 2)   default(0.0), not null
-#  vendortitle      :text(65535)
+#  vendortitle      :text(16777215)
 #  vendorasin_id    :integer
 #  vendor_id        :integer
 #  asin             :string(11)
@@ -19,7 +19,7 @@
 #  pre_defined_sku  :string(255)
 #  min_price        :decimal(10, 2)   default(0.0)
 #  max_price        :decimal(10, 2)   default(0.0)
-#  item_description :text(65535)
+#  item_description :text(16777215)
 #
 # Indexes
 #
@@ -40,6 +40,7 @@ class Vendoritem < ApplicationRecord
   has_many  :outbound_shipments, through: :pending_pos
   has_many  :location_items, foreign_key: "storeditem_id"
   has_many  :locations, through: :location_items
+  has_many  :staging_inventories
 
   accepts_nested_attributes_for :vendorasin, reject_if: proc { |attributes| attributes['name'].blank? }
   validates :packcount, numericality: { greater_than: 0 }

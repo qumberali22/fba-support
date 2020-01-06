@@ -229,6 +229,7 @@ class PendingPo < ApplicationRecord
   def update_staging_inventory(box_qty, case_qty)
     if location_item.blank? && staging_inventory
       staging_inventory.quantity +=  (box_qty * case_qty)
+      staging_inventory.vendoritem_id = vendoritem.id
       staging_inventory.save
     end
   end
