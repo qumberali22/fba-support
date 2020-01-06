@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { isEmpty } from 'lodash';
+import { isEmpty, findIndex } from 'lodash';
 import { notification } from 'antd';
 
 export const getStagingInventory = () => (dispatch, getState) => {
@@ -35,6 +35,25 @@ export const getStagingInventory = () => (dispatch, getState) => {
     });
     return dispatch({ type: 'GET_STAGING_INVENTORY_FAILED' });
   });
+};
+
+export const setStageableType = (stageableType) => (dispatch, getState) => {
+  const { filters } = getState().stagingInventory;
+  const filterIndex = findIndex(filters, { field: 'stageable_type' });
+  if (filterIndex === -1) {
+    if (stageableType) {
+      filters.push({
+        field: 'stageable_type',
+        operator: '=',
+        value: stageableType
+      });
+    }
+  } else if (stageableType) {
+    filters[filterIndex].value = stageableType;
+  } else if (!stageableType) {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
 };
 
 export const setPageNumber = (pageNumber) => (dispatch) => {

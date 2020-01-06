@@ -2,13 +2,9 @@ import { combineReducers } from 'redux';
 
 const initialState = {
   fetching: false,
-  locationsItems: [],
+  inventories: [],
   totalRecords: 0,
   filters: [],
-  users: [],
-  relist_sku: '',
-  updatedLocationItem: {},
-  locations: [],
   sortOptions: {},
   pagination: {
     pageNumber: 1,
@@ -24,12 +20,17 @@ const stagingInventory = (state = initialState, action) => {
         fetching: true
       };
     }
-    case 'GET_STAGING_INVENTORY_SUCCESS': {
-      console.log('action payload ', action.payload);
-      const { totalRecords, locations } = action.payload;
+    case 'SET_FILTERS_STAGING_INVENTORY': {
       return {
         ...state,
-        locationsItems: locations,
+        ...action.payload
+      };
+    }
+    case 'GET_STAGING_INVENTORY_SUCCESS': {
+      const { totalRecords, inventories } = action.payload;
+      return {
+        ...state,
+        inventories,
         totalRecords,
         fetching: false
       };

@@ -1,14 +1,10 @@
 import PropTypes from 'prop-types';
 import React from 'react';
 import { round, isEmpty } from 'lodash';
-import moment from 'moment';
-import { Spin, Tooltip, DatePicker, Drawer, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification } from 'antd';
+import { Spin, Pagination, Tag, PageHeader, Input, Row, Col, Select, Button, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import { getRemovalInvoicePDF, downloadRemovalInvoice } from '../../actions/utils/generatePDF';
 
-const { MonthPicker } = DatePicker;
 const { Option } = Select;
-const { confirm } = Modal;
 
 const sideBar = {
   toolPanels: [{
@@ -31,8 +27,6 @@ const sideBar = {
   }],
   defaultToolPanel: false
 };
-
-let nodeToBeUpdated;
 class Grid extends React.Component {
   componentDidMount() {
     const { getStagingInventory } = this.props;
@@ -59,20 +53,99 @@ class Grid extends React.Component {
 
   columnDefinitions = [
     {
-      headerName: 'Name',
-      field: 'name',
-      width: 150,
-      sortable: true,
-      cellRenderer: ({ value }) => {
+      headerName: 'Quantity',
+      field: 'quantity',
+      width: 110,
+      cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
+    },{
+        headerName: 'Stageable type',
+        field: 'stageable_type',
+        width: 140,
+        cellRendererFramework: ({ value }) => {
+          if (value) {
+            return <Tag color={value === 'PendingPo' ? 'magenta' : 'red'}>{value}</Tag>;
+          }
+          return 'N/A';
+        }
+    },{
+        headerName: 'Quantity',
+        children: [
+          {
+            headerName: 'Order',
+            field: 'stageable_object.order_quantity',
+            width: 110,
+            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
+          }, {
+            headerName: 'Received',
+            field: 'stageable_object.received_quantity',
+            width: 110,
+            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
+          }, {
+            headerName: 'Damaged',
+            field: 'stageable_object.damaged_qty',
+            width: 110,
+            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
+          },{
+            headerName: 'Paid',
+            field: 'stageable_object.paid_qty',
+            width: 110,
+            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
+          },{
+            headerName: 'Warehouse invoiced',
+            field: 'stageable_object.warehouse_invoiced_qty',
+            width: 155,
+            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
+          },{
+            headerName: 'Remained',
+            field: 'stageable_object.remained',
+            width: 110,
+            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
+          }, {
+            headerName: 'Mispick',
+            field: 'stageable_object.mispick_qty',
+            width: 110,
+            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
+          }, {
+            headerName: 'Confirmed',
+            field: 'stageable_object.confirmed_qty',
+            width: 110,
+            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
+          }
+        ]
+    },{
+      headerName: 'Cost',
+      field: 'stageable_object.cost',
+      width: 120,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    },{
+        headerName: 'Warehouse Paid',
+        field: 'stageable_object.warehouse_paid',
+        width: 140,
+        cellRenderer: ({ value }) => this.formatAmount(value)
+    },{
+      headerName: 'Warehouse invoiced unit cost',
+      field: 'stageable_object.warehouse_invoiced_unit_cost',
+      width: 210,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    },{
+        headerName: 'Status',
+        field: 'stageable_object.status',
+        width: 80,
+        cellRenderer: ({ value }) => (value ? value : 'N/A')
+    },{
+      headerName: 'Data type',
+      field: 'stageable_object.datatype',
+      width: 140,
+      ellRenderer: ({ value }) => {
         if (value) {
           return value;
         }
         return 'N/A';
       }
-    }, {
-      headerName: 'Status',
-      field: 'status',
-      width: 80,
+    },{
+      headerName: 'Stage status',
+      field: 'stageable_object.stage_status',
+      width: 150,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -80,195 +153,11 @@ class Grid extends React.Component {
         return 'N/A';
       }
     },{
-      headerName: 'User',
-      field: 'user_name',
-      width: 150,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
-    }, {
-      headerName: 'Month',
-      field: 'month',
-      width: 150,
-      sortable: true,
-      cellRenderer: ({ data }) => {
-        const { month, year } = data;
-        if (month && year) {
-          return `${month}, ${year}`;
-        }
-        return 'N/A';
-      }
-    },{
-      headerName: 'Approval Date',
-      field: 'approval_date',
+      headerName: 'Created at',
+      field: 'stageable_object.created_at',
       width: 170,
       sortable: true,
-      cellRenderer: ({ value }) => (value ? moment(value).format('MMM DD, YYYY hh:mm:ss') : 'N/A')
-    }, {
-      headerName: 'Paid Date',
-      field: 'paid_at',
-      width: 170,
-      sortable: true,
-      cellRenderer: ({ value }) => (value ? moment(value).format('MMM DD, YYYY hh:mm:ss') : 'N/A')
-    }, {
-      headerName: 'Created At',
-      field: 'created_at',
-      width: 160,
-      sortable: true,
-      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
-    }, {
-      headerName: 'Updated At',
-      field: 'updated_at',
-      sortable: true,
-      width: 160,
-      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
-    },{
-      headerName: 'Actions',
-      width: 155,
-      pinned: 'right',
-      cellRendererFramework: (params) => {
-        const { data, node } = params;
-        const { id, status, paid_at, approval_date, removal_box_invoices, name, user_name, created_at } = data;
-        
-        const showDownloadInvoiceButton = () => {
-          return (
-            <Tooltip title='Download invoice'>
-              <Button
-                style={{marginRight:5}}
-                size='small'
-                onClick={() => {
-                  if (id){
-                    this.handleDownloadInvoice(name, user_name, created_at, removal_box_invoices);
-                  } else {
-                    notification.error({
-                      message: 'PREVIEW INVOICE',
-                      description: 'InvoiceID does not exist !',
-                      top: 60
-                    });
-                  }
-                }}
-                >
-                <Icon type='download' />
-              </Button>
-            </Tooltip>
-          );
-        }
-      
-        const previewPDF = () => {
-          const [pdfDoc, previewPDF] = getRemovalInvoicePDF({
-            invoiceName: name,
-            userName: user_name,
-            createdAt: created_at,
-            removalBoxInvoices: removal_box_invoices
-          });
-    
-          this.setState({ previewPDF });
-          this.pdfDoc = pdfDoc;
-        }
-
-        const viewInvoicePDF = () => {
-          return (
-            <Tooltip title='View invoice'>
-              <Button
-                style={{marginRight:5}}
-                size='small'
-                onClick={() => {
-                    if (id){
-                      previewPDF();
-                      this.setState({
-                        isDrawerVisible: true
-                      })
-                    } else {
-                      notification.error({
-                        message: 'DOWNLOAD INVOICE',
-                        description: 'InvoiceID does not exist !',
-                        top: 60
-                      });
-                    }
-                  }}>
-                <Icon type='file-text'/>
-              </Button>
-            </Tooltip>
-          );
-        }
-
-        const showApproveOrUnApproveButton = () => {
-          if (status === 'Closed' && (!approval_date)) {
-            return (
-              <Tooltip title='Approve Invoice'>
-                <Button
-                  style={{width:35}}
-                  size='small'
-                  onClick={() => this.showApproveConfirm(id,node)}>
-                  <Icon type='check-circle'/>
-                </Button>
-              </Tooltip>
-            )
-          }
-          if (status === 'Closed' && (!paid_at)){
-            return (
-              <Tooltip title='Unapprove Invoice'>
-                <Button
-                  style={{marginRight:5}}
-                  size='small'
-                  onClick={() => this.showUnApproveConfirm(id,node)}>
-                  <Icon type="close-square" />
-                </Button>
-              </Tooltip>
-            )
-          }
-        }
-
-        const showChargeAmountButton = () => {
-          if (approval_date && (!paid_at)) {
-            return (
-              <Tooltip title='Charge Amount'>
-                <Button
-                  size='small'
-                  onClick={() => {
-                    if (id){
-                      const totalAmount = this.calculateTotalInvoiceBalance(removal_box_invoices);
-                      if (totalAmount !== -1){
-                        this.setState({
-                          openModalForAmountCharge: true,
-                          selectedRow: node,
-                          totalBalanceToCharge: totalAmount
-                        });
-                      } else {
-                        notification.error({
-                          message: 'CHARGE INVOICE',
-                          description: `Unable to calculate balance for invoiceID ${id} !`,
-                          top: 60
-                        });
-                      }
-                    } else {
-                      notification.warning({
-                        message: 'CHARGE INVOICE',
-                        description: 'InvoiceID does not exist !',
-                        top: 60
-                      });
-                    }
-                  }}>
-                  <Icon type='dollar' />
-                </Button>
-              </Tooltip>
-            );
-          }
-          return null;
-        }
-
-        return (
-          <div>
-            {showDownloadInvoiceButton()}
-            {viewInvoicePDF()}
-            {showApproveOrUnApproveButton()}
-            {showChargeAmountButton()}
-          </div>
-        );
-      }
+      cellRenderer: ({ value }) => (value ? value : 'N/A')
     }
   ];
 
@@ -317,8 +206,16 @@ class Grid extends React.Component {
     this.columnApi = params.columnApi;
   }
 
+  selectStageableType = (stageableType) => {
+    const { setStageableType, setPageNumber, getStagingInventory } = this.props;
+
+    setStageableType(stageableType);
+    setPageNumber(1);
+    getStagingInventory();
+  }
+
   render() {
-    const { pagination, total_records, storageInvoices, fetching, users } = this.props;
+    const { pagination, totalRecords, inventories, fetching } = this.props;
     const { pageNumber, pageSize } = pagination || {};
 
     return (
@@ -326,6 +223,16 @@ class Grid extends React.Component {
         <PageHeader
           style={{ height: '54px' }}
           title='Staging Inventory'
+          extra={[
+            <Select
+                key='1'
+                allowClear
+                style={{ width: '200px' }}
+                placeholder='Select stageable type'
+                onChange={this.selectStageableType}>
+                  <Option value='PendingPo'>Pending PO</Option>
+            </Select>
+          ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
           <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
@@ -336,7 +243,7 @@ class Grid extends React.Component {
               deltaRowDataMode={false}
               animateRows={true}
               columnDefs={this.columnDefinitions}
-              rowData={storageInvoices}
+              rowData={inventories}
               rowHeight={30}
               getRowNodeId={({ id }) => id}
               pagination={false}
@@ -361,7 +268,7 @@ class Grid extends React.Component {
                 showSizeChanger
                 onShowSizeChange={this.onPageSizeChange}
                 showQuickJumper
-                total={total_records}
+                total={totalRecords}
                 onChange={this.onPageChange}
                 showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
               />
