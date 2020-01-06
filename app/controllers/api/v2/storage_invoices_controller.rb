@@ -1,9 +1,9 @@
 class Api::V2::StorageInvoicesController < ActionController::API
   before_action :authenticate_user!
+  before_action :generate_query, only: [:index, :user_invoices]
 
   def index
-    query = FiltersService.generate_query(params[:filters_hash])
-    @storage_invoices = StorageInvoice.where(query).all
+    @storage_invoices = StorageInvoice.where(@query)
 
     total_records = @storage_invoices.count
     render json: { storage_invoices: @storage_invoices, total_records: total_records }, status: 200
@@ -26,8 +26,7 @@ class Api::V2::StorageInvoicesController < ActionController::API
   end
 
   def user_invoices
-    query = FiltersService.generate_query(params[:filters_hash])
-    @storage_invoices = current_user.storage_invoices.where.not(approval_date: nil).where(query)
+    @storage_invoices = current_user.storage_invoices.where.not(approval_date: nil).where(@query)
 
     total_invoices = @storage_invoices.count
     @storage_invoices = @storage_invoices.page(params[:page] || 1).per(params[:per_page] || 10)
@@ -51,6 +50,10 @@ class Api::V2::StorageInvoicesController < ActionController::API
       }
     end
     render json: response
+  end
+
+  def generate_query
+    @query = FiltersService.generate_query(params[:filters_hash])
   end
 
 end
