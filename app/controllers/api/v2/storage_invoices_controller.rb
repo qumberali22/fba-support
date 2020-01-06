@@ -2,12 +2,12 @@ class Api::V2::StorageInvoicesController < ActionController::API
   before_action :authenticate_user!
 
   def index
-    storage_invoices = StorageInvoice.all
+    @storage_invoices = StorageInvoice.all
     filter_records
     sort_records
 
-    total_records = storage_invoices.count
-    render json: { storage_invoices: storage_invoices, total_records: total_records }, status: 200
+    total_records = @storage_invoices.count
+    render json: { storage_invoices: @storage_invoices, total_records: total_records }, status: 200
   end
 
   def approve
