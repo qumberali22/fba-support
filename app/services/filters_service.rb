@@ -241,6 +241,8 @@ class FiltersService
     if column == 'keyword'
       str = "( name LIKE '%#{value}%') OR ( status LIKE '%#{value}%') OR ( month LIKE '%#{value}%')"
       str
+    elsif column == 'user_id'
+      "( #{column} = '#{value}')"
     else
       "( #{column} LIKE '%#{value}%')"
     end
