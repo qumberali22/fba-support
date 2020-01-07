@@ -61,7 +61,9 @@ class InboundShipmentsController < ApplicationController
         destination_fulfillment_center_id: shipment.destination_fulfillment_center_id,
         sku_count: shipment.sku_count,
         ship_qty: shipment.ship_qty,
-        user_name: user.full_name
+        user_name: user.full_name,
+        status: shipment.shipment_status,
+        created_at: shipment.created_at.strftime("%B %d, %Y")
       }
       data[:operation] = 'add'
       if selected_status == "SHIPMENT"
