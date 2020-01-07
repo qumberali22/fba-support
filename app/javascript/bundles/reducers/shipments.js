@@ -4,7 +4,11 @@ const initialState = {
   fetching: false,
   inboundShipments: [],
   total: 0,
-  filters: [],
+  filters: [{
+    field: 'shipment_status',
+    operator: 'in',
+    value: 'WORKING'
+  }],
   users: [],
   sortOptions: {},
   pagination: {

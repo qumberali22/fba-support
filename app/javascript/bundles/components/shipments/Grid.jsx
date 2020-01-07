@@ -99,31 +99,9 @@ class Grid extends React.Component {
         );
       }
     }, {
-      headerName: 'Customer',
-      children: [
-        {
-          headerName: 'Name',
-          field: 'user.full_name',
-          width: 150,
-          cellRenderer: ({ value }) => {
-            if (value) {
-              return value;
-            }
-            return 'N/A';
-          }
-        },
-        {
-          headerName: 'Email',
-          field: 'user.email',
-          width: 150,
-          cellRenderer: ({ value }) => {
-            if (value) {
-              return value;
-            }
-            return 'N/A';
-          }
-        }
-      ]
+      headerName: 'Customer Name',
+      width: 300,
+      cellRenderer: ({ data }) => data.user ? `${data.user.full_name} | ${data.user.email}` : "N/A"
     }, {
       headerName: 'Label Type',
       field: 'label_prep_type',
@@ -181,7 +159,7 @@ class Grid extends React.Component {
                 onClick={() => {
                   this.handleDownloadInvoice(id);
                 }}
-                >
+              >
                 <Icon type='delete' />
               </Button>
             </Tooltip>
@@ -280,7 +258,16 @@ class Grid extends React.Component {
     const statusOptions = statuses.map((status, index) => <Option key={index} value={status}>{status}</Option>);
 
     const extras = [
+      <Input key='1'
+        onChange={(e) => {
+          e.persist();
+          this.setKeywordFilter(e);
+        }}
+        placeholder="Search by Shipment Name/ShipmentID/Name"
+        style={{ width: 330 }}
+      />,
       <Select
+        defaultValue="WORKING"
         key='2'
         maxTagTextLength={10}
         showSearch
@@ -296,7 +283,7 @@ class Grid extends React.Component {
     if (isAdmin) {
       extras.push(
         <Select
-          key='1'
+          key='3'
           maxTagTextLength={10}
           showSearch
           allowClear
