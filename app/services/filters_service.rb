@@ -216,7 +216,11 @@ class FiltersService
       if filter[:operator] && filter[:operator] == '='
         search_query +=  " AND " + equal_query(filter[:field], filter[:value], type)
       else
-        search_query +=  " AND " + like_query(filter[:field], filter[:value], type)
+        if type == "storage_invoices"
+          search_query +=  " AND " + like_query_for_invoices(filter[:field], filter[:value], type)
+        else
+          search_query +=  " AND " + like_query(filter[:field], filter[:value], type)
+        end
       end
     end
     search_query
@@ -227,6 +231,15 @@ class FiltersService
       str = "( fnsku LIKE '%#{value}%') OR ( sku LIKE '%#{value}%') OR ( order_id LIKE '%#{value}%')"
       str += " OR ( tracking_number LIKE '%#{value}%')" if type == "removal_shipment"
       str = "( ( lower(sku) LIKE lower('%#{value}%') ) OR ( lower(asin) LIKE lower('%#{value}%')) OR ( lower(item_name) LIKE lower('%#{value}%')) )" if type == 'location_items'
+      str
+    else
+      "( #{column} LIKE '%#{value}%')"
+    end
+  end
+
+  def self.like_query_for_invoices(column, value, type)
+    if column == 'keyword'
+      str = "( name LIKE '%#{value}%') OR ( status LIKE '%#{value}%') OR ( month LIKE '%#{value}%')"
       str
     else
       "( #{column} LIKE '%#{value}%')"
