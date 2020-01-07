@@ -20,6 +20,10 @@ namespace :generate_invoices do
     in_use_location_histories = LocationHistory.where("end_time IS NULL AND MONTH(start_time) = ?", 1.month.ago.month).includes(:user, :location)
     in_use_location_histories.each do |lh|
       storage_invoice = lh.user.storage_invoices.where(month: I18n.l(Time.current, format: "%B"), year: I18n.l(Time.current, format: "%Y")).first_or_create
+      storage_invoice.update(
+        name: "Storage Invoice - #{lh.user.full_name} - #{storage_invoice.month}/#{storage_invoice.year}",
+        status: "Open"
+      )
       storage_invoice.locations << lh.location
       new_lh = lh.dup
       new_lh.start_time = Time.current.beginning_of_month

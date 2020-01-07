@@ -186,7 +186,7 @@ class Grid extends React.Component {
       cellRendererFramework: ({value}) => {
         return (
           <div>
-            {value ? 
+            {value ?
               <Tag color={value === 'Closed' ? '#FF4A4A':'#516AE8'}>{value}</Tag> : 'N/A'
             }
           </div>
@@ -204,7 +204,7 @@ class Grid extends React.Component {
       }
     },{
       headerName: 'Locations',
-      field: 'locations',
+      field: 'location_names',
       width: 120,
       cellRenderer: ({ value }) => {
         if (value && value.length) {
@@ -255,7 +255,7 @@ class Grid extends React.Component {
       cellRendererFramework: (params) => {
         const { data, node } = params;
         const { id, status, paid_at, approval_date, removal_box_invoices, name, user_name, created_at } = data;
-        
+
         const showDownloadInvoiceButton = () => {
           return (
             <Tooltip title='Download invoice'>
@@ -279,7 +279,7 @@ class Grid extends React.Component {
             </Tooltip>
           );
         }
-      
+
         const previewPDF = () => {
           const [pdfDoc, previewPDF] = getRemovalInvoicePDF({
             invoiceName: name,
@@ -287,7 +287,7 @@ class Grid extends React.Component {
             createdAt: created_at,
             removalBoxInvoices: removal_box_invoices
           });
-    
+
           this.setState({ previewPDF });
           this.pdfDoc = pdfDoc;
         }
@@ -478,7 +478,7 @@ class Grid extends React.Component {
                   width: '100%',
                   height: '100%'
                 }} internalinstanceid='30' >
-              </iframe>              
+              </iframe>
             </div>
             <div
               style={{
@@ -546,7 +546,7 @@ class Grid extends React.Component {
   confirmChargePayment = () => {
     const { updateRemovalInvoicePaidDate, confirmPayment } = this.props;
     const { totalBalanceToCharge, selectedRow } = this.state;
-  
+
     const { data } = selectedRow;
     const { id, user_id } = data || {};
 
@@ -690,6 +690,3 @@ class Grid extends React.Component {
 }
 
 export default Grid;
-
-
-

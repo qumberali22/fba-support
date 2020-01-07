@@ -56,4 +56,8 @@ class Location < ApplicationRecord
     }
   end
 
+  def name
+    "#{pallet}#{row}"
+  end
+
 end
