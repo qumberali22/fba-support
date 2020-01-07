@@ -53,6 +53,36 @@ class Grid extends React.Component {
 
   columnDefinitions = [
     {
+      headerName: 'Product',
+      children: [
+        {
+          headerName: 'Title',
+          field: 'vendor_item.vendorasin.name',
+          width: 300,
+          cellRenderer: ({ data, value }) => {
+            const { vendor_item } = data || {};
+            const { vendorasin } = vendor_item || {};
+            const { small_image } = vendorasin || {};
+            return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${value}`;
+          }
+        },{
+          headerName: 'ASIN',
+          field: 'vendor_item.asin',
+          width: 120,
+          cellRenderer: ({ value }) => value && value.length ? value : 'N/A'
+        },{
+          headerName: 'SKU',
+          field: 'vendor_item.seller_sku.sku',
+          width: 120,
+          cellRenderer: ({ value }) => value && value.length ? value : 'N/A'
+        },{
+          headerName: 'FNSKU',
+          field: 'vendor_item.seller_sku.fnsku',
+          width: 120,
+          cellRenderer: ({ value }) => value && value.length ? value : 'N/A'
+        }
+      ]
+    },{
       headerName: 'Quantity',
       field: 'quantity',
       width: 110,

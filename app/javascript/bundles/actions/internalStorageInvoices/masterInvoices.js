@@ -1,6 +1,6 @@
 import axios from 'axios';
 import ReactOnRails from 'react-on-rails';
-import { findIndex } from 'lodash';
+import { findIndex, isEmpty } from 'lodash';
 import { notification } from 'antd';
 
 export const getUsers = () => (dispatch) => {
@@ -8,14 +8,23 @@ export const getUsers = () => (dispatch) => {
 
   return axios({
     method: 'get',
-    url: '/api/v2/removal_invoices/users'
+    url: '/api/v2/storage_invoices/users'
   }).then(({ data }) => dispatch({ type: 'GET_USERS_FOR_MASTER_STORAGE_INVOICES_SUCCESS', payload: data })).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    if (!(isEmpty(data)) && (data.message)) {
+      notification.error({
+        message: 'GET USERS FOR STORAGE INVOICES',
+        description: data.message,
+        top: 65
+      });
+      return dispatch({ type: 'GET_USERS_FOR_MASTER_STORAGE_INVOICES_FAILED' });
+    }
     notification.error({
       message: 'GET USERS FOR STORAGE INVOICES',
       description: error.message,
       top: 65
     });
-
     return dispatch({ type: 'GET_USERS_FOR_MASTER_STORAGE_INVOICES_FAILED' });
   });
 };
@@ -27,7 +36,7 @@ export const getMasterStorageInvoices = () => (dispatch, getState) => {
 
   return axios({
     method: 'get',
-    url: '/api/v2/removal_invoices',
+    url: '/api/v2/storage_invoices',
     params: {
       page: (pageNumber || 1),
       per_page: (pageSize || 25),
@@ -37,52 +46,79 @@ export const getMasterStorageInvoices = () => (dispatch, getState) => {
       }
     }
   }).then(({ data }) => dispatch({ type: 'GET_MASTER_STORAGE_INVOICES_SUCCESS', payload: data })).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    if (!(isEmpty(data)) && (data.message)) {
+      notification.error({
+        message: 'GET STORAGE INVOICES',
+        description: data.message,
+        top: 65
+      });
+      return dispatch({ type: 'GET_MASTER_STORAGE_INVOICES_FAILED' });
+    }
     notification.error({
       message: 'GET STORAGE INVOICES',
       description: error.message,
       top: 65
     });
-
     return dispatch({ type: 'GET_MASTER_STORAGE_INVOICES_FAILED' });
   });
 };
 
-export const updateRemovalInvoiceApprovedDate = (id, value) => (dispatch) => {
+export const updateStorageInvoiceApprovedDate = (id, value) => (dispatch) => {
   dispatch({ type: 'APPROVE_STORAGE_INVOICES_REQUEST' });
 
   return axios({
     method: 'post',
-    url: `/api/v2/removal_invoices/${id}/approve`,
+    url: `/api/v2/storage_invoices/${id}/approve`,
     params: {
       approval_date: value
     }
   }).then(({ data }) => dispatch({ type: 'APPROVE_STORAGE_INVOICES_SUCCESS', payload: data })).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    if (!(isEmpty(data)) && (data.message)) {
+      notification.error({
+        message: 'APPROVE STORAGE INVOICES',
+        description: data.message,
+        top: 65
+      });
+      return dispatch({ type: 'APPROVE_STORAGE_INVOICES_FAILED' });
+    }
     notification.error({
       message: 'APPROVE STORAGE INVOICES',
       description: error.message,
       top: 65
     });
-
     return dispatch({ type: 'APPROVE_STORAGE_INVOICES_FAILED' });
   });
 };
 
-export const updateRemovalInvoicePaidDate = (id, paid_date) => (dispatch) => {
+export const updateStorageInvoicePaidDate = (id, paid_date) => (dispatch) => {
   dispatch({ type: 'PAYMENT_STORAGE_INVOICES_REQUEST' });
 
   return axios({
     method: 'post',
-    url: `/api/v2/removal_invoices/${id}/paid`,
+    url: `/api/v2/storage_invoices/${id}/paid`,
     params: {
       paid_date
     }
   }).then(({ data }) => dispatch({ type: 'PAYMENT_STORAGE_INVOICES_SUCCESS', payload: data })).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    if (!(isEmpty(data)) && (data.message)) {
+      notification.error({
+        message: 'STORAGE INVOICE PAYMENT',
+        description: data.message,
+        top: 65
+      });
+      return dispatch({ type: 'PAYMENT_STORAGE_INVOICES_FAILED' });
+    }
     notification.error({
       message: 'STORAGE INVOICE PAYMENT',
       description: error.message,
       top: 65
     });
-
     return dispatch({ type: 'PAYMENT_STORAGE_INVOICES_FAILED' });
   });
 };
@@ -221,12 +257,21 @@ export const confirmPayment = (amount, userId) => (dispatch) => {
 
     return dispatch({ type: 'CONFIRM_PAYMENT_FOR_STORAGE_INVOICES_FAILED', success });
   }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    if (!(isEmpty(data)) && (data.message)) {
+      notification.error({
+        message: 'CONFIRM PAYMENT',
+        description: data.message,
+        top: 65
+      });
+      return dispatch({ type: 'CONFIRM_PAYMENT_FOR_STORAGE_INVOICES_FAILED' });
+    }
     notification.error({
       message: 'CONFIRM PAYMENT',
       description: error.message,
       top: 65
     });
-
     return dispatch({ type: 'CONFIRM_PAYMENT_FOR_STORAGE_INVOICES_FAILED' });
   });
 };
