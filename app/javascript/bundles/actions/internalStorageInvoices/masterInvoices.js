@@ -65,7 +65,7 @@ export const getMasterStorageInvoices = () => (dispatch, getState) => {
   });
 };
 
-export const updateRemovalInvoiceApprovedDate = (id, value) => (dispatch) => {
+export const updateStorageInvoiceApprovedDate = (id, value) => (dispatch) => {
   dispatch({ type: 'APPROVE_STORAGE_INVOICES_REQUEST' });
 
   return axios({
@@ -94,7 +94,7 @@ export const updateRemovalInvoiceApprovedDate = (id, value) => (dispatch) => {
   });
 };
 
-export const updateRemovalInvoicePaidDate = (id, paid_date) => (dispatch) => {
+export const updateStorageInvoicePaidDate = (id, paid_date) => (dispatch) => {
   dispatch({ type: 'PAYMENT_STORAGE_INVOICES_REQUEST' });
 
   return axios({
