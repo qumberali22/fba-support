@@ -73,12 +73,7 @@ class Grid extends React.Component {
       headerName: 'ShipmentID',
       field: 'shipment_id',
       width: 140,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
+      cellRenderer: ({ data }) => `<a href='${window.location.origin}/inbound_shipments/${data.id}'>${data.shipment_id}</a>`
     }, {
       headerName: 'Shipment Status',
       field: 'shipment_status',
