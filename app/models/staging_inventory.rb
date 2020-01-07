@@ -21,9 +21,10 @@ class StagingInventory < ApplicationRecord
   belongs_to :vendoritem
 
   def as_json(attrs = {})
-    {
-      stageable_object: stageable
-    }
+    super.tap do |hash|
+      hash[:stageable_object] = stageable
+      hash[:vendor_item] = vendoritem.as_json
+    end
   end
 
 end
