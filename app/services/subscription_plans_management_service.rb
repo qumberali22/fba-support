@@ -118,8 +118,16 @@ class SubscriptionPlansManagementService
     plan
   end
 
-  def all_invoices
-    invoices = Stripe::Invoice.list(customer: @user.stripe_id)
+  def all_invoices(after = nil, per = 10)
+    invoices = Stripe::Invoice.list(
+                                    {customer: @user.stripe_id,
+                                     limit: per,
+                                     starting_after: after
+                                    })
+  end
+
+  def invoice_by_id(invoice_id)
+    invoice = Stripe::Invoice.retrieve(invoice_id)
   end
 
   def manage_cancelled_subscription current_subscription, customer, plan, re_subscribe
@@ -161,21 +169,67 @@ class SubscriptionPlansManagementService
 
   def self.generate_invoices_hash invoices
     invoices_array = []
-    invoices.data.each do |invoice|
+    invoices.each do |invoice|
       next if !(invoice.billing_reason.include?("subscription"))
-      line_item = invoice.lines.data.first;
-      invoices_array << {
-        id: invoice.id,
-        type: invoice.billing_reason,
-        created: DateTime.strptime(invoice.created.to_s,'%s'),
-        start_time: DateTime.strptime(line_item.period.start.to_s,'%s'),
-        end_time: DateTime.strptime(line_item.period.end.to_s,'%s'),
-        description: line_item.description,
-        amount_due: invoice.amount_due,
-        amount_paid: invoice.amount_paid
-      }
+      invoices_array << (self.generate_invoice_data invoice)
     end
     invoices_array
+  end
+
+  def self.generate_invoice_data invoice
+    line_item = invoice.lines.data.first;
+    {
+      id: invoice.id,
+      type: invoice.billing_reason,
+      created: DateTime.strptime(invoice.created.to_s,'%s'),
+      start_time: DateTime.strptime(line_item.period.start.to_s,'%s'),
+      end_time: DateTime.strptime(line_item.period.end.to_s,'%s'),
+      description: line_item.description,
+      amount_due: invoice.amount_due,
+      amount_paid: invoice.amount_paid
+    }
+  end
+
+  def self.manage_webhooks params
+    user = User.find_by(stripe_id: params["data"]["object"]["customer"])
+    event = params["type"]
+    if event.include?("subscription.created")
+      user.update(valid_subscription: true)
+    elsif event.include?("subscription.deleted")
+      user.update(valid_subscription: false)
+      UserMailer.subscription_ended(user).deliver_now
+    elsif event.include?("subscription.trial_will_end")
+      UserMailer.trial_ending_soon(user).deliver_now
+    elsif event.include?("invoice.payment_succeeded")
+      invoice = user.subscription_invoices.find_or_create_by(
+        stripe_id: params["data"]["object"]["id"]
+      )
+      invoice.update_information(params)
+      invoice_path = params["data"]["object"]["invoice_pdf"]
+      invoice_from = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["start"].to_s,'%s')
+      invoice_to = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["end"].to_s,'%s')
+      user.update(valid_subscription: true)
+    elsif event.include?("invoice.payment_failed")
+      invoice = user.subscription_invoices.find_or_create_by(
+        stripe_id: params["data"]["object"]["id"]
+      )
+      invoice.update_information(params)
+      invoice_from = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["start"].to_s,'%s')
+      invoice_to = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["end"].to_s,'%s')
+      user.update(valid_subscription: false)
+    elsif event.include?("invoice.payment_action_required")
+      invoice = user.subscription_invoices.find_or_create_by(
+        stripe_id: params["data"]["object"]["id"]
+      )
+      invoice.update_information(params)
+    elsif event.include?("customer.subscription.updated")
+      UserMailer.subscription_updated(user).deliver_now
+    elsif event.include?("invoice")
+      invoice = user.subscription_invoices.find_or_create_by(
+        stripe_id: params["data"]["object"]["id"]
+      )
+      invoice.update_information(params)
+    end
   end
 
   private

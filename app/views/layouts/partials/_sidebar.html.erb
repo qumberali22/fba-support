@@ -285,6 +285,10 @@
                   <%= link_to 'Removals', react_removal_invoices_path %>
                </li>
 
+                <li class="<%= 'active' if controller?('react/subscription_invoices') && action?('index') %>">
+                <%= link_to 'Subscription', react_subscription_invoices_path %>
+                </li>
+
                <% if current_user.admin? %>
                   <li class="<%= 'active' if controller?('react/storage_invoices') && action?('index') %>">
                      <%= link_to 'Storage [Master]', react_master_storage_invoices_path %>

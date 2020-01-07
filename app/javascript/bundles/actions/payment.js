@@ -1,6 +1,13 @@
+/* eslint-disable import/no-extraneous-dependencies */
 import axios from 'axios';
 import ReactOnRails from 'react-on-rails';
 import { notification } from 'antd';
+import { findIndex } from 'lodash';
+import {
+  downloadSubscriptionInvoicePDF,
+  downloadCustomerInvoice,
+  downloadRemovalInvoice
+} from './utils/generatePDF';
 
 export const createUserSubscription = ({ token }) => (dispatch) => {
   dispatch({ type: 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_REQUEST' });
@@ -212,4 +219,207 @@ export const getSubscription = () => (dispatch) => {
 
     return dispatch({ type: 'GET_SUBSCRIPTION_FAILED' });
   });
+};
+
+export const getPaymentInvoices = () => (dispatch, getState) => {
+  dispatch({ type: 'GET_PAYMENT_INVOICE_REQUEST' });
+
+  const {
+    pageSize,
+    pageNo,
+    filters,
+    sortOptions
+  } = getState().payment.invoice;
+
+  axios({
+    method: 'get',
+    url: '/api/v2/combined_invoices',
+    params: {
+      filters_hash: {
+        filters,
+        sortOptions
+      },
+      page: pageNo,
+      per: pageSize
+    }
+  }).then(({ data, status }) => {
+    if (status === 200) {
+      return dispatch({
+        type: 'GET_PAYMENT_INVOICE_SUCCESS',
+        payload: data
+      });
+    }
+
+    notification.error({
+      message: 'GET PAYMENT INVOICE',
+      description: 'Something went wrong',
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_PAYMENT_INVOICE_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'GET PAYMENT INVOICE',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_PAYMENT_INVOICE_FAILED' });
+  });
+};
+
+export const setPageNumber = (pageNo) => (dispatch) => {
+  dispatch({
+    type: 'SET_INVOICE_PAGE_NUMBER',
+    payload: { pageNo }
+  });
+};
+
+export const setPageSize = (pageSize) => (dispatch) => {
+  dispatch({
+    type: 'SET_INVOICE_PAGE_SIZE',
+    payload: { pageSize }
+  });
+};
+
+export const setInvoiceFilter = (invoiceType) => (dispatch, getState) => {
+  const { filters } = getState().payment.invoice;
+  const filterIndex = findIndex(filters, { field: 'invoiceable_type' });
+  if (filterIndex === -1) {
+    if (invoiceType) {
+      filters.push({
+        field: 'invoiceable_type',
+        operator: 'in',
+        value: invoiceType
+      });
+    }
+  } else if (invoiceType) {
+    filters[filterIndex].value = invoiceType;
+  } else if (!invoiceType) {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTERS_PAYMENT_INVOICES', payload: { filters } });
+};
+
+export const setPaidFilter = (isPaid) => (dispatch, getState) => {
+  const { filters } = getState().payment.invoice;
+  const filterIndex = findIndex(filters, { field: 'paid' });
+  if (filterIndex === -1) {
+    if (isPaid) {
+      filters.push({
+        field: 'paid',
+        operator: 'equal',
+        value: isPaid
+      });
+    }
+  } else if (isPaid) {
+    filters[filterIndex].value = isPaid;
+  } else if (!isPaid) {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTERS_PAYMENT_INVOICES', payload: { filters } });
+};
+
+export const setApprovedFilter = (isApproved) => (dispatch, getState) => {
+  const { filters } = getState().payment.invoice;
+  const filterIndex = findIndex(filters, { field: 'approved' });
+  if (filterIndex === -1) {
+    if (isApproved) {
+      filters.push({
+        field: 'approved',
+        operator: 'equal',
+        value: isApproved
+      });
+    }
+  } else if (isApproved) {
+    filters[filterIndex].value = isApproved;
+  } else if (!isApproved) {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTERS_PAYMENT_INVOICES', payload: { filters } });
+};
+
+export const setSortOptions = (sortOptions) => (dispatch) => {
+  dispatch({ type: 'SET_SORT_OPTIONS_PAYMENT_INVOICES', payload: { sortOptions } });
+};
+
+export const setKeywordFilter = (keyword) => (dispatch, getState) => {
+  const { filters } = getState().payment.invoice;
+
+  const filterIndex = findIndex(filters, { field: 'keyword' });
+  if (filterIndex === -1) {
+    if (keyword) {
+      filters.push({
+        field: 'keyword',
+        operator: 'contains',
+        value: keyword
+      });
+    }
+  } else if (keyword) {
+    filters[filterIndex].value = keyword;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTERS_PAYMENT_INVOICES', payload: { filters } });
+};
+
+export const downloadSubscriptionInvoice = (invoice) => (dispatch) => {
+  const {
+    description,
+    invoice_name: invoiceName,
+    amount_due: amountDue,
+    amount_paid: amountPaid,
+    created_at: createdAt,
+    invoice_from: invoiceFrom,
+    invoice_to: invoiceTo,
+    user: { full_name: userName }
+  } = invoice;
+
+  downloadSubscriptionInvoicePDF({
+    invoiceName,
+    userName,
+    createdAt,
+    description,
+    amountPaid,
+    amountDue,
+    invoiceFrom,
+    invoiceTo
+  });
+  dispatch({ type: 'DOWNLOAD_SUBSCRIPTION_INVOICE' });
+};
+
+export const downloadShipmentInvoice = (invoice) => (dispatch) => {
+  const {
+    preparation_charges: chargeList = [],
+    shipment_invoice_items: invoiceItems
+  } = invoice;
+
+  downloadCustomerInvoice({
+    invoice,
+    invoiceItems,
+    chargeList
+  });
+  dispatch({ type: 'DOWNLOAD_SHIPMENT_INVOICE' });
+};
+
+export const downloadRemovalInvoices = (invoice) => (dispatch) => {
+  const {
+    name: invoiceName,
+    user_name: userName,
+    created_at: createdAt,
+    removal_box_invoices: removalBoxInvoices
+  } = invoice;
+
+  downloadRemovalInvoice({
+    invoiceName,
+    userName,
+    createdAt,
+    removalBoxInvoices
+  });
+
+  dispatch({ type: 'DOWNLOAD_REMOVAL_INVOICE' });
 };

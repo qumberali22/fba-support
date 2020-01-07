@@ -106,7 +106,7 @@ class Subscription extends React.Component {
   render() {
     const { subscriptionProps } = this.props;
     const { payment } = subscriptionProps;
-    const { loading, subscription: { trialStart = 'N/A', trialEnd = "N/A", nextChargeOn = "N/A", cancelled, cancelAt = "N/A", validSubscription, status } } = payment;
+    const { subscription: { loading, trialStart = 'N/A', trialEnd = "N/A", nextChargeOn = "N/A", cancelled, cancelAt = "N/A", validSubscription, status } } = payment;
 
     if (loading) {
       return (
@@ -120,7 +120,7 @@ class Subscription extends React.Component {
 
     return (
       <div>
-        <Row type='flex' style={{ marginTop: '20px' }}>
+        <Row type='flex'>
           {cancelled ?
             <React.Fragment>
               {this.cancelledTag()}

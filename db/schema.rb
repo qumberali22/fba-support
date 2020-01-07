@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200103075937) do
+ActiveRecord::Schema.define(version: 20200101143659) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string  "seller_id"
@@ -144,8 +144,8 @@ ActiveRecord::Schema.define(version: 20200103075937) do
     t.float    "removal_fee",         limit: 24
     t.string   "currency"
     t.integer  "user_id"
-    t.string   "inventory_action"
     t.integer  "seller_sku_id"
+    t.string   "inventory_action"
     t.boolean  "fulfilled",                         default: false
     t.string   "relist_status"
     t.text     "relist_message",      limit: 65535
@@ -425,6 +425,35 @@ ActiveRecord::Schema.define(version: 20200103075937) do
     t.datetime "updated_at",                                             null: false
     t.index ["invoice_id"], name: "index_invoice_items_on_invoice_id", using: :btree
     t.index ["pending_po_id"], name: "index_invoice_items_on_pending_po_id", using: :btree
+  end
+
+  create_table "invoice_references", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
+    t.integer  "invoiceable_id"
+    t.string   "invoiceable_type"
+    t.float    "amount_due",       limit: 24, default: 0.0
+    t.float    "amount_paid",      limit: 24, default: 0.0
+    t.float    "tax",              limit: 24, default: 0.0
+    t.string   "invoice_name"
+    t.datetime "paid_at"
+    t.datetime "created_at",                                null: false
+    t.datetime "updated_at",                                null: false
+    t.integer  "user_id"
+    t.index ["invoice_name"], name: "index_invoice_references_on_invoice_name", using: :btree
+    t.index ["invoiceable_id"], name: "index_invoice_references_on_invoiceable_id", using: :btree
+    t.index ["invoiceable_type"], name: "index_invoice_references_on_invoiceable_type", using: :btree
+    t.index ["user_id"], name: "index_invoice_references_on_user_id", using: :btree
+  end
+
+  create_table "invoiceables", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
+    t.integer  "invoice_id"
+    t.integer  "invoice_type"
+    t.float    "amount_due",   limit: 24
+    t.float    "amount_paid",  limit: 24
+    t.float    "tax",          limit: 24
+    t.float    "invoice_name", limit: 24
+    t.datetime "paid_at"
+    t.datetime "created_at",              null: false
+    t.datetime "updated_at",              null: false
   end
 
   create_table "invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
@@ -1006,6 +1035,25 @@ ActiveRecord::Schema.define(version: 20200103075937) do
     t.datetime "created_at",    null: false
     t.datetime "updated_at",    null: false
     t.index ["user_id"], name: "index_storage_invoices_on_user_id", using: :btree
+  end
+
+  create_table "subscription_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
+    t.string   "invoice_name"
+    t.string   "description"
+    t.string   "stripe_id"
+    t.integer  "user_id"
+    t.float    "amount_due",   limit: 24
+    t.float    "amount_paid",  limit: 24
+    t.string   "invoice_type"
+    t.datetime "invoice_from"
+    t.datetime "invoice_to"
+    t.string   "status"
+    t.datetime "created_at",              null: false
+    t.datetime "updated_at",              null: false
+    t.index ["invoice_name"], name: "index_subscription_invoices_on_invoice_name", using: :btree
+    t.index ["status"], name: "index_subscription_invoices_on_status", using: :btree
+    t.index ["stripe_id"], name: "index_subscription_invoices_on_stripe_id", unique: true, using: :btree
+    t.index ["user_id"], name: "index_subscription_invoices_on_user_id", using: :btree
   end
 
   create_table "subscriptions", id: :integer, force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
