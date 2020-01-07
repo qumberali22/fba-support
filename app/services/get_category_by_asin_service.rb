@@ -15,8 +15,7 @@ class GetCategoryByAsinService
     rescue => e
       retries += 1
       if e.message.include?("throttled")
-        puts e.message
-        sleep(3)
+        update_user_and_client
         retry
       elsif e.message.include?("invalid ASIN")
 

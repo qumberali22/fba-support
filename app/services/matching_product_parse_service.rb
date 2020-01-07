@@ -1,6 +1,6 @@
 class MatchingProductParseService < BaseService
 
-  def initialize(records_limit = 1000)
+  def initialize(records_limit = 2000)
     @search_key_semaphore = Mutex.new
     @search_user_semaphore = Mutex.new
     @data_set_semaphore = Mutex.new
