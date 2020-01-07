@@ -249,7 +249,7 @@ class FiltersService
   end
 
   def self.equal_query(column, value, type)
-    "( #{type}.#{column} = #{value})"
+    "( #{type}.#{column} = '#{value}')"
   end
 
   def self.remove_special_characters str
