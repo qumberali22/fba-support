@@ -118,7 +118,7 @@ class Api::V2::LocationsController < ActionController::API
     end
     storage_invoice = @user.storage_invoices.where(month: I18n.l(Time.current, format: "%B"), year: I18n.l(Time.current, format: "%Y")).first_or_create
     storage_invoice.update(
-      name: "Storage Invoice - #{user.full_name} - #{storage_invoice.month}/#{storage_invoice.year}",
+      name: "Storage Invoice - #{@user.full_name} - #{storage_invoice.month}/#{storage_invoice.year}",
       status: "Open"
     )
     unless @location.user.locations.find(@location.id)
