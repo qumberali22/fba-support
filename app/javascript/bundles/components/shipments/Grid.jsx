@@ -99,9 +99,31 @@ class Grid extends React.Component {
         );
       }
     }, {
-      headerName: 'Customer Name',
-      width: 300,
-      cellRenderer: ({ data }) => data.user ? `${data.user.full_name} | ${data.user.email}` : "N/A"
+      headerName: 'Customer',
+      children: [
+        {
+          headerName: 'Name',
+          field: 'user.full_name',
+          width: 150,
+          cellRenderer: ({ value }) => {
+            if (value) {
+              return value;
+            }
+            return 'N/A';
+          }
+        },
+        {
+          headerName: 'Email',
+          field: 'user.email',
+          width: 150,
+          cellRenderer: ({ value }) => {
+            if (value) {
+              return value;
+            }
+            return 'N/A';
+          }
+        }
+      ]
     }, {
       headerName: 'Label Type',
       field: 'label_prep_type',
@@ -159,7 +181,7 @@ class Grid extends React.Component {
                 onClick={() => {
                   this.handleDownloadInvoice(id);
                 }}
-              >
+                >
                 <Icon type='delete' />
               </Button>
             </Tooltip>
@@ -215,6 +237,7 @@ class Grid extends React.Component {
   }
 
   selectUserFilter = (userId) => {
+    debugger
     const { setUserFilter, setPageNumber, getShipments } = this.props;
 
     setUserFilter(Number(userId));
@@ -240,21 +263,14 @@ class Grid extends React.Component {
   }, 500)
 
   render() {
-    const { users, pagination, total, inboundShipments, fetching, statuses, is_admin: isAdmin } = this.props;
+    const { users = [], pagination, total, inboundShipments, fetching, statuses = [], is_admin: isAdmin } = this.props;
 
-    let usersList = [];
-    if (users && users.length) {
-      usersList = users.map(({ id, full_name }) => {
-        let user_name;
-        if (full_name) {
-          user_name = full_name.trim();
-        } else {
-          user_name = 'N/A';
-        }
-        return <Option key={id}>{user_name ? user_name : 'N/A'}</Option>;
-      });
-    }
-
+    const usersList = users.map(({ id, full_name, email }) => (
+      <Option key={id} value={id} label={full_name}>
+        <div>{full_name}</div>
+        <div style={{ fontSize: '13px' }}>{email}</div>
+      </Option>
+    ));
     const statusOptions = statuses.map((status, index) => <Option key={index} value={status}>{status}</Option>);
 
     const extras = [
@@ -284,14 +300,13 @@ class Grid extends React.Component {
       extras.push(
         <Select
           key='3'
-          maxTagTextLength={10}
-          showSearch
+          showSearch 
           allowClear
-          optionFilterProp='children'
-          style={{ width: '200px' }}
+          optionFilterProp="label"
+          style={{ width: '230px', height: '30px' }}
           placeholder='Search by Users'
           onChange={this.selectUserFilter}>
-          {usersList && usersList}
+          {usersList}
         </Select>
       );
     }
