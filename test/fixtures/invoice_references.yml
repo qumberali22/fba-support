@@ -1,0 +1,35 @@
+# == Schema Information
+#
+# Table name: invoice_references
+#
+#  id               :integer          not null, primary key
+#  invoiceable_id   :integer
+#  invoiceable_type :string(255)
+#  amount_due       :float(24)        default(0.0)
+#  amount_paid      :float(24)        default(0.0)
+#  tax              :float(24)        default(0.0)
+#  invoice_name     :string(255)
+#  paid_at          :datetime
+#  created_at       :datetime         not null
+#  updated_at       :datetime         not null
+#  user_id          :integer
+#
+# Indexes
+#
+#  index_invoice_references_on_invoice_name      (invoice_name)
+#  index_invoice_references_on_invoiceable_id    (invoiceable_id)
+#  index_invoice_references_on_invoiceable_type  (invoiceable_type)
+#  index_invoice_references_on_user_id           (user_id)
+#
+
+# Read about fixtures at http://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+# This model initially had no columns defined. If you add columns to the
+# model remove the '{}' from the fixture names and add the columns immediately
+# below each fixture, per the syntax in the comments below
+#
+one: {}
+# column: value
+#
+two: {}
+# column: value

@@ -5,7 +5,17 @@ const initialState = {
   cards: [],
   default_card: '',
   subscription: {
+    loading: false,
     status: ''
+  },
+  invoice: {
+    loading: false,
+    invoices: [],
+    total: 0,
+    pageNo: 1,
+    pageSize: 25,
+    filters: [],
+    sortOptions: {}
   }
 };
 
@@ -104,14 +114,17 @@ const payment = (state = initialState, action) => {
     case 'GET_SUBSCRIPTION_REQUEST': {
       return {
         ...state,
-        loading: true
+        subscription: {
+          ...state.subscription,
+          loading: true
+        }
       };
     }
     case 'GET_SUBSCRIPTION_SUCCESS': {
       return {
         ...state,
-        loading: false,
         subscription: {
+          loading: false,
           ...action.payload
         }
       };
@@ -119,7 +132,10 @@ const payment = (state = initialState, action) => {
     case 'GET_SUBSCRIPTION_FAILED': {
       return {
         ...state,
-        loading: false
+        subscription: {
+          ...state.subscription,
+          loading: false
+        }
       };
     }
     case 'GET_SUBSCRIPTION_FAILED_WITH_401': {
@@ -128,6 +144,88 @@ const payment = (state = initialState, action) => {
         subscription: {
           ...state.subscription,
           status: 401
+        }
+      };
+    }
+    case 'GET_PAYMENT_INVOICE_REQUEST': {
+      return {
+        ...state,
+        invoice: {
+          ...state.invoice,
+          loading: true
+        }
+      };
+    }
+    case 'GET_PAYMENT_INVOICE_SUCCESS': {
+      return {
+        ...state,
+        invoice: {
+          ...state.invoice,
+          ...action.payload,
+          loading: false
+        }
+      };
+    }
+    case 'GET_PAYMENT_INVOICE_FAILED': {
+      return {
+        ...state,
+        invoice: {
+          ...state.invoice,
+          loading: false
+        }
+      };
+    }
+    case 'SET_INVOICE_PAGE_NUMBER': {
+      return {
+        ...state,
+        invoice: {
+          ...state.invoice,
+          ...action.payload
+        }
+      };
+    }
+    case 'SET_INVOICE_PAGE_SIZE': {
+      return {
+        ...state,
+        invoice: {
+          ...state.invoice,
+          ...action.payload
+        }
+      };
+    }
+    case 'SET_FILTERS_PAYMENT_INVOICES': {
+      return {
+        ...state,
+        invoice: {
+          ...state.invoice,
+          ...action.payload
+        }
+      };
+    }
+    case 'SET_SORT_OPTIONS_PAYMENT_INVOICES': {
+      return {
+        ...state,
+        invoice: {
+          ...state.invoice,
+          ...action.payload
+        }
+      };
+    }
+    case 'DOWNLOAD_SHIPMENT_REQUEST': {
+      return {
+        ...state,
+        invoice: {
+          ...state.invoice,
+          loading: true
+        }
+      };
+    }
+    case 'DOWNLOAD_SHIPMENT_SUCCESS': {
+      return {
+        ...state,
+        invoice: {
+          ...state.invoice,
+          loading: false
         }
       };
     }
