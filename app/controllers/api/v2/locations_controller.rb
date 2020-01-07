@@ -121,7 +121,7 @@ class Api::V2::LocationsController < ActionController::API
       name: "Storage Invoice - #{@user.full_name} - #{storage_invoice.month}/#{storage_invoice.year}",
       status: "Open"
     )
-    unless @location.user.locations.find(@location.id)
+    if storage_invoice.locations.find_by(id: @location.id).blank?
       @user.location_histories.where('location_id = ? AND end_time IS NOT NULL', @location.id).first_or_create
       storage_invoice.locations << @location
     end
