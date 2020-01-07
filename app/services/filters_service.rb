@@ -241,13 +241,15 @@ class FiltersService
     if column == 'keyword'
       str = "( name LIKE '%#{value}%') OR ( status LIKE '%#{value}%') OR ( month LIKE '%#{value}%')"
       str
+    elsif column == 'user_id'
+      "( #{column} = '#{value}')"
     else
       "( #{column} LIKE '%#{value}%')"
     end
   end
 
   def self.equal_query(column, value, type)
-    "( #{type}.#{column} = #{value})"
+    "( #{type}.#{column} = '#{value}')"
   end
 
   def self.remove_special_characters str
