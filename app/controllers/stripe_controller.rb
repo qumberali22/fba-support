@@ -7,48 +7,7 @@ class StripeController < ApplicationController
 
   def webhooks
     begin
-      user = User.find_by(stripe_id: params["data"]["object"]["customer"])
-      event = params["type"]
-      if event.include?("subscription.created")
-        user.update(valid_subscription: true)
-      elsif event.include?("subscription.deleted")
-        user.update(valid_subscription: false)
-        UserMailer.subscription_ended(user).deliver_now
-      elsif event.include?("subscription.trial_will_end")
-        UserMailer.trial_ending_soon(user).deliver_now
-      elsif event.include?("invoice.payment_succeeded")
-        invoice = user.subscription_invoices.find_or_create_by(
-          stripe_id: params["data"]["object"]["id"]
-        )
-        invoice.update_information(params)
-        invoice_path = params["data"]["object"]["invoice_pdf"]
-        invoice_from = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["start"].to_s,'%s')
-        invoice_to = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["end"].to_s,'%s')
-        UserMailer.payment_success_for_subscription(user, invoice_path, invoice_from, invoice_to).deliver_now
-        user.update(valid_subscription: true)
-      elsif event.include?("invoice.payment_failed")
-        invoice = user.subscription_invoices.find_or_create_by(
-          stripe_id: params["data"]["object"]["id"]
-        )
-        invoice.update_information(params)
-        invoice_from = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["start"].to_s,'%s')
-        invoice_to = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["end"].to_s,'%s')
-        user.update(valid_subscription: false)
-        UserMailer.payment_failure_for_subscription(user, invoice_from, invoice_to).deliver_now
-      elsif event.include?("invoice.payment_action_required")
-        invoice = user.subscription_invoices.find_or_create_by(
-          stripe_id: params["data"]["object"]["id"]
-        )
-        invoice.update_information(params)
-        UserMailer.payment_action_required(user).deliver_now
-      elsif event.include?("customer.subscription.updated")
-        UserMailer.subscription_updated(user).deliver_now
-      elsif event.include?("invoice")
-        invoice = user.subscription_invoices.find_or_create_by(
-          stripe_id: params["data"]["object"]["id"]
-        )
-        invoice.update_information(params)
-      end
+      SubscriptionPlansManagementService.manage_webhooks params
     rescue => e
     end
     render json: { message: "Webhook Successfull!" }, status: 200

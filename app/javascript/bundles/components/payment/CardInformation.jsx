@@ -48,15 +48,19 @@ class CardInformation extends React.Component {
         <Row>
           <Col span={16} offset={4}>
             <PageHeader
-              style={{ height: '160px', marginTop: '150px' }}
+              style={{ height: '250px', marginTop: '130px' }}
               subTitle={(
                 <React.Fragment>
+                  <h2>Welcome to the FBA Community!</h2>
                   <h4>Your 30 days trial has started!</h4>
                   <ul style={{ marginLeft: '-20px' }}>
                     <li>Please Add a valid card for your monthly subscription for <strong>$99.99</strong>. Or Skip to add payment information later.</li>
-                    <li>You won't be charged until after your free month.</li>
+                  </ul>
+                  <h5>Things to Know:</h5>
+                  <ul style={{ marginLeft: '-20px' }}>
+                    <li>You won't be charged until after your first free month.</li>
                     <li>We will remind you before your trial ends</li>
-                    <li>You can cancel anytime!</li>
+                    <li>You can cancel at anytime!</li>
                   </ul>
                 </React.Fragment>
               )}
