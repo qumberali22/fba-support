@@ -1,32 +1,15 @@
 import axios from 'axios';
-import { findIndex } from 'lodash';
+import { findIndex, isEmpty } from 'lodash';
 import { notification } from 'antd';
-
-export const getUsers = () => (dispatch) => {
-  dispatch({ type: 'GET_USERS_FOR_USER_REMOVAL_INVOICES_REQUEST' });
-
-  return axios({
-    method: 'get',
-    url: '/api/v2/invoices/users'
-  }).then(({ data }) => dispatch({ type: 'GET_USERS_FOR_USER_REMOVAL_INVOICES_SUCCESS', payload: data })).catch((error) => {
-    notification.error({
-      message: 'GET USERS FOR CUSTOMER INVOICES',
-      description: error.message,
-      top: 65
-    });
-
-    return dispatch({ type: 'GET_USERS_FOR_USER_REMOVAL_INVOICES_FAILED' });
-  });
-};
 
 export const getUserStorageInvoices = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().userStorageInvoices.pagination;
   const { filters, sortOptions } = getState().userStorageInvoices;
-  dispatch({ type: 'GET_REMOVAL_INVOICES_FOR_USER_REQUEST' });
+  dispatch({ type: 'GET_USER_STORAGE_INVOICES_REQUEST' });
 
   return axios({
     method: 'get',
-    url: '/api/v2/removal_invoices/user_invoices',
+    url: '/api/v2/storage_invoices/user_invoices',
     params: {
       page: (pageNumber || 1),
       per_page: (pageSize || 25),
@@ -36,28 +19,37 @@ export const getUserStorageInvoices = () => (dispatch, getState) => {
       }
     }
   }).then(({ data }) => {
-    dispatch({ type: 'GET_REMOVAL_INVOICES_FOR_USER_SUCCESS', payload: data });
+    dispatch({ type: 'GET_USER_STORAGE_INVOICES_SUCCESS', payload: data });
   }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    if (!(isEmpty(data)) && (data.message)) {
+      notification.error({
+        message: 'GET STORAGE INVOICES',
+        description: data.message,
+        top: 65
+      });
+      return dispatch({ type: 'GET_USER_STORAGE_INVOICES_FAILED' });
+    }
     notification.error({
-      message: 'GET REMOVAL INVOICES',
+      message: 'GET STORAGE INVOICES',
       description: error.message,
       top: 65
     });
-
-    return dispatch({ type: 'GET_REMOVAL_INVOICES_FOR_USER_FAILED' });
+    return dispatch({ type: 'GET_USER_STORAGE_INVOICES_FAILED' });
   });
 };
 
 export const setPageNumber = (pageNumber) => (dispatch) => {
-  dispatch({ type: 'SET_PAGINATION_USER_REMOVAL_INVOICES', payload: { pageNumber } });
+  dispatch({ type: 'SET_PAGINATION_USER_STORAGE_INVOICES', payload: { pageNumber } });
 };
 
 export const setPageSize = (pageSize) => (dispatch) => {
-  dispatch({ type: 'SET_PAGINATION_USER_REMOVAL_INVOICES', payload: { pageSize } });
+  dispatch({ type: 'SET_PAGINATION_USER_STORAGE_INVOICES', payload: { pageSize } });
 };
 
 export const setSortOptions = (sortOptions) => (dispatch) => {
-  dispatch({ type: 'SET_SORT_OPTIONS_USER_REMOVAL_INVOICES', payload: { sortOptions } });
+  dispatch({ type: 'SET_SORT_OPTIONS_USER_STORAGE_INVOICES', payload: { sortOptions } });
 };
 
 export const setMonthFilter = (selectedMonth) => (dispatch, getState) => {
@@ -73,7 +65,7 @@ export const setMonthFilter = (selectedMonth) => (dispatch, getState) => {
   } else {
     filters.splice(filterIndex, 1);
   }
-  dispatch({ type: 'SET_FILTERS_USER_REMOVAL_INVOICES', payload: { filters } });
+  dispatch({ type: 'SET_FILTERS_USER_STORAGE_INVOICES', payload: { filters } });
 };
 
 export const setYearFilter = (selectedYear) => (dispatch, getState) => {
@@ -89,7 +81,7 @@ export const setYearFilter = (selectedYear) => (dispatch, getState) => {
   } else {
     filters.splice(filterIndex, 1);
   }
-  dispatch({ type: 'SET_FILTERS_USER_REMOVAL_INVOICES', payload: { filters } });
+  dispatch({ type: 'SET_FILTERS_USER_STORAGE_INVOICES', payload: { filters } });
 };
 
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
@@ -109,5 +101,5 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   } else {
     filters.splice(filterIndex, 1);
   }
-  dispatch({ type: 'SET_FILTERS_USER_REMOVAL_INVOICES', payload: { filters } });
+  dispatch({ type: 'SET_FILTERS_USER_STORAGE_INVOICES', payload: { filters } });
 };

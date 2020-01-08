@@ -13,38 +13,38 @@ const initialState = {
 
 const userStorageInvoices = (state = initialState, action) => {
   switch (action.type) {
-    case 'SET_FILTERS_USER_REMOVAL_INVOICES': {
+    case 'SET_FILTERS_USER_STORAGE_INVOICES': {
       return {
         ...state,
         ...action.payload
       };
     }
-    case 'SET_SORT_OPTIONS_USER_REMOVAL_INVOICES': {
+    case 'SET_SORT_OPTIONS_USER_STORAGE_INVOICES': {
       return {
         ...state,
         ...action.payload
       };
     }
-    case 'GET_REMOVAL_INVOICES_FOR_USER_REQUEST': {
+    case 'GET_USER_STORAGE_INVOICES_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
-    case 'GET_REMOVAL_INVOICES_FOR_USER_SUCCESS': {
+    case 'GET_USER_STORAGE_INVOICES_SUCCESS': {
       return {
         ...state,
         fetching: false,
         ...action.payload
       };
     }
-    case 'GET_REMOVAL_INVOICES_FOR_USER_FAILED': {
+    case 'GET_USER_STORAGE_INVOICES_FAILED': {
       return {
         ...state,
         fetching: false
       };
     }
-    case 'SET_PAGINATION_USER_REMOVAL_INVOICES': {
+    case 'SET_PAGINATION_USER_STORAGE_INVOICES': {
       return {
         ...state,
         pagination: {
