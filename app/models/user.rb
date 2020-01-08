@@ -221,11 +221,11 @@ class User < ApplicationRecord
 
   def admin?
     return false if role.blank?
-    role.name == "Manager" or role.name == "Warehouse"
+    role.name.include?("Manager") or role.name.include?("Warehouse")
   end
 
   def manager?
-    role.name == "Manager"
+    role.name.include?("Manager")
   end
 
   def affiliate?
@@ -294,9 +294,9 @@ class User < ApplicationRecord
 
   def self.set_client_and_user
     puts "I came here to update client and user"
-    @user = User.set_user_for_client
-    @client = @user.set_client
-    {client: @client, user: @user}
+    user = User.set_user_for_client
+    client = user.set_client
+    {client: client, user: user}
   end
 
   def set_client

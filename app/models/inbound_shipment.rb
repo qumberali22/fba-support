@@ -195,4 +195,8 @@ class InboundShipment < ApplicationRecord
   def generate_shipment_invoice
     InvoiceGenerationService.new(self).generate_shipment_invoice
   end
+
+  def created_on_fba
+    inbound_shipment_items.joins(:pending_po).present?
+  end
 end

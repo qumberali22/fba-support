@@ -511,6 +511,8 @@ module SellerSkusHelper
           list.each do |item|
             seller_sku = item["SellerSKU"]
             if item["ErrorReason"] == "DoesNotExist"
+              skus = user.seller_skus.where(sku: item["SellerSKU"])
+              SavePrepInstructionsByAsinService.new(skus, user).get_instructions
               issue_sku = user.seller_skus.find_by(sku: seller_sku)
               sku_offer_list << issue_sku.id unless issue_sku.nil?
             else
