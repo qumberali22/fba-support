@@ -32,10 +32,12 @@ const userStorageInvoices = (state = initialState, action) => {
       };
     }
     case 'GET_USER_STORAGE_INVOICES_SUCCESS': {
+      const { total_records, storage_invoices } = action.payload;
       return {
         ...state,
         fetching: false,
-        ...action.payload
+        total_records,
+        invoices: storage_invoices
       };
     }
     case 'GET_USER_STORAGE_INVOICES_FAILED': {
