@@ -2,9 +2,9 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, isEmpty } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, DatePicker, Drawer, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification } from 'antd';
+import { Spin, Tooltip, DatePicker, Drawer, Tag, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import { getRemovalInvoicePDF, downloadRemovalInvoice } from '../../actions/utils/generatePDF';
+import { getStorageInvoicePDF, downloadStorageInvoice } from '../../actions/utils/generatePDF';
 
 const { MonthPicker } = DatePicker;
 const sideBar = {
@@ -62,7 +62,7 @@ class Grid extends React.Component {
     {
       headerName: 'Name',
       field: 'name',
-      width: 200,
+      width: 300,
       sortable: true,
       cellRenderer: ({ value }) => {
         if (value) {
@@ -74,11 +74,14 @@ class Grid extends React.Component {
       headerName: 'Status',
       field: 'status',
       width: 80,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
+      cellRendererFramework: ({value}) => {
+        return (
+          <div>
+            {value ?
+              <Tag color={value === 'Closed' ? '#FF4A4A':'#516AE8'}>{value}</Tag> : 'N/A'
+            }
+          </div>
+        );
       }
     },{
       headerName: 'User',
@@ -87,6 +90,19 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
+        }
+        return 'N/A';
+      }
+    },{
+      headerName: 'Locations',
+      field: 'locations',
+      width: 120,
+      cellRenderer: ({ value }) => {
+        if (value && value.length) {
+          const locationsList = value.map(({pallet, row}) => {
+            return `${row}${pallet}`;
+          });
+          return locationsList.toString();
         }
         return 'N/A';
       }
@@ -102,12 +118,6 @@ class Grid extends React.Component {
         }
         return 'N/A';
       }
-    },{
-      headerName: 'Approval Date',
-      field: 'approval_date',
-      width: 170,
-      sortable: true,
-      cellRenderer: ({ value }) => (value ? moment(value).format('MMM DD, YYYY hh:mm:ss') : 'N/A')
     }, {
       headerName: 'Paid Date',
       field: 'paid_at',
@@ -123,8 +133,8 @@ class Grid extends React.Component {
     }, {
       headerName: 'Updated At',
       field: 'updated_at',
-      width: 160,
       sortable: true,
+      width: 160,
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
     },{
       headerName: 'Actions',
@@ -132,8 +142,7 @@ class Grid extends React.Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data } = params;
-        const { id, removal_box_invoices, name, user_name, created_at } = data;
-        
+        const { id, locations, created_at, name, user_name } = data;
         const showDownloadInvoiceButton = () => {
           return (
             <Tooltip title='Download invoice'>
@@ -142,10 +151,10 @@ class Grid extends React.Component {
                 size='small'
                 onClick={() => {
                   if (id){
-                    this.handleDownloadInvoice(name, user_name, created_at, removal_box_invoices);
+                    this.handleDownloadInvoice(locations, user_name, created_at, name);
                   } else {
                     notification.error({
-                      message: 'PREVIEW INVOICE',
+                      message: 'DOWNLOAD INVOICE',
                       description: 'InvoiceID does not exist !',
                       top: 60
                     });
@@ -157,15 +166,15 @@ class Grid extends React.Component {
             </Tooltip>
           );
         }
-      
+
         const previewPDF = () => {
-          const [pdfDoc, previewPDF] = getRemovalInvoicePDF({
-            invoiceName: name,
+          const [pdfDoc, previewPDF] = getStorageInvoicePDF({
+            locations,
             userName: user_name,
             createdAt: created_at,
-            removalBoxInvoices: removal_box_invoices
+            invoiceName: name
           });
-    
+
           this.setState({ previewPDF });
           this.pdfDoc = pdfDoc;
         }
@@ -206,12 +215,12 @@ class Grid extends React.Component {
     }
   ];
 
-  handleDownloadInvoice = (name, user_name, created_at, removal_box_invoices) => {
-    downloadRemovalInvoice({
-      invoiceName: name,
+  handleDownloadInvoice = (locations, user_name, created_at, name) => {
+    downloadStorageInvoice({
+      locations,
       userName: user_name,
       createdAt: created_at,
-      removalBoxInvoices: removal_box_invoices
+      invoiceName: name
     });
   }
 
