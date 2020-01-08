@@ -1,5 +1,5 @@
 {
-  "openapi": "3.0.1",
+  "swagger": "2.0",
   "info": {
     "title": "API V1",
     "version": "v1"
@@ -149,97 +149,6 @@
     }
   },
   "paths": {
-    "/blogs": {
-      "post": {
-        "summary": "Creates a blog",
-        "tags": [
-          "Blogs"
-        ],
-        "consumes": [
-          "application/json",
-          "application/xml"
-        ],
-        "parameters": [
-          {
-            "name": "blog",
-            "in": "body",
-            "schema": {
-              "type": "object",
-              "properties": {
-                "title": {
-                  "type": "string"
-                },
-                "content": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "title",
-                "content"
-              ]
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "blog created"
-          },
-          "422": {
-            "description": "invalid request"
-          }
-        }
-      }
-    },
-    "/blogs/{id}": {
-      "get": {
-        "summary": "Retrieves a blog",
-        "tags": [
-          "Blogs"
-        ],
-        "produces": [
-          "application/json",
-          "application/xml"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "type": "string",
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "blog found",
-            "schema": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "integer"
-                },
-                "title": {
-                  "type": "string"
-                },
-                "content": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "id",
-                "title",
-                "content"
-              ]
-            }
-          },
-          "404": {
-            "description": "blog not found"
-          },
-          "406": {
-            "description": "unsupported accept header"
-          }
-        }
-      }
-    },
     "/api/v2/fba_removal_shipments/by_tracking_id/:tracking_id": {
       "get": {
         "summary": "Fba Removal Shipments By Tracking Id",
@@ -281,68 +190,463 @@
         }
       }
     },
-    "/api/v1/pricing/snapshots": {
+    "/api/v2/removal_invoices": {
       "get": {
-        "summary": "Find snapshots",
+        "summary": "All Removal Invoices",
         "tags": [
-          "Snapshots"
+          "Removal Invoice"
         ],
-        "produces": [
+        "consumes": [
           "application/json",
           "application/xml"
         ],
         "parameters": [
           {
-            "name": "order_by",
-            "in": "query",
-            "type": "string"
-          },
-          {
-            "name": "marketplace_id",
-            "in": "query",
-            "type": "string"
-          },
-          {
-            "name": "asin",
-            "in": "query",
-            "type": "string"
-          },
-          {
-            "name": "item_condition",
-            "in": "query",
-            "type": "string",
-            "enum": [
-              "new",
-              "used"
-            ]
-          },
-          {
-            "name": "start_time",
-            "in": "query",
-            "type": "string"
-          },
-          {
-            "name": "end_time",
-            "in": "query",
-            "type": "string"
-          },
-          {
-            "name": "include_offers",
-            "in": "query",
-            "type": "boolean"
-          },
-          {
-            "name": "count",
-            "in": "query",
-            "type": "integer"
-          },
-          {
             "name": "page",
             "in": "query",
-            "type": "integer"
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "filters_hash",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "description": "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"4w\"}] }"
           }
         ],
         "responses": {
+          "200": {
+            "description": "Removal Invoices fetched successfully.",
+            "schema": {
+              "$ref": "#/additionalProperties/fba_removal_shipments"
+            }
+          },
+          "401": {
+            "description": "Permission Denied",
+            "schema": {
+              "$ref": "#/definitions/ErrorModel"
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/removal_invoices/{id}/approve": {
+      "post": {
+        "summary": "Approve removal invoice",
+        "tags": [
+          "Removal Invoice"
+        ],
+        "consumes": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "approval_date",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "properties": {
+                "approval_date": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "approval_date"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current user's Removal Invoice approved successfully.",
+            "schema": {
+              "$ref": "#/additionalProperties/fba_removal_shipments"
+            }
+          },
+          "401": {
+            "description": "Permission Denied",
+            "schema": {
+              "$ref": "#/definitions/ErrorModel"
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/removal_invoices/{id}/paid": {
+      "post": {
+        "summary": "Pay Removal invoice",
+        "tags": [
+          "Removal Invoice"
+        ],
+        "consumes": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "paid_date",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "properties": {
+                "paid_date": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "paid_date"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current user's Removal Invoice paid successfully.",
+            "schema": {
+              "$ref": "#/additionalProperties/fba_removal_shipments"
+            }
+          },
+          "401": {
+            "description": "Permission Denied",
+            "schema": {
+              "$ref": "#/definitions/ErrorModel"
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/removal_invoices/user_invoices": {
+      "get": {
+        "summary": "Current user's Removal Invoices",
+        "tags": [
+          "Removal Invoice"
+        ],
+        "consumes": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "filters_hash",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "description": "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"4w\"}] }"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current user's Removal Invoices fetched successfully.",
+            "schema": {
+              "$ref": "#/additionalProperties/fba_removal_shipments"
+            }
+          },
+          "401": {
+            "description": "Permission Denied",
+            "schema": {
+              "$ref": "#/definitions/ErrorModel"
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/removal_invoices/users": {
+      "get": {
+        "summary": "Get All users which have Removal invoice.",
+        "tags": [
+          "Removal Invoice"
+        ],
+        "consumes": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully got all users.",
+            "schema": {
+              "$ref": "#/additionalProperties/fba_removal_shipments"
+            }
+          },
+          "401": {
+            "description": "Permission Denied",
+            "schema": {
+              "$ref": "#/definitions/ErrorModel"
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/storage_invoices": {
+      "get": {
+        "summary": "All Storage Invoices",
+        "tags": [
+          "Storage Invoice"
+        ],
+        "consumes": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "filters_hash",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "description": "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"4w\"}] }"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Storage Invoices fetched successfully.",
+            "schema": {
+              "$ref": "#/additionalProperties/fba_removal_shipments"
+            }
+          },
+          "401": {
+            "description": "Permission Denied",
+            "schema": {
+              "$ref": "#/definitions/ErrorModel"
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/storage_invoices/{id}/approve": {
+      "post": {
+        "summary": "Approve storage invoice",
+        "tags": [
+          "Storage Invoice"
+        ],
+        "consumes": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "approval_date",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "properties": {
+                "approval_date": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "approval_date"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current user's Storage Invoices approved successfully.",
+            "schema": {
+              "$ref": "#/additionalProperties/fba_removal_shipments"
+            }
+          },
+          "401": {
+            "description": "Permission Denied",
+            "schema": {
+              "$ref": "#/definitions/ErrorModel"
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/storage_invoices/{id}/paid": {
+      "post": {
+        "summary": "Pay storage invoice",
+        "tags": [
+          "Storage Invoice"
+        ],
+        "consumes": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "paid_date",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "properties": {
+                "paid_date": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "paid_date"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current user's Storage Invoices paid successfully.",
+            "schema": {
+              "$ref": "#/additionalProperties/fba_removal_shipments"
+            }
+          },
+          "401": {
+            "description": "Permission Denied",
+            "schema": {
+              "$ref": "#/definitions/ErrorModel"
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/storage_invoices/user_invoices": {
+      "get": {
+        "summary": "Current user's Storage Invoices",
+        "tags": [
+          "Storage Invoice"
+        ],
+        "consumes": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "filters_hash",
+            "in": "query",
+            "required": true,
+            "type": "string",
+            "description": "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"4w\"}] }"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current user's Storage Invoices fetched successfully.",
+            "schema": {
+              "$ref": "#/additionalProperties/fba_removal_shipments"
+            }
+          },
+          "401": {
+            "description": "Permission Denied",
+            "schema": {
+              "$ref": "#/definitions/ErrorModel"
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/storage_invoices/users": {
+      "get": {
+        "summary": "Get All users which have storage invoice.",
+        "tags": [
+          "Storage Invoice"
+        ],
+        "consumes": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully got all users.",
+            "schema": {
+              "$ref": "#/additionalProperties/fba_removal_shipments"
+            }
+          },
+          "401": {
+            "description": "Permission Denied",
+            "schema": {
+              "$ref": "#/definitions/ErrorModel"
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/stored_items": {
+      "get": {
+        "summary": "Get Stored Items for current user",
+        "tags": [
+          "Stored Items"
+        ],
+        "produces": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "200": {
+            "description": "Fba Removal Shipment are fetched successfully.",
+            "schema": {
+              "$ref": "#/additionalProperties/fba_removal_shipments"
+            }
+          },
           "401": {
             "description": "Permission Denied",
             "schema": {
