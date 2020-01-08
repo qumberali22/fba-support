@@ -150,6 +150,34 @@ class Vendorasin < ApplicationRecord
     product_size_tier
   end
 
+  def size_tier_by_item
+    product_size_tier ||= "N/A"
+    return product_size_tier unless all_item_dimensions_present?
+    girth = height * width
+    sorted_array = [height, width, length].sort
+    shortest_side = sorted_array.min.to_f
+    longest_side = sorted_array.max.to_f
+    median_side = sorted_array[1].to_f # Middle value will be median
+    length_plus_girth = longest_side + girth
+
+    if longest_side <= 15 && median_side <=12 && shortest_side <= 0.75 && weight <= 12
+      product_size_tier = 'Small Standard Size'
+    elsif longest_side <= 18 && median_side <= 14 && shortest_side <= 8 && weight <= 20
+      product_size_tier = 'Large Standard Size'
+    elsif longest_side <= 60 && weight <= 70 && length_plus_girth <= 130
+      product_size_tier = 'Small Oversize'
+    elsif longest_side <= 108 && weight <= 150
+      if (length_plus_girth <= 130)
+        product_size_tier = 'Medium Oversize'
+      elsif (length_plus_girth <= 165)
+        product_size_tier = 'Large Oversize'
+      end
+    elsif longest_side > 108 && weight > 150 && length_plus_girth > 165
+      product_size_tier = 'Special Oversize'
+    end
+    product_size_tier
+  end
+
   def current_storage_fee
     return "N/A" unless all_dimensions_present?
     current_month_index = Date.today.strftime("%m").to_i
@@ -163,6 +191,45 @@ class Vendorasin < ApplicationRecord
 
   def pack_count_for_vendor_item
     (packagequantity.to_i.zero? ? 1 : packagequantity)
+  end
+
+  def all_dimensions_zero?
+    combined_dimensions = [packageheight.to_f, packagewidth.to_f, packagelength.to_f, packageweight.to_f].uniq
+    combined_dimensions.length == 1 && combined_dimensions == [0.0]
+  end
+
+  def all_item_dimensions_present?
+    height.present? && width.present? && length.present? && weight.present? && !(all_item_dimensions_zero?)
+  end
+
+  def all_item_dimensions_zero?
+    combined_dimensions = [height.to_f, width.to_f, length.to_f, weight.to_f].uniq
+    combined_dimensions.length == 1 && combined_dimensions == [0.0]
+  end
+
+  def fba_fee_by_item
+    size_tier = if current_size_tier != "N/A"
+                    current_size_tier
+                elsif size_tier_by_item != "N/A"
+                  size_tier_by_item
+                end
+    return 2.48 if size_tier.nil?
+    case size_tier
+    when "Small Standard"
+      2.41
+    when "Large Standard"
+      3.28
+    when "Small Oversize"
+      8.26
+    when "Mediumn Oversize"
+      9.79
+    when "Large Oversize"
+      75.78
+    when "Special Oversize"
+      137.32
+    else
+      2.48
+    end
   end
 
 end
