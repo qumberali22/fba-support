@@ -65,35 +65,6 @@ export const getMasterStorageInvoices = () => (dispatch, getState) => {
   });
 };
 
-export const updateStorageInvoiceApprovedDate = (id, value) => (dispatch) => {
-  dispatch({ type: 'APPROVE_STORAGE_INVOICES_REQUEST' });
-
-  return axios({
-    method: 'post',
-    url: `/api/v2/storage_invoices/${id}/approve`,
-    params: {
-      approval_date: value
-    }
-  }).then(({ data }) => dispatch({ type: 'APPROVE_STORAGE_INVOICES_SUCCESS', payload: data })).catch((error) => {
-    const { response } = error || {};
-    const { data } = response || {};
-    if (!(isEmpty(data)) && (data.message)) {
-      notification.error({
-        message: 'APPROVE STORAGE INVOICES',
-        description: data.message,
-        top: 65
-      });
-      return dispatch({ type: 'APPROVE_STORAGE_INVOICES_FAILED' });
-    }
-    notification.error({
-      message: 'APPROVE STORAGE INVOICES',
-      description: error.message,
-      top: 65
-    });
-    return dispatch({ type: 'APPROVE_STORAGE_INVOICES_FAILED' });
-  });
-};
-
 export const updateStorageInvoicePaidDate = (id, paid_date) => (dispatch) => {
   dispatch({ type: 'PAYMENT_STORAGE_INVOICES_REQUEST' });
 
