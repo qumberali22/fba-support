@@ -30,10 +30,7 @@ class Api::V2::StorageInvoicesController < ActionController::API
 
     total_invoices = @storage_invoices.count
     @storage_invoices = @storage_invoices.page(params[:page] || 1).per(params[:per_page] || 10)
-    render json: {
-      invoices: @storage_invoices,
-      total_records: total_invoices
-    }
+    render json: { storage_invoices: @storage_invoices, total_records: total_invoices }, status: 200
   end
 
   def users
