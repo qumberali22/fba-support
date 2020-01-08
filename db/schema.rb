@@ -40,7 +40,7 @@ ActiveRecord::Schema.define(version: 20200106134239) do
     t.datetime "updated_at",                      null: false
   end
 
-  create_table "brands", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
+  create_table "brands", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string "name"
     t.index ["name"], name: "index_brands_on_name", unique: true, using: :btree
   end
