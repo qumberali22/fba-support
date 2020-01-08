@@ -188,7 +188,7 @@ class Grid extends React.Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data, node } = params;
-        const { id, status, paid_at, locations, created_at, name, user_name } = data;
+        const { id, paid_at, locations, created_at, name, user_name } = data;
         const showDownloadInvoiceButton = () => {
           return (
             <Tooltip title='Download invoice'>
