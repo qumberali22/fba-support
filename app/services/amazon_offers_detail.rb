@@ -1,7 +1,7 @@
 class AmazonOffersDetail  < BaseService
   BASE_URL = 'https://www.amazon.com/gp/offer-listing/'
 
-  def initialize(records_limit = 5000, proxy_usage = true)
+  def initialize(records_limit = 2000, proxy_usage = true)
     @records_limit = records_limit
     @proxy_index_semaphore = Mutex.new
     @search_key_semaphore = Mutex.new
@@ -17,7 +17,7 @@ class AmazonOffersDetail  < BaseService
   def start()
     puts "Total proxies: #{@proxy_array.size}"
     while (file = get_available_file())
-      entries = file.entries.where(service_status: '5').limit(@records_limit)
+      entries = file.entries.where(service_status: '6').limit(@records_limit)
       @_cached_records = Vendorasin.where(asin: entries.reject_nil_asins.pluck(:asin)).to_a
 
       thread_size = @_cached_records.count < 100 ? @_cached_records.count : 100
@@ -31,7 +31,7 @@ class AmazonOffersDetail  < BaseService
 
         threads.each { |t| t.join }
         Vendorasin.import(@columns, @data_set, validate: true, on_duplicate_key_update: [:amazon_selling])
-        entries.update_all(service_status: '6')
+        entries.update_all(service_status: '7')
         file.update(scraping_last_processed_at: Time.now)
       rescue => ex
         puts ex.message
@@ -52,7 +52,7 @@ class AmazonOffersDetail  < BaseService
     while(vendor_asin = get_available())
       next if vendor_asin.asin.blank?
       begin
-        process_query(agent, vendor_asin)
+        process_query(agent, vendor_asin.asin)
       rescue StandardError => ex
         puts ex
         puts ex.backtrace.join("\n")
@@ -64,14 +64,14 @@ class AmazonOffersDetail  < BaseService
     Thread.exit()
   end
 
-  def process_query(agent, vendor_asin)
-    url = BASE_URL + vendor_asin.asin
+  def process_query(agent, asin)
+    url = BASE_URL + asin
     offers_page = send_request(agent, url)
-    parse_detail(agent, offers_page, vendor_asin) if offers_page.present?
+    parse_detail(agent, offers_page, asin) if offers_page.present?
   end
 
-  def parse_detail(agent, offers_page, vendor_asin)
-    add_to_data_set({asin: vendor_asin.asin, amazon_selling: offers_page.xpath("//img[@alt='Amazon.com']").size > 0})
+  def parse_detail(agent, offers_page, asin)
+    add_to_data_set({asin: asin, amazon_selling: offers_page.xpath("//img[@alt='Amazon.com']").size > 0})
   end
 
   def add_to_data_set(data)
@@ -80,7 +80,6 @@ class AmazonOffersDetail  < BaseService
         Vendorasin.import(@columns, @data_set, validate: true, on_duplicate_key_update: [:amazon_selling])
         @data_set = [data]
       else
-        puts data
         @data_set << data
       end
     }
@@ -96,7 +95,7 @@ class AmazonOffersDetail  < BaseService
 
   def get_available_file
     @file_semaphore.synchronize {
-      file = FileUpload.processable.joins(:entries).where(entries: {service_status: "5"}).where("progress <> 100").order("scraping_last_processed_at asc").distinct.first
+      file = FileUpload.processable.joins(:entries).where(entries: {service_status: "6"}).order("scraping_last_processed_at asc").distinct.first
       file ? file : false
     }
   end
