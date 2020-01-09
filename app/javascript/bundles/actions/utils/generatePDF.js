@@ -638,7 +638,7 @@ const generateSubscriptionInvoicePDF = ({
 
   const arr = [{
     description,
-    amountPaid: `$${round(amountPaid).toFixed(2)}`
+    amountPaid: `$${amountPaid}`
   }];
 
   const totalDataRows = arr.length;
@@ -652,7 +652,7 @@ const generateSubscriptionInvoicePDF = ({
     margin: { left: 25, right: 25 },
     columnStyles: {
       discription: { cellWidth: 250 },
-      amountPaid: { cellWidth: 60, halign: 'right' }
+      amountPaid: { cellWidth: 60, halign: 'left' }
     },
     startY: 230,
     styles: {
@@ -700,7 +700,7 @@ const generateSubscriptionInvoicePDF = ({
     const key = aggregateColumnList[i];
     const value = aggregateValueList[i];
     pdfDoc.text(key, 510, tableHeight, 'right');
-    pdfDoc.text(`$${round(value).toFixed(2)}`, 535, tableHeight);
+    pdfDoc.text(`$${value}`, 535, tableHeight);
 
     tableHeight += 15;
 
