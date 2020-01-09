@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200106134239) do
+ActiveRecord::Schema.define(version: 20200108113334) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string  "seller_id"
@@ -496,8 +496,8 @@ ActiveRecord::Schema.define(version: 20200106134239) do
     t.string   "pallet"
     t.string   "row"
     t.integer  "user_id"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
+    t.datetime "created_at",                     null: false
+    t.datetime "updated_at",                     null: false
     t.boolean  "removal_action", default: false
     t.index ["user_id"], name: "index_locations_on_user_id", using: :btree
   end
