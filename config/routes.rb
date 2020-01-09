@@ -84,6 +84,7 @@ Rails.application.routes.draw do
   resources :pos
   resources :pending_pos do
     collection do
+      get :list_pending
       post :complete
       post  :receive
       # post :recreate_sku
