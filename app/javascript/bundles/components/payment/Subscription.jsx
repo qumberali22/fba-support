@@ -86,11 +86,12 @@ class Subscription extends React.Component {
     </Col>
   )
 
-  resubscribeButton = () => (
+  resubscribeButton = (cards) => (
     <Row>
       <Col span={24}>
         <div style={{ textAlign: "center", marginTop: '30px' }}>
           <Button
+            disabled={!cards || !cards.length}
             onClick={() => {
               const { origin } = window.location;
               window.location = `${origin}/stripe/resubscribe`
@@ -106,7 +107,7 @@ class Subscription extends React.Component {
   render() {
     const { subscriptionProps } = this.props;
     const { payment } = subscriptionProps;
-    const { subscription: { loading, trialStart = 'N/A', trialEnd = "N/A", nextChargeOn = "N/A", cancelled, cancelAt = "N/A", validSubscription, status } } = payment;
+    const { cards, subscription: { loading, trialStart = 'N/A', trialEnd = "N/A", nextChargeOn = "N/A", cancelled, cancelAt = "N/A", validSubscription, status } } = payment;
 
     if (loading) {
       return (
@@ -115,7 +116,7 @@ class Subscription extends React.Component {
     }
 
     if (validSubscription === false || status === 401) {
-      return this.resubscribeButton()
+      return this.resubscribeButton(cards)
     }
 
     return (
@@ -124,7 +125,7 @@ class Subscription extends React.Component {
           {cancelled ?
             <React.Fragment>
               {this.cancelledTag()}
-              {this.resubscribeButton()}
+              {this.resubscribeButton(cards)}
             </React.Fragment>
             :
             <React.Fragment>
@@ -139,7 +140,7 @@ class Subscription extends React.Component {
               <Col span={24}>
                 <div style={{ textAlign: "center" }}>
                 { cancelAt  ? 
-                    this.resubscribeButton()
+                    this.resubscribeButton(cards)
                   : (
                     <Button
                       style={{
