@@ -80,26 +80,83 @@ class OutboundShipmentsController < ApplicationController
     search  = params[:upc]
     title   = params[:title].to_s
     user_id = params[:user_id]
-    start   = params[:iDisplayStart].to_i
-    limit   = params[:iDisplayLength].to_i
+    if search == "none_xxx"
+      render json: {'aaData'=>[]}
+      return
+    end
+    target = ""
+    if current_user.is_warehouse
+      # sku = SellerSku.find_by fnsku: search
+      sku = SellerSku.where("fnsku = ? or sku = ?", search,search).first
+      unless sku.nil?
+        unless sku.vendorasin.asin == search
+          target = "fnsku"
+          outbound_shipments = OutboundShipment.all
+        end
+      end
+      unless target == "fnsku"
+        upc = Vendoritem.where("asin like ? or upc like ? or vendorsku like ?", "%#{search}%","%#{search}%","%#{search}%").first
+        unless upc.nil?
+          target = "upc"
+          pending_pos = PendingPo.all
+        end
+      end
 
-    render json: { 'aaData' => {} } && return if search == 'none_xxx'
-
-    seller_sku = user_seller_skus.joins(:vendorasin).where(
-      'seller_skus.fnsku = :search OR seller_skus.sku = :search AND vendorasins.asin != :search',
-      search: search
-    )
-    vendoritem = user_vendoritems.where(
-      'asin LIKE :search OR UPC LIKE :search OR vendorsku LIKE :search',
-      search: "%#{search}%"
-    )
-
-    if seller_sku.exists?
-      render json: outbound_shipments_json(search: search, user_id: user_id, title: title, start: start, limit: limit)
-    elsif vendoritem.exists?
-      render json: pending_pos_json(search: search, user_id: user_id, title: title, start: start, limit: limit)
     else
-      render json: { 'aaData' => {} }
+      sku = current_user.seller_skus.where("fnsku = ? or sku = ?", search,search).first
+      unless sku.nil?
+        unless sku.vendorasin.asin == search
+          outbound_shipments = current_user.outbound_shipments
+          target = "fnsku"
+        end
+      end
+
+      unless target == "fnsku"
+        # upc = current_user.vendoritems.find_by upc: search
+        upc = current_user.vendoritems.where("asin like ? or upc like ? or vendorsku like ?", "%#{search}%","%#{search}%","%#{search}%").first
+        unless upc.nil?
+          target = "upc"
+          pending_pos = current_user.pending_pos
+        end
+      end
+    end
+    case target
+    when "fnsku"
+      outbound_shipments = outbound_shipments.joins(pending_po: [{vendoritem: [:vendor, {seller_sku: :user}]}, :pending_po_index]).where('seller_skus.fnsku LIKE ? or seller_skus.sku LIKE ?', "%#{search}%", "%#{search}%")
+      outbound_shipments = outbound_shipments.where('vendoritems.vendortitle LIKE ?', "%#{title}%") if title.present?
+      outbound_shipments = outbound_shipments.includes({pending_po: [{vendoritem: [:vendor, {seller_sku: :user}]}, :pending_po_index]})
+      outbound_shipments = outbound_shipments.where(users: { id: user_id }) if user_id.present?
+      render json:
+      {
+        aaData: outbound_shipments.as_json(
+          methods: [:received_quantity, :received_quantity_pack],
+          include: [{pending_po: {
+                methods: [:missing],
+                include: [:pending_po_index, {vendoritem:
+                  {
+                    include: [:vendor, {seller_sku: {include: {user: {methods: :full_name}}}}],
+                    methods: [:title],
+                  }}]
+              }
+            }]
+        )
+      }
+    when "upc"
+      pending_pos = pending_pos.joins(:pending_po_index, {vendoritem: [{seller_sku: :user}, :vendorasin]}).where('vendoritems.asin LIKE ? OR vendoritems.upc LIKE ? OR vendoritems.vendorsku like ? OR  seller_skus.sku LIKE ?', "%#{search}%", "%#{search}%", "%#{search}%",  "%#{search}%")
+                               .where('vendoritems.vendortitle LIKE :title OR (vendoritems.vendortitle IS NULL AND vendorasins.name LIKE :title)', title: "%#{title}%")
+                               .includes({vendoritem: [:vendorasin, {seller_sku: :user}, :vendor]}, :pending_po_index)
+      pending_pos = pending_pos.where(users: { id: user_id }) if user_id.present?
+      render json:
+      {
+        aaData: pending_pos.as_json(
+            root: true,
+            methods: [:status_date_string, :order_cost, :remained, :missing, :shipped_packs, :confirmed_cost, :confiremd_pack_qty, :labeling_fee, :bubble_fee, :polybag_fee, :bundle_fee, :box_fee],
+            include: [{vendoritem: {methods: [:title], include: [:vendor, :vendorasin, seller_sku: {include: {user: {methods: :full_name}}}]}}, :pending_po_index]
+          ),
+      }
+      # render json: {'aaData' => pending_pos.search_on(search).as_json(:include => { :pending_po_index => {:only => :po_name}})}
+    else
+      render json: {'aaData'=>[]}
     end
   end
 

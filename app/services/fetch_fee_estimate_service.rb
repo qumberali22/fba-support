@@ -7,7 +7,6 @@ class FetchFeeEstimateService
 
   def get_data
     response_arr = []
-    puts "**************************CAME IN FetchFeeEstimateService ******************************"
     @list.each_slice(5).each do |list_item|
       retries = 0
       fee_params = []
@@ -39,7 +38,6 @@ class FetchFeeEstimateService
       begin
         response = @client.get_my_fees_estimate(fee_params)
         percentage_remaining = (response.headers["x-mws-quota-remaining"].to_i.to_f / response.headers["x-mws-quota-max"].to_i.to_f * 100).to_i
-        puts "-=-=-=-=-=-=-=- #{percentage_remaining} -=-=-=-=-=-=-=-=-=-=-=-=-"
         update_user_and_client if percentage_remaining <= 25
         result = response.parse
 

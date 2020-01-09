@@ -117,6 +117,10 @@
 
    <% if controller?("react/staging_inventories") %>
      <%= javascript_pack_tag 'staging-inventory-bundle' %>
+    <% end %>
+    
+   <% if controller?("react/shipments") %>
+     <%= javascript_pack_tag 'shipments-bundle' %>
    <% end %>
 </head>
 <body>

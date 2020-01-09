@@ -1,6 +1,6 @@
 class FeeEstimateParseService < BaseService
 
-  def initialize(records_limit = 5000)
+  def initialize(records_limit = 2000)
     @search_key_semaphore = Mutex.new
     @search_user_semaphore = Mutex.new
     @file = FileUpload.processable.joins(:entries).where(entries: {service_status: "3"}).where("progress <> 100").order("estimate_fee_last_processed_at asc").distinct.first

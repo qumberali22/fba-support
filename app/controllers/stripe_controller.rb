@@ -23,10 +23,18 @@ class StripeController < ApplicationController
   end
 
   def resubscribe
-    current_subscription = SubscriptionPlansManagementService.new(current_user).generate_subscription(true)
-    redirect_to react_payments_path, flash: {
-      notice: current_subscription[:message]
-    }
+    cards = Stripe::Customer.list_sources(current_user.stripe_id)
+    if cards.data.length == 0
+      redirect_to react_payments_path, flash: {
+        error: "Please add a valid card to re-subscribe"
+      }
+      return
+    else
+      current_subscription = SubscriptionPlansManagementService.new(current_user).generate_subscription(true)
+      redirect_to react_payments_path, flash: {
+        notice: current_subscription[:message]
+      }
+    end
   end
 
   def cancel_subscription

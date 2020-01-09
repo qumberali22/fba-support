@@ -6,18 +6,16 @@ class GetCategoryParseService < BaseService
     @data_set_semaphore = Mutex.new
     @file = FileUpload.processable.joins(:entries).where(entries: {service_status: "4"}).order("outer_category_last_processed_at asc").distinct.first
     return unless @file
-    entries = @file.entries.where(service_status: "4").limit(records_limit)
-    asins = entries.where.not(asin: nil).pluck(:asin)
-    @ids = entries.ids
-    # entries.update_all(service_status: "4.5")
+    @entries = @file.entries.where(service_status: "4").limit(records_limit)
+    asins = @entries.where.not(asin: nil).pluck(:asin)
 
     @_cached_records = Vendorasin.where(asin: asins).where("outer_category IS NULL OR outer_category = ''").to_a
 
     @users = User.where(mws_key_valid: true).to_a
-    @user_count = @users.count
-    @thread_size = @_cached_records.count < 60 ? @_cached_records.count : 60
+    @thread_count = (@users.count/2).to_i
+    @thread_size = @_cached_records.count < @thread_count ? @_cached_records.count : @thread_count
     @data_set = []
-    @cur_user_index = 0
+    @cur_user_index = (@thread_size + 1)
   end
 
   def start
@@ -28,7 +26,7 @@ class GetCategoryParseService < BaseService
       @threads << Thread.new { do_scrap() }
     end
     @threads.each { |t| t.join }
-    Entry.where(id: @ids).update_all(service_status: '5')
+    @entries.update_all(service_status: '5')
     Vendorasin.import(@columns, @data_set, validate: true, on_duplicate_key_update: [:outer_category])
     @file.update(outer_category_last_processed_at: Time.now)
   rescue => ex
@@ -43,12 +41,12 @@ class GetCategoryParseService < BaseService
   end
 
   def do_scrap()
-    agent = get_available_user
+    user = get_available_user
     while(vendor_asin = get_available())
       next if vendor_asin.asin.blank?
       retries = 0
       begin
-        data_set = GetCategoryByAsinService.new(agent, vendor_asin.asin).get_data
+        data_set = get_data(user, vendor_asin.asin)
         add_to_array(data_set)
       rescue StandardError => ex
         puts ex
@@ -62,6 +60,40 @@ class GetCategoryParseService < BaseService
     Thread.exit()
   end
 
+  def get_data(user, asin)
+    retries = 0
+    begin
+      categories = user.set_client.get_product_categories_for_asin(user.mws_market_place_id, asin)
+      percentage_remaining = (categories.headers["x-mws-quota-remaining"].to_i.to_f / categories.headers["x-mws-quota-max"].to_i.to_f * 100).to_i
+      user = get_available_user if percentage_remaining <= 25
+      outer_category_name = map_category(categories.parse)
+    rescue => e
+      retries += 1
+      if e.message.include?("throttled")
+        user = get_available_user
+        retry
+      elsif e.message.include?("invalid ASIN")
+
+      else
+        user.update(mws_key_valid: false) if e.message.include?("denied") || e.message.include?("Missing required parameter")
+        user = get_available_user
+        retry if retries <=3
+      end
+    end
+    {asin: asin, outer_category: outer_category_name}
+  end
+
+  def map_category(categories)
+    return if (categories.blank?) || (categories["Self"].blank?)
+    categories = categories["Self"]
+    categories = categories.is_a?(Array) ? categories : [categories]
+    product_category = categories.first
+    category_by_asin = {}
+    category_by_asin[:browse_path_by_id], category_by_asin[:browse_path_by_name] = construct_ids_and_names(product_category)
+    return if category_by_asin[:browse_path_by_name].blank?
+    category_by_asin[:browse_path_by_name].split(" > ")[0]
+  end
+
   def get_available
     @search_key_semaphore.synchronize {
       puts "Remaining: #{@_cached_records.count}"
@@ -72,8 +104,8 @@ class GetCategoryParseService < BaseService
 
   def get_available_user
     @search_user_semaphore.synchronize {
-      agent = @users[get_user_index]
-      agent.present? ? agent : User.set_user_for_client
+      user = @users[get_user_index]
+      user.present? ? user : User.set_user_for_client
     }
   end
 

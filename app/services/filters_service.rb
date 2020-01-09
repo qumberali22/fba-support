@@ -256,4 +256,17 @@ class FiltersService
     str.to_s.gsub(/[^0-9A-Za-z]/, ' ').first(200)
   end
 
+  def self.get_order_string_for_transport_content sortOptions
+    order_string = ''
+    sortOptions.each do |key, value|
+      if key == "full_name"
+        order_string += "users.first_name"
+      else
+        order_string += "#{key}"
+      end
+      order_string = "#{order_string} #{value.upcase} "
+    end
+    order_string
+  end
+
 end
