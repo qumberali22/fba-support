@@ -93,9 +93,9 @@ class Api::V2::LocationsController < ActionController::API
   private
 
   def check_quantity
-    @location = current_user.locations.find_by(id: params[:id])
+    @location = Location.find(params[:id])
     quantity = (@location.location_items.pluck('SUM(COALESCE(sellable_quantity, 0) + COALESCE(unsellable_quantity, 0))')).first
-    ((render json: {success: false, message: 'Location can not be un-assigned. Please remove items from it.'}, status: 422);return) if quantity > 0
+    ((render json: {success: false, message: 'Location can not be un-assigned. It contains items.'}, status: 422);return) if quantity > 0
   end
 
   def validate_quantity
