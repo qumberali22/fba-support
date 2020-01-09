@@ -19,7 +19,7 @@ class FetchCompetitivePricingDataService
         retries += 1
         if e.message.include?("throttled")
           puts e.message
-          sleep(3)
+          update_user_and_client
           retry
         else
           @user.update(mws_key_valid: false) if e.message.include?("denied") || e.message.include?("Missing required parameter")

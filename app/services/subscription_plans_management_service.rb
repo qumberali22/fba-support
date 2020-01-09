@@ -45,7 +45,7 @@ class SubscriptionPlansManagementService
   def cancel_subscription
     begin
       if @user.stripe_subscription_id.nil?
-        @user.update(valid_subscription: nil)
+        @user.update(valid_subscription: false)
         return {message: "Not Subscribed", status: 401}
       end
       subscription = Stripe::Subscription.retrieve(@user.stripe_subscription_id)
@@ -139,9 +139,16 @@ class SubscriptionPlansManagementService
         )
       rescue => e
         if e.to_s.include?("No such subscription")
-          current_subscription = create_subscription customer, plan, true
+          begin
+            current_subscription = create_subscription customer, plan, true
+          rescue => e
+            if e.to_s.include?("no attached payment source")
+              @user.update(valid_subscription: false)
+              return subscription_response(current_subscription, 401, "Please add a valid card to continue!")
+            end
+          end
         elsif e.to_s.include?("no attached payment source")
-          @user.update(valid_subscription: nil)
+          @user.update(valid_subscription: false)
           return subscription_response(current_subscription, 401, "Please add a valid card to continue!")
         end
       end

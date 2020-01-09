@@ -192,8 +192,8 @@ class FiltersService
       total_inbound_quantity:  total_inbound_quantity,
       total_sellable_quantity:  total_sellable_quantity,
 
-      total_sellable_cost: inventories.sum('seller_skus.final_fullfillable_quantity * seller_skus.cost').round(2),
-      total_inbound_cost: (inventories.sum("cost * inbound_quantity")).round(2)
+      total_sellable_cost: inventories.sum('seller_skus.final_fullfillable_quantity * seller_skus.cost').to_f.round(2),
+      total_inbound_cost: inventories.sum('seller_skus.cost * seller_skus.inbound_quantity').to_f.round(2)
     }
   end
 
@@ -239,6 +239,19 @@ class FiltersService
 
   def self.remove_special_characters str
     str.to_s.gsub(/[^0-9A-Za-z]/, ' ').first(200)
+  end
+
+  def self.get_order_string_for_transport_content sortOptions
+    order_string = ''
+    sortOptions.each do |key, value|
+      if key == "full_name"
+        order_string += "users.first_name"
+      else
+        order_string += "#{key}"
+      end
+      order_string = "#{order_string} #{value.upcase} "
+    end
+    order_string
   end
 
 end

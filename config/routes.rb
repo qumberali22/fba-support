@@ -323,6 +323,12 @@ Rails.application.routes.draw do
         end
       end
       resources :combined_invoices
+      resources :transport_plans do
+        collection do
+          get :shipment_statuses
+          get :users
+        end
+      end
     end
   end
 
@@ -533,6 +539,7 @@ Rails.application.routes.draw do
   get '/react/removal_invoices' => 'react/user_removal_invoices#index'
 
   # get '/react/payments/card_information' => 'react/payments#card_information'
+  get '/react/transport_plans' => 'react/shipments#index'
 
   namespace :react do
     resources :seller_skus do

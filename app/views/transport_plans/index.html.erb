@@ -43,6 +43,8 @@
                   <thead>
                      <tr>
                       <th>Shipment ID</th>
+                      <th>Created on FBA</th>
+                      <th>Date Created</th>
                       <th>Customer Name</th>
                       <th>Customer's Email</th>
                       <th>Name</th>
@@ -59,6 +61,11 @@
                     <% @inbound_shipments.each do |shipment| %>
                       <tr>
                         <td title="Click to view transport plan"><%= link_to shipment.shipment_id, inbound_shipment_path(shipment.id) %></td>
+                        <td class="text-center">
+                          <i class="<%= shipment.created_on_fba ? 'fa fa-check' : 'fa fa-times' %>"></i>
+                          <span class="hidden"><%= shipment.created_on_fba %></span>
+                        </td>
+                        <td class="text-center"><%= shipment.created_at.strftime("%d/%B/%Y") %></td>
                         <td><%= shipment.user.full_name %></td>
                         <td><%= shipment.user.email %></td>
                         <td><%= shipment.name %></td>
