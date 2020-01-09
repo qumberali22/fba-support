@@ -1,6 +1,6 @@
 class JungleScoutEstSale < BaseService
 
-  def initialize(records_limit = 5000, proxy_usage = true)
+  def initialize(records_limit = 2000, proxy_usage = true)
     @proxy_index_semaphore = Mutex.new
     @search_key_semaphore = Mutex.new
     @data_set_semaphore = Mutex.new
@@ -47,7 +47,6 @@ class JungleScoutEstSale < BaseService
 
   def do_scrap
     agent = agent_object()
-    change_proxy(agent) if @proxy_usage
 
     while(vendor_asin = get_available())
       begin

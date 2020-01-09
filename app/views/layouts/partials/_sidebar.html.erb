@@ -88,11 +88,15 @@
                      <%= link_to 'Storage', react_internal_storage_path %>
                   </li>
                <% end %>
-               <% if current_user.admin? %>
+               <%
+=begin%>
+ <% if current_user.admin? %>
                   <li class="<%= 'active' if controller?('react/staging_inventories') && action?('index') %>">
                      <%= link_to 'Staging', react_staging_inventories_path %>
                   </li>
-               <% end %>
+               <% end %> 
+<%
+=end%>
             </ul>
          </li>
 
