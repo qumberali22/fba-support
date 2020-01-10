@@ -137,7 +137,7 @@ class Subscription extends React.Component {
     if (validSubscription === false || status === 401 || payableInvoice ) {
       return (
         <div style={{ textAlign: 'center' }}>
-          {this.resubscribeButton()}
+          {this.resubscribeButton(cards)}
           {this.retryInvoice}
         </div>
       )
