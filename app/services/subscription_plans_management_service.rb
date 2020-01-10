@@ -239,6 +239,25 @@ class SubscriptionPlansManagementService
     end
   end
 
+  def retry_payment invoice_id
+    begin
+      invoice = Stripe::Invoice.retrieve(invoice_id)
+      response = Stripe::Invoice.pay(invoice.id)
+      @user.update(valid_subscription: response.paid)
+      message = "Payment was #{response.paid ? 'successful' : 'unsuccesfull'}"
+      {
+        status: response.paid ? 200 : 401,
+        message: message
+      }
+    rescue => e
+      @user.update(valid_subscription: false)
+      {
+        status: 401,
+        message: "Invoice was not paid"
+      }
+    end
+  end
+
   private
 
   def self.all_plans

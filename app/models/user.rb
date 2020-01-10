@@ -238,6 +238,7 @@ class User < ApplicationRecord
       hash[:full_name] = full_name
       hash[:role] = role
       hash[:last_sign_in_at] = last_sign_in_at
+      hash[:payable_invoice] = payable_invoice?
       if options[:affiliates].present?
         sales_data = FinancialStatsGenerator.call(user: self, start_date: (Date.today - 1.month), end_date: (Date.today))
         hash[:affiliates] = user_affiliates
@@ -368,5 +369,13 @@ class User < ApplicationRecord
 
   def current_subscription
     SubscriptionPlansManagementService.new(self).get_subscription
+  end
+
+  def recent_unpaid_invoice
+    invoice = subscription_invoices.last
+  end
+
+  def payable_invoice?
+    recent_unpaid_invoice and recent_unpaid_invoice.unpaid?
   end
 end
