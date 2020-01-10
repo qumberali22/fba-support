@@ -110,18 +110,6 @@ class Api::V2::SellerSkusController < ApplicationController
     }
   end
 
-  def inventories_stats
-    user = User.find_by(id: params[:user_id])
-
-    if user.blank?
-      render json: { status: 404, error: 'User not found' }
-    elsif current_user.present? && (current_user.admin? || current_user.id == user.affiliate_manager_id)
-      render json: { status: 200, data: InventoryStatsGenerator.call(user: user) }
-    else
-      render json: { status: 401, error: 'You are not authorized to perform this action' }
-    end
-  end
-
   private
 
   def sort_records

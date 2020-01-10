@@ -1,7 +1,6 @@
 import React from 'react';
 import { CardElement, injectStripe } from 'react-stripe-elements';
-import { Spin, Row, Col, Tag, Card, Button, List, Popconfirm, message, Empty, notification, PageHeader, Input, Modal, Skeleton } from 'antd';
-import SubscriptionInfo from './Subscription';
+import { Spin, Row, Col, Tag, Card, Button, List, Popconfirm, message, notification, PageHeader, Input, Modal } from 'antd';
 
 class PaymentForm extends React.Component {
   componentDidMount() {
@@ -27,16 +26,16 @@ class PaymentForm extends React.Component {
         terminateLoading();
         if (response && response.token) {
           const token = response.token.id;
-          createUserSubscription({ token }).then(({ success }) => {
-            this.setState({ isCardModalOpen: false });
-            if (success) {
+          createUserSubscription({ token }).then(({success}) => {
+            this.setState({isCardModalOpen: false});
+            if (success){
               getCardsForUser(id);
             }
           });
         } else {
           notification.error({
             message: 'Subscription',
-            top: 65,
+            top:65,
             description: 'Invalid Card. Please try different card !',
           });
         }
@@ -51,8 +50,8 @@ class PaymentForm extends React.Component {
       })
   }
 
-  markCardAsDefault = (card_id) => {
-    if (card_id) {
+  markCardAsDefault = (card_id) =>{
+    if (card_id){
       const { paymentFormProps } = this.props;
       const { updateCustomersDefaultCard } = paymentFormProps;
       updateCustomersDefaultCard(card_id);
@@ -83,44 +82,41 @@ class PaymentForm extends React.Component {
     return (
       <div id='mainDivForPaymentForm' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
-          style={{ height: '54px' }}
+          style={{ height: '54px'}}
           title='Credit Cards:'
           extra={[
             <Button
               key='1'
-              style={{ marginRight: '31px' }}
-              icon='credit-card'
-              hidden={(cards && cards.length) ? false : true}
-              onClick={() => this.setState({ isCardModalOpen: true })}>
-              Add Card
+              style={{marginRight:'31px'}}
+              icon='credit-card' 
+              onClick={() => this.setState({isCardModalOpen: true})}>
+                Add Card
             </Button>
           ]}
         />
-        <div style={{ height: 'calc(100% - 134px)' }}>
-          <Spin tip='Loading...' spinning={loading} style={{ height: '100%' }}>
-            <SubscriptionInfo subscriptionProps={paymentFormProps}/>
-            <div style={{ height: '100%', padding: '30px', marginBottom: 10 }}>
-            { cards && cards.length ? 
+        <div style={{ height:'calc(100% - 54px)'}}>
+          <Spin tip='Loading...' spinning={loading} style={{height:'100%'}}>
+            <div style={{height:'100%', padding: '30px', marginBottom:10}}>
               <List
-                style={{ overflowY: 'auto', height: '100%' }}
+                style={{overflowY:'auto', height:'100%'}}
                 grid={{ column: 1 }}
                 dataSource={cards}
-                renderItem={({ last4, id, exp_month, exp_year, brand }, index) => (
+                renderItem={({last4, id, exp_month, exp_year, brand },index) => (
                   <List.Item>
                     <Card
-                      title={`${index + 1}) XXXX XXXX XXXX ${last4}`}
+                      title={`${index+1}) XXXX XXXX XXXX ${last4}`} 
                       extra={[
-                        id === default_card ?
+                          id === default_card ?
                           <div key='1'>
-                            <Tag style={{ height: '30px', padding: '5px' }} color='teal'>DEFAULT</Tag>
+                            <Tag style={{height:'30px', padding: '5px'}} color='teal'>DEFAULT</Tag>
                             <Button type='primary' disabled>
                               Select Card
                             </Button>
                           </div>
                           :
                           <div key='2'>
-                            <Button type='primary' style={{ marginRight: 5 }} onClick={() => this.markCardAsDefault(id)}>
-                              Make Default
+                            <Button type='primary' style={{marginRight:5}} onClick={() => this.markCardAsDefault(id)}>
+                              Select Card
                             </Button>
                             <Popconfirm
                               title='Are you sure you want to remove this credit card?'
@@ -132,7 +128,7 @@ class PaymentForm extends React.Component {
                                 Remove Card
                               </Button>
                             </Popconfirm>
-                          </div>
+                          </div> 
                       ]}>
                       <Row type="flex" justify="start">
                         <Col span={6}><b>{`Expiry date: `}</b>{`${exp_month}/${exp_year}`}</Col>
@@ -141,26 +137,7 @@ class PaymentForm extends React.Component {
                     </Card>
                   </List.Item>
                 )}
-              /> :
-              <div>
-								<Row>
-									<Col span={24}>
-										<Empty/>
-									</Col>
-                  <Col span={6} offset={9}>
-										<Button
-										  style={{
-												width: '100%',
-												hight: '40px'
-											}}
-											icon='credit-card'
-											onClick={() => this.setState({ isCardModalOpen: true })}>
-											Add Card
-										</Button>
-                  </Col>
-                </Row>
-              </div>
-            }
+              />
             </div>
             <Modal
               width='50%'
@@ -169,35 +146,35 @@ class PaymentForm extends React.Component {
               destroyOnClose={true}
               maskClosable={false}
               footer={null}
-              onCancel={() => this.setState({ isCardModalOpen: false })}>
-              <div>
-                <Card
-                  actions={[
-                    <Button type='primary' loading={loading} onClick={this.submit}>{loading ? 'Adding card' : 'Add Card'}</Button>
-                  ]}
-                  style={{ width: '100%' }}>
+              onCancel={() => this.setState({isCardModalOpen: false})}>
+                <div>
+                  <Card
+                    actions={[
+                      <Button type='primary' loading={loading} onClick={this.submit}>{loading ? 'Adding card' : 'Add Card'}</Button>
+                    ]}
+                    style={{ width: '100%' }}>
+                    
+                    <Card.Grid style={{ 'width': '100%' }}>
+                      <Input
+                        style={{ marginBottom:10}} 
+                        defaultValue={name}
+                        disabled
+                        addonBefore='Name'>
+                      </Input>
+                      <Input
+                        disabled 
+                        defaultValue={email}
+                        addonBefore='Email'>
+                      </Input>
+                    </Card.Grid>
 
-                  <Card.Grid style={{ 'width': '100%' }}>
-                    <Input
-                      style={{ marginBottom: 10 }}
-                      defaultValue={name}
-                      disabled
-                      addonBefore='Name'>
-                    </Input>
-                    <Input
-                      disabled
-                      defaultValue={email}
-                      addonBefore='Email'>
-                    </Input>
-                  </Card.Grid>
-
-                  <Card.Grid style={{ 'width': '100%' }}>
-                    <div className='checkout'>
-                      <CardElement />
-                    </div>
-                  </Card.Grid>
-                </Card>
-              </div>
+                    <Card.Grid style={{ 'width': '100%' }}>
+                      <div className='checkout'>
+                        <CardElement />
+                      </div>
+                    </Card.Grid>
+                  </Card>
+                </div>
             </Modal>
           </Spin>
         </div>

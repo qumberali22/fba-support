@@ -252,8 +252,7 @@ def sendpo
         pending_po_index.pending_pos
         .create([{vendoritem_id: po_item.vendoritem_id,
           order_quantity: po_item.order_quantity,
-          cost: po_item.vendoritem.cost,
-          location_item_id: po_item.location_item_id}])
+          cost: po_item.vendoritem.cost}])
         po_item.destroy
       else
         errored_shipment_items << po_item

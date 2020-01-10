@@ -54,7 +54,7 @@ class GlobalReadFbaRemovalWorker
         end
         FbaRemovalShipment.import(columns, shipments_data, validate: true, on_duplicate_key_update: [:shipment_date, :disposition, :request_date, :shipped_quantity, :carrier, :user_id])
         report.update(report_read_status: "read")
-        FbaRemovalShipment.where(assign_to_same_shipments: true).map(&:assign_same_shipments)
+
       rescue Exception => error
         puts error
       end

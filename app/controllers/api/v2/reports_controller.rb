@@ -19,8 +19,6 @@ class Api::V2::ReportsController < ApplicationController
     COUNT(DISTINCT IF(inventory_histories.created_at BETWEEN '#{(Time.now - 60.days).to_s(:db)}' AND '#{Time.now.to_s(:db)}', DATE(inventory_histories.created_at), null)) AS count_for_60_days
   SQL
 
-  before_action :authenticate_stats_api!, only: %i[sales_stats pending_pos_stats inbound_shipments_stats]
-
   def sales
     start_date = Date.strptime(params[:startDate], '%d/%m/%Y')
     end_date = Date.strptime(params[:endDate], '%d/%m/%Y')
@@ -70,41 +68,20 @@ class Api::V2::ReportsController < ApplicationController
   end
 
   def sales_stats
+    user       = User.find(params[:user_id])
     start_date = Date.strptime(params[:start_date], '%d/%m/%Y') rescue Date.today - 1.month
     end_date   = Date.strptime(params[:end_date], '%d/%m/%Y') rescue Date.today
 
-    render json: {
-      status: 200,
-      data: FinancialStatsGenerator.call(user: @user, start_date: start_date, end_date: end_date)
-    }
-  end
-
-  def pending_pos_stats
-    render json: {
-      status: 200,
-      data: {
-        total_pending_pos: @user.pending_pos.count,
-        received_pending_pos: @user.pending_pos.joins(:outbound_shipments).count
+    if current_user.admin? || current_user.id == user.affiliate_manager_id
+      render json: {
+        status: 200,
+        data: FinancialStatsGenerator.call(user: user, start_date: start_date, end_date: end_date)
       }
-    }
-  end
-
-  def inbound_shipments_stats
-    render json: {
-      status: 200,
-      data: InboundShipmentStatsGenerator.call(user: @user)
-    }
-  end
-
-  private
-
-  def authenticate_stats_api!
-    @user = User.find_by(id: params[:user_id])
-
-    if @user.blank?
-      render json: { status: 404, error: 'User not found' }
-    elsif current_user.blank? || !(current_user.admin? || current_user.id == @user.affiliate_manager_id)
-      render json: { status: 401, error: 'You are not authorized to perform this action' }
+    else
+      render json: {
+        status: 401,
+        error: 'You are not authorized to perform this action'
+      }
     end
   end
 end

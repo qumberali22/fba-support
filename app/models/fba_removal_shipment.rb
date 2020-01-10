@@ -41,8 +41,6 @@ class FbaRemovalShipment < ApplicationRecord
   belongs_to :seller_sku
   has_many :rs_images
   accepts_nested_attributes_for :rs_images, allow_destroy: true
-  validates :relist_asin, presence: {if: :assign_to_same_shipments, message: "Relist ASIN must be present if assigning all shipments"}
-  validates :relist_sku, presence: {if: :assign_to_same_shipments, message: "Relist SKU must be present if assigning all shipments"}
 
   after_save :update_invoice, if: :received_quantity_changed?
 
@@ -53,19 +51,16 @@ class FbaRemovalShipment < ApplicationRecord
   end
 
   def as_json(attrs = {})
-    vendor = user.vendors.where(name: 'Removal Order').first_or_create
+    current_user = attrs[:current_user]
     super.tap do |hash|
       if attrs[:include_detail] == false
         hash["rs_images"] = rs_images.as_json
       else
-        hash["fba_removal_order"] = fba_removal_order.as_json(current_user: user, include_detail: false)
+        hash["fba_removal_order"] = fba_removal_order.as_json(current_user: current_user, include_detail: false)
         hash["rs_images"] = rs_images.as_json
         hash["seller_sku"] = seller_sku.as_json
         hash["user"] = user
         hash["label_data"] = label_data
-        if seller_sku.vendorasin_id
-          hash["vendoritem"] = Vendoritem.find_by(vendorasin_id: seller_sku.vendorasin_id, vendor_id: vendor.id)
-        end
       end
     end
   end
@@ -125,51 +120,15 @@ class FbaRemovalShipment < ApplicationRecord
                                units_amount: (fba_removal_shipments.sum(:received_quantity) * 0.48).round(2),
                                units: fba_removal_shipments.sum(:received_quantity))
   end
-
+  
   def assign_same_shipments
-    return if relist_sku.blank? || relist_asin.blank?
-    related_removal_shipments = FbaRemovalShipment.where(seller_sku_id: seller_sku_id, order_id: order_id, relist_sku: nil, relist_asin: nil)
+    related_removal_shipments = FbaRemovalShipment.where(seller_sku_id: seller_sku_id, order_id: order_id)
     related_removal_shipments.update_all(
       relist_status: 'Completed',
       relist_message: 'Completed Successfully!',
       relist_sku: relist_sku,
       relist_asin: relist_asin,
     )
-  end
-
-  def auto_add_to_po vendor_item, update_po = true
-    purchase_order = Po.find_by(vendoritem_id: vendor_item.id)
-    quantity_to_be_added = sellable_quantity.to_i > 0 ? sellable_quantity : shipped_quantity
-    if purchase_order and update_po
-      total_quantity = (purchase_order.order_quantity || 0) + quantity_to_be_added
-      purchase_order.update(order_quantity: total_quantity)
-    else
-      purchase_order = Po.find_or_create_by(vendoritem_id: vendor_item.id)
-      purchase_order.update(order_quantity: quantity_to_be_added) if update_po
-    end
-    purchase_order
-  end
-
-  def manage_po_for_quantity vendor, previous_sellable_quantity
-    return if inventory_action != "SHIP_BACK"
-    return if previous_sellable_quantity.nil? && sellable_quantity.nil?
-
-    if relist_status != 'Error' and relist_asin.present?
-      asin = Vendorasin.find_by(asin: relist_asin)
-    else
-      asin = Vendorasin.find_by(id: seller_sku.vendorasin.id)
-    end
-    vendor_item = vendor.vendoritems.where(vendorasin_id: asin.id).first_or_create
-    vendor_item.update(packcount: asin.packagequantity, asin: asin.asin, vendortitle: asin.name)
-    purchase_order = auto_add_to_po(vendor_item, false)
-
-    if previous_sellable_quantity.present?
-      quantity_to_be_deducted = previous_sellable_quantity - sellable_quantity.to_i
-    else
-      quantity_to_be_deducted = shipped_quantity - sellable_quantity.to_i
-    end
-
-    purchase_order.update(order_quantity: purchase_order.order_quantity - quantity_to_be_deducted)
   end
 
 end

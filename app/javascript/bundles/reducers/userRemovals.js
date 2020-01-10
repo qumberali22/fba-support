@@ -15,7 +15,6 @@ const initialState = {
 
 const userRemovals = (state = initialState, action) => {
   switch (action.type) {
-    case 'ADD_TO_PO_REQUEST':
     case 'SEARCH_RELIST_ASIN':
     case 'SAVE_RELISTING_REQUEST':
     case 'UPDATE_USER_REMOVAL_REQUEST':
@@ -25,8 +24,6 @@ const userRemovals = (state = initialState, action) => {
         fetching: true
       };
     }
-    case 'ADD_TO_PO_SUCCESS':
-    case 'ADD_TO_PO_FAILED':
     case 'SAVE_RELISTING_FAILED':
     case 'SAVE_RELISTING_SUCCESS':
     case 'GET_USER_REMOVALS_FAILED':

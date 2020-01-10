@@ -2,7 +2,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
   before_action :authenticate_user!
   before_action :check_authorise_user, only: [:by_tracking_id, :presigned_urls]
   before_action :set_fba_removal_shipment, only: [:update, :relist, :add_to_po]
-  before_action :set_vendor, only: [:relist, :add_to_po, :check_valid_asin, :update]
+  before_action :set_vendor, only: [:relist, :add_to_po, :check_valid_asin]
   before_action :validate_new_sku, only: [:relist]
   before_action :validate_asin, only: [:relist]
 
@@ -56,9 +56,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
 
   def update
     @removal_shipment = FbaRemovalShipment.find(params[:id])
-    previous_sellable_quantity = @removal_shipment.sellable_quantity
     if @removal_shipment.update(fba_removal_shipment_params)
-      @removal_shipment.manage_po_for_quantity(@vendor, previous_sellable_quantity)
       response = {success: true, message: 'Updated Successfully!', status: 200}
     else
       response = {success: false, message: @removal_shipment.errors.full_messages, status: 400}
@@ -86,7 +84,15 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
 
     ((render json: {success: false, message: "Cannot find any item with given information"}, status: 422);return) if vendoritem.blank?
 
-    @fba_removal_shipment.auto_add_to_po(vendoritem)
+    quantity = @fba_removal_shipment.sellable_quantity
+
+    purchase_order = Po.find_by(vendoritem_id: vendoritem.id)
+    if purchase_order
+      total_quantity = (purchase_order.order_quantity || 0) + quantity
+      purchase_order.update(order_quantity: total_quantity)
+    else
+      Po.create(vendoritem_id: vendoritem.id, order_quantity: quantity)
+    end
     @fba_removal_shipment.update(inventory_action_completed: true)
 
     render json: {success: true, message: "Item has been successfully added to PO."}, status: 200
@@ -157,30 +163,23 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
 
   def relist
     @vendor.update(vendor_category_id: @vendor_category.id)
-    if vendorasin.present?
-      vendoritem = @vendor.vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
-      item_sku = current_user.seller_skus.find_by(vendorasin_id: vendorasin.id)
-      vendoritem.update(packcount: vendorasin.packagequantity, asin: vendorasin.asin, vendortitle: vendorasin.name, seller_sku_id: item_sku.try(:id))
+    vendoritem = @vendor.vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
+    vendoritem.update(packcount: vendorasin.packagequantity, asin: vendorasin.asin, vendortitle: vendorasin.name)
 
-      @fba_removal_shipment.update(relist_status: 'Pending', relist_message: nil)
+    @fba_removal_shipment.update(relist_status: 'Pending')
 
-      if vendoritem.seller_sku_id.present?
-        @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: item_sku.sku, relist_status: 'Completed', relist_message: "Completed Successfully!", assign_to_same_shipments: params[:assign_to_same_shipments])
-        @fba_removal_shipment.assign_same_shipments if @fba_removal_shipment.assign_to_same_shipments
-
-        @fba_removal_shipment.auto_add_to_po(vendoritem)
-        @fba_removal_shipment.update(inventory_action_completed: true)
-      else
-        @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: params[:new_sku], assign_to_same_shipments: params[:assign_to_same_shipments], inventory_action_completed: true)
-        if Rails.env.production? || Rails.env.staging?
-          ReListSkuWorker.perform_async('FbaRemovalShipment', @fba_removal_shipment.id, vendorasin.id, vendoritem.id, params[:new_sku], params[:assign_to_same_shipments])
-        end
-      end
-
-      render json: {success: true, message: "ReList Job Added Successfully!"}, status: 200
+    if vendoritem.seller_sku_id.present?
+      itemSku = current_user.seller_skus.find(vendoritem.seller_sku_id)
+      @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: itemSku.sku, relist_status: 'Completed', relist_message: "Completed Successfully!")
+      @fba_removal_shipment.assign_same_shipments if params[:assign_to_same_shipments]
     else
-      render json: {success: false, message: "ASIN not found, Please try again later!"}, status: 200
+      @fba_removal_shipment.update(relist_asin: params[:new_asin], relist_sku: params[:new_sku])
+      if Rails.env.production? || Rails.env.staging?
+        ReListSkuWorker.perform_async(@fba_removal_shipment.id, vendorasin.id, vendoritem.id, params[:new_sku], params[:assign_to_same_shipments])
+      end
     end
+
+    render json: {success: true, message: "ReList Job Added Successfully!"}, status: 200
   end
 
   def fulfilled
@@ -195,12 +194,11 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
   end
 
   def check_valid_asin
-
     vendor_asin = Vendorasin.find_by(asin: params[:asin])
     ((render json: {found: false}, status: 422);return) if vendor_asin.blank?
 
-    item = current_user.seller_skus.valid.find_by(vendorasin_id: vendor_asin.id)
-    ((render json: {found: item.present?, message: "The provided ASIN is already attached with other sku by removal vendor.", item: item}, status: 200))
+    item = @vendor.vendoritems.find_by(vendorasin_id: vendor_asin.id)
+    ((render json: {found: item.present?, item: item}, status: 200))
   end
 
   private
@@ -223,11 +221,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
   end
 
   def vendorasin
-    asin = Vendorasin.find_by(asin: params[:new_asin])
-    if asin.blank?
-      asin = Vendorasin.create(asin: params[:new_asin], fetched: 0)
-    end
-    asin
+    Vendorasin.where(asin: params[:new_asin]).first_or_create
   end
 
   def validate_asin
@@ -241,7 +235,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
   end
 
   def validate_new_sku
-    ((render json: {success: false, message: "The provided sku is already exist, please provide a new sku or leave this field blank to auto generate"}, status: 422);return) if current_user.seller_skus.valid.find_by_sku(params[:new_sku]).present?
+    ((render json: {success: false, message: "The provided sku is already exist, please provide a new sku or leave this field blank to auto generate"}, status: 422);return) if current_user.seller_skus.find_by_sku(params[:new_sku]).present?
     current_user.seller_skus.find_or_create_by(sku: params[:new_sku]) if params[:new_sku].present?
   end
 
