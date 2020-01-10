@@ -577,6 +577,7 @@ Rails.application.routes.draw do
       get :cancel_subscription
       get :invoices
       get :invoice_by_id
+      get :retry_invoice
     end
   end
 
