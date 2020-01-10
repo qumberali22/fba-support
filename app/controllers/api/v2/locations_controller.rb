@@ -12,7 +12,7 @@ class Api::V2::LocationsController < ActionController::API
 
   def index
     if params[:user_id].present?
-      render json: User.find(params[:user_id]).locations.as_json, status: 200
+      render json: Location.where('user_id=? OR user_id IS NULL', params[:user_id]).as_json, status: 200
     else
       render json: Location.all.as_json, status: 200
     end
@@ -83,6 +83,8 @@ class Api::V2::LocationsController < ActionController::API
 
   def un_assing_location
     @location.update(user_id: nil)
+    @location.storage_invoice_line_items.update_all(in_use: false)
+    @location.location_histories.where(end_time: nil).update_all(end_time: Time.current)
     render json: {success: true, message: 'Location un-assigned successfully.'}
   end
 
@@ -131,20 +133,20 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def assign_location
-    @location = Location.find_by(pallet: location_params["pallet"], row: location_params["row"])
-    if @location.blank?
-      @location = @user.locations.create(pallet: location_params["pallet"], row: location_params["row"])
-    else
-      @location.update(user_id: @user.id)
-    end
+    @location = Location.find_or_create_by(pallet: location_params["pallet"], row: location_params["row"])
+    @location.update(user_id: @user.id)
+
     storage_invoice = @user.storage_invoices.where(month: I18n.l(Time.current, format: "%B"), year: I18n.l(Time.current, format: "%Y")).first_or_create
     storage_invoice.update(
       name: "Storage Invoice - #{@user.full_name} - #{storage_invoice.month}/#{storage_invoice.year}",
       status: "Open"
     )
+    return unless location_params["location_items"].present?
 
-    @user.location_histories.where('location_id = ? AND end_time IS NOT NULL', @location.id).first_or_create
-    storage_invoice.locations << @location
+    if storage_invoice.storage_invoice_line_items.where(location_id: @location.id, in_use: true).blank?
+      storage_invoice.locations << @location
+    end
+    @user.location_histories.where(location_id: @location.id).where.not(end_time: nil).first_or_create
   end
 
   def set_user
