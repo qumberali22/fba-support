@@ -45,7 +45,7 @@ class SubscriptionPlansManagementService
   def cancel_subscription
     begin
       if @user.stripe_subscription_id.nil?
-        @user.update(valid_subscription: nil)
+        @user.update(valid_subscription: false)
         return {message: "Not Subscribed", status: 401}
       end
       subscription = Stripe::Subscription.retrieve(@user.stripe_subscription_id)
@@ -139,9 +139,16 @@ class SubscriptionPlansManagementService
         )
       rescue => e
         if e.to_s.include?("No such subscription")
-          current_subscription = create_subscription customer, plan, true
+          begin
+            current_subscription = create_subscription customer, plan, true
+          rescue => e
+            if e.to_s.include?("no attached payment source")
+              @user.update(valid_subscription: false)
+              return subscription_response(current_subscription, 401, "Please add a valid card to continue!")
+            end
+          end
         elsif e.to_s.include?("no attached payment source")
-          @user.update(valid_subscription: nil)
+          @user.update(valid_subscription: false)
           return subscription_response(current_subscription, 401, "Please add a valid card to continue!")
         end
       end
@@ -188,6 +195,79 @@ class SubscriptionPlansManagementService
       amount_due: invoice.amount_due,
       amount_paid: invoice.amount_paid
     }
+  end
+
+  def self.manage_webhooks params
+    user = User.find_by(stripe_id: params["data"]["object"]["customer"])
+    event = params["type"]
+    if event.include?("subscription.created")
+      user.update(valid_subscription: true)
+    elsif event.include?("subscription.deleted")
+      user.update(valid_subscription: false)
+      UserMailer.subscription_ended(user).deliver_now
+    elsif event.include?("subscription.trial_will_end")
+      UserMailer.trial_ending_soon(user).deliver_now
+    elsif event.include?("invoice.payment_succeeded")
+      invoice = user.subscription_invoices.find_or_create_by(
+        stripe_id: params["data"]["object"]["id"]
+      )
+      invoice.update_information(params)
+      invoice_path = params["data"]["object"]["invoice_pdf"]
+      invoice_from = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["start"].to_s,'%s')
+      invoice_to = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["end"].to_s,'%s')
+      user.update(valid_subscription: true)
+    elsif event.include?("invoice.payment_failed")
+      invoice = user.subscription_invoices.find_or_create_by(
+        stripe_id: params["data"]["object"]["id"]
+      )
+      invoice.update_information(params)
+      invoice_from = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["start"].to_s,'%s')
+      invoice_to = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["end"].to_s,'%s')
+      user.update(valid_subscription: false)
+    elsif event.include?("invoice.payment_action_required")
+      invoice = user.subscription_invoices.find_or_create_by(
+        stripe_id: params["data"]["object"]["id"]
+      )
+      invoice.update_information(params)
+    elsif event.include?("customer.subscription.updated")
+      UserMailer.subscription_updated(user).deliver_now
+    elsif event.include?("invoice")
+      invoice = user.subscription_invoices.find_or_create_by(
+        stripe_id: params["data"]["object"]["id"]
+      )
+      invoice.update_information(params)
+    end
+  end
+
+  def retry_payment invoice_id
+    begin
+      invoice = Stripe::Invoice.retrieve(invoice_id)
+      response = Stripe::Invoice.pay(invoice.id)
+      @user.update(valid_subscription: response.paid)
+      message = "Payment was #{response.paid ? 'successful' : 'unsuccesfull'}"
+      {
+        status: response.paid ? 200 : 401,
+        message: message
+      }
+    rescue => e
+      if e.to_s.include?("already paid")
+        @user.update(valid_subscription: true)
+        @user.recent_unpaid_invoice.update(
+          amount_paid: invoice.amount_paid,
+          amount_due: invoice.amount_due
+        )
+        {
+          status: 200,
+          message: "Invoice Paid"
+        }
+      else
+        @user.update(valid_subscription: false)
+        {
+          status: 401,
+          message: e.to_s
+        }
+      end
+    end
   end
 
   private

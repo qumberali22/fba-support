@@ -306,6 +306,12 @@ Rails.application.routes.draw do
         end
       end
       resources :combined_invoices
+      resources :transport_plans do
+        collection do
+          get :shipment_statuses
+          get :users
+        end
+      end
     end
   end
 
@@ -513,6 +519,7 @@ Rails.application.routes.draw do
   get '/admin/users' => 'react/admin_users#index'
 
   # get '/react/payments/card_information' => 'react/payments#card_information'
+  get '/react/transport_plans' => 'react/shipments#index'
 
   namespace :react do
     resources :seller_skus do
@@ -549,6 +556,7 @@ Rails.application.routes.draw do
       get :cancel_subscription
       get :invoices
       get :invoice_by_id
+      get :retry_invoice
     end
   end
 

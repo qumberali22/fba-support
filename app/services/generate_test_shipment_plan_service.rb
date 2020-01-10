@@ -16,7 +16,10 @@ class GenerateTestShipmentPlanService
     end
 
     if @seller_sku.needed_refresh_prep
-      update_prepinstructions(@seller_sku.id)
+      begin
+        update_prepinstructions(@seller_sku.id)
+      rescue => e
+      end
     end
 
     @seller_sku.reload

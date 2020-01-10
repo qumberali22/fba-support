@@ -546,7 +546,7 @@ export const downloadRemovalInvoice = ({
 };
 
 export const calculateTotalAmount = ({ invoice, invoiceItems, chargeList }) => {
-  const [subTotal, prepTotal] = getMappedInvoiceItems({
+  const [mappedData, subTotal, prepTotal] = getMappedInvoiceItems({
     invoice,
     invoiceItems,
     chargeList

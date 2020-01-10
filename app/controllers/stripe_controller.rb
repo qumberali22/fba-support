@@ -7,48 +7,7 @@ class StripeController < ApplicationController
 
   def webhooks
     begin
-      user = User.find_by(stripe_id: params["data"]["object"]["customer"])
-      event = params["type"]
-      if event.include?("subscription.created")
-        user.update(valid_subscription: true)
-      elsif event.include?("subscription.deleted")
-        user.update(valid_subscription: false)
-        UserMailer.subscription_ended(user).deliver_now
-      elsif event.include?("subscription.trial_will_end")
-        UserMailer.trial_ending_soon(user).deliver_now
-      elsif event.include?("invoice.payment_succeeded")
-        invoice = user.subscription_invoices.find_or_create_by(
-          stripe_id: params["data"]["object"]["id"]
-        )
-        invoice.update_information(params)
-        invoice_path = params["data"]["object"]["invoice_pdf"]
-        invoice_from = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["start"].to_s,'%s')
-        invoice_to = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["end"].to_s,'%s')
-        UserMailer.payment_success_for_subscription(user, invoice_path, invoice_from, invoice_to).deliver_now
-        user.update(valid_subscription: true)
-      elsif event.include?("invoice.payment_failed")
-        invoice = user.subscription_invoices.find_or_create_by(
-          stripe_id: params["data"]["object"]["id"]
-        )
-        invoice.update_information(params)
-        invoice_from = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["start"].to_s,'%s')
-        invoice_to = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["end"].to_s,'%s')
-        user.update(valid_subscription: false)
-        UserMailer.payment_failure_for_subscription(user, invoice_from, invoice_to).deliver_now
-      elsif event.include?("invoice.payment_action_required")
-        invoice = user.subscription_invoices.find_or_create_by(
-          stripe_id: params["data"]["object"]["id"]
-        )
-        invoice.update_information(params)
-        UserMailer.payment_action_required(user).deliver_now
-      elsif event.include?("customer.subscription.updated")
-        UserMailer.subscription_updated(user).deliver_now
-      elsif event.include?("invoice")
-        invoice = user.subscription_invoices.find_or_create_by(
-          stripe_id: params["data"]["object"]["id"]
-        )
-        invoice.update_information(params)
-      end
+      SubscriptionPlansManagementService.manage_webhooks params
     rescue => e
     end
     render json: { message: "Webhook Successfull!" }, status: 200
@@ -64,10 +23,19 @@ class StripeController < ApplicationController
   end
 
   def resubscribe
-    current_subscription = SubscriptionPlansManagementService.new(current_user).generate_subscription(true)
-    redirect_to react_payments_path, flash: {
-      notice: current_subscription[:message]
-    }
+    cards = Stripe::Customer.list_sources(current_user.stripe_id)
+    if cards.data.length == 0
+      redirect_to react_payments_path, flash: {
+        error: "Please add a valid card to re-subscribe"
+      }
+      return
+    else
+      current_subscription = SubscriptionPlansManagementService.new(current_user).generate_subscription(true)
+      message = current_user.valid_subscription ? current_subscription[:message] : "Seems like you have a pending Invoice to be paid, pleae update your payment information to proceed!"
+      redirect_to react_payments_path, flash: {
+        notice: message
+      }
+    end
   end
 
   def cancel_subscription
@@ -92,6 +60,18 @@ class StripeController < ApplicationController
   def invoice_by_id
     invoice = current_user.subscription_invoices.find_by(id: params[:id])
     render json: invoice.as_json
+  end
+
+  def retry_invoice
+    recent_unpaid_invoice = current_user.recent_unpaid_invoice
+    stripe_invoice = Stripe::Invoice.retrieve(recent_unpaid_invoice.stripe_id)
+    if recent_unpaid_invoice.unpaid? || !(stripe_invoice.paid)
+      response = SubscriptionPlansManagementService.new(current_user).retry_payment(stripe_invoice.id)
+      flash[:notice] = response[:message]
+    else
+      flash[:notice] = "Invoice Paid!"
+    end
+    redirect_to react_payments_path
   end
 
 end
