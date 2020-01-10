@@ -29,6 +29,24 @@ class PendingPosController < ApplicationController
 		@warehouse_vendor = params[:warehouse_vendor] || ""
   end
 
+  def list_pending
+    search, title, user_id = [params[:upc], params[:title].to_s, params[:user_id]]
+
+    pending_pos = current_user.admin? ? PendingPo.all : current_user.pending_pos
+    if (search.present?) || (title.present?) || (user_id.present?)
+      pending_pos = pending_pos.joins(:pending_po_index, {vendoritem: [{seller_sku: :user}, :vendorasin]}).where('vendoritems.asin LIKE ? OR vendoritems.upc LIKE ? OR vendoritems.vendorsku like ? OR  seller_skus.sku LIKE ?', "%#{search}%", "%#{search}%", "%#{search}%",  "%#{search}%").where('vendoritems.vendortitle LIKE :title OR (vendoritems.vendortitle IS NULL AND vendorasins.name LIKE :title)', title: "%#{title}%").includes({vendoritem: [:vendorasin, {seller_sku: :user}, :vendor]}, :pending_po_index)
+      pending_pos = pending_pos.where(users: { id: user_id }) if current_user.admin? && user_id.present?
+    end
+    pending_pos = pending_pos.page(params[:page] || 1).per(params[:per_page] || 10)
+    render json: {
+      aaData: pending_pos.as_json(
+        root: true,
+        methods: [:status_date_string, :order_cost, :remained, :missing, :shipped_packs, :confirmed_cost, :confiremd_pack_qty, :labeling_fee, :bubble_fee, :polybag_fee, :bundle_fee, :box_fee],
+        include: [{vendoritem: {methods: [:title], include: [:vendor, :vendorasin, seller_sku: {include: {user: {methods: :full_name}}}]}}, :pending_po_index]
+      ),
+    }
+  end
+
   # GET /pending_pos/1
   # GET /pending_pos/1.json
   def show
