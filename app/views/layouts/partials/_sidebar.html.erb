@@ -124,6 +124,18 @@
             <% end %>
          </li>
 
+         <li class="<%= 'active' if controller?('inbound_flow') %>">
+            <a href="#inbound_flow" title="Layouts" data-toggle="collapse">
+               <em class="fa fa-universal-access"></em>
+               <span>Inbound Flow</span>
+            </a>
+            <ul id="inbound_flow" class="nav sidebar-subnav collapse">
+               <li class="<%= 'active' if controller?('inbound_flow') && action?('index') %>">
+                  <%= link_to 'Start', react_inbound_flow_index_path %>
+               </li>
+            </ul>
+         </li>
+
          <li class="<%= 'active' if controller?('outbound_shipments') %>">
             <a href="#outbound_shipments" title="Layouts" data-toggle="collapse">
                <em class="fa fa-universal-access"></em>

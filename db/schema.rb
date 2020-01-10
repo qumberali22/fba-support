@@ -180,7 +180,6 @@ ActiveRecord::Schema.define(version: 20200106134239) do
     t.boolean  "fulfilled",                                default: false
     t.string   "inventory_action"
     t.boolean  "inventory_action_completed",               default: false
-    t.boolean  "assign_to_same_shipments",                 default: false
     t.index ["seller_sku_id", "order_id", "tracking_number"], name: "unique_index", unique: true, using: :btree
     t.index ["seller_sku_id"], name: "index_fba_removal_shipments_on_seller_sku_id", using: :btree
     t.index ["user_id"], name: "index_fba_removal_shipments_on_user_id", using: :btree
@@ -676,10 +675,8 @@ ActiveRecord::Schema.define(version: 20200106134239) do
     t.decimal  "warehouse_invoiced_unit_cost", precision: 11, scale: 2,  default: "0.0"
     t.datetime "status_date"
     t.integer  "status",                                                 default: 0
-    t.integer  "location_item_id"
     t.index ["customer_invoice_id"], name: "index_pending_pos_on_customer_invoice_id", using: :btree
     t.index ["invoice_id"], name: "index_pending_pos_on_invoice_id", using: :btree
-    t.index ["location_item_id"], name: "index_pending_pos_on_location_item_id", using: :btree
     t.index ["pending_po_index_id"], name: "index_pending_pos_on_pending_po_index_id", using: :btree
     t.index ["vendoritem_id"], name: "index_pending_pos_on_vendoritem_id", using: :btree
   end
@@ -689,14 +686,12 @@ ActiveRecord::Schema.define(version: 20200106134239) do
   end
 
   create_table "pos", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
-    t.integer  "order_quantity",   default: 1
+    t.integer  "order_quantity", default: 1
     t.integer  "vendoritem_id"
-    t.datetime "created_at",                   null: false
-    t.datetime "updated_at",                   null: false
-    t.integer  "received_qty",     default: 0
-    t.integer  "po_status_id",     default: 0
-    t.integer  "location_item_id"
-    t.index ["location_item_id"], name: "index_pos_on_location_item_id", using: :btree
+    t.datetime "created_at",                 null: false
+    t.datetime "updated_at",                 null: false
+    t.integer  "received_qty",   default: 0
+    t.integer  "po_status_id",   default: 0
     t.index ["po_status_id"], name: "index_pos_on_po_status_id", using: :btree
     t.index ["vendoritem_id"], name: "index_pos_on_vendoritem_id", using: :btree
   end

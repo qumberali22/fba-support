@@ -72,6 +72,10 @@
     <%= javascript_pack_tag 'sales-bundle' %>
    <% end %>
 
+   <% if controller?("react/inbound_flow") %>
+    <%= javascript_pack_tag 'inbound-flow-bundle' %>
+   <% end %>
+
    <% if controller?("react/invoices") %>
      <%= javascript_pack_tag 'invoices-bundle' %>
    <% end %>
