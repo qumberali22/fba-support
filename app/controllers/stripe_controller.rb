@@ -65,8 +65,8 @@ class StripeController < ApplicationController
   def retry_invoice
     recent_unpaid_invoice = current_user.recent_unpaid_invoice
     stripe_invoice = Stripe::Invoice.retrieve(recent_unpaid_invoice.stripe_id)
-    if recent_unpaid_invoice.unpaid? and !(stripe_invoice.paid)
-      response = SubscriptionPlansManagementService.new(user).retry_payment(stripe_invoice.id)
+    if recent_unpaid_invoice.unpaid? || !(stripe_invoice.paid)
+      response = SubscriptionPlansManagementService.new(current_user).retry_payment(stripe_invoice.id)
       flash[:notice] = response[:message]
     else
       flash[:notice] = "Invoice Paid!"

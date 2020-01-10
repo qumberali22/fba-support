@@ -250,11 +250,23 @@ class SubscriptionPlansManagementService
         message: message
       }
     rescue => e
-      @user.update(valid_subscription: false)
-      {
-        status: 401,
-        message: "Invoice was not paid"
-      }
+      if e.to_s.include?("already paid")
+        @user.update(valid_subscription: true)
+        @user.recent_unpaid_invoice.update(
+          amount_paid: invoice.amount_paid,
+          amount_due: invoice.amount_due
+        )
+        {
+          status: 200,
+          message: "Invoice Paid"
+        }
+      else
+        @user.update(valid_subscription: false)
+        {
+          status: 401,
+          message: e.to_s
+        }
+      end
     end
   end
 
