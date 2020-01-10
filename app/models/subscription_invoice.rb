@@ -71,6 +71,8 @@ class SubscriptionInvoice < ApplicationRecord
   def as_json(attrs = {})
     super.tap do |hash|
       hash["user"] = user
+      hash["amount_due"] = amount_due.to_f / 100
+      hash["amount_paid"] = amount_paid.to_f / 100
     end
   end
 end
