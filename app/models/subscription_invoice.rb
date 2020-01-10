@@ -42,6 +42,16 @@ class SubscriptionInvoice < ApplicationRecord
       status: params["data"]["object"]["status"],
       description: params["data"]["object"]["lines"]["data"][0]["description"]
     )
+    if params["data"]["object"]["amount_due"] > 0.0 and params["data"]["object"]["amount_paid"] == 0.0
+      user.update(valid_subscription: false)
+      UserMailer.payment_failure_for_subscription(user, from_date, to_date).deliver_now
+    else
+      user.update(valid_subscription: true)
+    end
+  end
+
+  def unpaid?
+    amount_due > 0.0 && amount_paid == 0.0
   end
 
   def set_invoice_reference
