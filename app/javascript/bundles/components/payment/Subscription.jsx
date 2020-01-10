@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, Button, message, Tag, Icon, notification, PageHeader, Input, Row, Col, Statistic, Skeleton } from 'antd';
+import { Button, Tag, Icon, notification, Row, Col, Statistic, Skeleton, message } from 'antd';
 import moment from 'moment';
 
 class Subscription extends React.Component {
@@ -88,8 +88,14 @@ class Subscription extends React.Component {
 
   resubscribeButton = (cards) => (
     <Button
-      disabled={!cards || !cards.length}
       onClick={() => {
+        if(!cards || !cards.length) {
+          return notification.warn({
+            message: 'CARD',
+            description: 'Please add a valid card to Re-Subscribe',
+            top: 65
+          });
+        }
         const { origin } = window.location;
         window.location = `${origin}/stripe/resubscribe`
       }}
@@ -128,8 +134,13 @@ class Subscription extends React.Component {
       )
     }
 
-    if (validSubscription === false || status === 401) {
-      return this.resubscribeButton(cards)
+    if (validSubscription === false || status === 401 || payableInvoice ) {
+      return (
+        <div style={{ textAlign: 'center' }}>
+          {this.resubscribeButton(cards)}
+          {this.retryInvoice}
+        </div>
+      )
     }
 
     return (
