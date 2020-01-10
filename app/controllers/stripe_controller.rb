@@ -7,34 +7,10 @@ class StripeController < ApplicationController
 
   def webhooks
     begin
-      user = User.find_by(stripe_id: params["data"]["object"]["customer"])
-      event = params["type"]
-      if event.include?("subscription.created")
-        user.update(valid_subscription: true)
-      elsif event.include?("subscription.deleted")
-        user.update(valid_subscription: false)
-        UserMailer.subscription_ended(user).deliver_now
-      elsif event.include?("subscription.trial_will_end")
-        UserMailer.trial_ending_soon(user).deliver_now
-      elsif event.include?("invoice.payment_succeeded")
-        invoice_path = params["data"]["object"]["invoice_pdf"]
-        invoice_from = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["start"].to_s,'%s')
-        invoice_to = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["end"].to_s,'%s')
-        UserMailer.payment_success_for_subscription(user, invoice_path, invoice_from, invoice_to).deliver_now
-        user.update(valid_subscription: true)
-      elsif event.include?("invoice.payment_failed")
-        invoice_from = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["start"].to_s,'%s')
-        invoice_to = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["end"].to_s,'%s')
-        user.update(valid_subscription: false)
-        UserMailer.payment_failure_for_subscription(user, invoice_from, invoice_to).deliver_now
-      elsif event.include?("invoice.payment_action_required")
-        UserMailer.payment_action_required(user).deliver_now
-      elsif event.include?("customer.subscription.updated")
-        UserMailer.subscription_updated(user).deliver_now
-      end
+      SubscriptionPlansManagementService.manage_webhooks params
     rescue => e
     end
-    render json: { status: 200, message: "Webhook Successfull!" }
+    render json: { message: "Webhook Successfull!" }, status: 200
   end
 
   def manage_subscription
@@ -47,10 +23,18 @@ class StripeController < ApplicationController
   end
 
   def resubscribe
-    current_subscription = SubscriptionPlansManagementService.new(current_user).generate_subscription(true)
-    redirect_to react_payments_path, flash: {
-      notice: current_subscription[:message]
-    }
+    cards = Stripe::Customer.list_sources(current_user.stripe_id)
+    if cards.data.length == 0
+      redirect_to react_payments_path, flash: {
+        error: "Please add a valid card to re-subscribe"
+      }
+      return
+    else
+      current_subscription = SubscriptionPlansManagementService.new(current_user).generate_subscription(true)
+      redirect_to react_payments_path, flash: {
+        notice: current_subscription[:message]
+      }
+    end
   end
 
   def cancel_subscription
@@ -68,8 +52,13 @@ class StripeController < ApplicationController
   end
 
   def invoices
-    invoices = SubscriptionPlansManagementService.new(current_user).all_invoices
-    invoices_array = SubscriptionPlansManagementService.generate_invoices_hash invoices
-    render json: invoices_array
+    invoices = current_user.subscription_invoices.page(params[:page]).per(params[:per])
+    render json: {invoices: invoices.as_json, total: current_user.subscription_invoices.count}
   end
+
+  def invoice_by_id
+    invoice = current_user.subscription_invoices.find_by(id: params[:id])
+    render json: invoice.as_json
+  end
+
 end

@@ -2,6 +2,7 @@ import React from 'react';
 import { CardElement, injectStripe } from 'react-stripe-elements';
 import { Spin, Row, Col, Tag, Card, Button, List, Popconfirm, message, Empty, notification, PageHeader, Input, Modal, Skeleton } from 'antd';
 import SubscriptionInfo from './Subscription';
+import InvoiceGrid from './InvoiceGrid';
 
 class PaymentForm extends React.Component {
   componentDidMount() {
@@ -81,28 +82,40 @@ class PaymentForm extends React.Component {
     const { loading, cards, default_card } = payment;
     const { email, name } = current_user;
     return (
-      <div id='mainDivForPaymentForm' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
-        <PageHeader
-          style={{ height: '54px' }}
-          title='Credit Cards:'
-          extra={[
-            <Button
-              key='1'
-              style={{ marginRight: '31px' }}
-              icon='credit-card'
-              hidden={(cards && cards.length) ? false : true}
-              onClick={() => this.setState({ isCardModalOpen: true })}>
-              Add Card
-            </Button>
-          ]}
-        />
-        <div style={{ height: 'calc(100% - 134px)' }}>
-          <Spin tip='Loading...' spinning={loading} style={{ height: '100%' }}>
-            <SubscriptionInfo subscriptionProps={paymentFormProps}/>
-            <div style={{ height: '100%', padding: '30px', marginBottom: 10 }}>
+      <div
+      id='mainDivForPaymentForm'
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        height: 'calc(100% - 80px)',
+        marginLeft: '-20px',
+        marginRight: '-20px'
+      }}>
+        <div>
+          <PageHeader
+            style={{ height: '54px' }}
+            title='Credit Cards:'
+            extra={[
+              <Button
+                key='1'
+                style={{ marginRight: '31px' }}
+                icon='credit-card'
+                hidden={(cards && cards.length) ? false : true}
+                onClick={() => this.setState({ isCardModalOpen: true })}>
+                Add Card
+              </Button>
+            ]}
+          />
+        </div>
+        <div style={{ padding: '10px'}}>
+          <SubscriptionInfo subscriptionProps={paymentFormProps}/>
+        </div>
+        <div style={{ padding: '10px' }}>
+          <Spin tip='Loading...' spinning={loading}>
+            <div>
             { cards && cards.length ? 
               <List
-                style={{ overflowY: 'auto', height: '100%' }}
+                style={{ maxHeight: '224px', overflow: 'auto' }}
                 grid={{ column: 1 }}
                 dataSource={cards}
                 renderItem={({ last4, id, exp_month, exp_year, brand }, index) => (
@@ -200,6 +213,9 @@ class PaymentForm extends React.Component {
               </div>
             </Modal>
           </Spin>
+        </div>
+        <div style={{ height: '100%' }}>
+          <InvoiceGrid/>
         </div>
       </div>
     );

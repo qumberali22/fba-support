@@ -336,6 +336,13 @@ Rails.application.routes.draw do
           get :generate_csv_for_affiliates
         end
       end
+      resources :combined_invoices
+      resources :transport_plans do
+        collection do
+          get :shipment_statuses
+          get :users
+        end
+      end
     end
   end
 
@@ -549,6 +556,7 @@ Rails.application.routes.draw do
   get '/react/staging-inventories' => 'react/staging_inventories#index'
 
   # get '/react/payments/card_information' => 'react/payments#card_information'
+  get '/react/transport_plans' => 'react/shipments#index'
 
   namespace :react do
     resources :seller_skus do
@@ -574,6 +582,7 @@ Rails.application.routes.draw do
     end
     resources :affiliate
     resources :test
+    resources :subscription_invoices
   end
 
   resources :stripe do
@@ -584,6 +593,7 @@ Rails.application.routes.draw do
       get :resubscribe
       get :cancel_subscription
       get :invoices
+      get :invoice_by_id
     end
   end
 

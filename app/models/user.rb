@@ -103,6 +103,9 @@ class User < ApplicationRecord
 
   has_many  :removal_invoices
   has_many  :storage_invoices
+  has_many :subscription_invoices
+  has_many :invoice_references
+
   has_many  :report_logs
   validates :email, presence: true, uniqueness: true
   validates :mws_access_token, uniqueness: true, allow_nil: true, allow_blank: true, unless: (:is_affiliate_manager? || Proc.new { |u| u.password_reset_token.present? })
@@ -212,11 +215,11 @@ class User < ApplicationRecord
 
   def admin?
     return false if role.blank?
-    role.name.include?("Manager") or role.name.include?("Warehouse")
+    role.name == Role::WAREHOUSE_MANAGER or role.name == "Manager" or role.name == "Warehouse"
   end
 
   def manager?
-    role.name.include?("Manager")
+    role.name.include?("Manager") or role.name.include?("Warehouse")
   end
 
   def affiliate?
