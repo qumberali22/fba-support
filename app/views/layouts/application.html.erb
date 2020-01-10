@@ -99,6 +99,10 @@
    <% if controller?("react/affiliate") %>
      <%= javascript_pack_tag 'affiliate-bundle' %>
    <% end %>
+
+   <% if controller?("react/purchase_orders") %>
+     <%= javascript_pack_tag 'purchase-orders-bundle' %>
+   <% end %>
 </head>
 <body>
    <div class="wrapper" style='<%= "height: 100%;" if controller.class.parent.to_s == "React" %>'>
