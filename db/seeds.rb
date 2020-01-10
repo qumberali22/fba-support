@@ -6,7 +6,7 @@
 #   movies = Movie.create([{ name: 'Star Wars' }, { name: 'Lord of the Rings' }])
 #   Character.create(name: 'Luke', movie: movies.first)
 
-roles = Role.create([{id: 1, name: Role::WAREHOUSE_MANAGER}, {id: 2, name: Role::PUBLIC_USER}])
+roles = Role.create([{id: 1, name: 'Manager'}, {id: 2, name: 'Buyer'}, {id: 3, name: 'Warehouse'}])
 
 # VendorCategory.create([{ name: 'default'},{ name: 'Baby'},{ name: 'Beauty'},{ name: 'Clothing'},{ name: 'Food'}])
 # SkynetIdType.create([{ id: 0, name: 'ASIN'},{ id: 1, name: 'UPC'},{ id: 2, name: 'ISBN'},{ id: 3, name: 'EAN'}])

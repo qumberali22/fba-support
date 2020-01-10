@@ -4,9 +4,5 @@ class React::AffiliateController < ApplicationController
   
     def index
     end
-
-    def dashboard
-    end
-
   end
   

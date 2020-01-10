@@ -380,7 +380,7 @@ class BaseWorker
     return bbp
   end
 
-  def create_skus_from_vendor(ids, relist_object, sku_title=nil, recreate=false)
+  def create_skus_from_vendor(ids, removal_shipment, sku_title=nil, recreate=false)
     success = true
     result = {
       :status => 200,
@@ -431,7 +431,7 @@ class BaseWorker
             sku_title = "#{sku_title}-#{[*('a'..'z'),*('0'..'9')].shuffle[0,4].join}"
           end
         end
-        relist_object.update(relist_sku: sku_title)
+        removal_shipment.update(relist_sku: sku_title)
       end
       sku = user.seller_skus.find_by(vendorasin_id: vendoritem.vendorasin.id, sku: sku_title)
 
@@ -471,7 +471,7 @@ class BaseWorker
         result[:msg] = "There is no  new SellerSku."
         return result
     end
-    if Rails.env.production? || Rails.env.staging?
+    if Rails.env.development?
       client = MWS.feeds(marketplace: user.mws_market_place_id,
       merchant_id: user.seller_id,
       aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
@@ -550,6 +550,7 @@ class BaseWorker
     else
         error_list = []
     end
+
     if success
       creating_list.each do |item|
         unless error_list.include? item[:sku_title]

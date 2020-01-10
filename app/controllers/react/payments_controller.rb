@@ -1,12 +1,7 @@
 class React::PaymentsController < ApplicationController
-  before_action :authenticate_user!
-  skip_before_action :check_mws_keys
-  layout 'contact', only: [:card_information]
-
-  def index
+    before_action :authenticate_user!
+  
+    def index
+    end
   end
-
-  def card_information
-    
-  end
-end
+  

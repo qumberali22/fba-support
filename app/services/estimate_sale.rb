@@ -29,6 +29,7 @@ class EstimateSale < BaseService
 
   def do_scrap
     agent = agent_object()
+    change_proxy(agent) if @proxy_usage
 
     while(vendor_asin = get_available())
       next if vendor_asin.asin.blank?
