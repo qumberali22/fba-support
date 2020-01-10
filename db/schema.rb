@@ -1012,6 +1012,7 @@ ActiveRecord::Schema.define(version: 20200106134239) do
     t.string   "year"
     t.datetime "created_at",         null: false
     t.datetime "updated_at",         null: false
+    t.boolean  "in_use",             default: true
     t.index ["location_id"], name: "index_storage_invoice_line_items_on_location_id", using: :btree
     t.index ["storage_invoice_id"], name: "index_storage_invoice_line_items_on_storage_invoice_id", using: :btree
   end
