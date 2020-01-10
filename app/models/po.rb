@@ -20,6 +20,7 @@
 
 class Po < ApplicationRecord
   belongs_to :vendoritem
+  belongs_to :location_item, optional: true
   belongs_to :vendorasin
 
   after_save :update_related_seller_sku
@@ -77,7 +78,8 @@ class Po < ApplicationRecord
       received_qty: received_qty,
       sku: vendoritem.try(:seller_sku).try(:sku),
       sku_status: vendoritem.try(:seller_sku).try(:sku_status),
-      vendorasin_id: vendoritem.vendorasin_id
+      vendorasin_id: vendoritem.vendorasin_id,
+      location_item_id: location_item_id
     }
   end
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200106121017) do
+ActiveRecord::Schema.define(version: 20200109134414) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string  "seller_id"
@@ -427,6 +427,24 @@ ActiveRecord::Schema.define(version: 20200106121017) do
     t.index ["pending_po_id"], name: "index_invoice_items_on_pending_po_id", using: :btree
   end
 
+  create_table "invoice_references", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+    t.integer  "invoiceable_id"
+    t.string   "invoiceable_type"
+    t.float    "amount_due",       limit: 24, default: 0.0
+    t.float    "amount_paid",      limit: 24, default: 0.0
+    t.float    "tax",              limit: 24, default: 0.0
+    t.string   "invoice_name"
+    t.datetime "paid_at"
+    t.datetime "created_at",                                null: false
+    t.datetime "updated_at",                                null: false
+    t.integer  "user_id"
+    t.datetime "approved_at"
+    t.index ["invoice_name"], name: "index_invoice_references_on_invoice_name", using: :btree
+    t.index ["invoiceable_id"], name: "index_invoice_references_on_invoiceable_id", using: :btree
+    t.index ["invoiceable_type"], name: "index_invoice_references_on_invoiceable_type", using: :btree
+    t.index ["user_id"], name: "index_invoice_references_on_user_id", using: :btree
+  end
+
   create_table "invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.integer  "user_id"
     t.string   "invoice_name"
@@ -478,8 +496,9 @@ ActiveRecord::Schema.define(version: 20200106121017) do
     t.string   "pallet"
     t.string   "row"
     t.integer  "user_id"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
+    t.datetime "created_at",                     null: false
+    t.datetime "updated_at",                     null: false
+    t.boolean  "removal_action", default: false
     t.index ["user_id"], name: "index_locations_on_user_id", using: :btree
   end
 
@@ -975,6 +994,61 @@ ActiveRecord::Schema.define(version: 20200106121017) do
     t.index ["vendor_id"], name: "index_skynets_on_vendor_id", using: :btree
   end
 
+  create_table "staging_inventories", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+    t.bigint   "stageable_id"
+    t.string   "stageable_type"
+    t.integer  "quantity",       default: 0
+    t.datetime "created_at",                 null: false
+    t.datetime "updated_at",                 null: false
+    t.integer  "vendoritem_id"
+    t.index ["stageable_type", "stageable_id"], name: "index_staging_inventories_on_stageable_type_and_stageable_id", using: :btree
+    t.index ["vendoritem_id"], name: "index_staging_inventories_on_vendoritem_id", using: :btree
+  end
+
+  create_table "storage_invoice_line_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+    t.integer  "location_id"
+    t.integer  "storage_invoice_id"
+    t.string   "month"
+    t.string   "year"
+    t.datetime "created_at",                        null: false
+    t.datetime "updated_at",                        null: false
+    t.boolean  "in_use",             default: true
+    t.index ["location_id"], name: "index_storage_invoice_line_items_on_location_id", using: :btree
+    t.index ["storage_invoice_id"], name: "index_storage_invoice_line_items_on_storage_invoice_id", using: :btree
+  end
+
+  create_table "storage_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+    t.string   "name"
+    t.integer  "user_id"
+    t.string   "status"
+    t.string   "month"
+    t.string   "year"
+    t.datetime "approval_date"
+    t.datetime "paid_at"
+    t.datetime "created_at",    null: false
+    t.datetime "updated_at",    null: false
+    t.index ["user_id"], name: "index_storage_invoices_on_user_id", using: :btree
+  end
+
+  create_table "subscription_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+    t.string   "invoice_name"
+    t.string   "description"
+    t.string   "stripe_id"
+    t.integer  "user_id"
+    t.float    "amount_due",   limit: 24
+    t.float    "amount_paid",  limit: 24
+    t.string   "invoice_type"
+    t.datetime "invoice_from"
+    t.datetime "invoice_to"
+    t.string   "status"
+    t.datetime "created_at",              null: false
+    t.datetime "updated_at",              null: false
+    t.index ["invoice_name"], name: "index_subscription_invoices_on_invoice_name", using: :btree
+    t.index ["status"], name: "index_subscription_invoices_on_status", using: :btree
+    t.index ["stripe_id"], name: "index_subscription_invoices_on_stripe_id", unique: true, using: :btree
+    t.index ["user_id"], name: "index_subscription_invoices_on_user_id", using: :btree
+  end
+
   create_table "subscriptions", id: :integer, force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string  "subscriptionid"
     t.integer "amount"
@@ -1288,4 +1362,7 @@ ActiveRecord::Schema.define(version: 20200106121017) do
     t.index ["user_id"], name: "index_warehouse_vendors_on_user_id", using: :btree
   end
 
+  add_foreign_key "staging_inventories", "vendoritems"
+  add_foreign_key "storage_invoice_line_items", "locations"
+  add_foreign_key "storage_invoice_line_items", "storage_invoices"
 end

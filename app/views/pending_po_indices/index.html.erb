@@ -90,7 +90,7 @@
                   </thead>
                   <tbody></tbody>
                   <tfoot>
-                    
+
                   </tfoot>
                </table>
             </div>
@@ -102,7 +102,7 @@
 </div><!-- end content -->
 <%= render partial: "layouts/partials/useroption" %>
 <%= javascript_tag do %>
-  
+
 <% end %>
 <% content_for :page_scripts do %>
   <% @pending_po_index_status.each do |s| %>
@@ -113,7 +113,7 @@
     });
     </script>
   <% end %>
-  <% if current_user.is_warehouse %>
+  <% if current_user.admin? %>
     <script>
       status_class = "number_cell editable";
     </script>
@@ -125,4 +125,3 @@
     });
   </script>
 <% end %>
-

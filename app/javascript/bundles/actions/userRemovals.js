@@ -31,7 +31,7 @@ export const getUserRemovals = () => (dispatch, getState) => {
   });
 };
 
-export const saveReListing = (id, new_asin, new_sku) => (dispatch) => {
+export const saveReListing = (id, new_asin, new_sku, assign_to_same_shipments) => (dispatch) => {
   dispatch({ type: 'SAVE_RELISTING_REQUEST' });
   
   return axios({
@@ -40,7 +40,7 @@ export const saveReListing = (id, new_asin, new_sku) => (dispatch) => {
     params: {
       new_asin,
       new_sku,
-      assign_to_same_shipments: true
+      assign_to_same_shipments
     }
   }).then(({ data }) => {
     const { message, success } = data;
@@ -180,3 +180,37 @@ export const lookupExistingListing = (asin) => (dispatch) => {
 export const clearRelistSKU = () => (dispatch) => {
   return dispatch({ type: 'SEARCH_RELIST_ASIN_SUCCESS', payload: { relist_sku: '' } });
 }
+
+export const sendToPO = (id) => (dispatch) => {
+  dispatch({ type: 'ADD_TO_PO_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: `/api/v2/fba_removal_shipments/${id}/add_to_po`
+  }).then(({ data }) => {
+    const { success, message } = data;
+    if (success) {
+      notification.success({
+        message: 'Add To PO',
+        description: message,
+        top: 65
+      });
+      return dispatch({ type: 'ADD_TO_PO_SUCCESS' });
+    }
+
+    notification.warning({
+      message: 'Add To PO',
+      description: message,
+      top: 65
+    });
+    return dispatch({ type: 'ADD_TO_PO_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'Add To PO',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'ADD_TO_PO_FAILED' });
+  });
+};
