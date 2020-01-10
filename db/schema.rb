@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200108113334) do
+ActiveRecord::Schema.define(version: 20200109134414) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string  "seller_id"
@@ -1010,8 +1010,8 @@ ActiveRecord::Schema.define(version: 20200108113334) do
     t.integer  "storage_invoice_id"
     t.string   "month"
     t.string   "year"
-    t.datetime "created_at",         null: false
-    t.datetime "updated_at",         null: false
+    t.datetime "created_at",                        null: false
+    t.datetime "updated_at",                        null: false
     t.boolean  "in_use",             default: true
     t.index ["location_id"], name: "index_storage_invoice_line_items_on_location_id", using: :btree
     t.index ["storage_invoice_id"], name: "index_storage_invoice_line_items_on_storage_invoice_id", using: :btree
