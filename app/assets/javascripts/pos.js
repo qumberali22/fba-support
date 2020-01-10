@@ -9,7 +9,7 @@ function showfilter(column) {
     $('#dlg_set_filter_'+column).modal();
 }
 (function(window, document, $, undefined){
-  
+
   deletor = new $.fn.DataTable.Editor( {
       ajax: "/po/delete",
       table: "#datable_po",
@@ -51,11 +51,11 @@ function showfilter(column) {
         }
     };
 
- 
 
- 
+
+
   loaddatatable(vendor_id);
-    
+
 
 })(window, document, window.jQuery);
 
@@ -68,7 +68,7 @@ function showfilter(column) {
 
 function loaddatatable(vendor_id){
 
-  
+
     if ( $.fn.dataTable.isDataTable( '#datable_po' ) ) {
         table = $('#datable_po').dataTable();
         table.fnDestroy();
@@ -83,7 +83,7 @@ function loaddatatable(vendor_id){
         "serverSide": true,
         "iDisplayLength" : 25,
         deferRender: true,
-        orderCellsTop: true,  
+        orderCellsTop: true,
         sAjaxSource: '/po/load?vendor='+vendor_id,
         aoColumns: [
           // { mData: null},
@@ -111,6 +111,7 @@ function loaddatatable(vendor_id){
                 } },
           { mData: 'vendorsku' },
           { mData: 'upc' },
+          { mData: 'prep_fee_estimate' },
           { mData: 'order_quantity', 'className':'editable number_cell'},
           { mData: 'received_qty','className':'editable number_cell'},
           { mData: 'order_cost' ,render: $.fn.dataTable.render.number( ',', '.', 2, '$' )},
@@ -118,8 +119,8 @@ function loaddatatable(vendor_id){
           { mData: 'packcount', 'className': 'editable number_cell' },
           { mData: 'packcost', render: $.fn.dataTable.render.number( ',', '.', 2, '$' ) },
           { mData: 'buyboxprice', render: $.fn.dataTable.render.number( ',', '.', 2, '$' ) },
-          { mData: 'salesrank' },
           { mData: 'profit', render: $.fn.dataTable.render.number( ',', '.', 2,'$')},
+          { mData: 'salesrank' },
           // { mData: 'profit', render: function(obj){
 
           // }},
@@ -134,12 +135,12 @@ function loaddatatable(vendor_id){
           {mData: 'item_id'},
         ],
         rowId: 'id',
-        aoColumnDefs: [ 
+        aoColumnDefs: [
           {
               targets: [25],
               "visible": false,
           },
-          { className:"number_cell", "targets": [1,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]} 
+          { className:"number_cell", "targets": [1,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]}
         ],
         "createdRow": function ( row, data, index ) {
             if ( data['profit'] > 0 ) {
@@ -154,7 +155,7 @@ function loaddatatable(vendor_id){
             }
 
             $('td', row).eq(2).addClass('abbr_cell');
-            
+
         },
         dom: 'Blfrtip',
         // select: true,
@@ -172,13 +173,13 @@ function loaddatatable(vendor_id){
                       swal("Please select the Items to refresh");
                       return;
                     }
-                    var sIds = []; 
+                    var sIds = [];
                     for (var i = 0; i < sData.length; i++) {
                       sIds.push(sData[i].vendorasin_id);
                     }
                     $.ajax({
-                      url: '/api/refreshitems', 
-                      dataType: 'json',  
+                      url: '/api/refreshitems',
+                      dataType: 'json',
                       data: {'ids': sIds},
                       type: 'post',
                       beforeSend: function(){
@@ -194,7 +195,7 @@ function loaddatatable(vendor_id){
                    });
                 }
             },
-           
+
            'selectAll',
            'selectNone',
            {    extend: 'collection',
@@ -220,13 +221,13 @@ function loaddatatable(vendor_id){
                     swal("Please select the Items to refresh");
                     return;
                     }
-                    var sIds = []; 
+                    var sIds = [];
                     for (var i = 0; i < sData.length; i++) {
                         sIds.push(sData[i].id);
                     }
                     $.ajax({
-                        url: '/po/send_pending', 
-                        dataType: 'json',  
+                        url: '/po/send_pending',
+                        dataType: 'json',
                         data: {'ids': sIds},
                         type: 'post',
                         beforeSend: function(){
@@ -246,7 +247,7 @@ function loaddatatable(vendor_id){
                                       jQuery("#versionsDiv").html(data);
                                     }
                                 });
-                                
+
                             }
                             alert(data.msg);
                         },
@@ -265,13 +266,13 @@ function loaddatatable(vendor_id){
                     swal("Please select the Items to refresh");
                     return;
                     }
-                    var sIds = []; 
+                    var sIds = [];
                     for (var i = 0; i < sData.length; i++) {
                         sIds.push(sData[i].item_id );
                     }
                     $.ajax({
-                        url: '/vendoritems/check_sku', 
-                        dataType: 'json',  
+                        url: '/vendoritems/check_sku',
+                        dataType: 'json',
                         data: {'ids': sIds},
                         type: 'post',
                         beforeSend: function(){
@@ -296,16 +297,16 @@ function loaddatatable(vendor_id){
                     });
                 }
             },
-           
+
         ],
         order: [[1, 'asc']]
-       
+
     });
 
-    
+
     initComplete();
 
-  
+
 }
 $("#datable_po thead :input:not(:checkbox)").on( 'keyup change', function () {
     table
@@ -315,8 +316,8 @@ $("#datable_po thead :input:not(:checkbox)").on( 'keyup change', function () {
 } );
 
 function initComplete () {
- 
-  
+
+
    $('#datable_po thead tr#filterrow th').each( function (i) {
         var title = $(this).text();
         if(title == '' ){
@@ -325,9 +326,9 @@ function initComplete () {
         else if(title == 'EST' || title == 'Profit' || title == 'Margin' || title == 'SalesRank'){
             $(this).html( '<input type="hidden" data-toggle="tooltip" data-placement="top" title="Search '+title+'" data-index="'+i+'" name="'+title+'" id="txt_'+title+'"/><a class="btn btn-primary" data-toggle="tooltip" data-placement="top" title="Search '+title+'" href="javascript:showfilter(\''+title+'\')">'+'<em class="fa fa-search"></em>'+'</a>' );
         }else{
-            $(this).html( '<input type="text" onclick="stopPropagation(event);" data-toggle="tooltip" data-placement="top" title="Search '+title+'" data-index="'+i+'" />' );  
+            $(this).html( '<input type="text" onclick="stopPropagation(event);" data-toggle="tooltip" data-placement="top" title="Search '+title+'" data-index="'+i+'" />' );
         }
-    } );  
+    } );
 
     $('#datable_pending_po thead tr#filterrow th').each( function (i) {
         var title = $(this).text();
@@ -337,7 +338,7 @@ function initComplete () {
         else if(title == 'EST' || title == 'Profit' || title == 'Margin' || title == 'SalesRank'){
             $(this).html( '<input type="hidden" data-toggle="tooltip" data-placement="top" title="Search '+title+'" data-index="'+i+'" name="'+title+'" id="txt_'+title+'"/><a class="btn btn-primary" data-toggle="tooltip" data-placement="top" title="Search '+title+'" href="javascript:showfilter(\''+title+'\')">'+'<em class="fa fa-search"></em>'+'</a>' );
         }else{
-            $(this).html( '<input type="text" onclick="stopPropagation(event);" data-toggle="tooltip" data-placement="top" title="Search '+title+'" data-index="'+i+'" />' );  
+            $(this).html( '<input type="text" onclick="stopPropagation(event);" data-toggle="tooltip" data-placement="top" title="Search '+title+'" data-index="'+i+'" />' );
         }
     } );
 }
@@ -347,8 +348,8 @@ function initComplete () {
 function deletevendoritems(){
   var vendor = $("#grid_vendor_id").val();
     $.ajax({
-        url: '/po/deletebyvendor', 
-        dataType: 'json',  
+        url: '/po/deletebyvendor',
+        dataType: 'json',
         data: {'vendor_id': vendor},
         type: 'post',
         beforeSend: function(){
@@ -356,7 +357,7 @@ function deletevendoritems(){
         success: function(data){
             table.ajax.reload();
             swal("Items are removed");
-           
+
         },
         error: function(jqXHR){
             swal("Error occured while removing items");
@@ -384,7 +385,7 @@ $(document).ready(function(){
             $('#txt_'+column).attr('value',search_string);
             $('#txt_'+column).trigger("change");
         }
-        
+
     })
 
     $('.btn-filter-reset').click(function () {
@@ -395,9 +396,9 @@ $(document).ready(function(){
 
     $(".add-skill").click(function(){
         var column = $(this).data('column');
-        
+
         // Finding total number of elements added
-        
+
         // last <div> with element class id
         var lastid = $(".element_"+column+":last").attr("id");
         var split_id = lastid.split("_");
@@ -406,7 +407,7 @@ $(document).ready(function(){
         // Check total number elements
         // Adding new div container after last occurance of element class
         $(".element_"+column+":last").after("<div class='element_"+column+"' id='div_"+column+"_"+ nextindex +"'></div>");
-        
+
         // Adding element to <div>
         $("#div_" +column+"_"+ nextindex).append("<select name='slt_expression_"+column+"_"+nextindex+"' id='slt_expression_"+column+"_"+nextindex+"'> \
             <option value='eq'>=</option>\
@@ -417,7 +418,7 @@ $(document).ready(function(){
         </select>\
       <input type='number' name='txt_comparevalue_"+column+"_"+nextindex+"' id='txt_comparevalue_"+column+"_"+nextindex+"'>\
       <a id='remove_" +column+'_'+ nextindex + "' class='btn btn-primary btn-sm editable-submit remove_filter' ><i class='fa fa-fw fa-remove'></i></a>");
-        
+
     });
 
         // Remove element

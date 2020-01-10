@@ -77,7 +77,8 @@ class Po < ApplicationRecord
       received_qty: received_qty,
       sku: vendoritem.try(:seller_sku).try(:sku),
       sku_status: vendoritem.try(:seller_sku).try(:sku_status),
-      vendorasin_id: vendoritem.vendorasin_id
+      vendorasin_id: vendoritem.vendorasin_id,
+      prep_fee_estimate: vendoritem.prep_fee
     }
   end
 
