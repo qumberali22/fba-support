@@ -181,7 +181,10 @@ export const getSubscription = () => (dispatch) => {
         next_charge_on: nextChargeOn,
         cancelled,
         cancel_at: cancelAt,
-        user: { valid_subscription: validSubscription }
+        user: {
+          valid_subscription: validSubscription,
+          payable_invoice: payableInvoice
+        }
       } = data;
 
       return dispatch({
@@ -192,7 +195,8 @@ export const getSubscription = () => (dispatch) => {
           nextChargeOn,
           cancelled,
           cancelAt,
-          validSubscription
+          validSubscription,
+          payableInvoice
         }
       });
     }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, Button, message, Tag, notification, PageHeader, Input, Row, Col, Statistic, Skeleton } from 'antd';
+import { Card, Button, message, Tag, Icon, notification, PageHeader, Input, Row, Col, Statistic, Skeleton } from 'antd';
 import moment from 'moment';
 
 class Subscription extends React.Component {
@@ -87,27 +87,40 @@ class Subscription extends React.Component {
   )
 
   resubscribeButton = (cards) => (
-    <Row>
-      <Col span={24}>
-        <div style={{ textAlign: "center", marginTop: '30px' }}>
-          <Button
-            disabled={!cards || !cards.length}
-            onClick={() => {
-              const { origin } = window.location;
-              window.location = `${origin}/stripe/resubscribe`
-            }}
-            type="primary">
-            Re-Subscribe
-          </Button>
-        </div>
-      </Col>
-    </Row>
+    <Button
+      disabled={!cards || !cards.length}
+      onClick={() => {
+        const { origin } = window.location;
+        window.location = `${origin}/stripe/resubscribe`
+      }}
+      type="primary">
+      Re-Subscribe
+    </Button>
+  )
+
+  retryInvoice = (
+    <Button
+      type='dashed'
+      style={{
+        marginLeft: '10px',
+        backgroundColor: '#f0750f',
+        border: '1px solid #f0750f'
+      }}
+      onClick={() => {
+        const { origin } = window.location;
+        window.location = `${origin}/stripe/retry_invoice`
+      }}
+      type="primary"
+    >
+      <Icon type='reload'/>
+      <span> Retry Invoice</span>
+    </Button>
   )
 
   render() {
     const { subscriptionProps } = this.props;
     const { payment } = subscriptionProps;
-    const { cards, subscription: { loading, trialStart = 'N/A', trialEnd = "N/A", nextChargeOn = "N/A", cancelled, cancelAt = "N/A", validSubscription, status } } = payment;
+    const { cards, subscription: { loading, payableInvoice, trialStart = 'N/A', trialEnd = "N/A", nextChargeOn = "N/A", cancelled, cancelAt = "N/A", validSubscription, status } } = payment;
 
     if (loading) {
       return (
@@ -159,6 +172,10 @@ class Subscription extends React.Component {
                       Cancel Subscription
                     </Button>
                   )
+                }
+                { 
+                  payableInvoice &&
+                  this.retryInvoice
                 }
                 </div>
               </Col>
