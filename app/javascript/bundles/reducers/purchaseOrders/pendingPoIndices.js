@@ -1,17 +1,14 @@
 
 const initialState = {
   fetching: false,
-  invoices: [],
+  pendingPurchaseOrderIndices: [],
   total_records: 0,
   filters: [],
-  totalBalanceToCharge: -1,
   sortOptions: {},
   pagination: {
     pageNumber: 1,
     pageSize: 25
-  },
-  updatedInvoice: {},
-  users: []
+  }
 };
 
 const pendingPoIndices = (state = initialState, action) => {
@@ -29,10 +26,12 @@ const pendingPoIndices = (state = initialState, action) => {
       };
     }
     case 'GET_PENDING_PO_INDICES_SUCCESS': {
+      const { total_records, invoices } = action.payload;
       return {
         ...state,
         fetching: false,
-        ...action.payload
+        total_records,
+        pendingPurchaseOrderIndices: invoices
       };
     }
     case 'GET_PENDING_PO_INDICES_FAILED': {

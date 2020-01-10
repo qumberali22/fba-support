@@ -51,10 +51,10 @@ class Grid extends React.Component {
     return value;
   }
 
-  handleDownloadOrderPDF = (invoiceId) => {
-    const { downloadPurchaseOrderPDF } = this.props;
+  handleDownloadPurchaseOrderPDF = (purchaseOrderId) => {
+    const { downloadPurchaseOrder } = this.props;
 
-    downloadPurchaseOrderPDF(invoiceId);
+    downloadPurchaseOrder(purchaseOrderId);
   }
 
   columnDefinitions = [
@@ -173,12 +173,12 @@ class Grid extends React.Component {
 
         return (
           <div>
-            <Tooltip title='Download invoice'>
+            <Tooltip placement='left' title='Download Purchase Order PDF'>
               <Button
-                style={{width:35,marginRight:5}}
+                style={{ width:35,marginRight:5 }}
                 size='small'
                 onClick={() => {
-                  this.handleDownloadOrderPDF(id);
+                  this.handleDownloadPurchaseOrderPDF(id);
                 }}
                 >
                 <Icon type='download' />
@@ -245,7 +245,7 @@ class Grid extends React.Component {
   }, 500)
 
   render() {
-    const { pagination, total_records, invoices, fetching } = this.props;
+    const { pagination, total_records, pendingPurchaseOrderIndices, fetching } = this.props;
     return (
       <div id='mainDivForPendingPoIndices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -261,7 +261,7 @@ class Grid extends React.Component {
               deltaRowDataMode={false}
               animateRows={true}
               columnDefs={this.columnDefinitions}
-              rowData={invoices}
+              rowData={pendingPurchaseOrderIndices}
               rowHeight={30}
               getRowNodeId={({ id }) => id}
               pagination={false}
