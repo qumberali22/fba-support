@@ -190,6 +190,336 @@
         }
       }
     },
+    "/api/v2/outbound_shipments/list_pending": {
+      "get": {
+        "summary": "List pending",
+        "tags": [
+          "Outbound Shipments Api Tag"
+        ],
+        "consumes": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "name": "upc",
+            "in": "query",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "title",
+            "in": "query",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "user_id",
+            "in": "query",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "iDisplayStart",
+            "in": "query",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "iDisplayLength",
+            "in": "query",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pending fetched successfully.",
+            "schema": {
+              "$ref": "#/additionalProperties/fba_removal_shipments"
+            }
+          },
+          "401": {
+            "description": "Permission Denied",
+            "schema": {
+              "$ref": "#/definitions/ErrorModel"
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/outbound_shipments/{id}/send_bagger": {
+      "post": {
+        "summary": "Send bagger",
+        "tags": [
+          "Outbound Shipments Api Tag"
+        ],
+        "consumes": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sent successfully.",
+            "schema": {
+              "$ref": "#/additionalProperties/fba_removal_shipments"
+            }
+          },
+          "401": {
+            "description": "Permission Denied",
+            "schema": {
+              "$ref": "#/definitions/ErrorModel"
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/outbound_shipments/list_bagger": {
+      "get": {
+        "summary": "List bagger",
+        "tags": [
+          "Outbound Shipments Api Tag"
+        ],
+        "consumes": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "name": "iDisplayStart",
+            "in": "query",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "iDisplayLength",
+            "in": "query",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "sSearch",
+            "in": "query",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bagger fetched successfully.",
+            "schema": {
+              "$ref": "#/additionalProperties/fba_removal_shipments"
+            }
+          },
+          "401": {
+            "description": "Permission Denied",
+            "schema": {
+              "$ref": "#/definitions/ErrorModel"
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/outbound_shipments/{id}/get_bagger": {
+      "get": {
+        "summary": "Get bagger",
+        "tags": [
+          "Outbound Shipments Api Tag"
+        ],
+        "consumes": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fba Removal Shipment are fetched successfully.",
+            "schema": {
+              "$ref": "#/additionalProperties/fba_removal_shipments"
+            }
+          },
+          "401": {
+            "description": "Permission Denied",
+            "schema": {
+              "$ref": "#/definitions/ErrorModel"
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/outbound_shipments/{id}/get_ship_plan_from_stage": {
+      "get": {
+        "summary": "Get ship plan from stage",
+        "tags": [
+          "Outbound Shipments Api Tag"
+        ],
+        "consumes": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "qty",
+            "in": "query",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ship plan from storage fetched successfully.",
+            "schema": {
+              "$ref": "#/additionalProperties/fba_removal_shipments"
+            }
+          },
+          "401": {
+            "description": "Permission Denied",
+            "schema": {
+              "$ref": "#/definitions/ErrorModel"
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/outbound_shipments/{id}/get_previous_address": {
+      "get": {
+        "summary": "get previous address",
+        "tags": [
+          "Outbound Shipments Api Tag"
+        ],
+        "consumes": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Address fetched successfully.",
+            "schema": {
+              "$ref": "#/additionalProperties/fba_removal_shipments"
+            }
+          },
+          "401": {
+            "description": "Permission Denied",
+            "schema": {
+              "$ref": "#/definitions/ErrorModel"
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/outbound_shipments/get_box_information": {
+      "get": {
+        "summary": "Get box information",
+        "tags": [
+          "Outbound Shipments Api Tag"
+        ],
+        "consumes": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "name": "asin",
+            "in": "query",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Box information fetched successfully.",
+            "schema": {
+              "$ref": "#/additionalProperties/fba_removal_shipments"
+            }
+          },
+          "401": {
+            "description": "Permission Denied",
+            "schema": {
+              "$ref": "#/definitions/ErrorModel"
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/outbound_shipments/{id}/create_ship_plan": {
+      "post": {
+        "summary": "Create ship plan",
+        "tags": [
+          "Outbound Shipments Api Tag"
+        ],
+        "consumes": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "qty",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "properties": {
+                "qty": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "qty"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ship plan created successfully.",
+            "schema": {
+              "$ref": "#/additionalProperties/fba_removal_shipments"
+            }
+          },
+          "401": {
+            "description": "Permission Denied",
+            "schema": {
+              "$ref": "#/definitions/ErrorModel"
+            }
+          }
+        }
+      }
+    },
     "/api/v2/removal_invoices": {
       "get": {
         "summary": "All Removal Invoices",
