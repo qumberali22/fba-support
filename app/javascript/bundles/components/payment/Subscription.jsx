@@ -138,6 +138,7 @@ class Subscription extends React.Component {
       return (
         <div style={{ textAlign: 'center' }}>
           {this.resubscribeButton(cards)}
+          {payableInvoice && this.retryInvoice}
         </div>
       )
     }
