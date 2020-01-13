@@ -7,7 +7,7 @@ class PendingPoIndicesController < ApplicationController
   # GET /pending_po_indices.json
   def index
     @pending_po_index_status = PendingPoIndex.status_list
-    if current_user.is_warehouse
+    if current_user.admin?
       @user_option = User.where(id: PendingPoIndex.joins(vendor: :user).pluck("users.id"))
       @po_option = PendingPoIndex.all
       @vendor_option = Vendor.where(id: PendingPoIndex.all.pluck("vendor_id"))
@@ -79,7 +79,7 @@ class PendingPoIndicesController < ApplicationController
     limit = params[:iDisplayLength].to_i
     filter_status = params[:filter_status]
 
-    if current_user.is_warehouse
+    if current_user.admin?
       pending_po_indices = PendingPoIndex.all
     else
       pending_po_indices = current_user.pending_po_indices.all
@@ -159,7 +159,7 @@ class PendingPoIndicesController < ApplicationController
     def set_pending_po_index
       begin
         @pending_po_index = PendingPoIndex.find(params[:id])
-        unless @pending_po_index.vendor.user == current_user || current_user.is_warehouse
+        unless @pending_po_index.vendor.user == current_user || current_user.admin?
           redirect_to po_list_path
         end
       rescue ActiveRecord::RecordNotFound => e
