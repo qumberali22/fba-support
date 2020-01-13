@@ -16,9 +16,9 @@ class Api::V2::PendingPosController < ActionController::API
       search: "%#{@search}%"
     )
     if vendoritem.exists?
-      render json: pending_pos_json(search: @search, user_id: @user_id, title: @title.to_s, page: page_num, per_page: per_page)
+      render json: pending_pos_json(search: @search, user_id: @user_id, title: @title.to_s, page: page_num, per_page: per_page), status: 200
     else
-      render json: { 'aaData' => {} }
+      render json: { pending_pos: [], total_records: 0}, status: 200
     end
   end
 
@@ -35,7 +35,7 @@ class Api::V2::PendingPosController < ActionController::API
     pending_po = PendingPo.find(params[:id])
     seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
     if seller_sku.nil?
-      render json: {'status' => true}
+      render json: {status: true}, status: 200
       return
     end
     # unless seller_sku.is_valid_fnsku
@@ -85,12 +85,12 @@ class Api::V2::PendingPosController < ActionController::API
     if pending_po
       seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
       if seller_sku.nil?
-        render json: {status: false,msg: 'SellerSku is not created yet.'}
+        render json: {status: false,msg: 'SellerSku is not created yet.'}, status: 422
         return
       end
 
       unless seller_sku.user.mws_key_valid
-        render json: {status: false, msg: 'Please check the Amazon Key on your profile.'}
+        render json: {status: false, msg: 'Please check the Amazon Key on your profile.'}, status: 422
         return
       end
       if seller_sku.needed_refresh_prep
@@ -104,7 +104,7 @@ class Api::V2::PendingPosController < ActionController::API
       end
 
       unless seller_sku.is_valid_fnsku
-        render json: {status: false, msg: 'FNSKU is not created successfully. Please recreate the SKU after enable Amazon Barcode.'}
+        render json: {status: false, msg: 'FNSKU is not created successfully. Please recreate the SKU after enable Amazon Barcode.'}, status: 422
         return
       end
       pending_po.received_quantity = pending_po.received_quantity + box_qty * case_qty
