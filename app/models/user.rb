@@ -372,7 +372,7 @@ class User < ApplicationRecord
   end
 
   def recent_unpaid_invoice
-    invoice = subscription_invoices.last
+    invoice = subscription_invoices.not_voided.last
   end
 
   def payable_invoice?
