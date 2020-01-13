@@ -3,7 +3,7 @@ class Api::V2::PendingPosController < ActionController::API
   before_action :authenticate_user!
 
   def list_pending
-    per_page   = params[:per_page].to_i || 10
+    per_page   = params[:per_page] || 10
     page_num   = params[:page_num] || 1
     filters_hash = params[:filters_hash]
     params[:filters_hash] = JSON.parse(params[:filters_hash])
