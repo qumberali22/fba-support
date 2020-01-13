@@ -55,7 +55,7 @@
                 </ul>
             </li>
 
-            <% if current_user.is_warehouse %>
+            <% if current_user.admin? %>
                <li class="<%= 'active ' if controller?('warehouse_vendors')%>">
                   <%= link_to warehouse_vendors_path do %>
                      <em class="fa fa-tags"></em>
@@ -91,7 +91,7 @@
                <li class="<%= 'active' if controller?('pending_po_indices') && action?('index') %>">
                   <%= link_to 'My Orders', pending_po_indices_path %>
                </li>
-               <% if current_user.is_warehouse %>
+               <% if current_user.admin? %>
                   <li class="<%= 'active' if controller?('pending_pos') && action?('index') %>">
                      <%= link_to 'All Orders', pending_pos_path %>
                   </li>
@@ -244,7 +244,7 @@
                <span>Invoices</span>
             </a>
             <ul id="customer-invoices" class="nav sidebar-subnav collapse">
-               <% if current_user.is_warehouse %>
+               <% if current_user.admin? %>
                   <li class="<%= 'active' if controller?('invoices') && action?('index') %>">
                      <%= link_to 'Warehouse', invoices_path %>
                   </li>

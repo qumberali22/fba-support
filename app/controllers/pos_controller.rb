@@ -12,7 +12,7 @@ class PosController < ApplicationController
   # GET /pos/1
   # GET /pos/1.json
   def show
-    
+
   end
 
   # GET /pos/new
@@ -73,13 +73,13 @@ class PosController < ApplicationController
     def set_vendor
       begin
         @vendor = Vendor.find(params[:id])
-        unless @vendor.user == current_user || current_user.is_warehouse
+        unless @vendor.user == current_user || current_user.admin?
           redirect_to po_list_path
         end
       rescue ActiveRecord::RecordNotFound => e
         redirect_to po_list_path
       end
-      
+
     end
     # Never trust parameters from the scary internet, only allow the white list through.
     def po_params
