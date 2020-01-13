@@ -225,6 +225,7 @@ class SubscriptionPlansManagementService
       invoice_to = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["end"].to_s,'%s')
       user.update(valid_subscription: false)
     elsif event.include?("invoice.payment_action_required")
+      UserMailer.payment_action_required(user).deliver_now
       invoice = user.subscription_invoices.find_or_create_by(
         stripe_id: params["data"]["object"]["id"]
       )
