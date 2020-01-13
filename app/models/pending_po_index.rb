@@ -50,7 +50,7 @@ class PendingPoIndex < ApplicationRecord
       # hash[:sku_count] = sku_count
       # hash[:missing_quantity] = missing_quantity
       hash[:created_at] = created_at.strftime("%B %d, %Y")
-      hash[:pengind_po] = pending_pos
+      hash[:pending_po] = pending_pos
       # hash[:invoices] = invoices
     end
   end
