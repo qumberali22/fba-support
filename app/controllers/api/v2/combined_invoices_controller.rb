@@ -11,7 +11,7 @@ class Api::V2::CombinedInvoicesController < ActionController::API
     sort_records
 
     render json: {
-      invoices: @combined_invoices.page(params[:page] || 1).per(params[:per] || 10).as_json,
+      invoices: @combined_invoices.order(updated_at: :desc).page(params[:page] || 1).per(params[:per] || 10).as_json,
       total: @combined_invoices.count
     }
   end
