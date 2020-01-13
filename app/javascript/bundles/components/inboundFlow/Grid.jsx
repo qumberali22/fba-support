@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, isEmpty } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, notification, Modal, Typography, Dropdown, Menu, Popover, Switch, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker } from 'antd';
+import { Spin, Tooltip, notification, Modal, Form, DatePicker, Typography, Dropdown, Menu, Popover, Switch, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import datePicker from '../ag-grid/datePicker';
 
@@ -407,58 +407,53 @@ class Grid extends React.Component {
     clearChargingAmount();
   }
 
-  menu = (
-    <Menu>
-      <Menu.Item>
-        <Button
-          type='link'
-          size='small'
-          style={{
-            color: '#888',
-            fontSize: '12px'
-          }}
-        >
-          Receive
-        </Button>
-      </Menu.Item>
-      <Menu.Item>
-        <Button
-          type='link'
-          size='small'
-          style={{
-            color: '#888',
-            fontSize: '12px'
-          }}
-        >
-          Get Sticker
-        </Button>
-      </Menu.Item>
-      <Menu.Item>
-        <Button
-          type='link'
-          size='small'
-          style={{
-            color: '#888',
-            fontSize: '12px'
-          }}
-        >
-          Check Ship Plan
-        </Button>
-      </Menu.Item>
-      <Menu.Item>
-        <Button
-          type='link'
-          size='small'
-          style={{
-            color: '#888',
-            fontSize: '12px'
-          }}
-        >
-          Recreate SKU
-        </Button>
-      </Menu.Item>
-    </Menu>
-  );
+  hasErrors = (fieldsError) => {
+    return Object.keys(fieldsError).some(field => fieldsError[field]);
+  }
+
+  headerContent = () => {
+    const { getFieldDecorator, getFieldsError, getFieldError, isFieldTouched } = this.props.form;
+    const boxQtyError = isFieldTouched('boxQty') && getFieldError('boxQty');
+    const boxInQtyError = isFieldTouched('boxInQty') && getFieldError('boxInQty');
+    return (
+      <Form layout="inline" onSubmit={this.handleSubmit}>
+        <Form.Item validateStatus={boxQtyError ? 'error' : ''} help={boxQtyError || ''}>
+          {getFieldDecorator('boxQty', {
+            rules: [{ required: true, message: 'Please input your boxQty!' }],
+          })(
+            <Input
+              prefix={<Icon type="inbox" style={{ color: 'rgba(0,0,0,.25)' }} />}
+              placeholder="How many Boxes?"
+            />,
+          )}
+        </Form.Item>
+        <Form.Item validateStatus={boxInQtyError ? 'error' : ''} help={boxInQtyError || ''}>
+          {getFieldDecorator('boxInQty', {
+            rules: [{ required: true, message: 'Please input your boxInQty!' }],
+          })(
+            <Input
+              prefix={<Icon type="lock" style={{ color: 'rgba(0,0,0,.25)' }} />}
+              placeholder="How many in a Box?"
+            />,
+          )}
+        </Form.Item>
+        <Form.Item validateStatus={boxInQtyError ? 'error' : ''} help={boxInQtyError || ''}>
+          {getFieldDecorator('expiry', {
+            rules: [{ required: true, message: 'Please input your expiry!' }],
+          })(
+            <DatePicker
+              placeholder='Expired Date'
+            />
+          )}
+        </Form.Item>
+        <Form.Item>
+          <Button type="primary" htmlType="submit" disabled={this.hasErrors(getFieldsError())}>
+            Receive
+          </Button>
+        </Form.Item>
+      </Form>
+    )
+  };
 
   render() {
     const { users, pagination, total_records, receiving, fetching, totalBalanceToCharge } = this.props;
@@ -483,13 +478,11 @@ class Grid extends React.Component {
     return (
       <div id='mainDivForCustomerInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
-          style={{ height: '54px' }}
+          style={{ height: '110px' }}
           title='Receiving'
           extra={[
-            <Text key='1' strong style={{ marginRight: 10 }}>{invoiceStatus}</Text>,
-            <Switch key='2' style={{ marginRight: 5 }} onChange={this.toggleInvoiceStatus} />,
             <Select
-              key='3'
+              key='1'
               maxTagTextLength={10}
               showSearch
               allowClear
@@ -499,19 +492,19 @@ class Grid extends React.Component {
               onChange={this.selectUserFilter}>
               {usersList && usersList}
             </Select>,
-            <Input key='4' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by Invoice/ShipmentID/Shipment Name" style={{ width: 330 }} />,
-            <Dropdown
-              key='5'
-              overlay={this.menu}
-              placement="bottomCenter"
-            >
-              <Button style={{ width: '150' }}>
-                <span> Actions </span>
-                <Icon type='down' />
-              </Button>
-            </Dropdown>
+            <Input
+              key='2'
+              onChange={(e) => {
+                e.persist();
+                this.setKeywordFilter(e);
+              }}
+              placeholder="Search by Invoice/ShipmentID/Shipment Name"
+              style={{ width: 330 }}
+            />
           ]}
-        />
+        >
+          {this.headerContent()}
+        </PageHeader>
         <Spin tip='Loading...' spinning={fetching}>
           <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
             <AgGridReact
@@ -580,7 +573,9 @@ class Grid extends React.Component {
   }
 }
 
-export default Grid;
+const wrappedGrid = Form.create({ name: 'horizontal_login' })(Grid);
+
+export default wrappedGrid;
 
 
 

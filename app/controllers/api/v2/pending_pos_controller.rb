@@ -1,0 +1,177 @@
+class Api::V2::PendingPosController < ActionController::API
+  include ::SellerSkusHelper
+  before_action :authenticate_user!
+
+  def list_pending
+    search  = params[:upc]
+    title   = params[:title].to_s
+    user_id = params[:user_id]
+    per_page   = params[:per_page].to_i || 10
+    page   = params[:page] || 1
+
+    render json: { 'aaData' => {} } && return if search == 'none_xxx'
+
+    vendoritem = user_vendoritems.where(
+      'asin LIKE :search OR UPC LIKE :search OR vendorsku LIKE :search',
+      search: "%#{search}%"
+    )
+    if vendoritem.exists?
+      render json: pending_pos_json(search: search, user_id: user_id, title: title, page: page, per_page: per_page)
+    else
+      render json: { 'aaData' => {} }
+    end
+  end
+
+  def complete
+    PendingPo.find(params[:id]).update(status: "Completed")
+    render json: { success: true, message: "Updated Successfully!"}, status: 200
+  end
+
+  def check_sku
+    render json: {status: false}, status: 200
+  end
+
+  def remove_sku
+    pending_po = PendingPo.find(params[:id])
+    seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
+    if seller_sku.nil?
+      render json: {'status' => true}
+      return
+    end
+    # unless seller_sku.is_valid_fnsku
+      puts "START _DELETE__"
+      result = remove_sku_from_vendor(pending_po.vendoritem_id)
+      if result[:status] == false
+        render json: result
+        return
+      end
+    # end
+    render json: {status: true}, status: 200
+  end
+
+  def recreate_sku
+    pending_po = PendingPo.find(params[:id])
+    seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
+    unless seller_sku.nil?
+      render json: {status: false, error_message: 'Item was not removed from Amazon.'}, status: 422
+      return
+    end
+    puts "START CREATE__"
+    result = create_skus_from_vendor(pending_po.vendoritem_id, true)
+    puts result
+    if result[:status] == 200
+      pending_po.reload
+      seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
+      if seller_sku.needed_refresh_prep
+        update_prepinstructions(seller_sku.id)
+        seller_sku.reload
+      end
+      puts "START FNSKU__"
+      if seller_sku.fnsku.blank?
+        r = update_shipplaninformation(seller_sku.id)
+        puts r
+      end
+      puts "END FNSKU__"
+    end
+
+    render json: result, status: 200
+  end
+
+  def receive
+    box_qty = params[:box_qty].to_i
+    case_qty = params[:case_qty].to_i
+    exp_date = params[:exp_date]
+    pending_po = PendingPo.find(params[:id])
+    if pending_po
+      seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
+      if seller_sku.nil?
+        render json: {status: false,msg: 'SellerSku is not created yet.'}
+        return
+      end
+
+      unless seller_sku.user.mws_key_valid
+        render json: {status: false, msg: 'Please check the Amazon Key on your profile.'}
+        return
+      end
+      if seller_sku.needed_refresh_prep
+        update_prepinstructions(seller_sku.id)
+        seller_sku.reload
+      end
+
+      if seller_sku.fnsku.blank? || !seller_sku.is_valid_fnsku
+        update_shipplaninformation(seller_sku.id)
+        seller_sku.reload
+      end
+
+      unless seller_sku.is_valid_fnsku
+        render json: {status: false, msg: 'FNSKU is not created successfully. Please recreate the SKU after enable Amazon Barcode.'}
+        return
+      end
+      pending_po.received_quantity = pending_po.received_quantity + box_qty * case_qty
+      pending_po.update_staging_inventory(box_qty, case_qty)
+
+      if pending_po.save
+        if box_qty > 0 && case_qty > 0
+          begin
+            expired_date =  Date.strptime(exp_date, "%m/%d/%Y").to_s
+            pending_po.outbound_shipments.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, expired_date: expired_date}])
+          rescue ArgumentError
+            pending_po.outbound_shipments.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty}])
+          end
+        elsif box_qty * case_qty < 0
+          last_out_bound = pending_po.outbound_shipments.last
+          unless last_out_bound.nil?
+            last_out_bound.box_qty = (last_out_bound.box_qty + box_qty * case_qty / last_out_bound.case_qty).to_i
+            last_out_bound.save
+          end
+        end
+        render json: {status: true}, status: 200
+        return
+      end
+    end
+    render json: {status: false, msg: 'Error occured when receive the item.'}, status: 200
+  end
+
+  private
+
+  def user_vendoritems
+    current_user.admin? ? Vendoritem.all : current_user.vendoritems
+  end
+
+  def user_pending_pos
+    current_user.admin? ? PendingPo.all : current_user.pending_pos
+  end
+
+  def pending_pos_json(search:, page: 0, per_page: 0, title: '', user_id: nil)
+    pending_pos = user_pending_pos.joins(:pending_po_index, vendoritem: [{ seller_sku: :user }, :vendorasin])
+                                  .where(
+                                    'vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search OR '\
+                                    'vendoritems.vendorsku like :search OR  seller_skus.sku LIKE :search',
+                                    search: "%#{search}%"
+                                  ).where('vendoritems.vendortitle LIKE :title OR '\
+                                    '(vendoritems.vendortitle IS NULL AND vendorasins.name LIKE :title)', title: "%#{title}%")
+                                  .includes({ vendoritem: [{ vendorasin: :asin_sellers }, { seller_sku: { user: :company } }, :vendor] },
+                                    :pending_po_index)
+    pending_pos = pending_pos.where(users: { id: user_id }) if user_id.present?
+    total_pending_pos = pending_pos.count
+    pending_pos = pending_pos.page(page.to_i).per(per_page.to_i)
+
+    {
+      pending_pos: pending_pos.as_json(
+        root: true,
+        methods: %i[status_date_string order_cost remained missing shipped_packs confirmed_cost
+                    confiremd_pack_qty labeling_fee bubble_fee polybag_fee bundle_fee box_fee],
+        include: [
+          {
+            vendoritem: {
+              methods: [:title], include: [:vendor, :vendorasin, seller_sku: { include: { user: { methods: :full_name, include: :company } } }]
+            }
+          },
+          :pending_po_index
+        ]
+      ),
+      total_records: total_pending_pos
+    }
+  end
+
+end

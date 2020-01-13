@@ -350,6 +350,24 @@ Rails.application.routes.draw do
           post :create_ship_plan
         end
       end
+      resources :pending_pos do
+        collection do
+          get :list_pending
+          get :check_sku
+          get :list_options
+          get  :list_all_po
+          post  :updateitem
+          post  :cancel
+        end
+
+        member do
+          get :remove_sku
+          get :recreate_sku
+          post  :receive
+          post :complete
+        end
+      end
+
     end
   end
 

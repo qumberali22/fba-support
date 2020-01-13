@@ -506,7 +506,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Ship plan created fetched successfully.",
+            "description": "Ship plan created successfully.",
             "schema": {
               "$ref": "#/additionalProperties/fba_removal_shipments"
             }
