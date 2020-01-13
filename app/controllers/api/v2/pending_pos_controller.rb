@@ -3,20 +3,20 @@ class Api::V2::PendingPosController < ActionController::API
   before_action :authenticate_user!
 
   def list_pending
-    search  = params[:upc]
-    title   = params[:title].to_s
-    user_id = params[:user_id]
     per_page   = params[:per_page].to_i || 10
-    page   = params[:page] || 1
+    page_num   = params[:page_num] || 1
+    filters_hash = params[:filters_hash]
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    map_filters(params[:filters_hash])
 
-    render json: { 'aaData' => {} } && return if search == 'none_xxx'
+    render json: { 'aaData' => {} } && return if @search == 'none_xxx'
 
     vendoritem = user_vendoritems.where(
       'asin LIKE :search OR UPC LIKE :search OR vendorsku LIKE :search',
-      search: "%#{search}%"
+      search: "%#{@search}%"
     )
     if vendoritem.exists?
-      render json: pending_pos_json(search: search, user_id: user_id, title: title, page: page, per_page: per_page)
+      render json: pending_pos_json(search: @search, user_id: @user_id, title: @title.to_s, page: page_num, per_page: per_page)
     else
       render json: { 'aaData' => {} }
     end
@@ -130,6 +130,20 @@ class Api::V2::PendingPosController < ActionController::API
       end
     end
     render json: {status: false, msg: 'Error occured when receive the item.'}, status: 200
+  end
+
+  def map_filters(filters_hash)
+    return if filters_hash.blank? || filters_hash[:filters].blank?
+    filters_hash[:filters].each do |filter|
+      case filter[:field]
+      when "upc"
+        @search = filter[:value]
+      when "title"
+        @title = filter[:value]
+      when "user_id"
+        @user_id = filter[:value]
+      end
+    end
   end
 
   private
