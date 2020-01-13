@@ -22,7 +22,7 @@ class PendingPoIndex < ApplicationRecord
   after_create :set_po_index
 
   enum pending_status: ["","Sent", "Confirmed", "Payment", "Inbound", "Invoice","Rep Payout", "Completed","All"]
-  
+
   scope :per_status, ->(status) {
     if status == "" || status == nil
       where(:pending_status => 0).or(where(:pending_status => nil))
@@ -34,7 +34,7 @@ class PendingPoIndex < ApplicationRecord
 
   def set_po_index
     self.po_index = (PendingPoIndex.where(:vendor_id => vendor_id).maximum('po_index') || 9999) + 1
-    self.po_name = "#{vendor.name}_#{po_index}" 
+    self.po_name = "#{vendor.name}_#{po_index}"
     self.save
   end
 
@@ -50,6 +50,7 @@ class PendingPoIndex < ApplicationRecord
       # hash[:sku_count] = sku_count
       # hash[:missing_quantity] = missing_quantity
       hash[:created_at] = created_at.strftime("%B %d, %Y")
+      hash[:pengind_po] = pending_pos
       # hash[:invoices] = invoices
     end
   end

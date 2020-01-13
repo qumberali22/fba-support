@@ -220,11 +220,19 @@ class FiltersService
 
   def self.like_query(column, value, type)
     if column == 'keyword'
-      str = "( fnsku LIKE '%#{value}%') OR ( sku LIKE '%#{value}%') OR ( order_id LIKE '%#{value}%')"
-      str += " OR ( tracking_number LIKE '%#{value}%')" if type == "removal_shipment"
+      if type == 'pending_po_indices'
+        str = like_query_for_ppo_indices(value)
+      else
+        str = "( fnsku LIKE '%#{value}%') OR ( sku LIKE '%#{value}%') OR ( order_id LIKE '%#{value}%')"
+        str += " OR ( tracking_number LIKE '%#{value}%')" if type == "removal_shipment"
+      end
     else
       "( #{column} LIKE '%#{value}%')"
     end
+  end
+
+  def self.like_query_for_ppo_indices(value)
+    "( po_name LIKE '%#{value}%')"
   end
 
   def self.remove_special_characters str
