@@ -213,7 +213,11 @@ class FiltersService
     search_query = 'true'
     return search_query if filters_hash.blank? || filters_hash[:filters].blank?
     filters_hash[:filters].each do |filter|
-      search_query +=  " AND " + like_query(filter[:field], filter[:value], type)
+      if filter[:operator] && filter[:operator] == '='
+        search_query +=  " AND " + equal_query(filter[:field], filter[:value], type)
+      else
+        search_query +=  " AND " + like_query(filter[:field], filter[:value], type)
+      end
     end
     search_query
   end
@@ -229,6 +233,10 @@ class FiltersService
     else
       "( #{column} LIKE '%#{value}%')"
     end
+  end
+
+  def self.equal_query(column, value, type)
+    "( #{type}.#{column} = '#{value}')"
   end
 
   def self.like_query_for_ppo_indices(value)
