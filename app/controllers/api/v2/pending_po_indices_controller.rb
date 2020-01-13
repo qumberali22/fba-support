@@ -1,5 +1,6 @@
 class Api::V2::PendingPoIndicesController < ActionController::API
   def index
+    # params[:filters_hash] = "{\"filters\":[{\"field\": \"pending_status\",\"operator\": \"=\",\"value\": 7}] }"
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash], "pending_po_indices")
     pending_po_indices = PendingPoIndex.where(query)
