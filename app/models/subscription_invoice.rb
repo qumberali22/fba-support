@@ -28,6 +28,7 @@ class SubscriptionInvoice < ApplicationRecord
   belongs_to :user
   has_one :invoice_reference, as: :invoiceable
   after_save :set_invoice_reference
+  scope :not_voided, -> {where.not(status: "void")}
 
   def update_information params
     from_date = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["start"].to_s,'%s')
