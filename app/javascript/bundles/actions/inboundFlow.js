@@ -81,12 +81,12 @@ export const getUsers = () => (dispatch) => {
     });
 };
 
-export const getReceivings = () => (dispatch) => {
+export const getReceivings = () => (dispatch, getState) => {
   dispatch({ type: 'GET_RECEIVING_REQUEST' });
 
   return axios({
     method: 'get',
-    url: '/pending_pos/list_pending'
+    url: '/outbound_shipments/list_pending'
   })
     .then(({ data }) => dispatch({ type: 'GET_RECEIVING_SUCCESS', payload: data.aaData }))
     .catch((error) => {
