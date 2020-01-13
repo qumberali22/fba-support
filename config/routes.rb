@@ -336,6 +336,20 @@ Rails.application.routes.draw do
         end
       end
       resources :combined_invoices
+      resources :outbound_shipments, only: [:index] do
+        collection do
+          get :list_pending
+          get :get_box_information
+          get :list_bagger
+        end
+        member do
+          get :get_bagger
+          get :get_previous_address
+          get :get_ship_plan_from_stage
+          post :send_bagger
+          post :create_ship_plan
+        end
+      end
     end
   end
 
