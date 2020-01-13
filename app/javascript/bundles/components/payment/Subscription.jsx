@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button, Tag, Icon, notification, Row, Col, Statistic, Skeleton, message } from 'antd';
+import { Button, Tag, Icon, notification, Row, Col, Statistic, Skeleton } from 'antd';
 import moment from 'moment';
 
 class Subscription extends React.Component {
@@ -134,11 +134,10 @@ class Subscription extends React.Component {
       )
     }
 
-    if (validSubscription === false || status === 401 || payableInvoice ) {
+    if (validSubscription === false || status === 401) {
       return (
         <div style={{ textAlign: 'center' }}>
           {this.resubscribeButton(cards)}
-          {this.retryInvoice}
         </div>
       )
     }
@@ -184,7 +183,7 @@ class Subscription extends React.Component {
                     </Button>
                   )
                 }
-                { 
+                {
                   payableInvoice &&
                   this.retryInvoice
                 }
