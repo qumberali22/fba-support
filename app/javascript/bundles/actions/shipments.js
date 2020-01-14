@@ -164,7 +164,7 @@ export const deleteShipment = (id) => (dispatch) => {
 
   return axios({
     method: 'delete',
-    url: `/inbound_shipment/${id}/delete_from_amazon`
+    url: `/api/v2/transport_plans/${id}/delete_from_amazon`
   })
     .then(({ data }) => {
       notification.success({
