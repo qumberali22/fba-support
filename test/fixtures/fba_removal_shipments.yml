@@ -27,7 +27,6 @@
 #  fulfilled                  :boolean          default(FALSE)
 #  inventory_action           :string(255)
 #  inventory_action_completed :boolean          default(FALSE)
-#  assign_to_same_shipments   :boolean          default(FALSE)
 #
 # Indexes
 #

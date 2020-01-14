@@ -282,7 +282,7 @@ Rails.application.routes.draw do
           post :create_charge
         end
       end
-      
+
       resources :removal_invoices do
         member do
           post :approve
@@ -303,6 +303,13 @@ Rails.application.routes.draw do
         member do
           get :by_user
           get :generate_csv_for_affiliates
+        end
+      end
+      resources :combined_invoices
+      resources :transport_plans do
+        collection do
+          get :shipment_statuses
+          get :users
         end
       end
     end
@@ -474,6 +481,7 @@ Rails.application.routes.draw do
     collection do
       get :contact_us
       post :send_contact_information
+      get :card_information
     end
   end
 
@@ -510,6 +518,9 @@ Rails.application.routes.draw do
   get '/react/removal_invoices' => 'react/user_removal_invoices#index'
   get '/admin/users' => 'react/admin_users#index'
 
+  # get '/react/payments/card_information' => 'react/payments#card_information'
+  get '/react/transport_plans' => 'react/shipments#index'
+
   namespace :react do
     resources :seller_skus do
       collection do
@@ -527,8 +538,26 @@ Rails.application.routes.draw do
     resources :user_invoices
     resources :user_removals
     resources :received_removal_orders
-    resources :payments
+    resources :payments do
+      collection do
+        get :card_information
+      end
+    end
     resources :affiliate
+    resources :subscription_invoices
+  end
+
+  resources :stripe do
+    collection do
+      post :webhooks
+      get :manage_subscription
+      get :get_subscription
+      get :resubscribe
+      get :cancel_subscription
+      get :invoices
+      get :invoice_by_id
+      get :retry_invoice
+    end
   end
 
 end

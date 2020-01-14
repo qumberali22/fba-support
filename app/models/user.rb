@@ -97,6 +97,9 @@ class User < ApplicationRecord
   has_many :affiliates, class_name: "User", foreign_key: "affiliate_manager_id"
   belongs_to :affiliate_manager, class_name: "User", optional: true
 
+  has_many :subscription_invoices
+  has_many :invoice_references
+
   has_many  :report_logs
   validates :email, presence: true, uniqueness: true
   validates :mws_access_token, uniqueness: true, allow_blank: true, unless: (:is_affiliate_manager? || Proc.new { |u| u.password_reset_token.present? })
@@ -235,6 +238,7 @@ class User < ApplicationRecord
       hash[:full_name] = full_name
       hash[:role] = role
       hash[:last_sign_in_at] = last_sign_in_at
+      hash[:payable_invoice] = payable_invoice?
       if options[:affiliates].present?
         sales_data = FinancialStatsGenerator.call(user: self, start_date: (Date.today - 1.month), end_date: (Date.today))
         hash[:affiliates] = user_affiliates
@@ -361,5 +365,17 @@ class User < ApplicationRecord
 
   def self.affiliate_manager_information
     where(is_affiliate_manager: true).map{|user| {id: user.id, name: user.full_name, email: user.email}}
+  end
+
+  def current_subscription
+    SubscriptionPlansManagementService.new(self).get_subscription
+  end
+
+  def recent_unpaid_invoice
+    invoice = subscription_invoices.not_voided.last
+  end
+
+  def payable_invoice?
+    recent_unpaid_invoice and recent_unpaid_invoice.unpaid?
   end
 end
