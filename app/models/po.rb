@@ -80,6 +80,7 @@ class Po < ApplicationRecord
       sku_status: vendoritem.try(:seller_sku).try(:sku_status),
       vendorasin_id: vendoritem.vendorasin_id,
       location_item_id: location_item_id
+      prep_fee_estimate: vendoritem.prep_fee
     }
   end
 

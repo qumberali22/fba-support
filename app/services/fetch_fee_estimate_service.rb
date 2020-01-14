@@ -18,7 +18,7 @@ class FetchFeeEstimateService
           id_type: "ASIN",
           id_value: vendor_asin.asin,
           identifier: "request#{index}",
-          is_amazon_fulfilled: true,
+          is_amazon_fulfilled: (vendor_asin.all_dimensions_present? && !(vendor_asin.all_dimensions_zero?)),
           price_to_estimate_fees: {
             listing_price: {
               currency_code: 'USD',
@@ -40,7 +40,6 @@ class FetchFeeEstimateService
         percentage_remaining = (response.headers["x-mws-quota-remaining"].to_i.to_f / response.headers["x-mws-quota-max"].to_i.to_f * 100).to_i
         update_user_and_client if percentage_remaining <= 25
         result = response.parse
-
         if result['FeesEstimateResultList']['FeesEstimateResult']
           fees_estimates = [result['FeesEstimateResultList']['FeesEstimateResult']].flatten
           fees_estimates.each do |fee_estimate|
@@ -61,6 +60,14 @@ class FetchFeeEstimateService
                     vendor_asin.update(fbafee: fba_fee)
                   end
                 end
+                if vendor_asin.fbafee.to_f == 0.0
+                  vendor_asin.update(fbafee: vendor_asin.fba_fee_by_item)
+                end
+              end
+            elsif fee_estimate['Status'] == 'ClientError'
+              vendor_asin = Vendorasin.find_or_create_by(asin: fee_estimate['FeesEstimateIdentifier']['IdValue'].to_s)
+              if fee_estimate["Error"]["Message"].include?("client-side error")
+                vendor_asin.update(fbafee: vendor_asin.fba_fee_by_item)
               end
             end
           end
@@ -78,7 +85,6 @@ class FetchFeeEstimateService
         end
       end
     end
-    return response_arr.flatten
   end
 
   private

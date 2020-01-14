@@ -265,10 +265,11 @@
                <span>Invoices</span>
             </a>
             <ul id="customer-invoices" class="nav sidebar-subnav collapse">
-                <li class="<%= 'active' if controller?('invoices') && action?('index') %>">
-                   <%= link_to 'Warehouse', invoices_path %>
-                </li>
-
+               <% if current_user.admin? %>
+                  <li class="<%= 'active' if controller?('invoices') && action?('index') %>">
+                     <%= link_to 'Warehouse', invoices_path %>
+                  </li>
+               <% end %>
                <% if current_user.admin? %>
                   <li class="<%= 'active' if controller?('react/invoices') && action?('index') %>">
                      <%= link_to 'Customer [Master]', react_invoices_path %>
