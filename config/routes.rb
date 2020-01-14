@@ -297,6 +297,8 @@ Rails.application.routes.draw do
         end
         member do
           delete :remove_items
+          post :location_removal_request
+          post :un_assing_location
         end
       end
 

@@ -1,17 +1,18 @@
 class Api::V2::LocationsController < ActionController::API
   before_action :authenticate_user!
   before_action :set_user, only: [:create, :update, :remove_items]
-  before_action :check_authorise_user, only: [:stored_items, :create, :update, :remove_items, :index, :users]
+  before_action :check_authorise_user, only: [:stored_items, :create, :update, :remove_items, :index, :users, :un_assing_location]
   before_action :check_location_availability, only: [:create]
   after_action  :update_log_history, only: [:remove_items]
   before_action :set_location_item, only: [:relist, :add_to_po]
   before_action :validate_quantity, only: [:relist, :add_to_po]
   before_action :validate_new_sku, only: [:relist]
   before_action :validate_asin, only: [:relist]
+  before_action :check_quantity, only: [:location_removal_request, :un_assing_location]
 
   def index
     if params[:user_id].present?
-      render json: User.find(params[:user_id]).locations.as_json, status: 200
+      render json: Location.where('user_id=? OR user_id IS NULL', params[:user_id]).as_json, status: 200
     else
       render json: Location.all.as_json, status: 200
     end
@@ -75,7 +76,29 @@ class Api::V2::LocationsController < ActionController::API
     params[:quantity].to_i > 0 ? params[:quantity].to_i : @location_item.sellable_quantity
   end
 
+  def location_removal_request
+    @location.update(removal_action: true)
+    render json: {success: true, message: 'Request sent successfully.'}
+  end
+
+  def un_assing_location
+    @location.update(user_id: nil)
+    @location.storage_invoice_line_items.update_all(in_use: false)
+    @location.location_histories.where(end_time: nil).update_all(end_time: Time.current)
+    render json: {success: true, message: 'Location un-assigned successfully.'}
+  end
+
+  def request_location_un_assign
+
+  end
+
   private
+
+  def check_quantity
+    @location = Location.find(params[:id])
+    quantity = (@location.location_items.pluck('SUM(COALESCE(sellable_quantity, 0) + COALESCE(unsellable_quantity, 0))')).first
+    ((render json: {success: false, message: 'Location can not be un-assigned. It contains items.'}, status: 422);return) if quantity > 0
+  end
 
   def validate_quantity
     ((render json: {success: false, message: 'The quantity you want to ship should be less than or equal to sellable quantity!'}, status: 422);return) if params[:quantity].to_i > @location_item.sellable_quantity
@@ -110,21 +133,20 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def assign_location
-    @location = Location.find_by(pallet: location_params["pallet"], row: location_params["row"])
-    if @location.blank?
-      @location = @user.locations.create(pallet: location_params["pallet"], row: location_params["row"])
-    else
-      @location.update(user_id: @user.id)
-    end
+    @location = Location.find_or_create_by(pallet: location_params["pallet"], row: location_params["row"])
+    @location.update(user_id: @user.id)
+
     storage_invoice = @user.storage_invoices.where(month: I18n.l(Time.current, format: "%B"), year: I18n.l(Time.current, format: "%Y")).first_or_create
     storage_invoice.update(
       name: "Storage Invoice - #{@user.full_name} - #{storage_invoice.month}/#{storage_invoice.year}",
       status: "Open"
     )
-    if storage_invoice.locations.find_by(id: @location.id).blank?
-      @user.location_histories.where('location_id = ? AND end_time IS NOT NULL', @location.id).first_or_create
+    return unless location_params["location_items"].present?
+
+    if storage_invoice.storage_invoice_line_items.where(location_id: @location.id, in_use: true).blank?
       storage_invoice.locations << @location
     end
+    @user.location_histories.where(location_id: @location.id).where.not(end_time: nil).first_or_create
   end
 
   def set_user

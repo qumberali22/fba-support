@@ -117,6 +117,10 @@ when 'production'
     runner "GenerateAffiliateCsvsWorker.perform_async", :environment => :production
   end
 
+  every 1.month, at: '12:00 am' do
+    rake "generate_invoices:storage_invoices", :environment => :production
+  end
+
 when 'staging'
 
   every 6.hours do
@@ -162,6 +166,10 @@ when 'staging'
 
   every 1.day, at: '02:30 am' do
     runner "ProcessFulfilledRemovalOrder.new.start()", :environment => :staging
+  end
+
+  every 1.month, at: '12:00 am' do
+    rake "generate_invoices:storage_invoices", :environment => :staging
   end
 
 when 'development'
