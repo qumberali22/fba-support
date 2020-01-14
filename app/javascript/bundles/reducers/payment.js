@@ -143,6 +143,7 @@ const payment = (state = initialState, action) => {
         ...state,
         subscription: {
           ...state.subscription,
+          loading: false,
           status: 401
         }
       };

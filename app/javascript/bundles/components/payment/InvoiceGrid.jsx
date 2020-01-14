@@ -1,5 +1,5 @@
 import React from 'react';
-import { round, isEmpty } from 'lodash';
+import { round } from 'lodash';
 import moment from 'moment';
 import { Spin, Tooltip, Pagination, Icon, Select, PageHeader, Checkbox, Input, Row, Col, Button, Tag } from 'antd';
 const { Option } = Select;
@@ -57,13 +57,13 @@ class Grid extends React.Component {
       field: 'amount_due',
       width: 100,
       sortable: true,
-      cellRenderer: ({ value }) => value ? `$${round(value).toFixed(2)}` : 'N/A'
+      cellRenderer: ({ value }) => `$${value}`
     }, {
       headerName: 'Amount Paid',
       field: 'amount_paid',
       width: 100,
       sortable: true,
-      cellRenderer: ({ value }) => value ? `$${round(value).toFixed(2)}` : 'N/A'
+      cellRenderer: ({ value }) => `$${value}`
     }, {
       headerName: 'Tax',
       field: 'tax',
@@ -246,6 +246,7 @@ class Grid extends React.Component {
             />,
             <Select
               key="4"
+              allowClear
               placeholder="Invoice Type"
               style={{
                 width: '150px',
