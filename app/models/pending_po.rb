@@ -21,11 +21,13 @@
 #  warehouse_invoiced_unit_cost :decimal(11, 2)   default(0.0)
 #  status_date                  :datetime
 #  status                       :integer          default("")
+#  location_item_id             :integer
 #
 # Indexes
 #
 #  index_pending_pos_on_customer_invoice_id  (customer_invoice_id)
 #  index_pending_pos_on_invoice_id           (invoice_id)
+#  index_pending_pos_on_location_item_id     (location_item_id)
 #  index_pending_pos_on_pending_po_index_id  (pending_po_index_id)
 #  index_pending_pos_on_vendoritem_id        (vendoritem_id)
 #
@@ -34,6 +36,7 @@ class PendingPo < ApplicationRecord
   belongs_to  :pending_po_index
   belongs_to  :vendoritem
   belongs_to  :customer_invoice
+  belongs_to  :location_item, optional: true
 
   # changed to through pending_po
   # belongs_to  :invoice
@@ -42,6 +45,7 @@ class PendingPo < ApplicationRecord
   has_many  :invoices, through: :invoice_items
 
   has_many  :outbound_shipments, dependent: :destroy
+  has_one :staging_inventory, as: :stageable
 
   enum status: ['', "Backorder", "Mismatch", "Confirmed", "Discontinued", "Completed", "All", "Cancelled"]
   # belongs_to  :seller_sku
@@ -216,5 +220,17 @@ class PendingPo < ApplicationRecord
       {'name'=>'Completed', 'value' => "Completed"},
       {'name'=>'Cancelled', 'value' => "Cancelled"},
     ]
+  end
+
+  def staging_inventory
+    super || build_staging_inventory
+  end
+
+  def update_staging_inventory(box_qty, case_qty)
+    if location_item.blank? && staging_inventory
+      staging_inventory.quantity +=  (box_qty * case_qty)
+      staging_inventory.vendoritem_id = vendoritem.id
+      staging_inventory.save
+    end
   end
 end

@@ -12,7 +12,7 @@ class Api::SkynetController < ActionController::Base
   def skynethisotry
     start = params[:iDisplayStart].to_i
     limit = params[:iDisplayLength].to_i
-    if current_user.role.name='Manager'
+    if current_user.admin?
       skynets = current_user.company.skynets.all
     else
       skynets = current_user.skynets.order(created_at: :desc).all

@@ -93,6 +93,10 @@ when 'production'
     rake "MwsHourly.new.process()", :environment => :production
   end
 
+  every 1.hour do
+    rake "MwsHourly.new.process()", :environment => :production
+  end
+
   every 1.day, at: '01:00 am' do
     runner "MwsDaily.new.process()", :environment => :production
   end
@@ -111,6 +115,10 @@ when 'production'
 
   every 1.day, at: '12:00 am' do
     runner "GenerateAffiliateCsvsWorker.perform_async", :environment => :production
+  end
+
+  every 1.month, at: '12:00 am' do
+    rake "generate_invoices:storage_invoices", :environment => :production
   end
 
 when 'staging'
@@ -158,6 +166,10 @@ when 'staging'
 
   every 1.day, at: '02:30 am' do
     runner "ProcessFulfilledRemovalOrder.new.start()", :environment => :staging
+  end
+
+  every 1.month, at: '12:00 am' do
+    rake "generate_invoices:storage_invoices", :environment => :staging
   end
 
 when 'development'

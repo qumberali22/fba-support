@@ -2,22 +2,25 @@
 #
 # Table name: pos
 #
-#  id             :integer          not null, primary key
-#  order_quantity :integer          default(1)
-#  vendoritem_id  :integer
-#  created_at     :datetime         not null
-#  updated_at     :datetime         not null
-#  received_qty   :integer          default(0)
-#  po_status_id   :integer          default(0)
+#  id               :integer          not null, primary key
+#  order_quantity   :integer          default(1)
+#  vendoritem_id    :integer
+#  created_at       :datetime         not null
+#  updated_at       :datetime         not null
+#  received_qty     :integer          default(0)
+#  po_status_id     :integer          default(0)
+#  location_item_id :integer
 #
 # Indexes
 #
-#  index_pos_on_po_status_id   (po_status_id)
-#  index_pos_on_vendoritem_id  (vendoritem_id)
+#  index_pos_on_location_item_id  (location_item_id)
+#  index_pos_on_po_status_id      (po_status_id)
+#  index_pos_on_vendoritem_id     (vendoritem_id)
 #
 
 class Po < ApplicationRecord
   belongs_to :vendoritem
+  belongs_to :location_item, optional: true
   belongs_to :vendorasin
 
   after_save :update_related_seller_sku
@@ -76,6 +79,7 @@ class Po < ApplicationRecord
       sku: vendoritem.try(:seller_sku).try(:sku),
       sku_status: vendoritem.try(:seller_sku).try(:sku_status),
       vendorasin_id: vendoritem.vendorasin_id,
+      location_item_id: location_item_id
       prep_fee_estimate: vendoritem.prep_fee
     }
   end

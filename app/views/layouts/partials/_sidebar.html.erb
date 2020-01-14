@@ -17,15 +17,10 @@
 
          <% if current_user.is_owner? %>
             <li class="<%= 'active' if controller?('react/admin_users') && action?('index') %>">
-               <a href='#admin' data-toggle="collapse">
-                  <em class="fa fa-wpforms"></em>
-                  <span>Admin</span>
-               </a>
-               <ul id="admin" class="nav sidebar-subnav collapse">
-                  <li class="<%= 'active' if controller?('react/admin_users') && action?('index')%>">
-                     <%= link_to 'Users', admin_users_path %>
-                  </li>
-               </ul>
+            <%= link_to admin_users_path do  %>
+               <em class="fa fa-wpforms"></em>
+               <span>Admin Users</span>
+            <% end %>
             </li>
          <% end %>
 
@@ -38,6 +33,9 @@
                <ul id="affiliate" class="nav sidebar-subnav collapse">
                   <li class="<%= 'active' if controller?('react/affiliate') && action?('index')%>">
                      <%= link_to 'Users', react_affiliate_index_path %>
+                  </li>
+                  <li class="<%= 'active' if controller?('react/affiliate') && action?('dashboard')%>">
+                     <%= link_to 'Dashboard', react_affiliate_dashboard_path %>
                   </li>
                </ul>
             </li>
@@ -64,7 +62,6 @@
                </li>
             <% end %>
 
-
          <li class="<%= 'active' if controller?('react/catalog_jobs') && action?('index') %>">
             <%= link_to react_catalog_jobs_path do  %>
                <em class="fa fa-list-alt"></em>
@@ -72,11 +69,35 @@
             <% end %>
          </li>
 
-         <li class="<%= 'active' if controller?('products') && action?('index') %>">
-           <%= link_to react_products_path do  %>
-              <em class="fa fa-cubes"></em>
-              <span>Inventory</span>
-           <% end %>
+         <li class="<%= 'active' if controller?('react/products') || controller?('react/internal_storages') %>">
+            <a href="#inventory" data-toggle="collapse">
+               <em class="fa fa-cubes"></em>
+               <span>Inventory</span>
+            </a>
+            <ul id="inventory" class="nav sidebar-subnav collapse">
+               <li class="<%= 'active' if controller?('react/products') && action?('index') %>">
+                  <%= link_to 'Products', react_products_path %>
+               </li>
+               <% if current_user.admin? %>
+                  <li class="<%= 'active' if controller?('react/internal_storages') && action?('index') %>">
+                     <%= link_to 'Storage', react_master_internal_storage_path %>
+                  </li>
+               <% end %>
+               <% if !current_user.admin? %>
+                  <li class="<%= 'active' if controller?('react/internal_storages') && action?('current_user_storage') %>">
+                     <%= link_to 'Storage', react_internal_storage_path %>
+                  </li>
+               <% end %>
+               <%
+=begin%>
+ <% if current_user.admin? %>
+                  <li class="<%= 'active' if controller?('react/staging_inventories') && action?('index') %>">
+                     <%= link_to 'Staging', react_staging_inventories_path %>
+                  </li>
+               <% end %> 
+<%
+=end%>
+            </ul>
          </li>
 
          <li class="<%= 'active' if controller?('po') || controller?('pending_po_indices') || controller?('pos') %>">
@@ -169,7 +190,7 @@
                 <span>Settings</span>
              </a>
              <ul class="nave  sidebar-subnav collapse" id="setting">
-               <% if current_user.role.name == 'Manager' %>
+               <% if current_user.admin? %>
                  <li class="<%= 'active' if controller?('companies')%>">
                    <a href="#company" title="Layouts" data-toggle="collapse">
                       <em class="icon-people"></em>
@@ -190,7 +211,7 @@
                      </ul>
                     <% end %>
                  </li>
-               <% elsif current_user.role.name == 'Admin' %>
+               <% elsif current_user.admin? %>
                  <li class="link">
                      <%= link_to companies_path do %>
                        <em class="icon-people"></em>
@@ -249,7 +270,6 @@
                      <%= link_to 'Warehouse', invoices_path %>
                   </li>
                <% end %>
-
                <% if current_user.admin? %>
                   <li class="<%= 'active' if controller?('react/invoices') && action?('index') %>">
                      <%= link_to 'Customer [Master]', react_invoices_path %>
@@ -257,7 +277,7 @@
                <% end %>
 
                <li class="<%= 'active' if controller?('react/user_invoices') && action?('index') %>">
-                  <%= link_to 'Customer [User]', react_user_invoices_path %>
+                  <%= link_to 'Customer', react_user_invoices_path %>
                </li>
 
                <% if current_user.admin? %>
@@ -267,7 +287,7 @@
                <% end %>
 
                <li class="<%= 'active' if controller?('react/user_removal_invoices') && action?('index') %>">
-                  <%= link_to 'Removals [User]', react_removal_invoices_path %>
+                  <%= link_to 'Removals', react_removal_invoices_path %>
                </li>
 
                 <li class="<%= 'active' if controller?('react/subscription_invoices') && action?('index') %>">
@@ -275,12 +295,22 @@
                 </li>
 
                <% if current_user.admin? %>
+                  <li class="<%= 'active' if controller?('react/storage_invoices') && action?('index') %>">
+                     <%= link_to 'Storage [Master]', react_master_storage_invoices_path %>
+                  </li>
+               <% end %>
+
+               <li class="<%= 'active' if controller?('react/storage_invoices') && action?('end_user') %>">
+                  <%= link_to 'Storage', react_storage_invoices_path %>
+               </li>
+
+               <% if current_user.admin? %>
                   <li class="<%= 'active' if controller?('react/invoices') && action?('settings') %>">
                      <%= link_to 'Settings', react_invoices_settings_path %>
                   </li>
                <% end %>
-            </ul>
          </li>
+
       </ul>
       <!-- END sidebar nav-->
    </nav>

@@ -96,13 +96,8 @@ class Users::RegistrationsController < Devise::RegistrationsController
     company_name = params[:user][:company][:name]
 
     company = Company.where(:name => company_name).first_or_create
-
-    role_id = 2
-    if company.users.count == 0
-      role_id = 2
-    else
-      role_id = 2
-    end
+    role_id = Role.find_by(name: Role::PUBLIC_USER).try(:id)
+    role_id = Role.find_by(name: "Buyer").try(:id) if role_id.nil?
     resource.role_id = role_id
     resource.company_id = company.id
 
@@ -110,11 +105,9 @@ class Users::RegistrationsController < Devise::RegistrationsController
       response = SubscriptionPlansManagementService.new(current_user).generate_subscription
       if resource.role_id
         case current_user.role.name
-          when 'Buyer'
+          when Role::PUBLIC_USER
             card_information_react_payments_path
-          when 'Manager'
-            new_skynet_path
-          when 'Admin'
+          when Role::WAREHOUSE_MANAGER
             dashboard_dashboard_admin_path
           else
             card_information_react_payments_path
