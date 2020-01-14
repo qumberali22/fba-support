@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, Button, message, Tag, notification, PageHeader, Input, Row, Col, Statistic, Skeleton } from 'antd';
+import { Button, Tag, Icon, notification, Row, Col, Statistic, Skeleton } from 'antd';
 import moment from 'moment';
 
 class Subscription extends React.Component {
@@ -86,27 +86,47 @@ class Subscription extends React.Component {
     </Col>
   )
 
-  resubscribeButton = () => (
-    <Row>
-      <Col span={24}>
-        <div style={{ textAlign: "center", marginTop: '30px' }}>
-          <Button
-            onClick={() => {
-              const { origin } = window.location;
-              window.location = `${origin}/stripe/resubscribe`
-            }}
-            type="primary">
-            Re-Subscribe
-          </Button>
-        </div>
-      </Col>
-    </Row>
+  resubscribeButton = (cards) => (
+    <Button
+      onClick={() => {
+        if(!cards || !cards.length) {
+          return notification.warn({
+            message: 'CARD',
+            description: 'Please add a valid card to Re-Subscribe',
+            top: 65
+          });
+        }
+        const { origin } = window.location;
+        window.location = `${origin}/stripe/resubscribe`
+      }}
+      type="primary">
+      Re-Subscribe
+    </Button>
+  )
+
+  retryInvoice = (
+    <Button
+      type='dashed'
+      style={{
+        marginLeft: '10px',
+        backgroundColor: '#f0750f',
+        border: '1px solid #f0750f'
+      }}
+      onClick={() => {
+        const { origin } = window.location;
+        window.location = `${origin}/stripe/retry_invoice`
+      }}
+      type="primary"
+    >
+      <Icon type='reload'/>
+      <span> Retry Invoice</span>
+    </Button>
   )
 
   render() {
     const { subscriptionProps } = this.props;
     const { payment } = subscriptionProps;
-    const { subscription: { loading, trialStart = 'N/A', trialEnd = "N/A", nextChargeOn = "N/A", cancelled, cancelAt = "N/A", validSubscription, status } } = payment;
+    const { cards, subscription: { loading, payableInvoice, trialStart = 'N/A', trialEnd = "N/A", nextChargeOn = "N/A", cancelled, cancelAt = "N/A", validSubscription, status } } = payment;
 
     if (loading) {
       return (
@@ -115,7 +135,12 @@ class Subscription extends React.Component {
     }
 
     if (validSubscription === false || status === 401) {
-      return this.resubscribeButton()
+      return (
+        <div style={{ textAlign: 'center' }}>
+          {this.resubscribeButton(cards)}
+          {payableInvoice && this.retryInvoice}
+        </div>
+      )
     }
 
     return (
@@ -124,7 +149,7 @@ class Subscription extends React.Component {
           {cancelled ?
             <React.Fragment>
               {this.cancelledTag()}
-              {this.resubscribeButton()}
+              {this.resubscribeButton(cards)}
             </React.Fragment>
             :
             <React.Fragment>
@@ -139,7 +164,7 @@ class Subscription extends React.Component {
               <Col span={24}>
                 <div style={{ textAlign: "center" }}>
                 { cancelAt  ? 
-                    this.resubscribeButton()
+                    this.resubscribeButton(cards)
                   : (
                     <Button
                       style={{
@@ -158,6 +183,10 @@ class Subscription extends React.Component {
                       Cancel Subscription
                     </Button>
                   )
+                }
+                {
+                  payableInvoice &&
+                  this.retryInvoice
                 }
                 </div>
               </Col>

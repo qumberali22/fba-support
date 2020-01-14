@@ -225,6 +225,7 @@ class SubscriptionPlansManagementService
       invoice_to = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["end"].to_s,'%s')
       user.update(valid_subscription: false)
     elsif event.include?("invoice.payment_action_required")
+      UserMailer.payment_action_required(user).deliver_now
       invoice = user.subscription_invoices.find_or_create_by(
         stripe_id: params["data"]["object"]["id"]
       )
@@ -236,6 +237,37 @@ class SubscriptionPlansManagementService
         stripe_id: params["data"]["object"]["id"]
       )
       invoice.update_information(params)
+    end
+  end
+
+  def retry_payment invoice_id
+    begin
+      invoice = Stripe::Invoice.retrieve(invoice_id)
+      response = Stripe::Invoice.pay(invoice.id)
+      @user.update(valid_subscription: response.paid)
+      message = "Payment was #{response.paid ? 'successful' : 'unsuccesfull'}"
+      {
+        status: response.paid ? 200 : 401,
+        message: message
+      }
+    rescue => e
+      if e.to_s.include?("already paid")
+        @user.update(valid_subscription: true)
+        @user.recent_unpaid_invoice.update(
+          amount_paid: invoice.amount_paid,
+          amount_due: invoice.amount_due
+        )
+        {
+          status: 200,
+          message: "Invoice Paid"
+        }
+      else
+        @user.update(valid_subscription: false)
+        {
+          status: 401,
+          message: e.to_s
+        }
+      end
     end
   end
 
