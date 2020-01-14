@@ -24,8 +24,17 @@ class StorageInvoice < ApplicationRecord
   has_many :storage_invoice_line_items
   has_many :locations, through: :storage_invoice_line_items
 
+  before_create :set_attributes
+
+  def set_attributes
+    self.name = generate_storage_invoice_name
+    self.month = I18n.l(Time.current, format: "%B")
+    self.year = I18n.l(Time.current, format: "%Y")
+    self.status = "Open"
+  end
+
   def generate_storage_invoice_name
-    "Removal Invoice - #{user.first_name} - #{month}/#{(Date.today - 1.month).year}"
+    "Storage Invoice - #{user.first_name} - #{Date.today.month}/#{(Date.today).year}"
   end
 
   def as_json(option={})
