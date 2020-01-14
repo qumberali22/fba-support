@@ -31,11 +31,16 @@ const sideBar = {
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getShipments, getUsers, getShipmentsStatus } = this.props;
+    const { getShipments, getUsers, getShipmentsStatus, setFBAFilter } = this.props;
+    setFBAFilter(true);
     getShipments().then(() => {
       getUsers();
       getShipmentsStatus();
     });
+  }
+
+  state = {
+    isEnabled: true
   }
 
   formatAmount = (amount) => {
@@ -201,7 +206,9 @@ class Grid extends React.Component {
 
   handleFBAFilter = ({ target: { checked } }) => {
     const { setFBAFilter, setPageNumber, getShipments } = this.props;
-
+    this.setState({
+      isEnabled: checked
+    });
     setFBAFilter(checked);
     setPageNumber(1);
     getShipments();
@@ -280,7 +287,7 @@ class Grid extends React.Component {
 
   render() {
     const { users = [], pagination, total, inboundShipments, fetching, statuses = [], is_admin: isAdmin } = this.props;
-
+    const { isEnabled } = this.state;
     const usersList = users.map(({ id, full_name, email }) => (
       <Option key={id} value={id} label={full_name}>
         <div>{full_name}</div>
@@ -292,6 +299,7 @@ class Grid extends React.Component {
     const extras = [
       <Checkbox
         key='1'
+        checked={isEnabled}
         style={{ marginRight: '5px' }}
         onChange={this.handleFBAFilter}>
         On FBA
