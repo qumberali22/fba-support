@@ -355,7 +355,8 @@ Rails.application.routes.draw do
           get :list_pending
           get :check_sku
           get :list_options
-          get  :list_all_po
+          get :list_all_po
+          get :users
           post  :updateitem
           post  :cancel
         end

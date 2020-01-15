@@ -190,11 +190,11 @@
         }
       }
     },
-    "/api/v2/outbound_shipments/list_pending": {
+    "/api/v2/outbound_shipments/list_work_order": {
       "get": {
-        "summary": "List pending",
+        "summary": "List work order",
         "tags": [
-          "Outbound Shipments Api Tag"
+          "Work Order Api Tag"
         ],
         "consumes": [
           "application/json",
@@ -202,16 +202,11 @@
         ],
         "parameters": [
           {
-            "name": "upc",
+            "name": "filters_hash",
             "in": "query",
+            "required": true,
             "type": "string",
-            "required": false
-          },
-          {
-            "name": "title",
-            "in": "query",
-            "type": "string",
-            "required": false
+            "description": "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"4w\"}] }"
           },
           {
             "name": "user_id",
@@ -252,7 +247,7 @@
       "post": {
         "summary": "Send bagger",
         "tags": [
-          "Outbound Shipments Api Tag"
+          "Work Order Api Tag"
         ],
         "consumes": [
           "application/json",
@@ -286,7 +281,7 @@
       "get": {
         "summary": "List bagger",
         "tags": [
-          "Outbound Shipments Api Tag"
+          "Work Order Api Tag"
         ],
         "consumes": [
           "application/json",
@@ -306,10 +301,11 @@
             "required": true
           },
           {
-            "name": "sSearch",
+            "name": "filters_hash",
             "in": "query",
+            "required": true,
             "type": "string",
-            "required": false
+            "description": "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"4w\"}] }"
           }
         ],
         "responses": {
@@ -332,7 +328,7 @@
       "get": {
         "summary": "Get bagger",
         "tags": [
-          "Outbound Shipments Api Tag"
+          "Work Order Api Tag"
         ],
         "consumes": [
           "application/json",
@@ -366,7 +362,7 @@
       "get": {
         "summary": "Get ship plan from stage",
         "tags": [
-          "Outbound Shipments Api Tag"
+          "Work Order Api Tag"
         ],
         "consumes": [
           "application/json",
@@ -406,7 +402,7 @@
       "get": {
         "summary": "get previous address",
         "tags": [
-          "Outbound Shipments Api Tag"
+          "Work Order Api Tag"
         ],
         "consumes": [
           "application/json",
@@ -440,7 +436,7 @@
       "get": {
         "summary": "Get box information",
         "tags": [
-          "Outbound Shipments Api Tag"
+          "Work Order Api Tag"
         ],
         "consumes": [
           "application/json",
@@ -474,7 +470,7 @@
       "post": {
         "summary": "Create ship plan",
         "tags": [
-          "Outbound Shipments Api Tag"
+          "Work Order Api Tag"
         ],
         "consumes": [
           "application/json",
