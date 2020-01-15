@@ -158,3 +158,53 @@ export const setStatusFilter = (status) => (dispatch, getState) => {
 
   dispatch({ type: 'SET_FILTERS_SHIPMENTS', payload: { filters } });
 };
+
+export const deleteShipment = (id) => (dispatch) => {
+  dispatch({ type: 'DELETE_SHIPMENTS_REQUEST' });
+
+  return axios({
+    method: 'delete',
+    url: `/api/v2/transport_plans/${id}/delete_from_amazon`
+  })
+    .then(({ data }) => {
+      notification.success({
+        message: 'DELETE SHIPMENTS',
+        description: 'Shipment deleted successfully',
+        top: 65
+      });
+
+      dispatch({
+        type: 'DELETE_SHIPMENTS_SUCCESS',
+        payload: data
+      });
+    })
+    .catch((error) => {
+      notification.error({
+        message: 'DELETE SHIPMENTS',
+        description: error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'DELETE_SHIPMENTS_FAILED' });
+    });
+};
+
+export const setFBAFilter = (isOnFBA) => (dispatch, getState) => {
+  const { filters } = getState().shipments;
+  const filterIndex = findIndex(filters, { field: 'created_on_fba' });
+  if (filterIndex === -1) {
+    if (isOnFBA) {
+      filters.push({
+        field: 'created_on_fba',
+        operator: 'equal',
+        value: isOnFBA
+      });
+    }
+  } else if (isOnFBA) {
+    filters[filterIndex].value = isOnFBA;
+  } else if (!isOnFBA) {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTERS_SHIPMENTS', payload: { filters } });
+};

@@ -2,12 +2,10 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, isEmpty } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, notification, Modal, Input, Typography, Pagination, Icon, PageHeader, Row, Col, Select, Button, Tag } from 'antd';
+import { Spin, Tooltip, Input, Pagination, Icon, Checkbox, PageHeader, Row, Col, Select, Button, Tag, Popconfirm } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
-const { confirm } = Modal;
 const { Option } = Select;
-const { Text } = Typography;
 
 const sideBar = {
   toolPanels: [{
@@ -33,11 +31,16 @@ const sideBar = {
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getShipments, getUsers, getShipmentsStatus } = this.props;
+    const { getShipments, getUsers, getShipmentsStatus, setFBAFilter } = this.props;
+    setFBAFilter(true);
     getShipments().then(() => {
       getUsers();
       getShipmentsStatus();
     });
+  }
+
+  state = {
+    isEnabled: true
   }
 
   formatAmount = (amount) => {
@@ -75,7 +78,7 @@ class Grid extends React.Component {
       width: 140,
       cellRenderer: ({ data }) => `<a href='${window.location.origin}/inbound_shipments/${data.id}'>${data.shipment_id}</a>`
     }, {
-      headerName: 'Shipment Status',
+      headerName: 'Status',
       field: 'shipment_status',
       width: 120,
       cellRendererFramework: ({ value }) => (
@@ -84,13 +87,15 @@ class Grid extends React.Component {
         </Tag>
       )
     }, {
-      headerName: 'On FBA',
+      headerName: 'On Sales Support',
       field: 'created_on_fba',
-      width: 90,
+      width: 150,
       cellRendererFramework: ({ value }) => {
         const icon = value ? 'check' : 'close'
         return (
-          <Icon type={icon} />
+          <div style={{ textAlign: 'center' }}>
+            <Icon type={icon} />
+          </div>
         );
       }
     }, {
@@ -165,26 +170,51 @@ class Grid extends React.Component {
       width: 85,
       sortable: false,
       pinned: 'right',
-      cellRendererFramework: ({ data }) => {
-        const { id } = data;
-        return (
-          <div style={{ textAlign: 'center' }}>
+      cellRendererFramework: ({
+        data: {
+          id,
+          shipment_status: status
+        }
+      }) => (
+        <div style={{ textAlign: 'center' }}>
+          <Popconfirm
+            placement="left"
+            disabled={status !== 'WORKING'}
+            title="Do you want to delete this shipment?"
+            onConfirm={() => this.handleDeleteShipment(id)}
+            okText="Yes"
+            cancelText="No"
+          >
             <Tooltip title='Delete shipment'>
               <Button
                 style={{ width: 35, marginRight: 5 }}
                 size='small'
-                onClick={() => {
-                  this.handleDownloadInvoice(id);
-                }}
-                >
+                disabled={status !== 'WORKING'}
+              >
                 <Icon type='delete' />
               </Button>
             </Tooltip>
-          </div>
-        );
-      }
+          </Popconfirm>
+        </div>
+      )
     }
   ];
+
+  handleDeleteShipment = (id) => {
+    const { deleteShipment, getShipments } = this.props;
+    deleteShipment(id)
+      .then(() => getShipments());
+  }
+
+  handleFBAFilter = ({ target: { checked } }) => {
+    const { setFBAFilter, setPageNumber, getShipments } = this.props;
+    this.setState({
+      isEnabled: checked
+    });
+    setFBAFilter(checked);
+    setPageNumber(1);
+    getShipments();
+  }
 
   onPageSizeChange = (current, pageSize) => {
     const { setPageNumber, setPageSize, getShipments } = this.props;
@@ -259,7 +289,7 @@ class Grid extends React.Component {
 
   render() {
     const { users = [], pagination, total, inboundShipments, fetching, statuses = [], is_admin: isAdmin } = this.props;
-
+    const { isEnabled } = this.state;
     const usersList = users.map(({ id, full_name, email }) => (
       <Option key={id} value={id} label={full_name}>
         <div>{full_name}</div>
@@ -269,7 +299,14 @@ class Grid extends React.Component {
     const statusOptions = statuses.map((status, index) => <Option key={index} value={status}>{status}</Option>);
 
     const extras = [
-      <Input key='1'
+      <Checkbox
+        key='1'
+        checked={isEnabled}
+        style={{ marginRight: '5px' }}
+        onChange={this.handleFBAFilter}>
+        On Sales Support
+      </Checkbox>,
+      <Input key='2'
         onChange={(e) => {
           e.persist();
           this.setKeywordFilter(e);
@@ -279,7 +316,7 @@ class Grid extends React.Component {
       />,
       <Select
         defaultValue="WORKING"
-        key='2'
+        key='3'
         maxTagTextLength={10}
         showSearch
         allowClear
@@ -294,8 +331,8 @@ class Grid extends React.Component {
     if (isAdmin) {
       extras.push(
         <Select
-          key='3'
-          showSearch 
+          key='4'
+          showSearch
           allowClear
           optionFilterProp="label"
           style={{ width: '230px', height: '30px' }}
@@ -365,6 +402,3 @@ class Grid extends React.Component {
 }
 
 export default Grid;
-
-
-
