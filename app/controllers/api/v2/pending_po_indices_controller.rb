@@ -1,9 +1,13 @@
 class Api::V2::PendingPoIndicesController < ActionController::API
   def index
-    # params[:filters_hash] = "{\"filters\":[{\"field\": \"pending_status\",\"operator\": \"=\",\"value\": 7}] }"
+    # params[:filters_hash] = "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"DD\"}] }"
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash], "pending_po_indices")
-    pending_po_indices = PendingPoIndex.where(query)
+    pending_po_indices =  if current_user.admin?
+                            PendingPoIndex.where(query).joins(vendor: :user)
+                          else
+                            current_user.pending_po_indices.where(query).joins(vendor: :user)
+                          end
 
     total_records = pending_po_indices.count
     render json: {
@@ -13,4 +17,10 @@ class Api::V2::PendingPoIndicesController < ActionController::API
                           include: [{pending_pos: {include: :vendoritem}}, {vendor: {include: [:warehouse_vendor, user: {methods: :full_name}]}}])
     }
   end
+
+  def vendors
+    vendors = current_user.vendors
+    render json: { vendors: vendors, total_records: vendors.count }, status: 200
+  end
+
 end
