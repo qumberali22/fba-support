@@ -27,54 +27,43 @@ class Api::V2::PendingPosController < ActionController::API
     render json: { success: true, message: "Updated Successfully!"}, status: 200
   end
 
-  def check_sku
-    render json: {status: false}, status: 200
-  end
-
-  def remove_sku
-    pending_po = PendingPo.find(params[:id])
-    seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
-    if seller_sku.nil?
-      render json: {status: true}, status: 200
-      return
-    end
-    # unless seller_sku.is_valid_fnsku
-      puts "START _DELETE__"
-      result = remove_sku_from_vendor(pending_po.vendoritem_id)
-      if result[:status] == false
-        render json: result
-        return
-      end
-    # end
-    render json: {status: true}, status: 200
-  end
-
   def recreate_sku
     pending_po = PendingPo.find(params[:id])
     seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
-    unless seller_sku.nil?
-      render json: {status: false, error_message: 'Item was not removed from Amazon.'}, status: 422
-      return
-    end
-    puts "START CREATE__"
-    result = create_skus_from_vendor(pending_po.vendoritem_id, true)
-    puts result
-    if result[:status] == 200
-      pending_po.reload
-      seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
-      if seller_sku.needed_refresh_prep
-        update_prepinstructions(seller_sku.id)
-        seller_sku.reload
-      end
-      puts "START FNSKU__"
-      if seller_sku.fnsku.blank?
-        r = update_shipplaninformation(seller_sku.id)
-        puts r
-      end
-      puts "END FNSKU__"
+    if (Rails.env.production? || Rails.env.staging?) && seller_sku.present?
+      puts "START _DELETE__"
+      result = remove_sku_from_vendor(pending_po.vendoritem_id)
+      ((render json: result, status: 422);return) if result[:status] == false
     end
 
-    render json: result, status: 200
+    seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
+    ((render json: {status: false, error_message: 'Item was not removed from Amazon.'}, status: 422);return) unless seller_sku.nil?
+
+    result = {
+      :status => 200,
+      :error_message => "",
+      :msg => "OK"
+    }
+    if Rails.env.production? || Rails.env.staging?
+      puts "START CREATE__"
+      result = create_skus_from_vendor(pending_po.vendoritem_id, true)
+      puts result
+      if result[:status] == 200
+        pending_po.reload
+        seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
+        if seller_sku.needed_refresh_prep
+          update_prepinstructions(seller_sku.id)
+          seller_sku.reload
+        end
+        puts "START FNSKU__"
+        if seller_sku.fnsku.blank?
+          r = update_shipplaninformation(seller_sku.id)
+          puts r
+        end
+        puts "END FNSKU__"
+      end
+    end
+    render json: result, status: result[:status]
   end
 
   def receive
