@@ -342,6 +342,7 @@ Rails.application.routes.draw do
           get :list_work_order
           get :get_box_information
           get :list_bagger
+          get :users
         end
         member do
           get :get_bagger
