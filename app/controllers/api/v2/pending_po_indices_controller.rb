@@ -6,6 +6,11 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     pending_po_indices = PendingPoIndex.where(query)
 
     total_records = pending_po_indices.count
-    render json: { pending_po_indices: pending_po_indices.page(params[:page_num] || 1).per(params[:per_page] || 10), total_records: total_records }, status: 200
+    render json: {
+      total_records: total_records,
+      pending_po_indices: pending_po_indices.page(params[:page_num] || 1).per(params[:per_page] || 10)
+                          .as_json(methods: [:order_qty, :order_e_cost, :confirmed_qty, :confiremd_e_cost, :received_quantity, :total_shipped_pack, :sku_count, :missing_quantity],
+                          include: [{pending_pos: {include: :vendoritem}}, {vendor: {include: [:warehouse_vendor, user: {methods: :full_name}]}}])
+    }
   end
 end

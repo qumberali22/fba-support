@@ -3,6 +3,7 @@ const initialState = {
   fetching: false,
   pendingPurchaseOrderIndices: [],
   total_records: 0,
+  vendors: [],
   filters: [],
   sortOptions: {},
   pagination: {
@@ -13,12 +14,14 @@ const initialState = {
 
 const pendingPoIndices = (state = initialState, action) => {
   switch (action.type) {
+    case 'SET_FILTERS_PENDING_PO_INDICES':
     case 'SET_SORT_OPTIONS_PENDING_PO_INDICES': {
       return {
         ...state,
         ...action.payload
       };
     }
+    case 'GET_VENDORS_FOR_PENDING_PO_INDICES_REQUEST':
     case 'GET_PENDING_PO_INDICES_REQUEST': {
       return {
         ...state,
@@ -26,18 +29,12 @@ const pendingPoIndices = (state = initialState, action) => {
       };
     }
     case 'GET_PENDING_PO_INDICES_SUCCESS': {
-      const { total_records, invoices } = action.payload;
+      const { total_records, pending_po_indices } = action.payload;
       return {
         ...state,
         fetching: false,
         total_records,
-        pendingPurchaseOrderIndices: invoices
-      };
-    }
-    case 'GET_PENDING_PO_INDICES_FAILED': {
-      return {
-        ...state,
-        fetching: false
+        pendingPurchaseOrderIndices: pending_po_indices
       };
     }
     case 'SET_PAGINATION_PENDING_PO_INDICES': {
@@ -49,17 +46,18 @@ const pendingPoIndices = (state = initialState, action) => {
         }
       };
     }
-    case 'DOWNLOAD_PURCHASE_ORDER_REQUEST': {
-      return {
-        ...state,
-        fetching: true
-      };
-    }
-    case 'DOWNLOAD_PURCHASE_ORDER_SUCCESS':
-    case 'DOWNLOAD_PURCHASE_ORDER_FAILED': {
+    case 'GET_PENDING_PO_INDICES_FAILED':
+    case 'GET_VENDORS_FOR_PENDING_PO_INDICES_FAILED': {
       return {
         ...state,
         fetching: false
+      };
+    }
+    case 'GET_VENDORS_FOR_PENDING_PO_INDICES_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        vendors: [...action.payload]
       };
     }
     default:

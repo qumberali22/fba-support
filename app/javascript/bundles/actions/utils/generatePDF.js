@@ -557,10 +557,12 @@ const generatePurchaseOrderPDF = ({
   pdfDoc.text('Company name here', 75, 75);
   pdfDoc.text('PURCHASE ORDER', 450, 75);
 
-  const createdAt = moment(date).format('MMMM DD, YYYY');
+  const createdAt = date;
   pdfDoc.setFontSize(10);
+  pdfDoc.setFontStyle('bold');
+  pdfDoc.text(['Vendor: '], 75, 90);
   pdfDoc.setFontStyle('normal');
-  pdfDoc.text([shipFrom], 75, 90);
+  pdfDoc.text([vendor], 113, 90);
   pdfDoc.text([createdAt, name], 450, 90);
 
   pdfDoc.line(25, 175, 280, 175);
@@ -568,12 +570,12 @@ const generatePurchaseOrderPDF = ({
 
   pdfDoc.setFontSize(12);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.text('Vendor', 25, 170);
+  pdfDoc.text('SHIP FROM', 25, 170);
   pdfDoc.text('SHIP TO', 290, 170);
 
   pdfDoc.setFontSize(10);
   pdfDoc.setFontStyle('normal');
-  pdfDoc.text(vendor, 25, 185);
+  pdfDoc.text(shipFrom, 25, 185);
 
   pdfDoc.text(shipTo, 290, 185);
 
@@ -588,10 +590,29 @@ const generatePurchaseOrderPDF = ({
     { title: 'Item UPC', dataKey: 'itemUpc' }
   ];
 
+  const mappedPoList = orderLineItems.map(({ vendoritem, order_quantity, id }) => {
+    const {
+      vendortitle,
+      cost,
+      upc,
+      seller_sku_id
+    } = vendoritem || {};
+    return {
+      totalUnitBuy: order_quantity,
+      itemNo: id,
+      productName: vendortitle,
+      unitsCost: formatValue(Number(cost)),
+      subTotal: formatValue((order_quantity * Number(cost))),
+      caseUpc: '',
+      totalCaseBuy: order_quantity,
+      itemUpc: upc
+    };
+  });
+
   const totalDataRows = orderLineItems.length;
 
   let tableHeight;
-  pdfDoc.autoTable(columns, orderLineItems, {
+  pdfDoc.autoTable(columns, mappedPoList, {
     headStyles: { fillColor: [69, 194, 233] },
     margin: { left: 25, right: 25 },
     columnStyles: {
@@ -638,8 +659,9 @@ const generatePurchaseOrderPDF = ({
 
   let subTotalValue = 0;
   let grandTotal = 0;
-  let balance = 0;
-  orderLineItems.forEach(({ subTotal }) => {
+  orderLineItems.forEach(({ vendoritem, order_quantity }) => {
+    const { cost } = vendoritem;
+    const subTotal = (Number(cost) * order_quantity);
     subTotalValue += subTotal;
   });
   grandTotal = subTotalValue;
@@ -677,8 +699,8 @@ const generatePurchaseOrderPDF = ({
 
   pdfDoc.setFontSize(15);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.text('BALANCE', 500, tableHeight + 20, 'right');
-  pdfDoc.text(formatValue(balance), 525, tableHeight + 20);
+  pdfDoc.text('TOTAL', 500, tableHeight + 20, 'right');
+  pdfDoc.text(formatValue(grandTotal), 525, tableHeight + 20);
 
   pdfDoc.line(400, (tableHeight + 30), maxY, (tableHeight + 30));
 
