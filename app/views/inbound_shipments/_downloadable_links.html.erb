@@ -3,19 +3,15 @@
 <div class="clear20"></div>
 <% if @transport_plan.small_package_and_partnered? or @transport_plan.truck_and_partnered? %>
   <div class="col-md-4">
-    <div class="">
-      <span>BOX LABELS</span>
-      <%= link_to "<i class='fa fa-archive'></i> Download Box Labels".html_safe, print_box_labels_transport_plans_path(id: @transport_plan.id), class: "btn btn-success btn-md" %>
-    </div>
+    <span>BOX LABELS</span>
+    <%= link_to "<i class='fa fa-archive'></i> Download Box Labels".html_safe, print_box_labels_transport_plans_path(id: @transport_plan.id), class: "btn btn-success btn-md" %>
   </div>
 <% end %>
 
 <% if @transport_plan.truck_and_partnered? %>
   <div class="col-md-4">
-    <div class="">
-      <span>PALLETE LABELS</span>
-      <%= link_to "<i class='fa fa-tags'></i> Download Pallete Labels".html_safe, print_pallete_labels_transport_plans_path(id: @transport_plan.id), class: "btn btn-success btn-md" %>
-    </div>
+    <span>PALLETE LABELS</span>
+    <%= link_to "<i class='fa fa-tags'></i> Download Pallete Labels".html_safe, print_pallete_labels_transport_plans_path(id: @transport_plan.id), class: "btn btn-success btn-md" %>
   </div>
 <% end %>
 <% if @transport_plan.bill_of_lading_enabled %>
