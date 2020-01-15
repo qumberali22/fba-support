@@ -425,7 +425,7 @@ class InboundShipmentsController < ApplicationController
 
   def delete_from_amazon
     @inbound_shipment = InboundShipment.find_by(id: params[:id])
-    response = TransportContentService.new(nil, @inbound_shipment).delete_shipment
+    response = TransportContentService.new(nil, @inbound_shipment.shipment_id).delete_shipment
     if response[:success]
       redirect_to react_transport_plans_path, notice: "Deleted Shipment successfully"
     else
