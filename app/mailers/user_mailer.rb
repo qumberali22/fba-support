@@ -98,5 +98,43 @@ class UserMailer < ApplicationMailer
 	  mail(to: @user.email, from: "info@fba.support", subject: "Welcome to Affiliate Program!")
 	end
 
+	def trial_ending_soon(user)
+	  @user = user
+	  mail(to: @user.email, from: "info@fba.support", subject: "Your trial is ending!")
+	end
+
+	def subscription_ended(user)
+	  @user = user
+	  mail(to: @user.email, from: "info@fba.support", subject: "Subscription Ended!")
+	end
+
+	def trial_period_start(user)
+	  @user = user
+	  mail(to: @user.email, from: "info@fba.support", subject: "Trial Period Starting!")
+	end
+
+	def payment_success_for_subscription(user, invoice_from, invoice_to)
+		@user = user
+		@invoice_from = invoice_from
+		@invoice_to = invoice_to
+		mail(to: @user.email, from: "info@fba.support", subject: "Subscription Payment Success!")
+	end
+
+	def payment_failure_for_subscription(user, invoice_from, invoice_to)
+		@user = user
+		@invoice_from = invoice_from
+		@invoice_to = invoice_to
+		mail(to: @user.email, from: "info@fba.support", subject: "Subscription Payment Failed!")
+	end
+
+	def payment_action_required(user)
+	  @user = user
+	  mail(to: @user.email, from: "info@fba.support", subject: "Payment Action Required!")
+	end
+
+	def subscription_updated(user)
+	  @user = user
+	  mail(to: @user.email, from: "info@fba.support", subject: "Subscription Updated!")
+	end
 
 end

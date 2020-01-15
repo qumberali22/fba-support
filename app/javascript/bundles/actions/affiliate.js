@@ -72,3 +72,148 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
 // export const setSortOptions = (sortOptions) => (dispatch) => {
 //   dispatch({ type: 'SET_SORT_OPTIONS_ADMIN_USERS', payload: { sortOptions } });
 // };
+
+export const getAllUsers = () => (dispatch) => {
+  dispatch({
+    type: 'GET_ALL_USERS_REQUEST'
+  });
+
+  axios({
+    method: 'get',
+    url: '/api/v2/users'
+  })
+    .then(({ data }) => {
+      dispatch({
+        type: 'GET_ALL_USERS_SUCCESS',
+        payload: data
+      });
+    })
+    .catch((error) => {
+      dispatch({
+        type: 'GET_ALL_USERS_FAILED',
+        payload: error
+      });
+    });
+};
+
+export const getSaleStats = () => (dispatch, getState) => {
+  dispatch({
+    type: 'GET_SALE_STATS_REQUEST'
+  });
+  const { dateRange, selectedUser } = getState().affiliate;
+  const { startDate, endDate } = dateRange;
+  axios({
+    method: 'get',
+    url: '/api/v2/reports/sales_stats',
+    params: {
+      user_id: selectedUser,
+      start_date: startDate,
+      end_date: endDate
+    }
+  })
+    .then(({ data }) => {
+      const { status, data: stats } = data;
+      if (status !== 200) {
+        return dispatch({
+          type: 'GET_SALE_STATS_FAILED',
+          payload: 'Operation did not perform successfully'
+        });
+      }
+
+      dispatch({
+        type: 'GET_SALE_STATS_SUCCESS',
+        payload: stats
+      });
+    })
+    .catch((error) => {
+      dispatch({
+        type: 'GET_SALE_STATS_FAILED',
+        payload: error
+      });
+    });
+};
+
+export const setDateRange = (startDate, endDate) => (dispatch) => {
+  dispatch({
+    type: 'SET_DATE_RANGE_FILTER',
+    payload: {
+      startDate,
+      endDate
+    }
+  });
+};
+
+export const getInventoryStats = () => (dispatch, getState) => {
+  dispatch({
+    type: 'GET_INVENTORY_STATS_REQUEST'
+  });
+  const { selectedUser } = getState().affiliate;
+  axios({
+    method: 'get',
+    url: '/api/v2/seller_skus/inventories_stats',
+    params: {
+      user_id: selectedUser
+    }
+  })
+    .then(({ data }) => {
+      const { status, data: stats } = data;
+      if (status !== 200) {
+        return dispatch({
+          type: 'GET_INVENTORY_STATS_FAILED',
+          payload: 'Operation did not perform successfully'
+        });
+      }
+
+      dispatch({
+        type: 'GET_INVENTORY_STATS_SUCCESS',
+        payload: stats
+      });
+    })
+    .catch((error) => {
+      dispatch({
+        type: 'GET_INVENTORY_STATS_FAILED',
+        payload: error
+      });
+    });
+};
+
+export const setSelectedUser = (value) => (dispatch) => {
+  dispatch({
+    type: 'SET_SELECTED_USER',
+    payload: value
+  });
+};
+
+export const getPoStats = () => (dispatch, getState) => {
+  dispatch({
+    type: 'GET_PO_STATS_REQUEST'
+  });
+  const { selectedUser } = getState().affiliate;
+  axios({
+    method: 'get',
+    url: '/api/v2/reports/pending_pos_stats',
+    params: {
+      user_id: selectedUser
+    }
+  })
+    .then(({ data }) => {
+      const { status, data: stats } = data;
+      if (status !== 200) {
+        return dispatch({
+          type: 'GET_PO_STATS_FAILED',
+          payload: 'Operation did not perform successfully'
+        });
+      }
+
+      dispatch({
+        type: 'GET_PO_STATS_SUCCESS',
+        payload: stats
+      });
+    })
+    .catch((error) => {
+      dispatch({
+        type: 'GET_PO_STATS_FAILED',
+        payload: error
+      });
+    });
+};

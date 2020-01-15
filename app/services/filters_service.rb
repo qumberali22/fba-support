@@ -216,7 +216,11 @@ class FiltersService
       if filter[:operator] && filter[:operator] == '='
         search_query +=  " AND " + equal_query(filter[:field], filter[:value], type)
       else
-        search_query +=  " AND " + like_query(filter[:field], filter[:value], type)
+        if type == "storage_invoices"
+          search_query +=  " AND " + like_query_for_invoices(filter[:field], filter[:value], type)
+        else
+          search_query +=  " AND " + like_query(filter[:field], filter[:value], type)
+        end
       end
     end
     search_query
@@ -224,12 +228,27 @@ class FiltersService
 
   def self.like_query(column, value, type)
     if column == 'keyword'
-      if type == 'pending_po_indices'
+      case type
+      when 'pending_po_indices'
         str = like_query_for_ppo_indices(value)
+      when 'storage_invoices'
+        str = like_query_for_invoices(column, value, type)
       else
         str = "( fnsku LIKE '%#{value}%') OR ( sku LIKE '%#{value}%') OR ( order_id LIKE '%#{value}%')"
         str += " OR ( tracking_number LIKE '%#{value}%')" if type == "removal_shipment"
+        str = "( ( lower(sku) LIKE lower('%#{value}%') ) OR ( lower(asin) LIKE lower('%#{value}%')) OR ( lower(item_name) LIKE lower('%#{value}%')) )" if type == 'location_items'
       end
+    else
+      "( #{column} LIKE '%#{value}%')"
+    end
+  end
+
+  def self.like_query_for_invoices(column, value, type)
+    if column == 'keyword'
+      str = "( name LIKE '%#{value}%')"
+      str
+    elsif column == 'user_id'
+      "( #{column} = '#{value}')"
     else
       "( #{column} LIKE '%#{value}%')"
     end
@@ -245,6 +264,19 @@ class FiltersService
 
   def self.remove_special_characters str
     str.to_s.gsub(/[^0-9A-Za-z]/, ' ').first(200)
+  end
+
+  def self.get_order_string_for_transport_content sortOptions
+    order_string = ''
+    sortOptions.each do |key, value|
+      if key == "full_name"
+        order_string += "users.first_name"
+      else
+        order_string += "#{key}"
+      end
+      order_string = "#{order_string} #{value.upcase} "
+    end
+    order_string
   end
 
 end

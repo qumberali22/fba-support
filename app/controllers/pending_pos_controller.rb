@@ -10,7 +10,7 @@ class PendingPosController < ApplicationController
 
     @pending_po_status = PendingPo.status_list
 
-    if current_user.is_warehouse
+    if current_user.admin?
       @total_quantitiy_without_invoice = PendingPo.where(:customer_invoice_id => nil).sum(:received_quantity)
       @total_cost_without_invoice = PendingPo.where(:customer_invoice_id => nil).sum("received_quantity * cost")
       @user_option = User.where(id: PendingPo.joins(vendoritem: :vendor).joins("INNER JOIN users on vendors.user_id = users.id").pluck("users.id"))
@@ -179,6 +179,8 @@ class PendingPosController < ApplicationController
 				return
 			end
 			pending_po.received_quantity = pending_po.received_quantity + box_qty * case_qty
+      pending_po.update_staging_inventory(box_qty, case_qty)
+
 			if pending_po.save
 				if box_qty > 0 && case_qty > 0
 					begin
@@ -227,7 +229,7 @@ class PendingPosController < ApplicationController
     sku_label_columns = ['labeling_fee','bubble_fee','polybag_fee','bundle_fee','box_fee']
     po_columns = ['order_quantity', 'received_quantity','status','created_at']
     notsearch_columns = ['packcost']
-    if current_user.is_warehouse
+    if current_user.admin?
       pending_pos = PendingPo.all
     else
       return

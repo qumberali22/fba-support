@@ -21,7 +21,11 @@
 class RemovalInvoice < ApplicationRecord
   belongs_to :user
   has_many :removal_box_invoices
-  
+
+  has_one :invoice_reference, as: :invoiceable
+
+  after_save :set_invoice_reference
+
   def as_json(option={})
     super.tap do |hash|
       hash[:removal_box_invoices] = removal_box_invoices
@@ -31,6 +35,22 @@ class RemovalInvoice < ApplicationRecord
 
   def generate_removal_invoice_name
     "Removal Invoice - #{user.first_name} - #{month}/#{Date.today.year}"
+  end
+
+  def set_invoice_reference
+    return if approval_date.blank?
+    invoice_ref = invoice_reference.nil? ? self.build_invoice_reference  : invoice_reference
+    total = removal_box_invoices.sum("box_amount + units_amount")
+    invoice_ref.update(
+      amount_due: total,
+      amount_paid: total,
+      tax: 0.0,
+      invoice_name: name,
+      paid_at: paid_at,
+      approved_at: approval_date,
+      invoiceable: self,
+      user_id: user.id
+    )
   end
 
 end

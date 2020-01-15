@@ -1,5 +1,7 @@
 Rails.application.routes.draw do
 
+  mount Rswag::Ui::Engine => '/api-docs'
+  mount Rswag::Api::Engine => '/api-docs'
   get 'hello_world', to: 'hello_world#index'
   resources :user_table_sessions
   resources :file_uploads
@@ -190,6 +192,7 @@ Rails.application.routes.draw do
           post :add_to_po
           get :vendors
           post :sync
+          get :inventories_stats
         end
         member do
           get :get_vendor_items
@@ -228,6 +231,8 @@ Rails.application.routes.draw do
           get :sales
           get :products
           get :sales_stats
+          get :pending_pos_stats
+          get :inbound_shipments_stats
         end
       end
 
@@ -282,6 +287,32 @@ Rails.application.routes.draw do
           post :create_charge
         end
       end
+      post '/location_items/:id/relist' => 'locations#relist'
+      post '/location_items/:id/add_to_po' => 'locations#add_to_po'
+      resources :locations, only: [:index, :create, :update] do
+        collection do
+          get :stored_items_by_user
+          get :stored_items
+          get :users
+        end
+        member do
+          delete :remove_items
+          post :location_removal_request
+          post :un_assing_location
+        end
+      end
+
+      resources :storage_invoices do
+        member do
+          post :approve
+          post :paid
+        end
+        collection do
+          get :user_invoices
+          get :users
+        end
+      end
+      resources :staging_inventories, only: [:index]
 
       resources :removal_invoices do
         member do
@@ -308,6 +339,14 @@ Rails.application.routes.draw do
       resources :pending_po_indices, only: [:index] do
         collection do
           get :vendors
+        end
+      end
+      
+      resources :combined_invoices
+      resources :transport_plans do
+        collection do
+          get :shipment_statuses
+          get :users
         end
       end
     end
@@ -479,6 +518,7 @@ Rails.application.routes.draw do
     collection do
       get :contact_us
       post :send_contact_information
+      get :card_information
     end
   end
 
@@ -511,9 +551,18 @@ Rails.application.routes.draw do
   get '/react/fba_removal_shipments' => 'react/fba_removal_shipments#index'
   get '/react/fba_removal_shipments/:id' => 'react/fba_removal_shipments#details'
 
+  get '/admin/users' => 'react/admin_users#index'
+  get '/react/affiliate/dashboard' => 'react/affiliate#dashboard'
+  get '/react/master-internal-storage' => 'react/internal_storages#index'
+  get '/react/internal-storage' => 'react/internal_storages#current_user_storage'
   get '/react/master_removal_invoices' => 'react/master_removal_invoices#index'
   get '/react/removal_invoices' => 'react/user_removal_invoices#index'
-  get '/admin/users' => 'react/admin_users#index'
+  get '/react/master-storage-invoices' => 'react/storage_invoices#index'
+  get '/react/storage-invoices' => 'react/storage_invoices#end_user'
+  get '/react/staging-inventories' => 'react/staging_inventories#index'
+
+  # get '/react/payments/card_information' => 'react/payments#card_information'
+  get '/react/transport_plans' => 'react/shipments#index'
 
   get '/react/pending_po_indices' => 'react/purchase_orders#pending_po_indices'
 
@@ -534,8 +583,27 @@ Rails.application.routes.draw do
     resources :user_invoices
     resources :user_removals
     resources :received_removal_orders
-    resources :payments
+    resources :payments do
+      collection do
+        get :card_information
+      end
+    end
     resources :affiliate
+    resources :test
+    resources :subscription_invoices
+  end
+
+  resources :stripe do
+    collection do
+      post :webhooks
+      get :manage_subscription
+      get :get_subscription
+      get :resubscribe
+      get :cancel_subscription
+      get :invoices
+      get :invoice_by_id
+      get :retry_invoice
+    end
   end
 
 end

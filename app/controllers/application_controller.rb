@@ -11,6 +11,8 @@ class ApplicationController < ActionController::Base
     return unless current_user
     if current_user.admin? || current_user.is_affiliate_manager
       # DO NOTHING
+    elsif !(current_user.valid_subscription)
+      redirect_to react_payments_path, flash: { alert: "Seems like your subscription has expired! Please add proper card details to re-subscribe and use our features!"}
     elsif !(current_user.mws_key_valid)
       redirect_to profile_path, flash: { alert: "Please provide MWS credentials before proceeding to next steps. "}
       return
@@ -33,7 +35,7 @@ class ApplicationController < ActionController::Base
         react_fba_removal_shipments_search_path
       elsif current_user.role_id
         case current_user.role.name
-        when 'Admin'
+        when Role::WAREHOUSE_MANAGER
           dashboard_dashboard_admin_path
         else
           react_catalog_jobs_path
@@ -52,12 +54,12 @@ class ApplicationController < ActionController::Base
   def after_sign_up_path_for(resource)
     flash[:alert] = "Signed up successfully!"
     case current_user.role.name
-      when 'Buyer'
-        new_skynet_path
-      when 'Manager'
-        new_skynet_path
-      when 'Admin'
+      when Role::PUBLIC_USER
+        card_information_react_payments_path
+      when Role::WAREHOUSE_MANAGER
         dashboard_dashboard_admin_path
+      else
+        card_information_react_payments_path
     end
   end
 
@@ -100,14 +102,14 @@ class ApplicationController < ActionController::Base
       redirect_to react_catalog_jobs_path, notice: "You are not allowed to do this action"
     end
   end
-  
+
   def authenticate_owner
     unless current_user.is_owner?
       redirect_to react_catalog_jobs_path, notice: "You are not allowed to do this action"
     end
   end
 
-  
+
   def authenticate_affiliate_manager
     unless current_user.is_affiliate_manager?
       redirect_to react_catalog_jobs_path, notice: "You are not allowed to do this action"

@@ -300,11 +300,14 @@
         }
         po_list = $('#datatable_outbound_start_table').DataTable({
           'info':     true,  // Bottom left status text
-          "iDisplayLength" : 12,
           deferRender: true,
           orderCellsTop: true,
           bLengthChange: false,
           bFilter: false,
+          "processing": true,
+          "serverSide": true,
+          "paging":     true,
+          "pageLength": 12,
           sAjaxSource: `/outbound_shipments/list_pending?upc=${upc}&title=${title}&user_id=${userId}`,
           aoColumns: [
 
@@ -312,6 +315,7 @@
 
             { mData: 'box_qty' },
             { mData: 'pending_po.vendoritem.seller_sku.user.full_name'},
+            { mData: 'pending_po.vendoritem.seller_sku.user.company.name' },
             { mData: 'pending_po.missing'},
             { mData: 'pending_po.pending_po_index.po_name'},
             { mData: 'pending_po.vendoritem.title', render: function (data, type, full, meta) {
@@ -328,7 +332,7 @@
             { mData: 'pending_po.damaged_qty' },
             { mData: 'pending_po.mispick_qty' },
             { mData: 'pending_po.vendoritem.packcount' },
-            { mData: 'received_quantity_pack', className:'number_cell highlight_cell' },
+            { mData: 'received_quantity_pack', className:'number_cell shipped_units_cell' },
             { mData: null, "mRender": function(data, type, full) {
               var shipment_id = data['shipment_id'];
               var stage_status = data['stage_status'];
@@ -359,9 +363,9 @@
           ],
           "createdRow": function ( row, data, index ) {
             if ( data['stage_status'] == "SHIPMENT" ) {
-                $('td', row).eq(15).addClass('column_shipment');
+                // $('td', row).eq(15).addClass('column_shipment');
             }else if( data['stage_status'] == "SHIPPLAN" ){
-                $('td', row).eq(15).addClass('column_shipplan');
+                // $('td', row).eq(15).addClass('column_shipplan');
             }
 
           },
@@ -569,6 +573,7 @@ tfoot input {
                       <th >Type</th>
                       <th >Box_Qty</th>
                       <th>User</th>
+                      <th>Company</th>
                       <th>Missing</th>
                       <th >PO #</th>
                       <th style="min-width:200px; max-width: 350px;">Title</th>
@@ -582,8 +587,8 @@ tfoot input {
                       <th>Confirmed Qty</th>
                       <th >Damage</th>
                       <th >MisPick</th>
-                      <th>PC</th>
-                      <th>Shipped Units</th>
+                      <th>Bundle OF</th>
+                      <th>IN SHIPMENT</th>
                       <th>Shipment</th>
                       <th >PrepInstruction</th>
                       <th>Add Shipment</th>
