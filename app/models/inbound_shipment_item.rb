@@ -74,9 +74,9 @@ class InboundShipmentItem < ApplicationRecord
       if sku&.prepinstruction.downcase.include? "Taping".downcase
         prep_fee_total += 0.22 * quantity_shipped
       end
-      if pending_po&.vendoritem&.packcount > 1
-        prep_fee_total += 0.46 * quantity_shipped
-      end
+    end
+    if pending_po&.vendoritem&.packcount.to_i > 1
+      prep_fee_total += 0.46 * quantity_shipped
     end
     prep_fee_total
   end
