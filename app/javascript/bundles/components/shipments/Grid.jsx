@@ -87,13 +87,15 @@ class Grid extends React.Component {
         </Tag>
       )
     }, {
-      headerName: 'On FBA',
+      headerName: 'On Sales Support',
       field: 'created_on_fba',
-      width: 90,
+      width: 150,
       cellRendererFramework: ({ value }) => {
         const icon = value ? 'check' : 'close'
         return (
-          <Icon type={icon} />
+          <div style={{ textAlign: 'center' }}>
+            <Icon type={icon} />
+          </div>
         );
       }
     }, {
@@ -302,7 +304,7 @@ class Grid extends React.Component {
         checked={isEnabled}
         style={{ marginRight: '5px' }}
         onChange={this.handleFBAFilter}>
-        On FBA
+        On Sales Support
       </Checkbox>,
       <Input key='2'
         onChange={(e) => {
@@ -400,6 +402,3 @@ class Grid extends React.Component {
 }
 
 export default Grid;
-
-
-
