@@ -16,7 +16,7 @@ class Api::V2::PendingPosController < ActionController::API
       search: "%#{@search}%"
     )
     if vendoritem.exists?
-      render json: pending_pos_json(search: @search, user_id: @user_id, title: @title.to_s, page: page_num, per_page: per_page), status: 200
+      render json: pending_pos_json(search: @search.to_s, user_id: @user_id, page: page_num, per_page: per_page), status: 200
     else
       render json: { pending_pos: [], total_records: 0}, status: 200
     end
@@ -113,9 +113,11 @@ class Api::V2::PendingPosController < ActionController::API
       if pending_po.save
         if box_qty > 0 && case_qty > 0
           begin
-            expired_date =  Date.strptime(exp_date, "%m/%d/%Y").to_s
-            pending_po.outbound_shipments.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, expired_date: expired_date}])
-          rescue ArgumentError
+            if exp_date.present?
+              expired_date =  Date.strptime(exp_date, "%m/%d/%Y").to_s
+              pending_po.outbound_shipments.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, expired_date: expired_date}])
+            end
+          rescue Exception => e
             pending_po.outbound_shipments.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty}])
           end
         elsif box_qty * case_qty < 0
@@ -136,10 +138,8 @@ class Api::V2::PendingPosController < ActionController::API
     return if filters_hash.blank? || filters_hash[:filters].blank?
     filters_hash[:filters].each do |filter|
       case filter[:field]
-      when "upc"
+      when "keyword"
         @search = filter[:value]
-      when "title"
-        @title = filter[:value]
       when "user_id"
         @user_id = filter[:value]
       end
@@ -156,14 +156,14 @@ class Api::V2::PendingPosController < ActionController::API
     current_user.admin? ? PendingPo.all : current_user.pending_pos
   end
 
-  def pending_pos_json(search:, page: 0, per_page: 0, title: '', user_id: nil)
+  def pending_pos_json(search:, page: 0, per_page: 0, user_id: nil)
     pending_pos = user_pending_pos.joins(:pending_po_index, vendoritem: [{ seller_sku: :user }, :vendorasin])
                                   .where(
                                     'vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search OR '\
                                     'vendoritems.vendorsku like :search OR  seller_skus.sku LIKE :search',
                                     search: "%#{search}%"
-                                  ).where('vendoritems.vendortitle LIKE :title OR '\
-                                    '(vendoritems.vendortitle IS NULL AND vendorasins.name LIKE :title)', title: "%#{title}%")
+                                  ).where('vendoritems.vendortitle LIKE :search OR '\
+                                    '(vendoritems.vendortitle IS NULL AND vendorasins.name LIKE :search)', search: "%#{search}%")
                                   .includes({ vendoritem: [{ vendorasin: :asin_sellers }, { seller_sku: { user: :company } }, :vendor] },
                                     :pending_po_index)
     pending_pos = pending_pos.where(users: { id: user_id }) if user_id.present?
