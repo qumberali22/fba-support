@@ -31,13 +31,13 @@
       <%= render partial: "custom_bill_of_lading" %>
     </div>
   <% else %>
-  <div class="col-md-4">
-    <span>CUSTOM BILL OF LADING</span>
-    <%= link_to "Download", @inbound_shipment.attachment.url, target: "_blank", class: "btn btn-success btn-md" %>
-    <div class="clear20"></div>
-    <div class="clear20"></div>
-  </div>
-  <div class="col-md-6">
-    <%= render partial: "custom_bill_of_lading" %>
-  </div>
+    <div class="col-md-4">
+      <span>CUSTOM BILL OF LADING</span>
+      <%= link_to "Download", @inbound_shipment.attachment.url, target: "_blank", class: "btn btn-success btn-md" %>
+      <div class="clear20"></div>
+      <div class="clear20"></div>
+    </div>
+    <div class="col-md-6">
+      <%= render partial: "custom_bill_of_lading" %>
+    </div>
 <% end %>
