@@ -1,7 +1,6 @@
 import axios from 'axios';
 import { findIndex } from 'lodash';
 import { notification } from 'antd';
-import { downloadPurchaseOrderPDF } from '../utils/generatePDF';
 
 export const getPendingPoIndices = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().pendingPoIndices.pagination;
