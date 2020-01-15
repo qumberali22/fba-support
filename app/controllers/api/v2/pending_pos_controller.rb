@@ -127,11 +127,11 @@ class Api::V2::PendingPosController < ActionController::API
             last_out_bound.save
           end
         end
-        render json: {status: true}, status: 200
+        render json: {status: true, message: "Received and added to work order successfully!"}, status: 200
         return
       end
     end
-    render json: {status: false, msg: 'Error occured when receive the item.'}, status: 200
+    render json: {status: false, msg: 'Error occured when receive the item.'}, status: 422
   end
 
   def map_filters(filters_hash)
