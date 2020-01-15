@@ -34,10 +34,10 @@ export const getVendors = () => (dispatch) => {
 
   return axios({
     method: 'get',
-    url: '/api/v2/seller_skus/vendors'
+    url: '/api/v2/pending_po_indices/vendors'
   }).then(({ data }) => {
-    const { message } = data;
-    return dispatch({ type: 'GET_VENDORS_FOR_PENDING_PO_INDICES_SUCCESS', payload: message });
+    const { vendors } = data;
+    return dispatch({ type: 'GET_VENDORS_FOR_PENDING_PO_INDICES_SUCCESS', payload: vendors });
   }).catch((error) => {
     notification.error({
       message: 'GET VENDORS',

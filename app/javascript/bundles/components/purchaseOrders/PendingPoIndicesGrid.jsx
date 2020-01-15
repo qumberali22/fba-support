@@ -341,22 +341,22 @@ class Grid extends React.Component {
               showSearch
               allowClear
               optionFilterProp='children'
-              style={{ width: '150px', marginRight: 5 }}
+              style={{ width: '150px' }}
               placeholder='Select PO Status'
               onChange={this.selectPoStatus}>
                 {statuses}
             </Select>,
-            // <Select
-            //   key='2'
-            //   allowClear
-            //   showSearch
-            //   optionFilterProp='children'
-            //   style={{ width: '220px', marginRight: 5 }}
-            //   placeholder='Search by Vendors'
-            //   onChange={this.selectVendorFilter}>
-            //   {vendorNamesList && vendorNamesList}
-            // </Select>,
-            <Input key='3' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder='Search by PO Name' style={{ width: 260 }} />
+            <Select
+              key='2'
+              allowClear
+              showSearch
+              optionFilterProp='children'
+              style={{ width: '220px', marginRight: 5 }}
+              placeholder='Search by Vendors'
+              onChange={this.selectVendorFilter}>
+              {vendorNamesList && vendorNamesList}
+            </Select>,
+            <Input key='3' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder='Search by PO Name/Customer' style={{ width: 260 }} />
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
