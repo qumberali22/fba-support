@@ -338,7 +338,7 @@ Rails.application.routes.draw do
       resources :combined_invoices
       resources :outbound_shipments, only: [:index] do
         collection do
-          get :list_pending
+          get :list_work_order
           get :get_box_information
           get :list_bagger
         end

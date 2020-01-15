@@ -17,26 +17,25 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   before_action :authenticate_user!
   before_action :set_outbound_shipment, only: [:get_previous_address]
 
-  def list_pending
-    search  = params[:upc]
-    title   = params[:title].to_s
-    user_id = params[:user_id]
+  def list_work_order
+    filters_hash = params[:filters_hash]
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    map_filters(params[:filters_hash])
     start   = params[:iDisplayStart].to_i
     limit   = params[:iDisplayLength].to_i
 
-    ((render json: { 'aaData' => {} }, status: 200);return) if search == 'none_xxx'
-
+    ((render json: { 'aaData' => {} }, status: 200);return) if @search == 'none_xxx'
     seller_sku = user_seller_skus.joins(:vendorasin).where(
       'seller_skus.fnsku = :search OR seller_skus.sku = :search AND vendorasins.asin != :search',
-      search: search
+      search: @search
     )
     vendoritem = user_vendoritems.where(
       'asin LIKE :search OR UPC LIKE :search OR vendorsku LIKE :search',
-      search: "%#{search}%"
+      search: "%#{@search}%"
     )
 
     if seller_sku.exists?
-      render json: outbound_shipments_json(search: search, user_id: user_id, title: title, start: start, limit: limit), status: 200
+      render json: outbound_shipments_json(search: @search, user_id: @user_id, start: start, limit: limit), status: 200
     else
       render json: { 'aaData' => {} }, status: 200
     end
@@ -47,7 +46,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     outbound_shipment = OutboundShipment.find(id)
     outbound_shipment.bagger = true
     if outbound_shipment.save
-      render json: {'status'=>true}, status: 200
+      render json: {'status'=>true, message: "Bagger sent successfully"}, status: 200
     else
       render json: {'status'=>false, 'msg'=>'Failed to send to Bagger'}, status: 422
     end
@@ -56,10 +55,12 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   def list_bagger
     start = params[:iDisplayStart].to_i
     limit = params[:iDisplayLength].to_i
-    search = params[:sSearch]
+    filters_hash = params[:filters_hash]
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    map_filters(params[:filters_hash])
 
-    unless search.blank?
-      outbound_shipments = OutboundShipment.where(:bagger => 1).search_bagger(search)
+    unless @search.blank?
+      outbound_shipments = OutboundShipment.where(:bagger => 1).search_bagger(@search)
     else
       outbound_shipments = OutboundShipment.where(:bagger => 1)
     end
@@ -215,14 +216,14 @@ class Api::V2::OutboundShipmentsController < ActionController::API
       end
     end
 
-    render json: {'status'=>true}, status: 200
+    render json: {'status'=>true, message: 'Shipment plan created successfully.'}, status: 200
   end
 
   def get_previous_address
     stage_id = params[:id]
     user = @outbound_shipment&.pending_po&.vendoritem&.vendor&.user
     if user.present?
-      render json: {'status'=>false}, status: 422
+      render json: {'status'=>false, message: "User for this shipment not found."}, status: 422
     else
       render json: {'status'=>true, 'data'=>user}, status: 200
     end
@@ -231,6 +232,18 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   def get_box_information
     shipments = OutboundShipment.pending_box_info(params[:asin])
     render json: {'aaData' => shipments.presence || []}, status: 200
+  end
+
+  def map_filters(filters_hash)
+    return if filters_hash.blank? || filters_hash[:filters].blank?
+    filters_hash[:filters].each do |filter|
+      case filter[:field]
+      when "keyword"
+        @search = filter[:value]
+      when "user_id"
+        @user_id = filter[:value]
+      end
+    end
   end
 
   private
