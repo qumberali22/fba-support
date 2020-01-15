@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200106134239) do
+ActiveRecord::Schema.define(version: 20200115072551) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string  "seller_id"
@@ -608,7 +608,14 @@ ActiveRecord::Schema.define(version: 20200106134239) do
     t.string   "stage_status",   default: "RECEIVED"
     t.string   "shipment_id"
     t.integer  "boxed_quantity", default: 0
+    t.string   "workable_type"
+    t.integer  "workable_id"
+    t.integer  "working_quantity", default: 0
+    t.string   "working_status"
+    t.integer  "vendoritem_id"
     t.index ["pending_po_id"], name: "index_outbound_shipments_on_pending_po_id", using: :btree
+    t.index ["vendoritem_id"], name: "index_outbound_shipments_on_vendoritem_id", using: :btree
+    t.index ["workable_type", "workable_id"], name: "index_outbound_shipments_on_workable_type_and_workable_id", using: :btree
   end
 
   create_table "package_informations", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|

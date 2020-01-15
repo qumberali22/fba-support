@@ -18,26 +18,23 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   before_action :set_outbound_shipment, only: [:get_previous_address]
 
   def list_work_order
+    per_page   = params[:per_page] || 10
+    page_num   = params[:page_num] || 1
     filters_hash = params[:filters_hash]
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     map_filters(params[:filters_hash])
-    start   = params[:iDisplayStart].to_i
-    limit   = params[:iDisplayLength].to_i
 
-    ((render json: { 'aaData' => {} }, status: 200);return) if @search == 'none_xxx'
+    ((render json: {work_orders: []}, status: 200);return) if @search == 'none_xxx'
+
     seller_sku = user_seller_skus.joins(:vendorasin).where(
-      'seller_skus.fnsku = :search OR seller_skus.sku = :search AND vendorasins.asin != :search',
-      search: @search
-    )
-    vendoritem = user_vendoritems.where(
-      'asin LIKE :search OR UPC LIKE :search OR vendorsku LIKE :search',
+      'seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search AND vendorasins.asin != :search',
       search: "%#{@search}%"
     )
 
     if seller_sku.exists?
-      render json: outbound_shipments_json(search: @search, user_id: @user_id, start: start, limit: limit), status: 200
+      render json: outbound_shipments_json(search: @search.to_s, user_id: @user_id, page: page_num, per_page: per_page), status: 200
     else
-      render json: { 'aaData' => {} }, status: 200
+      render json: {work_orders: []}, status: 200
     end
   end
 
@@ -248,50 +245,37 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
   private
     # Use callbacks to share common setup or constraints between actions.
-    def set_outbound_shipment
-      @outbound_shipment = OutboundShipment.find(params[:id])
-    end
+  def set_outbound_shipment
+    @outbound_shipment = OutboundShipment.find(params[:id])
+  end
 
-    def outbound_shipments_json(search:, start: 1, limit: 12, title: '', user_id: nil)
-      outbound_shipments = user_outbound_shipments.joins(pending_po: [{ vendoritem: [:vendor, { seller_sku: :user }] }, :pending_po_index])
-                                                  .where('seller_skus.fnsku LIKE :search or seller_skus.sku LIKE :search', search: "%#{search}%")
-                                                  .where('vendoritems.vendortitle LIKE ?', "%#{title}%")
-                                                  .includes(pending_po: [
-                                                              { vendoritem: [{ vendor: :user }, { seller_sku: [:vendorasin, :recent_vendor, user: :company] },
-                                                                             { vendorasin: :asin_sellers }] },
-                                                              :pending_po_index
-                                                            ])
-                                                            .limit(limit).offset(start)
-      outbound_shipments = outbound_shipments.where(users: { id: user_id }) if user_id.present?
-      total_outbound_shipments = outbound_shipments.count
-      outbound_shipments = outbound_shipments.limit(limit).offset(start)
+  def outbound_shipments_json(search:, page:, per_page:, user_id: nil)
+    outbound_shipments = user_outbound_shipments.joins(vendoritem: [:vendor, { seller_sku: :user }]).where('seller_skus.fnsku LIKE :search or seller_skus.sku LIKE :search', search: "%#{search}%").where('vendoritems.vendortitle LIKE ?', "%#{search}%")
+    outbound_shipments = outbound_shipments.where(users: { id: user_id }) if user_id.present?
+    total_outbound_shipments = outbound_shipments.count
+    outbound_shipments = outbound_shipments.page(page.to_i).per(per_page.to_i)
 
-      {
-        'aaData' => outbound_shipments.as_json(
-          methods: %i[received_quantity received_quantity_pack],
-          include: [{ pending_po: {
-            methods: [:missing],
-            include: [:pending_po_index, { vendoritem:
-                  {
-                    include: [:vendor, { seller_sku: { include: { user: { methods: :full_name, include: :company } } } }],
-                    methods: [:title]
-                  } }]
-          } }]
-        ),
-        "iTotalRecords": total_outbound_shipments,
-        "iTotalDisplayRecords": total_outbound_shipments
-      }
-    end
+    {
+      work_orders: outbound_shipments.as_json(
+        methods: %i[received_quantity received_quantity_pack],
+        include: [{
+          vendoritem: { include: [:vendor, { seller_sku: { include: { user: { methods: :full_name, include: :company } } } }], methods: [:title]
+          }
+        }]
+      ),
+      total_records: total_outbound_shipments
+    }
+  end
 
-    def user_outbound_shipments
-      current_user.admin? ? OutboundShipment.all : current_user.outbound_shipments
-    end
+  def user_outbound_shipments
+    current_user.admin? ? OutboundShipment.all : current_user.outbound_shipments
+  end
 
-    def user_vendoritems
-      current_user.admin? ? Vendoritem.all : current_user.vendoritems
-    end
+  def user_vendoritems
+    current_user.admin? ? Vendoritem.all : current_user.vendoritems
+  end
 
-    def user_seller_skus
-      current_user.admin? ? SellerSku.all : current_user.seller_skus
-    end
+  def user_seller_skus
+    current_user.admin? ? SellerSku.all : current_user.seller_skus
+  end
 end

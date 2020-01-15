@@ -9,7 +9,7 @@ class Api::V2::PendingPosController < ActionController::API
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     map_filters(params[:filters_hash])
 
-    render json: { 'aaData' => {} } && return if @search == 'none_xxx'
+    ((render json: { pending_pos: [] }, status: 200);return) if @search == 'none_xxx'
 
     vendoritem = user_vendoritems.where(
       'asin LIKE :search OR UPC LIKE :search OR vendorsku LIKE :search',
@@ -161,7 +161,7 @@ class Api::V2::PendingPosController < ActionController::API
     current_user.admin? ? PendingPo.all : current_user.pending_pos
   end
 
-  def pending_pos_json(search:, page: 0, per_page: 0, user_id: nil)
+  def pending_pos_json(search:, page:, per_page:, user_id: nil)
     pending_pos = user_pending_pos.joins(:pending_po_index, vendoritem: [{ seller_sku: :user }, :vendorasin])
                                   .where(
                                     'vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search OR '\

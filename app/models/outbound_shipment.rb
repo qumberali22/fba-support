@@ -2,29 +2,39 @@
 #
 # Table name: outbound_shipments
 #
-#  id             :integer          not null, primary key
-#  box_qty        :integer          default(1)
-#  show_case_qty  :integer          default(0)
-#  case_qty       :integer          default(1)
-#  expired_date   :date
-#  received_date  :date
-#  case           :boolean          default(TRUE)
-#  created_at     :datetime         not null
-#  updated_at     :datetime         not null
-#  pending_po_id  :integer
-#  bagger         :boolean          default(FALSE), not null
-#  stage_status   :string(255)      default("RECEIVED")
-#  shipment_id    :string(255)
-#  boxed_quantity :integer          default(0)
+#  id               :integer          not null, primary key
+#  box_qty          :integer          default(1)
+#  show_case_qty    :integer          default(0)
+#  case_qty         :integer          default(1)
+#  expired_date     :date
+#  received_date    :date
+#  case             :boolean          default(TRUE)
+#  created_at       :datetime         not null
+#  updated_at       :datetime         not null
+#  pending_po_id    :integer
+#  bagger           :boolean          default(FALSE), not null
+#  stage_status     :string(255)      default("RECEIVED")
+#  shipment_id      :string(255)
+#  boxed_quantity   :integer          default(0)
+#  workable_type    :string(255)
+#  workable_id      :integer
+#  working_quantity :integer          default(0)
+#  working_status   :string(255)
+#  vendoritem_id    :integer
 #
 # Indexes
 #
-#  index_outbound_shipments_on_pending_po_id  (pending_po_id)
+#  index_outbound_shipments_on_pending_po_id                  (pending_po_id)
+#  index_outbound_shipments_on_vendoritem_id                  (vendoritem_id)
+#  index_outbound_shipments_on_workable_type_and_workable_id  (workable_type,workable_id)
 #
 
 class OutboundShipment < ApplicationRecord
-    belongs_to  :pending_po
-    has_many    :inbound_shipplan_items, dependent: :delete_all
+    belongs_to :workable, polymorphic: true
+    belongs_to :pending_po
+    belongs_to :vendoritem
+    has_many   :inbound_shipplan_items, dependent: :delete_all
+    after_update :update_storage
     scope :search_fnsku, ->(fnsku) {joins(:pending_po).joins("INNER JOIN vendoritems on pending_pos.vendoritem_id = vendoritems.id").joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('seller_skus.fnsku LIKE ?', "%#{fnsku}%")}
 
     scope :search_shipment_sku, ->(shipment_id, sku) {joins(:pending_po).joins("INNER JOIN vendoritems on pending_pos.vendoritem_id = vendoritems.id").joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('seller_skus.sku = ? AND outbound_shipments.shipment_id = ?', sku, shipment_id)}
@@ -109,6 +119,18 @@ class OutboundShipment < ApplicationRecord
     def self.make_fnsku_array fnskus
         formatted_fnsku = fnskus.gsub(/\s+/, "").split(",")
     end
+
+  def update_storage
+    if stage_status == "SHIPMENT"
+      if workable_type == "LocationItem"
+        sellable_quantity = workable.sellable_quantity
+        staging_quantity = workable.staging_quantity
+        shipment_quantity = working_quantity.to_i > staging_quantity ? staging_quantity : working_quantity
+        workable.update(sellable_quantity: (sellable_quantity - shipment_quantity), staging_quantity: (staging_quantity - shipment_quantity) )
+      end
+    end
+  end
+
     # def as_json(options={})
     # {
     #     id: id,
