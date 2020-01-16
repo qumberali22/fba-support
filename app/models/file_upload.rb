@@ -219,7 +219,6 @@ class FileUpload < ApplicationRecord
           end
         end
       end
-      sheet.auto_filter = "L1:L54"
     end
     File.write(output_file_url, xlsx_package.to_stream.read)
     s3_object = S3_BUCKET.put_object({ key: generate_file_name, body: open(output_file_url, 'rb'), acl: 'public-read'})
