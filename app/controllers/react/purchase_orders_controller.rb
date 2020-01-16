@@ -3,5 +3,8 @@ class React::PurchaseOrdersController < ApplicationController
   
     def pending_po_indices
     end
+
+    def new_purchase_order
+    end
   end
   
