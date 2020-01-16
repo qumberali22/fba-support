@@ -43,15 +43,15 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     outbound_shipment = OutboundShipment.find(id)
     outbound_shipment.bagger = true
     if outbound_shipment.save
-      render json: {'status'=>true, message: "Bagger sent successfully"}, status: 200
+      render json: {status: true, message: "Bagger sent successfully"}, status: 200
     else
-      render json: {'status'=>false, 'msg'=>'Failed to send to Bagger'}, status: 422
+      render json: {status: false, message: "Failed to send to Bagger"}, status: 422
     end
   end
 ### remove or not
   def list_bagger
-    start = params[:iDisplayStart].to_i
-    limit = params[:iDisplayLength].to_i
+    per_page   = params[:per_page] || 10
+    page_num   = params[:page_num] || 1
     filters_hash = params[:filters_hash]
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     map_filters(params[:filters_hash])
@@ -62,18 +62,18 @@ class Api::V2::OutboundShipmentsController < ActionController::API
       outbound_shipments = OutboundShipment.where(:bagger => 1)
     end
     total = outbound_shipments.count
-    outbound_shipments = outbound_shipments.limit(limit).offset(start)
+    outbound_shipments = outbound_shipments.page(page_num.to_i).per(per_page.to_i)
     nested_data = []
     outbound_shipments.each do |item|
       data = {
-        :id => item.id,
-        :bagger_number => item.pending_po.vendoritem.seller_sku.bagger_number,
-        :image_url => item.pending_po.vendoritem.vendorasin.small_image,
-        :name => item.pending_po.vendoritem.vendorasin.name
+        id: item.id,
+        bagger_number: item.vendoritem.seller_sku.bagger_number,
+        image_url: item.vendoritem.vendorasin.small_image,
+        name: item.vendoritem.vendorasin.name
       }
       nested_data << data
     end
-    render json: {'aaData'=>nested_data,"iTotalRecords": total,"iTotalDisplayRecords": outbound_shipments.count}, status: 200
+    render json: {aaData: nested_data, total_records: total}, status: 200
   end
 
   def get_bagger

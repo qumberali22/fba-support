@@ -30,21 +30,19 @@ class Api::V2::PendingPosController < ActionController::API
   def recreate_sku
     pending_po = PendingPo.find(params[:id])
     seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
-    if (Rails.env.production? || Rails.env.staging?) && seller_sku.present?
-      puts "START _DELETE__"
-      result = remove_sku_from_vendor(pending_po.vendoritem_id)
-      ((render json: result, status: 422);return) if result[:status] == false
-    end
-
-    seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
-    ((render json: {status: false, error_message: 'Item was not removed from Amazon.'}, status: 422);return) unless seller_sku.nil?
-
     result = {
       :status => 200,
       :error_message => "",
       :msg => "OK"
     }
-    if Rails.env.production? || Rails.env.staging?
+    if (Rails.env.production? || Rails.env.staging?) && seller_sku.present?
+      puts "START _DELETE__"
+      result = remove_sku_from_vendor(pending_po.vendoritem_id)
+      ((render json: result, status: 422);return) if result[:status] == false
+
+      seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
+      ((render json: {status: false, error_message: 'Item was not removed from Amazon.'}, status: 422);return) unless seller_sku.nil?
+
       puts "START CREATE__"
       result = create_skus_from_vendor(pending_po.vendoritem_id, true)
       puts result
@@ -104,10 +102,10 @@ class Api::V2::PendingPosController < ActionController::API
           begin
             if exp_date.present?
               expired_date =  Date.strptime(exp_date, "%m/%d/%Y").to_s
-              pending_po.outbound_shipments.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, expired_date: expired_date}])
+              pending_po.outbound_shipments.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, expired_date: expired_date, vendoritem_id: pending_po.vendoritem_id}])
             end
           rescue Exception => e
-            pending_po.outbound_shipments.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty}])
+            pending_po.outbound_shipments.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, vendoritem_id: pending_po.vendoritem_id}])
           end
         elsif box_qty * case_qty < 0
           last_out_bound = pending_po.outbound_shipments.last
