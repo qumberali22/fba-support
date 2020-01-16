@@ -2,11 +2,12 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, isEmpty } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, notification, Modal, Form, DatePicker, Typography, Dropdown, Menu, Popover, Switch, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table } from 'antd';
+import { Spin, Tooltip, Form, DatePicker, Typography, Popconfirm, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import datePicker from '../ag-grid/datePicker';
+import { findKey } from 'lodash';
+import generateFnskuLabels from '../../../utils/utils';
+import { CONDITION_TYPE } from '../../../bundles/constants/products';
 
-const { confirm } = Modal;
 const { Option } = Select;
 const { Text } = Typography;
 
@@ -32,20 +33,15 @@ const sideBar = {
   defaultToolPanel: false
 };
 
-let nodeToBeUpdated;
-
 class Grid extends React.Component {
   componentDidMount() {
-    const { getReceivings, getUsers, setApprovalStatusFilter } = this.props;
-    setApprovalStatusFilter(false);
+    const { getReceivings, getUsers } = this.props;
     getReceivings().then(() => {
       getUsers();
     });
   }
 
   state = {
-    invoiceStatus: 'All Invoices',
-    openModalForAmountCharge: false,
     selectedRow: {}
   }
 
@@ -67,238 +63,151 @@ class Grid extends React.Component {
     return value;
   }
 
-  componentDidUpdate(prevProps) {
-    const { fetching, invoices, updatedInvoice } = this.props;
-    if (!fetching && this.gridApi) {
-      if (invoices && invoices.length > 0) {
-        if (nodeToBeUpdated && updatedInvoice && (!(isEmpty(updatedInvoice)))) {
-          nodeToBeUpdated.data = updatedInvoice;
-          this.gridApi.redrawRows({
-            rowNodes: [nodeToBeUpdated]
-          });
+  columnDefinitions = [{
+    headerName: '',
+    field: '',
+    menuTabs: [],
+    pinned: true,
+    width: 40,
+    checkboxSelection: true,
+    sortable: false,
+  }, {
+    headerName: 'User',
+    field: 'pending_po.vendoritem.seller_sku.user.full_name',
+    width: 150,
+    sortable: true,
+    cellRenderer: ({ value }) => value || 'N/A'
+  }, {
+    headerName: 'Missing',
+    field: 'pending_po.missing',
+    width: 100,
+    sortable: true,
+  }, {
+    headerName: 'PO#',
+    field: 'pending_po.pending_po_index.po_name',
+    width: 150,
+    cellRenderer: ({ value }) => value || 'N/A'
+  }, {
+    headerName: 'Title',
+    field: 'pending_po.vendoritem.title',
+    width: 180,
+    cellRenderer: ({ value }) => value || 'N/A'
+  }, {
+    headerName: 'Vendor',
+    field: 'pending_po.vendoritem.vendor.name',
+    width: 80,
+    cellRenderer: ({ value }) => value || 'N/A'
+  }, {
+    headerName: 'Vendor SKU',
+    field: 'pending_po.vendoritem.vendorsku',
+    width: 150,
+    sortable: true,
+    cellRenderer: ({ value }) => value || 'N/A'
+  }, {
+    headerName: 'Dest',
+    field: 'pending_po.vendoritem.seller_sku.inbound_destination',
+    width: 100,
+    sortable: true,
+    cellRenderer: ({ value }) => value || 'N/A'
+  }, {
+    headerName: 'FNSKU',
+    field: 'pending_po.vendoritem.seller_sku.fnsku',
+    width: 160,
+    sortable: true
+  }, {
+    headerName: 'UPC',
+    field: 'pending_po.vendoritem.upc',
+    width: 160,
+    sortable: true,
+    cellRenderer: ({ value }) => value || 'N/A'
+  }, {
+    headerName: 'Received',
+    field: 'pending_po.received_quantity',
+    width: 100,
+    sortable: true
+  }, {
+    headerName: 'Buy Qty',
+    field: 'pending_po.order_quantity',
+    width: 100,
+    sortable: true
+  }, {
+    headerName: 'Confirmed Qty',
+    field: 'pending_po.confirmed_qty',
+    width: 100,
+    sortable: true
+  }, {
+    headerName: 'Damage',
+    field: 'pending_po.damaged_qty',
+    width: 100,
+    sortable: true
+  }, {
+    headerName: 'MisPack',
+    field: 'pending_po.mispick_qty',
+    width: 100,
+    sortable: true
+  }, {
+    headerName: 'PC',
+    field: 'pending_po.vendoritem.packcount',
+    width: 60,
+    sortable: true
+  }, {
+    headerName: 'Shipped Units',
+    field: 'received_quantity_pack',
+    width: 120,
+    cellRenderer: ({ value }) => value === undefined ? 'N/A' : value
+  }, {
+    headerName: 'Shipment',
+    width: 150
+  }, {
+    headerName: 'Prep Instruction',
+    field: 'pending_po.vendoritem.seller_sku.prepinstruction',
+    width: 150,
+    cellRenderer: ({ value }) => value || 'N/A'
+  }, {
+    headerName: 'Actions',
+    pinned: 'right',
+    width: 140,
+    cellRendererFramework: ({ data }) => {
+      const { complete, recreateSku } = this.props;
+      const { pending_po } = data;
+      return (
+        <div>
+          <Tooltip title='Re-Create SKU'>
+            <Button
+              style={{ width: 35, marginRight: 5 }}
+              onClick={() => recreateSku({ id: pending_po.id })}
+              size='small'>
+              <Icon type='rollback' />
+            </Button>
+          </Tooltip>
 
-          nodeToBeUpdated = undefined;
-          const { clearUpdatedRow } = this.props;
-          clearUpdatedRow();
-        }
-      }
+          <Popconfirm
+            placement="left"
+            title='Do you want to complete'
+            onConfirm={() => complete({ id: pending_po.id })}
+            okText="Yes"
+            cancelText="No">
+            <Tooltip title='Complete'>
+              <Button
+                style={{ width: 35, marginRight: 5 }}
+                size='small'>
+                <Icon type='check' />
+              </Button>
+            </Tooltip>
+          </Popconfirm>
+
+          <Tooltip title='Get Sticker'>
+            <Button
+              style={{ width: 35, marginRight: 5 }}
+              size='small'
+              onClick={() => this.handleGetSticker(pending_po.id)}>
+              <Icon type='barcode' />
+            </Button>
+          </Tooltip>
+        </div>
+      );
     }
   }
-
-  updatePaidDate = (params) => {
-    const newUpdatedDate = moment(params.newValue).format('LL');
-    const oldDate = moment(params.oldValue).format('LL');
-    if (newUpdatedDate !== oldDate) {
-      const { data, colDef, node } = params;
-      const { field } = colDef;
-      const { id } = data;
-
-      nodeToBeUpdated = node;
-      const { updateInvoice } = this.props;
-      updateInvoice(id, field, newUpdatedDate);
-      return true;
-    }
-
-    return false;
-  }
-
-  openInvoiceEditor = (invoiceId) => {
-    const win = window.open(`/react/invoices/${invoiceId}`);
-    win.focus();
-  }
-
-  handleDownloadInvoice = (invoiceId) => {
-    const { downloadInvoice } = this.props;
-
-    downloadInvoice(invoiceId);
-  }
-
-  calculateTotalBalance = (selectedRow) => {
-    const { data } = selectedRow;
-    const { id } = data;
-    if (id) {
-      const { calculateTotalBalance } = this.props;
-      calculateTotalBalance(id).then(() => {
-        const { customerInvoices } = this.props;
-        const { totalBalanceToCharge } = customerInvoices;
-        if (totalBalanceToCharge !== -1) {
-          this.setState({
-            openModalForAmountCharge: true,
-            selectedRow
-          });
-        }
-      });
-    } else {
-      notification.warning({
-        message: 'CALCULATE TOTAL BALANCE',
-        description: 'Invoice ID does not exist',
-        top: 65
-      });
-    }
-  }
-
-  showApproveConfirm = (invoiceId, node) => {
-    if (invoiceId) {
-      const { updateInvoice, getReceivings } = this.props;
-      confirm({
-        okText: 'Yes',
-        cancelText: 'No',
-        title: 'Are you sure you want to approve this invoice?',
-        onOk() {
-          nodeToBeUpdated = node;
-          updateInvoice(invoiceId, 'approval_date', moment().format('LL')).then(() => {
-            getReceivings();
-            notification.success({
-              message: 'Invoice Approval',
-              description: 'Invoice approved successfully !',
-              top: 65
-            });
-          });
-        },
-        onCancel() {
-        },
-      });
-    } else {
-      notification.warning({
-        message: 'Invoice Approval',
-        description: 'Invalid Invoice',
-        top: 65
-      });
-    }
-  }
-
-
-  showUnApproveConfirm = (invoiceId, node) => {
-    if (invoiceId) {
-      const { updateInvoice, getReceivings } = this.props;
-      confirm({
-        okText: 'Yes',
-        cancelText: 'No',
-        title: 'Are you sure you want to unapprove this invoice?',
-        onOk() {
-          nodeToBeUpdated = node;
-          updateInvoice(invoiceId, 'approval_date', null).then(() => {
-            getReceivings();
-            notification.success({
-              message: 'Invoice UnApproval',
-              description: 'Approved unapproved successfully !',
-              top: 65
-            });
-          });
-        },
-        onCancel() {
-        },
-      });
-    } else {
-      notification.warning({
-        message: 'Invoice Approval',
-        description: 'Invalid Invoice',
-        top: 65
-      });
-    }
-  }
-
-  columnDefinitions = [
-    {
-      headerName: 'User',
-      field: 'pending_po.vendoritem.seller_sku.user.full_name',
-      width: 150,
-      sortable: true,
-      cellRenderer: ({ value }) => value || 'N/A'
-    }, {
-      headerName: 'Missing',
-      field: 'pending_po.missing',
-      width: 100,
-      sortable: true,
-    }, {
-      headerName: 'PO#',
-      field: 'pending_po.pending_po_index.po_name',
-      width: 150,
-      cellRenderer: ({ value }) => value || 'N/A'
-    }, {
-      headerName: 'Title',
-      field: 'pending_po.vendoritem.title',
-      width: 180,
-      cellRenderer: ({ value }) => value || 'N/A'
-    }, {
-      headerName: 'Vendor',
-      field: 'pending_po.vendoritem.vendor.name',
-      width: 80,
-      cellRenderer: ({ value }) => value || 'N/A'
-    }, {
-      headerName: 'Vendor SKU',
-      field: 'pending_po.vendoritem.vendorsku',
-      width: 150,
-      sortable: true,
-      cellRenderer: ({ value }) => value || 'N/A'
-    }, {
-      headerName: 'Dest',
-      field: 'pending_po.vendoritem.seller_sku.inbound_destination',
-      width: 100,
-      sortable: true,
-      cellRenderer: ({ value }) => value || 'N/A'
-    }, {
-      headerName: 'FNSKU',
-      field: 'pending_po.vendoritem.seller_sku.fnsku',
-      width: 160,
-      sortable: true
-    }, {
-      headerName: 'UPC',
-      field: 'pending_po.vendoritem.upc',
-      width: 160,
-      sortable: true,
-      cellRenderer: ({ value }) => value || 'N/A'
-    }, {
-      headerName: 'Received',
-      field: 'pending_po.received_quantity',
-      width: 100,
-      sortable: true
-    }, {
-      headerName: 'Buy Qty',
-      field: 'pending_po.order_quantity',
-      width: 100,
-      sortable: true
-    }, {
-      headerName: 'Confirmed Qty',
-      field: 'pending_po.confirmed_qty',
-      width: 100,
-      sortable: true
-    }, {
-      headerName: 'Damage',
-      field: 'pending_po.damaged_qty',
-      width: 100,
-      sortable: true
-    }, {
-      headerName: 'MisPack',
-      field: 'pending_po.mispick_qty',
-      width: 100,
-      sortable: true
-    }, {
-      headerName: 'PC',
-      field: 'pending_po.vendoritem.packcount',
-      width: 60,
-      sortable: true
-    }, {
-      headerName: 'Shipped Units',
-      field: 'received_quantity_pack',
-      width: 120,
-      cellRenderer: ({ value }) => value === undefined ? 'N/A' : value
-    }, {
-      headerName: 'Shipment',
-      width: 150
-    }, {
-      headerName: 'Prep Instruction',
-      field: 'pending_po.vendoritem.seller_sku.prepinstruction',
-      width: 150,
-      cellRenderer: ({ value }) => value || 'N/A'
-    }, {
-      headerName: 'Add Shipment',
-      width: 150
-    }, {
-      headerName: 'Actions',
-      pinned: 'right',
-      width: 90
-    }
   ];
 
   onPageSizeChange = (current, pageSize) => {
@@ -307,12 +216,14 @@ class Grid extends React.Component {
     setPageNumber(1);
     setPageSize(pageSize);
     getReceivings();
+    this.setState({ selectedRow: '' });
   }
 
   onPageChange = (pageNumber) => {
     const { getReceivings, setPageNumber } = this.props;
     setPageNumber(pageNumber);
     getReceivings();
+    this.setState({ selectedRow: '' });
   }
 
   onSortChange = (params) => {
@@ -327,11 +238,29 @@ class Grid extends React.Component {
 
     setSortOptions(sortOptions);
     getReceivings();
+    this.setState({ selectedRow: '' });
   }
 
   refreshGrid = () => {
     const { getReceivings } = this.props;
     getReceivings();
+  }
+
+  handleGetSticker = (id) => {
+    const { receiving } = this.props;
+    const { pending_po } = receiving.find(({ pending_po }) => pending_po.id === id) || {};
+    if (!pending_po) return;
+
+    const conditationKey = findKey(CONDITION_TYPE, ({ value }) => value == pending_po.vendoritem.seller_sku.item_condition );
+    const { label } = CONDITION_TYPE[conditationKey];
+
+    generateFnskuLabels({
+      fnsku: pending_po.vendoritem.seller_sku.fnsku,
+      title: pending_po.vendoritem.title,
+      condition: label,
+      packageQuantity: 1,
+      numberOfLabels: 1
+    });
   }
 
   defaultColDef = {
@@ -353,6 +282,7 @@ class Grid extends React.Component {
     setKeywordFilter(keyword);
     setPageNumber(1);
     getReceivings();
+    this.setState({ selectedRow: '' });
   }, 500)
 
   selectUserFilter = (userId) => {
@@ -361,93 +291,90 @@ class Grid extends React.Component {
     setUserFilter(Number(userId));
     setPageNumber(1);
     getReceivings();
+    this.setState({ selectedRow: '' });
   }
 
-  toggleInvoiceStatus = (isStatusForInvoiceWaiting) => {
-    const { setApprovalStatusFilter, getReceivings } = this.props;
-
-    if (isStatusForInvoiceWaiting) {
-      this.setState({ invoiceStatus: 'Waiting for Approval' });
-      setApprovalStatusFilter(true);
-      getReceivings();
+  validatePositiveQty = (rule, value, callback) => {
+    if (value && value < 1) {
+      callback('Qty must be positive');
     } else {
-      this.setState({ invoiceStatus: 'All Invoices' });
-      setApprovalStatusFilter(false);
-      getReceivings();
+      callback();
     }
   }
 
-  confirmChargePayment = () => {
-    const { customerInvoices, confirmPayment, updateInvoice } = this.props;
-    const { totalBalanceToCharge } = customerInvoices;
-    const { selectedRow } = this.state;
-
-    const { data } = selectedRow;
-    const { inbound_shipment, id } = data || {};
-    const { user } = inbound_shipment || {};
-
-    confirmPayment(totalBalanceToCharge, user.id).then(({ success }) => {
-      if (success) {
-        nodeToBeUpdated = selectedRow;
-        updateInvoice(id, 'paid_date', moment().format('LL')).then(() => {
-          this.closeModalForChargeAmount();
-        });
-      } else {
-        this.closeModalForChargeAmount();
+  handleReceivingSubmit = (e) => {
+    e.preventDefault();
+    const { form, submitReceiving } = this.props;
+    form.validateFieldsAndScroll((err, values) => {
+      if (!err) {
+        const { boxQty, boxInQty, expiry } = values;
+        const { selectedRow } = this.state;
+        const row = selectedRow[0];
+        submitReceiving({ boxQty, boxInQty, expiry, id: row.pending_po.id });
       }
     });
   }
 
-  closeModalForChargeAmount = () => {
-    this.setState({
-      openModalForAmountCharge: false,
-      selectedRow: {}
-    });
-    const { clearChargingAmount } = this.props;
-    clearChargingAmount();
-  }
-
-  hasErrors = (fieldsError) => {
-    return Object.keys(fieldsError).some(field => fieldsError[field]);
-  }
-
   headerContent = () => {
-    const { getFieldDecorator, getFieldsError, getFieldError, isFieldTouched } = this.props.form;
-    const boxQtyError = isFieldTouched('boxQty') && getFieldError('boxQty');
-    const boxInQtyError = isFieldTouched('boxInQty') && getFieldError('boxInQty');
+    const { getFieldDecorator } = this.props.form;
+    const { selectedRow } = this.state;
     return (
-      <Form layout="inline" onSubmit={this.handleSubmit}>
-        <Form.Item validateStatus={boxQtyError ? 'error' : ''} help={boxQtyError || ''}>
-          {getFieldDecorator('boxQty', {
-            rules: [{ required: true, message: 'Please input your boxQty!' }],
-          })(
-            <Input
-              prefix={<Icon type="inbox" style={{ color: 'rgba(0,0,0,.25)' }} />}
-              placeholder="How many Boxes?"
-            />,
-          )}
+      <Form
+        layout="inline"
+        onSubmit={this.handleReceivingSubmit}
+      >
+        <Form.Item>
+          {
+            getFieldDecorator('boxQty', {
+              rules: [
+                { required: true, message: 'Enter Box Qty' },
+                { validator: this.validatePositiveQty }
+              ]
+            })
+              (
+                <Input
+                  type='number'
+                  style={{ width: '226px' }}
+                  prefix={<Icon type="inbox" style={{ color: 'rgba(0,0,0,.25)' }} />}
+                  placeholder="How many Boxes?"
+                  min='1'
+                />
+              )
+          }
         </Form.Item>
-        <Form.Item validateStatus={boxInQtyError ? 'error' : ''} help={boxInQtyError || ''}>
-          {getFieldDecorator('boxInQty', {
-            rules: [{ required: true, message: 'Please input your boxInQty!' }],
-          })(
-            <Input
-              prefix={<Icon type="lock" style={{ color: 'rgba(0,0,0,.25)' }} />}
-              placeholder="How many in a Box?"
-            />,
-          )}
+        <Form.Item>
+          {
+            getFieldDecorator('boxInQty', {
+              rules: [
+                { required: true, message: 'Enter Qty in a box' },
+                { validator: this.validatePositiveQty }
+              ]
+            })
+              (
+                <Input
+                  type='number'
+                  style={{ width: '226px' }}
+                  prefix={<Icon type="lock" style={{ color: 'rgba(0,0,0,.25)' }} />}
+                  placeholder="How many in a Box?"
+                  min='1'
+                />
+              )
+          }
         </Form.Item>
-        <Form.Item validateStatus={boxInQtyError ? 'error' : ''} help={boxInQtyError || ''}>
-          {getFieldDecorator('expiry', {
-            rules: [{ required: true, message: 'Please input your expiry!' }],
-          })(
+        <Form.Item>
+          {getFieldDecorator('expiry')(
             <DatePicker
-              placeholder='Expired Date'
+              format='LL'
+              placeholder='Expired Date (optional)'
+              style={{ width: '200px' }}
             />
           )}
         </Form.Item>
         <Form.Item>
-          <Button type="primary" htmlType="submit" disabled={this.hasErrors(getFieldsError())}>
+          <Button
+            type="primary"
+            htmlType="submit"
+            disabled={!selectedRow || !selectedRow.length}>
             Receive
           </Button>
         </Form.Item>
@@ -455,9 +382,15 @@ class Grid extends React.Component {
     )
   };
 
+  onRowSelect = () => {
+    this.setState({
+      selectedRow: this.gridApi.getSelectedRows()
+    });
+  }
+
   render() {
-    const { users, pagination, total_records, receiving, fetching, totalBalanceToCharge } = this.props;
-    const { invoiceStatus, openModalForAmountCharge, selectedRow } = this.state;
+    const { users, pagination, total, receiving, fetching } = this.props;
+    const { selectedRow } = this.state;
     const { data } = selectedRow;
     const { inbound_shipment } = data || {};
     const { user } = inbound_shipment || {};
@@ -498,7 +431,7 @@ class Grid extends React.Component {
                 e.persist();
                 this.setKeywordFilter(e);
               }}
-              placeholder="Search by Invoice/ShipmentID/Shipment Name"
+              placeholder="Search by UPC/ASIN/SKU/Product name"
               style={{ width: 330 }}
             />
           ]}
@@ -509,8 +442,9 @@ class Grid extends React.Component {
           <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
             <AgGridReact
               reactNext={true}
+              rowSelection='single'
               onGridReady={this.gridReady}
-              rowSelection='multiple'
+              onSelectionChanged={this.onRowSelect}
               deltaRowDataMode={false}
               animateRows={true}
               columnDefs={this.columnDefinitions}
@@ -539,7 +473,7 @@ class Grid extends React.Component {
                 showSizeChanger
                 onShowSizeChange={this.onPageSizeChange}
                 showQuickJumper
-                total={total_records}
+                total={total}
                 onChange={this.onPageChange}
                 showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
               />
@@ -551,29 +485,12 @@ class Grid extends React.Component {
             </Col>
           </Row>
         </div>
-        <Modal
-          width='50%'
-          title='Create Charge'
-          visible={openModalForAmountCharge}
-          closable={false}
-          destroyOnClose={true}
-          maskClosable={false}
-          onOk={this.confirmChargePayment}
-          okText={fetching ? 'Charging' : 'Charge'}
-          okButtonProps={fetching && { loading }}
-          onCancel={this.closeModalForChargeAmount}
-          cancelText='Close'>
-          <div>
-            <h4>{`You are about to charge the following invoice amount from user ${full_name}`}</h4>
-            <p style={{ fontSize: '20px' }}><b>Invoice amount</b>{`: $${totalBalanceToCharge}`}</p>
-          </div>
-        </Modal>
       </div>
     );
   }
 }
 
-const wrappedGrid = Form.create({ name: 'horizontal_login' })(Grid);
+const wrappedGrid = Form.create({ name: 'receivingForm' })(Grid);
 
 export default wrappedGrid;
 
