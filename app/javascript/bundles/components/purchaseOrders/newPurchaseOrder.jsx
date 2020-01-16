@@ -3,7 +3,7 @@ import React from 'react';
 import moment from 'moment';
 import { round } from 'lodash';
 import { AgGridReact } from 'ag-grid-react';
-import { Tooltip, Tag, Form, Input, Spin, Pagination, Button, Select, PageHeader, Divider, Upload, message, Icon, Col, Row } from 'antd';
+import { Tooltip, Tag, Form, Input, Spin, Pagination, Button, Select, PageHeader, DatePicker, Divider, Upload, message, Icon, Col, Row } from 'antd';
 
 const { Option } = Select;
 
@@ -248,10 +248,25 @@ class Grid extends React.Component {
   displayHeaderInfoForSimplePO = () => {
     return (
       <div style={{ height: '80px' }}>
+        <h4>Purchase Order Review (This will not be visible to Warehouse for Prep & Pack)</h4>
+        <p style={{textAlign: 'center', marginTop: '20px'}}>
+          Once you finish your upload, click on the vendor name below to view your PO.
+        </p>
+        <p style={{ textAlign: 'center', marginTop: '-12px'}}>
+          You can review here your PO before submitting to verify 
+          BuyBox information has not changed. Once you verify all information, click <b>Send</b>
+        </p>
+        <Divider style={{ marginTop: '-12px', border: '1px solid' }}/>
+      </div>
+    );
+  }
+
+  displayHeaderInfoForPendingPO = () => {
+    return (
+      <div style={{ height: '80px' }}>
         <h4>Pending</h4>
-        <p style={{textAlign: 'center'}}>
-          This is the confirmed PO. Once you have clicked <b>Send </b>
-          in previous table, it will show here.
+        <p style={{textAlign: 'center', marginTop: '20px'}}>
+          This is the confirmed PO. Once you have clicked <b>Send </b> in previous table, it will show here.
         </p>
         <p style={{ textAlign: 'center', marginTop: '-12px'}}>
           Now your products can be processed within Inbound Page by
@@ -262,11 +277,67 @@ class Grid extends React.Component {
     );
   }
 
+  displayFiltersForSimplePO = () => {
+    return (
+      <div style={{ height: '40px', float: 'right', marginTop: '20px' }}>
+        <Select
+          key='1'
+          showSearch
+          optionFilterProp='children'
+          style={{ width: '200px', marginRight: '10px' }}
+          placeholder='Select Vendors'
+          onChange={this.selectVendorFilter}>
+        </Select>
+        <Input key='2' style={{width: '200px'}} placeholder='Search'></Input>
+      </div>
+    );
+  }
+
+  onChange = (date, dateString) => {
+    console.log(date, dateString);
+  }
+
+  displayFiltersForPendingPO = () => {
+    return (
+      <div style={{ height: '40px', float: 'right', marginTop: '20px' }}>
+        <Select
+          key='1'
+          showSearch
+          optionFilterProp='children'
+          style={{ width: '200px', marginRight: '10px' }}
+          placeholder='Select Vendors'
+          onChange={this.selectVendorFilter}>
+        </Select>
+        <Select
+          key='2'
+          showSearch
+          optionFilterProp='children'
+          style={{ width: '140px', marginRight: '10px' }}
+          placeholder='Select Status'
+          onChange={this.selectVendorFilter}>
+        </Select>
+        <DatePicker key='3' style={{ marginRight: '10px' }} onChange={this.onChange} />
+        <Input key='4' style={{width: '200px'}} placeholder='Search'></Input>
+      </div>
+    );
+  }
+
   renderGridContentForSimplePO = () => {
     return (
       <div style={{ height: '100%', marginTop: '15px', border: '1px solid black', borderRadius: '5px', paddingTop: '10px', paddingLeft: '20px', paddingRight: '20px', paddingBottom: '10px' }}>
         {this.displayHeaderInfoForSimplePO()}
+        {this.displayFiltersForSimplePO()}
         {this.displayGridForSimplePO()}
+      </div>
+    );
+  }
+
+  renderGridContentForPendingPO = () => {
+    return (
+      <div style={{ height: '100%', marginTop: '15px', border: '1px solid black', borderRadius: '5px', paddingTop: '10px', paddingLeft: '20px', paddingRight: '20px', paddingBottom: '10px' }}>
+        {this.displayHeaderInfoForPendingPO()}
+        {this.displayFiltersForPendingPO()}
+        {this.displayGridForPendingPO()}
       </div>
     );
   }
@@ -436,10 +507,10 @@ class Grid extends React.Component {
     }
   ];
 
-  displayGridForSimplePO = () => {
+  displayGridForPendingPO = () => {
     const { pendingPurchaseOrderIndices, pagination, total_records, fetching } = this.props;
     return (
-      <div style={{ marginTop: '10px', height: 'calc(100% - 10px - 80px)' }}>
+      <div style={{ marginTop: '60px', height: 'calc(100% - 10px - 80px - 40px)' }}>
         <Spin tip='Loading...' spinning={fetching}>
           <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
             <AgGridReact
@@ -464,7 +535,62 @@ class Grid extends React.Component {
             />
           </div>
         </Spin>
-        <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
+        <div style={{ marginTop: '5px', marginBottom: '3px', height: '36px' }}>
+          <Row gutter={24}>
+            <Col span={22}>
+              <Pagination
+                style={{ float: 'right' }}
+                current={pagination.pageNumber}
+                defaultPageSize={pagination.pageSize}
+                pageSizeOptions={['25', '50', '100']}
+                showSizeChanger
+                onShowSizeChange={this.onPageSizeChange}
+                showQuickJumper
+                total={total_records}
+                onChange={this.onPageChange}
+                showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+              />
+            </Col>
+            <Col span={1}>
+              <div>
+                <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+              </div>
+            </Col>
+          </Row>
+        </div>
+      </div>
+    );
+  }
+
+  displayGridForSimplePO = () => {
+    const { pendingPurchaseOrderIndices, pagination, total_records, fetching } = this.props;
+    return (
+      <div style={{ marginTop: '60px', height: 'calc(100% - 10px - 80px - 40px)' }}>
+        <Spin tip='Loading...' spinning={fetching}>
+          <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
+            <AgGridReact
+              reactNext={true}
+              onGridReady={this.gridReady}
+              rowSelection='multiple'
+              deltaRowDataMode={false}
+              animateRows={true}
+              columnDefs={this.columnDefinitions}
+              rowData={pendingPurchaseOrderIndices}
+              rowHeight={30}
+              getRowNodeId={({ id }) => id}
+              pagination={false}
+              suppressRowClickSelection={true}
+              suppressPaginationPanel={true}
+              suppressScrollOnNewData={true}
+              sideBar={sideBar}
+              onSelectionChanged={this.handleSelectionChange}
+              defaultColDef={this.defaultColDef}
+              onSortChanged={this.onSortChange}
+              onFilterChanged={this.onFilterChange}
+            />
+          </div>
+        </Spin>
+        <div style={{ marginTop: '5px', marginBottom: '3px', height: '36px' }}>
           <Row gutter={24}>
             <Col span={22}>
               <Pagination
@@ -502,8 +628,11 @@ class Grid extends React.Component {
           <div style={{ height: '400px', marginTop: '10px', paddingLeft: '20px', paddingRight: '20px'}}>
             {this.renderContentForUploadPO()}
           </div>
-          <div style={{ height: '750px', marginTop: '10px', paddingLeft: '20px', paddingRight: '20px' }}>
+          <div style={{ height: '800px', marginTop: '10px', paddingLeft: '20px', paddingRight: '20px' }}>
             {this.renderGridContentForSimplePO()}
+          </div>
+          <div style={{ height: '800px', marginTop: '10px', paddingLeft: '20px', paddingRight: '20px' }}>
+            {this.renderGridContentForPendingPO()}
           </div>
         </div>
       </div>
