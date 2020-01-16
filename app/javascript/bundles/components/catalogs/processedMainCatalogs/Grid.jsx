@@ -17,7 +17,7 @@ const sideBar = {
       suppressPivotMode: true,
       suppressValues: true
     }
-  }, 
+  },
   {
     id: 'filters',
     labelDefault: 'Filters',
@@ -539,7 +539,7 @@ class Grid extends React.Component {
     if (filters && filters.length){
       isVendorFilterEnabled = filters.filter((filter) => filter.field === 'vendor_id').length === 1;
     }
-    
+
     const columnDefinitions = [
       {
         headerName:'',
@@ -788,7 +788,7 @@ class Grid extends React.Component {
               } else {
                 value = 'N/A';
               }
-    
+
               return (
                 <div>
                   {value}
@@ -797,7 +797,7 @@ class Grid extends React.Component {
             }
           }, {
             headerName: 'Storage',
-            field: 'vendorasin.storagefee',
+            field: 'current_storage_fee',
             width: 100,
             cellRendererFramework: (params) => {
               let { value } = params;
@@ -806,7 +806,7 @@ class Grid extends React.Component {
               } else {
                 value = 'N/A';
               }
-    
+
               return (
                 <div>
                   {value}
@@ -824,7 +824,7 @@ class Grid extends React.Component {
               } else {
                 value = 'N/A';
               }
-    
+
               return (
                 <div>
                   {value}
@@ -852,7 +852,7 @@ class Grid extends React.Component {
               } else {
                 value = 'N/A';
               }
-    
+
               return (
                 <div>
                   {value}
@@ -870,7 +870,7 @@ class Grid extends React.Component {
               } else {
                 value = 'N/A';
               }
-    
+
               return (
                 <div>
                   {value}
@@ -925,7 +925,7 @@ class Grid extends React.Component {
               } else {
                 value = 'N/A';
               }
-    
+
               return (
                 <div>
                   {value}
@@ -943,7 +943,7 @@ class Grid extends React.Component {
               } else {
                 value = 'N/A';
               }
-    
+
               return (
                 <div>
                   {value}
@@ -1041,7 +1041,7 @@ class Grid extends React.Component {
               return 'N/A';
             }
           },
-          { 
+          {
             headerName: 'Length',
             width: 110,
             field: 'vendorasin.packagelength',
@@ -1052,7 +1052,7 @@ class Grid extends React.Component {
               return 'N/A';
             }
            },
-          { 
+          {
             headerName: 'Width',
             width: 110,
             field: 'vendorasin.packagewidth',
@@ -1063,7 +1063,7 @@ class Grid extends React.Component {
               return 'N/A';
             }
            },
-          { 
+          {
             headerName: 'Height',
             width: 110,
             field: 'vendorasin.packageheight',
@@ -1090,7 +1090,7 @@ class Grid extends React.Component {
               return 'N/A';
             }
           },
-          { 
+          {
             headerName: 'Length',
             width: 110,
             field: 'vendorasin.length' ,
@@ -1101,7 +1101,7 @@ class Grid extends React.Component {
               return 'N/A';
             }
           },
-          { 
+          {
             headerName: 'Width',
             width: 110,
             field: 'vendorasin.width',
@@ -1112,7 +1112,7 @@ class Grid extends React.Component {
               return 'N/A';
             }
           },
-          { 
+          {
             headerName: 'Height',
             width: 110,
             field: 'vendorasin.height',
@@ -1236,6 +1236,3 @@ class Grid extends React.Component {
 }
 
 export default Grid;
-
-
-
