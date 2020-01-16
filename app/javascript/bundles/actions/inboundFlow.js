@@ -1,46 +1,7 @@
 import axios from 'axios';
-import ReactOnRails from 'react-on-rails';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { findIndex } from 'lodash';
 import { notification } from 'antd';
-import { downloadCustomerInvoice, calculateTotalAmount } from './utils/generatePDF';
-
-export const clearUpdatedRow = () => (dispatch) => {
-  dispatch({ type: 'CLEAR_UPDATED_ROW_FOR_INVOICE' });
-};
-
-export const updateInvoice = (id, field, value) => (dispatch) => {
-  dispatch({ type: 'UPDATE_INVOICE_REQUEST' });
-  const shipment_invoice = {
-    [field]: value
-  };
-  return axios({
-    method: 'patch',
-    url: `/api/v2/invoices/${id}`,
-    params: {
-      shipment_invoice
-    }
-  }).then(({ data }) => {
-    const { status, shipment_invoice } = data;
-    if (status === 200) {
-      return dispatch({ type: 'UPDATE_INVOICE_SUCCESS', payload: shipment_invoice });
-    }
-    notification.error({
-      message: 'UPDATE_INVOICE',
-      description: 'Invoice not updated successfully',
-      top: 65
-    });
-    return dispatch({ type: 'UPDATE_INVOICE_FAILED' });
-  }).catch((error) => {
-    notification.error({
-      message: 'UPDATE_INVOICE',
-      description: error.message,
-      top: 65
-    });
-
-    return dispatch({ type: 'UPDATE_INVOICE_FAILED' });
-  });
-};
 
 export const setUserFilter = (userId) => (dispatch, getState) => {
   const { filters } = getState().inboundFlow;
@@ -59,17 +20,17 @@ export const setUserFilter = (userId) => (dispatch, getState) => {
     filters.splice(filterIndex, 1);
   }
 
-  dispatch({ type: 'SET_FILTERS_CUSTOMER_INVOICES', payload: { filters } });
+  dispatch({ type: 'SET_FILTERS_RECEIVING', payload: { filters } });
 };
 
 export const getUsers = () => (dispatch) => {
-  dispatch({ type: 'GET_USERS_FOR_CUSTOMER_INVOICES_REQUEST' });
+  dispatch({ type: 'GET_USERS_FOR_RECEIVING_REQUEST' });
 
   return axios({
     method: 'get',
-    url: '/api/v2/invoices/users'
+    url: '/api/v2/pending_pos/users'
   })
-    .then(({ data }) => dispatch({ type: 'GET_USERS_FOR_CUSTOMER_INVOICES_SUCCESS', payload: data }))
+    .then(({ data }) => dispatch({ type: 'GET_USERS_FOR_RECEIVING_SUCCESS', payload: data }))
     .catch((error) => {
       notification.error({
         message: 'GET USERS FOR CUSTOMER INVOICES',
@@ -77,18 +38,37 @@ export const getUsers = () => (dispatch) => {
         top: 65
       });
 
-      return dispatch({ type: 'GET_USERS_FOR_CUSTOMER_INVOICES_FAILED' });
+      return dispatch({ type: 'GET_USERS_FOR_RECEIVING_FAILED' });
     });
 };
 
 export const getReceivings = () => (dispatch, getState) => {
   dispatch({ type: 'GET_RECEIVING_REQUEST' });
 
+  const { filters, pagination } = getState().inboundFlow;
+  const { pageNumber, pageSize } = pagination;
+
   return axios({
     method: 'get',
-    url: '/outbound_shipments/list_pending'
+    url: '/api/v2/pending_pos/list_pending',
+    params: {
+      per_page: pageSize,
+      page_num: pageNumber,
+      filters_hash: {
+        filters
+      }
+    }
   })
-    .then(({ data }) => dispatch({ type: 'GET_RECEIVING_SUCCESS', payload: data.aaData }))
+    .then(({ data }) => {
+      const { total_records: total, pending_pos: receiving } = data;
+      dispatch({
+        type: 'GET_RECEIVING_SUCCESS',
+        payload: {
+          total,
+          receiving
+        }
+      });
+    })
     .catch((error) => {
       notification.error({
         message: 'GET CUSTOMER INVOICES',
@@ -101,11 +81,11 @@ export const getReceivings = () => (dispatch, getState) => {
 };
 
 export const setPageNumber = (pageNumber) => (dispatch) => {
-  dispatch({ type: 'SET_PAGINATION_CUSTOMER_INVOICES', payload: { pageNumber } });
+  dispatch({ type: 'SET_PAGINATION_RECEIVING', payload: { pageNumber } });
 };
 
 export const setPageSize = (pageSize) => (dispatch) => {
-  dispatch({ type: 'SET_PAGINATION_CUSTOMER_INVOICES', payload: { pageSize } });
+  dispatch({ type: 'SET_PAGINATION_RECEIVING', payload: { pageSize } });
 };
 
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
@@ -129,146 +109,106 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTERS_CUSTOMER_INVOICES', payload: { filters } });
 };
 
-export const setApprovalStatusFilter = (status) => (dispatch, getState) => {
-  const { filters } = getState().inboundFlow;
-  const filterIndex = findIndex(filters, { field: 'pending_approval' });
-  if (filterIndex === -1) {
-    if (status === true || status === false) {
-      filters.push({
-        field: 'pending_approval',
-        value: status
-      });
-    }
-  } else if (status === true || status === false) {
-    filters[filterIndex].value = status;
-  } else {
-    filters.splice(filterIndex, 1);
-  }
-
-  dispatch({ type: 'SET_FILTERS_CUSTOMER_INVOICES', payload: { filters } });
-};
-
 export const setGridFilters = (gridfilters) => (dispatch) => {
   dispatch({ type: 'SET_FILTERS_SALES', payload: { filters: gridfilters } });
 };
 
 export const setSortOptions = (sortOptions) => (dispatch) => {
-  dispatch({ type: 'SET_SORT_OPTIONS_CUSTOMER_INVOICES', payload: { sortOptions } });
+  dispatch({ type: 'SET_SORT_OPTIONS_RECEIVING', payload: { sortOptions } });
 };
 
-export const downloadInvoice = (invoiceId) => (dispatch) => {
-  dispatch({ type: 'DOWNLOAD_INVOICE_REQUEST' });
-
-  return axios({
-    method: 'get',
-    url: `/api/v2/invoices/${invoiceId}`
-  }).then(({ data }) => {
-    const { shipment_invoice, shipment_invoice_items } = data;
-
-    downloadCustomerInvoice({
-      invoice: shipment_invoice,
-      invoiceItems: shipment_invoice_items,
-      chargeList: shipment_invoice.preparation_charges || []
-    });
-
-    return dispatch({ type: 'DOWNLOAD_INVOICE_SUCCESS' });
-  }).catch((error) => {
-    notification.error({
-      placement: 'bottomRight',
-      message: 'Get Invoice',
-      description: error.message,
-      top: 65
-    });
-
-    return dispatch({ type: 'DOWNLOAD_INVOICE_FAILED' });
-  });
-};
-
-export const calculateTotalBalance = (invoiceId) => (dispatch) => {
-  dispatch({ type: 'CALCULATE_TOTAL_BALANCE_REQUEST' });
-
-  return axios({
-    method: 'get',
-    url: `/api/v2/invoices/${invoiceId}`
-  }).then(({ data }) => {
-    const { status } = data;
-
-    if (status === 200) {
-      const { shipment_invoice, shipment_invoice_items } = data;
-
-      const totalBalanceToCharge = calculateTotalAmount({
-        invoice: shipment_invoice,
-        invoiceItems: shipment_invoice_items,
-        chargeList: shipment_invoice.preparation_charges || []
-      });
-      if (totalBalanceToCharge || totalBalanceToCharge >= 0) {
-        return dispatch({ type: 'CALCULATE_TOTAL_BALANCE_SUCCESS', payload: totalBalanceToCharge });
-      }
-      notification.warning({
-        message: 'Create Charge',
-        description: 'Invoice has amount of zero',
-        top: 65
-      });
-      return dispatch({ type: 'CALCULATE_TOTAL_BALANCE_FAILED' });
-    }
-    notification.warning({
-      message: 'Get Invoice',
-      description: `Could not get shipment invoice items for invoiceID ${invoiceId}`,
-      top: 65
-    });
-    return dispatch({ type: 'CALCULATE_TOTAL_BALANCE_FAILED' });
-  }).catch((error) => {
-    notification.error({
-      message: 'Get Invoice',
-      description: error.message,
-      top: 65
-    });
-
-    return dispatch({ type: 'CALCULATE_TOTAL_BALANCE_FAILED' });
-  });
-};
-
-export const clearChargingAmount = () => (dispatch) => {
-  dispatch({ type: 'CLEAR_CHARGING_AMOUNT' });
-};
-
-export const confirmPayment = (amount, userId) => (dispatch) => {
-  dispatch({ type: 'CONFIRM_PAYMENT_REQUEST' });
+export const submitReceiving = ({
+  boxQty,
+  boxInQty,
+  expiry,
+  id
+}) => (dispatch) => {
+  dispatch({ type: 'SUBMIT_RECEINING_REQUEST' });
 
   return axios({
     method: 'post',
-    url: '/api/v2/charges/create_charge',
-    headers: {
-      'X-CSRF-Token': ReactOnRails.authenticityToken()
-    },
-    params: {
-      amount,
-      id: userId
+    url: `/api/v2/pending_pos/${id}/receive`,
+    data: {
+      box_qty: boxQty,
+      case_qty: boxInQty,
+      exp_date: expiry
     }
-  }).then(({ data }) => {
-    const { success, error } = data;
-    if (success) {
-      notification.success({
-        message: 'CONFIRM PAYMENT',
-        description: 'payment successful!',
+  })
+    .then(({ data }) => dispatch({ type: 'SUBMIT_RECEINING_SUCCESS', payload: data }))
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+
+      if (data) {
+        notification.error({
+          message: 'SUBMIT RECEINING',
+          description: data.msg,
+          top: 65
+        });
+
+        return dispatch({ type: 'SUBMIT_RECEINING_FAILED' });
+      }
+
+      notification.error({
+        message: 'SUBMIT RECEINING',
+        description: error.message,
         top: 65
       });
-      return dispatch({ type: 'CONFIRM_PAYMENT_SUCCESS', success });
-    }
-    notification.warning({
-      message: 'CONFIRM PAYMENT',
-      description: error,
-      top: 65
-    });
 
-    return dispatch({ type: 'CONFIRM_PAYMENT_FAILED', success });
-  }).catch((error) => {
-    notification.error({
-      message: 'CONFIRM PAYMENT',
-      description: error.message,
-      top: 65
+      return dispatch({ type: 'SUBMIT_RECEINING_FAILED' });
     });
+};
 
-    return dispatch({ type: 'CONFIRM_PAYMENT_FAILED' });
-  });
+export const complete = ({ id }) => (dispatch) => {
+  dispatch({ type: 'MARK_AS_COMPLETE_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: `/api/v2/pending_pos/${id}/complete`
+  })
+    .then(() => {
+      notification.success({
+        message: 'MARKED AS COMPLETE',
+        description: 'Item is marked as completed successfully',
+        top: 65
+      });
+
+      dispatch({ type: 'MARK_AS_COMPLETE_SUCCESS' });
+    })
+    .catch((error) => {
+      notification.error({
+        message: 'SUBMIT RECEINING',
+        description: error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'MARK_AS_COMPLETE_FAILED' });
+    });
+};
+
+export const recreateSku = ({ id }) => (dispatch) => {
+  dispatch({ type: 'RECREATE_SKU_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: `/api/v2/pending_pos/${id}/recreate_sku`
+  })
+    .then(() => {
+      notification.success({
+        message: 'RE-CREATE SKU',
+        description: 'SKU has been re-created successfully',
+        top: 65
+      });
+
+      dispatch({ type: 'RECREATE_SKU_SUCCESS' });
+    })
+    .catch((error) => {
+      notification.error({
+        message: 'RE-CREATE SKU',
+        description: error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'RECREATE_SKU_FAILED' });
+    });
 };

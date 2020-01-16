@@ -3,71 +3,44 @@ import { combineReducers } from 'redux';
 const initialState = {
   fetching: false,
   receiving: [],
-  total_records: 0,
+  total: 0,
   filters: [],
-  totalBalanceToCharge: -1,
   sortOptions: {},
   pagination: {
     pageNumber: 1,
     pageSize: 25
   },
-  updatedInvoice: {},
   users: []
 };
 
 const inboundFlow = (state = initialState, action) => {
   switch (action.type) {
-    case 'GET_USERS_FOR_CUSTOMER_INVOICES_REQUEST': {
+    case 'GET_USERS_FOR_RECEIVING_REQUEST': {
       return {
         ...state
       };
     }
-    case 'GET_USERS_FOR_CUSTOMER_INVOICES_SUCCESS': {
+    case 'GET_USERS_FOR_RECEIVING_SUCCESS': {
       return {
         ...state,
         ...action.payload
       };
     }
-    case 'GET_USERS_FOR_CUSTOMER_INVOICES_FAILED': {
+    case 'GET_USERS_FOR_RECEIVING_FAILED': {
       return {
         ...state
       };
     }
-    case 'SET_FILTERS_CUSTOMER_INVOICES': {
+    case 'SET_FILTERS_RECEIVING': {
       return {
         ...state,
         ...action.payload
       };
     }
-    case 'SET_SORT_OPTIONS_CUSTOMER_INVOICES': {
+    case 'SET_SORT_OPTIONS_RECEIVING': {
       return {
         ...state,
         ...action.payload
-      };
-    }
-    case 'UPDATE_INVOICE_REQUEST': {
-      return {
-        ...state,
-        fetching: true
-      };
-    }
-    case 'UPDATE_INVOICE_SUCCESS': {
-      return {
-        ...state,
-        fetching: false,
-        updatedInvoice: action.payload
-      };
-    }
-    case 'UPDATE_INVOICE_FAILED': {
-      return {
-        ...state,
-        fetching: false
-      };
-    }
-    case 'CLEAR_UPDATED_ROW_FOR_INVOICE': {
-      return {
-        ...state,
-        updatedInvoice: {}
       };
     }
     case 'GET_RECEIVING_REQUEST': {
@@ -80,7 +53,7 @@ const inboundFlow = (state = initialState, action) => {
       return {
         ...state,
         fetching: false,
-        receiving: action.payload
+        ...action.payload
       };
     }
     case 'GET_RECEIVING_FAILED': {
@@ -89,7 +62,7 @@ const inboundFlow = (state = initialState, action) => {
         fetching: false
       };
     }
-    case 'SET_PAGINATION_CUSTOMER_INVOICES': {
+    case 'SET_PAGINATION_RECEIVING': {
       return {
         ...state,
         pagination: {
@@ -98,57 +71,56 @@ const inboundFlow = (state = initialState, action) => {
         }
       };
     }
-    case 'DOWNLOAD_INVOICE_REQUEST': {
+    case 'SUBMIT_RECEINING_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
-    case 'CALCULATE_TOTAL_BALANCE_REQUEST': {
-      return {
-        ...state,
-        fetching: true
-      };
-    }
-    case 'CALCULATE_TOTAL_BALANCE_SUCCESS': {
+    case 'SUBMIT_RECEINING_SUCCESS': {
       return {
         ...state,
         fetching: false,
-        totalBalanceToCharge: action.payload
+        ...action.payload
       };
     }
-    case 'CALCULATE_TOTAL_BALANCE_FAILED': {
+    case 'SUBMIT_RECEINING_FAILED': {
       return {
         ...state,
         fetching: false
       };
     }
-    case 'CONFIRM_PAYMENT_REQUEST': {
+    case 'MARK_AS_COMPLETE_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
-    case 'CONFIRM_PAYMENT_SUCCESS': {
+    case 'MARK_AS_COMPLETE_SUCCESS': {
       return {
         ...state,
         fetching: false
       };
     }
-    case 'CONFIRM_PAYMENT_FAILED': {
+    case 'MARK_AS_COMPLETE_FAILED': {
       return {
         ...state,
         fetching: false
       };
     }
-    case 'CLEAR_CHARGING_AMOUNT': {
+    case 'RECREATE_SKU_REQUEST': {
       return {
         ...state,
-        totalBalanceToCharge: -1
+        fetching: true
       };
     }
-    case 'DOWNLOAD_INVOICE_SUCCESS':
-    case 'DOWNLOAD_INVOICE_FAILED': {
+    case 'RECREATE_SKU_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'RECREATE_SKU_FAILED': {
       return {
         ...state,
         fetching: false
