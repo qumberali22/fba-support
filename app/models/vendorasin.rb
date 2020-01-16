@@ -125,18 +125,19 @@ class Vendorasin < ApplicationRecord
   def current_size_tier
     product_size_tier ||= "N/A"
     return product_size_tier unless all_dimensions_present?
-    girth = packageheight * packagewidth
+
     sorted_array = [packageheight, packagewidth, packagelength].sort
     shortest_side = sorted_array.min.to_f
     longest_side = sorted_array.max.to_f
     median_side = sorted_array[1].to_f # Middle value will be median
+    girth = (shortest_side + median_side) * 2
     length_plus_girth = longest_side + girth
 
-    if longest_side <= 15 && median_side <=12 && shortest_side <= 0.75 && packageweight <= 12
+    if longest_side <= 15 && median_side <=12 && shortest_side <= 0.75 && packageweight <= 0.75
       product_size_tier = 'Small Standard Size'
     elsif longest_side <= 18 && median_side <= 14 && shortest_side <= 8 && packageweight <= 20
       product_size_tier = 'Large Standard Size'
-    elsif longest_side <= 60 && packageweight <= 70 && length_plus_girth <= 130
+    elsif longest_side <= 60 && packageweight <= 70 && length_plus_girth <= 130 && median_side <=30
       product_size_tier = 'Small Oversize'
     elsif longest_side <= 108 && packageweight <= 150
       if (length_plus_girth <= 130)
