@@ -8,8 +8,8 @@ describe 'Work Order Api' do
       consumes 'application/json', 'application/xml'
       parameter name: :filters_hash, in: :query, required: true, type: :string, description: "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"4w\"}] }"
       parameter name: :user_id, in: :query, type: :string, required: false
-      parameter name: :iDisplayStart, in: :query, type: :string, required: false
-      parameter name: :iDisplayLength, in: :query, type: :string, required: false
+      parameter name: :page_num, in: :query, type: :string, required: false
+      parameter name: :per_page, in: :query, type: :string, required: false
 
       response '200', 'Pending fetched successfully.' do
         schema '$ref' => '#/additionalProperties/fba_removal_shipments'
@@ -45,8 +45,8 @@ describe 'Work Order Api' do
     get 'List bagger' do
       tags 'Work Order Api Tag'
       consumes 'application/json', 'application/xml'
-      parameter name: :iDisplayStart, in: :query, type: :string, required: true
-      parameter name: :iDisplayLength, in: :query, type: :string, required: true
+      parameter name: :page_num, in: :query, type: :string, required: true
+      parameter name: :per_page, in: :query, type: :string, required: true
       parameter name: :filters_hash, in: :query, required: true, type: :string, description: "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"4w\"}] }"
 
       response '200', 'Bagger fetched successfully.' do
@@ -159,21 +159,21 @@ describe 'Work Order Api' do
     end
   end
 
-  # path '/api/v2/outbound_shipments/users' do
-  #   get "Get All users which have outbound shipments." do
-  #     tags 'Work Order Api Tag'
-  #     consumes 'application/json', 'application/xml'
+  path '/api/v2/outbound_shipments/users' do
+    get "Get All users which have outbound shipments." do
+      tags 'Work Order Api Tag'
+      consumes 'application/json', 'application/xml'
 
-  #     response '200', "Successfully got all users." do
-  #       schema '$ref' => '#/additionalProperties/fba_removal_shipments'
-  #       run_test!
-  #     end
+      response '200', "Successfully got all users." do
+        schema '$ref' => '#/additionalProperties/fba_removal_shipments'
+        run_test!
+      end
 
-  #     response '401', 'Permission Denied' do
-  #       schema '$ref' => '#/definitions/ErrorModel'
-  #       run_test!
-  #     end
-  #   end
-  # end
+      response '401', 'Permission Denied' do
+        schema '$ref' => '#/definitions/ErrorModel'
+        run_test!
+      end
+    end
+  end
 
 end

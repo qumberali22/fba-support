@@ -290,6 +290,7 @@ Rails.application.routes.draw do
       end
       post '/location_items/:id/relist' => 'locations#relist'
       post '/location_items/:id/add_to_po' => 'locations#add_to_po'
+      post '/location_items/:id/generate_work_order' => 'locations#generate_work_order'
       resources :locations, only: [:index, :create, :update] do
         collection do
           get :stored_items_by_user
@@ -341,6 +342,7 @@ Rails.application.routes.draw do
           get :list_work_order
           get :get_box_information
           get :list_bagger
+          get :users
         end
         member do
           get :get_bagger
@@ -359,11 +361,11 @@ Rails.application.routes.draw do
           get :users
           post  :updateitem
           post  :cancel
+          get  :users
         end
 
         member do
-          get :remove_sku
-          get :recreate_sku
+          post :recreate_sku
           post  :receive
           post :complete
         end
