@@ -1,0 +1,88 @@
+class Api::V2::AddressesController < ActionController::API
+  before_action :authenticate_user! unless Rails.env.development?
+  def index
+
+  end
+
+  def vendor_addresses
+    @vendor = Vendor.find_by(id: params[:id])
+    render json: {
+      status: 200,
+      addresses: @vendor.addresses,
+    }
+  end
+
+  def company_addresses
+    @company = Company.find_by(id: params[:id])
+    render json: {
+      status: 200,
+      addresses: @company.addresses,
+    }
+  end
+
+  def create_company_address
+    @company = Company.find_by(id: params[:id])
+    response = generate_from_class @company
+    render json: response
+  end
+
+  def create_vendor_address
+    @vendor = Vendor.find_by(id: params[:id])
+    response = generate_from_class @vendor
+    render json: response
+  end
+
+  def destroy
+    address = Address.find_by(id: params[:id])
+    address.destroy
+    render json: {
+      success: true,
+      address: address
+    }
+  end
+
+  def set_default
+    address = Address.find_by(id: params[:id])
+    address.update(default_address: true)
+    render json: {
+      success: true,
+      address: address
+    }
+  end
+
+  private
+
+  def addresses_params
+    params.require(:address).permit(
+      :title,
+      :address_line_1,
+      :address_line_2,
+      :city,
+      :zipcode,
+      :state_or_province,
+      :country,
+      :default_address
+    )
+  end
+
+  def generate_from_class obj
+    return {
+      status: 401,
+      message: "Object not found"
+    } if obj.nil?
+    address = obj.addresses.create(addresses_params)
+    if address.update(default_address: true)
+      response = {
+        status: 200,
+        message: "Address Created Successfully",
+        address: address
+      }
+    else
+      response = {
+        status: 422,
+        messages: address.errors.full_messages
+      }
+    end
+    response
+  end
+end
