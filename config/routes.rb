@@ -42,6 +42,8 @@ Rails.application.routes.draw do
       get :send_invoice
       post :add_invoice
       post :update_invoice_charges
+      post :upload_bill_of_lading
+      delete :delete_from_amazon
     end
   end
   resources :mws_orders
@@ -347,6 +349,20 @@ Rails.application.routes.draw do
         collection do
           get :shipment_statuses
           get :users
+        end
+        member do
+          delete :delete_from_amazon
+        end
+      end
+      resources :addresses do
+        collection do
+          post :create_company_address
+          post :create_vendor_address
+        end
+        member do
+          get :company_addresses
+          get :vendor_addresses
+          post :set_default
         end
       end
     end

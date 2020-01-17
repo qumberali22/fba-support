@@ -1,0 +1,44 @@
+# == Schema Information
+#
+# Table name: addresses
+#
+#  id                :integer          not null, primary key
+#  addressable_type  :string(255)
+#  addressable_id    :integer
+#  title             :string(255)
+#  address_line_1    :string(255)
+#  address_line_2    :string(255)
+#  city              :string(255)
+#  zipcode           :string(255)
+#  state_or_province :string(255)
+#  country           :string(255)
+#  default_address   :boolean          default(FALSE)
+#  created_at        :datetime         not null
+#  updated_at        :datetime         not null
+#
+# Indexes
+#
+#  index_addresses_on_address_line_1    (address_line_1)
+#  index_addresses_on_address_line_2    (address_line_2)
+#  index_addresses_on_addressable_id    (addressable_id)
+#  index_addresses_on_addressable_type  (addressable_type)
+#  index_addresses_on_city              (city)
+#  index_addresses_on_default_address   (default_address)
+#  index_addresses_on_title             (title)
+#  index_addresses_on_zipcode           (zipcode)
+#
+
+class Address < ApplicationRecord
+  belongs_to :addressable, polymorphic: true
+  validates :address_line_1, :city, :state_or_province, presence: true
+  validates_uniqueness_of :address_line_1, scope: [:addressable_type, :addressable_id]
+  validates_uniqueness_of :title, scope: [:addressable_type, :addressable_id]
+
+  after_save :manage_default_address
+
+  def manage_default_address
+    return unless default_address
+    owner = addressable
+    owner.addresses.where(addressable_type: addressable_type).where.not(id: id).update_all(default_address: false)
+  end
+end

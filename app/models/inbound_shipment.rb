@@ -34,6 +34,7 @@
 #  ship_to_address1                  :string(255)
 #  ship_to_address2                  :string(255)
 #  ship_to_state                     :string(255)
+#  attachment                        :string(255)
 #
 # Indexes
 #
@@ -51,6 +52,8 @@ class InboundShipment < ApplicationRecord
   has_one   :ship_cus_invoice
   has_one   :shipment_invoice
   accepts_nested_attributes_for :ship_cus_invoice
+
+  mount_uploader :attachment, AttachmentUploader
 
 
   # scope :search_on, -> (txt) { joins(:inbound_shipment_items).where('inbound_shipments.destination_fulfillment_center_id LIKE ? OR inbound_shipments.shipment_id LIKE ? ', "%#{txt}%", "%#{txt}%") }

@@ -69,7 +69,7 @@ class FiltersService
                         "vendorasins.buyboxprice"
                       elsif key == "fbafee"
                         "vendorasins.fbafee"
-                      elsif key == "storagefee"
+                      elsif key == "current_storage_fee"
                         "vendorasins.storagefee"
                       elsif key == "variableclosingfee"
                         "vendorasins.variableclosingfee"
