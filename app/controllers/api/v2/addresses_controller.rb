@@ -13,10 +13,9 @@ class Api::V2::AddressesController < ActionController::API
   end
 
   def company_addresses
-    @company = Company.find_by(id: params[:id])
     render json: {
       status: 200,
-      addresses: @company.addresses,
+      addresses: current_user.try(:company).try(:addresses),
     }
   end
 

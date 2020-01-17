@@ -2,13 +2,15 @@
 #
 # Table name: pending_po_indices
 #
-#  id             :integer          not null, primary key
-#  po_index       :integer
-#  po_name        :string(255)
-#  vendor_id      :integer
-#  created_at     :datetime         not null
-#  updated_at     :datetime         not null
-#  pending_status :integer          default("")
+#  id                 :integer          not null, primary key
+#  po_index           :integer
+#  po_name            :string(255)
+#  vendor_id          :integer
+#  created_at         :datetime         not null
+#  updated_at         :datetime         not null
+#  pending_status     :integer          default(0)
+#  company_address_id :integer
+#  vendor_address_id  :integer
 #
 # Indexes
 #
@@ -20,8 +22,10 @@ class PendingPoIndex < ApplicationRecord
   has_many    :pending_pos, dependent: :delete_all
   has_many    :customer_invoices, dependent: :delete_all
   after_create :set_po_index
-
+  belongs_to :company_address, class_name: "Address", foreign_key: "company_address_id"
+  belongs_to :vendor_address, class_name: "Address", foreign_key: "vendor_address_id"
   enum pending_status: ["","Sent", "Confirmed", "Payment", "Inbound", "Invoice","Rep Payout", "Completed","All"]
+  before_save :verify_addresses
 
   scope :per_status, ->(status) {
     if status == "" || status == nil
@@ -108,5 +112,15 @@ class PendingPoIndex < ApplicationRecord
       {'name'=>'Rep Payout', 'value' => "Rep Payout"},
       {'name'=>'Completed', 'value' => "Completed"},
     ]
+  end
+
+  def verify_addresses
+    if company_address.present? and company_address.addressable_type != "Company"
+      errors.add(:company_address, 'Invalid Company Address!')
+      throw(:abort)
+    elsif vendor_address.present? and vendor_address.addressable_type != "Vendor"
+      errors.add(:vendor_address, 'Invalid Vendor Address!')
+      throw(:abort)
+    end
   end
 end

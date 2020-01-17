@@ -31,7 +31,7 @@
 class Address < ApplicationRecord
   belongs_to :addressable, polymorphic: true
   validates :address_line_1, :city, :state_or_province, presence: true
-  validates_uniqueness_of :address_line_1, scope: [:addressable_type, :addressable_id]
+  validates_uniqueness_of :title, :address_line_1, scope: [:addressable_type, :addressable_id]
   validates_uniqueness_of :title, scope: [:addressable_type, :addressable_id]
 
   after_save :manage_default_address
@@ -40,5 +40,9 @@ class Address < ApplicationRecord
     return unless default_address
     owner = addressable
     owner.addresses.where(addressable_type: addressable_type).where.not(id: id).update_all(default_address: false)
+  end
+
+  def pending_po_indices
+    PendingPoIndex.where('company_address_id = :address_id OR vendor_address_id = :address_id', address_id: id)
   end
 end

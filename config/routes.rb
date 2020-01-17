@@ -358,9 +358,9 @@ Rails.application.routes.draw do
         collection do
           post :create_company_address
           post :create_vendor_address
+          get :company_addresses
         end
         member do
-          get :company_addresses
           get :vendor_addresses
           post :set_default
         end
