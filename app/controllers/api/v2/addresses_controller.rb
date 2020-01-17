@@ -52,6 +52,7 @@ class Api::V2::AddressesController < ActionController::API
   private
 
   def addresses_params
+    params[:address] = JSON.parse(params[:address])
     params.require(:address).permit(
       :title,
       :address_line_1,

@@ -1,121 +1,83 @@
 import axios from 'axios';
-import { findIndex } from 'lodash';
 import { notification } from 'antd';
 
-export const getPendingPoIndices = () => (dispatch, getState) => {
-  const { pageSize, pageNumber } = getState().pendingPoIndices.pagination;
-  const { filters, sortOptions } = getState().pendingPoIndices;
-  dispatch({ type: 'GET_PENDING_PO_INDICES_REQUEST' });
+export const getCompanyAddresses = () => (dispatch) => {
+  dispatch({ type: 'GET_COMPANY_ADDRESSES_REQUEST' });
 
   return axios({
     method: 'get',
-    url: '/api/v2/pending_po_indices',
-    params: {
-      page_num: (pageNumber || 1),
-      per_page: (pageSize || 25),
-      filters_hash: {
-        filters: (filters || []),
-        sortOptions: (sortOptions || {})
-      }
+    url: '/api/v2/addresses/company_addresses'
+  }).then(({ data }) => {
+    const { status, addresses } = data;
+    if (status === 200) {
+      return dispatch({ type: 'GET_COMPANY_ADDRESSES_SUCCESS', payload: addresses });
     }
-  }).then(({ data }) => dispatch({ type: 'GET_PENDING_PO_INDICES_SUCCESS', payload: data })).catch((error) => {
-    notification.error({
-      message: 'GET PENDING PO INDICES',
-      description: error.message,
+    notification.warning({
+      message: 'GET COMPANY ADDRESSES',
+      description: 'Error in fetching company addresses',
       top: 65
     });
-
-    return dispatch({ type: 'GET_PENDING_PO_INDICES_FAILED' });
-  });
-};
-
-export const getVendors = () => (dispatch) => {
-  dispatch({ type: 'GET_VENDORS_FOR_PENDING_PO_INDICES_REQUEST' });
-
-  return axios({
-    method: 'get',
-    url: '/api/v2/pending_po_indices/vendors'
-  }).then(({ data }) => {
-    const { vendors } = data;
-    return dispatch({ type: 'GET_VENDORS_FOR_PENDING_PO_INDICES_SUCCESS', payload: vendors });
+    return dispatch({ type: 'GET_COMPANY_ADDRESSES_FAILED' });
   }).catch((error) => {
     notification.error({
-      message: 'GET VENDORS',
+      message: 'GET COMPANY ADDRESSES',
       description: error.message,
       top: 65
     });
 
-    return dispatch({ type: 'GET_VENDORS_FOR_PENDING_PO_INDICES_FAILED' });
+    return dispatch({ type: 'GET_COMPANY_ADDRESSES_FAILED' });
   });
 };
 
-export const setVendorNameFilter = (vendorId) => (dispatch, getState) => {
-  const { filters } = getState().pendingPoIndices;
-  const filterIndex = findIndex(filters, { field: 'vendor_id' });
-  if (filterIndex === -1) {
-    if (vendorId) {
-      filters.push({
-        field: 'vendor_id',
-        operator: 'in',
-        value: vendorId
-      });
+export const saveCompanyAddress = ({
+  title,
+  city,
+  addressTwo,
+  addressOne,
+  zipCode,
+  stateProvince,
+  country
+}) => (dispatch) => {
+  dispatch({ type: 'SAVE_COMPANY_ADDRESSES_REQUEST' });
+  const address = {
+    title,
+    address_line_1: addressOne,
+    address_line_2: addressTwo,
+    city,
+    zipCode,
+    state_or_province: stateProvince,
+    country
+  };
+  return axios({
+    method: 'post',
+    url: '/api/v2/addresses/create_company_address',
+    params: {
+      id: 1,
+      address
     }
-  } else if (vendorId) {
-    filters[filterIndex].value = vendorId;
-  } else if (!vendorId) {
-    filters.splice(filterIndex, 1);
-  }
-  dispatch({ type: 'SET_FILTERS_PENDING_PO_INDICES', payload: { filters } });
-};
-
-export const setPageNumber = (pageNumber) => (dispatch) => {
-  dispatch({ type: 'SET_PAGINATION_PENDING_PO_INDICES', payload: { pageNumber } });
-};
-
-export const setPageSize = (pageSize) => (dispatch) => {
-  dispatch({ type: 'SET_PAGINATION_PENDING_PO_INDICES', payload: { pageSize } });
-};
-
-export const setSortOptions = (sortOptions) => (dispatch) => {
-  dispatch({ type: 'SET_SORT_OPTIONS_PENDING_PO_INDICES', payload: { sortOptions } });
-};
-
-export const setPoStatusFilter = (status) => (dispatch, getState) => {
-  const { filters } = getState().pendingPoIndices;
-  const filterIndex = findIndex(filters, { field: 'pending_status' });
-  if (filterIndex === -1) {
-    if (status || status === 0) {
-      filters.push({
-        field: 'pending_status',
-        operator: '=',
-        value: status
+  }).then(({ data }) => {
+    const { status, message } = data;
+    if (status === 200) {
+      notification.success({
+        message: 'SAVE COMPANY ADDRESSES',
+        description: message,
+        top: 65
       });
+      return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_SUCCESS' });
     }
-  } else if (status || status === 0) {
-    filters[filterIndex].value = status;
-  } else if (!status) {
-    filters.splice(filterIndex, 1);
-  }
+    notification.warning({
+      message: 'SAVE COMPANY ADDRESSES',
+      description: message,
+      top: 65
+    });
+    return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'SAVE COMPANY ADDRESSES',
+      description: error.message,
+      top: 65
+    });
 
-  dispatch({ type: 'SET_FILTERS_PENDING_PO_INDICES', payload: { filters } });
-};
-
-export const setKeywordFilter = (keyword) => (dispatch, getState) => {
-  const { filters } = getState().pendingPoIndices;
-  const filterIndex = findIndex(filters, { field: 'keyword' });
-  if (filterIndex === -1) {
-    if (keyword) {
-      filters.push({
-        field: 'keyword',
-        operator: 'contains',
-        value: keyword
-      });
-    }
-  } else if (keyword) {
-    filters[filterIndex].value = keyword;
-  } else {
-    filters.splice(filterIndex, 1);
-  }
-
-  dispatch({ type: 'SET_FILTERS_PENDING_PO_INDICES', payload: { filters } });
+    return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_FAILED' });
+  });
 };

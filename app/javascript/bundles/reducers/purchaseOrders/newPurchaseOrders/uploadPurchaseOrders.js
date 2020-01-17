@@ -1,63 +1,37 @@
 
 const initialState = {
   fetching: false,
-  pendingPurchaseOrderIndices: [],
-  total_records: 0,
-  vendors: [],
-  filters: [],
-  sortOptions: {},
-  pagination: {
-    pageNumber: 1,
-    pageSize: 25
-  }
+  addresses: [],
+  sortOptions: {}
 };
 
 const uploadPurchaseOrder = (state = initialState, action) => {
   switch (action.type) {
-    case 'SET_FILTERS_PENDING_PO_INDICES':
-    case 'SET_SORT_OPTIONS_PENDING_PO_INDICES': {
-      return {
-        ...state,
-        ...action.payload
-      };
-    }
-    case 'GET_VENDORS_FOR_PENDING_PO_INDICES_REQUEST':
-    case 'GET_PENDING_PO_INDICES_REQUEST': {
+    case 'SAVE_COMPANY_ADDRESSES_REQUEST':
+    case 'GET_COMPANY_ADDRESSES_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
-    case 'GET_PENDING_PO_INDICES_SUCCESS': {
-      const { total_records, pending_po_indices } = action.payload;
+    case 'GET_COMPANY_ADDRESSES_SUCCESS': {
       return {
         ...state,
         fetching: false,
-        total_records,
-        pendingPurchaseOrderIndices: pending_po_indices
+        addresses: [...action.payload]
       };
     }
-    case 'SET_PAGINATION_PENDING_PO_INDICES': {
-      return {
-        ...state,
-        pagination: {
-          ...state.pagination,
-          ...action.payload
-        }
-      };
-    }
-    case 'GET_PENDING_PO_INDICES_FAILED':
-    case 'GET_VENDORS_FOR_PENDING_PO_INDICES_FAILED': {
+    case 'SAVE_COMPANY_ADDRESSES_SUCCESS': {
       return {
         ...state,
         fetching: false
       };
     }
-    case 'GET_VENDORS_FOR_PENDING_PO_INDICES_SUCCESS': {
+    case 'SAVE_COMPANY_ADDRESSES_FAILED':
+    case 'GET_COMPANY_ADDRESSES_FAILED': {
       return {
         ...state,
-        fetching: false,
-        vendors: [...action.payload]
+        fetching: false
       };
     }
     default:

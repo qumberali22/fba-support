@@ -3,7 +3,7 @@ import React from 'react';
 import moment from 'moment';
 import { round } from 'lodash';
 import { AgGridReact } from 'ag-grid-react';
-import { Tooltip, Tag, Form, Input, Spin, Pagination, Button, Select, PageHeader, DatePicker, Divider, Upload, message, Icon, Col, Row } from 'antd';
+import { Tooltip, Tag, Form, Input, Spin, Drawer, Button, Select, PageHeader, DatePicker, Divider, Upload, message, Icon, Col, Row } from 'antd';
 
 const { Option } = Select;
 
@@ -30,6 +30,15 @@ const sideBar = {
 };
 
 class Grid extends React.Component {
+  componentDidMount(){
+    const { getCompanyAddresses } = this.props;
+    getCompanyAddresses();
+  }
+  
+  state = { 
+    isCompanyAddressDrawerVisible: false 
+  };
+
   renderContentForUploadPO = () => {
     return (
       <div style={{ height: '100%', border: '1px solid black', borderRadius: '5px', paddingTop: '10px', paddingLeft: '20px', paddingRight: '20px', paddingBottom: '10px' }}>
@@ -62,7 +71,169 @@ class Grid extends React.Component {
     );
   }
 
+  handleSubmitForCompanyAddress = (e) => {
+    e.preventDefault();
+    const { form } = this.props;
+    form.validateFieldsAndScroll((err, values) => {
+      if (!err) {
+       const { title, city, addressTwo, addressOne, zipCode, stateProvince, country } = values;
+       const { saveCompanyAddress, getCompanyAddresses } = this.props;
+       saveCompanyAddress({ title, city, addressTwo, addressOne, zipCode, stateProvince, country }).then(() => {
+        getCompanyAddresses().then(() => {
+          this.setState({
+            isCompanyAddressDrawerVisible: false
+          });
+        });
+       });
+      }
+    });
+  }
+
+  renderFormForAddresses = () => {
+    const { fetching, form } = this.props;
+    const { getFieldDecorator } = form;
+    return (
+      <div style={{textAlign: 'center'}}>
+        <div>
+          <Form layout='inline'>
+            <Row>
+              <Col span={12}>
+                <Form.Item style={{width: '90%'}} label="Title">
+                  {getFieldDecorator(`title`, {
+                      rules: [
+                      {
+                        required: true,
+                        message: 'Enter your title'
+                      },
+                    ],
+                  })(
+                    <Input />
+                  )}
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item style={{width: '90%'}} label="City">
+                  {getFieldDecorator(`city`, {
+                      rules: [
+                      {
+                        required: true,
+                        message: 'Enter your city'
+                      },
+                    ],
+                  })(
+                    <Input />
+                  )}
+                </Form.Item>
+              </Col>
+            </Row>
+            <Row style={{marginTop:'20px'}}>
+              <Col span={12}>
+                <Form.Item style={{width: '90%'}} label="address Line 2">
+                  {getFieldDecorator(`addressTwo`, {
+                      rules: [
+                      {
+                        required: true,
+                        message: 'Enter your address'
+                      },
+                    ],
+                  })(
+                    <Input />
+                  )}
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item style={{width: '90%'}} label="address Line 1">
+                  {getFieldDecorator(`addressOne`, {
+                      rules: [
+                      {
+                        required: true,
+                        message: 'Enter your address'
+                      },
+                    ],
+                  })(
+                    <Input />
+                  )}
+                </Form.Item>
+              </Col>
+            </Row>
+            <Row style={{marginTop:'20px'}}>
+              <Col span={12}>
+                <Form.Item style={{width: '90%'}} label="Zipcode">
+                  {getFieldDecorator(`zipCode`, {
+                      rules: [
+                      {
+                        required: true,
+                        message: 'Enter your zipcode'
+                      },
+                    ],
+                  })(
+                    <Input />
+                  )}
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item style={{width: '90%'}} label="State/Province">
+                  {getFieldDecorator(`stateProvince`, {
+                      rules: [
+                      {
+                        required: true,
+                        message: 'Enter your state/province'
+                      },
+                    ],
+                  })(
+                    <Input />
+                  )}
+                </Form.Item>
+              </Col>
+            </Row>
+            <Row style={{marginTop:'20px'}}>
+              <Col span={24}>
+                <Form.Item style={{width: '70%'}} label="Country">
+                  {getFieldDecorator(`country`, {
+                      rules: [
+                      {
+                        required: true,
+                        message: 'Enter your country'
+                      },
+                    ],
+                  })(
+                    <Input />
+                    )}
+                </Form.Item>
+              </Col>
+            </Row>
+            <Row>
+              <Form.Item>
+                <Button htmlType="submit" loading={fetching} onClick={this.handleSubmitForCompanyAddress} type="primary">{fetching ? 'Saving' : 'Save'}</Button>
+              </Form.Item>
+            </Row>
+          </Form>
+        </div>
+      </div>
+    );
+  }
+
+  renderDrawerForCompanyAddress = () => {
+    const { isCompanyAddressDrawerVisible } = this.state;
+    return (
+      <div>
+        <Drawer
+          title="Add a New Company Address"
+          width='50%'
+          style={{marginTop:'55px'}}
+          closable={true}
+          maskClosable={false}
+          destroyOnClose={true}
+          onClose={() => this.setState({isCompanyAddressDrawerVisible:false})}
+          visible={isCompanyAddressDrawerVisible}>
+            {this.renderFormForAddresses()}
+        </Drawer>
+      </div>
+    );
+  }
+
   renderUploadFormControls = () => {
+    const { fetching } = this.props;
     const uploadFileProps = {
       name: 'file',
       action: 'https://www.mocky.io/v2/5cc8019d300000980a055e76',
@@ -195,9 +366,16 @@ class Grid extends React.Component {
               </Col>
 
               <Col span={4}>
-                <h5>Company Name</h5>
+                <Tooltip title='New company address'>
+                  <Button 
+                    style={{ height: '22px' }}
+                    onClick={() => this.setState({isCompanyAddressDrawerVisible: true})}
+                    type='link'>
+                      Company Address
+                  </Button>
+                </Tooltip>
                 <Form.Item style={{ width: '90%' }}>
-                  <Select>
+                  <Select loading={fetching}>
                     
                   </Select>
                 </Form.Item>
@@ -218,6 +396,7 @@ class Grid extends React.Component {
     return (
       <div>
         {this.renderUploadFormControls()}
+        {this.renderDrawerForCompanyAddress()}
       </div>
     );
   }
@@ -239,7 +418,8 @@ class Grid extends React.Component {
   }
 }
 
-export default Grid;
+const addressForm = Form.create({ name: 'address_form' })(Grid);
+export default addressForm;
 
 
 
