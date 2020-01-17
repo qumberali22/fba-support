@@ -1,9 +1,25 @@
-import { connect } from 'react-redux';
-import Grid from '../../components/purchaseOrders/newPurchaseOrder.jsx';
-import * as actions from '../../actions/purchaseOrders/newPurchaseOrder';
+import React from 'react';
+import UploadPurchaseOrderContainer from './newPurchaseOrderContainers/uploadPurchaseOrderContainer';
+import SimplePurchaseOrderContainer from './newPurchaseOrderContainers/simplePurchaseOrderContainer';
+import PendingPurchaseOrderContainer from './newPurchaseOrderContainers/pendingPurchaseOrderContainer';
 
-const mapStateToProps = ({
-  newPurchaseOrders
-}) => (newPurchaseOrders);
+class NewPurchaseOrdersContainer extends React.Component {
+    render(){
+        return (
+            <div style={{ height:'100%', paddingRight: '20px', overflowY: 'scroll' }}>
+                <div key='1' style={{ height:'460px' }}>
+                    <UploadPurchaseOrderContainer />
+                </div>
+                <div key='2' style={{ height:'800px', marginTop: '35px' }}>
+                    <SimplePurchaseOrderContainer />
+                </div>
+                <div key='3' style={{ height:'800px', marginTop: '25px' }}>
+                    <PendingPurchaseOrderContainer />
+                </div>
+            </div>
+        );
+    }
+}
 
-export default connect(mapStateToProps, actions, null, { forwardRef: true })(Grid);
+
+export default NewPurchaseOrdersContainer;

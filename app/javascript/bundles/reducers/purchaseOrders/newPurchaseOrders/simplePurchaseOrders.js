@@ -12,7 +12,7 @@ const initialState = {
   }
 };
 
-const newPurchaseOrders = (state = initialState, action) => {
+const simplePurchaseOrders = (state = initialState, action) => {
   switch (action.type) {
     case 'SET_FILTERS_PENDING_PO_INDICES':
     case 'SET_SORT_OPTIONS_PENDING_PO_INDICES': {
@@ -65,4 +65,4 @@ const newPurchaseOrders = (state = initialState, action) => {
   }
 };
 
-export default newPurchaseOrders;
+export default simplePurchaseOrders;

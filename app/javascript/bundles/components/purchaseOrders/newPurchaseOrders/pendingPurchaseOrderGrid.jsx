@@ -251,9 +251,10 @@ class Grid extends React.Component {
         <h4>Purchase Order Review (This will not be visible to Warehouse for Prep & Pack)</h4>
         <p style={{textAlign: 'center', marginTop: '20px'}}>
           Once you finish your upload, click on the vendor name below to view your PO.
+          You can review here your PO
         </p>
         <p style={{ textAlign: 'center', marginTop: '-12px'}}>
-          You can review here your PO before submitting to verify 
+          before submitting to verify 
           BuyBox information has not changed. Once you verify all information, click <b>Send</b>
         </p>
         <Divider style={{ marginTop: '-12px', border: '1px solid' }}/>
@@ -286,7 +287,7 @@ class Grid extends React.Component {
           optionFilterProp='children'
           style={{ width: '200px', marginRight: '10px' }}
           placeholder='Select Vendors'
-          onChange={this.selectVendorFilter}>
+          onChange={this.selectVendorFilterForSimplePO}>
         </Select>
         <Input key='2' style={{width: '200px'}} placeholder='Search'></Input>
       </div>
@@ -324,7 +325,7 @@ class Grid extends React.Component {
 
   renderGridContentForSimplePO = () => {
     return (
-      <div style={{ height: '100%', marginTop: '15px', border: '1px solid black', borderRadius: '5px', paddingTop: '10px', paddingLeft: '20px', paddingRight: '20px', paddingBottom: '10px' }}>
+      <div style={{ height: '100%', marginTop: '15px', border: '1px solid black', borderRadius: '5px' }}>
         {this.displayHeaderInfoForSimplePO()}
         {this.displayFiltersForSimplePO()}
         {this.displayGridForSimplePO()}
@@ -334,7 +335,7 @@ class Grid extends React.Component {
 
   renderGridContentForPendingPO = () => {
     return (
-      <div style={{ height: '100%', marginTop: '15px', border: '1px solid black', borderRadius: '5px', paddingTop: '10px', paddingLeft: '20px', paddingRight: '20px', paddingBottom: '10px' }}>
+      <div style={{ height: '100%', border: '1px solid black', borderRadius: '5px', paddingTop: '10px', paddingLeft: '20px', paddingRight: '20px', paddingBottom: '10px' }}>
         {this.displayHeaderInfoForPendingPO()}
         {this.displayFiltersForPendingPO()}
         {this.displayGridForPendingPO()}
@@ -619,22 +620,10 @@ class Grid extends React.Component {
 
   render() {
     return (
-      <div id='mainDivForNewPurchaseOrder' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
-        <PageHeader
-          style={{ height: '54px' }}
-          title='Purchase Order'
-        />
-        <div style={{ height: 'calc(100% - 54px)', overflowY: 'scroll'}}>
-          <div style={{ height: '400px', marginTop: '10px', paddingLeft: '20px', paddingRight: '20px'}}>
-            {this.renderContentForUploadPO()}
-          </div>
-          <div style={{ height: '800px', marginTop: '10px', paddingLeft: '20px', paddingRight: '20px' }}>
-            {this.renderGridContentForSimplePO()}
-          </div>
-          <div style={{ height: '800px', marginTop: '10px', paddingLeft: '20px', paddingRight: '20px' }}>
-            {this.renderGridContentForPendingPO()}
-          </div>
-        </div>
+      <div id='mainDivForPendingPurchaseOrder' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+        <div style={{ height: '100%', paddingLeft: '20px', paddingRight: '20px' }}>
+          {this.renderGridContentForPendingPO()}
+        </div> 
       </div>
     );
   }

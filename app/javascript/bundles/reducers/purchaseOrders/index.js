@@ -1,8 +1,12 @@
 import { combineReducers } from 'redux';
 import pendingPoIndices from './pendingPoIndices';
-import newPurchaseOrders from './newPurchaseOrders';
+import uploadPurchaseOrder from './newPurchaseOrders/uploadPurchaseOrders';
+import simplePurchaseOrders from './newPurchaseOrders/simplePurchaseOrders';
+import pendingPurchaseOrders from './newPurchaseOrders/pendingPurchaseOrders';
 
 export default combineReducers({
   pendingPoIndices,
-  newPurchaseOrders
+  uploadPurchaseOrder,
+  simplePurchaseOrders,
+  pendingPurchaseOrders
 });
