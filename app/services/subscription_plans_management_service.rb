@@ -5,7 +5,7 @@ class SubscriptionPlansManagementService
     @amount = amount
   end
 
-  def generate_subscription(re_subscribe = false)
+  def generate_subscription(re_subscribe = false, coupon_code = nil)
     begin
       plan = manage_plan
       customer = manage_customer
@@ -17,7 +17,7 @@ class SubscriptionPlansManagementService
           return subscription_response(current_subscription, 200, "A subscription has already been made on your account!")
         end
       else
-        current_subscription = create_subscription customer, plan
+        current_subscription = create_subscription customer, plan, false, coupon_code
         return subscription_response(current_subscription, 200, "Subscription created successfully!")
       end
     rescue => e
@@ -102,11 +102,13 @@ class SubscriptionPlansManagementService
     customer
   end
 
-  def create_subscription customer, plan, re_subscribe = false
+  def create_subscription customer, plan, re_subscribe = false, coupon_code
+    coupon_code = check_coupon coupon_code
     current_subscription =  Stripe::Subscription.create({
                               customer: customer.id,
                               items: [{plan: plan.id}],
-                              trial_period_days: (re_subscribe ? 0 : 30)
+                              trial_period_days: (re_subscribe ? 0 : 30),
+                              coupon: coupon_code
                             })
     @user.update(stripe_subscription_id: current_subscription.id)
     current_subscription
@@ -172,6 +174,15 @@ class SubscriptionPlansManagementService
       request_hash[:trial_end] = "now"
     end
     request_hash
+  end
+
+  def check_coupon coupon_code
+    begin
+      response = Stripe::Coupon.retrieve(coupon_code)
+      return response.id
+    rescue => e
+      nil
+    end
   end
 
   def self.generate_invoices_hash invoices
