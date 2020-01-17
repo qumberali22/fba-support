@@ -30,15 +30,6 @@ const sideBar = {
 };
 
 class Grid extends React.Component {
-  componentDidMount(){
-    const { getCompanyAddresses } = this.props;
-    getCompanyAddresses();
-  }
-  
-  state = { 
-    isCompanyAddressDrawerVisible: false 
-  };
-
   renderContentForUploadPO = () => {
     return (
       <div style={{ height: '100%', border: '1px solid black', borderRadius: '5px', paddingTop: '10px', paddingLeft: '20px', paddingRight: '20px', paddingBottom: '10px' }}>
@@ -213,25 +204,6 @@ class Grid extends React.Component {
     );
   }
 
-  renderDrawerForCompanyAddress = () => {
-    const { isCompanyAddressDrawerVisible } = this.state;
-    return (
-      <div>
-        <Drawer
-          title="Add a New Company Address"
-          width='50%'
-          style={{marginTop:'55px'}}
-          closable={true}
-          maskClosable={false}
-          destroyOnClose={true}
-          onClose={() => this.setState({isCompanyAddressDrawerVisible:false})}
-          visible={isCompanyAddressDrawerVisible}>
-            {this.renderFormForAddresses()}
-        </Drawer>
-      </div>
-    );
-  }
-
   renderUploadFormControls = () => {
     const { fetching } = this.props;
     const uploadFileProps = {
@@ -364,22 +336,6 @@ class Grid extends React.Component {
                   </Select>
                 </Form.Item>
               </Col>
-
-              <Col span={4}>
-                <Tooltip title='New company address'>
-                  <Button 
-                    style={{ height: '22px' }}
-                    onClick={() => this.setState({isCompanyAddressDrawerVisible: true})}
-                    type='link'>
-                      Company Address
-                  </Button>
-                </Tooltip>
-                <Form.Item style={{ width: '90%' }}>
-                  <Select loading={fetching}>
-                    
-                  </Select>
-                </Form.Item>
-              </Col>
             </Row>
             <div style={{textAlign: 'center'}}>
               <Form.Item>
@@ -396,7 +352,6 @@ class Grid extends React.Component {
     return (
       <div>
         {this.renderUploadFormControls()}
-        {this.renderDrawerForCompanyAddress()}
       </div>
     );
   }
