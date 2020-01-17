@@ -77,6 +77,7 @@ class User < ApplicationRecord
   has_many :vendors, dependent: :destroy
   has_many :skynets, dependent: :destroy
   has_many :vendoritems, through: :vendors
+  has_many  :work_orders, class_name: 'OutboundShipment', through: :vendoritems
   has_many  :seller_skus
   has_many  :pos, through:  :vendors
   has_many  :pending_pos, through:  :pending_po_indices

@@ -44,8 +44,9 @@ class PendingPo < ApplicationRecord
   has_many  :invoice_items
   has_many  :invoices, through: :invoice_items
 
+  has_many  :outbound_shipments, dependent: :destroy
   has_one :staging_inventory, as: :stageable
-  has_many  :outbound_shipments, as: :workable
+  has_many  :work_orders, as: :workable
 
   enum status: ['', "Backorder", "Mismatch", "Confirmed", "Discontinued", "Completed", "All", "Cancelled"]
   # belongs_to  :seller_sku
@@ -172,7 +173,8 @@ class PendingPo < ApplicationRecord
 
       # hash["status_date"] = status == "Backorder" || status == "Confirmed"? status_date&.strftime("%B %d, %Y") : ""
       # hash["customer_invoice"] = customer_invoice
-      # hash["pending_po_index"] = pending_po_index.po_name
+      hash["pending_po_index"] = pending_po_index
+      hash["missing"] = missing
     end
   end
 
