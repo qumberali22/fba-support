@@ -375,7 +375,7 @@ Rails.application.routes.draw do
         collection do
           get :create_from_plan
           get :getshipmentofstage
-          get :additemfromstage
+          post :additemfromstage
           get :removeitem
         end
         member do
