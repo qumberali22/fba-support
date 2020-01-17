@@ -8,7 +8,7 @@ export const getStagingInventory = () => (dispatch, getState) => {
   dispatch({ type: 'GET_STAGING_INVENTORY_REQUEST' });
   return axios({
     method: 'get',
-    url: '/api/v2/staging_inventories',
+    url: '/api/v2/outbound_shipments/list_work_order',
     params: {
       page_num: (pageNumber || 1),
       per_page: (pageSize || 25),
@@ -17,24 +17,36 @@ export const getStagingInventory = () => (dispatch, getState) => {
         sortOptions: (sortOptions || {})
       }
     }
-  }).then(({ data }) => dispatch({ type: 'GET_STAGING_INVENTORY_SUCCESS', payload: data })).catch((error) => {
-    const { response } = error || {};
-    const { data } = response || {};
-    if (!(isEmpty(data)) && (data.message)) {
+  })
+    .then(({ data }) => {
+      const {
+        work_orders: workOrders,
+        total_records: total
+      } = data;
+
+      dispatch({
+        type: 'GET_STAGING_INVENTORY_SUCCESS',
+        payload: { workOrders, total }
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      if (!(isEmpty(data)) && (data.message)) {
+        notification.error({
+          message: 'GET STAGING INVENTORY',
+          description: data.message,
+          top: 65
+        });
+        return dispatch({ type: 'GET_STAGING_INVENTORY_FAILED' });
+      }
       notification.error({
         message: 'GET STAGING INVENTORY',
-        description: data.message,
+        description: error.message,
         top: 65
       });
       return dispatch({ type: 'GET_STAGING_INVENTORY_FAILED' });
-    }
-    notification.error({
-      message: 'GET STAGING INVENTORY',
-      description: error.message,
-      top: 65
     });
-    return dispatch({ type: 'GET_STAGING_INVENTORY_FAILED' });
-  });
 };
 
 export const setStageableType = (stageableType) => (dispatch, getState) => {
@@ -66,4 +78,59 @@ export const setPageSize = (pageSize) => (dispatch) => {
 
 export const setSortOptions = (sortOptions) => (dispatch) => {
   dispatch({ type: 'SET_SORT_OPTIONS_STAGING_INVENTORY', payload: { sortOptions } });
+};
+
+export const getUsersForFilter = () => (dispatch) => {
+  dispatch({ type: 'GET_FILTER_USERS_FOR_WORK_ORDER_REQUEST' });
+  return axios({
+    method: 'get',
+    url: '/api/v2/pending_pos/users'
+  })
+    .then(({ data }) => dispatch({ type: 'GET_FILTER_USERS_FOR_WORK_ORDER_SUCCESS', payload: data }))
+    .catch((error) => {
+      notification.error({
+        message: 'GET USERS FOR WORK ORDER',
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'GET_FILTER_USERS_FOR_WORK_ORDER_FAILED' });
+    });
+};
+
+export const setUserFilter = ({ id }) => (dispatch, getState) => {
+  const { filters } = getState().stagingInventory;
+  const filterIndex = findIndex(filters, { field: 'keyword' });
+  if (filterIndex === -1) {
+    if (id) {
+      filters.push({
+        field: 'keyword',
+        operator: '=',
+        value: id
+      });
+    }
+  } else if (id) {
+    filters[filterIndex].value = id;
+  } else if (!id) {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
+};
+
+export const setKeywordFilter = ({ keyword }) => (dispatch, getState) => {
+  const { filters } = getState().stagingInventory;
+  const filterIndex = findIndex(filters, { field: 'keyword' });
+  if (filterIndex === -1) {
+    if (keyword) {
+      filters.push({
+        field: 'keyword',
+        operator: '=',
+        value: keyword
+      });
+    }
+  } else if (keyword) {
+    filters[filterIndex].value = keyword;
+  } else if (!keyword) {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
 };
