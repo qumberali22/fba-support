@@ -24,6 +24,7 @@
 
 class InboundShipmentItem < ApplicationRecord
   belongs_to  :inbound_shipment
+  belongs_to  :outbound_shipment
   belongs_to  :pending_po
   has_many :shipment_invoice_items
 

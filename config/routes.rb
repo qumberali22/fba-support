@@ -371,6 +371,24 @@ Rails.application.routes.draw do
         end
       end
 
+      resources :inbound_shipments do
+        collection do
+          get :create_from_plan
+          get :getshipmentofstage
+          get :additemfromstage
+          get :removeitem
+        end
+        member do
+          get :reset_transport_plan
+          get :sync_transport_plan
+          get :void_transport_plan
+          get :mark_as_shipped
+          get :send_invoice
+          post :add_invoice
+          post :update_invoice_charges
+        end
+      end
+
     end
   end
 
