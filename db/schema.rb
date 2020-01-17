@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200116115425) do
+ActiveRecord::Schema.define(version: 20200117090208) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -664,9 +664,11 @@ ActiveRecord::Schema.define(version: 20200116115425) do
     t.integer  "po_index"
     t.string   "po_name"
     t.integer  "vendor_id"
-    t.datetime "created_at",                 null: false
-    t.datetime "updated_at",                 null: false
-    t.integer  "pending_status", default: 0
+    t.datetime "created_at",                     null: false
+    t.datetime "updated_at",                     null: false
+    t.integer  "pending_status",     default: 0
+    t.integer  "company_address_id"
+    t.integer  "vendor_address_id"
     t.index ["vendor_id"], name: "index_pending_po_indices_on_vendor_id", using: :btree
   end
 
