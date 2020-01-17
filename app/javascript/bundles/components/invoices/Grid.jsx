@@ -33,10 +33,10 @@ class Grid extends React.Component {
           invoiceItems,
           chargeList
         });
-  
+
         this.setState({ previewPDF });
         this.pdfDoc = pdfDoc;
-  
+
         if (this.chargeGridApi) {
           this.chargeGridApi.setRowData(chargeList);
         }
@@ -681,6 +681,7 @@ class Grid extends React.Component {
 
           <Col span={8}>
             <Input
+              type='number'
               key='taxRate'
               addonBefore="Tax Rate: "
               addonAfter="%"
