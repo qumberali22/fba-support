@@ -3,6 +3,8 @@ import React from 'react';
 import { round, isEmpty } from 'lodash';
 import { Spin, Pagination, Tag, PageHeader, Input, Row, Col, Select, Button, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
+import { connect } from 'react-redux';
+import * as actions from '../../actions/stagingInventory';
 
 const { Option } = Select;
 
@@ -353,8 +355,6 @@ class Grid extends React.Component {
     );
   }
 }
+const mapStateToProps = ({ stagingInventory }) => stagingInventory;
 
-export default Grid;
-
-
-
+export default connect(mapStateToProps, actions, null, { forwardRef: true })(Grid);

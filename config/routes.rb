@@ -582,6 +582,7 @@ Rails.application.routes.draw do
   get '/react/master-storage-invoices' => 'react/storage_invoices#index'
   get '/react/storage-invoices' => 'react/storage_invoices#end_user'
   get '/react/staging-inventories' => 'react/staging_inventories#index'
+  get '/react/inbound_flow/combine' => 'react/inbound_flow#combine'
 
   # get '/react/payments/card_information' => 'react/payments#card_information'
 

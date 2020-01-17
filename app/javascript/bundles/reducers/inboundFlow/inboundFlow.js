@@ -131,10 +131,4 @@ const inboundFlow = (state = initialState, action) => {
   }
 };
 
-const inbountFlowReducer = combineReducers({
-  inboundFlow,
-  current_user_role: (state = initialState) => state,
-  current_user_id: (state = initialState) => state
-});
-
-export default inbountFlowReducer;
+export default inboundFlow;

@@ -5,6 +5,8 @@ import moment from 'moment';
 import { Spin, Tooltip, Form, DatePicker, Typography, Popconfirm, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { findKey } from 'lodash';
+import { connect } from 'react-redux';
+import * as actions from '../../actions/inboundFlow';
 import generateFnskuLabels from '../../../utils/utils';
 import { CONDITION_TYPE } from '../../../bundles/constants/products';
 
@@ -414,9 +416,9 @@ class Grid extends React.Component {
       });
     }
     return (
-      <div id='mainDivForCustomerInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+      <div id='mainDivForCustomerInvoices' style={{ height: '100%' }}>
         <PageHeader
-          style={{ height: '110px' }}
+          style={{ height: '54px' }}
           title='Receiving'
           extra={[
             <Select
@@ -437,11 +439,9 @@ class Grid extends React.Component {
                 this.setKeywordFilter(e);
               }}
               placeholder="Search by UPC/ASIN/SKU/Product name"
-              style={{ width: 330 }}
+              style={{ width: '330px' }}
             />
-          ]}
-        >
-          {this.headerContent()}
+          ]}>
         </PageHeader>
         <Spin tip='Loading...' spinning={fetching}>
           <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
@@ -476,6 +476,7 @@ class Grid extends React.Component {
                 defaultPageSize={pagination.pageSize}
                 pageSizeOptions={['25', '50', '100']}
                 showSizeChanger
+                size='small'
                 onShowSizeChange={this.onPageSizeChange}
                 showQuickJumper
                 total={total}
@@ -497,7 +498,17 @@ class Grid extends React.Component {
 
 const wrappedGrid = Form.create({ name: 'receivingForm' })(Grid);
 
-export default wrappedGrid;
+const mapStateToProps = ({
+  inboundFlow,
+  current_user_role,
+  current_user_id
+}) => ({
+  ...inboundFlow,
+  current_user_role,
+  current_user_id
+});
+
+export default connect(mapStateToProps, actions)(wrappedGrid);
 
 
 

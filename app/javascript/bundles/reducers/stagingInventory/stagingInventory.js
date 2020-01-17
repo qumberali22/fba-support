@@ -1,5 +1,3 @@
-import { combineReducers } from 'redux';
-
 const initialState = {
   fetching: false,
   workOrders: [],
@@ -79,6 +77,4 @@ const stagingInventory = (state = initialState, action) => {
   }
 };
 
-const stagingInventoryReducer = combineReducers({ stagingInventory });
-
-export default stagingInventoryReducer;
+export default stagingInventory;

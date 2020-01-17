@@ -5,6 +5,9 @@ class React::InboundFlowController < ApplicationController
   def index
   end
 
+  def combine
+  end
+
   def settings
   end
 end
