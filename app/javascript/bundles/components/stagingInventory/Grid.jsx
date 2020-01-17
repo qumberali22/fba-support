@@ -29,8 +29,11 @@ const sideBar = {
 };
 class Grid extends React.Component {
   componentDidMount() {
-    const { getStagingInventory } = this.props;
-    getStagingInventory();
+    const { getStagingInventory, getUsersForFilter } = this.props;
+    getStagingInventory()
+      .then(() => {
+        getUsersForFilter()
+      });
   }
 
   formatAmount = (amount) => {
@@ -57,27 +60,27 @@ class Grid extends React.Component {
       children: [
         {
           headerName: 'Title',
-          field: 'vendor_item.vendorasin.name',
+          field: 'vendoritem.vendorasin.name',
           width: 300,
           cellRenderer: ({ data, value }) => {
-            const { vendor_item } = data || {};
-            const { vendorasin } = vendor_item || {};
+            const { vendoritem } = data || {};
+            const { vendorasin } = vendoritem || {};
             const { small_image } = vendorasin || {};
             return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${value}`;
           }
         },{
           headerName: 'ASIN',
-          field: 'vendor_item.asin',
+          field: 'vendoritem.asin',
           width: 120,
           cellRenderer: ({ value }) => value && value.length ? value : 'N/A'
         },{
           headerName: 'SKU',
-          field: 'vendor_item.seller_sku.sku',
+          field: 'vendoritem.seller_sku.sku',
           width: 120,
           cellRenderer: ({ value }) => value && value.length ? value : 'N/A'
         },{
           headerName: 'FNSKU',
-          field: 'vendor_item.seller_sku.fnsku',
+          field: 'vendoritem.seller_sku.fnsku',
           width: 120,
           cellRenderer: ({ value }) => value && value.length ? value : 'N/A'
         }
@@ -89,7 +92,7 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
     },{
         headerName: 'Stageable type',
-        field: 'stageable_type',
+        field: 'stage_status',
         width: 140,
         cellRendererFramework: ({ value }) => {
           if (value) {
@@ -107,7 +110,7 @@ class Grid extends React.Component {
             cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
           }, {
             headerName: 'Received',
-            field: 'stageable_object.received_quantity',
+            field: 'received_quantity',
             width: 110,
             cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
           }, {
@@ -244,10 +247,28 @@ class Grid extends React.Component {
     getStagingInventory();
   }
 
+  selectUser = (userId) => {
+    const { setUserFilter, setPageNumber, getStagingInventory } = this.props;
+
+    setUserFilter({ id: userId });
+    setPageNumber(1);
+    getStagingInventory();
+  }
+
+  setKeywordFilter = _.debounce(({ target: { value: keyword }}) => {
+    const { setKeywordFilter, setPageNumber, getStagingInventory } = this.props;
+
+    setKeywordFilter({ keyword });
+    setPageNumber(1);
+    getStagingInventory();
+  }, 500)
+
   render() {
-    const { pagination, totalRecords, inventories, fetching } = this.props;
+    const { pagination, total, workOrders, fetching, users = [] } = this.props;
     const { pageNumber, pageSize } = pagination || {};
 
+    const usersOptions = [];
+    users.forEach(({ full_name, id }) => usersOptions.push(<Option key={id}>{full_name}</Option>));
     return (
       <div id='mainDivForStagingInventoriesApp' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -255,13 +276,31 @@ class Grid extends React.Component {
           title='Staging Inventory'
           extra={[
             <Select
-                key='1'
-                allowClear
-                style={{ width: '200px' }}
-                placeholder='Select stageable type'
-                onChange={this.selectStageableType}>
-                  <Option value='PendingPo'>Pending PO</Option>
-            </Select>
+              key='1'
+              allowClear
+              style={{ width: '200px' }}
+              placeholder='Select stageable type'
+              onChange={this.selectStageableType}>
+              <Option value='PendingPo'>Pending PO</Option>
+            </Select>,
+            <Select
+              key='2'
+              showSearch
+              allowClear
+              style={{ width: '200px' }}
+              placeholder='Select User'
+              onChange={this.selectUser}>
+              {usersOptions}
+            </Select>,
+            <Input
+              key='3'
+              onChange={(e) => {
+                e.persist();
+                this.setKeywordFilter(e);
+              }}
+              placeholder="Search by UPC/ASIN/SKU/Product name"
+              style={{ width: '200px', marginLeft: '5px' }}
+            />
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
@@ -273,7 +312,7 @@ class Grid extends React.Component {
               deltaRowDataMode={false}
               animateRows={true}
               columnDefs={this.columnDefinitions}
-              rowData={inventories}
+              rowData={workOrders}
               rowHeight={30}
               getRowNodeId={({ id }) => id}
               pagination={false}
@@ -298,7 +337,7 @@ class Grid extends React.Component {
                 showSizeChanger
                 onShowSizeChange={this.onPageSizeChange}
                 showQuickJumper
-                total={totalRecords}
+                total={total}
                 onChange={this.onPageChange}
                 showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
               />

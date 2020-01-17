@@ -2,14 +2,15 @@ import { combineReducers } from 'redux';
 
 const initialState = {
   fetching: false,
-  inventories: [],
-  totalRecords: 0,
+  workOrders: [],
+  total: 0,
   filters: [],
   sortOptions: {},
   pagination: {
     pageNumber: 1,
     pageSize: 25
-  }
+  },
+  users: []
 };
 
 const stagingInventory = (state = initialState, action) => {
@@ -27,12 +28,10 @@ const stagingInventory = (state = initialState, action) => {
       };
     }
     case 'GET_STAGING_INVENTORY_SUCCESS': {
-      const { totalRecords, inventories } = action.payload;
       return {
         ...state,
-        inventories,
-        totalRecords,
-        fetching: false
+        fetching: false,
+        ...action.payload
       };
     }
     case 'GET_STAGING_INVENTORY_FAILED': {
@@ -54,6 +53,25 @@ const stagingInventory = (state = initialState, action) => {
           ...state.pagination,
           ...action.payload
         }
+      };
+    }
+    case 'GET_FILTER_USERS_FOR_WORK_ORDER_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'GET_FILTER_USERS_FOR_WORK_ORDER_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        ...action.payload
+      };
+    }
+    case 'GET_FILTER_USERS_FOR_WORK_ORDER_FAILED': {
+      return {
+        ...state,
+        fetching: false
       };
     }
     default:

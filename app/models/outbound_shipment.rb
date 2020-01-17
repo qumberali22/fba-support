@@ -34,7 +34,7 @@ class OutboundShipment < ApplicationRecord
     belongs_to :pending_po
     belongs_to :vendoritem
     has_many   :inbound_shipplan_items, dependent: :delete_all
-    after_update :update_storage
+    # after_update :update_storage
     scope :search_fnsku, ->(fnsku) {joins(:vendoritem).joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('seller_skus.fnsku LIKE ?', "%#{fnsku}%")}
 
     scope :search_shipment_sku, ->(shipment_id, sku) {joins(:vendoritem).joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('seller_skus.sku = ? AND outbound_shipments.shipment_id = ?', sku, shipment_id)}

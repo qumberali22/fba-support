@@ -310,7 +310,12 @@ class Grid extends React.Component {
         const { boxQty, boxInQty, expiry } = values;
         const { selectedRow } = this.state;
         const row = selectedRow[0];
-        submitReceiving({ boxQty, boxInQty, expiry, id: row.pending_po.id });
+        submitReceiving({
+          boxQty,
+          boxInQty,
+          expiry,
+          id: row.pending_po.id
+        });
       }
     });
   }
