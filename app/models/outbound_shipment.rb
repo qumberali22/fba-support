@@ -35,13 +35,15 @@ class OutboundShipment < ApplicationRecord
     belongs_to :vendoritem
     has_many   :inbound_shipplan_items, dependent: :delete_all
     after_update :update_storage
-    scope :search_fnsku, ->(fnsku) {joins(:vendoritem).joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('seller_skus.fnsku LIKE ?', "%#{fnsku}%")}
+    scope :search_fnsku, ->(fnsku) {joins(:pending_po).joins("INNER JOIN vendoritems on pending_pos.vendoritem_id = vendoritems.id").joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('seller_skus.fnsku LIKE ?', "%#{fnsku}%")}
 
-    scope :search_shipment_sku, ->(shipment_id, sku) {joins(:vendoritem).joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('seller_skus.sku = ? AND outbound_shipments.shipment_id = ?', sku, shipment_id)}
+    scope :search_shipment_sku, ->(shipment_id, sku) {joins(:pending_po).joins("INNER JOIN vendoritems on pending_pos.vendoritem_id = vendoritems.id").joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('seller_skus.sku = ? AND outbound_shipments.shipment_id = ?', sku, shipment_id)}
 
-    scope :search_bagger, ->(search) {joins(:vendoritem).joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('outbound_shipments.bagger = 1').where('seller_skus.fnsku LIKE ? or seller_skus.sku = ? ', "%#{search}%", "%#{search}%")}
+    scope :search_bagger, ->(search) {joins(:pending_po).joins("INNER JOIN vendoritems on pending_pos.vendoritem_id = vendoritems.id").joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('outbound_shipments.bagger = 1').where('seller_skus.fnsku LIKE ? or seller_skus.sku = ? ', "%#{search}%", "%#{search}%")}
 
-    scope :search_exact_fnsku, ->(fnsku) {joins(:vendoritem).joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('seller_skus.fnsku = :fnsku OR seller_skus.sku = :fnsku', fnsku: "#{fnsku}")}
+    scope :search_exact_fnsku, ->(fnsku) {joins(:pending_po).joins("INNER JOIN vendoritems on pending_pos.vendoritem_id = vendoritems.id").joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('seller_skus.fnsku = :fnsku OR seller_skus.sku = :fnsku', fnsku: "#{fnsku}")}
+
+    scope :wo_search_bagger, ->(search) {joins(:vendoritem).joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('outbound_shipments.bagger = 1').where('seller_skus.fnsku LIKE ? or seller_skus.sku = ? ', "%#{search}%", "%#{search}%")}
 
     def shipplan_creatable
         if stage_status == "SHIPMENT"
@@ -52,7 +54,7 @@ class OutboundShipment < ApplicationRecord
     end
 
     def received_quantity
-        box_qty * case_qty
+        working_quantity > 0 ? working_quantity : box_qty * case_qty
     end
 
     def received_quantity_pack
@@ -62,6 +64,13 @@ class OutboundShipment < ApplicationRecord
     def update_pending_po_receive(changed_qty)
         self.pending_po.received_quantity = self.pending_po.received_quantity + (changed_qty * self.case_qty / self.pending_po.vendoritem.packcount).to_i
         self.pending_po.save
+    end
+
+    def wo_update_pending_po_receive(changed_qty)
+      if workable_type == 'PendingPo'
+        workable.received_quantity = workable.received_quantity + (changed_qty * self.case_qty / vendoritem.packcount).to_i
+        workable.save
+      end
     end
 
     def as_json(*)
@@ -76,7 +85,8 @@ class OutboundShipment < ApplicationRecord
             # hash["confirmed_qty"] = pending_po.confirmed_qty
             # hash["order_quantity"] = pending_po.order_quantity
 
-            hash["vendoritem"] = pending_po.vendoritem
+            hash["vendoritem"] = vendoritem.present? ? vendoritem : pending_po.vendoritem
+            hash["workable"] = workable
             hash["shipped_packs"] = received_quantity_pack
             hash["received_quantity"] = received_quantity
 

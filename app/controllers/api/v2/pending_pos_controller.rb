@@ -102,13 +102,13 @@ class Api::V2::PendingPosController < ActionController::API
           begin
             if exp_date.present?
               expired_date =  Date.strptime(exp_date, "%m/%d/%Y").to_s
-              pending_po.outbound_shipments.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, expired_date: expired_date, vendoritem_id: pending_po.vendoritem_id}])
+              pending_po.work_orders.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, expired_date: expired_date, vendoritem_id: pending_po.vendoritem_id}])
             end
           rescue Exception => e
-            pending_po.outbound_shipments.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, vendoritem_id: pending_po.vendoritem_id}])
+            pending_po.work_orders.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, vendoritem_id: pending_po.vendoritem_id}])
           end
         elsif box_qty * case_qty < 0
-          last_out_bound = pending_po.outbound_shipments.last
+          last_out_bound = pending_po.work_orders.last
           unless last_out_bound.nil?
             last_out_bound.box_qty = (last_out_bound.box_qty + box_qty * case_qty / last_out_bound.case_qty).to_i
             last_out_bound.save

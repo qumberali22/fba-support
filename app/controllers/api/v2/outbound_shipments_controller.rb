@@ -32,7 +32,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     )
 
     if seller_sku.exists?
-      render json: outbound_shipments_json(search: @search.to_s, user_id: @user_id, page: page_num, per_page: per_page), status: 200
+      render json: work_orders_json(search: @search.to_s, user_id: @user_id, page: page_num, per_page: per_page), status: 200
     else
       render json: {work_orders: []}, status: 200
     end
@@ -57,14 +57,14 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     map_filters(params[:filters_hash])
 
     unless @search.blank?
-      outbound_shipments = OutboundShipment.where(:bagger => 1).search_bagger(@search)
+      work_orders = OutboundShipment.where(bagger: 1).wo_search_bagger(@search)
     else
-      outbound_shipments = OutboundShipment.where(:bagger => 1)
+      work_orders = OutboundShipment.where(bagger: 1)
     end
-    total = outbound_shipments.count
-    outbound_shipments = outbound_shipments.page(page_num.to_i).per(per_page.to_i)
+    total = work_orders.count
+    work_orders = work_orders.page(page_num.to_i).per(per_page.to_i)
     nested_data = []
-    outbound_shipments.each do |item|
+    work_orders.each do |item|
       data = {
         id: item.id,
         bagger_number: item.vendoritem.seller_sku.bagger_number,
@@ -83,46 +83,46 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
   def get_ship_plan_from_stage
     stage_id = params[:id]
-    outbound_stage = OutboundShipment.find_by(id: stage_id)
+    work_order = OutboundShipment.find_by(id: stage_id)
 
-    ((render json: {'status'=>false, 'msg'=>'Stage Item is not valid.'}, status: 404);return) if outbound_stage.nil?
-    ((render json: {'status'=>false, 'msg'=>'Shipment is already created.'}, status: 422);return) if outbound_stage.stage_status == "SHIPMENT"
+    ((render json: {status: false, message: "Stage Item is not valid."}, status: 404);return) if work_order.nil?
+    ((render json: {status: false, message: "Shipment is already created."}, status: 422);return) if work_order.stage_status == "SHIPMENT"
 
-    shipplan_items = outbound_stage.inbound_shipplan_items
-    ((render json: {'status' => false, 'msg' => 'Shipplan is not created.'}, status: 422);return) if shipplan_items.count == 0
-    render json: {'status' => true, 'data' => shipplan_items}, status: 200
+    shipplan_items = work_order.inbound_shipplan_items
+    ((render json: {status: false, message: 'Shipplan is not created.'}, status: 422);return) if shipplan_items.count == 0
+    render json: {status: true, data: shipplan_items}, status: 200
   end
 
   def create_ship_plan
     stage_id = params[:id]
     qty = params[:qty].to_i
-    outbound_stage = OutboundShipment.find_by(id: stage_id);
+    work_order = OutboundShipment.find_by(id: stage_id);
 
-    ((render json: {'status'=>false, 'msg'=>'Stage Item is not valid.'});return) if outbound_stage.nil?
-    ((render json: {'status'=>false, 'msg'=>'It is unable to create shipplan.'});return) unless outbound_stage.shipplan_creatable
+    ((render json: {status: false, message: 'Stage Item is not valid.'});return) if work_order.nil?
+    ((render json: {status: false, message: 'It is unable to create shipplan.'});return) unless work_order.shipplan_creatable
 
-    outbound_stage.inbound_shipplan_items.joins(:inbound_shipplan).pluck(:inbound_shipplan_id).each do |plan_id|
+    work_order.inbound_shipplan_items.joins(:inbound_shipplan).pluck(:inbound_shipplan_id).each do |plan_id|
       ship_plan = InboundShipplan.find_by(id: plan_id)
       ship_plan.destroy unless ship_plan.nil?
     end
-    outbound_stage.stage_status = "RECEIVED"
-    outbound_stage.save
-    sku = outbound_stage.pending_po.vendoritem.seller_sku
+    work_order.stage_status = "RECEIVED"
+    work_order.save
+    sku = work_order.vendoritem.seller_sku
 
-    ((render json: {'status'=>false, 'msg'=>'Seller SKU information is not existed.'}, status: 422 );return) if sku.nil?
+    ((render json: {status: false, message: 'Seller SKU information is not existed.'}, status: 422 );return) if sku.nil?
 
     user = sku.user
-    ((render json: {'status'=>false, 'msg'=>'Customer\'s API KEY is not valid.'}, status: 422);return) if user.nil? || user.mws_key_valid == false
+    ((render json: {status: false, message: 'Customer\'s API KEY is not valid.'}, status: 422);return) if user.nil? || user.mws_key_valid == false
 
     update_prepinstructions(sku.id) if sku.needed_refresh_prep
 
     sku.reload
-    ((render json: {'status'=>false, 'msg'=>"Selected SKU is not valid on Marketplaces"}, status: 422);return) if sku.is_invalid? || sku.prepinstruction.nil?
+    ((render json: {status: false, message: "Selected SKU is not valid on Marketplaces"}, status: 422);return) if sku.is_invalid? || sku.prepinstruction.nil?
 
-    if outbound_stage.box_qty != qty
-      outbound_stage.update_pending_po_receive(qty - outbound_stage.box_qty)
-      outbound_stage.box_qty = qty
-      outbound_stage.save
+    if work_order.box_qty != qty
+      work_order.wo_update_pending_po_receive(qty - work_order.box_qty)
+      work_order.box_qty = qty
+      work_order.save
     end
 
     inbound_shipment_plan_request_items = []
@@ -137,12 +137,12 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     end
     inbound_shipment_plan_request_item = {
       seller_sku: sku.sku,
-      quantity: outbound_stage.received_quantity_pack,
+      quantity: work_order.received_quantity_pack,
       prep_details_list: prep_details #need to check
     }
     inbound_shipment_plan_request_items << inbound_shipment_plan_request_item
 
-    ((render json: {'status'=>false, 'msg'=>"Selected SKU is not valid to create Shipplan"}, status: 422);return) if inbound_shipment_plan_request_items.count == 0
+    ((render json: {status: false, message: "Selected SKU is not valid to create Shipplan"}, status: 422);return) if inbound_shipment_plan_request_items.count == 0
 
     opts = {
       ship_to_country_code: "US",
@@ -157,7 +157,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     begin
       result = client.create_inbound_shipment_plan(user.warehouse_address, inbound_shipment_plan_request_items,opts).parse
     rescue Exception => error
-      render json: {'status'=>false, 'msg'=>error.message}, status: 422
+      render json: {status: false, message: error.message}, status: 422
       return
     end
     unless result["InboundShipmentPlans"]["member"].nil?
@@ -193,15 +193,15 @@ class Api::V2::OutboundShipmentsController < ActionController::API
           fnsku = item["member"]["FulfillmentNetworkSKU"]
           seller_sku = item["member"]["SellerSKU"]
           quantity = item["member"]["Quantity"].to_i
-          plan_item = outbound_stage.inbound_shipplan_items.create(
+          plan_item = work_order.inbound_shipplan_items.create(
             inbound_shipplan_id: shipplan.id,
-            box_qty: quantity * outbound_stage.pending_po.vendoritem.packcount / outbound_stage.case_qty,
-            case_qty: outbound_stage.case_qty,
+            box_qty: quantity * work_order.vendoritem.packcount / work_order.case_qty,
+            case_qty: work_order.case_qty,
             ship_qty: quantity,
           )
           unless plan_item.nil?
-            outbound_stage.stage_status = "SHIPPLAN"
-            outbound_stage.save
+            work_order.stage_status = "SHIPPLAN"
+            work_order.save
           end
           sku = SellerSku.find_by sku: seller_sku
           unless sku.nil?
@@ -213,16 +213,16 @@ class Api::V2::OutboundShipmentsController < ActionController::API
       end
     end
 
-    render json: {'status'=>true, message: 'Shipment plan created successfully.'}, status: 200
+    render json: {status: true, message: 'Shipment plan created successfully.'}, status: 200
   end
 
   def get_previous_address
     stage_id = params[:id]
-    user = @outbound_shipment&.pending_po&.vendoritem&.vendor&.user
+    user = @work_order&.vendoritem&.vendor&.user
     if user.present?
-      render json: {'status'=>false, message: "User for this shipment not found."}, status: 422
+      render json: {status: false, message: "User for this shipment not found."}, status: 422
     else
-      render json: {'status'=>true, 'data'=>user}, status: 200
+      render json: {status: true, data: user}, status: 200
     end
   end
 
@@ -246,29 +246,29 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   private
     # Use callbacks to share common setup or constraints between actions.
   def set_outbound_shipment
-    @outbound_shipment = OutboundShipment.find(params[:id])
+    @work_order = OutboundShipment.find(params[:id])
   end
 
-  def outbound_shipments_json(search:, page:, per_page:, user_id: nil)
-    outbound_shipments = user_outbound_shipments.joins(vendoritem: [:vendor, { seller_sku: :user }]).where('seller_skus.fnsku LIKE :search or seller_skus.sku LIKE :search', search: "%#{search}%").where('vendoritems.vendortitle LIKE ?', "%#{search}%")
-    outbound_shipments = outbound_shipments.where(users: { id: user_id }) if user_id.present?
-    total_outbound_shipments = outbound_shipments.count
-    outbound_shipments = outbound_shipments.page(page.to_i).per(per_page.to_i)
+  def work_orders_json(search:, page:, per_page:, user_id: nil)
+    work_orders = user_work_orders.joins(vendoritem: [:vendor, { seller_sku: :user }]).where('seller_skus.fnsku LIKE :search or seller_skus.sku LIKE :search', search: "%#{search}%").where('vendoritems.vendortitle LIKE ?', "%#{search}%")
+    work_orders = work_orders.where(users: { id: user_id }) if user_id.present?
+    total_work_orders = work_orders.count
+    work_orders = work_orders.page(page.to_i).per(per_page.to_i)
 
     {
-      work_orders: outbound_shipments.as_json(
+      work_orders: work_orders.as_json(
         methods: %i[received_quantity received_quantity_pack],
         include: [{
           vendoritem: { include: [:vendor, { seller_sku: { include: { user: { methods: :full_name, include: :company } } } }], methods: [:title]
           }
         }]
       ),
-      total_records: total_outbound_shipments
+      total_records: total_work_orders
     }
   end
 
-  def user_outbound_shipments
-    current_user.admin? ? OutboundShipment.all : current_user.outbound_shipments
+  def user_work_orders
+    current_user.admin? ? OutboundShipment.all : current_user.work_orders
   end
 
   def user_vendoritems
