@@ -14,7 +14,18 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   # POST /resource
   def create
-    super
+    coupon_code = params[:user][:coupon_code]
+    begin
+      stripe_coupon = Stripe::Coupon.retrieve(coupon_code)
+      if stripe_coupon.valid
+        super
+      else
+        redirect_to new_user_registration_path, flash: {error: "Coupon code #{coupon_code} not valid!"}
+      end
+    rescue => e
+      redirect_to new_user_registration_path, flash: {error: "Coupon code #{coupon_code} not valid!"}
+    end
+    # super
   end
 
   # GET /resource/edit
@@ -148,7 +159,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
   private
     def sign_up_params
       # params.require(:user).permit(:email, :password, :password_confirmation, :company_id, :role_id)
-      params.require(:user).permit(:first_name, :last_name, :email, :password, :password_confirmation, company_attributes: [:name])
+      params.require(:user).permit(:first_name, :last_name, :email, :password, :password_confirmation, :coupon_code, company_attributes: [:name])
     end
 
 

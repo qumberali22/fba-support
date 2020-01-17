@@ -20,15 +20,19 @@
       <%= javascript_pack_tag 'vendor' %>
       <%= stylesheet_pack_tag 'vendor' %>
     <% end %>
-    
-    
+
+
     <% if controller?("react/payments") %>
       <%= javascript_pack_tag 'payments-bundle' %>
     <% end %>
   </head>
   <body>
     <%= render partial: "layouts/partials/contact_header" %>
-
+    <% if flash.present? %>
+      <div style="position: absolute; margin-top: 70px; width: 100%;">
+        <%= render 'shared/error_messages' %>
+      </div>
+    <% end %>
     <%= yield %>
     <%= render partial: "layouts/partials/intercom" %>
   </body>
