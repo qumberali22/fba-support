@@ -1,8 +1,6 @@
 import PropTypes from 'prop-types';
 import React from 'react';
-import moment from 'moment';
-import { round } from 'lodash';
-import { AgGridReact } from 'ag-grid-react';
+import downloadCsv from 'download-csv';
 import { Tooltip, Tag, Form, Input, Spin, Drawer, Button, Select, PageHeader, DatePicker, Divider, Upload, message, Icon, Col, Row } from 'antd';
 
 const { Option } = Select;
@@ -39,12 +37,21 @@ class Grid extends React.Component {
     );
   }
 
+  downloadSampleTemplate = () => {
+    const dummyData = [{
+      asin:'', upc:'', sellerSku:'', buyQuantity: '', packCount: '', unitCost: '', vendorSku: '', title: '', minPrice: '', maxPrice:''
+    }];
+    const headers = { asin: 'ASIN', upc: 'UPC', sellerSku: 'SELLER SKU', buyQuantity: 'BUY QUANTITY', packCount: 'PACK COUNT', unitCost: 'UNIT COST', vendorSku: 'VENDOR SKU', title: 'PRODUCT TITLE', minPrice: 'MIN PRICE', maxPrice: 'MAX PRICE' };
+
+    downloadCsv(dummyData, headers, 'sample_po_template.csv');
+  }
+
   displayHeaderInfoForUploadPO = () => {
     return (
       <div style={{ height: '125px', overflowY: 'auto' }}>
         <h4>Upload PO</h4>
         <p style={{textAlign: 'center'}}>
-          Download Template Here. Paste your PO details into this sheet
+          Download Template <Button type='link' onClick={this.downloadSampleTemplate} style={{ marginRight: '-13px', marginLeft: '-13px' }}>Here</Button>. Paste your PO details into this sheet
           then upload it here. Choose your identity column such as asin.
           These choose the column which contains your asin. Please map out the
         </p>

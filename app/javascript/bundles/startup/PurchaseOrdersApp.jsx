@@ -5,6 +5,7 @@ import { BrowserRouter, Switch,  Route } from 'react-router-dom'
 import configureStore from '../store/purchaseOrdersStore';
 import PendingPoIndicesContainer from '../containers/purchaseOrders/PendingPoIndicesContainer';
 import NewPurchaseOrderContainer from '../containers/purchaseOrders/NewPurchaseOrderContainer';
+import PurchaseOrderDetailsContainer from '../containers/purchaseOrders/newPurchaseOrderContainers/purchaseOrderDetailsContainer';
 
 import "ag-grid-community/dist/styles/ag-grid.css";
 import "ag-grid-community/dist/styles/ag-theme-balham.css";
@@ -21,6 +22,7 @@ const PurchaseOrdersApp = (props) => (
       <Switch>
         <ContainerRoute exact path="/react/pending_po_indices" component={PendingPoIndicesContainer} />
         <ContainerRoute exact path="/react/po/list" component={NewPurchaseOrderContainer} />
+        <ContainerRoute exact path="/react/pos/:id" component={PurchaseOrderDetailsContainer} />
       </Switch>
     </BrowserRouter>
   </Provider>

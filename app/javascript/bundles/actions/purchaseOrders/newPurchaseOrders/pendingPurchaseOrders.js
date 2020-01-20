@@ -2,10 +2,10 @@ import axios from 'axios';
 import { findIndex } from 'lodash';
 import { notification } from 'antd';
 
-export const getPendingPoIndices = () => (dispatch, getState) => {
-  const { pageSize, pageNumber } = getState().pendingPoIndices.pagination;
-  const { filters, sortOptions } = getState().pendingPoIndices;
-  dispatch({ type: 'GET_PENDING_PO_INDICES_REQUEST' });
+export const getPendingPurchaseOrders = () => (dispatch, getState) => {
+  const { pageSize, pageNumber } = getState().pendingPurchaseOrders.pagination;
+  const { filters, sortOptions } = getState().pendingPurchaseOrders;
+  dispatch({ type: 'GET_PENDING_PURCHASE_ORDERS_REQUEST' });
 
   return axios({
     method: 'get',
@@ -18,26 +18,26 @@ export const getPendingPoIndices = () => (dispatch, getState) => {
         sortOptions: (sortOptions || {})
       }
     }
-  }).then(({ data }) => dispatch({ type: 'GET_PENDING_PO_INDICES_SUCCESS', payload: data })).catch((error) => {
+  }).then(({ data }) => dispatch({ type: 'GET_PENDING_PURCHASE_ORDERS_SUCCESS', payload: data })).catch((error) => {
     notification.error({
-      message: 'GET PENDING PO INDICES',
+      message: 'GET PENDING PURCHASE ORDERS',
       description: error.message,
       top: 65
     });
 
-    return dispatch({ type: 'GET_PENDING_PO_INDICES_FAILED' });
+    return dispatch({ type: 'GET_PENDING_PURCHASE_ORDERS_FAILED' });
   });
 };
 
 export const getVendors = () => (dispatch) => {
-  dispatch({ type: 'GET_VENDORS_FOR_PENDING_PO_INDICES_REQUEST' });
+  dispatch({ type: 'GET_VENDORS_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
 
   return axios({
     method: 'get',
     url: '/api/v2/pending_po_indices/vendors'
   }).then(({ data }) => {
     const { vendors } = data;
-    return dispatch({ type: 'GET_VENDORS_FOR_PENDING_PO_INDICES_SUCCESS', payload: vendors });
+    return dispatch({ type: 'GET_VENDORS_FOR_PENDING_PURCHASE_ORDERS_SUCCESS', payload: vendors });
   }).catch((error) => {
     notification.error({
       message: 'GET VENDORS',
@@ -45,12 +45,12 @@ export const getVendors = () => (dispatch) => {
       top: 65
     });
 
-    return dispatch({ type: 'GET_VENDORS_FOR_PENDING_PO_INDICES_FAILED' });
+    return dispatch({ type: 'GET_VENDORS_FOR_PENDING_PURCHASE_ORDERS_FAILED' });
   });
 };
 
 export const setVendorNameFilter = (vendorId) => (dispatch, getState) => {
-  const { filters } = getState().pendingPoIndices;
+  const { filters } = getState().pendingPurchaseOrders;
   const filterIndex = findIndex(filters, { field: 'vendor_id' });
   if (filterIndex === -1) {
     if (vendorId) {
@@ -65,23 +65,23 @@ export const setVendorNameFilter = (vendorId) => (dispatch, getState) => {
   } else if (!vendorId) {
     filters.splice(filterIndex, 1);
   }
-  dispatch({ type: 'SET_FILTERS_PENDING_PO_INDICES', payload: { filters } });
+  dispatch({ type: 'SET_FILTERS_PENDING_PURCHASE_ORDERS', payload: { filters } });
 };
 
 export const setPageNumber = (pageNumber) => (dispatch) => {
-  dispatch({ type: 'SET_PAGINATION_PENDING_PO_INDICES', payload: { pageNumber } });
+  dispatch({ type: 'SET_PAGINATION_PENDING_PURCHASE_ORDERS', payload: { pageNumber } });
 };
 
 export const setPageSize = (pageSize) => (dispatch) => {
-  dispatch({ type: 'SET_PAGINATION_PENDING_PO_INDICES', payload: { pageSize } });
+  dispatch({ type: 'SET_PAGINATION_PENDING_PURCHASE_ORDERS', payload: { pageSize } });
 };
 
 export const setSortOptions = (sortOptions) => (dispatch) => {
-  dispatch({ type: 'SET_SORT_OPTIONS_PENDING_PO_INDICES', payload: { sortOptions } });
+  dispatch({ type: 'SET_SORT_OPTIONS_PENDING_PURCHASE_ORDERS', payload: { sortOptions } });
 };
 
 export const setPoStatusFilter = (status) => (dispatch, getState) => {
-  const { filters } = getState().pendingPoIndices;
+  const { filters } = getState().pendingPurchaseOrders;
   const filterIndex = findIndex(filters, { field: 'pending_status' });
   if (filterIndex === -1) {
     if (status || status === 0) {
@@ -97,11 +97,11 @@ export const setPoStatusFilter = (status) => (dispatch, getState) => {
     filters.splice(filterIndex, 1);
   }
 
-  dispatch({ type: 'SET_FILTERS_PENDING_PO_INDICES', payload: { filters } });
+  dispatch({ type: 'SET_FILTERS_PENDING_PURCHASE_ORDERS', payload: { filters } });
 };
 
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
-  const { filters } = getState().pendingPoIndices;
+  const { filters } = getState().pendingPurchaseOrders;
   const filterIndex = findIndex(filters, { field: 'keyword' });
   if (filterIndex === -1) {
     if (keyword) {
@@ -117,5 +117,5 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
     filters.splice(filterIndex, 1);
   }
 
-  dispatch({ type: 'SET_FILTERS_PENDING_PO_INDICES', payload: { filters } });
+  dispatch({ type: 'SET_FILTERS_PENDING_PURCHASE_ORDERS', payload: { filters } });
 };

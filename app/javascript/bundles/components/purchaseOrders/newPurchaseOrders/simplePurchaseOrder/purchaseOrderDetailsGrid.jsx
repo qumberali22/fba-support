@@ -1,11 +1,13 @@
-import PropTypes from 'prop-types';
-import React from 'react';
+import React from "react";
+import { Empty, Tooltip, Spin, Row, Col, PageHeader, Pagination, Icon, Input, InputNumber, Tag, Button, Modal, notification } from 'antd';
+import { AgGridReact } from "ag-grid-react";
+import { findIndex, round } from 'lodash';
 import moment from 'moment';
-import { round } from 'lodash';
-import { AgGridReact } from 'ag-grid-react';
-import { Tooltip, Tag, Form, Input, Spin, Pagination, Button, Select, PageHeader, DatePicker, Divider, Upload, message, Icon, Col, Row } from 'antd';
 
-const { Option } = Select;
+const formatValue = (value) => {
+  value = (value || 0);
+  return `$${value.toFixed(2)}`;
+}
 
 const sideBar = {
   toolPanels: [{
@@ -31,8 +33,8 @@ const sideBar = {
 
 class Grid extends React.Component {
   componentDidMount(){
-    const { getPendingPoIndices } = this.props;
-    getPendingPoIndices();
+    const { getPurchaseOrderDetails } = this.props;
+    getPurchaseOrderDetails();
   }
 
   formatAmount = (amount) => {
@@ -51,55 +53,6 @@ class Grid extends React.Component {
       value = `${value}%`;
     }
     return value;
-  }
-
-  displayHeaderInfoForSimplePO = () => {
-    return (
-      <div style={{ height: '80px' }}>
-        <h4>Purchase Order Review (This will not be visible to Warehouse for Prep & Pack)</h4>
-        <p style={{textAlign: 'center', marginTop: '20px'}}>
-          Once you finish your upload, click on the vendor name below to view your PO.
-          You can review here your PO
-        </p>
-        <p style={{ textAlign: 'center', marginTop: '-12px'}}>
-          before submitting to verify 
-          BuyBox information has not changed. Once you verify all information, click <b>Send</b>
-        </p>
-        <Divider style={{ marginTop: '-12px', border: '1px solid' }}/>
-      </div>
-    );
-  }
-
-  displayFiltersForSimplePO = () => {
-    return (
-      <div style={{ height: '40px', float: 'right', marginTop: '20px' }}>
-        <Select
-          key='1'
-          showSearch
-          optionFilterProp='children'
-          style={{ width: '200px', marginRight: '10px' }}
-          placeholder='Select Vendors'
-          onChange={this.selectVendorFilterForSimplePO}>
-        </Select>
-        <Input key='2' style={{width: '200px'}} placeholder='Search'></Input>
-      </div>
-    );
-  }
-
-  renderGridContentForSimplePO = () => {
-    return (
-      <div style={{ height: '100%', border: '1px solid black', borderRadius: '5px', paddingTop: '10px', paddingLeft: '20px', paddingRight: '20px', paddingBottom: '10px' }}>
-        {this.displayHeaderInfoForSimplePO()}
-        {this.displayFiltersForSimplePO()}
-        {this.displayGridForSimplePO()}
-      </div>
-    );
-  }
-
-  gridReady = (params) => {
-    window.grid = params;
-    this.gridApi = params.api;
-    this.columnApi = params.columnApi;
   }
 
   columnDefinitions = [
@@ -261,10 +214,19 @@ class Grid extends React.Component {
     }
   ];
 
-  displayGridForSimplePO = () => {
-    const { pendingPurchaseOrderIndices, pagination, total_records, fetching } = this.props;
+  refreshGrid = () => {
+    const { getPurchaseOrderDetails } = this.props;
+    getPurchaseOrderDetails();
+  }
+
+  render() {
+    const { purchaseOrders, pagination, total_records, fetching } = this.props;
     return (
-      <div style={{ marginTop: '60px', height: 'calc(100% - 10px - 80px - 40px)' }}>
+      <div id="mainDivForPurchaseOrderDetails" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+        <PageHeader
+          style={{ height: '54px' }}
+          title='Vendor Name goes here'
+        />
         <Spin tip='Loading...' spinning={fetching}>
           <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
             <AgGridReact
@@ -274,7 +236,7 @@ class Grid extends React.Component {
               deltaRowDataMode={false}
               animateRows={true}
               columnDefs={this.columnDefinitions}
-              rowData={pendingPurchaseOrderIndices}
+              rowData={purchaseOrders}
               rowHeight={30}
               getRowNodeId={({ id }) => id}
               pagination={false}
@@ -289,7 +251,7 @@ class Grid extends React.Component {
             />
           </div>
         </Spin>
-        <div style={{ marginTop: '5px', marginBottom: '3px', height: '36px' }}>
+        <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
           <Row gutter={24}>
             <Col span={22}>
               <Pagination
@@ -315,19 +277,6 @@ class Grid extends React.Component {
       </div>
     );
   }
-
-  render() {
-    return (
-      <div id='mainDivForSimplePurchaseOrder' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
-        <div style={{ height: '100%', paddingLeft: '20px', paddingRight: '20px' }}>
-          {this.renderGridContentForSimplePO()}
-        </div>
-      </div>
-    );
-  }
 }
 
 export default Grid;
-
-
-

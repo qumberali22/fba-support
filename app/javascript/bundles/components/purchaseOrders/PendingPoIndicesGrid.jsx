@@ -320,7 +320,7 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { pagination, vendors, total_records, pendingPurchaseOrderIndices, fetching } = this.props;
+    const { pagination, vendors, total_records, purchaseOrders, fetching } = this.props;
     let vendorNamesList = [];
     const statuses = pendingPoStatus.map(({ key, value }) => {
       return <Option key={key}>{value}</Option>;
@@ -368,7 +368,7 @@ class Grid extends React.Component {
               deltaRowDataMode={false}
               animateRows={true}
               columnDefs={this.columnDefinitions}
-              rowData={pendingPurchaseOrderIndices}
+              rowData={purchaseOrders}
               rowHeight={30}
               getRowNodeId={({ id }) => id}
               pagination={false}

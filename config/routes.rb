@@ -582,7 +582,8 @@ Rails.application.routes.draw do
 
   get '/react/pending_po_indices' => 'react/purchase_orders#pending_po_indices'
   get '/react/po/list' => 'react/purchase_orders#new_purchase_order'
-  
+  get '/react/pos/:id' => 'react/purchase_orders#purchase_order_detail'
+
   namespace :react do
     resources :seller_skus do
       collection do

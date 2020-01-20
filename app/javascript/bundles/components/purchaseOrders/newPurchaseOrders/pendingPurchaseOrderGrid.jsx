@@ -31,8 +31,8 @@ const sideBar = {
 
 class Grid extends React.Component {
   componentDidMount(){
-    const { getPendingPoIndices } = this.props;
-    getPendingPoIndices();
+    const { getPendingPurchaseOrders } = this.props;
+    getPendingPurchaseOrders();
   }
 
   formatAmount = (amount) => {
@@ -273,8 +273,13 @@ class Grid extends React.Component {
     }
   ];
 
+  refreshGrid = () => {
+    const { getPendingPurchaseOrders } = this.props;
+    getPendingPurchaseOrders();
+  }
+
   displayGridForPendingPO = () => {
-    const { pendingPurchaseOrderIndices, pagination, total_records, fetching } = this.props;
+    const { purchaseOrders, pagination, total_records, fetching } = this.props;
     return (
       <div style={{ marginTop: '60px', height: 'calc(100% - 10px - 80px - 40px)' }}>
         <Spin tip='Loading...' spinning={fetching}>
@@ -286,7 +291,7 @@ class Grid extends React.Component {
               deltaRowDataMode={false}
               animateRows={true}
               columnDefs={this.columnDefinitions}
-              rowData={pendingPurchaseOrderIndices}
+              rowData={purchaseOrders}
               rowHeight={30}
               getRowNodeId={({ id }) => id}
               pagination={false}

@@ -1,7 +1,7 @@
 
 const initialState = {
   fetching: false,
-  pendingPurchaseOrderIndices: [],
+  purchaseOrders: [],
   total_records: 0,
   vendors: [],
   filters: [],
@@ -34,7 +34,7 @@ const pendingPoIndices = (state = initialState, action) => {
         ...state,
         fetching: false,
         total_records,
-        pendingPurchaseOrderIndices: pending_po_indices
+        purchaseOrders: pending_po_indices
       };
     }
     case 'SET_PAGINATION_PENDING_PO_INDICES': {

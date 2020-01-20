@@ -6,5 +6,8 @@ class React::PurchaseOrdersController < ApplicationController
 
     def new_purchase_order
     end
+
+    def purchase_order_detail
+    end
   end
   
