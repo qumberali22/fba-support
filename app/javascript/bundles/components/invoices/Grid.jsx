@@ -350,11 +350,11 @@ class Grid extends React.Component {
     const { updateInvoiceData } =  this.props;
 
     let value = event.target.value;
-    if (value === '') value = 0;
+    if (value === '') value = null;
 
-    if (parseFloat(value) >= 0) {
+    if ((value === null) || (value && parseFloat(value) >= 0)) {
       const payload = {};
-      payload[key] = parseFloat(value);
+      payload[key] = (value && parseFloat(value)) || null;
       updateInvoiceData(payload);
     }
   }
@@ -557,7 +557,7 @@ class Grid extends React.Component {
     }
 
     return (
-      <Tooltip key="download" title='Please save changes first !'>
+      <Tooltip key="email" title='Please save changes first !'>
         <Button disabled key="emailButton">
         <Icon type="mail" />
           Email
@@ -676,7 +676,7 @@ class Grid extends React.Component {
               addonBefore="Discount: "
               addonAfter="$"
               onChange={(e) => this.handleInvoiceDataUpdate(e, 'discount')}
-              value={invoice.discount} />
+              value={invoice.discount || ''} />
           </Col>
 
           <Col span={8}>
@@ -686,7 +686,7 @@ class Grid extends React.Component {
               addonBefore="Tax Rate: "
               addonAfter="%"
               onChange={(e) => this.handleInvoiceDataUpdate(e, 'tax_rate')}
-              value={invoice.tax_rate} />
+              value={invoice.tax_rate || ''} />
           </Col>
 
           <Col span={8}>
@@ -694,7 +694,7 @@ class Grid extends React.Component {
               key='shippingFee'
               addonBefore="Shipping Fee: "
               onChange={(e) => this.handleInvoiceDataUpdate(e, 'shipping_handling_fee')}
-              value={invoice.shipping_handling_fee} />
+              value={invoice.shipping_handling_fee || ''} />
           </Col>
         </Row>
 
