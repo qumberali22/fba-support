@@ -114,7 +114,7 @@ class Api::V2::PendingPosController < ActionController::API
             last_out_bound.save
           end
         end
-        render json: {status: true, message: "Received and added to work order successfully!", pending_po: pending_po }, status: 200
+        render json: {status: true, message: "Received and added to work order successfully!", pending_po: pending_po_json(pending_po) }, status: 200
         return
       end
     end
@@ -188,6 +188,24 @@ class Api::V2::PendingPosController < ActionController::API
         ]
       ),
       total_records: total_pending_pos
+    }
+  end
+
+  def pending_po_json(pending_po, user_id: nil)
+    {
+      pending_po: pending_po.as_json(
+        root: true,
+        methods: %i[status_date_string order_cost remained missing shipped_packs confirmed_cost
+                    confiremd_pack_qty labeling_fee bubble_fee polybag_fee bundle_fee box_fee],
+        include: [
+          {
+            vendoritem: {
+              methods: [:title], include: [:vendor, :vendorasin, seller_sku: { include: { user: { methods: :full_name, include: :company } } }]
+            }
+          },
+          :pending_po_index
+        ]
+      )
     }
   end
 
