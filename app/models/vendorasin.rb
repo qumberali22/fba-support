@@ -233,4 +233,12 @@ class Vendorasin < ApplicationRecord
     end
   end
 
+  def buy_box_seller
+    isbuyboxfba ? "FBA" : "FBM"
+  end
+
+  def inbound_shipping
+    inboundshipping.presence || 1
+  end
+
 end
