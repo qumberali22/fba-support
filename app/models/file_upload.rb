@@ -122,11 +122,9 @@ class FileUpload < ApplicationRecord
     directory_name = "output_files"
     Dir.mkdir(directory_name) unless File.exists?(directory_name)
 
-    headers = ["ASIN", "AMAZON UPC", "COST", "Amz Pack Cost", "AMZ Multi Pack Qty",
-               "Packs", "ITEM NUMBER", "Product Description", "Item Name",
-               "EST", "BuyBox Price", "Net Profit $USD", "ROI",
-               "# Total Offers", "Amazon Selling", "FBA Fee",
-               "Reference Offer", "BBS", "Storage Fee", "Variable Closing Fee",
+    headers = ["ASIN", "AMAZON UPC", "COST", "Pack Cost", "Packs" ,"Amz Pack Cost", "AMZ Multi Pack Qty", "ITEM NUMBER", "Product Description", "Item Name", "Est Sales/Month", "BuyBox Price", "Net Profit $USD", "ROI", "# Total Offers", "Amazon Selling", "FBA Fee", "Brand", "Sales Rank",
+               "Reference Offer", "Reference Offer Type",
+               "Amazon Offers", "Storage Fee", "Variable Closing Fee",
                "Comm. Pct", "Comm. Fee", "Inbound Shipping",
                "FBA Sellers", "# FBM Offers",
                "Lowest FBA Offer", "Lowest MFN Offer", "IsBuybox FBA", "Product Type",
@@ -189,15 +187,16 @@ class FileUpload < ApplicationRecord
       end
       vendor_items.each_with_index do |item, index|
         row_index_for_formula = index + 2
-        formula_string = "=K#{row_index_for_formula}-C#{row_index_for_formula}*F#{row_index_for_formula}-P#{row_index_for_formula}"
+        formula_string = "=L#{row_index_for_formula}-C#{row_index_for_formula}*E#{row_index_for_formula}-Q#{row_index_for_formula}-W#{row_index_for_formula}-Z#{row_index_for_formula}"
+        pack_cost_formula = "=C#{row_index_for_formula}*E#{row_index_for_formula}"
         item_profit = item.profit
         profit = item_profit.zero? ? 0 : formula_string
         next unless item.vendorasin
         description = item.item_description.present? ? item.item_description : item.vendorasin.notes
-        row = sheet.add_row [item.asin, item.vendorasin.upc, item.cost.to_f,
-                             item.cost.to_f * item.vendorasin.packagequantity.to_i,
+        row = sheet.add_row [item.asin, item.vendorasin.upc, item.cost.to_f, pack_cost_formula,
+                             item.packcount, item.amazon_pack_cost,
                              item.vendorasin.packagequantity.to_i,
-                             item.packcount, item.vendorsku,
+                             item.vendorsku,
                              FiltersService.remove_special_characters(description),
                              FiltersService.remove_special_characters(item.title),
                              item.vendorasin.salespermonth,

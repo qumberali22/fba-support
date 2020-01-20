@@ -228,4 +228,8 @@ class Vendoritem < ApplicationRecord
   def current_storage_fee
     try(:vendorasin).try(:current_storage_fee).to_f
   end
+
+  def amazon_pack_cost
+    (cost.to_f * vendorasin.packagequantity.to_i).round(2)
+  end
 end
