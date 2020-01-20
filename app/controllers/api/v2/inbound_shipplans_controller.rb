@@ -1,17 +1,17 @@
-class InboundShipplansController < ActionController::API
+class Api::V2::InboundShipplansController < ActionController::API
   before_action :authenticate_user!
 
-  def loadshipplan
+  def index
     per_page   = params[:per_page] || 10
     page_num   = params[:page_num] || 1
     filters_hash = JSON.parse(params[:filters_hash])
-    map_filters(filters_hash)
+    map_filters(params[:filters_hash])
 
-    stage_id = params[:stage_id]
-    out_stage_item = OutboundShipment.find(stage_id)
-    user = out_stage_item.try(:pending_po).try(:vendoritem).try(:vendor).try(:user)
+    ((render json: {success: false, message: 'Missing stage id!'}, status: 422);return) if params[:stage_id].blank?
+    work_order = OutboundShipment.find(params[:stage_id])
+    user = work_order.try(:vendoritem).try(:vendor).try(:user)
     if user.nil?
-      render json: {ship_plans: [] , total_records: total}, status: 200
+      render json: {ship_plans: [] , total_records: 0}, status: 200
       return
     end
 
@@ -20,12 +20,11 @@ class InboundShipplansController < ActionController::API
     # else
     #     @ship_plans = current_user.inbound_shipplans
     # end
-
-    @ship_plans = @ship_plans.search_on(@search)
-    total = @ship_plans.count
-    @ship_plans = @ship_plans.page(page_num.to_i).per(per_page.to_i)
+    ship_plans = user.inbound_shipplans.search_on(@search)
+    total = ship_plans.count
+    ship_plans = ship_plans.page(page_num.to_i).per(per_page.to_i)
     filtered_data = []
-    @ship_plans.each do |shipplan|
+    ship_plans.each do |shipplan|
       data = {
         shipplan_id: shipplan.shipplan_id,
         destination_fulfillment_center_id: shipplan.destination_fulfillment_center_id,
