@@ -293,15 +293,15 @@ ActiveRecord::Schema.define(version: 20200117150534) do
   create_table "inbound_shipment_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.integer  "inbound_shipment_id"
     t.string   "seller_sku"
-    t.integer  "quantity_shipped",    default: 0,    null: false
-    t.integer  "quantity_in_case",    default: 0,    null: false
-    t.integer  "quantity_received",   default: 0,    null: false
+    t.integer  "quantity_shipped",     default: 0,    null: false
+    t.integer  "quantity_in_case",     default: 0,    null: false
+    t.integer  "quantity_received",    default: 0,    null: false
     t.date     "expired_date"
-    t.datetime "created_at",                         null: false
-    t.datetime "updated_at",                         null: false
+    t.datetime "created_at",                          null: false
+    t.datetime "updated_at",                          null: false
     t.integer  "pending_po_id"
-    t.boolean  "include_cost",        default: true
-    t.integer  "pack_count",          default: 0
+    t.boolean  "include_cost",         default: true
+    t.integer  "pack_count",           default: 0
     t.integer  "outbound_shipment_id"
     t.index ["inbound_shipment_id"], name: "index_inbound_shipment_items_on_inbound_shipment_id", using: :btree
     t.index ["outbound_shipment_id"], name: "index_inbound_shipment_items_on_outbound_shipment_id", using: :btree
