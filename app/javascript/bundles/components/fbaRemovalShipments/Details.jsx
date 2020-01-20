@@ -517,16 +517,25 @@ class FbaRemovalShipmentDetails extends React.Component {
     const { sellable_quantity, unsellable_quantity } = selectedSKU;
     const { fnsku } = label_data || {};
     const { fetching, userLocations } = this.props;
+
+    const full_name = selectedSKU && selectedSKU.user && selectedSKU.user.full_name;
+    const user_email = selectedSKU && selectedSKU.user && selectedSKU.user.email;
+
+    const original_sku = selectedSKU && selectedSKU.seller_sku && selectedSKU.seller_sku.sku;
+    const relisted_sku = selectedSKU && selectedSKU.relist_sku;
+    const show_sku = relisted_sku || original_sku;
+
     let locationOptions = [];
     if (userLocations && userLocations.length) {
       locationOptions = userLocations.map(({id, pallet, row}) => {
-        return <Option key={id}>{`${row}${pallet}`}</Option>;
+        return <Option key={id}>{`Row: ${row}, Pallet: ${pallet}`}</Option>;
       });
     }
+
     return (
       <div>
         <Modal
-        title={`Put To Storage -> ${fnsku || 'N/A'}`}
+        title={`Put To Storage -> ${show_sku || 'N/A'}`}
         visible={isModalForStorageOpen}
         closable={false}
         destroyOnClose={true}
@@ -537,12 +546,14 @@ class FbaRemovalShipmentDetails extends React.Component {
         onCancel={this.closeModalForStorage}
         cancelText='Close'>
           <div style={{textAlign:'center'}}>
+            Choose a location from existing locations of <strong> {full_name || user_email} </strong> account or create a new one.
             <Row>
               <Col span={24}>
                 <Select
                   showSearch
                   optionFilterProp='children'
                   size='small'
+                  addonBefore='Sellable: '
                   placeholder='Select location'
                   onChange={this.selectLocation}
                   style={{width:'100%'}}>
@@ -551,45 +562,49 @@ class FbaRemovalShipmentDetails extends React.Component {
               </Col>
             </Row>
             <Row style={{ marginTop:5 }}>
-              <Col span={12}>
+              <Col span={11}>
                 <Input
                   size='small'
                   disabled
                   addonBefore='Sellable: '
                   value={sellable_quantity}/>
               </Col>
-              <Col span={12}>
+              <Col span={2}></Col> 
+              <Col span={11}>
                 <Input
                   size='small'
                   disabled
                   addonBefore='Unsellable: '
                   value={unsellable_quantity}/>
               </Col>
-              <Row style={{ marginTop:32 }}>
-                <Col span={12} offset={6}>
-                  <Button
-                    size='small'
-                    onClick={() => this.setState({isNewLocationNodeVisible: true})}
-                    type='primary'>
-                      New Location
-                  </Button>
-                </Col>
-              </Row>
+            </Row>
+            <Divider style={{ marginTop: '10px', marginBottom: '10px' }} />
+            <Row>
+              <Col span={12} offset={6}>
+                <Button
+                  size='small'
+                  icon="plus-circle"
+                  onClick={() => this.setState({isNewLocationNodeVisible: true})}
+                  type='primary'>
+                    New Location
+                </Button>
+              </Col>
             </Row>
             {isNewLocationNodeVisible &&
-              <div>
-                <Row style={{ marginTop:20 }}>
-                  <Col span={12}>
+              <div style={{ marginTop: '10px'}}>
+                <Row>
+                  <Col span={11}>
                     <Input
                     size='small'
-                    addonBefore='RowNo'
+                    addonBefore='Row No.:'
                     value={newRowNumberForStorage}
                     onChange={({target}) => this.setState({newRowNumberForStorage: target.value.trim().toUpperCase()})}/>
                   </Col>
-                  <Col span={12}>
+                  <Col span={2}></Col>
+                  <Col span={11}>
                     <Input
                     size='small'
-                    addonBefore='PalletNo'
+                    addonBefore='Pallet No.:'
                     value={newPalletNumberForStorage}
                     onChange={({target}) => this.setState({newPalletNumberForStorage: target.value.trim().toUpperCase()})}/>
                   </Col>
