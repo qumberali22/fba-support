@@ -34,7 +34,7 @@ class OutboundShipment < ApplicationRecord
     belongs_to :pending_po
     belongs_to :vendoritem
     has_many   :inbound_shipplan_items, dependent: :delete_all
-    after_update :update_storage
+    # after_update :update_storage
 
     scope :search_fnsku, ->(fnsku) {joins(:pending_po).joins("INNER JOIN vendoritems on pending_pos.vendoritem_id = vendoritems.id").joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('seller_skus.fnsku LIKE ?', "%#{fnsku}%")}
 
@@ -43,6 +43,8 @@ class OutboundShipment < ApplicationRecord
     scope :search_bagger, ->(search) {joins(:pending_po).joins("INNER JOIN vendoritems on pending_pos.vendoritem_id = vendoritems.id").joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('outbound_shipments.bagger = 1').where('seller_skus.fnsku LIKE ? or seller_skus.sku = ? ', "%#{search}%", "%#{search}%")}
 
     scope :search_exact_fnsku, ->(fnsku) {joins(:pending_po).joins("INNER JOIN vendoritems on pending_pos.vendoritem_id = vendoritems.id").joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('seller_skus.fnsku = :fnsku OR seller_skus.sku = :fnsku', fnsku: "#{fnsku}")}
+
+    scope :wo_search_exact_fnsku, ->(fnsku) {joins(:pending_po).joins("INNER JOIN vendoritems on pending_pos.vendoritem_id = vendoritems.id").joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('seller_skus.fnsku = :fnsku OR seller_skus.sku = :fnsku', fnsku: "#{fnsku}")}
 
     scope :wo_search_bagger, ->(search) {joins(:vendoritem).joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('outbound_shipments.bagger = 1').where('seller_skus.fnsku LIKE ? or seller_skus.sku = ? ', "%#{search}%", "%#{search}%")}
 
@@ -105,6 +107,33 @@ class OutboundShipment < ApplicationRecord
       data_array = []
       fnskus.each do |fnsku|
         shipments = JSON.parse(OutboundShipment.all.search_exact_fnsku(fnsku).to_json)
+        next if shipments.count == 0
+        shipments.each do |shipment|
+            outbound_shipment = OutboundShipment.find_by(id: shipment["id"])
+            next if outbound_shipment.shipment_id.nil?
+            # next if (data_array.select{|elem| elem[:asin] == shipment["vendoritem"]["asin"] }) != []
+            data_array << {
+                          id: shipment["id"],
+                          shipment_id: shipment["shipment_id"].presence || "No Shipment Assosiated!",
+                          asin: shipment["vendoritem"]["asin"],
+                          box_qty: outbound_shipment.box_qty,
+                          case_qty: outbound_shipment.case_qty,
+                          boxable_quantity: outbound_shipment.boxable_quantity,
+                          received_quantity: shipment["received_quantity"],
+                          packed_quantity: shipment["vendoritem"]["packcount"],
+                          case_quantity: shipment["shipped_packs"],
+                          vendor: shipment["vendoritem"]["vendor"],
+                          vendoritem: shipment["vendoritem"]}
+        end
+      end
+      data_array
+    end
+
+    def self.wo_pending_box_info search_term
+      fnskus = OutboundShipment.make_fnsku_array search_term
+      data_array = []
+      fnskus.each do |fnsku|
+        shipments = JSON.parse(OutboundShipment.all.wo_search_exact_fnsku(fnsku).to_json)
         next if shipments.count == 0
         shipments.each do |shipment|
             outbound_shipment = OutboundShipment.find_by(id: shipment["id"])

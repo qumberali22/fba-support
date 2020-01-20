@@ -227,7 +227,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def get_box_information
-    shipments = OutboundShipment.pending_box_info(params[:asin])
+    shipments = OutboundShipment.wo_pending_box_info(params[:asin])
     render json: {'aaData' => shipments.presence || []}, status: 200
   end
 
@@ -241,6 +241,54 @@ class Api::V2::OutboundShipmentsController < ActionController::API
         @user_id = filter[:value]
       end
     end
+  end
+
+  def get_2d_label
+    @label_data = ""
+    @asin_info = []
+    work_order = OutboundShipment.find_by(id: params[:id])
+    @box_count = params[:how_many_boxes].to_i
+    expiry_date ||= Date.strptime(params[:expiration_date], '%m/%d/%Y') if params[:expiration_date].present?
+    per_box_quantity = params[:how_many_in_boxes].to_i
+    boxed_quantity = per_box_quantity * @box_count
+    received_quantity = params[:received_quantity].to_i
+
+    ((render json: {success: false, message: "Shipment ID not present! Please try again later!"}, status: 404);return) if work_order.shipment_id.nil?
+
+    ((render json: {success: false, message: "Cannot print labels for this shipment! Reason: Negative Per Box Quantity"}, status: 422);return) if per_box_quantity < 1
+
+    work_order.update(boxed_quantity: boxed_quantity)
+    inbound_shipment = InboundShipment.find_by(shipment_id: work_order.shipment_id)
+    if inbound_shipment
+      @customer_name = inbound_shipment.try(:user).try(:full_name)
+      inbound_shipment.update(mix_label_count: inbound_shipment.mix_label_count + boxed_quantity)
+    end
+
+    shipment_str = "AMZN,PO:#{work_order.shipment_id},"
+    @label_data += shipment_str
+    asin = work_order.vendoritem.seller_sku.vendorasin.asin rescue nil
+    if asin.nil?
+      redirect_to outbound_shipments_path, flash: {notice: "ASIN information was not found. Please try again later!"}
+      return
+    end
+    @label_data += "ASIN:#{asin},QTY:#{per_box_quantity}"
+    @label_data += ",EXP:#{expiry_date.strftime('%Y%m%d')}" if expiry_date.present?
+    @asin_info << {asin: asin, quantity: per_box_quantity}
+    @quantity = per_box_quantity
+    @shipment_id = work_order.shipment_id
+    pdf = WickedPdf.new.pdf_from_string(
+      render_to_string(:template => 'outbound_shipments/2d_label_v1.html.erb', :layout => 'layouts/pdf.html.erb'),
+      page_size: 'Letter',
+      :page_height => 60,
+      :page_width => 60,
+      :margin => {
+        top: 1,
+          bottom:0,
+          left:0,
+          right:0
+        },
+    )
+    send_data pdf, type: 'application/pdf', filename: "#{'sticker'}.pdf"
   end
 
   private
