@@ -388,6 +388,7 @@ Rails.application.routes.draw do
           post :update_invoice_charges
         end
       end
+      resources :inbound_shipplans, only: [:index]
 
     end
   end
