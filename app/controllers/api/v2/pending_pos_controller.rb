@@ -114,7 +114,7 @@ class Api::V2::PendingPosController < ActionController::API
             last_out_bound.save
           end
         end
-        render json: {status: true, message: "Received and added to work order successfully!"}, status: 200
+        render json: {status: true, message: "Received and added to work order successfully!", pending_po: pending_po }, status: 200
         return
       end
     end
