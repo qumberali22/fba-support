@@ -4,17 +4,15 @@ class Api::V2::InboundShipmentsController < ActionController::API
   def index
     per_page   = params[:per_page] || 10
     page_num   = params[:page_num] || 1
-    filters_hash = params[:filters_hash]
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = map_filters(params[:filters_hash])
 
     if current_user.admin?
-      inbound_shipments = InboundShipment.where(query)
+      inbound_shipments = InboundShipment.where("shipment_status = 'WORKING'").where(query)
     else
-      inbound_shipments = current_user.inbound_shipments.where(query)
+      inbound_shipments = current_user.where("shipment_status = 'WORKING'").inbound_shipments.where(query)
     end
 
-    inbound_shipments = inbound_shipments.where("shipment_status = 'WORKING'")
     total = inbound_shipments.count
     inbound_shipments = inbound_shipments.page(page_num.to_i).per(per_page.to_i)
     filtered_data = []
@@ -151,7 +149,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
       case filter[:field]
       when "keyword"
         @search = filter[:value]
-         search_query +=  " AND " + "( inbound_shipments.destination_fulfillment_center_id LIKE '%#{filter[:value]}%' OR inbound_shipments.shipment_id LIKE '%#{filter[:value]}%')"
+        search_query +=  " AND " + "( inbound_shipments.destination_fulfillment_center_id LIKE '%#{filter[:value]}%' OR inbound_shipments.shipment_id LIKE '%#{filter[:value]}%')"
       when "user_id"
         @user_id = filter[:value]
         search_query +=  " AND " + "user_id = '%#{filter[:value]}%'"
