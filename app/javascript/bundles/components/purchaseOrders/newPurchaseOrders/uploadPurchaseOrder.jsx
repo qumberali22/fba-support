@@ -5,28 +5,6 @@ import { Tooltip, Tag, Form, Input, Spin, Drawer, Button, Select, PageHeader, Da
 
 const { Option } = Select;
 
-const sideBar = {
-  toolPanels: [{
-    id: 'columns',
-    labelDefault: 'Columns',
-    labelKey: 'columns',
-    iconKey: 'columns',
-    toolPanel: 'agColumnsToolPanel',
-    toolPanelParams: {
-      suppressPivots: true,
-      suppressPivotMode: true,
-      suppressValues: true
-    }
-  }, {
-    id: 'filters',
-    labelDefault: 'Filters',
-    labelKey: 'filters',
-    iconKey: 'filter',
-    toolPanel: 'agFiltersToolPanel'
-  }],
-  defaultToolPanel: false
-};
-
 class Grid extends React.Component {
   renderContentForUploadPO = () => {
     return (

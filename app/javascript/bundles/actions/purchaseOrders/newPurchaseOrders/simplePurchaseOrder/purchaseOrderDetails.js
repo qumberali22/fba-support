@@ -3,8 +3,8 @@ import { findIndex } from 'lodash';
 import { notification } from 'antd';
 
 export const getPurchaseOrderDetails = () => (dispatch, getState) => {
-  const { pageSize, pageNumber } = getState().pendingPoIndices.pagination;
-  const { filters, sortOptions } = getState().pendingPoIndices;
+  const { pageSize, pageNumber } = getState().purchaseOrderDetails.pagination;
+  const { filters, sortOptions } = getState().purchaseOrderDetails;
   dispatch({ type: 'GET_PURCHASE_ORDER_DETAILS_REQUEST' });
 
   return axios({
@@ -27,6 +27,30 @@ export const getPurchaseOrderDetails = () => (dispatch, getState) => {
 
     return dispatch({ type: 'GET_PURCHASE_ORDER_DETAILS_FAILED' });
   });
+};
+
+export const clearReducerState = () => (dispatch) => {
+  dispatch({ type: 'CLEAR_PURCHASE_ORDERS_DETAILS_STATE' });
+};
+
+export const setKeywordFilter = (keyword) => (dispatch, getState) => {
+  const { filters } = getState().purchaseOrderDetails;
+  const filterIndex = findIndex(filters, { field: 'keyword' });
+  if (filterIndex === -1) {
+    if (keyword) {
+      filters.push({
+        field: 'keyword',
+        operator: 'contains',
+        value: keyword
+      });
+    }
+  } else if (keyword) {
+    filters[filterIndex].value = keyword;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTERS_PURCHASE_ORDER_DETAILS', payload: { filters } });
 };
 
 export const setPageNumber = (pageNumber) => (dispatch) => {

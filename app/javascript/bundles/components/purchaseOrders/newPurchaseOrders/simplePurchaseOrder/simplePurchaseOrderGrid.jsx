@@ -7,6 +7,12 @@ import { Tooltip, Tag, Form, Input, Spin, Pagination, Button, Select, PageHeader
 
 const { Option } = Select;
 
+const defaultColDef = {
+  singleClickEdit: true,
+  resizable: true,
+  sortable: false
+}
+
 const sideBar = {
   toolPanels: [{
     id: 'columns',
@@ -164,6 +170,34 @@ class Grid extends React.Component {
     getSimplePurchaseOrders();
   }
 
+  onPageSizeChange = (current, pageSize) => {
+    const { setPageNumber, setPageSize, getSimplePurchaseOrders } = this.props;
+
+    setPageNumber(1);
+    setPageSize(pageSize);
+    getSimplePurchaseOrders();
+  }
+
+  onPageChange = (pageNumber) => {
+    const { getSimplePurchaseOrders,setPageNumber } = this.props;
+    setPageNumber(pageNumber);
+    getSimplePurchaseOrders();
+  }
+
+  onSortChange = (params) => {
+    const { setSortOptions, getSimplePurchaseOrders } = this.props;
+    const sort = params.api.getSortModel();
+    let sortOptions = {};
+    if (sort.length > 0) {
+      sort.forEach(({ colId, sort }) => {
+        sortOptions[colId] = sort
+      });
+    }
+
+    setSortOptions(sortOptions);
+    getSimplePurchaseOrders();
+  }
+
   displayGridForSimplePO = () => {
     const { purchaseOrders, pagination, total_records, fetching } = this.props;
     return (
@@ -186,7 +220,7 @@ class Grid extends React.Component {
               suppressScrollOnNewData={true}
               sideBar={sideBar}
               onSelectionChanged={this.handleSelectionChange}
-              defaultColDef={this.defaultColDef}
+              defaultColDef={defaultColDef}
               onSortChanged={this.onSortChange}
               onFilterChanged={this.onFilterChange}
             />

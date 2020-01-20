@@ -27,6 +27,11 @@ const purchaseOrderDetails = (state = initialState, action) => {
         fetching: true
       };
     }
+    case 'CLEAR_PURCHASE_ORDERS_DETAILS_STATE': {
+      return {
+        ...initialState
+      };
+    }
     case 'GET_PURCHASE_ORDER_DETAILS_SUCCESS': {
       const { total_records, pending_po_indices } = action.payload;
       return {

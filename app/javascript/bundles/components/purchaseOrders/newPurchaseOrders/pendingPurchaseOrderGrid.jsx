@@ -7,6 +7,12 @@ import { Tooltip, Tag, Form, Input, Spin, Pagination, Button, Select, PageHeader
 
 const { Option } = Select;
 
+const defaultColDef = {
+  singleClickEdit: true,
+  resizable: true,
+  sortable: false
+}
+
 const sideBar = {
   toolPanels: [{
     id: 'columns',
@@ -300,7 +306,7 @@ class Grid extends React.Component {
               suppressScrollOnNewData={true}
               sideBar={sideBar}
               onSelectionChanged={this.handleSelectionChange}
-              defaultColDef={this.defaultColDef}
+              defaultColDef={defaultColDef}
               onSortChanged={this.onSortChange}
               onFilterChanged={this.onFilterChange}
             />
