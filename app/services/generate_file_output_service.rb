@@ -47,12 +47,12 @@ class GenerateFileOutputService
     red_cell_style = work_book.styles.add_style({fg_color: "E80F00", bg_color: "BFF8CE"})
 
     fba_seller_index = 23
-    currency_cells = [23, 10]
+    currency_cells = [11, 23]
 
-    red_background_cells = [0, 1, 3, 6, 7, 10, 11, 15]
+    red_background_cells = [0, 1, 3, 6, 7, 10, 15]
     red_text_cells = [11, fba_seller_index]
     yellow_text_cells = [11]
-    always_green_cells = [2, 10, 11, 14]
+    always_green_cells = [2, 11, 12, 15]
 
     work_book.add_worksheet(name: "Catalog Output") do |sheet|
       work_book.styles.fonts.first.name = 'Calibri'
@@ -91,7 +91,7 @@ class GenerateFileOutputService
                              FiltersService.remove_special_characters(description),
                              FiltersService.remove_special_characters(item.title),
                              item.vendorasin.salespermonth,
-                             item.vendorasin.buyboxprice, profit, item.return_on_investment,
+                             item.vendorasin.buyboxprice.to_f, profit, item.return_on_investment,
                              item.vendorasin.totaloffers, item.vendorasin.amazon_selling.to_s,
                              item.vendorasin.fbafee, item.vendorasin.referenceoffer,
                              item.vendorasin.fbaoffers, item.vendorasin.storagefee,
@@ -121,6 +121,7 @@ class GenerateFileOutputService
             if cell_index == fba_seller_index
               cell.style = red_cell_style
             elsif currency_cells.include?(cell_index)
+              cell.type = :float
               cell.style = item_profit < 0 ? red_cell_with_currency : green_cell_with_currency
             else
               cell.style = red_cell_style if (item_profit < 0 and red_text_cells.include?(cell_index))
