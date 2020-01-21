@@ -46,28 +46,47 @@
    gtag('js', new Date());
 
    gtag('config', 'AW-935748330');
-   var typingTimer;                //timer identifier
-    var doneTypingInterval = 1000;  //time in ms, 5 second for example
-    var $input = $('.coupon-code');
+   var typingTimer;
+   var doneTypingInterval = 1000;
+   var $input = $('.coupon-code');
 
-    //on keyup, start the countdown
-    $input.on('keyup', function () {
-      clearTimeout(typingTimer);
-      typingTimer = setTimeout(doneTyping, doneTypingInterval);
-    });
+   $input.on('keyup', function () {
+     clearTimeout(typingTimer);
+     typingTimer = setTimeout(doneTyping, doneTypingInterval);
+   });
 
-    $input.on('keydown', function () {
-      clearTimeout(typingTimer);
-    });
+   $input.on('keydown', function () {
+     clearTimeout(typingTimer);
+   });
 
-    function doneTyping () {
-      if (coupon_code.length > 0) {
-        
-      } else {
-        $(".purple-btn").prop("disable", "true")
-      }
+   function doneTyping () {
+     coupon_code = $input.val()
+     if (coupon_code.length > 0) {
+       $.ajax({
+         url: "/stripe/check_valid_coupon?coupon_code=" + coupon_code,
+         type: "GET",
+         dataType: "json",
+         beforeSend: function(){
+           $(".purple-btn").prop("disabled", true)
+         },
+         success: function(data) {
+           if (data.success) {
+             $(".purple-btn").prop("disabled", false)
+             toastr.success("Coupon Code Applied!")
+           }
+           else { toastr.error("Coupon Code not valid") }
+         },
+         error: function(){
+           $(".purple-btn").prop("disabled", true)
+           toastr.warning("Coupon Code not valid")
+         }
+       });
+     } else {
+       $(".purple-btn").prop("disabled", false)
+     }
 
-    }
+   }
+
  </script>
 
 <!-- Event snippet for FBA sign up conversion page -->

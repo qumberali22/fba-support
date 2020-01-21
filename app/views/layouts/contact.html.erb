@@ -10,6 +10,7 @@
     <!-- Bootstrap Core CSS -->
     <%= stylesheet_link_tag 'home-stylesheet' %>
     <%= stylesheet_link_tag 'home-new' %>
+    <%= stylesheet_link_tag 'toastr' %>
     <link href="https://stackpath.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" integrity="sha384-wvfXpqpZZVQGK6TAh5PVlGOfQNHSoD2xbE+QkPxCAFlNEevoEH3Sl0sibVcOQVnN" crossorigin="anonymous">
 
     <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700&display=swap" rel="stylesheet">
@@ -35,5 +36,6 @@
     <% end %>
     <%= yield %>
     <%= render partial: "layouts/partials/intercom" %>
+    <%= javascript_include_tag 'toastr' %>
   </body>
 </html>

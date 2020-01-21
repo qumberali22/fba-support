@@ -144,3 +144,4 @@ gem 'parallel'
 gem 'axlsx_rails'
 
 gem 'carrierwave', '~> 2.0'
+gem 'toastr-rails'
