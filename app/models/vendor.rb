@@ -55,6 +55,8 @@ class Vendor < ApplicationRecord
 
   has_many :pos, through: :vendoritems
 
+  has_many :addresses, as: :addressable
+
   validates :name, presence: true, uniqueness: { scope: :user_id}
 
   accepts_nested_attributes_for :skynets, allow_destroy: true
