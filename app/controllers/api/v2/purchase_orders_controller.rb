@@ -10,21 +10,22 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     vendors = vendors.includes({pos: {vendoritem: [:vendorasin, :seller_sku, {vendor: :warehouse_vendor}]}})
     render json:
     {
-      aaData: vendors.page(params[:page] || 1).per(params[:per] || 10).as_json(
+      vendors: vendors.page(params[:page] || 1).per(params[:per] || 10).as_json(
         methods: [:po_order_costs, :po_order_skus, :po_order_qty, :po_order_profit],
         include: [{pos: {include: {vendoritem: {include: [:vendorasin, :seller_sku, vendor: {include: :warehouse_vendor}]}}}}]
-      )
+      ),
+      total_records: vendors.count
     }
   end
 
   def by_vendor
     @vendor = Vendor.find_by(id: params[:id])
     pos = Po.joins(vendoritem: :vendorasin).where("vendoritems.vendor_id =?", @vendor.id).joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
-    pos = pos.page(params[:page] || 1).per(params[:per] || 10).includes(vendoritem: [:seller_sku,:vendor, :vendorasin])
     render json: {
-      purchase_orders: pos,
+      purchase_orders: pos.page(params[:page] || 1).per(params[:per] || 10).includes(vendoritem: [:seller_sku,:vendor, :vendorasin]),
       company_addresses: @vendor.user.try(:company).try(:addresses),
-      vendor_addresses: @vendor.addresses
+      vendor_addresses: @vendor.addresses,
+      total_records: pos.count
     }
   end
 
