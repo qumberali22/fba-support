@@ -1,5 +1,5 @@
 import React from "react";
-import { Drawer, Spin, Row, Col, PageHeader, Pagination, Icon, Input, Table, Tag, Button, Modal, notification, Select } from 'antd';
+import { Drawer, Spin, Row, Col, PageHeader, Pagination, Icon, Input, Table, Tag, Button, Modal, notification, Select, Tooltip } from 'antd';
 import { AgGridReact } from "ag-grid-react";
 import { findIndex, round } from 'lodash';
 import moment from 'moment';
@@ -429,17 +429,29 @@ class Grid extends React.Component {
                 <Row>
                   <Col span={12}>
                     <h5>Ship To:</h5>
-                    <Input style={{ width: '90%' }} disabled value='Custom address here'/>
+                    <Select
+                      optionFilterProp='children'
+                      showSearch
+                      style={{ width: '80%' }}
+                      onChange={this.selectVendorFilter}>
+                      {addressList}
+                    </Select>
+                    <Tooltip title='Add a new Vendor Address'>
+                      <Button style={{ marginLeft: 5 }} type='primary' icon='plus'></Button>
+                    </Tooltip>
                   </Col>
                   <Col span={12}>
                     <h5>Ship From:</h5>
                     <Select
                       optionFilterProp='children'
                       showSearch
-                      style={{ width: '90%' }}
+                      style={{ width: '80%' }}
                       onChange={this.selectVendorFilter}>
                       {addressList}
-                  </Select>
+                    </Select>
+                    <Tooltip title='Add a new Company Address'>
+                      <Button style={{ marginLeft: 5 }} type='primary' icon='plus'></Button>
+                    </Tooltip>
                   </Col>
                 </Row>
                 <Table 
