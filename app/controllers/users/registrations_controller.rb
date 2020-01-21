@@ -14,18 +14,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   # POST /resource
   def create
-    coupon_code = params[:user][:coupon_code]
-    begin
-      stripe_coupon = Stripe::Coupon.retrieve(coupon_code)
-      if stripe_coupon.valid
-        super
-      else
-        redirect_to new_user_registration_path, flash: {error: "Coupon code #{coupon_code} not valid!"}
-      end
-    rescue => e
-      redirect_to new_user_registration_path, flash: {error: "Coupon code #{coupon_code} not valid!"}
-    end
-    # super
+    super
   end
 
   # GET /resource/edit

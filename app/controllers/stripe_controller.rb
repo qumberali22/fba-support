@@ -2,7 +2,7 @@ class StripeController < ApplicationController
   include ActionView::Helpers::DateHelper
 
   protect_from_forgery with: :null_session
-  before_action :authenticate_user!, except: :webhooks
+  before_action :authenticate_user!, except: [:webhooks, :check_valid_coupon]
   skip_before_action :check_mws_keys
 
   def webhooks
@@ -72,6 +72,29 @@ class StripeController < ApplicationController
       flash[:notice] = "Invoice Paid!"
     end
     redirect_to react_payments_path
+  end
+
+  def check_valid_coupon
+    coupon_code = params[:coupon_code]
+    begin
+      stripe_coupon = Stripe::Coupon.retrieve(coupon_code)
+      if stripe_coupon.valid
+        render json: {
+          success: true,
+          coupon: stripe_coupon
+        }
+      else
+        render json: {
+          success: false,
+          message: "Coupon not valid!"
+        }
+      end
+    rescue => e
+      render json: {
+        success: false,
+        message: "Coupon not found!"
+      }
+    end
   end
 
 end

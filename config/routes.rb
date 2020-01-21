@@ -600,6 +600,7 @@ Rails.application.routes.draw do
       get :invoices
       get :invoice_by_id
       get :retry_invoice
+      get :check_valid_coupon
     end
   end
 
