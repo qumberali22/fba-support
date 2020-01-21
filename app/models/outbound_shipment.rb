@@ -58,7 +58,7 @@ class OutboundShipment < ApplicationRecord
     end
 
     def received_quantity
-        working_quantity > 0 ? working_quantity : box_qty * case_qty
+        loose_box ? working_quantity : box_qty * case_qty
     end
 
     def received_quantity_pack
