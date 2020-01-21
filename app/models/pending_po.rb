@@ -46,7 +46,7 @@ class PendingPo < ApplicationRecord
 
   has_many  :outbound_shipments, dependent: :destroy
   has_one :staging_inventory, as: :stageable
-  has_many  :work_orders, as: :workable
+  has_many  :work_orders, as: :workable, class_name: 'OutboundShipment'
 
   enum status: ['', "Backorder", "Mismatch", "Confirmed", "Discontinued", "Completed", "All", "Cancelled"]
   # belongs_to  :seller_sku

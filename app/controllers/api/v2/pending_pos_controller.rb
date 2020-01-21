@@ -100,10 +100,8 @@ class Api::V2::PendingPosController < ActionController::API
         pending_po.received_quantity = pending_po.received_quantity + working_qty
         if pending_po.save
           begin
-            if exp_date.present?
-              expired_date =  Date.strptime(exp_date, "%m/%d/%Y").to_s
-              pending_po.work_orders.create([{working_quantity: working_qty, expired_date: expired_date, vendoritem_id: pending_po.vendoritem_id}])
-            end
+            expired_date =  Date.strptime(exp_date, "%m/%d/%Y").to_s if exp_date
+            pending_po.work_orders.create([{working_quantity: working_qty, expired_date: expired_date, vendoritem_id: pending_po.vendoritem_id}])
           rescue Exception => e
             pending_po.work_orders.create([{working_quantity: working_qty, vendoritem_id: pending_po.vendoritem_id}])
           end
