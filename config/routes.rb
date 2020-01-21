@@ -359,6 +359,11 @@ Rails.application.routes.draw do
           post :set_default
         end
       end
+      resources :vendors do
+        collection do
+          get :vendor_categories
+        end
+      end
     end
   end
 

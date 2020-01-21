@@ -1,5 +1,5 @@
 class Api::V2::VendorsController < ActionController::API
-  before_action :authenticate_user!
+  before_action :authenticate_user! unless Rails.env.development?
   def index
     @vendors = if current_user.admin?
                  Vendor.all
@@ -8,7 +8,9 @@ class Api::V2::VendorsController < ActionController::API
                end
     render json: {
       success: true,
-      vendors: @vendors.page(params[:page]).per(params[:per]),
+      vendors: @vendors.page(params[:page]).per(params[:per]).as_json(
+        methods: [:addresses]
+      ),
       total_records: @vendors.count
     }
   end
@@ -22,7 +24,9 @@ class Api::V2::VendorsController < ActionController::API
     if @vendor.save
       response = {
         success: true,
-        vendor: @vendor
+        vendor: @vendor.as_json(
+          methods: [:addresses]
+        )
       }
     else
       response = {
@@ -38,7 +42,9 @@ class Api::V2::VendorsController < ActionController::API
     if @vendor.update(vendor_params)
       response = {
         success: true,
-        vendor: @vendor
+        vendor: @vendor.as_json(
+          methods: [:addresses]
+        )
       }
     else
       response = {
@@ -65,9 +71,46 @@ class Api::V2::VendorsController < ActionController::API
     end
   end
 
+  def vendor_categories
+    @categories = VendorCategory.all
+    render json: {
+      categories: @categories
+    }
+  end
+
   private
 
   def vendor_params
-    
+    params.require(:vendor).permit(
+      :name,
+      :account_number,
+      :contact,
+      :title,
+      :phone,
+      :email,
+      :website,
+      :dropship,
+      :crossdock,
+      :login,
+      :ref_name,
+      :ref_title,
+      :ref_email,
+      :ref_fax,
+      :leadtime,
+      :vendor_category_id,
+      :supplier_prefix,
+      addresses_attributes: [
+        :id,
+        :title,
+        :address_line_1,
+        :address_line_2,
+        :city,
+        :zipcode,
+        :state_or_province,
+        :country,
+        :default_address,
+        :_destroy
+      ]
+    )
   end
 end
