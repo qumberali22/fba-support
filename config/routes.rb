@@ -368,6 +368,9 @@ Rails.application.routes.draw do
         collection do
           get :vendors_with_pos
         end
+        member do
+          get :by_vendor
+        end
       end
     end
   end

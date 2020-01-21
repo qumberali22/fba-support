@@ -17,12 +17,15 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     }
   end
 
-  def list_pending
-    
-  end
-
-  def update
-
+  def by_vendor
+    @vendor = Vendor.find_by(id: params[:id])
+    pos = Po.joins(vendoritem: :vendorasin).where("vendoritems.vendor_id =?", @vendor.id).joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
+    pos = pos.page(params[:page] || 1).per(params[:per] || 10).includes(vendoritem: [:seller_sku,:vendor, :vendorasin])
+    render json: {
+      purchase_orders: pos,
+      company_addresses: @vendor.user.try(:company).try(:addresses),
+      vendor_addresses: @vendor.addresses
+    }
   end
 
   def destroy

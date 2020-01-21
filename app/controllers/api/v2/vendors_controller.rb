@@ -99,6 +99,7 @@ class Api::V2::VendorsController < ActionController::API
       :leadtime,
       :vendor_category_id,
       :supplier_prefix,
+      :user_id,
       addresses_attributes: [
         :id,
         :title,
