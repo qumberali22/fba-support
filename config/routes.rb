@@ -364,6 +364,11 @@ Rails.application.routes.draw do
           get :vendor_categories
         end
       end
+      resources :purchase_orders do
+        collection do
+          get :vendors_with_pos
+        end
+      end
     end
   end
 
