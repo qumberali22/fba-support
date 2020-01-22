@@ -46,3 +46,6 @@ short_scrip.rb
 /node_modules
 yarn-debug.log*
 .yarn-integrity
+
+#ignore env file for frontend
+.env
