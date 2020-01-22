@@ -343,7 +343,7 @@ Rails.application.routes.draw do
           get :vendors
         end
       end
-      
+
       resources :combined_invoices
       resources :transport_plans do
         collection do
@@ -358,11 +358,11 @@ Rails.application.routes.draw do
         collection do
           post :create_company_address
           post :create_vendor_address
-          get :company_addresses
         end
         member do
           get :vendor_addresses
           post :set_default
+          get :company_addresses
         end
       end
       resources :vendors do
