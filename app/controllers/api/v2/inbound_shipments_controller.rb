@@ -60,8 +60,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
     #   inbound_shipments = current_user.inbound_shipments.all
     # end
     inbound_shipments = user.inbound_shipments.where("shipment_status = 'WORKING'")
-    total = inbound_shipments.count
     inbound_shipments = inbound_shipments.search_on(@search)
+    total = inbound_shipments.count
     inbound_shipments = inbound_shipments.page(page_num.to_i).per(per_page.to_i)
     filtered_data = []
     inbound_shipments.each do |shipment|
