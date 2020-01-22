@@ -67,6 +67,8 @@ class Api::V2::PendingPosController < ActionController::API
   def receive
     box_qty = params[:box_qty].to_i
     case_qty = params[:case_qty].to_i
+    working_qty = params[:working_qty].to_i
+    loose_box = params[:loose_box]
     exp_date = params[:exp_date]
     pending_po = PendingPo.find(params[:id])
     if pending_po
@@ -94,28 +96,41 @@ class Api::V2::PendingPosController < ActionController::API
         render json: {status: false, msg: 'FNSKU is not created successfully. Please recreate the SKU after enable Amazon Barcode.'}, status: 422
         return
       end
-      pending_po.received_quantity = pending_po.received_quantity + box_qty * case_qty
-      pending_po.update_staging_inventory(box_qty, case_qty)
-
-      if pending_po.save
-        if box_qty > 0 && case_qty > 0
+      if loose_box
+        pending_po.received_quantity = pending_po.received_quantity + working_qty
+        if pending_po.save
           begin
-            if exp_date.present?
-              expired_date =  Date.strptime(exp_date, "%m/%d/%Y").to_s
-              pending_po.work_orders.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, expired_date: expired_date, vendoritem_id: pending_po.vendoritem_id}])
-            end
+            expired_date =  Date.strptime(exp_date, "%m/%d/%Y").to_s if exp_date
+            pending_po.work_orders.create([{working_quantity: working_qty, expired_date: expired_date, vendoritem_id: pending_po.vendoritem_id}])
           rescue Exception => e
-            pending_po.work_orders.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, vendoritem_id: pending_po.vendoritem_id}])
+            pending_po.work_orders.create([{working_quantity: working_qty, vendoritem_id: pending_po.vendoritem_id}])
           end
-        elsif box_qty * case_qty < 0
-          last_out_bound = pending_po.work_orders.last
-          unless last_out_bound.nil?
-            last_out_bound.box_qty = (last_out_bound.box_qty + box_qty * case_qty / last_out_bound.case_qty).to_i
-            last_out_bound.save
-          end
+          render json: {status: true, message: "Received and added to work order successfully!", pending_po: pending_po_json(pending_po) }, status: 200
+          return
         end
-        render json: {status: true, message: "Received and added to work order successfully!", pending_po: pending_po_json(pending_po) }, status: 200
-        return
+      else
+        pending_po.received_quantity = pending_po.received_quantity + box_qty * case_qty
+
+        if pending_po.save
+          if box_qty > 0 && case_qty > 0
+            begin
+              if exp_date.present?
+                expired_date =  Date.strptime(exp_date, "%m/%d/%Y").to_s
+                pending_po.work_orders.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, expired_date: expired_date, vendoritem_id: pending_po.vendoritem_id}])
+              end
+            rescue Exception => e
+              pending_po.work_orders.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, vendoritem_id: pending_po.vendoritem_id}])
+            end
+          elsif box_qty * case_qty < 0
+            last_out_bound = pending_po.work_orders.last
+            unless last_out_bound.nil?
+              last_out_bound.box_qty = (last_out_bound.box_qty + box_qty * case_qty / last_out_bound.case_qty).to_i
+              last_out_bound.save
+            end
+          end
+          render json: {status: true, message: "Received and added to work order successfully!", pending_po: pending_po_json(pending_po) }, status: 200
+          return
+        end
       end
     end
     render json: {status: false, msg: 'Error occured when receive the item.'}, status: 422

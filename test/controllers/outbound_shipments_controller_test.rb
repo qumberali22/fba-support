@@ -21,6 +21,7 @@
 #  working_quantity :integer          default(0)
 #  working_status   :string(255)
 #  vendoritem_id    :integer
+#  loose_box        :boolean          default(FALSE)
 #
 # Indexes
 #

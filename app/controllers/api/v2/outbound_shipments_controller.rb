@@ -239,6 +239,10 @@ class Api::V2::OutboundShipmentsController < ActionController::API
         @search = filter[:value]
       when "user_id"
         @user_id = filter[:value]
+      when "shipment_id"
+        @shipment_id = filter[:value]
+      when "loose_box"
+        @loose_box = filter[:value]
       end
     end
   end
@@ -300,6 +304,8 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   def work_orders_json(search:, page:, per_page:, user_id: nil)
     work_orders = user_work_orders.joins(vendoritem: [:vendor, { seller_sku: :user }]).where('seller_skus.fnsku LIKE :search or seller_skus.sku LIKE :search', search: "%#{search}%").where('vendoritems.vendortitle LIKE ?', "%#{search}%")
     work_orders = work_orders.where(users: { id: user_id }) if user_id.present?
+    work_orders = work_orders.where(loose_box: @loose_box) if @loose_box.present?
+    work_orders = work_orders.where(shipment_id: @shipment_id) if @shipment_id.present?
     total_work_orders = work_orders.count
     work_orders = work_orders.page(page.to_i).per(per_page.to_i)
 

@@ -1,6 +1,38 @@
 class Api::V2::InboundShipmentsController < ActionController::API
   before_action :authenticate_user!
 
+  def index
+    per_page   = params[:per_page] || 10
+    page_num   = params[:page_num] || 1
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    query = map_filters(params[:filters_hash])
+
+    if current_user.admin?
+      inbound_shipments = InboundShipment.where("shipment_status = 'WORKING'").where(query)
+    else
+      inbound_shipments = current_user.where("shipment_status = 'WORKING'").inbound_shipments.where(query)
+    end
+
+    total = inbound_shipments.count
+    inbound_shipments = inbound_shipments.page(page_num.to_i).per(per_page.to_i)
+    filtered_data = []
+    inbound_shipments.each do |shipment|
+      data = {
+        id: shipment.id,
+        shipment_id: shipment.shipment_id,
+        destination_fulfillment_center_id: shipment.destination_fulfillment_center_id,
+        sku_count: shipment.sku_count,
+        ship_qty: shipment.ship_qty,
+        user_name: shipment.user.full_name,
+        status: shipment.shipment_status,
+        created_at: shipment.created_at.strftime("%B %d, %Y")
+      }
+      filtered_data << data
+    end
+
+    render json: {inbound_shipments: filtered_data, total_records: total}, status: 200
+  end
+
   def getshipmentofstage
     ((render json: {success: false, message: 'Missing stage id!'}, status: 422);return) if params[:stage_id].blank?
 
@@ -28,9 +60,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
     #   inbound_shipments = current_user.inbound_shipments.all
     # end
     inbound_shipments = user.inbound_shipments.where("shipment_status = 'WORKING'")
-    total = inbound_shipments.count
     inbound_shipments = inbound_shipments.search_on(@search)
-    filtered = inbound_shipments.count
+    total = inbound_shipments.count
     inbound_shipments = inbound_shipments.page(page_num.to_i).per(per_page.to_i)
     filtered_data = []
     inbound_shipments.each do |shipment|
@@ -113,12 +144,18 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
   def map_filters(filters_hash)
     return if filters_hash.blank? || filters_hash[:filters].blank?
+    search_query = "true "
     filters_hash[:filters].each do |filter|
       case filter[:field]
       when "keyword"
         @search = filter[:value]
+        search_query +=  " AND " + "( inbound_shipments.destination_fulfillment_center_id LIKE '%#{filter[:value]}%' OR inbound_shipments.shipment_id LIKE '%#{filter[:value]}%')"
+      when "user_id"
+        @user_id = filter[:value]
+        search_query +=  " AND " + "user_id = '%#{filter[:value]}%'"
       end
     end
+    search_query
   end
 
   private
