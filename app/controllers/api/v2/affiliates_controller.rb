@@ -1,6 +1,7 @@
 class Api::V2::AffiliatesController < ActionController::API
   before_action :authenticate_user!
   def index
+    # affiliate_manager_id
     if current_user.is_owner?
       @users = User.all
     else
@@ -87,6 +88,10 @@ class Api::V2::AffiliatesController < ActionController::API
         message: "File cannot be generated, please try again later!"
       }
     end
+  end
+
+  def affiliate_managers
+    # do the affiliate manager thing
   end
 
   private
