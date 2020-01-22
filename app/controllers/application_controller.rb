@@ -110,8 +110,8 @@ class ApplicationController < ActionController::Base
   end
 
 
-  def authenticate_affiliate_manager
-    unless current_user.is_affiliate_manager?
+  def authenticate_affiliate_manager_or_owner
+    unless current_user.is_affiliate_manager? || current_user.is_owner?
       redirect_to react_catalog_jobs_path, notice: "You are not allowed to do this action"
     end
   end
