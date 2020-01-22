@@ -212,7 +212,7 @@ class InboundShipment < ApplicationRecord
   end
 
   def update_location_item
-    return if shipment_status != 'SHIPPED'
+    return if shipment_status != 'SHIPPED' || !(shipment_status_changed?)
 
     inbound_shipment_items.each do |inbound_shipment_item|
       pending_po = inbound_shipment_item.pending_po
