@@ -228,7 +228,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
   def get_box_information
     shipments = OutboundShipment.wo_pending_box_info(params[:asin])
-    render json: {'aaData' => shipments.presence || []}, status: 200
+    render json: {work_orders: shipments.presence || []}, status: 200
   end
 
   def map_filters(filters_hash)
@@ -293,6 +293,46 @@ class Api::V2::OutboundShipmentsController < ActionController::API
         },
     )
     send_data pdf, type: 'application/pdf', filename: "#{'sticker'}.pdf"
+  end
+
+  def print_mix_2d_barcode
+    @label_data = ""
+    @asin_info = []
+    @quantity = 0
+    @box_count = params[:box_count].to_i
+    shipment_id = params[:shipment_id].to_i
+    params[:work_orders] = JSON.parse(params[:work_orders])
+    work_orders_by_asin = params[:work_orders].group_by { |d| d[:asin] }
+    work_orders_by_asin.each do |asin, work_orders|
+      next if asin.blank?
+      work_orders.each do |work_order|
+        next if work_order[:quantity_to_be_boxed].to_i < 1
+        shipment = OutboundShipment.find_by(id: work_order[:id])
+        inbound_shipment = InboundShipment.find_by(shipment_id: shipment_id)
+        if shipment
+          already_boxed_quantity = shipment.boxed_quantity
+          shipment.update(boxed_quantity: (work_order[:quantity_to_be_boxed].to_i * @box_count) + already_boxed_quantity)
+          if inbound_shipment
+            @customer_name = inbound_shipment.try(:user).try(:full_name)
+            inbound_shipment.update(mix_label_count: inbound_shipment.mix_label_count + (@box_count * work_order[:quantity_to_be_boxed].to_i))
+          end
+        end
+      end
+
+      shipment_str = "AMZN,PO:#{shipment_id},"
+      quantity_by_asin = work_orders.map { |work_order| work_order[:quantity_to_be_boxed].to_i }.sum
+      @label_data += shipment_str
+      @label_data += "ASIN:#{asin},QTY:#{quantity_by_asin},"
+      @asin_info << {asin: asin, quantity: quantity_by_asin}
+      @quantity += quantity_by_asin.to_i
+    end
+
+    p @label_data, @asin_info, @customer_name
+    if @asin_info.length == 0
+      render json: {success: false, message: "Information not enough to print 2D labels. Make sure the ASIN/FNSKU is attached to an inbound shipment and quantities are valid!"}, status: 422
+    else
+      render json: {success: true, message: "Data updated successfully!"}, status: 200
+    end
   end
 
   private

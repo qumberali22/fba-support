@@ -343,6 +343,7 @@ Rails.application.routes.draw do
           get :get_box_information
           get :list_bagger
           get :users
+          post :print_mix_2d_barcode
         end
         member do
           get :get_bagger
