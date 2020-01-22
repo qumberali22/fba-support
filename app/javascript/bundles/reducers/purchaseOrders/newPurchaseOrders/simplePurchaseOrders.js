@@ -29,12 +29,12 @@ const simplePurchaseOrders = (state = initialState, action) => {
       };
     }
     case 'GET_SIMPLE_PURCHASE_ORDERS_SUCCESS': {
-      const { total_records, pending_po_indices } = action.payload;
+      const { total_records, vendors } = action.payload;
       return {
         ...state,
         fetching: false,
         total_records,
-        purchaseOrders: pending_po_indices
+        purchaseOrders: vendors
       };
     }
     case 'SET_PAGINATION_SIMPLE_PURCHASE_ORDERS': {

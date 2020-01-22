@@ -3,6 +3,11 @@ const initialState = {
   fetching: false,
   purchaseOrders: [],
   total_records: 0,
+  companyAddresses: [],
+  vendorAddresses: [],
+  vendorId: -1,
+  vendorName: '',
+  companyId: -1,
   vendors: [],
   filters: [],
   sortOptions: {},
@@ -14,6 +19,14 @@ const initialState = {
 
 const purchaseOrderDetails = (state = initialState, action) => {
   switch (action.type) {
+    case 'GET_COMPANY_ADDRESSES_SUCCESS': {
+      console.log({action});
+      return {
+        ...state,
+        fetching: false,
+        companyAddresses: [...action.payload]
+      };
+    }
     case 'SET_FILTERS_PURCHASE_ORDER_DETAILS':
     case 'SET_SORT_OPTIONS_PURCHASE_ORDER_DETAILS': {
       return {
@@ -21,6 +34,10 @@ const purchaseOrderDetails = (state = initialState, action) => {
         ...action.payload
       };
     }
+    case 'SAVE_VENDOR_ADDRESSES_REQUEST':
+    case 'GET_VENDOR_ADDRESSES_REQUEST':
+    case 'SAVE_COMPANY_ADDRESSES_REQUEST':
+    case 'GET_COMPANY_ADDRESSES_REQUEST':
     case 'GET_PURCHASE_ORDER_DETAILS_REQUEST': {
       return {
         ...state,
@@ -32,13 +49,33 @@ const purchaseOrderDetails = (state = initialState, action) => {
         ...initialState
       };
     }
+    case 'GET_VENDOR_ADDRESSES_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        vendorAddresses: [...action.payload]
+      };
+    }
     case 'GET_PURCHASE_ORDER_DETAILS_SUCCESS': {
-      const { total_records, pending_po_indices } = action.payload;
+      const {
+        total_records,
+        purchase_orders,
+        company_addresses,
+        vendor_addresses,
+        vendor
+      } = action.payload;
+      const { id: vendorId, name: vendorName, user } = vendor;
+      const { company_id: companyId } = user;
       return {
         ...state,
         fetching: false,
         total_records,
-        purchaseOrders: pending_po_indices
+        vendorId,
+        vendorName,
+        companyId,
+        purchaseOrders: purchase_orders,
+        companyAddresses: company_addresses,
+        vendorAddresses: vendor_addresses
       };
     }
     case 'SET_PAGINATION_PURCHASE_ORDER_DETAILS': {
@@ -50,6 +87,12 @@ const purchaseOrderDetails = (state = initialState, action) => {
         }
       };
     }
+    case 'SAVE_VENDOR_ADDRESSES_FAILED':
+    case 'SAVE_VENDOR_ADDRESSES_SUCCESS':
+    case 'GET_VENDOR_ADDRESSES_FAILED':
+    case 'SAVE_COMPANY_ADDRESSES_SUCCESS':
+    case 'SAVE_COMPANY_ADDRESSES_FAILED':
+    case 'GET_COMPANY_ADDRESSES_FAILED':
     case 'GET_PURCHASE_ORDER_DETAILS_FAILED': {
       return {
         ...state,

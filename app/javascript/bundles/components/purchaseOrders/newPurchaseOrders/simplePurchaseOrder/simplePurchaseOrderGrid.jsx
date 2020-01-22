@@ -108,60 +108,56 @@ class Grid extends React.Component {
     this.columnApi = params.columnApi;
   }
 
-  showDetailsForPurchaseOrder = (purchaseOrderId) => {
+  showDetailsForPurchaseOrder = (vendorId, vendorName) => {
     this.props.history.push({
-      pathname: `/react/pos/${purchaseOrderId}`
+      pathname: `/react/pos/${vendorId}`
     });
   }
 
   columnDefinitions = [
     {
       headerName: 'Vendor',
-      field: 'po_name',
+      field: 'name',
       width: 260,
       cellRendererFramework: ({ data, value }) => {
         if (value) {
+          const { id, name } = data;
           return <div>
-            <Button size='small' style={{ fontSize: '13px' }} onClick={() => this.showDetailsForPurchaseOrder(data.id)} type='link'>{value}</Button>
+            <Button size='small' style={{ fontSize: '13px' }} onClick={() => this.showDetailsForPurchaseOrder(id, name)} type='link'>{value}</Button>
           </div>;
         }
         return 'N/A';
       }
     }, {
       headerName: 'SKU',
-      field: 'created_at',
+      field: 'po_order_skus',
       width: 170,
       cellRenderer: ({ value }) => {
-        if (value) {
+        if (value >= 0) {
           return value;
         }
         return 'N/A';
       }
     }, {
       headerName: 'Quantity',
-      field: 'vendor.user.full_name',
+      field: 'po_order_qty',
       width: 180,
       cellRenderer: ({ value }) => {
-        if (value) {
+        if (value >= 0) {
           return value;
         }
         return 'N/A';
       }
     }, {
       headerName: 'Cost',
-      field: 'confiremd_e_cost',
+      field: 'po_order_costs',
       width: 180,
       cellRenderer: ({ value }) => this.formatAmount(value)
     }, {
       headerName: 'Profit',
-      field: 'vendor.warehouse_vendor.name',
+      field: 'po_order_profit',
       width: 160,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
+      cellRenderer: ({ value }) => this.formatAmount(value)
     }
   ];
 

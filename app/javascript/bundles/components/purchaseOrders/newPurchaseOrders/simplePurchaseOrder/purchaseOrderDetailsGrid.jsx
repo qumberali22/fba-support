@@ -1,8 +1,11 @@
 import React from "react";
-import { Drawer, Spin, Row, Col, PageHeader, Pagination, Icon, Input, Table, Tag, Button, Modal, notification, Select, Tooltip } from 'antd';
+import { Drawer, Spin, Row, Col, PageHeader, Pagination, Icon, Input, Table, Tag, Button, Modal, Form, Select, Tooltip } from 'antd';
 import { AgGridReact } from "ag-grid-react";
 import { findIndex, round } from 'lodash';
-import moment from 'moment';
+import CompanyAddressForm from '../simplePurchaseOrder/addressFormComponents/companyAddressForm';
+import VendorAddressForm from '../simplePurchaseOrder/addressFormComponents/vendorAddressForm';
+
+const { Option } = Select;
 
 const formatValue = (value) => {
   value = (value || 0);
@@ -39,8 +42,26 @@ const sideBar = {
 
 class Grid extends React.Component {
   componentDidMount(){
+    const queryString = location.pathname;
+    const formattedQueryString = queryString.split('/');
+    const vendorId = Number(formattedQueryString[3]);
+
     const { getPurchaseOrderDetails } = this.props;
-    getPurchaseOrderDetails();
+    getPurchaseOrderDetails(vendorId).then(({payload}) => {
+      const { vendor_addresses, company_addresses } = payload;
+      if (vendor_addresses && vendor_addresses.length){
+        const { id } = vendor_addresses.find(({ default_address }) => default_address);
+        this.setState({
+          defaultVendorAddress: id
+        });
+      }
+      if (company_addresses && company_addresses.length){
+        const { id } = company_addresses.find(({ default_address }) => default_address);
+        this.setState({
+          defaultCompanyAddress: id
+        });
+      }
+    });
   }
 
   componentWillUnmount(){
@@ -49,9 +70,13 @@ class Grid extends React.Component {
   }
 
   state = {
+    isModalForVendorAddressVisible: false,
     isDrawerVisibleForConfirmation: false,
     isRowSelected: false,
-    selectedRows: []
+    selectedRows: [],
+    defaultVendorAddress: '',
+    defaultCompanyAddress: '',
+    isModalForCompanyAddressVisible: false
   }
 
   formatAmount = (amount) => {
@@ -85,7 +110,7 @@ class Grid extends React.Component {
     },
     {
       headerName: 'ID',
-      field: 'po_name',
+      field: 'id',
       width: 100,
       cellRenderer: ({ value }) => {
         if (value) {
@@ -105,8 +130,8 @@ class Grid extends React.Component {
       }
     }, {
       headerName: 'Name',
-      field: 'vendor.user.full_name',
-      width: 280,
+      field: 'vendortitle',
+      width: 300,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -115,8 +140,8 @@ class Grid extends React.Component {
       }
     }, {
       headerName: 'SKU',
-      field: 'vendor.name',
-      width: 160,
+      field: 'sku',
+      width: 150,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -125,59 +150,52 @@ class Grid extends React.Component {
       }
     }, {
       headerName: 'SKU Status',
-      field: 'vendor.warehouse_vendor.name',
+      field: 'sku_status',
       width: 110,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
-    }, {
-      headerName: 'ASIN',
-      field: 'pending_status',
-      width: 140,
       cellRendererFramework: ({ value }) => {
         if (value) {
           return <div>
             <Tag 
-              color={
-                value === 'Completed' ? '#23C220' : 
-                value === 'Rep Payout' ? '#EA9604' : 
-                value === 'Invoice' ? '#3033F7' : 
-                value === 'Inbound' ? '#E53838' : 
-                value === 'Payment' ? '#9A34EA' : 
-                value === 'Confirmed' ? '#EF62DE' :
-                '#40A2FF'}>
-                {value}
+              color={value === 'OK' ? '#23C220' : '#FF4848'}>
+              {value}
             </Tag>
           </div>;
         }
         return <div>N/A</div>;
       }
     }, {
-      headerName: 'VendorSKU',
-      field: 'order_qty',
-      width: 120,
+      headerName: 'ASIN',
+      field: 'asin',
+      width: 140,
       cellRenderer: ({ value }) => {
-        if (value || value >= 0){
+        if (value){
+          return value;
+        }
+        return 'N/A';
+      }
+    }, {
+      headerName: 'VendorSKU',
+      field: 'vendorsku',
+      width: 130,
+      cellRenderer: ({ value }) => {
+        if (value){
           return value;
         }
         return 'N/A';
       }
     }, {
       headerName: 'UPC',
-      field: 'confirmed_qty',
+      field: 'upc',
       width: 135  ,
       cellRenderer: ({ value }) => {
-        if (value || value >= 0){
+        if (value){
           return value;
         }
         return 'N/A';
       }
     }, {
       headerName: 'Prep Estimate',
-      field: 'received_quantity',
+      field: 'prep_fee_estimate',
       width: 120,
       cellRenderer: ({ value }) => {
         if (value || value >= 0){
@@ -187,7 +205,7 @@ class Grid extends React.Component {
       }
     },{
       headerName: 'Order Quantity',
-      field: 'total_shipped_pack',
+      field: 'order_quantity',
       width: 140,
       cellRenderer: ({ value }) => {
         if (value || value >= 0){
@@ -197,7 +215,7 @@ class Grid extends React.Component {
       }
     },{
       headerName: 'Received Quantity',
-      field: 'missing_quantity',
+      field: 'received_qty',
       width: 145,
       cellRenderer: ({ value }) => {
         if (value || value >= 0){
@@ -207,17 +225,17 @@ class Grid extends React.Component {
       }
     },{
       headerName: 'Order Cost',
-      field: 'order_e_cost',
+      field: 'order_cost',
       width: 140,
       cellRenderer: ({ value }) => this.formatAmount(value)
     },{
       headerName: 'Cost',
-      field: 'confiremd_e_cost',
+      field: 'cost',
       width: 130,
       cellRenderer: ({ value }) => this.formatAmount(value)
     },{
       headerName: 'PackCount',
-      field: 'missing_quantity',
+      field: 'packcount',
       width: 130,
       cellRenderer: ({ value }) => {
         if (value || value >= 0){
@@ -227,85 +245,70 @@ class Grid extends React.Component {
       }
     },{
       headerName: 'PackCost',
-      field: 'confiremd_e_cost',
+      field: 'packcost',
       width: 130,
       cellRenderer: ({ value }) => this.formatAmount(value)
     },{
       headerName: 'BBP',
-      field: 'confiremd_e_cost',
+      field: 'buyboxprice',
       width: 130,
       cellRenderer: ({ value }) => this.formatAmount(value)
     },{
       headerName: 'Profit',
-      field: 'confiremd_e_cost',
+      field: 'profit',
       width: 130,
       cellRenderer: ({ value }) => this.formatAmount(value)
     },{
       headerName: 'SalesRank',
-      field: 'confiremd_e_cost',
+      field: 'salesrank',
       width: 130,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },{
       headerName: 'Margin',
-      field: 'confiremd_e_cost',
+      field: 'margin',
       width: 130,
-      cellRenderer: ({ value }) => this.formatAmount(value)
+      cellRenderer: ({ value }) => this.formatPercent(value)
     },{
       headerName: 'FBAfee',
-      field: 'confiremd_e_cost',
+      field: 'fbafee',
       width: 130,
       cellRenderer: ({ value }) => this.formatAmount(value)
     },{
       headerName: 'ComPCT',
-      field: 'confiremd_e_cost',
+      field: 'commissionpct',
       width: 130,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },{
       headerName: 'ComFee',
-      field: 'confiremd_e_cost',
+      field: 'commissiionfee',
       width: 130,
       cellRenderer: ({ value }) => this.formatAmount(value)
     },{
       headerName: 'EST',
       field: 'confiremd_e_cost',
       width: 130,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
+      cellRenderer: ({ value }) => (value >= 0) ? value : 'N/A'
     },{
       headerName: 'Offer',
-      field: 'confiremd_e_cost',
+      field: 'totaloffers',
       width: 130,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
+      cellRenderer: ({ value }) =>  (value >= 0) ? value : 'N/A'
     },{
       headerName: 'FBM',
-      field: 'confiremd_e_cost',
+      field: 'fbmoffers',
       width: 130,
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },{
       headerName: 'ItemID',
-      field: 'confiremd_e_cost',
+      field: 'item_id',
       width: 130,
       cellRenderer: ({ value }) => value ? value : 'N/A'
-    },{
-      headerName: "Actions",
-      width: 100,
-      pinned: 'right',
-      cellRendererFramework: ({data}) => {
-        return (
-          <div style={{ textAlign: 'center' }}>
-            <Button
-              size='small'
-              key="delete"
-              icon='delete'>
-            </Button>
-          </div>
-        );
-      },
     }
   ];
 
   refreshGrid = () => {
-    const { getPurchaseOrderDetails } = this.props;
-    getPurchaseOrderDetails();
+    const { vendorId, getPurchaseOrderDetails } = this.props;
+    getPurchaseOrderDetails(vendorId);
   }
 
   onPageSizeChange = (current, pageSize) => {
@@ -377,15 +380,40 @@ class Grid extends React.Component {
     this.gridApi.deselectAll();
   }
 
+  closeModalForCompanyAddress = () => {
+    this.setState({
+      isModalForCompanyAddressVisible: false
+    });
+  }
+
+  closeModalForVendorAddress = () => {
+    this.setState({
+      isModalForVendorAddressVisible: false
+    });
+  }
+
+  selectVendorAddress = (vendorAddressId) => {
+    this.setState({
+      defaultVendorAddress: vendorAddressId
+    });
+  }
+
+  selectCompanyAddress = (companyAddressId) => {
+    this.setState({
+      defaultCompanyAddress: companyAddressId
+    });
+  }
+
   renderDrawerForOrderConfirmation = () => {
-    const { isDrawerVisibleForConfirmation, selectedRows } = this.state;
-    const { addresses } = this.props;
-    const tableData = selectedRows && selectedRows.map(({po_name, order_qty, po_index, id}) => {
+    const { isDrawerVisibleForConfirmation, selectedRows, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, defaultVendorAddress, defaultCompanyAddress } = this.state;
+    const { companyAddresses, vendorAddresses, vendorId, companyId } = this.props;
+    const tableData = selectedRows && selectedRows.map(({asin, vendortitle, order_quantity, order_cost, id}) => {
       return {
         key: id,
-        asin: po_index,
-        name: po_name,
-        quantity: order_qty
+        asin,
+        name: vendortitle,
+        quantity: order_quantity,
+        cost: this.formatAmount(order_cost)
       };
     });
     
@@ -405,11 +433,22 @@ class Grid extends React.Component {
         dataIndex: 'quantity',
         key: 'quantity',
       },
+      {
+        title: 'Order Cost',
+        dataIndex: 'cost',
+        key: 'cost',
+      }
     ];
-    let addressList = [];
-    if (addresses && addresses.length) {
-      addressList = addresses.map(({id, name}) => {
-        return <Option key={id}>{name}</Option>;
+    let companyAddressList = [];
+    let vendorAddressList = [];
+    if (companyAddresses && companyAddresses.length) {
+      companyAddressList = companyAddresses.map(({id, title, default_address}) => {
+        return <Option key={id} value={id}>{default_address ? `${title} (DEFAULT)` : title}</Option>;
+      });
+    }
+    if (vendorAddresses && vendorAddresses.length) {
+      vendorAddressList = vendorAddresses.map(({id, title, default_address}) => {
+        return <Option key={id} value={id}>{default_address ? `${title} (DEFAULT)` : title}</Option>;
       });
     }
     return (
@@ -428,29 +467,31 @@ class Grid extends React.Component {
                 <h3 style={{ marginBottom: '40px' }}>Order Summary</h3>
                 <Row>
                   <Col span={12}>
-                    <h5>Ship To:</h5>
+                    <h5>Ship From:</h5>
                     <Select
+                      value={defaultVendorAddress}
                       optionFilterProp='children'
                       showSearch
                       style={{ width: '80%' }}
-                      onChange={this.selectVendorFilter}>
-                      {addressList}
+                      onChange={this.selectVendorAddress}>
+                      {vendorAddressList}
                     </Select>
                     <Tooltip title='Add a new Vendor Address'>
-                      <Button style={{ marginLeft: 5 }} type='primary' icon='plus'></Button>
+                      <Button onClick={() => this.setState({isModalForVendorAddressVisible: true})} style={{ marginLeft: 5 }} type='primary' icon='plus'></Button>
                     </Tooltip>
                   </Col>
                   <Col span={12}>
-                    <h5>Ship From:</h5>
+                    <h5>Ship To:</h5>
                     <Select
+                      value={defaultCompanyAddress}
                       optionFilterProp='children'
                       showSearch
                       style={{ width: '80%' }}
-                      onChange={this.selectVendorFilter}>
-                      {addressList}
+                      onChange={this.selectCompanyAddress}>
+                      {companyAddressList}
                     </Select>
                     <Tooltip title='Add a new Company Address'>
-                      <Button style={{ marginLeft: 5 }} type='primary' icon='plus'></Button>
+                      <Button onClick={() => this.setState({isModalForCompanyAddressVisible: true})} style={{ marginLeft: 5 }} type='primary' icon='plus'></Button>
                     </Tooltip>
                   </Col>
                 </Row>
@@ -481,10 +522,24 @@ class Grid extends React.Component {
                 style={{marginRight:'20px'}}
                 type='primary'
                 onClick={this.clearLocalState}>
-                Close
+                Confirm
               </Button>
             </div>
         </Drawer>
+        <CompanyAddressForm
+          vendorId={vendorId}
+          selectCompanyAddress={this.selectCompanyAddress}
+          closeModalForCompanyAddress={this.closeModalForCompanyAddress}
+          isModalForCompanyAddressVisible={isModalForCompanyAddressVisible}
+          {...this.props} 
+        />
+        <VendorAddressForm
+          companyId={companyId}
+          selectVendorAddress={this.selectVendorAddress}
+          closeModalForVendorAddress={this.closeModalForVendorAddress}
+          isModalForVendorAddressVisible={isModalForVendorAddressVisible}
+          {...this.props} 
+        />
       </div>
     );
   }
@@ -492,17 +547,18 @@ class Grid extends React.Component {
 
   render() {
     const { isRowSelected } = this.state;
-    const { purchaseOrders, pagination, total_records, fetching } = this.props;
+    const { purchaseOrders, pagination, total_records, fetching, vendorName } = this.props;
     return (
       <div id="mainDivForPurchaseOrderDetails" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
-          title='Vendor Name goes here'
+          title={vendorName}
           extra={[
-            <Button key='1' type='primary' icon='download'>Export Selected</Button>,
-            <Button key='2' type='primary' icon='check-circle'>Check SKU</Button>,
-            <Button key='3' type='primary' disabled={!isRowSelected} style={{ marginRight: 10 }} onClick={() => this.setState({isDrawerVisibleForConfirmation: true})} icon='login'>Confirm</Button>,
-            <Input key='4' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search" style={{ width: 220 }} />,
+            <Button key='1' type='danger' icon='delete' disabled={!isRowSelected}>Delete</Button>,
+            <Button key='2' type='primary' icon='download'>Export Selected</Button>,
+            <Button key='3' type='primary' icon='check-circle'>Check SKU</Button>,
+            <Button key='4' type='primary' disabled={!isRowSelected} style={{ marginRight: 10 }} onClick={() => this.setState({isDrawerVisibleForConfirmation: true})} icon='login'>Confirm</Button>,
+            <Input key='5' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search" style={{ width: 220 }} />,
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>

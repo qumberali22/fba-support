@@ -122,8 +122,8 @@ class Grid extends React.Component {
 
   columnDefinitions = [
     {
-      headerName: 'PO',
-      field: 'po_name',
+      headerName: 'Vendor',
+      field: 'vendor.name',
       width: 210,
       cellRenderer: ({ value }) => {
         if (value) {
@@ -132,8 +132,8 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
-      headerName: 'Created',
-      field: 'created_at',
+      headerName: 'PO Name',
+      field: 'po_name',
       width: 150,
       cellRenderer: ({ value }) => {
         if (value) {
@@ -142,8 +142,8 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
-      headerName: 'Customer',
-      field: 'vendor.user.full_name',
+      headerName: 'Date',
+      field: 'created_at',
       width: 160,
       cellRenderer: ({ value }) => {
         if (value) {
@@ -152,7 +152,7 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
-      headerName: 'Vendor',
+      headerName: 'SKU',
       field: 'vendor.name',
       width: 160,
       cellRenderer: ({ value }) => {
@@ -161,12 +161,22 @@ class Grid extends React.Component {
         }
         return 'N/A';
       }
-    }, {
-      headerName: 'SUPPLIER',
-      field: 'vendor.warehouse_vendor.name',
+    },{
+      headerName: 'Quantity',
+      field: 'order_qty',
       width: 120,
       cellRenderer: ({ value }) => {
         if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    },{
+      headerName: 'Cost',
+      field: 'order_e_cost',
+      width: 120,
+      cellRenderer: ({ value }) => {
+        if (value || value >= 0){
           return value;
         }
         return 'N/A';
@@ -192,89 +202,6 @@ class Grid extends React.Component {
           </div>;
         }
         return <div>N/A</div>;
-      }
-    }, {
-      headerName: 'ORDERS Qty',
-      field: 'order_qty',
-      width: 120,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
-        }
-        return 'N/A';
-      }
-    }, {
-      headerName: 'CONFIRMED Qty',
-      field: 'confirmed_qty',
-      width: 135  ,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
-        }
-        return 'N/A';
-      }
-    }, {
-      headerName: 'Received Qty',
-      field: 'received_quantity',
-      width: 115,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
-        }
-        return 'N/A';
-      }
-    },{
-      headerName: 'Total Shipped Qty',
-      field: 'total_shipped_pack',
-      width: 140,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
-        }
-        return 'N/A';
-      }
-    },{
-      headerName: 'Missing Qty',
-      field: 'missing_quantity',
-      width: 110,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
-        }
-        return 'N/A';
-      }
-    },{
-      headerName: 'ORDERS E.COST',
-      field: 'order_e_cost',
-      width: 140,
-      cellRenderer: ({ value }) => this.formatAmount(value)
-    },{
-      headerName: 'CONFIRMED E.COST',
-      field: 'confiremd_e_cost',
-      width: 158,
-      cellRenderer: ({ value }) => this.formatAmount(value)
-    },{
-      headerName: 'Actions',
-      width: 90,
-      sortable: false,
-      pinned: 'right',
-      cellRendererFramework: (params) => {
-        const { data } = params;
-        return (
-          <div style={{textAlign:'center'}}>
-            <Tooltip placement='left' title='Download Purchase Order PDF'>
-              <Button
-                style={{ width:35,marginRight:5 }}
-                size='small'
-                onClick={() => {
-                  this.handleDownloadPurchaseOrderPDF(data);
-                }}
-                >
-                <Icon type='download' />
-              </Button>
-            </Tooltip>
-          </div>
-        );
       }
     }
   ];

@@ -8,10 +8,10 @@ export const getSimplePurchaseOrders = () => (dispatch, getState) => {
   dispatch({ type: 'GET_SIMPLE_PURCHASE_ORDERS_REQUEST' });
   return axios({
     method: 'get',
-    url: '/api/v2/pending_po_indices',
+    url: '/api/v2/purchase_orders/vendors_with_pos',
     params: {
-      page_num: (pageNumber || 1),
-      per_page: (pageSize || 25),
+      page: (pageNumber || 1),
+      per: (pageSize || 25),
       filters_hash: {
         filters: (filters || []),
         sortOptions: (sortOptions || {})

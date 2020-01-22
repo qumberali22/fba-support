@@ -2,17 +2,17 @@ import axios from 'axios';
 import { findIndex } from 'lodash';
 import { notification } from 'antd';
 
-export const getPurchaseOrderDetails = () => (dispatch, getState) => {
+export const getPurchaseOrderDetails = (vendorId) => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().purchaseOrderDetails.pagination;
   const { filters, sortOptions } = getState().purchaseOrderDetails;
   dispatch({ type: 'GET_PURCHASE_ORDER_DETAILS_REQUEST' });
 
   return axios({
     method: 'get',
-    url: '/api/v2/pending_po_indices',
+    url: `/api/v2/purchase_orders/${vendorId}/by_vendor`,
     params: {
-      page_num: (pageNumber || 1),
-      per_page: (pageSize || 25),
+      page: (pageNumber || 1),
+      per: (pageSize || 25),
       filters_hash: {
         filters: (filters || []),
         sortOptions: (sortOptions || {})
@@ -26,6 +26,170 @@ export const getPurchaseOrderDetails = () => (dispatch, getState) => {
     });
 
     return dispatch({ type: 'GET_PURCHASE_ORDER_DETAILS_FAILED' });
+  });
+};
+
+export const getCompanyAddresses = (companyId) => (dispatch) => {
+  dispatch({ type: 'GET_COMPANY_ADDRESSES_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/addresses/${companyId}/company_addresses`
+  }).then(({ data }) => {
+    const { status, addresses } = data;
+    if (status === 200) {
+      return dispatch({ type: 'GET_COMPANY_ADDRESSES_SUCCESS', payload: addresses });
+    }
+    notification.warning({
+      message: 'GET COMPANY ADDRESSES',
+      description: 'Error in fetching company addresses',
+      top: 65
+    });
+    return dispatch({ type: 'GET_COMPANY_ADDRESSES_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'GET COMPANY ADDRESSES',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_COMPANY_ADDRESSES_FAILED' });
+  });
+};
+
+export const getVendorAddresses = (vendorId) => (dispatch) => {
+  dispatch({ type: 'GET_VENDOR_ADDRESSES_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/addresses/${vendorId}/vendor_addresses`
+  }).then(({ data }) => {
+    const { status, addresses } = data;
+    if (status === 200) {
+      return dispatch({ type: 'GET_VENDOR_ADDRESSES_SUCCESS', payload: addresses });
+    }
+    notification.warning({
+      message: 'GET VENDOR ADDRESSES',
+      description: 'Error in fetching vendor addresses',
+      top: 65
+    });
+    return dispatch({ type: 'GET_VENDOR_ADDRESSES_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'GET VENDOR ADDRESSES',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_VENDOR_ADDRESSES_FAILED' });
+  });
+};
+
+export const saveCompanyAddress = ({
+  companyId,
+  title,
+  city,
+  addressTwo,
+  addressOne,
+  zipCode,
+  stateProvince,
+  country
+}) => (dispatch) => {
+  dispatch({ type: 'SAVE_COMPANY_ADDRESSES_REQUEST' });
+  const address = {
+    title,
+    address_line_1: addressOne,
+    address_line_2: addressTwo,
+    city,
+    zipCode,
+    state_or_province: stateProvince,
+    country
+  };
+  return axios({
+    method: 'post',
+    url: '/api/v2/addresses/create_company_address',
+    params: {
+      id: companyId,
+      address
+    }
+  }).then(({ data }) => {
+    const { status, message } = data;
+    if (status === 200) {
+      notification.success({
+        message: 'SAVE COMPANY ADDRESSES',
+        description: message,
+        top: 65
+      });
+      return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_SUCCESS' });
+    }
+    notification.warning({
+      message: 'SAVE COMPANY ADDRESSES',
+      description: message,
+      top: 65
+    });
+    return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'SAVE COMPANY ADDRESSES',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_FAILED' });
+  });
+};
+
+export const saveVendorAddress = ({
+  vendorId,
+  title,
+  city,
+  addressTwo,
+  addressOne,
+  zipCode,
+  stateProvince,
+  country
+}) => (dispatch) => {
+  dispatch({ type: 'SAVE_VENDOR_ADDRESSES_REQUEST' });
+  const address = {
+    title,
+    address_line_1: addressOne,
+    address_line_2: addressTwo,
+    city,
+    zipCode,
+    state_or_province: stateProvince,
+    country
+  };
+  return axios({
+    method: 'post',
+    url: '/api/v2/addresses/create_vendor_address',
+    params: {
+      id: vendorId,
+      address
+    }
+  }).then(({ data }) => {
+    const { status, messages, message } = data;
+    if (status === 200) {
+      notification.success({
+        message: 'SAVE VENDOR ADDRESSES',
+        description: message,
+        top: 65
+      });
+      return dispatch({ type: 'SAVE_VENDOR_ADDRESSES_SUCCESS' });
+    }
+    notification.warning({
+      message: 'SAVE VENDOR ADDRESSES',
+      description: messages.toString(),
+      top: 65
+    });
+    return dispatch({ type: 'SAVE_VENDOR_ADDRESSES_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'SAVE VENDOR ADDRESSES',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'SAVE_VENDOR_ADDRESSES_FAILED' });
   });
 };
 
