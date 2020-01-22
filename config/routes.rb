@@ -588,6 +588,7 @@ Rails.application.routes.draw do
     resources :affiliate
     resources :test
     resources :subscription_invoices
+    resources :vendors
   end
 
   resources :stripe do
