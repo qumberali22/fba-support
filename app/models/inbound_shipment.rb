@@ -45,6 +45,8 @@
 class InboundShipment < ApplicationRecord
   SHIPMENT_STATUSES = ["WORKING", "SHIPPED", "IN_TRANSIT", "DELIVERED", "CHECKED_IN", "RECEIVING", "CANCELLED", "DELETED", "CLOSED"]
   WORKING_SHIPMENT_STATUSES = ['WORKING', 'ESTIMATED', 'ESTIMATING']
+  FINAL_SHIPMENT_STATUS = ["SHIPPED", "IN_TRANSIT", "DELIVERED", "CHECKED_IN", "RECEIVING"]
+
   belongs_to  :user
   has_many    :inbound_shipment_items
 
@@ -63,6 +65,7 @@ class InboundShipment < ApplicationRecord
 
   after_save :set_invoice_status, on: [:update]
   after_update :update_location_item
+  after_save :generate_shipment_invoice
 
   # def as_json(options={})
   # {
@@ -199,9 +202,10 @@ class InboundShipment < ApplicationRecord
   end
 
   def generate_shipment_invoice
-    InvoiceGenerationService.new(self).generate_shipment_invoice
+    if FINAL_SHIPMENT_STATUS.include?(shipment_status) and shipment_invoice.nil? and created_on_fba
+      InvoiceGenerationService.new(self).generate_shipment_invoice
+    end
   end
-
 
   def created_on_fba
     inbound_shipment_items.joins(:pending_po).present?
