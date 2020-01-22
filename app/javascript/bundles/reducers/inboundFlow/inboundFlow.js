@@ -1,11 +1,10 @@
-import { combineReducers } from 'redux';
-
 const initialState = {
   fetching: false,
   receiving: [],
   total: 0,
   filters: [],
   sortOptions: {},
+  newReceived: '',
   pagination: {
     pageNumber: 1,
     pageSize: 25
@@ -124,6 +123,12 @@ const inboundFlow = (state = initialState, action) => {
       return {
         ...state,
         fetching: false
+      };
+    }
+    case 'CLEAR_NEW_RECEIVED': {
+      return {
+        ...state,
+        newReceived: ''
       };
     }
     default:

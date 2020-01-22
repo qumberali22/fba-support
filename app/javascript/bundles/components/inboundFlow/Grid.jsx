@@ -1,12 +1,11 @@
-import PropTypes from 'prop-types';
 import React from 'react';
-import { round, isEmpty } from 'lodash';
+import { round } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, Form, DatePicker, Typography, Popconfirm, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
+import { Spin, Tooltip, Switch, Form, DatePicker, Modal, Typography, Popconfirm, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { findKey } from 'lodash';
 import { connect } from 'react-redux';
-import * as actions from '../../actions/inboundFlow';
+import * as actions from '../../actions/inboundFlow/inboundFlow';
 import generateFnskuLabels from '../../../utils/utils';
 import { CONDITION_TYPE } from '../../../bundles/constants/products';
 
@@ -43,26 +42,28 @@ class Grid extends React.Component {
     });
   }
 
+  componentWillReceiveProps(nextProps) {
+    const { newReceived } = nextProps;
+    const { selectedNode } = this.state;
+    const { form, clearNewReceived } = this.props;
+
+    if (newReceived) {
+      selectedNode.data = newReceived;
+      this.gridApi.redrawRows({
+        rowNodes: [selectedNode]
+      });
+
+      this.setState({ isModalOpen: false, selectedNode: '' });
+      form.resetFields();
+      clearNewReceived();
+    }
+  }
+
   state = {
-    selectedRow: {}
-  }
-
-  formatAmount = (amount) => {
-    let value = 'N/A';
-    if (amount || amount === 0) {
-      value = round(amount, 2).toFixed(2);
-      value = `$${value}`;
-    }
-    return value;
-  }
-
-  formatPercent = (amount) => {
-    let value = 'N/A';
-    if (amount || amount === 0) {
-      value = round(amount, 2).toFixed(2);
-      value = `${value}%`;
-    }
-    return value;
+    isModalOpen: false,
+    selectedId: '',
+    selectedNode: '',
+    isLoseQty: false
   }
 
   columnDefinitions = [{
@@ -74,143 +75,160 @@ class Grid extends React.Component {
     checkboxSelection: true,
     sortable: false,
   }, {
-    headerName: 'User',
-    field: 'pending_po.vendoritem.seller_sku.user.full_name',
-    width: 150,
-    sortable: true,
-    cellRenderer: ({ value }) => value || 'N/A'
-  }, {
-    headerName: 'Missing',
-    field: 'pending_po.missing',
-    width: 100,
-    sortable: true,
-  }, {
-    headerName: 'PO#',
-    field: 'pending_po.pending_po_index.po_name',
-    width: 150,
-    cellRenderer: ({ value }) => value || 'N/A'
-  }, {
-    headerName: 'Title',
-    field: 'pending_po.vendoritem.title',
-    width: 180,
-    cellRenderer: ({ value }) => value || 'N/A'
-  }, {
-    headerName: 'Vendor',
-    field: 'pending_po.vendoritem.vendor.name',
-    width: 80,
-    cellRenderer: ({ value }) => value || 'N/A'
-  }, {
-    headerName: 'Vendor SKU',
-    field: 'pending_po.vendoritem.vendorsku',
-    width: 150,
-    sortable: true,
-    cellRenderer: ({ value }) => value || 'N/A'
-  }, {
-    headerName: 'Dest',
-    field: 'pending_po.vendoritem.seller_sku.inbound_destination',
-    width: 100,
-    sortable: true,
-    cellRenderer: ({ value }) => value || 'N/A'
-  }, {
-    headerName: 'FNSKU',
-    field: 'pending_po.vendoritem.seller_sku.fnsku',
-    width: 160,
-    sortable: true
-  }, {
-    headerName: 'UPC',
-    field: 'pending_po.vendoritem.upc',
-    width: 160,
-    sortable: true,
-    cellRenderer: ({ value }) => value || 'N/A'
-  }, {
-    headerName: 'Received',
-    field: 'pending_po.received_quantity',
-    width: 100,
-    sortable: true
-  }, {
-    headerName: 'Buy Qty',
-    field: 'pending_po.order_quantity',
-    width: 100,
-    sortable: true
-  }, {
-    headerName: 'Confirmed Qty',
-    field: 'pending_po.confirmed_qty',
-    width: 100,
-    sortable: true
-  }, {
-    headerName: 'Damage',
-    field: 'pending_po.damaged_qty',
-    width: 100,
-    sortable: true
-  }, {
-    headerName: 'MisPack',
-    field: 'pending_po.mispick_qty',
-    width: 100,
-    sortable: true
-  }, {
-    headerName: 'PC',
-    field: 'pending_po.vendoritem.packcount',
-    width: 60,
-    sortable: true
-  }, {
-    headerName: 'Shipped Units',
-    field: 'received_quantity_pack',
-    width: 120,
-    cellRenderer: ({ value }) => value === undefined ? 'N/A' : value
-  }, {
-    headerName: 'Shipment',
-    width: 150
-  }, {
-    headerName: 'Prep Instruction',
-    field: 'pending_po.vendoritem.seller_sku.prepinstruction',
-    width: 150,
-    cellRenderer: ({ value }) => value || 'N/A'
-  }, {
-    headerName: 'Actions',
-    pinned: 'right',
-    width: 140,
-    cellRendererFramework: ({ data }) => {
-      const { complete, recreateSku } = this.props;
-      const { pending_po } = data;
-      return (
-        <div>
-          <Tooltip title='Re-Create SKU'>
-            <Button
-              style={{ width: 35, marginRight: 5 }}
-              onClick={() => recreateSku({ id: pending_po.id })}
-              size='small'>
-              <Icon type='rollback' />
-            </Button>
-          </Tooltip>
-
-          <Popconfirm
-            placement="left"
-            title='Do you want to complete'
-            onConfirm={() => complete({ id: pending_po.id })}
-            okText="Yes"
-            cancelText="No">
-            <Tooltip title='Complete'>
+      headerName: 'User',
+      field: 'pending_po.vendoritem.seller_sku.user.full_name',
+      width: 150,
+      sortable: true,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Missing',
+      field: 'missing',
+      width: 100,
+      sortable: true,
+    }, {
+      headerName: 'PO#',
+      field: 'pending_po.pending_po_index.po_name',
+      width: 150,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Title',
+      field: 'pending_po.vendoritem.title',
+      width: 180,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Vendor',
+      field: 'pending_po.vendoritem.vendor.name',
+      width: 80,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Vendor SKU',
+      field: 'pending_po.vendoritem.vendorsku',
+      width: 150,
+      sortable: true,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Dest',
+      field: 'pending_po.vendoritem.seller_sku.inbound_destination',
+      width: 100,
+      sortable: true,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'FNSKU',
+      field: 'pending_po.vendoritem.seller_sku.fnsku',
+      width: 160,
+      sortable: true
+    }, {
+      headerName: 'UPC',
+      field: 'pending_po.vendoritem.upc',
+      width: 160,
+      sortable: true,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Received',
+      field: 'pending_po.received_quantity',
+      width: 100,
+      sortable: true
+    }, {
+      headerName: 'Buy Qty',
+      field: 'pending_po.order_quantity',
+      width: 100,
+      sortable: true
+    }, {
+      headerName: 'Confirmed Qty',
+      field: 'pending_po.confirmed_qty',
+      width: 100,
+      sortable: true
+    }, {
+      headerName: 'Damage',
+      field: 'pending_po.damaged_qty',
+      width: 100,
+      sortable: true
+    }, {
+      headerName: 'MisPack',
+      field: 'pending_po.mispick_qty',
+      width: 100,
+      sortable: true
+    }, {
+      headerName: 'PC',
+      field: 'pending_po.vendoritem.packcount',
+      width: 60,
+      sortable: true
+    }, {
+      headerName: 'Shipped Units',
+      field: 'received_quantity_pack',
+      width: 120,
+      cellRenderer: ({ value }) => value === undefined ? 'N/A' : value
+    }, {
+      headerName: 'Shipment',
+      width: 150
+    }, {
+      headerName: 'Prep Instruction',
+      field: 'pending_po.vendoritem.seller_sku.prepinstruction',
+      width: 150,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Actions',
+      pinned: 'right',
+      width: 180,
+      cellRendererFramework: ({ node, data }) => {
+        const { complete, recreateSku } = this.props;
+        const { pending_po } = data;
+        return (
+          <div>
+            <Tooltip title='Receive'>
               <Button
                 style={{ width: 35, marginRight: 5 }}
+                onClick={() => this.handleModalOpen({ id: pending_po.id, node })}
                 size='small'>
-                <Icon type='check' />
+                <Icon type='inbox' />
               </Button>
             </Tooltip>
-          </Popconfirm>
 
-          <Tooltip title='Get Sticker'>
-            <Button
-              style={{ width: 35, marginRight: 5 }}
-              size='small'
-              onClick={() => this.handleGetSticker(pending_po.id)}>
-              <Icon type='barcode' />
-            </Button>
-          </Tooltip>
-        </div>
-      );
+            <Tooltip title='Re-Create SKU'>
+              <Button
+                style={{ width: 35, marginRight: 5 }}
+                onClick={() => recreateSku({ id: pending_po.id })}
+                size='small'>
+                <Icon type='rollback' />
+              </Button>
+            </Tooltip>
+
+            <Popconfirm
+              placement="left"
+              title='Do you want to complete'
+              onConfirm={() => complete({ id: pending_po.id })}
+              okText="Yes"
+              cancelText="No">
+              <Tooltip title='Complete'>
+                <Button
+                  style={{ width: 35, marginRight: 5 }}
+                  size='small'>
+                  <Icon type='check' />
+                </Button>
+              </Tooltip>
+            </Popconfirm>
+
+            <Tooltip title='Get Sticker'>
+              <Button
+                style={{ width: 35, marginRight: 5 }}
+                size='small'
+                onClick={() => this.handleGetSticker(pending_po.id)}>
+                <Icon type='barcode' />
+              </Button>
+            </Tooltip>
+          </div>
+        );
+      }
     }
-  }
   ];
+
+  handleModalOpen = ({ id, node }) => {
+    this.setState({
+      isModalOpen: true,
+      selectedId: id,
+      selectedNode: node
+    });
+  }
 
   onPageSizeChange = (current, pageSize) => {
     const { setPageNumber, setPageSize, getReceivings } = this.props;
@@ -218,14 +236,12 @@ class Grid extends React.Component {
     setPageNumber(1);
     setPageSize(pageSize);
     getReceivings();
-    this.setState({ selectedRow: '' });
   }
 
   onPageChange = (pageNumber) => {
     const { getReceivings, setPageNumber } = this.props;
     setPageNumber(pageNumber);
     getReceivings();
-    this.setState({ selectedRow: '' });
   }
 
   onSortChange = (params) => {
@@ -240,7 +256,6 @@ class Grid extends React.Component {
 
     setSortOptions(sortOptions);
     getReceivings();
-    this.setState({ selectedRow: '' });
   }
 
   refreshGrid = () => {
@@ -284,7 +299,6 @@ class Grid extends React.Component {
     setKeywordFilter(keyword);
     setPageNumber(1);
     getReceivings();
-    this.setState({ selectedRow: '' });
   }, 500)
 
   selectUserFilter = (userId) => {
@@ -293,12 +307,11 @@ class Grid extends React.Component {
     setUserFilter(Number(userId));
     setPageNumber(1);
     getReceivings();
-    this.setState({ selectedRow: '' });
   }
 
   validatePositiveQty = (rule, value, callback) => {
     if (value && value < 1) {
-      callback('Qty must be positive');
+      callback('Quantity must be positive number.');
     } else {
       callback();
     }
@@ -306,102 +319,144 @@ class Grid extends React.Component {
 
   handleReceivingSubmit = (e) => {
     e.preventDefault();
-    const { form, submitReceiving } = this.props;
+    
+    const { form, submitReceiving, receiving } = this.props;
+    const { selectedId } = this.state;
+    const { pending_po } = receiving.find(({ pending_po }) => pending_po.id === selectedId) || {};
+
     form.validateFieldsAndScroll((err, values) => {
       if (!err) {
         const { boxQty, boxInQty, expiry } = values;
-        const { selectedRow } = this.state;
-        const row = selectedRow[0];
         submitReceiving({
           boxQty,
           boxInQty,
           expiry,
-          id: row.pending_po.id
+          id: pending_po.id
         });
       }
     });
   }
 
-  headerContent = () => {
+  fixQtyFormItems = (getFieldDecorator) => (
+    <React.Fragment>
+      <Form.Item label="How many Boxes?">
+        {
+          getFieldDecorator('boxQty', {
+            rules: [
+              { required: true, message: 'Enter Box Qty' },
+              { validator: this.validatePositiveQty }
+            ]
+          })
+            (
+              <Input
+                type='number'
+                placeholder="How many Boxes?"
+                min='1'
+              />
+            )
+        }
+      </Form.Item>
+      <Form.Item label="How many in a Boxe?">
+        {
+          getFieldDecorator('boxInQty', {
+            rules: [
+              { required: true, message: 'Enter Qty in a box' },
+              { validator: this.validatePositiveQty }
+            ]
+          })
+            (
+              <Input
+                type='number'
+                placeholder="How many in a Box?"
+                min='1'
+              />
+            )
+        }
+      </Form.Item>
+    </React.Fragment>
+  );
+
+  loseQtyFormItems = (getFieldDecorator) => (
+    <Form.Item label="How many Quantity?">
+      {
+        getFieldDecorator('loseQty', {
+          rules: [
+            { required: true, message: 'Enter lose quantitiy' },
+            { validator: this.validatePositiveQty }
+          ]
+        })
+          (
+            <Input
+              type='number'
+              placeholder="How many Quantity?"
+              min='1'
+            />
+          )
+      }
+    </Form.Item>
+  );
+
+  receiveFormContent = () => {
     const { getFieldDecorator } = this.props.form;
-    const { selectedRow } = this.state;
+    const { isLoseQty } = this.state;
+    const formItemLayout = {
+      labelCol: {
+        xs: { span: 24 },
+        sm: { span: 8 },
+      },
+      wrapperCol: {
+        xs: { span: 24 },
+        sm: { span: 16 },
+      },
+    };
     return (
       <Form
-        layout="inline"
+        { ...formItemLayout }
+        layout="horizontal"
         onSubmit={this.handleReceivingSubmit}
       >
-        <Form.Item>
-          {
-            getFieldDecorator('boxQty', {
-              rules: [
-                { required: true, message: 'Enter Box Qty' },
-                { validator: this.validatePositiveQty }
-              ]
-            })
-              (
-                <Input
-                  type='number'
-                  style={{ width: '226px' }}
-                  prefix={<Icon type="inbox" style={{ color: 'rgba(0,0,0,.25)' }} />}
-                  placeholder="How many Boxes?"
-                  min='1'
-                />
-              )
-          }
-        </Form.Item>
-        <Form.Item>
-          {
-            getFieldDecorator('boxInQty', {
-              rules: [
-                { required: true, message: 'Enter Qty in a box' },
-                { validator: this.validatePositiveQty }
-              ]
-            })
-              (
-                <Input
-                  type='number'
-                  style={{ width: '226px' }}
-                  prefix={<Icon type="lock" style={{ color: 'rgba(0,0,0,.25)' }} />}
-                  placeholder="How many in a Box?"
-                  min='1'
-                />
-              )
-          }
-        </Form.Item>
-        <Form.Item>
+        {
+          isLoseQty
+            ? this.loseQtyFormItems(getFieldDecorator)
+            : this.fixQtyFormItems(getFieldDecorator)
+        }
+        <Form.Item label="Date Expiry">
           {getFieldDecorator('expiry')(
             <DatePicker
+              style={{ minWidth: '200px' }}
               format='LL'
               placeholder='Expired Date (optional)'
-              style={{ width: '200px' }}
             />
           )}
-        </Form.Item>
-        <Form.Item>
-          <Button
-            type="primary"
-            htmlType="submit"
-            disabled={!selectedRow || !selectedRow.length}>
-            Receive
-          </Button>
         </Form.Item>
       </Form>
     )
   };
 
-  onRowSelect = () => {
-    this.setState({
-      selectedRow: this.gridApi.getSelectedRows()
-    });
-  }
+  modalTitle = (
+    <div>
+      <span>Receive</span>
+      <span
+        style={{
+          marginLeft: '20px',
+          fontSize: '12px'
+        }}>
+      </span>
+      <Switch
+        checkedChildren="Lose Box"
+        unCheckedChildren='Complete Box'
+        onChange={(isLoseQty) => this.setState({ isLoseQty })}
+        style={{
+          marginLeft: '5px',
+          width: '113px'
+        }}
+      />
+    </div>
+  );
 
   render() {
     const { users, pagination, total, receiving, fetching } = this.props;
-    const { selectedRow } = this.state;
-    const { data } = selectedRow;
-    const { inbound_shipment } = data || {};
-    const { user } = inbound_shipment || {};
-    const { full_name } = user || {};
+    const { isLoseQty, isModalOpen } = this.state;
 
     let usersList = [];
     if (users && users.length) {
@@ -428,12 +483,22 @@ class Grid extends React.Component {
               allowClear
               optionFilterProp='children'
               style={{ width: '200px', marginRight: 10 }}
+              placeholder='Search by Company'
+              onChange={this.selectUserFilter}>
+            </Select>,
+            <Select
+              key='2'
+              maxTagTextLength={10}
+              showSearch
+              allowClear
+              optionFilterProp='children'
+              style={{ width: '200px', marginRight: 10 }}
               placeholder='Search by Users'
               onChange={this.selectUserFilter}>
               {usersList && usersList}
             </Select>,
             <Input
-              key='2'
+              key='3'
               onChange={(e) => {
                 e.persist();
                 this.setKeywordFilter(e);
@@ -449,8 +514,7 @@ class Grid extends React.Component {
               reactNext={true}
               rowSelection='single'
               onGridReady={this.gridReady}
-              onSelectionChanged={this.onRowSelect}
-              deltaRowDataMode={false}
+              deltaRowDataMode={true}
               animateRows={true}
               columnDefs={this.columnDefinitions}
               rowData={receiving}
@@ -475,10 +539,8 @@ class Grid extends React.Component {
                 current={pagination.pageNumber}
                 defaultPageSize={pagination.pageSize}
                 pageSizeOptions={['25', '50', '100']}
-                showSizeChanger
                 size='small'
                 onShowSizeChange={this.onPageSizeChange}
-                showQuickJumper
                 total={total}
                 onChange={this.onPageChange}
                 showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
@@ -491,6 +553,21 @@ class Grid extends React.Component {
             </Col>
           </Row>
         </div>
+
+        <Modal
+          title={this.modalTitle}
+          visible={isModalOpen}
+          okText="Receive"
+          onOk={this.handleReceivingSubmit}
+          confirmLoading={fetching}
+          onCancel={() => {
+            const { form } = this.props;
+            form.resetFields();
+            this.setState({ isModalOpen: false });
+          }}
+        >
+          {this.receiveFormContent()}
+        </Modal>
       </div>
     );
   }

@@ -2,9 +2,8 @@ import React, { Component } from 'react'
 import { connect } from 'react-redux';
 import { PageHeader, Row, Col } from 'antd';
 import GridReceiving from '../components/inboundFlow/Grid';
-import GridShipment from '../components/fbaRemovalShipments/Grid';
+import GridShipment from '../components/inboundFlow/Shipment';
 import GridWorkOrder from '../components/stagingInventory/Grid';
-import * as actions from '../actions/inboundFlow';
 
 class inboundFlowContainer extends Component {
   render() {
@@ -19,11 +18,11 @@ class inboundFlowContainer extends Component {
               height: '50%',
               marginTop: '5px'
             }}>
-            <div style={{ width: '50%' }}>
-              <GridReceiving />
-            </div>
-            <div style={{ width: '50%' }}>
+            <div style={{ width: '60%' }}>
               <GridReceiving/>
+            </div>
+            <div style={{ width: '40%' }}>
+              <GridShipment/>
             </div>
           </div>
 
@@ -32,7 +31,7 @@ class inboundFlowContainer extends Component {
             height: '50%',
             margin: '20px'
           }}>
-            <GridWorkOrder />
+            <GridWorkOrder/>
           </div>
         </div>
       </div>

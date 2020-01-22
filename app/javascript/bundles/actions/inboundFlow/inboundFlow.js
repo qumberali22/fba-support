@@ -122,7 +122,7 @@ export const submitReceiving = ({
   boxInQty,
   expiry,
   id
-}) => (dispatch) => {
+}) => (dispatch, getState) => {
   dispatch({ type: 'SUBMIT_RECEINING_REQUEST' });
 
   return axios({
@@ -134,7 +134,15 @@ export const submitReceiving = ({
       exp_date: expiry
     }
   })
-    .then(({ data }) => dispatch({ type: 'SUBMIT_RECEINING_SUCCESS', payload: data }))
+    .then(({ data }) => {
+      const { pending_po: pendingPoRoot } = data || {};
+      const { pending_po: pendingPo } = pendingPoRoot || {};
+
+      const { receiving } = getState().inboundFlow;
+      const index = findIndex(receiving, ({ pending_po: po }) => po.id === pendingPo.id);
+      receiving[index] = pendingPoRoot;
+      dispatch({ type: 'SUBMIT_RECEINING_SUCCESS', payload: { receiving, newReceived: pendingPoRoot } });
+    })
     .catch((error) => {
       const { response } = error || {};
       const { data } = response || {};
@@ -212,3 +220,5 @@ export const recreateSku = ({ id }) => (dispatch) => {
       return dispatch({ type: 'RECREATE_SKU_FAILED' });
     });
 };
+
+export const clearNewReceived = () => (dispatch) => dispatch({ type: 'CLEAR_NEW_RECEIVED' });

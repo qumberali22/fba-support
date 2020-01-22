@@ -134,3 +134,69 @@ export const setKeywordFilter = ({ keyword }) => (dispatch, getState) => {
   }
   dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
 };
+
+export const getShipmentsForWorkOrder = (stageId) => (dispatch, getState) => {
+  const { pageSize, pageNumber } = getState().stagingInventory.addToShipment.pagination;
+  const { filters } = getState().stagingInventory.addToShipment;
+  dispatch({ type: 'GET_SHIPMENTS_FOR_WORK_ORDER_REQUEST' });
+  return axios({
+    method: 'get',
+    url: '/api/v2/inbound_shipments/getshipmentofstage',
+    params: {
+      stage_id: stageId,
+      filters_hash: {
+        filters
+      },
+      per_page: pageNumber,
+      page_num: pageSize
+    }
+  })
+    .then(({ data }) => {
+      const {
+        inbound_shipments: shipments,
+        total_records: total
+      } = data;
+
+      dispatch({
+        type: 'GET_SHIPMENTS_FOR_WORK_ORDER_SUCCESS',
+        payload: { shipments, total }
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      if (!(isEmpty(data)) && (data.message)) {
+        notification.error({
+          message: 'GET INBOUND SHIPMENT',
+          description: data.message,
+          top: 65
+        });
+        return dispatch({ type: 'GET_SHIPMENTS_FOR_WORK_ORDER_FAILED' });
+      }
+      notification.error({
+        message: 'GET INBOUND SHIPMENT',
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'GET_SHIPMENTS_FOR_WORK_ORDER_FAILED' });
+    });
+};
+
+export const setBoxFilter = ({ isLooseBox }) => (dispatch, getState) => {
+  const { filters } = getState().stagingInventory;
+  const filterIndex = findIndex(filters, { field: 'loose_box' });
+  if (filterIndex === -1) {
+    if (isLooseBox) {
+      filters.push({
+        field: 'loose_box',
+        operator: '=',
+        value: isLooseBox
+      });
+    }
+  } else if (isLooseBox) {
+    filters[filterIndex].value = isLooseBox;
+  } else if (!isLooseBox) {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
+};

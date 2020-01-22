@@ -8,7 +8,17 @@ const initialState = {
     pageNumber: 1,
     pageSize: 25
   },
-  users: []
+  users: [],
+  addToShipment: {
+    fetching: false,
+    shipments: [],
+    total: 0,
+    filters: [],
+    pagination: {
+      pageNumber: 1,
+      pageSize: 25
+    }
+  }
 };
 
 const stagingInventory = (state = initialState, action) => {
@@ -70,6 +80,34 @@ const stagingInventory = (state = initialState, action) => {
       return {
         ...state,
         fetching: false
+      };
+    }
+    case 'GET_SHIPMENTS_FOR_WORK_ORDER_REQUEST': {
+      return {
+        ...state,
+        addToShipment: {
+          ...state.addToShipment,
+          fetching: true
+        }
+      };
+    }
+    case 'GET_SHIPMENTS_FOR_WORK_ORDER_SUCCESS': {
+      return {
+        ...state,
+        addToShipment: {
+          ...state.addToShipment,
+          fetching: false,
+          ...action.payload
+        }
+      };
+    }
+    case 'GET_SHIPMENTS_FOR_WORK_ORDER_FAILED': {
+      return {
+        ...state,
+        addToShipment: {
+          ...state.addToShipment,
+          fetching: false
+        }
       };
     }
     default:

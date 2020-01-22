@@ -1,10 +1,11 @@
 import PropTypes from 'prop-types';
 import React from 'react';
 import { round, isEmpty } from 'lodash';
-import { Spin, Pagination, Tag, PageHeader, Input, Row, Col, Select, Button, notification } from 'antd';
+import { Spin, Pagination, Tag, PageHeader, Switch, Input, Row, Col, Select, Button, Tooltip, Icon } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
 import * as actions from '../../actions/stagingInventory';
+import AddToShipmentModal from './AddToShipmentModal';
 
 const { Option } = Select;
 
@@ -38,6 +39,10 @@ class Grid extends React.Component {
       });
   }
 
+  state = {
+    isModalOpen: false
+  }
+
   formatAmount = (amount) => {
     let value = 'N/A';
     if (amount || amount === 0) {
@@ -61,6 +66,22 @@ class Grid extends React.Component {
       headerName: 'Product',
       children: [
         {
+          headerName: 'User',
+          field: 'vendoritem.full_name',
+          width: 150,
+          sortable: true,
+          cellRenderer: ({ value }) => value || 'N/A'
+        }, {
+          headerName: 'Missing',
+          field: 'workable.missing',
+          width: 100,
+          sortable: true,
+        }, {
+          headerName: 'PO#',
+          field: 'workable.pending_po_index.po_name',
+          width: 150,
+          cellRenderer: ({ value }) => value || 'N/A'
+        }, {
           headerName: 'Title',
           field: 'vendoritem.vendorasin.name',
           width: 300,
@@ -70,31 +91,44 @@ class Grid extends React.Component {
             const { small_image } = vendorasin || {};
             return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${value}`;
           }
-        },{
-          headerName: 'ASIN',
-          field: 'vendoritem.asin',
-          width: 120,
-          cellRenderer: ({ value }) => value && value.length ? value : 'N/A'
-        },{
-          headerName: 'SKU',
-          field: 'vendoritem.seller_sku.sku',
-          width: 120,
-          cellRenderer: ({ value }) => value && value.length ? value : 'N/A'
-        },{
+        }, {
+          headerName: 'Vendor',
+          field: 'vendoritem.vendor',
+          width: 80,
+          cellRenderer: ({ value }) => value || 'N/A'
+        }, {
+          headerName: 'Vendor SKU',
+          field: 'vendoritem.vendorsku',
+          width: 150,
+          sortable: true,
+          cellRenderer: ({ value }) => value || 'N/A'
+        }, {
+          headerName: 'Dest',
+          field: 'vendoritem.seller_sku.inbound_destination',
+          width: 100,
+          sortable: true,
+          cellRenderer: ({ value }) => value || 'N/A'
+        }, {
           headerName: 'FNSKU',
           field: 'vendoritem.seller_sku.fnsku',
-          width: 120,
-          cellRenderer: ({ value }) => value && value.length ? value : 'N/A'
+          width: 160,
+          sortable: true
+        }, {
+          headerName: 'UPC',
+          field: 'vendoritem.upc',
+          width: 160,
+          sortable: true,
+          cellRenderer: ({ value }) => value || 'N/A'
         }
       ]
     },{
       headerName: 'Quantity',
-      field: 'quantity',
+      field: 'working_quantity',
       width: 110,
       cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
     },{
         headerName: 'Stageable type',
-        field: 'stage_status',
+        field: 'workable_type',
         width: 140,
         cellRendererFramework: ({ value }) => {
           if (value) {
@@ -106,70 +140,65 @@ class Grid extends React.Component {
         headerName: 'Quantity',
         children: [
           {
-            headerName: 'Order',
-            field: 'stageable_object.order_quantity',
-            width: 110,
-            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-          }, {
             headerName: 'Received',
             field: 'received_quantity',
             width: 110,
             cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
           }, {
-            headerName: 'Damaged',
-            field: 'stageable_object.damaged_qty',
-            width: 110,
-            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-          },{
-            headerName: 'Paid',
-            field: 'stageable_object.paid_qty',
-            width: 110,
-            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-          },{
-            headerName: 'Warehouse invoiced',
-            field: 'stageable_object.warehouse_invoiced_qty',
-            width: 155,
-            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-          },{
-            headerName: 'Remained',
-            field: 'stageable_object.remained',
-            width: 110,
-            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-          }, {
-            headerName: 'Mispick',
-            field: 'stageable_object.mispick_qty',
+            headerName: 'Buy',
+            field: 'workable.order_quantity',
             width: 110,
             cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
           }, {
             headerName: 'Confirmed',
-            field: 'stageable_object.confirmed_qty',
+            field: 'workable.confirmed_qty',
+            width: 110,
+            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
+          }, {
+            headerName: 'Damaged',
+            field: 'workable.damaged_qty',
+            width: 110,
+            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
+          }, {
+            headerName: 'Mispick',
+            field: 'workable.mispick_qty',
+            width: 110,
+            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
+          }, {
+            headerName: 'Paid',
+            field: 'workable.paid_qty',
+            width: 110,
+            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
+          }, {
+            headerName: 'Remained',
+            field: 'workable.remained',
             width: 110,
             cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
           }
         ]
     },{
       headerName: 'Cost',
-      field: 'stageable_object.cost',
+      field: 'workable.cost',
       width: 120,
       cellRenderer: ({ value }) => this.formatAmount(value)
     },{
         headerName: 'Warehouse Paid',
-        field: 'stageable_object.warehouse_paid',
+        field: 'workable.warehouse_paid',
         width: 140,
         cellRenderer: ({ value }) => this.formatAmount(value)
     },{
       headerName: 'Warehouse invoiced unit cost',
-      field: 'stageable_object.warehouse_invoiced_unit_cost',
+      field: 'workable.warehouse_invoiced_unit_cost',
       width: 210,
       cellRenderer: ({ value }) => this.formatAmount(value)
     },{
         headerName: 'Status',
-        field: 'stageable_object.status',
+        field: 'workable.status',
         width: 80,
         cellRenderer: ({ value }) => (value ? value : 'N/A')
     },{
       headerName: 'Data type',
-      field: 'stageable_object.datatype',
+      field: 'workable.datatype',
       width: 140,
       ellRenderer: ({ value }) => {
         if (value) {
@@ -179,7 +208,7 @@ class Grid extends React.Component {
       }
     },{
       headerName: 'Stage status',
-      field: 'stageable_object.stage_status',
+      field: 'workable.stage_status',
       width: 150,
       cellRenderer: ({ value }) => {
         if (value) {
@@ -187,14 +216,48 @@ class Grid extends React.Component {
         }
         return 'N/A';
       }
-    },{
+    }, {
+      headerName: 'Prep Instruction',
+      field: 'vendoritem.seller_sku.prepinstruction',
+      width: 150,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
       headerName: 'Created at',
-      field: 'stageable_object.created_at',
+      field: 'workable.created_at',
       width: 170,
       sortable: true,
       cellRenderer: ({ value }) => (value ? value : 'N/A')
+    }, {
+      headerName: 'Actions',
+      pinned: 'right',
+      width: 180,
+      cellRendererFramework: ({ node, data }) => {
+        const { id } = data;
+        return (
+          <div>
+            <Tooltip title='Add to Shipment'>
+              <Button
+                onClick={() => this.handleModalOpen(id)}
+                style={{ width: 35, marginRight: 5 }}
+                size='small'>
+                <Icon type='car' />
+              </Button>
+            </Tooltip>
+          </div>
+        );
+      }
     }
   ];
+
+  handleModalOpen = (id) => {
+    const { getShipmentsForWorkOrder } = this.props;
+    getShipmentsForWorkOrder(id);
+    this.setState({ isModalOpen: true });
+  }
+
+  handleModalClose = () => {
+    this.setState({ isModalOpen: false });
+  }
 
   onPageSizeChange = (current, pageSize) => {
     const { setPageNumber, setPageSize, getStagingInventory } = this.props;
@@ -205,7 +268,7 @@ class Grid extends React.Component {
   }
 
   onPageChange = (pageNumber) => {
-    const { getStagingInventory,setPageNumber } = this.props;
+    const { getStagingInventory, setPageNumber } = this.props;
     setPageNumber(pageNumber);
     getStagingInventory();
   }
@@ -265,6 +328,14 @@ class Grid extends React.Component {
     getStagingInventory();
   }, 500)
 
+  setLooseBoxFilter = (isLooseBox) => {
+    const { setBoxFilter, getStagingInventory, setPageNumber } = this.props;
+    
+    setBoxFilter({ isLooseBox });
+    setPageNumber(1);
+    getStagingInventory();
+  }
+
   render() {
     const { pagination, total, workOrders, fetching, users = [] } = this.props;
     const { pageNumber, pageSize } = pagination || {};
@@ -277,8 +348,18 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title='Staging Inventory'
           extra={[
-            <Select
+            <Switch
               key='1'
+              checkedChildren="Lose Box"
+              unCheckedChildren='Complete Box'
+              onChange={(isLooseBox) => this.setLooseBoxFilter(isLooseBox)}
+              style={{
+                marginLeft: '5px',
+                width: '113px'
+              }}
+            />,
+            <Select
+              key='2'
               allowClear
               style={{ width: '200px' }}
               placeholder='Select stageable type'
@@ -286,7 +367,7 @@ class Grid extends React.Component {
               <Option value='PendingPo'>Pending PO</Option>
             </Select>,
             <Select
-              key='2'
+              key='3'
               showSearch
               allowClear
               style={{ width: '200px' }}
@@ -295,7 +376,7 @@ class Grid extends React.Component {
               {usersOptions}
             </Select>,
             <Input
-              key='3'
+              key='4'
               onChange={(e) => {
                 e.persist();
                 this.setKeywordFilter(e);
@@ -324,7 +405,6 @@ class Grid extends React.Component {
               sideBar={sideBar}
               defaultColDef={this.defaultColDef}
               onSortChanged={this.onSortChange}
-              onFilterChanged={this.onFilterChange}
             />
           </div>
         </Spin>
@@ -337,11 +417,12 @@ class Grid extends React.Component {
                 defaultPageSize={pageSize}
                 pageSizeOptions={['25', '50', '100']}
                 showSizeChanger
+                size="small"
                 onShowSizeChange={this.onPageSizeChange}
                 showQuickJumper
                 total={total}
                 onChange={this.onPageChange}
-                showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+                showTotal={(total, [start, end]) => `${start}-${end} of ${total} items`}
               />
             </Col>
             <Col span={1}>
@@ -351,10 +432,18 @@ class Grid extends React.Component {
             </Col>
           </Row>
         </div>
+
+        <AddToShipmentModal
+          { ...this.state }
+          { ...this.props }
+          handleModalClose={this.handleModalClose}
+        />
       </div>
     );
   }
 }
-const mapStateToProps = ({ stagingInventory }) => stagingInventory;
+const mapStateToProps = ({ stagingInventory }) => ({
+  ...stagingInventory
+});
 
 export default connect(mapStateToProps, actions, null, { forwardRef: true })(Grid);
