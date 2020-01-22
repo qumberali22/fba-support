@@ -6,8 +6,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   end
 
   def vendors_with_pos
-    vendors = current_user.vendors.where(id: current_user.pos.joins(:vendoritem).pluck("vendoritems.vendor_id"))
-    vendors = vendors.includes({pos: {vendoritem: [:vendorasin, :seller_sku, {vendor: :warehouse_vendor}]}})
+    vendors = current_user.vendors.where(id: current_user.pos.joins(:vendoritem).pluck("vendoritems.vendor_id").uniq)
     render json:
     {
       vendors: vendors.page(params[:page] || 1).per(params[:per] || 10).as_json(
@@ -25,6 +24,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       purchase_orders: pos.page(params[:page] || 1).per(params[:per] || 10).includes(vendoritem: [:seller_sku,:vendor, :vendorasin]),
       company_addresses: @vendor.user.try(:company).try(:addresses),
       vendor_addresses: @vendor.addresses,
+      vendor: @vendor.as_json,
       total_records: pos.count
     }
   end
