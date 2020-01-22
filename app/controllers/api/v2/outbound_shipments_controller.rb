@@ -333,6 +333,21 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     else
       render json: {success: true, message: "Data updated successfully!"}, status: 200
     end
+
+  def users
+    if current_user.admin?
+      @users = User.joins(:outbound_shipments).distinct
+      response = {
+        users: @users
+      }
+    else
+      response = {
+        status: 404,
+        message: "You are not allowed to do this action",
+        users: []
+      }
+    end
+    render json: response
   end
 
   private
