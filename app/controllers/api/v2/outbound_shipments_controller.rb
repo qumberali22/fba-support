@@ -295,6 +295,22 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     send_data pdf, type: 'application/pdf', filename: "#{'sticker'}.pdf"
   end
 
+  def users
+    if current_user.admin?
+      @users = User.joins(:outbound_shipments).distinct
+      response = {
+        users: @users
+      }
+    else
+      response = {
+        status: 404,
+        message: "You are not allowed to do this action",
+        users: []
+      }
+    end
+    render json: response
+  end
+
   private
     # Use callbacks to share common setup or constraints between actions.
   def set_outbound_shipment

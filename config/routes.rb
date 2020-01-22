@@ -361,7 +361,6 @@ Rails.application.routes.draw do
           get :users
           post  :updateitem
           post  :cancel
-          get  :users
         end
 
         member do
@@ -377,6 +376,7 @@ Rails.application.routes.draw do
           get :getshipmentofstage
           post :additemfromstage
           get :removeitem
+          get :users
         end
         member do
           get :reset_transport_plan

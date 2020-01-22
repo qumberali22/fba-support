@@ -158,6 +158,22 @@ class Api::V2::InboundShipmentsController < ActionController::API
     search_query
   end
 
+  def users
+    if current_user.admin?
+      @users = User.joins(:inbound_shipments).distinct
+      response = {
+        users: @users
+      }
+    else
+      response = {
+        status: 404,
+        message: "You are not allowed to do this action",
+        users: []
+      }
+    end
+    render json: response
+  end
+
   private
   #shipment_id => inbound_shipment, stage_id => outbound_shipment, qty => shipped_qty
   def updateshipment(shipment_id, stage_id, qty)
