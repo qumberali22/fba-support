@@ -4,13 +4,14 @@ import { notification } from 'antd';
 
 export const getUsers = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().affiliate.pagination;
-  const { filters, sortOptions } = getState().affiliate;
+  const { filters, sortOptions, affiliate_manager_id } = getState().affiliate;
   dispatch({ type: 'GET_USERS_FOR_ADMIN_DASHBOARD_REQUEST' });
 
   return axios({
     method: 'get',
     url: '/api/v2/affiliates',
     params: {
+      affiliate_manager_id,
       page: (pageNumber || 1),
       per_page: (pageSize || 25),
       filters_hash: {
@@ -47,6 +48,10 @@ export const setPageNumber = (pageNumber) => (dispatch) => {
 export const setPageSize = (pageSize) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_ADMIN_USERS', payload: { pageSize } });
 };
+
+export const setAffiliateManagerId = (affiliate_manager_id) => (dispatch) => {
+  dispatch({ type: 'SET_AFFILIATE_ID', payload: { affiliate_manager_id } });
+}
 
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   const { filters } = getState().affiliate;
@@ -189,6 +194,7 @@ export const getPoStats = () => (dispatch, getState) => {
     type: 'GET_PO_STATS_REQUEST'
   });
   const { selectedUser } = getState().affiliate;
+
   axios({
     method: 'get',
     url: '/api/v2/reports/pending_pos_stats',

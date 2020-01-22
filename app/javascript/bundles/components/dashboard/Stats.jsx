@@ -18,11 +18,25 @@ const { RangePicker } = DatePicker;
 
 class Stats extends React.Component {
   componentDidMount() {
-    const { getUsers, getSaleStats, getInventoryStats, getPoStats } = this.props;
-    getUsers();
-    getSaleStats();
-    getInventoryStats();
-    getPoStats();
+    const { getUsers, getSaleStats, getInventoryStats, getPoStats, currentUser } = this.props;
+
+    if (currentUser.isOwner) {
+      getUsers().then(({ payload }) => {
+        const { affiliate_managers } = payload;
+        if (affiliate_managers.length) {
+          const affiliate_manager_id = affiliate_managers[0].id
+          this.onAffiliateManagerChange(affiliate_manager_id);
+        }
+      });
+    } else {
+      getUsers().then(({ payload }) => {
+        const { users } = payload;
+        if (users.length) {
+          const user_id = users[0].id;
+          this.onUserDropDownChange(user_id);
+        }
+      });
+    }
   }
 
   onDateChange = ([startDate, endDate]) => {
@@ -31,7 +45,7 @@ class Stats extends React.Component {
     getSaleStats();
   }
 
-  onDropDownChange = (value) => {
+  onUserDropDownChange = (value) => {
     const { setSelectedUser, getSaleStats, getInventoryStats, getPoStats } = this.props;
     setSelectedUser(value);
     getSaleStats();
@@ -43,8 +57,50 @@ class Stats extends React.Component {
     return `$${round(amount).toFixed(2)}`;
   }
 
+  onAffiliateManagerChange = (affiliate_manager_id) => {
+    const { getUsers, setAffiliateManagerId, setSelectedUser, getSaleStats, getInventoryStats, getPoStats } = this.props;
+    setAffiliateManagerId(affiliate_manager_id);
+    getUsers().then(({ payload }) => {
+      const { users } = payload;
+      if (users.length) {
+        const user_id = users[0].id;
+
+        this.onUserDropDownChange(user_id);
+      }
+    });
+  }
+
+  showAffiliateManagerDropdown = () => {
+    let { affiliate_managers, affiliate_manager_id, currentUser } = this.props;
+    const { isOwner } = currentUser;
+
+    affiliate_managers = affiliate_managers || [];
+
+    const managerOptions = affiliate_managers.map(({ id, name, email }) => {
+      name = ((name === '' || name === ' ') ? null : name);
+      return (<Option key={id} value={id}>{name || email}</Option>);
+    });
+
+    if (isOwner) {
+      return (
+        <Select
+          key='affiliate_manager'
+          showSearch
+          style={{ width: '200px', marginRight: 10 }}
+          placeholder='Select Affiliate Manager'
+          onChange={this.onAffiliateManagerChange}
+          value={affiliate_manager_id}
+          >
+            {managerOptions}
+        </Select>
+      );
+    }
+
+    return null;
+  }
+
   render() {
-    const { users, dateRange, saleStats, fetching, inventoryStats, poStats } = this.props;
+    const { users, selectedUser, dateRange, saleStats, fetching, inventoryStats, poStats, currentUser } = this.props;
     const { startDate, endDate } = dateRange;
     const { total_pending_pos, received_pending_pos } = poStats;
     const { 
@@ -82,6 +138,11 @@ class Stats extends React.Component {
       { key: 9, name: 'Net Profit', y: total_net_profit }
     ];
 
+    const userOptions = users.map(({ id, name, email }) => {
+      name = ((name === '' || name === ' ') ? null : name);
+      return (<Option key={id} value={id}>{name || email}</Option>);
+    });
+
     return (
         <div id='mainDivForAffiliate' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px', overflowY: 'auto' }}>
             <Spin tip='Loading...' spinning={fetching} style={{ height: '100%' }}>
@@ -89,14 +150,18 @@ class Stats extends React.Component {
                 title="Dashboard"
                 style={{ height: '60px' }}
                 extra={[
+                  currentUser.isOwner ? (<span key='label_1'> <strong> Select Affiliate Manager: </strong> </span>) : null,
+                  this.showAffiliateManagerDropdown(),
+                  <span key='label_2'> <strong> Select User: </strong> </span>,
                   <Select
-                    placeholder="Select a user"
+                    placeholder="Select a User"
                     style={{ width: '200px' }}
                     defaultActiveFirstOption={true}
-                    onChange={this.onDropDownChange}
+                    onChange={this.onUserDropDownChange}
                     key={1}
+                    value={selectedUser}
                   >
-                    {users.map(user => <Option key={user.id} value={user.id}>{user.full_name}</Option>)}
+                    {userOptions}
                   </Select>
                 ]}
               >
