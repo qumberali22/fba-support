@@ -387,6 +387,7 @@ Rails.application.routes.draw do
           get :send_invoice
           post :add_invoice
           post :update_invoice_charges
+          get :inbound_shipment_items
         end
       end
       resources :inbound_shipplans, only: [:index]
