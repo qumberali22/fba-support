@@ -29,6 +29,43 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     }
   end
 
+  def edit_item
+    purchase_order = Po.find_by(id: params[:id])
+    if purchase_order.vendoritem.nil?
+      render json: {
+        success: false,
+        message: "Item not found!"
+      }
+      return
+    else
+      vendor_item = purchase_order.vendoritem
+      if vendor_item.update(vendor_item_params)
+        response = {
+          success: true,
+          message: "Item Updated"
+        }
+      else
+        response = {
+          success: false,
+          message: vendoritem.errors.full_messages
+        }
+      end
+      render json: response
+    end
+  end
+
+  def multi_delete
+    purchase_orders = Po.where(id: params[:po_ids])
+    purchase_order.destroy_all
+    render json: {
+      success: true
+    }
+  end
+
+  def refresh
+    
+  end
+
   def destroy
 
   end
