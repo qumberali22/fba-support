@@ -84,7 +84,7 @@ export const getUsersForFilter = () => (dispatch) => {
   dispatch({ type: 'GET_FILTER_USERS_FOR_WORK_ORDER_REQUEST' });
   return axios({
     method: 'get',
-    url: '/api/v2/pending_pos/users'
+    url: '/api/v2/outbound_shipments/users'
   })
     .then(({ data }) => dispatch({ type: 'GET_FILTER_USERS_FOR_WORK_ORDER_SUCCESS', payload: data }))
     .catch((error) => {
@@ -141,14 +141,14 @@ export const getShipmentsForWorkOrder = (stageId) => (dispatch, getState) => {
   dispatch({ type: 'GET_SHIPMENTS_FOR_WORK_ORDER_REQUEST' });
   return axios({
     method: 'get',
-    url: '/api/v2/inbound_shipments/getshipmentofstage',
+    url: '/api/v2/inbound_shipments/working_shipments',
     params: {
       stage_id: stageId,
       filters_hash: {
         filters
       },
-      per_page: pageNumber,
-      page_num: pageSize
+      per_page: pageSize,
+      page_num: pageNumber
     }
   })
     .then(({ data }) => {
@@ -199,4 +199,43 @@ export const setBoxFilter = ({ isLooseBox }) => (dispatch, getState) => {
     filters.splice(filterIndex, 1);
   }
   dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
+};
+
+export const addToExistingShipment = ({ stageId, shipmentId }) => (dispatch) => {
+  dispatch({ type: 'ADD_TO_EXISTING_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'post',
+    url: ' /api/v2/inbound_shipments/add_item_into_shipment',
+    data: {
+      stage_id: stageId,
+      shipment_id: shipmentId
+    }
+  })
+    .then(() => {
+      notification.success({
+        message: 'ADD TO EXISTING SHIPMENT',
+        description: 'Item has been added to existing shipment',
+        top: 65
+      });
+
+      dispatch({ type: 'ADD_TO_EXISTING_SHIPMENT_SUCCESS' });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      if (!(isEmpty(data)) && (data.message)) {
+        notification.error({
+          message: 'ADD TO EXISTING SHIPMENT',
+          description: data.message,
+          top: 65
+        });
+        return dispatch({ type: 'ADD_TO_EXISTING_SHIPMENT_FAILED' });
+      }
+      notification.error({
+        message: 'ADD TO EXISTING SHIPMENT',
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'ADD_TO_EXISTING_SHIPMENT_FAILED' });
+    });
 };

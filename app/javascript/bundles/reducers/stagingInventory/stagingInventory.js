@@ -110,6 +110,33 @@ const stagingInventory = (state = initialState, action) => {
         }
       };
     }
+    case 'ADD_TO_EXISTING_SHIPMENT_REQUEST': {
+      return {
+        ...state,
+        addToShipment: {
+          ...state.addToShipment,
+          fetching: true
+        }
+      };
+    }
+    case 'ADD_TO_EXISTING_SHIPMENT_SUCCESS': {
+      return {
+        ...state,
+        addToShipment: {
+          ...state.addToShipment,
+          fetching: false
+        }
+      };
+    }
+    case 'ADD_TO_EXISTING_SHIPMENT_FAILED': {
+      return {
+        ...state,
+        addToShipment: {
+          ...state.addToShipment,
+          fetching: false
+        }
+      };
+    }
     default:
       return state;
   }

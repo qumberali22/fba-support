@@ -1,45 +1,40 @@
 import React, { Component } from 'react'
-import { Modal, PageHeader, Spin, Tooltip, Button, Icon, Tag } from 'antd';
+import { Modal, PageHeader, Spin, Tooltip, Button, Icon } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 export default class AddToShipmentModal extends Component {
   columnDefinitions = [
     {
       headerName: 'User',
-      field: 'vendoritem.full_name',
+      field: 'user_name',
       width: 150,
       sortable: true,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
       headerName: 'Shipment',
-      field: 'workable.missing',
-      width: 100,
+      field: 'shipment_id',
+      width: 150,
       sortable: true,
     }, {
       headerName: 'Destination',
-      field: 'workable.pending_po_index.po_name',
+      field: 'destination_fulfillment_center_id',
       width: 150,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
       headerName: 'SKU Count',
-      field: 'vendoritem.vendorasin.name',
-      width: 300,
-      cellRenderer: ({ data, value }) => {
-        const { vendoritem } = data || {};
-        const { vendorasin } = vendoritem || {};
-        const { small_image } = vendorasin || {};
-        return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${value}`;
-      }
+      field: 'sku_count',
+      width: 150
     }, {
       headerName: 'Actions',
       pinned: 'right',
       width: 90,
-      cellRendererFramework: ({ node, data }) => {
+      cellRendererFramework: ({ data }) => {
+        const { shipment_id: shipmentId } = data || {};
         return (
           <div>
             <Tooltip title='Add to Shipment'>
               <Button
-                onClick={() => this.setState({ isModalOpen: true })}
+                onClick={() => this.handleAddToExistingShipment(shipmentId)}
                 style={{ width: 35, marginRight: 5 }}
                 size='small'>
                 <Icon type='car' />
@@ -51,6 +46,18 @@ export default class AddToShipmentModal extends Component {
     }
   ];
 
+  handleAddToExistingShipment = (shipmentId) => {
+    const { addToExistingShipment, selectedWorkOrderId, getStagingInventory, handleModalClose  } = this.props;
+
+    addToExistingShipment({
+      stageId: selectedWorkOrderId,
+      shipmentId
+    }).then(() => {
+        handleModalClose();
+        getStagingInventory();
+      });
+  }
+
   gridReady = (params) => {
     window.grid = params;
     this.gridApi = params.api;
@@ -61,20 +68,6 @@ export default class AddToShipmentModal extends Component {
     singleClickEdit: true,
     resizable: true,
     sortable: false
-  }
-
-  onSortChange = (params) => {
-    const { setSortOptions, getStagingInventory } = this.props;
-    const sort = params.api.getSortModel();
-    let sortOptions = {};
-    if (sort.length > 0) {
-      sort.forEach(({ colId, sort }) => {
-        sortOptions[colId] = sort
-      });
-    }
-
-    setSortOptions(sortOptions);
-    getStagingInventory();
   }
 
   render() {
@@ -116,7 +109,6 @@ export default class AddToShipmentModal extends Component {
                 suppressPaginationPanel={true}
                 suppressScrollOnNewData={true}
                 defaultColDef={this.defaultColDef}
-                onSortChanged={this.onSortChange}
               />
             </div>
           </Spin>

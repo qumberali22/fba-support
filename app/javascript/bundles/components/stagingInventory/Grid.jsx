@@ -9,27 +9,6 @@ import AddToShipmentModal from './AddToShipmentModal';
 
 const { Option } = Select;
 
-const sideBar = {
-  toolPanels: [{
-    id: 'columns',
-    labelDefault: 'Columns',
-    labelKey: 'columns',
-    iconKey: 'columns',
-    toolPanel: 'agColumnsToolPanel',
-    toolPanelParams: {
-      suppressPivots: true,
-      suppressPivotMode: true,
-      suppressValues: true
-    }
-  }, {
-    id: 'filters',
-    labelDefault: 'Filters',
-    labelKey: 'filters',
-    iconKey: 'filter',
-    toolPanel: 'agFiltersToolPanel'
-  }],
-  defaultToolPanel: false
-};
 class Grid extends React.Component {
   componentDidMount() {
     const { getStagingInventory, getUsersForFilter } = this.props;
@@ -40,7 +19,8 @@ class Grid extends React.Component {
   }
 
   state = {
-    isModalOpen: false
+    isModalOpen: false,
+    selectedWorkOrderId: ''
   }
 
   formatAmount = (amount) => {
@@ -230,8 +210,8 @@ class Grid extends React.Component {
     }, {
       headerName: 'Actions',
       pinned: 'right',
-      width: 180,
-      cellRendererFramework: ({ node, data }) => {
+      width: 140,
+      cellRendererFramework: ({ data }) => {
         const { id } = data;
         return (
           <div>
@@ -243,6 +223,24 @@ class Grid extends React.Component {
                 <Icon type='car' />
               </Button>
             </Tooltip>
+
+            <Tooltip title='2D Label'>
+              <Button
+                onClick={() => this.handleModalOpen(id)}
+                style={{ width: 35, marginRight: 5 }}
+                size='small'>
+                2D
+              </Button>
+            </Tooltip>
+
+            <Tooltip title='Mix 2D Label'>
+              <Button
+                onClick={() => this.handleModalOpen(id)}
+                style={{ width: 35, marginRight: 5 }}
+                size='small'>
+                <Icon type='barcode' />
+              </Button>
+            </Tooltip>
           </div>
         );
       }
@@ -252,7 +250,7 @@ class Grid extends React.Component {
   handleModalOpen = (id) => {
     const { getShipmentsForWorkOrder } = this.props;
     getShipmentsForWorkOrder(id);
-    this.setState({ isModalOpen: true });
+    this.setState({ isModalOpen: true, selectedWorkOrderId: id });
   }
 
   handleModalClose = () => {
@@ -346,11 +344,12 @@ class Grid extends React.Component {
       <div id='mainDivForStagingInventoriesApp' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
-          title='Staging Inventory'
+          title='Work Order'
           extra={[
             <Switch
               key='1'
-              checkedChildren="Lose Box"
+              disabled={fetching}
+              checkedChildren="Loose Box"
               unCheckedChildren='Complete Box'
               onChange={(isLooseBox) => this.setLooseBoxFilter(isLooseBox)}
               style={{
@@ -402,7 +401,6 @@ class Grid extends React.Component {
               suppressRowClickSelection={true}
               suppressPaginationPanel={true}
               suppressScrollOnNewData={true}
-              sideBar={sideBar}
               defaultColDef={this.defaultColDef}
               onSortChanged={this.onSortChange}
             />

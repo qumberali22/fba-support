@@ -28,12 +28,12 @@ export const getUsers = () => (dispatch) => {
 
   return axios({
     method: 'get',
-    url: '/api/v2/pending_pos/users'
+    url: '/api/v2/inbound_shipments/users'
   })
     .then(({ data }) => dispatch({ type: 'GET_USERS_FOR_SHIPMENT_SUCCESS', payload: data }))
     .catch((error) => {
       notification.error({
-        message: 'GET USERS FOR CUSTOMER INVOICES',
+        message: 'GET USERS FOR SHIPMENT',
         description: error.message,
         top: 65
       });
@@ -50,9 +50,8 @@ export const getShipments = () => (dispatch, getState) => {
 
   return axios({
     method: 'get',
-    url: '/api/v2/inbound_shipments/getshipmentofstage',
+    url: '/api/v2/inbound_shipments',
     params: {
-      stage_id: 234,
       per_page: pageSize,
       page_num: pageNumber,
       filters_hash: {

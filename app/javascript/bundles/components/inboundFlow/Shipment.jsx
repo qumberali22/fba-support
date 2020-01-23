@@ -6,31 +6,9 @@ import { Spin, Tooltip, Form, DatePicker, Typography, Popconfirm, Pagination, Ic
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
 import * as actions from '../../actions/inboundFlow/shipment';
+import ViewItemsDrawer from './ViewItemsDrawer';
 
 const { Option } = Select;
-const { Text } = Typography;
-
-const sideBar = {
-  toolPanels: [{
-    id: 'columns',
-    labelDefault: 'Columns',
-    labelKey: 'columns',
-    iconKey: 'columns',
-    toolPanel: 'agColumnsToolPanel',
-    toolPanelParams: {
-      suppressPivots: true,
-      suppressPivotMode: true,
-      suppressValues: true
-    }
-  }, {
-    id: 'filters',
-    labelDefault: 'Filters',
-    labelKey: 'filters',
-    iconKey: 'filter',
-    toolPanel: 'agFiltersToolPanel'
-  }],
-  defaultToolPanel: false
-};
 
 class Grid extends React.Component {
   componentDidMount() {
@@ -41,7 +19,8 @@ class Grid extends React.Component {
   }
 
   state = {
-    selectedRow: {}
+    selectedRow: {},
+    isDrawerOpen: false
   }
 
   formatAmount = (amount) => {
@@ -63,103 +42,19 @@ class Grid extends React.Component {
   }
 
   columnDefinitions = [{
-    headerName: '',
-    field: '',
-    menuTabs: [],
-    pinned: true,
-    width: 40,
-    checkboxSelection: true,
-    sortable: false,
-  }, {
-    headerName: 'User',
-    field: 'pending_po.vendoritem.seller_sku.user.full_name',
+    headerName: 'ID',
+    field: 'shipment_id',
     width: 150,
     sortable: true,
     cellRenderer: ({ value }) => value || 'N/A'
   }, {
-    headerName: 'Missing',
-    field: 'pending_po.missing',
-    width: 100,
+    headerName: 'Name',
+    field: 'user_name',
+    width: 200,
     sortable: true,
   }, {
-    headerName: 'PO#',
-    field: 'pending_po.pending_po_index.po_name',
-    width: 150,
-    cellRenderer: ({ value }) => value || 'N/A'
-  }, {
-    headerName: 'Title',
-    field: 'pending_po.vendoritem.title',
-    width: 180,
-    cellRenderer: ({ value }) => value || 'N/A'
-  }, {
-    headerName: 'Vendor',
-    field: 'pending_po.vendoritem.vendor.name',
-    width: 80,
-    cellRenderer: ({ value }) => value || 'N/A'
-  }, {
-    headerName: 'Vendor SKU',
-    field: 'pending_po.vendoritem.vendorsku',
-    width: 150,
-    sortable: true,
-    cellRenderer: ({ value }) => value || 'N/A'
-  }, {
-    headerName: 'Dest',
-    field: 'pending_po.vendoritem.seller_sku.inbound_destination',
-    width: 100,
-    sortable: true,
-    cellRenderer: ({ value }) => value || 'N/A'
-  }, {
-    headerName: 'FNSKU',
-    field: 'pending_po.vendoritem.seller_sku.fnsku',
-    width: 160,
-    sortable: true
-  }, {
-    headerName: 'UPC',
-    field: 'pending_po.vendoritem.upc',
-    width: 160,
-    sortable: true,
-    cellRenderer: ({ value }) => value || 'N/A'
-  }, {
-    headerName: 'Received',
-    field: 'pending_po.received_quantity',
-    width: 100,
-    sortable: true
-  }, {
-    headerName: 'Buy Qty',
-    field: 'pending_po.order_quantity',
-    width: 100,
-    sortable: true
-  }, {
-    headerName: 'Confirmed Qty',
-    field: 'pending_po.confirmed_qty',
-    width: 100,
-    sortable: true
-  }, {
-    headerName: 'Damage',
-    field: 'pending_po.damaged_qty',
-    width: 100,
-    sortable: true
-  }, {
-    headerName: 'MisPack',
-    field: 'pending_po.mispick_qty',
-    width: 100,
-    sortable: true
-  }, {
-    headerName: 'PC',
-    field: 'pending_po.vendoritem.packcount',
-    width: 60,
-    sortable: true
-  }, {
-    headerName: 'Shipped Units',
-    field: 'received_quantity_pack',
-    width: 120,
-    cellRenderer: ({ value }) => value === undefined ? 'N/A' : value
-  }, {
-    headerName: 'Shipment',
-    width: 150
-  }, {
-    headerName: 'Prep Instruction',
-    field: 'pending_po.vendoritem.seller_sku.prepinstruction',
+    headerName: 'Total SKU',
+    field: 'sku_count',
     width: 150,
     cellRenderer: ({ value }) => value || 'N/A'
   }, {
@@ -171,31 +66,24 @@ class Grid extends React.Component {
       const { pending_po } = data;
       return (
         <div>
-          <Tooltip title='Re-Create SKU'>
+          <Tooltip title='View Items'>
             <Button
               style={{ width: 35, marginRight: 5 }}
-              onClick={() => recreateSku({ id: pending_po.id })}
+              onClick={() => this.handleOpenDrawer()}
               size='small'>
-              <Icon type='rollback' />
+              <Icon type='unordered-list' />
             </Button>
           </Tooltip>
 
-          <Popconfirm
-            placement="left"
-            title='Do you want to complete'
-            onConfirm={() => complete({ id: pending_po.id })}
-            okText="Yes"
-            cancelText="No">
-            <Tooltip title='Complete'>
-              <Button
-                style={{ width: 35, marginRight: 5 }}
-                size='small'>
-                <Icon type='check' />
-              </Button>
-            </Tooltip>
-          </Popconfirm>
+          <Tooltip title='Transport Plan'>
+            <Button
+              style={{ width: 35, marginRight: 5 }}
+              size='small'>
+              <Icon type='link' />
+            </Button>
+          </Tooltip>
 
-          <Tooltip title='Get Sticker'>
+          <Tooltip title='Mix 2D Label'>
             <Button
               style={{ width: 35, marginRight: 5 }}
               size='small'
@@ -208,6 +96,14 @@ class Grid extends React.Component {
     }
   }
   ];
+
+  handleOpenDrawer = () => {
+    this.setState({ isDrawerOpen: true });
+  }
+
+  handleDrawerClose = () => {
+    this.setState({ isDrawerOpen: false });
+  }
 
   onPageSizeChange = (current, pageSize) => {
     const { setPageNumber, setPageSize, getShipments } = this.props;
@@ -326,16 +222,7 @@ class Grid extends React.Component {
               placeholder='Search by Users'
               onChange={this.selectUserFilter}>
               {usersList && usersList}
-            </Select>,
-            <Input
-              key='2'
-              onChange={(e) => {
-                e.persist();
-                this.setKeywordFilter(e);
-              }}
-              placeholder="Search by UPC/ASIN/SKU/Product name"
-              style={{ width: '330px' }}
-            />
+            </Select>
           ]}>
         </PageHeader>
         <Spin tip='Loading...' spinning={fetching}>
@@ -355,7 +242,6 @@ class Grid extends React.Component {
               suppressRowClickSelection={true}
               suppressPaginationPanel={true}
               suppressScrollOnNewData={true}
-              sideBar={sideBar}
               defaultColDef={this.defaultColDef}
               onSortChanged={this.onSortChange}
               onFilterChanged={this.onFilterChange}
@@ -384,6 +270,12 @@ class Grid extends React.Component {
             </Col>
           </Row>
         </div>
+
+        <ViewItemsDrawer
+          { ...this.props }
+          { ...this.state }
+          handleDrawerClose={this.handleDrawerClose}
+        />
       </div>
     );
   }

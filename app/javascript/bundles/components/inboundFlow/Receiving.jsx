@@ -7,32 +7,10 @@ import { findKey } from 'lodash';
 import { connect } from 'react-redux';
 import * as actions from '../../actions/inboundFlow/inboundFlow';
 import generateFnskuLabels from '../../../utils/utils';
-import { CONDITION_TYPE } from '../../../bundles/constants/products';
+import { CONDITION_TYPE } from '../../constants/products';
 
 const { Option } = Select;
 const { Text } = Typography;
-
-const sideBar = {
-  toolPanels: [{
-    id: 'columns',
-    labelDefault: 'Columns',
-    labelKey: 'columns',
-    iconKey: 'columns',
-    toolPanel: 'agColumnsToolPanel',
-    toolPanelParams: {
-      suppressPivots: true,
-      suppressPivotMode: true,
-      suppressValues: true
-    }
-  }, {
-    id: 'filters',
-    labelDefault: 'Filters',
-    labelKey: 'filters',
-    iconKey: 'filter',
-    toolPanel: 'agFiltersToolPanel'
-  }],
-  defaultToolPanel: false
-};
 
 class Grid extends React.Component {
   componentDidMount() {
@@ -63,7 +41,7 @@ class Grid extends React.Component {
     isModalOpen: false,
     selectedId: '',
     selectedNode: '',
-    isLoseQty: false
+    isLooseQty: false
   }
 
   columnDefinitions = [{
@@ -321,16 +299,18 @@ class Grid extends React.Component {
     e.preventDefault();
     
     const { form, submitReceiving, receiving } = this.props;
-    const { selectedId } = this.state;
+    const { selectedId, isLooseQty } = this.state;
     const { pending_po } = receiving.find(({ pending_po }) => pending_po.id === selectedId) || {};
 
     form.validateFieldsAndScroll((err, values) => {
       if (!err) {
-        const { boxQty, boxInQty, expiry } = values;
+        const { boxQty, boxInQty, expiry, looseQty } = values;
         submitReceiving({
           boxQty,
           boxInQty,
           expiry,
+          looseQty,
+          isLooseQty,
           id: pending_po.id
         });
       }
@@ -376,12 +356,12 @@ class Grid extends React.Component {
     </React.Fragment>
   );
 
-  loseQtyFormItems = (getFieldDecorator) => (
+  looseQtyFormItems = (getFieldDecorator) => (
     <Form.Item label="How many Quantity?">
       {
-        getFieldDecorator('loseQty', {
+        getFieldDecorator('looseQty', {
           rules: [
-            { required: true, message: 'Enter lose quantitiy' },
+            { required: true, message: 'Enter loose quantitiy' },
             { validator: this.validatePositiveQty }
           ]
         })
@@ -398,7 +378,7 @@ class Grid extends React.Component {
 
   receiveFormContent = () => {
     const { getFieldDecorator } = this.props.form;
-    const { isLoseQty } = this.state;
+    const { isLooseQty } = this.state;
     const formItemLayout = {
       labelCol: {
         xs: { span: 24 },
@@ -416,8 +396,8 @@ class Grid extends React.Component {
         onSubmit={this.handleReceivingSubmit}
       >
         {
-          isLoseQty
-            ? this.loseQtyFormItems(getFieldDecorator)
+          isLooseQty
+            ? this.looseQtyFormItems(getFieldDecorator)
             : this.fixQtyFormItems(getFieldDecorator)
         }
         <Form.Item label="Date Expiry">
@@ -443,9 +423,9 @@ class Grid extends React.Component {
         }}>
       </span>
       <Switch
-        checkedChildren="Lose Box"
+        checkedChildren="Loose Box"
         unCheckedChildren='Complete Box'
-        onChange={(isLoseQty) => this.setState({ isLoseQty })}
+        onChange={(isLooseQty) => this.setState({ isLooseQty })}
         style={{
           marginLeft: '5px',
           width: '113px'
@@ -456,7 +436,7 @@ class Grid extends React.Component {
 
   render() {
     const { users, pagination, total, receiving, fetching } = this.props;
-    const { isLoseQty, isModalOpen } = this.state;
+    const { isModalOpen } = this.state;
 
     let usersList = [];
     if (users && users.length) {
@@ -524,7 +504,6 @@ class Grid extends React.Component {
               suppressRowClickSelection={true}
               suppressPaginationPanel={true}
               suppressScrollOnNewData={true}
-              sideBar={sideBar}
               defaultColDef={this.defaultColDef}
               onSortChanged={this.onSortChange}
               onFilterChanged={this.onFilterChange}

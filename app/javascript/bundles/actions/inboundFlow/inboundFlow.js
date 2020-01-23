@@ -71,7 +71,7 @@ export const getReceivings = () => (dispatch, getState) => {
     })
     .catch((error) => {
       notification.error({
-        message: 'GET CUSTOMER INVOICES',
+        message: 'GET RECEIVING',
         description: error.message,
         top: 65
       });
@@ -121,6 +121,8 @@ export const submitReceiving = ({
   boxQty,
   boxInQty,
   expiry,
+  looseQty,
+  isLooseQty,
   id
 }) => (dispatch, getState) => {
   dispatch({ type: 'SUBMIT_RECEINING_REQUEST' });
@@ -131,7 +133,9 @@ export const submitReceiving = ({
     data: {
       box_qty: boxQty,
       case_qty: boxInQty,
-      exp_date: expiry
+      exp_date: expiry,
+      loose_box: isLooseQty,
+      working_qty: looseQty
     }
   })
     .then(({ data }) => {

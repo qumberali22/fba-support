@@ -1,7 +1,7 @@
 import React, { Component } from 'react'
 import { connect } from 'react-redux';
 import { PageHeader, Row, Col } from 'antd';
-import GridReceiving from '../components/inboundFlow/Grid';
+import GridReceiving from '../components/inboundFlow/Receiving';
 import GridShipment from '../components/inboundFlow/Shipment';
 import GridWorkOrder from '../components/stagingInventory/Grid';
 
