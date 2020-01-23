@@ -333,6 +333,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     else
       render json: {success: true, message: "Data updated successfully!"}, status: 200
     end
+  end
 
   def users
     if current_user.admin?
