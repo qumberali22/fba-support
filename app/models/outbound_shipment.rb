@@ -62,7 +62,7 @@ class OutboundShipment < ApplicationRecord
     end
 
     def received_quantity_pack
-        (box_qty * case_qty / pending_po.vendoritem.packcount).to_i
+      (box_qty * case_qty / (vendoritem.present? ? vendoritem : pending_po.vendoritem).packcount).to_i
     end
 
     def update_pending_po_receive(changed_qty)
