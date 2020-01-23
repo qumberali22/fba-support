@@ -24,7 +24,7 @@
             </li>
          <% end %>
 
-         <% if current_user.is_affiliate_manager? %>
+         <% if current_user.is_affiliate_manager? || current_user.is_owner? %>
             <li class="<%= 'active' if controller?('react/affiliate') && action?('index') %>">
                <a href='#affiliate' data-toggle="collapse">
                   <em class="fa fa-wpforms"></em>
@@ -94,7 +94,7 @@
                   <li class="<%= 'active' if controller?('react/staging_inventories') && action?('index') %>">
                      <%= link_to 'Staging', react_staging_inventories_path %>
                   </li>
-               <% end %> 
+               <% end %>
 <%
 =end%>
             </ul>

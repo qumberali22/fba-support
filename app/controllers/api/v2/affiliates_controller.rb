@@ -1,11 +1,14 @@
 class Api::V2::AffiliatesController < ActionController::API
   before_action :authenticate_user!
   def index
-    if current_user.is_owner?
-      @users = User.all
-    else
-      @users = current_user.affiliates
-    end
+    user = User.find(params[:affiliate_manager_id]) if params[:affiliate_manager_id] && current_user.is_owner?
+    @users = if user.present?
+               user.affiliates
+             elsif current_user.is_owner?
+               User.all
+             else
+              current_user.affiliates
+             end
 
     filter_records
     sort_records
@@ -87,6 +90,11 @@ class Api::V2::AffiliatesController < ActionController::API
         message: "File cannot be generated, please try again later!"
       }
     end
+  end
+
+  def affiliate_managers
+    ((render json: { success: false ,message: 'Sorry you don\'t have access to perform this operation' }, status: 422);return) unless current_user.is_owner?
+    render json: {success: true, affiliate_managers: User.affiliate_managers.as_json({affiliates: true}), message: 'Successfully fetched affiliate managers.'}
   end
 
   private

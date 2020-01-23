@@ -116,6 +116,8 @@ class User < ApplicationRecord
 
   has_many :file_uploads
 
+  scope :affiliate_managers, -> {where(is_affiliate_manager: true)}
+
   after_save :validate_mws_credentials
 
   def strip_whitespace
