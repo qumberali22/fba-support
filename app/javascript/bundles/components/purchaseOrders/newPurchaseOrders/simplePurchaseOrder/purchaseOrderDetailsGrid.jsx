@@ -495,14 +495,15 @@ class Grid extends React.Component {
                     </Tooltip>
                   </Col>
                 </Row>
-                <Table 
-                  style={{ marginTop: '20px', marginBottom: '45px' }}
-                  pagination={false}
-                  bordered
-                  size='small'
-                  dataSource={tableData}
-                  columns={columns} 
-                />
+                <div style={{ marginTop: '20px', height: '330px', overflowY: 'auto', border: '2px solid' }}>
+                  <Table
+                    pagination={false}
+                    bordered
+                    size='small'
+                    dataSource={tableData}
+                    columns={columns} 
+                  />
+                </div>
               </div>
             </div>
             <div

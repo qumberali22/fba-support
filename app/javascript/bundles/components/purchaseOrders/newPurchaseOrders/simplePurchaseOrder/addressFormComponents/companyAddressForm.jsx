@@ -13,9 +13,13 @@ class Grid extends React.Component {
        const { title, city, addressTwo, addressOne, zipCode, stateProvince, country } = values;
        saveCompanyAddress({ companyId, title, city, addressTwo, addressOne, zipCode, stateProvince, country }).then(() => {
         getCompanyAddresses(companyId).then(({payload: addresses}) => {
-          const { id } = addresses.find(({default_address}) => default_address);
-          closeModalForCompanyaddress();
-          selectCompanyAddress(id);
+          if (addresses && addresses.length){
+            const { id } = addresses.find(({default_address}) => default_address);
+            closeModalForCompanyaddress();
+            selectCompanyAddress(id);
+          } else {
+            closeModalForCompanyaddress();
+          }
         });
        });
       }

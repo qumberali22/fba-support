@@ -113,7 +113,7 @@ export const saveCompanyAddress = ({
       address
     }
   }).then(({ data }) => {
-    const { status, message } = data;
+    const { status, messages, message } = data;
     if (status === 200) {
       notification.success({
         message: 'SAVE COMPANY ADDRESSES',
@@ -124,7 +124,7 @@ export const saveCompanyAddress = ({
     }
     notification.warning({
       message: 'SAVE COMPANY ADDRESSES',
-      description: message,
+      description: messages.toString(),
       top: 65
     });
     return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_FAILED' });
