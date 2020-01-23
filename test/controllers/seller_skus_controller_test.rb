@@ -100,6 +100,7 @@
 #  index_seller_skus_on_cost             (cost)
 #  index_seller_skus_on_margin           (margin)
 #  index_seller_skus_on_profit           (profit)
+#  index_seller_skus_on_sku              (sku)
 #  index_seller_skus_on_status           (status)
 #  index_seller_skus_on_user_id          (user_id)
 #  index_seller_skus_on_user_id_and_sku  (user_id,sku) UNIQUE

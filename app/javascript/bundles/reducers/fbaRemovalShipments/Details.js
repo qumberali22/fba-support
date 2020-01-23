@@ -1,23 +1,42 @@
 import { combineReducers } from 'redux';
 
 const initialState = {
-  fetching: false
+  fetching: false,
+  userLocations: []
 };
 
 const removalDetails = (state = initialState, action) => {
   switch (action.type) {
+    case 'GET_USER_LOCATIONS_REQUEST':
+    case 'SAVE_ITEM_FOR_STORAGE_REQUEST':
     case 'PLACE_ORDER_FOR_FBA_REMOVAL_SHIPMENT_DETAILS_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
+    case 'GET_USER_LOCATIONS_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        userLocations: action.payload
+      };
+    }
+    case 'CLEAR_USER_LOCATIONS': {
+      return {
+        ...state,
+        userLocations: []
+      };
+    }
+    case 'SAVE_ITEM_FOR_STORAGE_SUCCESS':
     case 'PLACE_ORDER_FOR_FBA_REMOVAL_SHIPMENT_DETAILS_SUCCESS': {
       return {
         ...state,
         fetching: false
       };
     }
+    case 'GET_USER_LOCATIONS_FAILED':
+    case 'SAVE_ITEM_FOR_STORAGE_FAILED':
     case 'PLACE_ORDER_FOR_FBA_REMOVAL_SHIPMENT_DETAILS_FAILED': {
       return {
         ...state,

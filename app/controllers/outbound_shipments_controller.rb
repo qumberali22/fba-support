@@ -15,6 +15,7 @@ class OutboundShipmentsController < ApplicationController
   include SellerSkusHelper
   before_action :authenticate_user!
   before_action :set_outbound_shipment, only: [:show, :edit, :update, :destroy, :get_previous_address]
+  before_action :authenticate_admin, only: [:bagger_list]
 
   # GET /outbound_shipments
   # GET /outbound_shipments.json
@@ -76,13 +77,15 @@ class OutboundShipmentsController < ApplicationController
   end
 
   def list_pending
-    search = params[:upc]
+    search  = params[:upc]
+    title   = params[:title].to_s
+    user_id = params[:user_id]
     if search == "none_xxx"
       render json: {'aaData'=>[]}
       return
     end
     target = ""
-    if current_user.is_warehouse
+    if current_user.admin?
       # sku = SellerSku.find_by fnsku: search
       sku = SellerSku.where("fnsku = ? or sku = ?", search,search).first
       unless sku.nil?
@@ -119,9 +122,10 @@ class OutboundShipmentsController < ApplicationController
     end
     case target
     when "fnsku"
-      # render json: {'aaData'=>outbound_shipments.search_fnsku(search)}
       outbound_shipments = outbound_shipments.joins(pending_po: [{vendoritem: [:vendor, {seller_sku: :user}]}, :pending_po_index]).where('seller_skus.fnsku LIKE ? or seller_skus.sku LIKE ?', "%#{search}%", "%#{search}%")
+      outbound_shipments = outbound_shipments.where('vendoritems.vendortitle LIKE ?', "%#{title}%") if title.present?
       outbound_shipments = outbound_shipments.includes({pending_po: [{vendoritem: [:vendor, {seller_sku: :user}]}, :pending_po_index]})
+      outbound_shipments = outbound_shipments.where(users: { id: user_id }) if user_id.present?
       render json:
       {
         aaData: outbound_shipments.as_json(
@@ -138,7 +142,10 @@ class OutboundShipmentsController < ApplicationController
         )
       }
     when "upc"
-      pending_pos = pending_pos.joins(:pending_po_index, {vendoritem: [{seller_sku: :user}, :vendorasin]}).where('vendoritems.asin LIKE ? OR vendoritems.upc LIKE ? OR vendoritems.vendorsku like ? OR  seller_skus.sku LIKE ?', "%#{search}%", "%#{search}%", "%#{search}%",  "%#{search}%").includes({vendoritem: [:vendorasin, {seller_sku: :user}, :vendor]}, :pending_po_index)
+      pending_pos = pending_pos.joins(:pending_po_index, {vendoritem: [{seller_sku: :user}, :vendorasin]}).where('vendoritems.asin LIKE ? OR vendoritems.upc LIKE ? OR vendoritems.vendorsku like ? OR  seller_skus.sku LIKE ?', "%#{search}%", "%#{search}%", "%#{search}%",  "%#{search}%")
+                               .where('vendoritems.vendortitle LIKE :title OR (vendoritems.vendortitle IS NULL AND vendorasins.name LIKE :title)', title: "%#{title}%")
+                               .includes({vendoritem: [:vendorasin, {seller_sku: :user}, :vendor]}, :pending_po_index)
+      pending_pos = pending_pos.where(users: { id: user_id }) if user_id.present?
       render json:
       {
         aaData: pending_pos.as_json(
@@ -714,6 +721,7 @@ class OutboundShipmentsController < ApplicationController
     @label_data += ",EXP:#{expiry_date.strftime('%Y%m%d')}" if expiry_date.present?
     @asin_info << {asin: asin, quantity: per_box_quantity}
     @quantity = per_box_quantity
+    @shipment_id = shipment.shipment_id
     pdf = WickedPdf.new.pdf_from_string(
       render_to_string(:template => 'outbound_shipments/2d_label_v1.html.erb', :layout => 'layouts/pdf.html.erb'),
       page_size: 'Letter',
@@ -730,17 +738,97 @@ class OutboundShipmentsController < ApplicationController
   end
 
   private
-    # Use callbacks to share common setup or constraints between actions.
-    def set_outbound_shipment
-      @outbound_shipment = OutboundShipment.find(params[:id])
-    end
+  # Use callbacks to share common setup or constraints between actions.
+  def set_outbound_shipment
+    @outbound_shipment = OutboundShipment.find(params[:id])
+  end
 
-    # Never trust parameters from the scary internet, only allow the white list through.
-    def outbound_shipment_params
-      params.fetch(:outbound_shipment, {})
-    end
+  # Never trust parameters from the scary internet, only allow the white list through.
+  def outbound_shipment_params
+    params.fetch(:outbound_shipment, {})
+  end
 
-    def parse_date_for_amazon date
-      date.to_date.strftime("%Y-%m-%d")
-    end
+  def parse_date_for_amazon date
+    date.to_date.strftime("%Y-%m-%d")
+  end
+
+  def outbound_shipments_json(search:, start: 1, limit: 12, title: '', user_id: nil)
+    outbound_shipments = user_outbound_shipments.joins(pending_po: [{ vendoritem: [:vendor, { seller_sku: :user }] }, :pending_po_index])
+                                                .where('seller_skus.fnsku LIKE :search or seller_skus.sku LIKE :search', search: "%#{search}%")
+                                                .where('vendoritems.vendortitle LIKE ?', "%#{title}%")
+                                                .includes(pending_po: [
+                                                            { vendoritem: [{ vendor: :user }, { seller_sku: [:vendorasin, :recent_vendor, user: :company] },
+                                                                            { vendorasin: :asin_sellers }] },
+                                                            :pending_po_index
+                                                          ])
+                                                          .limit(limit).offset(start)
+    outbound_shipments = outbound_shipments.where(users: { id: user_id }) if user_id.present?
+    total_outbound_shipments = outbound_shipments.count
+    outbound_shipments = outbound_shipments.limit(limit).offset(start)
+
+    {
+      'aaData' => outbound_shipments.as_json(
+        methods: %i[received_quantity received_quantity_pack],
+        include: [{ pending_po: {
+          methods: [:missing],
+          include: [:pending_po_index, { vendoritem:
+                {
+                  include: [:vendor, { seller_sku: { include: { user: { methods: :full_name, include: :company } } } }],
+                  methods: [:title]
+                } }]
+        } }]
+      ),
+      "iTotalRecords": total_outbound_shipments,
+      "iTotalDisplayRecords": total_outbound_shipments
+    }
+  end
+
+  def pending_pos_json(search:, start: 0, limit: 0, title: '', user_id: nil)
+    pending_pos = user_pending_pos.joins(:pending_po_index, vendoritem: [{ seller_sku: :user }, :vendorasin])
+                                  .where(
+                                    'vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search OR '\
+                                    'vendoritems.vendorsku like :search OR  seller_skus.sku LIKE :search',
+                                    search: "%#{search}%"
+                                  ).where('vendoritems.vendortitle LIKE :title OR '\
+                                    '(vendoritems.vendortitle IS NULL AND vendorasins.name LIKE :title)', title: "%#{title}%")
+                                  .includes({ vendoritem: [{ vendorasin: :asin_sellers }, { seller_sku: { user: :company } }, :vendor] },
+                                    :pending_po_index)
+    pending_pos = pending_pos.where(users: { id: user_id }) if user_id.present?
+    total_pending_pos = pending_pos.count
+    pending_pos = pending_pos.limit(limit).offset(start)
+
+    {
+      'aaData' => pending_pos.as_json(
+        root: true,
+        methods: %i[status_date_string order_cost remained missing shipped_packs confirmed_cost
+                    confiremd_pack_qty labeling_fee bubble_fee polybag_fee bundle_fee box_fee],
+        include: [
+          {
+            vendoritem: {
+              methods: [:title], include: [:vendor, :vendorasin, seller_sku: { include: { user: { methods: :full_name, include: :company } } }]
+            }
+          },
+          :pending_po_index
+        ]
+      ),
+      "iTotalRecords": total_pending_pos,
+      "iTotalDisplayRecords": total_pending_pos
+    }
+  end
+
+  def user_pending_pos
+    current_user.admin? ? PendingPo.all : current_user.pending_pos
+  end
+
+  def user_outbound_shipments
+    current_user.admin? ? OutboundShipment.all : current_user.outbound_shipments
+  end
+
+  def user_vendoritems
+    current_user.admin? ? Vendoritem.all : current_user.vendoritems
+  end
+
+  def user_seller_skus
+    current_user.admin? ? SellerSku.all : current_user.seller_skus
+  end
 end

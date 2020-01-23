@@ -903,12 +903,7 @@ class Grid extends React.Component {
               //   onChange={this.selectVendorFilter}>
               //   {vendorNamesList && vendorNamesList}
               // </Select>,
-              <Select key='2' value={groupPeriod} style={{ width: 100, float: 'right' }} onChange={this.selectGroupPeriod}>
-                <Option key='3' value='day'>Daily</Option>
-                <Option key='4' value='week'>Weekly</Option>
-                <Option key='5' value='month'>Monthly</Option>
-                <Option key='6' value='year'>Yearly</Option>
-              </Select>,
+              <span> <strong> Filter Sales By: </strong> </span>,
               <Select key='7' defaultValue={selectedPeriod} style={{ width: 110, marginRight: 10 }} onChange={this.selectPeriod}>
                 <Option key='8' value="daily">Daily</Option>
                 <Option key='9' value="weekly">Weekly</Option>
@@ -969,7 +964,14 @@ class Grid extends React.Component {
                 <div style={{ float: 'right' }} key='22'>
                   <RangePicker allowClear={false} onChange={this.setCustomPeriod} style={{ width: 240, marginRight: 5 }}/>
                 </div>
-              )
+              ),
+              <span> <strong> Group Graph By: </strong> </span>,
+              <Select key='2' value={groupPeriod} style={{ width: 100 }} onChange={this.selectGroupPeriod}>
+                <Option key='3' value='day'>Daily</Option>
+                <Option key='4' value='week'>Weekly</Option>
+                <Option key='5' value='month'>Monthly</Option>
+                <Option key='6' value='year'>Yearly</Option>
+              </Select>
           ]}
         />
         <div style={{height:'calc(100% - 54px)'}}>

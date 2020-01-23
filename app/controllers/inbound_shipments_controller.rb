@@ -10,7 +10,7 @@ class InboundShipmentsController < ApplicationController
     start = params[:iDisplayStart].to_i
     limit = params[:iDisplayLength].to_i
     search = params[:sSearch]
-    if current_user.manager?
+    if current_user.admin?
       @inbound_shipments = InboundShipment.all
     else
       @inbound_shipments = current_user.inbound_shipments.all
@@ -43,7 +43,7 @@ class InboundShipmentsController < ApplicationController
       selected_shipment = out_stage_item.shipment_id
       selected_status = out_stage_item.stage_status
     end
-    # if current_user.is_warehouse
+    # if current_user.admin?
     #   inbound_shipments = InboundShipment.all
     # else
     #   inbound_shipments = current_user.inbound_shipments.all
@@ -61,7 +61,9 @@ class InboundShipmentsController < ApplicationController
         destination_fulfillment_center_id: shipment.destination_fulfillment_center_id,
         sku_count: shipment.sku_count,
         ship_qty: shipment.ship_qty,
-        user_name: user.full_name
+        user_name: user.full_name,
+        status: shipment.shipment_status,
+        created_at: shipment.created_at.strftime("%B %d, %Y")
       }
       data[:operation] = 'add'
       if selected_status == "SHIPMENT"
@@ -413,6 +415,24 @@ class InboundShipmentsController < ApplicationController
     end
   end
 
+  def upload_bill_of_lading
+    @inbound_shipment = InboundShipment.find_by(id: params[:id])
+    @inbound_shipment.update(inbound_shipment_params)
+    redirect_to inbound_shipment_path(@inbound_shipment), flash: {
+      success: "Custom Bill of Lading Uploaded!"
+    }
+  end
+
+  def delete_from_amazon
+    @inbound_shipment = InboundShipment.find_by(id: params[:id])
+    response = TransportContentService.new(nil, @inbound_shipment.shipment_id).delete_shipment
+    if response[:success]
+      redirect_to react_transport_plans_path, notice: "Deleted Shipment successfully"
+    else
+      redirect_to react_transport_plans_path, notice: response[:error].to_s
+    end
+  end
+
   private
     # Use callbacks to share common setup or constraints between actions.
     def set_inbound_shipment
@@ -422,7 +442,7 @@ class InboundShipmentsController < ApplicationController
     # Never trust parameters from the scary internet, only allow the white list through.
     def inbound_shipment_params
       # .permit(ship_cus_invoice_attributes: [:invoice_name])
-      params.fetch(:inbound_shipment, {}).permit(:new_box_count, :sold_as_set_count, :mix_label_count)
+      params.fetch(:inbound_shipment, {}).permit(:new_box_count, :sold_as_set_count, :mix_label_count, :attachment)
     end
 
     def inbound_shipment_invoice_params

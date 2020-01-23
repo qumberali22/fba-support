@@ -1,7 +1,9 @@
 import { combineReducers } from 'redux';
+import moment from 'moment';
 
 const initialState = {
   fetching: false,
+  affiliate_manager_id: null,
   total_records: 0,
   filters: [],
   sortOptions: {},
@@ -10,7 +12,35 @@ const initialState = {
     pageSize: 25
   },
   users: [],
-  roles: []
+  saleStats: {
+    total_orders: 0,
+    total_units_sold: 0,
+    total_sale_amount: 0,
+    total_sale_cost_price: 0,
+    total_amazon_fee: 0,
+    total_taxes: 0,
+    total_promotions: 0,
+    total_other_finances: 0,
+    total_gross_profit: 0,
+    total_net_profit: 0
+  },
+  dateRange: {
+    startDate: moment().startOf('month'),
+    endDate: moment().endOf('month')
+  },
+  inventoryStats: {
+    inventory_count: 0,
+    active_inventory_count: 0,
+    total_sellable_quantity: 0,
+    total_sellable_cost: 0,
+    fba_inventory_count: 0,
+    fbm_inventory_count: 0
+  },
+  selectedUser: null,
+  poStats: {
+    total_pending_pos: 0,
+    received_pending_pos: 0
+  }
 };
 
 const affiliate = (state = initialState, action) => {
@@ -22,6 +52,7 @@ const affiliate = (state = initialState, action) => {
       };
     }
     case 'SET_FILTERS_ADMIN':
+    case 'SET_AFFILIATE_ID':
     case 'GET_USERS_FOR_ADMIN_DASHBOARD_SUCCESS': {
       return {
         ...state,
@@ -50,13 +81,93 @@ const affiliate = (state = initialState, action) => {
         ...action.payload
       };
     }
+    case 'GET_ALL_USERS_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'GET_ALL_USERS_SUCCESS': {
+      return {
+        ...state,
+        dropdownUsers: action.payload,
+        fetching: false
+      };
+    }
+    case 'GET_SALE_STATS_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'GET_SALE_STATS_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        saleStats: {
+          ...action.payload
+        }
+      };
+    }
+    case 'GET_PO_STATS_FAILED':
+    case 'GET_INVENTORY_STATS_FAILED':
+    case 'GET_SALE_STATS_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'SET_DATE_RANGE_FILTER': {
+      return {
+        ...state,
+        dateRange: {
+          ...action.payload
+        }
+      };
+    }
+    case 'GET_INVENTORY_STATS_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'GET_INVENTORY_STATS_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        inventoryStats: {
+          ...action.payload
+        }
+      };
+    }
+    case 'SET_SELECTED_USER': {
+      return {
+        ...state,
+        selectedUser: action.payload
+      };
+    }
+    case 'GET_PO_STATS_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'GET_PO_STATS_SUCCESS':{
+      return {
+        ...state,
+        poStats: {
+          ...action.payload
+        }
+      };
+    }
     default:
       return state;
   }
 };
 
 const affiliateReducer = combineReducers({
-  affiliate
+  affiliate,
+  currentUser: (state = initialState) => state
 });
 
 export default affiliateReducer;

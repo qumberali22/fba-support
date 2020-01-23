@@ -69,7 +69,7 @@ class FiltersService
                         "vendorasins.buyboxprice"
                       elsif key == "fbafee"
                         "vendorasins.fbafee"
-                      elsif key == "storagefee"
+                      elsif key == "current_storage_fee"
                         "vendorasins.storagefee"
                       elsif key == "variableclosingfee"
                         "vendorasins.variableclosingfee"
@@ -192,8 +192,8 @@ class FiltersService
       total_inbound_quantity:  total_inbound_quantity,
       total_sellable_quantity:  total_sellable_quantity,
 
-      total_sellable_cost: inventories.sum('seller_skus.final_fullfillable_quantity * seller_skus.cost').round(2),
-      total_inbound_cost: (inventories.sum("cost * inbound_quantity")).round(2)
+      total_sellable_cost: inventories.sum('seller_skus.final_fullfillable_quantity * seller_skus.cost').to_f.round(2),
+      total_inbound_cost: inventories.sum('seller_skus.cost * seller_skus.inbound_quantity').to_f.round(2)
     }
   end
 
@@ -213,7 +213,15 @@ class FiltersService
     search_query = 'true'
     return search_query if filters_hash.blank? || filters_hash[:filters].blank?
     filters_hash[:filters].each do |filter|
-      search_query +=  " AND " + like_query(filter[:field], filter[:value], type)
+      if filter[:operator] && filter[:operator] == '='
+        search_query +=  " AND " + equal_query(filter[:field], filter[:value], type)
+      else
+        if type == "storage_invoices"
+          search_query +=  " AND " + like_query_for_invoices(filter[:field], filter[:value], type)
+        else
+          search_query +=  " AND " + like_query(filter[:field], filter[:value], type)
+        end
+      end
     end
     search_query
   end
@@ -222,13 +230,43 @@ class FiltersService
     if column == 'keyword'
       str = "( fnsku LIKE '%#{value}%') OR ( sku LIKE '%#{value}%') OR ( order_id LIKE '%#{value}%')"
       str += " OR ( tracking_number LIKE '%#{value}%')" if type == "removal_shipment"
+      str = "( ( lower(sku) LIKE lower('%#{value}%') ) OR ( lower(asin) LIKE lower('%#{value}%')) OR ( lower(item_name) LIKE lower('%#{value}%')) )" if type == 'location_items'
+      str
     else
       "( #{column} LIKE '%#{value}%')"
     end
   end
 
+  def self.like_query_for_invoices(column, value, type)
+    if column == 'keyword'
+      str = "( name LIKE '%#{value}%')"
+      str
+    elsif column == 'user_id'
+      "( #{column} = '#{value}')"
+    else
+      "( #{column} LIKE '%#{value}%')"
+    end
+  end
+
+  def self.equal_query(column, value, type)
+    "( #{type}.#{column} = '#{value}')"
+  end
+
   def self.remove_special_characters str
     str.to_s.gsub(/[^0-9A-Za-z]/, ' ').first(200)
+  end
+
+  def self.get_order_string_for_transport_content sortOptions
+    order_string = ''
+    sortOptions.each do |key, value|
+      if key == "full_name"
+        order_string += "users.first_name"
+      else
+        order_string += "#{key}"
+      end
+      order_string = "#{order_string} #{value.upcase} "
+    end
+    order_string
   end
 
 end

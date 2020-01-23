@@ -1,148 +1,171 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-   <meta charset="utf-8">
-   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-   <meta name="keywords" content="FBA, Amazon, Sale, Profit">
-   <meta property="og:url" content="<%= request.protocol + request.host %>"/>
-   <meta property="og:title" content="Amazon FBA Support "/>
-   <meta property="og:description"   content="Looking for more FBA inventory?
-   FBA.support can help you filter through mile long distributor lists and follow them on a daily basis giving you real time insight as trends happen.
-   Try out 14 day trial offer today!" />
-   <meta property="og:type" content="website"/>
-   <meta property="og:image" content="<%= image_path('angle/logo.png') %>"/>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta name="keywords" content="FBA, Amazon, Sale, Profit">
+    <meta property="og:url" content="<%= request.protocol + request.host %>"/>
+    <meta property="og:title" content="Amazon FBA Support "/>
+    <meta property="og:description"   content="Looking for more FBA inventory?
+    FBA.support can help you filter through mile long distributor lists and follow them on a daily basis giving you real time insight as trends happen.
+    Try out 14 day trial offer today!" />
+    <meta property="og:type" content="website"/>
+    <meta property="og:image" content="<%= image_path('angle/logo.png') %>"/>
 
-   <title>sales.support</title>
-   <script src="https://js.stripe.com/v3/"></script>
-   <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/select/1.2.7/css/select.dataTables.min.css">
-   <!-- Global site tag (gtag.js) - Google AdWords: 935748330 -->
-   <script async src="https://www.googletagmanager.com/gtag/js?id=AW-935748330"></script>
+    <title>sales.support</title>
+    <script src="https://js.stripe.com/v3/"></script>
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/select/1.2.7/css/select.dataTables.min.css">
+    <!-- Global site tag (gtag.js) - Google AdWords: 935748330 -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-935748330"></script>
 
 
-   <script>
-     window.dataLayer = window.dataLayer || [];
-     function gtag(){dataLayer.push(arguments);}
-     gtag('js', new Date());
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
 
-     gtag('config', 'AW-935748330');
-   </script>
+      gtag('config', 'AW-935748330');
+    </script>
 
-   <!-- =============== VENDOR STYLES ===============-->
-   <%= stylesheet_link_tag 'base' %>
-   <!-- =============== VIEW VENDOR STYLES ===============-->
-   <% unless (controller?('users') && action?('edit')) %>
-     <% unless controller.class.parent.to_s == "React" %>
-      <%= stylesheet_link_tag params[:controller] %>
-     <% end %>
-   <% end %>
+    <!-- =============== VENDOR STYLES ===============-->
+    <%= stylesheet_link_tag 'base' %>
+    <!-- =============== VIEW VENDOR STYLES ===============-->
+    <% unless (controller?('users') && action?('edit')) %>
+      <% unless controller.class.parent.to_s == "React" %>
+        <%= stylesheet_link_tag params[:controller] %>
+      <% end %>
+    <% end %>
 
-   <!-- =============== APP STYLES ===============-->
-   <%= stylesheet_link_tag 'application', media: 'all', id: "maincss" %>
-   <%= stylesheet_link_tag('wraith/themes/theme-a.css') %>
-   <%= csrf_meta_tags %>
-   <%= javascript_tag "window._token = '#{form_authenticity_token}'" %>
+    <!-- =============== APP STYLES ===============-->
+    <%= stylesheet_link_tag 'application', media: 'all', id: "maincss" %>
+    <%= stylesheet_link_tag('wraith/themes/theme-a.css') %>
+    <%= csrf_meta_tags %>
+    <%= javascript_tag "window._token = '#{form_authenticity_token}'" %>
 
-   <!-- =============== React Frontend styles and javascript ===============-->
-   <% if controller.class.parent.to_s == "React" %>
-     <%= javascript_pack_tag 'vendor' %>
-     <%= stylesheet_pack_tag 'vendor' %>
-   <% end %>
+    <!-- =============== React Frontend styles and javascript ===============-->
+    <% if controller.class.parent.to_s == "React" %>
+      <%= javascript_pack_tag 'vendor' %>
+      <%= stylesheet_pack_tag 'vendor' %>
+    <% end %>
 
-   <% if controller?("react/products") %>
-     <%= javascript_pack_tag 'products-bundle' %>
-   <% end %>
+    <% if controller?("react/products") %>
+      <%= javascript_pack_tag 'products-bundle' %>
+    <% end %>
 
-   <% if controller?("react/user_invoices") %>
-     <%= javascript_pack_tag 'user-invoices-bundle' %>
-   <% end %>
+    <% if controller?("react/user_invoices") %>
+      <%= javascript_pack_tag 'user-invoices-bundle' %>
+    <% end %>
 
-   <% if controller?("react/fba_removal_shipments") %>
-     <%= javascript_pack_tag 'fba-removal-bundle' %>
-   <% end %>
+    <% if controller?("react/fba_removal_shipments") %>
+      <%= javascript_pack_tag 'fba-removal-bundle' %>
+    <% end %>
 
-   <% if controller?("react/catalogs") or controller?("react/catalog_jobs") %>
-     <%= javascript_pack_tag 'catalog-bundle' %>
-   <% end %>
+    <% if controller?("react/catalogs") or controller?("react/catalog_jobs") %>
+      <%= javascript_pack_tag 'catalog-bundle' %>
+    <% end %>
 
-   <% if controller?("react/sales") %>
-    <%= javascript_pack_tag 'sales-bundle' %>
-   <% end %>
+    <% if controller?("react/test") or controller?("react/test") %>
+      <%= javascript_pack_tag 'test-bundle' %>
+    <% end %>
 
-   <% if controller?("react/invoices") %>
-     <%= javascript_pack_tag 'invoices-bundle' %>
-   <% end %>
+    <% if controller?("react/sales") %>
+      <%= javascript_pack_tag 'sales-bundle' %>
+    <% end %>
 
-   <% if controller?("react/user_removals") %>
-     <%= javascript_pack_tag 'user-removals-bundle' %>
-   <% end %>
-   
-   <% if controller?("react/received_removal_orders") %>
-     <%= javascript_pack_tag 'master-removal-orders-bundle' %>
-   <% end %>
+    <% if controller?("react/invoices") %>
+      <%= javascript_pack_tag 'invoices-bundle' %>
+    <% end %>
 
-   <% if controller?("react/payments") %>
+    <% if controller?("react/user_removals") %>
+      <%= javascript_pack_tag 'user-removals-bundle' %>
+    <% end %>
+
+    <% if controller?("react/received_removal_orders") %>
+      <%= javascript_pack_tag 'master-removal-orders-bundle' %>
+    <% end %>
+
+    <% if controller?("react/payments") %>
      <%= javascript_pack_tag 'payments-bundle' %>
-   <% end %>
+    <% end %>
 
-   <% if controller?("react/master_removal_invoices") %>
-     <%= javascript_pack_tag 'master-removal-invoice-bundle' %>
-   <% end %>
+    <% if controller?("react/internal_storages") %>
+      <%= javascript_pack_tag 'internal-storage-bundle' %>
+    <% end %>
+    <% if controller?("react/subscription_invoices") %>
+      <%= javascript_pack_tag 'subscription-invoices-bundle' %>
+    <% end %>
 
-   <% if controller?("react/user_removal_invoices") %>
-     <%= javascript_pack_tag 'user-removal-invoice-bundle' %>
-   <% end %>
+    <% if controller?("react/master_removal_invoices") %>
+      <%= javascript_pack_tag 'master-removal-invoice-bundle' %>
+    <% end %>
 
-   <% if controller?("react/admin_users") %>
-     <%= javascript_pack_tag 'admin-users-bundle' %>
-   <% end %>
+    <% if controller?("react/user_removal_invoices") %>
+      <%= javascript_pack_tag 'user-removal-invoice-bundle' %>
+    <% end %>
 
-   <% if controller?("react/affiliate") %>
-     <%= javascript_pack_tag 'affiliate-bundle' %>
-   <% end %>
-</head>
-<body>
-   <div class="wrapper" style='<%= "height: 100%;" if controller.class.parent.to_s == "React" %>'>
+    <% if controller?("react/admin_users") %>
+      <%= javascript_pack_tag 'admin-users-bundle' %>
+    <% end %>
+
+    <% if controller?("react/affiliate") %>
+      <%= javascript_pack_tag 'affiliate-bundle' %>
+    <% end %>
+
+    <% if controller?("react/storage_invoices") %>
+      <%= javascript_pack_tag 'storage-invoices-bundle' %>
+    <% end %>
+
+    <% if controller?("react/staging_inventories") %>
+      <%= javascript_pack_tag 'staging-inventory-bundle' %>
+    <% end %>
+
+    <% if controller?("react/shipments") %>
+      <%= javascript_pack_tag 'shipments-bundle' %>
+    <% end %>
+  </head>
+  <body>
+    <div class="wrapper" style='<%= "height: 100%;" if controller.class.parent.to_s == "React" %>'>
       <!-- top navbar-->
       <header style="height:55px" class="topnavbar-wrapper">
-         <%= render partial: "layouts/partials/topnavbar" %>
+        <%= render partial: "layouts/partials/topnavbar" %>
       </header>
       <!-- sidebar-->
       <aside class="aside">
-         <%= render partial: "layouts/partials/sidebar" %>
+        <%= render partial: "layouts/partials/sidebar" %>
       </aside>
       <!-- offsidebar-->
       <!-- Main section-->
       <section style="height:calc(100% - 55px - 60px)">
-         <!-- Page content-->
-         <!-- <p id="notice"><%= notice %></p> -->
+        <!-- Page content-->
+        <!-- <p id="notice"><%= notice %></p> -->
 
-         <%= render 'shared/error_messages' %>
-         <div class="content-wrapper" style="<%= set_height_for_content_wrapper %>">
-            <%= yield %>
-            <div id="mybutton">
-               <a href="https://calendly.com/fba-steve" target="_blank" class="btn btn-primary btn-lg">Need Help? Book us for a 15 Minute Pep Talk!</a>
-            </div>
-         </div>
+        <%= render 'shared/error_messages' %>
+        <div class="content-wrapper" style="<%= set_height_for_content_wrapper %>">
+          <%= yield %>
+          <div id="mybutton">
+             <a href="https://calendly.com/fba-steve" target="_blank" class="btn btn-primary btn-lg">Need Help? Book us for a 15 Minute Pep Talk!</a>
+          </div>
+        </div>
       </section>
       <!-- Page footer-->
       <footer style="height:60px">
-         <%= render partial: "layouts/partials/footer" %>
+        <%= render partial: "layouts/partials/footer" %>
       </footer>
-   </div>
-   <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
-   <script type="text/javascript" src=" https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.36/pdfmake.min.js "></script>
-   <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.36/vfs_fonts.js"></script>
-   <!-- =============== VENDOR SCRIPTS ===============-->
-   <%= javascript_include_tag 'base' %>
-   <!-- =============== APP SCRIPTS ===============-->
-   <%= javascript_include_tag 'application' %>
-   <!-- =============== VIEW VENDOR SCRIPTS ===============-->
-   <% unless controller.class.parent.to_s == "React" %>
-     <%= javascript_include_tag params[:controller] %>
-   <% end %>
+    </div>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+    <script type="text/javascript" src=" https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.36/pdfmake.min.js "></script>
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.36/vfs_fonts.js"></script>
+    <!-- =============== VENDOR SCRIPTS ===============-->
+    <%= javascript_include_tag 'base' %>
+    <!-- =============== APP SCRIPTS ===============-->
+    <%= javascript_include_tag 'application' %>
+    <!-- =============== VIEW VENDOR SCRIPTS ===============-->
+    <% unless controller.class.parent.to_s == "React" %>
+      <%= javascript_include_tag params[:controller] %>
+    <% end %>
 
-   <%= yield :page_scripts %>
-   <%= yield :body_area %>
-</body>
+    <%= yield :page_scripts %>
+    <%= yield :body_area %>
+  </body>
 
 </html>

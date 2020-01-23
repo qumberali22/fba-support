@@ -381,6 +381,36 @@ class TransportContentService
     end
   end
 
+  def delete_shipment
+    return { success: false, error: "Cannot MARK AS DELETED on current environment"} unless Rails.env.production?
+    begin
+      shipment = InboundShipment.find_by(shipment_id: @shipment_id)
+      TransportContentService.new(nil, @shipment_id).sync_shipment
+      return { success: false, error: "Shipment cannot be deleted. Current Status #{shipment.shipment_status}"} if shipment.shipment_status != "WORKING"
+      adderss = {
+        name: shipment.name,
+        address_line1: shipment.address_line1,
+        address_line2: shipment.address_line2,
+        city: shipment.city,
+        state_or_province_code: shipment.state_or_province_code,
+        postal_code: shipment.postal_code,
+        country_code: shipment.country_code
+      }
+      inbound_shipment_header = {
+        shipment_name: shipment.shipment_name,
+        ship_from_address: adderss,
+        destination_fulfillment_center_id: shipment.destination_fulfillment_center_id,
+        are_cases_required: shipment.are_cases_required,
+        shipment_status: "DELETED",
+      }
+      response = @client.update_inbound_shipment(shipment.shipment_id, inbound_shipment_header, []).parse
+      TransportContentService.new(nil, @shipment_id).sync_shipment
+      {success: true}
+    rescue => e
+      { success: false, error: e.to_s}
+    end
+  end
+
   private
 
   def self.set_client user = nil

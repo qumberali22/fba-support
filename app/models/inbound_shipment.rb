@@ -34,6 +34,7 @@
 #  ship_to_address1                  :string(255)
 #  ship_to_address2                  :string(255)
 #  ship_to_state                     :string(255)
+#  attachment                        :string(255)
 #
 # Indexes
 #
@@ -42,6 +43,10 @@
 #
 
 class InboundShipment < ApplicationRecord
+  SHIPMENT_STATUSES = ["WORKING", "SHIPPED", "IN_TRANSIT", "DELIVERED", "CHECKED_IN", "RECEIVING", "CANCELLED", "DELETED", "CLOSED"]
+  WORKING_SHIPMENT_STATUSES = ['WORKING', 'ESTIMATED', 'ESTIMATING']
+  FINAL_SHIPMENT_STATUS = ["SHIPPED", "IN_TRANSIT", "DELIVERED", "CHECKED_IN", "RECEIVING"]
+
   belongs_to  :user
   has_many    :inbound_shipment_items
 
@@ -50,15 +55,17 @@ class InboundShipment < ApplicationRecord
   has_one   :shipment_invoice
   accepts_nested_attributes_for :ship_cus_invoice
 
+  mount_uploader :attachment, AttachmentUploader
+
 
   # scope :search_on, -> (txt) { joins(:inbound_shipment_items).where('inbound_shipments.destination_fulfillment_center_id LIKE ? OR inbound_shipments.shipment_id LIKE ? ', "%#{txt}%", "%#{txt}%") }
   scope :search_on, -> (txt) { where('inbound_shipments.destination_fulfillment_center_id LIKE ? OR inbound_shipments.shipment_id LIKE ? ', "%#{txt}%", "%#{txt}%") }
-  scope :working, ->  { where( shipment_status: ["WORKING", "ESTIMATED", "ESTIMATING"] ) }
+  scope :working, ->  { where(shipment_status: WORKING_SHIPMENT_STATUSES) }
   scope :invoiced, ->  { where( invoice_status: true ) }
 
-  SHIPMENT_STATUSES = ["WORKING", "SHIPPED", "IN_TRANSIT", "DELIVERED", "CHECKED_IN", "RECEIVING", "CANCELLED", "DELETED", "CLOSED"]
-
   after_save :set_invoice_status, on: [:update]
+  after_update :update_location_item
+  after_save :generate_shipment_invoice
 
   # def as_json(options={})
   # {
@@ -75,11 +82,13 @@ class InboundShipment < ApplicationRecord
   # end
 
   def as_json(option={})
-    super.except("created_at", "updated_at").tap do |hash|
+    super.tap do |hash|
       hash[:sku_count] = sku_count
       hash[:ship_qty] = ship_qty
       hash[:ship_cost] = ship_cost
       hash[:user] = user
+      hash[:transport_plan] = latest_transport_plan
+      hash[:created_on_fba] = created_on_fba
     end
   end
 
@@ -193,6 +202,34 @@ class InboundShipment < ApplicationRecord
   end
 
   def generate_shipment_invoice
-    InvoiceGenerationService.new(self).generate_shipment_invoice
+    if FINAL_SHIPMENT_STATUS.include?(shipment_status) and shipment_invoice.nil? and created_on_fba
+      InvoiceGenerationService.new(self).generate_shipment_invoice
+    end
   end
+
+  def created_on_fba
+    inbound_shipment_items.joins(:pending_po).present?
+  end
+
+  def update_location_item
+    return if shipment_status != 'SHIPPED' || !(shipment_status_changed?)
+
+    inbound_shipment_items.each do |inbound_shipment_item|
+      pending_po = inbound_shipment_item.pending_po
+      next unless pending_po
+      if pending_po.location_item_id
+        location_item = pending_po.location_item
+        sellable_quantity = location_item.sellable_quantity
+        staging_quantity = location_item.staging_quantity
+        location_quantity_shipped = inbound_shipment_item.quantity_shipped.to_i > staging_quantity ? staging_quantity : inbound_shipment_item.quantity_shipped.to_i
+        location_item.update(sellable_quantity: (sellable_quantity - location_quantity_shipped), staging_quantity: (staging_quantity - location_quantity_shipped) )
+      else
+        staging_inventory = pending_po.staging_inventory
+        staging_inventory.quantity -= inbound_shipment_item.quantity_shipped
+        staging_inventory.save
+      end
+
+    end
+  end
+
 end

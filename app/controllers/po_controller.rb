@@ -252,7 +252,8 @@ def sendpo
         pending_po_index.pending_pos
         .create([{vendoritem_id: po_item.vendoritem_id,
           order_quantity: po_item.order_quantity,
-          cost: po_item.vendoritem.cost}])
+          cost: po_item.vendoritem.cost,
+          location_item_id: po_item.location_item_id}])
         po_item.destroy
       else
         errored_shipment_items << po_item
@@ -349,8 +350,9 @@ def sendpo
 
     vendor = Vendor.find(vendor_id)
 
-
+    PoRefreshService.new(vendor_id).refresh_current_po
     inventories = Po.joins(vendoritem: :vendorasin).where("vendoritems.vendor_id =?", vendor_id).joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
+
     total = inventories.load.size
 
 

@@ -84,4 +84,44 @@ class BaseService
     end
   end
 
+  def format_fields(member, data_hash, prefix_name)
+    return if data_hash.blank?
+    data_hash.each do |key, val|
+      member[prefix_name + key] = val
+    end
+  end
+
+  def parent_category(category)
+    category["Parent"]
+  end
+
+  def product_category_id(product_category)
+    product_category["ProductCategoryId"]
+  end
+
+  def product_category_name(product_category)
+    product_category["ProductCategoryName"]
+  end
+
+  def construct_name_parent_node_string(node_object, parents_array = [])
+    parents_array.unshift(product_category_name(node_object))
+    if parent_category(node_object).present?
+      return construct_name_parent_node_string(parent_category(node_object), parents_array)
+    else
+      return parents_array.join(' > ')
+    end
+  end
+
+  def construct_ids_and_names(node_object, parents_name_array = [], parents_id_array = [])
+    unless product_category_name(node_object) == 'Categories'
+      parents_id_array.unshift(product_category_id(node_object))
+      parents_name_array.unshift(product_category_name(node_object))
+    end
+    if parent_category(node_object).present?
+      return construct_ids_and_names(parent_category(node_object), parents_name_array, parents_id_array)
+    else
+      [parents_id_array.join(' > '), parents_name_array.join(' > ')]
+    end
+  end
+
 end

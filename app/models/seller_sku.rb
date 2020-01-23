@@ -102,6 +102,7 @@
 #  index_seller_skus_on_cost             (cost)
 #  index_seller_skus_on_margin           (margin)
 #  index_seller_skus_on_profit           (profit)
+#  index_seller_skus_on_sku              (sku)
 #  index_seller_skus_on_status           (status)
 #  index_seller_skus_on_user_id          (user_id)
 #  index_seller_skus_on_user_id_and_sku  (user_id,sku) UNIQUE
@@ -442,6 +443,19 @@ class SellerSku < ApplicationRecord
     }
   end
 
+  def set_fnsku
+    return fnsku if fnsku.present?
+    client = MWS.fulfillment_inventory(
+      merchant_id: user.try(:seller_id).try(:presence),
+      aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'],
+      marketplace: ENV['MARKETPLACE_ID'],
+      aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
+      auth_token: user.try(:mws_access_token).try(:presence))
+    response = client.list_inventory_supply({seller_skus: [sku]}).parse
+    fnsku = response["InventorySupplyList"]["member"]["FNSKU"] rescue nil
+    update(fnsku: fnsku)
+  end
+
   private
 
   def memorize_financial_events_stats(financial_events_stats, start_date:, end_date:)
@@ -506,4 +520,6 @@ class SellerSku < ApplicationRecord
       'promotions' => amazon_promotions(start_date, end_date)
     )
   end
+
+
 end
