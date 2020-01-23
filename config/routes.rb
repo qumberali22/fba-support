@@ -343,6 +343,7 @@ Rails.application.routes.draw do
           get :get_box_information
           get :list_bagger
           get :users
+          post :print_mix_2d_barcode
         end
         member do
           get :get_bagger
@@ -361,7 +362,6 @@ Rails.application.routes.draw do
           get :users
           post  :updateitem
           post  :cancel
-          get  :users
         end
 
         member do
@@ -374,9 +374,10 @@ Rails.application.routes.draw do
       resources :inbound_shipments do
         collection do
           get :create_from_plan
-          get :getshipmentofstage
-          post :additemfromstage
+          get :working_shipments
+          post :add_item_into_shipment
           get :removeitem
+          get :users
         end
         member do
           get :reset_transport_plan
