@@ -35,6 +35,8 @@ class Stats extends React.Component {
         if (users.length) {
           const user_id = users[0].id;
           this.onUserDropDownChange(user_id);
+        } else {
+          this.onUserDropDownChange(null);
         }
       });
     }
@@ -67,6 +69,8 @@ class Stats extends React.Component {
         const user_id = users[0].id;
 
         this.onUserDropDownChange(user_id);
+      } else {
+        this.onUserDropDownChange(null);
       }
     });
   }

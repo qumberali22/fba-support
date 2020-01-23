@@ -109,9 +109,12 @@ const affiliate = (state = initialState, action) => {
         }
       };
     }
+    case 'GET_PO_STATS_FAILED':
+    case 'GET_INVENTORY_STATS_FAILED':
     case 'GET_SALE_STATS_FAILED': {
       return {
-        ...state
+        ...state,
+        fetching: false
       };
     }
     case 'SET_DATE_RANGE_FILTER': {
