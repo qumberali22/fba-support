@@ -33,7 +33,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     render json: {inbound_shipments: filtered_data, total_records: total}, status: 200
   end
 
-  def getshipmentofstage
+  def working_shipments
     ((render json: {success: false, message: 'Missing stage id!'}, status: 422);return) if params[:stage_id].blank?
 
     per_page   = params[:per_page] || 10
@@ -89,7 +89,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     render json: {inbound_shipments: filtered_data, total_records: total}, status: 200
   end
 
-  def additemfromstage
+  def add_item_into_shipment
     ((render json: {success: false, message: 'Missing stage id!'}, status: 422);return) if params[:stage_id].blank?
 
     shipment_id = params[:shipment_id]
