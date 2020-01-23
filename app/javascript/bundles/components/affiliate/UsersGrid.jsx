@@ -1,7 +1,7 @@
 import React from 'react';
 import { round } from 'lodash';
 import moment from 'moment';
-import { Spin, Divider, Modal, Layout, Menu, Icon, Typography, Pagination, PageHeader, Input, Row, Col, Tag, Select, Button, notification } from 'antd';
+import { Spin, Divider, Modal, Layout, Menu, Icon, Tooltip, Pagination, PageHeader, Input, Row, Col, Tag, Select, Button, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 const { Option } = Select;
@@ -227,16 +227,18 @@ class Grid extends React.Component {
 
     if (isOwner) {
       return (
-        <Select
-          key='affiliate_manager'
-          showSearch
-          style={{ width: '200px', marginRight: 10 }}
-          placeholder='Select Affiliate Manager'
-          onChange={this.onAffiliateManagerChange}
-          value={affiliate_manager_id}
-          >
-            {managerOptions}
-        </Select>
+        <Tooltip key="1" title='Select Affiliate Manager:'>
+          <Select
+            key='affiliate_manager'
+            showSearch
+            style={{ width: '200px', marginRight: 10 }}
+            placeholder='Select Affiliate Manager'
+            onChange={this.onAffiliateManagerChange}
+            value={affiliate_manager_id}
+            >
+              {managerOptions}
+          </Select>
+        </Tooltip>
       );
     }
 
@@ -253,7 +255,6 @@ class Grid extends React.Component {
             style={{ height: '54px' }}
             title='Affiliate / Users'
             extra={[
-              currentUser.isOwner ? (<span key='label_1'> <strong> Select Affiliate Manager: </strong> </span>) : null,
               this.showAffiliateManagerDropdown(),
               <Input key='2' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder='Search User by name/email' style={{ width: 200 }} />
             ]}

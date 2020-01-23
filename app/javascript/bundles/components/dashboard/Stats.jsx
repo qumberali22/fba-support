@@ -1,6 +1,7 @@
 import React from "react";
 import {
   Row,
+  Tooltip,
   Col,
   Card,
   PageHeader,
@@ -83,16 +84,18 @@ class Stats extends React.Component {
 
     if (isOwner) {
       return (
-        <Select
-          key='affiliate_manager'
-          showSearch
-          style={{ width: '200px', marginRight: 10 }}
-          placeholder='Select Affiliate Manager'
-          onChange={this.onAffiliateManagerChange}
-          value={affiliate_manager_id}
-          >
-            {managerOptions}
-        </Select>
+        <Tooltip key="2" title='Select Affiliate Manager:'>
+          <Select
+            key='affiliate_manager'
+            showSearch
+            style={{ width: '200px', marginRight: 10 }}
+            placeholder='Select Affiliate Manager'
+            onChange={this.onAffiliateManagerChange}
+            value={affiliate_manager_id}
+            >
+              {managerOptions}
+          </Select>
+        </Tooltip>
       );
     }
 
@@ -150,19 +153,18 @@ class Stats extends React.Component {
                 title="Dashboard"
                 style={{ height: '60px' }}
                 extra={[
-                  currentUser.isOwner ? (<span key='label_1'> <strong> Select Affiliate Manager: </strong> </span>) : null,
                   this.showAffiliateManagerDropdown(),
-                  <span key='label_2'> <strong> Select User: </strong> </span>,
-                  <Select
-                    placeholder="Select a User"
-                    style={{ width: '200px' }}
-                    defaultActiveFirstOption={true}
-                    onChange={this.onUserDropDownChange}
-                    key={1}
-                    value={selectedUser}
-                  >
-                    {userOptions}
-                  </Select>
+                  <Tooltip key={1} title='Select User:'>
+                    <Select
+                      placeholder="Select a User"
+                      style={{ width: '200px' }}
+                      defaultActiveFirstOption={true}
+                      onChange={this.onUserDropDownChange}
+                      value={selectedUser}
+                    >
+                      {userOptions}
+                    </Select>
+                  </Tooltip>
                 ]}
               >
               </PageHeader>
