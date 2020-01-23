@@ -11,4 +11,9 @@
         height: calc(100% - 54px - 23px);
     }
 </style>
-<%= react_component("AffiliateApp", prerender: false, id: "AffiliateApp-parent-component") %>
+<%= react_component("AffiliateApp", props: {
+    currentUser: {
+        name: current_user.full_name,
+        isOwner: current_user.is_owner?
+    }
+}, prerender: false, id: "AffiliateApp-parent-component") %>

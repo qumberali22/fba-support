@@ -3,9 +3,11 @@ import Grid from '../../components/affiliate/UsersGrid';
 import * as actions from '../../actions/affiliate';
 
 const mapStateToProps = ({
-  affiliate
+  affiliate,
+  currentUser
 }) => ({
-  affiliate
+  affiliate,
+  currentUser
 });
 
 export default connect(mapStateToProps, actions, null, { forwardRef: true })(Grid);
