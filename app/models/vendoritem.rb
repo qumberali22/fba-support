@@ -232,4 +232,8 @@ class Vendoritem < ApplicationRecord
   def amazon_pack_cost
     (cost.to_f * vendorasin.packagequantity.to_i).round(2)
   end
+
+  def complete_fba_fee
+    vendorasin.fbafee.to_f + current_storage_fee.to_f
+  end
 end

@@ -12,8 +12,8 @@ class GenerateFileOutputService
                "Amz Pack Cost", "AMZ Multi Pack Qty", "ITEM NUMBER",
                "Product Description", "Item Name", "EST",
                "BuyBox Price", "Net Profit $USD", "ROI",
-               "# Total Offers", "Amazon Selling", "FBA Fee",
-               "Reference Offer", "Amazon Offers", "Storage Fee",
+               "# Total Offers", "If Amazon is Selling", "FBA Fee",
+               "Reference Offer", "Amazon Offers", "Storage Fee", "Complete FBA Fee",
                "Variable Closing Fee", "Comm. Pct",
                "Comm. Fee", "Inbound Shipping", "FBA Sellers",
                "# FBM Offers", "Lowest FBA Offer",
@@ -32,22 +32,23 @@ class GenerateFileOutputService
     output_file_url = "#{Rails.root}/output_files/#{output_file_name}"
 
     xlsx_package = Axlsx::Package.new
+    xlsx_package.use_autowidth = true
     work_book = xlsx_package.workbook
 
     blue_header_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "99CDFF"})
     yellow_header_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "FFFF09"})
     white_header_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
 
-    row_style = work_book.styles.add_style({})
-    green_row_style = work_book.styles.add_style({bg_color: "BFF8CE"})
-    green_cell_with_currency = work_book.styles.add_style({bg_color: "BFF8CE", format_code: "$#,##0;[Red]$-#,##0"})
-    red_row_style = work_book.styles.add_style({bg_color: "F9C9C5"})
-    red_cell_with_currency = work_book.styles.add_style({bg_color: "F9C9C5", format_code: "$#,##0;[Red]$-#,##0"})
-    default_row_style = work_book.styles.add_style({})
-    red_cell_style = work_book.styles.add_style({fg_color: "E80F00", bg_color: "BFF8CE"})
+    row_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
+    green_row_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "BFF8CE"})
+    green_cell_with_currency = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "BFF8CE", format_code: "$#,##0;[Red]$-#,##0"})
+    red_row_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "F9C9C5"})
+    red_cell_with_currency = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "F9C9C5", format_code: "$#,##0;[Red]$-#,##0"})
+    default_row_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
+    red_cell_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, fg_color: "E80F00", bg_color: "BFF8CE"})
 
-    fba_seller_index = 23
-    currency_cells = [11, 23]
+    fba_seller_index = 24
+    currency_cells = [11, 24]
 
     red_background_cells = [0, 1, 3, 6, 7, 10, 15]
     red_text_cells = [11, fba_seller_index]
@@ -64,9 +65,7 @@ class GenerateFileOutputService
         pane.x_split = 0
         pane.active_pane = :bottom_right
       end
-      sheet.column_widths 15, 10, 10, 10, 10, 20, 10, 10, 10, 10, 10, 10, 10,
-                          10, 10, 10, 10, 10, 10, 10, 10, 10 ,10, 10, 10, 10,
-                          10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10
+
       header_row.cells.each_with_index do |header_cell, header_cell_index|
         if blue_header_indexes.include? header_cell_index
           header_cell.style = blue_header_style
@@ -78,8 +77,9 @@ class GenerateFileOutputService
       end
       vendor_items.each_with_index do |item, index|
         row_index_for_formula = index + 2
-        formula_string = "=L#{row_index_for_formula}-C#{row_index_for_formula}*E#{row_index_for_formula}-Q#{row_index_for_formula}-W#{row_index_for_formula}-Z#{row_index_for_formula}"
+        formula_string = "=(L#{row_index_for_formula}-C#{row_index_for_formula}*E#{row_index_for_formula}-Q#{row_index_for_formula}-W#{row_index_for_formula}-T#{row_index_for_formula})"
         pack_cost_formula = "=C#{row_index_for_formula}*E#{row_index_for_formula}"
+        roi_formula = "#{formula_string}/C#{row_index_for_formula}"
         item_profit = item.profit
         profit = item_profit.zero? ? 0 : formula_string
         next unless item.vendorasin
@@ -91,12 +91,12 @@ class GenerateFileOutputService
                              FiltersService.remove_special_characters(description),
                              FiltersService.remove_special_characters(item.title),
                              item.vendorasin.salespermonth,
-                             item.vendorasin.buyboxprice.to_f, profit, item.return_on_investment,
+                             item.vendorasin.buyboxprice.to_f, profit, roi_formula,
                              item.vendorasin.totaloffers, item.vendorasin.amazon_selling.to_s,
                              item.vendorasin.fbafee, item.vendorasin.referenceoffer,
-                             item.vendorasin.fbaoffers, item.vendorasin.storagefee,
-                             item.vendorasin.variableclosingfee, item.vendorasin.commissionpct,
-                             item.vendorasin.commissiionfee, item.vendorasin.inbound_shipping,
+                             item.vendorasin.fbaoffers, item.vendorasin.current_storage_fee, item.complete_fba_fee,
+                             item.vendorasin.variableclosingfee, item.vendorasin.commissionpct.presence || 15,
+                             "#{item.vendorasin.commissiionfee}%", item.vendorasin.inbound_shipping,
                              item.vendorasin.fbaoffers, item.vendorasin.fbmoffers,
                              item.vendorasin.lowestfbaoffer, item.vendorasin.lowestfbmoffer,
                              item.vendorasin.buy_box_seller, item.vendorasin.try(:product_type).try(:name),
@@ -113,6 +113,7 @@ class GenerateFileOutputService
         else
           row.style = item_profit < 0 ? red_row_style : green_row_style
         end
+        sheet.column_widths 10, 10, 10, 10, 10, 10, 10, 10, 30, 30, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10 ,10, 10, 10, 10, 10, 10, 10, 15, 10, 10, 10, 10, 10, 10, 10
         row.cells.each_with_index do |cell, cell_index|
           cell.type = :string if red_background_cells.include?(cell_index)
           if always_green_cells.include?(cell_index) and item_profit.zero?
@@ -129,6 +130,8 @@ class GenerateFileOutputService
           end
         end
       end
+      sheet.auto_filter = "AP1:AP#{sheet.rows.count}"
+      sheet.auto_filter = "K1:K#{sheet.rows.count}"
     end
     File.write(output_file_url, xlsx_package.to_stream.read)
     s3_object = S3_BUCKET.put_object({ key: @file_upload.generate_file_name, body: open(output_file_url, 'rb'), acl: 'public-read'})
