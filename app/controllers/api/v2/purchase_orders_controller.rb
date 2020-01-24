@@ -63,15 +63,77 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   end
 
   def refresh
-    
-  end
+    purchase_orders = Po.where(id: params[:purchase_order_ids])
+    vendorasin_ids = purchase_orders.map{|po| po.try(:vendoritem).(:vendorasin).(:id) }
+    base_worker = BaseWorker.new
+    begin
+      base_worker.refresh_bbp_by_asin(vendorasin_ids)
+      base_worker.refresh_fee_by_asin(vendorasin_ids)
+      base_worker.refresh_asin_product_adv(vendorasin_ids)
+      base_worker.refres_estimated_sales(vendorasin_ids)
+    rescue Exception => error
+      message = if error.to_s.downcase.include?("valid marketplace")
+                  "Please click on settings and authorize your marketplace to begin."
+                elsif error.to_s.downcase.include?("throttled")
+                  "Too many requests for this account, please try in 3-4 minutes!"
+                else
+                  error.to_s
+                end
+      render json: {success: >false, message: message}
+      return
+    end
 
-  def destroy
-
+    render json: {success: true}
   end
 
   def send_pending
+    ids = params[:ids]
+    po_items = Po.where(id: ids)
+    if po_items.count == 0
+      render json: {
+        success: false, message: 'Selected items are invalid'
+      }
+      return
+    end
+    unless current_user.mws_key_valid
+      render json: {success: false, 'msg'=>'Please input MWS keys to send Po.'}
+      return
+    end
+    vendoritem_ids = po_items.pluck(:vendoritem_id)
+    result = create_skus_from_vendor(vendoritem_ids)
+    error_sku_create = "Seller SKU is not created."
+    error_sku_create = result[:error_message] unless result[:error_message].blank?
 
+    po_items = po_items.joins(:vendoritem).where("vendoritems.seller_sku_id is not null")
+    if po_items.count == 0
+      render json: {success: false, message: error_sku_create}
+      return
+    end
+
+    vendor_id = po_items.first.vendoritem.vendor_id
+    pending_po_index = Vendor.find(vendor_id).pending_po_indices.create
+    pending_po_index.update(company_address_id: params[:ship_to_address_id], vendor_address_id: params[:ship_from_address_id])
+    errored_shipment_items = []
+    po_items.each do |po_item|
+      next if po_item.vendoritem.nil? || po_item.vendoritem.seller_sku.nil?
+
+      user = po_item.vendoritem.vendor.user
+      sku = po_item.vendoritem.seller_sku
+
+      final_sku = GenerateTestShipmentPlanService.new(user, sku, po_item.order_quantity).generate_shipment_plan
+      if final_sku.try(:sku_status) == "OK"
+        pending_po_index.pending_pos
+        .create([{vendoritem_id: po_item.vendoritem_id,
+          order_quantity: po_item.order_quantity,
+          cost: po_item.vendoritem.cost,
+          location_item_id: po_item.location_item_id}])
+        po_item.destroy
+      else
+        errored_shipment_items << po_item
+      end
+    end
+    message = errored_shipment_items.count > 0 ? 'Some items may not have been added to Pending, Please check their SKU status!' : 'Selected items are added to Pending'
+    render json: {success: true, 'vendor_id'=>vendor_id, message:  message}
   end
 
   def pending
