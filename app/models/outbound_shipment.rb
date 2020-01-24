@@ -35,7 +35,9 @@ class OutboundShipment < ApplicationRecord
     belongs_to :pending_po
     belongs_to :vendoritem
     has_many   :inbound_shipplan_items, dependent: :delete_all
-    # after_update :update_storage
+    has_many   :inbound_shipment_items
+
+    after_update :update_storage
 
     scope :search_fnsku, ->(fnsku) {joins(:pending_po).joins("INNER JOIN vendoritems on pending_pos.vendoritem_id = vendoritems.id").joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('seller_skus.fnsku LIKE ?', "%#{fnsku}%")}
 
@@ -58,11 +60,19 @@ class OutboundShipment < ApplicationRecord
     end
 
     def received_quantity
-        loose_box ? working_quantity : box_qty * case_qty
+      loose_box ? working_quantity : box_qty * case_qty
+    end
+
+    def workable_quantity
+      received_quantity - in_shipment_quantity
+    end
+
+    def in_shipment_quantity
+      inbound_shipment_items.sum(:quantity_shipped)
     end
 
     def received_quantity_pack
-      (box_qty * case_qty / (vendoritem.present? ? vendoritem : pending_po.vendoritem).packcount).to_i
+      (received_quantity / (vendoritem.present? ? vendoritem : pending_po.vendoritem).packcount).to_i
     end
 
     def update_pending_po_receive(changed_qty)
@@ -93,6 +103,8 @@ class OutboundShipment < ApplicationRecord
             hash["workable"] = workable
             hash["shipped_packs"] = received_quantity_pack
             hash["received_quantity"] = received_quantity
+            hash["workable_quantity"] = workable_quantity
+            hash["in_shipment_quantity"] = in_shipment_quantity
 
             hash["datatype"] =  'stage_item'
             # hash["item_id"] =  pending_po.vendoritem.id
@@ -162,11 +174,11 @@ class OutboundShipment < ApplicationRecord
     end
 
   def update_storage
-    if stage_status == "SHIPMENT"
+    if (stage_status == "SHIPMENT") && stage_status_changed?
       if workable_type == "LocationItem"
         sellable_quantity = workable.sellable_quantity
         staging_quantity = workable.staging_quantity
-        shipment_quantity = working_quantity.to_i > staging_quantity ? staging_quantity : working_quantity
+        shipment_quantity = in_shipment_quantity.to_i > staging_quantity ? staging_quantity : in_shipment_quantity
         workable.update(sellable_quantity: (sellable_quantity - shipment_quantity), staging_quantity: (staging_quantity - shipment_quantity) )
       end
       update(working_status: 'Completed')
