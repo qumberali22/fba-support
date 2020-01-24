@@ -348,6 +348,30 @@ Rails.application.routes.draw do
           delete :delete_from_amazon
         end
       end
+      resources :addresses do
+        collection do
+          post :create_company_address
+          post :create_vendor_address
+          get :company_addresses
+        end
+        member do
+          get :vendor_addresses
+          post :set_default
+        end
+      end
+      resources :vendors do
+        collection do
+          get :vendor_categories
+        end
+      end
+      resources :purchase_orders do
+        collection do
+          get :vendors_with_pos
+        end
+        member do
+          get :by_vendor
+        end
+      end
     end
   end
 
