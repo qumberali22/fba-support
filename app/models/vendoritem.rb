@@ -20,10 +20,12 @@
 #  min_price        :decimal(10, 2)   default(0.0)
 #  max_price        :decimal(10, 2)   default(0.0)
 #  item_description :text(16777215)
+#  case_quantity    :integer          default(0)
 #
 # Indexes
 #
 #  index_vendoritems_on_asin_and_upc                 (asin,upc)
+#  index_vendoritems_on_case_quantity                (case_quantity)
 #  index_vendoritems_on_seller_sku_id                (seller_sku_id)
 #  index_vendoritems_on_vendor_id                    (vendor_id)
 #  index_vendoritems_on_vendorasin_id                (vendorasin_id)
@@ -54,11 +56,11 @@ class Vendoritem < ApplicationRecord
 
   scope :missing_asin, -> {where("vendorasin_id = 0")}
   def profit
-    if vendorasin.nil? || vendorasin.buyboxprice.nil? || cost.nil? || vendorasin.fbafee.nil?
-      return 0
-    else
-      return (vendorasin.buyboxprice - cost * packcount - vendorasin.fbafee - prep_fee - vendorasin.commissiionfee - current_storage_fee).to_f.round(2)
-    end
+    return (vendorasin.try(:buyboxprice).to_f - cost.to_f * packcount.to_i - vendorasin.try(:fbafee).to_f - prep_fee - vendorasin.try(:commissiionfee).to_f - current_storage_fee).to_f.round(2)
+  end
+
+  def excel_profit
+    return (vendorasin.try(:buyboxprice).to_f - cost.to_f * packcount.to_i - vendorasin.try(:fbafee).to_f - vendorasin.try(:commissiionfee).to_f).to_f.round(2)
   end
 
   def margin

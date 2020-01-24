@@ -75,7 +75,8 @@ class Entry < ApplicationRecord
             cost:          file_upload_entry.cost.to_f,
             vendortitle:   vendor_asin.name,
             upc:           vendor_asin.upc,
-            packcount:     (file_upload_entry.pack_count.to_i > 0 ? file_upload_entry.pack_count.to_i : vendor_asin.pack_count_for_vendor_item),
+            case_quantity: file_upload_entry.pack_count || 1,
+            packcount:     vendor_asin.pack_count_for_vendor_item,
             vendorsku:     file_upload_entry.vendor_sku,
             vendor_id:     vendor.id,
             item_description: file_upload_entry.item_description

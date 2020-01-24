@@ -8,7 +8,7 @@ class GenerateFileOutputService
     directory_name = "output_files"
     Dir.mkdir(directory_name) unless File.exists?(directory_name)
 
-    headers = ["ASIN", "AMAZON UPC", "COST", "Pack Cost", "Packs",
+    headers = ["ASIN", "AMAZON UPC", "Case Cost", "Case Quantity",
                "Amz Pack Cost", "AMZ Multi Pack Qty", "ITEM NUMBER",
                "Product Description", "Item Name", "EST",
                "BuyBox Price", "Net Profit $USD", "ROI",
@@ -48,12 +48,12 @@ class GenerateFileOutputService
     red_cell_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, fg_color: "E80F00", bg_color: "BFF8CE"})
 
     fba_seller_index = 24
-    currency_cells = [11, 24]
+    currency_cells = [10, 24]
 
     red_background_cells = [0, 1, 3, 6, 7, 10, 15]
-    red_text_cells = [11, fba_seller_index]
-    yellow_text_cells = [11]
-    always_green_cells = [2, 11, 12, 15]
+    red_text_cells = [10, fba_seller_index]
+    yellow_text_cells = [10]
+    always_green_cells = [2, 10, 12, 15]
 
     work_book.add_worksheet(name: "Catalog Output") do |sheet|
       work_book.styles.fonts.first.name = 'Calibri'
@@ -75,28 +75,25 @@ class GenerateFileOutputService
           header_cell.style = white_header_style
         end
       end
-      vendor_items.each_with_index do |item, index|
+      vendor_items.order("vendorasins.buyboxprice - (vendoritems.cost * packcount) - vendorasins.fbafee - vendorasins.commissiionfee DESC, vendorasins.salesrank ASC").each_with_index do |item, index|
         row_index_for_formula = index + 2
-        formula_string = "=(L#{row_index_for_formula}-C#{row_index_for_formula}*E#{row_index_for_formula}-Q#{row_index_for_formula}-W#{row_index_for_formula}-T#{row_index_for_formula})"
-        pack_cost_formula = "=C#{row_index_for_formula}*E#{row_index_for_formula}"
+        formula_string = "=K#{row_index_for_formula}-C#{row_index_for_formula}*F#{row_index_for_formula}-P#{row_index_for_formula}-W#{row_index_for_formula}-S#{row_index_for_formula}"
         roi_formula = "#{formula_string}/C#{row_index_for_formula}"
-        item_profit = item.profit
-        profit = item_profit.zero? ? 0 : formula_string
+        item_profit = item.excel_profit
         next unless item.vendorasin
         description = item.item_description.present? ? item.item_description : item.vendorasin.notes
-        row = sheet.add_row [item.asin, item.vendorasin.upc, item.cost.to_f, pack_cost_formula,
-                             item.packcount, item.amazon_pack_cost,
-                             item.vendorasin.packagequantity.to_i,
-                             item.vendorsku,
+        row = sheet.add_row [item.asin, item.vendorasin.upc, item.cost.to_f,
+                             item.case_quantity, item.amazon_pack_cost,
+                             item.vendorasin.packagequantity.to_i, item.vendorsku,
                              FiltersService.remove_special_characters(description),
                              FiltersService.remove_special_characters(item.title),
                              item.vendorasin.salespermonth,
-                             item.vendorasin.buyboxprice.to_f, profit, roi_formula,
+                             item.vendorasin.buyboxprice.to_f, formula_string, roi_formula,
                              item.vendorasin.totaloffers, item.vendorasin.amazon_selling.to_s,
                              item.vendorasin.fbafee, item.vendorasin.referenceoffer,
                              item.vendorasin.fbaoffers, item.vendorasin.current_storage_fee, item.complete_fba_fee,
-                             item.vendorasin.variableclosingfee, item.vendorasin.commissionpct.presence || 15,
-                             "#{item.vendorasin.commissiionfee}%", item.vendorasin.inbound_shipping,
+                             item.vendorasin.variableclosingfee, "#{item.vendorasin.commissionpct.presence || 15}%",
+                             item.vendorasin.commissiionfee, item.vendorasin.inbound_shipping,
                              item.vendorasin.fbaoffers, item.vendorasin.fbmoffers,
                              item.vendorasin.lowestfbaoffer, item.vendorasin.lowestfbmoffer,
                              item.vendorasin.buy_box_seller, item.vendorasin.try(:product_type).try(:name),
@@ -130,8 +127,6 @@ class GenerateFileOutputService
           end
         end
       end
-      sheet.auto_filter = "AP1:AP#{sheet.rows.count}"
-      sheet.auto_filter = "K1:K#{sheet.rows.count}"
     end
     File.write(output_file_url, xlsx_package.to_stream.read)
     s3_object = S3_BUCKET.put_object({ key: @file_upload.generate_file_name, body: open(output_file_url, 'rb'), acl: 'public-read'})
