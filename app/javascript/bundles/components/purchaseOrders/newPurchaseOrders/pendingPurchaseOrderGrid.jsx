@@ -124,7 +124,7 @@ class Grid extends React.Component {
     {
       headerName: 'Vendor',
       field: 'vendor.name',
-      width: 210,
+      width: 220,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -134,10 +134,12 @@ class Grid extends React.Component {
     }, {
       headerName: 'PO Name',
       field: 'po_name',
-      width: 150,
-      cellRenderer: ({ value }) => {
+      width: 200,
+      cellRendererFramework: ({ value }) => {
         if (value) {
-          return value;
+          return <div>
+            <Button size='small' style={{ fontSize: '13px' }} type='link'>{value}</Button>
+          </div>;
         }
         return 'N/A';
       }
@@ -153,10 +155,10 @@ class Grid extends React.Component {
       }
     }, {
       headerName: 'SKU',
-      field: 'vendor.name',
-      width: 160,
+      field: 'sku_count',
+      width: 80,
       cellRenderer: ({ value }) => {
-        if (value) {
+        if (value || value >= 0) {
           return value;
         }
         return 'N/A';
@@ -175,12 +177,7 @@ class Grid extends React.Component {
       headerName: 'Cost',
       field: 'order_e_cost',
       width: 120,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
-        }
-        return 'N/A';
-      }
+      cellRenderer: ({ value }) => this.formatAmount(value)
     }, {
       headerName: 'Status',
       field: 'pending_status',

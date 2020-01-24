@@ -1,7 +1,9 @@
 import PropTypes from 'prop-types';
 import React from 'react';
 import downloadCsv from 'download-csv';
-import { Tooltip, Tag, Form, Input, Spin, Drawer, Button, Select, PageHeader, DatePicker, Divider, Upload, message, Icon, Col, Row } from 'antd';
+import { Tooltip, notification, Form, Input, Spin, Drawer, Button, Select, PageHeader, DatePicker, Divider, Upload, message, Icon, Col, Row } from 'antd';
+import papa from 'papaparse';
+import { isEmpty } from 'lodash';
 
 const { Option } = Select;
 
@@ -13,6 +15,14 @@ class Grid extends React.Component {
         {this.displayUploadFormForPO()}
       </div>
     );
+  }
+
+  state = {
+    fileList: [],
+    fileColumns: [],
+    fileData: [],
+    columnOptions: [],
+    actualFileColumns: []
   }
 
   downloadSampleTemplate = () => {
@@ -47,173 +57,152 @@ class Grid extends React.Component {
     );
   }
 
+  checkMultipleFileSelection = (file) => {
+    const { fileList } = this.state;
+    if (fileList && fileList.length){
+      notification.error({
+        message: 'Upload File',
+        description: 'Only single file upload allowed',
+        top: 65
+      });
+    }
+    return false;
+  }
+
+  uploadFile = (info) =>{
+    if (info.fileList.length <= 1){
+      let fileList = [...info.fileList];
+      fileList = fileList.splice(0,1);
+      this.setState({ fileList });
+
+      message.config({ top: 60 });
+      message.success(`${info.file.name} file uploaded successfully.`);
+      this.populateFormFieldsWithFileData(fileList);
+    }
+  }
+
+  populateFormFieldsWithFileData = (uploadedFile) => {
+    const { originFileObj } = uploadedFile[0];
+    papa.parse(originFileObj, {
+      header: true,
+      skipEmptyLines: 'greedy',
+      trimHeaders: true,
+      dynamicTyping: false,
+      complete: res => {
+        const fileColumns = res.meta.fields;
+        this.setState({
+          fileColumns,
+          actualFileColumns: fileColumns,
+          fileData: res.data
+        });
+      }
+    })
+  }
+
+  clearFieldsAndFileData = () => {
+    const { form } = this.props;
+    form.resetFields();
+    this.setState({
+      fileList:[],
+      fileData: [],
+      fileColumns: [],
+      columnOptions: [],
+      actualFileColumns: []
+    });
+  }
+
+  convertFormValuesIntoArray = (formValues) => {
+    const mappedList = [];
+    Object.entries(formValues).forEach((value) => {
+      let fileColumn;
+      let actualKey;
+      fileColumn = value[1];
+      actualKey = value[0];
+      mappedList.push({
+        fileColumn,
+        actualKey
+      })
+    });
+    return mappedList;
+  }
+
+  createUploadedFileJSON = (fileData, mappedList, identityType) => {
+    const uploadedFileData = [];
+    fileData.map((row) => {
+      const formattedObject = {};
+      Object.keys(row).forEach((rowKeys) => {
+        const objectWithKeyFound = mappedList.find((obj) => {
+          if (obj.fileColumn === rowKeys){
+            return obj;
+          }
+        });
+        if (objectWithKeyFound && objectWithKeyFound.actualKey) {
+          formattedObject[objectWithKeyFound.actualKey] = row[rowKeys];
+        }
+      });
+      uploadedFileData.push({
+        identityType,
+        ...formattedObject
+      });
+    });
+    return uploadedFileData;
+  }
+
   handleSubmitForCompanyAddress = (e) => {
     e.preventDefault();
     const { form } = this.props;
     form.validateFieldsAndScroll((err, values) => {
       if (!err) {
-       const { title, city, addressTwo, addressOne, zipCode, stateProvince, country } = values;
-       const { saveCompanyAddress, getCompanyAddresses } = this.props;
-       saveCompanyAddress({ title, city, addressTwo, addressOne, zipCode, stateProvince, country }).then(() => {
-        getCompanyAddresses().then(() => {
-          this.setState({
-            isCompanyAddressDrawerVisible: false
-          });
-        });
-       });
+        const mappedList = this.convertFormValuesIntoArray(values);
+        const { fileData } = this.state;
+        const { identityType } = values; 
+        const json = this.createUploadedFileJSON(fileData, mappedList, identityType);
+        this.clearFieldsAndFileData();
       }
     });
   }
 
-  renderFormForAddresses = () => {
-    const { fetching, form } = this.props;
-    const { getFieldDecorator } = form;
-    return (
-      <div style={{textAlign: 'center'}}>
-        <div>
-          <Form layout='inline'>
-            <Row>
-              <Col span={12}>
-                <Form.Item style={{width: '90%'}} label="Title">
-                  {getFieldDecorator(`title`, {
-                      rules: [
-                      {
-                        required: true,
-                        message: 'Enter your title'
-                      },
-                    ],
-                  })(
-                    <Input />
-                  )}
-                </Form.Item>
-              </Col>
-              <Col span={12}>
-                <Form.Item style={{width: '90%'}} label="City">
-                  {getFieldDecorator(`city`, {
-                      rules: [
-                      {
-                        required: true,
-                        message: 'Enter your city'
-                      },
-                    ],
-                  })(
-                    <Input />
-                  )}
-                </Form.Item>
-              </Col>
-            </Row>
-            <Row style={{marginTop:'20px'}}>
-              <Col span={12}>
-                <Form.Item style={{width: '90%'}} label="address Line 2">
-                  {getFieldDecorator(`addressTwo`, {
-                      rules: [
-                      {
-                        required: true,
-                        message: 'Enter your address'
-                      },
-                    ],
-                  })(
-                    <Input />
-                  )}
-                </Form.Item>
-              </Col>
-              <Col span={12}>
-                <Form.Item style={{width: '90%'}} label="address Line 1">
-                  {getFieldDecorator(`addressOne`, {
-                      rules: [
-                      {
-                        required: true,
-                        message: 'Enter your address'
-                      },
-                    ],
-                  })(
-                    <Input />
-                  )}
-                </Form.Item>
-              </Col>
-            </Row>
-            <Row style={{marginTop:'20px'}}>
-              <Col span={12}>
-                <Form.Item style={{width: '90%'}} label="Zipcode">
-                  {getFieldDecorator(`zipCode`, {
-                      rules: [
-                      {
-                        required: true,
-                        message: 'Enter your zipcode'
-                      },
-                    ],
-                  })(
-                    <Input />
-                  )}
-                </Form.Item>
-              </Col>
-              <Col span={12}>
-                <Form.Item style={{width: '90%'}} label="State/Province">
-                  {getFieldDecorator(`stateProvince`, {
-                      rules: [
-                      {
-                        required: true,
-                        message: 'Enter your state/province'
-                      },
-                    ],
-                  })(
-                    <Input />
-                  )}
-                </Form.Item>
-              </Col>
-            </Row>
-            <Row style={{marginTop:'20px'}}>
-              <Col span={24}>
-                <Form.Item style={{width: '70%'}} label="Country">
-                  {getFieldDecorator(`country`, {
-                      rules: [
-                      {
-                        required: true,
-                        message: 'Enter your country'
-                      },
-                    ],
-                  })(
-                    <Input />
-                    )}
-                </Form.Item>
-              </Col>
-            </Row>
-            <Row>
-              <Form.Item>
-                <Button htmlType="submit" loading={fetching} onClick={this.handleSubmitForCompanyAddress} type="primary">{fetching ? 'Saving' : 'Save'}</Button>
-              </Form.Item>
-            </Row>
-          </Form>
-        </div>
-      </div>
-    );
+  selectColumn = (columnName) => {
+  }
+
+  validateFormValues = () => {
+    const { form } = this.props;
+    const { getFieldsValue } = form;
+    const formValuesHash = getFieldsValue();
+    const areFormValuesMissing = Object.values(formValuesHash).filter((value) => !value);
+    if (areFormValuesMissing && areFormValuesMissing.length){
+      return true;
+    } else if (isEmpty(formValuesHash)) {
+      return true;
+    }
+    return false;
   }
 
   renderUploadFormControls = () => {
-    const { fetching } = this.props;
+    const { fetching, form } = this.props;
+    const { fileList, fileColumns } = this.state;
+    const { getFieldDecorator } = form;
     const uploadFileProps = {
       name: 'file',
+      accept: '.csv',
       action: 'https://www.mocky.io/v2/5cc8019d300000980a055e76',
       headers: {
         authorization: 'authorization-text',
-      },
-      onChange(info) {
-        if (info.file.status !== 'uploading') {
-          console.log(info.file, info.fileList);
-        }
-        if (info.file.status === 'done') {
-          message.config({ top: 60 });
-          message.success(`${info.file.name} file uploaded successfully`);
-        } else if (info.file.status === 'error') {
-          message.config({ top: 60 });
-          message.error(`${info.file.name} file upload failed.`);
-        }
-      },
+      }
     };
+    const columnOptions = fileColumns && fileColumns.length && fileColumns.map((column, index) => {
+      return <Option value={column} key={index}>{column}</Option>;
+    });
+    const areFormValuesMissing = this.validateFormValues();
     return (
       <div>
         <div>
-          <Upload {...uploadFileProps}>
+          <Upload
+            fileList={fileList}
+            onRemove={this.clearFieldsAndFileData}
+            onChange={this.uploadFile} 
+            beforeUpload={this.checkMultipleFileSelection}
+            {...uploadFileProps}>
             <Button>
               <Icon type='upload' /> Click to Upload Vendor File
             </Button>
@@ -224,107 +213,203 @@ class Grid extends React.Component {
             <Row>
               <Col span={4}>
                 <h5>Identity Type</h5>
-                <Form.Item style={{ width: '90%' }}>
-                  <Select>
-                  
-                  </Select>
+                <Form.Item style={{width: '90%'}}>
+                  {getFieldDecorator('identityType', {
+                      rules: [
+                      {
+                        required: false
+                      }
+                    ],
+                  })(
+                    <Select onChange={this.selectColumn}>
+                      <Option value='asin' key='1'>ASIN</Option>
+                      <Option value='upc' key='2'>UPC</Option>
+                    </Select>
+                  )}
                 </Form.Item>
               </Col>
 
               <Col span={4}>
                 <h5>Identity Column</h5>
-                <Form.Item style={{ width: '90%' }}>
-                  <Select>
-                  
-                  </Select>
+                <Form.Item style={{width: '90%'}}>
+                  {getFieldDecorator('identityColumnValue', {
+                      rules: [
+                      {
+                        required: false
+                      }
+                    ],
+                  })(
+                    <Select onChange={this.selectColumn}>
+                      {columnOptions}
+                    </Select>
+                  )}
                 </Form.Item>
               </Col>
 
               <Col span={4}>
                 <h5>SellerSKU</h5>
-                <Form.Item style={{ width: '90%' }}>
-                  <Select>
-                  
-                  </Select>
+                <Form.Item style={{width: '90%'}}>
+                  {getFieldDecorator('sellerSKU', {
+                      rules: [
+                      {
+                        required: false
+                      }
+                    ],
+                  })(
+                    <Select onChange={this.selectColumn}>
+                      {columnOptions}
+                    </Select>
+                  )}
                 </Form.Item>
               </Col>
 
               <Col span={4}>
                 <h5>Buy Qty (in Singles)</h5>
-                <Form.Item style={{ width: '90%' }}>
-                  <Select>
-                    
-                  </Select>
+                <Form.Item style={{width: '90%'}}>
+                  {getFieldDecorator('buyQuantity', {
+                      rules: [
+                      {
+                        required: false
+                      }
+                    ],
+                  })(
+                    <Select onChange={this.selectColumn}>
+                      {columnOptions}
+                    </Select>
+                  )}
                 </Form.Item>
               </Col>
 
               <Col span={4}>
                 <h5>Packcount</h5>
-                <Form.Item style={{ width: '90%' }}>
-                  <Select>
-                    
-                  </Select>
+                <Form.Item style={{width: '90%'}}>
+                  {getFieldDecorator('packCount', {
+                      rules: [
+                      {
+                        required: false
+                      }
+                    ],
+                  })(
+                    <Select onChange={this.selectColumn}>
+                      {columnOptions}
+                    </Select>
+                  )}
                 </Form.Item>
               </Col>
 
               <Col span={4}>
                 <h5>Unit Cost</h5>
-                <Form.Item style={{ width: '90%' }}>
-                  <Select>
-                    
-                  </Select>
+                <Form.Item style={{width: '90%'}}>
+                  {getFieldDecorator('unitCost', {
+                      rules: [
+                      {
+                        required: false
+                      }
+                    ],
+                  })(
+                    <Select onChange={this.selectColumn}>
+                      {columnOptions}
+                    </Select>
+                  )}
                 </Form.Item>
               </Col>
             </Row>
             <Row style={{ marginTop: '21px' }}>
               <Col span={4}>
                 <h5>Vendor</h5>
-                <Form.Item style={{ width: '90%' }}>
-                  <Select>
-                    
-                  </Select>
+                <Form.Item style={{width: '90%'}}>
+                  {getFieldDecorator('vendor', {
+                      rules: [
+                      {
+                        required: false
+                      }
+                    ],
+                  })(
+                    <Select onChange={this.selectColumn}>
+                      {columnOptions}
+                    </Select>
+                  )}
                 </Form.Item>
               </Col>
         
               <Col span={4}>
                 <h5>Vendor SKU</h5>
-                <Form.Item style={{ width: '90%' }}>
-                  <Select>
-                    
-                  </Select>
+                <Form.Item style={{width: '90%'}}>
+                  {getFieldDecorator('vendorSku', {
+                      rules: [
+                      {
+                        required: false
+                      }
+                    ],
+                  })(
+                    <Select onChange={this.selectColumn}>
+                      {columnOptions}
+                    </Select>
+                  )}
                 </Form.Item>
               </Col>
               
               <Col span={4}>
                 <h5>Product Title</h5>
-                <Form.Item style={{ width: '90%' }}>
-                  <Select>
-                    
-                  </Select>
+                <Form.Item style={{width: '90%'}}>
+                  {getFieldDecorator('productTitle', {
+                      rules: [
+                      {
+                        required: false
+                      }
+                    ],
+                  })(
+                    <Select onChange={this.selectColumn}>
+                      {columnOptions}
+                    </Select>
+                  )}
                 </Form.Item>
               </Col>
           
               <Col span={4}>
                 <h5>Min Price</h5>
-                <Form.Item style={{ width: '90%' }}>
-                  <Select>
-                    
-                  </Select>
+                <Form.Item style={{width: '90%'}}>
+                  {getFieldDecorator('minPrice', {
+                      rules: [
+                      {
+                        required: false
+                      }
+                    ],
+                  })(
+                    <Select onChange={this.selectColumn}>
+                      {columnOptions}
+                    </Select>
+                  )}
                 </Form.Item>
               </Col>
 
               <Col span={4}>
                 <h5>Max Price</h5>
-                <Form.Item style={{ width: '90%' }}>
-                  <Select>
-                    
-                  </Select>
+                <Form.Item style={{width: '90%'}}>
+                  {getFieldDecorator('maxPrice', {
+                      rules: [
+                      {
+                        required: false
+                      }
+                    ],
+                  })(
+                    <Select onChange={this.selectColumn}>
+                      {columnOptions}
+                    </Select>
+                  )}
                 </Form.Item>
               </Col>
             </Row>
             <div style={{textAlign: 'center'}}>
               <Form.Item>
-                <Button type="primary">Submit</Button>
+                <Button
+                disabled={areFormValuesMissing}
+                htmlType='submit'
+                loading={fetching}
+                onClick={this.handleSubmitForCompanyAddress}
+                type="primary">
+                  {fetching ? 'Uploading' : 'Upload'}
+                </Button>
               </Form.Item>
             </div>
           </Form>
@@ -358,8 +443,8 @@ class Grid extends React.Component {
   }
 }
 
-const addressForm = Form.create({ name: 'address_form' })(Grid);
-export default addressForm;
+const uploadForm = Form.create({ name: 'upload_form' })(Grid);
+export default uploadForm;
 
 
 

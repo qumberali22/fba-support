@@ -141,7 +141,7 @@ class Grid extends React.Component {
     }, {
       headerName: 'SKU',
       field: 'sku',
-      width: 150,
+      width: 180,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -166,17 +166,17 @@ class Grid extends React.Component {
     }, {
       headerName: 'ASIN',
       field: 'asin',
-      width: 140,
+      width: 120,
       cellRenderer: ({ value }) => {
-        if (value){
-          return value;
+        if (value) {
+          return `<a target="_blank" href='https://sellercentral.amazon.com/productsearch?q=${value}'>${value}</a>`;
         }
         return 'N/A';
       }
     }, {
       headerName: 'VendorSKU',
       field: 'vendorsku',
-      width: 130,
+      width: 180,
       cellRenderer: ({ value }) => {
         if (value){
           return value;
@@ -214,15 +214,10 @@ class Grid extends React.Component {
         return 'N/A';
       }
     },{
-      headerName: 'Received Quantity',
-      field: 'received_qty',
+      headerName: 'Case Quantity',
+      field: 'case_quantity',
       width: 145,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
-        }
-        return 'N/A';
-      }
+      cellRenderer: ({ value }) => value ? value : 'N/A'
     },{
       headerName: 'Order Cost',
       field: 'order_cost',
@@ -257,6 +252,7 @@ class Grid extends React.Component {
       headerName: 'Profit',
       field: 'profit',
       width: 130,
+      cellStyle: ({value}) => (!value || value.length === 0) ? {'text-align': 'center'} : (value < 0)  ? {'background-color': 'red', color: 'white', 'text-align': 'center'} : {'background-color': '#54FF48', 'text-align': 'center', color: 'black'},
       cellRenderer: ({ value }) => this.formatAmount(value)
     },{
       headerName: 'SalesRank',
@@ -285,9 +281,9 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => this.formatAmount(value)
     },{
       headerName: 'EST',
-      field: 'confiremd_e_cost',
+      field: 'salespermonth',
       width: 130,
-      cellRenderer: ({ value }) => (value >= 0) ? value : 'N/A'
+      cellRenderer: ({ value }) => this.formatAmount(value)
     },{
       headerName: 'Offer',
       field: 'totaloffers',
@@ -556,10 +552,11 @@ class Grid extends React.Component {
           title={vendorName}
           extra={[
             <Button key='1' type='danger' icon='delete' disabled={!isRowSelected}>Delete</Button>,
-            <Button key='2' type='primary' icon='download'>Export Selected</Button>,
-            <Button key='3' type='primary' icon='check-circle'>Check SKU</Button>,
-            <Button key='4' type='primary' disabled={!isRowSelected} style={{ marginRight: 10 }} onClick={() => this.setState({isDrawerVisibleForConfirmation: true})} icon='login'>Confirm</Button>,
-            <Input key='5' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search" style={{ width: 220 }} />,
+            <Button key='2' type='primary' disabled={!isRowSelected} icon='reload'>Refresh</Button>,
+            <Button key='3' type='primary' disabled={!isRowSelected} icon='download'>Export Selected</Button>,
+            <Button key='4' type='primary' disabled={!isRowSelected} icon='check-circle'>Check SKU</Button>,
+            <Button key='5' type='primary' disabled={!isRowSelected} style={{ marginRight: 10 }} onClick={() => this.setState({isDrawerVisibleForConfirmation: true})} icon='login'>Confirm</Button>,
+            <Input key='6' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search" style={{ width: 220 }} />,
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
