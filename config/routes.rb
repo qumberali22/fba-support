@@ -349,6 +349,12 @@ Rails.application.routes.draw do
           delete :delete_from_amazon
         end
       end
+      resources :pos do
+        collection do
+          get :presiged_url
+          get :create_pos
+        end
+      end
     end
   end
 
