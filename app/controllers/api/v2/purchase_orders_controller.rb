@@ -87,8 +87,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   end
 
   def send_pending
-    ids = params[:ids]
-    po_items = Po.where(id: ids)
+    po_items = Po.where(id: params[:purchase_order_ids])
     if po_items.count == 0
       render json: {
         success: false, message: 'Selected items are invalid'
