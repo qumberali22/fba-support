@@ -48,7 +48,7 @@ class Vendoritem < ApplicationRecord
 
   belongs_to :vendor
 
-  scope :profitable, -> {joins(:vendorasin).where("vendorasins.buyboxprice-vendoritems.cost*packcount-vendorasins.fbafee > 0")}
+  scope :profitable, -> {joins(:vendorasin).where("vendorasins.buyboxprice- vendoritems.cost * packcount - vendorasins.fbafee - vendorasins.commissiionfee > 0")}
 
   scope :find_sellersku, -> (column, value) {joins(:seller_sku).where("seller_skus.#{column} LIKE ?", "%#{value}%")}
 
