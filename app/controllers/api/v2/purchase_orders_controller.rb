@@ -55,8 +55,8 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   end
 
   def multi_delete
-    purchase_orders = Po.where(id: params[:po_ids])
-    purchase_order.destroy_all
+    purchase_orders = Po.where(id: params[:purchase_order_ids])
+    purchase_orders.destroy_all
     render json: {
       success: true
     }
@@ -79,7 +79,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
                 else
                   error.to_s
                 end
-      render json: {success: >false, message: message}
+      render json: {success: false, message: message}
       return
     end
 
