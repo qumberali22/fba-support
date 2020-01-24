@@ -1,4 +1,5 @@
 class Api::V2::SellerSkusController < ApplicationController
+  before_action :authenticate_user!
 
   def index
     # set_params
