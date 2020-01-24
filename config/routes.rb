@@ -332,6 +332,7 @@ Rails.application.routes.draw do
           post :add_affiliates_to_manager
           post :remove_affiliates
           get :users_to_be_affiliated
+          get :affiliate_managers
         end
         member do
           get :by_user
@@ -373,9 +374,13 @@ Rails.application.routes.draw do
       resources :purchase_orders do
         collection do
           get :vendors_with_pos
+          post :send_pending
+          post :refresh
+          delete :multi_delete
         end
         member do
           get :by_vendor
+          post :edit_item
         end
       end
     end

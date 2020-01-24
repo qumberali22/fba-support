@@ -115,7 +115,7 @@ class Api::V2::SellerSkusController < ApplicationController
 
     if user.blank?
       render json: { status: 404, error: 'User not found' }
-    elsif current_user.present? && (current_user.admin? || current_user.id == user.affiliate_manager_id)
+    elsif current_user.present? && (current_user.admin? || current_user.id == user.affiliate_manager_id || current_user.is_owner?)
       render json: { status: 200, data: InventoryStatsGenerator.call(user: user) }
     else
       render json: { status: 401, error: 'You are not authorized to perform this action' }
