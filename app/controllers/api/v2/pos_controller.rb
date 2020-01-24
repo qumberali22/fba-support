@@ -22,7 +22,7 @@ class Api::V2::PosController < ActionController::API
     render json: { url: url }
   end
 
-  def create_pos
+  def create
     ((render json: {status: false, message: "Invalid file."}, status: 422);return) unless params[:file_path]
     vendors_json = JSON.parse File.read(params[:file_path])
     # vendors_json = JSON.parse File.read("/Users/qbatch/Projects/fba_support/public/vendors.json")
