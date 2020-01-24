@@ -137,4 +137,11 @@ class UserMailer < ApplicationMailer
 	  mail(to: @user.email, from: "info@fba.support", subject: "Subscription Updated!")
 	end
 
+  def invoice_charged(user, amount, shipment_id)
+    @user = user
+    @amount = amount
+    @shipment_id = shipment_id
+    mail(to: @user.email, from: "info@fba.support", subject: "Invoice Payment Success!")
+  end
+
 end
