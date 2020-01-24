@@ -1,5 +1,5 @@
 class Api::V2::PurchaseOrdersController < ActionController::API
-  before_action :authenticate_user! unless Rails.env.development?
+  before_action :authenticate_user!
 
   def index
 
@@ -140,11 +140,13 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   end
 
-  def method_name
+  private
 
+  def vendor_item_params
+    params.require(:vendor_item).permit(:cost, :packcount)
   end
 
-  def current_user
-    User.find(8)
+  def purchase_order_params
+    params.require(:purchase_order).permit(:order_quantity)
   end
 end
