@@ -8,9 +8,9 @@ class GenerateFileOutputService
     directory_name = "output_files"
     Dir.mkdir(directory_name) unless File.exists?(directory_name)
 
-    headers = ["ASIN", "AMAZON UPC", "Case Cost", "Case Quantity",
+    headers = ["ASIN", "AMAZON UPC", "Cost", "Case Quantity",
                "Amz Pack Cost", "AMZ Multi Pack Qty", "ITEM NUMBER",
-               "Product Description", "Item Name", "EST",
+               "Product Description", "Item Name", "Estimated Sales Monthly",
                "BuyBox Price", "Net Profit $USD", "ROI",
                "# Total Offers", "If Amazon is Selling", "FBA Fee",
                "Reference Offer", "Amazon Offers", "Storage Fee", "Complete FBA Fee",
@@ -43,15 +43,17 @@ class GenerateFileOutputService
     green_row_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "BFF8CE"})
     green_cell_with_currency = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "BFF8CE", format_code: "$#,##0;[Red]$-#,##0"})
     red_row_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "F9C9C5"})
+    extreme_red_row_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "FE0000"})
     red_cell_with_currency = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "F9C9C5", format_code: "$#,##0;[Red]$-#,##0"})
     default_row_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
     red_cell_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, fg_color: "E80F00", bg_color: "BFF8CE"})
 
-    fba_seller_index = 24
+    fba_seller_index = [23]
+    amazon_selling_index = 14
     currency_cells = [10, 24]
 
     red_background_cells = [0, 1, 3, 6, 7, 10, 15]
-    red_text_cells = [10, fba_seller_index]
+    red_text_cells = [10, fba_seller_index].flatten
     yellow_text_cells = [10]
     always_green_cells = [2, 10, 12, 15]
 
@@ -77,8 +79,8 @@ class GenerateFileOutputService
       end
       vendor_items.order("vendorasins.buyboxprice - (vendoritems.cost * packcount) - vendorasins.fbafee - vendorasins.commissiionfee DESC, vendorasins.salesrank ASC").each_with_index do |item, index|
         row_index_for_formula = index + 2
-        formula_string = "=K#{row_index_for_formula}-C#{row_index_for_formula}*F#{row_index_for_formula}-P#{row_index_for_formula}-W#{row_index_for_formula}-S#{row_index_for_formula}"
-        roi_formula = "#{formula_string}/C#{row_index_for_formula}"
+        formula_string = "=(K#{row_index_for_formula}-C#{row_index_for_formula}*F#{row_index_for_formula}-P#{row_index_for_formula}-W#{row_index_for_formula}-S#{row_index_for_formula})"
+        roi_formula = "#{formula_string}/C#{row_index_for_formula} * 100"
         item_profit = item.excel_profit
         next unless item.vendorasin
         description = item.item_description.present? ? item.item_description : item.vendorasin.notes
@@ -89,7 +91,7 @@ class GenerateFileOutputService
                              FiltersService.remove_special_characters(item.title),
                              item.vendorasin.salespermonth,
                              item.vendorasin.buyboxprice.to_f, formula_string, roi_formula,
-                             item.vendorasin.totaloffers, item.vendorasin.amazon_selling.to_s,
+                             item.vendorasin.totaloffers, item.vendorasin.amazon_selling ? "AMZ" : "-",
                              item.vendorasin.fbafee, item.vendorasin.referenceoffer,
                              item.vendorasin.fbaoffers, item.vendorasin.current_storage_fee, item.complete_fba_fee,
                              item.vendorasin.variableclosingfee, "#{item.vendorasin.commissionpct.presence || 15}%",
@@ -116,8 +118,10 @@ class GenerateFileOutputService
           if always_green_cells.include?(cell_index) and item_profit.zero?
             cell.style = green_row_style
           else
-            if cell_index == fba_seller_index
+            if fba_seller_index.include?(cell_index)
               cell.style = red_cell_style
+            elsif cell_index == amazon_selling_index
+              cell.style = extreme_red_row_style if cell.value == "AMZ"
             elsif currency_cells.include?(cell_index)
               cell.type = :float
               cell.style = item_profit < 0 ? red_cell_with_currency : green_cell_with_currency
