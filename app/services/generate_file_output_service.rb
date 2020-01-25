@@ -85,7 +85,7 @@ class GenerateFileOutputService
         next unless item.vendorasin
         description = item.item_description.present? ? item.item_description : item.vendorasin.notes
         row = sheet.add_row [item.asin, item.vendorasin.upc, item.cost.to_f,
-                             item.case_quantity, item.amazon_pack_cost,
+                             (item.case_quantity || 1), item.amazon_pack_cost,
                              item.vendorasin.packagequantity.to_i, item.vendorsku,
                              FiltersService.remove_special_characters(description),
                              FiltersService.remove_special_characters(item.title),
