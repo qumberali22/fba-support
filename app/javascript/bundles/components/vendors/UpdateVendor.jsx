@@ -248,6 +248,12 @@ class UpdateVendorForm extends React.Component {
     const index = findIndex(addressList, { title });
     if (addressList[index].id) {
         addressList[index]._destroy = true;
+
+        if (addressList[index].default_address) {
+            const dIndex = findIndex(addressList, { default_address: false });
+            addressList[dIndex].default_address = true;
+            addressList[index].default_address = true;
+        }
     } else {
         addressList.splice(index, 1);
     }
@@ -340,7 +346,10 @@ class UpdateVendorForm extends React.Component {
                     </Col>
                     <Col span={8}>
                         <Form.Item label="Email: ">
-                            {getFieldDecorator('email')(
+                            {getFieldDecorator('email', { rules: [{
+                                type: 'email',
+                                message: 'The input is not valid Email!',
+                            }] })(
                                 <Input placeholder="Please enter email" />
                             )}
                         </Form.Item>
