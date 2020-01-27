@@ -8,7 +8,12 @@ const initialState = {
     pageNumber: 1,
     pageSize: 25
   },
-  users: []
+  inboundShipmentItems: [],
+  users: [],
+  mix2DLabel: {
+    looseItems: []
+  },
+  isMix2DModalOpen: false
 };
 
 const inboundFlow = (state = initialState, action) => {
@@ -67,6 +72,59 @@ const inboundFlow = (state = initialState, action) => {
           ...state.pagination,
           ...action.payload
         }
+      };
+    }
+    case 'GET_SHIPMENT_ITEMS_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'GET_SHIPMENT_ITEMS_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        ...action.payload
+      };
+    }
+    case 'GET_SHIPMENT_ITEMS_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'OPEN_MIX_2D_MODAL': {
+      return {
+        ...state,
+        isMix2DModalOpen: true
+      };
+    }
+    case 'CLOSE_MIX_2D_MODAL': {
+      return {
+        ...state,
+        isMix2DModalOpen: false
+      };
+    }
+    case 'GET_LOOSE_ITEMS_BY_SHIPMENT_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'GET_LOOSE_ITEMS_BY_SHIPMENT_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        mix2DLabel: {
+          ...state.mix2DLabel,
+          ...action.payload
+        }
+      };
+    }
+    case 'GET_LOOSE_ITEMS_BY_SHIPMENT_FAILED': {
+      return {
+        ...state,
+        fetching: false
       };
     }
     default:

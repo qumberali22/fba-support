@@ -1,7 +1,6 @@
 import JsPDF from 'jspdf';
 import moment from 'moment';
 import 'jspdf-autotable';
-
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { upperFirst, isEmpty, round } from 'lodash';
 

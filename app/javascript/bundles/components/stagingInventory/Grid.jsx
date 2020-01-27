@@ -4,8 +4,11 @@ import { round, isEmpty } from 'lodash';
 import { Spin, Pagination, Tag, PageHeader, Switch, Input, Row, Col, Select, Button, Tooltip, Icon } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
+
 import * as actions from '../../actions/stagingInventory';
+import { openMix2DModal, getLooseItemsByShipment } from '../../actions/inboundFlow/shipment';
 import AddToShipmentModal from './AddToShipmentModal';
+import mix2DLabel from '../../actions/utils/mix2DLablePdf';
 
 const { Option } = Select;
 
@@ -83,25 +86,30 @@ class Grid extends React.Component {
           sortable: true,
           cellRenderer: ({ value }) => value || 'N/A'
         }, {
+          headerName: 'FNSKU',
+          field: 'vendoritem.seller_sku.fnsku',
+          width: 160,
+          sortable: true
+        }
+      ]
+    }, {
+      headerName: 'Shipment',
+      children: [
+        {
           headerName: 'Dest',
           field: 'vendoritem.seller_sku.inbound_destination',
           width: 100,
           sortable: true,
           cellRenderer: ({ value }) => value || 'N/A'
         }, {
-          headerName: 'FNSKU',
-          field: 'vendoritem.seller_sku.fnsku',
-          width: 160,
-          sortable: true
-        }, {
-          headerName: 'UPC',
-          field: 'vendoritem.upc',
-          width: 160,
+          headerName: 'Shipment ID',
+          field: 'shipment_id',
+          width: 100,
           sortable: true,
           cellRenderer: ({ value }) => value || 'N/A'
         }
       ]
-    },{
+    }, {
       headerName: 'Quantity',
       field: 'working_quantity',
       width: 110,
@@ -212,11 +220,16 @@ class Grid extends React.Component {
       pinned: 'right',
       width: 140,
       cellRendererFramework: ({ data }) => {
-        const { id } = data;
+        const { id, loose_box: looseBox, shipment_id: shipmentId, workable, vendoritem } = data;
+        const { received_quantity: receiveQty } = workable || {};
+        const { seller_sku, full_name: userName } = vendoritem || {};
+        const { fnsku } = seller_sku || {};
+
         return (
           <div>
             <Tooltip title='Add to Shipment'>
               <Button
+                disabled={shipmentId}
                 onClick={() => this.handleModalOpen(id)}
                 style={{ width: 35, marginRight: 5 }}
                 size='small'>
@@ -226,7 +239,13 @@ class Grid extends React.Component {
 
             <Tooltip title='2D Label'>
               <Button
-                onClick={() => this.handleModalOpen(id)}
+                disabled={!shipmentId || looseBox}
+                onClick={() => this.handleBoxCententLabel({
+                  shipmentId,
+                  fnsku,
+                  receiveQty,
+                  userName
+                })}
                 style={{ width: 35, marginRight: 5 }}
                 size='small'>
                 2D
@@ -235,7 +254,8 @@ class Grid extends React.Component {
 
             <Tooltip title='Mix 2D Label'>
               <Button
-                onClick={() => this.handleModalOpen(id)}
+                disabled={!shipmentId || !looseBox}
+                onClick={() => this.handleMix2DLabel({ shipmentId })}
                 style={{ width: 35, marginRight: 5 }}
                 size='small'>
                 <Icon type='barcode' />
@@ -246,6 +266,19 @@ class Grid extends React.Component {
       }
     }
   ];
+
+  handleMix2DLabel  = ({ shipmentId }) => {
+    const { getLooseItemsByShipment, openMix2DModal } = this.props;
+    getLooseItemsByShipment({ shipmentId });
+    openMix2DModal();
+  }
+
+  handleBoxCententLabel = ({ shipmentId, fnsku, receiveQty, userName }) => {
+    const items = [
+      { fnsku, qty: receiveQty }
+    ];
+    mix2DLabel({ shipmentId, items, userName });
+  }
 
   handleModalOpen = (id) => {
     const { getShipmentsForWorkOrder } = this.props;
@@ -444,4 +477,10 @@ const mapStateToProps = ({ stagingInventory }) => ({
   ...stagingInventory
 });
 
-export default connect(mapStateToProps, actions, null, { forwardRef: true })(Grid);
+const mapActionsToProps = {
+  ...actions,
+  openMix2DModal,
+  getLooseItemsByShipment
+};
+
+export default connect(mapStateToProps, mapActionsToProps, null, { forwardRef: true })(Grid);

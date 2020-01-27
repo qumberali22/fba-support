@@ -1,6 +1,6 @@
 import axios from 'axios';
 // eslint-disable-next-line import/no-extraneous-dependencies
-import { findIndex } from 'lodash';
+import { findIndex, isEmpty } from 'lodash';
 import { notification } from 'antd';
 
 export const setUserFilter = (userId) => (dispatch, getState) => {
@@ -71,7 +71,7 @@ export const getShipments = () => (dispatch, getState) => {
     })
     .catch((error) => {
       notification.error({
-        message: 'GET CUSTOMER INVOICES',
+        message: 'GET SHIPMENT',
         description: error.message,
         top: 65
       });
@@ -115,4 +115,86 @@ export const setGridFilters = (gridfilters) => (dispatch) => {
 
 export const setSortOptions = (sortOptions) => (dispatch) => {
   dispatch({ type: 'SET_SORT_OPTIONS_SHIPMENT', payload: { sortOptions } });
+};
+
+export const getShipmentItems = ({ id }) => (dispatch) => {
+  dispatch({ type: 'GET_SHIPMENT_ITEMS_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/inbound_shipments/${id}/inbound_shipment_items`
+  })
+    .then(({ data }) => {
+      const { inbound_shipment_items: inboundShipmentItems } = data || {};
+      dispatch({
+        type: 'GET_SHIPMENT_ITEMS_SUCCESS',
+        payload: { inboundShipmentItems }
+      });
+    })
+    .catch((error) => {
+      notification.error({
+        message: 'GET SHIPMENT ITEMS',
+        description: error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'GET_SHIPMENT_ITEMS_FAILED' });
+    });
+};
+
+export const openMix2DModal = () => (dispatch) => {
+  dispatch({ type: 'OPEN_MIX_2D_MODAL' });
+};
+
+export const closeMix2DModal = () => (dispatch) => {
+  dispatch({ type: 'CLOSE_MIX_2D_MODAL' });
+};
+
+export const getLooseItemsByShipment = ({ shipmentId }) => (dispatch) => {
+  dispatch({ type: 'GET_LOOSE_ITEMS_BY_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'get',
+    url: '/api/v2/outbound_shipments/list_work_order',
+    params: {
+      filters_hash: {
+        filters: [
+          {
+            field: 'shipment_id',
+            value: shipmentId
+          }, {
+            field: 'loose_box',
+            value: true
+          }
+        ]
+      }
+    }
+  })
+    .then(({ data }) => {
+      const {
+        work_orders: looseItems
+      } = data;
+
+      dispatch({
+        type: 'GET_LOOSE_ITEMS_BY_SHIPMENT_SUCCESS',
+        payload: { looseItems }
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      if (!(isEmpty(data)) && (data.message)) {
+        notification.error({
+          message: 'GET LOOSE ITEMS',
+          description: data.message,
+          top: 65
+        });
+        return dispatch({ type: 'GET_LOOSE_ITEMS_BY_SHIPMENT_FAILED' });
+      }
+      notification.error({
+        message: 'GET LOOSE ITEMS',
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'GET_LOOSE_ITEMS_BY_SHIPMENT_FAILED' });
+    });
 };

@@ -5,8 +5,10 @@ import moment from 'moment';
 import { Spin, Tooltip, Form, DatePicker, Typography, Popconfirm, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
+
 import * as actions from '../../actions/inboundFlow/shipment';
 import ViewItemsDrawer from './ViewItemsDrawer';
+import Mix2DModel from './Mix2DLabelModal';
 
 const { Option } = Select;
 
@@ -55,6 +57,11 @@ class Grid extends React.Component {
   }, {
     headerName: 'Total SKU',
     field: 'sku_count',
+    width: 120,
+    cellRenderer: ({ value }) => value || 'N/A'
+  }, {
+    headerName: 'Destination',
+    field: 'destination_fulfillment_center_id',
     width: 150,
     cellRenderer: ({ value }) => value || 'N/A'
   }, {
@@ -62,14 +69,14 @@ class Grid extends React.Component {
     pinned: 'right',
     width: 140,
     cellRendererFramework: ({ data }) => {
-      const { complete, recreateSku } = this.props;
-      const { pending_po } = data;
+      const { id } = data;
+      const { openMix2DModal } = this.props;
       return (
         <div>
           <Tooltip title='View Items'>
             <Button
               style={{ width: 35, marginRight: 5 }}
-              onClick={() => this.handleOpenDrawer()}
+              onClick={() => this.handleOpenDrawer({ id })}
               size='small'>
               <Icon type='unordered-list' />
             </Button>
@@ -87,7 +94,7 @@ class Grid extends React.Component {
             <Button
               style={{ width: 35, marginRight: 5 }}
               size='small'
-              onClick={() => this.handleGetSticker(pending_po.id)}>
+              onClick={() => openMix2DModal()}>
               <Icon type='barcode' />
             </Button>
           </Tooltip>
@@ -97,7 +104,10 @@ class Grid extends React.Component {
   }
   ];
 
-  handleOpenDrawer = () => {
+  handleOpenDrawer = ({ id }) => {
+    const { getShipmentItems } = this.props;
+    
+    getShipmentItems({ id });
     this.setState({ isDrawerOpen: true });
   }
 
@@ -188,11 +198,6 @@ class Grid extends React.Component {
 
   render() {
     const { users, pagination, total, shipments, fetching } = this.props;
-    const { selectedRow } = this.state;
-    const { data } = selectedRow;
-    const { inbound_shipment } = data || {};
-    const { user } = inbound_shipment || {};
-    const { full_name } = user || {};
 
     let usersList = [];
     if (users && users.length) {
@@ -276,6 +281,8 @@ class Grid extends React.Component {
           { ...this.state }
           handleDrawerClose={this.handleDrawerClose}
         />
+
+        <Mix2DModel/>
       </div>
     );
   }
@@ -283,14 +290,8 @@ class Grid extends React.Component {
 
 const wrappedGrid = Form.create({ name: 'receivingForm' })(Grid);
 
-const mapStateToProps = ({
-  shipment,
-  current_user_role,
-  current_user_id
-}) => ({
-  ...shipment,
-  current_user_role,
-  current_user_id
+const mapStateToProps = ({ shipment }) => ({
+  ...shipment
 });
 
 export default connect(mapStateToProps, actions)(wrappedGrid);

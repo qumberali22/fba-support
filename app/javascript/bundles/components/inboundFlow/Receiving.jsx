@@ -6,6 +6,7 @@ import { AgGridReact } from 'ag-grid-react';
 import { findKey } from 'lodash';
 import { connect } from 'react-redux';
 import * as actions from '../../actions/inboundFlow/inboundFlow';
+import { getStagingInventory } from '../../actions/stagingInventory';
 import generateFnskuLabels from '../../../utils/utils';
 import { CONDITION_TYPE } from '../../constants/products';
 
@@ -23,7 +24,7 @@ class Grid extends React.Component {
   componentWillReceiveProps(nextProps) {
     const { newReceived } = nextProps;
     const { selectedNode } = this.state;
-    const { form, clearNewReceived } = this.props;
+    const { form, clearNewReceived, getStagingInventory } = this.props;
 
     if (newReceived) {
       selectedNode.data = newReceived;
@@ -34,6 +35,7 @@ class Grid extends React.Component {
       this.setState({ isModalOpen: false, selectedNode: '' });
       form.resetFields();
       clearNewReceived();
+      getStagingInventory();
     }
   }
 
@@ -484,7 +486,7 @@ class Grid extends React.Component {
                 this.setKeywordFilter(e);
               }}
               placeholder="Search by UPC/ASIN/SKU/Product name"
-              style={{ width: '330px' }}
+              style={{ width: '200px' }}
             />
           ]}>
         </PageHeader>
@@ -564,7 +566,4 @@ const mapStateToProps = ({
   current_user_id
 });
 
-export default connect(mapStateToProps, actions)(wrappedGrid);
-
-
-
+export default connect(mapStateToProps, { ...actions, getStagingInventory })(wrappedGrid);

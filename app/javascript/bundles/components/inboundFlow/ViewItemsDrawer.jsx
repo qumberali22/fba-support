@@ -5,43 +5,22 @@ import { AgGridReact } from 'ag-grid-react';
 export default class AddToShipmentModal extends Component {
   columnDefinitions = [
     {
-      headerName: 'User',
-      field: 'user_name',
+      headerName: 'Seller SKU',
+      field: 'seller_sku',
       width: 150,
       sortable: true,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
-      headerName: 'Shipment',
-      field: 'shipment_id',
+      headerName: 'Quantity Shipped',
+      field: 'quantity_shipped',
       width: 150,
       sortable: true,
-    }, {
-      headerName: 'Destination',
-      field: 'destination_fulfillment_center_id',
-      width: 150,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
-      headerName: 'SKU Count',
-      field: 'sku_count',
-      width: 150
-    }, {
-      headerName: 'Actions',
-      pinned: 'right',
-      width: 90,
-      cellRendererFramework: ({ node, data }) => {
-        return (
-          <div>
-            <Tooltip title='Add to Shipment'>
-              <Button
-                onClick={() => this.setState({ isModalOpen: true })}
-                style={{ width: 35, marginRight: 5 }}
-                size='small'>
-                <Icon type='car' />
-              </Button>
-            </Tooltip>
-          </div>
-        );
-      }
+      headerName: 'Date Expiry',
+      field: 'expired_date',
+      width: 150,
+      cellRenderer: ({ value }) => value || 'N/A'
     }
   ];
 
@@ -58,8 +37,7 @@ export default class AddToShipmentModal extends Component {
   }
 
   render() {
-    const { isDrawerOpen, addToShipment, handleDrawerClose } = this.props;
-    const { shipments, total, fetching } = addToShipment || {};
+    const { fetching, isDrawerOpen, inboundShipmentItems = [], handleDrawerClose } = this.props;
     return (
       <Drawer
         width={700}
@@ -71,7 +49,7 @@ export default class AddToShipmentModal extends Component {
         }}
       >
         <div>
-          <Spin tip='Loading...' spinning={false}>
+          <Spin tip='Loading...' spinning={fetching}>
             <div className='ag-theme-balham' style={{ height: 'calc(100vh - 158px' }}>
               <AgGridReact
                 reactNext={true}
@@ -80,7 +58,7 @@ export default class AddToShipmentModal extends Component {
                 deltaRowDataMode={false}
                 animateRows={true}
                 columnDefs={this.columnDefinitions}
-                rowData={shipments}
+                rowData={inboundShipmentItems}
                 rowHeight={30}
                 getRowNodeId={({ id }) => id}
                 pagination={false}
