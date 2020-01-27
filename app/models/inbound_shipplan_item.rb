@@ -24,7 +24,8 @@ class InboundShipplanItem < ApplicationRecord
     def as_json(options={})
     {
         plan_id: inbound_shipplan.id,
-        plan_shipment_id: inbound_shipplan.shipplan_id
+        plan_shipment_id: inbound_shipplan.shipplan_id,
+        inbound_shipplan: inbound_shipplan
     }
     end
 end
