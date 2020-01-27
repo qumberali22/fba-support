@@ -83,7 +83,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       return
     end
 
-    render json: {success: true}
+    render json: {success: true, purchase_orders: purchase_orders}
   end
 
   def send_pending
@@ -95,7 +95,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       return
     end
     unless current_user.mws_key_valid
-      render json: {success: false, 'msg'=>'Please input MWS keys to send Po.'}
+      render json: {success: false, message: 'Please input MWS keys to send Po.'}
       return
     end
     vendoritem_ids = po_items.pluck(:vendoritem_id)
@@ -142,10 +142,12 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   private
 
   def vendor_item_params
+    params[:vendor_item] = JSON.parse(params[:vendor_item])
     params.require(:vendor_item).permit(:cost, :packcount)
   end
 
   def purchase_order_params
+    params[:purchase_order] = JSON.parse(params[:purchase_order])
     params.require(:purchase_order).permit(:order_quantity)
   end
 end

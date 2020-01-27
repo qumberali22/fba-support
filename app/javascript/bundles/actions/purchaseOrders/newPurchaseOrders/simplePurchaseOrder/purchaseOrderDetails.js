@@ -29,6 +29,167 @@ export const getPurchaseOrderDetails = (vendorId) => (dispatch, getState) => {
   });
 };
 
+export const refreshPurchaseOrderItems = (purchaseOrderItemIds) => (dispatch) => {
+  dispatch({ type: 'REFRESH_PURCHASE_ORDER_ITEMS_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: '/api/v2/purchase_orders/refresh',
+    params: {
+      purchase_order_ids: JSON.stringify(purchaseOrderItemIds)
+    }
+  }).then(({ data }) => {
+    const { success, message } = data;
+    if (success) {
+      notification.success({
+        message: 'REFRESH PURCHASE ORDER ITEMS',
+        description: 'PO items refreshed successfully',
+        top: 65
+      });
+      return dispatch({ type: 'REFRESH_PURCHASE_ORDER_ITEMS_SUCCESS', payload: data });
+    }
+    notification.warning({
+      message: 'REFRESH PURCHASE ORDER ITEMS',
+      description: message,
+      top: 65
+    });
+    return dispatch({ type: 'REFRESH_PURCHASE_ORDER_ITEMS_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'REFRESH PURCHASE ORDER ITEMS',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'REFRESH_PURCHASE_ORDER_ITEMS_FAILED' });
+  });
+};
+
+export const deletePurchaseOrderItems = (purchaseOrderItemIds) => (dispatch) => {
+  dispatch({ type: 'DELETE_PURCHASE_ORDER_ITEMS_REQUEST' });
+
+  return axios({
+    method: 'delete',
+    url: '/api/v2/purchase_orders/multi_delete',
+    params: {
+      purchase_order_ids: purchaseOrderItemIds
+    }
+  }).then(({ data }) => {
+    const { success } = data;
+    if (success) {
+      notification.success({
+        message: 'DELETE PURCHASE ORDER ITEMS',
+        description: 'PO items deleted successfully',
+        top: 65
+      });
+      return dispatch({ type: 'DELETE_PURCHASE_ORDER_ITEMS_SUCCESS' });
+    }
+    notification.error({
+      message: 'DELETE PURCHASE ORDER ITEMS',
+      description: 'PO items could not be deleted successfully',
+      top: 65
+    });
+    return dispatch({ type: 'DELETE_PURCHASE_ORDER_ITEMS_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'DELETE PURCHASE ORDER ITEMS',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'DELETE_PURCHASE_ORDER_ITEMS_FAILED' });
+  });
+};
+
+export const clearUpdatedRow = () => (dispatch) => {
+  dispatch({ type: 'CLEAR_UPDATED_ROW_FOR_PURCHASE_ORDER' });
+};
+
+export const updatePurchaseOrder = (
+  purchaseOrderItemId,
+  type,
+  columnName,
+  updatedValue
+) => (dispatch) => {
+  dispatch({ type: 'UPDATE_PURCHASE_ORDER_ITEM_REQUEST' });
+  const hashToBeUpdated = {
+    [columnName]: updatedValue
+  };
+  const params = {};
+  params[type] = hashToBeUpdated;
+
+  return axios({
+    method: 'post',
+    url: `/api/v2/purchase_orders/${purchaseOrderItemId}/edit_item`,
+    params
+  }).then(({ data }) => {
+    const { success } = data;
+    if (success) {
+      notification.success({
+        message: 'UPDATE PURCHASE ORDER ITEM',
+        description: 'PO items updated successfully',
+        top: 65
+      });
+      return dispatch({ type: 'UPDATE_PURCHASE_ORDER_ITEM_SUCCESS' });
+    }
+    notification.error({
+      message: 'UPDATE PURCHASE ORDER ITEM',
+      description: 'PO items could not be updated successfully',
+      top: 65
+    });
+    return dispatch({ type: 'UPDATE_PURCHASE_ORDER_ITEM_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'UPDATE PURCHASE ORDER ITEM',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'UPDATE_PURCHASE_ORDER_ITEM_FAILED' });
+  });
+};
+
+export const confirmPurchaseOrderItems = (
+  purchaseOrderItemIds,
+  vendorAddressId,
+  companyAddressId
+) => (dispatch) => {
+  dispatch({ type: 'CONFIRM_PURCHASE_ORDER_ITEMS_REQUEST' });
+  return axios({
+    method: 'post',
+    url: '/api/v2/purchase_orders/send_pending',
+    params: {
+      purchase_order_ids: purchaseOrderItemIds,
+      ship_to_address_id: companyAddressId,
+      ship_from_address_id: vendorAddressId
+    }
+  }).then(({ data }) => {
+    const { success, message } = data;
+    if (success) {
+      notification.success({
+        message: 'CONFIRM PURCHASE ORDER ITEMS',
+        description: message,
+        top: 65
+      });
+      return dispatch({ type: 'CONFIRM_PURCHASE_ORDER_ITEMS_SUCCESS' });
+    }
+    notification.warning({
+      message: 'CONFIRM PURCHASE ORDER ITEMS',
+      description: message,
+      top: 65
+    });
+    return dispatch({ type: 'CONFIRM_PURCHASE_ORDER_ITEMS_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'CONFIRM PURCHASE ORDER ITEMS',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'CONFIRM_PURCHASE_ORDER_ITEMS_FAILED' });
+  });
+};
+
 export const getCompanyAddresses = (companyId) => (dispatch) => {
   dispatch({ type: 'GET_COMPANY_ADDRESSES_REQUEST' });
 

@@ -6,6 +6,7 @@ const initialState = {
   companyAddresses: [],
   vendorAddresses: [],
   vendorId: -1,
+  updatedPurchaseOrderItem: {},
   vendorName: '',
   companyId: -1,
   vendors: [],
@@ -20,11 +21,16 @@ const initialState = {
 const purchaseOrderDetails = (state = initialState, action) => {
   switch (action.type) {
     case 'GET_COMPANY_ADDRESSES_SUCCESS': {
-      console.log({action});
       return {
         ...state,
         fetching: false,
         companyAddresses: [...action.payload]
+      };
+    }
+    case 'CLEAR_UPDATED_ROW_FOR_PURCHASE_ORDER': {
+      return {
+        ...state,
+        updatedPurchaseOrderItem: {}
       };
     }
     case 'SET_FILTERS_PURCHASE_ORDER_DETAILS':
@@ -34,6 +40,9 @@ const purchaseOrderDetails = (state = initialState, action) => {
         ...action.payload
       };
     }
+    case 'CONFIRM_PURCHASE_ORDER_ITEMS_REQUEST':
+    case 'DELETE_PURCHASE_ORDER_ITEMS_REQUEST':
+    case 'REFRESH_PURCHASE_ORDER_ITEMS_REQUEST':
     case 'SAVE_VENDOR_ADDRESSES_REQUEST':
     case 'GET_VENDOR_ADDRESSES_REQUEST':
     case 'SAVE_COMPANY_ADDRESSES_REQUEST':
@@ -54,6 +63,18 @@ const purchaseOrderDetails = (state = initialState, action) => {
         ...state,
         fetching: false,
         vendorAddresses: [...action.payload]
+      };
+    }
+    case 'REFRESH_PURCHASE_ORDER_ITEMS_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'DELETE_PURCHASE_ORDER_ITEMS_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
       };
     }
     case 'GET_PURCHASE_ORDER_DETAILS_SUCCESS': {
@@ -87,6 +108,15 @@ const purchaseOrderDetails = (state = initialState, action) => {
         }
       };
     }
+    case 'CONFIRM_PURCHASE_ORDER_ITEMS_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'CONFIRM_PURCHASE_ORDER_ITEMS_FAILED':
+    case 'DELETE_PURCHASE_ORDER_ITEMS_FAILED':
+    case 'REFRESH_PURCHASE_ORDER_ITEMS_FAILED':
     case 'SAVE_VENDOR_ADDRESSES_FAILED':
     case 'SAVE_VENDOR_ADDRESSES_SUCCESS':
     case 'GET_VENDOR_ADDRESSES_FAILED':

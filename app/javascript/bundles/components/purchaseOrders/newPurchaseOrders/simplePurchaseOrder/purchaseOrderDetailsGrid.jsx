@@ -1,10 +1,11 @@
 import React from "react";
-import { Drawer, Spin, Row, Col, PageHeader, Pagination, Icon, Input, Table, Tag, Button, Modal, Form, Select, Tooltip } from 'antd';
+import { Drawer, Spin, Row, Col, PageHeader, Pagination, Icon, Input, Table, Tag, Button, Modal, Form, Select, Tooltip, notification } from 'antd';
 import { AgGridReact } from "ag-grid-react";
-import { findIndex, round } from 'lodash';
+import { isEmpty, round } from 'lodash';
 import CompanyAddressForm from '../simplePurchaseOrder/addressFormComponents/companyAddressForm';
 import VendorAddressForm from '../simplePurchaseOrder/addressFormComponents/vendorAddressForm';
 
+const { confirm } = Modal;
 const { Option } = Select;
 
 const formatValue = (value) => {
@@ -39,6 +40,8 @@ const sideBar = {
   }],
   defaultToolPanel: false
 };
+
+let nodeToBeUpdated;
 
 class Grid extends React.Component {
   componentDidMount(){
@@ -95,6 +98,100 @@ class Grid extends React.Component {
       value = `${value}%`;
     }
     return value;
+  }
+
+  showDeleteConfirm = () => {
+    const deleteSelectedItems = this.handleDelete;
+    confirm({
+      title: 'Are you sure you want to delete the selected PO items?',
+      okText: 'Yes',
+      okType: 'danger',
+      cancelText: 'No',
+      onOk() {
+        deleteSelectedItems();
+      }
+    });
+  }
+
+  componentDidUpdate(prevProps) {
+    if (!this.props.fetchiing && this.gridApi) {
+      if (this.props.purchaseOrders && this.props.purchaseOrders.length > 0) {
+        if (nodeToBeUpdated && this.props.updatedPurchaseOrderItem && (!(isEmpty(this.props.updatedPurchaseOrderItem)))) {
+          nodeToBeUpdated.data = this.props.updatedPurchaseOrderItem;
+          this.gridApi.redrawRows({
+            rowNodes: [nodeToBeUpdated]
+          });
+
+          nodeToBeUpdated = undefined;
+          const { clearUpdatedRow } = this.props;
+          clearUpdatedRow();
+        }
+      }
+    }
+  }
+
+  updateCost = (params) => {
+    if (params.newValue !== params.oldValue) {
+      if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
+        const cost = Number(params.newValue);
+        if (cost >= 0){
+          const { data, node } = params;
+          const { id } = data;
+          const { updatePurchaseOrder } = this.props;
+          nodeToBeUpdated = node;
+          updatePurchaseOrder(id, 'vendor_item', 'cost', params.newValue);
+          return true;
+        } else {
+          notification.warning({
+            message: 'Please enter a valid cost!',
+            duration: 3,
+            top: 60
+          });
+          return false;
+        }
+      } else {
+          notification.warning({
+            message: 'Please enter a valid cost!',
+            duration: 3,
+            top: 60
+          });
+        }
+      }
+    return false;
+  }
+
+  updatePackCount = (params) => {
+    if (params.newValue !== params.oldValue) {
+      if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
+        const cost = Number(params.newValue);
+        if (cost >= 0){
+          const { data, colDef, node } = params;
+          const { field } = colDef;
+          const { id } = data;
+          const { updateListingsData } = this.props;
+          nodeToBeUpdated = node;
+
+          updateListingsData(id, field, cost);
+          return true;
+        } else {
+          notification.warning({
+            message: 'Please enter a valid cost!',
+            duration: 3,
+            top: 60
+          });
+          return false;
+        }
+
+      } else {
+          notification.warning({
+            message: 'Please enter a valid cost!',
+            duration: 3,
+            top: 60
+          });
+      }
+    }
+
+    return false;
   }
 
   columnDefinitions = [
@@ -227,16 +324,43 @@ class Grid extends React.Component {
       headerName: 'Cost',
       field: 'cost',
       width: 130,
-      cellRenderer: ({ value }) => this.formatAmount(value)
+      editable: true,
+      valueSetter: this.updateCost,
+      cellRendererFramework: (params) => {
+        let { value } = params;
+        if (value || value >= 0) {
+          value = this.formatAmount(value);
+        } else {
+          value = 'N/A';
+        }
+
+        return (
+          <div>
+            {value}
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+          </div>
+        );
+      }
     },{
       headerName: 'PackCount',
       field: 'packcount',
       width: 130,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
+      editable: true,
+      valueSetter: this.updatePackCount,
+      cellRendererFramework: (params) => {
+        let { value } = params;
+        if (value || value >= 0) {
+          value = this.formatAmount(value);
+        } else {
+          value = 'N/A';
         }
-        return 'N/A';
+
+        return (
+          <div>
+            {value}
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+          </div>
+        );
       }
     },{
       headerName: 'PackCost',
@@ -308,21 +432,21 @@ class Grid extends React.Component {
   }
 
   onPageSizeChange = (current, pageSize) => {
-    const { setPageNumber, setPageSize, getPurchaseOrderDetails } = this.props;
+    const { setPageNumber, setPageSize, getPurchaseOrderDetails, vendorId } = this.props;
 
     setPageNumber(1);
     setPageSize(pageSize);
-    getPurchaseOrderDetails();
+    getPurchaseOrderDetails(vendorId);
   }
 
   onPageChange = (pageNumber) => {
-    const { getPurchaseOrderDetails,setPageNumber } = this.props;
+    const { getPurchaseOrderDetails,setPageNumber, vendorId } = this.props;
     setPageNumber(pageNumber);
-    getPurchaseOrderDetails();
+    getPurchaseOrderDetails(vendorId);
   }
 
   onSortChange = (params) => {
-    const { setSortOptions, getPurchaseOrderDetails } = this.props;
+    const { setSortOptions, getPurchaseOrderDetails, vendorId } = this.props;
     const sort = params.api.getSortModel();
     let sortOptions = {};
     if (sort.length > 0) {
@@ -332,16 +456,16 @@ class Grid extends React.Component {
     }
 
     setSortOptions(sortOptions);
-    getPurchaseOrderDetails();
+    getPurchaseOrderDetails(vendorId);
   }
 
   setKeywordFilter = _.debounce(function (event) {
-    const { setKeywordFilter, setPageNumber, getPurchaseOrderDetails } = this.props;
+    const { setKeywordFilter, setPageNumber, getPurchaseOrderDetails, vendorId } = this.props;
     const keyword = event.target.value;
 
     setKeywordFilter(keyword);
     setPageNumber(1);
-    getPurchaseOrderDetails();
+    getPurchaseOrderDetails(vendorId);
   }, 500)
 
   handleSelectionChange = (params) => {
@@ -388,6 +512,15 @@ class Grid extends React.Component {
     });
   }
 
+  handleConfirm = () => {
+    const { selectedRows, defaultCompanyAddress, defaultVendorAddress } = this.state;
+    const purchaseOrderItemIds = selectedRows.map(({id}) => id);
+    const { confirmPurchaseOrderItems } = this.props;
+    confirmPurchaseOrderItems(purchaseOrderItemIds, defaultCompanyAddress, defaultVendorAddress).then(() => {
+      this.clearLocalState();
+    });
+  }
+
   selectVendorAddress = (vendorAddressId) => {
     this.setState({
       defaultVendorAddress: vendorAddressId
@@ -402,7 +535,7 @@ class Grid extends React.Component {
 
   renderDrawerForOrderConfirmation = () => {
     const { isDrawerVisibleForConfirmation, selectedRows, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, defaultVendorAddress, defaultCompanyAddress } = this.state;
-    const { companyAddresses, vendorAddresses, vendorId, companyId } = this.props;
+    const { companyAddresses, vendorAddresses, fetching } = this.props;
     const tableData = selectedRows && selectedRows.map(({asin, vendortitle, order_quantity, order_cost, id}) => {
       return {
         key: id,
@@ -518,20 +651,19 @@ class Grid extends React.Component {
               <Button
                 style={{marginRight:'20px'}}
                 type='primary'
-                onClick={this.clearLocalState}>
-                Confirm
+                loading={fetching}
+                onClick={this.handleConfirm}>
+                {fetching ? 'Confirming': 'Confirm'}
               </Button>
             </div>
         </Drawer>
         <CompanyAddressForm
-          vendorId={vendorId}
           selectCompanyAddress={this.selectCompanyAddress}
           closeModalForCompanyAddress={this.closeModalForCompanyAddress}
           isModalForCompanyAddressVisible={isModalForCompanyAddressVisible}
           {...this.props} 
         />
         <VendorAddressForm
-          companyId={companyId}
           selectVendorAddress={this.selectVendorAddress}
           closeModalForVendorAddress={this.closeModalForVendorAddress}
           isModalForVendorAddressVisible={isModalForVendorAddressVisible}
@@ -541,6 +673,43 @@ class Grid extends React.Component {
     );
   }
 
+  handleRefresh = () => {
+    const { selectedRows } = this.state;
+    const purchaseOrderItemIds = selectedRows.map(({id}) => id);
+    if (purchaseOrderItemIds && purchaseOrderItemIds.length){
+      const { refreshPurchaseOrderItems, getPurchaseOrderDetails, vendorId } = this.props;
+      refreshPurchaseOrderItems(purchaseOrderItemIds).then(() => {
+        getPurchaseOrderDetails(vendorId)
+      });
+    } else {
+      notification.warning({
+        top: 65,
+        message: 'REFRESH PO ITEMS',
+        description: 'PO items does not exist'
+      });
+    }
+    this.gridApi.deselectAll();
+  }
+
+  handleDelete = () => {
+    const { selectedRows } = this.state;
+    const purchaseOrderItemIds = selectedRows.map(({id}) => id);
+    if (purchaseOrderItemIds && purchaseOrderItemIds.length){
+      const { deletePurchaseOrderItems, getPurchaseOrderDetails, vendorId } = this.props;
+      deletePurchaseOrderItems(purchaseOrderItemIds).then(() => {
+        getPurchaseOrderDetails(vendorId).then(() => {
+          this.clearLocalState();
+        });
+      });
+    } else {
+      notification.warning({
+        top: 65,
+        message: 'DELETE PO ITEMS',
+        description: 'PO items does not exist'
+      });
+      this.clearLocalState();
+    }
+  }
 
   render() {
     const { isRowSelected } = this.state;
@@ -551,8 +720,8 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title={vendorName}
           extra={[
-            <Button key='1' type='danger' icon='delete' disabled={!isRowSelected}>Delete</Button>,
-            <Button key='2' type='primary' disabled={!isRowSelected} icon='reload'>Refresh</Button>,
+            <Button key='1' type='danger' icon='delete' onClick={this.showDeleteConfirm} disabled={!isRowSelected}>Delete</Button>,
+            <Button key='2' type='primary' disabled={!isRowSelected} onClick={this.handleRefresh} icon='reload'>Refresh</Button>,
             <Button key='3' type='primary' disabled={!isRowSelected} icon='download'>Export Selected</Button>,
             <Button key='4' type='primary' disabled={!isRowSelected} icon='check-circle'>Check SKU</Button>,
             <Button key='5' type='primary' disabled={!isRowSelected} style={{ marginRight: 10 }} onClick={() => this.setState({isDrawerVisibleForConfirmation: true})} icon='login'>Confirm</Button>,
