@@ -81,29 +81,6 @@ export const getVendorCategories = () => (dispatch) => {
   });
 }
 
-export const setKeywordFilter = (keyword) => (dispatch, getState) => {
-  const { filters } = getState().userRemovals;
-
-  const filterIndex = findIndex(filters, { field: 'keyword' });
-  if (filterIndex === -1) {
-    if (keyword) {
-      filters.push({
-        field: 'keyword',
-        operator: 'contains',
-        value: keyword
-      });
-    }
-  } else {
-    if (keyword) {
-      filters[filterIndex].value = keyword;
-    } else {
-      filters.splice(filterIndex, 1);
-    }
-  }
-
-  dispatch({ type: 'SET_FILTERS_VENDORS', payload: { filters } });
-}
-
 export const setPageNumber = (pageNumber) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_VENDORS', payload: { pageNumber } });
 }
@@ -140,6 +117,29 @@ export const updateVendor = (vendorId, updateObj) => (dispatch) => {
   });
 }
 
+export const setKeywordFilter = (keyword) => (dispatch, getState) => {
+  const { filters } = getState().vendors;
+
+  const filterIndex = findIndex(filters, { field: 'keyword' });
+  if (filterIndex === -1) {
+    if (keyword) {
+      filters.push({
+        field: 'keyword',
+        operator: 'contains',
+        value: keyword
+      });
+    }
+  } else {
+    if (keyword) {
+      filters[filterIndex].value = keyword;
+    } else {
+      filters.splice(filterIndex, 1);
+    }
+  }
+
+  dispatch({ type: 'SET_FILTERS_VENDORS', payload: { filters } });
+}
+
 export const createVendor = (createObj) => (dispatch) => {
   dispatch({ type: 'CREATE_VENDOR_REQUEST' });
 
@@ -162,4 +162,8 @@ export const createVendor = (createObj) => (dispatch) => {
 
     return dispatch({ type: 'CREATE_VENDOR_FAILED' });
   });
+}
+
+export const setSortOptions = (sortOptions) => (dispatch) => {
+  dispatch({ type: 'SET_SORT_OPTIONS_FOR_VENDORS', payload: { sortOptions } });
 }

@@ -68,7 +68,8 @@ class Grid extends React.Component {
       headerName: "Name",
       field: "name",
       width: 200,
-      filter: false
+      filter: false,
+      sortable: true
     },
     {
       headerName: "Category",
@@ -94,7 +95,7 @@ class Grid extends React.Component {
     {
       headerName: "Email",
       field: "email",
-      width: 200,
+      width: 150,
       filter: false,
       cellRenderer: (params) => {
         let { value } = params;
@@ -226,7 +227,7 @@ class Grid extends React.Component {
     getVendors();
   };
 
-  onKeywordFilterChange = event => {
+  onKeywordFilterChange = _.debounce(function (event) {
     const {
       setKeywordFilter,
       setPageNumber,
@@ -237,7 +238,7 @@ class Grid extends React.Component {
     setKeywordFilter(keyword);
     setPageNumber(1);
     getVendors();
-  };
+  }, 500);
 
   onSortChange = params => {
     const { setSortOptions, getVendors } = this.props;
@@ -284,7 +285,8 @@ class Grid extends React.Component {
   defaultColDef = {
     singleClickEdit: true,
     resizable: true,
-    sortable: true
+    sortable: false,
+    filterable: false
   };
 
   gridReady = params => {
@@ -348,7 +350,7 @@ class Grid extends React.Component {
           extra={[
             <Input
               key="1"
-              onChange={this.onKeywordFilterChange}
+              onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }}
               placeholder="Search by Name"
               style={{ width: 310 }}
             />,

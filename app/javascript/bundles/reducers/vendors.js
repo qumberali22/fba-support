@@ -52,6 +52,7 @@ const vendors = (state = initialState, action) => {
         }
       }
     }
+    case 'SET_SORT_OPTIONS_FOR_VENDORS':
     case 'SET_FILTERS_VENDORS': {
       return {
         ...state,
