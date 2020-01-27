@@ -66,7 +66,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   def refresh
     purchase_orders = Po.where(id: params[:purchase_order_ids])
-    vendorasin_ids = purchase_orders.map{|po| po.try(:vendoritem).(:vendorasin).(:id) }
+    vendorasin_ids = purchase_orders.map{|po| po.try(:vendoritem).try(:vendorasin).try(:id) }.reject(&:blank?)
     base_worker = BaseWorker.new
     begin
       base_worker.refresh_bbp_by_asin(vendorasin_ids)
