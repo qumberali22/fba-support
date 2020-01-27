@@ -96,8 +96,6 @@ export const setPageSize = (pageSize) => (dispatch) => {
 export const updateVendor = (vendorId, updateObj) => (dispatch) => {
   dispatch({ type: 'UPDATE_VENDORS_REQUEST' });
 
-  console.log('Update Obj: ', updateObj);
-
   return axios({
     method: 'patch',
     url: `/api/v2/vendors/${vendorId}`,
@@ -142,8 +140,6 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
 
 export const createVendor = (createObj) => (dispatch) => {
   dispatch({ type: 'CREATE_VENDOR_REQUEST' });
-
-  console.log('Create Obj: ', createObj);
 
   return axios({
     method: 'post',

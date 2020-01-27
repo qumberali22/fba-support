@@ -84,7 +84,11 @@ class UpdateVendorForm extends React.Component {
         headerName: "Address Line 2",
         field: "address_line_2",
         width: 150,
-        filter: false
+        filter: false,
+        cellRenderer: (params) => {
+            let { value } = params;
+            return (value || 'N/A');
+        },
     },
     {
         headerName: "City",
@@ -96,19 +100,31 @@ class UpdateVendorForm extends React.Component {
         headerName: "Postal Code",
         field: "zipcode",
         width: 120,
-        filter: false
+        filter: false,
+        cellRenderer: (params) => {
+            let { value } = params;
+            return (value || 'N/A');
+        },
     },
     {
         headerName: "State",
         field: "state_or_province",
         width: 120,
-        filter: false
+        filter: false,
+        cellRenderer: (params) => {
+            let { value } = params;
+            return (value || 'N/A');
+        },
     },
     {
         headerName: "Country",
         field: "country",
         width: 120,
-        filter: false
+        filter: false,
+        cellRenderer: (params) => {
+            let { value } = params;
+            return (value || 'N/A');
+        },
     },
     {
         headerName: 'Actions',
@@ -251,8 +267,10 @@ class UpdateVendorForm extends React.Component {
 
         if (addressList[index].default_address) {
             const dIndex = findIndex(addressList, { default_address: false });
-            addressList[dIndex].default_address = true;
-            addressList[index].default_address = true;
+            if (dIndex !== -1) {
+                addressList[dIndex].default_address = true;
+            }
+            addressList[index].default_address = false;
         }
     } else {
         addressList.splice(index, 1);
