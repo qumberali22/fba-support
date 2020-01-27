@@ -82,9 +82,9 @@ class Vendor < ApplicationRecord
   end
 
   def deleteable?
-    outbound_shipments = OutboundShipment.joins(pending_po: :pending_po_index).where(:pending_po_indices => {:vendor_id => @vendor.id})
-    pending_pos = PendingPo.joins(:pending_po_index).where(:pending_po_indices => {:vendor_id => @vendor.id})
-    pos = Po.joins(:vendoritem).where(:vendoritems => {:vendor_id => @vendor.id})
+    outbound_shipments = OutboundShipment.joins(pending_po: :pending_po_index).where(:pending_po_indices => {:vendor_id => id})
+    pending_pos = PendingPo.joins(:pending_po_index).where(:pending_po_indices => {:vendor_id => id})
+    pos = Po.joins(:vendoritem).where(:vendoritems => {:vendor_id => id})
     outbound_shipments.blank? && pending_pos.blank? && pos.blank?
   end
 

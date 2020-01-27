@@ -1,7 +1,9 @@
 import React from "react";
-import { round } from "lodash";
+import { round, find } from "lodash";
 import moment from "moment";
+
 import {
+  Tooltip,
   Spin,
   Pagination,
   PageHeader,
@@ -10,8 +12,11 @@ import {
   Col,
   Button,
   Drawer,
-  Icon
+  Icon,
+  Modal
 } from "antd";
+
+const { confirm } = Modal;
 
 import { AgGridReact } from "ag-grid-react";
 import UpdateVendor from './UpdateVendor.jsx';
@@ -25,64 +30,6 @@ const formatAmount = amount => {
 
   return value;
 };
-
-const columnDefinitions = [
-  {
-    headerName: "Name",
-    field: "seller_sku.user.full_name",
-    width: 150,
-    filter: false
-  },
-  {
-    headerName: "Category",
-    field: "request_date",
-    width: 150,
-    filter: false,
-    cellRenderer: ({ value }) => (value ? moment(value).format("LL") : "N/A")
-  },
-  {
-    headerName: "Lead Time",
-    field: "order_id",
-    width: 100,
-    filter: false
-  },
-  {
-    headerName: "Email",
-    field: "seller_sku.sku",
-    width: 170,
-    filter: false
-  },
-  {
-    headerName: 'Actions',
-    width: 130,
-    sortable: false,
-    pinned: 'right',
-    cellRendererFramework: (params) => {
-      return (
-        <div>
-          <Tooltip title='Edit Vendor'>
-            <Button
-              style={{width:35}}
-              size='small'
-              // onClick={() => this.showApproveConfirm(id,node)}
-              >
-              <Icon type='edit'/>
-            </Button>
-          </Tooltip>
-          <Tooltip title='Delete Vendor'>
-            <Button
-              style={{width:35}}
-              size='small'
-              // onClick={() => this.showApproveConfirm(id,node)}
-              >
-              <Icon type='delete'/>
-            </Button>
-          </Tooltip>
-        </div>
-      )
-    }
-  }
-];
 
 const sideBar = {
   toolPanels: [
@@ -112,12 +59,157 @@ const sideBar = {
 class Grid extends React.Component {
 
   state = {
-    isDrawerVisible: false
+    isDrawerVisible: false,
+    selectedVendor: null
   }
+
+  columnDefinitions = [
+    {
+      headerName: "Name",
+      field: "name",
+      width: 200,
+      filter: false
+    },
+    {
+      headerName: "Category",
+      field: "vendor_category_id",
+      width: 150,
+      filter: false,
+      cellRenderer: (params) => {
+        let { value } = params;
+
+        let { categories } = this.props;
+        categories = categories || [];
+        const category = find(categories, { id: value })
+
+        return (category && category.name) || 'N/A';
+      },
+    },
+    {
+      headerName: "Lead Time",
+      field: "leadtime",
+      width: 100,
+      filter: false
+    },
+    {
+      headerName: "Email",
+      field: "email",
+      width: 200,
+      filter: false,
+      cellRenderer: (params) => {
+        let { value } = params;
+        return (value || 'N/A');
+      },
+    },
+    {
+      headerName: 'Default Address',
+      children: [
+        {
+          headerName: 'Title',
+          width: 130,
+          cellRenderer: (params) => {
+            const { addresses } = params.data;
+            const address = find(addresses, { default_address: true });
+            const value = address && address.title;
+            return (value || 'N/A');
+          }
+        },
+        {
+          headerName: 'Address Line 1',
+          width: 120,
+          cellRenderer: (params) => {
+            const { addresses } = params.data;
+            const address = find(addresses, { default_address: true });
+            const value = address && address.address_line_1;
+            return (value || 'N/A');
+          }
+        },
+        {
+          headerName: 'City',
+          width: 100,
+          cellRenderer: (params) => {
+            const { addresses } = params.data;
+            const address = find(addresses, { default_address: true });
+            const value = address && address.city;
+            return (value || 'N/A');
+          }
+        },
+        {
+          headerName: 'State',
+          width: 100,
+          cellRenderer: (params) => {
+            const { addresses } = params.data;
+            const address = find(addresses, { default_address: true });
+            const value = address && address.state_or_province;
+            return (value || 'N/A');
+          }
+        },
+        {
+          headerName: 'Zip Code',
+          width: 100,
+          cellRenderer: (params) => {
+            const { addresses } = params.data;
+            const address = find(addresses, { default_address: true });
+            const value = address && address.zipcode;
+            return (value || 'N/A');
+          }
+        },
+      ]
+    },
+    {
+      headerName: 'Actions',
+      width: 130,
+      sortable: false,
+      pinned: 'right',
+      cellRendererFramework: (params) => {
+        const { id } = params.data;
+  
+        return (
+          <div>
+            <Tooltip title='Edit Vendor'>
+              <Button
+                style={{ width:35, marginRight: '5px' }}
+                size='small'
+                onClick={() => this.showVendorCreateOrUpdateDrawer(id)}
+                >
+                <Icon type='edit'/>
+              </Button>
+            </Tooltip>
+            <Tooltip title='Delete Vendor'>
+              <Button
+                style={{ width:35 }}
+                size='small'
+                onClick={() => this.showVendorDeleteConfirm(id)}
+                >
+                <Icon type='delete'/>
+              </Button>
+            </Tooltip>
+          </div>
+        )
+      }
+    }
+  ];
 
   componentDidMount() {
     const { getVendors } = this.props;
     getVendors();
+  }
+
+  showVendorDeleteConfirm = (vendorId) => {
+    const { removeVendor, getVendors } = this.props;
+
+    confirm({
+      okText: 'Yes',
+      cancelText: 'No',
+      title: 'Are you sure you want to delete this vendor?',
+      onOk() {
+        removeVendor(vendorId).then(() => {
+          getVendors();
+        });
+      },
+      onCancel() {
+      },
+    });
   }
 
   onPageSizeChange = (current, pageSize) => {
@@ -200,28 +292,35 @@ class Grid extends React.Component {
     this.columnApi = params.columnApi;
   };
 
-  showVendorCreateOrUpdateDrawer = () => {
+  showVendorCreateOrUpdateDrawer = (vendorId) => {
     this.setState({
-      isDrawerVisible: true
+      isDrawerVisible: true,
+      selectedVendor: vendorId
     });
   }
 
   clearLocalState = () => {
     this.setState({
-      isDrawerVisible: false
+      isDrawerVisible: false,
+      selectedVendor: null
     });
   }
 
-
   renderDrawerForVendorCreateOrUpdate = () => {
-    const { isDrawerVisible } = this.state;
+    const { isDrawerVisible, selectedVendor } = this.state;
+    const { vendors } = this.props;
+
+    let vendorObj = null;
+    if (selectedVendor) {
+      vendorObj = find(vendors, { id: selectedVendor });
+    }
 
     return (
       <Drawer
-        title='Edit Vendor'
+        title={selectedVendor ? `Edit Vendor -> ${vendorObj.name}` : 'Create Vendor'}
         width='85%'
-        bodyStyle={{height: 'calc(100% - 55px)', backgroundColor: '#f0f2f5'}}
-        style={{marginTop:'55px'}}
+        bodyStyle={{height: 'calc(100% - 55px)', backgroundColor: '#f0f2f5', margin: '-15px'}}
+        style={{ marginTop:'55px' }}
         placement='right'
         closable={true}
         mask={false}
@@ -229,13 +328,17 @@ class Grid extends React.Component {
         maskClosable={false}
         destroyOnClose={true}
         visible={isDrawerVisible}>
-          <UpdateVendor />
+          <UpdateVendor
+            selectedVendor={vendorObj}
+            clearLocalState={this.clearLocalState}
+            {...this.props} 
+          />
       </Drawer>
     )
   } 
 
   render() {
-    const { items, fetching, pagination, total } = this.props;
+    const { vendors, fetching, pagination, total } = this.props;
 
     return (
       <div id='mainDivForVendors' style={{ height: '100%', marginLeft: "-20px", marginRight: "-20px" }}>
@@ -253,7 +356,7 @@ class Grid extends React.Component {
               key="2"
               type="primary"
               icon="plus-circle"
-              onClick={this.showVendorCreateOrUpdateDrawer}
+              onClick={() => this.showVendorCreateOrUpdateDrawer(null)}
               >
                 New Vendor
             </Button>
@@ -267,10 +370,10 @@ class Grid extends React.Component {
               rowSelection="multiple"
               deltaRowDataMode={false}
               animateRows={true}
-              columnDefs={columnDefinitions}
-              rowData={items}
+              columnDefs={this.columnDefinitions}
+              rowData={vendors}
               rowHeight={30}
-              getRowNodeId={({ _id }) => _id}
+              getRowNodeId={({ id }) => id}
               pagination={false}
               suppressRowClickSelection={true}
               suppressPaginationPanel={true}
