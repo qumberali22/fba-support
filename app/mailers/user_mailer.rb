@@ -144,4 +144,12 @@ class UserMailer < ApplicationMailer
     mail(to: @user.email, from: "info@fba.support", subject: "Invoice Payment Success!")
   end
 
+
+  def shipment_invoice_failed(user, message, shipment_id)
+    @user = user
+    @message = message
+    @shipment_id = shipment_id
+    mail(to: @user.email, from: "info@fba.support", subject: "Invoice Payment Failed!")
+  end
+
 end

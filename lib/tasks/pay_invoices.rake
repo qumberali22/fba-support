@@ -8,11 +8,11 @@ namespace :pay_invoices do
     invoices.each do |invoice|
       amount = invoice.total
       user = invoice.inbound_shipment.user
+      next if amount < 0.5
       begin
-        (UserMailer.send_invalid_card_notification(user).deliver_now;next) unless user.stripe_id.present?
-        customer = Stripe::Customer.retrieve(user.stripe_id)
-        (UserMailer.send_invalid_card_notification(user).deliver_now;next) unless customer.present?
+        (UserMailer.shipment_invoice_failed(user, "Please add credit card so that we can charge you for invoice of shipment", invoice.inbound_shipment.shipment_id).deliver_now;next) unless user.stripe_id.present?
         charge = Stripe::Charge.create(customer: user.stripe_id, amount: (amount * 100).to_i, currency: "usd", description: "Invoice Payment")
+        next unless charge
         invoice.update(paid_date: Time.current)
         UserMailer.invoice_charged(user, amount, invoice.inbound_shipment.shipment_id).deliver_now
       rescue => e
