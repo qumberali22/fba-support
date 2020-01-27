@@ -23,6 +23,8 @@
 #  est_sale_last_processed_at       :datetime
 #  last_file_finalize_processed_at  :datetime
 #  outer_category_last_processed_at :datetime
+#  inbound_fee                      :float(24)
+#  real_prep_fee                    :boolean          default(FALSE)
 #
 # Indexes
 #
