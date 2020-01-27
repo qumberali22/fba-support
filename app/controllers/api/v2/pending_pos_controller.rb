@@ -96,14 +96,14 @@ class Api::V2::PendingPosController < ActionController::API
         render json: {status: false, msg: 'FNSKU is not created successfully. Please recreate the SKU after enable Amazon Barcode.'}, status: 422
         return
       end
-      if loose_box
+      if loose_box && (working_qty > 0)
         pending_po.received_quantity = pending_po.received_quantity + working_qty
         if pending_po.save
           begin
             expired_date =  Date.strptime(exp_date, "%m/%d/%Y").to_s if exp_date
-            pending_po.work_orders.create([{working_quantity: working_qty, expired_date: expired_date, vendoritem_id: pending_po.vendoritem_id}])
+            pending_po.work_orders.create([{working_quantity: working_qty, expired_date: expired_date, vendoritem_id: pending_po.vendoritem_id, loose_box: true}])
           rescue Exception => e
-            pending_po.work_orders.create([{working_quantity: working_qty, vendoritem_id: pending_po.vendoritem_id}])
+            pending_po.work_orders.create([{working_quantity: working_qty, vendoritem_id: pending_po.vendoritem_id, loose_box: true}])
           end
           render json: {status: true, message: "Received and added to work order successfully!", pending_po: pending_po_json(pending_po) }, status: 200
           return

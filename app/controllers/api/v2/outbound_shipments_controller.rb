@@ -20,7 +20,6 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   def list_work_order
     per_page   = params[:per_page] || 10
     page_num   = params[:page_num] || 1
-    filters_hash = params[:filters_hash]
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     map_filters(params[:filters_hash])
 
@@ -94,12 +93,12 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def create_ship_plan
-    stage_id = params[:id]
-    qty = params[:qty].to_i
-    work_order = OutboundShipment.find_by(id: stage_id);
+    qty = params[:quantity].to_i
+    update_warehouse_info
+    work_order = OutboundShipment.find_by(id: params[:id])
 
-    ((render json: {status: false, message: 'Stage Item is not valid.'});return) if work_order.nil?
-    ((render json: {status: false, message: 'It is unable to create shipplan.'});return) unless work_order.shipplan_creatable
+    ((render json: {status: false, message: 'Stage Item is not valid.'}, status: 404);return) if work_order.nil?
+    ((render json: {status: false, message: 'It is unable to create shipplan.'}, status: 422);return) unless work_order.shipplan_creatable
 
     work_order.inbound_shipplan_items.joins(:inbound_shipplan).pluck(:inbound_shipplan_id).each do |plan_id|
       ship_plan = InboundShipplan.find_by(id: plan_id)
@@ -119,12 +118,6 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     sku.reload
     ((render json: {status: false, message: "Selected SKU is not valid on Marketplaces"}, status: 422);return) if sku.is_invalid? || sku.prepinstruction.nil?
 
-    if work_order.box_qty != qty
-      work_order.wo_update_pending_po_receive(qty - work_order.box_qty)
-      work_order.box_qty = qty
-      work_order.save
-    end
-
     inbound_shipment_plan_request_items = []
 
     prep_details = []
@@ -137,7 +130,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     end
     inbound_shipment_plan_request_item = {
       seller_sku: sku.sku,
-      quantity: work_order.received_quantity_pack,
+      quantity: qty,
       prep_details_list: prep_details #need to check
     }
     inbound_shipment_plan_request_items << inbound_shipment_plan_request_item
@@ -153,7 +146,6 @@ class Api::V2::OutboundShipmentsController < ActionController::API
       aws_access_key_id: $mws_developer_id,
       auth_token: user.mws_access_token,
       aws_secret_access_key: $mws_developer_secret)
-
     begin
       result = client.create_inbound_shipment_plan(user.warehouse_address, inbound_shipment_plan_request_items,opts).parse
     rescue Exception => error
@@ -193,12 +185,12 @@ class Api::V2::OutboundShipmentsController < ActionController::API
           fnsku = item["member"]["FulfillmentNetworkSKU"]
           seller_sku = item["member"]["SellerSKU"]
           quantity = item["member"]["Quantity"].to_i
-          plan_item = work_order.inbound_shipplan_items.create(
-            inbound_shipplan_id: shipplan.id,
-            box_qty: quantity * work_order.vendoritem.packcount / work_order.case_qty,
-            case_qty: work_order.case_qty,
-            ship_qty: quantity,
-          )
+          if work_order.loose_box
+            inbound_shipplan_item = {inbound_shipplan_id: shipplan.id, ship_qty: quantity}
+          else
+            inbound_shipplan_item = {inbound_shipplan_id: shipplan.id, box_qty: quantity * work_order.vendoritem.packcount / work_order.case_qty, case_qty: work_order.case_qty, ship_qty: quantity}
+          end
+          plan_item = work_order.inbound_shipplan_items.create(inbound_shipplan_item)
           unless plan_item.nil?
             work_order.stage_status = "SHIPPLAN"
             work_order.save
@@ -214,6 +206,19 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     end
 
     render json: {status: true, message: 'Shipment plan created successfully.'}, status: 200
+  end
+
+  def update_warehouse_info
+    warehouse_detail = params[:warehouse_detail]
+    user = User.find(warehouse_detail[:warehouse_value])
+    user.warehouse_name = warehouse_detail[:warehouse_name]
+    user.warehouse_address_line1 = warehouse_detail[:warehouse_address_line1]
+    user.warehouse_address_line2 = warehouse_detail[:warehouse_address_line2]
+    user.warehouse_city = warehouse_detail[:warehouse_city]
+    user.warehouse_state_or_province_code = warehouse_detail[:warehouse_state_or_province_code]
+    user.warehouse_postal_code = warehouse_detail[:warehouse_postal_code]
+    user.warehouse_country_code = warehouse_detail[:warehouse_country_code]
+    user.save
   end
 
   def get_previous_address
