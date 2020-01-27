@@ -8,7 +8,7 @@ namespace :pay_invoices do
     invoices.each do |invoice|
       amount = invoice.total
       user = invoice.inbound_shipment.user
-      next if amount < 0.5
+      (invoice.update(paid_date: Time.current);next) if amount < 0.5
       begin
         (UserMailer.shipment_invoice_failed(user, "Please add credit card so that we can charge you for invoice of shipment", invoice.inbound_shipment.shipment_id).deliver_now;next) unless user.stripe_id.present?
         charge = Stripe::Charge.create(customer: user.stripe_id, amount: (amount * 100).to_i, currency: "usd", description: "Invoice Payment")
