@@ -1,5 +1,6 @@
 class Api::V2::PurchaseOrdersController < ActionController::API
   before_action :authenticate_user!
+  include SellerSkusHelper
 
   def index
 
@@ -42,7 +43,8 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       if vendor_item.update(vendor_item_params)
         response = {
           success: true,
-          message: "Item Updated"
+          message: "Item Updated",
+          purchase_order: purchase_order
         }
       else
         response = {
