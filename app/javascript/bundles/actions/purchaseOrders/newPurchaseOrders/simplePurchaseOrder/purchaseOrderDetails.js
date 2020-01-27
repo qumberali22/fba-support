@@ -31,12 +31,12 @@ export const getPurchaseOrderDetails = (vendorId) => (dispatch, getState) => {
 
 export const refreshPurchaseOrderItems = (purchaseOrderItemIds) => (dispatch) => {
   dispatch({ type: 'REFRESH_PURCHASE_ORDER_ITEMS_REQUEST' });
-
+  
   return axios({
     method: 'post',
     url: '/api/v2/purchase_orders/refresh',
     params: {
-      purchase_order_ids: JSON.stringify(purchaseOrderItemIds)
+      purchase_order_ids: purchaseOrderItemIds
     }
   }).then(({ data }) => {
     const { success, message } = data;
@@ -46,7 +46,7 @@ export const refreshPurchaseOrderItems = (purchaseOrderItemIds) => (dispatch) =>
         description: 'PO items refreshed successfully',
         top: 65
       });
-      return dispatch({ type: 'REFRESH_PURCHASE_ORDER_ITEMS_SUCCESS', payload: data });
+      return dispatch({ type: 'REFRESH_PURCHASE_ORDER_ITEMS_SUCCESS' });
     }
     notification.warning({
       message: 'REFRESH PURCHASE ORDER ITEMS',
@@ -101,6 +101,42 @@ export const deletePurchaseOrderItems = (purchaseOrderItemIds) => (dispatch) => 
   });
 };
 
+export const sendUnGatedOrderItems = (purchaseOrderItemIds) => (dispatch) => {
+  dispatch({ type: 'SEND_UNGATED_ORDER_ITEMS_REQUEST' });
+
+  return axios({
+    method: 'delete',
+    url: '/api/v2/purchase_orders/multi_delete',
+    params: {
+      purchase_order_ids: purchaseOrderItemIds
+    }
+  }).then(({ data }) => {
+    const { success } = data;
+    if (success) {
+      notification.success({
+        message: 'SEND UNGATED PURCHASE ORDER ITEMS',
+        description: 'PO items confirmed successfully',
+        top: 65
+      });
+      return dispatch({ type: 'SEND_UNGATED_ORDER_ITEMS_SUCCESS' });
+    }
+    notification.error({
+      message: 'SEND UNGATED PURCHASE ORDER ITEMS',
+      description: 'PO items could not be confirmed successfully',
+      top: 65
+    });
+    return dispatch({ type: 'SEND_UNGATED_ORDER_ITEMS_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'SEND UNGATED PURCHASE ORDER ITEMS',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'SEND_UNGATED_ORDER_ITEMS_FAILED' });
+  });
+};
+
 export const clearUpdatedRow = () => (dispatch) => {
   dispatch({ type: 'CLEAR_UPDATED_ROW_FOR_PURCHASE_ORDER' });
 };
@@ -123,14 +159,14 @@ export const updatePurchaseOrder = (
     url: `/api/v2/purchase_orders/${purchaseOrderItemId}/edit_item`,
     params
   }).then(({ data }) => {
-    const { success } = data;
+    const { success, purchase_order: updatedPurchaseOrder } = data;
     if (success) {
       notification.success({
         message: 'UPDATE PURCHASE ORDER ITEM',
         description: 'PO items updated successfully',
         top: 65
       });
-      return dispatch({ type: 'UPDATE_PURCHASE_ORDER_ITEM_SUCCESS' });
+      return dispatch({ type: 'UPDATE_PURCHASE_ORDER_ITEM_SUCCESS', payload: { updatedPurchaseOrder } });
     }
     notification.error({
       message: 'UPDATE PURCHASE ORDER ITEM',
@@ -151,8 +187,8 @@ export const updatePurchaseOrder = (
 
 export const confirmPurchaseOrderItems = (
   purchaseOrderItemIds,
-  vendorAddressId,
-  companyAddressId
+  defaultCompanyAddress,
+  defaultVendorAddress
 ) => (dispatch) => {
   dispatch({ type: 'CONFIRM_PURCHASE_ORDER_ITEMS_REQUEST' });
   return axios({
@@ -160,8 +196,8 @@ export const confirmPurchaseOrderItems = (
     url: '/api/v2/purchase_orders/send_pending',
     params: {
       purchase_order_ids: purchaseOrderItemIds,
-      ship_to_address_id: companyAddressId,
-      ship_from_address_id: vendorAddressId
+      ship_to_address_id: defaultCompanyAddress,
+      ship_from_address_id: defaultVendorAddress
     }
   }).then(({ data }) => {
     const { success, message } = data;

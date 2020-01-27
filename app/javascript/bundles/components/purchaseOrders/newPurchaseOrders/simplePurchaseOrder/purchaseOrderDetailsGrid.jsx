@@ -73,12 +73,13 @@ class Grid extends React.Component {
   }
 
   state = {
+    showIgnoreGatedButton: false,
     isModalForVendorAddressVisible: false,
     isDrawerVisibleForConfirmation: false,
     isRowSelected: false,
     selectedRows: [],
-    defaultVendorAddress: '',
-    defaultCompanyAddress: '',
+    defaultVendorAddress: -1,
+    defaultCompanyAddress: -1,
     isModalForCompanyAddressVisible: false
   }
 
@@ -116,8 +117,8 @@ class Grid extends React.Component {
   componentDidUpdate(prevProps) {
     if (!this.props.fetchiing && this.gridApi) {
       if (this.props.purchaseOrders && this.props.purchaseOrders.length > 0) {
-        if (nodeToBeUpdated && this.props.updatedPurchaseOrderItem && (!(isEmpty(this.props.updatedPurchaseOrderItem)))) {
-          nodeToBeUpdated.data = this.props.updatedPurchaseOrderItem;
+        if (nodeToBeUpdated && this.props.updatedPurchaseOrder && (!(isEmpty(this.props.updatedPurchaseOrder)))) {
+          nodeToBeUpdated.data = this.props.updatedPurchaseOrder;
           this.gridApi.redrawRows({
             rowNodes: [nodeToBeUpdated]
           });
@@ -163,34 +164,30 @@ class Grid extends React.Component {
   updatePackCount = (params) => {
     if (params.newValue !== params.oldValue) {
       if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
-        const cost = Number(params.newValue);
-        if (cost >= 0){
-          const { data, colDef, node } = params;
-          const { field } = colDef;
+        const packCount = Number(params.newValue);
+        if (packCount > 0){
+          const { data, node } = params;
           const { id } = data;
-          const { updateListingsData } = this.props;
+          const { updatePurchaseOrder } = this.props;
           nodeToBeUpdated = node;
-
-          updateListingsData(id, field, cost);
+          updatePurchaseOrder(id, 'vendor_item', 'packcount', params.newValue);
           return true;
         } else {
           notification.warning({
-            message: 'Please enter a valid cost!',
+            message: 'Please enter a valid pack!',
             duration: 3,
             top: 60
           });
           return false;
         }
-
       } else {
-          notification.warning({
-            message: 'Please enter a valid cost!',
-            duration: 3,
-            top: 60
-          });
+        notification.warning({
+          message: 'Please enter a valid pack count!',
+          duration: 3,
+          top: 60
+        });
       }
     }
-
     return false;
   }
 
@@ -347,17 +344,10 @@ class Grid extends React.Component {
       width: 130,
       editable: true,
       valueSetter: this.updatePackCount,
-      cellRendererFramework: (params) => {
-        let { value } = params;
-        if (value || value >= 0) {
-          value = this.formatAmount(value);
-        } else {
-          value = 'N/A';
-        }
-
+      cellRendererFramework: ({value}) => {
         return (
           <div>
-            {value}
+            {value || value >= 0 ? value : 'N/A'}
             <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
           </div>
         );
@@ -494,6 +484,7 @@ class Grid extends React.Component {
   clearLocalState = () => {
     this.setState({
       selectedRows: [],
+      showIgnoreGatedButton: false,
       isDrawerVisibleForConfirmation: false,
       isRowSelected: false
     });
@@ -515,9 +506,18 @@ class Grid extends React.Component {
   handleConfirm = () => {
     const { selectedRows, defaultCompanyAddress, defaultVendorAddress } = this.state;
     const purchaseOrderItemIds = selectedRows.map(({id}) => id);
-    const { confirmPurchaseOrderItems } = this.props;
-    confirmPurchaseOrderItems(purchaseOrderItemIds, defaultCompanyAddress, defaultVendorAddress).then(() => {
-      this.clearLocalState();
+    const { confirmPurchaseOrderItems, getPurchaseOrderDetails, vendorId } = this.props;
+    confirmPurchaseOrderItems(purchaseOrderItemIds, defaultCompanyAddress, defaultVendorAddress).then((result) => {
+      if (result && result.length){
+        this.setState({
+          selectedRows: result,
+          showIgnoreGatedButton: true
+        });
+      } else {
+        getPurchaseOrderDetails(vendorId).then(() => {
+          this.clearLocalState();
+        });
+      }
     });
   }
 
@@ -533,19 +533,25 @@ class Grid extends React.Component {
     });
   }
 
+  handleIgnoreGatedItems = () => {
+    const { selectedRows } = this.state;
+    const excludedOrderItems = selectedRows.filter(({skut_status}) => sku_status !== 'OK');
+  }
+
   renderDrawerForOrderConfirmation = () => {
-    const { isDrawerVisibleForConfirmation, selectedRows, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, defaultVendorAddress, defaultCompanyAddress } = this.state;
+    const { isDrawerVisibleForConfirmation, selectedRows, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, showIgnoreGatedButton, defaultVendorAddress, defaultCompanyAddress } = this.state;
     const { companyAddresses, vendorAddresses, fetching } = this.props;
-    const tableData = selectedRows && selectedRows.map(({asin, vendortitle, order_quantity, order_cost, id}) => {
+    const tableData = selectedRows && selectedRows.map(({asin, vendortitle, order_quantity, order_cost, id, sku_status}) => {
       return {
         key: id,
         asin,
-        name: vendortitle,
+        name: (vendortitle && vendortitle.length) ? ((vendortitle.length > 30) ? `${vendortitle.substring(0,30)} ...` : vendortitle) : 'N/A',
         quantity: order_quantity,
-        cost: this.formatAmount(order_cost)
+        cost: this.formatAmount(order_cost),
+        status: sku_status
       };
     });
-    
+
     const columns = [
       {
         title: 'ASIN',
@@ -555,7 +561,13 @@ class Grid extends React.Component {
       {
         title: 'Name',
         dataIndex: 'name',
-        key: 'name',
+        key: 'name'
+      },
+      {
+        title: 'Status',
+        dataIndex: 'status',
+        key: 'status',
+        render: text => text ? (text === 'OK' ? <p style={{color: '#0AA600'}}>{text}</p> : <p style={{color: 'red'}}>{text}</p>) : 'N/A'
       },
       {
         title: 'Order Quantity',
@@ -584,7 +596,7 @@ class Grid extends React.Component {
       <div>
         <Drawer
           title='Purchase Order Confirmation'
-          width='50%'
+          width='75%'
           style={{marginTop:'55px'}}
           closable={true}
           onClose={this.clearLocalState}
@@ -598,7 +610,7 @@ class Grid extends React.Component {
                   <Col span={12}>
                     <h5>Ship From:</h5>
                     <Select
-                      value={defaultVendorAddress}
+                      value={(defaultVendorAddress === -1) ? '' : defaultVendorAddress}
                       optionFilterProp='children'
                       showSearch
                       style={{ width: '80%' }}
@@ -612,7 +624,7 @@ class Grid extends React.Component {
                   <Col span={12}>
                     <h5>Ship To:</h5>
                     <Select
-                      value={defaultCompanyAddress}
+                      value={(defaultCompanyAddress === -1) ? '' : defaultCompanyAddress}
                       optionFilterProp='children'
                       showSearch
                       style={{ width: '80%' }}
@@ -648,12 +660,22 @@ class Grid extends React.Component {
                 background: '#fff',
                 borderRadius: '0 0 4px 4px',
               }}>
+              {showIgnoreGatedButton &&
+                <Button
+                  icon='unordered-list'
+                  onClick={this.handleIgnoreGatedItems}
+                  loading={fetching}
+                  style={{marginRight: '10px'}}>
+                  {fetching ? 'Retrying without gated items' : 'Ignore Gated POs'}
+                </Button> 
+              }
               <Button
                 style={{marginRight:'20px'}}
                 type='primary'
+                disabled={(defaultCompanyAddress >= 0 && defaultVendorAddress >= 0) ? false : true}
                 loading={fetching}
                 onClick={this.handleConfirm}>
-                {fetching ? 'Confirming': 'Confirm'}
+                {showIgnoreGatedButton ? (fetching ? 'Retrying' : 'Retry') : (fetching ? 'Confirming': 'Confirm')}
               </Button>
             </div>
         </Drawer>
@@ -688,7 +710,7 @@ class Grid extends React.Component {
         description: 'PO items does not exist'
       });
     }
-    this.gridApi.deselectAll();
+    this.clearLocalState();
   }
 
   handleDelete = () => {

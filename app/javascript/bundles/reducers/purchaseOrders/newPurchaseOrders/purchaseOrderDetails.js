@@ -6,7 +6,7 @@ const initialState = {
   companyAddresses: [],
   vendorAddresses: [],
   vendorId: -1,
-  updatedPurchaseOrderItem: {},
+  updatedPurchaseOrder: {},
   vendorName: '',
   companyId: -1,
   vendors: [],
@@ -30,7 +30,7 @@ const purchaseOrderDetails = (state = initialState, action) => {
     case 'CLEAR_UPDATED_ROW_FOR_PURCHASE_ORDER': {
       return {
         ...state,
-        updatedPurchaseOrderItem: {}
+        updatedPurchaseOrder: {}
       };
     }
     case 'SET_FILTERS_PURCHASE_ORDER_DETAILS':
@@ -40,6 +40,8 @@ const purchaseOrderDetails = (state = initialState, action) => {
         ...action.payload
       };
     }
+    case 'SEND_UNGATED_ORDER_ITEMS_REQUEST':
+    case 'UPDATE_PURCHASE_ORDER_ITEM_REQUEST':
     case 'CONFIRM_PURCHASE_ORDER_ITEMS_REQUEST':
     case 'DELETE_PURCHASE_ORDER_ITEMS_REQUEST':
     case 'REFRESH_PURCHASE_ORDER_ITEMS_REQUEST':
@@ -75,6 +77,14 @@ const purchaseOrderDetails = (state = initialState, action) => {
       return {
         ...state,
         fetching: false
+      };
+    }
+    case 'UPDATE_PURCHASE_ORDER_ITEM_SUCCESS': {
+      const { updatedPurchaseOrder } = action.payload;
+      return {
+        ...state,
+        fetching: false,
+        updatedPurchaseOrder
       };
     }
     case 'GET_PURCHASE_ORDER_DETAILS_SUCCESS': {
@@ -114,6 +124,14 @@ const purchaseOrderDetails = (state = initialState, action) => {
         fetching: false
       };
     }
+    case 'SEND_UNGATED_ORDER_ITEMS_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'SEND_UNGATED_ORDER_ITEMS_FAILED':
+    case 'UPDATE_PURCHASE_ORDER_ITEM_FAILED':
     case 'CONFIRM_PURCHASE_ORDER_ITEMS_FAILED':
     case 'DELETE_PURCHASE_ORDER_ITEMS_FAILED':
     case 'REFRESH_PURCHASE_ORDER_ITEMS_FAILED':
