@@ -196,9 +196,8 @@ class AddressModal extends React.Component {
 
   cancelAddressUpdate = () => {
     const { closeAddressModal } = this.props;
-    closeAddressModal().then(() => {
-      this.setState({ formFilled: false });
-    });
+    closeAddressModal();
+    this.setState({ formFilled: false });
   }
 
   renderModalForCompanyAddress = () => {
