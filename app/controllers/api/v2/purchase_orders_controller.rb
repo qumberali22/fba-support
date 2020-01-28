@@ -139,7 +139,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       end
       message = 'Selected items are added to Pending'
     end
-    render json: {success: true, vendor_id: vendor_id, message:  message, shipment_items: errored_shipment_items}
+    render json: {success: true, vendor_id: vendor_id, message:  message, po_items: po_items}
   end
 
   def skip_gated
@@ -155,6 +155,10 @@ class Api::V2::PurchaseOrdersController < ActionController::API
           location_item_id: po_item.location_item_id}])
       po_item.destroy
     end
+    render json: {
+      success: true,
+      pending_po_index: pending_po_index
+    }
   end
 
   private
