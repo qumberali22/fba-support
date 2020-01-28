@@ -17,7 +17,8 @@ import {
   Collapse,
   Icon,
   Tooltip,
-  notification
+  notification,
+  InputNumber
 } from "antd";
 
 const { Option } = Select;
@@ -342,7 +343,7 @@ class UpdateVendorForm extends React.Component {
                         </Form.Item>
                     </Col>
                     <Col span={6}>
-                        <Form.Item label="Accout #: ">
+                        <Form.Item label="Account #: ">
                             {getFieldDecorator('account_number')(
                                 <Input placeholder="Please enter Account #" />
                             )}
@@ -351,7 +352,7 @@ class UpdateVendorForm extends React.Component {
                     <Col span={6}>
                         <Form.Item label="Lead Time: ">
                             {getFieldDecorator('leadtime')(
-                                <Input placeholder="Please enter Lead Time" />
+                                <InputNumber style={{ width: '100%' }}  placeholder="Please enter Lead Time" />
                             )}
                         </Form.Item>
                     </Col>
@@ -449,7 +450,10 @@ class UpdateVendorForm extends React.Component {
                     </Col>
                     <Col span={8}>
                         <Form.Item label="Email: ">
-                            {getFieldDecorator('ref_email')(
+                            {getFieldDecorator('ref_email', { rules: [{
+                                type: 'email',
+                                message: 'The input is not valid Email!',
+                            }] })(
                                 <Input placeholder="Please enter Reference Email" />
                             )}
                         </Form.Item>

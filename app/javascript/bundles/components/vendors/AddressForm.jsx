@@ -1,5 +1,5 @@
 import React from "react";
-import { Spin, Row, Col, PageHeader, Pagination, Icon, Input, Table, Tag, Button, Modal, Form, Select, Tooltip, Divider } from 'antd';
+import { Spin, Row, Col, PageHeader, Pagination, Icon, Input, InputNumber, Table, Tag, Button, Modal, Form, Select, Tooltip, Divider } from 'antd';
 import { STATES } from '../../constants/vendors';
 
 const { Option } = Select;
@@ -38,9 +38,13 @@ class AddressModal extends React.Component {
       if (!err) {
         if (address) {
             const { title } = address;
-            updateAddress(title, values)
+            updateAddress(title, values).then(() => {
+              this.setState({ formFilled: false });
+            });
         } else {
-            addAddress(values)
+            addAddress(values).then(() => {
+              this.setState({ formFilled: false });
+            });
         }
       }
     });
@@ -55,7 +59,7 @@ class AddressModal extends React.Component {
     return (
       <div style={{textAlign: 'center'}}>
         <div>
-          <Form layout='inline'>
+          <Form layout='vertical'>
             <Row gutter={24}>
               <Col span={12}>
                 <Form.Item label="Title">
@@ -90,8 +94,8 @@ class AddressModal extends React.Component {
                 </Form.Item>
               </Col>
             </Row>
-            <Row gutter={24} style={{marginTop:'20px'}}>
-             <Col span={12}>
+            <Row gutter={24}>
+             <Col span={24}>
                 <Form.Item label="Address Line 1">
                   {getFieldDecorator('address_line_1', {
                       rules: [
@@ -107,6 +111,8 @@ class AddressModal extends React.Component {
                   )}
                 </Form.Item>
               </Col>
+            </Row>
+            <Row gutter={24}>
               <Col span={12}>
                 <Form.Item label="Address Line 2">
                   {getFieldDecorator('address_line_2', {
@@ -123,8 +129,6 @@ class AddressModal extends React.Component {
                   )}
                 </Form.Item>
               </Col>
-            </Row>
-            <Row gutter={24} style={{marginTop:'20px'}}>
               <Col span={12}>
                 <Form.Item className="state-select" label="State/Province">
                   {getFieldDecorator('state_or_province', {
@@ -144,6 +148,8 @@ class AddressModal extends React.Component {
                   )}
                 </Form.Item>
               </Col>
+            </Row>
+            <Row gutter={24}>
               <Col span={12}>
                 <Form.Item label="Country code">
                   {getFieldDecorator('country', {
@@ -159,9 +165,7 @@ class AddressModal extends React.Component {
                   )}
                 </Form.Item>
               </Col>
-            </Row>
-            <Row gutter={24} style={{marginTop:'20px'}}>
-              <Col span={24}>
+              <Col span={12}>
                 <Form.Item label="Postal Code">
                   {getFieldDecorator('zipcode', {
                       rules: [
@@ -173,7 +177,7 @@ class AddressModal extends React.Component {
                       },
                     ],
                   })(
-                    <Input />
+                    <InputNumber style={{ width: '100%' }} />
                     )}
                 </Form.Item>
               </Col>
@@ -190,17 +194,26 @@ class AddressModal extends React.Component {
     );
   }
 
+  cancelAddressUpdate = () => {
+    const { closeAddressModal } = this.props;
+    closeAddressModal().then(() => {
+      this.setState({ formFilled: false });
+    });
+  }
+
   renderModalForCompanyAddress = () => {
-    const { address, closeAddressModal, isAddressModalVisible } = this.props;
+    const { address, isAddressModalVisible } = this.props;
     return (
       <div>
         <Modal
         title={ address ? `Edit Address -> ${address.title}` : 'Add New Address'}
         visible={isAddressModalVisible}
+        style={{ width: '60%' }}
+        width="60%"
         maskClosable={false}
         footer={null}
         destroyOnClose={true}
-        onCancel={() => closeAddressModal()}
+        onCancel={this.cancelAddressUpdate}
         >
           {this.renderFormForAddresses()}
         </Modal>
