@@ -79,7 +79,8 @@ class Entry < ApplicationRecord
             packcount:     vendor_asin.pack_count_for_vendor_item,
             vendorsku:     file_upload_entry.vendor_sku,
             vendor_id:     vendor.id,
-            item_description: file_upload_entry.item_description
+            item_description: file_upload_entry.item_description,
+            inbound_fee: file_upload.inbound_fee
           }
         end
       end

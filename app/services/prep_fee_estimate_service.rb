@@ -17,6 +17,11 @@ class PrepFeeEstimateService < BaseService
 
   def start
     return if @file.blank?
+    if !(@file.real_prep_fee)
+      @entries.update_all(service_status: "8")
+      @file.update(prep_details_last_processed_at: Time.now)
+      return
+    end
     @threads = []
     (0...@thread_size).each do |thread_cnt|
       @threads << Thread.new { do_scrap() }
