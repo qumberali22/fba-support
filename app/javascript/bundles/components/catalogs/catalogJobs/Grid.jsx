@@ -1039,7 +1039,7 @@ class Grid extends React.Component {
               <Input key='2' placeholder="Search by File name" onChange={(e) => this.onKeywordFilterChange(e)} style={{ width: 310 }} />
             ]}
           />
-          <div style={{ height: '45%', width:'100%', marginTop:10 }}>
+          <div style={{ height: '48%', width:'100%', marginTop:10 }}>
             <div style={{ marginLeft:20 ,height:'80%', width:'30%',float:'left'}}>
               <Dragger className="ant-advanced-search-form" {...this.fileUploadProps} onRemove={this.clearFieldsAndFileData} beforeUpload={this.checkMultipleFileSelection} onChange={this.uploadFile} fileList={fileList}>
                 <p className="ant-upload-drag-icon">
