@@ -110,10 +110,8 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       render json: {success: false, message: error_sku_create}
       return
     end
-
     vendor_id = po_items.first.vendoritem.vendor_id
-    pending_po_index = Vendor.find(vendor_id).pending_po_indices.create
-    pending_po_index.update(company_address_id: params[:ship_to_address_id], vendor_address_id: params[:ship_from_address_id])
+
     errored_shipment_items = []
     po_items.each do |po_item|
       next if po_item.vendoritem.nil? || po_item.vendoritem.seller_sku.nil?
@@ -122,23 +120,41 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       sku = po_item.vendoritem.seller_sku
 
       final_sku = GenerateTestShipmentPlanService.new(user, sku, po_item.order_quantity).generate_shipment_plan
-      if final_sku.try(:sku_status) == "OK"
+      if final_sku.try(:sku_status) != "OK"
+        errored_shipment_items << po_item
+      end
+    end
+    if errored_shipment_items.count > 0
+      message = 'Some items may not have been added to Pending, Please check their SKU status!'
+    else
+      pending_po_index = Vendor.find(vendor_id).pending_po_indices.create
+      pending_po_index.update(company_address_id: params[:ship_to_address_id], vendor_address_id: params[:ship_from_address_id])
+      po_items.each do |po_item|
         pending_po_index.pending_pos
+          .create([{vendoritem_id: po_item.vendoritem_id,
+            order_quantity: po_item.order_quantity,
+            cost: po_item.vendoritem.cost,
+            location_item_id: po_item.location_item_id}])
+        po_item.destroy
+      end
+      message = 'Selected items are added to Pending'
+    end
+    render json: {success: true, vendor_id: vendor_id, message:  message, shipment_items: errored_shipment_items}
+  end
+
+  def skip_gated
+    pending_po_index = Vendor.find_by(id: vendor_id).pending_po_indices.create
+    pending_po_index.update(company_address_id: params[:ship_to_address_id], vendor_address_id: params[:ship_from_address_id])
+
+    po_items = Po.where(id: params[:purchase_order_ids])
+    po_items.each do |po_item|
+      pending_po_index.pending_pos
         .create([{vendoritem_id: po_item.vendoritem_id,
           order_quantity: po_item.order_quantity,
           cost: po_item.vendoritem.cost,
           location_item_id: po_item.location_item_id}])
-        po_item.destroy
-      else
-        errored_shipment_items << po_item
-      end
+      po_item.destroy
     end
-    message = errored_shipment_items.count > 0 ? 'Some items may not have been added to Pending, Please check their SKU status!' : 'Selected items are added to Pending'
-    render json: {success: true, 'vendor_id'=>vendor_id, message:  message}
-  end
-
-  def pending
-
   end
 
   private
