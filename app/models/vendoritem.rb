@@ -21,7 +21,6 @@
 #  max_price        :decimal(10, 2)   default(0.0)
 #  item_description :text(16777215)
 #  case_quantity    :integer
-#  prep_fee         :float(24)
 #  inbound_fee      :float(24)
 #
 # Indexes
