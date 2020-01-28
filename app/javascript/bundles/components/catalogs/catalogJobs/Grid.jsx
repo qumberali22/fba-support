@@ -3,7 +3,7 @@ import downloadCsv from 'download-csv';
 import { round, find, chunk, isEmpty, trim, invert } from 'lodash';
 import moment from 'moment';
 import papa from 'papaparse';
-import { notification, Table, Form, Spin, Modal, Progress, Upload,Tooltip, message, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
+import { notification, Switch, Table, Form, Spin, Modal, Progress, Upload,Tooltip, message, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 const { Dragger } = Upload;
@@ -484,6 +484,37 @@ class Grid extends React.Component {
             )}
             </Form.Item>
           </Col>
+          <Col key='10' span={12}>
+              <Form.Item style={{ marginBottom: '-1px' }} label='Inbound Fee '>
+                {getFieldDecorator(`inbound_fee`, {
+                  initialValue: 1,
+                  rules: [
+                  {
+                    required: true,
+                    message: 'Select a value'
+                  },
+                ],
+              })(
+                <Select style={{ width: 150 }}>
+                  <Option key={1} value={1}>1</Option>
+                  <Option key={0.75} value={0.75}>0.75</Option>
+                  <Option key={0.5} value={0.5}>0.5</Option>
+                  <Option key={0.25} value={0.25}>0.25</Option>
+                  <Option key={0} value={0}>0</Option>
+                </Select>
+              )}
+              </Form.Item>
+          </Col>
+
+          <Col key='11' span={12}>
+            <Form.Item style={{ marginBottom: '-1px' }} label='Real Prep Fee'>
+              {getFieldDecorator(`real_prep_fee`, {
+                  initialValue: false
+              })(
+                <Switch />
+              )}
+            </Form.Item>
+          </Col>
 
           <Col key='8' span={6}>
           </Col>
@@ -646,7 +677,7 @@ class Grid extends React.Component {
   }
 
 
-  addDataToProducts = (products, importedAt, fileName) => {
+  addDataToProducts = (products, importedAt, fileName, real_prep_fee, inbound_fee) => {
     const { vendorId } = this.state;
     const uniqueId = this.generateUniqueIds() + '.json';
     const importedData = {
@@ -676,7 +707,7 @@ class Grid extends React.Component {
         this.clearFieldsAndFileData();
         
 
-        saveFileNameAndVendorId(fileName , uniqueId, vendorId).then(() => {
+        saveFileNameAndVendorId(fileName , uniqueId, vendorId, real_prep_fee, inbound_fee).then(() => {
           getUploadedFiles().then(() => {
             const intervalId = setInterval(getUploadedFiles,30000);
             this.setState({intervalId});
@@ -701,7 +732,11 @@ class Grid extends React.Component {
       if (!err) {
         const { data, mappedFields, fileList } = this.state;
         const fileData = data;
+
         if (fileData.length !== 0){
+          let { real_prep_fee, inbound_fee } = values;
+          real_prep_fee = real_prep_fee || false;
+
             if (!isEmpty(mappedFields)) {
               const validatedProducts = this.validateFileProducts(fileData);
               console.log({validatedProducts})
@@ -718,7 +753,7 @@ class Grid extends React.Component {
                     validatedFileProducts: validatedProducts
                   });
                 } else {
-                  this.addDataToProducts(validatedProducts, importedAt, name);
+                  this.addDataToProducts(validatedProducts, importedAt, name, real_prep_fee, inbound_fee);
                 }
               } else {
                 notification.error({
