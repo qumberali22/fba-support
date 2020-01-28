@@ -147,20 +147,49 @@ class Api::V2::InboundShipmentsController < ActionController::API
   end
 
   def create_from_plan
-    ship_plan_item = InboundShipplanItem.find(params[:plan_item_id])
-    shipment_id = ship_plan_item.inbound_shipplan.shipplan_id
-
+    ship_plan = InboundShipplan.find(params[:plan_id])
     work_order = OutboundShipment.find(params[:stage_id])
-    if work_order.nil? || ship_plan_item.nil?
+
+    if work_order.nil? || ship_plan.nil?
       render json: {success: false, message: 'Stage item is not valid.'}
     end
     ((render json: {success: false, message: 'Not available in development environment'}, status: 401); return) if Rails.env.development?
 
-    result = createshipment(ship_plan_item.inbound_shipplan_id)
+    result = createshipment(ship_plan)
     if result[:status]
       render json: {success: true, message: 'Shippment successfully created.'}, status: 200
     end
     render json: {success: false, message: result[:msg]}, status: 422
+  end
+
+  def update_shipment_item
+    ((render json: {success: true, message: 'Missing Parameters!'}, status: 200);return) if [params[:plan_item_id], params[:quantity], params[:stage_id]].any?(&:blank?)
+
+    plan_item = InboundShipplanItem.find(params[:plan_item_id])
+
+    shipment = InboundShipment.find_by(shipment_id: plan_item.inbound_shipplan.shipplan_id)
+    work_order = OutboundShipment.find(params[:stage_id])
+    quantity = params[:quantity].to_i
+
+    ((render json: {success: false, message: 'Not available in development environment'}, status: 401); return) if Rails.env.development?
+    ((render json: {success: false, message: 'Shippment not present against this plan!'}, status: 422); return) if shipment.blank?
+
+    ((render json: {success: false, message: 'Quantity cannot be more then work able quantity!'}, status: 401); return) if quantity > work_order.workable_quantity
+
+    result = updateshipment(shipment.id, params[:stage_id], quantity)
+    if result[:status]
+      inbound_shipment_item = shipment.inbound_shipment_items.find_by(seller_sku: sku)
+      inbound_shipment_item.quantity_shipped = quantity
+      inbound_shipment_item.save
+      render json: {success: true, message: 'Shippment successfully created.'}, status: 200
+    else
+      inbound_shipment_item = shipment.inbound_shipment_items.where(seller_sku: sku).first
+      inbound_shipment_item.destroy unless inbound_shipment_item.nil?
+
+      OutboundShipment.joins(vendoritem: :seller_skus).where(shipment_id: shipment.id).where("seller_skus.sku = ?", sku).update_all(shipment_id: "", stage_status: "RECEIVED")
+
+      render json: {success: false, message: 'Failed to update the quantity of shipment item.'}
+    end
   end
 
   def map_filters(filters_hash)
@@ -290,8 +319,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     return {:status => true, :msg => ''}
   end
 
-    def createshipment(plan_id)
-      ship_plan = InboundShipplan.find(plan_id)
+    def createshipment(ship_plan)
       adderss = {
         name: ship_plan.name,
         address_line1: ship_plan.address_line1,
@@ -320,7 +348,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
       inbound_shipment_items = []
       ship_plan.inbound_shipplan_items.each do |item|
         prep_details = []
-        item.outbound_shipment.vendoritem.seller_sku.prepinstruction. split(',').each do |prep|
+        item.outbound_shipment.vendoritem.seller_sku.prepinstruction.split(',').each do |prep|
           if prep.blank?
             next
           end
@@ -356,6 +384,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
               shipment_item.quantity_received = 0
               shipment_item.expired_date = item.try(:outbound_shipment).try(:expired_date)
               shipment_item.pending_po_id = item&.outbound_shipment&.pending_po_id
+              shipment_item.outbound_shipment_id = item&.outbound_shipment_id
               shipment_item.save
             end
             work_order = item.outbound_shipment

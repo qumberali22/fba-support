@@ -81,15 +81,14 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def get_ship_plan_from_stage
-    stage_id = params[:id]
-    work_order = OutboundShipment.find_by(id: stage_id)
+    work_order = OutboundShipment.find_by(id: params[:id])
 
     ((render json: {success: false, message: "Stage Item is not valid."}, status: 404);return) if work_order.nil?
     ((render json: {success: false, message: "Shipment is already created."}, status: 422);return) if work_order.stage_status == "SHIPMENT"
 
-    shipplan_items = work_order.inbound_shipplan_items
-    ((render json: {success: false, message: 'Shipplan is not created.'}, status: 422);return) if shipplan_items.count == 0
-    render json: {success: true, shipplan_items: shipplan_items}, status: 200
+    shipplans = InboundShipplan.joins(:inbound_shipplan_items).where(inbound_shipplan_items: {outbound_shipment_id: work_order.id})
+    ((render json: {success: false, message: 'Shipplan is not created.'}, status: 422);return) if shipplans.count == 0
+    render json: {shipplans: shipplans}, status: 200
   end
 
   def create_ship_plan

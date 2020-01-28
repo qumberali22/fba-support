@@ -374,6 +374,7 @@ Rails.application.routes.draw do
       resources :inbound_shipments do
         collection do
           post :create_from_plan
+          put :update_shipment_item
           get :working_shipments
           post :add_item_into_shipment
           get :removeitem
