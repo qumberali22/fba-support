@@ -143,7 +143,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   end
 
   def skip_gated
-    pending_po_index = Vendor.find_by(id: vendor_id).pending_po_indices.create
+    pending_po_index = Vendor.find_by(id: params[:vendor_id]).pending_po_indices.create
     pending_po_index.update(company_address_id: params[:ship_to_address_id], vendor_address_id: params[:ship_from_address_id])
 
     po_items = Po.where(id: params[:purchase_order_ids])
