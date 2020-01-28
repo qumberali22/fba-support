@@ -247,13 +247,20 @@ class Grid extends React.Component {
       field: 'sku_status',
       width: 110,
       cellRendererFramework: ({ value }) => {
-        if (value) {
-          return <div>
-            <Tag 
-              color={value === 'OK' ? '#23C220' : '#FF4848'}>
-              {value}
-            </Tag>
-          </div>;
+        if (value && value === 'OK') {
+          return (
+            <div>
+              <Tag color='#23C220'>{value}</Tag>
+            </div>
+          );
+        } else if (value && value !== 'OK'){
+          return (
+            <div>
+              <Tooltip placement="leftBottom" title={value}>
+                <Tag color='#FF4848'>{value}</Tag>
+              </Tooltip>
+            </div>
+          );
         }
         return <div>N/A</div>;
       }
@@ -561,12 +568,14 @@ class Grid extends React.Component {
       {
         title: 'Name',
         dataIndex: 'name',
-        key: 'name'
+        key: 'name',
+        width: '20%'
       },
       {
         title: 'Status',
         dataIndex: 'status',
         key: 'status',
+        width: '40%',
         render: text => text ? (text === 'OK' ? <p style={{color: '#0AA600'}}>{text}</p> : <p style={{color: 'red'}}>{text}</p>) : 'N/A'
       },
       {
