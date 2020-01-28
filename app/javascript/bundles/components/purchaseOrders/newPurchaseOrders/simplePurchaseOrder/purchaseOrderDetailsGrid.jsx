@@ -2,6 +2,7 @@ import React from "react";
 import { Drawer, Spin, Row, Col, PageHeader, Pagination, Icon, Input, Table, Tag, Button, Modal, Form, Select, Tooltip, notification } from 'antd';
 import { AgGridReact } from "ag-grid-react";
 import { isEmpty, round } from 'lodash';
+import { downloadPurchaseOrderPDF } from '../../../../actions/utils/generatePDF';
 import CompanyAddressForm from '../simplePurchaseOrder/addressFormComponents/companyAddressForm';
 import VendorAddressForm from '../simplePurchaseOrder/addressFormComponents/vendorAddressForm';
 
@@ -73,6 +74,8 @@ class Grid extends React.Component {
   }
 
   state = {
+    pendingPoIndex: {},
+    showDownloadPDFButton: false,
     showIgnoreGatedButton: false,
     isModalForVendorAddressVisible: false,
     isDrawerVisibleForConfirmation: false,
@@ -491,11 +494,58 @@ class Grid extends React.Component {
   clearLocalState = () => {
     this.setState({
       selectedRows: [],
+      showDownloadPDFButton: false,
       showIgnoreGatedButton: false,
       isDrawerVisibleForConfirmation: false,
-      isRowSelected: false
+      isRowSelected: false,
+      pendingPoIndex: {}
     });
     this.gridApi.deselectAll();
+  }
+
+  mapListForDownloading = (selectedRows) => {
+    const mappedList = selectedRows.map(({id, vendortitle, cost, order_quantity, upc}) => {
+      const vendoritem = {
+        vendortitle,
+        cost,
+        upc
+      };
+      return {
+        vendoritem,
+        order_quantity,
+        id
+      };
+    });
+    return mappedList;
+  }
+
+  handleDownloadPDF = () => {
+    const { selectedRows, pendingPoIndex } = this.state;
+    const { po_name, vendor, company_address_id, vendor_address_id } = pendingPoIndex || {};
+    const { companyAddresses, vendorAddresses } = this.props;
+
+    const defaultCompanyAddress = companyAddresses.find(({id}) => id === company_address_id);
+    const { title: shipTo } = defaultCompanyAddress || {};
+    const defaultVendorAddress = vendorAddresses.find(({id}) => id === vendor_address_id);
+    const { title: shipFrom } = defaultVendorAddress || {};
+    const { name } = vendor;
+    const orderInformation = {
+      name: po_name,
+      vendor: name,
+      date: moment().format('LL'),
+      shipFrom,
+      shipTo,
+      account: 'VISA'
+    };
+    const mappedList = this.mapListForDownloading(selectedRows);
+    downloadPurchaseOrderPDF({
+      orderInformation,
+      orderLineItems: mappedList
+    });
+    const { getPurchaseOrderDetails, vendorId } = this.props;
+    getPurchaseOrderDetails(vendorId).then(() => {
+      this.clearLocalState();
+    });
   }
 
   closeModalForCompanyAddress = () => {
@@ -514,12 +564,30 @@ class Grid extends React.Component {
     const { selectedRows, defaultCompanyAddress, defaultVendorAddress } = this.state;
     const purchaseOrderItemIds = selectedRows.map(({id}) => id);
     const { confirmPurchaseOrderItems, getPurchaseOrderDetails, vendorId } = this.props;
-    confirmPurchaseOrderItems(purchaseOrderItemIds, defaultCompanyAddress, defaultVendorAddress).then((result) => {
-      if (result && result.length){
-        this.setState({
-          selectedRows: result,
-          showIgnoreGatedButton: true
-        });
+    confirmPurchaseOrderItems(purchaseOrderItemIds, defaultCompanyAddress, defaultVendorAddress).then(({payload}) => {
+      const { poItems, pendingPoIndex } = payload;
+      if (poItems && poItems.length){
+        const invalidPoItems = poItems.filter(({sku_status}) => sku_status !== 'OK');
+        if (invalidPoItems && invalidPoItems.length){
+          const unGatedPoItems = invalidPoItems.filter(({sku_status}) => sku_status === 'OK');
+          if (unGatedPoItems && unGatedPoItems.length){
+            this.setState({
+              selectedRows: poItems,
+              showIgnoreGatedButton: true
+            });
+          } else {
+            this.setState({
+              selectedRows: poItems
+            });
+          }
+        } else {
+          getPurchaseOrderDetails(vendorId);
+          this.setState({
+            selectedRows: poItems,
+            showDownloadPDFButton: true,
+            pendingPoIndex
+          });
+        }
       } else {
         getPurchaseOrderDetails(vendorId).then(() => {
           this.clearLocalState();
@@ -541,12 +609,21 @@ class Grid extends React.Component {
   }
 
   handleIgnoreGatedItems = () => {
-    const { selectedRows } = this.state;
-    const excludedOrderItems = selectedRows.filter(({skut_status}) => sku_status !== 'OK');
+    const { selectedRows, defaultCompanyAddress, defaultVendorAddress } = this.state;
+    const unGatedItems = selectedRows.filter(({sku_status}) => sku_status === 'OK');
+    const unGatedItemIds = unGatedItems.map(({id}) => id);
+    const { sendUnGatedOrderItems, vendorId } = this.props;
+    sendUnGatedOrderItems(unGatedItemIds, defaultCompanyAddress, defaultVendorAddress, vendorId).then(({payload: pendingPoIndex}) => {
+      this.setState({
+        showDownloadPDFButton: true,
+        showIgnoreGatedButton: false,
+        pendingPoIndex
+      });
+    });
   }
 
   renderDrawerForOrderConfirmation = () => {
-    const { isDrawerVisibleForConfirmation, selectedRows, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, showIgnoreGatedButton, defaultVendorAddress, defaultCompanyAddress } = this.state;
+    const { isDrawerVisibleForConfirmation, selectedRows, showDownloadPDFButton, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, showIgnoreGatedButton, defaultVendorAddress, defaultCompanyAddress } = this.state;
     const { companyAddresses, vendorAddresses, fetching } = this.props;
     const tableData = selectedRows && selectedRows.map(({asin, vendortitle, order_quantity, order_cost, id, sku_status}) => {
       return {
@@ -678,14 +755,37 @@ class Grid extends React.Component {
                   {fetching ? 'Retrying without gated items' : 'Ignore Gated POs'}
                 </Button> 
               }
-              <Button
-                style={{marginRight:'20px'}}
-                type='primary'
-                disabled={(defaultCompanyAddress >= 0 && defaultVendorAddress >= 0) ? false : true}
-                loading={fetching}
-                onClick={this.handleConfirm}>
-                {showIgnoreGatedButton ? (fetching ? 'Retrying' : 'Retry') : (fetching ? 'Confirming': 'Confirm')}
-              </Button>
+              {showDownloadPDFButton &&
+                <Button
+                  icon='file-pdf'
+                  onClick={this.handleDownloadPDF}
+                  style={{marginRight: '10px'}}>
+                  Download Order PDF
+                </Button> 
+              }
+              {showDownloadPDFButton &&
+                <Button
+                  type='primary'
+                  onClick={() => {
+                    const { getPurchaseOrderDetails, vendorId } = this.props;
+                    getPurchaseOrderDetails(vendorId).then(() => {
+                      this.clearLocalState()
+                    });
+                  }}
+                  style={{marginRight: '10px'}}>
+                  Close without downloading PDF
+                </Button> 
+              }
+              {(!showDownloadPDFButton) && 
+                <Button
+                  style={{marginRight:'20px'}}
+                  type='primary'
+                  disabled={(defaultCompanyAddress >= 0 && defaultVendorAddress >= 0) ? false : true}
+                  loading={fetching}
+                  onClick={this.handleConfirm}>
+                  {fetching ? 'Confirming': 'Confirm'}
+                </Button>
+              }
             </div>
         </Drawer>
         <CompanyAddressForm

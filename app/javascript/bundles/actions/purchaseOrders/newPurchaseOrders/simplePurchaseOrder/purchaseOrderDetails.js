@@ -101,24 +101,32 @@ export const deletePurchaseOrderItems = (purchaseOrderItemIds) => (dispatch) => 
   });
 };
 
-export const sendUnGatedOrderItems = (purchaseOrderItemIds) => (dispatch) => {
+export const sendUnGatedOrderItems = (
+  purchaseOrderItemIds,
+  defaultCompanyAddress,
+  defaultVendorAddress,
+  vendorId
+) => (dispatch) => {
   dispatch({ type: 'SEND_UNGATED_ORDER_ITEMS_REQUEST' });
 
   return axios({
-    method: 'delete',
-    url: '/api/v2/purchase_orders/multi_delete',
+    method: 'post',
+    url: '/api/v2/purchase_orders/skip_gated',
     params: {
-      purchase_order_ids: purchaseOrderItemIds
+      purchase_order_ids: purchaseOrderItemIds,
+      ship_to_address_id: defaultCompanyAddress,
+      ship_from_address_id: defaultVendorAddress,
+      vendor_id: vendorId
     }
   }).then(({ data }) => {
-    const { success } = data;
+    const { success, pending_po_index: pendingPoIndex } = data;
     if (success) {
       notification.success({
         message: 'SEND UNGATED PURCHASE ORDER ITEMS',
         description: 'PO items confirmed successfully',
         top: 65
       });
-      return dispatch({ type: 'SEND_UNGATED_ORDER_ITEMS_SUCCESS' });
+      return dispatch({ type: 'SEND_UNGATED_ORDER_ITEMS_SUCCESS', payload: pendingPoIndex });
     }
     notification.error({
       message: 'SEND UNGATED PURCHASE ORDER ITEMS',
@@ -200,14 +208,18 @@ export const confirmPurchaseOrderItems = (
       ship_from_address_id: defaultVendorAddress
     }
   }).then(({ data }) => {
-    const { success, message } = data;
+    const {
+      success,
+      message, po_items: poItems,
+      pending_po_index: pendingPoIndex
+    } = data;
     if (success) {
       notification.success({
         message: 'CONFIRM PURCHASE ORDER ITEMS',
         description: message,
         top: 65
       });
-      return dispatch({ type: 'CONFIRM_PURCHASE_ORDER_ITEMS_SUCCESS' });
+      return dispatch({ type: 'CONFIRM_PURCHASE_ORDER_ITEMS_SUCCESS', payload: { poItems, pendingPoIndex } });
     }
     notification.warning({
       message: 'CONFIRM PURCHASE ORDER ITEMS',
