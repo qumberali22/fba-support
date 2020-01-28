@@ -177,7 +177,7 @@ class AddressModal extends React.Component {
                       },
                     ],
                   })(
-                    <InputNumber style={{ width: '100%' }} />
+                    <Input />
                     )}
                 </Form.Item>
               </Col>
