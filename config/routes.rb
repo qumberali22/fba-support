@@ -377,6 +377,7 @@ Rails.application.routes.draw do
           post :send_pending
           post :refresh
           delete :multi_delete
+          post :skip_gated
         end
         member do
           get :by_vendor
