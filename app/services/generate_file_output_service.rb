@@ -95,7 +95,7 @@ class GenerateFileOutputService
                              item.vendorasin.fbafee, item.vendorasin.referenceoffer,
                              item.vendorasin.fbaoffers, item.vendorasin.current_storage_fee, item.complete_fba_fee,
                              item.vendorasin.variableclosingfee, "#{item.vendorasin.commissionpct.presence || 15}%",
-                             item.vendorasin.commissiionfee, item.vendorasin.inbound_shipping,
+                             item.vendorasin.commissiionfee, item.inbound_fee || 1,
                              item.vendorasin.fbaoffers, item.vendorasin.fbmoffers,
                              item.vendorasin.lowestfbaoffer, item.vendorasin.lowestfbmoffer,
                              item.vendorasin.buy_box_seller, item.vendorasin.try(:product_type).try(:name),
