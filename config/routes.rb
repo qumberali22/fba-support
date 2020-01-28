@@ -383,6 +383,11 @@ Rails.application.routes.draw do
           post :edit_item
         end
       end
+      resources :pos, only: [:create] do
+        collection do
+          get :presiged_url
+        end
+      end
     end
   end
 
