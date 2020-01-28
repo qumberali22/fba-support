@@ -1,34 +1,19 @@
 
 const initialState = {
   fetching: false,
-  addresses: [],
   sortOptions: {}
 };
 
-const uploadPurchaseOrder = (state = initialState, action) => {
+export const uploadPurchaseOrder = (state = initialState, action) => {
   switch (action.type) {
-    case 'SAVE_COMPANY_ADDRESSES_REQUEST':
-    case 'GET_COMPANY_ADDRESSES_REQUEST': {
+    case 'UPLOAD_PO_FILE_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
-    case 'GET_COMPANY_ADDRESSES_SUCCESS': {
-      return {
-        ...state,
-        fetching: false,
-        addresses: [...action.payload]
-      };
-    }
-    case 'SAVE_COMPANY_ADDRESSES_SUCCESS': {
-      return {
-        ...state,
-        fetching: false
-      };
-    }
-    case 'SAVE_COMPANY_ADDRESSES_FAILED':
-    case 'GET_COMPANY_ADDRESSES_FAILED': {
+    case 'UPLOAD_PO_FILE_SUCCESS':
+    case 'UPLOAD_PO_FILE_FAILED': {
       return {
         ...state,
         fetching: false
@@ -38,5 +23,4 @@ const uploadPurchaseOrder = (state = initialState, action) => {
       return state;
   }
 };
-
-export default uploadPurchaseOrder;
+export const currentUser = (state = initialState) => state;

@@ -1,32 +1,28 @@
 import axios from 'axios';
 import { notification } from 'antd';
 
-export const getCompanyAddresses = () => (dispatch) => {
-  dispatch({ type: 'GET_COMPANY_ADDRESSES_REQUEST' });
+export const uploadFileOnS3 = (products) => (dispatch) => {
+  dispatch({ type: 'UPLOAD_PO_FILE_REQUEST' });
 
+  const json = JSON.stringify(products);
   return axios({
     method: 'get',
-    url: '/api/v2/addresses/company_addresses'
-  }).then(({ data }) => {
-    const { status, addresses } = data;
-    if (status === 200) {
-      return dispatch({ type: 'GET_COMPANY_ADDRESSES_SUCCESS', payload: addresses });
+    url: '/api/v2/pos/presiged_url',
+    params: {
+      file_name: 'sampleFileForPO'
     }
-    notification.warning({
-      message: 'GET COMPANY ADDRESSES',
-      description: 'Error in fetching company addresses',
-      top: 65
-    });
-    return dispatch({ type: 'GET_COMPANY_ADDRESSES_FAILED' });
-  }).catch((error) => {
-    notification.error({
-      message: 'GET COMPANY ADDRESSES',
-      description: error.message,
-      top: 65
-    });
+  }).then(({ data }) => {
+    const { url } = data;
+    const signedRequest = url;
+    const options = {
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    };
 
-    return dispatch({ type: 'GET_COMPANY_ADDRESSES_FAILED' });
-  });
+    return axios.put(signedRequest, json, options)
+      .then(() => dispatch({ type: 'UPLOAD_PO_FILE_SUCCESS' }));
+  }).catch(() => dispatch({ type: 'UPLOAD_PO_FILE_FAILED' }));
 };
 
 export const saveCompanyAddress = ({

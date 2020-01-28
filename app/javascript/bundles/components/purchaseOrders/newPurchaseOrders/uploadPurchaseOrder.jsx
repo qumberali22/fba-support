@@ -90,11 +90,22 @@ class Grid extends React.Component {
       dynamicTyping: false,
       complete: res => {
         const fileColumns = res.meta.fields;
-        this.setState({
-          fileColumns,
-          actualFileColumns: fileColumns,
-          fileData: res.data
-        });
+        const { data } = res;
+        if (data && data.length){
+          this.setState({
+            fileColumns,
+            actualFileColumns: fileColumns,
+            fileData: data
+          });
+        } else {
+          notification.warning({
+            top: 65,
+            message: 'UPLOAD PO',
+            duration: 7,
+            description: 'Uploaded PO file contains no data !!'
+          });
+          this.clearFieldsAndFileData();
+        }
       }
     })
   }
@@ -148,6 +159,14 @@ class Grid extends React.Component {
     return uploadedFileData;
   }
 
+  constructFileName = () => {
+    const { currentUser } = this.props;
+    const { fileList } = this.state;
+    const fileNameWithoutExtension = fileList[0].name.split('.');
+    const fileName = `${fileNameWithoutExtension[0]} - ${currentUser} - ${moment().format()}.csv`;
+    return fileName;
+  }
+
   handleSubmitForCompanyAddress = (e) => {
     e.preventDefault();
     const { form } = this.props;
@@ -157,7 +176,9 @@ class Grid extends React.Component {
         const { fileData } = this.state;
         const { identityType } = values; 
         const json = this.createUploadedFileJSON(fileData, mappedList, identityType);
-        this.clearFieldsAndFileData();
+        const { uploadFileOnS3 } = this.props;
+        const fileName = this.constructFileName();
+        console.log({fileName});
       }
     });
   }
@@ -405,6 +426,7 @@ class Grid extends React.Component {
                 <Button
                 disabled={areFormValuesMissing}
                 htmlType='submit'
+                icon='upload'
                 loading={fetching}
                 onClick={this.handleSubmitForCompanyAddress}
                 type="primary">

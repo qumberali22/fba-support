@@ -51,4 +51,4 @@
         width: 100%;
     }
 </style>
-<%= react_component("PurchaseOrdersApp", prerender: false, id: "PurchaseOrdersApp-parent-component") %>
+<%= react_component("PurchaseOrdersApp", props: {currentUser: current_user.full_name}, prerender: false, id: "PurchaseOrdersApp-parent-component") %>
