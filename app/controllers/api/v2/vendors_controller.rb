@@ -26,7 +26,7 @@ class Api::V2::VendorsController < ActionController::API
   end
 
   def create
-    @vendor = Vendor.create(vendor_params)
+    @vendor = current_user.vendors.create(vendor_params)
     if @vendor.save
       response = {
         success: true,
@@ -44,7 +44,7 @@ class Api::V2::VendorsController < ActionController::API
   end
 
   def update
-    @vendor = Vendor.find_by(id: params[:id])
+    @vendor = current_user.vendors.find_by(id: params[:id])
     if @vendor.update(vendor_params)
       response = {
         success: true,
