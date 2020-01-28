@@ -15,7 +15,7 @@ class GenerateFileOutputService
                "# Total Offers", "If Amazon is Selling", "FBA Fee",
                "Reference Offer", "Amazon Offers", "Storage Fee", "Complete FBA Fee",
                "Variable Closing Fee", "Comm. Pct",
-               "Comm. Fee", "Inbound Shipping", "FBA Sellers",
+               "Comm. Fee", "Inbound Shipping", "Prep Fee", "FBA Sellers",
                "# FBM Offers", "Lowest FBA Offer",
                "Lowest MFN Offer", "IsBuybox FBA", "Product Type",
                "Ranked Category", "Weigth", "Length", "Width", "Height",
@@ -82,8 +82,10 @@ class GenerateFileOutputService
         formula_string = "=(K#{row_index_for_formula}-C#{row_index_for_formula}*F#{row_index_for_formula}-P#{row_index_for_formula}-W#{row_index_for_formula}-S#{row_index_for_formula})"
         roi_formula = "#{formula_string}/C#{row_index_for_formula} * 100"
         item_profit = item.excel_profit
+
         next unless item.vendorasin
         description = item.item_description.present? ? item.item_description : item.vendorasin.notes
+
         row = sheet.add_row [item.asin, item.vendorasin.upc, item.cost.to_f,
                              (item.case_quantity || 1), item.amazon_pack_cost,
                              item.vendorasin.packagequantity.to_i, item.vendorsku,
@@ -95,7 +97,7 @@ class GenerateFileOutputService
                              item.vendorasin.fbafee, item.vendorasin.referenceoffer,
                              item.vendorasin.fbaoffers, item.vendorasin.current_storage_fee, item.complete_fba_fee,
                              item.vendorasin.variableclosingfee, "#{item.vendorasin.commissionpct.presence || 15}%",
-                             item.vendorasin.commissiionfee, item.inbound_fee || 1,
+                             item.vendorasin.commissiionfee, item.inbound_fee || 1, @file_upload.real_prep_fee ? item.prep_fee : item.vendorasin.calculate_prep_fee,
                              item.vendorasin.fbaoffers, item.vendorasin.fbmoffers,
                              item.vendorasin.lowestfbaoffer, item.vendorasin.lowestfbmoffer,
                              item.vendorasin.buy_box_seller, item.vendorasin.try(:product_type).try(:name),

@@ -58,7 +58,7 @@ class Entry < ApplicationRecord
   def self.generate_vendor_items(file_upload)
 
     columns = [:vendorasin_id, :asin, :cost, :vendortitle, :upc,
-               :packcount, :vendorsku, :vendor_id, :item_description]
+               :packcount, :vendorsku, :vendor_id, :item_description, :inbound_fee]
     file_entries = FileUploadEntry.where(entry_id: self.ids, file_upload_id: file_upload.id)
     user = file_upload.user
     vendor = file_upload.vendor
@@ -89,7 +89,7 @@ class Entry < ApplicationRecord
                         validate: true,
                         on_duplicate_key_update: [:asin, :cost, :vendortitle,
                                                   :upc, :packcount, :vendorsku,
-                                                  :item_description])
+                                                  :item_description, :inbound_fee])
     end
     file_upload.generate_xlsx
   end
