@@ -1,9 +1,6 @@
 class ProcessVendorAndPoService
-
   def initialize
-
   end
-
   def get_vendoritem_new(vendor_hash)
     vendor = Vendor.find_by(id: vendor_hash['vendorId'])
     return nil if vendor_hash['identityColumn'].blank? || vendor.nil? || !['asin', 'upc'].include?(vendor_hash['identityType'])
@@ -11,7 +8,6 @@ class ProcessVendorAndPoService
     vendor_asin = Vendorasin.create(vendor_hash['identityType'] => vendor_hash['identityColumn'], fetched: 0) unless vendor_asin
     user = vendor.user
     seller_sku = user.seller_skus.valid.find_by(sku: vendor_hash['sellerSku'])
-
     vendoritem = vendor.vendoritems.find_or_create_by(vendorasin_id: vendor_asin.id)
     vendoritem.update(asin: vendor_asin.asin, vendorsku: vendor_hash['vendorSku'], cost: normalize_currency(vendor_hash['unitCost']) || vendoritem.cost,
                       packcount: vendor_hash['packCount'] || vendoritem.packcount, vendortitle: vendor_hash['productTitle'] || vendoritem.vendortitle,
@@ -20,7 +16,6 @@ class ProcessVendorAndPoService
                       )
     vendoritem.id
   end
-
   def normalize_currency(amount)
     amount.to_s.gsub(/[$,]/,'').to_f
   end

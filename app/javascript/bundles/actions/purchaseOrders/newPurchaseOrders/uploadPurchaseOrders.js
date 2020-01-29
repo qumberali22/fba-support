@@ -1,15 +1,34 @@
 import axios from 'axios';
 import { notification } from 'antd';
 
-export const uploadFileOnS3 = (products) => (dispatch) => {
-  dispatch({ type: 'UPLOAD_PO_FILE_REQUEST' });
+export const getVendors = () => (dispatch) => {
+  dispatch({ type: 'GET_VENDORS_FOR_UPLOAD_PO_REQUEST' });
 
+  return axios({
+    method: 'get',
+    url: '/api/v2/seller_skus/vendors'
+  }).then(({ data }) => {
+    const { message } = data;
+    return dispatch({ type: 'GET_VENDORS_FOR_UPLOAD_PO_SUCCESS', payload: message });
+  }).catch((error) => {
+    notification.error({
+      message: 'GET VENDORS',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_VENDORS_FOR_UPLOAD_PO_FAILED' });
+  });
+};
+
+export const uploadFileOnS3 = (products, fileName) => (dispatch) => {
+  dispatch({ type: 'UPLOAD_PO_FILE_REQUEST' });
   const json = JSON.stringify(products);
   return axios({
     method: 'get',
     url: '/api/v2/pos/presiged_url',
     params: {
-      file_name: 'sampleFileForPO'
+      file_name: fileName
     }
   }).then(({ data }) => {
     const { url } = data;
@@ -19,10 +38,40 @@ export const uploadFileOnS3 = (products) => (dispatch) => {
         'Content-Type': 'application/json'
       }
     };
-
     return axios.put(signedRequest, json, options)
       .then(() => dispatch({ type: 'UPLOAD_PO_FILE_SUCCESS' }));
-  }).catch(() => dispatch({ type: 'UPLOAD_PO_FILE_FAILED' }));
+  }).catch(() => {
+    notification.error({
+      top: 65,
+      message: 'UPLOAD PO FILE',
+      description: 'Unable to upload po file on S3'
+    });
+    dispatch({ type: 'UPLOAD_PO_FILE_FAILED' });
+  });
+};
+
+export const saveFileName = (fileName) => (dispatch) => {
+  dispatch({ type: 'SAVE_FILENAME_FOR_UPLOAD_PO_REQUEST' });
+  return axios({
+    method: 'post',
+    url: '/api/v2/pos',
+    params: {
+      file_path: `https://s3.us-west-1.amazonaws.com/fba.support-dev/${fileName}`
+    }
+  }).then(() => {
+    notification.success({
+      top: 65,
+      message: 'UPLOAD PO FILE',
+      description: 'PO file uploaded successfully'
+    });
+    return dispatch({ type: 'SAVE_FILENAME_FOR_UPLOAD_PO_SUCCESS' });
+  }).catch(() => {
+    notification.error({
+      top: 65,
+      message: 'SAVE PO FILE NAME'
+    });
+    return dispatch({ type: 'SAVE_FILENAME_FOR_UPLOAD_PO_FAILED' });
+  });
 };
 
 export const saveCompanyAddress = ({

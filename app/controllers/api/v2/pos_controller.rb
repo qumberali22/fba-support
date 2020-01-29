@@ -32,7 +32,7 @@ class Api::V2::PosController < ActionController::API
       vendoritem_id  = ProcessVendorAndPoService.new.get_vendoritem_new(v)
       next if vendoritem_id.nil?
       vendoritem_ids << vendoritem_id
-      sku_data[vendoritem_id] = v['sellerSku'].strip
+      sku_data[vendoritem_id] = v['sellerSku'].to_s.strip
       buy_qty_data[vendoritem_id] = v['buyQuantity']
     end
     response = send_vendoritem_to_po(vendoritem_ids, sku_data, buy_qty_data)

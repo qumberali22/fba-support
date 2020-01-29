@@ -8,6 +8,11 @@ import { isEmpty } from 'lodash';
 const { Option } = Select;
 
 class Grid extends React.Component {
+  componentDidMount(){
+    const { getVendors } = this.props;
+    getVendors()
+  }
+
   renderContentForUploadPO = () => {
     return (
       <div style={{ height: '100%', border: '1px solid black', borderRadius: '5px', paddingTop: '10px', paddingLeft: '20px', paddingRight: '20px', paddingBottom: '10px' }}>
@@ -129,15 +134,17 @@ class Grid extends React.Component {
       let actualKey;
       fileColumn = value[1];
       actualKey = value[0];
-      mappedList.push({
-        fileColumn,
-        actualKey
-      })
+      if (actualKey !== 'identityType' && actualKey !== 'vendorId'){
+        mappedList.push({
+          fileColumn,
+          actualKey
+        })
+      }
     });
     return mappedList;
   }
 
-  createUploadedFileJSON = (fileData, mappedList, identityType) => {
+  createUploadedFileJSON = (fileData, mappedList, identityType, vendorId) => {
     const uploadedFileData = [];
     fileData.map((row) => {
       const formattedObject = {};
@@ -148,37 +155,67 @@ class Grid extends React.Component {
           }
         });
         if (objectWithKeyFound && objectWithKeyFound.actualKey) {
-          formattedObject[objectWithKeyFound.actualKey] = row[rowKeys];
+          let parsedValue = this.parseFileData(objectWithKeyFound.actualKey, row[rowKeys]);
+          formattedObject[objectWithKeyFound.actualKey] = parsedValue;
         }
       });
       uploadedFileData.push({
         identityType,
+        vendorId,
         ...formattedObject
       });
     });
     return uploadedFileData;
   }
 
+  parseFileData = (actualKey, value) => {
+    let parsedValue = value;
+    if (actualKey === 'packCount' && typeof(actualKey) === 'string'){
+      parsedValue = Number(value);
+    }
+    else if (actualKey === 'maxPrice' && typeof(actualKey) === 'string'){
+      parsedValue = Number(value);
+    } 
+    else if (actualKey === 'minPrice' && typeof(actualKey) === 'string'){
+      parsedValue = Number(value);
+    }
+    else if (actualKey === 'unitCost' && typeof(actualKey) === 'string'){
+      parsedValue = value.includes('$') ? Number(value.replace(/[$]/g, "")) : Number(value);
+    }
+    else if (actualKey === 'buyQuantity' && typeof(actualKey) === 'string'){
+      parsedValue = Number(value);
+    }
+    return parsedValue;
+  }
+
   constructFileName = () => {
     const { currentUser } = this.props;
     const { fileList } = this.state;
     const fileNameWithoutExtension = fileList[0].name.split('.');
-    const fileName = `${fileNameWithoutExtension[0]} - ${currentUser} - ${moment().format()}.csv`;
+    const fileName = `${fileNameWithoutExtension[0]}-${currentUser}.csv`;
     return fileName;
   }
 
-  handleSubmitForCompanyAddress = (e) => {
+  handleSubmit = (e) => {
     e.preventDefault();
     const { form } = this.props;
     form.validateFieldsAndScroll((err, values) => {
       if (!err) {
         const mappedList = this.convertFormValuesIntoArray(values);
         const { fileData } = this.state;
-        const { identityType } = values; 
-        const json = this.createUploadedFileJSON(fileData, mappedList, identityType);
-        const { uploadFileOnS3 } = this.props;
+        const { identityType, vendorId } = values;
+        const json = this.createUploadedFileJSON(fileData, mappedList, identityType, Number(vendorId));
+        const { uploadFileOnS3, saveFileName } = this.props;
         const fileName = this.constructFileName();
-        console.log({fileName});
+        uploadFileOnS3(json, fileName).then(() => {
+          saveFileName(fileName).then(() => {
+            this.clearFieldsAndFileData()
+          }).catch(() => {
+            this.clearFieldsAndFileData()
+          }).catch(() => {
+            this.clearFieldsAndFileData()
+          });
+        });
       }
     });
   }
@@ -190,31 +227,40 @@ class Grid extends React.Component {
     const { form } = this.props;
     const { getFieldsValue } = form;
     const formValuesHash = getFieldsValue();
-    const areFormValuesMissing = Object.values(formValuesHash).filter((value) => !value);
-    if (areFormValuesMissing && areFormValuesMissing.length){
+    const areFormValuesPresent = Object.entries(formValuesHash).filter((value) => ((value[0] === 'vendorId' && value[1]) || (value[0] === 'identityType' && value[1]) || (value[0] === 'identityColumn' && value[1]) || (value[0] === 'packCount' && value[1])));
+    if (areFormValuesPresent && areFormValuesPresent.length && areFormValuesPresent.length === 4){
       return true;
     } else if (isEmpty(formValuesHash)) {
-      return true;
+      return false;
     }
     return false;
   }
 
+  uploadFileProps = {
+    name: 'file',
+    accept: '.csv',
+    action: 'https://www.mocky.io/v2/5cc8019d300000980a055e76',
+    headers: {
+      authorization: 'authorization-text',
+    }
+  };
+
   renderUploadFormControls = () => {
-    const { fetching, form } = this.props;
+    const { form, uploadPurchaseOrder } = this.props;
+    const { fetchingForUploading, vendors, fetching } = uploadPurchaseOrder;
     const { fileList, fileColumns } = this.state;
     const { getFieldDecorator } = form;
-    const uploadFileProps = {
-      name: 'file',
-      accept: '.csv',
-      action: 'https://www.mocky.io/v2/5cc8019d300000980a055e76',
-      headers: {
-        authorization: 'authorization-text',
-      }
-    };
+    let vendorNamesList = [];
+
+    if (vendors && vendors.length) {
+      vendorNamesList = vendors.map(({id, name}) => {
+        return <Option key={id}>{name}</Option>;
+      });
+    }
     const columnOptions = fileColumns && fileColumns.length && fileColumns.map((column, index) => {
       return <Option value={column} key={index}>{column}</Option>;
     });
-    const areFormValuesMissing = this.validateFormValues();
+    const isValid = this.validateFormValues();
     return (
       <div>
         <div>
@@ -223,7 +269,7 @@ class Grid extends React.Component {
             onRemove={this.clearFieldsAndFileData}
             onChange={this.uploadFile} 
             beforeUpload={this.checkMultipleFileSelection}
-            {...uploadFileProps}>
+            {...this.uploadFileProps}>
             <Button>
               <Icon type='upload' /> Click to Upload Vendor File
             </Button>
@@ -233,15 +279,9 @@ class Grid extends React.Component {
           <Form layout='inline'>
             <Row>
               <Col span={4}>
-                <h5>Identity Type</h5>
+                <h5>Identity Type <span style={{color:'red'}}>*</span></h5>
                 <Form.Item style={{width: '90%'}}>
-                  {getFieldDecorator('identityType', {
-                      rules: [
-                      {
-                        required: false
-                      }
-                    ],
-                  })(
+                  {getFieldDecorator('identityType')(
                     <Select onChange={this.selectColumn}>
                       <Option value='asin' key='1'>ASIN</Option>
                       <Option value='upc' key='2'>UPC</Option>
@@ -251,16 +291,13 @@ class Grid extends React.Component {
               </Col>
 
               <Col span={4}>
-                <h5>Identity Column</h5>
+                <h5>Identity Column <span style={{color:'red'}}>*</span></h5>
                 <Form.Item style={{width: '90%'}}>
-                  {getFieldDecorator('identityColumnValue', {
-                      rules: [
-                      {
-                        required: false
-                      }
-                    ],
-                  })(
-                    <Select onChange={this.selectColumn}>
+                  {getFieldDecorator('identityColumn')(
+                    <Select
+                      showSearch
+                      optionFilterProp='children'
+                      onChange={this.selectColumn}>
                       {columnOptions}
                     </Select>
                   )}
@@ -270,14 +307,11 @@ class Grid extends React.Component {
               <Col span={4}>
                 <h5>SellerSKU</h5>
                 <Form.Item style={{width: '90%'}}>
-                  {getFieldDecorator('sellerSKU', {
-                      rules: [
-                      {
-                        required: false
-                      }
-                    ],
-                  })(
-                    <Select onChange={this.selectColumn}>
+                  {getFieldDecorator('sellerSKU')(
+                    <Select 
+                      showSearch
+                      optionFilterProp='children'
+                      onChange={this.selectColumn}>
                       {columnOptions}
                     </Select>
                   )}
@@ -287,14 +321,11 @@ class Grid extends React.Component {
               <Col span={4}>
                 <h5>Buy Qty (in Singles)</h5>
                 <Form.Item style={{width: '90%'}}>
-                  {getFieldDecorator('buyQuantity', {
-                      rules: [
-                      {
-                        required: false
-                      }
-                    ],
-                  })(
-                    <Select onChange={this.selectColumn}>
+                  {getFieldDecorator('buyQuantity')(
+                    <Select
+                      showSearch
+                      optionFilterProp='children'
+                      onChange={this.selectColumn}>
                       {columnOptions}
                     </Select>
                   )}
@@ -302,16 +333,13 @@ class Grid extends React.Component {
               </Col>
 
               <Col span={4}>
-                <h5>Packcount</h5>
+                <h5>Packcount <span style={{color:'red'}}>*</span></h5>
                 <Form.Item style={{width: '90%'}}>
-                  {getFieldDecorator('packCount', {
-                      rules: [
-                      {
-                        required: false
-                      }
-                    ],
-                  })(
-                    <Select onChange={this.selectColumn}>
+                  {getFieldDecorator('packCount')(
+                    <Select 
+                      showSearch
+                      optionFilterProp='children'
+                      onChange={this.selectColumn}>
                       {columnOptions}
                     </Select>
                   )}
@@ -321,14 +349,11 @@ class Grid extends React.Component {
               <Col span={4}>
                 <h5>Unit Cost</h5>
                 <Form.Item style={{width: '90%'}}>
-                  {getFieldDecorator('unitCost', {
-                      rules: [
-                      {
-                        required: false
-                      }
-                    ],
-                  })(
-                    <Select onChange={this.selectColumn}>
+                  {getFieldDecorator('unitCost')(
+                    <Select
+                      showSearch
+                      optionFilterProp='children' 
+                      onChange={this.selectColumn}>
                       {columnOptions}
                     </Select>
                   )}
@@ -337,33 +362,29 @@ class Grid extends React.Component {
             </Row>
             <Row style={{ marginTop: '21px' }}>
               <Col span={4}>
-                <h5>Vendor</h5>
+                <h5>Vendor <span style={{color:'red'}}>*</span></h5>
                 <Form.Item style={{width: '90%'}}>
-                  {getFieldDecorator('vendor', {
-                      rules: [
-                      {
-                        required: false
-                      }
-                    ],
-                  })(
-                    <Select onChange={this.selectColumn}>
-                      {columnOptions}
+                  {getFieldDecorator('vendorId')(
+                    <Select
+                      loading={fetching}
+                      showSearch
+                      optionFilterProp='children'
+                      placeholder='Select Vendors' 
+                      onChange={this.selectColumn}>
+                      {vendorNamesList && vendorNamesList}
                     </Select>
                   )}
                 </Form.Item>
               </Col>
-        
+    
               <Col span={4}>
                 <h5>Vendor SKU</h5>
                 <Form.Item style={{width: '90%'}}>
-                  {getFieldDecorator('vendorSku', {
-                      rules: [
-                      {
-                        required: false
-                      }
-                    ],
-                  })(
-                    <Select onChange={this.selectColumn}>
+                  {getFieldDecorator('vendorSku')(
+                    <Select
+                    showSearch
+                    optionFilterProp='children'
+                    onChange={this.selectColumn}>
                       {columnOptions}
                     </Select>
                   )}
@@ -373,14 +394,11 @@ class Grid extends React.Component {
               <Col span={4}>
                 <h5>Product Title</h5>
                 <Form.Item style={{width: '90%'}}>
-                  {getFieldDecorator('productTitle', {
-                      rules: [
-                      {
-                        required: false
-                      }
-                    ],
-                  })(
-                    <Select onChange={this.selectColumn}>
+                  {getFieldDecorator('productTitle')(
+                    <Select 
+                      showSearch
+                      optionFilterProp='children'
+                      onChange={this.selectColumn}>
                       {columnOptions}
                     </Select>
                   )}
@@ -390,14 +408,11 @@ class Grid extends React.Component {
               <Col span={4}>
                 <h5>Min Price</h5>
                 <Form.Item style={{width: '90%'}}>
-                  {getFieldDecorator('minPrice', {
-                      rules: [
-                      {
-                        required: false
-                      }
-                    ],
-                  })(
-                    <Select onChange={this.selectColumn}>
+                  {getFieldDecorator('minPrice')(
+                    <Select
+                      showSearch
+                      optionFilterProp='children'
+                      onChange={this.selectColumn}>
                       {columnOptions}
                     </Select>
                   )}
@@ -407,14 +422,11 @@ class Grid extends React.Component {
               <Col span={4}>
                 <h5>Max Price</h5>
                 <Form.Item style={{width: '90%'}}>
-                  {getFieldDecorator('maxPrice', {
-                      rules: [
-                      {
-                        required: false
-                      }
-                    ],
-                  })(
-                    <Select onChange={this.selectColumn}>
+                  {getFieldDecorator('maxPrice')(
+                    <Select 
+                      showSearch
+                      optionFilterProp='children'
+                      onChange={this.selectColumn}>
                       {columnOptions}
                     </Select>
                   )}
@@ -424,13 +436,13 @@ class Grid extends React.Component {
             <div style={{textAlign: 'center'}}>
               <Form.Item>
                 <Button
-                disabled={areFormValuesMissing}
+                disabled={!isValid}
                 htmlType='submit'
                 icon='upload'
-                loading={fetching}
-                onClick={this.handleSubmitForCompanyAddress}
+                loading={fetchingForUploading}
+                onClick={this.handleSubmit}
                 type="primary">
-                  {fetching ? 'Uploading' : 'Upload'}
+                  {fetchingForUploading ? 'Uploading' : 'Upload'}
                 </Button>
               </Form.Item>
             </div>
