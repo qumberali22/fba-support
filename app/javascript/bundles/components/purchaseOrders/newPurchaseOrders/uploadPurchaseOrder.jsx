@@ -4,6 +4,7 @@ import downloadCsv from 'download-csv';
 import { Tooltip, notification, Form, Input, Spin, Drawer, Button, Select, PageHeader, DatePicker, Divider, Upload, message, Icon, Col, Row } from 'antd';
 import papa from 'papaparse';
 import { isEmpty } from 'lodash';
+import moment from 'moment';
 
 const { Option } = Select;
 
@@ -192,7 +193,7 @@ class Grid extends React.Component {
     const { currentUser } = this.props;
     const { fileList } = this.state;
     const fileNameWithoutExtension = fileList[0].name.split('.');
-    const fileName = `${fileNameWithoutExtension[0]}-${currentUser}.csv`;
+    const fileName = `${fileNameWithoutExtension[0]}-${currentUser}-${moment().format()}.csv`;
     return fileName;
   }
 
@@ -282,7 +283,7 @@ class Grid extends React.Component {
                 <h5>Identity Type <span style={{color:'red'}}>*</span></h5>
                 <Form.Item style={{width: '90%'}}>
                   {getFieldDecorator('identityType')(
-                    <Select onChange={this.selectColumn}>
+                    <Select placeholder='Select Identity type' onChange={this.selectColumn}>
                       <Option value='asin' key='1'>ASIN</Option>
                       <Option value='upc' key='2'>UPC</Option>
                     </Select>

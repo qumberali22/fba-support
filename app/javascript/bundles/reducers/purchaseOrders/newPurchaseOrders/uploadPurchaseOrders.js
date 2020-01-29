@@ -8,11 +8,16 @@ const initialState = {
 
 export const uploadPurchaseOrder = (state = initialState, action) => {
   switch (action.type) {
-    case 'GET_VENDORS_FOR_UPLOAD_PO_REQUEST':
-    case 'SAVE_FILENAME_FOR_UPLOAD_PO_REQUEST': {
+    case 'GET_VENDORS_FOR_UPLOAD_PO_REQUEST': {
       return {
         ...state,
         fetching: true
+      };
+    }
+    case 'SAVE_FILENAME_FOR_UPLOAD_PO_REQUEST': {
+      return {
+        ...state,
+        fetchingForUploading: true
       };
     }
     case 'UPLOAD_PO_FILE_REQUEST': {
@@ -35,12 +40,17 @@ export const uploadPurchaseOrder = (state = initialState, action) => {
         fetchingForUploading: false
       };
     }
-    case 'GET_VENDORS_FOR_UPLOAD_PO_FAILED':
+    case 'GET_VENDORS_FOR_UPLOAD_PO_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
     case 'SAVE_FILENAME_FOR_UPLOAD_PO_FAILED':
     case 'SAVE_FILENAME_FOR_UPLOAD_PO_SUCCESS': {
       return {
         ...state,
-        fetching: false
+        fetchingForUploading: false
       };
     }
     default:
