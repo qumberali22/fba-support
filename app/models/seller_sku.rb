@@ -456,6 +456,10 @@ class SellerSku < ApplicationRecord
     update(fnsku: fnsku)
   end
 
+  def pack_cost
+    (cost.to_f * pack_count.to_f)
+  end
+
   private
 
   def memorize_financial_events_stats(financial_events_stats, start_date:, end_date:)

@@ -96,6 +96,23 @@
       </div>
     </div>
 
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <div class="panel-title">Link For BQool Repricer </div>
+      </div>
+      <div class="panel-body">
+        <div class="form-group has-feedback">
+          <% if current_user.bqool_file_path.present? %>
+            <%= text_field_tag :bqool_file_path, current_user.bqool_file_path, class: "form-control repricing-file-path" %>
+            <br>
+            <span class="btn btn-success btn-sm copy-link-btn">COPY TO CLIPBOARD</span>
+          <% else %>
+            <span>Do not have a link? <%= link_to "Generate One", generate_link_users_path, class: "btn btn-success btn-sm" %></span>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
   </div>
   <div class="fixed-height">
     <div class="overflow-content">
