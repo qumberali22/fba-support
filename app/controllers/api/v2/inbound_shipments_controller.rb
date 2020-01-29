@@ -163,11 +163,11 @@ class Api::V2::InboundShipmentsController < ActionController::API
   end
 
   def update_shipment_item
-    ((render json: {success: true, message: 'Missing Parameters!'}, status: 200);return) if [params[:plan_item_id], params[:quantity], params[:stage_id]].any?(&:blank?)
+    ((render json: {success: true, message: 'Missing Parameters!'}, status: 200);return) if [params[:shipment_item_id], params[:quantity], params[:stage_id]].any?(&:blank?)
 
-    plan_item = InboundShipplanItem.find(params[:plan_item_id])
+    shipment_item = InboundShipmentItem.find(params[:shipment_item_id])
 
-    shipment = InboundShipment.find_by(shipment_id: plan_item.inbound_shipplan.shipplan_id)
+    shipment = shipment_item.inbound_shipment
     work_order = OutboundShipment.find(params[:stage_id])
     quantity = params[:quantity].to_i
 

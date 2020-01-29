@@ -207,19 +207,6 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     render json: {status: true, message: 'Shipment plan created successfully.'}, status: 200
   end
 
-  def update_warehouse_info
-    warehouse_detail = params[:warehouse_detail]
-    user = User.find(warehouse_detail[:warehouse_value])
-    user.warehouse_name = warehouse_detail[:warehouse_name]
-    user.warehouse_address_line1 = warehouse_detail[:warehouse_address_line1]
-    user.warehouse_address_line2 = warehouse_detail[:warehouse_address_line2]
-    user.warehouse_city = warehouse_detail[:warehouse_city]
-    user.warehouse_state_or_province_code = warehouse_detail[:warehouse_state_or_province_code]
-    user.warehouse_postal_code = warehouse_detail[:warehouse_postal_code]
-    user.warehouse_country_code = warehouse_detail[:warehouse_country_code]
-    user.save
-  end
-
   def get_previous_address
     stage_id = params[:id]
     user = @work_order&.vendoritem&.vendor&.user
