@@ -44,7 +44,7 @@ export const saveCompanyAddress = ({
     address_line_1: addressOne,
     address_line_2: addressTwo,
     city,
-    zipCode,
+    zipcode: zipCode,
     state_or_province: stateProvince,
     country
   };
