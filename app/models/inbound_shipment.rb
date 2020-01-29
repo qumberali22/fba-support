@@ -89,6 +89,7 @@ class InboundShipment < ApplicationRecord
       hash[:user] = user
       hash[:transport_plan] = latest_transport_plan
       hash[:created_on_fba] = created_on_fba
+      hash[:inbound_shipment_items] = inbound_shipment_items
     end
   end
 

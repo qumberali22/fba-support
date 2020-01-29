@@ -100,6 +100,9 @@
     <% if controller?("react/shipments") %>
       <%= javascript_pack_tag 'shipments-bundle' %>
     <% end %>
+    <% if controller?("react/inbound_flow") %>
+      <%= javascript_pack_tag 'inbound-flow-bundle' %>
+    <% end %>
   </head>
   <body>
    <div class="wrapper" style='<%= "height: 100%;" if controller.class.parent.to_s == "React" %>'>

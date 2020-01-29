@@ -362,6 +362,7 @@ Rails.application.routes.draw do
           get :get_ship_plan_from_stage
           post :send_bagger
           post :create_ship_plan
+          get :sku_exist_in_shipments
         end
       end
       resources :pending_pos do
