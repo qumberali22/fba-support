@@ -78,7 +78,7 @@ class GenerateFileOutputService
           header_cell.style = white_header_style
         end
       end
-      vendor_items.order("vendorasins.salespermonth ASC").each_with_index do |item, index|
+      vendor_items.order("vendorasins.salespermonth DESC").each_with_index do |item, index|
         row_index_for_formula = index + 2
         formula_string = "=(M#{row_index_for_formula}-C#{row_index_for_formula}*D#{row_index_for_formula}-R#{row_index_for_formula}-Y#{row_index_for_formula}-U#{row_index_for_formula})"
         roi_formula = "#{formula_string}/(C#{row_index_for_formula}*D#{row_index_for_formula}) * 100"
