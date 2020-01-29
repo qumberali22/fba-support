@@ -34,6 +34,7 @@
 #  ship_to_address1                  :string(255)
 #  ship_to_address2                  :string(255)
 #  ship_to_state                     :string(255)
+#  attachment                        :string(255)
 #
 # Indexes
 #

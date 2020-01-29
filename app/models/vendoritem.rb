@@ -58,7 +58,7 @@ class Vendoritem < ApplicationRecord
     if vendorasin.nil? || vendorasin.buyboxprice.nil? || cost.nil? || vendorasin.fbafee.nil?
       return 0
     else
-      return (vendorasin.buyboxprice-cost*packcount-vendorasin.fbafee - prep_fee).to_f.round(2)
+      return (vendorasin.buyboxprice - cost * packcount - vendorasin.fbafee - prep_fee - vendorasin.commissiionfee - current_storage_fee).to_f.round(2)
     end
   end
 
@@ -98,7 +98,7 @@ class Vendoritem < ApplicationRecord
       cost: cost,
       buyboxprice: try(:vendorasin).try(:buyboxprice),
       fbafee: try(:vendorasin).try(:fbafee),
-      storagefee: try(:vendorasin).try(:storagefee),
+      storagefee: current_storage_fee,
       variableclosingfee: try(:vendorasin).try(:variableclosingfee),
       commissionpct: try(:vendorasin).try(:commissionpct),
       commissiionfee: try(:vendorasin).try(:commissiionfee),
@@ -125,7 +125,8 @@ class Vendoritem < ApplicationRecord
       full_name: try(:vendor).try(:user).try(:full_name),
       brand: try(:vendorasin).try(:brand),
       product_category: try(:vendorasin).try(:product_category),
-      ranked_category: try(:vendorasin).try(:raked_category)
+      ranked_category: try(:vendorasin).try(:raked_category),
+      current_storage_fee: current_storage_fee,
     }
   end
 
@@ -219,5 +220,13 @@ class Vendoritem < ApplicationRecord
                         vendor_id: vendor.try(:id).presence,
                         pack_count: packcount)
     end
+  end
+
+  def return_on_investment
+    "#{((profit.to_f / cost.to_f) * 100).round(2)}%"
+  end
+
+  def current_storage_fee
+    try(:vendorasin).try(:current_storage_fee).to_f
   end
 end

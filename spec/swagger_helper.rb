@@ -76,6 +76,12 @@ RSpec.configure do |config|
               updated_at: {type: :string}
             }
           }
+        },
+        locatios_unassign: {
+          type: :object,
+          properties:{
+
+          }
         }
       },
       definitions: {

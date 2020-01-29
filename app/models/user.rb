@@ -117,6 +117,8 @@ class User < ApplicationRecord
 
   has_many :file_uploads
 
+  scope :affiliate_managers, -> {where(is_affiliate_manager: true)}
+
   after_save :validate_mws_credentials
 
   def strip_whitespace
@@ -216,11 +218,11 @@ class User < ApplicationRecord
 
   def admin?
     return false if role.blank?
-    role.name.include?("Manager") or role.name.include?("Warehouse")
+    role.name == Role::WAREHOUSE_MANAGER or role.name == "Manager" or role.name == "Warehouse"
   end
 
   def manager?
-    role.name.include?("Manager")
+    role.name.include?("Manager") or role.name.include?("Warehouse")
   end
 
   def affiliate?
@@ -234,6 +236,7 @@ class User < ApplicationRecord
       hash[:role] = role
       hash[:is_admin] = admin?
       hash[:last_sign_in_at] = last_sign_in_at
+      hash[:payable_invoice] = payable_invoice?
       if options[:affiliates].present?
         sales_data = FinancialStatsGenerator.call(user: self, start_date: (Date.today - 1.month), end_date: (Date.today))
         hash[:affiliates] = user_affiliates
@@ -290,9 +293,9 @@ class User < ApplicationRecord
 
   def self.set_client_and_user
     puts "I came here to update client and user"
-    @user = User.set_user_for_client
-    @client = @user.set_client
-    {client: @client, user: @user}
+    user = User.set_user_for_client
+    client = user.set_client
+    {client: client, user: user}
   end
 
   def set_client
@@ -364,5 +367,13 @@ class User < ApplicationRecord
 
   def current_subscription
     SubscriptionPlansManagementService.new(self).get_subscription
+  end
+
+  def recent_unpaid_invoice
+    invoice = subscription_invoices.not_voided.last
+  end
+
+  def payable_invoice?
+    recent_unpaid_invoice and recent_unpaid_invoice.unpaid?
   end
 end

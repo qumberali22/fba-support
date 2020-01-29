@@ -69,7 +69,7 @@ class FiltersService
                         "vendorasins.buyboxprice"
                       elsif key == "fbafee"
                         "vendorasins.fbafee"
-                      elsif key == "storagefee"
+                      elsif key == "current_storage_fee"
                         "vendorasins.storagefee"
                       elsif key == "variableclosingfee"
                         "vendorasins.variableclosingfee"
@@ -228,10 +228,16 @@ class FiltersService
 
   def self.like_query(column, value, type)
     if column == 'keyword'
-      str = "( fnsku LIKE '%#{value}%') OR ( sku LIKE '%#{value}%') OR ( order_id LIKE '%#{value}%')"
-      str += " OR ( tracking_number LIKE '%#{value}%')" if type == "removal_shipment"
-      str = "( ( lower(sku) LIKE lower('%#{value}%') ) OR ( lower(asin) LIKE lower('%#{value}%')) OR ( lower(item_name) LIKE lower('%#{value}%')) )" if type == 'location_items'
-      str
+      case type
+      when 'pending_po_indices'
+        str = like_query_for_ppo_indices(value)
+      when 'storage_invoices'
+        str = like_query_for_invoices(column, value, type)
+      else
+        str = "( fnsku LIKE '%#{value}%') OR ( sku LIKE '%#{value}%') OR ( order_id LIKE '%#{value}%')"
+        str += " OR ( tracking_number LIKE '%#{value}%')" if type == "removal_shipment"
+        str = "( ( lower(sku) LIKE lower('%#{value}%') ) OR ( lower(asin) LIKE lower('%#{value}%')) OR ( lower(item_name) LIKE lower('%#{value}%')) )" if type == 'location_items'
+      end
     else
       "( #{column} LIKE '%#{value}%')"
     end
@@ -252,8 +258,25 @@ class FiltersService
     "( #{type}.#{column} = '#{value}')"
   end
 
+  def self.like_query_for_ppo_indices(value)
+    "( po_name LIKE '%#{value}%' OR users.first_name LIKE '%#{value}%' OR users.last_name LIKE '%#{value}%')"
+  end
+
   def self.remove_special_characters str
     str.to_s.gsub(/[^0-9A-Za-z]/, ' ').first(200)
+  end
+
+  def self.get_order_string_for_transport_content sortOptions
+    order_string = ''
+    sortOptions.each do |key, value|
+      if key == "full_name"
+        order_string += "users.first_name"
+      else
+        order_string += "#{key}"
+      end
+      order_string = "#{order_string} #{value.upcase} "
+    end
+    order_string
   end
 
 end

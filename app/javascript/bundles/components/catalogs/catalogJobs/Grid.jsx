@@ -997,7 +997,7 @@ class Grid extends React.Component {
     return (
         <div id='mainDivForInventoryJobs' style={{ height: '100%', marginLeft: '-20px', marginRight: '15px' }}>
           <PageHeader
-            style={{ height: '54px', marginTop: '-19px' }}
+            style={{ height: '54px', marginTop: '-10px' }}
             title='CSV Catalogs Uploader'
             extra={[
               <Button type='primary' icon='info-circle' style={{ marginRight:10 }} onClick={this.exportData} key='1'>Download CSV Template</Button>,

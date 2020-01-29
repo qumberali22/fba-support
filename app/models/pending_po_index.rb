@@ -2,13 +2,15 @@
 #
 # Table name: pending_po_indices
 #
-#  id             :integer          not null, primary key
-#  po_index       :integer
-#  po_name        :string(255)
-#  vendor_id      :integer
-#  created_at     :datetime         not null
-#  updated_at     :datetime         not null
-#  pending_status :integer          default("")
+#  id                 :integer          not null, primary key
+#  po_index           :integer
+#  po_name            :string(255)
+#  vendor_id          :integer
+#  created_at         :datetime         not null
+#  updated_at         :datetime         not null
+#  pending_status     :integer          default("")
+#  company_address_id :integer
+#  vendor_address_id  :integer
 #
 # Indexes
 #
@@ -20,9 +22,11 @@ class PendingPoIndex < ApplicationRecord
   has_many    :pending_pos, dependent: :delete_all
   has_many    :customer_invoices, dependent: :delete_all
   after_create :set_po_index
-
+  belongs_to :company_address, class_name: "Address", foreign_key: "company_address_id"
+  belongs_to :vendor_address, class_name: "Address", foreign_key: "vendor_address_id"
   enum pending_status: ["","Sent", "Confirmed", "Payment", "Inbound", "Invoice","Rep Payout", "Completed","All"]
-  
+  before_save :verify_addresses
+
   scope :per_status, ->(status) {
     if status == "" || status == nil
       where(:pending_status => 0).or(where(:pending_status => nil))
@@ -34,22 +38,23 @@ class PendingPoIndex < ApplicationRecord
 
   def set_po_index
     self.po_index = (PendingPoIndex.where(:vendor_id => vendor_id).maximum('po_index') || 9999) + 1
-    self.po_name = "#{vendor.name}_#{po_index}" 
+    self.po_name = "#{vendor.name}_#{po_index}"
     self.save
   end
 
   def as_json(*)
     super.except("created_at","updated_at").tap do |hash|
-      # hash[:vendor] = vendor
-      # hash[:order_qty] = order_qty
-      # hash[:order_e_cost] = order_e_cost
-      # hash[:confirmed_qty] = confirmed_qty
-      # hash[:confiremd_e_cost] = confiremd_e_cost
-      # hash[:received_quantity] = received_quantity
-      # hash[:total_shipped_pack] = total_shipped_pack
-      # hash[:sku_count] = sku_count
-      # hash[:missing_quantity] = missing_quantity
+      hash[:vendor] = vendor
+      hash[:order_qty] = order_qty
+      hash[:order_e_cost] = order_e_cost
+      hash[:confirmed_qty] = confirmed_qty
+      hash[:confiremd_e_cost] = confiremd_e_cost
+      hash[:received_quantity] = received_quantity
+      hash[:total_shipped_pack] = total_shipped_pack
+      hash[:sku_count] = sku_count
+      hash[:missing_quantity] = missing_quantity
       hash[:created_at] = created_at.strftime("%B %d, %Y")
+      # hash[:pending_po] = pending_pos
       # hash[:invoices] = invoices
     end
   end
@@ -107,5 +112,15 @@ class PendingPoIndex < ApplicationRecord
       {'name'=>'Rep Payout', 'value' => "Rep Payout"},
       {'name'=>'Completed', 'value' => "Completed"},
     ]
+  end
+
+  def verify_addresses
+    if company_address.present? and company_address.addressable_type != "Company"
+      errors.add(:company_address, 'Invalid Company Address!')
+      throw(:abort)
+    elsif vendor_address.present? and vendor_address.addressable_type != "Vendor"
+      errors.add(:vendor_address, 'Invalid Vendor Address!')
+      throw(:abort)
+    end
   end
 end

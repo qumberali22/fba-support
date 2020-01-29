@@ -2,25 +2,42 @@
 <h2 class="text-center">Download Links</h2>
 <div class="clear20"></div>
 <% if @transport_plan.small_package_and_partnered? or @transport_plan.truck_and_partnered? %>
-    <div class="col-md-4">
-        <div class="">
-            <span>BOX LABELS</span>
-            <%= link_to "<i class='fa fa-archive'></i> Download Box Labels".html_safe, print_box_labels_transport_plans_path(id: @transport_plan.id), class: "btn btn-success btn-md" %>
-        </div>
-    </div>
+  <div class="col-md-4">
+    <span>BOX LABELS</span>
+    <%= link_to "<i class='fa fa-archive'></i> Download Box Labels".html_safe, print_box_labels_transport_plans_path(id: @transport_plan.id), class: "btn btn-success btn-md" %>
+  </div>
 <% end %>
 
 <% if @transport_plan.truck_and_partnered? %>
-    <div class="col-md-4">
-        <div class="">
-            <span>PALLETE LABELS</span>
-            <%= link_to "<i class='fa fa-tags'></i> Download Pallete Labels".html_safe, print_pallete_labels_transport_plans_path(id: @transport_plan.id), class: "btn btn-success btn-md" %>
-        </div>
-    </div>
+  <div class="col-md-4">
+    <span>PALLETE LABELS</span>
+    <%= link_to "<i class='fa fa-tags'></i> Download Pallete Labels".html_safe, print_pallete_labels_transport_plans_path(id: @transport_plan.id), class: "btn btn-success btn-md" %>
+  </div>
 <% end %>
 <% if @transport_plan.bill_of_lading_enabled %>
+  <div class="col-md-4">
+    <span>BILL OF LADING</span>
+    <%= link_to "<i class='fa fa-tags'></i> Download Bill of Lading".html_safe, print_bill_of_lading_transport_plans_path(id: @transport_plan.id), class: "btn btn-success btn-md" %>
+  </div>
+<% end %>
+<div class="clear20"></div>
+<hr>
+
+<h2 class="text-center">Custom Bill of Lading</h2>
+
+<div class="clear20"></div>
+  <% if @inbound_shipment.attachment.url.nil? %>
     <div class="col-md-4">
-        <span>BILL OF LADING</span>
-        <%= link_to "<i class='fa fa-tags'></i> Download Bill of Lading".html_safe, print_bill_of_lading_transport_plans_path(id: @transport_plan.id), class: "btn btn-success btn-md" %>
+      <%= render partial: "custom_bill_of_lading" %>
+    </div>
+  <% else %>
+    <div class="col-md-4">
+      <span>CUSTOM BILL OF LADING</span>
+      <%= link_to "Download", @inbound_shipment.attachment.url, target: "_blank", class: "btn btn-success btn-md" %>
+      <div class="clear20"></div>
+      <div class="clear20"></div>
+    </div>
+    <div class="col-md-6">
+      <%= render partial: "custom_bill_of_lading" %>
     </div>
 <% end %>

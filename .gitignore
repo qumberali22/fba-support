@@ -27,6 +27,7 @@ node_modules/
 # Ignore Byebug command history file.
 .byebug_history
 /public/assets
+/public/uploads/
 /public/proxies.csv
 public/reports/
 /public/images/barcode

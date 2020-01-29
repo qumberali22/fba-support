@@ -1,0 +1,266 @@
+import PropTypes from 'prop-types';
+import React from 'react';
+import moment from 'moment';
+import { round } from 'lodash';
+import { AgGridReact } from 'ag-grid-react';
+import { Tooltip, Tag, Form, Input, Spin, Pagination, Button, Select, PageHeader, DatePicker, Divider, Upload, message, Icon, Col, Row } from 'antd';
+
+const { Option } = Select;
+
+const defaultColDef = {
+  singleClickEdit: true,
+  resizable: true,
+  sortable: false
+}
+
+const sideBar = {
+  toolPanels: [{
+    id: 'columns',
+    labelDefault: 'Columns',
+    labelKey: 'columns',
+    iconKey: 'columns',
+    toolPanel: 'agColumnsToolPanel',
+    toolPanelParams: {
+      suppressPivots: true,
+      suppressPivotMode: true,
+      suppressValues: true
+    }
+  }, {
+    id: 'filters',
+    labelDefault: 'Filters',
+    labelKey: 'filters',
+    iconKey: 'filter',
+    toolPanel: 'agFiltersToolPanel'
+  }],
+  defaultToolPanel: false
+};
+
+class Grid extends React.Component {
+  componentDidMount(){
+    const { getSimplePurchaseOrders } = this.props;
+    getSimplePurchaseOrders();
+  }
+
+  formatAmount = (amount) => {
+    let value = 'N/A';
+    if (amount || amount === 0) {
+      value = round(amount, 2).toFixed(2);
+      value = `$${value}`;
+    }
+    return value;
+  }
+
+  formatPercent = (amount) => {
+    let value = 'N/A';
+    if (amount || amount === 0) {
+      value = round(amount, 2).toFixed(2);
+      value = `${value}%`;
+    }
+    return value;
+  }
+
+  displayHeaderInfoForSimplePO = () => {
+    return (
+      <div style={{ height: '80px' }}>
+        <h4>Purchase Order Review (This will not be visible to Warehouse for Prep & Pack)</h4>
+        <p style={{textAlign: 'center', marginTop: '20px'}}>
+          Once you finish your upload, click on the vendor name below to view your PO.
+          You can review here your PO
+        </p>
+        <p style={{ textAlign: 'center', marginTop: '-12px'}}>
+          before submitting to verify 
+          BuyBox information has not changed. Once you verify all information, click <b>Send</b>
+        </p>
+        <Divider style={{ marginTop: '-12px', border: '1px solid' }}/>
+      </div>
+    );
+  }
+
+  displayFiltersForSimplePO = () => {
+    return (
+      <div style={{ height: '40px', float: 'right', marginTop: '20px' }}>
+        <Select
+          key='1'
+          showSearch
+          optionFilterProp='children'
+          style={{ width: '200px', marginRight: '10px' }}
+          placeholder='Select Vendors'
+          onChange={this.selectVendorFilterForSimplePO}>
+        </Select>
+        <Input key='2' style={{width: '200px'}} placeholder='Search'></Input>
+      </div>
+    );
+  }
+
+  renderGridContentForSimplePO = () => {
+    return (
+      <div style={{ height: '100%', border: '1px solid black', borderRadius: '5px', paddingTop: '10px', paddingLeft: '20px', paddingRight: '20px', paddingBottom: '10px' }}>
+        {this.displayHeaderInfoForSimplePO()}
+        {this.displayFiltersForSimplePO()}
+        {this.displayGridForSimplePO()}
+      </div>
+    );
+  }
+
+  gridReady = (params) => {
+    window.grid = params;
+    this.gridApi = params.api;
+    this.columnApi = params.columnApi;
+  }
+
+  showDetailsForPurchaseOrder = (vendorId, vendorName) => {
+    this.props.history.push({
+      pathname: `/react/pos/${vendorId}`
+    });
+  }
+
+  columnDefinitions = [
+    {
+      headerName: 'Vendor',
+      field: 'name',
+      width: 260,
+      cellRendererFramework: ({ data, value }) => {
+        if (value) {
+          const { id, name } = data;
+          return <div>
+            <Button size='small' style={{ fontSize: '13px' }} onClick={() => this.showDetailsForPurchaseOrder(id, name)} type='link'>{value}</Button>
+          </div>;
+        }
+        return 'N/A';
+      }
+    }, {
+      headerName: 'SKU',
+      field: 'po_order_skus',
+      width: 170,
+      cellRenderer: ({ value }) => {
+        if (value >= 0) {
+          return value;
+        }
+        return 'N/A';
+      }
+    }, {
+      headerName: 'Quantity',
+      field: 'po_order_qty',
+      width: 180,
+      cellRenderer: ({ value }) => {
+        if (value >= 0) {
+          return value;
+        }
+        return 'N/A';
+      }
+    }, {
+      headerName: 'Cost',
+      field: 'po_order_costs',
+      width: 180,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    }, {
+      headerName: 'Profit',
+      field: 'po_order_profit',
+      width: 160,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    }
+  ];
+
+  refreshGrid = () => {
+    const { getSimplePurchaseOrders } = this.props;
+    getSimplePurchaseOrders();
+  }
+
+  onPageSizeChange = (current, pageSize) => {
+    const { setPageNumber, setPageSize, getSimplePurchaseOrders } = this.props;
+
+    setPageNumber(1);
+    setPageSize(pageSize);
+    getSimplePurchaseOrders();
+  }
+
+  onPageChange = (pageNumber) => {
+    const { getSimplePurchaseOrders,setPageNumber } = this.props;
+    setPageNumber(pageNumber);
+    getSimplePurchaseOrders();
+  }
+
+  onSortChange = (params) => {
+    const { setSortOptions, getSimplePurchaseOrders } = this.props;
+    const sort = params.api.getSortModel();
+    let sortOptions = {};
+    if (sort.length > 0) {
+      sort.forEach(({ colId, sort }) => {
+        sortOptions[colId] = sort
+      });
+    }
+
+    setSortOptions(sortOptions);
+    getSimplePurchaseOrders();
+  }
+
+  displayGridForSimplePO = () => {
+    const { purchaseOrders, pagination, total_records, fetching } = this.props;
+    return (
+      <div style={{ marginTop: '60px', height: 'calc(100% - 10px - 80px - 40px)' }}>
+        <Spin tip='Loading...' spinning={fetching}>
+          <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
+            <AgGridReact
+              reactNext={true}
+              onGridReady={this.gridReady}
+              rowSelection='multiple'
+              deltaRowDataMode={false}
+              animateRows={true}
+              columnDefs={this.columnDefinitions}
+              rowData={purchaseOrders}
+              rowHeight={30}
+              getRowNodeId={({ id }) => id}
+              pagination={false}
+              suppressRowClickSelection={true}
+              suppressPaginationPanel={true}
+              suppressScrollOnNewData={true}
+              sideBar={sideBar}
+              onSelectionChanged={this.handleSelectionChange}
+              defaultColDef={defaultColDef}
+              onSortChanged={this.onSortChange}
+              onFilterChanged={this.onFilterChange}
+            />
+          </div>
+        </Spin>
+        <div style={{ marginTop: '5px', marginBottom: '3px', height: '36px' }}>
+          <Row gutter={24}>
+            <Col span={22}>
+              <Pagination
+                style={{ float: 'right' }}
+                current={pagination.pageNumber}
+                defaultPageSize={pagination.pageSize}
+                pageSizeOptions={['25', '50', '100']}
+                showSizeChanger
+                onShowSizeChange={this.onPageSizeChange}
+                showQuickJumper
+                total={total_records}
+                onChange={this.onPageChange}
+                showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+              />
+            </Col>
+            <Col span={1}>
+              <div>
+                <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+              </div>
+            </Col>
+          </Row>
+        </div>
+      </div>
+    );
+  }
+
+  render() {
+    return (
+      <div id='mainDivForSimplePurchaseOrder' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+        <div style={{ height: '100%', paddingLeft: '20px', paddingRight: '20px' }}>
+          {this.renderGridContentForSimplePO()}
+        </div>
+      </div>
+    );
+  }
+}
+
+export default Grid;
+
+
+

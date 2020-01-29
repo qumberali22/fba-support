@@ -525,12 +525,18 @@ const generateRemovalInvoicePDF = ({
   return pdfDoc;
 };
 
-const generateStorageInvoicePDF = ({
-  locations,
-  userName,
-  createdAt,
-  invoiceName
+const generatePurchaseOrderPDF = ({
+  orderInformation,
+  orderLineItems
 }) => {
+  const {
+    name,
+    vendor,
+    date,
+    shipFrom,
+    shipTo,
+    account 
+  } = orderInformation;
   const pdfDoc = new JsPDF('p', 'pt', 'letter');
   const maxY = 765;
 
@@ -548,48 +554,76 @@ const generateStorageInvoicePDF = ({
   pdfDoc.setFont('Times');
   pdfDoc.setFontSize(12);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.text('Daily Distro', 75, 75);
-  pdfDoc.text('INVOICE', 370, 75);
+  pdfDoc.text('Company name here', 75, 75);
+  pdfDoc.text('PURCHASE ORDER', 450, 75);
 
-  const invoiceCreatedAt = moment(createdAt).format('MMMM DD, YYYY');
+  const createdAt = date;
   pdfDoc.setFontSize(10);
+  pdfDoc.setFontStyle('bold');
+  pdfDoc.text(['Vendor: '], 75, 90);
   pdfDoc.setFontStyle('normal');
-  pdfDoc.text(['7001 Anpesil Dr suite C5', 'North Bergen, NJ 07047, United States', '(347) 586-0271'], 75, 90);
-  pdfDoc.text(invoiceCreatedAt, 370, 90);
-  pdfDoc.text(invoiceName || 'INVOICE', 370, 103);
+  pdfDoc.text([vendor], 113, 90);
+  pdfDoc.text([createdAt, name], 450, 90);
 
-  pdfDoc.line(25, 175, 590, 175);
+  pdfDoc.line(25, 175, 280, 175);
+  pdfDoc.line(290, 175, 585, 175);
 
   pdfDoc.setFontSize(12);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.text('BILL TO', 25, 170);
+  pdfDoc.text('SHIP FROM', 25, 170);
+  pdfDoc.text('SHIP TO', 290, 170);
 
-  pdfDoc.setFontSize(12);
+  pdfDoc.setFontSize(10);
   pdfDoc.setFontStyle('normal');
-  pdfDoc.text(userName, 25, 185);
+  pdfDoc.text(shipFrom, 25, 185);
+
+  pdfDoc.text(shipTo, 290, 185);
 
   const columns = [
-    { title: 'Locations', dataKey: 'location' },
-    { title: 'Cost Per Location', dataKey: 'costPerLocation' }
+    { title: 'Total Unit Buy', dataKey: 'totalUnitBuy' },
+    { title: 'Item NO.', dataKey: 'itemNo' },
+    { title: 'Product Name', dataKey: 'productName' },
+    { title: 'Unit Cost', dataKey: 'unitsCost' },
+    { title: 'Subtotal', dataKey: 'subTotal' },
+    { title: 'Case UPC', dataKey: 'caseUpc' },
+    { title: 'Total Case Buy', dataKey: 'totalCaseBuy' },
+    { title: 'Item UPC', dataKey: 'itemUpc' }
   ];
-  const totalBalance = ((locations && locations.length) || 0) * 35;
 
-  const totalDataRows = (locations && locations.length) || 0;
-  const locationsList = locations && locations.map(({ pallet, row }) => ({
-    location: `${row}${pallet}`,
-    costPerLocation: formatValue(35)
-  }));
+  const mappedPoList = orderLineItems.map(({ vendoritem, order_quantity, id }) => {
+    const {
+      vendortitle,
+      cost,
+      upc,
+      seller_sku_id
+    } = vendoritem || {};
+    return {
+      totalUnitBuy: order_quantity,
+      itemNo: id,
+      productName: vendortitle,
+      unitsCost: formatValue(Number(cost)),
+      subTotal: formatValue((order_quantity * Number(cost))),
+      caseUpc: '',
+      totalCaseBuy: order_quantity,
+      itemUpc: upc
+    };
+  });
+
+  const totalDataRows = orderLineItems.length;
 
   let tableHeight;
-  pdfDoc.autoTable(columns, locationsList, {
+  pdfDoc.autoTable(columns, mappedPoList, {
     headStyles: { fillColor: [69, 194, 233] },
     margin: { left: 25, right: 25 },
     columnStyles: {
-      tracking_number: { cellWidth: 200 },
-      no_of_items: { cellWidth: 100 },
-      units: { cellWidth: 80 },
-      box_amount: { cellWidth: 100 },
-      units_amount: { cellWidth: 80 }
+      totalUnitBuy: { cellWidth: 60 },
+      itemNo: { cellWidth: 50 },
+      productName: { cellWidth: 110 },
+      unitsCost: { cellWidth: 50 },
+      subTotal: { cellWidth: 55 },
+      caseUpc: { cellWidth: 70 },
+      totalCaseBuy: { cellWidth: 60 },
+      itemUpc: { cellWidth: 100 }
     },
     startY: 230,
     styles: {
@@ -620,10 +654,21 @@ const generateStorageInvoicePDF = ({
   pdfDoc.setFontSize(12);
 
   const aggregateColumnList = [
-    'TOTAL COST'
+    'SUBTOTAL', 'GRAND TOTAL', 'BALANCE'
   ];
+
+  let subTotalValue = 0;
+  let grandTotal = 0;
+  orderLineItems.forEach(({ vendoritem, order_quantity }) => {
+    const { cost } = vendoritem;
+    const subTotal = (Number(cost) * order_quantity);
+    subTotalValue += subTotal;
+  });
+  grandTotal = subTotalValue;
+
   const aggregateValueList = [
-    totalBalance
+    subTotalValue,
+    grandTotal
   ];
 
   pdfDoc.setFontSize(13);
@@ -653,8 +698,8 @@ const generateStorageInvoicePDF = ({
 
   pdfDoc.setFontSize(15);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.text('BALANCE DUE', 500, tableHeight + 20, 'right');
-  pdfDoc.text(formatValue(totalBalance), 525, tableHeight + 20);
+  pdfDoc.text('TOTAL', 500, tableHeight + 20, 'right');
+  pdfDoc.text(formatValue(grandTotal), 525, tableHeight + 20);
 
   pdfDoc.line(400, (tableHeight + 30), maxY, (tableHeight + 30));
 
@@ -664,6 +709,11 @@ const generateStorageInvoicePDF = ({
 export const downloadCustomerInvoice = ({ invoice, invoiceItems, chargeList }) => {
   const pdfDoc = generatePDF({ invoice, invoiceItems, chargeList });
   pdfDoc.save(`${invoice.name || 'INVOICE'}.pdf`);
+};
+
+export const downloadPurchaseOrderPDF = ({ orderInformation, orderLineItems }) => {
+  const pdfDoc = generatePurchaseOrderPDF({ orderInformation, orderLineItems });
+  pdfDoc.save(`${orderInformation.name || 'PURCHASE ORDER'}.pdf`);
 };
 
 export const downloadRemovalInvoice = ({
@@ -805,7 +855,7 @@ const generateSubscriptionInvoicePDF = ({
 
   const arr = [{
     description,
-    amountPaid: `$${round(amountPaid).toFixed(2)}`
+    amountPaid: `$${amountPaid}`
   }];
 
   const totalDataRows = arr.length;
@@ -819,7 +869,7 @@ const generateSubscriptionInvoicePDF = ({
     margin: { left: 25, right: 25 },
     columnStyles: {
       discription: { cellWidth: 250 },
-      amountPaid: { cellWidth: 60, halign: 'right' }
+      amountPaid: { cellWidth: 60, halign: 'left' }
     },
     startY: 230,
     styles: {
@@ -867,7 +917,7 @@ const generateSubscriptionInvoicePDF = ({
     const key = aggregateColumnList[i];
     const value = aggregateValueList[i];
     pdfDoc.text(key, 510, tableHeight, 'right');
-    pdfDoc.text(`$${round(value).toFixed(2)}`, 535, tableHeight);
+    pdfDoc.text(`$${value}`, 535, tableHeight);
 
     tableHeight += 15;
 

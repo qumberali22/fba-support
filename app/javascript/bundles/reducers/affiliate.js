@@ -3,6 +3,7 @@ import moment from 'moment';
 
 const initialState = {
   fetching: false,
+  affiliate_manager_id: null,
   total_records: 0,
   filters: [],
   sortOptions: {},
@@ -35,7 +36,7 @@ const initialState = {
     fba_inventory_count: 0,
     fbm_inventory_count: 0
   },
-  selectedUser: -1,
+  selectedUser: null,
   poStats: {
     total_pending_pos: 0,
     received_pending_pos: 0
@@ -51,6 +52,7 @@ const affiliate = (state = initialState, action) => {
       };
     }
     case 'SET_FILTERS_ADMIN':
+    case 'SET_AFFILIATE_ID':
     case 'GET_USERS_FOR_ADMIN_DASHBOARD_SUCCESS': {
       return {
         ...state,
@@ -107,9 +109,12 @@ const affiliate = (state = initialState, action) => {
         }
       };
     }
+    case 'GET_PO_STATS_FAILED':
+    case 'GET_INVENTORY_STATS_FAILED':
     case 'GET_SALE_STATS_FAILED': {
       return {
-        ...state
+        ...state,
+        fetching: false
       };
     }
     case 'SET_DATE_RANGE_FILTER': {
@@ -147,7 +152,7 @@ const affiliate = (state = initialState, action) => {
         fetching: true
       };
     }
-    case 'GET_PO_STATS_SUCCESS': {
+    case 'GET_PO_STATS_SUCCESS':{
       return {
         ...state,
         poStats: {
@@ -161,7 +166,8 @@ const affiliate = (state = initialState, action) => {
 };
 
 const affiliateReducer = combineReducers({
-  affiliate
+  affiliate,
+  currentUser: (state = initialState) => state
 });
 
 export default affiliateReducer;

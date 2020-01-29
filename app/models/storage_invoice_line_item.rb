@@ -9,6 +9,7 @@
 #  year               :string(255)
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null
+#  in_use             :boolean          default(TRUE)
 #
 # Indexes
 #

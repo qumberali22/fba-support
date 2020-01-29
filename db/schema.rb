@@ -12,6 +12,29 @@
 
 ActiveRecord::Schema.define(version: 20200120145036) do
 
+  create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
+    t.string   "addressable_type"
+    t.integer  "addressable_id"
+    t.string   "title"
+    t.string   "address_line_1"
+    t.string   "address_line_2"
+    t.string   "city"
+    t.string   "zipcode"
+    t.string   "state_or_province"
+    t.string   "country"
+    t.boolean  "default_address",   default: false
+    t.datetime "created_at",                        null: false
+    t.datetime "updated_at",                        null: false
+    t.index ["address_line_1"], name: "index_addresses_on_address_line_1", using: :btree
+    t.index ["address_line_2"], name: "index_addresses_on_address_line_2", using: :btree
+    t.index ["addressable_id"], name: "index_addresses_on_addressable_id", using: :btree
+    t.index ["addressable_type"], name: "index_addresses_on_addressable_type", using: :btree
+    t.index ["city"], name: "index_addresses_on_city", using: :btree
+    t.index ["default_address"], name: "index_addresses_on_default_address", using: :btree
+    t.index ["title"], name: "index_addresses_on_title", using: :btree
+    t.index ["zipcode"], name: "index_addresses_on_zipcode", using: :btree
+  end
+
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string  "seller_id"
     t.string  "sub_condition"
@@ -341,6 +364,7 @@ ActiveRecord::Schema.define(version: 20200120145036) do
     t.string   "ship_to_address1"
     t.string   "ship_to_address2"
     t.string   "ship_to_state"
+    t.string   "attachment"
     t.index ["shipment_id"], name: "index_inbound_shipments_on_shipment_id", unique: true, using: :btree
     t.index ["user_id"], name: "index_inbound_shipments_on_user_id", using: :btree
   end
@@ -510,8 +534,9 @@ ActiveRecord::Schema.define(version: 20200120145036) do
     t.string   "pallet"
     t.string   "row"
     t.integer  "user_id"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
+    t.datetime "created_at",                     null: false
+    t.datetime "updated_at",                     null: false
+    t.boolean  "removal_action", default: false
     t.index ["user_id"], name: "index_locations_on_user_id", using: :btree
   end
 
@@ -661,9 +686,11 @@ ActiveRecord::Schema.define(version: 20200120145036) do
     t.integer  "po_index"
     t.string   "po_name"
     t.integer  "vendor_id"
-    t.datetime "created_at",                 null: false
-    t.datetime "updated_at",                 null: false
-    t.integer  "pending_status", default: 0
+    t.datetime "created_at",                     null: false
+    t.datetime "updated_at",                     null: false
+    t.integer  "pending_status",     default: 0
+    t.integer  "company_address_id"
+    t.integer  "vendor_address_id"
     t.index ["vendor_id"], name: "index_pending_po_indices_on_vendor_id", using: :btree
   end
 
@@ -1031,8 +1058,9 @@ ActiveRecord::Schema.define(version: 20200120145036) do
     t.integer  "storage_invoice_id"
     t.string   "month"
     t.string   "year"
-    t.datetime "created_at",         null: false
-    t.datetime "updated_at",         null: false
+    t.datetime "created_at",                        null: false
+    t.datetime "updated_at",                        null: false
+    t.boolean  "in_use",             default: true
     t.index ["location_id"], name: "index_storage_invoice_line_items_on_location_id", using: :btree
     t.index ["storage_invoice_id"], name: "index_storage_invoice_line_items_on_storage_invoice_id", using: :btree
   end
