@@ -1,5 +1,5 @@
 class Api::V2::PurchaseOrdersController < ActionController::API
-  before_action :authenticate_user! unless Rails.env.development?
+  before_action :authenticate_user!
 
   def index
 
@@ -27,25 +27,5 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       vendor: @vendor.as_json,
       total_records: pos.count
     }
-  end
-
-  def destroy
-
-  end
-
-  def send_pending
-
-  end
-
-  def pending
-
-  end
-
-  def method_name
-
-  end
-
-  def current_user
-    User.find(8)
   end
 end
