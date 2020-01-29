@@ -92,6 +92,7 @@ class UsersController < ApplicationController
 
   def generate_link
     current_user.generate_csv_for_repricing
+    current_user.generate_csv_for_bqool
     redirect_to profile_path, flash: {success: "Link created successfully"}
   end
 
