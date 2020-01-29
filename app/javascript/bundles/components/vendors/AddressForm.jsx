@@ -38,13 +38,11 @@ class AddressModal extends React.Component {
       if (!err) {
         if (address) {
             const { title } = address;
-            updateAddress(title, values).then(() => {
-              this.setState({ formFilled: false });
-            });
+            updateAddress(title, values);
+            this.setState({ formFilled: false });
         } else {
-            addAddress(values).then(() => {
-              this.setState({ formFilled: false });
-            });
+            addAddress(values)
+            this.setState({ formFilled: false });
         }
       }
     });
@@ -166,7 +164,7 @@ class AddressModal extends React.Component {
               </Form.Item>
             </Col>
             <Col span={8}>
-              <Form.Item label="Country code">
+              <Form.Item label="Country">
                 {getFieldDecorator('country', {
                     rules: [
                     {
@@ -176,7 +174,7 @@ class AddressModal extends React.Component {
                   ],
                   initialValue: 'US'
                 })(
-                  <Select>
+                  <Select disabled>
                     <Option value={'US'} key={'US'}>United States</Option>
                   </Select>
                 )}
