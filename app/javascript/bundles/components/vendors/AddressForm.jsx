@@ -131,22 +131,7 @@ class AddressModal extends React.Component {
           </Row>
           <Row gutter={24}>
             <Col span={8}>
-              <Form.Item label="Country code">
-                {getFieldDecorator('country', {
-                    rules: [
-                    {
-                      required: true,
-                      message: 'Enter your country code'
-                    },
-                  ],
-                  initialValue: 'United States'
-                })(
-                  <Input disabled/>
-                )}
-              </Form.Item>
-            </Col>
-            <Col span={8}>
-              <Form.Item className="state-select" label="State/Province">
+              <Form.Item className="state-select" label="State">
                 {getFieldDecorator('state_or_province', {
                     rules: [
                     {
@@ -178,6 +163,23 @@ class AddressModal extends React.Component {
                 })(
                   <Input />
                   )}
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item label="Country code">
+                {getFieldDecorator('country', {
+                    rules: [
+                    {
+                      required: true,
+                      message: 'Enter your country code'
+                    },
+                  ],
+                  initialValue: 'US'
+                })(
+                  <Select>
+                    <Option value={'US'} key={'US'}>United States</Option>
+                  </Select>
+                )}
               </Form.Item>
             </Col>
           </Row>
