@@ -106,7 +106,7 @@ class Grid extends React.Component {
       headerName: 'Default Address',
       children: [
         {
-          headerName: 'Title',
+          headerName: 'Name',
           width: 130,
           cellRenderer: (params) => {
             const { addresses } = params.data;

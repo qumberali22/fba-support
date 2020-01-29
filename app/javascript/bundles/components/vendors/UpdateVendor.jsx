@@ -56,7 +56,7 @@ class UpdateVendorForm extends React.Component {
 
   columnDefinitions = [
     {
-        headerName: "Title",
+        headerName: "Name",
         field: "title",
         width: 150,
         filter: false

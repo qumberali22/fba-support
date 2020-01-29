@@ -57,139 +57,137 @@ class AddressModal extends React.Component {
     const { fetching, form } = this.props;
     const { getFieldDecorator } = form;
     return (
-      <div style={{textAlign: 'center'}}>
-        <div>
-          <Form layout='vertical'>
-            <Row gutter={24}>
-              <Col span={12}>
-                <Form.Item label="Title">
-                  {getFieldDecorator('title', {
-                      rules: [
-                      {
-                        required: true,
-                        max: 50,
-                        type: 'string',
-                        message: 'Enter a valid address name'
-                      },
-                    ],
-                  })(
-                    <Input />
-                  )}
-                </Form.Item>
-              </Col>
-              <Col span={12}>
-                <Form.Item label="City">
-                  {getFieldDecorator('city', {
-                      rules: [
-                      {
-                        required: true,
-                        type: 'string',
-                        max: 30,
-                        message: 'Enter a valid city'
-                      },
-                    ],
-                  })(
-                    <Input />
-                  )}
-                </Form.Item>
-              </Col>
-            </Row>
-            <Row gutter={24}>
-             <Col span={24}>
-                <Form.Item label="Address Line 1">
-                  {getFieldDecorator('address_line_1', {
-                      rules: [
-                      {
-                        required: true,
-                        max: 180,
-                        type: 'string',
-                        message: 'Enter a valid addressLine 1'
-                      },
-                    ],
-                  })(
-                    <Input />
-                  )}
-                </Form.Item>
-              </Col>
-            </Row>
-            <Row gutter={24}>
-              <Col span={12}>
-                <Form.Item label="Address Line 2">
-                  {getFieldDecorator('address_line_2', {
-                      rules: [
-                      {
-                        max: 60,
-                        type: 'string',
-                        message: 'Enter a valid addressLine 2',
-                        required: false
-                      },
-                    ],
-                  })(
-                    <Input />
-                  )}
-                </Form.Item>
-              </Col>
-              <Col span={12}>
-                <Form.Item className="state-select" label="State/Province">
-                  {getFieldDecorator('state_or_province', {
-                      rules: [
-                      {
-                        required: true,
-                        message: 'Select a state/province'
-                      },
-                    ],
-                  })(
-                    <Select
-                      optionFilterProp='children'
-                      showSearch
-                    >
-                      {statesOptions}
-                    </Select>
-                  )}
-                </Form.Item>
-              </Col>
-            </Row>
-            <Row gutter={24}>
-              <Col span={12}>
-                <Form.Item label="Country code">
-                  {getFieldDecorator('country', {
-                      rules: [
-                      {
-                        required: true,
-                        message: 'Enter your country code'
-                      },
-                    ],
-                    initialValue: 'US'
-                  })(
-                    <Input disabled/>
-                  )}
-                </Form.Item>
-              </Col>
-              <Col span={12}>
-                <Form.Item label="Postal Code">
-                  {getFieldDecorator('zipcode', {
-                      rules: [
-                      {
-                        required: false,
-                        type: 'string',
-                        max: 30,
-                        message: 'Enter a valid postal code'
-                      },
-                    ],
-                  })(
-                    <Input />
-                    )}
-                </Form.Item>
-              </Col>
-            </Row>
-            <Divider />
-            <Row>
-              <Form.Item>
-                <Button htmlType="submit" loading={fetching} onClick={this.handleSubmitForCompanyAddress} type="primary">{fetching ? 'Saving' : 'Save'}</Button>
+      <div style={{ textAlign: 'center' }}>
+        <Form layout='vertical'>
+          <Row gutter={24}>
+            <Col span={24}>
+              <Form.Item label="Name">
+                {getFieldDecorator('title', {
+                    rules: [
+                    {
+                      required: true,
+                      max: 50,
+                      type: 'string',
+                      message: 'Enter a valid address name'
+                    },
+                  ],
+                })(
+                  <Input />
+                )}
               </Form.Item>
-            </Row>
-          </Form>
-        </div>
+            </Col>
+          </Row>
+          <Row gutter={24}>
+            <Col span={24}>
+              <Form.Item label="Address Line 1">
+                {getFieldDecorator('address_line_1', {
+                    rules: [
+                    {
+                      required: true,
+                      max: 180,
+                      type: 'string',
+                      message: 'Enter a valid addressLine 1'
+                    },
+                  ],
+                })(
+                  <Input />
+                )}
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row gutter={24}>
+            <Col span={14}>
+              <Form.Item label="Address Line 2">
+                {getFieldDecorator('address_line_2', {
+                    rules: [
+                    {
+                      max: 60,
+                      type: 'string',
+                      message: 'Enter a valid addressLine 2',
+                      required: false
+                    },
+                  ],
+                })(
+                  <Input />
+                )}
+              </Form.Item>
+            </Col>
+            <Col span={10}>
+              <Form.Item label="City">
+                {getFieldDecorator('city', {
+                    rules: [
+                    {
+                      required: true,
+                      type: 'string',
+                      max: 30,
+                      message: 'Enter a valid city'
+                    },
+                  ],
+                })(
+                  <Input />
+                )}
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row gutter={24}>
+            <Col span={8}>
+              <Form.Item label="Country code">
+                {getFieldDecorator('country', {
+                    rules: [
+                    {
+                      required: true,
+                      message: 'Enter your country code'
+                    },
+                  ],
+                  initialValue: 'United States'
+                })(
+                  <Input disabled/>
+                )}
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item className="state-select" label="State/Province">
+                {getFieldDecorator('state_or_province', {
+                    rules: [
+                    {
+                      required: true,
+                      message: 'Select a state/province'
+                    },
+                  ],
+                })(
+                  <Select
+                    optionFilterProp='children'
+                    showSearch
+                  >
+                    {statesOptions}
+                  </Select>
+                )}
+              </Form.Item>
+            </Col>
+            <Col span={8}>
+              <Form.Item label="Postal Code">
+                {getFieldDecorator('zipcode', {
+                    rules: [
+                    {
+                      required: false,
+                      type: 'string',
+                      max: 30,
+                      message: 'Enter a valid postal code'
+                    },
+                  ],
+                })(
+                  <Input />
+                  )}
+              </Form.Item>
+            </Col>
+          </Row>
+          <Divider />
+          <Row style={{ marginBottom: '-20px'}}>
+            <Form.Item>
+              <Button icon="save" size='large' htmlType="submit" loading={fetching} onClick={this.handleSubmitForCompanyAddress} type="primary">{fetching ? 'Saving' : 'Save'}</Button>
+            </Form.Item>
+          </Row>
+        </Form>
       </div>
     );
   }
@@ -205,10 +203,11 @@ class AddressModal extends React.Component {
     return (
       <div>
         <Modal
-        title={ address ? `Edit Address -> ${address.title}` : 'Add New Address'}
+        title={ address ? `Edit Address -> ${address.title}: ` : 'Add Address: '}
         visible={isAddressModalVisible}
-        style={{ width: '60%' }}
-        width="60%"
+        style={{ width: '55%' }}
+        bodyStyle={{ backgroundColor: "rgb(240, 242, 245)" }}
+        width="55%"
         maskClosable={false}
         footer={null}
         destroyOnClose={true}
