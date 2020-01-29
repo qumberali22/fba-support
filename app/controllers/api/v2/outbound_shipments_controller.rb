@@ -93,7 +93,8 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
   def create_ship_plan
     qty = params[:quantity].to_i
-    update_warehouse_info
+    warehouse_address = Address.find(params[:warehouse_id]).warehouse_address
+
     work_order = OutboundShipment.find_by(id: params[:id])
 
     ((render json: {status: false, message: 'Stage Item is not valid.'}, status: 404);return) if work_order.nil?
@@ -146,7 +147,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
       auth_token: user.mws_access_token,
       aws_secret_access_key: $mws_developer_secret)
     begin
-      result = client.create_inbound_shipment_plan(user.warehouse_address, inbound_shipment_plan_request_items,opts).parse
+      result = client.create_inbound_shipment_plan(warehouse_address, inbound_shipment_plan_request_items,opts).parse
     rescue Exception => error
       render json: {status: false, message: error.message}, status: 422
       return
@@ -157,17 +158,16 @@ class Api::V2::OutboundShipmentsController < ActionController::API
         destination_fulfillment_center_id = shipment["DestinationFulfillmentCenterId"]
         shipplan_id = shipment["ShipmentId"]
         ship_address = shipment["ShipToAddress"]
-
         shipplan = user.inbound_shipplans.create(
           shipplan_id: shipplan_id,
           shipment_name: "#{user.first_name[0..2]}_#{Time.now.strftime("%m_%d_%Y")}_#{destination_fulfillment_center_id}",
-          postal_code: user.warehouse_address[:postal_code],
-          name: user.warehouse_address[:name],
-          city: user.warehouse_address[:city],
-          country_code: user.warehouse_address[:country_code],
-          state_or_province_code: user.warehouse_address[:state_or_province_code],
-          address_line2: user.warehouse_address[:address_line2],
-          address_line1: user.warehouse_address[:address_line1],
+          postal_code: warehouse_address[:postal_code],
+          name: warehouse_address[:name],
+          city: warehouse_address[:city],
+          country_code: warehouse_address[:country_code],
+          state_or_province_code: warehouse_address[:state_or_province_code],
+          address_line1: warehouse_address[:address_line1],
+          address_line2: warehouse_address[:address_line2],
           are_cases_required: false,
           destination_fulfillment_center_id:  destination_fulfillment_center_id,
           ship_to_city: ship_address["City"],
@@ -353,6 +353,12 @@ class Api::V2::OutboundShipmentsController < ActionController::API
       }
     end
     render json: response
+  end
+
+  def sku_exist_in_shipments
+    seller_sku = OutboundShipment.find(params[:id]).vendoritem.seller_sku
+    exist = seller_sku.user.inbound_shipments.joins(:inbound_shipment_items).where(inbound_shipment_items: {seller_sku: seller_sku.sku}).present?
+    render json: {success: true, exist: exist}, status: 200
   end
 
   private

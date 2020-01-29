@@ -108,6 +108,8 @@ class OutboundShipment < ApplicationRecord
 
             hash["datatype"] =  'stage_item'
             # hash["item_id"] =  pending_po.vendoritem.id
+            hash["inbound_shipment_items"] =  inbound_shipment_items
+
         end
     end
 

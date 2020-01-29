@@ -45,4 +45,32 @@ class Address < ApplicationRecord
   def pending_po_indices
     PendingPoIndex.where('company_address_id = :address_id OR vendor_address_id = :address_id', address_id: id)
   end
+
+  def warehouse_address
+    if [title, address_line_1, city, state_or_province, zipcode, country].all?
+      {
+        name: title,
+        address_line1: address_line_1,
+        address_line2: address_line_2,
+        city: city,
+        state_or_province_code: formatted_state_code,
+        postal_code: zipcode,
+        country_code: country
+      }
+    else
+      {
+        name: "FBA.support Prep & Pack",
+        address_line1: "36-16 29th street",
+        address_line2: "",
+        city: "Long Island City",
+        state_or_province_code: "NY",
+        postal_code: "11106",
+        country_code: "US"
+      }
+    end
+  end
+
+  def formatted_state_code
+    state_or_province.present? ? state_or_province.gsub(/[a-z]+/, "").gsub(" ", "") : ""
+  end
 end
