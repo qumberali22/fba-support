@@ -59,6 +59,20 @@ class Grid extends React.Component {
     return value;
   }
 
+  onPageSizeChange = (current, pageSize) => {
+    const { setPageNumber, setPageSize, getPendingPurchaseOrders } = this.props;
+
+    setPageNumber(1);
+    setPageSize(pageSize);
+    getPendingPurchaseOrders();
+  }
+
+  onPageChange = (pageNumber) => {
+    const { getPendingPurchaseOrders,setPageNumber } = this.props;
+    setPageNumber(pageNumber);
+    getPendingPurchaseOrders();
+  }
+
   displayHeaderInfoForPendingPO = () => {
     return (
       <div style={{ height: '80px' }}>
