@@ -102,15 +102,15 @@
       </div>
       <div class="panel-body">
         <div class="form-group has-feedback">
-          <% if current_user.bqool_file_path.present? %>
-            <%= text_field_tag :bqool_file_path, current_user.bqool_file_path, class: "form-control repricing-file-path" %>
-            <br>
-            <span class="btn btn-success btn-sm copy-link-btn">COPY TO CLIPBOARD</span>
-          <% else %>
-            <span>Do not have a link? <%= link_to "Generate One", generate_link_users_path, class: "btn btn-success btn-sm" %></span>
-          <% end %>
+          <span><%= link_to "Click here", generate_link_for_bqool_users_path, class: "btn btn-success btn-sm", target: "_blank" %> to download your file for BQool Repricer</span>
         </div>
       </div>
+      <% if @without_cost_skus > 0 %>
+        <div class="panel-heading">
+          <div class="panel-title text-warning"><span class="text-warning"><u>WARNING: </u> You currently have <strong><%= @without_cost_skus %></strong> SKUs with missing Cost </span></div>
+        </div>
+        <div class="clear40"></div>
+      <% end %>
     </div>
 
   </div>
