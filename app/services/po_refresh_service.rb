@@ -1,0 +1,26 @@
+class PoRefreshService
+  def initialize(vendor_id)
+    @vendor = Vendor.find_by(id: vendor_id)
+  end
+
+  def refresh_current_po
+    pos = Po.joins(vendoritem: :vendorasin).where("vendoritems.vendor_id =?", @vendor.id).joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
+    base_worker = BaseWorker.new
+    vendor_asin_ids = pos.map{|po| po.vendoritem.vendorasin.id}
+    begin
+      base_worker.refresh_bbp_by_asin(vendor_asin_ids)
+      base_worker.refresh_fee_by_asin(vendor_asin_ids)
+      base_worker.refresh_asin_product_adv(vendor_asin_ids)
+    rescue Exception => error
+      message = if error.to_s.downcase.include?("valid marketplace")
+                  "Please click on settings and authorize your marketplace to begin."
+                elsif error.to_s.downcase.include?("throttled")
+                  "Too many requests for this account, please try in 3-4 minutes!"
+                else
+                  error.to_s
+                end
+      puts message
+      return
+    end
+  end
+end

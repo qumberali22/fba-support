@@ -1,0 +1,155 @@
+
+const initialState = {
+  fetching: false,
+  purchaseOrders: [],
+  total_records: 0,
+  companyAddresses: [],
+  vendorAddresses: [],
+  vendorId: -1,
+  updatedPurchaseOrder: {},
+  vendorName: '',
+  companyId: -1,
+  vendors: [],
+  filters: [],
+  sortOptions: {},
+  pagination: {
+    pageNumber: 1,
+    pageSize: 25
+  }
+};
+
+const purchaseOrderDetails = (state = initialState, action) => {
+  switch (action.type) {
+    case 'GET_COMPANY_ADDRESSES_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        companyAddresses: [...action.payload]
+      };
+    }
+    case 'CLEAR_UPDATED_ROW_FOR_PURCHASE_ORDER': {
+      return {
+        ...state,
+        updatedPurchaseOrder: {}
+      };
+    }
+    case 'SET_FILTERS_PURCHASE_ORDER_DETAILS':
+    case 'SET_SORT_OPTIONS_PURCHASE_ORDER_DETAILS': {
+      return {
+        ...state,
+        ...action.payload
+      };
+    }
+    case 'SEND_UNGATED_ORDER_ITEMS_REQUEST':
+    case 'UPDATE_PURCHASE_ORDER_ITEM_REQUEST':
+    case 'CONFIRM_PURCHASE_ORDER_ITEMS_REQUEST':
+    case 'DELETE_PURCHASE_ORDER_ITEMS_REQUEST':
+    case 'REFRESH_PURCHASE_ORDER_ITEMS_REQUEST':
+    case 'SAVE_VENDOR_ADDRESSES_REQUEST':
+    case 'GET_VENDOR_ADDRESSES_REQUEST':
+    case 'SAVE_COMPANY_ADDRESSES_REQUEST':
+    case 'GET_COMPANY_ADDRESSES_REQUEST':
+    case 'GET_PURCHASE_ORDER_DETAILS_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'CLEAR_PURCHASE_ORDERS_DETAILS_STATE': {
+      return {
+        ...initialState
+      };
+    }
+    case 'GET_VENDOR_ADDRESSES_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        vendorAddresses: [...action.payload]
+      };
+    }
+    case 'REFRESH_PURCHASE_ORDER_ITEMS_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'DELETE_PURCHASE_ORDER_ITEMS_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'UPDATE_PURCHASE_ORDER_ITEM_SUCCESS': {
+      const { updatedPurchaseOrder } = action.payload;
+      return {
+        ...state,
+        fetching: false,
+        updatedPurchaseOrder
+      };
+    }
+    case 'GET_PURCHASE_ORDER_DETAILS_SUCCESS': {
+      const {
+        total_records,
+        purchase_orders,
+        company_addresses,
+        vendor_addresses,
+        vendor
+      } = action.payload;
+      const { id: vendorId, name: vendorName, user } = vendor;
+      const { company_id: companyId } = user;
+      return {
+        ...state,
+        fetching: false,
+        total_records,
+        vendorId,
+        vendorName,
+        companyId,
+        purchaseOrders: purchase_orders,
+        companyAddresses: company_addresses,
+        vendorAddresses: vendor_addresses
+      };
+    }
+    case 'SET_PAGINATION_PURCHASE_ORDER_DETAILS': {
+      return {
+        ...state,
+        pagination: {
+          ...state.pagination,
+          ...action.payload
+        }
+      };
+    }
+    case 'CONFIRM_PURCHASE_ORDER_ITEMS_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'SEND_UNGATED_ORDER_ITEMS_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'SEND_UNGATED_ORDER_ITEMS_FAILED':
+    case 'UPDATE_PURCHASE_ORDER_ITEM_FAILED':
+    case 'CONFIRM_PURCHASE_ORDER_ITEMS_FAILED':
+    case 'DELETE_PURCHASE_ORDER_ITEMS_FAILED':
+    case 'REFRESH_PURCHASE_ORDER_ITEMS_FAILED':
+    case 'SAVE_VENDOR_ADDRESSES_FAILED':
+    case 'SAVE_VENDOR_ADDRESSES_SUCCESS':
+    case 'GET_VENDOR_ADDRESSES_FAILED':
+    case 'SAVE_COMPANY_ADDRESSES_SUCCESS':
+    case 'SAVE_COMPANY_ADDRESSES_FAILED':
+    case 'GET_COMPANY_ADDRESSES_FAILED':
+    case 'GET_PURCHASE_ORDER_DETAILS_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    default:
+      return state;
+  }
+};
+
+export default purchaseOrderDetails;

@@ -330,8 +330,6 @@ class Grid extends React.Component {
       }
     });
 
-    console.log('ID List: ', selectedUserIdList);
-
     this.setState({ selectedUserIdList });
   }
 

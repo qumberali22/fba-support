@@ -146,6 +146,52 @@ class Api::V2::InboundShipmentsController < ActionController::API
     render json: {status: false, message: result[:msg]}, status: 422
   end
 
+  def create_from_plan
+    ship_plan = InboundShipplan.find(params[:plan_id])
+    work_order = OutboundShipment.find(params[:stage_id])
+
+    if work_order.nil? || ship_plan.nil?
+      render json: {success: false, message: 'Stage item is not valid.'}
+    end
+    ((render json: {success: false, message: 'Not available in development environment'}, status: 401); return) if Rails.env.development?
+
+    result = createshipment(ship_plan)
+    if result[:status]
+      render json: {success: true, message: 'Shippment successfully created.'}, status: 200
+    end
+    render json: {success: false, message: result[:msg]}, status: 422
+  end
+
+  def update_shipment_item
+    ((render json: {success: true, message: 'Missing Parameters!'}, status: 200);return) if [params[:plan_item_id], params[:quantity], params[:stage_id]].any?(&:blank?)
+
+    plan_item = InboundShipplanItem.find(params[:plan_item_id])
+
+    shipment = InboundShipment.find_by(shipment_id: plan_item.inbound_shipplan.shipplan_id)
+    work_order = OutboundShipment.find(params[:stage_id])
+    quantity = params[:quantity].to_i
+
+    ((render json: {success: false, message: 'Not available in development environment'}, status: 401); return) if Rails.env.development?
+    ((render json: {success: false, message: 'Shippment not present against this plan!'}, status: 422); return) if shipment.blank?
+
+    ((render json: {success: false, message: 'Quantity cannot be more then work able quantity!'}, status: 401); return) if quantity > work_order.workable_quantity
+
+    result = updateshipment(shipment.id, params[:stage_id], quantity)
+    if result[:status]
+      inbound_shipment_item = shipment.inbound_shipment_items.find_by(seller_sku: sku)
+      inbound_shipment_item.quantity_shipped = quantity
+      inbound_shipment_item.save
+      render json: {success: true, message: 'Shippment successfully created.'}, status: 200
+    else
+      inbound_shipment_item = shipment.inbound_shipment_items.where(seller_sku: sku).first
+      inbound_shipment_item.destroy unless inbound_shipment_item.nil?
+
+      OutboundShipment.joins(vendoritem: :seller_skus).where(shipment_id: shipment.id).where("seller_skus.sku = ?", sku).update_all(shipment_id: "", stage_status: "RECEIVED")
+
+      render json: {success: false, message: 'Failed to update the quantity of shipment item.'}
+    end
+  end
+
   def map_filters(filters_hash)
     return if filters_hash.blank? || filters_hash[:filters].blank?
     search_query = "true "
@@ -272,5 +318,89 @@ class Api::V2::InboundShipmentsController < ActionController::API
     end
     return {:status => true, :msg => ''}
   end
+
+    def createshipment(ship_plan)
+      adderss = {
+        name: ship_plan.name,
+        address_line1: ship_plan.address_line1,
+        address_line2: ship_plan.address_line2,
+        city: ship_plan.city,
+        state_or_province_code: ship_plan.state_or_province_code,
+        postal_code: ship_plan.postal_code,
+        country_code: ship_plan.country_code
+      }
+      inbound_shipment_header = {
+        shipment_name: ship_plan.shipment_name,
+        ship_from_address: adderss,
+        destination_fulfillment_center_id: ship_plan.destination_fulfillment_center_id,
+        label_prep_preference: "SELLER_LABEL",
+        are_cases_required: ship_plan.are_cases_required,
+        shipment_status: "WORKING",
+        intended_box_contents_source: "2D_BARCODE",
+      }
+      user = ship_plan.user
+      client = MWS.fulfillment_inbound_shipment(marketplace: user.mws_market_place_id,
+        merchant_id: user.seller_id,
+        aws_access_key_id: $mws_developer_id,
+        auth_token: user.mws_access_token,
+        aws_secret_access_key: $mws_developer_secret)
+
+      inbound_shipment_items = []
+      ship_plan.inbound_shipplan_items.each do |item|
+        prep_details = []
+        item.outbound_shipment.vendoritem.seller_sku.prepinstruction.split(',').each do |prep|
+          if prep.blank?
+            next
+          end
+          prep_detail = {
+            prep_instruction: prep,
+            prep_owner: "SELLER"
+          }
+          prep_details << prep_detail
+        end
+        inbound_shipment_item = {
+          seller_sku: item.outbound_shipment.vendoritem.sellersku,
+          quantity_shipped: item.ship_qty,
+          prep_details_list: prep_details
+        }
+        inbound_shipment_items << inbound_shipment_item
+      end
+      begin
+        result = client.create_inbound_shipment(ship_plan.shipplan_id, inbound_shipment_header, inbound_shipment_items).parse
+        shipment_id = result["ShipmentId"]
+        unless shipment_id.blank?
+          shipment = user.inbound_shipments.create(shipment_id: shipment_id)
+          shipment.copy_from_plan(ship_plan)
+          ship_plan.inbound_shipplan_items.each do |item|
+            item_sku = item.try(:outbound_shipment).try(:vendoritem).try(:seller_sku).try(:sku)
+            if item_sku.blank?
+              next
+            end
+            shipment_item = shipment.inbound_shipment_items.where(seller_sku: item_sku).first_or_create
+            unless shipment_item.nil?
+              shipment_item.seller_sku = item_sku
+              shipment_item.quantity_shipped = item.ship_qty
+              shipment_item.quantity_in_case = item.case_qty
+              shipment_item.quantity_received = 0
+              shipment_item.expired_date = item.try(:outbound_shipment).try(:expired_date)
+              shipment_item.pending_po_id = item&.outbound_shipment&.pending_po_id
+              shipment_item.outbound_shipment_id = item&.outbound_shipment_id
+              shipment_item.save
+            end
+            work_order = item.outbound_shipment
+            unless work_order.nil?
+              work_order.stage_status = "SHIPMENT"
+              work_order.shipment_id = shipment_id
+
+              work_order.save
+            end
+          end
+          ship_plan.destroy
+        end
+      rescue Exception => error
+        return {status: false, msg: error.message}
+      end
+      return {status: true, msg: ''}
+    end
 
 end

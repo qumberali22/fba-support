@@ -10,7 +10,7 @@ tfoot input {
     div.dataTables_wrapper {
         margin: 0 auto;
     }
-    
+
 
     th input {
         width: 90%;
@@ -34,7 +34,7 @@ tfoot input {
 </style>
 <% unless !@name || @name.blank? %>
   <style type="text/css">
-    .boldspan{ 
+    .boldspan{
       font-weight: bolder;
       font-size: 18px;
     }
@@ -64,6 +64,7 @@ tfoot input {
                       <th >ASIN</th>
                       <th>VendorSKU</th>
                       <th >UPC</th>
+                      <th >Prep Estimate</th>
                       <th>Order Quantity</th>
                       <th>Received Quantity</th>
                       <th>Order Cost</th>
@@ -71,8 +72,8 @@ tfoot input {
                       <th>Packcount</th>
                       <th>PackCost</th>
                       <th >BBP</th>
-                      <th >SalesRank</th>
                       <th>Profit</th>
+                      <th >SalesRank</th>
                       <th>Margin</th>
                       <th>FBAfee</th>
                       <th>ComPCT</th>
@@ -93,6 +94,7 @@ tfoot input {
                       <th >ASIN</th>
                       <th>VendorSKU</th>
                       <th >UPC</th>
+                      <th >Prep Estimate</th>
                       <th>Order Quantity</th>
                       <th>Received Quantity</th>
                       <th>Order Cost</th>
@@ -100,8 +102,8 @@ tfoot input {
                       <th>Packcount</th>
                       <th>PackCost</th>
                       <th >BBP</th>
-                      <th >SalesRank</th>
                       <th>Profit</th>
+                      <th >SalesRank</th>
                       <th>Margin</th>
                       <th>FBAfee</th>
                       <th>ComPCT</th>
@@ -115,7 +117,7 @@ tfoot input {
                   </thead>
                   <tbody></tbody>
                   <tfoot>
-                    
+
                   </tfoot>
                </table>
             </div>
@@ -130,4 +132,3 @@ tfoot input {
   window.vendor_id = "<%= @vendor.id %>";
 <% end %>
 <%= render partial: "layouts/partials/multifilter" %>
- 

@@ -96,8 +96,9 @@ class Users::RegistrationsController < Devise::RegistrationsController
     company_name = params[:user][:company][:name]
 
     company = Company.where(:name => company_name).first_or_create
-
-    resource.role_id = Role.find_by(name: Role::PUBLIC_USER).id
+    role_id = Role.find_by(name: Role::PUBLIC_USER).try(:id)
+    role_id = Role.find_by(name: "Buyer").try(:id) if role_id.nil?
+    resource.role_id = role_id
     resource.company_id = company.id
 
     if resource.save

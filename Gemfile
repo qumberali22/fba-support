@@ -142,3 +142,5 @@ gem 'mini_racer', platforms: :ruby
 gem 'parallel'
 
 gem 'axlsx_rails'
+
+gem 'carrierwave', '~> 2.0'

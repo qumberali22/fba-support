@@ -1,6 +1,6 @@
 class CompetitivePriceParseService < BaseService
 
-  def initialize(records_limit = 5000)
+  def initialize(records_limit = 2000)
     @search_key_semaphore = Mutex.new
     @search_user_semaphore = Mutex.new
     @data_set_semaphore = Mutex.new
@@ -76,7 +76,7 @@ class CompetitivePriceParseService < BaseService
 
   def add_to_array(data)
     @data_set_semaphore.synchronize {
-    if @data_set.size >= 500
+    if @data_set.size >= 100
       SaveDataSetForEntriesService.new({"FetchCompetitivePricingDataService" => @data_set.flatten}).map_data
       @data_set = [data]
     else

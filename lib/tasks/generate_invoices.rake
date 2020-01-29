@@ -16,20 +16,17 @@ namespace :generate_invoices do
 
   desc "Creates storage invoices for users(run at the start of month)"
   task storage_invoices: :environment do
-    new_location_hostories = []
-    in_use_location_histories = LocationHistory.where("end_time IS NULL AND MONTH(start_time) = ?", 1.month.ago.month).includes(:user, :location)
-    in_use_location_histories.each do |lh|
-      storage_invoice = lh.user.storage_invoices.where(month: I18n.l(Time.current, format: "%B"), year: I18n.l(Time.current, format: "%Y")).first_or_create
-      storage_invoice.update(
-        name: "Storage Invoice - #{lh.user.full_name} - #{storage_invoice.month}/#{storage_invoice.year}",
-        status: "Open"
-      )
-      storage_invoice.locations << lh.location
-      new_lh = lh.dup
-      new_lh.start_time = Time.current.beginning_of_month
-      new_location_hostories << new_lh
+    continued_storage_invoices = StorageInvoice.where(month: I18n.l(1.month.ago, format: "%B"), year: I18n.l(1.month.ago, format: "%Y")).includes(:storage_invoice_line_items).where(storage_invoice_line_items: {in_use: true}).references(:storge_invoice_line_items)
+    continued_storage_invoices.each do |storage_invoice|
+      new_storage_invoice = storage_invoice.dup
+      old_line_items = storage_invoice.storage_invoice_line_items.where(in_use: true)
+      if new_storage_invoice.save
+        old_line_items.each do |old_line_item|
+          new_storage_invoice.storage_invoice_line_items << old_line_item.dup
+        end
+      end
+      old_line_items.update_all(in_use: false)
     end
-    LocationHistory.import new_location_hostories, validate: false
-    in_use_location_histories.update_all(end_time: 1.month.ago.end_of_month)
   end
+
 end

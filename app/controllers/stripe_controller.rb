@@ -23,10 +23,19 @@ class StripeController < ApplicationController
   end
 
   def resubscribe
-    current_subscription = SubscriptionPlansManagementService.new(current_user).generate_subscription(true)
-    redirect_to react_payments_path, flash: {
-      notice: current_subscription[:message]
-    }
+    cards = Stripe::Customer.list_sources(current_user.stripe_id)
+    if cards.data.length == 0
+      redirect_to react_payments_path, flash: {
+        error: "Please add a valid card to re-subscribe"
+      }
+      return
+    else
+      current_subscription = SubscriptionPlansManagementService.new(current_user).generate_subscription(true)
+      message = current_user.valid_subscription ? current_subscription[:message] : "Seems like you have a pending Invoice to be paid, pleae update your payment information to proceed!"
+      redirect_to react_payments_path, flash: {
+        notice: message
+      }
+    end
   end
 
   def cancel_subscription
@@ -51,6 +60,18 @@ class StripeController < ApplicationController
   def invoice_by_id
     invoice = current_user.subscription_invoices.find_by(id: params[:id])
     render json: invoice.as_json
+  end
+
+  def retry_invoice
+    recent_unpaid_invoice = current_user.recent_unpaid_invoice
+    stripe_invoice = Stripe::Invoice.retrieve(recent_unpaid_invoice.stripe_id)
+    if recent_unpaid_invoice.unpaid? || !(stripe_invoice.paid)
+      response = SubscriptionPlansManagementService.new(current_user).retry_payment(stripe_invoice.id)
+      flash[:notice] = response[:message]
+    else
+      flash[:notice] = "Invoice Paid!"
+    end
+    redirect_to react_payments_path
   end
 
 end

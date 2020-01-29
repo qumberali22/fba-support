@@ -2,12 +2,13 @@
 #
 # Table name: locations
 #
-#  id         :integer          not null, primary key
-#  pallet     :string(255)
-#  row        :string(255)
-#  user_id    :integer
-#  created_at :datetime         not null
-#  updated_at :datetime         not null
+#  id             :integer          not null, primary key
+#  pallet         :string(255)
+#  row            :string(255)
+#  user_id        :integer
+#  created_at     :datetime         not null
+#  updated_at     :datetime         not null
+#  removal_action :boolean          default(FALSE)
 #
 # Indexes
 #
@@ -21,6 +22,12 @@ class Location < ApplicationRecord
   has_many :storage_invoice_line_items
   has_many :storage_invoices, through: :storage_invoice_line_items
   accepts_nested_attributes_for :location_items
+  before_save :set_removal_action
+
+  def set_removal_action
+    self.removal_action = false if user_id_changed?
+    true
+  end
 
   def add_items(items)
     lh = location_histories.find_by(user_id: user_id)

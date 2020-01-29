@@ -584,7 +584,7 @@ class Grid extends React.Component {
           maskClosable={false}
           onOk={this.confirmChargePayment}
           okText={fetching ? 'Charging' : 'Charge'}
-          okButtonProps={fetching && {loading}}
+          okButtonProps={fetching}
           onCancel={this.closeModalForChargeAmount}
           cancelText='Close'>
             <div>

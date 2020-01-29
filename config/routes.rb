@@ -42,6 +42,8 @@ Rails.application.routes.draw do
       get :send_invoice
       post :add_invoice
       post :update_invoice_charges
+      post :upload_bill_of_lading
+      delete :delete_from_amazon
     end
   end
   resources :mws_orders
@@ -299,6 +301,8 @@ Rails.application.routes.draw do
         end
         member do
           delete :remove_items
+          post :location_removal_request
+          post :un_assing_location
         end
       end
 
@@ -330,12 +334,19 @@ Rails.application.routes.draw do
           post :add_affiliates_to_manager
           post :remove_affiliates
           get :users_to_be_affiliated
+          get :affiliate_managers
         end
         member do
           get :by_user
           get :generate_csv_for_affiliates
         end
       end
+      resources :pending_po_indices, only: [:index] do
+        collection do
+          get :vendors
+        end
+      end
+
       resources :combined_invoices
       resources :outbound_shipments, only: [:index] do
         collection do
@@ -373,7 +384,8 @@ Rails.application.routes.draw do
 
       resources :inbound_shipments do
         collection do
-          get :create_from_plan
+          post :create_from_plan
+          put :update_shipment_item
           get :working_shipments
           post :add_item_into_shipment
           get :removeitem
@@ -392,6 +404,44 @@ Rails.application.routes.draw do
       end
       resources :inbound_shipplans, only: [:index]
 
+      resources :transport_plans do
+        collection do
+          get :shipment_statuses
+          get :users
+        end
+        member do
+          delete :delete_from_amazon
+        end
+      end
+      resources :addresses do
+        collection do
+          post :create_company_address
+          post :create_vendor_address
+        end
+        member do
+          get :vendor_addresses
+          post :set_default
+          get :company_addresses
+        end
+      end
+      resources :vendors do
+        collection do
+          get :vendor_categories
+        end
+      end
+      resources :purchase_orders do
+        collection do
+          get :vendors_with_pos
+          post :send_pending
+          post :refresh
+          delete :multi_delete
+          post :skip_gated
+        end
+        member do
+          get :by_vendor
+          post :edit_item
+        end
+      end
     end
   end
 
@@ -606,6 +656,11 @@ Rails.application.routes.draw do
   get '/react/inbound_flow/combine' => 'react/inbound_flow#combine'
 
   # get '/react/payments/card_information' => 'react/payments#card_information'
+  get '/react/transport_plans' => 'react/shipments#index'
+
+  get '/react/pending_po_indices' => 'react/purchase_orders#pending_po_indices'
+  get '/react/po/list' => 'react/purchase_orders#new_purchase_order'
+  get '/react/pos/:id' => 'react/purchase_orders#purchase_order_detail'
 
   namespace :react do
     resources :seller_skus do
@@ -644,6 +699,7 @@ Rails.application.routes.draw do
       get :cancel_subscription
       get :invoices
       get :invoice_by_id
+      get :retry_invoice
     end
   end
 

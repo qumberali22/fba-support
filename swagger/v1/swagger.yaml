@@ -133,6 +133,11 @@
           }
         }
       }
+    },
+    "locatios_unassign": {
+      "type": "object",
+      "properties": {
+      }
     }
   },
   "definitions": {
@@ -190,6 +195,74 @@
         }
       }
     },
+    "/api/v2/locations/{id}/location_removal_request": {
+      "post": {
+        "summary": "Request to un-assign location from user",
+        "tags": [
+          "Location"
+        ],
+        "consumes": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "type": "integer",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Request sent successfully to un-assign location.",
+            "schema": {
+              "$ref": "#/additionalProperties/locatios_unassign"
+            }
+          },
+          "401": {
+            "description": "Permission Denied",
+            "schema": {
+              "$ref": "#/definitions/ErrorModel"
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/locations/{id}/un_assing_location": {
+      "post": {
+        "summary": "Un-assign location form user",
+        "tags": [
+          "Location"
+        ],
+        "consumes": [
+          "application/json",
+          "application/xml"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "type": "integer",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Location un-assigned successfully.",
+            "schema": {
+              "$ref": "#/additionalProperties/locatios_unassign"
+            }
+          },
+          "401": {
+            "description": "Permission Denied",
+            "schema": {
+              "$ref": "#/definitions/ErrorModel"
+            }
+          }
+        }
+      }
+    },
     "/api/v2/outbound_shipments/list_work_order": {
       "get": {
         "summary": "List work order",
@@ -215,13 +288,13 @@
             "required": false
           },
           {
-            "name": "iDisplayStart",
+            "name": "page_num",
             "in": "query",
             "type": "string",
             "required": false
           },
           {
-            "name": "iDisplayLength",
+            "name": "per_page",
             "in": "query",
             "type": "string",
             "required": false
@@ -289,13 +362,13 @@
         ],
         "parameters": [
           {
-            "name": "iDisplayStart",
+            "name": "page_num",
             "in": "query",
             "type": "string",
             "required": true
           },
           {
-            "name": "iDisplayLength",
+            "name": "per_page",
             "in": "query",
             "type": "string",
             "required": true
@@ -503,6 +576,32 @@
         "responses": {
           "200": {
             "description": "Ship plan created successfully.",
+            "schema": {
+              "$ref": "#/additionalProperties/fba_removal_shipments"
+            }
+          },
+          "401": {
+            "description": "Permission Denied",
+            "schema": {
+              "$ref": "#/definitions/ErrorModel"
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/outbound_shipments/users": {
+      "get": {
+        "summary": "Get All users which have outbound shipments.",
+        "tags": [
+          "Work Order Api Tag"
+        ],
+        "consumes": [
+          "application/json",
+          "application/xml"
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully got all users.",
             "schema": {
               "$ref": "#/additionalProperties/fba_removal_shipments"
             }
