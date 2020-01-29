@@ -11,6 +11,7 @@ const initialState = {
   inboundShipmentItems: [],
   users: [],
   mix2DLabel: {
+    fetching: false,
     looseItems: []
   },
   isMix2DModalOpen: false
@@ -108,15 +109,18 @@ const inboundFlow = (state = initialState, action) => {
     case 'GET_LOOSE_ITEMS_BY_SHIPMENT_REQUEST': {
       return {
         ...state,
-        fetching: true
+        mix2DLabel: {
+          ...state.mix2DLabel,
+          fetching: true
+        }
       };
     }
     case 'GET_LOOSE_ITEMS_BY_SHIPMENT_SUCCESS': {
       return {
         ...state,
-        fetching: false,
         mix2DLabel: {
           ...state.mix2DLabel,
+          fetching: false,
           ...action.payload
         }
       };
@@ -124,7 +128,10 @@ const inboundFlow = (state = initialState, action) => {
     case 'GET_LOOSE_ITEMS_BY_SHIPMENT_FAILED': {
       return {
         ...state,
-        fetching: false
+        mix2DLabel: {
+          ...state.mix2DLabel,
+          fetching: false
+        }
       };
     }
     default:

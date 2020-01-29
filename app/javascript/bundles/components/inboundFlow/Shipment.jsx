@@ -69,7 +69,7 @@ class Grid extends React.Component {
     pinned: 'right',
     width: 140,
     cellRendererFramework: ({ data }) => {
-      const { id } = data;
+      const { id, shipment_id: shipmentId } = data;
       const { openMix2DModal } = this.props;
       return (
         <div>
@@ -94,7 +94,7 @@ class Grid extends React.Component {
             <Button
               style={{ width: 35, marginRight: 5 }}
               size='small'
-              onClick={() => openMix2DModal()}>
+              onClick={() => this.handleMix2DLabel({ shipmentId })}>
               <Icon type='barcode' />
             </Button>
           </Tooltip>
@@ -103,6 +103,12 @@ class Grid extends React.Component {
     }
   }
   ];
+
+  handleMix2DLabel  = ({ shipmentId }) => {
+    const { getLooseItemsByShipment, openMix2DModal } = this.props;
+    getLooseItemsByShipment({ shipmentId });
+    openMix2DModal();
+  }
 
   handleOpenDrawer = ({ id }) => {
     const { getShipmentItems } = this.props;

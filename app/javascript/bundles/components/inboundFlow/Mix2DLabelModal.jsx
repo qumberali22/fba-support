@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { Modal, PageHeader, Spin, Tooltip, Button, Icon, Input } from 'antd';
+import { Modal, PageHeader, Spin, Button, notification, Icon, Input } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
 
@@ -8,46 +8,76 @@ import * as actions from '../../actions/inboundFlow/shipment';
 class Mix2DLabelModal extends Component {
   columnDefinitions = [
     {
-      headerName: 'FNSKU',
-      field: 'user_name',
-      width: 150,
-      sortable: true,
-      cellRenderer: ({ value }) => value || 'N/A'
-    }, {
-      headerName: 'Shipment',
+      headerName: 'Shipment ID',
       field: 'shipment_id',
       width: 150,
       sortable: true,
+      cellRenderer: ({ value }) => value || 'N/A'
     }, {
-      headerName: 'Destination',
-      field: 'destination_fulfillment_center_id',
+      headerName: 'KNSKU',
+      field: 'vendoritem.vendoritem.seller_sku.fnsku',
+      width: 150,
+      sortable: true,
+    }, {
+      headerName: 'Box Quantity',
+      field: 'box_qty',
       width: 150,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
-      headerName: 'SKU Count',
-      field: 'sku_count',
-      width: 150
+      headerName: 'Boxable Quantity',
+      field: 'received_quantity',
+      width: 150,
+      cellRenderer: ({ data: { box_qty: boxQty, received_quantity: receivedQty } }) => receivedQty - boxQty
     }, {
-      headerName: 'Actions',
-      pinned: 'right',
-      width: 90,
-      cellRendererFramework: ({ data }) => {
-        const { shipment_id: shipmentId } = data || {};
+      headerName: 'Quantity to be Boxed',
+      width: 170,
+      editable: true,
+      valueGetter: ({ data: { box_qty: boxQty, received_quantity: receivedQty } }) => receivedQty - boxQty,
+      valueSetter: this.updateBoxQty,
+      cellRendererFramework: ({ value }) => {
         return (
           <div>
-            <Tooltip title='Add to Shipment'>
-              <Button
-                onClick={() => this.handleAddToExistingShipment(shipmentId)}
-                style={{ width: 35, marginRight: 5 }}
-                size='small'>
-                <Icon type='car' />
-              </Button>
-            </Tooltip>
+            {value}
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
           </div>
         );
       }
     }
   ];
+
+  updateBoxQty = ({ newValue, oldValue, node, colDef, data }) => {
+    debugger
+    console.log('...................', { newValue, oldValue, node, colDef, data })
+    if (newValue !== oldValue) {
+      if (newValue && (!(isNaN(newValue))) && (!isEmpty(newValue)) && (!(newValue.trim() === ''))) {
+        const cost = Number(newValue);
+        if (cost >= 0) {
+          const { field } = colDef;
+          const { id } = data;
+          const { updateListingsData } = this.props;
+          nodeToBeUpdated = node;
+
+          return newValue;
+        } else {
+          notification.warning({
+            message: 'Please enter a valid cost!',
+            duration: 3,
+            top: 60
+          });
+          return false;
+        }
+
+      } else {
+          notification.warning({
+            message: 'Please enter a valid cost!',
+            duration: 3,
+            top: 60
+          });
+      }
+    }
+
+    return false;
+  }
 
   handleAddToExistingShipment = (shipmentId) => {
     const { addToExistingShipment, selectedWorkOrderId, getStagingInventory, handleMix2DModalClose  } = this.props;
@@ -74,8 +104,8 @@ class Mix2DLabelModal extends Component {
   }
 
   render() {
-    const { isMix2DModalOpen, closeMix2DModal, fetching, mix2DLabel } = this.props;
-    const { looseItems } = mix2DLabel || {};
+    const { isMix2DModalOpen, closeMix2DModal, mix2DLabel } = this.props;
+    const { looseItems, fetching } = mix2DLabel || {};
     return (
       <Modal
         width='60%'
@@ -112,6 +142,7 @@ class Mix2DLabelModal extends Component {
                 rowSelection='multiple'
                 deltaRowDataMode={false}
                 animateRows={true}
+                onCellEditingStopped={this.updateBoxQty}
                 rowData={looseItems}
                 columnDefs={this.columnDefinitions}
                 rowHeight={30}

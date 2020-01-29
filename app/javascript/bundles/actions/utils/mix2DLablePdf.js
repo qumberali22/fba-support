@@ -20,7 +20,7 @@ const generateMix2DLabelPdf = ({
   const pdfDoc = new JsPDF('p', 'mm', [height, width]);
   pdfDoc.setFont('sans-serif');
 
-  y += 10;
+  y += 10; // top margin
   pdfDoc.setFontSize(16);
   pdfDoc.setFontStyle('bold');
   pdfDoc.text('Box Contents', centerX, y, 'center');

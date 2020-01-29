@@ -164,6 +164,9 @@ export const getLooseItemsByShipment = ({ shipmentId }) => (dispatch) => {
           }, {
             field: 'loose_box',
             value: true
+          }, {
+            field: 'knsku',
+            value: ['X0021Y9Z91', 'X0021Y9Z91', 'X0021Y9Z91']
           }
         ]
       }

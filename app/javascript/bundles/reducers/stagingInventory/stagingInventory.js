@@ -18,6 +18,10 @@ const initialState = {
       pageNumber: 1,
       pageSize: 25
     }
+  },
+  createNewShipment: {
+    fetching: false,
+    warehouses: []
   }
 };
 
@@ -133,6 +137,34 @@ const stagingInventory = (state = initialState, action) => {
         ...state,
         addToShipment: {
           ...state.addToShipment,
+          fetching: false
+        }
+      };
+    }
+    case 'GET_WAREHOUSES_FOR_NEW_SHIPMENT_REQUEST': {
+      return {
+        ...state,
+        createNewShipment: {
+          ...state.createNewShipment,
+          fetching: true
+        }
+      };
+    }
+    case 'GET_WAREHOUSES_FOR_NEW_SHIPMENT_SUCCESS': {
+      return {
+        ...state,
+        createNewShipment: {
+          ...state.createNewShipment,
+          ...action.payload,
+          fetching: false
+        }
+      };
+    }
+    case 'GET_WAREHOUSES_FOR_NEW_SHIPMENT_FAILED': {
+      return {
+        ...state,
+        createNewShipment: {
+          ...state.createNewShipment,
           fetching: false
         }
       };

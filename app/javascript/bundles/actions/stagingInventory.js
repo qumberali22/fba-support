@@ -99,11 +99,11 @@ export const getUsersForFilter = () => (dispatch) => {
 
 export const setUserFilter = ({ id }) => (dispatch, getState) => {
   const { filters } = getState().stagingInventory;
-  const filterIndex = findIndex(filters, { field: 'keyword' });
+  const filterIndex = findIndex(filters, { field: 'user_id' });
   if (filterIndex === -1) {
     if (id) {
       filters.push({
-        field: 'keyword',
+        field: 'user_id',
         operator: '=',
         value: id
       });
@@ -237,5 +237,24 @@ export const addToExistingShipment = ({ stageId, shipmentId }) => (dispatch) => 
         top: 65
       });
       return dispatch({ type: 'ADD_TO_EXISTING_SHIPMENT_FAILED' });
+    });
+};
+
+export const getWarehouses = ({ companyId }) => (dispatch) => {
+  dispatch({ type: 'GET_WAREHOUSES_FOR_NEW_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'post',
+    url: `/api/v2/addresses/${companyId}/company_addresses`
+  })
+    .then(({ data }) => {
+      dispatch({ type: 'GET_WAREHOUSES_FOR_NEW_SHIPMENT_SUCCESS' });
+    })
+    .catch((error) => {
+      notification.error({
+        message: 'GET WAREHOUSES FOR NEW SHIPMENT',
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'GET_WAREHOUSES_FOR_NEW_SHIPMENT_FAILED' });
     });
 };

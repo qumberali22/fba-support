@@ -52,10 +52,18 @@ export default class AddToShipmentModal extends Component {
     addToExistingShipment({
       stageId: selectedWorkOrderId,
       shipmentId
-    }).then(() => {
+    })
+      .then(() => {
         handleModalClose();
         getStagingInventory();
       });
+  }
+
+  handleAddToNewShipment = () => {
+    const { handleAddToNewShipmentModelOpen, handleModalClose} = this.props;
+
+    handleModalClose();
+    handleAddToNewShipmentModelOpen();
   }
 
   gridReady = (params) => {
@@ -86,6 +94,7 @@ export default class AddToShipmentModal extends Component {
             title='Add to Shipment'
             extra={[
               <Button
+                onClick={this.handleAddToNewShipment}
                 type="primary">
                 <Icon type="plus" />
                 <span> New Shipment</span>

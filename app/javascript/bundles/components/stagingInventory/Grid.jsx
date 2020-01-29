@@ -8,6 +8,7 @@ import { connect } from 'react-redux';
 import * as actions from '../../actions/stagingInventory';
 import { openMix2DModal, getLooseItemsByShipment } from '../../actions/inboundFlow/shipment';
 import AddToShipmentModal from './AddToShipmentModal';
+import AddToNewShipmentModal from './AddToNewShipmentModal';
 import mix2DLabel from '../../actions/utils/mix2DLablePdf';
 
 const { Option } = Select;
@@ -23,7 +24,8 @@ class Grid extends React.Component {
 
   state = {
     isModalOpen: false,
-    selectedWorkOrderId: ''
+    selectedWorkOrderId: '',
+    isAddToNewShipmentModalOpen: false
   }
 
   formatAmount = (amount) => {
@@ -290,6 +292,25 @@ class Grid extends React.Component {
     this.setState({ isModalOpen: false });
   }
 
+  handleAddToNewShipmentModelOpen = () => {
+    const { getWarehouses, workOrders = [] } = this.props;
+    const { selectedWorkOrderId } = this.state;
+
+    const workOrder = workOrders.find(({ id }) => id === selectedWorkOrderId);
+
+    const { vendoritem } = workOrder || {};
+    const { seller_sku: sellerSKU } = vendoritem || {};
+    const { recent_vendor: recentVendor } = sellerSKU || {};
+    const { user } = recentVendor || {};
+    const { company_id: companyId } = user || {};
+
+    getWarehouses({ companyId });
+    this.setState({ isAddToNewShipmentModalOpen: true });
+  }
+
+  handleAddToNewShipmentModelClose = () => {
+    this.setState({ isAddToNewShipmentModalOpen: false });
+  }
   onPageSizeChange = (current, pageSize) => {
     const { setPageNumber, setPageSize, getStagingInventory } = this.props;
 
@@ -458,21 +479,32 @@ class Grid extends React.Component {
             </Col>
             <Col span={1}>
               <div>
-                <Button onClick={this.refreshGrid} key='2' type='primary' icon='reload'></Button>
+                <Button
+                  onClick={this.refreshGrid}
+                  key='2'
+                  type='primary'
+                  icon='reload'>
+                </Button>
               </div>
             </Col>
           </Row>
         </div>
-
         <AddToShipmentModal
           { ...this.state }
           { ...this.props }
           handleModalClose={this.handleModalClose}
+          handleAddToNewShipmentModelOpen={this.handleAddToNewShipmentModelOpen}
+        />
+        <AddToNewShipmentModal
+          { ...this.state }
+          { ...this.props }
+          handleAddToNewShipmentModelClose={this.handleAddToNewShipmentModelClose}
         />
       </div>
     );
   }
 }
+
 const mapStateToProps = ({ stagingInventory }) => ({
   ...stagingInventory
 });
