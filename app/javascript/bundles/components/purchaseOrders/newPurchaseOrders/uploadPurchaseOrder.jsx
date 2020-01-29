@@ -193,7 +193,7 @@ class Grid extends React.Component {
     const { currentUser } = this.props;
     const { fileList } = this.state;
     const fileNameWithoutExtension = fileList[0].name.split('.');
-    const fileName = `${fileNameWithoutExtension[0]}-${currentUser}-${moment().format()}.json`;
+    const fileName = `${fileNameWithoutExtension[0]}-${currentUser}-${moment().unix()}.json`;
     return fileName;
   }
 
