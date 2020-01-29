@@ -39,14 +39,14 @@ class GenerateFileOutputService
     yellow_header_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "FFFF09"})
     white_header_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
 
-    row_style =                work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
-    green_row_style =          work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "BFF8CE"})
+    row_style =                  work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
+    green_row_style =            work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "BFF8CE"})
     green_cell_with_percentage = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "BFF8CE"})
-    red_row_style =            work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "F9C9C5"})
-    extreme_red_row_style =    work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "FE0000"})
+    red_row_style =              work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "F9C9C5"})
+    extreme_red_row_style =      work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "FE0000"})
     red_cell_with_percentage =   work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "F9C9C5"})
-    default_row_style =        work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
-    red_cell_style =           work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, fg_color: "E80F00", bg_color: "BFF8CE"})
+    default_row_style =          work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
+    red_cell_style =             work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, fg_color: "E80F00", bg_color: "BFF8CE"})
 
     fba_seller_index = [25]
     amazon_selling_index = 16
