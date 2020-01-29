@@ -122,6 +122,10 @@
     <% if controller?("react/shipments") %>
       <%= javascript_pack_tag 'shipments-bundle' %>
     <% end %>
+
+    <% if controller?("react/vendors") %>
+      <%= javascript_pack_tag 'vendors-bundle' %>
+    <% end %>
   </head>
   <body>
     <div class="wrapper" style='<%= "height: 100%;" if controller.class.parent.to_s == "React" %>'>

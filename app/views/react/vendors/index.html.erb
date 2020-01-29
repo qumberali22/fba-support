@@ -1,0 +1,19 @@
+<style>
+    #VendorsApp-parent-component{
+        height: 100%;
+    }
+
+    #mainDivForVendors .ant-spin-container{
+        height: 100%;
+    }
+
+    #mainDivForVendors .ant-spin-nested-loading{
+        height: calc(100% - 54px - 23px);
+    }
+
+    .state-select .ant-form-item-control-wrapper {
+        width: 100%;
+    }
+</style>
+
+<%= react_component("VendorsApp", prerender: false, id: "VendorsApp-parent-component") %>
