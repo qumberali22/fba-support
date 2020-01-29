@@ -12,7 +12,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     {
       vendors: vendors.page(params[:page] || 1).per(params[:per] || 10).as_json(
         methods: [:po_order_costs, :po_order_skus, :po_order_qty, :po_order_profit],
-        include: [{pos: {include: {vendoritem: {include: [:vendorasin, :seller_sku, vendor: {include: :warehouse_vendor}]}}}}]
+        # include: [{pos: {include: {vendoritem: {include: [:vendorasin, :seller_sku, vendor: {include: :warehouse_vendor}]}}}}]
       ),
       total_records: vendors.count
     }
