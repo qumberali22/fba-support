@@ -20,7 +20,7 @@ class GenerateEntriesWorker
           id_value: item['product_id_value'],
           title: item['item_description'].to_s.first(200),
           status: current_status,
-          service_status: (current_status == "error" ? "6" : "0"),
+          service_status: (current_status == "error" ? "8" : "0"),
           error_message: item["error_message"]
         }
         file_entry_data << {

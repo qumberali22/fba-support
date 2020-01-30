@@ -23,6 +23,9 @@
 #  est_sale_last_processed_at       :datetime
 #  last_file_finalize_processed_at  :datetime
 #  outer_category_last_processed_at :datetime
+#  inbound_fee                      :float(24)
+#  real_prep_fee                    :boolean          default(FALSE)
+#  prep_details_last_processed_at   :datetime
 #
 # Indexes
 #
@@ -105,7 +108,7 @@ class FileUpload < ApplicationRecord
     return 100 if output_file_url.present?
 
     total = entries.count
-    done  = entries.where(service_status: "7").count
+    done  = entries.where(service_status: "8").count
     return 0 if total == 0 and done == 0
 
     entry_percentage = 5

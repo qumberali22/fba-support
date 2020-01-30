@@ -308,6 +308,22 @@ class User < ApplicationRecord
       auth_token: self.try(:mws_access_token).try(:presence))
   end
 
+  def set_client_for_products
+    @client = MWS.fulfillment_inbound_shipment(
+      merchant_id: self.try(:seller_id).try(:presence),
+      aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'],
+      marketplace: ENV['MARKETPLACE_ID'],
+      aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
+      auth_token: self.try(:mws_access_token).try(:presence))
+  end
+
+  def self.set_client_and_user_for_products
+    puts "I came here to update client and user"
+    user = User.set_user_for_client
+    client = user.set_client_for_products
+    {client: client, user: user}
+  end
+
   def validate_mws_credentials
     @mws_token_updated = mws_access_token_changed?
     CheckValidCredentialsWorker.new.perform(self.id)
