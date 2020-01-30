@@ -17,8 +17,7 @@ class GenerateFileOutputService
                "Variable Closing Fee", "Comm. Pct",
                "Comm. Fee", "Inbound Shipping", "Prep Fee", "FBA Sellers",
                "# FBM Offers", "Lowest FBA Offer",
-               "Lowest MFN Offer", "IsBuybox FBA", "Product Type",
-               "Ranked Category", "Weigth", "Length", "Width", "Height",
+               "Lowest MFN Offer", "IsBuybox FBA", "Product Type", "Weigth", "Length", "Width", "Height",
                "Package Weight",
                "Package Length", "Package Width", "Package Height", "SIZE TIER", "Brand", "Sales Rank"]
     blue_header_indexes = [0, 1, 2, 3, 5, 6, 7, 8, 9, 13, 14]
@@ -89,7 +88,7 @@ class GenerateFileOutputService
         next unless item.vendorasin
         description = item.item_description.present? ? item.item_description : item.vendorasin.notes
 
-        row = sheet.add_row [item.asin, item.vendorasin.upc, item.cost.to_f, 1, bundle_cost_formula,
+        row = sheet.add_row [item.asin, item.vendorasin.upc || "-", item.cost.to_f, 1, bundle_cost_formula,
                              (item.case_quantity || 1), amazon_pack_cost_formula,
                              item.vendorasin.packagequantity.to_i, item.vendorsku,
                              FiltersService.remove_special_characters(description),
@@ -104,7 +103,6 @@ class GenerateFileOutputService
                              item.vendorasin.fbaoffers, item.vendorasin.fbmoffers,
                              item.vendorasin.lowestfbaoffer, item.vendorasin.lowestfbmoffer,
                              item.vendorasin.buy_box_seller, item.vendorasin.try(:product_type).try(:name),
-                             item.vendorasin.try(:raked_category).try(:name),
                              item.vendorasin.weight, item.vendorasin.length, item.vendorasin.width,
                              item.vendorasin.height, item.vendorasin.packageweight,
                              item.vendorasin.packagelength, item.vendorasin.packagewidth,
@@ -117,7 +115,7 @@ class GenerateFileOutputService
         else
           row.style = item_profit < 0 ? red_row_style : green_row_style
         end
-        sheet.column_widths 10, 10, 10, 10, 10, 10, 10, 10, 10, 30, 30, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10 ,10, 10, 10, 10, 10, 10, 10, 15, 10, 10, 10, 10, 10, 10, 10
+        sheet.column_widths 12, 12, 10, 10, 10, 10, 10, 10, 10, 30, 30, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10 ,10, 10, 10, 10, 10, 10, 10, 15, 10, 10, 10, 10, 10, 10, 10
         row.cells.each_with_index do |cell, cell_index|
           cell.type = :string if red_background_cells.include?(cell_index)
           if always_green_cells.include?(cell_index)

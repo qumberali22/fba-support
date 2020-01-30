@@ -507,7 +507,7 @@ class Grid extends React.Component {
           </Col>
 
           <Col key='11' span={12}>
-            <Form.Item style={{ marginBottom: '-1px' }} label='Real Prep Fee'>
+            <Form.Item style={{ marginBottom: '-1px' }} label='Include Actual Prep Fees'>
               {getFieldDecorator(`real_prep_fee`, {
                   initialValue: false
               })(
@@ -705,7 +705,7 @@ class Grid extends React.Component {
         });
         this.setState({ fileUploading: false });
         this.clearFieldsAndFileData();
-        
+
 
         saveFileNameAndVendorId(fileName , uniqueId, vendorId, real_prep_fee, inbound_fee).then(() => {
           getUploadedFiles().then(() => {
@@ -844,7 +844,7 @@ class Grid extends React.Component {
   createNewVendor = () => {
     const { newVendorName } = this.state;
     const { saveNewVendor, fetchVendorNames } = this.props;
-    
+
     saveNewVendor(newVendorName).then(() => {
       fetchVendorNames();
     });
@@ -921,7 +921,7 @@ class Grid extends React.Component {
     return (
       <Modal
         width='70%'
-        title={`Kindly Upload (${fileName ? fileName : 'N/A'}) again because we found some errors in it which needs to be fixed!.`} 
+        title={`Kindly Upload (${fileName ? fileName : 'N/A'}) again because we found some errors in it which needs to be fixed!.`}
         visible={isModalForInvalidItemsVisible}
         destroyOnClose={true}
         maskClosable={false}
@@ -929,11 +929,11 @@ class Grid extends React.Component {
         footer={null}>
           <div>
             {(validatedFileProducts && validatedFileProducts.length > 10) && <p>Currently showing first <b>10</b> items of the imported File</p>}
-            <Table 
-            pagination={false} 
+            <Table
+            pagination={false}
             size='small'
             bordered
-            columns={columns} 
+            columns={columns}
             dataSource={invalidFileItems}/>
           </div>
       </Modal>
@@ -943,7 +943,7 @@ class Grid extends React.Component {
   render() {
     const { ListForFileIssues, fileUploading, fileList, isNewVendorModalOpen } = this.state;
     const { fetching, fetchingForFileUploading, files, pagination, total_records } = this.props;
-    
+
     const columnDefinitions = [
       {
         headerName: 'FileName',
