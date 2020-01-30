@@ -12,7 +12,7 @@ namespace :pay_invoices do
       begin
         (UserMailer.shipment_invoice_failed(user, "Please add credit card so that we can charge you for invoice of shipment", invoice.inbound_shipment.shipment_id).deliver_now;next) unless user.stripe_id.present?
         charge = Stripe::Charge.create(customer: user.stripe_id, amount: (amount * 100).to_i, currency: "usd", description: "Invoice Payment")
-        next unless (charge && charge['status'] == "succeeded")
+        next unless (charge && charge.status == "succeeded")
         invoice.update(paid_date: Time.current)
         UserMailer.invoice_charged(user, amount, invoice.inbound_shipment.shipment_id).deliver_now
       rescue => e
