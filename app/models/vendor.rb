@@ -55,6 +55,9 @@ class Vendor < ApplicationRecord
 
   has_many :pos, through: :vendoritems
 
+  has_many :addresses, as: :addressable
+  accepts_nested_attributes_for :addresses, allow_destroy: true
+
   validates :name, presence: true, uniqueness: { scope: :user_id}
 
   accepts_nested_attributes_for :skynets, allow_destroy: true
@@ -78,6 +81,12 @@ class Vendor < ApplicationRecord
     pos.count(:id)
   end
 
+  def deleteable?
+    outbound_shipments = OutboundShipment.joins(pending_po: :pending_po_index).where(:pending_po_indices => {:vendor_id => id})
+    pending_pos = PendingPo.joins(:pending_po_index).where(:pending_po_indices => {:vendor_id => id})
+    pos = Po.joins(:vendoritem).where(:vendoritems => {:vendor_id => id})
+    outbound_shipments.blank? && pending_pos.blank? && pos.blank?
+  end
 
   def as_json(option={})
     super.except("created_at", "updated_at").tap do |hash|

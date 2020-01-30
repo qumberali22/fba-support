@@ -41,16 +41,11 @@
             </li>
          <% end %>
 
-            <li class="<%= 'active ' if controller?('vendors')%>">
-                <a href="#vendors" title="Layouts" data-toggle="collapse">
-                    <em class="fa fa-user"></em>
-                    <span>Vendor</span>
-                </a>
-                <ul id="vendors" class="nav sidebar-subnav collapse">
-                    <li class="<%= 'active' if controller?('vendors') && action?('index') %>">
-                        <%= link_to 'Vendor List', vendors_path %>
-                    </li>
-                </ul>
+            <li class="<%= 'active' if controller?('react/vendors') && action?('index') %>">
+               <%= link_to react_vendors_path do  %>
+                  <em class="fa fa-user"></em>
+                  <span>Vendors[new]</span>
+               <% end %>
             </li>
 
             <% if current_user.admin? %>

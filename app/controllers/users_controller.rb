@@ -10,6 +10,7 @@ class UsersController < ApplicationController
   def profile
     @user = current_user
     @display_mws_instructions = session.delete(:display_mws_instructions)
+    @without_cost_skus = current_user.seller_skus.valid.where(cost: nil, cost: 0).count
   end
 
   def plans
@@ -95,7 +96,13 @@ class UsersController < ApplicationController
     redirect_to profile_path, flash: {success: "Link created successfully"}
   end
 
+  def generate_link_for_bqool
+    file = current_user.generate_csv_for_bqool
+    redirect_to file
+  end
+
   private
+
   def user_params
     page = params[:page]
     if page.nil? && page != 'profile'

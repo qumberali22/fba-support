@@ -8,7 +8,7 @@ class GenerateFileOutputService
     directory_name = "output_files"
     Dir.mkdir(directory_name) unless File.exists?(directory_name)
 
-    headers = ["ASIN", "AMAZON UPC", "Cost", "Case Quantity",
+    headers = ["ASIN", "AMAZON UPC", "Cost", "Bundle Quantity", "Bundle Cost", "Case Quantity",
                "Amz Pack Cost", "AMZ Multi Pack Qty", "ITEM NUMBER",
                "Product Description", "Item Name", "Estimated Sales Monthly",
                "BuyBox Price", "Net Profit $USD", "ROI",
@@ -39,23 +39,24 @@ class GenerateFileOutputService
     yellow_header_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "FFFF09"})
     white_header_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
 
-    row_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
-    green_row_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "BFF8CE"})
-    green_cell_with_currency = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "BFF8CE", format_code: "$#,##0;[Red]$-#,##0"})
-    red_row_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "F9C9C5"})
-    extreme_red_row_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "FE0000"})
-    red_cell_with_currency = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "F9C9C5", format_code: "$#,##0;[Red]$-#,##0"})
-    default_row_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
-    red_cell_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, fg_color: "E80F00", bg_color: "BFF8CE"})
+    row_style                  = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
+    green_row_style            = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "BFF8CE"})
+    green_cell_with_percentage = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "BFF8CE"})
+    red_row_style              = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "F9C9C5"})
+    extreme_red_row_style      = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "FE0000"})
+    red_cell_with_percentage   = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "F9C9C5"})
+    default_row_style          = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
+    red_cell_style             = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, fg_color: "E80F00", bg_color: "BFF8CE"})
 
-    fba_seller_index = [23]
-    amazon_selling_index = 14
-    currency_cells = [10, 24]
+    fba_seller_index = [25]
+    amazon_selling_index = 16
+    percentage_cells = [14]
 
-    red_background_cells = [0, 1, 3, 6, 7, 10, 15]
-    red_text_cells = [10, fba_seller_index].flatten
-    yellow_text_cells = [10]
-    always_green_cells = [2, 10, 12, 15]
+    red_background_cells = [0, 1, 3, 8, 9, 12, 17]
+    red_text_cells = [12, fba_seller_index].flatten
+    yellow_text_cells = [12]
+    always_green_cells = [12]
+    roi_cell = 14
 
     work_book.add_worksheet(name: "Catalog Output") do |sheet|
       work_book.styles.fonts.first.name = 'Calibri'
@@ -77,17 +78,19 @@ class GenerateFileOutputService
           header_cell.style = white_header_style
         end
       end
-      vendor_items.order("vendorasins.buyboxprice - (vendoritems.cost * packcount) - vendorasins.fbafee - vendorasins.commissiionfee DESC, vendorasins.salesrank ASC").each_with_index do |item, index|
+      vendor_items.order("vendorasins.salespermonth DESC").each_with_index do |item, index|
         row_index_for_formula = index + 2
-        formula_string = "=(K#{row_index_for_formula}-C#{row_index_for_formula}*F#{row_index_for_formula}-P#{row_index_for_formula}-W#{row_index_for_formula}-S#{row_index_for_formula})"
-        roi_formula = "#{formula_string}/C#{row_index_for_formula} * 100"
+        formula_string = "=(M#{row_index_for_formula}-C#{row_index_for_formula}*D#{row_index_for_formula}-R#{row_index_for_formula}-Y#{row_index_for_formula}-U#{row_index_for_formula})"
+        roi_formula = "#{formula_string}/(C#{row_index_for_formula}*D#{row_index_for_formula}) * 100"
+        bundle_cost_formula = "=C#{row_index_for_formula}*D#{row_index_for_formula}"
+        amazon_pack_cost_formula = "=C#{row_index_for_formula}*H#{row_index_for_formula}"
         item_profit = item.excel_profit
 
         next unless item.vendorasin
         description = item.item_description.present? ? item.item_description : item.vendorasin.notes
 
-        row = sheet.add_row [item.asin, item.vendorasin.upc, item.cost.to_f,
-                             (item.case_quantity || 1), item.amazon_pack_cost,
+        row = sheet.add_row [item.asin, item.vendorasin.upc, item.cost.to_f, 1, bundle_cost_formula,
+                             (item.case_quantity || 1), amazon_pack_cost_formula,
                              item.vendorasin.packagequantity.to_i, item.vendorsku,
                              FiltersService.remove_special_characters(description),
                              FiltersService.remove_special_characters(item.title),
@@ -114,19 +117,18 @@ class GenerateFileOutputService
         else
           row.style = item_profit < 0 ? red_row_style : green_row_style
         end
-        sheet.column_widths 10, 10, 10, 10, 10, 10, 10, 10, 30, 30, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10 ,10, 10, 10, 10, 10, 10, 10, 15, 10, 10, 10, 10, 10, 10, 10
+        sheet.column_widths 10, 10, 10, 10, 10, 10, 10, 10, 10, 30, 30, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10 ,10, 10, 10, 10, 10, 10, 10, 15, 10, 10, 10, 10, 10, 10, 10
         row.cells.each_with_index do |cell, cell_index|
           cell.type = :string if red_background_cells.include?(cell_index)
-          if always_green_cells.include?(cell_index) and item_profit.zero?
+          if always_green_cells.include?(cell_index)
             cell.style = green_row_style
           else
             if fba_seller_index.include?(cell_index)
               cell.style = red_cell_style
             elsif cell_index == amazon_selling_index
               cell.style = extreme_red_row_style if cell.value == "AMZ"
-            elsif currency_cells.include?(cell_index)
-              cell.type = :float
-              cell.style = item_profit < 0 ? red_cell_with_currency : green_cell_with_currency
+            elsif percentage_cells.include?(cell_index)
+              cell.style = item_profit < 0 ? red_cell_with_percentage : green_cell_with_percentage
             else
               cell.style = red_cell_style if (item_profit < 0 and red_text_cells.include?(cell_index))
             end
