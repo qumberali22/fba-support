@@ -507,7 +507,7 @@ class Grid extends React.Component {
           </Col>
 
           <Col key='11' span={12}>
-            <Form.Item style={{ marginBottom: '-1px' }} label='Include Actual Prep Fees'>
+            <Form.Item style={{ marginBottom: '-1px' }} labelCol={{span: 12, offset: 1}} label='Include Actual Prep Fees'>
               {getFieldDecorator(`real_prep_fee`, {
                   initialValue: false
               })(
@@ -518,7 +518,7 @@ class Grid extends React.Component {
 
           <Col key='8' span={6}>
           </Col>
-          <Col key='9' span={14}>
+          <Col key='9' span={16}>
               <Form.Item style={{ marginBottom: '-1px' }} label='Product Description '>
                 {getFieldDecorator(`descriptionField`, {
                   rules: [
