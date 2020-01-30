@@ -221,7 +221,148 @@ class Grid extends React.Component {
     });
   }
 
-  selectColumn = (columnName) => {
+  selectIdentityColumn = (columnName) => {
+    const { form } = this.props;
+    const formValuesHash = form.getFieldsValue();
+    const { fileColumns } = this.state;
+    const formValue = formValuesHash['identityColumn'];
+    let excludedList = [];
+    excludedList = fileColumns.filter((col) => col !== columnName);
+
+    if (formValue){
+      excludedList.push(formValue);
+    }
+    this.setState({
+      fileColumns: excludedList
+    });
+  }
+
+  selectSellerSku = (columnName) => {
+    const { form } = this.props;
+    const formValuesHash = form.getFieldsValue();
+    const { fileColumns } = this.state;
+    const formValue = formValuesHash['sellerSku'];
+    let excludedList = [];
+    excludedList = fileColumns.filter((col) => col !== columnName);
+
+    if (formValue){
+      excludedList.push(formValue);
+    }
+    this.setState({
+      fileColumns: excludedList
+    });
+  }
+
+  selectBuyQuantity = (columnName) => {
+    const { form } = this.props;
+    const formValuesHash = form.getFieldsValue();
+    const { fileColumns } = this.state;
+    const formValue = formValuesHash['buyQuantity'];
+    let excludedList = [];
+    excludedList = fileColumns.filter((col) => col !== columnName);
+
+    if (formValue){
+      excludedList.push(formValue);
+    }
+    this.setState({
+      fileColumns: excludedList
+    });
+  }
+
+  selectPackCount = (columnName) => {
+    const { form } = this.props;
+    const formValuesHash = form.getFieldsValue();
+    const { fileColumns } = this.state;
+    const formValue = formValuesHash['packCount'];
+    let excludedList = [];
+    excludedList = fileColumns.filter((col) => col !== columnName);
+
+    if (formValue){
+      excludedList.push(formValue);
+    }
+    this.setState({
+      fileColumns: excludedList
+    });
+  }
+
+  selectUnitCost = (columnName) => {
+    const { form } = this.props;
+    const formValuesHash = form.getFieldsValue();
+    const { fileColumns } = this.state;
+    const formValue = formValuesHash['unitCost'];
+    let excludedList = [];
+    excludedList = fileColumns.filter((col) => col !== columnName);
+
+    if (formValue){
+      excludedList.push(formValue);
+    }
+    this.setState({
+      fileColumns: excludedList
+    });
+  }
+
+  selectVendorSku = (columnName) => {
+    const { form } = this.props;
+    const formValuesHash = form.getFieldsValue();
+    const { fileColumns } = this.state;
+    const formValue = formValuesHash['vendorSku'];
+    let excludedList = [];
+    excludedList = fileColumns.filter((col) => col !== columnName);
+
+    if (formValue){
+      excludedList.push(formValue);
+    }
+    this.setState({
+      fileColumns: excludedList
+    });
+  }
+
+  selectProductTitle = (columnName) => {
+    const { form } = this.props;
+    const formValuesHash = form.getFieldsValue();
+    const { fileColumns } = this.state;
+    const formValue = formValuesHash['productTitle'];
+    let excludedList = [];
+    excludedList = fileColumns.filter((col) => col !== columnName);
+
+    if (formValue){
+      excludedList.push(formValue);
+    }
+    this.setState({
+      fileColumns: excludedList
+    });
+  }
+
+  selectMinPrice = (columnName) => {
+    const { form } = this.props;
+    const formValuesHash = form.getFieldsValue();
+    const { fileColumns } = this.state;
+    const formValue = formValuesHash['minPrice'];
+    let excludedList = [];
+    excludedList = fileColumns.filter((col) => col !== columnName);
+
+    if (formValue){
+      excludedList.push(formValue);
+    }
+    this.setState({
+      fileColumns: excludedList
+    });
+  }
+
+  selectMaxPrice = (columnName) => {
+    const { form } = this.props;
+    const formValuesHash = form.getFieldsValue();
+    const { fileColumns } = this.state;
+    const formValue = formValuesHash['maxPrice'];
+    let excludedList = [];
+    excludedList = fileColumns.filter((col) => col !== columnName);
+
+    if (formValue){
+      excludedList.push(formValue);
+    }
+    this.setState({
+      fileColumns: excludedList
+    });
   }
 
   validateFormValues = () => {
@@ -283,7 +424,7 @@ class Grid extends React.Component {
                 <h5>Identity Type <span style={{color:'red'}}>*</span></h5>
                 <Form.Item style={{width: '90%'}}>
                   {getFieldDecorator('identityType')(
-                    <Select placeholder='Select Identity type' onChange={this.selectColumn}>
+                    <Select placeholder='Select Identity type'>
                       <Option value='asin' key='1'>ASIN</Option>
                       <Option value='upc' key='2'>UPC</Option>
                     </Select>
@@ -296,9 +437,10 @@ class Grid extends React.Component {
                 <Form.Item style={{width: '90%'}}>
                   {getFieldDecorator('identityColumn')(
                     <Select
+                      allowClear
                       showSearch
                       optionFilterProp='children'
-                      onChange={this.selectColumn}>
+                      onChange={this.selectIdentityColumn}>
                       {columnOptions}
                     </Select>
                   )}
@@ -308,11 +450,12 @@ class Grid extends React.Component {
               <Col span={4}>
                 <h5>SellerSKU</h5>
                 <Form.Item style={{width: '90%'}}>
-                  {getFieldDecorator('sellerSKU')(
-                    <Select 
+                  {getFieldDecorator('sellerSku')(
+                    <Select
+                      allowClear 
                       showSearch
                       optionFilterProp='children'
-                      onChange={this.selectColumn}>
+                      onChange={this.selectSellerSku}>
                       {columnOptions}
                     </Select>
                   )}
@@ -324,9 +467,10 @@ class Grid extends React.Component {
                 <Form.Item style={{width: '90%'}}>
                   {getFieldDecorator('buyQuantity')(
                     <Select
+                      allowClear
                       showSearch
                       optionFilterProp='children'
-                      onChange={this.selectColumn}>
+                      onChange={this.selectBuyQuantity}>
                       {columnOptions}
                     </Select>
                   )}
@@ -338,9 +482,10 @@ class Grid extends React.Component {
                 <Form.Item style={{width: '90%'}}>
                   {getFieldDecorator('packCount')(
                     <Select 
+                      allowClear
                       showSearch
                       optionFilterProp='children'
-                      onChange={this.selectColumn}>
+                      onChange={this.selectPackCount}>
                       {columnOptions}
                     </Select>
                   )}
@@ -352,9 +497,10 @@ class Grid extends React.Component {
                 <Form.Item style={{width: '90%'}}>
                   {getFieldDecorator('unitCost')(
                     <Select
+                      allowClear
                       showSearch
                       optionFilterProp='children' 
-                      onChange={this.selectColumn}>
+                      onChange={this.selectUnitCost}>
                       {columnOptions}
                     </Select>
                   )}
@@ -370,8 +516,7 @@ class Grid extends React.Component {
                       loading={fetching}
                       showSearch
                       optionFilterProp='children'
-                      placeholder='Select Vendors' 
-                      onChange={this.selectColumn}>
+                      placeholder='Select Vendors' >
                       {vendorNamesList && vendorNamesList}
                     </Select>
                   )}
@@ -383,9 +528,10 @@ class Grid extends React.Component {
                 <Form.Item style={{width: '90%'}}>
                   {getFieldDecorator('vendorSku')(
                     <Select
+                    allowClear
                     showSearch
                     optionFilterProp='children'
-                    onChange={this.selectColumn}>
+                    onChange={this.selectVendorSku}>
                       {columnOptions}
                     </Select>
                   )}
@@ -397,9 +543,10 @@ class Grid extends React.Component {
                 <Form.Item style={{width: '90%'}}>
                   {getFieldDecorator('productTitle')(
                     <Select 
+                      allowClear
                       showSearch
                       optionFilterProp='children'
-                      onChange={this.selectColumn}>
+                      onChange={this.selectProductTitle}>
                       {columnOptions}
                     </Select>
                   )}
@@ -411,9 +558,10 @@ class Grid extends React.Component {
                 <Form.Item style={{width: '90%'}}>
                   {getFieldDecorator('minPrice')(
                     <Select
+                      allowClear
                       showSearch
                       optionFilterProp='children'
-                      onChange={this.selectColumn}>
+                      onChange={this.selectMinPrice}>
                       {columnOptions}
                     </Select>
                   )}
@@ -424,10 +572,11 @@ class Grid extends React.Component {
                 <h5>Max Price</h5>
                 <Form.Item style={{width: '90%'}}>
                   {getFieldDecorator('maxPrice')(
-                    <Select 
+                    <Select
+                      allowClear 
                       showSearch
                       optionFilterProp='children'
-                      onChange={this.selectColumn}>
+                      onChange={this.selectMaxPrice}>
                       {columnOptions}
                     </Select>
                   )}
