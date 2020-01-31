@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200109134414) do
+ActiveRecord::Schema.define(version: 20200130151518) do
 
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string  "seller_id"
@@ -487,6 +487,7 @@ ActiveRecord::Schema.define(version: 20200109134414) do
     t.integer  "sellable_quantity",   default: 0
     t.integer  "unsellable_quantity", default: 0
     t.integer  "staging_quantity",    default: 0
+    t.string   "item_status"
     t.index ["location_id"], name: "index_location_items_on_location_id", using: :btree
     t.index ["storeditem_id"], name: "index_location_items_on_storeditem_id", using: :btree
     t.index ["user_id"], name: "index_location_items_on_user_id", using: :btree

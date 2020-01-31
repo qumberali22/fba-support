@@ -29,6 +29,33 @@ class Location < ApplicationRecord
     true
   end
 
+  def insert_items(items)
+    lh = location_histories.find_by(user_id: user_id)
+    lh.update(end_time: nil) if lh.present? && location_items.sum(:quantity) < 1
+    items.to_a.each do |item|
+      item[:storeditem_id] = fetch_item(item)
+      return "Missing Parameters!" if [item[:storeditem_id]].any?(&:blank?)
+      add_location_item(item)
+    end
+    'Items Added/Updated successfully!'
+  end
+
+  def add_location_item(item)
+    location_item = location_items.where(user_id: user_id, storeditem_id: item[:storeditem_id]).first_or_create
+    location_item.update(item_status: item[:item_status])
+    location_item.update(sellable_quantity: item[:sellable_quantity].to_i) if item[:sellable_quantity].present?
+    location_item.update(unsellable_quantity: item[:unsellable_quantity].to_i) if item[:unsellable_quantity].present?
+    location_item
+  end
+
+  def fetch_item(item)
+    case item[:item_status]
+    when 'PackCount','General','Gated'
+      item[:item_ref].to_i
+    when 'Excessive'
+    end
+  end
+
   def add_items(items)
     lh = location_histories.find_by(user_id: user_id)
     lh.update(end_time: nil) if lh.present? && location_items.sum(:quantity) < 1
