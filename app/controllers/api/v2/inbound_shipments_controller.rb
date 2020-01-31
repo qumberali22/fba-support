@@ -1,5 +1,6 @@
 class Api::V2::InboundShipmentsController < ActionController::API
   before_action :authenticate_user!
+  before_action :check_environment, only: [:add_item_into_shipment, :update_shipment_item, :create_from_plan]
 
   def index
     per_page   = params[:per_page] || 10
@@ -98,7 +99,6 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
     shipment_id = params[:shipment_id]
     work_order = OutboundShipment.find(params[:stage_id])
-    ((render json: {status: true, message: 'Operations successfully done.'}, status: 200);return) if Rails.env.development?
     if work_order.nil?
       render json: {status: false, message: 'Stage Item is not valid.'}, status: 422
       return
@@ -119,7 +119,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
       new_qty = work_order.workable_quantity
     end
     if result[:status]
-      result = updateshipment(inbound_shipment.id, stage_id,new_qty)
+      result = updateshipment(inbound_shipment.id, stage_id, new_qty)
       if result[:status]
         inbound_shipment_item = inbound_shipment.inbound_shipment_items.where(seller_sku:  sku).first_or_create
         inbound_shipment_item.quantity_shipped = new_qty
@@ -153,7 +153,6 @@ class Api::V2::InboundShipmentsController < ActionController::API
     if work_order.nil? || ship_plan.nil?
       render json: {success: false, message: 'Stage item is not valid.'}
     end
-    ((render json: {success: false, message: 'Not available in development environment'}, status: 401); return) if Rails.env.development?
 
     result = createshipment(ship_plan)
     if result[:status]
@@ -171,7 +170,6 @@ class Api::V2::InboundShipmentsController < ActionController::API
     work_order = OutboundShipment.find(params[:stage_id])
     quantity = params[:quantity].to_i
 
-    ((render json: {success: false, message: 'Not available in development environment'}, status: 401); return) if Rails.env.development?
     ((render json: {success: false, message: 'Shippment not present against this plan!'}, status: 422); return) if shipment.blank?
 
     ((render json: {success: false, message: 'Quantity cannot be more then work able quantity!'}, status: 401); return) if quantity > work_order.workable_quantity
@@ -401,6 +399,10 @@ class Api::V2::InboundShipmentsController < ActionController::API
       return {status: false, msg: error.message}
     end
     return {status: true, msg: ''}
+  end
+
+  def check_environment
+    ((render json: {success: false, message: 'Not available in development environment'}, status: 401); return) if Rails.env.development?
   end
 
 end
