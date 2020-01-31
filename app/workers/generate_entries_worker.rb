@@ -17,7 +17,7 @@ class GenerateEntriesWorker
         current_status = item_status(item)
         entry_data << {
           id_type: item['product_id_type'],
-          id_value: item['product_id_value'],
+          id_value: item['product_id_value'].to_s.first(20),
           title: item['item_description'].to_s.first(200),
           status: current_status,
           service_status: (current_status == "error" ? "8" : "0"),
@@ -27,7 +27,7 @@ class GenerateEntriesWorker
           entry_id: item['product_id_value'],
           file_upload_id: file_upload.id,
           cost: item["cost_price"],
-          vendor_sku: item["sku"],
+          vendor_sku: item["sku"].to_s.first(200),
           pack_count: item["case_quantity"]
         }
       end
