@@ -183,7 +183,7 @@ class OutboundShipment < ApplicationRecord
         shipment_quantity = in_shipment_quantity.to_i > staging_quantity ? staging_quantity : in_shipment_quantity
         workable.update(sellable_quantity: (sellable_quantity - shipment_quantity), staging_quantity: (staging_quantity - shipment_quantity) )
       end
-      update(working_status: 'Completed')
+      update_columns(working_status: 'Completed')
     end
   end
 
