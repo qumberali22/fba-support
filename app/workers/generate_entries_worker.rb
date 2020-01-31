@@ -2,7 +2,7 @@ class GenerateEntriesWorker
   include Sidekiq::Worker
   include Sidekiq::Status::Worker
 
-  sidekiq_options retry: false, backtrace: true, queue: :critical
+  sidekiq_options retry: false, backtrace: true, queue: :file_uploads
   def perform(file_id)
     file_upload = FileUpload.find_by(id: file_id)
     json_content = JSON.parse open("http://" + file_upload.file_url).read
