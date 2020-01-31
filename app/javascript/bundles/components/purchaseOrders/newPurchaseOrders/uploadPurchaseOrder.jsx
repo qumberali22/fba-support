@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import React from 'react';
 import downloadCsv from 'download-csv';
-import { Modal, notification, Form, Table, Spin, Drawer, Button, Select, PageHeader, DatePicker, Divider, Upload, message, Icon, Col, Row } from 'antd';
+import { Modal, notification, Form, Table, Divider, Tag, Button, Select, PageHeader, Upload, message, Icon, Col, Row } from 'antd';
 import papa from 'papaparse';
 import { isEmpty } from 'lodash';
 import moment from 'moment';
@@ -24,8 +24,16 @@ class Grid extends React.Component {
     );
   }
 
+
+
   displayModalForInvalidItems = () => {
     const { showModalForInvalidUploadedItems, fileList, invalidItems } = this.state;
+    const list = invalidItems.map((obj, index) => {
+      return {
+        key: index,
+        ...obj
+      };
+    });
     const { name: fileName } = fileList[0] || {};
     return (
       <div>
@@ -35,6 +43,7 @@ class Grid extends React.Component {
           visible={showModalForInvalidUploadedItems}
           destroyOnClose={true}
           maskClosable={false}
+          closable={false}
           okText='Yes'
           cancelText='No'
           onCancel={() => this.clearFieldsAndFileData()}>
@@ -44,8 +53,8 @@ class Grid extends React.Component {
                 pagination={false} 
                 size='small'
                 bordered
-                // columns={columns} 
-                // dataSource={invalidFileItems}
+                columns={this.tableColumns} 
+                dataSource={list}
               />
             </div>
         </Modal>
@@ -253,6 +262,15 @@ class Grid extends React.Component {
         const { identityType, vendorId } = values;
         const { uploadedFileData, invalidItems } = this.createUploadedFileJSON(fileData, mappedList, identityType, Number(vendorId));
         const { uploadFileOnS3, saveFileName } = this.props;
+        const fileName = this.constructFileName();
+
+        if (invalidItems && invalidItems.length){
+          this.setState({
+            invalidItems,
+            showModalForInvalidUploadedItems: true
+          });
+        } else {
+          const { uploadFileOnS3, saveFileName } = this.props;
           const fileName = this.constructFileName();
           uploadFileOnS3(uploadedFileData, fileName).then(() => {
             saveFileName(fileName).then(() => {
@@ -262,26 +280,8 @@ class Grid extends React.Component {
             }).catch(() => {
               this.clearFieldsAndFileData();
             });
-        });
-
-        // if (invalidItems && invalidItems.length){
-        //   this.setState({
-        //     invalidItems,
-        //     showModalForInvalidUploadedItems: true
-        //   });
-        // } else {
-        //   const { uploadFileOnS3, saveFileName } = this.props;
-        //   const fileName = this.constructFileName();
-        //   uploadFileOnS3(uploadedFileData, fileName).then(() => {
-        //     saveFileName(fileName).then(() => {
-        //       this.clearFieldsAndFileData();
-        //     }).catch(() => {
-        //       this.clearFieldsAndFileData();
-        //     }).catch(() => {
-        //       this.clearFieldsAndFileData();
-        //     });
-        //   });
-        // }
+          });
+        }
       }
     });
   }
@@ -451,6 +451,25 @@ class Grid extends React.Component {
       authorization: 'authorization-text',
     }
   };
+
+  tableColumns = [
+    {
+      title: 'IdentityType',
+      dataIndex: 'identityType',
+      key: 'identityType',
+      render: text => <Tag color={text === 'asin' ? 'red' : 'blue'}>{text}</Tag>
+    },
+    {
+      title: 'IdentityColumn',
+      dataIndex: 'identityColumn',
+      key: 'identityColumn'
+    },
+    {
+      title: 'Message',
+      dataIndex: 'reason',
+      key: 'reason'
+    }
+  ];
 
   renderUploadFormControls = () => {
     const { form, uploadPurchaseOrder } = this.props;
