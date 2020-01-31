@@ -85,7 +85,7 @@ class InboundShipmentItem < ApplicationRecord
   end
 
   def item_cost
-    (0;return) if vendoritem.blank?
+    return 0.0 if vendoritem.blank?
     quantity_shipped * vendoritem.packcount * cost
   end
 
