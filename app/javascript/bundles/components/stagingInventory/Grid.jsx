@@ -135,6 +135,16 @@ class Grid extends React.Component {
             width: 110,
             cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
           }, {
+            headerName: 'In Shipment',
+            field: 'in_shipment_quantity',
+            width: 110,
+            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
+          }, {
+            headerName: 'Workable',
+            field: 'workable_quantity',
+            width: 110,
+            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
+          }, {
             headerName: 'Buy',
             field: 'workable.order_quantity',
             width: 110,
@@ -293,7 +303,7 @@ class Grid extends React.Component {
   }
 
   handleAddToNewShipmentModelOpen = () => {
-    const { getWarehouses, workOrders = [] } = this.props;
+    const { getWarehouses, workOrders = [], getShipmentPlans } = this.props;
     const { selectedWorkOrderId } = this.state;
 
     const workOrder = workOrders.find(({ id }) => id === selectedWorkOrderId);
@@ -305,6 +315,7 @@ class Grid extends React.Component {
     const { company_id: companyId } = user || {};
 
     getWarehouses({ companyId });
+    getShipmentPlans({ stageId: selectedWorkOrderId });
     this.setState({ isAddToNewShipmentModalOpen: true });
   }
 

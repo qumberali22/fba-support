@@ -18,16 +18,18 @@ const UpdateQuantityForm = ({ form }) => {
       layout="horizontal"
     >
       <Form.Item label="Update Quantity">
-        {getFieldDecorator('qty')(
-          <InputNumber
-            style={{ minWidth: '200px' }}
-            format='LL'
-            placeholder='Update Quantity'
-          />
-        )}
-      </Form.Item>
-      <Form.Item {...buttonLayout}>
-        <Button type="primary">Update Quantity</Button>
+        {getFieldDecorator('qty',
+          {
+            rules: [
+              { required: true, message: 'Select destination' }
+            ]
+          })(
+            <InputNumber
+              style={{ minWidth: '200px' }}
+              format='LL'
+              placeholder='Update Quantity'
+            />
+          )}
       </Form.Item>
     </Form>
   )

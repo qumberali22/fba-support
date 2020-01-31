@@ -243,11 +243,15 @@ export const addToExistingShipment = ({ stageId, shipmentId }) => (dispatch) => 
 export const getWarehouses = ({ companyId }) => (dispatch) => {
   dispatch({ type: 'GET_WAREHOUSES_FOR_NEW_SHIPMENT_REQUEST' });
   return axios({
-    method: 'post',
+    method: 'get',
     url: `/api/v2/addresses/${companyId}/company_addresses`
   })
     .then(({ data }) => {
-      dispatch({ type: 'GET_WAREHOUSES_FOR_NEW_SHIPMENT_SUCCESS' });
+      const { addresses: warehouses } = data || {};
+      dispatch({
+        type: 'GET_WAREHOUSES_FOR_NEW_SHIPMENT_SUCCESS',
+        payload: { warehouses }
+      });
     })
     .catch((error) => {
       notification.error({
@@ -256,5 +260,162 @@ export const getWarehouses = ({ companyId }) => (dispatch) => {
         top: 65
       });
       return dispatch({ type: 'GET_WAREHOUSES_FOR_NEW_SHIPMENT_FAILED' });
+    });
+};
+
+export const createPlan = ({ stageId, qty, warehouseId }) => (dispatch) => {
+  dispatch({ type: 'CREATE_PLAN_FOR_NEW_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'post',
+    url: `/api/v2/outbound_shipments/${stageId}/create_ship_plan`,
+    data: {
+      warehouse_id: warehouseId,
+      quantity: qty
+    }
+  })
+    .then(() => {
+      dispatch({ type: 'CREATE_PLAN_FOR_NEW_SHIPMENT_SUCCESS' });
+
+      notification.success({
+        message: 'CREATE PLAN FOR NEW SHIPMENT',
+        description: 'Plan has been created successfully',
+        top: 65
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+
+      if (data) {
+        notification.error({
+          message: 'SUBMIT RECEINING',
+          description: data.message,
+          top: 65
+        });
+
+        return dispatch({ type: 'CREATE_PLAN_FOR_NEW_SHIPMENT_FAILED' });
+      }
+
+      notification.error({
+        message: 'CREATE PLAN FOR NEW SHIPMENT',
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'CREATE_PLAN_FOR_NEW_SHIPMENT_FAILED' });
+    });
+};
+
+export const setCreatePlanFalse = () => (dispatch) => dispatch({ type: 'SET_CREATE_PLAN_FOR_NEW_SHIPMENT_FALSE' });
+
+export const getShipmentPlans = ({ stageId }) => (dispatch) => {
+  dispatch({ type: 'GET_PLAN_FOR_NEW_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'get',
+    url: `/api/v2/outbound_shipments/${stageId}/get_ship_plan_from_stage`
+  })
+    .then(({ data }) => {
+      const { shipplans: plans } = data || {};
+      dispatch({
+        type: 'GET_PLAN_FOR_NEW_SHIPMENT_SUCCESS',
+        payload: { plans }
+      });
+    })
+    .catch((error) =>
+      // notification.error({
+      //   message: 'GET PLAN FOR NEW SHIPMENT SUCCESS',
+      //   description: error.message,
+      //   top: 65
+      // });
+      dispatch({ type: 'GET_PLAN_FOR_NEW_SHIPMENT_FAILED' }));
+};
+
+export const choosePlan = ({ stageId, planId }) => (dispatch) => {
+  dispatch({ type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'post',
+    url: '/api/v2/inbound_shipments/create_from_plan',
+    data: {
+      stage_id: stageId,
+      plan_id: planId
+    }
+  })
+    .then(() => {
+      dispatch({ type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_SUCCESS' });
+
+      notification.success({
+        message: 'CHOOSE PLAN FOR NEW SHIPMENT',
+        description: 'Plan has been created successfully',
+        top: 65
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+
+      if (data) {
+        notification.error({
+          message: 'SUBMIT RECEINING',
+          description: data.message,
+          top: 65
+        });
+
+        return dispatch({ type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_SUCCESS' });
+        // return dispatch({ type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_FAILED' });
+      }
+
+      notification.error({
+        message: 'CHOOSE PLAN FOR NEW SHIPMENT',
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_FAILED' });
+    });
+};
+
+export const setChoosePlanFalse = () => (dispatch) => dispatch({ type: 'SET_CHOOSE_PLAN_FOR_NEW_SHIPMENT_FALSE' });
+
+export const resetPlans = () => (dispatch) => dispatch({ type: 'REST_PLAN_FOR_NEW_SHIPMENT' });
+
+export const updateQty = ({ stageId, planId, qty }) => (dispatch) => {
+  dispatch({ type: 'UPDATE_QTY_FOR_NEW_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'put',
+    url: '/api/v2/inbound_shipments/update_shipment_item',
+    data: {
+      shipment_item_id: 882,
+      stage_id: stageId,
+      quantity: qty
+    }
+  })
+    .then(() => {
+      dispatch({ type: 'UPDATE_QTY_FOR_NEW_SHIPMENT_SUCCESS' });
+
+      notification.success({
+        message: 'CHOOSE PLAN FOR NEW SHIPMENT',
+        description: 'Plan has been created successfully',
+        top: 65
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+
+      if (data) {
+        notification.error({
+          message: 'SUBMIT RECEINING',
+          description: data.message,
+          top: 65
+        });
+
+        return dispatch({ type: 'UPDATE_QTY_FOR_NEW_SHIPMENT_SUCCESS' });
+        // return dispatch({ type: 'UPDATE_QTY_FOR_NEW_SHIPMENT_FAILED' });
+      }
+
+      notification.error({
+        message: 'CHOOSE PLAN FOR NEW SHIPMENT',
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'UPDATE_QTY_FOR_NEW_SHIPMENT_FAILED' });
     });
 };

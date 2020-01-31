@@ -21,7 +21,10 @@ const initialState = {
   },
   createNewShipment: {
     fetching: false,
-    warehouses: []
+    createPlan: false,
+    choosePlan: false,
+    warehouses: [],
+    plans: []
   }
 };
 
@@ -166,6 +169,119 @@ const stagingInventory = (state = initialState, action) => {
         createNewShipment: {
           ...state.createNewShipment,
           fetching: false
+        }
+      };
+    }
+    case 'CREATE_PLAN_FOR_NEW_SHIPMENT_REQUEST': {
+      return {
+        ...state,
+        createNewShipment: {
+          ...state.createNewShipment,
+          fetching: true
+        }
+      };
+    }
+    case 'CREATE_PLAN_FOR_NEW_SHIPMENT_SUCCESS': {
+      return {
+        ...state,
+        createNewShipment: {
+          ...state.createNewShipment,
+          createPlan: true,
+          fetching: false
+        }
+      };
+    }
+    case 'CREATE_PLAN_FOR_NEW_SHIPMENT_FAILED': {
+      return {
+        ...state,
+        createNewShipment: {
+          ...state.createNewShipment,
+          createPlan: false,
+          fetching: false
+        }
+      };
+    }
+    case 'SET_CREATE_PLAN_FOR_NEW_SHIPMENT_FALSE': {
+      return {
+        ...state,
+        createNewShipment: {
+          ...state.createNewShipment,
+          createPlan: false
+        }
+      };
+    }
+    case 'GET_PLAN_FOR_NEW_SHIPMENT_REQUEST': {
+      return {
+        ...state,
+        createNewShipment: {
+          ...state.createNewShipment,
+          fetching: true
+        }
+      };
+    }
+    case 'GET_PLAN_FOR_NEW_SHIPMENT_SUCCESS': {
+      return {
+        ...state,
+        createNewShipment: {
+          ...state.createNewShipment,
+          ...action.payload,
+          fetching: false
+        }
+      };
+    }
+    case 'GET_PLAN_FOR_NEW_SHIPMENT_FAILED': {
+      return {
+        ...state,
+        createNewShipment: {
+          ...state.createNewShipment,
+          fetching: false
+        }
+      };
+    }
+    case 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_REQUEST': {
+      return {
+        ...state,
+        createNewShipment: {
+          ...state.createNewShipment,
+          fetching: true
+        }
+      };
+    }
+    case 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_SUCCESS': {
+      return {
+        ...state,
+        createNewShipment: {
+          ...state.createNewShipment,
+          fetching: false,
+          choosePlan: true
+        }
+      };
+    }
+    case 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_FAILED': {
+      return {
+        ...state,
+        createNewShipment: {
+          ...state.createNewShipment,
+          fetching: false,
+          choosePlan: false
+        }
+      };
+    }
+    case 'SET_CHOOSE_PLAN_FOR_NEW_SHIPMENT_FALSE': {
+      return {
+        ...state,
+        createNewShipment: {
+          ...state.createNewShipment,
+          choosePlan: false
+        }
+      };
+    }
+    case 'REST_PLAN_FOR_NEW_SHIPMENT': {
+      return {
+        ...state,
+        createNewShipment: {
+          ...state.createNewShipment,
+          plans: []
         }
       };
     }

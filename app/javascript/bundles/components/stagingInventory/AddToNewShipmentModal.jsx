@@ -1,7 +1,6 @@
 import React, { Component } from 'react'
-import { Modal, PageHeader, Steps, Spin, Tooltip, Button, Icon, Form, DatePicker, Select, Input } from 'antd';
+import { Modal, Steps, Button, Icon } from 'antd';
 const { Step } = Steps;
-const { Option } = Select;
 
 import CreatePlanForm from './CreatePlanForm';
 import ChoosePlanForm from './ChoosePlanForm';
@@ -22,24 +21,137 @@ const steps = [
   }
 ];
 
+const stepTypes = {
+  CREATE_PLAN: 0,
+  CHOOSE_PLAN: 1,
+  UPDATE_QUANTITY: 2
+}
+
 export default class AddToNewShipmentModal extends Component {
   state = {
     current: 0
   };
 
-  handleNext = () => {
+  componentWillReceiveProps(nextProps) {
+    const { setCreatePlanFalse, setChoosePlanFalse, getShipmentPlans, selectedWorkOrderId } = this.props;
+    const { createNewShipment } = nextProps;
+    const { createPlan, choosePlan, plans } = createNewShipment || {};
+    const { CHOOSE_PLAN, UPDATE_QUANTITY } = stepTypes;
+
+    if (plans && plans.length) {
+      this.setState({ current: CHOOSE_PLAN });
+    }
+
+    if (createPlan) {
+      setCreatePlanFalse();
+      getShipmentPlans({ stageId: selectedWorkOrderId })
+        .then(() => this.setState({ current: CHOOSE_PLAN }));
+    }
+
+    if (choosePlan) {
+      setChoosePlanFalse();
+      this.setState({ current: UPDATE_QUANTITY });
+    }
+  }
+
+  submitCreatePlan = () => {
+    const { createPlan, selectedWorkOrderId } = this.props;
+    const { validateFieldsAndScroll } = this.currentForm;
+
+    validateFieldsAndScroll((err, values) => {
+      if (!err) {
+        const { warehouse, qty } = values;
+
+        createPlan({
+          stageId: selectedWorkOrderId,
+          qty,
+          warehouseId: warehouse
+        });
+      }
+    });
+  }
+
+  submitChoosePlan = () => {
+    const { choosePlan, selectedWorkOrderId } = this.props;
+    const { validateFieldsAndScroll } = this.currentForm;
+
+    validateFieldsAndScroll((err, values) => {
+      if (!err) {
+        const { destination } = values;
+
+        choosePlan({
+          stageId: selectedWorkOrderId,
+          planId: destination
+        });
+      }
+    });
+  }
+
+  submitUpdateQty = () => {
+    const { updateQty, selectedWorkOrderId } = this.props;
+    const { validateFieldsAndScroll } = this.currentForm;
+
+    validateFieldsAndScroll((err, values) => {
+      if (!err) {
+        const { qty } = values;
+        updateQty({
+          qty,
+          stageId: selectedWorkOrderId
+        });
+      }
+    });
+  }
+
+  handleNext = (e) => {
+    e.preventDefault();
+
     let { current } = this.state;
-    this.setState({ current: ++current });
+    const { CHOOSE_PLAN, CREATE_PLAN, UPDATE_QUANTITY } = stepTypes;
+
+    switch (current) {
+      case CREATE_PLAN: {
+        this.submitCreatePlan();
+        break;
+      }
+      case CHOOSE_PLAN: {
+        this.submitChoosePlan();
+        break;
+      }
+      default: {
+        this.submitUpdateQty();
+      }
+    }
   }
 
   handleBack = () => {
     let { current } = this.state;
+    const { resetPlans } = this.props;
+
+    resetPlans();
     this.setState({ current: --current });
   }
 
   footer = () => {
-    const { handleAddToNewShipmentModelClose } = this.props;
+    const { handleAddToNewShipmentModelClose, createNewShipment } = this.props;
+    const { fetching } = createNewShipment || {};
     const { current } = this.state;
+    const { CHOOSE_PLAN, CREATE_PLAN, UPDATE_QUANTITY } = stepTypes;
+
+    let nextBtnText;
+    switch (current) {
+      case CREATE_PLAN: {
+        nextBtnText = 'Create Plan';
+        break;
+      }
+      case CHOOSE_PLAN: {
+        nextBtnText = 'Choose Plan';
+        break;
+      }
+      default: {
+        nextBtnText = 'Done';
+      }
+    }
+
     return (
       <div>
         <Button.Group>
@@ -51,10 +163,10 @@ export default class AddToNewShipmentModal extends Component {
             Back
           </Button>
           <Button
-            disabled={current >= (steps.length - 1)}
             type="primary"
+            loading={fetching}
             onClick={this.handleNext}>
-            Next
+            {nextBtnText}
             <Icon type="right" />
           </Button>
         </Button.Group>
@@ -87,7 +199,10 @@ export default class AddToNewShipmentModal extends Component {
             {stepsOptions}
           </Steps>
           <div style={{ marginTop: '30px '}}>
-            <CurrentStep { ...this.props }/>
+            <CurrentStep
+              {...this.props}
+              ref={form => this.currentForm = form}
+            />
           </div>
         </div>
       </Modal>
