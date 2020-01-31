@@ -374,7 +374,7 @@ Rails.application.routes.draw do
       resources :purchase_orders do
         collection do
           get :vendors_with_pos
-          post :send_pending
+          post :check_purchase_order
           post :refresh
           delete :multi_delete
           post :skip_gated
