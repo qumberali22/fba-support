@@ -3,6 +3,8 @@ const initialState = {
   fetching: false,
   purchaseOrders: [],
   total_records: 0,
+  validatedOrders: [],
+  fetchingForDrawer: false,
   companyAddresses: [],
   vendorAddresses: [],
   vendorId: -1,
@@ -38,6 +40,26 @@ const purchaseOrderDetails = (state = initialState, action) => {
       return {
         ...state,
         ...action.payload
+      };
+    }
+    case 'VALIDATE_SELECTED_ITEMS_FOR_ORDER_CONFIRMATION_REQUEST': {
+      return {
+        ...state,
+        fetchingForDrawer: true
+      };
+    }
+    case 'VALIDATE_SELECTED_ITEMS_FOR_ORDER_CONFIRMATION_SUCCESS': {
+      const { validatedOrders } = action.payload;
+      return {
+        ...state,
+        validatedOrders,
+        fetchingForDrawer: false
+      };
+    }
+    case 'VALIDATE_SELECTED_ITEMS_FOR_ORDER_CONFIRMATION_FAILED': {
+      return {
+        ...state,
+        fetchingForDrawer: false
       };
     }
     case 'SEND_UNGATED_ORDER_ITEMS_REQUEST':
@@ -77,6 +99,12 @@ const purchaseOrderDetails = (state = initialState, action) => {
       return {
         ...state,
         fetching: false
+      };
+    }
+    case 'CLEAR_VALIDATED_ORDER_ITEMS': {
+      return {
+        ...state,
+        validatedOrders: []
       };
     }
     case 'UPDATE_PURCHASE_ORDER_ITEM_SUCCESS': {

@@ -1,5 +1,5 @@
 import React from "react";
-import { Drawer, Spin, Row, Col, PageHeader, Pagination, Icon, Input, Table, Tag, Button, Modal, Form, Select, Tooltip, notification } from 'antd';
+import { Drawer, Spin, Row, Col, PageHeader, Pagination, Icon, Input, Table, Tag, Button, Modal, Checkbox, Select, Tooltip, notification } from 'antd';
 import { AgGridReact } from "ag-grid-react";
 import { isEmpty, round } from 'lodash';
 import { downloadPurchaseOrderPDF } from '../../../../actions/utils/generatePDF';
@@ -74,6 +74,7 @@ class Grid extends React.Component {
   }
 
   state = {
+    ignoredItemsId: [],
     pendingPoIndex: {},
     showDownloadPDFButton: false,
     showIgnoreGatedButton: false,
@@ -493,6 +494,7 @@ class Grid extends React.Component {
 
   clearLocalState = () => {
     this.setState({
+      ignoredItemsId: [],
       selectedRows: [],
       showDownloadPDFButton: false,
       showIgnoreGatedButton: false,
@@ -519,15 +521,24 @@ class Grid extends React.Component {
     return mappedList;
   }
 
-  handleDownloadPDF = () => {
-    const { selectedRows, pendingPoIndex } = this.state;
-    const { po_name, vendor, company_address_id, vendor_address_id } = pendingPoIndex || {};
-    const { companyAddresses, vendorAddresses } = this.props;
+  getShipFromAndShipToFromSelectedAddress = () => {
+    const { defaultCompanyAddress, defaultVendorAddress } = this.state;
+    const { vendorAddresses, companyAddresses } = this.props;
+    const companyAddress = companyAddresses.find(({id}) => id === defaultCompanyAddress);
+    const { title: shipTo } = companyAddress || {};
+    const vendorAddress = vendorAddresses.find(({id}) => id === defaultVendorAddress);
+    const { title: shipFrom } = vendorAddress || {};
 
-    const defaultCompanyAddress = companyAddresses.find(({id}) => id === company_address_id);
-    const { title: shipTo } = defaultCompanyAddress || {};
-    const defaultVendorAddress = vendorAddresses.find(({id}) => id === vendor_address_id);
-    const { title: shipFrom } = defaultVendorAddress || {};
+    return { shipTo, shipFrom };
+  }
+
+  handleDownloadPDF = () => {
+    const { pendingPoIndex, ignoredItemsId } = this.state;
+    const { po_name, vendor } = pendingPoIndex || {};
+    const { validatedOrders } = this.props;
+    let mappedList = [];
+
+    const { shipTo, shipFrom } = this.getShipFromAndShipToFromSelectedAddress();
     const { name } = vendor;
     const orderInformation = {
       name: po_name,
@@ -537,7 +548,12 @@ class Grid extends React.Component {
       shipTo,
       account: 'VISA'
     };
-    const mappedList = this.mapListForDownloading(selectedRows);
+    if (ignoredItemsId && ignoredItemsId.length){
+      const unGatedItems = validatedOrders.filter(({id: rowId}) => rowId !== ignoredItemsId.find((id) => id === rowId));
+      mappedList = this.mapListForDownloading(unGatedItems);
+    } else {
+      mappedList = this.mapListForDownloading(validatedOrders);
+    }
     downloadPurchaseOrderPDF({
       orderInformation,
       orderLineItems: mappedList
@@ -561,38 +577,29 @@ class Grid extends React.Component {
   }
 
   handleConfirm = () => {
-    const { selectedRows, defaultCompanyAddress, defaultVendorAddress } = this.state;
-    const purchaseOrderItemIds = selectedRows.map(({id}) => id);
-    const { confirmPurchaseOrderItems, getPurchaseOrderDetails, vendorId } = this.props;
+    const { defaultCompanyAddress, defaultVendorAddress, ignoredItemsId } = this.state;
+    const { confirmPurchaseOrderItems, getPurchaseOrderDetails, vendorId, validatedOrders } = this.props;
+    let purchaseOrderItemIds = [];
+
+    if (ignoredItemsId && ignoredItemsId.length){
+      const purchaseOrderItems = validatedOrders.filter(({id: rowId}) => rowId !== ignoredItemsId.find((id) => id === rowId));
+      purchaseOrderItemIds = purchaseOrderItems.map(({id}) => id);
+    } else {
+      purchaseOrderItemIds = validatedOrders.map(({id}) => id);
+    }
+
     confirmPurchaseOrderItems(purchaseOrderItemIds, defaultCompanyAddress, defaultVendorAddress).then(({payload}) => {
       const { poItems, pendingPoIndex } = payload;
-      if (poItems && poItems.length){
-        const invalidPoItems = poItems.filter(({sku_status}) => sku_status !== 'OK');
-        if (invalidPoItems && invalidPoItems.length){
-          const unGatedPoItems = invalidPoItems.filter(({sku_status}) => sku_status === 'OK');
-          if (unGatedPoItems && unGatedPoItems.length){
-            this.setState({
-              selectedRows: poItems,
-              showIgnoreGatedButton: true
-            });
-          } else {
-            this.setState({
-              selectedRows: poItems
-            });
-          }
-        } else {
-          getPurchaseOrderDetails(vendorId);
-          this.setState({
-            selectedRows: poItems,
-            showDownloadPDFButton: true,
-            pendingPoIndex
-          });
-        }
-      } else {
-        getPurchaseOrderDetails(vendorId).then(() => {
-          this.clearLocalState();
+      if (poItems && poItems){
+        this.setState({
+          showDownloadPDFButton: true,
+          pendingPoIndex
         });
       }
+    }).catch((error) => {
+      getPurchaseOrderDetails(vendorId).then(() => {
+        this.clearLocalState();
+      });
     });
   }
 
@@ -605,6 +612,21 @@ class Grid extends React.Component {
   selectCompanyAddress = (companyAddressId) => {
     this.setState({
       defaultCompanyAddress: companyAddressId
+    });
+  }
+
+  createIgnoredItemIdsList = (itemId) => {
+    const { ignoredItemsId } = this.state;
+    const alreadyPresentId = ignoredItemsId.find((id) => id === itemId);
+    let ignoredItems = [];
+    if (alreadyPresentId){
+      ignoredItems = ignoredItemsId.filter((id) => id !== itemId);
+    } else {
+      ignoredItemsId.push(itemId);
+      ignoredItems = ignoredItemsId;
+    }
+    this.setState({
+      ignoredItemsId: ignoredItems
     });
   }
 
@@ -622,10 +644,46 @@ class Grid extends React.Component {
     });
   }
 
+  tableColumns = [
+    {
+      title: 'ASIN',
+      dataIndex: 'asin',
+      key: 'asin',
+    },
+    {
+      title: 'Name',
+      dataIndex: 'name',
+      key: 'name',
+      width: '20%'
+    },
+    {
+      title: 'Status',
+      dataIndex: 'status',
+      key: 'status',
+      width: '40%',
+      render: text => text ? (text === 'OK' ? <p style={{color: '#0AA600'}}>{text}</p> : <p style={{color: 'red'}}>{text}</p>) : 'N/A'
+    },
+    {
+      title: 'Ignore',
+      key: 'action',
+      render: ({key, status}) => <div style={{textAlign: 'center'}}><Checkbox disabled={(status === 'OK') || (!status)} onChange={() => this.createIgnoredItemIdsList(key)} /></div>
+    },
+    {
+      title: 'Order Quantity',
+      dataIndex: 'quantity',
+      key: 'quantity',
+    },
+    {
+      title: 'Order Cost',
+      dataIndex: 'cost',
+      key: 'cost',
+    }
+  ];
+
   renderDrawerForOrderConfirmation = () => {
-    const { isDrawerVisibleForConfirmation, selectedRows, showDownloadPDFButton, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, showIgnoreGatedButton, defaultVendorAddress, defaultCompanyAddress } = this.state;
-    const { companyAddresses, vendorAddresses, fetching } = this.props;
-    const tableData = selectedRows && selectedRows.map(({asin, vendortitle, order_quantity, order_cost, id, sku_status}) => {
+    const { isDrawerVisibleForConfirmation, showDownloadPDFButton, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, showIgnoreGatedButton, defaultVendorAddress, defaultCompanyAddress } = this.state;
+    const { companyAddresses, vendorAddresses, fetching, fetchingForDrawer, validatedOrders } = this.props;
+    const tableData = validatedOrders && validatedOrders.map(({asin, vendortitle, order_quantity, order_cost, id, sku_status}) => {
       return {
         key: id,
         asin,
@@ -635,37 +693,6 @@ class Grid extends React.Component {
         status: sku_status
       };
     });
-
-    const columns = [
-      {
-        title: 'ASIN',
-        dataIndex: 'asin',
-        key: 'asin',
-      },
-      {
-        title: 'Name',
-        dataIndex: 'name',
-        key: 'name',
-        width: '20%'
-      },
-      {
-        title: 'Status',
-        dataIndex: 'status',
-        key: 'status',
-        width: '40%',
-        render: text => text ? (text === 'OK' ? <p style={{color: '#0AA600'}}>{text}</p> : <p style={{color: 'red'}}>{text}</p>) : 'N/A'
-      },
-      {
-        title: 'Order Quantity',
-        dataIndex: 'quantity',
-        key: 'quantity',
-      },
-      {
-        title: 'Order Cost',
-        dataIndex: 'cost',
-        key: 'cost',
-      }
-    ];
     let companyAddressList = [];
     let vendorAddressList = [];
     if (companyAddresses && companyAddresses.length) {
@@ -685,121 +712,158 @@ class Grid extends React.Component {
           width='75%'
           style={{marginTop:'55px'}}
           closable={true}
-          onClose={this.clearLocalState}
+          onClose={() => {
+            this.clearLocalState();
+            const { clearValidatedOrderItems } = this.props;
+            clearValidatedOrderItems();
+          }}
           maskClosable={false}
           destroyOnClose={true}
           visible={isDrawerVisibleForConfirmation}>
-            <div>
-              <div style={{ textAlign: 'center' }}>
-                <h3 style={{ marginBottom: '40px' }}>Order Summary</h3>
-                <Row>
-                  <Col span={12}>
-                    <h5>Ship From:</h5>
-                    <Select
-                      value={(defaultVendorAddress === -1) ? '' : defaultVendorAddress}
-                      optionFilterProp='children'
-                      showSearch
-                      style={{ width: '80%' }}
-                      onChange={this.selectVendorAddress}>
-                      {vendorAddressList}
-                    </Select>
-                    <Tooltip title='Add a new Vendor Address'>
-                      <Button onClick={() => this.setState({isModalForVendorAddressVisible: true})} style={{ marginLeft: 5 }} type='primary' icon='plus'></Button>
-                    </Tooltip>
-                  </Col>
-                  <Col span={12}>
-                    <h5>Ship To:</h5>
-                    <Select
-                      value={(defaultCompanyAddress === -1) ? '' : defaultCompanyAddress}
-                      optionFilterProp='children'
-                      showSearch
-                      style={{ width: '80%' }}
-                      onChange={this.selectCompanyAddress}>
-                      {companyAddressList}
-                    </Select>
-                    <Tooltip title='Add a new Company Address'>
-                      <Button onClick={() => this.setState({isModalForCompanyAddressVisible: true})} style={{ marginLeft: 5 }} type='primary' icon='plus'></Button>
-                    </Tooltip>
-                  </Col>
-                </Row>
-                <div style={{ marginTop: '20px', height: '330px', overflowY: 'auto', border: '2px solid' }}>
-                  <Table
-                    pagination={false}
-                    bordered
-                    size='small'
-                    dataSource={tableData}
-                    columns={columns} 
-                  />
+            <div id='divForDrawer' style={{height:'100%'}}>
+              <Spin tip='Loading...' spinning={fetchingForDrawer}>
+                <div>
+                  <div style={{ textAlign: 'center' }}>
+                    <h3 style={{ marginBottom: '40px' }}>Order Summary</h3>
+                    <Row>
+                      <Col span={12}>
+                        <h5>Ship From:</h5>
+                        <Select
+                          value={(defaultVendorAddress === -1) ? '' : defaultVendorAddress}
+                          optionFilterProp='children'
+                          showSearch
+                          style={{ width: '80%' }}
+                          onChange={this.selectVendorAddress}>
+                          {vendorAddressList}
+                        </Select>
+                        <Tooltip title='Add a new Vendor Address'>
+                          <Button onClick={() => this.setState({isModalForVendorAddressVisible: true})} style={{ marginLeft: 5 }} type='primary' icon='plus'></Button>
+                        </Tooltip>
+                      </Col>
+                      <Col span={12}>
+                        <h5>Ship To:</h5>
+                        <Select
+                          value={(defaultCompanyAddress === -1) ? '' : defaultCompanyAddress}
+                          optionFilterProp='children'
+                          showSearch
+                          style={{ width: '80%' }}
+                          onChange={this.selectCompanyAddress}>
+                          {companyAddressList}
+                        </Select>
+                        <Tooltip title='Add a new Company Address'>
+                          <Button onClick={() => this.setState({isModalForCompanyAddressVisible: true})} style={{ marginLeft: 5 }} type='primary' icon='plus'></Button>
+                        </Tooltip>
+                      </Col>
+                    </Row>
+                    <div style={{ marginTop: '20px', height: '330px', overflowY: 'auto', border: '2px solid' }}>
+                      <Table
+                        pagination={false}
+                        bordered
+                        size='small'
+                        dataSource={tableData}
+                        columns={this.tableColumns} 
+                      />
+                    </div>
+                  </div>
                 </div>
-              </div>
+                <div
+                  style={{
+                    height: '90px',
+                    position: 'absolute',
+                    bottom: 0,
+                    width: '100%',
+                    borderTop: '1px solid #e8e8e8',
+                    padding: '10px 16px',
+                    textAlign: 'right',
+                    left: 0,
+                    background: '#fff',
+                    borderRadius: '0 0 4px 4px',
+                  }}>
+                  {showIgnoreGatedButton &&
+                    <Button
+                      icon='unordered-list'
+                      onClick={this.handleIgnoreGatedItems}
+                      loading={fetching}
+                      style={{marginRight: '10px'}}>
+                      {fetching ? 'Retrying without gated items' : 'Ignore Gated POs'}
+                    </Button> 
+                  }
+                  {showDownloadPDFButton &&
+                    <Button
+                      icon='file-pdf'
+                      onClick={this.handleDownloadPDF}
+                      style={{marginRight: '10px'}}>
+                      Download Order PDF
+                    </Button> 
+                  }
+                  {showDownloadPDFButton &&
+                    <Button
+                      type='primary'
+                      onClick={() => {
+                        const { getPurchaseOrderDetails, vendorId } = this.props;
+                        getPurchaseOrderDetails(vendorId).then(() => {
+                          this.clearLocalState()
+                        });
+                      }}
+                      style={{marginRight: '10px'}}>
+                      Close without downloading PDF
+                    </Button> 
+                  }
+                  {(!showDownloadPDFButton) && 
+                    this.showConfirmButton()
+                  }
+                </div>
+              </Spin>
             </div>
-            <div
-              style={{
-                height: '110px',
-                position: 'absolute',
-                bottom: 0,
-                width: '100%',
-                borderTop: '1px solid #e8e8e8',
-                padding: '10px 16px',
-                textAlign: 'right',
-                left: 0,
-                background: '#fff',
-                borderRadius: '0 0 4px 4px',
-              }}>
-              {showIgnoreGatedButton &&
-                <Button
-                  icon='unordered-list'
-                  onClick={this.handleIgnoreGatedItems}
-                  loading={fetching}
-                  style={{marginRight: '10px'}}>
-                  {fetching ? 'Retrying without gated items' : 'Ignore Gated POs'}
-                </Button> 
-              }
-              {showDownloadPDFButton &&
-                <Button
-                  icon='file-pdf'
-                  onClick={this.handleDownloadPDF}
-                  style={{marginRight: '10px'}}>
-                  Download Order PDF
-                </Button> 
-              }
-              {showDownloadPDFButton &&
-                <Button
-                  type='primary'
-                  onClick={() => {
-                    const { getPurchaseOrderDetails, vendorId } = this.props;
-                    getPurchaseOrderDetails(vendorId).then(() => {
-                      this.clearLocalState()
-                    });
-                  }}
-                  style={{marginRight: '10px'}}>
-                  Close without downloading PDF
-                </Button> 
-              }
-              {(!showDownloadPDFButton) && 
-                <Button
-                  style={{marginRight:'20px'}}
-                  type='primary'
-                  disabled={(defaultCompanyAddress >= 0 && defaultVendorAddress >= 0) ? false : true}
-                  loading={fetching}
-                  onClick={this.handleConfirm}>
-                  {fetching ? 'Confirming': 'Confirm'}
-                </Button>
-              }
-            </div>
-        </Drawer>
-        <CompanyAddressForm
-          selectCompanyAddress={this.selectCompanyAddress}
-          closeModalForCompanyAddress={this.closeModalForCompanyAddress}
-          isModalForCompanyAddressVisible={isModalForCompanyAddressVisible}
-          {...this.props} 
-        />
-        <VendorAddressForm
-          selectVendorAddress={this.selectVendorAddress}
-          closeModalForVendorAddress={this.closeModalForVendorAddress}
-          isModalForVendorAddressVisible={isModalForVendorAddressVisible}
-          {...this.props} 
-        />
+            </Drawer>
+            <CompanyAddressForm
+              selectCompanyAddress={this.selectCompanyAddress}
+              closeModalForCompanyAddress={this.closeModalForCompanyAddress}
+              isModalForCompanyAddressVisible={isModalForCompanyAddressVisible}
+              {...this.props} 
+            />
+            <VendorAddressForm
+              selectVendorAddress={this.selectVendorAddress}
+              closeModalForVendorAddress={this.closeModalForVendorAddress}
+              isModalForVendorAddressVisible={isModalForVendorAddressVisible}
+              {...this.props} 
+            />
+      </div>
+    );
+  }
+
+  showConfirmButton = () => {
+    const { defaultCompanyAddress, defaultVendorAddress, fetching, ignoredItemsId } = this.state;
+    const { validatedOrders } = this.props;
+    return (
+      <div>
+        {
+          (!(defaultCompanyAddress >= 0 && defaultVendorAddress >= 0)) ? 
+            <Tooltip placement='leftTop' title='Please specify both shipFrom and shipTo addresses !'>
+              <Button
+              style={{marginRight:'20px'}}
+              type='primary'
+              disabled>
+                Confirm
+              </Button>
+            </Tooltip>
+            : (validatedOrders.length === ignoredItemsId.length) ? 
+            <Tooltip placement="leftTop" title='You have selected all ignored items !'>
+              <Button
+              style={{marginRight:'20px'}}
+              type='primary'
+              disabled>
+                Confirm
+              </Button>
+            </Tooltip> :
+            <Button
+              style={{marginRight:'20px'}}
+              type='primary'
+              loading={fetching}
+              onClick={this.handleConfirm}>
+              {fetching ? 'Confirming': 'Confirm'}
+            </Button>
+        }
       </div>
     );
   }
@@ -843,7 +907,7 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { isRowSelected } = this.state;
+    const { isRowSelected, selectedRows } = this.state;
     const { purchaseOrders, pagination, total_records, fetching, vendorName } = this.props;
     return (
       <div id="mainDivForPurchaseOrderDetails" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -855,7 +919,25 @@ class Grid extends React.Component {
             <Button key='2' type='primary' disabled={!isRowSelected} onClick={this.handleRefresh} icon='reload'>Refresh</Button>,
             <Button key='3' type='primary' disabled={!isRowSelected} icon='download'>Export Selected</Button>,
             <Button key='4' type='primary' disabled={!isRowSelected} icon='check-circle'>Check SKU</Button>,
-            <Button key='5' type='primary' disabled={!isRowSelected} style={{ marginRight: 10 }} onClick={() => this.setState({isDrawerVisibleForConfirmation: true})} icon='login'>Confirm</Button>,
+            <Button 
+              key='5' 
+              type='primary' 
+              disabled={!isRowSelected} 
+              style={{ marginRight: 10 }} 
+              onClick={() => {
+                this.setState({isDrawerVisibleForConfirmation: true});
+                const { validateOrderItemsForConfirmation } = this.props;
+                const poIds = selectedRows.map(({id}) => id);
+                validateOrderItemsForConfirmation(poIds).then(({payload}) => {
+                  const { success } = payload;
+                  if (!success){
+                    this.clearLocalState();
+                  }
+                });
+              }} 
+              icon='login'>
+              Confirm
+            </Button>,
             <Input key='6' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search" style={{ width: 220 }} />,
           ]}
         />

@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import React from 'react';
 import downloadCsv from 'download-csv';
-import { Tooltip, notification, Form, Input, Spin, Drawer, Button, Select, PageHeader, DatePicker, Divider, Upload, message, Icon, Col, Row } from 'antd';
+import { Modal, notification, Form, Table, Spin, Drawer, Button, Select, PageHeader, DatePicker, Divider, Upload, message, Icon, Col, Row } from 'antd';
 import papa from 'papaparse';
 import { isEmpty } from 'lodash';
 import moment from 'moment';
@@ -19,16 +19,47 @@ class Grid extends React.Component {
       <div style={{ height: '100%', border: '1px solid black', borderRadius: '5px', paddingTop: '10px', paddingLeft: '20px', paddingRight: '20px', paddingBottom: '10px' }}>
         {this.displayHeaderInfoForUploadPO()}
         {this.displayUploadFormForPO()}
+        {this.displayModalForInvalidItems()}
+      </div>
+    );
+  }
+
+  displayModalForInvalidItems = () => {
+    const { showModalForInvalidUploadedItems, fileList, invalidItems } = this.state;
+    const { name: fileName } = fileList[0] || {};
+    return (
+      <div>
+        <Modal
+          width='60%'
+          title={`${fileName ? fileName : 'N/A'} contains following invalid data!`} 
+          visible={showModalForInvalidUploadedItems}
+          destroyOnClose={true}
+          maskClosable={false}
+          okText='Yes'
+          cancelText='No'
+          onCancel={() => this.clearFieldsAndFileData()}>
+            <div>
+              <h5>Are you sure you want to upload this file and skip the following invalid data?</h5>
+              <Table 
+                pagination={false} 
+                size='small'
+                bordered
+                // columns={columns} 
+                // dataSource={invalidFileItems}
+              />
+            </div>
+        </Modal>
       </div>
     );
   }
 
   state = {
+    invalidItems: [],
+    showModalForInvalidUploadedItems: false,
     fileList: [],
     fileColumns: [],
     fileData: [],
-    columnOptions: [],
-    actualFileColumns: []
+    columnOptions: []
   }
 
   downloadSampleTemplate = () => {
@@ -100,7 +131,6 @@ class Grid extends React.Component {
         if (data && data.length){
           this.setState({
             fileColumns,
-            actualFileColumns: fileColumns,
             fileData: data
           });
         } else {
@@ -121,10 +151,11 @@ class Grid extends React.Component {
     form.resetFields();
     this.setState({
       fileList:[],
+      invalidItems: [],
       fileData: [],
       fileColumns: [],
       columnOptions: [],
-      actualFileColumns: []
+      showModalForInvalidUploadedItems: false
     });
   }
 
@@ -147,6 +178,7 @@ class Grid extends React.Component {
 
   createUploadedFileJSON = (fileData, mappedList, identityType, vendorId) => {
     const uploadedFileData = [];
+    const invalidItems = [];
     fileData.map((row) => {
       const formattedObject = {};
       Object.keys(row).forEach((rowKeys) => {
@@ -156,7 +188,10 @@ class Grid extends React.Component {
           }
         });
         if (objectWithKeyFound && objectWithKeyFound.actualKey) {
-          let parsedValue = this.parseFileData(objectWithKeyFound.actualKey, row[rowKeys]);
+          let { parsedValue, invalidItem } = this.parseFileData(objectWithKeyFound.actualKey, row[rowKeys], identityType);
+          if (invalidItem && invalidItem.identityColumn){
+            invalidItems.push(invalidItem);
+          }
           formattedObject[objectWithKeyFound.actualKey] = parsedValue;
         }
       });
@@ -166,13 +201,24 @@ class Grid extends React.Component {
         ...formattedObject
       });
     });
-    return uploadedFileData;
+    return { uploadedFileData, invalidItems };
   }
 
-  parseFileData = (actualKey, value) => {
+  parseFileData = (actualKey, value, identityType) => {
+    const invalidItem = {};
     let parsedValue = value;
     if (actualKey === 'packCount' && typeof(actualKey) === 'string'){
       parsedValue = Number(value);
+    }
+    else if (actualKey === 'identityColumn' && identityType === 'asin' && value.length !== 10){
+      invalidItem.identityColumn = value;
+      invalidItem.identityType = identityType;
+      invalidItem.reason = 'ASIN must always be a block of 10 letters and/or numbers';
+    }
+    else if (actualKey === 'identityColumn' && identityType === 'upc' && value.length !== 12){
+      invalidItem.identityColumn = value;
+      invalidItem.identityType = identityType;
+      invalidItem.reason = 'UPC must always be a 12-digit bar code';
     }
     else if (actualKey === 'maxPrice' && typeof(actualKey) === 'string'){
       parsedValue = Number(value);
@@ -186,7 +232,7 @@ class Grid extends React.Component {
     else if (actualKey === 'buyQuantity' && typeof(actualKey) === 'string'){
       parsedValue = Number(value);
     }
-    return parsedValue;
+    return { parsedValue, invalidItem };
   }
 
   constructFileName = () => {
@@ -205,18 +251,37 @@ class Grid extends React.Component {
         const mappedList = this.convertFormValuesIntoArray(values);
         const { fileData } = this.state;
         const { identityType, vendorId } = values;
-        const json = this.createUploadedFileJSON(fileData, mappedList, identityType, Number(vendorId));
+        const { uploadedFileData, invalidItems } = this.createUploadedFileJSON(fileData, mappedList, identityType, Number(vendorId));
         const { uploadFileOnS3, saveFileName } = this.props;
-        const fileName = this.constructFileName();
-        uploadFileOnS3(json, fileName).then(() => {
-          saveFileName(fileName).then(() => {
-            this.clearFieldsAndFileData()
-          }).catch(() => {
-            this.clearFieldsAndFileData()
-          }).catch(() => {
-            this.clearFieldsAndFileData()
-          });
+          const fileName = this.constructFileName();
+          uploadFileOnS3(uploadedFileData, fileName).then(() => {
+            saveFileName(fileName).then(() => {
+              this.clearFieldsAndFileData();
+            }).catch(() => {
+              this.clearFieldsAndFileData();
+            }).catch(() => {
+              this.clearFieldsAndFileData();
+            });
         });
+
+        // if (invalidItems && invalidItems.length){
+        //   this.setState({
+        //     invalidItems,
+        //     showModalForInvalidUploadedItems: true
+        //   });
+        // } else {
+        //   const { uploadFileOnS3, saveFileName } = this.props;
+        //   const fileName = this.constructFileName();
+        //   uploadFileOnS3(uploadedFileData, fileName).then(() => {
+        //     saveFileName(fileName).then(() => {
+        //       this.clearFieldsAndFileData();
+        //     }).catch(() => {
+        //       this.clearFieldsAndFileData();
+        //     }).catch(() => {
+        //       this.clearFieldsAndFileData();
+        //     });
+        //   });
+        // }
       }
     });
   }

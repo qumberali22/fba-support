@@ -29,6 +29,46 @@ export const getPurchaseOrderDetails = (vendorId) => (dispatch, getState) => {
   });
 };
 
+export const clearValidatedOrderItems = () => (dispatch) => {
+  dispatch({ type: 'CLEAR_VALIDATED_ORDER_ITEMS' });
+};
+
+export const validateOrderItemsForConfirmation = (purchaseOrderItemIds) => (dispatch) => {
+  dispatch({ type: 'VALIDATE_SELECTED_ITEMS_FOR_ORDER_CONFIRMATION_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: '/api/v2/purchase_orders/check_purchase_order',
+    params: {
+      purchase_order_ids: purchaseOrderItemIds
+    }
+  }).then(({ data }) => {
+    const { success, message, po_items: poItems } = data;
+    if (success) {
+      notification.success({
+        top: 65,
+        message: 'VALIDATE SELECTED ITEMS FOR ORDER CONFIRMATION',
+        description: 'Successfully validated the selected po items!'
+      });
+      return dispatch({ type: 'VALIDATE_SELECTED_ITEMS_FOR_ORDER_CONFIRMATION_SUCCESS', payload: { validatedOrders: poItems, success } });
+    }
+    notification.warning({
+      top: 65,
+      message: 'VALIDATE SELECTED ITEMS FOR ORDER CONFIRMATION',
+      description: message
+    });
+    return dispatch({ type: 'VALIDATE_SELECTED_ITEMS_FOR_ORDER_CONFIRMATION_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'VALIDATE SELECTED ITEMS FOR ORDER CONFIRMATION',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'VALIDATE_SELECTED_ITEMS_FOR_ORDER_CONFIRMATION_FAILED' });
+  });
+};
+
 export const refreshPurchaseOrderItems = (purchaseOrderItemIds) => (dispatch) => {
   dispatch({ type: 'REFRESH_PURCHASE_ORDER_ITEMS_REQUEST' });
   
