@@ -9,7 +9,6 @@ class GenerateEntriesWorker
 
     json_content.each_slice(1000).to_a.each do |json_batch|
       entry_data = []
-      file_entry_data = []
       entry_columns = [:file_upload_id, :id_type, :id_value, :title, :status, :service_status, :error_message, :cost, :vendor_sku, :pack_count]
       file_upload_entry_columns = [:entry_id, :file_upload_id, :cost, :vendor_sku, :pack_count]
       json_batch.each do |item|
