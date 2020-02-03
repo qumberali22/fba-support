@@ -7,7 +7,7 @@ class GenerateEntriesWorker
     file_upload = FileUpload.find_by(id: file_id)
     json_content = JSON.parse open("http://" + file_upload.file_url).read
 
-    json_content.each_slice(2000).to_a.each do |json_batch|
+    json_content.each_slice(1000).to_a.each do |json_batch|
       entry_data = []
       file_entry_data = []
       entry_columns = [:id_type, :id_value, :title, :status, :service_status, :error_message]

@@ -15,7 +15,7 @@ class FinalizeFileUploadsService
     return if @file.blank?
     retry_count = 0
     begin
-      @file.entries.where(service_status: "8").where.not(status: "error").update_all(status: "processed")
+      @file.entries.where(service_status: "8").where.not(status: "error").in_batches.update_all(status: "processed")
       @file.entries.generate_vendor_items(@file)
     rescue => e
       retry_count += 1

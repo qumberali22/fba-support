@@ -27,7 +27,7 @@ class PrepFeeEstimateService < BaseService
       @threads << Thread.new { do_scrap() }
     end
     @threads.each { |t| t.join }
-    @entries.update_all(service_status: "8")
+    @entries.in_batches.update_all(service_status: "8")
     @file.update(prep_details_last_processed_at: Time.now)
   rescue => ex
     puts ex.message

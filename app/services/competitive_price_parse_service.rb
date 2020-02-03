@@ -24,7 +24,7 @@ class CompetitivePriceParseService < BaseService
       @threads << Thread.new { do_scrap() }
     end
     @threads.each { |t| t.join }
-    @entries.update_all(service_status: '2')
+    @entries.in_batches.update_all(service_status: '2')
     @file.update(competitive_last_processed_at: Time.now)
     SaveDataSetForEntriesService.new({"FetchCompetitivePricingDataService" => @data_set.flatten}).map_data
   rescue => ex

@@ -1,6 +1,7 @@
 require 'sidekiq-status'
 
 if Rails.env.production?
+  Sidekiq::Queue['file_uploads'].limit = 1
   Sidekiq.configure_client do |config|
     # config.redis = { url: ENV['REDISCLOUD_URL'] }
     config.redis = { url: "redis://127.0.0.1:6379" }

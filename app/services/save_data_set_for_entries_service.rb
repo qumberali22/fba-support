@@ -4,13 +4,12 @@ class SaveDataSetForEntriesService
   end
 
   def map_data
-    puts "WORKING ON SAVING DATA NOW"
     vendor_asins = []
     entries = []
     @data_set.keys.each do |report_name|
       columns = []
       if report_name == "FetchMatchingProductDataService"
-        @data_set[report_name].each do |product_data|
+        @data_set[report_name].each_slice(500).each do |product_data| # Run in batches
           result_data, entry_data = parse_product_data(product_data)
           entries << entry_data
           vendor_asins << result_data
@@ -39,7 +38,7 @@ class SaveDataSetForEntriesService
     asins_data = []
     entry_array = []
     if product_data["Error"].present?
-      Entry.where(id_value: product_data["Id"]).update_all(status: "error")
+      Entry.where(id_value: product_data["Id"]).in_batches.update_all(status: "error")
       return
     end
     asins = [product_data["Products"]["Product"]].flatten
