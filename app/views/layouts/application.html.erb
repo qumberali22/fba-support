@@ -139,16 +139,13 @@
       </aside>
       <!-- offsidebar-->
       <!-- Main section-->
-      <section style="height:calc(100% - 55px - 60px)">
+      <section style="height:calc(100% - 55px)">
         <!-- Page content-->
         <!-- <p id="notice"><%= notice %></p> -->
 
         <%= render 'shared/error_messages' %>
         <div class="content-wrapper" style="<%= set_height_for_content_wrapper %>">
           <%= yield %>
-          <div id="mybutton">
-             <a href="https://calendly.com/fba-steve" target="_blank" class="btn btn-primary btn-lg">Need Help? Book us for a 15 Minute Pep Talk!</a>
-          </div>
         </div>
       </section>
       <!-- Page footer-->
