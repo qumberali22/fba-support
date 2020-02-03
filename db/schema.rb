@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200117090208) do
+ActiveRecord::Schema.define(version: 20200128161117) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -232,20 +232,23 @@ ActiveRecord::Schema.define(version: 20200117090208) do
     t.string   "output_file_name"
     t.integer  "user_id"
     t.integer  "vendor_id"
-    t.datetime "created_at",                                                            null: false
-    t.datetime "updated_at",                                                            null: false
-    t.datetime "last_processed_at",                default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "created_at",                                                                       null: false
+    t.datetime "updated_at",                                                                       null: false
+    t.datetime "last_processed_at",                           default: -> { "CURRENT_TIMESTAMP" }
     t.string   "status"
-    t.integer  "progress",                         default: 0
+    t.integer  "progress",                                    default: 0
     t.string   "error_message"
-    t.datetime "matching_last_processed_at",       default: -> { "CURRENT_TIMESTAMP" }
-    t.datetime "lowest_price_last_processed_at",   default: -> { "CURRENT_TIMESTAMP" }
-    t.datetime "competitive_last_processed_at",    default: -> { "CURRENT_TIMESTAMP" }
-    t.datetime "estimate_fee_last_processed_at",   default: -> { "CURRENT_TIMESTAMP" }
-    t.datetime "scraping_last_processed_at",       default: -> { "CURRENT_TIMESTAMP" }
-    t.datetime "est_sale_last_processed_at",       default: -> { "CURRENT_TIMESTAMP" }
-    t.datetime "last_file_finalize_processed_at",  default: -> { "CURRENT_TIMESTAMP" }
-    t.datetime "outer_category_last_processed_at", default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "matching_last_processed_at",                  default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "lowest_price_last_processed_at",              default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "competitive_last_processed_at",               default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "estimate_fee_last_processed_at",              default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "scraping_last_processed_at",                  default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "est_sale_last_processed_at",                  default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "last_file_finalize_processed_at",             default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "outer_category_last_processed_at",            default: -> { "CURRENT_TIMESTAMP" }
+    t.float    "inbound_fee",                      limit: 24
+    t.boolean  "real_prep_fee",                               default: false
+    t.datetime "prep_details_last_processed_at",              default: -> { "CURRENT_TIMESTAMP" }
     t.index ["status"], name: "index_file_uploads_on_status", using: :btree
     t.index ["user_id"], name: "index_file_uploads_on_user_id", using: :btree
     t.index ["vendor_id"], name: "index_file_uploads_on_vendor_id", using: :btree
@@ -1206,6 +1209,7 @@ ActiveRecord::Schema.define(version: 20200117090208) do
     t.boolean  "is_affiliate_manager",                        default: false
     t.string   "stripe_subscription_id"
     t.boolean  "valid_subscription",                          default: true
+    t.string   "bqool_file_path"
     t.index ["affiliate_manager_id"], name: "index_users_on_affiliate_manager_id", using: :btree
     t.index ["company_id"], name: "index_users_on_company_id", using: :btree
     t.index ["email"], name: "index_users_on_email", unique: true, using: :btree
@@ -1290,6 +1294,7 @@ ActiveRecord::Schema.define(version: 20200117090208) do
     t.string   "reference_offer_type",     limit: 200,                            default: ""
     t.string   "availability_amazon",      limit: 25,                             default: ""
     t.string   "isbn"
+    t.string   "prep_instructions"
     t.index ["asin"], name: "index_vendorasins_on_asin", unique: true, using: :btree
     t.index ["brand_id"], name: "index_vendorasins_on_brand_id", using: :btree
     t.index ["ean"], name: "index_vendorasins_on_ean", using: :btree
@@ -1319,6 +1324,8 @@ ActiveRecord::Schema.define(version: 20200117090208) do
     t.decimal  "min_price",                      precision: 10, scale: 2, default: "0.0"
     t.decimal  "max_price",                      precision: 10, scale: 2, default: "0.0"
     t.text     "item_description", limit: 65535
+    t.integer  "case_quantity"
+    t.float    "inbound_fee",      limit: 24
     t.index ["asin", "upc"], name: "index_vendoritems_on_asin_and_upc", using: :btree
     t.index ["seller_sku_id"], name: "index_vendoritems_on_seller_sku_id", using: :btree
     t.index ["vendor_id"], name: "index_vendoritems_on_vendor_id", using: :btree
