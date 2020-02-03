@@ -32,7 +32,7 @@ class JungleScoutEstSale < BaseService
     @threads.each { |t| t.join }
 
     Vendorasin.import(@columns, @data_set, validate: true, on_duplicate_key_update: [:salespermonth])
-    @entries.in_batches.update_all(service_status: '6')
+    @entries.update_all(service_status: '6')
     @file.update(est_sale_last_processed_at: Time.now)
   rescue => ex
     puts ex.message

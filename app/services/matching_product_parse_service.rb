@@ -26,9 +26,9 @@ class MatchingProductParseService < BaseService
       @threads << Thread.new { do_scrap() }
     end
     @threads.each { |t| t.join }
-    @entries.in_batches.update_all(service_status: '1')
+    @entries.update_all(service_status: '1')
     @file.update(matching_last_processed_at: Time.now)
-    SaveDataSetForEntriesService.new({"FetchMatchingProductDataService" => @data_set.flatten}).map_data
+    SaveDataSetForEntriesService.new({"FetchMatchingProductDataService" => @data_set.flatten}, @file.id).map_data
   rescue => ex
     puts ex.message
     puts ex.backtrace.join("\n")
@@ -79,7 +79,7 @@ class MatchingProductParseService < BaseService
   def add_to_array(data)
     @data_set_semaphore.synchronize {
     if @data_set.size >= 100
-      SaveDataSetForEntriesService.new({"FetchMatchingProductDataService" => @data_set.flatten}).map_data
+      SaveDataSetForEntriesService.new({"FetchMatchingProductDataService" => @data_set.flatten}, @file.id).map_data
       @data_set = [data]
     else
       @data_set << data

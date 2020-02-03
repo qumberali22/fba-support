@@ -26,7 +26,7 @@ class GetCategoryParseService < BaseService
       @threads << Thread.new { do_scrap() }
     end
     @threads.each { |t| t.join }
-    @entries.in_batches.update_all(service_status: '5')
+    @entries.update_all(service_status: '5')
     Vendorasin.import(@columns, @data_set, validate: true, on_duplicate_key_update: [:outer_category])
     @file.update(outer_category_last_processed_at: Time.now)
   rescue => ex
