@@ -39,7 +39,7 @@ class SaveDataSetForEntriesService
     asins_data = []
     entry_array = []
     if product_data["Error"].present?
-      Entry.where(id_value: product_data["Id"]).update_all(status: "error")
+      Entry.where(id_type: product_data["IdType"], id_value: product_data["Id"]).update_all(status: "error")
       return
     end
     asins = [product_data["Products"]["Product"]].flatten
