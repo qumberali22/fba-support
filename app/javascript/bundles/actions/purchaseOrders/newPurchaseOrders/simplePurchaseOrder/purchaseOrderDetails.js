@@ -33,6 +33,10 @@ export const clearValidatedOrderItems = () => (dispatch) => {
   dispatch({ type: 'CLEAR_VALIDATED_ORDER_ITEMS' });
 };
 
+export const clearPendingPoIndex = () => (dispatch) => {
+  dispatch({ type: 'CLEAR_PENDING_PO_INDEX' });
+};
+
 export const validateOrderItemsForConfirmation = (purchaseOrderItemIds) => (dispatch) => {
   dispatch({ type: 'VALIDATE_SELECTED_ITEMS_FOR_ORDER_CONFIRMATION_REQUEST' });
 
@@ -141,7 +145,7 @@ export const deletePurchaseOrderItems = (purchaseOrderItemIds) => (dispatch) => 
   });
 };
 
-export const sendUnGatedOrderItems = (
+export const createPurchaseOrder = (
   purchaseOrderItemIds,
   defaultCompanyAddress,
   defaultVendorAddress,
@@ -162,21 +166,21 @@ export const sendUnGatedOrderItems = (
     const { success, pending_po_index: pendingPoIndex } = data;
     if (success) {
       notification.success({
-        message: 'SEND UNGATED PURCHASE ORDER ITEMS',
-        description: 'PO items confirmed successfully',
+        message: 'CREATE PURCHASE ORDER',
+        description: 'PO created successfully !',
         top: 65
       });
-      return dispatch({ type: 'SEND_UNGATED_ORDER_ITEMS_SUCCESS', payload: pendingPoIndex });
+      return dispatch({ type: 'SEND_UNGATED_ORDER_ITEMS_SUCCESS', payload: { success, pendingPoIndex } });
     }
     notification.error({
-      message: 'SEND UNGATED PURCHASE ORDER ITEMS',
+      message: 'CREATE PURCHASE ORDER',
       description: 'PO items could not be confirmed successfully',
       top: 65
     });
     return dispatch({ type: 'SEND_UNGATED_ORDER_ITEMS_FAILED' });
   }).catch((error) => {
     notification.error({
-      message: 'SEND UNGATED PURCHASE ORDER ITEMS',
+      message: 'CREATE PURCHASE ORDER',
       description: error.message,
       top: 65
     });

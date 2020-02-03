@@ -8,6 +8,7 @@ const initialState = {
   companyAddresses: [],
   vendorAddresses: [],
   vendorId: -1,
+  pendingPoIndex: {},
   updatedPurchaseOrder: {},
   vendorName: '',
   companyId: -1,
@@ -48,6 +49,12 @@ const purchaseOrderDetails = (state = initialState, action) => {
         fetchingForDrawer: true
       };
     }
+    case 'SEND_UNGATED_ORDER_ITEMS_REQUEST': {
+      return {
+        ...state,
+        fetchingForDrawer: true
+      };
+    }
     case 'VALIDATE_SELECTED_ITEMS_FOR_ORDER_CONFIRMATION_SUCCESS': {
       const { validatedOrders } = action.payload;
       return {
@@ -62,7 +69,12 @@ const purchaseOrderDetails = (state = initialState, action) => {
         fetchingForDrawer: false
       };
     }
-    case 'SEND_UNGATED_ORDER_ITEMS_REQUEST':
+    case 'SEND_UNGATED_ORDER_ITEMS_FAILED': {
+      return {
+        ...state,
+        fetchingForDrawer: false
+      };
+    }
     case 'UPDATE_PURCHASE_ORDER_ITEM_REQUEST':
     case 'CONFIRM_PURCHASE_ORDER_ITEMS_REQUEST':
     case 'DELETE_PURCHASE_ORDER_ITEMS_REQUEST':
@@ -153,12 +165,19 @@ const purchaseOrderDetails = (state = initialState, action) => {
       };
     }
     case 'SEND_UNGATED_ORDER_ITEMS_SUCCESS': {
+      const { pendingPoIndex } = action.payload;
       return {
         ...state,
-        fetching: false
+        fetchingForDrawer: false,
+        pendingPoIndex
       };
     }
-    case 'SEND_UNGATED_ORDER_ITEMS_FAILED':
+    case 'CLEAR_PENDING_PO_INDEX': {
+      return {
+        ...state,
+        pendingPoIndex: {}
+      };
+    }
     case 'UPDATE_PURCHASE_ORDER_ITEM_FAILED':
     case 'CONFIRM_PURCHASE_ORDER_ITEMS_FAILED':
     case 'DELETE_PURCHASE_ORDER_ITEMS_FAILED':

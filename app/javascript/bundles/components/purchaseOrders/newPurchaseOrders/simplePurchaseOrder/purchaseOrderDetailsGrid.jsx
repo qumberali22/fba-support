@@ -75,7 +75,6 @@ class Grid extends React.Component {
 
   state = {
     ignoredItemsId: [],
-    pendingPoIndex: {},
     showDownloadPDFButton: false,
     showIgnoreGatedButton: false,
     isModalForVendorAddressVisible: false,
@@ -499,8 +498,7 @@ class Grid extends React.Component {
       showDownloadPDFButton: false,
       showIgnoreGatedButton: false,
       isDrawerVisibleForConfirmation: false,
-      isRowSelected: false,
-      pendingPoIndex: {}
+      isRowSelected: false
     });
     this.gridApi.deselectAll();
   }
@@ -533,7 +531,8 @@ class Grid extends React.Component {
   }
 
   handleDownloadPDF = () => {
-    const { pendingPoIndex, ignoredItemsId } = this.state;
+    const { ignoredItemsId } = this.state;
+    const { pendingPoIndex, clearValidatedOrderItems, clearPendingPoIndex } = this.props;
     const { po_name, vendor } = pendingPoIndex || {};
     const { validatedOrders } = this.props;
     let mappedList = [];
@@ -561,6 +560,8 @@ class Grid extends React.Component {
     const { getPurchaseOrderDetails, vendorId } = this.props;
     getPurchaseOrderDetails(vendorId).then(() => {
       this.clearLocalState();
+      clearValidatedOrderItems();
+      clearPendingPoIndex();
     });
   }
 
@@ -578,7 +579,7 @@ class Grid extends React.Component {
 
   handleConfirm = () => {
     const { defaultCompanyAddress, defaultVendorAddress, ignoredItemsId } = this.state;
-    const { confirmPurchaseOrderItems, getPurchaseOrderDetails, vendorId, validatedOrders } = this.props;
+    const { createPurchaseOrder, getPurchaseOrderDetails, clearValidatedOrderItems, vendorId, validatedOrders } = this.props;
     let purchaseOrderItemIds = [];
 
     if (ignoredItemsId && ignoredItemsId.length){
@@ -588,17 +589,22 @@ class Grid extends React.Component {
       purchaseOrderItemIds = validatedOrders.map(({id}) => id);
     }
 
-    confirmPurchaseOrderItems(purchaseOrderItemIds, defaultCompanyAddress, defaultVendorAddress).then(({payload}) => {
-      const { poItems, pendingPoIndex } = payload;
-      if (poItems && poItems){
+    createPurchaseOrder(purchaseOrderItemIds, defaultCompanyAddress, defaultVendorAddress, vendorId).then(({payload}) => {
+      const { success } = payload;
+      if (success){
         this.setState({
-          showDownloadPDFButton: true,
-          pendingPoIndex
+          showDownloadPDFButton: true
+        });
+      } else {
+        getPurchaseOrderDetails(vendorId).then(() => {
+          this.clearLocalState();
+          clearValidatedOrderItems();
         });
       }
-    }).catch((error) => {
+    }).catch(() => {
       getPurchaseOrderDetails(vendorId).then(() => {
         this.clearLocalState();
+        clearValidatedOrderItems();
       });
     });
   }
@@ -627,20 +633,6 @@ class Grid extends React.Component {
     }
     this.setState({
       ignoredItemsId: ignoredItems
-    });
-  }
-
-  handleIgnoreGatedItems = () => {
-    const { selectedRows, defaultCompanyAddress, defaultVendorAddress } = this.state;
-    const unGatedItems = selectedRows.filter(({sku_status}) => sku_status === 'OK');
-    const unGatedItemIds = unGatedItems.map(({id}) => id);
-    const { sendUnGatedOrderItems, vendorId } = this.props;
-    sendUnGatedOrderItems(unGatedItemIds, defaultCompanyAddress, defaultVendorAddress, vendorId).then(({payload: pendingPoIndex}) => {
-      this.setState({
-        showDownloadPDFButton: true,
-        showIgnoreGatedButton: false,
-        pendingPoIndex
-      });
     });
   }
 
@@ -682,7 +674,7 @@ class Grid extends React.Component {
 
   renderDrawerForOrderConfirmation = () => {
     const { isDrawerVisibleForConfirmation, showDownloadPDFButton, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, showIgnoreGatedButton, defaultVendorAddress, defaultCompanyAddress } = this.state;
-    const { companyAddresses, vendorAddresses, fetching, fetchingForDrawer, validatedOrders } = this.props;
+    const { companyAddresses, vendorAddresses, fetchingForDrawer, validatedOrders } = this.props;
     const tableData = validatedOrders && validatedOrders.map(({asin, vendortitle, order_quantity, order_cost, id, sku_status}) => {
       return {
         key: id,
@@ -711,7 +703,7 @@ class Grid extends React.Component {
           title='Purchase Order Confirmation'
           width='75%'
           style={{marginTop:'55px'}}
-          closable={true}
+          closable={fetchingForDrawer ? false : true}
           onClose={() => {
             this.clearLocalState();
             const { clearValidatedOrderItems } = this.props;
@@ -779,15 +771,6 @@ class Grid extends React.Component {
                     background: '#fff',
                     borderRadius: '0 0 4px 4px',
                   }}>
-                  {showIgnoreGatedButton &&
-                    <Button
-                      icon='unordered-list'
-                      onClick={this.handleIgnoreGatedItems}
-                      loading={fetching}
-                      style={{marginRight: '10px'}}>
-                      {fetching ? 'Retrying without gated items' : 'Ignore Gated POs'}
-                    </Button> 
-                  }
                   {showDownloadPDFButton &&
                     <Button
                       icon='file-pdf'
@@ -800,9 +783,11 @@ class Grid extends React.Component {
                     <Button
                       type='primary'
                       onClick={() => {
-                        const { getPurchaseOrderDetails, vendorId } = this.props;
+                        const { getPurchaseOrderDetails, vendorId, clearPendingPoIndex, clearValidatedOrderItems } = this.props;
                         getPurchaseOrderDetails(vendorId).then(() => {
-                          this.clearLocalState()
+                          this.clearLocalState();
+                          clearValidatedOrderItems();
+                          clearPendingPoIndex();
                         });
                       }}
                       style={{marginRight: '10px'}}>
