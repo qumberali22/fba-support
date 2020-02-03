@@ -137,10 +137,12 @@ class UserMailer < ApplicationMailer
 	  mail(to: @user.email, from: "info@fba.support", subject: "Subscription Updated!")
 	end
 
-  def invoice_charged(user, amount, shipment_id)
+  def invoice_charged(user, amount, shipment_id, invoice_name)
     @user = user
     @amount = amount
     @shipment_id = shipment_id
+    @invoice_name = invoice_name
+    attachments.inline["logo.svg"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.svg")
     mail(to: @user.email, from: "info@fba.support", subject: "Invoice Payment Success!")
   end
 

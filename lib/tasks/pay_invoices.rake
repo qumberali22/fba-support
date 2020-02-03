@@ -14,7 +14,7 @@ namespace :pay_invoices do
         charge = Stripe::Charge.create(customer: user.stripe_id, amount: (amount * 100).to_i, currency: "usd", description: "Invoice Payment")
         next unless (charge && charge.status == "succeeded")
         invoice.update(paid_date: Time.current)
-        UserMailer.invoice_charged(user, amount, invoice.inbound_shipment.shipment_id).deliver_now
+        UserMailer.invoice_charged(user, amount, invoice.inbound_shipment.shipment_id, invoice.name).deliver_now
       rescue => e
         UserMailer.send_invalid_card_notification(user).deliver_now
       end
