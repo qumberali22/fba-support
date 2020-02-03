@@ -58,7 +58,7 @@ class Entry < ApplicationRecord
   def self.generate_vendor_items(file_upload)
 
     columns = [:vendorasin_id, :asin, :cost, :vendortitle, :upc,
-               :packcount, :vendorsku, :vendor_id, :item_description]
+               :packcount, :vendorsku, :vendor_id, :item_description, :inbound_fee]
     file_entries = FileUploadEntry.where(entry_id: self.ids, file_upload_id: file_upload.id)
     user = file_upload.user
     vendor = file_upload.vendor
@@ -75,10 +75,12 @@ class Entry < ApplicationRecord
             cost:          file_upload_entry.cost.to_f,
             vendortitle:   vendor_asin.name,
             upc:           vendor_asin.upc,
-            packcount:     (file_upload_entry.pack_count.to_i > 0 ? file_upload_entry.pack_count.to_i : vendor_asin.pack_count_for_vendor_item),
+            case_quantity: file_upload_entry.pack_count || 1,
+            packcount:     vendor_asin.pack_count_for_vendor_item,
             vendorsku:     file_upload_entry.vendor_sku,
             vendor_id:     vendor.id,
-            item_description: file_upload_entry.item_description
+            item_description: file_upload_entry.item_description,
+            inbound_fee: file_upload.inbound_fee
           }
         end
       end
@@ -87,7 +89,7 @@ class Entry < ApplicationRecord
                         validate: true,
                         on_duplicate_key_update: [:asin, :cost, :vendortitle,
                                                   :upc, :packcount, :vendorsku,
-                                                  :item_description])
+                                                  :item_description, :inbound_fee])
     end
     file_upload.generate_xlsx
   end
