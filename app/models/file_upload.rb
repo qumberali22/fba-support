@@ -67,8 +67,7 @@ class FileUpload < ApplicationRecord
 
   scope :processable, -> { where(output_file_url: nil, error_message: nil) }
 
-  has_many :file_upload_entries
-  has_many :entries, through: :file_upload_entries
+  has_many :entries
   belongs_to :user
   belongs_to :vendor
 
