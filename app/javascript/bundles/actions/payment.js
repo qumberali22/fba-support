@@ -97,10 +97,10 @@ export const getCardsForUser = (id) => (dispatch) => {
     method: 'get',
     url: `/api/v2/charges/${id}/by_user`
   }).then(({ data }) => {
-    const { cards, customer, success } = data;
+    const { cards, customer, coupon_code, success } = data;
     if (success) {
       const { default_source } = customer;
-      return dispatch({ type: 'GET_CUSTOMER_CARDS_SUCCESS', payload: { cards: cards.data, default_card: default_source } });
+      return dispatch({ type: 'GET_CUSTOMER_CARDS_SUCCESS', payload: { cards: cards.data, coupon_code, default_card: default_source } });
     }
     notification.warning({
       message: 'GET CUSTOMER CARDS',

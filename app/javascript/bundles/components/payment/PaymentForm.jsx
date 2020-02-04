@@ -76,18 +76,20 @@ class PaymentForm extends React.Component {
   }
 
   saveAndValidateCoupon = _.debounce((event) => {
-    const { verifyAndAddCoupon } = this.props.paymentFormProps;
+    const { verifyAndAddCoupon, getCardsForUser, current_user } = this.props.paymentFormProps;
     const coupon = event.target.value;
 
-    verifyAndAddCoupon(coupon);
+    verifyAndAddCoupon(coupon).then(() => {
+      const { id } = current_user;
+      getCardsForUser(id);
+    });
   }, 500)
 
   showCouponTemplate = () => {
     const { paymentFormProps } = this.props;
-    const { current_user, payment } = paymentFormProps;
-    const { subscription } = payment;
+    const { payment } = paymentFormProps;
+    const { subscription, coupon_code, loading } = payment;
     const { validSubscription } = subscription;
-    const { coupon_code } = current_user;
 
     if (validSubscription) {
       return (

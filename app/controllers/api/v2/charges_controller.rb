@@ -24,6 +24,7 @@ class Api::V2::ChargesController < ActionController::API
       render json: {
         customer: customer,
         cards: customer.sources.all,
+        coupon_code: user.coupon_code,
         success: true
       }
     else
