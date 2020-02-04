@@ -1,10 +1,14 @@
 import React from 'react'
-import { Button, Form, Select, InputNumber } from 'antd';
+import { Form, Select, InputNumber, Switch } from 'antd';
 const { Option } = Select;
 
 const formItemLayout = {
   labelCol: { span: 6 },
   wrapperCol: { span: 14 }
+};
+
+const NoneLabelItemLayout = {
+  wrapperCol: { span: 14, offset: 6 }
 };
 
 const CreatePlanForm = ({ form, createNewShipment, selectedWorkOrderId, workOrders = [] }) => {
@@ -48,6 +52,16 @@ const CreatePlanForm = ({ form, createNewShipment, selectedWorkOrderId, workOrde
               max={receivedQty}
               style={{ minWidth: '200px' }}
               placeholder='Enter Quantity'
+            />
+          )}
+      </Form.Item>
+      <Form.Item {...NoneLabelItemLayout}>
+        {getFieldDecorator('isSingle')(
+            <Switch
+              onChange
+              checkedChildren="Create Sigle"
+              unCheckedChildren="Create Multiple"
+              style={{ width: '120px' }}
             />
           )}
       </Form.Item>

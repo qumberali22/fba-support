@@ -1,13 +1,25 @@
 import React, { Component } from 'react'
-import { Modal, PageHeader, Spin, Button, notification, Icon, Input } from 'antd';
+import { Modal, PageHeader, Spin, Button, notification, Icon, InputNumber, Input } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
 
 import * as actions from '../../actions/inboundFlow/shipment';
 
 class Mix2DLabelModal extends Component {
+  state = {
+    boxesToBeUpdated: [],
+    selectedRows: []
+  }
   columnDefinitions = [
     {
+      headerName: '',
+      field: '',
+      menuTabs: [],
+      pinned: true,
+      width: 40,
+      checkboxSelection: true,
+      sortable: false,
+    }, {
       headerName: 'Shipment ID',
       field: 'shipment_id',
       width: 150,
@@ -25,70 +37,108 @@ class Mix2DLabelModal extends Component {
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
       headerName: 'Boxable Quantity',
-      field: 'received_quantity',
       width: 150,
-      cellRenderer: ({ data: { box_qty: boxQty, received_quantity: receivedQty } }) => receivedQty - boxQty
+      cellRenderer: ({ data: { box_qty: boxQty, received_quantity: receivedQty } }) => (receivedQty - boxQty)
     }, {
       headerName: 'Quantity to be Boxed',
       width: 170,
-      editable: true,
-      valueGetter: ({ data: { box_qty: boxQty, received_quantity: receivedQty } }) => receivedQty - boxQty,
-      valueSetter: this.updateBoxQty,
-      cellRendererFramework: ({ value }) => {
+      cellRendererFramework: ({ data }) => {
+        const {
+          id,
+          box_qty: boxQty,
+          received_quantity: receivedQty,
+          shipment_id,
+          vendoritem
+        } = data || {};
+
+        const { asin } = vendoritem || {};
         return (
           <div>
-            {value}
-            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+            <InputNumber
+              style={{
+                width: '166px',
+                marginLeft: '-10px',
+                marginTop: '1px'
+              }}
+              onChange={(qty) => this.handleChange({
+                name,
+                shipment_id,
+                asin,
+                id,
+                qty
+              })}
+              size='small'
+              min={1}
+              max={receivedQty - boxQty}
+              defaultValue={receivedQty - boxQty}
+            />
           </div>
         );
       }
     }
   ];
 
-  updateBoxQty = ({ newValue, oldValue, node, colDef, data }) => {
-    debugger
-    console.log('...................', { newValue, oldValue, node, colDef, data })
-    if (newValue !== oldValue) {
-      if (newValue && (!(isNaN(newValue))) && (!isEmpty(newValue)) && (!(newValue.trim() === ''))) {
-        const cost = Number(newValue);
-        if (cost >= 0) {
-          const { field } = colDef;
-          const { id } = data;
-          const { updateListingsData } = this.props;
-          nodeToBeUpdated = node;
+  handleChange = ({ shipment_id, asin, id: stageId, qty }) => {
+    const { boxesToBeUpdated } = this.state;
+    const boxToBeUpdated = boxesToBeUpdated.find(({ id }) => id === stageId);
+    const quantity_to_be_boxed = qty ? qty : 1
 
-          return newValue;
-        } else {
-          notification.warning({
-            message: 'Please enter a valid cost!',
-            duration: 3,
-            top: 60
-          });
-          return false;
-        }
-
-      } else {
-          notification.warning({
-            message: 'Please enter a valid cost!',
-            duration: 3,
-            top: 60
-          });
-      }
+    if (boxToBeUpdated) {
+      boxToBeUpdated.quantity_to_be_boxed = quantity_to_be_boxed;
+    } else {
+      boxesToBeUpdated.push({
+        shipment_id,
+        asin,
+        id: stageId,
+        quantity_to_be_boxed
+      });
     }
 
-    return false;
+    this.setState({ boxesToBeUpdated });
   }
 
-  handleAddToExistingShipment = (shipmentId) => {
-    const { addToExistingShipment, selectedWorkOrderId, getStagingInventory, handleMix2DModalClose  } = this.props;
+  handleClose = () => {
+    const { closeMix2DModal } = this.props;
 
-    addToExistingShipment({
-      stageId: selectedWorkOrderId,
-      shipmentId
-    }).then(() => {
-        handleMix2DModalClose();
-        getStagingInventory();
+    this.setState({
+      boxesToBeUpdated: [],
+      selectedRows: []
+    });
+  
+    closeMix2DModal();
+  }
+
+  handleGetMix2D = () => {
+    const { updateQtyMix2D } = this.props;
+    const { boxesToBeUpdated = [], selectedRows } = this.state;
+
+    if (selectedRows && selectedRows.length) {
+      selectedRows.forEach(({
+        id: stageId,
+        box_qty: boxQty,
+        received_quantity: receivedQty,
+        shipment_id,
+        vendoritem
+      }) => {
+        const { asin } = vendoritem || {};
+        const isUpdated = boxesToBeUpdated.some(({ id }) => id === stageId);
+
+        if (!isUpdated) {
+          boxesToBeUpdated.push({
+            shipment_id,
+            asin,
+            id: stageId,
+            quantity_to_be_boxed: receivedQty - boxQty
+          });
+        }
       });
+
+      updateQtyMix2D({
+        boxCount: 1,
+        shipmentId: boxesToBeUpdated[0].shipment_id,
+        workOrders: boxesToBeUpdated
+      });
+    }
   }
 
   gridReady = (params) => {
@@ -103,15 +153,21 @@ class Mix2DLabelModal extends Component {
     sortable: false
   }
 
+  handleSelection = () => {
+    const selectedRows = this.gridApi.getSelectedRows();
+    this.setState({ selectedRows });
+  }
+
   render() {
-    const { isMix2DModalOpen, closeMix2DModal, mix2DLabel } = this.props;
+    const { isMix2DModalOpen, mix2DLabel } = this.props;
     const { looseItems, fetching } = mix2DLabel || {};
+    const { selectedRows } = this.state;
     return (
       <Modal
         width='60%'
         visible={isMix2DModalOpen}
         footer={null}
-        onCancel={closeMix2DModal}
+        onCancel={this.handleClose}
       >
         <div>
           <PageHeader
@@ -127,7 +183,9 @@ class Mix2DLabelModal extends Component {
                 style={{ width: '200px' }}
               />,
               <Button
+                disabled={!selectedRows || !selectedRows.length}
                 key='2'
+                onClick={this.handleGetMix2D}
                 type="primary">
                 <Icon type="barcode" />
                 <span> Get Mix 2D Label</span>
@@ -142,7 +200,6 @@ class Mix2DLabelModal extends Component {
                 rowSelection='multiple'
                 deltaRowDataMode={false}
                 animateRows={true}
-                onCellEditingStopped={this.updateBoxQty}
                 rowData={looseItems}
                 columnDefs={this.columnDefinitions}
                 rowHeight={30}
@@ -151,6 +208,7 @@ class Mix2DLabelModal extends Component {
                 suppressRowClickSelection={true}
                 suppressPaginationPanel={true}
                 suppressScrollOnNewData={true}
+                onSelectionChanged={this.handleSelection}
                 defaultColDef={this.defaultColDef}
               />
             </div>

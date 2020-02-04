@@ -134,6 +134,33 @@ const inboundFlow = (state = initialState, action) => {
         }
       };
     }
+    case 'UPDATE_QTY_MIX_2D_REQUEST': {
+      return {
+        ...state,
+        mix2DLabel: {
+          ...state.mix2DLabel,
+          fetching: true
+        }
+      };
+    }
+    case 'UPDATE_QTY_MIX_2D_SUCCESS': {
+      return {
+        ...state,
+        mix2DLabel: {
+          ...state.mix2DLabel,
+          fetching: false
+        }
+      };
+    }
+    case 'UPDATE_QTY_MIX_2D_FAILED': {
+      return {
+        ...state,
+        mix2DLabel: {
+          ...state.mix2DLabel,
+          fetching: false
+        }
+      };
+    }
     default:
       return state;
   }

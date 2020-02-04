@@ -339,8 +339,14 @@ export const choosePlan = ({ stageId, planId }) => (dispatch) => {
       plan_id: planId
     }
   })
-    .then(() => {
-      dispatch({ type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_SUCCESS' });
+    .then(({ data }) => {
+      const { shipment } = data || {};
+      const { inbound_shipment_items: inboundShipmentItems } = shipment || {};
+
+      dispatch({
+        type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_SUCCESS',
+        payload: { inboundShipmentItems }
+      });
 
       notification.success({
         message: 'CHOOSE PLAN FOR NEW SHIPMENT',
@@ -359,8 +365,7 @@ export const choosePlan = ({ stageId, planId }) => (dispatch) => {
           top: 65
         });
 
-        return dispatch({ type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_SUCCESS' });
-        // return dispatch({ type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_FAILED' });
+        return dispatch({ type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_FAILED' });
       }
 
       notification.error({
@@ -376,13 +381,13 @@ export const setChoosePlanFalse = () => (dispatch) => dispatch({ type: 'SET_CHOO
 
 export const resetPlans = () => (dispatch) => dispatch({ type: 'REST_PLAN_FOR_NEW_SHIPMENT' });
 
-export const updateQty = ({ stageId, planId, qty }) => (dispatch) => {
+export const updateQty = ({ stageId, shipmentItemsId, qty }) => (dispatch) => {
   dispatch({ type: 'UPDATE_QTY_FOR_NEW_SHIPMENT_REQUEST' });
   return axios({
     method: 'put',
     url: '/api/v2/inbound_shipments/update_shipment_item',
     data: {
-      shipment_item_id: 882,
+      shipment_item_id: shipmentItemsId,
       stage_id: stageId,
       quantity: qty
     }

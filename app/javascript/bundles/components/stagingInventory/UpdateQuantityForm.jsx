@@ -1,40 +1,82 @@
-import React from 'react'
-import { Button, Form, InputNumber } from 'antd';
+import React, { Component } from 'react'
+import { Modal, PageHeader, Spin, Button, notification, Icon, Input } from 'antd';
+import { AgGridReact } from 'ag-grid-react';
+import { connect } from 'react-redux';
 
-const formItemLayout = {
-  labelCol: { span: 6 },
-  wrapperCol: { span: 14 },
-};
+import * as actions from '../../actions/inboundFlow/shipment';
 
-const buttonLayout = {
-  wrapperCol: { span: 14, offset: 6 },
-};
+class UpdateQuantity extends Component {
+  columnDefinitions = [
+    {
+      headerName: 'Shipment ID',
+      field: 'shipment_id',
+      width: 150,
+      sortable: true,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'KNSKU',
+      field: 'vendoritem.vendoritem.seller_sku.fnsku',
+      width: 150,
+      sortable: true,
+    }, {
+      headerName: 'Box Quantity',
+      field: 'box_qty',
+      width: 150,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Boxable Quantity',
+      field: 'received_quantity',
+      width: 150,
+      cellRenderer: ({ data: { box_qty: boxQty, received_quantity: receivedQty } }) => receivedQty - boxQty
+    }, {
+      headerName: 'Quantity to be Boxed',
+      width: 170,
+      editable: true,
+      valueGetter: ({ data: { box_qty: boxQty, received_quantity: receivedQty } }) => receivedQty - boxQty,
+      valueSetter: this.updateBoxQty,
+      cellRendererFramework: ({ value }) => {
+        return (
+          <div>
+            {value}
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+          </div>
+        );
+      }
+    }
+  ];
 
-const UpdateQuantityForm = ({ form }) => {
-  const { getFieldDecorator } = form;
-  return (
-    <Form
-      {...formItemLayout}
-      layout="horizontal"
-    >
-      <Form.Item label="Update Quantity">
-        {getFieldDecorator('qty',
-          {
-            rules: [
-              { required: true, message: 'Select destination' }
-            ]
-          })(
-            <InputNumber
-              style={{ minWidth: '200px' }}
-              format='LL'
-              placeholder='Update Quantity'
-            />
-          )}
-      </Form.Item>
-    </Form>
-  )
-};
+  gridReady = (params) => {
+    window.grid = params;
+    this.gridApi = params.api;
+    this.columnApi = params.columnApi;
+  }
 
-const wrappedUpdateQuantityForm = Form.create({ name: 'updateQuantityForm' })(UpdateQuantityForm);
+  defaultColDef = {
+    singleClickEdit: true,
+    resizable: true,
+    sortable: false
+  }
 
-export default wrappedUpdateQuantityForm;
+  render() {
+    return (
+      <div className='ag-theme-balham' style={{ height: 'calc(30vh - 54px)', padding: '10px' }}>
+        <AgGridReact
+          reactNext={true}
+          onGridReady={this.gridReady}
+          rowSelection='multiple'
+          deltaRowDataMode={false}
+          animateRows={true}
+          columnDefs={this.columnDefinitions}
+          rowHeight={30}
+          pagination={false}
+          suppressRowClickSelection={true}
+          suppressPaginationPanel={true}
+          suppressScrollOnNewData={true}
+          defaultColDef={this.defaultColDef}
+        />
+      </div>
+    );
+  }
+}
+
+export default UpdateQuantity;

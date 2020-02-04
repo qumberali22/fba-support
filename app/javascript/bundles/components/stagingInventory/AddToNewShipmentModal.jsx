@@ -12,7 +12,7 @@ const steps = [
     content: CreatePlanForm,
   },
   {
-    title: 'Choose Plan',
+    title: 'Create Shipment',
     content: ChoosePlanForm,
   },
   {
@@ -23,7 +23,7 @@ const steps = [
 
 const stepTypes = {
   CREATE_PLAN: 0,
-  CHOOSE_PLAN: 1,
+  CREATE_SHIPMENT: 1,
   UPDATE_QUANTITY: 2
 }
 
@@ -33,24 +33,26 @@ export default class AddToNewShipmentModal extends Component {
   };
 
   componentWillReceiveProps(nextProps) {
-    const { setCreatePlanFalse, setChoosePlanFalse, getShipmentPlans, selectedWorkOrderId } = this.props;
+    const { setCreatePlanFalse, setChoosePlanFalse, getShipmentPlans, selectedWorkOrderId, getStagingInventory } = this.props;
     const { createNewShipment } = nextProps;
     const { createPlan, choosePlan, plans } = createNewShipment || {};
-    const { CHOOSE_PLAN, UPDATE_QUANTITY } = stepTypes;
+    const { CREATE_SHIPMENT, UPDATE_QUANTITY, CREATE_PLAN } = stepTypes;
+    const { current } = this.state;
 
-    if (plans && plans.length) {
-      this.setState({ current: CHOOSE_PLAN });
+    if (plans && plans.length && current === CREATE_PLAN) {
+      this.setState({ current: CREATE_SHIPMENT });
     }
 
     if (createPlan) {
       setCreatePlanFalse();
       getShipmentPlans({ stageId: selectedWorkOrderId })
-        .then(() => this.setState({ current: CHOOSE_PLAN }));
+        .then(() => this.setState({ current: CREATE_SHIPMENT }));
     }
 
     if (choosePlan) {
       setChoosePlanFalse();
-      this.setState({ current: UPDATE_QUANTITY });
+      getStagingInventory()
+        .then(() => this.setState({ current: UPDATE_QUANTITY }));
     }
   }
 
@@ -60,43 +62,40 @@ export default class AddToNewShipmentModal extends Component {
 
     validateFieldsAndScroll((err, values) => {
       if (!err) {
-        const { warehouse, qty } = values;
+        const { warehouse, qty, isSingle } = values;
 
         createPlan({
           stageId: selectedWorkOrderId,
-          qty,
+          qty: isSingle ? 1 : qty,
           warehouseId: warehouse
         });
       }
     });
   }
 
-  submitChoosePlan = () => {
+  submitCreateShipment = () => {
     const { choosePlan, selectedWorkOrderId } = this.props;
-    const { validateFieldsAndScroll } = this.currentForm;
-
-    validateFieldsAndScroll((err, values) => {
-      if (!err) {
-        const { destination } = values;
-
-        choosePlan({
-          stageId: selectedWorkOrderId,
-          planId: destination
-        });
-      }
+    choosePlan({
+      stageId: selectedWorkOrderId
     });
   }
 
   submitUpdateQty = () => {
-    const { updateQty, selectedWorkOrderId } = this.props;
+    const { updateQty, selectedWorkOrderId, inboundShipmentItems } = this.props;
     const { validateFieldsAndScroll } = this.currentForm;
+    let shipmentItemsId;
+
+    if (inboundShipmentItems && inboundShipmentItems.length) {
+      shipmentItemsId = inboundShipmentItems[0].id
+    }
 
     validateFieldsAndScroll((err, values) => {
       if (!err) {
         const { qty } = values;
         updateQty({
           qty,
-          stageId: selectedWorkOrderId
+          stageId: selectedWorkOrderId,
+          shipmentItemsId
         });
       }
     });
@@ -106,21 +105,34 @@ export default class AddToNewShipmentModal extends Component {
     e.preventDefault();
 
     let { current } = this.state;
-    const { CHOOSE_PLAN, CREATE_PLAN, UPDATE_QUANTITY } = stepTypes;
+    const { CREATE_SHIPMENT, CREATE_PLAN, UPDATE_QUANTITY } = stepTypes;
 
     switch (current) {
       case CREATE_PLAN: {
         this.submitCreatePlan();
         break;
       }
-      case CHOOSE_PLAN: {
-        this.submitChoosePlan();
+      case CREATE_SHIPMENT: {
+        this.submitCreateShipment();
         break;
       }
       default: {
         this.submitUpdateQty();
       }
     }
+  }
+
+  handleClose = () => {
+    const { handleAddToNewShipmentModelClose, resetPlans, setChoosePlanFalse, setCreatePlanFalse } = this.props;
+    const { resetFields } = this.currentForm;
+    const { CREATE_PLAN } = stepTypes;
+
+    resetPlans();
+    setChoosePlanFalse();
+    setCreatePlanFalse();
+    this.setState({ current: CREATE_PLAN });
+    resetFields();
+    handleAddToNewShipmentModelClose();
   }
 
   handleBack = () => {
@@ -132,10 +144,12 @@ export default class AddToNewShipmentModal extends Component {
   }
 
   footer = () => {
-    const { handleAddToNewShipmentModelClose, createNewShipment } = this.props;
+    const { handleAddToNewShipmentModelClose, createNewShipment, fetching: rootFetching } = this.props;
     const { fetching } = createNewShipment || {};
     const { current } = this.state;
-    const { CHOOSE_PLAN, CREATE_PLAN, UPDATE_QUANTITY } = stepTypes;
+    const { CREATE_SHIPMENT, CREATE_PLAN, UPDATE_QUANTITY } = stepTypes;
+
+    const loading = fetching || rootFetching;
 
     let nextBtnText;
     switch (current) {
@@ -143,8 +157,8 @@ export default class AddToNewShipmentModal extends Component {
         nextBtnText = 'Create Plan';
         break;
       }
-      case CHOOSE_PLAN: {
-        nextBtnText = 'Choose Plan';
+      case CREATE_SHIPMENT: {
+        nextBtnText = 'Create Shipment';
         break;
       }
       default: {
@@ -156,7 +170,7 @@ export default class AddToNewShipmentModal extends Component {
       <div>
         <Button.Group>
           <Button
-            disabled={current <= 0}
+            disabled={current <= 0 || current === UPDATE_QUANTITY}
             onClick={this.handleBack}
             type="primary">
             <Icon type="left" />
@@ -164,7 +178,7 @@ export default class AddToNewShipmentModal extends Component {
           </Button>
           <Button
             type="primary"
-            loading={fetching}
+            loading={loading}
             onClick={this.handleNext}>
             {nextBtnText}
             <Icon type="right" />
@@ -181,7 +195,7 @@ export default class AddToNewShipmentModal extends Component {
   }
 
   render() {
-    const { isAddToNewShipmentModalOpen, handleAddToNewShipmentModelClose } = this.props;
+    const { isAddToNewShipmentModalOpen } = this.props;
     const { current } = this.state;
     const stepsOptions = steps.map(({ title }, index) => <Step key={index} title={title} />);
     const CurrentStep = steps[current].content
@@ -192,7 +206,7 @@ export default class AddToNewShipmentModal extends Component {
         visible={isAddToNewShipmentModalOpen}
         footer={this.footer()}
         closable={false}
-        onCancel={handleAddToNewShipmentModelClose}
+        onCancel={this.handleClose}
       >
         <div style={{ height: '250px' }}>
           <Steps current={current}>

@@ -23,6 +23,7 @@ const initialState = {
     fetching: false,
     createPlan: false,
     choosePlan: false,
+    inboundShipmentItems: [],
     warehouses: [],
     plans: []
   }
@@ -252,6 +253,7 @@ const stagingInventory = (state = initialState, action) => {
         ...state,
         createNewShipment: {
           ...state.createNewShipment,
+          ...action.payload,
           fetching: false,
           choosePlan: true
         }

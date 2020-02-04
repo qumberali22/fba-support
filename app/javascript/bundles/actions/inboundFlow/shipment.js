@@ -173,9 +173,16 @@ export const getLooseItemsByShipment = ({ shipmentId }) => (dispatch) => {
     }
   })
     .then(({ data }) => {
-      const {
+      let {
         work_orders: looseItems
       } = data;
+
+      if (looseItems && looseItems.length) {
+        looseItems = looseItems.filter(({
+          box_qty: boxQty,
+          received_quantity: receivedQty
+        }) => (receivedQty - boxQty) > 0);
+      }
 
       dispatch({
         type: 'GET_LOOSE_ITEMS_BY_SHIPMENT_SUCCESS',
@@ -199,5 +206,42 @@ export const getLooseItemsByShipment = ({ shipmentId }) => (dispatch) => {
         top: 65
       });
       return dispatch({ type: 'GET_LOOSE_ITEMS_BY_SHIPMENT_FAILED' });
+    });
+};
+
+export const updateQtyMix2D = ({ boxCount, shipmentId, workOrders }) => (dispatch) => {
+  dispatch({ type: 'UPDATE_QTY_MIX_2D_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: '/api/v2/outbound_shipments/print_mix_2d_barcode',
+    data: {
+      box_count: boxCount,
+      shipment_id: shipmentId,
+      work_orders: workOrders
+    }
+  })
+    .then(({ data }) => {
+      dispatch({
+        type: 'UPDATE_QTY_MIX_2D_SUCCESS'
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      if (!(isEmpty(data)) && (data.message)) {
+        notification.error({
+          message: 'UPDATE QTY MIX 2D LABEL',
+          description: data.message,
+          top: 65
+        });
+        return dispatch({ type: 'UPDATE_QTY_MIX_2D_FAILED' });
+      }
+      notification.error({
+        message: 'UPDATE QTY MIX 2D LABEL',
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'UPDATE_QTY_MIX_2D_FAILED' });
     });
 };
