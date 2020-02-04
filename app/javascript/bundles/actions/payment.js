@@ -427,3 +427,47 @@ export const downloadRemovalInvoices = (invoice) => (dispatch) => {
 
   dispatch({ type: 'DOWNLOAD_REMOVAL_INVOICE' });
 };
+
+export const verifyAndAddCoupon = (coupon) => (dispatch) => {
+  dispatch({ type: 'ADD_COUPON_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: '/stripe/check_valid_coupon_for_user',
+    headers: {
+      'X-CSRF-Token': ReactOnRails.authenticityToken()
+    },
+    params: {
+      coupon_code: coupon
+    }
+  }).then(({ data }) => {
+    const { success, error } = data;
+    if (success) {
+      notification.success({
+        message: 'Add Coupon Code',
+        description: 'Completed successfully!',
+        top: 65
+      });
+      return dispatch({ type: 'ADD_COUPON_SUCCESS', success });
+    }
+    notification.error({
+      message: 'Add Coupon Code',
+      description: error,
+      top: 65
+    });
+    return dispatch({ type: 'ADD_COUPON_FAILED', success });
+  }).catch((error) => {
+    let errorMessage = error.message || '';
+    if (error.response && error.response.data && error.response.data.message) {
+      errorMessage = error.response.data.message || '';
+    }
+
+    notification.error({
+      message: 'Add Coupon Code',
+      description: errorMessage,
+      top: 65
+    });
+
+    return dispatch({ type: 'ADD_COUPON_FAILED' });
+  });
+}

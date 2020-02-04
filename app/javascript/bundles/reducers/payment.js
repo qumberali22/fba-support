@@ -21,12 +21,15 @@ const initialState = {
 
 const payment = (state = initialState, action) => {
   switch (action.type) {
+    case 'ADD_COUPON_REQUEST':
     case 'INITIALIZE_LOADING_FOR_TOKEN_GENERATION': {
       return {
         ...state,
         loading: true
       };
     }
+    case 'ADD_COUPON_SUCCESS':
+    case 'ADD_COUPON_FAILED':
     case 'TERMINATE_LOADING_FOR_TOKEN_GENERATION': {
       return {
         ...state,

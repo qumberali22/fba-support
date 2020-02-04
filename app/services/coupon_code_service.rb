@@ -16,7 +16,7 @@ class CouponCodeService
       user.update(coupon_code: stripe_coupon.id)
       { success: true, message: 'Coupone applied successfully!', coupon: stripe_coupon.id }
     rescue => e
-      { success: false, message: "Invalid Coupon!"}
+      { success: false, message: e.message }
     end
   end
 
