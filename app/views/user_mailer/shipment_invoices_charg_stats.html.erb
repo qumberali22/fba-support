@@ -1,0 +1,49 @@
+<h4>Successfull Charged Invoices</h4>
+<table style="width:80%; border-collapse: collapse; text-align: center; margin: 0 auto" border="1">
+  <tbody>
+    <tr style="background-color: rgb(37, 229, 255); ">
+      <th>S.No</th>
+      <th>User Name</th>
+      <th>Email</th>
+      <th>Shipment Id</th>
+      <th>Invoice Name</th>
+      <th>Total<th>
+    </tr>
+    <% @success_charged.each_with_index do |h, index|%>
+      <tr>
+        <td><%= index + 1 %></td>
+        <td><%= h[:user].full_name %><td>
+        <td><%= h[:user].email %></td>
+        <td><%= h[:shipment_id]%></td>
+        <td><%= h[:invoice_name]%></td>
+        <td><%= h[:amount] %></td>
+      </tr>
+    <% end %>
+  <tbody>
+</table>
+
+<h4>Failed Charged Invoices</h4>
+<table style="width:80%; border-collapse: collapse; border-spacing: 0; text-align: center; margin: 0 auto" border="1">
+  <tbody>
+    <tr style="background-color: rgb(37, 229, 255); ">
+      <th>S.No</th>
+      <th>User Name</th>
+      <th>Email</th>
+      <th>Shipment Id</th>
+      <th>Invoice Name</th>
+      <th>Total</th>
+      <th>Failed Reason</th>
+    </tr>
+    <% @failed_charged.each_with_index do |h, index|%>
+      <tr>
+        <td><%= index + 1 %></td>
+        <td><%= h[:user].full_name %></td>
+        <td><%= h[:user].email %></td>
+        <td><%= h[:shipment_id]%></td>
+        <td><%= h[:invoice_name]%></td>
+        <td><%= h[:amount] %></td>
+        <td><%= h[:message] %></td>
+      </tr>
+    <% end %>
+  <tbody>
+</table>
