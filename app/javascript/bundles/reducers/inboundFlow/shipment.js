@@ -12,7 +12,8 @@ const initialState = {
   users: [],
   mix2DLabel: {
     fetching: false,
-    looseItems: []
+    looseItems: [],
+    qtyUpdated: false
   },
   isMix2DModalOpen: false
 };
@@ -148,7 +149,8 @@ const inboundFlow = (state = initialState, action) => {
         ...state,
         mix2DLabel: {
           ...state.mix2DLabel,
-          fetching: false
+          fetching: false,
+          qtyUpdated: true
         }
       };
     }
@@ -157,7 +159,17 @@ const inboundFlow = (state = initialState, action) => {
         ...state,
         mix2DLabel: {
           ...state.mix2DLabel,
-          fetching: false
+          fetching: false,
+          qtyUpdated: false
+        }
+      };
+    }
+    case 'SET_UPDATE_QTY_FALSE_FOR_MIX_2D_LABEL': {
+      return {
+        ...state,
+        mix2DLabel: {
+          ...state.mix2DLabel,
+          qtyUpdated: false
         }
       };
     }

@@ -232,8 +232,7 @@ class Grid extends React.Component {
       pinned: 'right',
       width: 140,
       cellRendererFramework: ({ data }) => {
-        const { id, loose_box: looseBox, shipment_id: shipmentId, workable, vendoritem } = data;
-        const { received_quantity: receiveQty } = workable || {};
+        const { id, loose_box: looseBox, shipment_id: shipmentId, workable, vendoritem, received_quantity: receiveQty } = data;
         const { seller_sku, full_name: userName } = vendoritem || {};
         const { fnsku } = seller_sku || {};
 

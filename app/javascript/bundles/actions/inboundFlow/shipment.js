@@ -221,7 +221,7 @@ export const updateQtyMix2D = ({ boxCount, shipmentId, workOrders }) => (dispatc
       work_orders: workOrders
     }
   })
-    .then(({ data }) => {
+    .then(() => {
       dispatch({
         type: 'UPDATE_QTY_MIX_2D_SUCCESS'
       });
@@ -245,3 +245,5 @@ export const updateQtyMix2D = ({ boxCount, shipmentId, workOrders }) => (dispatc
       return dispatch({ type: 'UPDATE_QTY_MIX_2D_FAILED' });
     });
 };
+
+export const setUpdateQtyFalse = () => (dispatch) => dispatch({ type: 'SET_UPDATE_QTY_FALSE_FOR_MIX_2D_LABEL' });
