@@ -29,6 +29,18 @@ export const getPurchaseOrderDetails = (vendorId) => (dispatch, getState) => {
   });
 };
 
+export const getBase64Image = (imageUrl) => (dispatch) => {
+  dispatch({ type: 'GET_BASE_64_IMAGE_REQUEST' });
+  return axios({
+    method: 'get',
+    url: imageUrl || '/assets/no-image.png',
+    responseType: 'arraybuffer'
+  }).then(({ data }) => {
+    const base64Image = Buffer.from(data, 'binary').toString('base64');
+    return dispatch({ type: 'GET_BASE_64_IMAGE_SUCCESS', payload: { base64Image } });
+  }).catch(() => dispatch({ type: 'GET_BASE_64_IMAGE_FAILED' }));
+};
+
 export const clearValidatedOrderItems = () => (dispatch) => {
   dispatch({ type: 'CLEAR_VALIDATED_ORDER_ITEMS' });
 };

@@ -532,36 +532,53 @@ class Grid extends React.Component {
 
   handleDownloadPDF = () => {
     const { ignoredItemsId } = this.state;
-    const { pendingPoIndex, clearValidatedOrderItems, clearPendingPoIndex } = this.props;
+    const { pendingPoIndex, clearValidatedOrderItems, clearPendingPoIndex, company, getBase64Image } = this.props;
+    const { name: companyName, logo } = company || {};
+    const { url: logoUrl } = logo || {}; 
     const { po_name, vendor } = pendingPoIndex || {};
     const { validatedOrders } = this.props;
     let mappedList = [];
 
     const { shipTo, shipFrom } = this.getShipFromAndShipToFromSelectedAddress();
     const { name } = vendor;
-    const orderInformation = {
-      name: po_name,
-      vendor: name,
-      date: moment().format('LL'),
-      shipFrom,
-      shipTo,
-      account: 'VISA'
-    };
-    if (ignoredItemsId && ignoredItemsId.length){
-      const unGatedItems = validatedOrders.filter(({id: rowId}) => rowId !== ignoredItemsId.find((id) => id === rowId));
-      mappedList = this.mapListForDownloading(unGatedItems);
-    } else {
-      mappedList = this.mapListForDownloading(validatedOrders);
-    }
-    downloadPurchaseOrderPDF({
-      orderInformation,
-      orderLineItems: mappedList
-    });
-    const { getPurchaseOrderDetails, vendorId } = this.props;
-    getPurchaseOrderDetails(vendorId).then(() => {
-      this.clearLocalState();
-      clearValidatedOrderItems();
-      clearPendingPoIndex();
+    getBase64Image(logoUrl).then(({payload}) => {
+      const { base64Image } = payload;
+      const orderInformation = {
+        name: po_name,
+        vendor: name,
+        date: moment().format('LL'),
+        shipFrom,
+        shipTo,
+        companyName,
+        imageUrl: base64Image
+      };
+      if (ignoredItemsId && ignoredItemsId.length){
+        const unGatedItems = validatedOrders.filter(({id: rowId}) => rowId !== ignoredItemsId.find((id) => id === rowId));
+        mappedList = this.mapListForDownloading(unGatedItems);
+      } else {
+        mappedList = this.mapListForDownloading(validatedOrders);
+      }
+      downloadPurchaseOrderPDF({
+        orderInformation,
+        orderLineItems: mappedList
+      });
+      const { getPurchaseOrderDetails, vendorId } = this.props;
+      getPurchaseOrderDetails(vendorId).then(() => {
+        this.clearLocalState();
+        clearValidatedOrderItems();
+        clearPendingPoIndex();
+      });
+    }).catch((error) => {
+      getPurchaseOrderDetails(vendorId).then(() => {
+        this.clearLocalState();
+        clearValidatedOrderItems();
+        clearPendingPoIndex();
+      });
+      notification.error({
+        top: 65,
+        message: 'CONVERT COMPANY IMAGE FOR PDF',
+        description: error.message
+      });
     });
   }
 

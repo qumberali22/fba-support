@@ -7,7 +7,8 @@ const { Option } = Select;
 class Grid extends React.Component {
   handleSubmitForCompanyAddress = (e) => {
     e.preventDefault();
-    const { form, selectCompanyAddress, saveCompanyAddress, getCompanyAddresses, companyId } = this.props;
+    const { form, selectCompanyAddress, saveCompanyAddress, getCompanyAddresses, company } = this.props;
+    const { id: companyId } = company;
     form.validateFieldsAndScroll((err, values) => {
       const { closeModalForCompanyAddress } = this.props;
       if (!err) {

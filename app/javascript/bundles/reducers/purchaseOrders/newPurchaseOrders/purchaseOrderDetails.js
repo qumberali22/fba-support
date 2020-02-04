@@ -11,7 +11,7 @@ const initialState = {
   pendingPoIndex: {},
   updatedPurchaseOrder: {},
   vendorName: '',
-  companyId: -1,
+  company: {},
   vendors: [],
   filters: [],
   sortOptions: {},
@@ -43,6 +43,7 @@ const purchaseOrderDetails = (state = initialState, action) => {
         ...action.payload
       };
     }
+    case 'GET_BASE_64_IMAGE_REQUEST':
     case 'VALIDATE_SELECTED_ITEMS_FOR_ORDER_CONFIRMATION_REQUEST': {
       return {
         ...state,
@@ -53,6 +54,13 @@ const purchaseOrderDetails = (state = initialState, action) => {
       return {
         ...state,
         fetchingForDrawer: true
+      };
+    }
+    case 'GET_BASE_64_IMAGE_SUCCESS':
+    case 'GET_BASE_64_IMAGE_FAILED': {
+      return {
+        ...state,
+        fetchingForDrawer: false
       };
     }
     case 'VALIDATE_SELECTED_ITEMS_FOR_ORDER_CONFIRMATION_SUCCESS': {
@@ -133,20 +141,21 @@ const purchaseOrderDetails = (state = initialState, action) => {
         purchase_orders,
         company_addresses,
         vendor_addresses,
-        vendor
+        vendor,
+        company
       } = action.payload;
-      const { id: vendorId, name: vendorName, user } = vendor;
-      const { company_id: companyId } = user;
+      const { id: vendorId, name: vendorName } = vendor;
+      const { id, name, logo } = company;
       return {
         ...state,
         fetching: false,
         total_records,
         vendorId,
         vendorName,
-        companyId,
         purchaseOrders: purchase_orders,
         companyAddresses: company_addresses,
-        vendorAddresses: vendor_addresses
+        vendorAddresses: vendor_addresses,
+        company: { id, name, logo }
       };
     }
     case 'SET_PAGINATION_PURCHASE_ORDER_DETAILS': {
