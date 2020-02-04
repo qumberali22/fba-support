@@ -24,7 +24,32 @@ class Grid extends React.Component {
     );
   }
 
-
+  uploadPoFileWithOnlyValidItems = () => {
+    const { uploadedFileData } = this.state;
+    const { uploadFileOnS3, saveFileName } = this.props;
+    const fileName = this.constructFileName();
+    this.setState({
+      showModalForInvalidUploadedItems: false
+    });
+    if (uploadedFileData && uploadedFileData.length){
+      uploadFileOnS3(uploadedFileData, fileName).then(() => {
+        saveFileName(fileName).then(() => {
+          this.clearFieldsAndFileData();
+        }).catch(() => {
+          this.clearFieldsAndFileData();
+        }).catch(() => {
+          this.clearFieldsAndFileData();
+        });
+      });
+    } else {
+      notification.warning({
+        top: 65,
+        duration: 8,
+        message: 'UPLOAD PO FILE',
+        description: 'There are no valid items in PO file'
+      });
+    }
+  }
 
   displayModalForInvalidItems = () => {
     const { showModalForInvalidUploadedItems, fileList, invalidItems } = this.state;
@@ -46,7 +71,8 @@ class Grid extends React.Component {
           closable={false}
           okText='Yes'
           cancelText='No'
-          onCancel={() => this.clearFieldsAndFileData()}>
+          onOk={this.uploadPoFileWithOnlyValidItems}
+          onCancel={() => this.setState({showModalForInvalidUploadedItems: false})}>
             <div>
               <h5>Are you sure you want to upload this file and skip the following invalid data?</h5>
               <Table 
@@ -66,6 +92,7 @@ class Grid extends React.Component {
     invalidItems: [],
     showModalForInvalidUploadedItems: false,
     fileList: [],
+    uploadedFileData: [],
     fileColumns: [],
     fileData: [],
     columnOptions: []
@@ -159,6 +186,7 @@ class Grid extends React.Component {
     const { form } = this.props;
     form.resetFields();
     this.setState({
+      uploadedFileData: [],
       fileList:[],
       invalidItems: [],
       fileData: [],
@@ -190,6 +218,7 @@ class Grid extends React.Component {
     const invalidItems = [];
     fileData.map((row) => {
       const formattedObject = {};
+      let invalidValue = {};
       Object.keys(row).forEach((rowKeys) => {
         const objectWithKeyFound = mappedList.find((obj) => {
           if (obj.fileColumn === rowKeys){
@@ -200,15 +229,20 @@ class Grid extends React.Component {
           let { parsedValue, invalidItem } = this.parseFileData(objectWithKeyFound.actualKey, row[rowKeys], identityType);
           if (invalidItem && invalidItem.identityColumn){
             invalidItems.push(invalidItem);
+            invalidValue = invalidItem;
+          } else {
+            formattedObject[objectWithKeyFound.actualKey] = parsedValue;
           }
-          formattedObject[objectWithKeyFound.actualKey] = parsedValue;
+          
         }
       });
-      uploadedFileData.push({
-        identityType,
-        vendorId,
-        ...formattedObject
-      });
+      if ((!(invalidValue && invalidValue.identityColumn)) && (!isEmpty(formattedObject))){
+        uploadedFileData.push({
+          identityType,
+          vendorId,
+          ...formattedObject
+        });
+      }
     });
     return { uploadedFileData, invalidItems };
   }
@@ -267,6 +301,7 @@ class Grid extends React.Component {
         if (invalidItems && invalidItems.length){
           this.setState({
             invalidItems,
+            uploadedFileData,
             showModalForInvalidUploadedItems: true
           });
         } else {
@@ -434,8 +469,8 @@ class Grid extends React.Component {
     const { form } = this.props;
     const { getFieldsValue } = form;
     const formValuesHash = getFieldsValue();
-    const areFormValuesPresent = Object.entries(formValuesHash).filter((value) => ((value[0] === 'vendorId' && value[1]) || (value[0] === 'identityType' && value[1]) || (value[0] === 'identityColumn' && value[1]) || (value[0] === 'packCount' && value[1])));
-    if (areFormValuesPresent && areFormValuesPresent.length && areFormValuesPresent.length === 4){
+    const areFormValuesPresent = Object.entries(formValuesHash).filter((value) => ((value[0] === 'vendorId' && value[1]) || (value[0] === 'identityType' && value[1]) || (value[0] === 'unitCost' && value[1]) || (value[0] === 'identityColumn' && value[1]) || (value[0] === 'packCount' && value[1])));
+    if (areFormValuesPresent && areFormValuesPresent.length && areFormValuesPresent.length === 5){
       return true;
     } else if (isEmpty(formValuesHash)) {
       return false;
@@ -457,7 +492,7 @@ class Grid extends React.Component {
       title: 'IdentityType',
       dataIndex: 'identityType',
       key: 'identityType',
-      render: text => <Tag color={text === 'asin' ? 'red' : 'blue'}>{text}</Tag>
+      render: text => <Tag color={text === 'asin' ? 'red' : 'blue'}>{text ? text.toUpperCase() : 'N/A'}</Tag>
     },
     {
       title: 'IdentityColumn',
@@ -577,7 +612,7 @@ class Grid extends React.Component {
               </Col>
 
               <Col span={4}>
-                <h5>Unit Cost</h5>
+                <h5>Unit Cost <span style={{color:'red'}}>*</span></h5>
                 <Form.Item style={{width: '90%'}}>
                   {getFieldDecorator('unitCost')(
                     <Select
