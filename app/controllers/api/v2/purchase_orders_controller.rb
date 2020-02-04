@@ -26,6 +26,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       company_addresses: @vendor.user.try(:company).try(:addresses),
       vendor_addresses: @vendor.addresses,
       vendor: @vendor.as_json,
+      company: @vendor.user.company,
       total_records: pos.count
     }
   end

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200128161117) do
+ActiveRecord::Schema.define(version: 20200203140127) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -91,6 +91,7 @@ ActiveRecord::Schema.define(version: 20200128161117) do
     t.string "aws_api_secretkey"
     t.string "aws_assoicate_tag"
     t.string "mws_api_key"
+    t.string "logo"
     t.index ["name"], name: "index_companies_on_name", unique: true, using: :btree
   end
 
