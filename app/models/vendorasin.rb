@@ -74,6 +74,7 @@
 #  reference_offer_type     :string(200)      default("")
 #  availability_amazon      :string(25)       default("")
 #  isbn                     :string(255)
+#  prep_instructions        :string(255)
 #
 # Indexes
 #

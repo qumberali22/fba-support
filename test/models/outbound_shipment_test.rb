@@ -22,6 +22,7 @@
 #  working_status   :string(255)
 #  vendoritem_id    :integer
 #  loose_box        :boolean          default(FALSE)
+#  cost             :float(24)
 #
 # Indexes
 #
