@@ -255,7 +255,11 @@ class FiltersService
   end
 
   def self.equal_query(column, value, type)
+    if column == 'created_at'
+      "( Date(#{type}.#{column}) = '#{Date.strptime(value, "%m-%d-%Y")}')"
+    else
     "( #{type}.#{column} = '#{value}')"
+    end
   end
 
   def self.like_query_for_ppo_indices(value)
