@@ -270,7 +270,7 @@ class FiltersService
   end
 
   def self.like_query_for_pos(column, value, type)
-    "lower(vendorasins.asin) LIKE '%#{value}%' OR lower(vendorasins.upc) LIKE '%#{value}%' OR lower(vendoritems.vendortitle) LIKE '%#{value}%'"
+    "(lower(vendorasins.asin) LIKE '%#{value}%' OR lower(vendorasins.upc) LIKE '%#{value}%' OR lower(vendoritems.vendortitle) LIKE '%#{value}%')"
   end
 
   def self.equal_query(column, value, type)
