@@ -302,6 +302,7 @@ class Grid extends React.Component {
                 <RangePicker
                   defaultValue={[startDate, endDate]}
                   format={'MM/DD/YYYY'}
+                  allowClear={false}
                   onChange={this.handleDateChange}
                 />
               </Tooltip>
