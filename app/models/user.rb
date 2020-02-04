@@ -250,7 +250,7 @@ class User < ApplicationRecord
         hash[:total_pos] = pending_pos.count
         hash[:total_po_units] = pending_pos.sum(:order_quantity)
         hash[:total_recieved_units] = outbound_shipments.sum("box_qty * case_qty")
-        hash[:last_30_day_sales] = sales_data[:total_sale_amount]
+        hash[:total_sales] = sales_data[:total_sale_amount]
         hash[:total_cost_of_inventory] = sales_data[:total_sale_cost_price]
         hash[:sale_price_profit] = sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] - sales_data[:total_amazon_fee].to_f.abs - sales_data[:total_promotions].to_f.abs - sales_data[:others_amazon_financials].to_f.abs
         hash[:profit_without_missing_cost] = sales_data_without_cost[:total_sale_amount] - sales_data_without_cost[:total_sale_cost_price] - sales_data_without_cost[:total_amazon_fee].to_f.abs - sales_data_without_cost[:total_promotions].to_f.abs - sales_data_without_cost[:others_amazon_financials].to_f.abs
