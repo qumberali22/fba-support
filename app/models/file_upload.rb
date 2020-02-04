@@ -67,8 +67,7 @@ class FileUpload < ApplicationRecord
 
   scope :processable, -> { where(output_file_url: nil, error_message: nil) }
 
-  has_many :file_upload_entries
-  has_many :entries, through: :file_upload_entries
+  has_many :entries
   belongs_to :user
   belongs_to :vendor
 
@@ -123,6 +122,41 @@ class FileUpload < ApplicationRecord
 
   def generate_xlsx
     GenerateFileOutputService.new(self).generate_catalog_output
+  end
+
+  def generate_vendor_items
+    columns = [:vendorasin_id, :asin, :cost, :vendortitle, :upc,
+               :packcount, :vendorsku, :vendor_id, :item_description, :inbound_fee]
+    entries.each_slice(2000).each do |list|
+      data_arr = []
+      list.each do |entry|
+        next if entry.status == "error" || entry.id_value.blank?
+        vendor_asins = Vendorasin.where(entry.id_type.downcase => entry.id_value).or(Vendorasin.where(asin: entry.asin))
+        next if vendor_asins.blank?
+        vendor_asins.each do |vendor_asin|
+          data_arr << {
+            vendorasin_id: vendor_asin.id,
+            asin:          vendor_asin.asin,
+            cost:          entry.cost.to_f,
+            vendortitle:   vendor_asin.name,
+            upc:           vendor_asin.upc,
+            case_quantity: entry.pack_count || 1,
+            packcount:     vendor_asin.pack_count_for_vendor_item,
+            vendorsku:     entry.vendor_sku,
+            vendor_id:     vendor.id,
+            item_description: entry.item_description,
+            inbound_fee: inbound_fee
+          }
+        end
+      end
+      Vendoritem.import(columns,
+                        data_arr,
+                        validate: true,
+                        on_duplicate_key_update: [:asin, :cost, :vendortitle,
+                                                  :upc, :packcount, :vendorsku,
+                                                  :item_description, :inbound_fee])
+    end
+    generate_xlsx
   end
 
 end
