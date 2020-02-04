@@ -179,9 +179,8 @@ export const getLooseItemsByShipment = ({ shipmentId }) => (dispatch) => {
 
       if (looseItems && looseItems.length) {
         looseItems = looseItems.filter(({
-          box_qty: boxQty,
-          received_quantity: receivedQty
-        }) => (receivedQty - boxQty) > 0);
+          boxable_quantity: boxableQuantity
+        }) => boxableQuantity > 0);
       }
 
       dispatch({

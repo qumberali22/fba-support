@@ -29,12 +29,12 @@ export default class AddToShipmentModal extends Component {
       pinned: 'right',
       width: 90,
       cellRendererFramework: ({ data }) => {
-        const { shipment_id: shipmentId } = data || {};
+        const { id } = data || {};
         return (
           <div>
             <Tooltip title='Add to Shipment'>
               <Button
-                onClick={() => this.handleAddToExistingShipment(shipmentId)}
+                onClick={() => this.handleAddToExistingShipment(id)}
                 style={{ width: 35, marginRight: 5 }}
                 size='small'>
                 <Icon type='car' />
@@ -46,12 +46,12 @@ export default class AddToShipmentModal extends Component {
     }
   ];
 
-  handleAddToExistingShipment = (shipmentId) => {
+  handleAddToExistingShipment = (id) => {
     const { addToExistingShipment, selectedWorkOrderId, getStagingInventory, handleModalClose  } = this.props;
 
     addToExistingShipment({
       stageId: selectedWorkOrderId,
-      shipmentId
+      shipmentId: id
     })
       .then(() => {
         handleModalClose();

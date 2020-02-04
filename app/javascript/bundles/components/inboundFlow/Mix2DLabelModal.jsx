@@ -52,16 +52,15 @@ class Mix2DLabelModal extends Component {
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
       headerName: 'Boxable Quantity',
+      field: 'boxable_quantity',
       width: 150,
-      cellRenderer: ({ data: { box_qty: boxQty, received_quantity: receivedQty } }) => (receivedQty - boxQty)
     }, {
       headerName: 'Quantity to be Boxed',
       width: 170,
       cellRendererFramework: ({ data }) => {
         const {
           id,
-          box_qty: boxQty,
-          received_quantity: receivedQty,
+          boxable_quantity: boxableQuantity,
           shipment_id,
           vendoritem
         } = data || {};
@@ -84,8 +83,8 @@ class Mix2DLabelModal extends Component {
               })}
               size='small'
               min={1}
-              max={receivedQty - boxQty}
-              defaultValue={receivedQty - boxQty}
+              max={boxableQuantity}
+              defaultValue={boxableQuantity}
             />
           </div>
         );
@@ -126,20 +125,19 @@ class Mix2DLabelModal extends Component {
     if (selectedRows && selectedRows.length) {
       selectedRows.forEach(({
         id: stageId,
-        box_qty: boxQty,
-        received_quantity: receivedQty,
+        boxable_quantity: boxableQuantity,
         shipment_id,
         vendoritem
       }) => {
         const { asin } = vendoritem || {};
         const isUpdated = boxesToBeUpdated.some(({ id }) => id === stageId);
-
+        debugger
         if (!isUpdated) {
           boxesToBeUpdated.push({
             shipment_id,
             asin,
             id: stageId,
-            quantity_to_be_boxed: receivedQty - boxQty
+            quantity_to_be_boxed: boxableQuantity
           });
         }
       });
@@ -164,8 +162,7 @@ class Mix2DLabelModal extends Component {
     if (selectedRows && selectedRows.length) {
       selectedRows.forEach(({
         id: stageId,
-        box_qty: boxQty,
-        received_quantity: receivedQty,
+        boxable_quantity: boxableQuantity,
         shipment_id,
         vendoritem
       }) => {
@@ -180,11 +177,11 @@ class Mix2DLabelModal extends Component {
           const { quantity_to_be_boxed } = item
           items.push({ fnsku, qty:  quantity_to_be_boxed });
         } else {
-          items.push({ fnsku, qty: receivedQty - boxQty });
+          items.push({ fnsku, qty: boxableQuantity });
         }
       });
 
-      mix2DLabel({ shipmentId, items, userName });
+      mix2DLabel({ shipmentId, items, userName, numberOfBox });
     }
   }
 

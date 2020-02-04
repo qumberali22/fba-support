@@ -4,20 +4,17 @@ import { mix2DBarcode } from './barcode';
 const generateMix2DLabelPdf = ({
   shipmentId,
   items = [],
-  userName
+  userName,
+  pdfDoc
 }) => {
   const barcode = mix2DBarcode({ shipmentId, items });
   let totalQuantity = 0;
   items.forEach(({ qty }) => { totalQuantity += qty; });
 
-  const width = 227;
-  const height = 227;
-
   let y = 0;
   const x = 1;
   const centerX = 40;
 
-  const pdfDoc = new JsPDF('p', 'mm', [height, width]);
   pdfDoc.setFont('sans-serif');
 
   y += 10; // top margin
@@ -70,11 +67,29 @@ const generateMix2DLabelPdf = ({
   return pdfDoc;
 };
 
-export default ({ shipmentId, items, userName }) => {
-  const pdfDoc = generateMix2DLabelPdf({
-    shipmentId,
-    items,
-    userName
-  });
+export default ({
+  shipmentId,
+  items,
+  userName,
+  numberOfBox
+}) => {
+  const width = 227;
+  const height = 227;
+
+  let pdfDoc = new JsPDF('p', 'mm', [height, width]);
+
+  for (let i = 1; i <= numberOfBox; i += i) {
+    pdfDoc = generateMix2DLabelPdf({
+      shipmentId,
+      items,
+      userName,
+      pdfDoc
+    });
+
+    if (i < numberOfBox) {
+      pdfDoc.addPage([height, width], 'p');
+    }
+  }
+
   pdfDoc.save(`${shipmentId || 'CONTENT_LABEL'}.pdf`);
 };

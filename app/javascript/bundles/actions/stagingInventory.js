@@ -205,7 +205,7 @@ export const addToExistingShipment = ({ stageId, shipmentId }) => (dispatch) => 
   dispatch({ type: 'ADD_TO_EXISTING_SHIPMENT_REQUEST' });
   return axios({
     method: 'post',
-    url: ' /api/v2/inbound_shipments/add_item_into_shipment',
+    url: '/api/v2/inbound_shipments/add_item_into_shipment',
     data: {
       stage_id: stageId,
       shipment_id: shipmentId
@@ -329,14 +329,13 @@ export const getShipmentPlans = ({ stageId }) => (dispatch) => {
       dispatch({ type: 'GET_PLAN_FOR_NEW_SHIPMENT_FAILED' }));
 };
 
-export const choosePlan = ({ stageId, planId }) => (dispatch) => {
+export const choosePlan = ({ stageId }) => (dispatch) => {
   dispatch({ type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_REQUEST' });
   return axios({
     method: 'post',
     url: '/api/v2/inbound_shipments/create_from_plan',
     data: {
-      stage_id: stageId,
-      plan_id: planId
+      stage_id: stageId
     }
   })
     .then(({ data }) => {
