@@ -653,7 +653,7 @@ const generatePurchaseOrderPDF = ({
   pdfDoc.setFontSize(12);
 
   const aggregateColumnList = [
-    'SUBTOTAL', 'GRAND TOTAL', 'BALANCE'
+    'SUBTOTAL', 'GRAND TOTAL'
   ];
 
   let subTotalValue = 0;

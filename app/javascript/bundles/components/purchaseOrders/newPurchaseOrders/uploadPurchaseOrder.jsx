@@ -495,7 +495,7 @@ class Grid extends React.Component {
       render: text => <Tag color={text === 'asin' ? 'red' : 'blue'}>{text ? text.toUpperCase() : 'N/A'}</Tag>
     },
     {
-      title: 'IdentityColumn',
+      title: 'Value',
       dataIndex: 'identityColumn',
       key: 'identityColumn'
     },
