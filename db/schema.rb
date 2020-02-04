@@ -633,25 +633,25 @@ ActiveRecord::Schema.define(version: 20200203131528) do
   end
 
   create_table "outbound_shipments", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
-    t.integer  "box_qty",          default: 1
-    t.integer  "show_case_qty",    default: 0
-    t.integer  "case_qty",         default: 1
+    t.integer  "box_qty",                     default: 1
+    t.integer  "show_case_qty",               default: 0
+    t.integer  "case_qty",                    default: 1
     t.date     "expired_date"
     t.date     "received_date"
-    t.boolean  "case",             default: true
-    t.datetime "created_at",                            null: false
-    t.datetime "updated_at",                            null: false
+    t.boolean  "case",                        default: true
+    t.datetime "created_at",                                       null: false
+    t.datetime "updated_at",                                       null: false
     t.integer  "pending_po_id"
-    t.boolean  "bagger",           default: false,      null: false
-    t.string   "stage_status",     default: "RECEIVED"
+    t.boolean  "bagger",                      default: false,      null: false
+    t.string   "stage_status",                default: "RECEIVED"
     t.string   "shipment_id"
-    t.integer  "boxed_quantity",   default: 0
+    t.integer  "boxed_quantity",              default: 0
     t.string   "workable_type"
     t.integer  "workable_id"
-    t.integer  "working_quantity", default: 0
+    t.integer  "working_quantity",            default: 0
     t.string   "working_status"
     t.integer  "vendoritem_id"
-    t.boolean  "loose_box",        default: false
+    t.boolean  "loose_box",                   default: false
     t.float    "cost",             limit: 24
     t.index ["pending_po_id"], name: "index_outbound_shipments_on_pending_po_id", using: :btree
     t.index ["vendoritem_id"], name: "index_outbound_shipments_on_vendoritem_id", using: :btree
