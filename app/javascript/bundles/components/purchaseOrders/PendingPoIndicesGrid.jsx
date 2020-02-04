@@ -5,6 +5,7 @@ import moment from 'moment';
 import { Spin, Tooltip, notification, Tag, Switch, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { downloadPurchaseOrderPDF } from '../../actions/utils/generatePDF';
+import pendingPoStatus from '../../constants/poStatuses';
 
 const { Option } = Select;
 
@@ -29,17 +30,6 @@ const sideBar = {
   }],
   defaultToolPanel: false
 };
-
-const pendingPoStatus = [
-  {key: 0, value: 'NO STATUS'},
-  {key: 1, value: 'SENT'},
-  {key: 2, value: 'CONFIRMED'},
-  {key: 3, value: 'PAYMENT'},
-  {key: 4, value: 'INBOUND'},
-  {key: 5, value: 'INVOICE'},
-  {key: 6, value: 'REP PAYOUT'},
-  {key: 7, value: 'COMPLETED'}
-];
 
 class Grid extends React.Component {
   componentDidMount() {

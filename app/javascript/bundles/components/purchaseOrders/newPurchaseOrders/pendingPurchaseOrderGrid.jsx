@@ -4,6 +4,7 @@ import moment from 'moment';
 import { round } from 'lodash';
 import { AgGridReact } from 'ag-grid-react';
 import { Tooltip, Tag, Form, Input, Spin, Pagination, Button, Select, PageHeader, DatePicker, Divider, Upload, message, Icon, Col, Row } from 'antd';
+import pendingPoStatus from '../../../constants/poStatuses';
 
 const { Option } = Select;
 
@@ -37,8 +38,9 @@ const sideBar = {
 
 class Grid extends React.Component {
   componentDidMount(){
-    const { getPendingPurchaseOrders } = this.props;
+    const { getPendingPurchaseOrders, getVendors } = this.props;
     getPendingPurchaseOrders();
+    getVendors();
   }
 
   formatAmount = (amount) => {
@@ -89,31 +91,74 @@ class Grid extends React.Component {
     );
   }
 
-  onChange = (date, dateString) => {
-    console.log(date, dateString);
+  onDateChange = (date) => {
+    const dateFilterValue = date ? moment(date).format('MM-DD-YYYY') : null;
+
+    const { setDateFilter, setPageNumber, getPendingPurchaseOrders } = this.props;
+    setDateFilter(dateFilterValue);
+    setPageNumber(1);
+    getPendingPurchaseOrders();
+  }
+
+  onKeywordFilterChange = _.debounce(function (event) {
+    const { setKeywordFilter, setPageNumber, getPendingPurchaseOrders } = this.props;
+    const keyword = event.target.value;
+
+    setKeywordFilter(keyword);
+    setPageNumber(1);
+    getPendingPurchaseOrders();
+  }, 500)
+
+  selectPoStatus = (status) => {
+    const { setPoStatusFilter, setPageNumber, getPendingPurchaseOrders } = this.props;
+    setPoStatusFilter(status);
+    setPageNumber(1);
+    getPendingPurchaseOrders();
+  }
+
+  selectVendorFilter = (vendorId) => {
+    const { setVendorNameFilter, setPageNumber, getPendingPurchaseOrders } = this.props;
+    setVendorNameFilter(Number(vendorId));
+    setPageNumber(1);
+    getPendingPurchaseOrders();
   }
 
   displayFiltersForPendingPO = () => {
+    const { vendors } = this.props;
+    let vendorNamesList = [];
+
+    const statuses = pendingPoStatus.map(({ key, value }) => {
+      return <Option key={key}>{value}</Option>;
+    });
+    if (vendors && vendors.length) {
+      vendorNamesList = vendors.map(({id, name}) => {
+        return <Option key={id}>{name}</Option>;
+      });
+    }
     return (
       <div style={{ height: '40px', float: 'right', marginTop: '20px' }}>
         <Select
           key='1'
+          allowClear
           showSearch
           optionFilterProp='children'
-          style={{ width: '200px', marginRight: '10px' }}
-          placeholder='Select Vendors'
+          style={{ width: '220px', marginRight: '5px' }}
+          placeholder='Search by Vendors'
           onChange={this.selectVendorFilter}>
+          {vendorNamesList && vendorNamesList}
         </Select>
         <Select
           key='2'
           showSearch
+          allowClear
           optionFilterProp='children'
-          style={{ width: '140px', marginRight: '10px' }}
-          placeholder='Select Status'
-          onChange={this.selectVendorFilter}>
+          style={{ width: '150px', marginRight: '5px' }}
+          placeholder='Select PO Status'
+          onChange={this.selectPoStatus}>
+            {statuses}
         </Select>
-        <DatePicker key='3' style={{ marginRight: '10px' }} onChange={this.onChange} />
-        <Input key='4' style={{width: '200px'}} placeholder='Search'></Input>
+        <DatePicker format='LL' key='3' style={{ marginRight: '5px', width: '170px' }} onChange={this.onDateChange} />
+        <Input key='4' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder='Search by PO Name' style={{ width: '200px' }} />
       </div>
     );
   }

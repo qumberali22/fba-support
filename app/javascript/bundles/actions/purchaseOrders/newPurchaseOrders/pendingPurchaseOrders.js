@@ -100,6 +100,26 @@ export const setPoStatusFilter = (status) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTERS_PENDING_PURCHASE_ORDERS', payload: { filters } });
 };
 
+export const setDateFilter = (date) => (dispatch, getState) => {
+  const { filters } = getState().pendingPurchaseOrders;
+  const filterIndex = findIndex(filters, { field: 'created_at' });
+  if (filterIndex === -1) {
+    if (date) {
+      filters.push({
+        field: 'created_at',
+        operator: '=',
+        value: date
+      });
+    }
+  } else if (date) {
+    filters[filterIndex].value = date;
+  } else if (!date) {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTERS_PENDING_PURCHASE_ORDERS', payload: { filters } });
+};
+
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   const { filters } = getState().pendingPurchaseOrders;
   const filterIndex = findIndex(filters, { field: 'keyword' });
@@ -107,7 +127,7 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
     if (keyword) {
       filters.push({
         field: 'keyword',
-        operator: 'contains',
+        operator: 'like',
         value: keyword
       });
     }
