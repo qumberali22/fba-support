@@ -318,11 +318,6 @@ class Grid extends React.Component {
         return 'N/A';
       }
     },{
-      headerName: 'Case Quantity',
-      field: 'case_quantity',
-      width: 145,
-      cellRenderer: ({ value }) => value ? value : 'N/A'
-    },{
       headerName: 'Order Cost',
       field: 'order_cost',
       width: 140,
@@ -675,7 +670,7 @@ class Grid extends React.Component {
     {
       title: 'Ignore',
       key: 'action',
-      render: ({key, status}) => <div style={{textAlign: 'center'}}><Checkbox disabled={(status === 'OK') || (!status)} onChange={() => this.createIgnoredItemIdsList(key)} /></div>
+      render: ({key, status}) => <div style={{textAlign: 'center'}}><Checkbox disabled={this.state.showDownloadPDFButton ? true : (status === 'OK') || (!status)} onChange={() => this.createIgnoredItemIdsList(key)} /></div>
     },
     {
       title: 'Order Quantity',
@@ -690,8 +685,8 @@ class Grid extends React.Component {
   ];
 
   renderDrawerForOrderConfirmation = () => {
-    const { isDrawerVisibleForConfirmation, showDownloadPDFButton, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, showIgnoreGatedButton, defaultVendorAddress, defaultCompanyAddress } = this.state;
-    const { companyAddresses, vendorAddresses, fetchingForDrawer, validatedOrders } = this.props;
+    const { isDrawerVisibleForConfirmation, showDownloadPDFButton, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, defaultVendorAddress, defaultCompanyAddress } = this.state;
+    const { companyAddresses, vendorAddresses, fetchingForDrawer, validatedOrders, getPurchaseOrderDetails, vendorId, clearValidatedOrderItems, clearPendingPoIndex } = this.props;
     const tableData = validatedOrders && validatedOrders.map(({asin, vendortitle, order_quantity, order_cost, id, sku_status}) => {
       return {
         key: id,
@@ -722,9 +717,16 @@ class Grid extends React.Component {
           style={{marginTop:'55px'}}
           closable={fetchingForDrawer ? false : true}
           onClose={() => {
-            this.clearLocalState();
-            const { clearValidatedOrderItems } = this.props;
-            clearValidatedOrderItems();
+            if (validatedOrders && validatedOrders.length){
+              getPurchaseOrderDetails(vendorId).then(() => {
+                this.clearLocalState();
+                clearValidatedOrderItems();
+                clearPendingPoIndex();
+              });
+            } else {
+              this.clearLocalState();
+              clearValidatedOrderItems();
+            }
           }}
           maskClosable={false}
           destroyOnClose={true}
