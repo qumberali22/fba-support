@@ -1,12 +1,11 @@
 class React::AffiliateController < ApplicationController
-    before_action :authenticate_user!
-    before_action :authenticate_affiliate_manager
-  
-    def index
-    end
+  before_action :authenticate_user!
+  before_action :authenticate_affiliate_manager_or_owner
 
-    def dashboard
-    end
-
+  def index
   end
-  
+
+  def dashboard
+  end
+
+end

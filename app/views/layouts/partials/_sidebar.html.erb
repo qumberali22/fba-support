@@ -24,7 +24,7 @@
             </li>
          <% end %>
 
-         <% if current_user.is_affiliate_manager? %>
+         <% if current_user.is_affiliate_manager? || current_user.is_owner? %>
             <li class="<%= 'active' if controller?('react/affiliate') && action?('index') %>">
                <a href='#affiliate' data-toggle="collapse">
                   <em class="fa fa-wpforms"></em>
@@ -41,16 +41,11 @@
             </li>
          <% end %>
 
-            <li class="<%= 'active ' if controller?('vendors')%>">
-                <a href="#vendors" title="Layouts" data-toggle="collapse">
-                    <em class="fa fa-user"></em>
-                    <span>Vendor</span>
-                </a>
-                <ul id="vendors" class="nav sidebar-subnav collapse">
-                    <li class="<%= 'active' if controller?('vendors') && action?('index') %>">
-                        <%= link_to 'Vendor List', vendors_path %>
-                    </li>
-                </ul>
+            <li class="<%= 'active' if controller?('react/vendors') && action?('index') %>">
+               <%= link_to react_vendors_path do  %>
+                  <em class="fa fa-user"></em>
+                  <span>Vendors[new]</span>
+               <% end %>
             </li>
 
             <% if current_user.admin? %>
@@ -94,7 +89,7 @@
                   <li class="<%= 'active' if controller?('react/staging_inventories') && action?('index') %>">
                      <%= link_to 'Staging', react_staging_inventories_path %>
                   </li>
-               <% end %> 
+               <% end %>
 <%
 =end%>
             </ul>

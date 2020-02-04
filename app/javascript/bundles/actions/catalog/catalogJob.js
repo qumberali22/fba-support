@@ -67,7 +67,7 @@ export const fetchVendorNames = () => (dispatch, getState) => {
   });
 };
 
-export const saveFileNameAndVendorId = (original_file_name, uniqueId,  vendorId) => (dispatch, getState) => {
+export const saveFileNameAndVendorId = (original_file_name, uniqueId,  vendorId, real_prep_fee, inbound_fee) => (dispatch, getState) => {
   dispatch({ type: 'SAVE_FILENAME_AND_VENDORID_REQUEST' });
   return axios({
     method: 'post',
@@ -75,7 +75,9 @@ export const saveFileNameAndVendorId = (original_file_name, uniqueId,  vendorId)
     params: {
       original_file_name,
       uniqueId,
-      vendor_id: vendorId
+      vendor_id: vendorId,
+      real_prep_fee,
+      inbound_fee
     }
   }).then(({ data }) => {
     return dispatch({ type: 'SAVE_FILENAME_AND_VENDORID_SUCCESS' });

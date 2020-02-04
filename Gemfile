@@ -144,4 +144,9 @@ gem 'parallel'
 gem 'axlsx_rails'
 
 gem 'carrierwave', '~> 2.0'
+<<<<<<< HEAD
 gem 'toastr-rails'
+=======
+
+gem 'sidekiq-limit_fetch'
+>>>>>>> e84443f0393903bec68d673cf444ac93dd71c652

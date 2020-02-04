@@ -350,8 +350,9 @@ def sendpo
 
     vendor = Vendor.find(vendor_id)
 
-
+    PoRefreshService.new(vendor_id).refresh_current_po
     inventories = Po.joins(vendoritem: :vendorasin).where("vendoritems.vendor_id =?", vendor_id).joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
+
     total = inventories.load.size
 
 

@@ -37,7 +37,7 @@ class ShipmentInvoice < ApplicationRecord
   accepts_nested_attributes_for :shipment_invoice_items
   accepts_nested_attributes_for :preparation_charges, allow_destroy: true
 
-  after_create :generate_preparation_charges, if: :paid_date_present?
+  after_create :generate_preparation_charges
   after_save :set_invoice_reference, if: :approval_date?
 
   DEFAULT_PREPARATION_CHARGES = {
@@ -87,7 +87,7 @@ class ShipmentInvoice < ApplicationRecord
   end
 
   def total
-    grand_total = sub_total.round(2) + prep_total + shipping_handling_fee - discount + (prep_total * tax_rate * 0.01)
+    grand_total = sub_total.round(2) + prep_total + shipping_handling_fee.to_f - discount.to_f + (prep_total * tax_rate * 0.01)
     grand_total
   end
 

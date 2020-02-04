@@ -1,7 +1,9 @@
 class ApplicationController < ActionController::Base
   # Prevent CSRF attacks by raising an exception.
   # For APIs, you may want to use :null_session instead.
-  protect_from_forgery with: :exception
+  include ActionController::RequestForgeryProtection
+  protect_from_forgery with: :null_session, unless: -> { request.format.json? }
+  
   rescue_from ActiveRecord::RecordNotFound, :with => :render_not_found
   rescue_from ActionController::RoutingError, :with => :render_not_found
   before_action :configure_permitted_parameters, if: :devise_controller?
@@ -110,8 +112,8 @@ class ApplicationController < ActionController::Base
   end
 
 
-  def authenticate_affiliate_manager
-    unless current_user.is_affiliate_manager?
+  def authenticate_affiliate_manager_or_owner
+    unless current_user.is_affiliate_manager? || current_user.is_owner?
       redirect_to react_catalog_jobs_path, notice: "You are not allowed to do this action"
     end
   end

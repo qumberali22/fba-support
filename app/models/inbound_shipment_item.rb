@@ -105,6 +105,7 @@ class InboundShipmentItem < ApplicationRecord
       hash[:cost_price] = pending_po.try(:cost)
       hash[:total_price] = pending_po.try(:cost).to_f * quantity_shipped.to_f * try(:pending_po).try(:vendoritem).try(:packcount)
       hash[:prep_instruction] = pending_po.try(:vendoritem).try(:seller_sku).try(:prepinstruction)
+      hash[:confirmed_quantity] = pending_po.try(:confirmed_qty)
     end
   end
 

@@ -1,4 +1,5 @@
 class Api::V2::VendorItemsController < ActionController::API
+  before_action :authenticate_user!
   def index
     @vendor_items = current_user.vendoritems.joins(:vendorasin)
     filter_records

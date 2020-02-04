@@ -41,7 +41,9 @@ class Api::V2::FileUploadsController < ActionController::API
     file_upload = current_user.file_uploads.create(
       file_name: params[:original_file_name],
       file_url: "#{ENV['AWS_BUCKET_FOR_FILE_UPLOAD']}.s3.amazonaws.com/#{params[:uniqueId]}",
-      vendor_id: vendor.id
+      vendor_id: vendor.id,
+      inbound_fee: params[:inbound_fee],
+      real_prep_fee: params[:real_prep_fee]
     )
     ProcessFileJsonWorker.new.perform(file_upload.id)
     render json: {

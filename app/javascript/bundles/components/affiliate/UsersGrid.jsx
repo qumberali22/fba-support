@@ -1,7 +1,7 @@
 import React from 'react';
 import { round } from 'lodash';
 import moment from 'moment';
-import { Spin, Divider, Modal, Layout, Menu, Icon, Typography, Pagination, PageHeader, Input, Row, Col, Tag, Select, Button, notification } from 'antd';
+import { Spin, Divider, Modal, Layout, Menu, Icon, Tooltip, Pagination, PageHeader, Input, Row, Col, Tag, Select, Button, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 const { Option } = Select;
@@ -32,8 +32,19 @@ let nodeToBeUpdated;
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getUsers } = this.props;
-    getUsers();
+    const { getUsers, setAffiliateManagerId, currentUser } = this.props;
+
+    if (currentUser.isOwner) {
+      getUsers().then(({ payload }) => {
+        const { affiliate_managers } = payload;
+        if (affiliate_managers.length) {
+          const affiliate_manager_id = affiliate_managers[0].id;
+          this.onAffiliateManagerChange(affiliate_manager_id);
+        }
+      });
+    } else {
+      getUsers();
+    }
   }
 
   state = {
@@ -194,10 +205,48 @@ class Grid extends React.Component {
     setKeywordFilter(keyword);
     setPageNumber(1);
     getUsers();
-  }, 500)
+  }, 500);
+
+  onAffiliateManagerChange = (affiliate_manager_id) => {
+    const { getUsers, setAffiliateManagerId } = this.props;
+    setAffiliateManagerId(affiliate_manager_id);
+    getUsers();
+  }
+
+  showAffiliateManagerDropdown = () => {
+    const { currentUser, affiliate } = this.props;
+    let { affiliate_managers, affiliate_manager_id } = affiliate;
+    const { isOwner } = currentUser;
+
+    affiliate_managers = affiliate_managers || [];
+
+    const managerOptions = affiliate_managers.map(({ id, name, email }) => {
+      name = ((name === '' || name === ' ') ? null : name);
+      return (<Option key={id} value={id}>{name || email}</Option>);
+    });
+
+    if (isOwner) {
+      return (
+        <Tooltip key="1" title='Select Affiliate Manager:'>
+          <Select
+            key='affiliate_manager'
+            showSearch
+            style={{ width: '200px', marginRight: 10 }}
+            placeholder='Select Affiliate Manager'
+            onChange={this.onAffiliateManagerChange}
+            value={affiliate_manager_id}
+            >
+              {managerOptions}
+          </Select>
+        </Tooltip>
+      );
+    }
+
+    return null;
+  }
 
   render() {
-    const { affiliate } = this.props;
+    const { affiliate, currentUser } = this.props;
     const { users, pagination, total_records, fetching } = affiliate;
 
     return (
@@ -206,7 +255,8 @@ class Grid extends React.Component {
             style={{ height: '54px' }}
             title='Affiliate / Users'
             extra={[
-              <Input key='2' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder='Search by name/email' style={{ width: 200 }} />
+              this.showAffiliateManagerDropdown(),
+              <Input key='2' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder='Search User by name/email' style={{ width: 200 }} />
             ]}
           />
           <Spin tip='Loading...' spinning={fetching}>

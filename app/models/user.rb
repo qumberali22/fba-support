@@ -57,6 +57,7 @@
 #  stripe_subscription_id           :string(255)
 #  valid_subscription               :boolean          default(TRUE)
 #  coupon_code                      :string(255)
+#  bqool_file_path                  :string(255)
 #
 # Indexes
 #
@@ -116,6 +117,8 @@ class User < ApplicationRecord
   attr_accessor :current_password, :mws_token_updated
 
   has_many :file_uploads
+
+  scope :affiliate_managers, -> {where(is_affiliate_manager: true)}
 
   after_save :validate_mws_credentials
 
@@ -305,6 +308,22 @@ class User < ApplicationRecord
       auth_token: self.try(:mws_access_token).try(:presence))
   end
 
+  def set_client_for_products
+    @client = MWS.fulfillment_inbound_shipment(
+      merchant_id: self.try(:seller_id).try(:presence),
+      aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'],
+      marketplace: ENV['MARKETPLACE_ID'],
+      aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
+      auth_token: self.try(:mws_access_token).try(:presence))
+  end
+
+  def self.set_client_and_user_for_products
+    puts "I came here to update client and user"
+    user = User.set_user_for_client
+    client = user.set_client_for_products
+    {client: client, user: user}
+  end
+
   def validate_mws_credentials
     @mws_token_updated = mws_access_token_changed?
     CheckValidCredentialsWorker.new.perform(self.id)
@@ -373,5 +392,27 @@ class User < ApplicationRecord
 
   def payable_invoice?
     recent_unpaid_invoice and recent_unpaid_invoice.unpaid?
+  end
+
+  def generate_csv_for_bqool
+    file_path = local_bqool_file_path
+    output_file_url = "#{Rails.root}/#{file_path}"
+
+    CSV.open(file_path, "w") do |csv|
+      csv << ["CHANNEL", "SellerSku", "Cost", "Additional Cost", "Rule Name", "Min Price", "Max Price", "Shipping", "add-delete", "Group", "Enable Repricing"]
+      seller_skus.valid.where('min_price > 0 AND max_price > 0').each do |seller_sku|
+        csv << ["Amazon US", seller_sku.sku.to_s, seller_sku.pack_cost, 0, "Match Buy Box", seller_sku.min_price, seller_sku.max_price, 0, "a", "",  1]
+      end
+    end
+    s3_object = S3_BUCKET.put_object({ key: file_path, body: open(output_file_url, 'rb'), acl: 'public-read'})
+    update_columns(bqool_file_path: s3_object.public_url)
+    s3_object.public_url
+  end
+
+  def local_bqool_file_path
+    directory_path = "bqool_csvs/#{id}"
+    FileUtils.mkdir_p directory_path
+
+    "#{directory_path}/#{full_name.first(25)} - bqool.csv"
   end
 end

@@ -704,7 +704,7 @@ export const calculateTotalAmount = ({ invoice, invoiceItems, chargeList }) => {
   });
 
   const subTotalLessDiscount = (subTotal - (invoice.discount || 0));
-  const totalTax = ((invoice.tax_rate || 0) * subTotal * 0.01);
+  const totalTax = ((invoice.tax_rate || 0) * prepTotal * 0.01);
   const balanceDue = (subTotalLessDiscount + prepTotal + totalTax
     + (invoice.shipping_handling_fee || 0));
 

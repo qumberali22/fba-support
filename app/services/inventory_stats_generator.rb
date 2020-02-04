@@ -33,7 +33,7 @@ class InventoryStatsGenerator < ApplicationService
       inventory_count: seller_sku_stats.count_all.to_i,
       active_inventory_count: seller_sku_stats.active_count.to_i,
       total_sellable_quantity: seller_sku_stats.fullfillable_quantity_sum.to_f,
-      total_sellable_cost: (seller_sku_stats.cost_sum * seller_sku_stats.fullfillable_quantity_sum).to_f.round(2),
+      total_sellable_cost: (seller_sku_stats.cost_sum.to_f * seller_sku_stats.fullfillable_quantity_sum.to_i).to_f.round(2),
       fba_inventory_count: seller_sku_stats.fba_count.to_i,
       fbm_inventory_count: seller_sku_stats.fbm_count.to_i
     }
