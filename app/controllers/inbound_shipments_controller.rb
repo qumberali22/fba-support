@@ -23,7 +23,6 @@ class InboundShipmentsController < ApplicationController
       format.html #{ redirect_to @inbound_shipment, notice: 'Inbound shipment was successfully created.' }
       format.json { render json: {'aaData'=>@inbound_shipments,"iTotalRecords": total,"iTotalDisplayRecords": filtered}, status: 200 }
     end
-
   end
 
   def getshipmentofstage

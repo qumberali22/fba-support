@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200120145036) do
+ActiveRecord::Schema.define(version: 20200203131528) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -622,6 +622,16 @@ ActiveRecord::Schema.define(version: 20200120145036) do
     t.index ["pending_po_id"], name: "index_out_stages_on_pending_po_id", using: :btree
   end
 
+  create_table "outbound_shipment_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
+    t.integer  "outbound_shipment_id"
+    t.integer  "inbound_shipment_item_id"
+    t.integer  "in_shipment_quantity"
+    t.datetime "created_at",               null: false
+    t.datetime "updated_at",               null: false
+    t.index ["inbound_shipment_item_id"], name: "index_outbound_shipment_items_on_inbound_shipment_item_id", using: :btree
+    t.index ["outbound_shipment_id"], name: "index_outbound_shipment_items_on_outbound_shipment_id", using: :btree
+  end
+
   create_table "outbound_shipments", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.integer  "box_qty",          default: 1
     t.integer  "show_case_qty",    default: 0
@@ -642,6 +652,7 @@ ActiveRecord::Schema.define(version: 20200120145036) do
     t.string   "working_status"
     t.integer  "vendoritem_id"
     t.boolean  "loose_box",        default: false
+    t.float    "cost",             limit: 24
     t.index ["pending_po_id"], name: "index_outbound_shipments_on_pending_po_id", using: :btree
     t.index ["vendoritem_id"], name: "index_outbound_shipments_on_vendoritem_id", using: :btree
     t.index ["workable_type", "workable_id"], name: "index_outbound_shipments_on_workable_type_and_workable_id", using: :btree

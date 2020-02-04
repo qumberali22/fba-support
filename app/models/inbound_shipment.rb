@@ -82,15 +82,17 @@ class InboundShipment < ApplicationRecord
   # end
 
   def as_json(option={})
-    super.tap do |hash|
-      hash[:sku_count] = sku_count
-      hash[:ship_qty] = ship_qty
-      hash[:ship_cost] = ship_cost
-      hash[:user] = user
-      hash[:transport_plan] = latest_transport_plan
-      hash[:created_on_fba] = created_on_fba
-      hash[:inbound_shipment_items] = inbound_shipment_items
-    end
+      {
+        id: id,
+        shipment_id: shipment_id,
+        destination_fulfillment_center_id: destination_fulfillment_center_id,
+        sku_count: sku_count,
+        ship_qty: ship_qty,
+        user_name: user.full_name,
+        status: shipment_status,
+        created_at: created_at.strftime("%B %d, %Y"),
+        inbound_shipment_items: inbound_shipment_items
+      }
   end
 
   def set_invoice_status

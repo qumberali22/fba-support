@@ -26,9 +26,10 @@
 
 class InboundShipmentItem < ApplicationRecord
   belongs_to  :inbound_shipment
-  belongs_to  :outbound_shipment
   belongs_to  :pending_po
   has_many :shipment_invoice_items
+  has_many   :outbound_shipment_items
+  has_many   :outbound_shipments, through: :outbound_shipment_items
 
   def prep_fee_summary
     prep_fee_summary = ""
@@ -90,10 +91,8 @@ class InboundShipmentItem < ApplicationRecord
   end
 
   def cost
-    if (outbound_shipment.present?) && (outbound_shipment.workable_type == "PendingPo")
-      outbound_shipment.workable.cost.to_f
-    elsif (outbound_shipment.present?) && (outbound_shipment.workable_type != "PendingPo")
-      outbound_shipment.vendoritem.cost.to_f
+    if outbound_shipments.present?
+      outbound_shipments.sum(:cost)/outbound_shipments.sum(&:received_quantity)
     elsif pending_po.present?
       pending_po.cost
     else
@@ -109,13 +108,16 @@ class InboundShipmentItem < ApplicationRecord
     end
   end
 
+  def outbound_shipment
+    outbound_shipments.first
+  end
 
   def item_name
     SellerSku.find_by(sku: seller_sku).try(:item_name).presence || "N/A"
   end
 
   def as_json(option={})
-    super.except("created_at", "updated_at").tap do |hash|
+    super.except("created_at", "updated_at", "outbound_shipment_id").tap do |hash|
       next if vendoritem.nil?
 
       hash[:title] = vendoritem&.vendorasin&.name
@@ -126,6 +128,7 @@ class InboundShipmentItem < ApplicationRecord
       hash[:cost_price] = cost
       hash[:total_price] = hash[:cost_price].to_f * quantity_shipped.to_f * vendoritem.try(:packcount)
       hash[:prep_instruction] = vendoritem.try(:seller_sku).try(:prepinstruction)
+      hash[:outbound_shipment_items] = outbound_shipment_items
     end
   end
 

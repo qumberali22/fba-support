@@ -203,9 +203,9 @@ class PendingPosController < ApplicationController
 				if box_qty > 0 && case_qty > 0
 					begin
 						expired_date =  Date.strptime(exp_date, "%m/%d/%Y").to_s
-						pending_po.outbound_shipments.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, expired_date: expired_date}])
+						pending_po.outbound_shipments.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, expired_date: expired_date, cost: ((box_qty * case_qty) * pending_po.cost)}])
 					rescue ArgumentError
-						pending_po.outbound_shipments.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty}])
+						pending_po.outbound_shipments.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, cost: ((box_qty * case_qty) * pending_po.cost)}])
           end
         elsif box_qty * case_qty < 0
           last_out_bound = pending_po.outbound_shipments.last

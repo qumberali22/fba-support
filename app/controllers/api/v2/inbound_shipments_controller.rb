@@ -31,7 +31,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
       filtered_data << data
     end
 
-    render json: {inbound_shipments: filtered_data, total_records: total}, status: 200
+    render json: {inbound_shipments: inbound_shipments, total_records: total}, status: 200
   end
 
   def working_shipments
@@ -123,10 +123,12 @@ class Api::V2::InboundShipmentsController < ActionController::API
       result = updateshipment(inbound_shipment.id, params[:stage_id], new_qty)
       if result[:status]
         inbound_shipment_item = inbound_shipment.inbound_shipment_items.where(seller_sku:  sku).first_or_create
-        inbound_shipment_item.quantity_shipped = new_qty
+        inbound_shipment_item.quantity_shipped += new_qty
         inbound_shipment_item.pending_po_id = work_order.pending_po_id
-        inbound_shipment_item.outbound_shipment_id = work_order.id
         inbound_shipment_item.save
+
+        work_order_item = work_order.outbound_shipment_items.where(inbound_shipment_item_id: shipment_item.id).first_or_create
+        work_order_item.update(in_shipment_quantity: new_qty)
 
         work_order.shipment_id = inbound_shipment.shipment_id
         work_order.stage_status = "SHIPMENT"
@@ -148,18 +150,16 @@ class Api::V2::InboundShipmentsController < ActionController::API
   end
 
   def create_from_plan
-    ship_plan = InboundShipplan.find(params[:plan_id])
     work_order = OutboundShipment.find(params[:stage_id])
+    shipments = []
+    work_order.inbound_shipplan_items.each do |plan_item|
+      next if work_order.nil? || plan_item.inbound_shipplan.nil?
 
-    if work_order.nil? || ship_plan.nil?
-      render json: {success: false, message: 'Stage item is not valid.'}
+      result = createshipment(InboundShipplan.find(plan_item.inbound_shipplan))
+      result[:shipment] = @shipment
+      shipments << result
     end
-
-    result = createshipment(ship_plan)
-    if result[:status]
-      ((render json: {success: true, message: 'Shippment successfully created.', shipment: @shipment}, status: 200);return)
-    end
-    render json: {success: false, message: result[:msg]}, status: 422
+    render json: {success: true, message: 'Shippment successfully created.', shipments: shipments}, status: 200
   end
 
   def update_shipment_item
@@ -178,9 +178,13 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
     result = updateshipment(shipment.id, params[:stage_id], quantity)
     if result[:status]
-      inbound_shipment_item = shipment.inbound_shipment_items.find_or_create_by(seller_sku: sku)
-      inbound_shipment_item.quantity_shipped = quantity
-      inbound_shipment_item.save
+      work_order_item = work_order.outbound_shipment_items.where(inbound_shipment_item_id: shipment_item.id).first_or_create
+      work_order_item.update(in_shipment_quantity: quantity)
+
+      shipment_item.quantity_shipped += (work_order_item.in_shipment_quantity - quantity).abs
+      shipment_item.save
+
+
       render json: {success: true, message: 'Shippment successfully updated.'}, status: 200
     else
       inbound_shipment_item = shipment.inbound_shipment_items.where(seller_sku: sku).first
@@ -383,18 +387,18 @@ class Api::V2::InboundShipmentsController < ActionController::API
             next
           end
           shipment_item = @shipment.inbound_shipment_items.where(seller_sku: item_sku).first_or_create
-          unless shipment_item.nil?
-            shipment_item.seller_sku = item_sku
-            shipment_item.quantity_shipped = item.ship_qty
-            shipment_item.quantity_in_case = item.case_qty
-            shipment_item.quantity_received = 0
-            shipment_item.expired_date = item.try(:outbound_shipment).try(:expired_date)
-            shipment_item.pending_po_id = item&.outbound_shipment&.pending_po_id
-            shipment_item.outbound_shipment_id = item&.outbound_shipment_id
-            shipment_item.save
-          end
+          shipment_item.seller_sku = item_sku
+          shipment_item.quantity_shipped += item.ship_qty
+          shipment_item.quantity_in_case = item.case_qty
+          shipment_item.quantity_received = 0
+          shipment_item.expired_date = item.try(:outbound_shipment).try(:expired_date)
+          shipment_item.pending_po_id = item&.outbound_shipment&.pending_po_id
+          shipment_item.save
+
           work_order = item.outbound_shipment
           unless work_order.nil?
+            work_order_item = work_order.outbound_shipment_items.where(inbound_shipment_item_id: shipment_item.id).first_or_create
+            work_order_item.update(in_shipment_quantity: item.ship_qty)
             work_order.stage_status = "SHIPMENT"
             work_order.shipment_id = shipment_id
 
@@ -406,7 +410,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     rescue Exception => error
       return {status: false, msg: error.message}
     end
-    return {status: true, msg: ''}
+    return {status: true, msg: 'Created Successfully!'}
   end
 
   def check_environment

@@ -22,6 +22,7 @@
 #  working_status   :string(255)
 #  vendoritem_id    :integer
 #  loose_box        :boolean          default(FALSE)
+#  cost             :float(24)
 #
 # Indexes
 #
@@ -35,7 +36,8 @@ class OutboundShipment < ApplicationRecord
     belongs_to :pending_po
     belongs_to :vendoritem
     has_many   :inbound_shipplan_items, dependent: :delete_all
-    has_many   :inbound_shipment_items
+    has_many   :outbound_shipment_items
+    has_many   :inbound_shipment_items, through: :outbound_shipment_items
 
     after_update :update_storage
 
