@@ -292,7 +292,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     @quantity = 0
     @box_count = params[:box_count].to_i
     shipment_id = params[:shipment_id].to_i
-    params[:work_orders] = JSON.parse(params[:work_orders])
+    # params[:work_orders] = JSON.parse(params[:work_orders])
     work_orders_by_asin = params[:work_orders].group_by { |d| d[:asin] }
     work_orders_by_asin.each do |asin, work_orders|
       next if asin.blank?
