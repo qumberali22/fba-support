@@ -4,8 +4,11 @@ import { notification } from 'antd';
 
 export const getUsers = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().affiliate.pagination;
-  const { filters, sortOptions, affiliate_manager_id } = getState().affiliate;
+  const { filters, sortOptions, affiliate_manager_id, userGridDateRange } = getState().affiliate;
   dispatch({ type: 'GET_USERS_FOR_ADMIN_DASHBOARD_REQUEST' });
+
+
+  const { startDate, endDate } = userGridDateRange;
 
   return axios({
     method: 'get',
@@ -16,7 +19,9 @@ export const getUsers = () => (dispatch, getState) => {
       per_page: (pageSize || 25),
       filters_hash: {
         filters: (filters || []),
-        sortOptions: (sortOptions || {})
+        sortOptions: (sortOptions || {}),
+        start_date: startDate.format('DD/MM/YYYY'),
+        end_date: endDate.format('DD/MM/YYYY')
       }
     }
   }).then(({ data }) => {
@@ -147,6 +152,16 @@ export const setDateRange = (startDate, endDate) => (dispatch) => {
     }
   });
 };
+
+export const setUserDateRangeFilter = (startDate, endDate) => (dispatch) => {
+  dispatch({
+    type: 'SET_USERS_DATE_RANGE_FILTER',
+    payload: {
+      startDate,
+      endDate
+    }
+  });
+}
 
 export const getInventoryStats = () => (dispatch, getState) => {
   dispatch({

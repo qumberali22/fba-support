@@ -1,10 +1,11 @@
 import React from 'react';
 import { round } from 'lodash';
 import moment from 'moment';
-import { Spin, Divider, Modal, Layout, Menu, Icon, Tooltip, Pagination, PageHeader, Input, Row, Col, Tag, Select, Button, notification } from 'antd';
+import { Spin, DatePicker, Modal, Layout, Menu, Icon, Tooltip, Pagination, PageHeader, Input, Row, Col, Tag, Select, Button, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 const { Option } = Select;
+const { RangePicker } = DatePicker;
 
 const sideBar = {
   toolPanels: [{
@@ -120,15 +121,44 @@ class Grid extends React.Component {
       field: 'active_inventory',
       width: 150
     }, {
+      headerName: 'Total Cost Of Inventory',
+      field: 'total_cost_of_inventory',
+      width: 160,
+      cellRenderer: ({ value }) => {
+        return '$' + round(value, 2).toFixed(2);
+      }
+    }, {
       headerName: 'POs',
       field: 'total_pos',
       width: 70
     }, {
-      headerName: 'Last 30 Days Sales Amount',
-      field: 'last_30_day_sales',
+      headerName: 'Total PO units',
+      field: 'total_po_units',
+      width: 120
+    }, {
+      headerName: 'Total Received units',
+      field: 'total_recieved_units',
+      width: 140
+    }, {
+      headerName: 'Total Sales Amount',
+      field: 'total_sales',
+      width: 150,
+      cellRenderer: ({ value }) => {
+        return '$' + round(value, 2).toFixed(2);
+      }
+    }, {
+      headerName: 'Total Profit Amount',
+      field: 'sale_price_profit',
+      width: 150,
+      cellRenderer: ({ value }) => {
+        return '$' + round(value, 2).toFixed(2);
+      }
+    }, {
+      headerName: 'Profit from Skus with Missing Cost',
+      field: 'profit_without_missing_cost',
       width: 200,
       cellRenderer: ({ value }) => {
-        return '$' + round(value).toFixed(2);
+        return '$' + round(value, 2).toFixed(2);
       }
     }, {
       headerName: 'Sign Up At',
@@ -245,9 +275,20 @@ class Grid extends React.Component {
     return null;
   }
 
+  handleDateChange = (date, dateString) => {
+    const { setUserDateRangeFilter, getUsers, setPageNumber } = this.props;
+
+    let [startDate, endDate] = date;
+
+    setUserDateRangeFilter(startDate, endDate);
+    setPageNumber(1);
+    getUsers();
+  };
+
   render() {
     const { affiliate, currentUser } = this.props;
-    const { users, pagination, total_records, fetching } = affiliate;
+    const { users, pagination, total_records, fetching, userGridDateRange } = affiliate;
+    const { startDate, endDate } = userGridDateRange;
 
     return (
       <div id='mainDivForAffiliate' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -256,7 +297,14 @@ class Grid extends React.Component {
             title='Affiliate / Users'
             extra={[
               this.showAffiliateManagerDropdown(),
-              <Input key='2' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder='Search User by name/email' style={{ width: 200 }} />
+              <Input key='2' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder='Search User by name/email' style={{ width: 200, marginRight: '5px' }} />,
+              <Tooltip key="3" title='Select Date Range:'>
+                <RangePicker
+                  defaultValue={[startDate, endDate]}
+                  format={'MM/DD/YYYY'}
+                  onChange={this.handleDateChange}
+                />
+              </Tooltip>
             ]}
           />
           <Spin tip='Loading...' spinning={fetching}>
