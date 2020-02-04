@@ -20,9 +20,9 @@ export const getUsers = () => (dispatch, getState) => {
       filters_hash: {
         filters: (filters || []),
         sortOptions: (sortOptions || {}),
-        start_date: startDate.format('DD/MM/YYYY'),
-        end_date: endDate.format('DD/MM/YYYY')
-      }
+      },
+      start_date: startDate.format('DD/MM/YYYY'),
+      end_date: endDate.format('DD/MM/YYYY')
     }
   }).then(({ data }) => {
     const { status, message } = data;
