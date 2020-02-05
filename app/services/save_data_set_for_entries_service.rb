@@ -10,7 +10,7 @@ class SaveDataSetForEntriesService
     @data_set.keys.each do |report_name|
       columns = []
       if report_name == "FetchMatchingProductDataService"
-        @data_set[report_name].each_slice(500).each do |list| # Run in batches
+        @data_set[report_name].each_slice(100).each do |list| # Run in batches
           list.each do |product_data|
             result_data, entry_data = parse_product_data(product_data)
             entries << entry_data
