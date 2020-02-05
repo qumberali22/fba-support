@@ -942,7 +942,7 @@ class Grid extends React.Component {
               icon='login'>
               Confirm
             </Button>,
-            <Input key='6' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search" style={{ width: 220 }} />,
+            <Input key='6' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by ASIN/UPC/Vendor title" style={{ width: 240 }} />,
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>

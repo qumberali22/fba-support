@@ -469,7 +469,7 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
     if (keyword) {
       filters.push({
         field: 'keyword',
-        operator: 'contains',
+        operator: 'like',
         value: keyword
       });
     }

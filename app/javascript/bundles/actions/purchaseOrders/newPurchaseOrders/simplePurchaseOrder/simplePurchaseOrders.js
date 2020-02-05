@@ -50,12 +50,12 @@ export const getVendors = () => (dispatch) => {
 
 export const setVendorNameFilter = (vendorId) => (dispatch, getState) => {
   const { filters } = getState().simplePurchaseOrders;
-  const filterIndex = findIndex(filters, { field: 'vendor_id' });
+  const filterIndex = findIndex(filters, { field: 'id' });
   if (filterIndex === -1) {
     if (vendorId) {
       filters.push({
-        field: 'vendor_id',
-        operator: 'in',
+        field: 'id',
+        operator: '=',
         value: vendorId
       });
     }
@@ -86,7 +86,7 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
     if (keyword) {
       filters.push({
         field: 'keyword',
-        operator: 'contains',
+        operator: 'like',
         value: keyword
       });
     }

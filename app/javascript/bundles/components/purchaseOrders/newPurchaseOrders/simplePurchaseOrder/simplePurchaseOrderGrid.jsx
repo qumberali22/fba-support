@@ -76,7 +76,30 @@ class Grid extends React.Component {
     );
   }
 
+  selectVendorFilterForSimplePO = (vendorId) => {
+    const { setVendorNameFilter, setPageNumber, getSimplePurchaseOrders } = this.props;
+    setVendorNameFilter(Number(vendorId));
+    setPageNumber(1);
+    getSimplePurchaseOrders();
+  }
+
+  onKeywordFilterChange = _.debounce(function (event) {
+    const { setKeywordFilter, setPageNumber, getSimplePurchaseOrders } = this.props;
+    const keyword = event.target.value;
+
+    setKeywordFilter(keyword);
+    setPageNumber(1);
+    getSimplePurchaseOrders();
+  }, 500)
+
   displayFiltersForSimplePO = () => {
+    const vendorNamesList = []; 
+    const { vendors } = this.props;
+    if (vendors && vendors.length) {
+      vendorNamesList = vendors.map(({id, name}) => {
+        return <Option key={id}>{name}</Option>;
+      });
+    }
     return (
       <div style={{ height: '40px', float: 'right', marginTop: '20px' }}>
         <Select
@@ -86,8 +109,9 @@ class Grid extends React.Component {
           style={{ width: '200px', marginRight: '10px' }}
           placeholder='Select Vendors'
           onChange={this.selectVendorFilterForSimplePO}>
+          {vendorNamesList}
         </Select>
-        <Input key='2' style={{width: '200px'}} placeholder='Search'></Input>
+        <Input key='4' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder='Search by SKU' style={{ width: '200px' }} />
       </div>
     );
   }
