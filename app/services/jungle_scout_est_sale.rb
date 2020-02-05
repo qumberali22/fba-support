@@ -30,8 +30,9 @@ class JungleScoutEstSale < BaseService
       @threads << Thread.new { do_scrap() }
     end
     @threads.each { |t| t.join }
-
-    Vendorasin.import(@columns, @data_set, validate: true, on_duplicate_key_update: [:salespermonth])
+    @data_set.each_slice(100).each do |data_set|
+      Vendorasin.import(@columns, data_set, validate: true, on_duplicate_key_update: [:salespermonth])
+    end
     @entries.in_batches(of: 500).update_all(service_status: '6')
     @file.update(est_sale_last_processed_at: Time.now)
   rescue => ex
