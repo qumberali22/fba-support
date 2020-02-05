@@ -2,6 +2,7 @@
 const initialState = {
   fetching: false,
   purchaseOrders: [],
+  fetchingForVendors: false,
   total_records: 0,
   vendors: [],
   filters: [],
@@ -21,7 +22,25 @@ const pendingPurchaseOrders = (state = initialState, action) => {
         ...action.payload
       };
     }
-    case 'GET_VENDORS_FOR_PENDING_PURCHASE_ORDERS_REQUEST':
+    case 'GET_VENDORS_FOR_PENDING_PURCHASE_ORDERS_REQUEST': {
+      return {
+        ...state,
+        fetchingForVendors: true
+      };
+    }
+    case 'GET_VENDORS_FOR_PENDING_PURCHASE_ORDERS_SUCCESS': {
+      return {
+        ...state,
+        fetchingForVendors: false,
+        vendors: [...action.payload]
+      };
+    }
+    case 'GET_VENDORS_FOR_PENDING_PURCHASE_ORDERS_FAILED': {
+      return {
+        ...state,
+        fetchingForVendors: false
+      };
+    }
     case 'GET_PENDING_PURCHASE_ORDERS_REQUEST': {
       return {
         ...state,
@@ -47,19 +66,6 @@ const pendingPurchaseOrders = (state = initialState, action) => {
       };
     }
     case 'GET_PENDING_PURCHASE_ORDERS_FAILED':
-    case 'GET_VENDORS_FOR_PENDING_PURCHASE_ORDERS_FAILED': {
-      return {
-        ...state,
-        fetching: false
-      };
-    }
-    case 'GET_VENDORS_FOR_PENDING_PURCHASE_ORDERS_SUCCESS': {
-      return {
-        ...state,
-        fetching: false,
-        vendors: [...action.payload]
-      };
-    }
     default:
       return state;
   }

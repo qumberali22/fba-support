@@ -1,6 +1,7 @@
 
 const initialState = {
   fetching: false,
+  fetchingForVendors: false,
   purchaseOrders: [],
   total_records: 0,
   vendors: [],
@@ -21,7 +22,12 @@ const simplePurchaseOrders = (state = initialState, action) => {
         ...action.payload
       };
     }
-    case 'GET_VENDORS_FOR_SIMPLE_PURCHASE_ORDERS_REQUEST':
+    case 'GET_VENDORS_FOR_SIMPLE_PURCHASE_ORDERS_REQUEST': {
+      return {
+        ...state,
+        fetchingForVendors: true
+      };
+    }
     case 'GET_SIMPLE_PURCHASE_ORDERS_REQUEST': {
       return {
         ...state,
@@ -46,17 +52,22 @@ const simplePurchaseOrders = (state = initialState, action) => {
         }
       };
     }
-    case 'GET_SIMPLE_PURCHASE_ORDERS_FAILED':
-    case 'GET_VENDORS_FOR_SIMPLE_PURCHASE_ORDERS_FAILED': {
+    case 'GET_SIMPLE_PURCHASE_ORDERS_FAILED': {
       return {
         ...state,
         fetching: false
       };
     }
+    case 'GET_VENDORS_FOR_SIMPLE_PURCHASE_ORDERS_FAILED': {
+      return {
+        ...state,
+        fetchingForVendors: false
+      };
+    }
     case 'GET_VENDORS_FOR_SIMPLE_PURCHASE_ORDERS_SUCCESS': {
       return {
         ...state,
-        fetching: false,
+        fetchingForVendors: false,
         vendors: [...action.payload]
       };
     }

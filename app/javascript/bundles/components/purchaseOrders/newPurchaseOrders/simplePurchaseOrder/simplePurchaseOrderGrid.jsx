@@ -37,8 +37,9 @@ const sideBar = {
 
 class Grid extends React.Component {
   componentDidMount(){
-    const { getSimplePurchaseOrders } = this.props;
+    const { getSimplePurchaseOrders, getVendors } = this.props;
     getSimplePurchaseOrders();
+    getVendors();
   }
 
   formatAmount = (amount) => {
@@ -93,7 +94,8 @@ class Grid extends React.Component {
   }, 500)
 
   displayFiltersForSimplePO = () => {
-    const vendorNamesList = []; 
+    const { fetchingForVendors } = this.props;
+    let vendorNamesList = []; 
     const { vendors } = this.props;
     if (vendors && vendors.length) {
       vendorNamesList = vendors.map(({id, name}) => {
@@ -103,7 +105,9 @@ class Grid extends React.Component {
     return (
       <div style={{ height: '40px', float: 'right', marginTop: '20px' }}>
         <Select
+          loading={fetchingForVendors}
           key='1'
+          allowClear
           showSearch
           optionFilterProp='children'
           style={{ width: '200px', marginRight: '10px' }}

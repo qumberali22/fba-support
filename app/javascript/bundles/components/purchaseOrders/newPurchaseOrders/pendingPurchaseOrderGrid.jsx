@@ -124,7 +124,7 @@ class Grid extends React.Component {
   }
 
   displayFiltersForPendingPO = () => {
-    const { vendors } = this.props;
+    const { vendors, fetchingForVendors } = this.props;
     let vendorNamesList = [];
 
     const statuses = pendingPoStatus.map(({ key, value }) => {
@@ -139,6 +139,7 @@ class Grid extends React.Component {
       <div style={{ height: '40px', float: 'right', marginTop: '20px' }}>
         <Select
           key='1'
+          loading={fetchingForVendors}
           allowClear
           showSearch
           optionFilterProp='children'
