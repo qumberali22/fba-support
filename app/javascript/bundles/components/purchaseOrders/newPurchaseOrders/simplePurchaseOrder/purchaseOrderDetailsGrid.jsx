@@ -1,7 +1,7 @@
 import React from "react";
 import { Drawer, Spin, Row, Col, PageHeader, Pagination, Icon, Input, Table, Tag, Button, Modal, Checkbox, Select, Tooltip, notification } from 'antd';
 import { AgGridReact } from "ag-grid-react";
-import { isEmpty, round } from 'lodash';
+import { isEmpty, round, find } from 'lodash';
 import { downloadPurchaseOrderPDF } from '../../../../actions/utils/generatePDF';
 import CompanyAddressForm from '../simplePurchaseOrder/addressFormComponents/companyAddressForm';
 import VendorAddressForm from '../simplePurchaseOrder/addressFormComponents/vendorAddressForm';
@@ -74,13 +74,13 @@ class Grid extends React.Component {
   }
 
   state = {
+    pagination: {},
     ignoredItemsId: [],
     showDownloadPDFButton: false,
     showIgnoreGatedButton: false,
     isModalForVendorAddressVisible: false,
     isDrawerVisibleForConfirmation: false,
     isRowSelected: false,
-    selectedRows: [],
     defaultVendorAddress: -1,
     defaultCompanyAddress: -1,
     isModalForCompanyAddressVisible: false
@@ -197,13 +197,20 @@ class Grid extends React.Component {
   columnDefinitions = [
     {
       headerName: '',
-      field: 'checkboxColumn',
+      field: '',
       menuTabs: [],
       pinned: true,
       width: 40,
       checkboxSelection: true,
       headerCheckboxSelection: true,
       sortable: false,
+      cellRenderer: ({data, node}) => {
+        const { selectedItems } = this.props;
+        const { poItem } = selectedItems.find(({poItem}) => poItem.id === data.id) || {};
+        if (poItem && poItem.id){
+          node.setSelected(true, false, true);
+        }
+      }
     },
     {
       headerName: 'ID',
@@ -463,22 +470,43 @@ class Grid extends React.Component {
     getPurchaseOrderDetails(vendorId);
   }, 500)
 
-  handleSelectionChange = (params) => {
-    const selectedRows = params.api.getSelectedNodes().map(({ data }) => ({
-      ...data
-    }));
-    if (selectedRows.length){
-      this.setState({
-        isRowSelected: true,
-        selectedRows
+  handleSelectionChange = () => {
+    const { pagination, setSelectedItems } = this.props;
+    if (this.gridApi && this.state.pagination && pagination.pageNumber === this.state.pagination.pageNumber) {
+      let { selectedItems } = this.props;
+      selectedItems = selectedItems.filter(item => item.pageNo !== pagination.pageNumber);
+
+      const selectedItemsThisPage = this.gridApi.getSelectedNodes().map(({ data }) => {
+        return {
+          pageNo: pagination.pageNumber,
+          poItem: {
+            ...data
+          }
+        };
       });
-    } else {
-      this.setState({
-        isRowSelected: false,
-        selectedRows: []
-      });
+      if (selectedItemsThisPage.length){
+        this.setState({
+          isRowSelected: true
+        });
+      } else {
+        this.setState({
+          isRowSelected: false
+        });
+      }
+      selectedItems = selectedItems.concat(selectedItemsThisPage);
+
+      if (selectedItemsThisPage.length === 0) {
+        selectedItems = selectedItems.filter(item => item.pageNo !== pagination.pageNumber);
+      }
+      setSelectedItems(selectedItems);
     }
-  }
+  };
+  handlePaginationChange = () => {
+    const { pagination } = this.props;
+    this.setState({
+      pagination
+    });
+  };
 
   gridReady = (params) => {
     window.grid = params;
@@ -489,7 +517,6 @@ class Grid extends React.Component {
   clearLocalState = () => {
     this.setState({
       ignoredItemsId: [],
-      selectedRows: [],
       showDownloadPDFButton: false,
       showIgnoreGatedButton: false,
       isDrawerVisibleForConfirmation: false,
@@ -686,7 +713,7 @@ class Grid extends React.Component {
 
   renderDrawerForOrderConfirmation = () => {
     const { isDrawerVisibleForConfirmation, showDownloadPDFButton, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, defaultVendorAddress, defaultCompanyAddress } = this.state;
-    const { companyAddresses, vendorAddresses, fetchingForDrawer, validatedOrders, getPurchaseOrderDetails, vendorId, clearValidatedOrderItems, clearPendingPoIndex } = this.props;
+    const { companyAddresses, vendorAddresses, fetchingForDrawer, validatedOrders, getPurchaseOrderDetails, vendorId, clearValidatedOrderItems, clearPendingPoIndex, clearSelectedItems, pendingPoIndex } = this.props;
     const tableData = validatedOrders && validatedOrders.map(({asin, vendortitle, order_quantity, order_cost, id, sku_status}) => {
       return {
         key: id,
@@ -721,11 +748,13 @@ class Grid extends React.Component {
               getPurchaseOrderDetails(vendorId).then(() => {
                 this.clearLocalState();
                 clearValidatedOrderItems();
-                clearPendingPoIndex();
+                clearSelectedItems();
+                (!isEmpty(pendingPoIndex)) && clearPendingPoIndex();
               });
             } else {
               this.clearLocalState();
               clearValidatedOrderItems();
+              clearSelectedItems();
             }
           }}
           maskClosable={false}
@@ -873,12 +902,15 @@ class Grid extends React.Component {
   }
 
   handleRefresh = () => {
-    const { selectedRows } = this.state;
-    const purchaseOrderItemIds = selectedRows.map(({id}) => id);
+    const { selectedItems, clearSelectedItems } = this.props;
+    const purchaseOrderItemIds = selectedItems.map(({poItem}) => poItem.id);
     if (purchaseOrderItemIds && purchaseOrderItemIds.length){
       const { refreshPurchaseOrderItems, getPurchaseOrderDetails, vendorId } = this.props;
       refreshPurchaseOrderItems(purchaseOrderItemIds).then(() => {
-        getPurchaseOrderDetails(vendorId)
+        getPurchaseOrderDetails(vendorId).then(() => {
+          this.clearLocalState();
+          clearSelectedItems();
+        });
       });
     } else {
       notification.warning({
@@ -886,18 +918,20 @@ class Grid extends React.Component {
         message: 'REFRESH PO ITEMS',
         description: 'PO items does not exist'
       });
+      this.clearLocalState();
+      clearSelectedItems();
     }
-    this.clearLocalState();
   }
 
   handleDelete = () => {
-    const { selectedRows } = this.state;
-    const purchaseOrderItemIds = selectedRows.map(({id}) => id);
+    const { selectedItems, clearSelectedItems } = this.props;
+    const purchaseOrderItemIds = selectedItems.map(({poItem}) => poItem.id);
     if (purchaseOrderItemIds && purchaseOrderItemIds.length){
       const { deletePurchaseOrderItems, getPurchaseOrderDetails, vendorId } = this.props;
       deletePurchaseOrderItems(purchaseOrderItemIds).then(() => {
         getPurchaseOrderDetails(vendorId).then(() => {
           this.clearLocalState();
+          clearSelectedItems();
         });
       });
     } else {
@@ -907,11 +941,13 @@ class Grid extends React.Component {
         description: 'PO items does not exist'
       });
       this.clearLocalState();
+      clearSelectedItems();
     }
   }
 
   render() {
-    const { isRowSelected, selectedRows } = this.state;
+    const { isRowSelected } = this.state;
+    const { selectedItems, clearSelectedItems } = this.props;
     const { purchaseOrders, pagination, total_records, fetching, vendorName } = this.props;
     return (
       <div id="mainDivForPurchaseOrderDetails" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -931,11 +967,12 @@ class Grid extends React.Component {
               onClick={() => {
                 this.setState({isDrawerVisibleForConfirmation: true});
                 const { validateOrderItemsForConfirmation } = this.props;
-                const poIds = selectedRows.map(({id}) => id);
+                const poIds = selectedItems.map(({poItem}) => poItem.id);
                 validateOrderItemsForConfirmation(poIds).then(({payload}) => {
                   const { success } = payload;
                   if (!success){
                     this.clearLocalState();
+                    clearSelectedItems();
                   }
                 });
               }} 
@@ -962,6 +999,7 @@ class Grid extends React.Component {
               suppressPaginationPanel={true}
               suppressScrollOnNewData={true}
               sideBar={sideBar}
+              onPaginationChanged={this.handlePaginationChange}
               onSelectionChanged={this.handleSelectionChange}
               defaultColDef={defaultColDef}
               onSortChanged={this.onSortChange}

@@ -462,6 +462,14 @@ export const clearReducerState = () => (dispatch) => {
   dispatch({ type: 'CLEAR_PURCHASE_ORDERS_DETAILS_STATE' });
 };
 
+export const setSelectedItems = (selectedItems) => (dispatch) => {
+  dispatch({ type: 'SET_SELECTED_ITEMS_PO_DETAILS_PAGE', payload: selectedItems });
+};
+
+export const clearSelectedItems = () => (dispatch) => {
+  dispatch({ type: 'CLEAR_SELECTED_ITEMS_PO_DETAILS_PAGE' });
+};
+
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   const { filters } = getState().purchaseOrderDetails;
   const filterIndex = findIndex(filters, { field: 'keyword' });

@@ -4,6 +4,7 @@ const initialState = {
   purchaseOrders: [],
   total_records: 0,
   validatedOrders: [],
+  selectedItems: [],
   fetchingForDrawer: false,
   companyAddresses: [],
   vendorAddresses: [],
@@ -28,6 +29,18 @@ const purchaseOrderDetails = (state = initialState, action) => {
         ...state,
         fetching: false,
         companyAddresses: [...action.payload]
+      };
+    }
+    case 'CLEAR_SELECTED_ITEMS_PO_DETAILS_PAGE': {
+      return {
+        ...state,
+        selectedItems: []
+      };
+    }
+    case 'SET_SELECTED_ITEMS_PO_DETAILS_PAGE': {
+      return {
+        ...state,
+        selectedItems: action.payload
       };
     }
     case 'CLEAR_UPDATED_ROW_FOR_PURCHASE_ORDER': {
