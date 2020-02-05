@@ -260,7 +260,7 @@ class FiltersService
 
   def self.like_query_for_vendors(column, value, type)
     if column == 'keyword'
-      str = "( lower(vendors.name) LIKE '%#{value}%')"
+      str = "( lower(vendoritems.vendorsku) LIKE '%#{value}%')"
       str
     elsif column == 'user_id'
       "( #{column} = '#{value}')"
