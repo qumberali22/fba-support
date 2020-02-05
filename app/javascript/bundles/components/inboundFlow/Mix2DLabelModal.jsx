@@ -41,13 +41,13 @@ class Mix2DLabelModal extends Component {
       sortable: true,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
-      headerName: 'KNSKU',
-      field: 'vendoritem.vendoritem.seller_sku.fnsku',
+      headerName: 'FNSKU',
+      field: 'vendoritem.seller_sku.fnsku',
       width: 150,
       sortable: true,
     }, {
       headerName: 'Box Quantity',
-      field: 'box_qty',
+      field: 'boxed_quantity',
       width: 150,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {

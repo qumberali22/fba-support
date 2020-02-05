@@ -71,14 +71,14 @@ export default ({
   shipmentId,
   items,
   userName,
-  numberOfBox
+  numberOfBox = 1
 }) => {
   const width = 227;
   const height = 227;
 
   let pdfDoc = new JsPDF('p', 'mm', [height, width]);
 
-  for (let i = 1; i <= numberOfBox; i += i) {
+  for (let page = 1; page <= numberOfBox; page += page) {
     pdfDoc = generateMix2DLabelPdf({
       shipmentId,
       items,
@@ -86,7 +86,7 @@ export default ({
       pdfDoc
     });
 
-    if (i < numberOfBox) {
+    if (page < numberOfBox) {
       pdfDoc.addPage([height, width], 'p');
     }
   }
