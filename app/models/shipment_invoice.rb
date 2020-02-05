@@ -76,7 +76,7 @@ class ShipmentInvoice < ApplicationRecord
     invoice_ref = invoice_reference.nil? ? self.build_invoice_reference  : invoice_reference
     invoice_ref.update(
       amount_due: total,
-      amount_paid: total,
+      amount_paid: paid_date ? total : 0,
       tax: (prep_total * tax_rate * 0.01),
       invoice_name: shipment_name.presence || inbound_shipment.name,
       paid_at: paid_date,
