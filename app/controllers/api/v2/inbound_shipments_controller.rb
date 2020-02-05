@@ -127,7 +127,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
         inbound_shipment_item.pending_po_id = work_order.pending_po_id
         inbound_shipment_item.save
 
-        work_order_item = work_order.outbound_shipment_items.where(inbound_shipment_item_id: shipment_item.id).first_or_create
+        work_order_item = work_order.outbound_shipment_items.where(inbound_shipment_item_id: inbound_shipment_item.id).first_or_create
         work_order_item.update(in_shipment_quantity: new_qty)
 
         work_order.shipment_id = inbound_shipment.shipment_id
