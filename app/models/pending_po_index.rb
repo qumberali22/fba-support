@@ -45,6 +45,9 @@ class PendingPoIndex < ApplicationRecord
   def as_json(*)
     super.except("created_at","updated_at").tap do |hash|
       hash[:vendor] = vendor
+      hash[:company] = company_address.try(:addressable)
+      hash[:ship_from] = vendor_address
+      hash[:ship_to] = company_address
       hash[:order_qty] = order_qty
       hash[:order_e_cost] = order_e_cost
       hash[:confirmed_qty] = confirmed_qty

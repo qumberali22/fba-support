@@ -12,7 +12,7 @@ class ProcessVendorAndPoService
     vendoritem.update(asin: vendor_asin.asin, vendorsku: vendor_hash['vendorSku'], cost: normalize_currency(vendor_hash['unitCost']) || vendoritem.cost,
                       packcount: vendor_hash['packCount'] || vendoritem.packcount, vendortitle: vendor_hash['productTitle'] || vendoritem.vendortitle,
                       min_price: normalize_currency(vendor_hash['minPrice']) || vendoritem.min_price, max_price: normalize_currency(vendor_hash['maxPrice']) || vendoritem.max_price,
-                      seller_sku_id: seller_sku.try(:id), pre_defined_sku: vendor_hash['sellerSku'].to_s.strip
+                      seller_sku_id: seller_sku.try(:id), pre_defined_sku: vendor_hash['sellerSku'].to_s.strip, upc: vendor_asin.upc
                       )
     vendoritem.id
   end
