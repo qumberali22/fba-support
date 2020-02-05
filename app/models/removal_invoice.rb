@@ -43,7 +43,7 @@ class RemovalInvoice < ApplicationRecord
     total = removal_box_invoices.sum("box_amount + units_amount")
     invoice_ref.update(
       amount_due: total,
-      amount_paid: total,
+      amount_paid: paid_at ? total : 0,
       tax: 0.0,
       invoice_name: name,
       paid_at: paid_at,
