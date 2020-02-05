@@ -10,7 +10,7 @@ class SaveDataSetForEntriesService
     @data_set.keys.each do |report_name|
       columns = []
       if report_name == "FetchMatchingProductDataService"
-        @data_set[report_name].each_slice(100).each do |list| # Run in batches
+        @data_set[report_name].each_slice(100).each do |list|
           list.each do |product_data|
             result_data, entry_data = parse_product_data(product_data)
             entries << entry_data
@@ -30,8 +30,10 @@ class SaveDataSetForEntriesService
         end
         columns = [:asin, :referenceoffertype, :referenceoffer, :reference_offer_type, :reference_offer, :isbuyboxfba, :buyboxprice]
       end
+      vendor_asins.flatten.reject(&:blank?).each_slice(100).each do |list|
+        Vendorasin.import(columns, list, on_duplicate_key_update: columns - [:asin])
+      end
 
-      Vendorasin.import(columns, vendor_asins.flatten.reject(&:blank?), on_duplicate_key_update: columns - [:asin])
     end
 
     return {status: "Processed", items_processed: @data_set.count, vendor_asins: vendor_asins}
