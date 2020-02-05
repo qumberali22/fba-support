@@ -10,13 +10,15 @@ class SaveDataSetForEntriesService
     @data_set.keys.each do |report_name|
       columns = []
       if report_name == "FetchMatchingProductDataService"
-        @data_set[report_name].each do |product_data| # Run in batches
-          result_data, entry_data = parse_product_data(product_data)
-          entries << entry_data
-          vendor_asins << result_data
+        @data_set[report_name].each_slice(500).each do |list| # Run in batches
+          list.each do |product_data|
+            result_data, entry_data = parse_product_data(product_data)
+            entries << entry_data
+            vendor_asins << result_data
+          end
+          columns = [:asin, :name, :brand_id, :packagequantity, :product_type_id, :height, :width, :length, :weight, :packageweight, :packageheight, :packagelength, :packagewidth, :salesrank, :upc, :ean, :isbn, :small_image ]
+          Entry.import([:file_upload_id, :id_value, :id_type, :asin], entries.flatten.reject(&:blank?), on_duplicate_key_update: [:asin])
         end
-        columns = [:asin, :name, :brand_id, :packagequantity, :product_type_id, :height, :width, :length, :weight, :packageweight, :packageheight, :packagelength, :packagewidth, :salesrank, :upc, :ean, :isbn, :small_image ]
-        Entry.import([:file_upload_id, :id_value, :id_type, :asin], entries.flatten.reject(&:blank?), on_duplicate_key_update: [:asin])
       elsif report_name == "FetchLowestPriceListingService"
         @data_set[report_name].each do |pricing_data_set|
           vendor_asins << parse_pricing_data(pricing_data_set)
