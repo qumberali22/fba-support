@@ -306,7 +306,7 @@ const generatePDF = ({
   pdfDoc.setFontSize(12);
 
   const aggregateColumnList = [
-    'SUBTOTAL', 'DISCOUNT', 'SUBTOTAL LESS DISCOUNT', 'TAX RATE', 'TOTAL TAX', 'SHIPPING/HANDLING', 'PREP TOTAL'
+    'SUBTOTAL', 'DISCOUNT', 'SUBTOTAL LESS DISCOUNT', 'PREP TOTAL', 'TAX RATE', 'TOTAL TAX', 'SHIPPING/HANDLING'
   ];
 
   let subTotalLessDiscount = (subTotal - (invoice.discount || 0));
@@ -326,10 +326,10 @@ const generatePDF = ({
     subTotal,
     discount,
     subTotalLessDiscount,
+    prepTotal,
     taxRate,
     totalTax,
-    shippingHandlingFee,
-    prepTotal
+    shippingHandlingFee
   ];
 
   pdfDoc.setFontSize(13);
