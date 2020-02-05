@@ -57,19 +57,25 @@ class Grid extends React.Component {
       field: 'amount_due',
       width: 100,
       sortable: true,
-      cellRenderer: ({ value }) => `$${value}`
+      cellRenderer: ({ value }) => value ? `$${round(value, 2).toFixed(2)}` : 'N/A'
     }, {
       headerName: 'Amount Paid',
       field: 'amount_paid',
       width: 100,
       sortable: true,
-      cellRenderer: ({ value }) => `$${value}`
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return `$${round(value, 2).toFixed(2)}`;
+        }
+
+        return 'N/A';
+      }
     }, {
       headerName: 'Tax',
       field: 'tax',
       width: 100,
       sortable: true,
-      cellRenderer: ({ value }) => value ? `$${round(value).toFixed(2)}` : 'N/A'
+      cellRenderer: ({ value }) => value ? `$${round(value, 2).toFixed(2)}` : 'N/A'
     }, {
       headerName: 'Invoice Type',
       field: 'invoiceable_type',
