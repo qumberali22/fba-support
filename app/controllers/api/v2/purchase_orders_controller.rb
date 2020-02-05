@@ -8,7 +8,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   def vendors_with_pos
     # params[:filters_hash] = "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"ids\"}, {\"field\": \"id\",\"operator\": \"=\",\"value\": 226}] }"
-    vendors = current_user.vendors.where(id: current_user.pos.joins(:vendoritem).pluck("vendoritems.vendor_id").uniq)
+    vendors = current_user.vendors.joins(pos: :vendoritem).uniq
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash], "vendors")
     vendors = vendors.where(query)
