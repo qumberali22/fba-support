@@ -580,11 +580,9 @@ const generatePurchaseOrderPDF = ({
 
   const columns = [
     { title: 'Total Unit Buy', dataKey: 'totalUnitBuy' },
-    { title: 'Item NO.', dataKey: 'itemNo' },
     { title: 'Product Name', dataKey: 'productName' },
     { title: 'Unit Cost', dataKey: 'unitsCost' },
     { title: 'Subtotal', dataKey: 'subTotal' },
-    { title: 'Case UPC', dataKey: 'caseUpc' },
     { title: 'Total Case Buy', dataKey: 'totalCaseBuy' },
     { title: 'Item UPC', dataKey: 'itemUpc' }
   ];
@@ -614,14 +612,14 @@ const generatePurchaseOrderPDF = ({
     headStyles: { fillColor: [69, 194, 233] },
     margin: { left: 25, right: 25 },
     columnStyles: {
-      totalUnitBuy: { cellWidth: 60 },
+      totalUnitBuy: { cellWidth: 80 },
       itemNo: { cellWidth: 50 },
-      productName: { cellWidth: 110 },
-      unitsCost: { cellWidth: 50 },
-      subTotal: { cellWidth: 55 },
+      productName: { cellWidth: 130 },
+      unitsCost: { cellWidth: 80 },
+      subTotal: { cellWidth: 70 },
       caseUpc: { cellWidth: 70 },
-      totalCaseBuy: { cellWidth: 60 },
-      itemUpc: { cellWidth: 100 }
+      totalCaseBuy: { cellWidth: 80 },
+      itemUpc: { cellWidth: 120 }
     },
     startY: 230,
     styles: {
