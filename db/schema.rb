@@ -133,18 +133,25 @@ ActiveRecord::Schema.define(version: 20200203140127) do
   end
 
   create_table "entries", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
-    t.string   "id_type",                  default: "ASIN"
+    t.string   "id_type",                     default: "ASIN"
     t.string   "id_value"
     t.string   "title"
     t.string   "description"
     t.integer  "vendorasin_id"
-    t.string   "status",                   default: "processing"
-    t.datetime "created_at",                                      null: false
-    t.datetime "updated_at",                                      null: false
-    t.string   "error_message",            default: "N/A"
-    t.string   "service_status", limit: 5, default: "0"
+    t.string   "status",                      default: "processing"
+    t.datetime "created_at",                                         null: false
+    t.datetime "updated_at",                                         null: false
+    t.string   "error_message",               default: "N/A"
+    t.string   "service_status",   limit: 5,  default: "0"
     t.string   "asin"
-    t.index ["id_type", "id_value"], name: "index_entries_on_id_type_and_id_value", unique: true, using: :btree
+    t.integer  "file_upload_id"
+    t.float    "cost",             limit: 24
+    t.integer  "pack_count"
+    t.integer  "case_quantity"
+    t.string   "vendor_sku"
+    t.string   "item_description"
+    t.index ["file_upload_id", "id_type", "id_value"], name: "index_entries_on_file_upload_id_and_id_type_and_id_value", unique: true, using: :btree
+    t.index ["file_upload_id"], name: "index_entries_on_file_upload_id", using: :btree
     t.index ["id_type"], name: "index_entries_on_id_type", using: :btree
     t.index ["id_value"], name: "index_entries_on_id_value", using: :btree
     t.index ["service_status"], name: "index_entries_on_service_status", using: :btree
