@@ -110,12 +110,11 @@ class Grid extends React.Component {
           allowClear
           showSearch
           optionFilterProp='children'
-          style={{ width: '200px', marginRight: '10px' }}
+          style={{ width: '250px' }}
           placeholder='Select Vendors'
           onChange={this.selectVendorFilterForSimplePO}>
           {vendorNamesList}
         </Select>
-        <Input key='4' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder='Search by SKU' style={{ width: '200px' }} />
       </div>
     );
   }
