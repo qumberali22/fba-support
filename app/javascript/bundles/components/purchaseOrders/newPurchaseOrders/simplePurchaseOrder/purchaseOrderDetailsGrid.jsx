@@ -762,41 +762,44 @@ class Grid extends React.Component {
           visible={isDrawerVisibleForConfirmation}>
             <div id='divForDrawer' style={{height:'100%'}}>
               <Spin tip='Loading...' spinning={fetchingForDrawer}>
-                <div>
-                  <div style={{ textAlign: 'center' }}>
-                    <h3 style={{ marginBottom: '40px' }}>Order Summary</h3>
-                    <Row>
-                      <Col span={12}>
-                        <h5>Ship From:</h5>
-                        <Select
-                          value={(defaultVendorAddress === -1) ? '' : defaultVendorAddress}
-                          optionFilterProp='children'
-                          showSearch
-                          style={{ width: '80%' }}
-                          onChange={this.selectVendorAddress}>
-                          {vendorAddressList}
-                        </Select>
-                        <Tooltip title='Add a new Vendor Address'>
-                          <Button onClick={() => this.setState({isModalForVendorAddressVisible: true})} style={{ marginLeft: 5 }} type='primary' icon='plus'></Button>
-                        </Tooltip>
-                      </Col>
-                      <Col span={12}>
-                        <h5>Ship To:</h5>
-                        <Select
-                          value={(defaultCompanyAddress === -1) ? '' : defaultCompanyAddress}
-                          optionFilterProp='children'
-                          showSearch
-                          style={{ width: '80%' }}
-                          onChange={this.selectCompanyAddress}>
-                          {companyAddressList}
-                        </Select>
-                        <Tooltip title='Add a new Company Address'>
-                          <Button onClick={() => this.setState({isModalForCompanyAddressVisible: true})} style={{ marginLeft: 5 }} type='primary' icon='plus'></Button>
-                        </Tooltip>
-                      </Col>
-                    </Row>
-                    <div style={{ marginTop: '20px', height: '330px', overflowY: 'auto', border: '2px solid' }}>
+                <div style={{height: 'calc(100% - 90px)'}}>
+                  <div style={{ textAlign: 'center', height: '100%' }}>
+                    <div style={{ height: 'calc(100% - 80% - 5px)', overflowY: 'auto' }}>
+                      <h3>Order Summary</h3>
+                      <Row>
+                        <Col span={12}>
+                          <h5>Ship From:</h5>
+                          <Select
+                            value={(defaultVendorAddress === -1) ? '' : defaultVendorAddress}
+                            optionFilterProp='children'
+                            showSearch
+                            style={{ width: '80%' }}
+                            onChange={this.selectVendorAddress}>
+                            {vendorAddressList}
+                          </Select>
+                          <Tooltip title='Add a new Vendor Address'>
+                            <Button onClick={() => this.setState({isModalForVendorAddressVisible: true})} style={{ marginLeft: 5 }} type='primary' icon='plus'></Button>
+                          </Tooltip>
+                        </Col>
+                        <Col span={12}>
+                          <h5>Ship To:</h5>
+                          <Select
+                            value={(defaultCompanyAddress === -1) ? '' : defaultCompanyAddress}
+                            optionFilterProp='children'
+                            showSearch
+                            style={{ width: '80%' }}
+                            onChange={this.selectCompanyAddress}>
+                            {companyAddressList}
+                          </Select>
+                          <Tooltip title='Add a new Company Address'>
+                            <Button onClick={() => this.setState({isModalForCompanyAddressVisible: true})} style={{ marginLeft: 5 }} type='primary' icon='plus'></Button>
+                          </Tooltip>
+                        </Col>
+                      </Row>
+                    </div>
+                    <div style={{ marginTop: '5px', height: '80%', overflowY: 'auto' }}>
                       <Table
+                        style={{border: '2px solid'}}
                         pagination={false}
                         bordered
                         size='small'
