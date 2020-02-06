@@ -57,29 +57,44 @@ class Grid extends React.Component {
   }
 
   handleDownloadPurchaseOrderPDF = (purchaseOrder) => {
-    const { pending_pos, po_name, vendor, created_at } = purchaseOrder;
-    const { name, addressline1, addressline2 } = vendor || {};
+    const { getBase64Image } = this.props;
 
-    if (pending_pos && pending_pos.length){
-      const orderInformation = {
-        name: po_name,
-        vendor: name,
-        date: created_at,
-        shipFrom: `${addressline1}, ${addressline2}`,
-        shipTo: '36-16 29th street Long Island City NY 11106',
-        account: 'VISA'
-      };
-      downloadPurchaseOrderPDF({
-        orderInformation,
-        orderLineItems: pending_pos
-      });
-    } else {
-      notification.warning({
+    const { pending_pos, po_name, vendor, ship_from, ship_to, company } = purchaseOrder;
+    const { name } = vendor || {};
+    const { name: companyName } = company || {};
+    const { title: shipFromTitle, address_line_1: shipFromAddressOne, city: shipFromCity, state_or_province: shipFromState, country: shipFromCountry } = ship_from || {};
+    const { title: shipToTitle, address_line_1: shipToAddressOne, city: shipToCity, state_or_province: shipToState, country: shipToCountry } = ship_to || {};
+
+    getBase64Image().then(({payload}) => {
+      if (pending_pos && pending_pos.length){
+        const { base64Image } = payload;
+        const orderInformation = {
+          name: po_name,
+          vendor: name,
+          date: moment().format('LL'),
+          shipFrom: `${shipFromTitle || 'N/A'}, ${shipFromAddressOne || 'N/A'}, ${shipFromCity || 'N/A'}, ${shipFromState || 'N/A'}, ${shipFromCountry || 'N/A'}`,
+          shipTo: `${shipToTitle || 'N/A'}, ${shipToAddressOne || 'N/A'}, ${shipToCity || 'N/A'}, ${shipToState || 'N/A'}, ${shipToCountry || 'N/A'}`,
+          companyName: companyName || 'N/A',
+          imageUrl: base64Image
+        };
+        downloadPurchaseOrderPDF({
+          orderInformation,
+          orderLineItems: pending_pos
+        });
+      } else {
+        notification.warning({
+          message: 'DOWNLOAD PURCHASE ORDER PDF',
+          description: 'There are no pending pos for this order',
+          top: 65
+        });
+      }
+    }).catch((error) => {
+      notification.error({
         message: 'DOWNLOAD PURCHASE ORDER PDF',
-        description: 'There are no pending pos for this order',
+        description: error.message,
         top: 65
       });
-    }
+    });
   }
 
   columnDefinitions = [

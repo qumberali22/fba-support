@@ -230,6 +230,9 @@ class Grid extends React.Component {
     const { name, addressline1, addressline2 } = vendor || {};
     const { name: companyName } = company || {};
 
+    const { title: shipFromTitle, address_line_1: shipFromAddressOne, city: shipFromCity, state_or_province: shipFromState, country: shipFromCountry } = ship_from || {};
+    const { title: shipToTitle, address_line_1: shipToAddressOne, city: shipToCity, state_or_province: shipToState, country: shipToCountry } = ship_to || {};
+
     const { getBase64Image } = this.props;
     getBase64Image().then(({payload}) => {
       if (pending_pos && pending_pos.length){
@@ -238,8 +241,8 @@ class Grid extends React.Component {
           name: po_name,
           vendor: name,
           date: moment().format('LL'),
-          shipFrom: ship_from || 'N/A',
-          shipTo: ship_to || 'N/A',
+          shipFrom: `${shipFromTitle || 'N/A'}, ${shipFromAddressOne || 'N/A'}, ${shipFromCity || 'N/A'}, ${shipFromState || 'N/A'}, ${shipFromCountry || 'N/A'}`,
+          shipTo: `${shipToTitle || 'N/A'}, ${shipToAddressOne || 'N/A'}, ${shipToCity || 'N/A'}, ${shipToState || 'N/A'}, ${shipToCountry || 'N/A'}`,
           companyName: companyName || 'N/A',
           imageUrl: base64Image
         };

@@ -541,27 +541,18 @@ class Grid extends React.Component {
     return mappedList;
   }
 
-  getShipFromAndShipToFromSelectedAddress = () => {
-    const { defaultCompanyAddress, defaultVendorAddress } = this.state;
-    const { vendorAddresses, companyAddresses } = this.props;
-    const companyAddress = companyAddresses.find(({id}) => id === defaultCompanyAddress);
-    const { title: shipTo } = companyAddress || {};
-    const vendorAddress = vendorAddresses.find(({id}) => id === defaultVendorAddress);
-    const { title: shipFrom } = vendorAddress || {};
-
-    return { shipTo, shipFrom };
-  }
-
   handleDownloadPDF = () => {
     const { ignoredItemsId } = this.state;
     const { pendingPoIndex, clearValidatedOrderItems, clearPendingPoIndex, company, getBase64Image } = this.props;
     const { name: companyName, logo } = company || {};
     const { url: logoUrl } = logo || {}; 
-    const { po_name, vendor } = pendingPoIndex || {};
+    const { po_name, vendor, ship_from, ship_to } = pendingPoIndex || {};
     const { validatedOrders } = this.props;
     let mappedList = [];
 
-    const { shipTo, shipFrom } = this.getShipFromAndShipToFromSelectedAddress();
+    const { title: shipFromTitle, address_line_1: shipFromAddressOne, city: shipFromCity, state_or_province: shipFromState, country: shipFromCountry } = ship_from || {};
+    const { title: shipToTitle, address_line_1: shipToAddressOne, city: shipToCity, state_or_province: shipToState, country: shipToCountry } = ship_to || {};
+
     const { name } = vendor;
     getBase64Image(logoUrl).then(({payload}) => {
       const { base64Image } = payload;
@@ -569,8 +560,8 @@ class Grid extends React.Component {
         name: po_name,
         vendor: name,
         date: moment().format('LL'),
-        shipFrom,
-        shipTo,
+        shipFrom: `${shipFromTitle || 'N/A'}, ${shipFromAddressOne || 'N/A'}, ${shipFromCity || 'N/A'}, ${shipFromState || 'N/A'}, ${shipFromCountry || 'N/A'}`,
+        shipTo: `${shipToTitle || 'N/A'}, ${shipToAddressOne || 'N/A'}, ${shipToCity || 'N/A'}, ${shipToState || 'N/A'}, ${shipToCountry || 'N/A'}`,
         companyName,
         imageUrl: base64Image
       };
