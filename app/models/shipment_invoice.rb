@@ -38,7 +38,7 @@ class ShipmentInvoice < ApplicationRecord
   accepts_nested_attributes_for :preparation_charges, allow_destroy: true
 
   after_create :generate_preparation_charges
-  after_save :set_invoice_reference, if: :approval_date?
+  after_save :set_invoice_reference
 
   DEFAULT_PREPARATION_CHARGES = {
     "Warehouse Charges" => 2,
@@ -74,16 +74,20 @@ class ShipmentInvoice < ApplicationRecord
 
   def set_invoice_reference
     invoice_ref = invoice_reference.nil? ? self.build_invoice_reference  : invoice_reference
-    invoice_ref.update(
-      amount_due: total,
-      amount_paid: paid_date ? total : 0,
-      tax: (prep_total * tax_rate * 0.01),
-      invoice_name: shipment_name.presence || inbound_shipment.name,
-      paid_at: paid_date,
-      approved_at: approval_date,
-      invoiceable: self,
-      user_id: inbound_shipment.user.id
-    )
+    if approval_date.blank?
+      invoice_ref.destroy
+    else
+      invoice_ref.update(
+        amount_due: total,
+        amount_paid: paid_date ? total : 0,
+        tax: (prep_total * tax_rate * 0.01),
+        invoice_name: shipment_name.presence || inbound_shipment.name,
+        paid_at: paid_date,
+        approved_at: approval_date,
+        invoiceable: self,
+        user_id: inbound_shipment.user.id
+      )
+    end
   end
 
   def total
@@ -92,6 +96,7 @@ class ShipmentInvoice < ApplicationRecord
   end
 
   def prep_total
+    return 0 if inbound_shipment.blank? || inbound_shipment.inbound_shipment_items.blank?
     inbound_shipment.inbound_shipment_items.map(&:prep_fee_total).sum.round(2) + preparation_charges.sum("units * unit_price")
   end
 

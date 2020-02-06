@@ -184,12 +184,6 @@ class Grid extends React.Component {
     getPaymentInvoices();
   }
 
-  handleIsApproved = ({ target: { checked }}) => {
-    const { setApprovedFilter, getPaymentInvoices } = this.props;
-    setApprovedFilter(checked);
-    getPaymentInvoices();
-  }
-
   setKeywordFilter = _.debounce(function (event) {
     const { setKeywordFilter, setPageNumber, getPaymentInvoices } = this.props;
     const keyword = event.target.value;
@@ -230,13 +224,6 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title='All Invoices'
           extra={[
-            <Checkbox
-              key="1"
-              style={{ marginRight: '10px' }}
-              onChange={this.handleIsApproved}
-            >
-              Approved
-            </Checkbox>,
             <Checkbox
               key="2"
               style={{ marginRight: '10px' }}
