@@ -11,16 +11,16 @@ namespace :pay_invoices do
       begin
         unless user.stripe_id.present?
           UserMailer.shipment_invoice_failed(user, "Please add credit card so that we can charge you for invoice of shipment", invoice.inbound_shipment.shipment_id).deliver_now
-          invoices_hash << { status: false, message: "No credit card.", amount: amount, shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user }
+          invoices_hash << { status: false, message: "No credit card.", amount: amount.round(2), shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user }
           next
         end
         charge = Stripe::Charge.create(customer: user.stripe_id, amount: (amount * 100).to_i, currency: "usd", description: "Invoice Payment")
         next unless (charge && charge.status == "succeeded")
         invoice.update(paid_date: Time.current)
         UserMailer.invoice_charged(user, amount, invoice.inbound_shipment.shipment_id, invoice.name).deliver_now
-        invoices_hash << { status: true, message: "Charged successfully.", amount: amount, shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user}
+        invoices_hash << { status: true, message: "Charged successfully.", amount: amount.round(2), shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user}
       rescue => e
-        invoices_hash << { status: false, message: "Payment Failed. Reason: #{e.message}", amount: amount, shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user }
+        invoices_hash << { status: false, message: "Payment Failed. Reason: #{e.message}", amount: amount.round(2), shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user }
         UserMailer.send_invalid_card_notification(user).deliver_now
       end
     end
