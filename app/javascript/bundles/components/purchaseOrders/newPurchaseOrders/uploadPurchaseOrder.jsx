@@ -253,7 +253,6 @@ class Grid extends React.Component {
       parsedValue = Number(value);
     }
     else if (actualKey === 'identityColumn' && identityType === 'asin' && value.length !== 10){
-      console.log('COMING IN THE VALIDATION');
       invalidItem.identityColumn = value;
       invalidItem.identityType = identityType;
       invalidItem.reason = 'ASIN must always be a block of 10 letters and/or numbers';
