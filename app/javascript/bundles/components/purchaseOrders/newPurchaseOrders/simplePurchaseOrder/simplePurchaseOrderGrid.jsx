@@ -2,6 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import moment from 'moment';
 import { round } from 'lodash';
+import { Link } from "react-router-dom";
 import { AgGridReact } from 'ag-grid-react';
 import { Tooltip, Tag, Form, Input, Spin, Pagination, Button, Select, PageHeader, DatePicker, Divider, Upload, message, Icon, Col, Row } from 'antd';
 
@@ -150,7 +151,7 @@ class Grid extends React.Component {
         if (value) {
           const { id, name } = data;
           return <div>
-            <Button size='small' style={{ fontSize: '13px' }} onClick={() => this.showDetailsForPurchaseOrder(id, name)} type='link'>{value}</Button>
+            <Link target="_blank" style={{fontSize: '13px'}} to={`/react/pos/${id}`}>{name}</Link>
           </div>;
         }
         return 'N/A';
