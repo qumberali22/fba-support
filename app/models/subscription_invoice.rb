@@ -62,7 +62,7 @@ class SubscriptionInvoice < ApplicationRecord
       amount_paid: amount_paid.to_f / 100,
       tax: 0.0,
       invoice_name: invoice_name,
-      paid_at: invoice_from,
+      paid_at: status == "paid" ? invoice_from : nil,
       approved_at: invoice_from,
       invoiceable: self,
       user_id: user.id
