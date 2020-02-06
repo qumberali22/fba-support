@@ -142,7 +142,7 @@ class UserMailer < ApplicationMailer
     @amount = amount
     @shipment_id = shipment_id
     @invoice_name = invoice_name
-    attachments.inline["logo.svg"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.svg")
+    attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
     mail(to: @user.email, from: "info@fba.support", subject: "Invoice Payment Success!")
   end
 
