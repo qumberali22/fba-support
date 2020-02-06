@@ -24,7 +24,7 @@ class Api::V2::ChargesController < ActionController::API
       render json: {
         customer: customer,
         cards: customer.sources.all,
-        coupon_code: user.coupon_code,
+        coupon_code: customer.subscriptions.data[0].discount.try(:coupon).try(:id),
         success: true
       }
     else
