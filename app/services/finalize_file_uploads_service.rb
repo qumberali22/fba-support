@@ -16,7 +16,7 @@ class FinalizeFileUploadsService
     retry_count = 0
     begin
       @file.entries.where(service_status: "8").where.not(status: "error").update_all(status: "processed")
-      @file.entries.generate_vendor_items(@file)
+      @file.generate_vendor_items
     rescue => e
       retry_count += 1
       if retry_count > 3

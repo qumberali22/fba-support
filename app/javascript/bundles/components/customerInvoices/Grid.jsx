@@ -511,7 +511,7 @@ class Grid extends React.Component {
       <div id='mainDivForCustomerInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
-          title='Customer Invoices'
+          title='Shipment Invoices'
           extra={[
             <Text key='1' strong style={{marginRight:10}}>{invoiceStatus}</Text>,
             <Switch key='2' style={{marginRight:5}} onChange={this.toggleInvoiceStatus}/>,

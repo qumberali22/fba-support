@@ -238,13 +238,21 @@ class User < ApplicationRecord
       hash[:last_sign_in_at] = last_sign_in_at
       hash[:payable_invoice] = payable_invoice?
       if options[:affiliates].present?
-        sales_data = FinancialStatsGenerator.call(user: self, start_date: (Date.today - 1.month), end_date: (Date.today))
+        start_date = Date.strptime(options[:start_date], '%d/%m/%Y') rescue DateTime.now - 1.month
+        end_date = Date.strptime(options[:end_date], '%d/%m/%Y') rescue DateTime.now
+        sales_data = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date)
+        sales_data_without_cost = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date, exclude_without_cost: true)
         hash[:affiliates] = user_affiliates
         hash[:total_affiliates] = user_affiliates.size
         hash[:affiliate_manager_email] = affiliate_manager.try(:email)
         hash[:active_inventory] = seller_skus.where(status: "Active").count
-        hash[:total_pos] = pending_pos.count
-        hash[:last_30_day_sales] = sales_data[:total_sale_amount]
+        hash[:total_pos] = pending_pos.where(created_at: (start_date.beginning_of_day)..(end_date.beginning_of_day)).count
+        hash[:total_po_units] = pending_pos.where(created_at: (start_date.beginning_of_day)..(end_date.beginning_of_day)).sum(:order_quantity)
+        hash[:total_recieved_units] = outbound_shipments.where(created_at: (start_date.beginning_of_day)..(end_date.beginning_of_day)).sum("box_qty * case_qty")
+        hash[:total_sales] = sales_data[:total_sale_amount]
+        hash[:total_cost_of_inventory] = sales_data[:total_sale_cost_price]
+        hash[:sale_price_profit] = sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] - sales_data[:total_amazon_fee].to_f.abs - sales_data[:total_promotions].to_f.abs - sales_data[:others_amazon_financials].to_f.abs
+        hash[:profit_without_missing_cost] = sales_data_without_cost[:total_sale_amount] - sales_data_without_cost[:total_sale_cost_price] - sales_data_without_cost[:total_amazon_fee].to_f.abs - sales_data_without_cost[:total_promotions].to_f.abs - sales_data_without_cost[:others_amazon_financials].to_f.abs
       end
     end
   end

@@ -19,30 +19,31 @@ class JungleScoutEstSale < BaseService
   end
 
   def start()
-      return if @file.blank?
-      puts "Proxy usage: #{@proxy_usage}"
-      puts "Total proxies: #{@proxy_array.size}"
+    return if @file.blank?
+    puts "Proxy usage: #{@proxy_usage}"
+    puts "Total proxies: #{@proxy_array.size}"
 
-      @threads = []
-      @data_set = []
-      @columns = [:asin, :salespermonth]
-      (0...@thread_size).each do |thread_cnt|
-        @threads << Thread.new { do_scrap() }
-      end
-      @threads.each { |t| t.join }
-
-      Vendorasin.import(@columns, @data_set, validate: true, on_duplicate_key_update: [:salespermonth])
-      @entries.update_all(service_status: '6')
-      @file.update(est_sale_last_processed_at: Time.now)
-    rescue => ex
-      puts ex.message
-      puts ex.backtrace.join("\n")
-      ExceptionNotifier.notify_exception(
-        ex,
-        data: { file_upload_id: @file.id, error: ex.message.first(200)}
-      )
-      @file.update(est_sale_last_processed_at: Time.now)
-      puts "*********** Died ************"
+    @threads = []
+    @data_set = []
+    @columns = [:asin, :salespermonth]
+    (0...@thread_size).each do |thread_cnt|
+      @threads << Thread.new { do_scrap() }
+    end
+    @threads.each { |t| t.join }
+    @data_set.each_slice(100).each do |data_set|
+      Vendorasin.import(@columns, data_set, validate: true, on_duplicate_key_update: [:salespermonth])
+    end
+    @entries.in_batches(of: 500).update_all(service_status: '6')
+    @file.update(est_sale_last_processed_at: Time.now)
+  rescue => ex
+    puts ex.message
+    puts ex.backtrace.join("\n")
+    ExceptionNotifier.notify_exception(
+      ex,
+      data: { file_upload_id: @file.id, error: ex.message.first(200)}
+    )
+    @file.update(est_sale_last_processed_at: Time.now)
+    puts "*********** Died ************"
   end
 
   def do_scrap
