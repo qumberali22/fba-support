@@ -579,12 +579,12 @@ const generatePurchaseOrderPDF = ({
   pdfDoc.text(shipTo, 290, 185);
 
   const columns = [
-    { title: 'Total Unit Buy', dataKey: 'totalUnitBuy' },
     { title: 'Product Name', dataKey: 'productName' },
-    { title: 'Unit Cost', dataKey: 'unitsCost' },
-    { title: 'Subtotal', dataKey: 'subTotal' },
+    { title: 'Item UPC', dataKey: 'itemUpc' },
     { title: 'Total Case Buy', dataKey: 'totalCaseBuy' },
-    { title: 'Item UPC', dataKey: 'itemUpc' }
+    { title: 'Total Unit Buy', dataKey: 'totalUnitBuy' },
+    { title: 'Unit Cost', dataKey: 'unitsCost' },
+    { title: 'Subtotal', dataKey: 'subTotal' }
   ];
 
   const mappedPoList = orderLineItems.map(({ vendoritem, order_quantity, id }) => {
