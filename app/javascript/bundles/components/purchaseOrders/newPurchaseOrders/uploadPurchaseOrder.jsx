@@ -100,9 +100,9 @@ class Grid extends React.Component {
 
   downloadSampleTemplate = () => {
     const dummyData = [{
-      asin:'', upc:'', sellerSku:'', buyQuantity: '', packCount: '', unitCost: '', vendorSku: '', title: '', minPrice: '', maxPrice:''
+      asin:'', upc:'', sellerSku:'', buyQuantity: '', caseQuantity: '', unitCost: '', vendorSku: '', title: '', minPrice: '', maxPrice:''
     }];
-    const headers = { asin: 'ASIN', upc: 'UPC', sellerSku: 'SELLER SKU', buyQuantity: 'BUY QUANTITY', packCount: 'PACK COUNT', unitCost: 'UNIT COST', vendorSku: 'VENDOR SKU', title: 'PRODUCT TITLE', minPrice: 'MIN PRICE', maxPrice: 'MAX PRICE' };
+    const headers = { asin: 'ASIN', upc: 'UPC', sellerSku: 'SELLER SKU', buyQuantity: 'BUY QUANTITY', caseQuantity: 'CASE QUANTITY', unitCost: 'UNIT COST', vendorSku: 'VENDOR SKU', title: 'PRODUCT TITLE', minPrice: 'MIN PRICE', maxPrice: 'MAX PRICE' };
 
     downloadCsv(dummyData, headers, 'sample_po_template.csv');
   }
@@ -227,16 +227,15 @@ class Grid extends React.Component {
         });
         if (objectWithKeyFound && objectWithKeyFound.actualKey) {
           let { parsedValue, invalidItem } = this.parseFileData(objectWithKeyFound.actualKey, row[rowKeys], identityType);
-          if (invalidItem && invalidItem.identityColumn){
+          if (!(isEmpty(invalidItem))){
             invalidItems.push(invalidItem);
             invalidValue = invalidItem;
           } else {
             formattedObject[objectWithKeyFound.actualKey] = parsedValue;
           }
-          
         }
       });
-      if ((!(invalidValue && invalidValue.identityColumn)) && (!isEmpty(formattedObject))){
+      if ((isEmpty(invalidValue)) && (!isEmpty(formattedObject))){
         uploadedFileData.push({
           identityType,
           vendorId,
@@ -250,10 +249,11 @@ class Grid extends React.Component {
   parseFileData = (actualKey, value, identityType) => {
     const invalidItem = {};
     let parsedValue = value;
-    if (actualKey === 'packCount' && typeof(actualKey) === 'string'){
+    if (actualKey === 'caseQuantity' && typeof(actualKey) === 'string'){
       parsedValue = Number(value);
     }
     else if (actualKey === 'identityColumn' && identityType === 'asin' && value.length !== 10){
+      console.log('COMING IN THE VALIDATION');
       invalidItem.identityColumn = value;
       invalidItem.identityType = identityType;
       invalidItem.reason = 'ASIN must always be a block of 10 letters and/or numbers';
@@ -369,11 +369,11 @@ class Grid extends React.Component {
     });
   }
 
-  selectPackCount = (columnName) => {
+  selectCaseQuantity = (columnName) => {
     const { form } = this.props;
     const formValuesHash = form.getFieldsValue();
     const { fileColumns } = this.state;
-    const formValue = formValuesHash['packCount'];
+    const formValue = formValuesHash['caseQuantity'];
     let excludedList = [];
     excludedList = fileColumns.filter((col) => col !== columnName);
 
@@ -469,8 +469,8 @@ class Grid extends React.Component {
     const { form } = this.props;
     const { getFieldsValue } = form;
     const formValuesHash = getFieldsValue();
-    const areFormValuesPresent = Object.entries(formValuesHash).filter((value) => ((value[0] === 'vendorId' && value[1]) || (value[0] === 'identityType' && value[1]) || (value[0] === 'unitCost' && value[1]) || (value[0] === 'identityColumn' && value[1]) || (value[0] === 'packCount' && value[1])));
-    if (areFormValuesPresent && areFormValuesPresent.length && areFormValuesPresent.length === 5){
+    const areFormValuesPresent = Object.entries(formValuesHash).filter((value) => ((value[0] === 'vendorId' && value[1]) || (value[0] === 'identityType' && value[1]) || (value[0] === 'unitCost' && value[1]) || (value[0] === 'identityColumn' && value[1])));
+    if (areFormValuesPresent && areFormValuesPresent.length && areFormValuesPresent.length === 4){
       return true;
     } else if (isEmpty(formValuesHash)) {
       return false;
@@ -597,14 +597,14 @@ class Grid extends React.Component {
               </Col>
 
               <Col span={4}>
-                <h5>Packcount <span style={{color:'red'}}>*</span></h5>
+                <h5>Case Quantity</h5>
                 <Form.Item style={{width: '90%'}}>
-                  {getFieldDecorator('packCount')(
+                  {getFieldDecorator('caseQuantity')(
                     <Select 
                       allowClear
                       showSearch
                       optionFilterProp='children'
-                      onChange={this.selectPackCount}>
+                      onChange={this.selectCaseQuantity}>
                       {columnOptions}
                     </Select>
                   )}
