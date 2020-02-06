@@ -593,8 +593,7 @@ const generatePurchaseOrderPDF = ({
     const {
       vendortitle,
       cost,
-      upc,
-      seller_sku_id
+      upc
     } = vendoritem || {};
     return {
       totalUnitBuy: order_quantity,

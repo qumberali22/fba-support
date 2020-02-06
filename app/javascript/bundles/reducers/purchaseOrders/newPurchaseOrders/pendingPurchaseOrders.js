@@ -41,10 +41,18 @@ const pendingPurchaseOrders = (state = initialState, action) => {
         fetchingForVendors: false
       };
     }
+    case 'GET_BASE_64_IMAGE_FOR_PENDING_PO_REQUEST':
     case 'GET_PENDING_PURCHASE_ORDERS_REQUEST': {
       return {
         ...state,
         fetching: true
+      };
+    }
+    case 'GET_BASE_64_IMAGE_FOR_PENDING_PO_SUCCESS':
+    case 'GET_BASE_64_IMAGE_FOR_PENDING_PO_FAILED': {
+      return {
+        ...state,
+        fetching: false
       };
     }
     case 'GET_PENDING_PURCHASE_ORDERS_SUCCESS': {

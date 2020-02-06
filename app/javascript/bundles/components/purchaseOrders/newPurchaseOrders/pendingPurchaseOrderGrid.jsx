@@ -3,8 +3,9 @@ import React from 'react';
 import moment from 'moment';
 import { round } from 'lodash';
 import { AgGridReact } from 'ag-grid-react';
-import { Tooltip, Tag, Form, Input, Spin, Pagination, Button, Select, PageHeader, DatePicker, Divider, Upload, message, Icon, Col, Row } from 'antd';
+import { Drawer, Tag, Table, Input, Spin, Pagination, Button, Select, notification, DatePicker, Divider, Upload, message, Icon, Col, Row } from 'antd';
 import pendingPoStatus from '../../../constants/poStatuses';
+import { downloadPurchaseOrderPDF } from '../../../actions/utils/generatePDF';
 
 const { Option } = Select;
 
@@ -41,6 +42,11 @@ class Grid extends React.Component {
     const { getPendingPurchaseOrders, getVendors } = this.props;
     getPendingPurchaseOrders();
     getVendors();
+  }
+
+  state = {
+    pendingPoItem: {},
+    showDrawerForPos: false
   }
 
   formatAmount = (amount) => {
@@ -170,6 +176,136 @@ class Grid extends React.Component {
         {this.displayHeaderInfoForPendingPO()}
         {this.displayFiltersForPendingPO()}
         {this.displayGridForPendingPO()}
+        {this.displayDrawerForPos()}
+      </div>
+    );
+  }
+
+  tableColumns = [
+    {
+      title: 'Total Unit Buy',
+      dataIndex: 'totalUnitBuy',
+      key: 'totalUnitBuy',
+    },
+    {
+      title: 'Item NO',
+      dataIndex: 'vendorItemId',
+      key: 'vendorItemId',
+    },
+    {
+      title: 'ProductName',
+      dataIndex: 'title',
+      key: 'title',
+    },
+    {
+      title: 'Unit Cost',
+      dataIndex: 'cost',
+      key: 'cost'
+    },
+    {
+      title: 'SubTotal',
+      key: 'subTotal',
+      dataIndex: 'subTotal',
+    },
+    {
+      title: 'Case UPC',
+      dataIndex: 'caseUpc',
+      key: 'caseUpc'
+    },
+    {
+      title: 'Total Case Buy',
+      dataIndex: 'totalCaseBuy',
+      key: 'totalCaseBuy',
+    },
+    {
+      title: 'Item UPC',
+      dataIndex: 'upc',
+      key: 'upc'
+    }
+  ];
+
+  handleDownloadPDF = () => {
+    const { pendingPoItem } = this.state;
+    const { pending_pos, po_name, vendor, ship_from, ship_to, company } = pendingPoItem;
+    const { name, addressline1, addressline2 } = vendor || {};
+    const { name: companyName } = company || {};
+
+    const { getBase64Image } = this.props;
+    getBase64Image().then(({payload}) => {
+      if (pending_pos && pending_pos.length){
+        const { base64Image } = payload;
+        const orderInformation = {
+          name: po_name,
+          vendor: name,
+          date: moment().format('LL'),
+          shipFrom: ship_from || 'N/A',
+          shipTo: ship_to || 'N/A',
+          companyName: companyName || 'N/A',
+          imageUrl: base64Image
+        };
+        downloadPurchaseOrderPDF({
+          orderInformation,
+          orderLineItems: pending_pos
+        });
+      } else {
+        notification.warning({
+          message: 'DOWNLOAD PURCHASE ORDER PDF',
+          description: 'There are no pending pos for this order',
+          top: 65
+        });
+      }
+    }).catch((error) => {
+      notification.error({
+        message: 'DOWNLOAD PURCHASE ORDER PDF',
+        description: error.message,
+        top: 65
+      });
+    });
+  }
+
+
+  displayDrawerForPos = () => {
+    const { fetching } = this.props;
+    const { showDrawerForPos, pendingPoItem } = this.state;
+    const { po_name: poName, pending_pos: pendingPos } = pendingPoItem;
+    let tableData = pendingPos && pendingPos.map(({order_quantity, vendoritem_id, vendoritem, cost, id}) => {
+      return {
+        key: id,
+        cost: this.formatAmount(cost),
+        vendorItemId: vendoritem_id,
+        totalUnitBuy: order_quantity,
+        title: vendoritem.vendortitle,
+        caseUpc: 'N/A',
+        subTotal: this.formatAmount(Number(cost) * Number(order_quantity)),
+        totalCaseBuy: order_quantity,
+        upc: vendoritem.upc || 'N/A'
+      };
+    });
+    return (
+      <div>
+        <Drawer
+          title={`Pending PO Items for ${poName}`}
+          width='75%'
+          style={{marginTop:'55px'}}
+          closable={true}
+          onClose={this.clearLocalState}
+          maskClosable={false}
+          destroyOnClose={true}
+          visible={showDrawerForPos}>
+            <div style={{height: '100%'}}>
+              <Button onClick={this.handleDownloadPDF} loading={fetching} type='primary' style={{marginBottom: '10px'}} icon='file-pdf'>Download Order PDF</Button>
+              <div style={{height:'80%', overflowY: 'auto'}}>
+                <Table
+                  style={{border: '2px solid'}}
+                  pagination={false}
+                  bordered
+                  size='small'
+                  dataSource={tableData}
+                  columns={this.tableColumns} 
+                />
+              </div>
+            </div>
+        </Drawer>
       </div>
     );
   }
@@ -178,6 +314,20 @@ class Grid extends React.Component {
     window.grid = params;
     this.gridApi = params.api;
     this.columnApi = params.columnApi;
+  }
+
+  handleDrawerForPos = (data) => {
+    this.setState({
+      showDrawerForPos: true,
+      pendingPoItem: data
+    });
+  }
+
+  clearLocalState = () => {
+    this.setState({
+      pendingPoItem: {},
+      showDrawerForPos: false
+    });
   }
 
   columnDefinitions = [
@@ -195,10 +345,11 @@ class Grid extends React.Component {
       headerName: 'PO Name',
       field: 'po_name',
       width: 200,
-      cellRendererFramework: ({ value }) => {
-        if (value) {
+      cellRendererFramework: ({ data }) => {
+        const { po_name } = data;
+        if (po_name) {
           return <div>
-            <Button size='small' style={{ fontSize: '13px' }} type='link'>{value}</Button>
+            <Button size='small' style={{ fontSize: '13px' }} onClick={() => this.handleDrawerForPos(data)} type='link'>{po_name}</Button>
           </div>;
         }
         return 'N/A';
