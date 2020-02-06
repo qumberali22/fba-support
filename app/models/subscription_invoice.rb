@@ -52,7 +52,7 @@ class SubscriptionInvoice < ApplicationRecord
   end
 
   def unpaid?
-    (status == "open" || status == "uncollectible")
+    ["open", "uncollectible"].include?(status)
   end
 
   def set_invoice_reference
