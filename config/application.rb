@@ -96,6 +96,7 @@ module Angle
                                  'warehouse_vendors.js',
                                  'invoices.js',
                                  'ship_cus_invoices.js',
+                                 'toastr.js',
                                  # Stylesheets
                                  'charts.css',
                                  'dashboard.css',
@@ -137,7 +138,8 @@ module Angle
                                  'file_uploads.css',
                                  'api/v2/vendor_items.css',
                                  'home-new.css',
-                                 'home-stylesheet.css'
+                                 'home-stylesheet.css',
+                                 'toastr.css'
                                 ]
 
 

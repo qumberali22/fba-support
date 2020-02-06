@@ -148,7 +148,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
   private
     def sign_up_params
       # params.require(:user).permit(:email, :password, :password_confirmation, :company_id, :role_id)
-      params.require(:user).permit(:first_name, :last_name, :email, :password, :password_confirmation, company_attributes: [:name])
+      params.require(:user).permit(:first_name, :last_name, :email, :password, :password_confirmation, :coupon_code, company_attributes: [:name])
     end
 
 
