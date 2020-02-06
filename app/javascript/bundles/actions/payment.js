@@ -326,26 +326,6 @@ export const setPaidFilter = (isPaid) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTERS_PAYMENT_INVOICES', payload: { filters } });
 };
 
-export const setApprovedFilter = (isApproved) => (dispatch, getState) => {
-  const { filters } = getState().payment.invoice;
-  const filterIndex = findIndex(filters, { field: 'approved' });
-  if (filterIndex === -1) {
-    if (isApproved) {
-      filters.push({
-        field: 'approved',
-        operator: 'equal',
-        value: isApproved
-      });
-    }
-  } else if (isApproved) {
-    filters[filterIndex].value = isApproved;
-  } else if (!isApproved) {
-    filters.splice(filterIndex, 1);
-  }
-
-  dispatch({ type: 'SET_FILTERS_PAYMENT_INVOICES', payload: { filters } });
-};
-
 export const setSortOptions = (sortOptions) => (dispatch) => {
   dispatch({ type: 'SET_SORT_OPTIONS_PAYMENT_INVOICES', payload: { sortOptions } });
 };
