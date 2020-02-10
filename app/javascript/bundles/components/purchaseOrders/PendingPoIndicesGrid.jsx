@@ -346,7 +346,7 @@ class Grid extends React.Component {
               showSearch
               allowClear
               optionFilterProp='children'
-              style={{ width: '150px' }}
+              style={{ width: '150px', marginRight: 5 }}
               placeholder='Select PO Status'
               onChange={this.selectPoStatus}>
                 {statuses}
