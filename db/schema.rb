@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200203131528) do
+ActiveRecord::Schema.define(version: 20200210111236) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -633,26 +633,30 @@ ActiveRecord::Schema.define(version: 20200203131528) do
   end
 
   create_table "outbound_shipments", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
-    t.integer  "box_qty",                     default: 1
-    t.integer  "show_case_qty",               default: 0
-    t.integer  "case_qty",                    default: 1
+    t.integer  "box_qty",                             default: 1
+    t.integer  "show_case_qty",                       default: 0
+    t.integer  "case_qty",                            default: 1
     t.date     "expired_date"
     t.date     "received_date"
-    t.boolean  "case",                        default: true
-    t.datetime "created_at",                                       null: false
-    t.datetime "updated_at",                                       null: false
+    t.boolean  "case",                                default: true
+    t.datetime "created_at",                                               null: false
+    t.datetime "updated_at",                                               null: false
     t.integer  "pending_po_id"
-    t.boolean  "bagger",                      default: false,      null: false
-    t.string   "stage_status",                default: "RECEIVED"
+    t.boolean  "bagger",                              default: false,      null: false
+    t.string   "stage_status",                        default: "RECEIVED"
     t.string   "shipment_id"
-    t.integer  "boxed_quantity",              default: 0
+    t.integer  "boxed_quantity",                      default: 0
     t.string   "workable_type"
     t.integer  "workable_id"
-    t.integer  "working_quantity",            default: 0
+    t.integer  "working_quantity",                    default: 0
     t.string   "working_status"
     t.integer  "vendoritem_id"
-    t.boolean  "loose_box",                   default: false
-    t.float    "cost",             limit: 24
+    t.boolean  "loose_box",                           default: false
+    t.float    "cost",                     limit: 24
+    t.integer  "inbound_shipment_item_id"
+    t.integer  "in_shipment_quantity",                default: 0
+    t.integer  "work_order_detail_id"
+    t.index ["inbound_shipment_item_id"], name: "index_outbound_shipments_on_inbound_shipment_item_id", using: :btree
     t.index ["pending_po_id"], name: "index_outbound_shipments_on_pending_po_id", using: :btree
     t.index ["vendoritem_id"], name: "index_outbound_shipments_on_vendoritem_id", using: :btree
     t.index ["workable_type", "workable_id"], name: "index_outbound_shipments_on_workable_type_and_workable_id", using: :btree
@@ -1419,6 +1423,14 @@ ActiveRecord::Schema.define(version: 20200203131528) do
     t.datetime "updated_at",                                                    null: false
     t.index ["name"], name: "index_warehouse_vendors_on_name", unique: true, using: :btree
     t.index ["user_id"], name: "index_warehouse_vendors_on_user_id", using: :btree
+  end
+
+  create_table "work_order_details", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
+    t.integer  "received_quantity",       default: 0
+    t.integer  "in_shipment_quantity",    default: 0
+    t.datetime "created_at",                          null: false
+    t.datetime "updated_at",                          null: false
+    t.integer  "original_work_order_ref"
   end
 
   add_foreign_key "staging_inventories", "vendoritems"

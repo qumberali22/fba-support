@@ -60,7 +60,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     # else
     #   inbound_shipments = current_user.inbound_shipments.all
     # end
-    inbound_shipments = user.inbound_shipments.where("shipment_status = 'WORKING'")
+    inbound_shipments = user.inbound_shipments.where("shipment_status = 'WORKING'").where(are_cases_required: !work_order.loose_box)
     inbound_shipments = inbound_shipments.search_on(@search)
     total = inbound_shipments.count
     inbound_shipments = inbound_shipments.page(page_num.to_i).per(per_page.to_i)
@@ -127,9 +127,6 @@ class Api::V2::InboundShipmentsController < ActionController::API
         inbound_shipment_item.pending_po_id = work_order.pending_po_id
         inbound_shipment_item.save
 
-        work_order_item = work_order.outbound_shipment_items.where(inbound_shipment_item_id: inbound_shipment_item.id).first_or_create
-        work_order_item.update(in_shipment_quantity: new_qty)
-
         work_order.shipment_id = inbound_shipment.shipment_id
         work_order.stage_status = "SHIPMENT"
         work_order.save
@@ -159,13 +156,35 @@ class Api::V2::InboundShipmentsController < ActionController::API
       result[:shipment] = @shipment
       shipments << result
     end
-    render json: {success: true, message: 'Shippment successfully created.', shipments: shipments}, status: 200
+    generate_work_orders(work_order, shipments)
+    render json: {success: true, message: 'Shippment successfully created.', work_orders: shipments}, status: 200
+  end
+
+  def generate_work_orders(work_order, shipments)
+    work_order_detail = WorkOrderDetail.where(original_work_order_ref: work_order.id).first_or_create
+    work_order_detail.update(received_quantity: work_order.received_quantity, in_shipment_quantity: work_order.in_shipment_quantity)
+    shipments.each do |shipment|
+      if shipment[:status]
+        shipment[:shipment].inbound_shipment_items.each do |is_item|
+          box_qty = is_item.quantity_shipped/is_item.quantity_in_case
+          new_wo = is_item.outbound_shipments.create(box_qty: box_qty, case_qty: is_item.quantity_in_case, show_case_qty: is_item.quantity_in_case, workable_id: work_order.workable_id, workable_type: work_order.workable_type, cost: work_order.cost, vendoritem_id: work_order.vendoritem_id, work_order_detail_id: work_order_detail.id)
+          new_wo.update(stage_status: work_order.stage_status)
+          shipment[:work_order] = new_wo
+          work_order_detail.in_shipment_quantity += is_item.quantity_shipped
+          work_order_detail.received_quantity -= is_item.quantity_shipped
+          work_order_detail.save
+        end
+        shipment.delete(:shipment)
+      end
+    end
+    work_order.update(box_qty: work_order_detail.received_quantity/work_order.case_qty)
   end
 
   def update_shipment_item
     ((render json: {success: true, message: 'Missing Parameters!'}, status: 200);return) if [params[:shipment_item_id], params[:quantity], params[:stage_id]].any?(&:blank?)
 
     shipment_item = InboundShipmentItem.find(params[:shipment_item_id])
+    ((render json: {success: false, message: 'Quantity must be greater than the previous quantity!'}, status: 422); return) if (shipment_item.quantity_shipped > params[:quantity].to_i)
 
     shipment = shipment_item.inbound_shipment
     work_order = OutboundShipment.find(params[:stage_id])
@@ -178,14 +197,16 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
     result = updateshipment(shipment.id, params[:stage_id], quantity)
     if result[:status]
-      work_order_item = work_order.outbound_shipment_items.where(inbound_shipment_item_id: shipment_item.id).first_or_create
-      work_order_item.update(in_shipment_quantity: quantity)
-
-      shipment_item.quantity_shipped += (work_order_item.in_shipment_quantity - quantity).abs
+      increased_quantity = (work_order.in_shipment_quantity - quantity).abs
+      shipment_item.quantity_shipped += increased_quantity
       shipment_item.save
 
+      work_order.in_shipment_quantity += increased_quantity
+      work_order.save
 
-      render json: {success: true, message: 'Shippment successfully updated.'}, status: 200
+      work_order.work_order_detail.update(in_shipment_quantity: (work_order.work_order_detail.in_shipment_quantity + increased_quantity))
+
+      render json: {success: true, message: 'Shippment successfully updated.', work_order: work_order}, status: 200
     else
       inbound_shipment_item = shipment.inbound_shipment_items.where(seller_sku: sku).first
       inbound_shipment_item.destroy unless inbound_shipment_item.nil?
@@ -280,7 +301,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
     inbound_shipment_item = {
       :seller_sku => work_order.vendoritem.sellersku,
       :quantity_shipped => qty,
-      :prep_details_list => prep_details
+      :prep_details_list => prep_details,
+      :quantity_in_case => work_order.case_qty
     }
     inbound_shipment_items << inbound_shipment_item
     begin
@@ -367,7 +389,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
       inbound_shipment_item = {
         seller_sku: item.outbound_shipment.vendoritem.sellersku,
         quantity_shipped: item.ship_qty,
-        prep_details_list: prep_details
+        prep_details_list: prep_details,
+        quantity_in_case: item.outbound_shipment.case_qty
       }
       inbound_shipment_items << inbound_shipment_item
     end
@@ -395,15 +418,14 @@ class Api::V2::InboundShipmentsController < ActionController::API
           shipment_item.pending_po_id = item&.outbound_shipment&.pending_po_id
           shipment_item.save
 
-          work_order = item.outbound_shipment
-          unless work_order.nil?
-            work_order_item = work_order.outbound_shipment_items.where(inbound_shipment_item_id: shipment_item.id).first_or_create
-            work_order_item.update(in_shipment_quantity: item.ship_qty)
-            work_order.stage_status = "SHIPMENT"
-            work_order.shipment_id = shipment_id
+          # work_order = item.outbound_shipment
+          # unless work_order.nil?
+          #   work_order.stage_status = "SHIPMENT"
+          #   work_order.shipment_id = shipment_id
+          #   work_order.shipment_item_id = shipment_item.id
 
-            work_order.save
-          end
+          #   work_order.save
+          # end
         end
         ship_plan.destroy
       end

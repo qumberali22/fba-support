@@ -2,30 +2,34 @@
 #
 # Table name: outbound_shipments
 #
-#  id               :integer          not null, primary key
-#  box_qty          :integer          default(1)
-#  show_case_qty    :integer          default(0)
-#  case_qty         :integer          default(1)
-#  expired_date     :date
-#  received_date    :date
-#  case             :boolean          default(TRUE)
-#  created_at       :datetime         not null
-#  updated_at       :datetime         not null
-#  pending_po_id    :integer
-#  bagger           :boolean          default(FALSE), not null
-#  stage_status     :string(255)      default("RECEIVED")
-#  shipment_id      :string(255)
-#  boxed_quantity   :integer          default(0)
-#  workable_type    :string(255)
-#  workable_id      :integer
-#  working_quantity :integer          default(0)
-#  working_status   :string(255)
-#  vendoritem_id    :integer
-#  loose_box        :boolean          default(FALSE)
-#  cost             :float(24)
+#  id                       :integer          not null, primary key
+#  box_qty                  :integer          default(1)
+#  show_case_qty            :integer          default(0)
+#  case_qty                 :integer          default(1)
+#  expired_date             :date
+#  received_date            :date
+#  case                     :boolean          default(TRUE)
+#  created_at               :datetime         not null
+#  updated_at               :datetime         not null
+#  pending_po_id            :integer
+#  bagger                   :boolean          default(FALSE), not null
+#  stage_status             :string(255)      default("RECEIVED")
+#  shipment_id              :string(255)
+#  boxed_quantity           :integer          default(0)
+#  workable_type            :string(255)
+#  workable_id              :integer
+#  working_quantity         :integer          default(0)
+#  working_status           :string(255)
+#  vendoritem_id            :integer
+#  loose_box                :boolean          default(FALSE)
+#  cost                     :float(24)
+#  inbound_shipment_item_id :integer
+#  in_shipment_quantity     :integer          default(0)
+#  work_order_detail_id     :integer
 #
 # Indexes
 #
+#  index_outbound_shipments_on_inbound_shipment_item_id       (inbound_shipment_item_id)
 #  index_outbound_shipments_on_pending_po_id                  (pending_po_id)
 #  index_outbound_shipments_on_vendoritem_id                  (vendoritem_id)
 #  index_outbound_shipments_on_workable_type_and_workable_id  (workable_type,workable_id)
@@ -36,8 +40,8 @@ class OutboundShipment < ApplicationRecord
     belongs_to :pending_po
     belongs_to :vendoritem
     has_many   :inbound_shipplan_items, dependent: :delete_all
-    has_many   :outbound_shipment_items
-    has_many   :inbound_shipment_items, through: :outbound_shipment_items
+    belongs_to :inbound_shipment_item
+    belongs_to :work_order_detail
 
     after_update :update_storage
 
@@ -54,11 +58,11 @@ class OutboundShipment < ApplicationRecord
     scope :wo_search_bagger, ->(search) {joins(:vendoritem).joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('outbound_shipments.bagger = 1').where('seller_skus.fnsku LIKE ? or seller_skus.sku = ? ', "%#{search}%", "%#{search}%")}
 
     def shipplan_creatable
-        if stage_status == "SHIPMENT"
-            false
-        else
-            true
-        end
+      if stage_status == "SHIPMENT"
+        false
+      else
+        true
+      end
     end
 
     def received_quantity
@@ -66,11 +70,11 @@ class OutboundShipment < ApplicationRecord
     end
 
     def workable_quantity
-      received_quantity - in_shipment_quantity
-    end
-
-    def in_shipment_quantity
-      inbound_shipment_items.sum(:quantity_shipped)
+      if work_order_detail
+        work_order_detail.received_quantity - work_order_detail.in_shipment_quantity
+      else
+        received_quantity - in_shipment_quantity
+      end
     end
 
     def received_quantity_pack
@@ -87,6 +91,9 @@ class OutboundShipment < ApplicationRecord
         workable.received_quantity = workable.received_quantity + (changed_qty * self.case_qty / vendoritem.packcount).to_i
         workable.save
       end
+    end
+
+    def update_staging_receive(changed_qty)
     end
 
     def as_json(*)
@@ -111,7 +118,8 @@ class OutboundShipment < ApplicationRecord
 
             hash["datatype"] =  'stage_item'
             # hash["item_id"] =  pending_po.vendoritem.id
-            hash["inbound_shipment_items"] =  inbound_shipment_items
+            hash["inbound_shipment_item"] =  inbound_shipment_item
+            hash["work_order_detail"] =  work_order_detail
 
         end
     end
@@ -179,11 +187,17 @@ class OutboundShipment < ApplicationRecord
     end
 
   def update_storage
-    if (stage_status == "SHIPMENT") && stage_status_changed?
+    if (stage_status == "SHIPMENT") && (stage_status_changed? || in_shipment_quantity_changed?)
       if workable_type == "LocationItem"
+        shipment_quantity = 0
         sellable_quantity = workable.sellable_quantity
         staging_quantity = workable.staging_quantity
-        shipment_quantity = in_shipment_quantity.to_i > staging_quantity ? staging_quantity : in_shipment_quantity
+        if stage_status_changed?
+          shipment_quantity = in_shipment_quantity.to_i > staging_quantity ? staging_quantity : in_shipment_quantity
+        elsif in_shipment_quantity_changed? && (in_shipment_quantity_was < in_shipment_quantity)
+          changed_qty = (in_shipment_quantity_was - in_shipment_quantity).abs
+          shipment_quantity = changed_qty.to_i > staging_quantity ? staging_quantity : changed_qty
+        end
         workable.update(sellable_quantity: (sellable_quantity - shipment_quantity), staging_quantity: (staging_quantity - shipment_quantity) )
       end
       update_columns(working_status: 'Completed')
