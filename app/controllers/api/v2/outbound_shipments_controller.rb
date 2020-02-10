@@ -234,6 +234,8 @@ class Api::V2::OutboundShipmentsController < ActionController::API
         @shipment_id = filter[:value]
       when "loose_box"
         @loose_box = filter[:value]
+      when "workable_id"
+        @workable_id = filter[:value]
       end
     end
   end
@@ -359,6 +361,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     work_orders = work_orders.where(users: { id: user_id }) if user_id.present?
     work_orders = work_orders.where(loose_box: @loose_box) if @loose_box.present?
     work_orders = work_orders.where(shipment_id: @shipment_id) if @shipment_id.present?
+    work_orders = work_orders.where(workable_type: 'PendingPo', workable_id: @workable_id) if @workable_id.present?
     total_work_orders = work_orders.count
     work_orders = work_orders.page(page.to_i).per(per_page.to_i)
 
