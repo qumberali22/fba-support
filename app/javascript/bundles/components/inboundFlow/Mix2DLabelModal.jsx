@@ -1,6 +1,5 @@
 import React, { Component } from 'react'
-import { Modal, PageHeader, Spin, Button, notification, Icon, InputNumber, Input, Typography } from 'antd';
-const { Text } = Typography;
+import { Modal, PageHeader, Spin, Button, Icon, InputNumber, Input } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
 
@@ -12,6 +11,7 @@ const initialState = {
   selectedRows: [],
   numberOfBox: 1
 }
+
 class Mix2DLabelModal extends Component {
   state = { ...initialState };
 
@@ -46,10 +46,9 @@ class Mix2DLabelModal extends Component {
       width: 150,
       sortable: true,
     }, {
-      headerName: 'Box Quantity',
+      headerName: 'Boxed Quantity',
       field: 'boxed_quantity',
-      width: 150,
-      cellRenderer: ({ value }) => value || 'N/A'
+      width: 150
     }, {
       headerName: 'Boxable Quantity',
       field: 'boxable_quantity',
@@ -114,7 +113,7 @@ class Mix2DLabelModal extends Component {
   handleClose = () => {
     const { closeMix2DModal } = this.props;
 
-    this.setState({ ...initialState });
+    this.setState({ selectedRows: [], boxesToBeUpdated: [] });
     closeMix2DModal();
   }
 
@@ -174,14 +173,16 @@ class Mix2DLabelModal extends Component {
         const item = boxesToBeUpdated.find(({ id }) => id === stageId);
 
         if (item) {
-          const { quantity_to_be_boxed } = item
+          const { quantity_to_be_boxed } = item || {};
           items.push({ fnsku, qty:  quantity_to_be_boxed });
         } else {
           items.push({ fnsku, qty: boxableQuantity });
         }
       });
 
-      mix2DLabel({ shipmentId, items, userName, numberOfBox });
+      mix2DLabel({ shipmentId, items, userName });
+      this.state = initialState;
+      this.setState({ selectedRows: [], boxesToBeUpdated: [] });
     }
   }
 
@@ -205,7 +206,7 @@ class Mix2DLabelModal extends Component {
   render() {
     const { isMix2DModalOpen, mix2DLabel } = this.props;
     const { looseItems, fetching } = mix2DLabel || {};
-    const { selectedRows, numberOfBox } = this.state;
+    const { selectedRows } = this.state;
     return (
       <Modal
         width='60%'
@@ -218,26 +219,8 @@ class Mix2DLabelModal extends Component {
             style={{ height: '54px' }}
             title='Mix 2D Label'
             extra={[
-              <Text
-                key="1"
-                style={{
-                  marginRight: '5px'
-                }}>
-                <span>Number of Box </span>
-                <Icon type="inbox"/>
-              </Text>,
-              <InputNumber
-                key='2'
-                value={numberOfBox}
-                min={1}
-                onChange={(numberOfBox) => this.setState({ numberOfBox: numberOfBox ? numberOfBox : 1 })}
-                style={{
-                  width: '70px',
-                  marginRight: '10px'
-                }}
-              />,
               <Input
-                key='3'
+                key='1'
                 onChange={(e) => {
                   e.persist();
                 }}
@@ -246,7 +229,7 @@ class Mix2DLabelModal extends Component {
               />,
               <Button
                 disabled={!selectedRows || !selectedRows.length}
-                key='4'
+                key='2'
                 onClick={this.handleGetMix2D}
                 type="primary">
                 <Icon type="barcode" />

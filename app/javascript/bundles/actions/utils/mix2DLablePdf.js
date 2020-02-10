@@ -7,7 +7,11 @@ const generateMix2DLabelPdf = ({
   userName,
   pdfDoc
 }) => {
+  const t0 = performance.now();
   const barcode = mix2DBarcode({ shipmentId, items });
+  const t1 = performance.now();
+
+  console.log("Generating PDF417 in " + (t1 - t0) + " milliseconds.");
   let totalQuantity = 0;
   items.forEach(({ qty }) => { totalQuantity += qty; });
 
@@ -78,7 +82,8 @@ export default ({
 
   let pdfDoc = new JsPDF('p', 'mm', [height, width]);
 
-  for (let page = 1; page <= numberOfBox; page += page) {
+  // eslint-disable-next-line no-plusplus
+  for (let page = 1; page <= numberOfBox; page++) {
     pdfDoc = generateMix2DLabelPdf({
       shipmentId,
       items,

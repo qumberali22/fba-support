@@ -232,7 +232,7 @@ class Grid extends React.Component {
       pinned: 'right',
       width: 140,
       cellRendererFramework: ({ data }) => {
-        const { id, loose_box: looseBox, shipment_id: shipmentId, workable, vendoritem, received_quantity: receiveQty } = data;
+        const { id, loose_box: looseBox, shipment_id: shipmentId, vendoritem, box_qty, case_qty } = data;
         const { seller_sku, full_name: userName } = vendoritem || {};
         const { fnsku } = seller_sku || {};
 
@@ -254,7 +254,8 @@ class Grid extends React.Component {
                 onClick={() => this.handleBoxCententLabel({
                   shipmentId,
                   fnsku,
-                  receiveQty,
+                  boxQty: box_qty,
+                  qtyInBox: case_qty,
                   userName
                 })}
                 style={{ width: 35, marginRight: 5 }}
@@ -284,11 +285,15 @@ class Grid extends React.Component {
     openMix2DModal();
   }
 
-  handleBoxCententLabel = ({ shipmentId, fnsku, receiveQty, userName }) => {
+  handleBoxCententLabel = ({ shipmentId, fnsku, boxQty, qtyInBox, userName }) => {
     const items = [
-      { fnsku, qty: receiveQty }
+      { fnsku, qty: qtyInBox }
     ];
-    mix2DLabel({ shipmentId, items, userName });
+    const t0 = performance.now();
+    mix2DLabel({ shipmentId, items, userName, numberOfBox: boxQty });
+    const t1 = performance.now();
+    console.log("Generating content label in " + (t1 - t0) + " milliseconds.");
+
   }
 
   handleModalOpen = (id) => {

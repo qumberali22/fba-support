@@ -147,7 +147,7 @@ export const getShipmentsForWorkOrder = (stageId) => (dispatch, getState) => {
       filters_hash: {
         filters
       },
-      per_page: pageSize,
+      per_page: 100,
       page_num: pageNumber
     }
   })

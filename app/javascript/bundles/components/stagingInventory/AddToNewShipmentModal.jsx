@@ -186,7 +186,7 @@ export default class AddToNewShipmentModal extends Component {
         </Button.Group>
         <div style={{ float: "left" }}>
           <Button
-            onClick={handleAddToNewShipmentModelClose}>
+            onClick={this.handleClose}>
             Cancel
           </Button>
         </div>
@@ -208,7 +208,7 @@ export default class AddToNewShipmentModal extends Component {
         closable={false}
         onCancel={this.handleClose}
       >
-        <div style={{ height: '250px' }}>
+        <div style={{ height: '300px' }}>
           <Steps current={current}>
             {stepsOptions}
           </Steps>

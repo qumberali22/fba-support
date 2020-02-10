@@ -9,6 +9,10 @@ const columns = [
   {
     title: 'Destination',
     dataIndex: 'destination_fulfillment_center_id',
+  },
+  {
+    title: 'Shipment Quantity',
+    dataIndex: 'ship_qty',
   }
 ];
 

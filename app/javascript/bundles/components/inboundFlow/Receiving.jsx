@@ -1,17 +1,18 @@
 import React from 'react';
 import { round } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, Switch, Form, DatePicker, Modal, Typography, Popconfirm, Pagination, Icon, PageHeader, Input, InputNumber, Row, Col, Select, Button } from 'antd';
+import { Spin, Tooltip, Popconfirm, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { findKey } from 'lodash';
 import { connect } from 'react-redux';
+
 import * as actions from '../../actions/inboundFlow/inboundFlow';
 import { getStagingInventory } from '../../actions/stagingInventory';
 import generateFnskuLabels from '../../../utils/utils';
 import { CONDITION_TYPE } from '../../constants/products';
+import ReceiveModal from './ReceiveModal';
 
 const { Option } = Select;
-const { Text } = Typography;
 
 class Grid extends React.Component {
   componentDidMount() {
@@ -24,7 +25,7 @@ class Grid extends React.Component {
   componentWillReceiveProps(nextProps) {
     const { newReceived } = nextProps;
     const { selectedNode } = this.state;
-    const { form, clearNewReceived, getStagingInventory } = this.props;
+    const { clearNewReceived, getStagingInventory } = this.props;
 
     if (newReceived) {
       selectedNode.data = newReceived;
@@ -33,7 +34,8 @@ class Grid extends React.Component {
       });
 
       this.setState({ isModalOpen: false, selectedNode: '' });
-      form.resetFields();
+
+      this.receiveModal.resetFields();
       clearNewReceived();
       getStagingInventory();
     }
@@ -42,8 +44,7 @@ class Grid extends React.Component {
   state = {
     isModalOpen: false,
     selectedId: '',
-    selectedNode: '',
-    isLooseQty: false
+    selectedNode: ''
   }
 
   columnDefinitions = [{
@@ -210,6 +211,13 @@ class Grid extends React.Component {
     });
   }
 
+  handleModalClose = () => {
+    this.setState({
+      isModalOpen: false,
+      selectedNode: ''
+    });
+  }
+
   onPageSizeChange = (current, pageSize) => {
     const { setPageNumber, setPageSize, getReceivings } = this.props;
 
@@ -289,156 +297,8 @@ class Grid extends React.Component {
     getReceivings();
   }
 
-  validatePositiveQty = (rule, value, callback) => {
-    if (value && value < 1) {
-      callback('Quantity must be positive number.');
-    } else {
-      callback();
-    }
-  }
-
-  handleReceivingSubmit = (e) => {
-    e.preventDefault();
-    
-    const { form, submitReceiving, receiving } = this.props;
-    const { selectedId, isLooseQty } = this.state;
-    const { pending_po } = receiving.find(({ pending_po }) => pending_po.id === selectedId) || {};
-
-    form.validateFieldsAndScroll((err, values) => {
-      if (!err) {
-        const { boxQty, boxInQty, expiry, looseQty } = values;
-        submitReceiving({
-          boxQty,
-          boxInQty,
-          expiry,
-          looseQty,
-          isLooseQty,
-          id: pending_po.id
-        });
-      }
-    });
-  }
-
-  fixQtyFormItems = (getFieldDecorator) => (
-    <React.Fragment>
-      <Form.Item label="How many Boxes?">
-        {
-          getFieldDecorator('boxQty', {
-            rules: [
-              { required: true, message: 'Enter Box Qty' },
-              { validator: this.validatePositiveQty }
-            ]
-          })
-            (
-              <InputNumber
-                style={{ width: '100%' }}
-                placeholder="How many Boxes?"
-                min='1'
-              />
-            )
-        }
-      </Form.Item>
-      <Form.Item label="How many in a Boxe?">
-        {
-          getFieldDecorator('boxInQty', {
-            rules: [
-              { required: true, message: 'Enter Qty in a box' },
-              { validator: this.validatePositiveQty }
-            ]
-          })
-            (
-              <InputNumber
-                style={{ width: '100%' }}
-                placeholder="How many in a Box?"
-                min='1'
-              />
-            )
-        }
-      </Form.Item>
-    </React.Fragment>
-  );
-
-  looseQtyFormItems = (getFieldDecorator) => (
-    <Form.Item label="How many Quantity?">
-      {
-        getFieldDecorator('looseQty', {
-          rules: [
-            { required: true, message: 'Enter loose quantitiy' },
-            { validator: this.validatePositiveQty }
-          ]
-        })
-          (
-            <InputNumber
-              style={{ width: '100%' }}
-              placeholder="How many Quantity?"
-              min='1'
-            />
-          )
-      }
-    </Form.Item>
-  );
-
-  receiveFormContent = () => {
-    const { getFieldDecorator } = this.props.form;
-    const { isLooseQty } = this.state;
-    const formItemLayout = {
-      labelCol: {
-        xs: { span: 24 },
-        sm: { span: 9 },
-      },
-      wrapperCol: {
-        xs: { span: 24 },
-        sm: { span: 15 },
-      }
-    };
-    return (
-      <Form
-        { ...formItemLayout }
-        layout="horizontal"
-        onSubmit={this.handleReceivingSubmit}
-      >
-        {
-          isLooseQty
-            ? this.looseQtyFormItems(getFieldDecorator)
-            : this.fixQtyFormItems(getFieldDecorator)
-        }
-        <Form.Item label="Date Expiry">
-          {getFieldDecorator('expiry')(
-            <DatePicker
-              style={{ width: '100%' }}
-              format='LL'
-              placeholder='Expired Date (optional)'
-            />
-          )}
-        </Form.Item>
-      </Form>
-    )
-  };
-
-  modalTitle = (
-    <div>
-      <span>Receive</span>
-      <span
-        style={{
-          marginLeft: '20px',
-          fontSize: '12px'
-        }}>
-      </span>
-      <Switch
-        checkedChildren="Loose Box"
-        unCheckedChildren='Complete Box'
-        onChange={(isLooseQty) => this.setState({ isLooseQty })}
-        style={{
-          marginLeft: '5px',
-          width: '113px'
-        }}
-      />
-    </div>
-  );
-
   render() {
     const { users, pagination, total, receiving, fetching } = this.props;
-    const { isModalOpen } = this.state;
 
     let usersList = [];
     if (users && users.length) {
@@ -535,26 +395,16 @@ class Grid extends React.Component {
           </Row>
         </div>
 
-        <Modal
-          title={this.modalTitle}
-          visible={isModalOpen}
-          okText="Receive"
-          onOk={this.handleReceivingSubmit}
-          confirmLoading={fetching}
-          onCancel={() => {
-            const { form } = this.props;
-            form.resetFields();
-            this.setState({ isModalOpen: false });
-          }}
-        >
-          {this.receiveFormContent()}
-        </Modal>
+        <ReceiveModal
+          {...this.props}
+          {...this.state}
+          onClose={this.handleModalClose}
+          ref={(ref) => this.receiveModal = ref}
+        />
       </div>
     );
   }
 }
-
-const wrappedGrid = Form.create({ name: 'receivingForm' })(Grid);
 
 const mapStateToProps = ({
   inboundFlow,
@@ -566,4 +416,4 @@ const mapStateToProps = ({
   current_user_id
 });
 
-export default connect(mapStateToProps, { ...actions, getStagingInventory })(wrappedGrid);
+export default connect(mapStateToProps, { ...actions, getStagingInventory })(Grid);

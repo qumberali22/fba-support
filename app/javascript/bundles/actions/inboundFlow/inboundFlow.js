@@ -153,16 +153,16 @@ export const submitReceiving = ({
 
       if (data) {
         notification.error({
-          message: 'SUBMIT RECEINING',
+          message: 'SUBMIT RECEIVING',
           description: data.msg,
           top: 65
         });
 
-        return dispatch({ type: 'SUBMIT_RECEINING_FAILED' });
+        return dispatch({ type: 'SUBMIT_RECEIING_FAILED' });
       }
 
       notification.error({
-        message: 'SUBMIT RECEINING',
+        message: 'SUBMIT RECEIVING',
         description: error.message,
         top: 65
       });
