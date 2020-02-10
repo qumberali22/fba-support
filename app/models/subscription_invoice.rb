@@ -44,7 +44,7 @@ class SubscriptionInvoice < ApplicationRecord
       description: params["data"]["object"]["lines"]["data"][0]["description"]
     )
     invoice_expired = (params["data"]["object"]["status"] == "uncollectible")
-    user.update(valid_subscription: invoice_expired)
+    user.update(valid_subscription: !(invoice_expired))
   end
 
   def unpaid?
