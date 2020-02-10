@@ -28,8 +28,7 @@ class InboundShipmentItem < ApplicationRecord
   belongs_to  :inbound_shipment
   belongs_to  :pending_po
   has_many :shipment_invoice_items
-  has_many   :outbound_shipment_items
-  has_many   :outbound_shipments, through: :outbound_shipment_items
+  has_many :outbound_shipments
 
   def prep_fee_summary
     prep_fee_summary = ""
@@ -128,7 +127,7 @@ class InboundShipmentItem < ApplicationRecord
       hash[:cost_price] = cost
       hash[:total_price] = hash[:cost_price].to_f * quantity_shipped.to_f * vendoritem.try(:packcount)
       hash[:prep_instruction] = vendoritem.try(:seller_sku).try(:prepinstruction)
-      hash[:outbound_shipment_items] = outbound_shipment_items
+      hash[:outbound_shipments] = outbound_shipments
     end
   end
 

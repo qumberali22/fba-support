@@ -168,7 +168,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
           state_or_province_code: warehouse_address[:state_or_province_code],
           address_line1: warehouse_address[:address_line1],
           address_line2: warehouse_address[:address_line2],
-          are_cases_required: false,
+          are_cases_required: !work_order.loose_box,
           destination_fulfillment_center_id:  destination_fulfillment_center_id,
           ship_to_city: ship_address["City"],
           ship_to_postal_code: ship_address["PostalCode"],
