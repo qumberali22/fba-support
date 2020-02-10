@@ -574,9 +574,9 @@ const generatePurchaseOrderPDF = ({
 
   pdfDoc.setFontSize(10);
   pdfDoc.setFontStyle('normal');
-  pdfDoc.text(shipFrom, 25, 185, { maxWidth: 150 });
+  pdfDoc.text(shipFrom, 25, 185, { maxWidth: 250 });
 
-  pdfDoc.text(shipTo, 290, 185, { maxWidth: 150 });
+  pdfDoc.text(shipTo, 290, 185, { maxWidth: 250 });
 
   const columns = [
     { title: 'Product Name', dataKey: 'productName' },
