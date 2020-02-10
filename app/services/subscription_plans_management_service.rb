@@ -235,6 +235,7 @@ class SubscriptionPlansManagementService
       invoice.update_information(params)
       invoice_from = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["start"].to_s,'%s')
       invoice_to = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["end"].to_s,'%s')
+      UserMailer.payment_failure_for_subscription(user, invoice_from, invoice_to).deliver_now
       user.update(valid_subscription: false)
     elsif event.include?("invoice.payment_action_required")
       UserMailer.payment_action_required(user).deliver_now

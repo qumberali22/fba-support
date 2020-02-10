@@ -43,12 +43,8 @@ class SubscriptionInvoice < ApplicationRecord
       status: params["data"]["object"]["status"],
       description: params["data"]["object"]["lines"]["data"][0]["description"]
     )
-    if params["data"]["object"]["status"] == "uncollectible"
-      user.update(valid_subscription: false)
-      UserMailer.payment_failure_for_subscription(user, from_date, to_date).deliver_now
-    else
-      user.update(valid_subscription: true)
-    end
+    invoice_expired = (params["data"]["object"]["status"] == "uncollectible")
+    user.update(valid_subscription: invoice_expired)
   end
 
   def unpaid?
