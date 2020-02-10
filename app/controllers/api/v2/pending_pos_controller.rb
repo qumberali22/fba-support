@@ -6,6 +6,7 @@ class Api::V2::PendingPosController < ActionController::API
     per_page   = params[:per_page] || 10
     page_num   = params[:page_num] || 1
     filters_hash = params[:filters_hash]
+    # params[:filters_hash] = "{\"filters\":[{\"field\": \"company_id\",\"operator\": \"=\",\"value\": 167}, {\"field\": \"user_id\",\"operator\": \"=\",\"value\": 209}, {\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"37\"}] }"
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     map_filters(params[:filters_hash])
 
@@ -16,10 +17,15 @@ class Api::V2::PendingPosController < ActionController::API
       search: "%#{@search}%"
     )
     if vendoritem.exists?
-      render json: pending_pos_json(search: @search.to_s, user_id: @user_id, page: page_num, per_page: per_page), status: 200
+      render json: pending_pos_json(search: @search.to_s, user_id: @user_id, company_id: @company_id,page: page_num, per_page: per_page), status: 200
     else
       render json: { pending_pos: [], total_records: 0}, status: 200
     end
+  end
+
+  def companies
+    companies = Company.joins(vendoritems: :pending_pos).uniq
+    render json: { companies: companies, total_records: 0}, status: 200
   end
 
   def complete
@@ -142,6 +148,8 @@ class Api::V2::PendingPosController < ActionController::API
         @search = filter[:value]
       when "user_id"
         @user_id = filter[:value]
+      when "company_id"
+        @company_id = filter[:value]
       end
     end
   end
@@ -172,7 +180,7 @@ class Api::V2::PendingPosController < ActionController::API
     current_user.admin? ? PendingPo.all : current_user.pending_pos
   end
 
-  def pending_pos_json(search:, page:, per_page:, user_id: nil)
+  def pending_pos_json(search:, page:, per_page:, user_id: nil, company_id: nil)
     pending_pos = user_pending_pos.joins(:pending_po_index, vendoritem: [{ seller_sku: :user }, :vendorasin])
                                   .where(
                                     'vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search OR '\
@@ -183,6 +191,7 @@ class Api::V2::PendingPosController < ActionController::API
                                   .includes({ vendoritem: [{ vendorasin: :asin_sellers }, { seller_sku: { user: :company } }, :vendor] },
                                     :pending_po_index)
     pending_pos = pending_pos.where(users: { id: user_id }) if user_id.present?
+    pending_pos = pending_pos.where(companies: { id: company_id }) if company_id.present?
     total_pending_pos = pending_pos.count
     pending_pos = pending_pos.page(page.to_i).per(per_page.to_i)
 

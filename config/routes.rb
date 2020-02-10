@@ -372,6 +372,7 @@ Rails.application.routes.draw do
           get :list_options
           get :list_all_po
           get :users
+          get :companies
           post  :updateitem
           post  :cancel
         end
