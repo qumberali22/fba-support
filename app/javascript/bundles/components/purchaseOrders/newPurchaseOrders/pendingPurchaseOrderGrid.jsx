@@ -233,9 +233,9 @@ class Grid extends React.Component {
     const { title: shipFromTitle, address_line_1: shipFromAddressOne, city: shipFromCity, state_or_province: shipFromState, country: shipFromCountry } = ship_from || {};
     const { title: shipToTitle, address_line_1: shipToAddressOne, city: shipToCity, state_or_province: shipToState, country: shipToCountry } = ship_to || {};
 
-    const { getBase64Image } = this.props;
-    getBase64Image().then(({payload}) => {
-      if (pending_pos && pending_pos.length){
+    if (pending_pos && pending_pos.length){
+      const { getBase64Image } = this.props;
+      getBase64Image().then(({payload}) => {
         const { base64Image } = payload;
         const orderInformation = {
           name: po_name,
@@ -250,20 +250,20 @@ class Grid extends React.Component {
           orderInformation,
           orderLineItems: pending_pos
         });
-      } else {
-        notification.warning({
+      }).catch((error) => {
+        notification.error({
           message: 'DOWNLOAD PURCHASE ORDER PDF',
-          description: 'There are no pending pos for this order',
+          description: error.message,
           top: 65
         });
-      }
-    }).catch((error) => {
-      notification.error({
+      });
+    } else {
+      notification.warning({
         message: 'DOWNLOAD PURCHASE ORDER PDF',
-        description: error.message,
+        description: 'There are no pending pos for this order',
         top: 65
       });
-    });
+    }
   }
 
 

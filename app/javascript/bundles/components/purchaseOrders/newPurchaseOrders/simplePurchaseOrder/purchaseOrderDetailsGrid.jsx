@@ -80,7 +80,6 @@ class Grid extends React.Component {
     showIgnoreGatedButton: false,
     isModalForVendorAddressVisible: false,
     isDrawerVisibleForConfirmation: false,
-    isRowSelected: false,
     defaultVendorAddress: -1,
     defaultCompanyAddress: -1,
     isModalForCompanyAddressVisible: false
@@ -484,15 +483,6 @@ class Grid extends React.Component {
           }
         };
       });
-      if (selectedItemsThisPage.length){
-        this.setState({
-          isRowSelected: true
-        });
-      } else {
-        this.setState({
-          isRowSelected: false
-        });
-      }
       selectedItems = selectedItems.concat(selectedItemsThisPage);
 
       if (selectedItemsThisPage.length === 0) {
@@ -519,8 +509,7 @@ class Grid extends React.Component {
       ignoredItemsId: [],
       showDownloadPDFButton: false,
       showIgnoreGatedButton: false,
-      isDrawerVisibleForConfirmation: false,
-      isRowSelected: false
+      isDrawerVisibleForConfirmation: false
     });
     this.gridApi.deselectAll();
   }
@@ -940,7 +929,6 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { isRowSelected } = this.state;
     const { selectedItems, clearSelectedItems } = this.props;
     const { purchaseOrders, pagination, total_records, fetching, vendorName } = this.props;
     return (
@@ -949,14 +937,13 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title={vendorName}
           extra={[
-            <Button key='1' type='danger' icon='delete' onClick={this.showDeleteConfirm} disabled={!isRowSelected}>Delete</Button>,
-            <Button key='2' type='primary' disabled={!isRowSelected} onClick={this.handleRefresh} icon='reload'>Refresh</Button>,
-            // <Button key='3' type='primary' disabled={!isRowSelected} icon='download'>Export Selected</Button>,
-            // <Button key='4' type='primary' disabled={!isRowSelected} icon='check-circle'>Check SKU</Button>,
+            <Button key='1' type='danger' icon='delete' onClick={this.showDeleteConfirm} disabled={!(selectedItems.length)}>Delete</Button>,
+            <Button key='2' type='primary' disabled={!(selectedItems.length)} onClick={this.handleRefresh} icon='reload'>Refresh</Button>,
+            <Button key='3' type='primary' disabled={!(selectedItems.length)} icon='download'>Export Selected</Button>,
             <Button 
-              key='5' 
+              key='4' 
               type='primary' 
-              disabled={!isRowSelected} 
+              disabled={!(selectedItems.length)} 
               style={{ marginRight: 10 }} 
               onClick={() => {
                 this.setState({isDrawerVisibleForConfirmation: true});
@@ -973,7 +960,7 @@ class Grid extends React.Component {
               icon='login'>
               Confirm
             </Button>,
-            <Input key='6' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by ASIN/UPC/Vendor title" style={{ width: 240 }} />,
+            <Input key='5' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by ASIN/UPC/Vendor title" style={{ width: 240 }} />,
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
