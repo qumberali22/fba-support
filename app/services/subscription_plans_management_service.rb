@@ -244,7 +244,7 @@ class SubscriptionPlansManagementService
       )
       invoice.update_information(params)
     elsif event.include?("customer.subscription.updated")
-      UserMailer.subscription_updated(user).deliver_now
+      # UserMailer.subscription_updated(user).deliver_now
     elsif event.include?("invoice")
       invoice = user.subscription_invoices.find_or_create_by(
         stripe_id: params["data"]["object"]["id"]

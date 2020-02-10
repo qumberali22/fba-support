@@ -12,10 +12,9 @@ namespace :remove do
     items_to_be_deleted = Vendoritem.where.not(id: [items_with_pending_po, items_with_pos, items_in_staging_inventory].flatten).where('updated_at < ?', Time.now - 1.months).delete_all
 
     # REMOVING OLD ENTRIES AND MIDDLE TABLE OF OLD FILE UPLOAD ENTRIES
-    Entry.where('updated_at <= ?', 1.days.ago).delete_all
-    FileUploadEntry.where('updated_at <= ?', 1.days.ago).delete_all
-    FileUpload.where('updated_at <= ?', 1.days.ago).delete_all
+    Entry.where('updated_at <= ?', 7.days.ago).delete_all
+    FileUploadEntry.where('updated_at <= ?', 7.days.ago).delete_all
+    FileUpload.where('updated_at <= ?', 7.days.ago).delete_all
 
-    # TODO: IDENTIFY MORE THINGS TO BE DELETED AND ADD THOSE IN THIS TASK
   end
 end
