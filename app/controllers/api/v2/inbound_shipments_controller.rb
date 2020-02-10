@@ -157,21 +157,24 @@ class Api::V2::InboundShipmentsController < ActionController::API
       shipments << result
     end
     generate_work_orders(work_order, shipments)
-    render json: {success: true, message: 'Shippment successfully created.', shipments: shipments}, status: 200
+    render json: {success: true, message: 'Shippment successfully created.', work_orders: shipments}, status: 200
   end
 
   def generate_work_orders(work_order, shipments)
-    work_order_detail = work_order.work_order_detail.update(received_quantity: work_order.received_quantity, in_shipment_quantity: work_order.in_shipment_quantity)
+    work_order_detail = WorkOrderDetail.where(original_work_order_ref: work_order.id).first_or_create
+    work_order_detail.update(received_quantity: work_order.received_quantity, in_shipment_quantity: work_order.in_shipment_quantity)
     shipments.each do |shipment|
       if shipment[:status]
-        shipment[:shipment][:inbound_shipment_items].each do |inbound_shipment_item|
-          box_qty = quantity_shipped/inbound_shipment_item.quantity_in_case
-          new_wo = inbound_shipment_item.outbound_shipment.create(box_qty: box_qty, case_qty: inbound_shipment_item.quantity_in_case, show_case_qty: inbound_shipment_item.quantity_in_case, workable_id: work_order.workable_id, workable_type: work_order.workable_type, cost: work_order.cost)
+        shipment[:shipment].inbound_shipment_items.each do |is_item|
+          box_qty = is_item.quantity_shipped/is_item.quantity_in_case
+          new_wo = is_item.outbound_shipments.create(box_qty: box_qty, case_qty: is_item.quantity_in_case, show_case_qty: is_item.quantity_in_case, workable_id: work_order.workable_id, workable_type: work_order.workable_type, cost: work_order.cost, vendoritem_id: work_order.vendoritem_id, work_order_detail_id: work_order_detail.id)
           new_wo.update(stage_status: work_order.stage_status)
-          work_order_detail.in_shipment_quantity += inbound_shipment_item.quantity_shipped
-          work_order_detail.received_quantity -= inbound_shipment_item.quantity_shipped
+          shipment[:work_order] = new_wo
+          work_order_detail.in_shipment_quantity += is_item.quantity_shipped
+          work_order_detail.received_quantity -= is_item.quantity_shipped
           work_order_detail.save
         end
+        shipment.delete(:shipment)
       end
     end
     work_order.update(box_qty: work_order_detail.received_quantity/work_order.case_qty)
@@ -203,7 +206,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
       work_order.work_order_detail.update(in_shipment_quantity: (work_order.work_order_detail.in_shipment_quantity + increased_quantity))
 
-      render json: {success: true, message: 'Shippment successfully updated.'}, status: 200
+      render json: {success: true, message: 'Shippment successfully updated.', work_order: work_order}, status: 200
     else
       inbound_shipment_item = shipment.inbound_shipment_items.where(seller_sku: sku).first
       inbound_shipment_item.destroy unless inbound_shipment_item.nil?

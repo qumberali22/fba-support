@@ -90,8 +90,7 @@ class InboundShipment < ApplicationRecord
         ship_qty: ship_qty,
         user_name: user.full_name,
         status: shipment_status,
-        created_at: created_at.strftime("%B %d, %Y"),
-        inbound_shipment_items: inbound_shipment_items
+        created_at: created_at.strftime("%B %d, %Y")
       }
   end
 

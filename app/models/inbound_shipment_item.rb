@@ -127,7 +127,7 @@ class InboundShipmentItem < ApplicationRecord
       hash[:cost_price] = cost
       hash[:total_price] = hash[:cost_price].to_f * quantity_shipped.to_f * vendoritem.try(:packcount)
       hash[:prep_instruction] = vendoritem.try(:seller_sku).try(:prepinstruction)
-      hash[:outbound_shipments] = outbound_shipments
+      hash[:inbound_shipment] = inbound_shipment
     end
   end
 

@@ -655,6 +655,7 @@ ActiveRecord::Schema.define(version: 20200206080157) do
     t.float    "cost",             limit: 24
     t.integer  "inbound_shipment_item_id"
     t.integer  "in_shipment_quantity",                default: 0
+    t.integer  "work_order_detail_id"
     t.index ["inbound_shipment_item_id"], name: "index_outbound_shipments_on_inbound_shipment_item_id", using: :btree
     t.index ["pending_po_id"], name: "index_outbound_shipments_on_pending_po_id", using: :btree
     t.index ["vendoritem_id"], name: "index_outbound_shipments_on_vendoritem_id", using: :btree
@@ -1429,6 +1430,7 @@ ActiveRecord::Schema.define(version: 20200206080157) do
     t.integer  "in_shipment_quantity", default: 0
     t.datetime "created_at",                       null: false
     t.datetime "updated_at",                       null: false
+    t.integer  "original_work_order_ref"
   end
 
   add_foreign_key "staging_inventories", "vendoritems"

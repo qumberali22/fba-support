@@ -25,6 +25,7 @@
 #  cost                     :float(24)
 #  inbound_shipment_item_id :integer
 #  in_shipment_quantity     :integer          default(0)
+#  work_order_detail_id     :integer
 #
 # Indexes
 #
