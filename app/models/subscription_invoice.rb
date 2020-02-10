@@ -28,7 +28,7 @@ class SubscriptionInvoice < ApplicationRecord
   belongs_to :user
   has_one :invoice_reference, as: :invoiceable
   after_save :set_invoice_reference
-  scope :not_voided, -> {where.not(status: "void")}
+  scope :not_voided, -> {where.not(status: ["void", "draft"])}
 
   def update_information params
     from_date = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["start"].to_s,'%s')
@@ -43,7 +43,7 @@ class SubscriptionInvoice < ApplicationRecord
       status: params["data"]["object"]["status"],
       description: params["data"]["object"]["lines"]["data"][0]["description"]
     )
-    if params["data"]["object"]["amount_due"] > 0.0 and params["data"]["object"]["amount_paid"] == 0.0
+    if params["data"]["object"]["status"] == "uncollectible"
       user.update(valid_subscription: false)
       UserMailer.payment_failure_for_subscription(user, from_date, to_date).deliver_now
     else
@@ -52,7 +52,7 @@ class SubscriptionInvoice < ApplicationRecord
   end
 
   def unpaid?
-    amount_due > 0.0 && amount_paid == 0.0
+    ["open", "uncollectible"].include?(status)
   end
 
   def set_invoice_reference
@@ -62,7 +62,7 @@ class SubscriptionInvoice < ApplicationRecord
       amount_paid: amount_paid.to_f / 100,
       tax: 0.0,
       invoice_name: invoice_name,
-      paid_at: invoice_from,
+      paid_at: status == "paid" ? invoice_from : nil,
       approved_at: invoice_from,
       invoiceable: self,
       user_id: user.id

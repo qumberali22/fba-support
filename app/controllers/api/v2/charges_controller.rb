@@ -21,9 +21,12 @@ class Api::V2::ChargesController < ActionController::API
     user = User.find_by(id: params[:id])
     if user.stripe_id.present?
       customer = Stripe::Customer.retrieve(user.stripe_id)
+      updated_coupone = customer.subscriptions.data[0].discount.try(:coupon).try(:id)
+      user.update(coupon_code: updated_coupone)
       render json: {
         customer: customer,
         cards: customer.sources.all,
+        coupon_code: updated_coupone,
         success: true
       }
     else
