@@ -160,4 +160,10 @@ class UserMailer < ApplicationMailer
     mail(to: "steven@fba.support", cc: ["alam@fba.support", "mike@fba.support"], from: "info@fba.support", subject: "Invoice Payment Stats For #{Date.current.to_s}")
   end
 
+  def shipment_invoice_approved(user, shipment_invoice)
+    @user = user
+    @shipment_invoice = shipment_invoice
+    mail(to: user.email,  from: "info@fba.support", subject: "Invoice Approved")
+  end
+
 end
