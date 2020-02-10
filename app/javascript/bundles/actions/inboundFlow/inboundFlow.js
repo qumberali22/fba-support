@@ -226,3 +226,22 @@ export const recreateSku = ({ id }) => (dispatch) => {
 };
 
 export const clearNewReceived = () => (dispatch) => dispatch({ type: 'CLEAR_NEW_RECEIVED' });
+
+export const getCompanies = () => (dispatch) => {
+  dispatch({ type: 'GET_COMPANIES_FOR_RECEIVING_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: 'api/v2/pending_pos/companies'
+  })
+    .then(({ data }) => dispatch({ type: 'GET_COMPANIES_FOR_RECEIVING_SUCCESS', payload: { companies: data } }))
+    .catch((error) => {
+      notification.error({
+        message: 'GET COMPANIES FOR CUSTOMER INVOICES',
+        description: error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'GET_COMPANIES_FOR_RECEIVING_FAILED' });
+    });
+};

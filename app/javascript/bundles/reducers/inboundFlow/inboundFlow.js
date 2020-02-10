@@ -9,7 +9,8 @@ const initialState = {
     pageNumber: 1,
     pageSize: 25
   },
-  users: []
+  users: [],
+  companies: []
 };
 
 const inboundFlow = (state = initialState, action) => {
@@ -129,6 +130,25 @@ const inboundFlow = (state = initialState, action) => {
       return {
         ...state,
         newReceived: ''
+      };
+    }
+    case 'GET_COMPANIES_FOR_RECEIVING_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'GET_COMPANIES_FOR_RECEIVING_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        ...action.payload
+      };
+    }
+    case 'GET_COMPANIES_FOR_RECEIVING_FAILED': {
+      return {
+        ...state,
+        fetching: false
       };
     }
     default:

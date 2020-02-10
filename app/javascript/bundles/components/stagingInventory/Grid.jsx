@@ -25,7 +25,8 @@ class Grid extends React.Component {
   state = {
     isModalOpen: false,
     selectedWorkOrderId: '',
-    isAddToNewShipmentModalOpen: false
+    isAddToNewShipmentModalOpen: false,
+    isLooseBox: false
   }
 
   formatAmount = (amount) => {
@@ -59,17 +60,17 @@ class Grid extends React.Component {
         }, {
           headerName: 'Missing',
           field: 'workable.missing',
-          width: 100,
+          width: 90,
           sortable: true,
         }, {
           headerName: 'PO#',
           field: 'workable.pending_po_index.po_name',
-          width: 150,
+          width: 120,
           cellRenderer: ({ value }) => value || 'N/A'
         }, {
           headerName: 'Title',
           field: 'vendoritem.vendorasin.name',
-          width: 300,
+          width: 270,
           cellRenderer: ({ data, value }) => {
             const { vendoritem } = data || {};
             const { vendorasin } = vendoritem || {};
@@ -79,18 +80,18 @@ class Grid extends React.Component {
         }, {
           headerName: 'Vendor',
           field: 'vendoritem.vendor',
-          width: 80,
+          width: 90,
           cellRenderer: ({ value }) => value || 'N/A'
         }, {
           headerName: 'Vendor SKU',
           field: 'vendoritem.vendorsku',
-          width: 150,
+          width: 120,
           sortable: true,
           cellRenderer: ({ value }) => value || 'N/A'
         }, {
           headerName: 'FNSKU',
           field: 'vendoritem.seller_sku.fnsku',
-          width: 160,
+          width: 110,
           sortable: true
         }
       ]
@@ -100,13 +101,13 @@ class Grid extends React.Component {
         {
           headerName: 'Dest',
           field: 'vendoritem.seller_sku.inbound_destination',
-          width: 100,
+          width: 80,
           sortable: true,
           cellRenderer: ({ value }) => value || 'N/A'
         }, {
           headerName: 'Shipment ID',
           field: 'shipment_id',
-          width: 100,
+          width: 120,
           sortable: true,
           cellRenderer: ({ value }) => value || 'N/A'
         }
@@ -114,7 +115,7 @@ class Grid extends React.Component {
     }, {
       headerName: 'Quantity',
       field: 'working_quantity',
-      width: 110,
+      width: 100,
       cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
     },{
         headerName: 'Stageable type',
@@ -132,7 +133,17 @@ class Grid extends React.Component {
           {
             headerName: 'Received',
             field: 'received_quantity',
-            width: 110,
+            width: 100,
+            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
+          },{
+            headerName: 'Box',
+            field: 'box_qty',
+            width: 70,
+            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
+          },{
+            headerName: 'Case',
+            field: 'case_qty',
+            width: 75,
             cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
           }, {
             headerName: 'In Shipment',
@@ -369,6 +380,8 @@ class Grid extends React.Component {
     window.grid = params;
     this.gridApi = params.api;
     this.columnApi = params.columnApi;
+
+    this.columnApi.setColumnVisible('received_quantity', false);
   }
 
   selectStageableType = (stageableType) => {
@@ -401,6 +414,16 @@ class Grid extends React.Component {
     setBoxFilter({ isLooseBox });
     setPageNumber(1);
     getStagingInventory();
+    
+    if (isLooseBox) {
+      this.columnApi.setColumnVisible('received_quantity', true);
+      this.columnApi.setColumnVisible('box_qty', false);
+      this.columnApi.setColumnVisible('case_qty', false);
+    } else {
+      this.columnApi.setColumnVisible('received_quantity', false);
+      this.columnApi.setColumnVisible('box_qty', true);
+      this.columnApi.setColumnVisible('case_qty', true);
+    }
   }
 
   render() {
@@ -420,7 +443,7 @@ class Grid extends React.Component {
               disabled={fetching}
               checkedChildren="Loose Box"
               unCheckedChildren='Complete Box'
-              onChange={(isLooseBox) => this.setLooseBoxFilter(isLooseBox)}
+              onChange={this.setLooseBoxFilter}
               style={{
                 marginLeft: '5px',
                 width: '113px'

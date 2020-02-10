@@ -1,7 +1,7 @@
 import React from 'react';
 import { round } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, Popconfirm, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
+import { Spin, Tooltip, Popconfirm, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, InputNumber, Popover } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { findKey } from 'lodash';
 import { connect } from 'react-redux';
@@ -16,9 +16,10 @@ const { Option } = Select;
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getReceivings, getUsers } = this.props;
+    const { getReceivings, getUsers, getCompanies } = this.props;
     getReceivings().then(() => {
       getUsers();
+      getCompanies();
     });
   }
 
@@ -44,7 +45,8 @@ class Grid extends React.Component {
   state = {
     isModalOpen: false,
     selectedId: '',
-    selectedNode: ''
+    selectedNode: '',
+    noOfStickers: 1
   }
 
   columnDefinitions = [{
@@ -154,6 +156,7 @@ class Grid extends React.Component {
       cellRendererFramework: ({ node, data }) => {
         const { complete, recreateSku } = this.props;
         const { pending_po } = data;
+        const { noOfStickers } = this.state;
         return (
           <div>
             <Tooltip title='Receive'>
@@ -189,19 +192,49 @@ class Grid extends React.Component {
               </Tooltip>
             </Popconfirm>
 
-            <Tooltip title='Get Sticker'>
-              <Button
-                style={{ width: 35, marginRight: 5 }}
-                size='small'
-                onClick={() => this.handleGetSticker(pending_po.id)}>
-                <Icon type='barcode' />
-              </Button>
-            </Tooltip>
+            <Popover
+              placement="left"
+              trigger="click"
+              content={
+                <div>
+                  <span style={{ marginRight: '10px' }}>Number of Stickers</span>
+                  <InputNumber
+                    autoFocus={true}
+                    min={1}
+                    size="small"
+                    defaultValue={noOfStickers}
+                    onChange={this.onChangeNoOfSticker}
+                    style={{ width: '50px' }}
+                  />
+                  <Button
+                    type='primary'
+                    onClick={() => this.handleGetSticker(pending_po.id)}
+                    style={{
+                      marginLeft: '8px',
+                      marginTop: '-1px'
+                    }}
+                    size="small">
+                    <Icon type="download" />
+                  </Button>
+                </div>
+              }>
+              <Tooltip title='Get Sticker'>
+                <Button
+                  style={{ width: 35, marginRight: 5 }}
+                  size='small'>
+                  <Icon type='barcode' />
+                </Button>
+              </Tooltip>
+            </Popover>
           </div>
         );
       }
     }
   ];
+
+  onChangeNoOfSticker = (number) => {
+    this.setState({ noOfStickers: number });
+  }
 
   handleModalOpen = ({ id, node }) => {
     this.setState({
@@ -256,15 +289,21 @@ class Grid extends React.Component {
     const { pending_po } = receiving.find(({ pending_po }) => pending_po.id === id) || {};
     if (!pending_po) return;
 
+    const { vendoritem } = pending_po;
+    const { seller_sku, title, packcount } = vendoritem || {};
+    const { fnsku } = seller_sku || {};
+
     const conditationKey = findKey(CONDITION_TYPE, ({ value }) => value == pending_po.vendoritem.seller_sku.item_condition );
     const { label } = CONDITION_TYPE[conditationKey];
+    const { noOfStickers } = this.state;
 
     generateFnskuLabels({
-      fnsku: pending_po.vendoritem.seller_sku.fnsku,
-      title: pending_po.vendoritem.title,
+      fnsku: fnsku,
+      title: title,
       condition: label,
-      packageQuantity: 1,
-      numberOfLabels: 1
+      expiryDate: 'N/A',
+      packageQuantity: packcount,
+      numberOfLabels: noOfStickers || 1
     });
   }
 
