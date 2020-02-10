@@ -232,9 +232,9 @@ export const getCompanies = () => (dispatch) => {
 
   return axios({
     method: 'get',
-    url: 'api/v2/pending_pos/companies'
+    url: '/api/v2/pending_pos/companies'
   })
-    .then(({ data }) => dispatch({ type: 'GET_COMPANIES_FOR_RECEIVING_SUCCESS', payload: { companies: data } }))
+    .then(({ data }) => dispatch({ type: 'GET_COMPANIES_FOR_RECEIVING_SUCCESS', payload: data }))
     .catch((error) => {
       notification.error({
         message: 'GET COMPANIES FOR CUSTOMER INVOICES',
@@ -244,4 +244,24 @@ export const getCompanies = () => (dispatch) => {
 
       return dispatch({ type: 'GET_COMPANIES_FOR_RECEIVING_FAILED' });
     });
+};
+
+export const setCompanyFilter = (companyId) => (dispatch, getState) => {
+  const { filters } = getState().inboundFlow;
+  const filterIndex = findIndex(filters, { field: 'company_id' });
+  if (filterIndex === -1) {
+    if (companyId) {
+      filters.push({
+        field: 'company_id',
+        operator: 'in',
+        value: companyId
+      });
+    }
+  } else if (companyId) {
+    filters[filterIndex].value = companyId;
+  } else if (!companyId) {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTERS_RECEIVING', payload: { filters } });
 };

@@ -336,8 +336,18 @@ class Grid extends React.Component {
     getReceivings();
   }
 
+  selectCompanyFilter = (companyId) => {
+    const { setCompanyFilter, setPageNumber, getReceivings } = this.props;
+
+    setCompanyFilter(Number(companyId));
+    setPageNumber(1);
+    getReceivings();
+  }
+
   render() {
-    const { users, pagination, total, receiving, fetching } = this.props;
+    const { users, pagination, total, receiving, fetching, companies = [] } = this.props;
+
+    const CompanyOptions = companies.map(({ id, name }) => <Option key={id}>{name}</Option>)
 
     let usersList = [];
     if (users && users.length) {
@@ -363,9 +373,10 @@ class Grid extends React.Component {
               showSearch
               allowClear
               optionFilterProp='children'
-              style={{ width: '200px', marginRight: 10 }}
+              style={{ width: '200px', marginRight: 5 }}
               placeholder='Search by Company'
-              onChange={this.selectUserFilter}>
+              onChange={this.selectCompanyFilter}>
+                {CompanyOptions}
             </Select>,
             <Select
               key='2'
