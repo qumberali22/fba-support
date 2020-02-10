@@ -23,6 +23,11 @@ class Api::V2::PendingPosController < ActionController::API
     end
   end
 
+  def companies
+    companies = Company.joins(vendoritems: :pending_pos).uniq
+    render json: { companies: companies, total_records: 0}, status: 200
+  end
+
   def complete
     PendingPo.find(params[:id]).update(status: "Completed")
     render json: { success: true, message: "Updated Successfully!"}, status: 200
