@@ -111,6 +111,12 @@ class Api::V2::SellerSkusController < ApplicationController
     }
   end
 
+  def skip_from_calculation
+    seller_skus = current_user.seller_skus.where(id: params[:seller_skus])
+    seller_skus.update_all(skip_from_calculation: params[:skip_from_calculation])
+    render json: {success: true}, status: 200
+  end
+
   def inventories_stats
     user = User.find_by(id: params[:user_id])
 
