@@ -939,7 +939,6 @@ class Grid extends React.Component {
           extra={[
             <Button key='1' type='danger' icon='delete' onClick={this.showDeleteConfirm} disabled={!(selectedItems.length)}>Delete</Button>,
             <Button key='2' type='primary' disabled={!(selectedItems.length)} onClick={this.handleRefresh} icon='reload'>Refresh</Button>,
-            <Button key='3' type='primary' disabled={!(selectedItems.length)} icon='download'>Export Selected</Button>,
             <Button 
               key='4' 
               type='primary' 

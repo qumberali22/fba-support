@@ -1,5 +1,6 @@
 import PropTypes from 'prop-types';
 import React from 'react';
+import XLSX from 'xlsx';
 import downloadCsv from 'download-csv';
 import { Modal, notification, Form, Table, Divider, Tag, Button, Select, PageHeader, Upload, message, Icon, Col, Row } from 'antd';
 import papa from 'papaparse';
@@ -156,18 +157,18 @@ class Grid extends React.Component {
 
   populateFormFieldsWithFileData = (uploadedFile) => {
     const { originFileObj } = uploadedFile[0];
-    papa.parse(originFileObj, {
-      header: true,
-      skipEmptyLines: 'greedy',
-      trimHeaders: true,
-      dynamicTyping: false,
-      complete: res => {
-        const fileColumns = res.meta.fields;
-        const { data } = res;
-        if (data && data.length){
+
+    const reader = new FileReader();
+    reader.readAsBinaryString(originFileObj);
+    reader.onload = (({target}) => {
+      const wb = XLSX.read(target.result, { type: 'binary' });
+      wb.SheetNames.forEach((sheetName) => {
+        const fileJson = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 2, defval: "" });
+        if (fileJson && fileJson.length){
+          const fileColumns = Object.keys(fileJson[0]);
           this.setState({
             fileColumns,
-            fileData: data
+            fileData: fileJson
           });
         } else {
           notification.warning({
@@ -178,7 +179,7 @@ class Grid extends React.Component {
           });
           this.clearFieldsAndFileData();
         }
-      }
+      });
     })
   }
 
@@ -249,10 +250,8 @@ class Grid extends React.Component {
   parseFileData = (actualKey, value, identityType) => {
     const invalidItem = {};
     let parsedValue = value;
-    if (actualKey === 'caseQuantity' && typeof(actualKey) === 'string'){
-      parsedValue = Number(value);
-    }
-    else if (actualKey === 'identityColumn' && identityType === 'asin' && value.length !== 10){
+
+    if (actualKey === 'identityColumn' && identityType === 'asin' && value.length !== 10){
       invalidItem.identityColumn = value;
       invalidItem.identityType = identityType;
       invalidItem.reason = 'ASIN must always be a block of 10 letters and/or numbers';
@@ -262,16 +261,18 @@ class Grid extends React.Component {
       invalidItem.identityType = identityType;
       invalidItem.reason = 'UPC must always be a 12-digit bar code';
     }
-    else if (actualKey === 'maxPrice' && typeof(actualKey) === 'string'){
-      parsedValue = Number(value);
+    else if (actualKey === 'maxPrice' && typeof(value) === 'string'){
+      parsedValue = value.includes('$') ? Number(value.replace(/[$]/g, "")) : Number(value);
     } 
-    else if (actualKey === 'minPrice' && typeof(actualKey) === 'string'){
-      parsedValue = Number(value);
-    }
-    else if (actualKey === 'unitCost' && typeof(actualKey) === 'string'){
+    else if (actualKey === 'minPrice' && typeof(value) === 'string'){
       parsedValue = value.includes('$') ? Number(value.replace(/[$]/g, "")) : Number(value);
     }
-    else if (actualKey === 'buyQuantity' && typeof(actualKey) === 'string'){
+    else if (actualKey === 'unitCost' && typeof(value) === 'string'){
+      parsedValue = value.includes('$') ? Number(value.replace(/[$]/g, "")) : Number(value);
+    }
+    else if (actualKey === 'buyQuantity' && typeof(value) === 'string'){
+      parsedValue = Number(value);
+    } else if (actualKey === 'caseQuantity' && typeof(value) === 'string'){
       parsedValue = Number(value);
     }
     return { parsedValue, invalidItem };
@@ -479,7 +480,7 @@ class Grid extends React.Component {
 
   uploadFileProps = {
     name: 'file',
-    accept: '.csv',
+    accept: '.csv,.xls,.xlsx',
     action: 'https://www.mocky.io/v2/5cc8019d300000980a055e76',
     headers: {
       authorization: 'authorization-text',
