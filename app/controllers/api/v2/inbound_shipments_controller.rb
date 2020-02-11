@@ -175,7 +175,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
       if shipment[:status]
         shipment[:shipment].inbound_shipment_items.each do |is_item|
           box_qty = is_item.quantity_shipped/work_order.case_qty
-          new_wo = is_item.outbound_shipments.create(box_qty: box_qty, case_qty: work_order.case_qty, show_case_qty: is_item.quantity_in_case, workable_id: work_order.workable_id, workable_type: work_order.workable_type, cost: work_order.cost, vendoritem_id: work_order.vendoritem_id, work_order_detail_id: work_order_detail.id, in_shipment_quantity: is_item.quantity_shipped)
+          new_wo = is_item.outbound_shipments.create(box_qty: box_qty, case_qty: work_order.case_qty, show_case_qty: work_order.case_qty, workable_id: work_order.workable_id, workable_type: work_order.workable_type, cost: work_order.cost, vendoritem_id: work_order.vendoritem_id, work_order_detail_id: work_order_detail.id, in_shipment_quantity: is_item.quantity_shipped, loose_box: work_order.loose_box, shipment_id: is_item.inbound_shipment.shipment_id)
+          new_wo.update(working_quantity: is_item.quantity_shipped) if work_order.loose_box
           new_wo.update(stage_status: "SHIPMENT")
           shipment[:work_order] = new_wo
 
@@ -183,7 +184,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
           work_order_detail.received_quantity -= is_item.quantity_shipped
           work_order_detail.save
 
-          work_order.box_qty -= box_qty
+          work_order.loose_box ? work_order.working_quantity -= is_item.quantity_shipped : work_order.box_qty -= box_qty
           work_order.save
         end
         shipment.delete(:shipment)
@@ -214,7 +215,9 @@ class Api::V2::InboundShipmentsController < ActionController::API
       shipment_item.save
 
       work_order.in_shipment_quantity += increased_quantity
-      work_order.received_quantity += increased_quantity
+      box_qty = increased_quantity/work_order.case_qty
+
+      work_order.loose_box ? work_order.working_quantity += increased_quantity : work_order.box_qty += box_qty
       work_order.save
 
       work_order.work_order_detail.update(in_shipment_quantity: (work_order.work_order_detail.in_shipment_quantity + increased_quantity), received_quantity: (work_order.work_order_detail.received_quantity - increased_quantity))
