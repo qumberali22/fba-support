@@ -174,13 +174,15 @@ class Api::V2::InboundShipmentsController < ActionController::API
     shipments.each do |shipment|
       if shipment[:status]
         shipment[:shipment].inbound_shipment_items.each do |is_item|
-          box_qty = is_item.quantity_shipped/is_item.quantity_in_case
-          new_wo = is_item.outbound_shipments.create(box_qty: box_qty, case_qty: is_item.quantity_in_case, show_case_qty: is_item.quantity_in_case, workable_id: work_order.workable_id, workable_type: work_order.workable_type, cost: work_order.cost, vendoritem_id: work_order.vendoritem_id, work_order_detail_id: work_order_detail.id, in_shipment_quantity: is_item.quantity_shipped)
+          box_qty = is_item.quantity_shipped/work_order.case_qty
+          new_wo = is_item.outbound_shipments.create(box_qty: box_qty, case_qty: work_order.case_qty, show_case_qty: is_item.quantity_in_case, workable_id: work_order.workable_id, workable_type: work_order.workable_type, cost: work_order.cost, vendoritem_id: work_order.vendoritem_id, work_order_detail_id: work_order_detail.id, in_shipment_quantity: is_item.quantity_shipped)
           new_wo.update(stage_status: "SHIPMENT")
           shipment[:work_order] = new_wo
+
           work_order_detail.in_shipment_quantity += is_item.quantity_shipped
           work_order_detail.received_quantity -= is_item.quantity_shipped
           work_order_detail.save
+
           work_order.box_qty -= box_qty
           work_order.save
         end
