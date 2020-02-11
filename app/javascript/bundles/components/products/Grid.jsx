@@ -431,7 +431,7 @@ class Grid extends React.Component {
           width: 85,
           editable: true,
           suppressMenu: true,
-          headerTooltip: "Cost",
+          headerTooltip: "Unit Cost",
           valueSetter: this.costPriceSetter,
           cellRendererFramework: (params) => {
             let { value } = params;
@@ -446,6 +446,22 @@ class Grid extends React.Component {
               </div>
             );
           }
+        },
+        {
+          headerName: 'Pack Count',
+          field: 'pack_count',
+          width: 85,
+          suppressMenu: true,
+          headerTooltip: "Bundle Cost",
+          cellRenderer: (params) => params.value,
+        },
+        {
+          headerName: 'Bundle Cost',
+          field: 'bundle_cost',
+          width: 85,
+          suppressMenu: true,
+          headerTooltip: "Bundle Cost",
+          cellRenderer: (params) => formatAmount(params.value),
         },
         {
           headerName: 'List',
@@ -958,7 +974,7 @@ class Grid extends React.Component {
   renderGridForSales = () => {
     this.gridApi.setSortModel([{}]);
     this.setState({ isInventoryRendered: false, isSalesRendered: true, isReStockRendered: false });
-    const columnsListForSales = this.completeColumnsList.filter(columns => columns.colId === 'break_even' || columns.colId === 'sale_price_profit' || columns.colId === 'buy_box_profit' || columns.colId === 'margin' || columns.colId === 'net' || columns.colId === 'estimated_profit_for_7_days' || columns.colId === 'estimated_profit_for_30_days' || columns.colId === 'estimated_profit_for_60_days' || columns.colId === 'max_price' || columns.colId === 'min_price' || columns.colId === 'lowest_fbm_offer' || columns.colId === 'lowest_fba_offer' || columns.colId === 'buy_box_price' || columns.colId === 'price' || columns.colId === 'cost' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'last1daysales' || columns.colId === 'last7daysales' || columns.colId === 'last30daysales' || columns.colId === 'last90daysales' || columns.colId === 'sales_rank' || columns.colId === 'last360daysales')
+    const columnsListForSales = this.completeColumnsList.filter(columns => columns.colId === 'break_even' || columns.colId === 'sale_price_profit' || columns.colId === 'buy_box_profit' || columns.colId === 'margin' || columns.colId === 'net' || columns.colId === 'estimated_profit_for_7_days' || columns.colId === 'estimated_profit_for_30_days' || columns.colId === 'estimated_profit_for_60_days' || columns.colId === 'max_price' || columns.colId === 'min_price' || columns.colId === 'lowest_fbm_offer' || columns.colId === 'lowest_fba_offer' || columns.colId === 'buy_box_price' || columns.colId === 'price' || columns.colId === 'cost' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'last1daysales' || columns.colId === 'last7daysales' || columns.colId === 'last30daysales' || columns.colId === 'last90daysales' || columns.colId === 'sales_rank' || columns.colId === 'last360daysales' || columns.colId === 'bundle_cost' || columns.colId === 'pack_count')
     this.columnApi.setColumnState(columnsListForSales);
   }
 
@@ -1102,7 +1118,7 @@ class Grid extends React.Component {
     const { income_data, inventory_cost_data, sales_data, total_inbound_cost, total_inbound_quantity, total_sellable_cost, total_sellable_quantity } = aggregateData;
     const { isInventoryRendered, isReStockRendered, isSalesRendered, isModalVisible, selectedVendor, reorder_quantity, selectedVendorId } = this.state;
     let vendorNamesList = [];
-    
+
     let headerTitle = '';
     if (isInventoryRendered) {
       headerTitle = 'Inventory';
@@ -1192,7 +1208,7 @@ class Grid extends React.Component {
         <Description term="Pack cost">{dataForPO.length !== 0 && dataForPO[0].packcost}</Description>
       </Row>
     );
-    
+
     if (vendors && vendors.length) {
       vendorNamesList = vendors.map(({id, name}) => {
         return <Option key={id}>{name}</Option>;

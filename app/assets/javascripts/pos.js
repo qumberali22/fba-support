@@ -105,7 +105,14 @@ function loaddatatable(vendor_id){
                     return "GATED";
                 }
             } },
-            { mData: 'sku_status' },
+            { mData: 'sku_status' ,render: function (data, type, full, meta) {
+                if (data.indexOf("AndonCordManager") >= 0) {
+                  return data + "<br/> Please click on <a href='https://sellercentral.amazon.com/gp/fba/inbound-queue/index.html' target='_blank'>THIS</a> link and check any errors on your shipments!"
+                } else {
+                  return data;
+                }
+
+            } },
         { mData: 'asin', render: function (data, type, full, meta) {
                 return asin_link(data);
                 } },
