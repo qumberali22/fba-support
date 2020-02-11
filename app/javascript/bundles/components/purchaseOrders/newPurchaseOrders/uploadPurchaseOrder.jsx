@@ -161,7 +161,7 @@ class Grid extends React.Component {
     const reader = new FileReader();
     reader.readAsBinaryString(originFileObj);
     reader.onload = (({target}) => {
-      const wb = XLSX.read(target.result, { type: 'binary' });
+      const wb = XLSX.read(target.result, { type: 'binary', raw: true });
       wb.SheetNames.forEach((sheetName) => {
         const fileJson = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 2, defval: "" });
         if (fileJson && fileJson.length){
