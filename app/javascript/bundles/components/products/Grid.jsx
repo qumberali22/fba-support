@@ -448,17 +448,19 @@ class Grid extends React.Component {
           }
         },
         {
-          headerName: 'Pack Count',
+          headerName: 'Bundle Quantity',
           field: 'pack_count',
-          width: 85,
+          width: 100,
           suppressMenu: true,
           headerTooltip: "Bundle Cost",
-          cellRenderer: (params) => params.value,
+          cellRenderer: (params) => {
+            return `<div style="text-align: center;"}}> ${params.value} </div>`
+          },
         },
         {
           headerName: 'Bundle Cost',
           field: 'bundle_cost',
-          width: 85,
+          width: 105,
           suppressMenu: true,
           headerTooltip: "Bundle Cost",
           cellRenderer: (params) => formatAmount(params.value),
