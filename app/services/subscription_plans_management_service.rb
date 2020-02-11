@@ -17,7 +17,7 @@ class SubscriptionPlansManagementService
           return subscription_response(current_subscription, 200, "A subscription has already been made on your account!")
         end
       else
-        current_subscription = create_subscription customer, plan
+        current_subscription = create_subscription customer, plan, false
         return subscription_response(current_subscription, 200, "Subscription created successfully!")
       end
     rescue => e
@@ -103,10 +103,12 @@ class SubscriptionPlansManagementService
   end
 
   def create_subscription customer, plan, re_subscribe = false
+    coupon_code = check_coupon @user.coupon_code
     current_subscription =  Stripe::Subscription.create({
                               customer: customer.id,
                               items: [{plan: plan.id}],
-                              trial_period_days: (re_subscribe ? 0 : 30)
+                              trial_period_days: (re_subscribe ? 0 : 30),
+                              coupon: coupon_code
                             })
     @user.update(stripe_subscription_id: current_subscription.id)
     current_subscription
@@ -174,6 +176,16 @@ class SubscriptionPlansManagementService
     request_hash
   end
 
+  def check_coupon coupon_code
+    begin
+      response = Stripe::Coupon.retrieve(coupon_code)
+      coupon = response.valid ? response.id : nil
+      return coupon
+    rescue => e
+      nil
+    end
+  end
+
   def self.generate_invoices_hash invoices
     invoices_array = []
     invoices.each do |invoice|
@@ -223,6 +235,7 @@ class SubscriptionPlansManagementService
       invoice.update_information(params)
       invoice_from = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["start"].to_s,'%s')
       invoice_to = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["end"].to_s,'%s')
+      UserMailer.payment_failure_for_subscription(user, invoice_from, invoice_to).deliver_now
       user.update(valid_subscription: false)
     elsif event.include?("invoice.payment_action_required")
       UserMailer.payment_action_required(user).deliver_now
@@ -231,7 +244,7 @@ class SubscriptionPlansManagementService
       )
       invoice.update_information(params)
     elsif event.include?("customer.subscription.updated")
-      UserMailer.subscription_updated(user).deliver_now
+      # UserMailer.subscription_updated(user).deliver_now
     elsif event.include?("invoice")
       invoice = user.subscription_invoices.find_or_create_by(
         stripe_id: params["data"]["object"]["id"]

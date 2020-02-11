@@ -5,7 +5,7 @@
 #  id                       :integer          not null, primary key
 #  asin                     :string(255)
 #  brand_id                 :integer
-#  name                     :text(65535)
+#  name                     :text(16777215)
 #  salesrank                :integer
 #  packagequantity          :integer          default(1)
 #  buyboxprice              :decimal(64, 2)   default(0.0)
@@ -37,7 +37,7 @@
 #  packageheight            :decimal(64, 2)
 #  packagelength            :decimal(64, 2)
 #  packageweight            :decimal(64, 2)
-#  notes                    :text(65535)
+#  notes                    :text(16777215)
 #  review                   :decimal(10, )    default(0)
 #  numreview                :integer          default(0)
 #  amazonoffer              :boolean          default(FALSE)
@@ -74,6 +74,7 @@
 #  reference_offer_type     :string(200)      default("")
 #  availability_amazon      :string(25)       default("")
 #  isbn                     :string(255)
+#  prep_instructions        :string(255)
 #
 # Indexes
 #
@@ -231,6 +232,39 @@ class Vendorasin < ApplicationRecord
     else
       2.48
     end
+  end
+
+  def buy_box_seller
+    isbuyboxfba ? "FBA" : "FBM"
+  end
+
+  def inbound_shipping
+    inboundshipping.presence || 1
+  end
+
+  def calculate_prep_fee
+    fee = 0.0
+    unless prep_instructions.nil?
+      if prep_instructions.downcase.include? "Labeling".downcase
+        fee += 0.22
+      end
+      if prep_instructions.downcase.include? "Bubble".downcase
+        fee += 0.80
+      end
+      if prep_instructions.downcase.include? "Polybag".downcase
+        fee += 0.46
+      end
+      if prep_instructions.downcase.include? "Box".downcase
+        fee += 1.5
+      end
+      if prep_instructions.downcase.include? "Taping".downcase
+        fee += 0.22
+      end
+      if packagequantity > 1
+        fee += 0.46
+      end
+    end
+    fee
   end
 
 end

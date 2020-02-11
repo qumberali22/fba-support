@@ -21,10 +21,12 @@
 
 class Company < ApplicationRecord
   validates :name, presence: true, uniqueness: true
-  
+
   has_many :users
   has_many :vendors, through: :users
   has_many :skynets, through: :users
   has_many :vendoritems, through: :users
   accepts_nested_attributes_for :users
+
+  has_many :addresses, as: :addressable
 end

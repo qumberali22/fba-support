@@ -810,3 +810,7 @@ form .clearfix:before, form .clearfix:after {
 .navbar {
   height: 55px;
 }
+
+.wrapper > section {
+  margin-bottom: 0px !important;
+}

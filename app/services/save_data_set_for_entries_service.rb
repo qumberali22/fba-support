@@ -1,22 +1,24 @@
 class SaveDataSetForEntriesService
-  def initialize data_set
+  def initialize data_set, file_upload_id = nil
     @data_set = data_set
+    @file_upload_id = file_upload_id
   end
 
   def map_data
-    puts "WORKING ON SAVING DATA NOW"
     vendor_asins = []
     entries = []
     @data_set.keys.each do |report_name|
       columns = []
       if report_name == "FetchMatchingProductDataService"
-        @data_set[report_name].each do |product_data|
-          result_data, entry_data = parse_product_data(product_data)
-          entries << entry_data
-          vendor_asins << result_data
+        @data_set[report_name].each_slice(100).each do |list|
+          list.each do |product_data|
+            result_data, entry_data = parse_product_data(product_data)
+            entries << entry_data
+            vendor_asins << result_data
+          end
+          columns = [:asin, :name, :brand_id, :packagequantity, :product_type_id, :height, :width, :length, :weight, :packageweight, :packageheight, :packagelength, :packagewidth, :salesrank, :upc, :ean, :isbn, :small_image ]
+          Entry.import([:file_upload_id, :id_value, :id_type, :asin], entries.flatten.reject(&:blank?), on_duplicate_key_update: [:asin])
         end
-        columns = [:asin, :name, :brand_id, :packagequantity, :product_type_id, :height, :width, :length, :weight, :packageweight, :packageheight, :packagelength, :packagewidth, :salesrank, :upc, :ean, :isbn, :small_image ]
-        Entry.import([:id_value, :id_type, :asin], entries.flatten.reject(&:blank?), on_duplicate_key_update: [:asin])
       elsif report_name == "FetchLowestPriceListingService"
         @data_set[report_name].each do |pricing_data_set|
           vendor_asins << parse_pricing_data(pricing_data_set)
@@ -28,8 +30,10 @@ class SaveDataSetForEntriesService
         end
         columns = [:asin, :referenceoffertype, :referenceoffer, :reference_offer_type, :reference_offer, :isbuyboxfba, :buyboxprice]
       end
+      vendor_asins.flatten.reject(&:blank?).each_slice(100).each do |list|
+        Vendorasin.import(columns, list, on_duplicate_key_update: columns - [:asin])
+      end
 
-      Vendorasin.import(columns, vendor_asins.flatten.reject(&:blank?), on_duplicate_key_update: columns - [:asin])
     end
 
     return {status: "Processed", items_processed: @data_set.count, vendor_asins: vendor_asins}
@@ -39,13 +43,13 @@ class SaveDataSetForEntriesService
     asins_data = []
     entry_array = []
     if product_data["Error"].present?
-      Entry.where(id_value: product_data["Id"]).update_all(status: "error")
+      Entry.where(id_type: product_data["IdType"], id_value: product_data["Id"]).update_all(status: "error")
       return
     end
     asins = [product_data["Products"]["Product"]].flatten
     asins.each do |asin_data|
       asin = asin_data["Identifiers"]["MarketplaceASIN"]["ASIN"]
-      entry_array << {id_type: product_data["IdType"], id_value: product_data["Id"], asin: asin}
+      entry_array << {file_upload_id: @file_upload_id, id_type: product_data["IdType"], id_value: product_data["Id"], asin: asin}
       if product_data["IdType"] == "UPC"
         upc = product_data["Id"]
       elsif product_data["IdType"] == "EAN"
