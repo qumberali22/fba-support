@@ -190,6 +190,7 @@ Rails.application.routes.draw do
           post :sync
           get :inventories_stats
           post :skip_from_calculation
+          get :for_profit_calculation
         end
         member do
           get :get_vendor_items
