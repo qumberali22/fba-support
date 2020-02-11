@@ -719,7 +719,7 @@ class Grid extends React.Component {
     return (
       <div>
         <Drawer
-          title='Purchase Order Confirmation'
+          title='Purchase Order Summary'
           width='75%'
           style={{marginTop:'55px'}}
           closable={fetchingForDrawer ? false : true}
@@ -745,7 +745,6 @@ class Grid extends React.Component {
                 <div style={{height: 'calc(100% - 90px)'}}>
                   <div style={{ textAlign: 'center', height: '100%' }}>
                     <div style={{ height: 'calc(100% - 80% - 5px)', overflowY: 'auto' }}>
-                      <h3>Order Summary</h3>
                       <Row>
                         <Col span={12}>
                           <h5>Ship From:</h5>
