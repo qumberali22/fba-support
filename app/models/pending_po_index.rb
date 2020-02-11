@@ -8,7 +8,7 @@
 #  vendor_id          :integer
 #  created_at         :datetime         not null
 #  updated_at         :datetime         not null
-#  pending_status     :integer          default(0)
+#  pending_status     :integer          default("")
 #  company_address_id :integer
 #  vendor_address_id  :integer
 #
