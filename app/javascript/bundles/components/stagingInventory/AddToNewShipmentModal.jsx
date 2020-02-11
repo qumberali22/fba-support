@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { Modal, Steps, Button, Icon } from 'antd';
+import { Divider, Steps, Button, Icon, Drawer } from 'antd';
 const { Step } = Steps;
 
 import CreatePlanForm from './CreatePlanForm';
@@ -57,16 +57,25 @@ export default class AddToNewShipmentModal extends Component {
   }
 
   submitCreatePlan = () => {
-    const { createPlan, selectedWorkOrderId } = this.props;
+    const { createPlan, selectedWorkOrderId, workOrders } = this.props;
+    const workOrder = workOrders.find(({ id }) => id === selectedWorkOrderId);
+    const {
+      loose_box: isLooseBox,
+      case_qty: caseQty
+    } = workOrder || {};
     const { validateFieldsAndScroll } = this.currentForm;
 
     validateFieldsAndScroll((err, values) => {
       if (!err) {
-        const { warehouse, qty, isSingle } = values;
+        const { warehouse, looseQty, isSingle, boxQty } = values;
+        let qty = isSingle ? 1 : (looseQty || boxQty);
+        if (!isLooseBox) {
+          qty = caseQty * qty;
+        }
 
         createPlan({
           stageId: selectedWorkOrderId,
-          qty: isSingle ? 1 : qty,
+          qty,
           warehouseId: warehouse
         });
       }
@@ -124,21 +133,21 @@ export default class AddToNewShipmentModal extends Component {
 
   handleClose = () => {
     const { handleAddToNewShipmentModelClose, resetPlans, setChoosePlanFalse, setCreatePlanFalse } = this.props;
-    const { resetFields } = this.currentForm;
+    const { resetFields } = this.currentForm || {};
     const { CREATE_PLAN } = stepTypes;
 
     resetPlans();
     setChoosePlanFalse();
     setCreatePlanFalse();
     this.setState({ current: CREATE_PLAN });
-    resetFields();
+    if (resetFields) resetFields();
     handleAddToNewShipmentModelClose();
   }
 
   handleBack = () => {
     let { current } = this.state;
     const { resetPlans } = this.props;
-
+    
     resetPlans();
     this.setState({ current: --current });
   }
@@ -167,8 +176,16 @@ export default class AddToNewShipmentModal extends Component {
     }
 
     return (
-      <div>
-        <Button.Group>
+      <div
+        style={{
+          position: 'absolute',
+          width: '100%',
+          bottom: '68px',
+          paddingRight: '48px'
+        }}
+      >
+        <Divider/>
+        <Button.Group style={{ float: 'right' }}>
           <Button
             disabled={current <= 0 || current === UPDATE_QUANTITY}
             onClick={this.handleBack}
@@ -201,10 +218,11 @@ export default class AddToNewShipmentModal extends Component {
     const CurrentStep = steps[current].content
 
     return (
-      <Modal
+      <Drawer
         width='40%'
+        title="Create New Shipment"
+        style={{ marginTop: '55px' }}
         visible={isAddToNewShipmentModalOpen}
-        footer={this.footer()}
         closable={false}
         onCancel={this.handleClose}
       >
@@ -218,8 +236,9 @@ export default class AddToNewShipmentModal extends Component {
               ref={form => this.currentForm = form}
             />
           </div>
+          {this.footer()}
         </div>
-      </Modal>
+      </Drawer>
     );
   }
 }

@@ -59,7 +59,7 @@ class UpdateQuantity extends Component {
 
   render() {
     return (
-      <div className='ag-theme-balham' style={{ height: 'calc(30vh - 54px)', padding: '10px' }}>
+      <div className='ag-theme-balham' style={{ height: 'calc(100vh - 265px)', padding: '10px' }}>
         <AgGridReact
           reactNext={true}
           onGridReady={this.gridReady}

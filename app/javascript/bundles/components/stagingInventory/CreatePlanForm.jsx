@@ -36,8 +36,8 @@ class CreatePlan extends Component {
     const { isSingleShipment } = this.state;
     return (
       <React.Fragment>
-        <Form.Item label="Number of Boxes" {...formItemConfig}>
-          {getFieldDecorator('qty',
+        <Form.Item label="Number of Boxes">
+          {getFieldDecorator('boxQty',
             {
               rules: [
                 { required: true, message: 'Enter Box Quantity' }
@@ -53,7 +53,7 @@ class CreatePlan extends Component {
               />
             )}
         </Form.Item>
-        <Form.Item label="Case Quantity" {...formItemConfig}>
+        <Form.Item label="Case Quantity">
           <Text>{caseQty}</Text>
         </Form.Item>
       </React.Fragment>
@@ -63,8 +63,8 @@ class CreatePlan extends Component {
   looseFormItems = (getFieldDecorator, receivedQty) => {
     const { isSingleShipment } = this.state;
     return (
-      <Form.Item label="Enter Quantity" {...formItemConfig}>
-        {getFieldDecorator('qty',
+      <Form.Item label="Enter Quantity">
+        {getFieldDecorator('looseQty',
           {
             rules: [
               { required: true, message: 'Enter Box Quantity' }
@@ -100,7 +100,7 @@ class CreatePlan extends Component {
 
     return (
       <Form {...formItemLayout}>
-        <Form.Item label="Select Warehouse" {...formItemConfig}>
+        <Form.Item label="Select Warehouse">
           {getFieldDecorator('warehouse',
             {
               rules: [
@@ -116,7 +116,7 @@ class CreatePlan extends Component {
               </Select>
             )}
         </Form.Item>
-        <Form.Item label="Shipment Type"{...formItemConfig}>
+        <Form.Item label="Shipment Type">
           {getFieldDecorator('isSingle')(
             <Switch
               onChange={(isSingleShipment) => this.handleOnChange({ isSingleShipment, receivedQty })}
