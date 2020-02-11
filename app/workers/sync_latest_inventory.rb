@@ -6,6 +6,8 @@ class SyncLatestInventory
 
   def perform(user_id)
     user = User.find_by(id: user_id)
+    return unless user.mws_key_valid
+
     report = "_GET_MERCHANT_LISTINGS_ALL_DATA_"
     begin
       client = MWS.reports(marketplace: user.mws_market_place_id,
@@ -25,6 +27,7 @@ class SyncLatestInventory
       end
     rescue Exception => error
       puts error
+      return
     end
     sleep(10)
     GlobalRequestListReportWorker.new.perform(report, [user.id])
