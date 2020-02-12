@@ -29,4 +29,21 @@ namespace :generate_invoices do
     end
   end
 
+  task affiliate_invoices: :environment do
+    month = I18n.l(1.month.ago, format: "%B")
+    year = I18n.l(1.month.ago, format: "%Y")
+    User.affiliate_managers.includes(:affiliates).each do |manager|
+      manager.affiliates.where(id: 152).each do |affiliate|
+        sales_data = affiliate.sales_data(1.month.ago.beginning_of_month, 1.month.ago.end_of_month)
+        affiliate_invoice = affiliate.affiliate_invoices.first_or_create(month: month, year: year)
+        s3_pdf = AffiliateInvoiceService.new.create_pdf(month, year, affiliate, sales_data, affiliate_invoice)
+        s3_csv = AffiliateInvoiceService.new.create_csv(month, year, affiliate)
+        affiliate_invoice.update(sales: sales_data[:sales], cost: sales_data[:cost], profit_with_cost: sales_data[:profit_with_cost],
+                                profit_without_cost: sales_data[:profit_without_cost], pdf_url: s3_pdf.try(:public_url),
+                                csv_url: s3_csv.try(:public_url))
+      end
+      AffiliateInvoiceService.new.upload_zip(month, year, manager)
+    end
+  end
+
 end

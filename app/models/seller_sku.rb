@@ -128,6 +128,8 @@ class SellerSku < ApplicationRecord
                  '11' => 'New' }.freeze
 
   scope :valid, -> { where(status: %w[Active Inactive]) }
+  scope :allowed_for_profit, -> { where(skip_from_calculation: false) }
+  scope :skip_for_profit, -> { where(skip_from_calculation: true) }
 
   after_save :update_filterable_data
   # has_and_belongs_to_many :vendoritems, association_foreign_key: 'vendorasin_id', join_table: 'vendorasins'
@@ -461,6 +463,13 @@ class SellerSku < ApplicationRecord
     (cost.to_f * pack_count.to_f)
   end
 
+  def sales_data(start_date, end_date)
+    total_cost = (items_sold_between(start_date, end_date).sum('quantity')) * cost
+    cost_of_sales = cost_of_sales(start_date, end_date)
+    sale_price_profit = sale_price_profit.to_f
+    [sku, cost_of_sales, total_cost, profit, sale_price_profit, profit*0.03 ]
+  end
+
   private
 
   def memorize_financial_events_stats(financial_events_stats, start_date:, end_date:)
@@ -525,6 +534,5 @@ class SellerSku < ApplicationRecord
       'promotions' => amazon_promotions(start_date, end_date)
     )
   end
-
 
 end
