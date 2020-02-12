@@ -15,6 +15,8 @@ const initialState = {
 
 const invoices = (state = initialState, action) => {
   switch (action.type) {
+    case 'UNAPPROVE_INVOICE_REQUEST':
+    case 'APPROVE_INVOICE_REQUEST':
     case 'UPDATE_INVOICE_REQUEST':
     case 'EMAIL_INVOICE_REQUEST':
     case 'GET_INVOICE_REQUEST':
@@ -31,6 +33,10 @@ const invoices = (state = initialState, action) => {
     case 'GET_INVOICE_FAILED':
     case 'EMAIL_INVOICE_SUCCESS':
     case 'EMAIL_INVOICE_FAILED':
+    case 'UNAPPROVE_INVOICE_SUCCESS':
+    case 'UNAPPROVE_INVOICE_FAILED':
+    case 'APPROVE_INVOICE_SUCCESS':
+    case 'APPROVE_INVOICE_FAILED':
     case 'UPDATE_INVOICE_FAILED': {
       return {
         ...state,

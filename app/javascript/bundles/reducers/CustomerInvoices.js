@@ -17,6 +17,8 @@ const initialState = {
 
 const customerInvoices = (state = initialState, action) => {
   switch (action.type) {
+    case 'APPROVE_INVOICE_REQUEST':
+    case 'UNAPPROVE_INVOICE_REQUEST':
     case 'GET_USERS_FOR_CUSTOMER_INVOICES_REQUEST': {
       return {
         ...state
@@ -83,6 +85,10 @@ const customerInvoices = (state = initialState, action) => {
         ...action.payload
       };
     }
+    case 'APPROVE_INVOICE_SUCCESS':
+    case 'APPROVE_INVOICE_FAILED':
+    case 'UNAPPROVE_INVOICE_FAILED':
+    case 'UNAPPROVE_INVOICE_SUCCESS':
     case 'GET_CUSTOMER_INVOICES_FAILED': {
       return {
         ...state,
@@ -102,49 +108,6 @@ const customerInvoices = (state = initialState, action) => {
       return {
         ...state,
         fetching: true
-      };
-    }
-    case 'CALCULATE_TOTAL_BALANCE_REQUEST': {
-      return {
-        ...state,
-        fetching: true
-      };
-    }
-    case 'CALCULATE_TOTAL_BALANCE_SUCCESS': {
-      return {
-        ...state,
-        fetching: false,
-        totalBalanceToCharge: action.payload
-      };
-    }
-    case 'CALCULATE_TOTAL_BALANCE_FAILED': {
-      return {
-        ...state,
-        fetching: false
-      };
-    }
-    case 'CONFIRM_PAYMENT_REQUEST': {
-      return {
-        ...state,
-        fetching: true
-      };
-    }
-    case 'CONFIRM_PAYMENT_SUCCESS': {
-      return {
-        ...state,
-        fetching: false
-      };
-    }
-    case 'CONFIRM_PAYMENT_FAILED': {
-      return {
-        ...state,
-        fetching: false
-      };
-    }
-    case 'CLEAR_CHARGING_AMOUNT': {
-      return {
-        ...state,
-        totalBalanceToCharge: -1
       };
     }
     case 'DOWNLOAD_INVOICE_SUCCESS':
