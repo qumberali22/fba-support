@@ -122,7 +122,7 @@ class Grid extends React.Component {
         title: 'Are you sure you want to approve this invoice?',
         onOk() {
           nodeToBeUpdated = node;
-          approveInvoice(invoiceId).then(() => {
+          approveInvoice(invoiceId, moment().format('LL')).then(() => {
             getCustomerInvoices();
           });
         },
@@ -148,13 +148,8 @@ class Grid extends React.Component {
         title: 'Are you sure you want to unapprove this invoice?',
         onOk() {
           nodeToBeUpdated = node;
-          updateInvoice(invoiceId, 'approval_date', null).then(() => {
+          approveInvoice(invoiceId, null).then(() => {
             getCustomerInvoices();
-            notification.success({
-              message: 'Invoice UnApproval',
-              description: 'Approved unapproved successfully !',
-              top: 65
-            });
           });
         },
         onCancel() {

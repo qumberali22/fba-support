@@ -432,13 +432,13 @@ class Grid extends React.Component {
 
   showApproveConfirm = () => {
     const { previewPDF } = this.state;
-    const { approveInvoice, getInvoice } = this.props;
+    const { approveInvoice } = this.props;
     confirm({
       okText: 'Yes',
       cancelText: 'No',
       title: 'Are you sure you want to approve this invoice?',
       onOk() {
-        approveInvoice(previewPDF);
+        approveInvoice(previewPDF, moment().format('LL'));
       },
       onCancel() {
       },
@@ -446,13 +446,13 @@ class Grid extends React.Component {
   }
 
   showUnApproveConfirm = () => {
-    const { updateInvoiceObj, getInvoice } = this.props;
+    const { approveInvoice } = this.props;
     confirm({
       okText: 'Yes',
       cancelText: 'No',
       title: 'Are you sure you want to unapprove this invoice?',
       onOk() {
-        updateInvoiceObj('approval_date', null);
+        approveInvoice(previewPDF, null);
       },
       onCancel() {
       },

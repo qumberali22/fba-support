@@ -199,7 +199,7 @@ export const downloadInvoice = (invoiceId) => (dispatch, getState) => {
   });
 };
 
-export const approveInvoice = (invoiceId) => (dispatch, getState) => {
+export const approveInvoice = (invoiceId, approval_date) => (dispatch, getState) => {
   dispatch({ type: 'APPROVE_INVOICE_REQUEST' });
 
   return axios({
@@ -234,13 +234,13 @@ export const approveInvoice = (invoiceId) => (dispatch, getState) => {
       headers: {
         'Content-Type': 'multipart/form-data'
       },
-      url: `/api/v2/invoices/${invoiceId}/approve`,
+      url: `/api/v2/invoices/${invoiceId}/approve?approval_date=${approval_date}`,
       data: dataG
     }).then(({ data }) => {
       if (data.error) {
         notification['error']({
           placement: 'bottomRight',
-          message: 'Approve Invoice',
+          message: (approval_date ? 'Approve Invoice' : 'UnApprove Invoice'),
           description: data.error,
           top: 65
         });
@@ -252,7 +252,7 @@ export const approveInvoice = (invoiceId) => (dispatch, getState) => {
     }).catch((error) => {
       notification['error']({
         placement: 'bottomRight',
-        message: 'Approve Invoice',
+        message: (approval_date ? 'Approve Invoice' : 'UnApprove Invoice'),
         description: error.message,
         top: 65
       });

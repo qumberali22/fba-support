@@ -266,7 +266,7 @@ export const updateInvoiceObj = (field, value) => (dispatch, getState) => {
   });
 }
 
-export const approveInvoice = (base64Pdf) => (dispatch, getState) => {
+export const approveInvoice = (base64Pdf, approval_date) => (dispatch, getState) => {
   dispatch({ type: 'APPROVE_INVOICE_REQUEST' });
 
   const { invoiceId } = getState().invoices;
@@ -291,13 +291,13 @@ export const approveInvoice = (base64Pdf) => (dispatch, getState) => {
     headers: {
       'Content-Type': 'multipart/form-data'
     },
-    url: `/api/v2/invoices/${invoiceId}/approve`,
+    url: `/api/v2/invoices/${invoiceId}/approve?approval_date=${approval_date}`,
     data
   }).then(({ data }) => {
     if (data.error) {
       notification['error']({
         placement: 'bottomRight',
-        message: 'Approve Invoice',
+        message: (approval_date ? 'Approve Invoice' : 'UnApprove Invoice'),
         description: data.error,
         top: 65
       });
@@ -312,7 +312,7 @@ export const approveInvoice = (base64Pdf) => (dispatch, getState) => {
   }).catch((error) => {
     notification['error']({
       placement: 'bottomRight',
-      message: 'Approve Invoice',
+      message: (approval_date ? 'Approve Invoice' : 'UnApprove Invoice'),
       description: error.message,
       top: 65
     });
