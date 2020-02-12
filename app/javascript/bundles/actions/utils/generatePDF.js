@@ -306,13 +306,16 @@ const generatePDF = ({
   pdfDoc.setFontSize(12);
 
   const aggregateColumnList = [
-    'SUBTOTAL', 'DISCOUNT', 'SUBTOTAL LESS DISCOUNT', 'PREP TOTAL', 'TAX RATE', 'TOTAL TAX', 'SHIPPING/HANDLING'
+    'SUBTOTAL', 'DISCOUNT', 'SUBTOTAL LESS DISCOUNT', 'PREP TOTAL', 'TAX RATE', 'TOTAL TAX', 'SHIPPING/HANDLING', 'TOTAL', 'CREDIT CARD SURCHARGE (3.5%)'
   ];
 
   let subTotalLessDiscount = (subTotal - (invoice.discount || 0));
   let totalTax = ((invoice.tax_rate || 0) * prepTotal * 0.01);
-  const balanceDue = (subTotalLessDiscount + prepTotal + totalTax
+  let totalAmount = (subTotalLessDiscount + prepTotal + totalTax
     + (invoice.shipping_handling_fee || 0));
+
+  let creditCardSurcharge = (totalAmount * 3.5 * 0.01);
+  const balanceDue = totalAmount + creditCardSurcharge;
 
   subTotal = formatValue(subTotal);
   const discount = formatValue(invoice.discount);
@@ -321,6 +324,8 @@ const generatePDF = ({
   totalTax = formatValue(totalTax);
   const shippingHandlingFee = formatValue(invoice.shipping_handling_fee);
   prepTotal = formatValue(prepTotal);
+  creditCardSurcharge = formatValue(creditCardSurcharge);
+  totalAmount = formatValue(totalAmount);
 
   const aggregateValueList = [
     subTotal,
@@ -329,7 +334,9 @@ const generatePDF = ({
     prepTotal,
     taxRate,
     totalTax,
-    shippingHandlingFee
+    shippingHandlingFee,
+    totalAmount,
+    creditCardSurcharge
   ];
 
   pdfDoc.setFontSize(13);
