@@ -503,6 +503,9 @@ Rails.application.routes.draw do
   # get '/react/payments/card_information' => 'react/payments#card_information'
   get '/react/transport_plans' => 'react/shipments#index'
 
+  get '/react/profit_calculation_manager/dashboard' => 'react/profit_calculation_managers#dashboard'
+  get '/react/profit_calculation_manager/invoices' => 'react/profit_calculation_managers#invoices'
+
   namespace :react do
     resources :seller_skus do
       collection do
@@ -519,7 +522,6 @@ Rails.application.routes.draw do
     resources :customer_invoices
     resources :user_invoices
     resources :user_removals
-    resources :profit_calculation_managers
     resources :received_removal_orders
     resources :payments do
       collection do

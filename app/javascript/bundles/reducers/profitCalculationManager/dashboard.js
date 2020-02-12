@@ -16,7 +16,7 @@ const initialState = {
   }
 };
 
-const profitCalculationManager = (state = initialState, action) => {
+export const profitCalculationManager = (state = initialState, action) => {
   switch (action.type) {
     case 'SET_FILTERS_CUSTOMER_INVOICES': {
       return {
@@ -116,9 +116,4 @@ const profitCalculationManager = (state = initialState, action) => {
   }
 };
 
-const profitCalculationManagerReducer = combineReducers({
-  profitCalculationManager,
-  currentUser: (state = initialState) => state
-});
-
-export default profitCalculationManagerReducer;
+export const currentUser = (state = initialState) => state;

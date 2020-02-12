@@ -1,7 +1,7 @@
 import { createStore, applyMiddleware } from 'redux';
 import thunkMiddleware from 'redux-thunk';
 import { createLogger } from 'redux-logger';
-import profitCalculationManagerReducer from '../reducers/profitCalculationManager/dashboard';
+import profitCalculationManagerReducer from '../reducers/profitCalculationManager/index';
 
 const configureStore = (railsProps) => {
   const middleware = [

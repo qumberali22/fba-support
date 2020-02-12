@@ -37,8 +37,11 @@
                   <li class="<%= 'active' if controller?('react/affiliate') && action?('dashboard')%>">
                      <%= link_to 'Dashboard', react_affiliate_dashboard_path %>
                   </li>
-                  <li class="<%= 'active' if controller?('react/profit_calculation_managers') && action?('index')%>">
-                     <%= link_to 'Profit Calculation Manager', react_profit_calculation_managers_path %>
+                  <li class="<%= 'active' if controller?('react/profit_calculation_managers') && action?('dashboard')%>">
+                     <%= link_to 'Profit Calculation Manager', react_profit_calculation_manager_dashboard_path %>
+                  </li>
+                  <li class="<%= 'active' if controller?('react/profit_calculation_managers') && action?('invoices')%>">
+                     <%= link_to 'Invoices', react_profit_calculation_manager_invoices_path %>
                   </li>
                </ul>
             </li>
