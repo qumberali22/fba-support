@@ -39,11 +39,6 @@ class ShipmentInvoice < ApplicationRecord
 
   after_create :generate_preparation_charges
   after_save :set_invoice_reference
-  after_update :approval_notification, if: :approval_date_changed?
-
-  def approval_notification
-    UserMailer.shipment_invoice_approved(inbound_shipment.user, self).deliver_now if approval_date.present?
-  end
 
   DEFAULT_PREPARATION_CHARGES = {
     "Warehouse Charges" => 2,
