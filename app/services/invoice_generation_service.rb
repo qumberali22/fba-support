@@ -30,7 +30,7 @@ class InvoiceGenerationService
         title: (item_hash[:title].first(200)),
         vendor_sku: item_hash[:vendor_sku],
         upc: item_hash[:upc],
-        quantity: item_hash[:confirmed_quantity].to_i,
+        quantity: item_hash[:quantity_for_invoice].to_i,
         quantity_in_case: item_hash[:quantity_in_case],
         pack_quantity: item_hash[:quantity],
         single: item_hash[:quantity].to_i * item_hash[:quantity_in_case].to_i,
