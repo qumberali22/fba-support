@@ -98,7 +98,9 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     work_order = OutboundShipment.find_by(id: params[:id])
 
     ((render json: {status: false, message: 'Stage Item is not valid.'}, status: 404);return) if work_order.nil?
+    ((render json: {status: false, message: 'Missing Are Case Required parameter!'}, status: 422);return) if params[:are_cases_required].blank?
     ((render json: {status: false, message: 'It is unable to create shipplan.'}, status: 422);return) unless work_order.shipplan_creatable
+    ((render json: {status: false, message: 'Loose work order cannot be ship as pack!'}, status: 422);return) if (work_order.loose_box == true) && params[:are_cases_required] == false
 
     work_order.inbound_shipplan_items.joins(:inbound_shipplan).pluck(:inbound_shipplan_id).each do |plan_id|
       ship_plan = InboundShipplan.find_by(id: plan_id)
@@ -132,8 +134,9 @@ class Api::V2::OutboundShipmentsController < ActionController::API
       seller_sku: sku.sku,
       quantity: qty,
       prep_details_list: prep_details, #need to check
-      quantity_in_case: work_order.case_qty
     }
+
+    inbound_shipment_plan_request_item[:quantity_in_case] = work_order.case_qty if params[:are_cases_required]
     inbound_shipment_plan_request_items << inbound_shipment_plan_request_item
 
     ((render json: {status: false, message: "Selected SKU is not valid to create Shipplan"}, status: 422);return) if inbound_shipment_plan_request_items.count == 0
@@ -154,6 +157,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
       return
     end
     unless result["InboundShipmentPlans"]["member"].nil?
+      work_order.update(loose_box: !params[:are_cases_required], working_quantity: work_order.loose_box ? work_order.working_quantity : work_order.box_qty * work_order.case_qty)
       members = Array.wrap result["InboundShipmentPlans"]["member"]
       members.each do |shipment|
         destination_fulfillment_center_id = shipment["DestinationFulfillmentCenterId"]
@@ -169,7 +173,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
           state_or_province_code: warehouse_address[:state_or_province_code],
           address_line1: warehouse_address[:address_line1],
           address_line2: warehouse_address[:address_line2],
-          are_cases_required: !work_order.loose_box,
+          are_cases_required: params[:are_cases_required],
           destination_fulfillment_center_id:  destination_fulfillment_center_id,
           ship_to_city: ship_address["City"],
           ship_to_postal_code: ship_address["PostalCode"],

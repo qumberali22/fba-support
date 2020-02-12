@@ -6,7 +6,7 @@
 #  inbound_shipment_id  :integer
 #  seller_sku           :string(255)
 #  quantity_shipped     :integer          default(0), not null
-#  quantity_in_case     :integer          default(0), not null
+#  quantity_in_case     :integer          default(1), not null
 #  quantity_received    :integer          default(0), not null
 #  expired_date         :date
 #  created_at           :datetime         not null
