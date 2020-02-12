@@ -446,13 +446,13 @@ class Grid extends React.Component {
   }
 
   showUnApproveConfirm = () => {
-    const { approveInvoice } = this.props;
+    const { unapproveInvoice } = this.props;
     confirm({
       okText: 'Yes',
       cancelText: 'No',
       title: 'Are you sure you want to unapprove this invoice?',
       onOk() {
-        approveInvoice(previewPDF, null);
+        unapproveInvoice();
       },
       onCancel() {
       },

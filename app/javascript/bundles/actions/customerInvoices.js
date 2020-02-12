@@ -240,7 +240,7 @@ export const approveInvoice = (invoiceId, approval_date) => (dispatch, getState)
       if (data.error) {
         notification['error']({
           placement: 'bottomRight',
-          message: (approval_date ? 'Approve Invoice' : 'UnApprove Invoice'),
+          message: 'Approve Invoice',
           description: data.error,
           top: 65
         });
@@ -252,7 +252,7 @@ export const approveInvoice = (invoiceId, approval_date) => (dispatch, getState)
     }).catch((error) => {
       notification['error']({
         placement: 'bottomRight',
-        message: (approval_date ? 'Approve Invoice' : 'UnApprove Invoice'),
+        message: 'Approve Invoice',
         description: error.message,
         top: 65
       });
@@ -271,3 +271,34 @@ export const approveInvoice = (invoiceId, approval_date) => (dispatch, getState)
     return dispatch({ type: 'APPROVE_INVOICE_FAILED' });
   });
 };
+
+export const unapproveInvoice = (invoiceId) => (dispatch) => {
+  dispatch({ type: 'UNAPPROVE_INVOICE_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: `/api/v2/invoices/${invoiceId}/approve?approval_date=null`,
+  }).then(({ data }) => {
+    if (data.error) {
+      notification['error']({
+        placement: 'bottomRight',
+        message: 'Un Approve Invoice',
+        description: data.error,
+        top: 65
+      });
+
+      return dispatch({ type: 'UNAPPROVE_INVOICE_FAILED' });
+    }
+
+    return dispatch({ type: 'UNAPPROVE_INVOICE_SUCCESS' });
+  }).catch((error) => {
+    notification['error']({
+      placement: 'bottomRight',
+      message: 'Un Approve Invoice',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'UNAPPROVE_INVOICE_FAILED' });
+  });
+}

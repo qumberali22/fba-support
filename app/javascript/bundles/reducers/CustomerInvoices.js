@@ -17,6 +17,8 @@ const initialState = {
 
 const customerInvoices = (state = initialState, action) => {
   switch (action.type) {
+    case 'APPROVE_INVOICE_REQUEST':
+    case 'UNAPPROVE_INVOICE_REQUEST':
     case 'GET_USERS_FOR_CUSTOMER_INVOICES_REQUEST': {
       return {
         ...state
@@ -83,6 +85,10 @@ const customerInvoices = (state = initialState, action) => {
         ...action.payload
       };
     }
+    case 'APPROVE_INVOICE_SUCCESS':
+    case 'APPROVE_INVOICE_FAILED':
+    case 'UNAPPROVE_INVOICE_FAILED':
+    case 'UNAPPROVE_INVOICE_SUCCESS':
     case 'GET_CUSTOMER_INVOICES_FAILED': {
       return {
         ...state,

@@ -320,3 +320,39 @@ export const approveInvoice = (base64Pdf, approval_date) => (dispatch, getState)
     return dispatch({ type: 'APPROVE_INVOICE_FAILED' });
   });
 }
+
+export const unapproveInvoice = () => (dispatch, getState) => {
+  dispatch({ type: 'UNAPPROVE_INVOICE_REQUEST' });
+
+  const { invoiceId } = getState().invoices;
+
+  return axios({
+    method: 'post',
+    url: `/api/v2/invoices/${invoiceId}/approve?approval_date=null`,
+  }).then(({ data }) => {
+    if (data.error) {
+      notification['error']({
+        placement: 'bottomRight',
+        message: 'Un Approve Invoice',
+        description: data.error,
+        top: 65
+      });
+
+      return dispatch({ type: 'UNAPPROVE_INVOICE_FAILED' });
+    }
+
+    const { shipment_invoice, shipment_invoice_items } = data;
+
+    const payload = mapPayload({ shipment_invoice, shipment_invoice_items });
+    return dispatch({ type: 'GET_INVOICE_SUCCESS', payload });
+  }).catch((error) => {
+    notification['error']({
+      placement: 'bottomRight',
+      message: 'Un Approve Invoice',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'UNAPPROVE_INVOICE_FAILED' });
+  });
+}

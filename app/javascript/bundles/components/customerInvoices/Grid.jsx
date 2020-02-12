@@ -138,17 +138,16 @@ class Grid extends React.Component {
     }
   }
 
-
   showUnApproveConfirm = (invoiceId, node) => {
     if (invoiceId){
-      const { updateInvoice, getCustomerInvoices } = this.props;
+      const { unapproveInvoice, getCustomerInvoices } = this.props;
       confirm({
         okText: 'Yes',
         cancelText: 'No',
         title: 'Are you sure you want to unapprove this invoice?',
         onOk() {
           nodeToBeUpdated = node;
-          approveInvoice(invoiceId, null).then(() => {
+          unapproveInvoice(invoiceId).then(() => {
             getCustomerInvoices();
           });
         },
