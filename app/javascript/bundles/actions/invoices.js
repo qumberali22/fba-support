@@ -265,3 +265,55 @@ export const updateInvoiceObj = (field, value) => (dispatch, getState) => {
     return dispatch({ type: 'UPDATE_INVOICE_FAILED' });
   });
 }
+
+export const approveInvoice = (base64Pdf) => (dispatch, getState) => {
+  dispatch({ type: 'APPROVE_INVOICE_REQUEST' });
+
+  const { invoiceId } = getState().invoices;
+
+  const byteString = atob(base64Pdf.split(',')[1]);
+  const ab = new ArrayBuffer(byteString.length);
+  const ia = new Uint8Array(ab);
+
+  for (let i = 0; i < byteString.length; i += 1) {
+    ia[i] = byteString.charCodeAt(i);
+  }
+
+  const blob = new Blob([ia], {
+    type: 'application/pdf'
+  });
+
+  const data = new FormData();
+  data.append('file', blob);
+
+  axios({
+    method: 'post',
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    },
+    url: `/api/v2/invoices/${invoiceId}/approve`,
+    data
+  }).then(({ data }) => {
+    if (data.error) {
+      notification['error']({
+        placement: 'bottomRight',
+        message: 'Approve Invoice',
+        description: data.error,
+        top: 65
+      });
+
+      return dispatch({ type: 'APPROVE_INVOICE_FAILED' });
+    }
+
+    return dispatch({ type: 'APPROVE_INVOICE_SUCCESS' });
+  }).catch((error) => {
+    notification['error']({
+      placement: 'bottomRight',
+      message: 'Approve Invoice',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'APPROVE_INVOICE_FAILED' });
+  });
+}

@@ -199,92 +199,75 @@ export const downloadInvoice = (invoiceId) => (dispatch, getState) => {
   });
 };
 
-export const calculateTotalBalance = (invoiceId) => (dispatch, getState) => {
-  dispatch({ type: 'CALCULATE_TOTAL_BALANCE_REQUEST' });
+export const approveInvoice = (invoiceId) => (dispatch, getState) => {
+  dispatch({ type: 'APPROVE_INVOICE_REQUEST' });
 
   return axios({
     method: 'get',
     url: `/api/v2/invoices/${invoiceId}`
   }).then(({ data }) => {
-    const { status } = data;
+    const { shipment_invoice, shipment_invoice_items } = data;
 
-    if (status === 200){
-      const { shipment_invoice, shipment_invoice_items } = data;
+    const [doc, previewPDF] = getCustomerInvoicePDF({
+      invoice: shipment_invoice,
+      invoiceItems: shipment_invoice_items,
+      chargeList: shipment_invoice.preparation_charges || []
+    });
 
-      const totalBalanceToCharge = calculateTotalAmount({
-        invoice: shipment_invoice,
-        invoiceItems: shipment_invoice_items,
-        chargeList: shipment_invoice.preparation_charges || []
-      });
-      if (totalBalanceToCharge || totalBalanceToCharge >= 0){
-        return dispatch({ type: 'CALCULATE_TOTAL_BALANCE_SUCCESS', payload: totalBalanceToCharge });
-      } else {
-        notification.warning({
-          message: 'Create Charge',
-          description: `Invoice has amount of zero`,
+    const byteString = atob(previewPDF.split(',')[1]);
+    const ab = new ArrayBuffer(byteString.length);
+    const ia = new Uint8Array(ab);
+
+    for (let i = 0; i < byteString.length; i += 1) {
+      ia[i] = byteString.charCodeAt(i);
+    }
+
+    const blob = new Blob([ia], {
+      type: 'application/pdf'
+    });
+
+    const dataG = new FormData();
+    dataG.append('file', blob);
+
+    axios({
+      method: 'post',
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      },
+      url: `/api/v2/invoices/${invoiceId}/approve`,
+      data: dataG
+    }).then(({ data }) => {
+      if (data.error) {
+        notification['error']({
+          placement: 'bottomRight',
+          message: 'Approve Invoice',
+          description: data.error,
           top: 65
         });
-        return dispatch({ type: 'CALCULATE_TOTAL_BALANCE_FAILED' });
+
+        return dispatch({ type: 'APPROVE_INVOICE_FAILED' });
       }
-    }
-    notification.warning({
-      message: 'Get Invoice',
-      description: `Could not get shipment invoice items for invoiceID ${invoiceId}`,
-      top: 65
-    });
-    return dispatch({ type: 'CALCULATE_TOTAL_BALANCE_FAILED' });
-  }).catch((error) => {
-    notification['error']({
-      message: 'Get Invoice',
-      description: error.message,
-      top: 65
-    });
 
-    return dispatch({ type: 'CALCULATE_TOTAL_BALANCE_FAILED' });
-  });
-};
-
-export const clearChargingAmount = () => (dispatch, getState) => {
-  dispatch({ type: 'CLEAR_CHARGING_AMOUNT' });
-}
-
-export const confirmPayment = (amount, userId) => (dispatch, getState) => {
-  dispatch({ type: 'CONFIRM_PAYMENT_REQUEST' });
-
-  return axios({
-    method: 'post',
-    url: '/api/v2/charges/create_charge',
-    headers: {
-      'X-CSRF-Token': ReactOnRails.authenticityToken()
-    },
-    params: {
-      amount,
-      id: userId
-    }
-  }).then(({ data }) => {
-    const { success, charge, error } = data;
-    if (success){
-      notification.success({
-        message: 'CONFIRM PAYMENT',
-        description: 'payment successful!',
+      return dispatch({ type: 'APPROVE_INVOICE_SUCCESS' });
+    }).catch((error) => {
+      notification['error']({
+        placement: 'bottomRight',
+        message: 'Approve Invoice',
+        description: error.message,
         top: 65
       });
-      return dispatch({ type: 'CONFIRM_PAYMENT_SUCCESS', success });
-    }
-    notification.warning({
-      message: 'CONFIRM PAYMENT',
-      description: error,
-      top: 65
+
+      return dispatch({ type: 'APPROVE_INVOICE_FAILED' });
     });
 
-    return dispatch({ type: 'CONFIRM_PAYMENT_FAILED', success });
   }).catch((error) => {
-    notification.error({
-      message: 'CONFIRM PAYMENT',
+    notification['error']({
+      placement: 'bottomRight',
+      message: 'Get Invoice',
       description: error.message,
       top: 65
     });
 
-    return dispatch({ type: 'CONFIRM_PAYMENT_FAILED' });
+    return dispatch({ type: 'APPROVE_INVOICE_FAILED' });
   });
 };
