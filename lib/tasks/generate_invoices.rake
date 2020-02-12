@@ -33,7 +33,7 @@ namespace :generate_invoices do
     month = I18n.l(1.month.ago, format: "%B")
     year = I18n.l(1.month.ago, format: "%Y")
     User.affiliate_managers.includes(:affiliates).each do |manager|
-      manager.affiliates.where(id: 152).each do |affiliate|
+      manager.affiliates.each do |affiliate|
         sales_data = affiliate.sales_data(1.month.ago.beginning_of_month, 1.month.ago.end_of_month)
         affiliate_invoice = affiliate.affiliate_invoices.first_or_create(month: month, year: year)
         s3_pdf = AffiliateInvoiceService.new.create_pdf(month, year, affiliate, sales_data, affiliate_invoice)

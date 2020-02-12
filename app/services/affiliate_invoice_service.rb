@@ -1,7 +1,7 @@
 class AffiliateInvoiceService
 
   def create_pdf(month, year, affiliate, sales_data, invoice)
-    s3_object = nil
+    s3_pdf_object = nil
     view = ActionView::Base.new('app/views', {},  ActionController::Base.new)
     FileUtils::mkdir_p "public/affiliate_data/pdfs" unless File.directory?('public/affiliate_data/pdfs')
     pdf = WickedPdf.new.pdf_from_string(
@@ -10,12 +10,13 @@ class AffiliateInvoiceService
     save_path = Rails.root.join('public/affiliate_data/pdfs',"#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.pdf")
     File.open(save_path, 'wb') do |file|
       file << pdf
-      s3_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.pdf", body: open(file, 'rb'), acl: 'public-read'})
+      s3_pdf_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.pdf", body: open(file, 'rb'), acl: 'public-read'})
     end
-    s3_object
+    s3_pdf_object
   end
 
   def create_csv(month, year, affiliate)
+    s3_csv_object = nil
     FileUtils::mkdir_p 'public/affiliate_data/csvs' unless File.directory?('public/affiliate_data/csvs')
     save_path = Rails.root.join("public/affiliate_data/csvs","#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.csv")
     csv = CSV.open(save_path, "w") do |csv|
@@ -24,8 +25,8 @@ class AffiliateInvoiceService
         csv << sku.sales_data(1.month.ago.beginning_of_month, 1.month.ago.end_of_month)
       end
     end
-    s3_csvs_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.csv", body: open(save_path, 'rb'), acl: 'public-read'})
-    s3_csvs_object
+    s3_csv_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.csv", body: open(save_path, 'rb'), acl: 'public-read'})
+    s3_csv_object
   end
 
   def upload_zip(month, year, manager)
