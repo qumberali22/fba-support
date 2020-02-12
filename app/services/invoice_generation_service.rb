@@ -22,7 +22,7 @@ class InvoiceGenerationService
     )
     @shipment.inbound_shipment_items.each do |item|
       item_hash = item.as_json
-      next if item_hash[:title].blank? && item_hash[:vendor_sku].blank?
+      next if item_hash[:title].blank? && item_hash[:vendor_sku].blank? && item.pending_po.try(:status) != "Confirmed"
       invoice_item = shipment_invoice.shipment_invoice_items.find_or_create_by(
                        vendor_sku: item_hash[:vendor_sku]
                      )
