@@ -432,15 +432,13 @@ class Grid extends React.Component {
 
   showApproveConfirm = () => {
     const { previewPDF } = this.state;
-    const { approveInvoice } = this.props;
+    const { approveInvoice, getInvoice } = this.props;
     confirm({
       okText: 'Yes',
       cancelText: 'No',
       title: 'Are you sure you want to approve this invoice?',
       onOk() {
-        approveInvoice(previewPDF).then(() => {
-          getInvoice();
-        });
+        approveInvoice(previewPDF);
       },
       onCancel() {
       },

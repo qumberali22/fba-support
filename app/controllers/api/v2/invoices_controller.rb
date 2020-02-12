@@ -127,9 +127,13 @@ class Api::V2::InvoicesController < ActionController::API
   def approve
     @shipment_invoice = ShipmentInvoice.find_by(id: params[:id])
     @shipment_invoice.update(approval_date: Time.now)
+
+    @shipment_invoice_items = @shipment_invoice.shipment_invoice_items
+
     render json: {
       success: true,
-      shipment_invoice: @shipment_invoice
+      shipment_invoice: @shipment_invoice.as_json,
+      shipment_invoice_items: @shipment_invoice_items.as_json
     }, status: 200
   end
 

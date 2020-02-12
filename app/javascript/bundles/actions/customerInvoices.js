@@ -2,7 +2,7 @@ import axios from 'axios';
 import ReactOnRails from 'react-on-rails';
 import { findIndex, find } from 'lodash';
 import { notification } from 'antd';
-import { downloadCustomerInvoice, calculateTotalAmount } from './utils/generatePDF';
+import { downloadCustomerInvoice, getCustomerInvoicePDF } from './utils/generatePDF';
 
 export const clearUpdatedRow = () => (dispatch) => {
   dispatch({ type: 'CLEAR_UPDATED_ROW_FOR_INVOICE' });
@@ -229,7 +229,7 @@ export const approveInvoice = (invoiceId) => (dispatch, getState) => {
     const dataG = new FormData();
     dataG.append('file', blob);
 
-    axios({
+    return axios({
       method: 'post',
       headers: {
         'Content-Type': 'multipart/form-data'

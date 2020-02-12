@@ -286,7 +286,7 @@ export const approveInvoice = (base64Pdf) => (dispatch, getState) => {
   const data = new FormData();
   data.append('file', blob);
 
-  axios({
+  return axios({
     method: 'post',
     headers: {
       'Content-Type': 'multipart/form-data'
@@ -305,7 +305,10 @@ export const approveInvoice = (base64Pdf) => (dispatch, getState) => {
       return dispatch({ type: 'APPROVE_INVOICE_FAILED' });
     }
 
-    return dispatch({ type: 'APPROVE_INVOICE_SUCCESS' });
+    const { shipment_invoice, shipment_invoice_items } = data;
+
+    const payload = mapPayload({ shipment_invoice, shipment_invoice_items });
+    return dispatch({ type: 'GET_INVOICE_SUCCESS', payload });
   }).catch((error) => {
     notification['error']({
       placement: 'bottomRight',
