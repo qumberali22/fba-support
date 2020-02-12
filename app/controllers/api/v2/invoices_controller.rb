@@ -128,6 +128,9 @@ class Api::V2::InvoicesController < ActionController::API
     @shipment_invoice = ShipmentInvoice.find_by(id: params[:id])
     @shipment_invoice.update(approval_date: params[:approval_date])
     if @shipment_invoice.approval_date.present?
+      directory_name = "public/invoices"
+      Dir.mkdir(directory_name) unless File.exists?(directory_name)
+
       base64_file = params[:file].tempfile.open.read
       invoice_name = "#{@shipment_invoice.name} #{@shipment_invoice.shipment_id}"
       File.open(Rails.root.join('public', 'invoices', "#{invoice_name}.pdf"), 'wb') do |file|
