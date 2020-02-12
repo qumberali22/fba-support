@@ -218,7 +218,7 @@ class OutboundShipment < ApplicationRecord
     end
     self.in_shipment_quantity += increased_quantity
     save
-    work_order_detail.update(in_shipment_quantity: (work_order_detail.in_shipment_quantity + increased_quantity), received_quantity: (work_order_detail.received_quantity - increased_quantity))
+    work_order_detail.update(in_shipment_quantity: (work_order_detail.in_shipment_quantity + increased_quantity))
   end
 
   def sync_quantities_on_create_shipment(shipment, is_item, wo_detail)
@@ -235,7 +235,6 @@ class OutboundShipment < ApplicationRecord
     shipment[:work_order] = new_wo
 
     wo_detail.in_shipment_quantity += is_item.quantity_shipped
-    wo_detail.received_quantity -= is_item.quantity_shipped
     wo_detail.save
 
     loose_box ? self.working_quantity -= is_item.quantity_shipped : self.box_qty -= new_box_qty
