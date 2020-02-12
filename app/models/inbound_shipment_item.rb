@@ -117,8 +117,8 @@ class InboundShipmentItem < ApplicationRecord
 
   def as_json(option={})
     super.except("created_at", "updated_at", "outbound_shipment_id").tap do |hash|
+      hash[:inbound_shipment] = inbound_shipment
       next if vendoritem.nil?
-
       hash[:title] = vendoritem&.vendorasin&.name
       hash[:vendor_sku] = vendoritem&.vendorsku
       hash[:upc] = vendoritem&.upc
@@ -127,7 +127,6 @@ class InboundShipmentItem < ApplicationRecord
       hash[:cost_price] = cost
       hash[:total_price] = hash[:cost_price].to_f * quantity_shipped.to_f * vendoritem.try(:packcount)
       hash[:prep_instruction] = vendoritem.try(:seller_sku).try(:prepinstruction)
-      hash[:inbound_shipment] = inbound_shipment
     end
   end
 
