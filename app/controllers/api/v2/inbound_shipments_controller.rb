@@ -137,7 +137,6 @@ class Api::V2::InboundShipmentsController < ActionController::API
         work_order.save
         if work_order.work_order_detail
           work_order_detail.in_shipment_quantity += work_order.workable_quantity
-          work_order_detail.received_quantity -= work_order.workable_quantity
           work_order_detail.save
         end
         render json: {status: true, message: 'Operations successfully done.', work_order: work_order}, status: 200
@@ -181,7 +180,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
         shipment.delete(:shipment)
       end
     end
-    work_order.update(box_qty: work_order_detail.received_quantity/work_order.case_qty)
+    work_order.update(box_qty: work_order_detail.workable_quantity/work_order.case_qty)
   end
 
   def update_shipment_item
