@@ -2,14 +2,11 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, isEmpty } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, DatePicker, Drawer, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification } from 'antd';
+import { Spin, Tooltip, DatePicker, Drawer, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification, Tag } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import { getRemovalInvoicePDF, downloadRemovalInvoice } from '../../actions/utils/generatePDF';
 
-const { MonthPicker } = DatePicker;
-const { Option } = Select;
 const { confirm } = Modal;
-const { Text } = Typography;
+const { Option } = Select;
 
 const sideBar = {
   toolPanels: [{
@@ -32,12 +29,29 @@ const sideBar = {
   }],
   defaultToolPanel: false
 };
-
-let nodeToBeUpdated;
 class Grid extends React.Component {
   componentDidMount() {
-    const { getSkus } = this.props;
-    getSkus();
+    const { getUsers, currentUser } = this.props;
+    
+    if (currentUser.isOwner) {
+      getUsers().then(({ payload }) => {
+        const { affiliate_managers } = payload;
+        if (affiliate_managers.length) {
+          const affiliate_manager_id = affiliate_managers[0].id
+          this.onAffiliateManagerChange(affiliate_manager_id);
+        }
+      })
+    } else {
+      getUsers().then(({ payload }) => {
+        const { users } = payload;
+        if (users.length) {
+          const user_id = users[0].id;
+          this.onUserDropDownChange(user_id);
+        } else {
+          this.onUserDropDownChange(null);
+        }
+      });
+    }
   }
 
   formatAmount = (amount) => {
@@ -60,235 +74,117 @@ class Grid extends React.Component {
 
   columnDefinitions = [
     {
+      headerName: '',
+      field: '',
+      menuTabs: [],
+      pinned: true,
+      width: 40,
+      checkboxSelection: true,
+      headerCheckboxSelection: true,
+      sortable: false,
+      cellRenderer: ({data, node}) => {
+        const { selectedItems } = this.props;
+        const { item } = selectedItems.find(({item}) => item.id === data.id) || {};
+        if (item && item.id){
+          node.setSelected(true, false, true);
+        }
+      }
+    },
+    {
       headerName: 'Name',
-      field: 'name',
-      width: 150,
-      sortable: true,
+      field: 'item_name',
+      width: 290,
+      cellRenderer: ({ data }) => {
+        const { small_image, item_name } = data || {};
+        return `<img style='margin-right:10px' width='30px' height='30px' src='${(small_image && small_image.length) ? small_image : '/assets/no-image.png'}' />${(item_name && item_name.length) ? item_name : 'N/A'}`;
+      }
+    }, {
+      headerName: 'SKU',
+      field: 'sku',
+      width: 160,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
         }
         return 'N/A';
       }
-    }, {
+    },{
+      headerName: 'ASIN',
+      field: 'asin',
+      width: 130,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    },{
+      headerName: 'FNSKU',
+      field: 'fnsku',
+      width: 130,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    },{
       headerName: 'Status',
       field: 'status',
-      width: 80,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
+      width: 100,
+      cellRendererFramework: ({ value }) => value ? <Tag color={value === 'Inactive' ? 'red' : 'blue' }>{value}</Tag> : 'N/A'
+    },{
+      headerName: 'Price',
+      field: 'price',
+      width: 100,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    },{
+      headerName: 'Cost',
+      field: 'cost',
+      width: 100,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    },{
+      headerName: 'Included in Profit Calculation',
+      field: 'skip_from_calculation',
+      width: 210,
+      cellRendererFramework: ({ value }) => {
+        if (value === true){
+          return <Tag color='blue'>YES</Tag>
+        } else if (value === false) {
+          return <Tag color='red'>NO</Tag>
+        } else if (!value){
+          return 'N/A';
         }
-        return 'N/A';
       }
     },{
-      headerName: 'User',
-      field: 'user_name',
-      width: 150,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
-    }, {
-      headerName: 'Month',
-      field: 'month',
-      width: 150,
-      sortable: true,
-      cellRenderer: ({ data }) => {
-        const { month, year } = data;
-        if (month && year) {
-          return `${month}, ${year}`;
-        }
-        return 'N/A';
-      }
-    },{
-      headerName: 'Approval Date',
-      field: 'approval_date',
-      width: 170,
-      sortable: true,
-      cellRenderer: ({ value }) => (value ? moment(value).format('MMM DD, YYYY hh:mm:ss') : 'N/A')
-    }, {
-      headerName: 'Paid Date',
-      field: 'paid_at',
-      width: 170,
-      sortable: true,
-      cellRenderer: ({ value }) => (value ? moment(value).format('MMM DD, YYYY hh:mm:ss') : 'N/A')
-    }, {
       headerName: 'Created At',
       field: 'created_at',
-      width: 160,
-      sortable: true,
+      width: 170,
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
     }, {
       headerName: 'Updated At',
       field: 'updated_at',
-      sortable: true,
-      width: 160,
+      width: 170,
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
-    },{
-      headerName: 'Actions',
-      width: 155,
-      pinned: 'right',
-      cellRendererFramework: (params) => {
-        const { data, node } = params;
-        const { id, status, paid_at, approval_date, removal_box_invoices, name, user_name, created_at } = data;
-        
-        const showDownloadInvoiceButton = () => {
-          return (
-            <Tooltip title='Download invoice'>
-              <Button
-                style={{marginRight:5}}
-                size='small'
-                onClick={() => {
-                  if (id){
-                    this.handleDownloadInvoice(name, user_name, created_at, removal_box_invoices);
-                  } else {
-                    notification.error({
-                      message: 'PREVIEW INVOICE',
-                      description: 'InvoiceID does not exist !',
-                      top: 60
-                    });
-                  }
-                }}
-                >
-                <Icon type='download' />
-              </Button>
-            </Tooltip>
-          );
-        }
-      
-        const previewPDF = () => {
-          const [pdfDoc, previewPDF] = getRemovalInvoicePDF({
-            invoiceName: name,
-            userName: user_name,
-            createdAt: created_at,
-            removalBoxInvoices: removal_box_invoices
-          });
-    
-          this.setState({ previewPDF });
-          this.pdfDoc = pdfDoc;
-        }
-
-        const viewInvoicePDF = () => {
-          return (
-            <Tooltip title='View invoice'>
-              <Button
-                style={{marginRight:5}}
-                size='small'
-                onClick={() => {
-                    if (id){
-                      previewPDF();
-                      this.setState({
-                        isDrawerVisible: true
-                      })
-                    } else {
-                      notification.error({
-                        message: 'DOWNLOAD INVOICE',
-                        description: 'InvoiceID does not exist !',
-                        top: 60
-                      });
-                    }
-                  }}>
-                <Icon type='file-text'/>
-              </Button>
-            </Tooltip>
-          );
-        }
-
-        const showApproveOrUnApproveButton = () => {
-          if (status === 'Closed' && (!approval_date)) {
-            return (
-              <Tooltip title='Approve Invoice'>
-                <Button
-                  style={{width:35}}
-                  size='small'
-                  onClick={() => this.showApproveConfirm(id,node)}>
-                  <Icon type='check-circle'/>
-                </Button>
-              </Tooltip>
-            )
-          }
-          if (status === 'Closed' && (!paid_at)){
-            return (
-              <Tooltip title='Unapprove Invoice'>
-                <Button
-                  style={{marginRight:5}}
-                  size='small'
-                  onClick={() => this.showUnApproveConfirm(id,node)}>
-                  <Icon type="close-square" />
-                </Button>
-              </Tooltip>
-            )
-          }
-        }
-
-        const showChargeAmountButton = () => {
-          if (approval_date && (!paid_at)) {
-            return (
-              <Tooltip title='Charge Amount'>
-                <Button
-                  size='small'
-                  onClick={() => {
-                    if (id){
-                      const totalAmount = this.calculateTotalInvoiceBalance(removal_box_invoices);
-                      if (totalAmount !== -1){
-                        this.setState({
-                          openModalForAmountCharge: true,
-                          selectedRow: node,
-                          totalBalanceToCharge: totalAmount
-                        });
-                      } else {
-                        notification.error({
-                          message: 'CHARGE INVOICE',
-                          description: `Unable to calculate balance for invoiceID ${id} !`,
-                          top: 60
-                        });
-                      }
-                    } else {
-                      notification.warning({
-                        message: 'CHARGE INVOICE',
-                        description: 'InvoiceID does not exist !',
-                        top: 60
-                      });
-                    }
-                  }}>
-                  <Icon type='dollar' />
-                </Button>
-              </Tooltip>
-            );
-          }
-          return null;
-        }
-
-        return (
-          <div>
-            {showDownloadInvoiceButton()}
-            {viewInvoicePDF()}
-            {showApproveOrUnApproveButton()}
-            {showChargeAmountButton()}
-          </div>
-        );
-      }
     }
   ];
 
   onPageSizeChange = (current, pageSize) => {
-    const { setPageNumber, setPageSize, getSkus } = this.props;
+    const { setPageNumber, setPageSize, getSkus, selectedUser } = this.props;
 
     setPageNumber(1);
     setPageSize(pageSize);
-    getSkus();
+    getSkus(selectedUser);
   }
 
   onPageChange = (pageNumber) => {
-    const { getSkus,setPageNumber } = this.props;
+    const { getSkus,setPageNumber, selectedUser } = this.props;
     setPageNumber(pageNumber);
-    getSkus();
+    getSkus(selectedUser);
   }
 
   onSortChange = (params) => {
-    const { setSortOptions, getSkus } = this.props;
+    const { setSortOptions, getSkus, selectedUser } = this.props;
     const sort = params.api.getSortModel();
     let sortOptions = {};
     if (sort.length > 0) {
@@ -298,12 +194,12 @@ class Grid extends React.Component {
     }
 
     setSortOptions(sortOptions);
-    getSkus();
+    getSkus(selectedUser);
   }
 
   refreshGrid = () => {
-    const { getSkus } = this.props;
-    getSkus();
+    const { getSkus, selectedUser } = this.props;
+    getSkus(selectedUser);
   }
 
   defaultColDef = {
@@ -318,13 +214,162 @@ class Grid extends React.Component {
     this.columnApi = params.columnApi;
   }
 
+  onAffiliateManagerChange = (affiliate_manager_id) => {
+    const { getUsers, setAffiliateManagerId, setSelectedUser, getSaleStats, getInventoryStats, getPoStats } = this.props;
+    setAffiliateManagerId(affiliate_manager_id);
+    getUsers().then(({ payload }) => {
+      const { users } = payload;
+      if (users.length) {
+        const user_id = users[0].id;
+
+        this.onUserDropDownChange(user_id);
+      } else {
+        this.onUserDropDownChange(null);
+      }
+    });
+  }
+
+  showAffiliateManagerDropdown = () => {
+    let { affiliate_managers, affiliate_manager_id, currentUser, fetchingUsers } = this.props;
+    const { isOwner } = currentUser;
+
+    affiliate_managers = affiliate_managers || [];
+
+    const managerOptions = affiliate_managers.map(({ id, name, email }) => {
+      name = ((name === '' || name === ' ') ? null : name);
+      return (<Option key={id} value={id}>{name || email}</Option>);
+    });
+
+    if (isOwner) {
+      return (
+        <Tooltip key="3" title='Select Affiliate Manager:'>
+          <Select
+            loading={fetchingUsers}
+            key='affiliate_manager'
+            showSearch
+            style={{ width: '200px', marginRight: 10 }}
+            placeholder='Select Affiliate Manager'
+            onChange={this.onAffiliateManagerChange}
+            value={affiliate_manager_id}
+            >
+              {managerOptions}
+          </Select>
+        </Tooltip>
+      );
+    }
+
+    return null;
+  }
+
+  state = {
+    pagination: {}
+  }
+
+  onUserDropDownChange = (value) => {
+    const { setSelectedUser, getSkus } = this.props;
+    setSelectedUser(value);
+    if (value){
+      getSkus(value);
+    } else {
+      notification.warning({
+        top: 65,
+        message: 'GET SKUS',
+        description: 'selected userID does not exist'
+      });
+    }
+  }
+
+  handleSelectionChange = () => {
+    const { pagination } = this.state;
+    if (this.gridApi && pagination && this.props.pagination.pageNumber === pagination.pageNumber) {
+      let { selectedItems } = this.props;
+      selectedItems = selectedItems.filter(item => item.pageNo !== this.props.pagination.pageNumber);
+
+      const selectedItemsThisPage = this.gridApi.getSelectedNodes().map(({data}) => {
+        return {
+          pageNo: this.props.pagination.pageNumber,
+          item: {
+            ...data
+          }
+        };
+      });
+      selectedItems = selectedItems.concat(selectedItemsThisPage);
+
+      if (selectedItemsThisPage.length === 0) {
+        selectedItems = selectedItems.filter(item => item.pageNo !== this.props.pagination.pageNumber);
+      }
+      const { setSelectedItems } = this.props;
+      setSelectedItems(selectedItems);
+    }
+  };
+
+  handlePaginationChange = () => {
+    const { pagination } = this.props;
+    this.setState({
+      pagination
+    });
+  };
+
+  handleCheck = (isSkip) => {
+    const { selectedItems, skipItemsFromCalculation, selectedUser, getSkus, clearSelectedItems } = this.props;
+    const itemsList = selectedItems.map(({item}) => item);
+    const itemIds = itemsList.map(({id}) => id);
+    if (itemIds && itemIds.length){
+      skipItemsFromCalculation(itemIds, isSkip, selectedUser).then(() => {
+        getSkus(selectedUser).then(() => {
+          this.gridApi.deselectAll();
+          clearSelectedItems();
+        });
+      });
+    } else {
+      notification.warning({
+        top: 65,
+        message: 'No selected Items !'
+      });
+    }
+  }
+
+  confirmSkipFromCalculation = (isSkip) => {
+    const handleCheckMethod = this.handleCheck;
+    confirm({
+      title: `Do you want to ${isSkip === true ? 'include' : 'exclude' } the selected items ${isSkip === true ? 'for' : 'from' } profit calculation?`,
+      onOk() {
+        handleCheckMethod(isSkip);
+      },
+      onCancel() {},
+      okText: 'YES',
+      cancelText: 'NO'
+    });
+  }
+
   render() {
-    const { pagination, total_records, skus, fetching, users } = this.props;
+    const { pagination, total_records, skus, fetching, users, selectedUser, fetchingUsers, selectedItems }  = this.props;;
+    const userOptions = users && users.map(({ id, name, email }) => {
+      name = ((name === '' || name === ' ') ? null : name);
+      return (<Option key={id} value={id}>{name || email}</Option>);
+    });
     return (
       <div id='mainDivForProfitCalculationManagersModule' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
           title='Profit Calculation Manager'
+          extra={[
+            <Button key={1} icon='check-circle' disabled={!(selectedItems.length)} onClick={() => this.confirmSkipFromCalculation(true)} type='primary'>Include for Profit Calculation</Button>,
+            <Button key={2} icon='close-circle' disabled={!(selectedItems.length)} onClick={() => this.confirmSkipFromCalculation(false)} type='primary' style={{marginRight: 5}}>Exclude from Profit Calculation</Button>,
+            this.showAffiliateManagerDropdown(),
+            <Tooltip key={4} title='Select User:'>
+              <Select
+                loading={fetchingUsers}
+                placeholder="Select a User"
+                style={{ width: '250px' }}
+                defaultActiveFirstOption={true}
+                onChange={this.onUserDropDownChange}
+                value={selectedUser}
+              >
+                {userOptions}
+              </Select>
+            </Tooltip>
+          ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
           <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
@@ -343,6 +388,8 @@ class Grid extends React.Component {
               suppressPaginationPanel={true}
               suppressScrollOnNewData={true}
               sideBar={sideBar}
+              onPaginationChanged={this.handlePaginationChange}
+              onSelectionChanged={this.handleSelectionChange}
               defaultColDef={this.defaultColDef}
               onSortChanged={this.onSortChange}
               onFilterChanged={this.onFilterChange}

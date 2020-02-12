@@ -111,7 +111,8 @@ class Api::V2::SellerSkusController < ApplicationController
   end
 
   def skip_from_calculation
-    seller_skus = current_user.seller_skus.where(id: params[:seller_sku_ids])
+    user = User.find(params[:user_id])
+    seller_skus = user.seller_skus.where(id: params[:seller_sku_ids])
     seller_skus.update_all(skip_from_calculation: params[:skip_from_calculation])
     render json: {success: true, seller_skus: seller_skus}, status: 200
   end
