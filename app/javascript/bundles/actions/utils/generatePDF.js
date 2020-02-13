@@ -712,8 +712,11 @@ export const calculateTotalAmount = ({ invoice, invoiceItems, chargeList }) => {
 
   const subTotalLessDiscount = (subTotal - (invoice.discount || 0));
   const totalTax = ((invoice.tax_rate || 0) * prepTotal * 0.01);
-  const balanceDue = (subTotalLessDiscount + prepTotal + totalTax
+  const totalAmount = (subTotalLessDiscount + prepTotal + totalTax
     + (invoice.shipping_handling_fee || 0));
+
+  const creditCardSurcharge = (totalAmount * 3.5 * 0.01);
+  const balanceDue = totalAmount + creditCardSurcharge;
 
   return formatTotalBalance(balanceDue);
 };

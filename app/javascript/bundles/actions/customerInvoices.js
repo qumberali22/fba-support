@@ -2,7 +2,7 @@ import axios from 'axios';
 import ReactOnRails from 'react-on-rails';
 import { findIndex, find } from 'lodash';
 import { notification } from 'antd';
-import { downloadCustomerInvoice, getCustomerInvoicePDF } from './utils/generatePDF';
+import { downloadCustomerInvoice, getCustomerInvoicePDF, calculateTotalAmount } from './utils/generatePDF';
 
 export const clearUpdatedRow = () => (dispatch) => {
   dispatch({ type: 'CLEAR_UPDATED_ROW_FOR_INVOICE' });
@@ -302,3 +302,98 @@ export const unapproveInvoice = (invoiceId) => (dispatch) => {
     return dispatch({ type: 'UNAPPROVE_INVOICE_FAILED' });
   });
 }
+
+export const calculateTotalBalance = (invoiceId) => (dispatch, getState) => {
+  dispatch({ type: 'CALCULATE_TOTAL_BALANCE_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/invoices/${invoiceId}`
+  }).then(({ data }) => {
+    const { status } = data;
+
+    if (status === 200){
+      const { shipment_invoice, shipment_invoice_items } = data;
+
+      const totalBalanceToCharge = calculateTotalAmount({
+        invoice: shipment_invoice,
+        invoiceItems: shipment_invoice_items,
+        chargeList: shipment_invoice.preparation_charges || []
+      });
+
+      if (totalBalanceToCharge || totalBalanceToCharge >= 0) {
+        return dispatch({ type: 'CALCULATE_TOTAL_BALANCE_SUCCESS', payload: { totalBalanceToCharge } });
+      } else {
+        notification.warning({
+          message: 'Create Charge',
+          description: `Invoice has amount of zero`,
+          top: 65
+        });
+        return dispatch({ type: 'CALCULATE_TOTAL_BALANCE_FAILED' });
+      }
+    }
+
+    notification.warning({
+      message: 'Get Invoice',
+      description: `Could not get shipment invoice items for invoiceID ${invoiceId}`,
+      top: 65
+    });
+
+    return dispatch({ type: 'CALCULATE_TOTAL_BALANCE_FAILED' });
+  }).catch((error) => {
+    notification['error']({
+      message: 'Get Invoice',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'CALCULATE_TOTAL_BALANCE_FAILED' });
+  });
+};
+
+export const clearChargingAmount = () => (dispatch, getState) => {
+  dispatch({ type: 'CLEAR_CHARGING_AMOUNT' });
+}
+
+export const confirmPayment = ({ invoiceId, amount, userId }) => (dispatch, getState) => {
+  dispatch({ type: 'CONFIRM_PAYMENT_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: '/api/v2/charges/create_charge',
+    headers: {
+      'X-CSRF-Token': ReactOnRails.authenticityToken()
+    },
+    params: {
+      id: userId,
+      invoice_id: invoiceId,
+      invoice_type: 'ShipmentInvoice',
+      amount
+    }
+  }).then(({ data }) => {
+    const { success, charge, error } = data;
+    if (success){
+      notification.success({
+        message: 'CONFIRM PAYMENT',
+        description: 'payment successful!',
+        top: 65
+      });
+      return dispatch({ type: 'CONFIRM_PAYMENT_SUCCESS', success: true });
+    }
+    notification.warning({
+      message: 'CONFIRM PAYMENT',
+      description: error,
+      top: 65
+    });
+
+    return dispatch({ type: 'CONFIRM_PAYMENT_FAILED', success });
+  }).catch((error) => {
+    notification.error({
+      message: 'CONFIRM PAYMENT',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'CONFIRM_PAYMENT_FAILED' });
+  });
+};

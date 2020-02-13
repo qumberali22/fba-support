@@ -476,19 +476,21 @@ class Grid extends React.Component {
       <div>
         <Modal
           width='50%'
-          title='Create Charge'
+          title='Manually Charge Storage Invoice:'
           visible={openModalForAmountCharge}
           closable={false}
           destroyOnClose={true}
           maskClosable={false}
           onOk={this.confirmChargePayment}
           okText={fetching ? 'Charging' : 'Charge'}
-          okButtonProps={fetching && {loading}}
+          okButtonProps={fetching && { loading: true, disabled: true }}
           onCancel={this.closeModalForChargeAmount}
           cancelText='Close'>
-            <div>
-              <h4>{`You are about to charge the following invoice amount from user ${user_name}`}</h4>
-              <p style={{fontSize: '20px'}}><b>Invoice amount</b>{`: $${totalBalanceToCharge}`}</p>
+            <div>	
+              <p> <strong> User: </strong> {user_name || 'N/A'}</p>	
+              {/* <p> <strong> Email: </strong> {email || 'N/A'}</p> */}
+              <Divider />
+              <p> <strong> Amount to be Charged: </strong> ${totalBalanceToCharge}</p>
             </div>
         </Modal>
       </div>
