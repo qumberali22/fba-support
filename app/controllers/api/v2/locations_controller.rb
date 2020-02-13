@@ -45,7 +45,7 @@ class Api::V2::LocationsController < ActionController::API
     params[:location_items] = JSON.parse(params[:location_items])
     @location = Location.find(params[:id])
     ((render json: {success: false, message: 'Location is already in use bu other user!'}, status: 422);return) if @location && @location.user_id && @location.user_id != @user.id
-    render json: {success: true, message: @location.insert_items(params[:location_items])}, status: 200
+    render json: {success: true, message: @location.insert_items(params[:location_items], params[:vendor_id])}, status: 200
   end
 
   def update
