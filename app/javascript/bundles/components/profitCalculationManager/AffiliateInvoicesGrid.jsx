@@ -196,8 +196,9 @@ class Grid extends React.Component {
   }
 
   onAffiliateManagerChange = (affiliate_manager_id) => {
-    const { getUsers, setAffiliateManagerId } = this.props;
+    const { getUsers, setAffiliateManagerId, setPageNumber } = this.props;
     setAffiliateManagerId(affiliate_manager_id);
+    setPageNumber(1);
     getUsers().then(({ payload }) => {
       const { users } = payload;
       if (users.length) {
@@ -254,8 +255,9 @@ class Grid extends React.Component {
   }, 500)
 
   onUserDropDownChange = (value) => {
-    const { setSelectedUser, getAffiliateInvoices } = this.props;
+    const { setSelectedUser, getAffiliateInvoices, setPageNumber } = this.props;
     setSelectedUser(value);
+    setPageNumber(1);
     if (value){
       getAffiliateInvoices(value);
     } else {
