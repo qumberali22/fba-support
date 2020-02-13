@@ -4,9 +4,9 @@ class GetCategoryParseService < BaseService
     @search_key_semaphore = Mutex.new
     @search_user_semaphore = Mutex.new
     @data_set_semaphore = Mutex.new
-    @file = FileUpload.processable.joins(:entries).where(entries: {service_status: "4"}).order("outer_category_last_processed_at asc").distinct.first
+    @file = FileUpload.processable.joins(:entries).where(entries: {service_status: 4}).order("outer_category_last_processed_at asc").distinct.first
     return unless @file
-    @entries = @file.entries.where(service_status: "4").limit(records_limit)
+    @entries = @file.entries.where(service_status: 4).limit(records_limit)
     asins = @entries.where.not(asin: nil).pluck(:asin)
 
     @_cached_records = Vendorasin.where(asin: asins).where("outer_category IS NULL OR outer_category = ''").to_a
@@ -26,7 +26,7 @@ class GetCategoryParseService < BaseService
       @threads << Thread.new { do_scrap() }
     end
     @threads.each { |t| t.join }
-    @entries.in_batches(of: 500).update_all(service_status: '5')
+    @entries.in_batches(of: 500).update_all(service_status: 5)
     Vendorasin.import(@columns, @data_set, validate: true, on_duplicate_key_update: [:outer_category])
     @file.update(outer_category_last_processed_at: Time.now)
   rescue => ex

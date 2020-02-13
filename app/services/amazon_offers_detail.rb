@@ -17,7 +17,7 @@ class AmazonOffersDetail  < BaseService
   def start()
     puts "Total proxies: #{@proxy_array.size}"
     while (file = get_available_file())
-      entries = file.entries.where(service_status: '6').limit(@records_limit)
+      entries = file.entries.where(service_status: 6).limit(@records_limit)
       @_cached_records = Vendorasin.where(asin: entries.reject_nil_asins.pluck(:asin)).to_a
 
       thread_size = @_cached_records.count < 100 ? @_cached_records.count : 100
@@ -31,7 +31,7 @@ class AmazonOffersDetail  < BaseService
 
         threads.each { |t| t.join }
         Vendorasin.import(@columns, @data_set, validate: true, on_duplicate_key_update: [:amazon_selling])
-        entries.in_batches(of: 500).update_all(service_status: '7')
+        entries.in_batches(of: 500).update_all(service_status: 7)
         file.update(scraping_last_processed_at: Time.now)
       rescue => ex
         puts ex.message
@@ -95,7 +95,7 @@ class AmazonOffersDetail  < BaseService
 
   def get_available_file
     @file_semaphore.synchronize {
-      file = FileUpload.processable.joins(:entries).where(entries: {service_status: "6"}).order("scraping_last_processed_at asc").distinct.first
+      file = FileUpload.processable.joins(:entries).where(entries: {service_status: 6}).order("scraping_last_processed_at asc").distinct.first
       file ? file : false
     }
   end

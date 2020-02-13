@@ -4,9 +4,9 @@ class LowestPriceListingParseService < BaseService
     @search_key_semaphore = Mutex.new
     @search_user_semaphore = Mutex.new
     @data_set_semaphore = Mutex.new
-    @file = FileUpload.processable.joins(:entries).where(entries: {service_status: "2"}).where("progress <> 100").order("lowest_price_last_processed_at asc").distinct.first
+    @file = FileUpload.processable.joins(:entries).where(entries: {service_status: 2}).where("progress <> 100").order("lowest_price_last_processed_at asc").distinct.first
     return unless @file
-    @entries = @file.entries.where(service_status: "2").limit(records_limit)
+    @entries = @file.entries.where(service_status: 2).limit(records_limit)
 
     @users = User.where(mws_key_valid: true).to_a
     @_cached_records = @entries.reject_nil_asins.to_a
@@ -23,7 +23,7 @@ class LowestPriceListingParseService < BaseService
       @threads << Thread.new { do_scrap() }
     end
     @threads.each { |t| t.join }
-    @entries.in_batches(of: 500).update_all(service_status: '3')
+    @entries.in_batches(of: 500).update_all(service_status: 3)
     @file.update(lowest_price_last_processed_at: Time.now)
     SaveDataSetForEntriesService.new({"FetchLowestPriceListingService" => @data_set.flatten}).map_data
   rescue => ex
