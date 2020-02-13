@@ -15,6 +15,7 @@
 #  updated_at                     :datetime         not null
 #  pdf_url                        :string(255)
 #  csv_url                        :string(255)
+#  name                           :string(255)
 #
 # Indexes
 #
@@ -24,4 +25,8 @@
 class AffiliateInvoice < ApplicationRecord
   belongs_to :user
   validates_uniqueness_of :user_id, scope:  [:year, :month], message: "aleready have this month invoice."
+
+  def generate_affiliate_invoice_name
+    "Affiliate Invoice - #{user.first_name} - #{Date.today.month}/#{(Date.today).year}"
+  end
 end

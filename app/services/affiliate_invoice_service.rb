@@ -5,7 +5,7 @@ class AffiliateInvoiceService
     view = ActionView::Base.new('app/views', {},  ActionController::Base.new)
     FileUtils::mkdir_p "public/affiliate_data/pdfs" unless File.directory?('public/affiliate_data/pdfs')
     pdf = WickedPdf.new.pdf_from_string(
-      view.render(template: 'invoices/affiliate_invoice.html.erb', page_size: 'Letter',dpi: 'dpi', locals: {affiliate: affiliate, sales_data: sales_data})
+      view.render(template: 'invoices/affiliate_invoice.html.erb', page_size: 'Letter',dpi: 'dpi', locals: {affiliate: affiliate, sales_data: sales_data, invoice: invoice})
       )
     save_path = Rails.root.join('public/affiliate_data/pdfs',"#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.pdf")
     File.open(save_path, 'wb') do |file|
@@ -20,7 +20,7 @@ class AffiliateInvoiceService
     FileUtils::mkdir_p 'public/affiliate_data/csvs' unless File.directory?('public/affiliate_data/csvs')
     save_path = Rails.root.join("public/affiliate_data/csvs","#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.csv")
     csv = CSV.open(save_path, "w") do |csv|
-      csv << ["SellerSku", "Sales", "Cost", "Profit With Cost", "Profit Without Cost", "30\% profit With Cost"]
+      csv << ["SellerSku", "Sales", "Cost", "Profit", "30\% profit"]
       affiliate.seller_skus.each do |sku|
         csv << sku.sales_data(1.month.ago.beginning_of_month, 1.month.ago.end_of_month)
       end

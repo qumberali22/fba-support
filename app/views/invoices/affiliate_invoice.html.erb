@@ -1,7 +1,4 @@
-<%#affiliate = @affiliate%>
-<%#sales_data = @sales_data%>
 <html lang="en">
-<%#= affiliate.inspect %>
   <head>
       <meta charset="utf-8">
       <title>Shipment Invoice</title>
@@ -120,8 +117,8 @@
                               </td>
 
                               <td style="padding-top: 140px; text-align:right;">
-                                  Invoice: 12132019_JON<br>
-                                  Date: January, 2020
+                                  Invoice: <%= invoice.name %><br>
+                                  Date: <%= invoice.month %>, <%= invoice.year %>
                               </td>
                           </tr>
                       </table>
@@ -139,7 +136,6 @@
                               </td>
 
                               <td>
-                                  Acme Corp.<br>
                                   <%= affiliate.full_name %><br>
                                   <%= affiliate.email %>
                               </td>
@@ -164,7 +160,7 @@
                   </td>
 
                   <td>
-                      $300.00
+                      <%= sales_data[:sales] %>
                   </td>
               </tr>
 
@@ -174,7 +170,7 @@
                   </td>
 
                   <td>
-                      $75.00
+                      $<%= sales_data[:cost] %>
                   </td>
               </tr>
 
@@ -184,7 +180,7 @@
                   </td>
 
                   <td>
-                      $75.00
+                      $<%= sales_data[:profit_with_cost] %>
                   </td>
               </tr>
 
@@ -194,15 +190,7 @@
                   </td>
 
                   <td>
-                      $10.00
-                  </td>
-              </tr>
-
-              <tr class="total">
-                  <td></td>
-
-                  <td>
-                     Total: $385.00
+                      $<%= sales_data[:profit_without_cost] %>
                   </td>
               </tr>
           </table>

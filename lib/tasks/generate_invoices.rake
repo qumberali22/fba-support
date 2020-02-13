@@ -38,7 +38,7 @@ namespace :generate_invoices do
         affiliate_invoice = affiliate.affiliate_invoices.first_or_create(month: month, year: year)
         s3_pdf = AffiliateInvoiceService.new.create_pdf(month, year, affiliate, sales_data, affiliate_invoice)
         s3_csv = AffiliateInvoiceService.new.create_csv(month, year, affiliate)
-        affiliate_invoice.update(sales: sales_data[:sales], cost: sales_data[:cost], profit_with_cost: sales_data[:profit_with_cost],
+        affiliate_invoice.update(name: affiliate_invoice.generate_affiliate_invoice_name ,sales: sales_data[:sales], cost: sales_data[:cost], profit_with_cost: sales_data[:profit_with_cost],
                                 profit_without_cost: sales_data[:profit_without_cost], pdf_url: s3_pdf.try(:public_url),
                                 csv_url: s3_csv.try(:public_url))
       end

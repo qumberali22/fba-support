@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200212092152) do
+ActiveRecord::Schema.define(version: 20200213073522) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -48,6 +48,7 @@ ActiveRecord::Schema.define(version: 20200212092152) do
     t.datetime "updated_at",                                null: false
     t.string   "pdf_url"
     t.string   "csv_url"
+    t.string   "name"
     t.index ["user_id"], name: "index_affiliate_invoices_on_user_id", using: :btree
   end
 

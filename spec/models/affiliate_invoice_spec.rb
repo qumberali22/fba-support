@@ -15,6 +15,7 @@
 #  updated_at                     :datetime         not null
 #  pdf_url                        :string(255)
 #  csv_url                        :string(255)
+#  name                           :string(255)
 #
 # Indexes
 #

@@ -464,10 +464,10 @@ class SellerSku < ApplicationRecord
   end
 
   def sales_data(start_date, end_date)
-    total_cost = (items_sold_between(start_date, end_date).sum('quantity')) * cost
+    sales = quantity_sold_between(start_date, end_date)
     cost_of_sales = cost_of_sales(start_date, end_date)
     sale_price_profit = sale_price_profit.to_f
-    [sku, cost_of_sales, total_cost, profit, sale_price_profit, profit*0.03 ]
+    [sku, sales, cost_of_sales, sale_price_profit, sale_price_profit*0.3]
   end
 
   private
