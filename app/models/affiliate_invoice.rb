@@ -27,6 +27,6 @@ class AffiliateInvoice < ApplicationRecord
   validates_uniqueness_of :user_id, scope:  [:year, :month], message: "aleready have this month invoice."
 
   def generate_affiliate_invoice_name
-    "Affiliate Invoice - #{user.first_name} - #{Date.today.month}/#{(Date.today).year}"
+    "Affiliate Invoice - #{user.first_name} - #{1.month.ago.month}/#{(1.month.ago).year}"
   end
 end
