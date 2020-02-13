@@ -1,11 +1,11 @@
 import PropTypes from 'prop-types';
 import React from 'react';
-import { round, isEmpty } from 'lodash';
+import { round, find } from 'lodash';
 import moment from 'moment';
 import { Spin, Tooltip, DatePicker, Drawer, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification, Tag } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
-const { confirm } = Modal;
+const { MonthPicker } = DatePicker;
 const { Option } = Select;
 
 const sideBar = {
@@ -31,6 +31,27 @@ const sideBar = {
 };
 class Grid extends React.Component {
   componentDidMount() {
+    const { getUsers, currentUser } = this.props;
+    
+    if (currentUser.isOwner) {
+      getUsers().then(({ payload }) => {
+        const { affiliate_managers } = payload;
+        if (affiliate_managers.length) {
+          const affiliate_manager_id = affiliate_managers[0].id
+          this.onAffiliateManagerChange(affiliate_manager_id);
+        }
+      })
+    } else {
+      getUsers().then(({ payload }) => {
+        const { users } = payload;
+        if (users.length) {
+          const user_id = users[0].id;
+          this.onUserDropDownChange(user_id);
+        } else {
+          this.onUserDropDownChange(null);
+        }
+      });
+    }
   }
 
   formatAmount = (amount) => {
@@ -52,23 +73,6 @@ class Grid extends React.Component {
   }
 
   columnDefinitions = [
-    {
-      headerName: '',
-      field: '',
-      menuTabs: [],
-      pinned: true,
-      width: 40,
-      checkboxSelection: true,
-      headerCheckboxSelection: true,
-      sortable: false,
-      cellRenderer: ({data, node}) => {
-        const { selectedItems } = this.props;
-        const { item } = selectedItems.find(({item}) => item.id === data.id) || {};
-        if (item && item.id){
-          node.setSelected(true, false, true);
-        }
-      }
-    },
     {
       headerName: 'Name',
       field: 'item_name',
@@ -149,21 +153,24 @@ class Grid extends React.Component {
   ];
 
   onPageSizeChange = (current, pageSize) => {
-    const { setPageNumber, setPageSize, getSkus, selectedUser } = this.props;
+    const { setPageNumber, setPageSize, getAffiliateInvoices, affiliateInvoices } = this.props;
+    const { selectedUser } = affiliateInvoices;
 
     setPageNumber(1);
     setPageSize(pageSize);
-    getSkus(selectedUser);
+    getAffiliateInvoices(selectedUser);
   }
 
   onPageChange = (pageNumber) => {
-    const { getSkus,setPageNumber, selectedUser } = this.props;
+    const { getAffiliateInvoices,setPageNumber, affiliateInvoices } = this.props;
+    const { selectedUser } = affiliateInvoices;
+
     setPageNumber(pageNumber);
-    getSkus(selectedUser);
+    getAffiliateInvoices(selectedUser);
   }
 
   onSortChange = (params) => {
-    const { setSortOptions, getSkus, selectedUser } = this.props;
+    const { setSortOptions, getAffiliateInvoices, selectedUser } = this.props;
     const sort = params.api.getSortModel();
     let sortOptions = {};
     if (sort.length > 0) {
@@ -173,12 +180,13 @@ class Grid extends React.Component {
     }
 
     setSortOptions(sortOptions);
-    getSkus(selectedUser);
+    getAffiliateInvoices(selectedUser);
   }
 
   refreshGrid = () => {
-    const { getSkus, selectedUser } = this.props;
-    getSkus(selectedUser);
+    const { getAffiliateInvoices, affiliateInvoices } = this.props;
+    const { selectedUser } = affiliateInvoices;
+    getAffiliateInvoices(selectedUser);
   }
 
   defaultColDef = {
@@ -187,13 +195,138 @@ class Grid extends React.Component {
     sortable: false
   }
 
+  onAffiliateManagerChange = (affiliate_manager_id) => {
+    const { getUsers, setAffiliateManagerId } = this.props;
+    setAffiliateManagerId(affiliate_manager_id);
+    getUsers().then(({ payload }) => {
+      const { users } = payload;
+      if (users.length) {
+        const user_id = users[0].id;
+
+        this.onUserDropDownChange(user_id);
+      } else {
+        this.onUserDropDownChange(null);
+      }
+    });
+  }
+
+  showAffiliateManagerDropdown = () => {
+    const { affiliateInvoices, currentUser } = this.props;
+    let { affiliate_managers, affiliate_manager_id, fetchingUsers } = affiliateInvoices;
+    const { isOwner } = currentUser;
+
+    affiliate_managers = affiliate_managers || [];
+
+    const managerOptions = affiliate_managers.map(({ id, name, email }) => {
+      name = ((name === '' || name === ' ') ? null : name);
+      return (<Option key={id} value={id}>{name || email}</Option>);
+    });
+
+    if (isOwner) {
+      return (
+        <Tooltip key="1" title='Select Affiliate Manager:'>
+          <Select
+            loading={fetchingUsers}
+            key='affiliate_manager'
+            showSearch
+            style={{ width: '200px', marginRight: 10 }}
+            placeholder='Select Affiliate Manager'
+            onChange={this.onAffiliateManagerChange}
+            value={affiliate_manager_id}
+            >
+              {managerOptions}
+          </Select>
+        </Tooltip>
+      );
+    }
+
+    return null;
+  }
+
+  setKeywordFilter = _.debounce(function (event) {
+    const { setKeywordFilter, setPageNumber, getAffiliateInvoices, affiliateInvoices } = this.props;
+    const { selectedUser } = affiliateInvoices;
+
+    const keyword = event.target.value;
+    setKeywordFilter(keyword);
+    setPageNumber(1);
+    getAffiliateInvoices(selectedUser);
+  }, 500)
+
+  onUserDropDownChange = (value) => {
+    const { setSelectedUser, getAffiliateInvoices } = this.props;
+    setSelectedUser(value);
+    if (value){
+      getAffiliateInvoices(value);
+    } else {
+      notification.warning({
+        top: 65,
+        message: 'GET SKUS',
+        description: 'selected userID does not exist'
+      });
+    }
+  }
+
+  changeInvoiceStatus = (invoiceStatus) => {
+    const { setApprovalStatusFilter, getAffiliateInvoices, affiliateInvoices } = this.props;
+    const { selectedUser } = affiliateInvoices;
+
+    setApprovalStatusFilter(invoiceStatus);
+    getAffiliateInvoices(selectedUser);
+  }
+
+  onMonthChange = (date) => {
+    const { setMonthFilter, setYearFilter, setPageNumber, getAffiliateInvoices, affiliateInvoices } = this.props;
+    const { selectedUser } = affiliateInvoices;
+    if (date){
+      setMonthFilter(moment(date).format('MMMM'));
+      setYearFilter(moment(date).year());
+    } else {
+      setMonthFilter(null);
+      setYearFilter(null);
+    }
+    setPageNumber(1);
+    getAffiliateInvoices(selectedUser);
+  }
+
   render() {
-    const { pagination, total_records, skus, fetching, users, selectedUser, fetchingUsers, selectedItems }  = this.props;;
+    const { affiliateInvoices }  = this.props;
+    const { pagination, total_records, invoices, fetching, users, selectedUser, fetchingUsers } = affiliateInvoices;
+    const userOptions = users && users.map(({ id, name, email }) => {
+      name = ((name === '' || name === ' ') ? null : name);
+      return (<Option key={id} value={id}>{name || email}</Option>);
+    });
     return (
       <div id='mainDivForProfitCalculationManagerInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
           title='Invoices'
+          extra={[
+            this.showAffiliateManagerDropdown(),
+            <Tooltip key={2} title='Select User:'>
+              <Select
+                loading={fetchingUsers}
+                placeholder="Select a User"
+                style={{ width: '200px', marginRight: 5 }}
+                defaultActiveFirstOption={true}
+                onChange={this.onUserDropDownChange}
+                value={selectedUser}
+              >
+                {userOptions}
+              </Select>
+            </Tooltip>,
+            <Select
+              key='3'
+              allowClear
+              style={{ width: '125px', marginRight: 5 }}
+              placeholder='Select Status'
+              onChange={this.changeInvoiceStatus}>
+                <Option value='Open'>Open</Option>
+                <Option value='Closed'>Closed</Option>
+            </Select>,
+            <MonthPicker key='4' format='MMMM/YYYY' onChange={this.onMonthChange} style={{width:160, marginRight:5}} placeholder='Select month' />,
+            <Input key='5' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search" style={{ width: 200 }} />
+          ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
           <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
@@ -204,7 +337,7 @@ class Grid extends React.Component {
               deltaRowDataMode={false}
               animateRows={true}
               columnDefs={this.columnDefinitions}
-              rowData={skus}
+              rowData={invoices}
               rowHeight={30}
               getRowNodeId={({ id }) => id}
               pagination={false}

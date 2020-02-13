@@ -4,7 +4,7 @@ import Grid from '../../components/profitCalculationManager/AffiliateInvoicesGri
 import * as actions from '../../actions/profitCalculationManager/affiliateInvoices';
 
 const mapStateToProps = ({
-  affiliateInvoices
-}) => (affiliateInvoices);
+  affiliateInvoices, currentUser
+}) => ({ affiliateInvoices, currentUser });
 
 export default connect(mapStateToProps, actions, null, { forwardRef: true })(Grid);
