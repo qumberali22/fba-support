@@ -201,7 +201,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
     result = updateshipment(shipment.id, params[:stage_id], quantity)
     if result[:status]
       work_order.sync_quantities_on_update_shipment_item(shipment_item, quantity)
-      render json: {success: true, message: 'Shippment successfully updated.', work_order: work_order}, status: 200
+
+      render json: {success: true, message: 'Shippment successfully updated.', work_orders: OutboundShipment.where.not(shipment_id: nil).where(work_order_detail_id: work_order.work_order_detail_id)}, status: 200
     else
       inbound_shipment_item = shipment.inbound_shipment_items.where(seller_sku: sku).first
       inbound_shipment_item.destroy unless inbound_shipment_item.nil?
