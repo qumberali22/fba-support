@@ -1,5 +1,3 @@
-import { combineReducers } from 'redux';
-
 const initialState = {
   fetching: false,
   fetchingUsers: false,
@@ -18,7 +16,7 @@ const initialState = {
 
 export const profitCalculationManager = (state = initialState, action) => {
   switch (action.type) {
-    case 'SET_FILTERS_CUSTOMER_INVOICES': {
+    case 'SET_FILTERS_PROFIT_CALCULATION_MANAGER_DASHBOARD': {
       return {
         ...state,
         ...action.payload
@@ -31,12 +29,6 @@ export const profitCalculationManager = (state = initialState, action) => {
           ...state.pagination,
           ...action.payload
         }
-      };
-    }
-    case 'SET_SORT_OPTIONS_CUSTOMER_INVOICES': {
-      return {
-        ...state,
-        ...action.payload
       };
     }
     case 'GET_USERS_FOR_PROFIT_CALCULATION_DASHBOARD_REQUEST': {

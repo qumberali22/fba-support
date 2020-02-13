@@ -1,11 +1,12 @@
 /* eslint-disable import/no-extraneous-dependencies */
 import axios from 'axios';
 import { notification } from 'antd';
+import { findIndex } from 'lodash';
 import ReactOnRails from 'react-on-rails';
 
 export const getSkus = (userId) => (dispatch, getState) => {
-  const { pageSize, pageNumber } = getState().profitCalculationManager.pagination;
-  const { filters, sortOptions } = getState().profitCalculationManager;
+  const { pageSize, pageNumber } = getState().profitCalculationManagerDashboard.pagination;
+  const { filters, sortOptions } = getState().profitCalculationManagerDashboard;
   dispatch({ type: 'GET_SKUS_REQUEST' });
 
   return axios({
@@ -102,8 +103,8 @@ export const setSelectedUser = (value) => (dispatch) => {
 };
 
 export const getUsers = () => (dispatch, getState) => {
-  const { pageSize, pageNumber } = getState().profitCalculationManager.pagination;
-  const { filters, sortOptions, affiliate_manager_id } = getState().profitCalculationManager;
+  const { pageSize, pageNumber } = getState().profitCalculationManagerDashboard.pagination;
+  const { filters, sortOptions, affiliate_manager_id } = getState().profitCalculationManagerDashboard;
   dispatch({ type: 'GET_USERS_FOR_PROFIT_CALCULATION_DASHBOARD_REQUEST' });
   return axios({
     method: 'get',
@@ -139,4 +140,25 @@ export const getUsers = () => (dispatch, getState) => {
     });
     return dispatch({ type: 'GET_USERS_FOR_PROFIT_CALCULATION_DASHBOARD_FAILED' });
   });
+};
+
+export const setKeywordFilter = (keyword) => (dispatch, getState) => {
+  const { filters } = getState().profitCalculationManagerDashboard;
+
+  const filterIndex = findIndex(filters, { field: 'keyword' });
+  if (filterIndex === -1) {
+    if (keyword) {
+      filters.push({
+        field: 'keyword',
+        operator: 'contains',
+        value: keyword
+      });
+    }
+  } else if (keyword) {
+    filters[filterIndex].value = keyword;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTERS_PROFIT_CALCULATION_MANAGER_DASHBOARD', payload: { filters } });
 };

@@ -342,6 +342,15 @@ class Grid extends React.Component {
     });
   }
 
+  setKeywordFilter = _.debounce(function (event) {
+    const { setKeywordFilter, getSkus, selectedUser, setPageNumber } = this.props;
+    const keyword = event.target.value;
+
+    setKeywordFilter(keyword);
+    setPageNumber(1);
+    getSkus(selectedUser);
+  }, 500);
+
   render() {
     const { pagination, total_records, skus, fetching, users, selectedUser, fetchingUsers, selectedItems }  = this.props;;
     const userOptions = users && users.map(({ id, name, email }) => {
@@ -352,7 +361,7 @@ class Grid extends React.Component {
       <div id='mainDivForProfitCalculationManagersModule' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
-          title='Profit Calculation Manager'
+          title='Dashboard'
           extra={[
             <Button key={1} icon='check-circle' disabled={!(selectedItems.length)} onClick={() => this.confirmSkipFromCalculation(true)} type='primary'>Include for Profit Calculation</Button>,
             <Button key={2} icon='close-circle' disabled={!(selectedItems.length)} onClick={() => this.confirmSkipFromCalculation(false)} type='primary' style={{marginRight: 5}}>Exclude from Profit Calculation</Button>,
@@ -361,14 +370,15 @@ class Grid extends React.Component {
               <Select
                 loading={fetchingUsers}
                 placeholder="Select a User"
-                style={{ width: '250px' }}
+                style={{ width: '200px', marginRight: 5 }}
                 defaultActiveFirstOption={true}
                 onChange={this.onUserDropDownChange}
                 value={selectedUser}
               >
                 {userOptions}
               </Select>
-            </Tooltip>
+            </Tooltip>,
+            <Input key={5} style={{width: '223px'}} onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder='Search by Title, Asin, Sku, Fnsku'/>
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>

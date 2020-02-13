@@ -3,7 +3,7 @@ import { profitCalculationManager, currentUser } from './dashboard';
 import affiliateInvoices from './affiliateInvoices';
 
 export default combineReducers({
-  profitCalculationManager,
+  profitCalculationManagerDashboard: profitCalculationManager,
   currentUser,
   affiliateInvoices
 });
