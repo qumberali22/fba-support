@@ -176,7 +176,7 @@
 
               <tr class="item">
                   <td>
-                      Profit without cost
+                      Profit with cost
                   </td>
 
                   <td>
@@ -186,11 +186,21 @@
 
               <tr class="item last">
                   <td>
-                      Profit with cost
+                      Profit without cost
                   </td>
 
                   <td>
                       $<%= sales_data[:profit_without_cost] %>
+                  </td>
+              </tr>
+
+              <tr class="item last">
+                  <td>
+                      30% profit with cost
+                  </td>
+
+                  <td>
+                      $<%= sales_data[:profit_with_cost]*0.3 %>
                   </td>
               </tr>
           </table>
