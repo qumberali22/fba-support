@@ -483,7 +483,7 @@ class Grid extends React.Component {
           maskClosable={false}
           onOk={this.confirmChargePayment}
           okText={fetching ? 'Charging' : 'Charge'}
-          okButtonProps={fetching && {loading}}
+          okButtonProps={{loading: fetching}}
           onCancel={this.closeModalForChargeAmount}
           cancelText='Close'>
             <div>
@@ -520,7 +520,7 @@ class Grid extends React.Component {
             <Select
               key='1'
               allowClear
-              style={{ width: '125px' }}
+              style={{ width: '125px', marginRight: 5 }}
               placeholder='Select Status'
               onChange={this.changeInvoiceStatus}>
                 <Option value='Open'>Open</Option>
