@@ -24,6 +24,7 @@
 #  shipment_name         :string(255)
 #  warehouse_charges     :float(24)
 #  approval_date         :datetime
+#  stripe_charge_id      :string(255)
 #
 
 class ShipmentInvoice < ApplicationRecord
@@ -39,6 +40,11 @@ class ShipmentInvoice < ApplicationRecord
 
   after_create :generate_preparation_charges
   after_save :set_invoice_reference
+  after_update :approval_notification, if: :approval_date_changed?
+
+  def approval_notification
+    UserMailer.shipment_invoice_approved(inbound_shipment.user, self).deliver_now if approval_date.present?
+  end
 
   DEFAULT_PREPARATION_CHARGES = {
     "Warehouse Charges" => 2,

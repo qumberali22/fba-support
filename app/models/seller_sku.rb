@@ -178,12 +178,6 @@ class SellerSku < ApplicationRecord
     end
   end
 
-  def cost
-    current_cost = super
-    return current_cost if pack_count < 2
-    current_cost * pack_count
-  end
-
   def total_amazon_fee(start_date, end_date)
     @total_amazon_fee ||= {}
     @total_amazon_fee["#{start_date}_#{end_date}"] ||=
@@ -522,7 +516,8 @@ class SellerSku < ApplicationRecord
       'return_on_investment' => (sale_price_profit(start_date, end_date) / cost_of_sales(start_date, end_date)) * 100,
       'total_fees' => total_amazon_fee(start_date, end_date),
       'others' => others_amazon_financials(start_date, end_date),
-      'promotions' => amazon_promotions(start_date, end_date)
+      'promotions' => amazon_promotions(start_date, end_date),
+      'bundle_cost' => pack_cost
     )
   end
 
