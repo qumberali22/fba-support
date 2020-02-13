@@ -2,16 +2,17 @@
 #
 # Table name: removal_invoices
 #
-#  id            :integer          not null, primary key
-#  name          :string(255)
-#  user_id       :integer
-#  status        :string(255)
-#  month         :string(255)
-#  created_at    :datetime         not null
-#  updated_at    :datetime         not null
-#  approval_date :datetime
-#  paid_at       :datetime
-#  year          :string(255)
+#  id               :integer          not null, primary key
+#  name             :string(255)
+#  user_id          :integer
+#  status           :string(255)
+#  month            :string(255)
+#  created_at       :datetime         not null
+#  updated_at       :datetime         not null
+#  approval_date    :datetime
+#  paid_at          :datetime
+#  year             :string(255)
+#  stripe_charge_id :string(255)
 #
 # Indexes
 #
@@ -42,7 +43,6 @@ class RemovalInvoice < ApplicationRecord
     if approval_date.blank?
       invoice_ref.destroy
     else
-      total = removal_box_invoices.sum("box_amount + units_amount")
       invoice_ref.update(
         amount_due: total,
         amount_paid: paid_at ? total : 0,
@@ -54,6 +54,22 @@ class RemovalInvoice < ApplicationRecord
         user_id: user.id
       )
     end
+  end
+
+  def total
+    removal_box_invoices.sum("box_amount + units_amount")
+  end
+
+  def approved?
+    approval_date.present?
+  end
+
+  def paid?
+    paid_at.present?
+  end
+
+  def set_charge charge_id
+    update(paid_at: Time.now, stripe_charge_id: charge_id)
   end
 
 end
