@@ -109,4 +109,20 @@ class ShipmentInvoice < ApplicationRecord
   def sub_total
     shipment_invoice_items.where(include_cost: true).sum("total_price")
   end
+
+  def approved?
+    approval_date.present?
+  end
+
+  def paid?
+    paid_date.present?
+  end
+
+  def user
+    inbound_shipment.user
+  end
+
+  def set_charge charge_id
+    update(paid_date: Time.now, stripe_charge_id: charge_id)
+  end
 end
