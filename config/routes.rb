@@ -311,6 +311,14 @@ Rails.application.routes.draw do
           get :users
         end
       end
+
+      resources :affiliate_invoices do
+        collection do
+          get :user_invoices
+          get :users
+        end
+      end
+
       resources :staging_inventories, only: [:index]
 
       resources :removal_invoices do
