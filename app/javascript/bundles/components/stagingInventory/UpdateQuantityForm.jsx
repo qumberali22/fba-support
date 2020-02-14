@@ -1,54 +1,115 @@
 import React, { Component } from 'react'
-import { Modal, PageHeader, Spin, Button, notification, Icon, Input } from 'antd';
+import { InputNumber } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import { connect } from 'react-redux';
 
-import * as actions from '../../actions/inboundFlow/shipment';
+import response from './tempResponse';
 
 class UpdateQuantity extends Component {
+  state = {
+    qtyToBeUpdated: 1
+  }
+
   columnDefinitions = [
     {
       headerName: 'Shipment ID',
-      field: 'shipment_id',
+      field: 'work_order.inbound_shipment_item.inbound_shipment.shipment_id',
       width: 150,
       sortable: true,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
-      headerName: 'KNSKU',
+      headerName: 'Destination',
       field: 'vendoritem.vendoritem.seller_sku.fnsku',
-      width: 150,
+      width: 120,
       sortable: true,
     }, {
+      colId: 'box_qty',
       headerName: 'Box Quantity',
-      field: 'box_qty',
-      width: 150,
-      cellRenderer: ({ value }) => value || 'N/A'
-    }, {
-      headerName: 'Boxable Quantity',
-      field: 'received_quantity',
-      width: 150,
-      cellRenderer: ({ data: { box_qty: boxQty, received_quantity: receivedQty } }) => receivedQty - boxQty
-    }, {
-      headerName: 'Quantity to be Boxed',
-      width: 170,
-      editable: true,
-      valueGetter: ({ data: { box_qty: boxQty, received_quantity: receivedQty } }) => receivedQty - boxQty,
-      valueSetter: this.updateBoxQty,
-      cellRendererFramework: ({ value }) => {
+      width: 120,
+      cellRendererFramework: ({ data }) => {
+        const { work_order } = data || {};
+        const { work_order_detail, id, inbound_shipment_item, case_qty } = work_order || {};
+        const { total_received_quantity, total_in_shipment_quantity } = work_order_detail || {};
+        const { quantity_shipped } = inbound_shipment_item || {};
+
+        const workingQty = total_received_quantity - total_in_shipment_quantity; 
         return (
-          <div>
-            {value}
-            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-          </div>
+          <InputNumber  
+            size='small'
+            defaultValue={quantity_shipped / case_qty}
+            min={1}
+            max={workingQty / case_qty}
+            onPressEnter={this.handleUpdateQty}
+            style={{
+              width: '116px',
+              marginLeft: '-10px',
+              marginTop: '1px'
+            }}
+          />
+        );
+      }
+    }, {
+      colId: 'case_qty',
+      headerName: 'Case Quantity',
+      field: 'work_order.case_qty',
+      width: 130
+    }, {
+      colId: 'loose_qty',
+      headerName: 'Quantity',
+      width: 100,
+      cellRendererFramework: ({ data }) => {
+        const { work_order } = data || {};
+        const { work_order_detail, inbound_shipment_item } = work_order || {};
+        const { total_received_quantity, total_in_shipment_quantity } = work_order_detail || {};
+        const { quantity_shipped } = inbound_shipment_item || {};
+        return (
+          <InputNumber
+            size='small'
+            defaultValue={quantity_shipped}
+            min={1}
+            max={total_received_quantity - total_in_shipment_quantity}
+            style={{
+              width: '96px',
+              marginLeft: '-10px',
+              marginTop: '1px'
+
+            }}
+          />
         );
       }
     }
   ];
 
+  handleUpdateQty = ({ value, caseQty, shipmentId, stageId }) => {
+    const { isCasePack } =  this.props;
+    const isValid = value && parseInt(value) != 'NaN';
+
+    if (!isValid) {
+
+    }
+
+    let qty = parseInt(value);
+    if (isCasePack) {
+      if (qty > value / caseQty) {
+
+      }
+      qty = qty * case_qty;
+    }
+
+
+  }
+
   gridReady = (params) => {
-    window.grid = params;
+    const { isCasePack } = this.props;
     this.gridApi = params.api;
     this.columnApi = params.columnApi;
+
+    [
+      { id: 'box_qty', value: isCasePack },
+      { id: 'case_qty', value: isCasePack },
+      { id: 'loose_qty', value: !isCasePack }
+    ]
+      .forEach(({id, value }) => 
+        this.columnApi.setColumnVisible(id, value));
   }
 
   defaultColDef = {
@@ -57,7 +118,11 @@ class UpdateQuantity extends Component {
     sortable: false
   }
 
+
   render() {
+    const { createNewShipment } = this.props;
+    const { workOrders = [] } = createNewShipment || {};
+
     return (
       <div className='ag-theme-balham' style={{ height: 'calc(100vh - 265px)', padding: '10px' }}>
         <AgGridReact
@@ -68,6 +133,7 @@ class UpdateQuantity extends Component {
           animateRows={true}
           columnDefs={this.columnDefinitions}
           rowHeight={30}
+          rowData={response}
           pagination={false}
           suppressRowClickSelection={true}
           suppressPaginationPanel={true}

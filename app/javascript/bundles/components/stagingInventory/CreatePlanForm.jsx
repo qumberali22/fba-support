@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { Form, Select, InputNumber, Switch, Typography } from 'antd';
+import { Form, Select, InputNumber, Switch, Typography, Button, Input } from 'antd';
 const { Text } = Typography;
 const { Option } = Select;
 
@@ -84,7 +84,7 @@ class CreatePlan extends Component {
   }
 
   render() {
-    const { form, createNewShipment, selectedWorkOrderId, workOrders = [] } = this.props;
+    const { form, createNewShipment, selectedWorkOrderId, workOrders = [], isCasePack } = this.props;
     const { isSingleShipment } = this.state;
     const { warehouses = [] } = createNewShipment || {};
     const { getFieldDecorator } = form;
@@ -93,7 +93,6 @@ class CreatePlan extends Component {
     const workOrder = workOrders.find(({ id }) => id === selectedWorkOrderId);
     const {
       received_quantity: receivedQty,
-      loose_box: looseBox,
       box_qty: boxQty,
       case_qty: caseQty
     } = workOrder || {};
@@ -128,9 +127,9 @@ class CreatePlan extends Component {
           )}
         </Form.Item>
         {
-          looseBox
-            ? this.looseFormItems(getFieldDecorator, receivedQty)
-            : this.completeFormItems(getFieldDecorator, boxQty, caseQty)
+          isCasePack
+            ? this.completeFormItems(getFieldDecorator, boxQty, caseQty)
+            : this.looseFormItems(getFieldDecorator, receivedQty)
         }
       </Form>
     );

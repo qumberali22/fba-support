@@ -9,19 +9,61 @@ const columns = [
   {
     title: 'Destination',
     dataIndex: 'destination_fulfillment_center_id',
-  },
+  }
+];
+
+const looseBoxCol = [
   {
     title: 'Shipment Quantity',
     dataIndex: 'ship_qty',
   }
-];
+]
 
-const ChoosePlanForm = ({ createNewShipment }) => {
+const completeBoxCols = (caseQty) => ([
+  {
+    title: 'Box Quantity',
+    dataIndex: 'ship_qty',
+    render: (text, row, index) => {
+      return {
+        children: text / caseQty,
+        props: {}
+      }
+    }
+  },
+  {
+    title: 'Case Quantity',
+    render: (text, row, index) => {
+      return {
+        children: caseQty,
+        props: {}
+      }
+    }
+  }
+]);
+
+const ChoosePlanForm = ({ createNewShipment, selectedWorkOrderId, workOrders, isCasePack }) => {
   const { plans = [] } = createNewShipment || {};
+
+  const workOrder = workOrders.find(({ id }) => id === selectedWorkOrderId);
+  const { case_qty: caseQty } = workOrder || {};
+  
+  let computedCols = [];
+
+  if (isCasePack) {
+    computedCols = [
+      ...columns,
+      ...completeBoxCols(caseQty)
+    ]
+  } else {
+    computedCols = [
+      ...columns, 
+      ...looseBoxCol
+    ]
+  }
 
   return (
     <Table
-      columns={columns}
+      columns={computedCols}
       dataSource={plans}
       size='small'
       pagination={false}

@@ -1,13 +1,11 @@
 import React from 'react';
-import { round } from 'lodash';
-import moment from 'moment';
 import { Spin, Tooltip, Popconfirm, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, InputNumber, Popover } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { findKey } from 'lodash';
 import { connect } from 'react-redux';
 
 import * as actions from '../../actions/inboundFlow/inboundFlow';
-import { getStagingInventory } from '../../actions/stagingInventory';
+import { getStagingInventory, setPoFilter, setPageNumber } from '../../actions/stagingInventory';
 import generateFnskuLabels from '../../../utils/utils';
 import { CONDITION_TYPE } from '../../constants/products';
 import ReceiveModal from './ReceiveModal';
@@ -26,19 +24,25 @@ class Grid extends React.Component {
   componentWillReceiveProps(nextProps) {
     const { newReceived } = nextProps;
     const { selectedNode } = this.state;
-    const { clearNewReceived, getStagingInventory } = this.props;
+    const { clearNewReceived, getStagingInventory, setPoFilter, setWorkOrderPage } = this.props;
 
     if (newReceived) {
+      const { pending_po: pendingPo } = newReceived;
+      const { id } = pendingPo || {};
       selectedNode.data = newReceived;
       this.gridApi.redrawRows({
         rowNodes: [selectedNode]
       });
 
+      selectedNode.setSelected(true);
       this.setState({ isModalOpen: false, selectedNode: '' });
+
+      setPoFilter({ id });
+      setWorkOrderPage(1);
+      getStagingInventory();
 
       this.receiveModal.resetFields();
       clearNewReceived();
-      getStagingInventory();
     }
   }
 
@@ -344,6 +348,19 @@ class Grid extends React.Component {
     getReceivings();
   }
 
+  handleRowSelected = () => {
+    const { setPoFilter, getStagingInventory, setWorkOrderPage } = this.props;
+
+    const rows = this.gridApi.getSelectedRows();
+    const data = rows[0] || {};
+    const { pending_po: pendingPo } = data;
+    const { id } = pendingPo || {};
+
+    setPoFilter({ id });
+    setWorkOrderPage(1);
+    getStagingInventory();
+  }
+
   render() {
     const { users, pagination, total, receiving, fetching, companies = [] } = this.props;
 
@@ -411,6 +428,7 @@ class Grid extends React.Component {
               columnDefs={this.columnDefinitions}
               rowData={receiving}
               rowHeight={30}
+              onRowSelected={this.handleRowSelected}
               getRowNodeId={({ pending_po: { id } }) => id}
               pagination={false}
               suppressRowClickSelection={true}
@@ -466,4 +484,11 @@ const mapStateToProps = ({
   current_user_id
 });
 
-export default connect(mapStateToProps, { ...actions, getStagingInventory })(Grid);
+const mapActionsToProps = {
+  ...actions,
+  getStagingInventory,
+  setPoFilter,
+  setWorkOrderPage: setPageNumber
+}
+
+export default connect(mapStateToProps, mapActionsToProps)(Grid);

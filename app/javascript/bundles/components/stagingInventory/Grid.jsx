@@ -1,14 +1,13 @@
-import PropTypes from 'prop-types';
 import React from 'react';
-import { round, isEmpty } from 'lodash';
-import { Spin, Pagination, Tag, PageHeader, Switch, Input, Row, Col, Select, Button, Tooltip, Icon } from 'antd';
+import { round, findIndex } from 'lodash';
+import { Spin, Pagination, Tag, PageHeader, Switch, Input, Row, Col, Select, Button, Tooltip, Icon, Popconfirm } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
 
 import * as actions from '../../actions/stagingInventory';
 import { openMix2DModal, getLooseItemsByShipment } from '../../actions/inboundFlow/shipment';
 import AddToShipmentModal from './AddToShipmentModal';
-import AddToNewShipmentModal from './AddToNewShipmentModal';
+import AddToNewShipmentDrawer from './AddToNewShipmentModal';
 import mix2DLabel from '../../actions/utils/mix2DLablePdf';
 
 const { Option } = Select;
@@ -26,7 +25,8 @@ class Grid extends React.Component {
     isModalOpen: false,
     selectedWorkOrderId: '',
     isAddToNewShipmentModalOpen: false,
-    isLooseBox: false
+    isLooseBox: false,
+    isCasePack: false
   }
 
   formatAmount = (amount) => {
@@ -52,17 +52,6 @@ class Grid extends React.Component {
       headerName: 'Product',
       children: [
         {
-          headerName: 'User',
-          field: 'vendoritem.full_name',
-          width: 150,
-          sortable: true,
-          cellRenderer: ({ value }) => value || 'N/A'
-        }, {
-          headerName: 'Missing',
-          field: 'workable.missing',
-          width: 90,
-          sortable: true,
-        }, {
           headerName: 'PO#',
           field: 'workable.pending_po_index.po_name',
           width: 120,
@@ -249,15 +238,28 @@ class Grid extends React.Component {
 
         return (
           <div>
-            <Tooltip title='Add to Shipment'>
-              <Button
-                disabled={shipmentId}
-                onClick={() => this.handleModalOpen(id)}
-                style={{ width: 35, marginRight: 5 }}
-                size='small'>
-                <Icon type='car' />
-              </Button>
-            </Tooltip>
+            <Popconfirm
+              disabled={looseBox}
+              placement="left"
+              title="How would you like to create Shipment?"
+              onCancel={() => this.handleModalOpen({ id })}
+              onConfirm={() => this.handleModalOpen({ id, isCasePack: true })}
+              icon={
+                <Icon type="question-circle"/>
+              }
+              okText="Case Pack"
+              cancelText="Loose Pack"
+            >
+              <Tooltip title='Add to Shipment'>
+                <Button
+                  disabled={shipmentId}
+                  onClick={() => looseBox ? this.handleModalOpen({ id }) : null}
+                  style={{ width: 35, marginRight: 5 }}
+                  size='small'>
+                  <Icon type='car' />
+                </Button>
+              </Tooltip>
+            </Popconfirm>
 
             <Tooltip title='2D Label'>
               <Button
@@ -307,10 +309,14 @@ class Grid extends React.Component {
 
   }
 
-  handleModalOpen = (id) => {
+  handleModalOpen = ({ id, isCasePack = false }) => {
     const { getShipmentsForWorkOrder } = this.props;
     getShipmentsForWorkOrder(id);
-    this.setState({ isModalOpen: true, selectedWorkOrderId: id });
+    this.setState({
+      isModalOpen: true,
+      selectedWorkOrderId: id,
+      isCasePack
+    });
   }
 
   handleModalClose = () => {
@@ -415,20 +421,33 @@ class Grid extends React.Component {
     setPageNumber(1);
     getStagingInventory();
     
-    if (isLooseBox) {
-      this.columnApi.setColumnVisible('received_quantity', true);
-      this.columnApi.setColumnVisible('box_qty', false);
-      this.columnApi.setColumnVisible('case_qty', false);
-    } else {
-      this.columnApi.setColumnVisible('received_quantity', false);
-      this.columnApi.setColumnVisible('box_qty', true);
-      this.columnApi.setColumnVisible('case_qty', true);
-    }
+    // if (isLooseBox) {
+    //   this.columnApi.setColumnVisible('received_quantity', true);
+    //   this.columnApi.setColumnVisible('box_qty', false);
+    //   this.columnApi.setColumnVisible('case_qty', false);
+    // } else {
+    //   this.columnApi.setColumnVisible('received_quantity', false);
+    //   this.columnApi.setColumnVisible('box_qty', true);
+    //   this.columnApi.setColumnVisible('case_qty', true);
+    // }
   }
 
   render() {
-    const { pagination, total, workOrders, fetching, users = [] } = this.props;
+    const { pagination, total, workOrders, fetching, users = [], filters } = this.props;
     const { pageNumber, pageSize } = pagination || {};
+
+    let subTitle = '';
+    const filterIndex = findIndex(filters, { field: 'workable_id' });
+    if (filterIndex !== -1 && workOrders && workOrders.length && !fetching) {
+      const { workable, vendoritem } = workOrders[0] || {};
+      const { pending_po_index } = workable || {};
+      const { po_name } = pending_po_index || {};
+
+      const { seller_sku } = vendoritem || {};
+      const { fnsku } = seller_sku || {};
+
+      subTitle = `${po_name} | ${fnsku}`;
+    }
 
     const usersOptions = [];
     users.forEach(({ full_name, id }) => usersOptions.push(<Option key={id}>{full_name}</Option>));
@@ -437,6 +456,7 @@ class Grid extends React.Component {
         <PageHeader
           style={{ height: '54px' }}
           title='Work Order'
+          subTitle={subTitle}
           extra={[
             <Switch
               key='1'
@@ -533,7 +553,7 @@ class Grid extends React.Component {
           handleModalClose={this.handleModalClose}
           handleAddToNewShipmentModelOpen={this.handleAddToNewShipmentModelOpen}
         />
-        <AddToNewShipmentModal
+        <AddToNewShipmentDrawer
           { ...this.state }
           { ...this.props }
           handleAddToNewShipmentModelClose={this.handleAddToNewShipmentModelClose}

@@ -29,7 +29,7 @@ const stepTypes = {
 
 export default class AddToNewShipmentModal extends Component {
   state = {
-    current: 0
+    current: 2
   };
 
   componentWillReceiveProps(nextProps) {
@@ -136,12 +136,12 @@ export default class AddToNewShipmentModal extends Component {
     const { resetFields } = this.currentForm || {};
     const { CREATE_PLAN } = stepTypes;
 
+    handleAddToNewShipmentModelClose();
     resetPlans();
     setChoosePlanFalse();
     setCreatePlanFalse();
     this.setState({ current: CREATE_PLAN });
     if (resetFields) resetFields();
-    handleAddToNewShipmentModelClose();
   }
 
   handleBack = () => {
@@ -153,7 +153,7 @@ export default class AddToNewShipmentModal extends Component {
   }
 
   footer = () => {
-    const { handleAddToNewShipmentModelClose, createNewShipment, fetching: rootFetching } = this.props;
+    const { createNewShipment, fetching: rootFetching } = this.props;
     const { fetching } = createNewShipment || {};
     const { current } = this.state;
     const { CREATE_SHIPMENT, CREATE_PLAN, UPDATE_QUANTITY } = stepTypes;
@@ -219,7 +219,7 @@ export default class AddToNewShipmentModal extends Component {
 
     return (
       <Drawer
-        width='40%'
+        width='70%'
         title="Create New Shipment"
         style={{ marginTop: '55px' }}
         visible={isAddToNewShipmentModalOpen}

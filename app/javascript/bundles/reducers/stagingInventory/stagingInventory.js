@@ -23,7 +23,7 @@ const initialState = {
     fetching: false,
     createPlan: false,
     choosePlan: false,
-    inboundShipmentItems: [],
+    workOrders: [],
     warehouses: [],
     plans: []
   }

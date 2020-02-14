@@ -83,12 +83,12 @@ class ReceiveModal extends Component {
               <InputNumber
                 style={{ width: '100%' }}
                 placeholder="How many Boxes?"
-                min='1'
+                min={1}
               />
             )
         }
       </Form.Item>
-      <Form.Item label="How many in a Boxe?">
+      <Form.Item label="How many in a Box?">
         {
           getFieldDecorator('boxInQty', {
             rules: [
@@ -100,7 +100,7 @@ class ReceiveModal extends Component {
               <InputNumber
                 style={{ width: '100%' }}
                 placeholder="How many in a Box?"
-                min='1'
+                min={1}
               />
             )
         }
@@ -121,7 +121,7 @@ class ReceiveModal extends Component {
             <InputNumber
               style={{ width: '100%' }}
               placeholder="How many Quantity?"
-              min='1'
+              min={1}
             />
           )
       }

@@ -339,12 +339,11 @@ export const choosePlan = ({ stageId }) => (dispatch) => {
     }
   })
     .then(({ data }) => {
-      const { shipment } = data || {};
-      const { inbound_shipment_items: inboundShipmentItems } = shipment || {};
+      const { work_orders: workOrders } = data || {};
 
       dispatch({
         type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_SUCCESS',
-        payload: { inboundShipmentItems }
+        payload: { workOrders }
       });
 
       notification.success({
@@ -411,8 +410,7 @@ export const updateQty = ({ stageId, shipmentItemsId, qty }) => (dispatch) => {
           top: 65
         });
 
-        return dispatch({ type: 'UPDATE_QTY_FOR_NEW_SHIPMENT_SUCCESS' });
-        // return dispatch({ type: 'UPDATE_QTY_FOR_NEW_SHIPMENT_FAILED' });
+        return dispatch({ type: 'UPDATE_QTY_FOR_NEW_SHIPMENT_FAILED' });
       }
 
       notification.error({
@@ -422,4 +420,23 @@ export const updateQty = ({ stageId, shipmentItemsId, qty }) => (dispatch) => {
       });
       return dispatch({ type: 'UPDATE_QTY_FOR_NEW_SHIPMENT_FAILED' });
     });
+};
+
+export const setPoFilter = ({ id }) => (dispatch, getState) => {
+  const { filters } = getState().stagingInventory;
+  const filterIndex = findIndex(filters, { field: 'workable_id' });
+  if (filterIndex === -1) {
+    if (id) {
+      filters.push({
+        field: 'workable_id',
+        operator: '=',
+        value: id
+      });
+    }
+  } else if (id) {
+    filters[filterIndex].value = id;
+  } else if (!id) {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
 };
