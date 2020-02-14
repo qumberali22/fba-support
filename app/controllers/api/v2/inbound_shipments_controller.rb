@@ -43,6 +43,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     map_filters(params[:filters_hash])
 
+    ((render json: {success: false, message: 'Missing Are Cases Required filter!'}, status: 422);return) if @are_cases_required.blank?
     work_order = OutboundShipment.find(params[:stage_id])
     user = work_order.try(:vendoritem).try(:vendor).try(:user)
     if user.nil?
@@ -60,7 +61,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
     # else
     #   inbound_shipments = current_user.inbound_shipments.all
     # end
-    inbound_shipments = user.inbound_shipments.where("shipment_status = 'WORKING'").where(are_cases_required: !work_order.loose_box)
+
+    inbound_shipments = user.inbound_shipments.where("shipment_status = 'WORKING'").where(are_cases_required: @are_cases_required)
     inbound_shipments = inbound_shipments.search_on(@search)
     total = inbound_shipments.count
     inbound_shipments = inbound_shipments.page(page_num.to_i).per(per_page.to_i)
@@ -135,7 +137,6 @@ class Api::V2::InboundShipmentsController < ActionController::API
         work_order.save
         if work_order.work_order_detail
           work_order_detail.in_shipment_quantity += work_order.workable_quantity
-          work_order_detail.received_quantity -= work_order.workable_quantity
           work_order_detail.save
         end
         render json: {status: true, message: 'Operations successfully done.', work_order: work_order}, status: 200
@@ -174,23 +175,12 @@ class Api::V2::InboundShipmentsController < ActionController::API
     shipments.each do |shipment|
       if shipment[:status]
         shipment[:shipment].inbound_shipment_items.each do |is_item|
-          box_qty = is_item.quantity_shipped/work_order.case_qty
-          new_wo = is_item.outbound_shipments.create(box_qty: box_qty, case_qty: work_order.case_qty, show_case_qty: work_order.case_qty, workable_id: work_order.workable_id, workable_type: work_order.workable_type, cost: work_order.cost, vendoritem_id: work_order.vendoritem_id, work_order_detail_id: work_order_detail.id, in_shipment_quantity: is_item.quantity_shipped, loose_box: work_order.loose_box, shipment_id: is_item.inbound_shipment.shipment_id)
-          new_wo.update(working_quantity: is_item.quantity_shipped) if work_order.loose_box
-          new_wo.update(stage_status: "SHIPMENT")
-          shipment[:work_order] = new_wo
-
-          work_order_detail.in_shipment_quantity += is_item.quantity_shipped
-          work_order_detail.received_quantity -= is_item.quantity_shipped
-          work_order_detail.save
-
-          work_order.loose_box ? work_order.working_quantity -= is_item.quantity_shipped : work_order.box_qty -= box_qty
-          work_order.save
+          work_order.sync_quantities_on_create_shipment(shipment, is_item, work_order_detail)
         end
         shipment.delete(:shipment)
       end
     end
-    work_order.update(box_qty: work_order_detail.received_quantity/work_order.case_qty)
+    work_order.update(box_qty: work_order_detail.workable_quantity/work_order.case_qty)
   end
 
   def update_shipment_item
@@ -210,19 +200,9 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
     result = updateshipment(shipment.id, params[:stage_id], quantity)
     if result[:status]
-      increased_quantity = (work_order.in_shipment_quantity - quantity).abs
-      shipment_item.quantity_shipped += increased_quantity
-      shipment_item.save
+      work_order.sync_quantities_on_update_shipment_item(shipment_item, quantity)
 
-      work_order.in_shipment_quantity += increased_quantity
-      box_qty = increased_quantity/work_order.case_qty
-
-      work_order.loose_box ? work_order.working_quantity += increased_quantity : work_order.box_qty += box_qty
-      work_order.save
-
-      work_order.work_order_detail.update(in_shipment_quantity: (work_order.work_order_detail.in_shipment_quantity + increased_quantity), received_quantity: (work_order.work_order_detail.received_quantity - increased_quantity))
-
-      render json: {success: true, message: 'Shippment successfully updated.', work_order: work_order}, status: 200
+      render json: {success: true, message: 'Shippment successfully updated.', work_orders: OutboundShipment.where.not(shipment_id: nil).where(work_order_detail_id: work_order.work_order_detail_id)}, status: 200
     else
       inbound_shipment_item = shipment.inbound_shipment_items.where(seller_sku: sku).first
       inbound_shipment_item.destroy unless inbound_shipment_item.nil?
@@ -244,6 +224,9 @@ class Api::V2::InboundShipmentsController < ActionController::API
       when "user_id"
         @user_id = filter[:value]
         search_query +=  " AND " + "user_id = '%#{filter[:value]}%'"
+      when "are_cases_required"
+        @are_cases_required = filter[:value]
+        search_query +=  " AND " + "are_cases_required = %#{filter[:value]}%"
       end
     end
     search_query

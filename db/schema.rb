@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200210111236) do
+ActiveRecord::Schema.define(version: 20200211094124) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -317,7 +317,7 @@ ActiveRecord::Schema.define(version: 20200210111236) do
     t.integer  "inbound_shipment_id"
     t.string   "seller_sku"
     t.integer  "quantity_shipped",     default: 0,    null: false
-    t.integer  "quantity_in_case",     default: 0,    null: false
+    t.integer  "quantity_in_case",     default: 1,    null: false
     t.integer  "quantity_received",    default: 0,    null: false
     t.date     "expired_date"
     t.datetime "created_at",                          null: false

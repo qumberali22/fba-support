@@ -363,6 +363,7 @@ Rails.application.routes.draw do
           post :send_bagger
           post :create_ship_plan
           get :sku_exist_in_shipments
+          get :get_2d_label
         end
       end
       resources :pending_pos do

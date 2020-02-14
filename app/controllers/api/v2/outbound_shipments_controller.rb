@@ -98,7 +98,9 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     work_order = OutboundShipment.find_by(id: params[:id])
 
     ((render json: {status: false, message: 'Stage Item is not valid.'}, status: 404);return) if work_order.nil?
+    ((render json: {status: false, message: 'Missing Are Case Required parameter!'}, status: 422);return) if params[:are_cases_required].blank?
     ((render json: {status: false, message: 'It is unable to create shipplan.'}, status: 422);return) unless work_order.shipplan_creatable
+    ((render json: {status: false, message: 'Loose work order cannot be ship as pack!'}, status: 422);return) if (work_order.loose_box == true) && params[:are_cases_required] == false
 
     work_order.inbound_shipplan_items.joins(:inbound_shipplan).pluck(:inbound_shipplan_id).each do |plan_id|
       ship_plan = InboundShipplan.find_by(id: plan_id)
@@ -132,8 +134,9 @@ class Api::V2::OutboundShipmentsController < ActionController::API
       seller_sku: sku.sku,
       quantity: qty,
       prep_details_list: prep_details, #need to check
-      quantity_in_case: work_order.case_qty
     }
+
+    inbound_shipment_plan_request_item[:quantity_in_case] = work_order.case_qty if params[:are_cases_required]
     inbound_shipment_plan_request_items << inbound_shipment_plan_request_item
 
     ((render json: {status: false, message: "Selected SKU is not valid to create Shipplan"}, status: 422);return) if inbound_shipment_plan_request_items.count == 0
@@ -154,6 +157,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
       return
     end
     unless result["InboundShipmentPlans"]["member"].nil?
+      work_order.update(loose_box: !params[:are_cases_required], working_quantity: work_order.loose_box ? work_order.working_quantity : work_order.box_qty * work_order.case_qty)
       members = Array.wrap result["InboundShipmentPlans"]["member"]
       members.each do |shipment|
         destination_fulfillment_center_id = shipment["DestinationFulfillmentCenterId"]
@@ -169,7 +173,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
           state_or_province_code: warehouse_address[:state_or_province_code],
           address_line1: warehouse_address[:address_line1],
           address_line2: warehouse_address[:address_line2],
-          are_cases_required: !work_order.loose_box,
+          are_cases_required: params[:are_cases_required],
           destination_fulfillment_center_id:  destination_fulfillment_center_id,
           ship_to_city: ship_address["City"],
           ship_to_postal_code: ship_address["PostalCode"],
@@ -242,51 +246,34 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def get_2d_label
-    @label_data = ""
-    @asin_info = []
-    work_order = OutboundShipment.find_by(id: params[:id])
-    @box_count = params[:how_many_boxes].to_i
-    expiry_date ||= Date.strptime(params[:expiration_date], '%m/%d/%Y') if params[:expiration_date].present?
-    per_box_quantity = params[:how_many_in_boxes].to_i
-    boxed_quantity = per_box_quantity * @box_count
-    received_quantity = params[:received_quantity].to_i
+    label_data = ""
+    shipment = OutboundShipment.find_by(id: params[:id])
+    boxed_quantity = shipment.case_qty * shipment.box_qty
+    ((render json: {success: true, message: "Cannot generate 2D label of loose box!"}, status: 404);return)if shipment.loose_box
+    if shipment.shipment_id.nil?
+      render json: {success: true, message: "Shipment ID not present! Please try again later!"}, status: 404
+      return
+    end
+    if shipment.case_qty < 1
+      render json: {success: true, message: "Cannot print labels for this shipment! Reason: Negative Per Box Quantity"}, status: 422
+      return
+    end
 
-    ((render json: {success: false, message: "Shipment ID not present! Please try again later!"}, status: 404);return) if work_order.shipment_id.nil?
-
-    ((render json: {success: false, message: "Cannot print labels for this shipment! Reason: Negative Per Box Quantity"}, status: 422);return) if per_box_quantity < 1
-
-    work_order.update(boxed_quantity: boxed_quantity)
-    inbound_shipment = InboundShipment.find_by(shipment_id: work_order.shipment_id)
+    shipment.update(boxed_quantity: boxed_quantity)
+    inbound_shipment = InboundShipment.find_by(shipment_id: shipment.shipment_id)
     if inbound_shipment
       @customer_name = inbound_shipment.try(:user).try(:full_name)
       inbound_shipment.update(mix_label_count: inbound_shipment.mix_label_count + boxed_quantity)
     end
-
-    shipment_str = "AMZN,PO:#{work_order.shipment_id},"
-    @label_data += shipment_str
-    asin = work_order.vendoritem.seller_sku.vendorasin.asin rescue nil
+    shipment_str = "AMZN,PO:#{shipment.shipment_id},"
+    label_data += shipment_str
+    asin = shipment.vendoritem.seller_sku.vendorasin.asin rescue nil
     if asin.nil?
-      redirect_to outbound_shipments_path, flash: {notice: "ASIN information was not found. Please try again later!"}
+      render json: {success: true, message: "ASIN information was not found. Please try again later!"}, status: 422
       return
     end
-    @label_data += "ASIN:#{asin},QTY:#{per_box_quantity}"
-    @label_data += ",EXP:#{expiry_date.strftime('%Y%m%d')}" if expiry_date.present?
-    @asin_info << {asin: asin, quantity: per_box_quantity}
-    @quantity = per_box_quantity
-    @shipment_id = work_order.shipment_id
-    pdf = WickedPdf.new.pdf_from_string(
-      render_to_string(:template => 'outbound_shipments/2d_label_v1.html.erb', :layout => 'layouts/pdf.html.erb'),
-      page_size: 'Letter',
-      :page_height => 60,
-      :page_width => 60,
-      :margin => {
-        top: 1,
-          bottom:0,
-          left:0,
-          right:0
-        },
-    )
-    send_data pdf, type: 'application/pdf', filename: "#{'sticker'}.pdf"
+    label_data += "ASIN:#{asin},QTY:#{shipment.case_qty}"
+    render json: {success: true, message: "Data updated successfully!"}, status: 200
   end
 
   def print_mix_2d_barcode
