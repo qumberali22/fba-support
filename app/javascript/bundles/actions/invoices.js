@@ -62,10 +62,10 @@ export const updateCostPriceOfInvoiceItem = ({ id, costPrice }) => (dispatch, ge
   return dispatch({ type: 'UPDATE_INVOICE_ITEM_COST_SUCCESS', payload });
 };
 
-export const updatePackQuantityOfInvoiceItem = ({ id, packQuantity }) => (dispatch, getState) => {
+export const updatePackQuantityOfInvoiceItem = ({ id, packQuantity, single }) => (dispatch, getState) => {
   dispatch({ type: 'UPDATE_INVOICE_ITEM_PACK_QUANTITY_REQUEST' });
 
-  const payload = { id, packQuantity };
+  const payload = { id, packQuantity, single };
 
   return dispatch({ type: 'UPDATE_INVOICE_ITEM_PACK_QUANTITY_SUCCESS', payload });
 };

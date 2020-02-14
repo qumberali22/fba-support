@@ -115,7 +115,7 @@ class Grid extends React.Component {
   packQuantitySetter = (params) => {
     const { updatePackQuantityOfInvoiceItem } = this.props;
     let { newValue, oldValue } = params;
-    const { id } = params.data;
+    const { id, quantity_in_case } = params.data;
 
     let isValueChanged = false;
     if (newValue) {
@@ -128,7 +128,8 @@ class Grid extends React.Component {
 
         updatePackQuantityOfInvoiceItem({
           id,
-          packQuantity: newValue
+          packQuantity: newValue,
+          single: (parseInt(quantity_in_case) * newValue)
         });
       }
     }
@@ -162,9 +163,9 @@ class Grid extends React.Component {
       }
     },
     {
-      headerName: "Pack Quantity",
+      headerName: "Shipped Packs",
       field: "pack_quantity",
-      width: 100,
+      width: 130,
       editable: true,
       filter: false,
       cellRendererFramework: (params) => {
@@ -616,7 +617,7 @@ class Grid extends React.Component {
             <Tooltip key="charge" title='Add New Charge'>
               <Button key="chargeButton" onClick={this.showModal}>
                 <Icon type="plus-circle" />
-                Charge
+                Custom Charge
               </Button>
             </Tooltip>,
             this.showSaveChangesButton()

@@ -32,7 +32,6 @@ const getMappedInvoiceItems = ({ invoiceItems, chargeList }) => {
   const mappedData = invoiceItems.map((invoiceItem) => {
     const {
       title,
-      quantity,
       single,
       quantity_in_case: quantityInCase,
       cost: costPrice,
@@ -58,7 +57,7 @@ const getMappedInvoiceItems = ({ invoiceItems, chargeList }) => {
     });
 
     if (quantityInCase >= 2) {
-      const packFee = ((quantity || 0) * 0.46);
+      const packFee = ((packQuantity || 0) * 0.46);
       packString += `Pack: ${formatValue(packFee)}`;
 
       prepTotal += packFee;
@@ -72,7 +71,7 @@ const getMappedInvoiceItems = ({ invoiceItems, chargeList }) => {
         title,
         vendorSku: `${vendorSku}\n${upc}`,
         single: (single || 0),
-        quantity: (quantity || 0),
+        packQuantity: (packQuantity || 0),
         quantityInCase: (quantityInCase || 1),
         packString
       };
@@ -85,93 +84,7 @@ const getMappedInvoiceItems = ({ invoiceItems, chargeList }) => {
       title,
       vendorSku: `${vendorSku}\n${upc}`,
       single: (single || 0),
-      quantity: (quantity || 0),
-      quantityInCase: (quantityInCase || 1),
-      packString,
-      costPrice: formatValue(costPrice),
-      totalPrice: formatValue(totalPrice)
-    };
-  });
-
-  chargeList.forEach((charge) => {
-    const { charge_type, units, unit_price } = charge;
-    const total = (units || 0) * (unit_price || 0);
-
-    if (units > 0) {
-      mappedData.push({
-        title: charge_type,
-        quantity: units,
-        costPrice: formatValue(unit_price),
-        totalPrice: formatValue(total)
-      });
-
-      prepTotal += total;
-    }
-  })
-
-  return [mappedData, subTotal, prepTotal];
-};
-
-const getMappedRemovalInvoiceItems = ({ invoiceItems, chargeList }) => {
-  let prepTotal = 0;
-  let subTotal = 0;
-  const mappedData = invoiceItems.map((invoiceItem) => {
-    const {
-      title,
-      quantity,
-      single,
-      quantity_in_case: quantityInCase,
-      cost: costPrice,
-      pack_quantity: packQuantity
-    } = invoiceItem;
-
-    let { upc, vendor_sku: vendorSku } = invoiceItem;
-
-    let packString = '';
-
-    let prepInstructions = [];
-    if (!isEmpty(invoiceItem.prep_instructions)) {
-      prepInstructions = invoiceItem.prep_instructions.split(',');
-    }
-
-    prepInstructions.forEach((key) => {
-      key = key.replace(/\s+/g, '').toLowerCase();
-
-      const value = ((packQuantity || 0) * (PREP_FEE_LIST[key] || 0));
-      prepTotal += value;
-
-      packString += `${upperFirst(key)}: ${formatValue(value)}\n`;
-    });
-
-    if (quantityInCase >= 2) {
-      const packFee = ((quantity || 0) * 0.46);
-      packString += `Pack: ${formatValue(packFee)}`;
-
-      prepTotal += packFee;
-    }
-
-    upc = upc || '--';
-    vendorSku = vendorSku || '--';
-
-    if (invoiceItem.include_cost === false) {
-      return {
-        title,
-        vendorSku: `${vendorSku}\n${upc}`,
-        single: (single || 0),
-        quantity: (quantity || 0),
-        quantityInCase: (quantityInCase || 1),
-        packString
-      };
-    }
-
-    const totalPrice = ((costPrice || 0) * (single || 0));
-    subTotal += totalPrice;
-
-    return {
-      title,
-      vendorSku: `${vendorSku}\n${upc}`,
-      single: (single || 0),
-      quantity: (quantity || 0),
+      packQuantity: (packQuantity || 0),
       quantityInCase: (quantityInCase || 1),
       packString,
       costPrice: formatValue(costPrice),
@@ -256,7 +169,7 @@ const generatePDF = ({
     { title: 'Pack Fees', dataKey: 'packString' },
     { title: 'Single', dataKey: 'single' },
     { title: 'PC', dataKey: 'quantityInCase' },
-    { title: 'Shipped', dataKey: 'quantity' },
+    { title: 'Shipped', dataKey: 'packQuantity' },
     { title: 'Price', dataKey: 'costPrice' },
     { title: 'Total', dataKey: 'totalPrice' }
   ];
@@ -271,7 +184,7 @@ const generatePDF = ({
       title: { cellWidth: 125 },
       vendorSku: { cellWidth: 95 },
       single: { cellWidth: 40 },
-      quantity: { cellWidth: 50 },
+      packQuantity: { cellWidth: 50 },
       quantityInCase: { cellWidth: 30 },
       costPrice: { cellWidth: 50 },
       totalPrice: { cellWidth: 60 },
@@ -579,6 +492,7 @@ const generateStorageInvoicePDF = ({
     { title: 'Locations', dataKey: 'location' },
     { title: 'Cost Per Location', dataKey: 'costPerLocation' }
   ];
+
   const totalBalance = ((locations && locations.length) || 0) * 35;
 
   const totalDataRows = (locations && locations.length) || 0;
