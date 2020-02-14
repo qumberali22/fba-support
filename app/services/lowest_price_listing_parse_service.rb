@@ -23,9 +23,11 @@ class LowestPriceListingParseService < BaseService
       @threads << Thread.new { do_scrap() }
     end
     @threads.each { |t| t.join }
-    @entries.in_batches(of: 500).update_all(service_status: 3)
-    @file.update(lowest_price_last_processed_at: Time.now)
+
     SaveDataSetForEntriesService.new({"FetchLowestPriceListingService" => @data_set.flatten}).map_data
+    update_entries_in_batches(@entries.ids, 3)
+    @file.update(lowest_price_last_processed_at: Time.now)
+
   rescue => ex
     puts ex.message
     puts ex.backtrace.join("\n")

@@ -18,7 +18,7 @@ class PrepFeeEstimateService < BaseService
   def start
     return if @file.blank?
     if !(@file.real_prep_fee)
-      @entries.update_all(service_status: 8)
+      update_entries_in_batches(@entries.ids, 8)
       @file.update(prep_details_last_processed_at: Time.now)
       return
     end
@@ -27,8 +27,8 @@ class PrepFeeEstimateService < BaseService
       @threads << Thread.new { do_scrap() }
     end
     @threads.each { |t| t.join }
-    @entries.in_batches(of: 500).update_all(service_status: 8)
-    @file.update(prep_details_last_processed_at: Time.now)
+
+    update_entries_in_batches(@entries.ids, 8)
   rescue => ex
     puts ex.message
     puts ex.backtrace.join("\n")

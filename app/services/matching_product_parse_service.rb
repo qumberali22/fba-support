@@ -26,9 +26,10 @@ class MatchingProductParseService < BaseService
       @threads << Thread.new { do_scrap() }
     end
     @threads.each { |t| t.join }
-    @entries.in_batches(of: 500).update_all(service_status: 1)
-    @file.update(matching_last_processed_at: Time.now)
     SaveDataSetForEntriesService.new({"FetchMatchingProductDataService" => @data_set.flatten}, @file.id).map_data
+    update_entries_in_batches(@entries.ids, 1)
+
+    @file.update(matching_last_processed_at: Time.now)
   rescue => ex
     puts ex.message
     puts ex.backtrace.join("\n")

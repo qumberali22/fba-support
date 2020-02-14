@@ -33,7 +33,7 @@ class JungleScoutEstSale < BaseService
     @data_set.each_slice(100).each do |data_set|
       Vendorasin.import(@columns, data_set, validate: true, on_duplicate_key_update: [:salespermonth])
     end
-    @entries.in_batches(of: 500).update_all(service_status: 6)
+    update_entries_in_batches(@entries.ids, 6)
     @file.update(est_sale_last_processed_at: Time.now)
   rescue => ex
     puts ex.message

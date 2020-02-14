@@ -22,7 +22,8 @@ class FeeEstimateParseService < BaseService
       @threads << Thread.new { do_scrap() }
     end
     @threads.each { |t| t.join }
-    @entries.in_batches(of: 500).update_all(service_status: 4)
+    update_entries_in_batches(@entries.ids, 4)
+
     @file.update(estimate_fee_last_processed_at: Time.now)
   rescue => ex
     puts ex.message
