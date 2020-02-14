@@ -23,10 +23,15 @@ class ShipmentInvoiceItem < ApplicationRecord
   belongs_to :shipment_invoice
   belongs_to :inbound_shipment_item
   scope :costable, -> { where(include_cost: true) }
+  after_save :set_single_quantity
 
   def as_json(attrs = {})
     super.tap do |hash|
       hash[:prep_instructions] = inbound_shipment_item.as_json[:prep_instruction] if inbound_shipment_item
     end
+  end
+
+  def set_single_quantity
+    update_columns(single: pack_quantity.to_i * quantity_in_case.to_i)
   end
 end

@@ -40,11 +40,6 @@ class ShipmentInvoice < ApplicationRecord
 
   after_create :generate_preparation_charges
   after_save :set_invoice_reference
-  after_update :approval_notification, if: :approval_date_changed?
-
-  def approval_notification
-    UserMailer.shipment_invoice_approved(inbound_shipment.user, self).deliver_now if approval_date.present?
-  end
 
   DEFAULT_PREPARATION_CHARGES = {
     "Warehouse Charges" => 2,
@@ -98,7 +93,8 @@ class ShipmentInvoice < ApplicationRecord
 
   def total
     grand_total = sub_total.round(2) + prep_total + shipping_handling_fee.to_f - discount.to_f + (prep_total * tax_rate.to_f * 0.01)
-    grand_total
+    surcharge = (grand_total * 3.5 * 0.01)
+    (grand_total + surcharge).round(2)
   end
 
   def prep_total
@@ -108,5 +104,21 @@ class ShipmentInvoice < ApplicationRecord
 
   def sub_total
     shipment_invoice_items.where(include_cost: true).sum("total_price")
+  end
+
+  def approved?
+    approval_date.present?
+  end
+
+  def paid?
+    paid_date.present?
+  end
+
+  def user
+    inbound_shipment.user
+  end
+
+  def set_charge charge_id
+    update(paid_date: Time.now, stripe_charge_id: charge_id)
   end
 end

@@ -7,14 +7,7 @@ import { upperFirst, isEmpty, round } from 'lodash';
 
 const formatValue = (value) => {
   value = (value || 0);
-  return `$${value.toFixed(2)}`;
-};
-
-const formatTotalBalance = (amount) => {
-  let value = -1;
-  if (amount || amount === 0) {
-    value = round(amount, 2).toFixed(2);
-  }
+  value = round(value, 2).toFixed(2);
   return value;
 };
 
@@ -32,7 +25,6 @@ const getMappedInvoiceItems = ({ invoiceItems, chargeList }) => {
   const mappedData = invoiceItems.map((invoiceItem) => {
     const {
       title,
-      quantity,
       single,
       quantity_in_case: quantityInCase,
       cost: costPrice,
@@ -58,7 +50,7 @@ const getMappedInvoiceItems = ({ invoiceItems, chargeList }) => {
     });
 
     if (quantityInCase >= 2) {
-      const packFee = ((quantity || 0) * 0.46);
+      const packFee = ((packQuantity || 0) * 0.46);
       packString += `Pack: ${formatValue(packFee)}`;
 
       prepTotal += packFee;
@@ -72,7 +64,7 @@ const getMappedInvoiceItems = ({ invoiceItems, chargeList }) => {
         title,
         vendorSku: `${vendorSku}\n${upc}`,
         single: (single || 0),
-        quantity: (quantity || 0),
+        packQuantity: (packQuantity || 0),
         quantityInCase: (quantityInCase || 1),
         packString
       };
@@ -85,93 +77,7 @@ const getMappedInvoiceItems = ({ invoiceItems, chargeList }) => {
       title,
       vendorSku: `${vendorSku}\n${upc}`,
       single: (single || 0),
-      quantity: (quantity || 0),
-      quantityInCase: (quantityInCase || 1),
-      packString,
-      costPrice: formatValue(costPrice),
-      totalPrice: formatValue(totalPrice)
-    };
-  });
-
-  chargeList.forEach((charge) => {
-    const { charge_type, units, unit_price } = charge;
-    const total = (units || 0) * (unit_price || 0);
-
-    if (units > 0) {
-      mappedData.push({
-        title: charge_type,
-        quantity: units,
-        costPrice: formatValue(unit_price),
-        totalPrice: formatValue(total)
-      });
-
-      prepTotal += total;
-    }
-  })
-
-  return [mappedData, subTotal, prepTotal];
-};
-
-const getMappedRemovalInvoiceItems = ({ invoiceItems, chargeList }) => {
-  let prepTotal = 0;
-  let subTotal = 0;
-  const mappedData = invoiceItems.map((invoiceItem) => {
-    const {
-      title,
-      quantity,
-      single,
-      quantity_in_case: quantityInCase,
-      cost: costPrice,
-      pack_quantity: packQuantity
-    } = invoiceItem;
-
-    let { upc, vendor_sku: vendorSku } = invoiceItem;
-
-    let packString = '';
-
-    let prepInstructions = [];
-    if (!isEmpty(invoiceItem.prep_instructions)) {
-      prepInstructions = invoiceItem.prep_instructions.split(',');
-    }
-
-    prepInstructions.forEach((key) => {
-      key = key.replace(/\s+/g, '').toLowerCase();
-
-      const value = ((packQuantity || 0) * (PREP_FEE_LIST[key] || 0));
-      prepTotal += value;
-
-      packString += `${upperFirst(key)}: ${formatValue(value)}\n`;
-    });
-
-    if (quantityInCase >= 2) {
-      const packFee = ((quantity || 0) * 0.46);
-      packString += `Pack: ${formatValue(packFee)}`;
-
-      prepTotal += packFee;
-    }
-
-    upc = upc || '--';
-    vendorSku = vendorSku || '--';
-
-    if (invoiceItem.include_cost === false) {
-      return {
-        title,
-        vendorSku: `${vendorSku}\n${upc}`,
-        single: (single || 0),
-        quantity: (quantity || 0),
-        quantityInCase: (quantityInCase || 1),
-        packString
-      };
-    }
-
-    const totalPrice = ((costPrice || 0) * (single || 0));
-    subTotal += totalPrice;
-
-    return {
-      title,
-      vendorSku: `${vendorSku}\n${upc}`,
-      single: (single || 0),
-      quantity: (quantity || 0),
+      packQuantity: (packQuantity || 0),
       quantityInCase: (quantityInCase || 1),
       packString,
       costPrice: formatValue(costPrice),
@@ -256,7 +162,7 @@ const generatePDF = ({
     { title: 'Pack Fees', dataKey: 'packString' },
     { title: 'Single', dataKey: 'single' },
     { title: 'PC', dataKey: 'quantityInCase' },
-    { title: 'Shipped', dataKey: 'quantity' },
+    { title: 'Shipped', dataKey: 'packQuantity' },
     { title: 'Price', dataKey: 'costPrice' },
     { title: 'Total', dataKey: 'totalPrice' }
   ];
@@ -271,7 +177,7 @@ const generatePDF = ({
       title: { cellWidth: 125 },
       vendorSku: { cellWidth: 95 },
       single: { cellWidth: 40 },
-      quantity: { cellWidth: 50 },
+      packQuantity: { cellWidth: 50 },
       quantityInCase: { cellWidth: 30 },
       costPrice: { cellWidth: 50 },
       totalPrice: { cellWidth: 60 },
@@ -306,13 +212,17 @@ const generatePDF = ({
   pdfDoc.setFontSize(12);
 
   const aggregateColumnList = [
-    'SUBTOTAL', 'DISCOUNT', 'SUBTOTAL LESS DISCOUNT', 'PREP TOTAL', 'TAX RATE', 'TOTAL TAX', 'SHIPPING/HANDLING'
+    'SUBTOTAL', 'DISCOUNT', 'SUBTOTAL LESS DISCOUNT', 'PREP TOTAL', 'TAX RATE', 'TOTAL TAX', 'SHIPPING/HANDLING', 'TOTAL', 'CREDIT CARD SURCHARGE (3.5%)'
   ];
+  
 
   let subTotalLessDiscount = (subTotal - (invoice.discount || 0));
   let totalTax = ((invoice.tax_rate || 0) * prepTotal * 0.01);
-  const balanceDue = (subTotalLessDiscount + prepTotal + totalTax
+  let totalAmount = (subTotalLessDiscount + prepTotal + totalTax
     + (invoice.shipping_handling_fee || 0));
+
+  let creditCardSurcharge = (totalAmount * 3.5 * 0.01);
+  const balanceDue = totalAmount + creditCardSurcharge;
 
   subTotal = formatValue(subTotal);
   const discount = formatValue(invoice.discount);
@@ -321,6 +231,8 @@ const generatePDF = ({
   totalTax = formatValue(totalTax);
   const shippingHandlingFee = formatValue(invoice.shipping_handling_fee);
   prepTotal = formatValue(prepTotal);
+  creditCardSurcharge = formatValue(creditCardSurcharge);
+  totalAmount = formatValue(totalAmount);
 
   const aggregateValueList = [
     subTotal,
@@ -329,7 +241,9 @@ const generatePDF = ({
     prepTotal,
     taxRate,
     totalTax,
-    shippingHandlingFee
+    shippingHandlingFee,
+    totalAmount,
+    creditCardSurcharge
   ];
 
   pdfDoc.setFontSize(13);
@@ -483,11 +397,23 @@ const generateRemovalInvoicePDF = ({
   pdfDoc.setFontSize(12);
 
   const aggregateColumnList = [
-    'TOTAL BOX AMOUNT', 'TOTAL UNITS AMOUNT'
+    'TOTAL BOX AMOUNT', 'TOTAL UNITS AMOUNT', 'TOTAL', 'CREDIT CARD SURCHARGE (3.5%)'
   ];
+
+  let totalAmount = (totalBoxAmount + totalUnitsAmount);
+  let creditCardSurcharge = (totalAmount * 3.5 * 0.01);
+  const balanceDue = totalAmount + creditCardSurcharge;
+
+  totalBoxAmount = formatValue(totalBoxAmount);
+  totalUnitsAmount = formatValue(totalUnitsAmount);
+  totalAmount = formatValue(totalAmount);
+  creditCardSurcharge = formatValue(creditCardSurcharge);
+
   const aggregateValueList = [
     totalBoxAmount,
-    totalUnitsAmount
+    totalUnitsAmount,
+    totalAmount,
+    creditCardSurcharge
   ];
 
   pdfDoc.setFontSize(13);
@@ -501,7 +427,7 @@ const generateRemovalInvoicePDF = ({
     const key = aggregateColumnList[i];
     const value = aggregateValueList[i];
     pdfDoc.text(key, 510, tableHeight, 'right');
-    pdfDoc.text(formatValue(value), 535, tableHeight);
+    pdfDoc.text(value, 535, tableHeight);
 
     tableHeight += 15;
 
@@ -518,7 +444,7 @@ const generateRemovalInvoicePDF = ({
   pdfDoc.setFontSize(15);
   pdfDoc.setFontStyle('bold');
   pdfDoc.text('BALANCE DUE', 500, tableHeight + 20, 'right');
-  pdfDoc.text(formatValue(totalBoxAmount + totalUnitsAmount), 525, tableHeight + 20);
+  pdfDoc.text(formatValue(balanceDue), 525, tableHeight + 20);
 
   pdfDoc.line(400, (tableHeight + 30), maxY, (tableHeight + 30));
 
@@ -572,7 +498,13 @@ const generateStorageInvoicePDF = ({
     { title: 'Locations', dataKey: 'location' },
     { title: 'Cost Per Location', dataKey: 'costPerLocation' }
   ];
-  const totalBalance = ((locations && locations.length) || 0) * 35;
+
+  let totalAmount = ((locations && locations.length) || 0) * 35;
+  let creditCardSurcharge = (totalAmount * 3.5 * 0.01);
+  const balanceDue = totalAmount + creditCardSurcharge;
+
+  totalAmount = formatValue(totalAmount);
+  creditCardSurcharge = formatValue(creditCardSurcharge);
 
   const totalDataRows = (locations && locations.length) || 0;
   const locationsList = locations && locations.map(({ pallet, row }) => ({
@@ -620,10 +552,11 @@ const generateStorageInvoicePDF = ({
   pdfDoc.setFontSize(12);
 
   const aggregateColumnList = [
-    'TOTAL COST'
+    'TOTAL COST', 'CREDIT CARD SURCHARGE (3.5%)'
   ];
   const aggregateValueList = [
-    totalBalance
+    totalAmount,
+    creditCardSurcharge
   ];
 
   pdfDoc.setFontSize(13);
@@ -637,7 +570,7 @@ const generateStorageInvoicePDF = ({
     const key = aggregateColumnList[i];
     const value = aggregateValueList[i];
     pdfDoc.text(key, 510, tableHeight, 'right');
-    pdfDoc.text(formatValue(value), 535, tableHeight);
+    pdfDoc.text(value, 535, tableHeight);
 
     tableHeight += 15;
 
@@ -654,7 +587,7 @@ const generateStorageInvoicePDF = ({
   pdfDoc.setFontSize(15);
   pdfDoc.setFontStyle('bold');
   pdfDoc.text('BALANCE DUE', 500, tableHeight + 20, 'right');
-  pdfDoc.text(formatValue(totalBalance), 525, tableHeight + 20);
+  pdfDoc.text(formatValue(balanceDue), 525, tableHeight + 20);
 
   pdfDoc.line(400, (tableHeight + 30), maxY, (tableHeight + 30));
 
@@ -705,10 +638,13 @@ export const calculateTotalAmount = ({ invoice, invoiceItems, chargeList }) => {
 
   const subTotalLessDiscount = (subTotal - (invoice.discount || 0));
   const totalTax = ((invoice.tax_rate || 0) * prepTotal * 0.01);
-  const balanceDue = (subTotalLessDiscount + prepTotal + totalTax
+  const totalAmount = (subTotalLessDiscount + prepTotal + totalTax
     + (invoice.shipping_handling_fee || 0));
 
-  return formatTotalBalance(balanceDue);
+  const creditCardSurcharge = (totalAmount * 3.5 * 0.01);
+  const balanceDue = totalAmount + creditCardSurcharge;
+
+  return formatValue(balanceDue);
 };
 
 export const getCustomerInvoicePDF = ({ invoice, invoiceItems, chargeList }) => {
