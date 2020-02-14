@@ -251,12 +251,12 @@ class Grid extends React.Component {
     const invalidItem = {};
     let parsedValue = value;
 
-    if (actualKey === 'identityColumn' && identityType === 'asin' && value.length !== 10){
+    if (actualKey === 'identityColumn' && identityType === 'asin' && ((!(/^[0-9A-Za-z]{10}$/.test(value))))){
       invalidItem.identityColumn = value;
       invalidItem.identityType = identityType;
       invalidItem.reason = 'ASIN must always be a block of 10 letters and/or numbers';
     }
-    else if (actualKey === 'identityColumn' && identityType === 'upc' && value.length !== 12){
+    else if (actualKey === 'identityColumn' && identityType === 'upc' && (!(/^[0-9]{12}$/.test(value)))){
       invalidItem.identityColumn = value;
       invalidItem.identityType = identityType;
       invalidItem.reason = 'UPC must always be a 12-digit bar code';
@@ -297,7 +297,7 @@ class Grid extends React.Component {
         const { uploadedFileData, invalidItems } = this.createUploadedFileJSON(fileData, mappedList, identityType, Number(vendorId));
         const { uploadFileOnS3, saveFileName } = this.props;
         const fileName = this.constructFileName();
-
+        
         if (invalidItems && invalidItems.length){
           this.setState({
             invalidItems,
