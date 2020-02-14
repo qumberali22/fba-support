@@ -5,10 +5,10 @@ class MatchingProductParseService < BaseService
     @search_user_semaphore = Mutex.new
     @data_set_semaphore = Mutex.new
 
-    @file = FileUpload.processable.joins(:entries).where(entries: {service_status: "0"}).where("progress <> 100").order("matching_last_processed_at asc").distinct.first
+    @file = FileUpload.processable.joins(:entries).where(entries: {service_status: 0}).where("progress <> 100").order("matching_last_processed_at asc").distinct.first
     return unless @file
 
-    @entries = @file.entries.where(service_status: '0').limit(records_limit)
+    @entries = @file.entries.where(service_status: 0).limit(records_limit)
 
     @users = User.where(mws_key_valid: true).to_a
     @_cached_records = @entries.to_a
@@ -26,9 +26,10 @@ class MatchingProductParseService < BaseService
       @threads << Thread.new { do_scrap() }
     end
     @threads.each { |t| t.join }
-    @entries.in_batches(of: 500).update_all(service_status: '1')
-    @file.update(matching_last_processed_at: Time.now)
     SaveDataSetForEntriesService.new({"FetchMatchingProductDataService" => @data_set.flatten}, @file.id).map_data
+    update_entries_in_batches(@entries.ids, 1)
+
+    @file.update(matching_last_processed_at: Time.now)
   rescue => ex
     puts ex.message
     puts ex.backtrace.join("\n")

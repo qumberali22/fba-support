@@ -523,7 +523,7 @@ class Grid extends React.Component {
             <Select
               key='1'
               allowClear
-              style={{ width: '125px' }}
+              style={{ width: '125px', marginRight: 5 }}
               placeholder='Select Status'
               onChange={this.changeInvoiceStatus}>
                 <Option value='Open'>Open</Option>
