@@ -106,7 +106,7 @@ function loaddatatable(vendor_id){
                 }
             } },
             { mData: 'sku_status' ,render: function (data, type, full, meta) {
-                if (data.indexOf("AndonCordManager") >= 0) {
+                if (data && data.indexOf("AndonCordManager") >= 0) {
                   return data + "<br/> Please click on <a href='https://sellercentral.amazon.com/gp/fba/inbound-queue/index.html' target='_blank'>THIS</a> link and check any errors on your shipments!"
                 } else {
                   return data;
