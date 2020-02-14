@@ -57,11 +57,13 @@ class RemovalInvoice < ApplicationRecord
   end
 
   def total
-    removal_box_invoices.sum("box_amount + units_amount")
+    sub_total = removal_box_invoices.sum("box_amount + units_amount")
+    surcharge = (sub_total * 3.5 * 0.01)
+    sub_total + surcharge
   end
 
   def approved?
-    approval_date.present?
+    status == "Closed"
   end
 
   def paid?

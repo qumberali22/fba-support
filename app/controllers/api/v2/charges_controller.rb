@@ -153,7 +153,7 @@ class Api::V2::ChargesController < ActionController::API
       puts params[:invoice_type]
       puts '****************'
 
-      if (!invoice_object.approved? && params[:invoice_type] == 'ShipmentInvoice')
+      if (!invoice_object.approved?)
         response = {
           success: false,
           message: "Please approve the invoice first!",

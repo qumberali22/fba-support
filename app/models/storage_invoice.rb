@@ -38,7 +38,7 @@ class StorageInvoice < ApplicationRecord
   end
 
   def approved?
-    approval_date.present?
+    status == "Closed"
   end
 
   def paid?
@@ -46,7 +46,9 @@ class StorageInvoice < ApplicationRecord
   end
 
   def total
-    storage_invoice_line_items.sum("box_amount + units_amount")
+    sub_total = storage_invoice_line_items.map(&:location_id).uniq.count * 35
+    surcharge = (sub_total * 3.5 * 0.01)
+    sub_total + surcharge
   end
 
   def as_json(option={})
