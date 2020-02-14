@@ -149,6 +149,36 @@ class Grid extends React.Component {
       field: 'updated_at',
       width: 170,
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
+    }, {
+      headerName: "Actions",
+      width: 100,
+      pinned: 'right',
+      cellRendererFramework: (params) => {
+        const { charge_type } = params.data;
+        return (
+          <div style={{ textAlign: 'center' }}>
+            <Tooltip placement='left' title='Download PDF'>
+              <Button
+                key='pdf'
+                style={{ marginRight: 5 }}
+                size='small'
+                icon='file-pdf'
+                onClick={() => this.handleRemoveCharge(charge_type)}
+                >
+              </Button>
+            </Tooltip>
+            <Tooltip title='Download CSV'>
+              <Button
+                key='csv'
+                size='small'
+                icon='file-excel'
+                onClick={() => this.handleRemoveCharge(charge_type)}
+                >
+              </Button>
+            </Tooltip>
+          </div>
+        );
+      },
     }
   ];
 
@@ -230,7 +260,7 @@ class Grid extends React.Component {
             loading={fetchingUsers}
             key='affiliate_manager'
             showSearch
-            style={{ width: '200px', marginRight: 10 }}
+            style={{ width: '200px', marginRight: 5 }}
             placeholder='Select Affiliate Manager'
             onChange={this.onAffiliateManagerChange}
             value={affiliate_manager_id}
@@ -317,15 +347,6 @@ class Grid extends React.Component {
                 {userOptions}
               </Select>
             </Tooltip>,
-            <Select
-              key='3'
-              allowClear
-              style={{ width: '125px', marginRight: 5 }}
-              placeholder='Select Status'
-              onChange={this.changeInvoiceStatus}>
-                <Option value='Open'>Open</Option>
-                <Option value='Closed'>Closed</Option>
-            </Select>,
             <MonthPicker key='4' format='MMMM/YYYY' onChange={this.onMonthChange} style={{width:160, marginRight:5}} placeholder='Select month' />,
             <Input key='5' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search" style={{ width: 200 }} />
           ]}
