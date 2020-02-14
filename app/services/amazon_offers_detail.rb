@@ -31,7 +31,7 @@ class AmazonOffersDetail  < BaseService
 
         threads.each { |t| t.join }
         Vendorasin.import(@columns, @data_set, validate: true, on_duplicate_key_update: [:amazon_selling])
-        update_entries_in_batches(@entries.ids, 7)
+        update_entries_in_batches(entries.ids, 7)
 
         file.update(scraping_last_processed_at: Time.now)
       rescue => ex
