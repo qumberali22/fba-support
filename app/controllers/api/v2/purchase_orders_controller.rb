@@ -105,8 +105,9 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       }
       return
     end
-    unless current_user.mws_key_valid
-      render json: {success: false, message: 'Please input MWS keys to send Po.'}
+    user = po_items.first.vendoritem.vendor.user
+    unless user.mws_key_valid
+      render json: {success: false, message: 'User does not have valid MWS keys!'}
       return
     end
     vendoritem_ids = po_items.pluck(:vendoritem_id)
