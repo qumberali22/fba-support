@@ -43,7 +43,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     map_filters(params[:filters_hash])
 
-    ((render json: {success: false, message: 'Missing Are Cases Required filter!'}, status: 422);return) if @are_cases_required.blank?
+    ((render json: {success: false, message: 'Missing Are Cases Required filter!'}, status: 422);return) unless @are_cases_required == true || @are_cases_required == false
     work_order = OutboundShipment.find(params[:stage_id])
     user = work_order.try(:vendoritem).try(:vendor).try(:user)
     if user.nil?
@@ -180,7 +180,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
         shipment.delete(:shipment)
       end
     end
-    work_order.update(box_qty: work_order_detail.workable_quantity/work_order.case_qty)
+    work_order.update(box_qty: work_order.workable_quantity/work_order.case_qty)
   end
 
   def update_shipment_item
