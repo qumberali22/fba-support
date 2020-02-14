@@ -1,6 +1,6 @@
 import axios from 'axios';
 import ReactOnRails from 'react-on-rails';
-import { findIndex } from 'lodash';
+import { findIndex, isEmpty } from 'lodash';
 import { notification } from 'antd';
 
 export const getUsers = () => (dispatch) => {
@@ -190,7 +190,7 @@ export const clearUpdatedRow = () => (dispatch) => {
   dispatch({ type: 'CLEAR_UPDATED_ROW_FOR_REMOVAL_INVOICE' });
 };
 
-export const confirmPayment = (amount, userId) => (dispatch) => {
+export const confirmPayment = ({ invoiceId, amount, userId }) => (dispatch, getState) => {
   dispatch({ type: 'CONFIRM_PAYMENT_FOR_REMOVAL_INVOICES_REQUEST' });
 
   return axios({
@@ -200,33 +200,48 @@ export const confirmPayment = (amount, userId) => (dispatch) => {
       'X-CSRF-Token': ReactOnRails.authenticityToken()
     },
     params: {
-      amount,
-      id: userId
+      id: userId,
+      invoice_id: invoiceId,
+      invoice_type: 'RemovalInvoice',
+      amount
     }
   }).then(({ data }) => {
-    const { success, error } = data;
+    const { success, message } = data;
     if (success) {
       notification.success({
-        message: 'CONFIRM PAYMENT',
+        message: 'Charge Invoice',
         description: 'payment successful!',
         top: 65
       });
       return dispatch({ type: 'CONFIRM_PAYMENT_FOR_REMOVAL_INVOICES_SUCCESS', success });
     }
+
     notification.warning({
-      message: 'CONFIRM PAYMENT',
-      description: error,
+      message: 'Charge Invoice',
+      description: message,
       top: 65
     });
 
     return dispatch({ type: 'CONFIRM_PAYMENT_FOR_REMOVAL_INVOICES_FAILED', success });
   }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+
+    if (!(isEmpty(data)) && (data.message)) {
+      notification.error({
+        message: 'Charge Invoice',
+        description: data.message,
+        top: 65
+      });
+      return dispatch({ type: 'CONFIRM_PAYMENT_FOR_REMOVAL_INVOICES_FAILED', success: false });
+    }
+
     notification.error({
-      message: 'CONFIRM PAYMENT',
+      message: 'Charge Invoice',
       description: error.message,
       top: 65
     });
 
-    return dispatch({ type: 'CONFIRM_PAYMENT_FOR_REMOVAL_INVOICES_FAILED' });
+    return dispatch({ type: 'CONFIRM_PAYMENT_FOR_REMOVAL_INVOICES_FAILED', success: false });
   });
 };

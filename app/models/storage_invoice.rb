@@ -37,6 +37,18 @@ class StorageInvoice < ApplicationRecord
     "Storage Invoice - #{user.first_name} - #{Date.today.month}/#{(Date.today).year}"
   end
 
+  def approved?
+    approval_date.present?
+  end
+
+  def paid?
+    paid_at.present?
+  end
+
+  def total
+    storage_invoice_line_items.sum("box_amount + units_amount")
+  end
+
   def as_json(option={})
     super.tap do |hash|
       hash[:locations] = locations

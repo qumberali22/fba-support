@@ -1,6 +1,6 @@
 import axios from 'axios';
 import ReactOnRails from 'react-on-rails';
-import { findIndex, find } from 'lodash';
+import { findIndex, find, isEmpty } from 'lodash';
 import { notification } from 'antd';
 import { downloadCustomerInvoice, getCustomerInvoicePDF, calculateTotalAmount } from './utils/generatePDF';
 
@@ -371,29 +371,42 @@ export const confirmPayment = ({ invoiceId, amount, userId }) => (dispatch, getS
       amount
     }
   }).then(({ data }) => {
-    const { success, charge, error } = data;
-    if (success){
+    const { success, message } = data;
+    if (success) {
       notification.success({
-        message: 'CONFIRM PAYMENT',
+        message: 'Charge Invoice',
         description: 'payment successful!',
         top: 65
       });
-      return dispatch({ type: 'CONFIRM_PAYMENT_SUCCESS', success: true });
+      return dispatch({ type: 'CONFIRM_PAYMENT_SUCCESS', success });
     }
+
     notification.warning({
-      message: 'CONFIRM PAYMENT',
-      description: error,
+      message: 'Charge Invoice',
+      description: message,
       top: 65
     });
 
     return dispatch({ type: 'CONFIRM_PAYMENT_FAILED', success });
   }).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+
+    if (!(isEmpty(data)) && (data.message)) {
+      notification.error({
+        message: 'Charge Invoice',
+        description: data.message,
+        top: 65
+      });
+      return dispatch({ type: 'CONFIRM_PAYMENT_FAILED', success: false });
+    }
+
     notification.error({
-      message: 'CONFIRM PAYMENT',
+      message: 'Charge Invoice',
       description: error.message,
       top: 65
     });
 
-    return dispatch({ type: 'CONFIRM_PAYMENT_FAILED' });
+    return dispatch({ type: 'CONFIRM_PAYMENT_FAILED', success: false });
   });
 };

@@ -130,7 +130,7 @@ class Api::V2::ChargesController < ActionController::API
       else
         render json: {
           success: false,
-          error: 'User has not added the card details!'
+          message: 'User has not added the card details!'
         }
         UserMailer.send_invalid_card_notification(user).deliver_now
         return
@@ -149,7 +149,11 @@ class Api::V2::ChargesController < ActionController::API
         return
       end
 
-      if !(invoice_object.approved?)
+      puts '****************'
+      puts params[:invoice_type]
+      puts '****************'
+
+      if (!invoice_object.approved? && params[:invoice_type] == 'ShipmentInvoice')
         response = {
           success: false,
           message: "Please approve the invoice first!",
@@ -188,7 +192,7 @@ class Api::V2::ChargesController < ActionController::API
     rescue => e
       response = {
         success: false,
-        error: e.to_s
+        message: e.to_s
       }
       UserMailer.send_invalid_card_notification(user).deliver_now
     end

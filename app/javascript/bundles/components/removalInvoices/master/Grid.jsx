@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, isEmpty } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, DatePicker, Drawer, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification } from 'antd';
+import { Divider, Spin, Tooltip, DatePicker, Drawer, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { getRemovalInvoicePDF, downloadRemovalInvoice } from '../../../actions/utils/generatePDF';
 
@@ -532,21 +532,19 @@ class Grid extends React.Component {
   }
 
   confirmChargePayment = () => {
-    const { updateRemovalInvoicePaidDate, confirmPayment } = this.props;
+    const { confirmPayment, getRemovalInvoices } = this.props;
     const { totalBalanceToCharge, selectedRow } = this.state;
   
     const { data } = selectedRow;
     const { id, user_id } = data || {};
 
-    confirmPayment(totalBalanceToCharge,user_id).then(({success}) => {
-      if (success){
-        nodeToBeUpdated = selectedRow;
-        updateRemovalInvoicePaidDate(id, moment().format('LL')).then(() => {
-          this.closeModalForChargeAmount();
-        });
-      } else {
-        this.closeModalForChargeAmount();
-      }
+    confirmPayment({
+      amount: totalBalanceToCharge,
+      userId: user_id,
+      invoiceId: id
+    }).then(() => {
+      this.closeModalForChargeAmount();
+      getRemovalInvoices();
     });
   }
 

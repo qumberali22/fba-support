@@ -446,7 +446,7 @@ class Grid extends React.Component {
   }
 
   confirmChargePayment = () => {
-    const { customerInvoices, confirmPayment, updateInvoice } = this.props;
+    const { customerInvoices, confirmPayment, getCustomerInvoices } = this.props;
     const { totalBalanceToCharge } = customerInvoices;
     const { selectedRow } = this.state;
 
@@ -459,15 +459,8 @@ class Grid extends React.Component {
       userId: user.id,
       invoiceId: id
     }).then(() => {
-      // if (success){
-      //   nodeToBeUpdated = selectedRow;
-      //   // updateInvoice(id, 'paid_date', moment().format('LL')).then(() => {
-      //   //   this.closeModalForChargeAmount();
-      //   // });
-      // } else {
-      //   this.closeModalForChargeAmount();
-      // }
       this.closeModalForChargeAmount();
+      getCustomerInvoices();
     });
   }
 
