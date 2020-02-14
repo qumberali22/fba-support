@@ -13,10 +13,10 @@ class Api::V2::AddressesController < ActionController::API
   end
 
   def company_addresses
-    @vendor = Vendor.find_by(id: params[:id])
+    @company = Company.find_by(id: params[:id])
     render json: {
       status: 200,
-      addresses: @vendor.user.try(:company).try(:addresses),
+      addresses: @company.addresses,
     }
   end
 
@@ -53,6 +53,7 @@ class Api::V2::AddressesController < ActionController::API
   private
 
   def addresses_params
+    params[:address] = JSON.parse(params[:address])
     params.require(:address).permit(
       :title,
       :address_line_1,

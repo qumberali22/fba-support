@@ -116,6 +116,21 @@
             </ul>
          </li>
 
+         <li class="<%= 'active' if controller?('react/purchase_orders') %>">
+            <a href='#react-pos' data-toggle="collapse">
+               <em class="fa fa-wpforms"></em>
+               <span>Purchase Orders[new]</span>
+            </a>
+            <ul id="react-pos" class="nav sidebar-subnav collapse">
+               <li class="<%= 'active' if controller?('react/purchase_orders') && action?('new_purchase_order') %>">
+                  <%= link_to 'New PO', react_po_list_path %>
+               </li>
+               <li class="<%= 'active' if controller?('react/purchase_orders') && action?('pending_po_indices') %>">
+                  <%= link_to 'My Orders', react_pending_po_indices_path %>
+               </li>
+            </ul>
+         </li>
+
          <li class="<%= 'active' if controller?('react/sales') && action?('index') %>">
             <%= link_to react_sales_path do  %>
                <em class="fa fa-line-chart"></em>

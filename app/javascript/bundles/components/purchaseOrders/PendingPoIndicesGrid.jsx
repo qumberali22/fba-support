@@ -1,0 +1,421 @@
+import PropTypes from 'prop-types';
+import React from 'react';
+import { round } from 'lodash';
+import moment from 'moment';
+import { Spin, Tooltip, notification, Tag, Switch, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker } from 'antd';
+import { AgGridReact } from 'ag-grid-react';
+import { downloadPurchaseOrderPDF } from '../../actions/utils/generatePDF';
+import pendingPoStatus from '../../constants/poStatuses';
+
+const { Option } = Select;
+
+const sideBar = {
+  toolPanels: [{
+    id: 'columns',
+    labelDefault: 'Columns',
+    labelKey: 'columns',
+    iconKey: 'columns',
+    toolPanel: 'agColumnsToolPanel',
+    toolPanelParams: {
+      suppressPivots: true,
+      suppressPivotMode: true,
+      suppressValues: true
+    }
+  }, {
+    id: 'filters',
+    labelDefault: 'Filters',
+    labelKey: 'filters',
+    iconKey: 'filter',
+    toolPanel: 'agFiltersToolPanel'
+  }],
+  defaultToolPanel: false
+};
+
+class Grid extends React.Component {
+  componentDidMount() {
+    const { getPendingPoIndices, getVendors } = this.props;
+    getPendingPoIndices();
+    getVendors();
+  }
+
+  formatAmount = (amount) => {
+    let value = 'N/A';
+    if (amount || amount === 0) {
+      value = round(amount, 2).toFixed(2);
+      value = `$${value}`;
+    }
+    return value;
+  }
+
+  formatPercent = (amount) => {
+    let value = 'N/A';
+    if (amount || amount === 0) {
+      value = round(amount, 2).toFixed(2);
+      value = `${value}%`;
+    }
+    return value;
+  }
+
+  handleDownloadPurchaseOrderPDF = (purchaseOrder) => {
+    const { getBase64Image } = this.props;
+
+    const { pending_pos, po_name, vendor, ship_from, ship_to, company } = purchaseOrder;
+    const { name } = vendor || {};
+    const { name: companyName } = company || {};
+    const { title: shipFromTitle, address_line_1: shipFromAddressOne, city: shipFromCity, state_or_province: shipFromState, country: shipFromCountry } = ship_from || {};
+    const { title: shipToTitle, address_line_1: shipToAddressOne, city: shipToCity, state_or_province: shipToState, country: shipToCountry } = ship_to || {};
+
+    if (pending_pos && pending_pos.length){
+      getBase64Image().then(({payload}) => {
+        const { base64Image } = payload;
+        const orderInformation = {
+          name: po_name,
+          vendor: name,
+          date: moment().format('LL'),
+          shipFrom: `${shipFromTitle || 'N/A'}, ${shipFromAddressOne || 'N/A'}, ${shipFromCity || 'N/A'}, ${shipFromState || 'N/A'}, ${shipFromCountry || 'N/A'}`,
+          shipTo: `${shipToTitle || 'N/A'}, ${shipToAddressOne || 'N/A'}, ${shipToCity || 'N/A'}, ${shipToState || 'N/A'}, ${shipToCountry || 'N/A'}`,
+          companyName: companyName || 'N/A',
+          imageUrl: base64Image
+        };
+        downloadPurchaseOrderPDF({
+          orderInformation,
+          orderLineItems: pending_pos
+        });
+      }).catch((error) => {
+        notification.error({
+          message: 'DOWNLOAD PURCHASE ORDER PDF',
+          description: error.message,
+          top: 65
+        });
+      });
+    } else {
+      notification.warning({
+        message: 'DOWNLOAD PURCHASE ORDER PDF',
+        description: 'There are no pending pos for this order',
+        top: 65
+      });
+    }
+  }
+
+  columnDefinitions = [
+    {
+      headerName: 'PO',
+      field: 'po_name',
+      width: 210,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    }, {
+      headerName: 'Created',
+      field: 'created_at',
+      width: 150,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    }, {
+      headerName: 'Customer',
+      field: 'vendor.user.full_name',
+      width: 160,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    }, {
+      headerName: 'Vendor',
+      field: 'vendor.name',
+      width: 160,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    }, {
+      headerName: 'SUPPLIER',
+      field: 'vendor.warehouse_vendor.name',
+      width: 120,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    }, {
+      headerName: 'Status',
+      field: 'pending_status',
+      width: 100,
+      cellRendererFramework: ({ value }) => {
+        if (value) {
+          return <div>
+            <Tag 
+              color={
+                value === 'Completed' ? '#23C220' : 
+                value === 'Rep Payout' ? '#EA9604' : 
+                value === 'Invoice' ? '#3033F7' : 
+                value === 'Inbound' ? '#E53838' : 
+                value === 'Payment' ? '#9A34EA' : 
+                value === 'Confirmed' ? '#EF62DE' :
+                '#40A2FF'}>
+                {value}
+            </Tag>
+          </div>;
+        }
+        return <div>N/A</div>;
+      }
+    }, {
+      headerName: 'ORDERS Qty',
+      field: 'order_qty',
+      width: 120,
+      cellRenderer: ({ value }) => {
+        if (value || value >= 0){
+          return value;
+        }
+        return 'N/A';
+      }
+    }, {
+      headerName: 'CONFIRMED Qty',
+      field: 'confirmed_qty',
+      width: 135  ,
+      cellRenderer: ({ value }) => {
+        if (value || value >= 0){
+          return value;
+        }
+        return 'N/A';
+      }
+    }, {
+      headerName: 'Received Qty',
+      field: 'received_quantity',
+      width: 115,
+      cellRenderer: ({ value }) => {
+        if (value || value >= 0){
+          return value;
+        }
+        return 'N/A';
+      }
+    },{
+      headerName: 'Total Shipped Qty',
+      field: 'total_shipped_pack',
+      width: 140,
+      cellRenderer: ({ value }) => {
+        if (value || value >= 0){
+          return value;
+        }
+        return 'N/A';
+      }
+    },{
+      headerName: 'Missing Qty',
+      field: 'missing_quantity',
+      width: 110,
+      cellRenderer: ({ value }) => {
+        if (value || value >= 0){
+          return value;
+        }
+        return 'N/A';
+      }
+    },{
+      headerName: 'ORDERS E.COST',
+      field: 'order_e_cost',
+      width: 140,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    },{
+      headerName: 'CONFIRMED E.COST',
+      field: 'confiremd_e_cost',
+      width: 158,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    },{
+      headerName: 'Actions',
+      width: 90,
+      sortable: false,
+      pinned: 'right',
+      cellRendererFramework: (params) => {
+        const { data } = params;
+        return (
+          <div style={{textAlign:'center'}}>
+            <Tooltip placement='left' title='Download Purchase Order PDF'>
+              <Button
+                style={{ width:35,marginRight:5 }}
+                size='small'
+                onClick={() => {
+                  this.handleDownloadPurchaseOrderPDF(data);
+                }}
+                >
+                <Icon type='download' />
+              </Button>
+            </Tooltip>
+          </div>
+        );
+      }
+    }
+  ];
+
+  onPageSizeChange = (current, pageSize) => {
+    const { setPageNumber, setPageSize, getPendingPoIndices } = this.props;
+
+    setPageNumber(1);
+    setPageSize(pageSize);
+    getPendingPoIndices();
+  }
+
+  onPageChange = (pageNumber) => {
+    const { getPendingPoIndices,setPageNumber } = this.props;
+    setPageNumber(pageNumber);
+    getPendingPoIndices();
+  }
+
+  onSortChange = (params) => {
+    const { setSortOptions, getPendingPoIndices } = this.props;
+    const sort = params.api.getSortModel();
+    let sortOptions = {};
+    if (sort.length > 0) {
+      sort.forEach(({ colId, sort }) => {
+        sortOptions[colId] = sort
+      });
+    }
+
+    setSortOptions(sortOptions);
+    getPendingPoIndices();
+  }
+
+  refreshGrid = () => {
+    const { getPendingPoIndices } = this.props;
+    getPendingPoIndices();
+  }
+
+  defaultColDef = {
+    singleClickEdit: true,
+    resizable: true,
+    sortable: false
+  }
+
+  gridReady = (params) => {
+    window.grid = params;
+    this.gridApi = params.api;
+    this.columnApi = params.columnApi;
+  }
+
+  onKeywordFilterChange = _.debounce(function (event) {
+    const { setKeywordFilter, setPageNumber, getPendingPoIndices } = this.props;
+    const keyword = event.target.value;
+
+    setKeywordFilter(keyword);
+    setPageNumber(1);
+    getPendingPoIndices();
+  }, 500)
+
+  selectPoStatus = (status) => {
+    const { setPoStatusFilter, setPageNumber, getPendingPoIndices } = this.props;
+    setPoStatusFilter(status);
+    setPageNumber(1);
+    getPendingPoIndices();
+  }
+
+  selectVendorFilter = (vendorId) => {
+    const { setVendorNameFilter, setPageNumber, getPendingPoIndices } = this.props;
+    setVendorNameFilter(Number(vendorId));
+    setPageNumber(1);
+    getPendingPoIndices();
+  }
+
+  render() {
+    const { pagination, vendors, total_records, purchaseOrders, fetching } = this.props;
+    let vendorNamesList = [];
+    const statuses = pendingPoStatus.map(({ key, value }) => {
+      return <Option key={key}>{value}</Option>;
+    });
+    if (vendors && vendors.length) {
+      vendorNamesList = vendors.map(({id, name}) => {
+        return <Option key={id}>{name}</Option>;
+      });
+    }
+    return (
+      <div id='mainDivForPendingPoIndices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+        <PageHeader
+          style={{ height: '54px' }}
+          title='Pending PO Indices'
+          extra={[
+            <Select
+              key='1'
+              showSearch
+              allowClear
+              optionFilterProp='children'
+              style={{ width: '150px', marginRight: 5 }}
+              placeholder='Select PO Status'
+              onChange={this.selectPoStatus}>
+                {statuses}
+            </Select>,
+            <Select
+              key='2'
+              allowClear
+              showSearch
+              optionFilterProp='children'
+              style={{ width: '220px', marginRight: 5 }}
+              placeholder='Search by Vendors'
+              onChange={this.selectVendorFilter}>
+              {vendorNamesList && vendorNamesList}
+            </Select>,
+            <Input key='3' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder='Search by PO Name/Customer' style={{ width: 260 }} />
+          ]}
+        />
+        <Spin tip='Loading...' spinning={fetching}>
+          <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
+            <AgGridReact
+              reactNext={true}
+              onGridReady={this.gridReady}
+              rowSelection='multiple'
+              deltaRowDataMode={false}
+              animateRows={true}
+              columnDefs={this.columnDefinitions}
+              rowData={purchaseOrders}
+              rowHeight={30}
+              getRowNodeId={({ id }) => id}
+              pagination={false}
+              suppressRowClickSelection={true}
+              suppressPaginationPanel={true}
+              suppressScrollOnNewData={true}
+              sideBar={sideBar}
+              defaultColDef={this.defaultColDef}
+              onSortChanged={this.onSortChange}
+              onFilterChanged={this.onFilterChange}
+            />
+          </div>
+        </Spin>
+        <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
+          <Row gutter={24}>
+            <Col span={22}>
+              <Pagination
+                style={{ float: 'right' }}
+                current={pagination.pageNumber}
+                defaultPageSize={pagination.pageSize}
+                pageSizeOptions={['25', '50', '100']}
+                showSizeChanger
+                onShowSizeChange={this.onPageSizeChange}
+                showQuickJumper
+                total={total_records}
+                onChange={this.onPageChange}
+                showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+              />
+            </Col>
+            <Col span={1}>
+              <div>
+                <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+              </div>
+            </Col>
+          </Row>
+        </div>
+      </div>
+    );
+  }
+}
+
+export default Grid;
+
+
+

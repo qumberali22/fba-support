@@ -88,15 +88,8 @@
      <%= javascript_pack_tag 'payments-bundle' %>
     <% end %>
 
-    <% if controller?("react/internal_storages") %>
-      <%= javascript_pack_tag 'internal-storage-bundle' %>
-    <% end %>
-    <% if controller?("react/subscription_invoices") %>
-      <%= javascript_pack_tag 'subscription-invoices-bundle' %>
-    <% end %>
-
     <% if controller?("react/master_removal_invoices") %>
-      <%= javascript_pack_tag 'master-removal-invoice-bundle' %>
+     <%= javascript_pack_tag 'master-removal-invoice-bundle' %>
     <% end %>
 
     <% if controller?("react/user_removal_invoices") %>
@@ -109,6 +102,18 @@
 
     <% if controller?("react/affiliate") %>
       <%= javascript_pack_tag 'affiliate-bundle' %>
+    <% end %>
+
+    <% if controller?("react/purchase_orders") %>
+      <%= javascript_pack_tag 'purchase-orders-bundle' %>
+    <% end %>
+
+    <% if controller?("react/internal_storages") %>
+      <%= javascript_pack_tag 'internal-storage-bundle' %>
+    <% end %>
+
+    <% if controller?("react/subscription_invoices") %>
+      <%= javascript_pack_tag 'subscription-invoices-bundle' %>
     <% end %>
 
     <% if controller?("react/storage_invoices") %>

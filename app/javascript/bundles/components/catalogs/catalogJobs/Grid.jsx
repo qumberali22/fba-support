@@ -739,7 +739,6 @@ class Grid extends React.Component {
 
             if (!isEmpty(mappedFields)) {
               const validatedProducts = this.validateFileProducts(fileData);
-              console.log({validatedProducts})
               this.setState({
                 fileUploading: true
               });

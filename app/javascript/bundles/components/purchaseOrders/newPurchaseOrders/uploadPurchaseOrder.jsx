@@ -1,0 +1,753 @@
+import PropTypes from 'prop-types';
+import React from 'react';
+import XLSX from 'xlsx';
+import downloadCsv from 'download-csv';
+import { Modal, notification, Form, Table, Divider, Tag, Button, Select, PageHeader, Upload, message, Icon, Col, Row } from 'antd';
+import papa from 'papaparse';
+import { isEmpty } from 'lodash';
+import moment from 'moment';
+
+const { Option } = Select;
+
+class Grid extends React.Component {
+  componentDidMount(){
+    const { getVendors } = this.props;
+    getVendors()
+  }
+
+  renderContentForUploadPO = () => {
+    return (
+      <div style={{ height: '100%', border: '1px solid black', borderRadius: '5px', paddingTop: '10px', paddingLeft: '20px', paddingRight: '20px', paddingBottom: '10px' }}>
+        {this.displayHeaderInfoForUploadPO()}
+        {this.displayUploadFormForPO()}
+        {this.displayModalForInvalidItems()}
+      </div>
+    );
+  }
+
+  uploadPoFileWithOnlyValidItems = () => {
+    const { uploadedFileData } = this.state;
+    const { uploadFileOnS3, saveFileName } = this.props;
+    const fileName = this.constructFileName();
+    this.setState({
+      showModalForInvalidUploadedItems: false
+    });
+    if (uploadedFileData && uploadedFileData.length){
+      uploadFileOnS3(uploadedFileData, fileName).then(() => {
+        saveFileName(fileName).then(() => {
+          this.clearFieldsAndFileData();
+        }).catch(() => {
+          this.clearFieldsAndFileData();
+        }).catch(() => {
+          this.clearFieldsAndFileData();
+        });
+      });
+    } else {
+      notification.warning({
+        top: 65,
+        duration: 8,
+        message: 'UPLOAD PO FILE',
+        description: 'There are no valid items in PO file'
+      });
+    }
+  }
+
+  displayModalForInvalidItems = () => {
+    const { showModalForInvalidUploadedItems, fileList, invalidItems } = this.state;
+    const list = invalidItems.map((obj, index) => {
+      return {
+        key: index,
+        ...obj
+      };
+    });
+    const { name: fileName } = fileList[0] || {};
+    return (
+      <div>
+        <Modal
+          width='60%'
+          title={`${fileName ? fileName : 'N/A'} contains following invalid data!`} 
+          visible={showModalForInvalidUploadedItems}
+          destroyOnClose={true}
+          maskClosable={false}
+          closable={false}
+          okText='Yes'
+          cancelText='No'
+          onOk={this.uploadPoFileWithOnlyValidItems}
+          onCancel={() => this.setState({showModalForInvalidUploadedItems: false})}>
+            <div>
+              <h5>Are you sure you want to upload this file and skip the following invalid data?</h5>
+              <Table 
+                pagination={false} 
+                size='small'
+                bordered
+                columns={this.tableColumns} 
+                dataSource={list}
+              />
+            </div>
+        </Modal>
+      </div>
+    );
+  }
+
+  state = {
+    invalidItems: [],
+    showModalForInvalidUploadedItems: false,
+    fileList: [],
+    uploadedFileData: [],
+    fileColumns: [],
+    fileData: [],
+    columnOptions: []
+  }
+
+  downloadSampleTemplate = () => {
+    const dummyData = [{
+      asin:'', upc:'', sellerSku:'', buyQuantity: '', caseQuantity: '', unitCost: '', vendorSku: '', title: '', minPrice: '', maxPrice:''
+    }];
+    const headers = { asin: 'ASIN', upc: 'UPC', sellerSku: 'SELLER SKU', buyQuantity: 'BUY QUANTITY', caseQuantity: 'CASE QUANTITY', unitCost: 'UNIT COST', vendorSku: 'VENDOR SKU', title: 'PRODUCT TITLE', minPrice: 'MIN PRICE', maxPrice: 'MAX PRICE' };
+
+    downloadCsv(dummyData, headers, 'sample_po_template.csv');
+  }
+
+  displayHeaderInfoForUploadPO = () => {
+    return (
+      <div style={{ height: '125px', overflowY: 'auto' }}>
+        <h4>Upload PO</h4>
+        <p style={{textAlign: 'center'}}>
+          Download Template <Button type='link' onClick={this.downloadSampleTemplate} style={{ marginRight: '-13px', marginLeft: '-13px' }}>Here</Button>. Paste your PO details into this sheet
+          then upload it here. Choose your identity column such as asin.
+          These choose the column which contains your asin. Please map out the
+        </p>
+        <p style={{ textAlign: 'center', marginTop: '-12px'}}>
+          remaining header so the system contains the correct information.
+        </p>
+        <p style={{ textAlign: 'center', marginTop: '-12px'}}>
+          <b>
+              If you want to generate a new SKU, please leave the SellerSKU column blank,
+              system will automatically create SKUs for those items!
+          </b>
+        </p>
+        <Divider style={{ marginTop: '-12px', border: '1px solid' }}/>
+      </div>
+    );
+  }
+
+  checkMultipleFileSelection = (file) => {
+    const { fileList } = this.state;
+    if (fileList && fileList.length){
+      notification.error({
+        message: 'Upload File',
+        description: 'Only single file upload allowed',
+        top: 65
+      });
+    }
+    return false;
+  }
+
+  uploadFile = (info) =>{
+    if (info.fileList.length <= 1){
+      let fileList = [...info.fileList];
+      fileList = fileList.splice(0,1);
+      this.setState({ fileList });
+
+      message.config({ top: 60 });
+      message.success(`${info.file.name} file uploaded successfully.`);
+      this.populateFormFieldsWithFileData(fileList);
+    }
+  }
+
+  populateFormFieldsWithFileData = (uploadedFile) => {
+    const { originFileObj } = uploadedFile[0];
+
+    const reader = new FileReader();
+    reader.readAsBinaryString(originFileObj);
+    reader.onload = (({target}) => {
+      const wb = XLSX.read(target.result, { type: 'binary', raw: true });
+      wb.SheetNames.forEach((sheetName) => {
+        const fileJson = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 2, defval: "" });
+        if (fileJson && fileJson.length){
+          const fileColumns = Object.keys(fileJson[0]);
+          this.setState({
+            fileColumns,
+            fileData: fileJson
+          });
+        } else {
+          notification.warning({
+            top: 65,
+            message: 'UPLOAD PO',
+            duration: 7,
+            description: 'Uploaded PO file contains no data !!'
+          });
+          this.clearFieldsAndFileData();
+        }
+      });
+    })
+  }
+
+  clearFieldsAndFileData = () => {
+    const { form } = this.props;
+    form.resetFields();
+    this.setState({
+      uploadedFileData: [],
+      fileList:[],
+      invalidItems: [],
+      fileData: [],
+      fileColumns: [],
+      columnOptions: [],
+      showModalForInvalidUploadedItems: false
+    });
+  }
+
+  convertFormValuesIntoArray = (formValues) => {
+    const mappedList = [];
+    Object.entries(formValues).forEach((value) => {
+      let fileColumn;
+      let actualKey;
+      fileColumn = value[1];
+      actualKey = value[0];
+      if (actualKey !== 'identityType' && actualKey !== 'vendorId'){
+        mappedList.push({
+          fileColumn,
+          actualKey
+        })
+      }
+    });
+    return mappedList;
+  }
+
+  createUploadedFileJSON = (fileData, mappedList, identityType, vendorId) => {
+    const uploadedFileData = [];
+    const invalidItems = [];
+    fileData.map((row) => {
+      const formattedObject = {};
+      let invalidValue = {};
+      Object.keys(row).forEach((rowKeys) => {
+        const objectWithKeyFound = mappedList.find((obj) => {
+          if (obj.fileColumn === rowKeys){
+            return obj;
+          }
+        });
+        if (objectWithKeyFound && objectWithKeyFound.actualKey) {
+          let { parsedValue, invalidItem } = this.parseFileData(objectWithKeyFound.actualKey, row[rowKeys], identityType);
+          if (!(isEmpty(invalidItem))){
+            invalidItems.push(invalidItem);
+            invalidValue = invalidItem;
+          } else {
+            formattedObject[objectWithKeyFound.actualKey] = parsedValue;
+          }
+        }
+      });
+      if ((isEmpty(invalidValue)) && (!isEmpty(formattedObject))){
+        uploadedFileData.push({
+          identityType,
+          vendorId,
+          ...formattedObject
+        });
+      }
+    });
+    return { uploadedFileData, invalidItems };
+  }
+
+  parseFileData = (actualKey, value, identityType) => {
+    const invalidItem = {};
+    let parsedValue = value;
+
+    if (actualKey === 'identityColumn' && identityType === 'asin' && value.length !== 10){
+      invalidItem.identityColumn = value;
+      invalidItem.identityType = identityType;
+      invalidItem.reason = 'ASIN must always be a block of 10 letters and/or numbers';
+    }
+    else if (actualKey === 'identityColumn' && identityType === 'upc' && value.length !== 12){
+      invalidItem.identityColumn = value;
+      invalidItem.identityType = identityType;
+      invalidItem.reason = 'UPC must always be a 12-digit bar code';
+    }
+    else if (actualKey === 'maxPrice' && typeof(value) === 'string'){
+      parsedValue = value.includes('$') ? Number(value.replace(/[$]/g, "")) : Number(value);
+    } 
+    else if (actualKey === 'minPrice' && typeof(value) === 'string'){
+      parsedValue = value.includes('$') ? Number(value.replace(/[$]/g, "")) : Number(value);
+    }
+    else if (actualKey === 'unitCost' && typeof(value) === 'string'){
+      parsedValue = value.includes('$') ? Number(value.replace(/[$]/g, "")) : Number(value);
+    }
+    else if (actualKey === 'buyQuantity' && typeof(value) === 'string'){
+      parsedValue = Number(value);
+    } else if (actualKey === 'caseQuantity' && typeof(value) === 'string'){
+      parsedValue = Number(value);
+    }
+    return { parsedValue, invalidItem };
+  }
+
+  constructFileName = () => {
+    const { currentUser } = this.props;
+    const { fileList } = this.state;
+    const fileNameWithoutExtension = fileList[0].name.split('.');
+    const fileName = `${fileNameWithoutExtension[0]}-${currentUser}-${moment().unix()}.json`;
+    return fileName;
+  }
+
+  handleSubmit = (e) => {
+    e.preventDefault();
+    const { form } = this.props;
+    form.validateFieldsAndScroll((err, values) => {
+      if (!err) {
+        const mappedList = this.convertFormValuesIntoArray(values);
+        const { fileData } = this.state;
+        const { identityType, vendorId } = values;
+        const { uploadedFileData, invalidItems } = this.createUploadedFileJSON(fileData, mappedList, identityType, Number(vendorId));
+        const { uploadFileOnS3, saveFileName } = this.props;
+        const fileName = this.constructFileName();
+
+        if (invalidItems && invalidItems.length){
+          this.setState({
+            invalidItems,
+            uploadedFileData,
+            showModalForInvalidUploadedItems: true
+          });
+        } else {
+          const { uploadFileOnS3, saveFileName } = this.props;
+          const fileName = this.constructFileName();
+          uploadFileOnS3(uploadedFileData, fileName).then(() => {
+            saveFileName(fileName).then(() => {
+              this.clearFieldsAndFileData();
+            }).catch(() => {
+              this.clearFieldsAndFileData();
+            }).catch(() => {
+              this.clearFieldsAndFileData();
+            });
+          });
+        }
+      }
+    });
+  }
+
+  selectIdentityColumn = (columnName) => {
+    const { form } = this.props;
+    const formValuesHash = form.getFieldsValue();
+    const { fileColumns } = this.state;
+    const formValue = formValuesHash['identityColumn'];
+    let excludedList = [];
+    excludedList = fileColumns.filter((col) => col !== columnName);
+
+    if (formValue){
+      excludedList.push(formValue);
+    }
+    this.setState({
+      fileColumns: excludedList
+    });
+  }
+
+  selectSellerSku = (columnName) => {
+    const { form } = this.props;
+    const formValuesHash = form.getFieldsValue();
+    const { fileColumns } = this.state;
+    const formValue = formValuesHash['sellerSku'];
+    let excludedList = [];
+    excludedList = fileColumns.filter((col) => col !== columnName);
+
+    if (formValue){
+      excludedList.push(formValue);
+    }
+    this.setState({
+      fileColumns: excludedList
+    });
+  }
+
+  selectBuyQuantity = (columnName) => {
+    const { form } = this.props;
+    const formValuesHash = form.getFieldsValue();
+    const { fileColumns } = this.state;
+    const formValue = formValuesHash['buyQuantity'];
+    let excludedList = [];
+    excludedList = fileColumns.filter((col) => col !== columnName);
+
+    if (formValue){
+      excludedList.push(formValue);
+    }
+    this.setState({
+      fileColumns: excludedList
+    });
+  }
+
+  selectCaseQuantity = (columnName) => {
+    const { form } = this.props;
+    const formValuesHash = form.getFieldsValue();
+    const { fileColumns } = this.state;
+    const formValue = formValuesHash['caseQuantity'];
+    let excludedList = [];
+    excludedList = fileColumns.filter((col) => col !== columnName);
+
+    if (formValue){
+      excludedList.push(formValue);
+    }
+    this.setState({
+      fileColumns: excludedList
+    });
+  }
+
+  selectUnitCost = (columnName) => {
+    const { form } = this.props;
+    const formValuesHash = form.getFieldsValue();
+    const { fileColumns } = this.state;
+    const formValue = formValuesHash['unitCost'];
+    let excludedList = [];
+    excludedList = fileColumns.filter((col) => col !== columnName);
+
+    if (formValue){
+      excludedList.push(formValue);
+    }
+    this.setState({
+      fileColumns: excludedList
+    });
+  }
+
+  selectVendorSku = (columnName) => {
+    const { form } = this.props;
+    const formValuesHash = form.getFieldsValue();
+    const { fileColumns } = this.state;
+    const formValue = formValuesHash['vendorSku'];
+    let excludedList = [];
+    excludedList = fileColumns.filter((col) => col !== columnName);
+
+    if (formValue){
+      excludedList.push(formValue);
+    }
+    this.setState({
+      fileColumns: excludedList
+    });
+  }
+
+  selectProductTitle = (columnName) => {
+    const { form } = this.props;
+    const formValuesHash = form.getFieldsValue();
+    const { fileColumns } = this.state;
+    const formValue = formValuesHash['productTitle'];
+    let excludedList = [];
+    excludedList = fileColumns.filter((col) => col !== columnName);
+
+    if (formValue){
+      excludedList.push(formValue);
+    }
+    this.setState({
+      fileColumns: excludedList
+    });
+  }
+
+  selectMinPrice = (columnName) => {
+    const { form } = this.props;
+    const formValuesHash = form.getFieldsValue();
+    const { fileColumns } = this.state;
+    const formValue = formValuesHash['minPrice'];
+    let excludedList = [];
+    excludedList = fileColumns.filter((col) => col !== columnName);
+
+    if (formValue){
+      excludedList.push(formValue);
+    }
+    this.setState({
+      fileColumns: excludedList
+    });
+  }
+
+  selectMaxPrice = (columnName) => {
+    const { form } = this.props;
+    const formValuesHash = form.getFieldsValue();
+    const { fileColumns } = this.state;
+    const formValue = formValuesHash['maxPrice'];
+    let excludedList = [];
+    excludedList = fileColumns.filter((col) => col !== columnName);
+
+    if (formValue){
+      excludedList.push(formValue);
+    }
+    this.setState({
+      fileColumns: excludedList
+    });
+  }
+
+  validateFormValues = () => {
+    const { form } = this.props;
+    const { getFieldsValue } = form;
+    const formValuesHash = getFieldsValue();
+    const areFormValuesPresent = Object.entries(formValuesHash).filter((value) => ((value[0] === 'vendorId' && value[1]) || (value[0] === 'identityType' && value[1]) || (value[0] === 'unitCost' && value[1]) || (value[0] === 'identityColumn' && value[1])));
+    if (areFormValuesPresent && areFormValuesPresent.length && areFormValuesPresent.length === 4){
+      return true;
+    } else if (isEmpty(formValuesHash)) {
+      return false;
+    }
+    return false;
+  }
+
+  uploadFileProps = {
+    name: 'file',
+    accept: '.csv,.xls,.xlsx',
+    action: 'https://www.mocky.io/v2/5cc8019d300000980a055e76',
+    headers: {
+      authorization: 'authorization-text',
+    }
+  };
+
+  tableColumns = [
+    {
+      title: 'IdentityType',
+      dataIndex: 'identityType',
+      key: 'identityType',
+      render: text => <Tag color={text === 'asin' ? 'red' : 'blue'}>{text ? text.toUpperCase() : 'N/A'}</Tag>
+    },
+    {
+      title: 'Value',
+      dataIndex: 'identityColumn',
+      key: 'identityColumn'
+    },
+    {
+      title: 'Message',
+      dataIndex: 'reason',
+      key: 'reason'
+    }
+  ];
+
+  renderUploadFormControls = () => {
+    const { form, uploadPurchaseOrder } = this.props;
+    const { fetchingForUploading, vendors, fetching } = uploadPurchaseOrder;
+    const { fileList, fileColumns } = this.state;
+    const { getFieldDecorator } = form;
+    let vendorNamesList = [];
+
+    if (vendors && vendors.length) {
+      vendorNamesList = vendors.map(({id, name}) => {
+        return <Option key={id}>{name}</Option>;
+      });
+    }
+    const columnOptions = fileColumns && fileColumns.length && fileColumns.map((column, index) => {
+      return <Option value={column} key={index}>{column}</Option>;
+    });
+    const isValid = this.validateFormValues();
+    return (
+      <div>
+        <div>
+          <Upload
+            fileList={fileList}
+            onRemove={this.clearFieldsAndFileData}
+            onChange={this.uploadFile} 
+            beforeUpload={this.checkMultipleFileSelection}
+            {...this.uploadFileProps}>
+            <Button>
+              <Icon type='upload' /> Click to Upload Vendor File
+            </Button>
+          </Upload>
+        </div>  
+        <div style={{ textAlign: 'center', marginTop: '20px' }}>
+          <Form layout='inline'>
+            <Row>
+              <Col span={4}>
+                <h5>Identity Type <span style={{color:'red'}}>*</span></h5>
+                <Form.Item style={{width: '90%'}}>
+                  {getFieldDecorator('identityType')(
+                    <Select placeholder='Select Identity type'>
+                      <Option value='asin' key='1'>ASIN</Option>
+                      <Option value='upc' key='2'>UPC</Option>
+                    </Select>
+                  )}
+                </Form.Item>
+              </Col>
+
+              <Col span={4}>
+                <h5>Identity Column <span style={{color:'red'}}>*</span></h5>
+                <Form.Item style={{width: '90%'}}>
+                  {getFieldDecorator('identityColumn')(
+                    <Select
+                      allowClear
+                      showSearch
+                      optionFilterProp='children'
+                      onChange={this.selectIdentityColumn}>
+                      {columnOptions}
+                    </Select>
+                  )}
+                </Form.Item>
+              </Col>
+
+              <Col span={4}>
+                <h5>SellerSKU</h5>
+                <Form.Item style={{width: '90%'}}>
+                  {getFieldDecorator('sellerSku')(
+                    <Select
+                      allowClear 
+                      showSearch
+                      optionFilterProp='children'
+                      onChange={this.selectSellerSku}>
+                      {columnOptions}
+                    </Select>
+                  )}
+                </Form.Item>
+              </Col>
+
+              <Col span={4}>
+                <h5>Buy Qty (in Singles)</h5>
+                <Form.Item style={{width: '90%'}}>
+                  {getFieldDecorator('buyQuantity')(
+                    <Select
+                      allowClear
+                      showSearch
+                      optionFilterProp='children'
+                      onChange={this.selectBuyQuantity}>
+                      {columnOptions}
+                    </Select>
+                  )}
+                </Form.Item>
+              </Col>
+
+              <Col span={4}>
+                <h5>Case Quantity</h5>
+                <Form.Item style={{width: '90%'}}>
+                  {getFieldDecorator('caseQuantity')(
+                    <Select 
+                      allowClear
+                      showSearch
+                      optionFilterProp='children'
+                      onChange={this.selectCaseQuantity}>
+                      {columnOptions}
+                    </Select>
+                  )}
+                </Form.Item>
+              </Col>
+
+              <Col span={4}>
+                <h5>Unit Cost <span style={{color:'red'}}>*</span></h5>
+                <Form.Item style={{width: '90%'}}>
+                  {getFieldDecorator('unitCost')(
+                    <Select
+                      allowClear
+                      showSearch
+                      optionFilterProp='children' 
+                      onChange={this.selectUnitCost}>
+                      {columnOptions}
+                    </Select>
+                  )}
+                </Form.Item>
+              </Col>
+            </Row>
+            <Row style={{ marginTop: '21px' }}>
+              <Col span={4}>
+                <h5>Vendor <span style={{color:'red'}}>*</span></h5>
+                <Form.Item style={{width: '90%'}}>
+                  {getFieldDecorator('vendorId')(
+                    <Select
+                      loading={fetching}
+                      showSearch
+                      optionFilterProp='children'
+                      placeholder='Select Vendors' >
+                      {vendorNamesList && vendorNamesList}
+                    </Select>
+                  )}
+                </Form.Item>
+              </Col>
+    
+              <Col span={4}>
+                <h5>Vendor SKU</h5>
+                <Form.Item style={{width: '90%'}}>
+                  {getFieldDecorator('vendorSku')(
+                    <Select
+                    allowClear
+                    showSearch
+                    optionFilterProp='children'
+                    onChange={this.selectVendorSku}>
+                      {columnOptions}
+                    </Select>
+                  )}
+                </Form.Item>
+              </Col>
+              
+              <Col span={4}>
+                <h5>Product Title</h5>
+                <Form.Item style={{width: '90%'}}>
+                  {getFieldDecorator('productTitle')(
+                    <Select 
+                      allowClear
+                      showSearch
+                      optionFilterProp='children'
+                      onChange={this.selectProductTitle}>
+                      {columnOptions}
+                    </Select>
+                  )}
+                </Form.Item>
+              </Col>
+          
+              <Col span={4}>
+                <h5>Min Price</h5>
+                <Form.Item style={{width: '90%'}}>
+                  {getFieldDecorator('minPrice')(
+                    <Select
+                      allowClear
+                      showSearch
+                      optionFilterProp='children'
+                      onChange={this.selectMinPrice}>
+                      {columnOptions}
+                    </Select>
+                  )}
+                </Form.Item>
+              </Col>
+
+              <Col span={4}>
+                <h5>Max Price</h5>
+                <Form.Item style={{width: '90%'}}>
+                  {getFieldDecorator('maxPrice')(
+                    <Select
+                      allowClear 
+                      showSearch
+                      optionFilterProp='children'
+                      onChange={this.selectMaxPrice}>
+                      {columnOptions}
+                    </Select>
+                  )}
+                </Form.Item>
+              </Col>
+            </Row>
+            <div style={{textAlign: 'center'}}>
+              <Form.Item>
+                <Button
+                disabled={!isValid}
+                htmlType='submit'
+                icon='upload'
+                loading={fetchingForUploading}
+                onClick={this.handleSubmit}
+                type="primary">
+                  {fetchingForUploading ? 'Uploading' : 'Upload'}
+                </Button>
+              </Form.Item>
+            </div>
+          </Form>
+        </div>
+      </div>
+    );
+  }
+
+  displayUploadFormForPO = () => {
+    return (
+      <div>
+        {this.renderUploadFormControls()}
+      </div>
+    );
+  }
+
+  render() {
+    return (
+      <div id='mainDivForUploadPurchaseOrder' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+        <PageHeader
+          style={{ height: '54px' }}
+          title='Purchase Order'
+        />
+        <div style={{ height: 'calc(100% - 54px)'}}>
+          <div style={{ height: '100%', marginTop: '10px', paddingLeft: '20px', paddingRight: '20px'}}>
+            {this.renderContentForUploadPO()}
+          </div>
+        </div>
+      </div>
+    );
+  }
+}
+
+const uploadForm = Form.create({ name: 'upload_form' })(Grid);
+export default uploadForm;
+
+
+

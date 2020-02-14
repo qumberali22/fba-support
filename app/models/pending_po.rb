@@ -76,6 +76,7 @@ class PendingPo < ApplicationRecord
   end
 
   def shipped_packs
+    return 0 if vendoritem.blank?
     (received_quantity / vendoritem.packcount).to_i
   end
 

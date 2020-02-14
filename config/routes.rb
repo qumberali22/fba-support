@@ -334,6 +334,12 @@ Rails.application.routes.draw do
           get :generate_csv_for_affiliates
         end
       end
+      resources :pending_po_indices, only: [:index] do
+        collection do
+          get :vendors
+        end
+      end
+
       resources :combined_invoices
       resources :transport_plans do
         collection do
@@ -348,11 +354,11 @@ Rails.application.routes.draw do
         collection do
           post :create_company_address
           post :create_vendor_address
-          get :company_addresses
         end
         member do
           get :vendor_addresses
           post :set_default
+          get :company_addresses
         end
       end
       resources :vendors do
@@ -363,9 +369,19 @@ Rails.application.routes.draw do
       resources :purchase_orders do
         collection do
           get :vendors_with_pos
+          post :check_purchase_order
+          post :refresh
+          delete :multi_delete
+          post :skip_gated
         end
         member do
           get :by_vendor
+          post :edit_item
+        end
+      end
+      resources :pos, only: [:create] do
+        collection do
+          get :presiged_url
         end
       end
     end
@@ -500,6 +516,10 @@ Rails.application.routes.draw do
 
   # get '/react/payments/card_information' => 'react/payments#card_information'
   get '/react/transport_plans' => 'react/shipments#index'
+
+  get '/react/pending_po_indices' => 'react/purchase_orders#pending_po_indices'
+  get '/react/po/list' => 'react/purchase_orders#new_purchase_order'
+  get '/react/pos/:id' => 'react/purchase_orders#purchase_order_detail'
 
   namespace :react do
     resources :seller_skus do
