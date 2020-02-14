@@ -47,46 +47,6 @@ export const getRemovalInvoices = () => (dispatch, getState) => {
   });
 };
 
-export const updateRemovalInvoiceApprovedDate = (id, value) => (dispatch) => {
-  dispatch({ type: 'APPROVE_REMOVAL_INVOICES_REQUEST' });
-
-  return axios({
-    method: 'post',
-    url: `/api/v2/removal_invoices/${id}/approve`,
-    params: {
-      approval_date: value
-    }
-  }).then(({ data }) => dispatch({ type: 'APPROVE_REMOVAL_INVOICES_SUCCESS', payload: data })).catch((error) => {
-    notification.error({
-      message: 'APPROVE REMOVAL INVOICES',
-      description: error.message,
-      top: 65
-    });
-
-    return dispatch({ type: 'APPROVE_REMOVAL_INVOICES_FAILED' });
-  });
-};
-
-export const updateRemovalInvoicePaidDate = (id, paid_date) => (dispatch) => {
-  dispatch({ type: 'PAYMENT_REMOVAL_INVOICES_REQUEST' });
-
-  return axios({
-    method: 'post',
-    url: `/api/v2/removal_invoices/${id}/paid`,
-    params: {
-      paid_date
-    }
-  }).then(({ data }) => dispatch({ type: 'PAYMENT_REMOVAL_INVOICES_SUCCESS', payload: data })).catch((error) => {
-    notification.error({
-      message: 'APPROVE REMOVAL INVOICES',
-      description: error.message,
-      top: 65
-    });
-
-    return dispatch({ type: 'PAYMENT_REMOVAL_INVOICES_FAILED' });
-  });
-};
-
 export const setApprovalStatusFilter = (status) => (dispatch, getState) => {
   const { filters } = getState().removalInvoices;
   const filterIndex = findIndex(filters, { field: 'status' });

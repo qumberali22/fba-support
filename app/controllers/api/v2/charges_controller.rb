@@ -149,10 +149,6 @@ class Api::V2::ChargesController < ActionController::API
         return
       end
 
-      puts '****************'
-      puts params[:invoice_type]
-      puts '****************'
-
       if (!invoice_object.approved?)
         response = {
           success: false,

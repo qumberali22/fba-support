@@ -7,14 +7,7 @@ import { upperFirst, isEmpty, round } from 'lodash';
 
 const formatValue = (value) => {
   value = (value || 0);
-  return `$${value.toFixed(2)}`;
-};
-
-const formatTotalBalance = (amount) => {
-  let value = -1;
-  if (amount || amount === 0) {
-    value = round(amount, 2).toFixed(2);
-  }
+  value = round(value, 2).toFixed(2);
   return value;
 };
 
@@ -221,6 +214,7 @@ const generatePDF = ({
   const aggregateColumnList = [
     'SUBTOTAL', 'DISCOUNT', 'SUBTOTAL LESS DISCOUNT', 'PREP TOTAL', 'TAX RATE', 'TOTAL TAX', 'SHIPPING/HANDLING', 'TOTAL', 'CREDIT CARD SURCHARGE (3.5%)'
   ];
+  
 
   let subTotalLessDiscount = (subTotal - (invoice.discount || 0));
   let totalTax = ((invoice.tax_rate || 0) * prepTotal * 0.01);
@@ -403,11 +397,23 @@ const generateRemovalInvoicePDF = ({
   pdfDoc.setFontSize(12);
 
   const aggregateColumnList = [
-    'TOTAL BOX AMOUNT', 'TOTAL UNITS AMOUNT'
+    'TOTAL BOX AMOUNT', 'TOTAL UNITS AMOUNT', 'TOTAL', 'CREDIT CARD SURCHARGE (3.5%)'
   ];
+
+  let totalAmount = (totalBoxAmount + totalUnitsAmount);
+  let creditCardSurcharge = (totalAmount * 3.5 * 0.01);
+  const balanceDue = totalAmount + creditCardSurcharge;
+
+  totalBoxAmount = formatValue(totalBoxAmount);
+  totalUnitsAmount = formatValue(totalUnitsAmount);
+  totalAmount = formatValue(totalAmount);
+  creditCardSurcharge = formatValue(creditCardSurcharge);
+
   const aggregateValueList = [
     totalBoxAmount,
-    totalUnitsAmount
+    totalUnitsAmount,
+    totalAmount,
+    creditCardSurcharge
   ];
 
   pdfDoc.setFontSize(13);
@@ -421,7 +427,7 @@ const generateRemovalInvoicePDF = ({
     const key = aggregateColumnList[i];
     const value = aggregateValueList[i];
     pdfDoc.text(key, 510, tableHeight, 'right');
-    pdfDoc.text(formatValue(value), 535, tableHeight);
+    pdfDoc.text(value, 535, tableHeight);
 
     tableHeight += 15;
 
@@ -438,7 +444,7 @@ const generateRemovalInvoicePDF = ({
   pdfDoc.setFontSize(15);
   pdfDoc.setFontStyle('bold');
   pdfDoc.text('BALANCE DUE', 500, tableHeight + 20, 'right');
-  pdfDoc.text(formatValue(totalBoxAmount + totalUnitsAmount), 525, tableHeight + 20);
+  pdfDoc.text(formatValue(balanceDue), 525, tableHeight + 20);
 
   pdfDoc.line(400, (tableHeight + 30), maxY, (tableHeight + 30));
 
@@ -493,7 +499,12 @@ const generateStorageInvoicePDF = ({
     { title: 'Cost Per Location', dataKey: 'costPerLocation' }
   ];
 
-  const totalBalance = ((locations && locations.length) || 0) * 35;
+  let totalAmount = ((locations && locations.length) || 0) * 35;
+  let creditCardSurcharge = (totalAmount * 3.5 * 0.01);
+  const balanceDue = totalAmount + creditCardSurcharge;
+
+  totalAmount = formatValue(totalAmount);
+  creditCardSurcharge = formatValue(creditCardSurcharge);
 
   const totalDataRows = (locations && locations.length) || 0;
   const locationsList = locations && locations.map(({ pallet, row }) => ({
@@ -541,10 +552,11 @@ const generateStorageInvoicePDF = ({
   pdfDoc.setFontSize(12);
 
   const aggregateColumnList = [
-    'TOTAL COST'
+    'TOTAL COST', 'CREDIT CARD SURCHARGE (3.5%)'
   ];
   const aggregateValueList = [
-    totalBalance
+    totalAmount,
+    creditCardSurcharge
   ];
 
   pdfDoc.setFontSize(13);
@@ -558,7 +570,7 @@ const generateStorageInvoicePDF = ({
     const key = aggregateColumnList[i];
     const value = aggregateValueList[i];
     pdfDoc.text(key, 510, tableHeight, 'right');
-    pdfDoc.text(formatValue(value), 535, tableHeight);
+    pdfDoc.text(value, 535, tableHeight);
 
     tableHeight += 15;
 
@@ -575,7 +587,7 @@ const generateStorageInvoicePDF = ({
   pdfDoc.setFontSize(15);
   pdfDoc.setFontStyle('bold');
   pdfDoc.text('BALANCE DUE', 500, tableHeight + 20, 'right');
-  pdfDoc.text(formatValue(totalBalance), 525, tableHeight + 20);
+  pdfDoc.text(formatValue(balanceDue), 525, tableHeight + 20);
 
   pdfDoc.line(400, (tableHeight + 30), maxY, (tableHeight + 30));
 
@@ -632,7 +644,7 @@ export const calculateTotalAmount = ({ invoice, invoiceItems, chargeList }) => {
   const creditCardSurcharge = (totalAmount * 3.5 * 0.01);
   const balanceDue = totalAmount + creditCardSurcharge;
 
-  return formatTotalBalance(balanceDue);
+  return formatValue(balanceDue);
 };
 
 export const getCustomerInvoicePDF = ({ invoice, invoiceItems, chargeList }) => {

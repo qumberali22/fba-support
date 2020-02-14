@@ -43,21 +43,10 @@ const removalInvoices = (state = initialState, action) => {
         ...action.payload
       };
     }
-    case 'PAYMENT_REMOVAL_INVOICES_REQUEST':
-    case 'APPROVE_REMOVAL_INVOICES_REQUEST':
     case 'GET_REMOVAL_INVOICES_REQUEST': {
       return {
         ...state,
         fetching: true
-      };
-    }
-    case 'PAYMENT_REMOVAL_INVOICES_SUCCESS':
-    case 'APPROVE_REMOVAL_INVOICES_SUCCESS': {
-      const { removal_invoice } = action.payload;
-      return {
-        ...state,
-        fetching: false,
-        updatedInvoice: removal_invoice
       };
     }
     case 'GET_REMOVAL_INVOICES_SUCCESS': {
@@ -67,8 +56,6 @@ const removalInvoices = (state = initialState, action) => {
         ...action.payload
       };
     }
-    case 'PAYMENT_REMOVAL_INVOICES_FAILED':
-    case 'APPROVE_REMOVAL_INVOICES_FAILED':
     case 'GET_REMOVAL_INVOICES_FAILED': {
       return {
         ...state,

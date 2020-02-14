@@ -100,64 +100,6 @@ class Grid extends React.Component {
     return value;
   }
 
-  showApproveConfirm = (invoiceId,node) => {
-    if (invoiceId){
-      const { updateRemovalInvoiceApprovedDate } = this.props;
-      confirm({
-        okText: 'Yes',
-        cancelText: 'No',
-        title: 'Are you sure you want to approve this invoice?',
-        onOk() {
-          nodeToBeUpdated = node;
-          updateRemovalInvoiceApprovedDate(invoiceId, moment().format('LL')).then(() => {
-            notification.success({
-              message: 'Invoice Approval',
-              description: 'Invoice approved successfully !',
-              top: 65
-            });
-          });
-        },
-        onCancel() {
-        },
-      });
-    } else {
-      notification.warning({
-        message: 'Invoice Approval',
-        description: 'Invalid Invoice',
-        top: 65
-      });
-    }
-  }
-
-  showUnApproveConfirm = (invoiceId, node) => {
-    if (invoiceId){
-      const { updateRemovalInvoiceApprovedDate } = this.props;
-      confirm({
-        okText: 'Yes',
-        cancelText: 'No',
-        title: 'Are you sure you want to unapprove this invoice?',
-        onOk() {
-          nodeToBeUpdated = node;
-          updateRemovalInvoiceApprovedDate(invoiceId, null).then(() => {
-            notification.success({
-              message: 'Invoice UnApproval',
-              description: 'Invoice unapproved successfully !',
-              top: 65
-            });
-          });
-        },
-        onCancel() {
-        },
-      });
-    } else {
-      notification.warning({
-        message: 'Invoice Approval',
-        description: 'Invalid Invoice',
-        top: 65
-      });
-    }
-  }
-
   calculateTotalInvoiceBalance = (removal_box_invoices) => {
     let totalUnitsAmount = 0;
     let totalBoxAmount = 0;
@@ -165,7 +107,12 @@ class Grid extends React.Component {
       totalUnitsAmount = totalUnitsAmount + units_amount;
       totalBoxAmount = totalBoxAmount + box_amount;
     });
-    return this.formatAmountForBalance(totalUnitsAmount + totalBoxAmount);
+
+    const totalAmount = (totalBoxAmount + totalUnitsAmount);
+    const creditCardSurcharge = (totalAmount * 3.5 * 0.01);
+    const balanceDue = totalAmount + creditCardSurcharge;
+
+    return this.formatAmountForBalance(balanceDue);
   }
 
   columnDefinitions = [
@@ -212,12 +159,6 @@ class Grid extends React.Component {
         }
         return 'N/A';
       }
-    },{
-      headerName: 'Approval Date',
-      field: 'approval_date',
-      width: 170,
-      sortable: true,
-      cellRenderer: ({ value }) => (value ? moment(value).format('MMM DD, YYYY hh:mm:ss') : 'N/A')
     }, {
       headerName: 'Paid Date',
       field: 'paid_at',
@@ -242,7 +183,7 @@ class Grid extends React.Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data, node } = params;
-        const { id, status, paid_at, approval_date, removal_box_invoices, name, user_name, created_at } = data;
+        const { id, status, paid_at, removal_box_invoices, name, user_name, created_at } = data;
         
         const showDownloadInvoiceButton = () => {
           return (
@@ -306,35 +247,8 @@ class Grid extends React.Component {
           );
         }
 
-        const showApproveOrUnApproveButton = () => {
-          if (status === 'Closed' && (!approval_date)) {
-            return (
-              <Tooltip title='Approve Invoice'>
-                <Button
-                  style={{width:35}}
-                  size='small'
-                  onClick={() => this.showApproveConfirm(id,node)}>
-                  <Icon type='check-circle'/>
-                </Button>
-              </Tooltip>
-            )
-          }
-          if (status === 'Closed' && (!paid_at)){
-            return (
-              <Tooltip title='Unapprove Invoice'>
-                <Button
-                  style={{marginRight:5}}
-                  size='small'
-                  onClick={() => this.showUnApproveConfirm(id,node)}>
-                  <Icon type="close-square" />
-                </Button>
-              </Tooltip>
-            )
-          }
-        }
-
         const showChargeAmountButton = () => {
-          if (approval_date && (!paid_at)) {
+          if (status === 'Closed' && (!paid_at)) {
             return (
               <Tooltip title='Charge Amount'>
                 <Button
@@ -375,7 +289,6 @@ class Grid extends React.Component {
           <div>
             {showDownloadInvoiceButton()}
             {viewInvoicePDF()}
-            {showApproveOrUnApproveButton()}
             {showChargeAmountButton()}
           </div>
         );
