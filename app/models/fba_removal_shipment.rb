@@ -159,22 +159,9 @@ class FbaRemovalShipment < ApplicationRecord
     else
       asin = Vendorasin.find_by(id: seller_sku.vendorasin.id)
     end
-
-
-    puts '***********'
-    puts 'h_1'
-    puts seller_sku
-    puts relist_asin
-    puts relist_status
-    puts '***********'
-
     vendor_item = vendor.vendoritems.where(vendorasin_id: asin.id).first_or_create
     vendor_item.update(packcount: asin.packagequantity, asin: asin.asin, vendortitle: asin.name)
     purchase_order = auto_add_to_po(vendor_item, false)
-
-    puts '***********'
-    puts 'h_2'
-    puts '***********'
 
     if previous_sellable_quantity.present?
       quantity_to_be_deducted = previous_sellable_quantity - sellable_quantity.to_i
