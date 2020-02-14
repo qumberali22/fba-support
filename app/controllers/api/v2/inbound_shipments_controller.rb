@@ -180,7 +180,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
         shipment.delete(:shipment)
       end
     end
-    work_order.update(box_qty: work_order_detail.workable_quantity/work_order.case_qty)
+    work_order.update(box_qty: work_order.workable_quantity/work_order.case_qty)
   end
 
   def update_shipment_item
