@@ -135,7 +135,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
         work_order.stage_status = "SHIPMENT"
         work_order.in_shipment_quantity += work_order.workable_quantity
         work_order.save
-        if work_order.work_order_detail
+        work_order_detail = work_order.work_order_detail
+        if work_order_detail
           work_order_detail.in_shipment_quantity += work_order.workable_quantity
           work_order_detail.save
         end
