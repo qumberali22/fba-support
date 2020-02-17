@@ -180,7 +180,12 @@ class Api::V2::InboundShipmentsController < ActionController::API
         shipment.delete(:shipment)
       end
     end
-    work_order.update(box_qty: work_order.workable_quantity/work_order.case_qty)
+    if work_order.loose_box
+      work_order.update(working_quantity: work_order.workable_quantity)
+    else
+      work_order.update(box_qty: work_order.workable_quantity/work_order.case_qty)
+    end
+
   end
 
   def update_shipment_item
@@ -196,12 +201,18 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
     ((render json: {success: false, message: 'Shippment not present against this plan!'}, status: 422); return) if shipment.blank?
 
-    ((render json: {success: false, message: 'Quantity cannot be more then work able quantity!'}, status: 401); return) if quantity > work_order.workable_quantity
+    ((render json: {success: false, message: 'Quantity cannot be more then received quantity!'}, status: 401); return) if quantity > work_order.work_order_detail.received_quantity
 
     result = updateshipment(shipment.id, params[:stage_id], quantity)
     if result[:status]
       work_order.sync_quantities_on_update_shipment_item(shipment_item, quantity)
 
+      original_work_order = OutboundShipment.find(work_order.work_order_detail.original_work_order_ref)
+      if original_work_order.loose_box
+        original_work_order.update(working_quantity: work_order.workable_quantity)
+      else
+        original_work_order.update(box_qty: work_order.workable_quantity/work_order.case_qty)
+      end
       render json: {success: true, message: 'Shippment successfully updated.', work_orders: OutboundShipment.where.not(shipment_id: nil).where(work_order_detail_id: work_order.work_order_detail_id)}, status: 200
     else
       inbound_shipment_item = shipment.inbound_shipment_items.where(seller_sku: sku).first
