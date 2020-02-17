@@ -172,6 +172,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
   def generate_work_orders(work_order, shipments)
     work_order_detail = WorkOrderDetail.where(original_work_order_ref: work_order.id).first_or_create
     work_order_detail.update(received_quantity: work_order.received_quantity, in_shipment_quantity: work_order.in_shipment_quantity)
+    work_order.update(work_order_detail_id: work_order_detail.id)
     shipments.each do |shipment|
       if shipment[:status]
         shipment[:shipment].inbound_shipment_items.each do |is_item|
