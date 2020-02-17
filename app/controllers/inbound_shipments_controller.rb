@@ -168,8 +168,6 @@ class InboundShipmentsController < ApplicationController
     end
   end
 
-
-
   def create_from_plan
     plan_id = params[:shipplan_id]
     qty = params[:qty].to_i
@@ -264,7 +262,9 @@ class InboundShipmentsController < ApplicationController
 
         out_stage.shipment_id = inbound_shipment.shipment_id
         out_stage.stage_status = "SHIPMENT"
+        out_stage.in_shipment_quantity += work_order.workable_quantity
         out_stage.save
+
         render json: {'status'=>true, 'msg'=>'Operations successfully done.'}
         return
       else
@@ -520,6 +520,7 @@ class InboundShipmentsController < ApplicationController
             unless out_stage_item.nil?
               out_stage_item.stage_status = "SHIPMENT"
               out_stage_item.shipment_id = shipment_id
+              out_stage_item
 
               out_stage_item.save
             end
