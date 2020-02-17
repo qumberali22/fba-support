@@ -576,7 +576,7 @@ class OutboundShipmentsController < ApplicationController
           state_or_province_code: user.warehouse_address[:state_or_province_code],
           address_line2: user.warehouse_address[:address_line2],
           address_line1: user.warehouse_address[:address_line1],
-          are_cases_required: false,
+          are_cases_required: true,
           destination_fulfillment_center_id:  destination_fulfillment_center_id,
           ship_to_city: ship_address["City"],
           ship_to_postal_code: ship_address["PostalCode"],
@@ -821,7 +821,7 @@ class OutboundShipmentsController < ApplicationController
   end
 
   def user_outbound_shipments
-    current_user.admin? ? OutboundShipment.all : current_user.outbound_shipments
+    current_user.admin? ? OutboundShipment.where(loose_box: false) : current_user.outbound_shipments.where(loose_box: false)
   end
 
   def user_vendoritems
