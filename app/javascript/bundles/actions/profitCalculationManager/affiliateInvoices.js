@@ -81,15 +81,16 @@ export const setApprovalStatusFilter = (status) => (dispatch, getState) => {
 
 export const getAffiliateInvoices = (userId) => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().affiliateInvoices.pagination;
-  const { filters, sortOptions } = getState().affiliateInvoices;
+  const { filters, sortOptions, affiliate_manager_id: manager_id } = getState().affiliateInvoices;
   dispatch({ type: 'GET_AFFILIATE_INVOICES_REQUEST' });
 
   return axios({
     method: 'get',
-    url: '/api/v2/seller_skus/for_profit_calculation',
+    url: '/api/v2/affiliate_invoices',
     params: {
-      user_id: userId,
+      manager_id,
       filters_hash: {
+        user_id: userId,
         pageNumber: (pageNumber || 1),
         limit: (pageSize || 25),
         filters: (filters || []),
@@ -97,7 +98,7 @@ export const getAffiliateInvoices = (userId) => (dispatch, getState) => {
       }
     }
   }).then(({ data }) => {
-    const { total: totalRecords, items: invoices } = data;
+    const { total_records: totalRecords, storage_invoices: invoices } = data;
     return dispatch({ type: 'GET_AFFILIATE_INVOICES_SUCCESS', payload: { invoices, totalRecords } });
   }).catch((error) => {
     notification.error({

@@ -30,6 +30,10 @@ const sideBar = {
   defaultToolPanel: false
 };
 class Grid extends React.Component {
+  state = {
+    exportMonth: null,
+    exportYear: null
+  }
   componentDidMount() {
     const { getUsers, currentUser } = this.props;
     
@@ -44,10 +48,7 @@ class Grid extends React.Component {
     } else {
       getUsers().then(({ payload }) => {
         const { users } = payload;
-        if (users.length) {
-          const user_id = users[0].id;
-          this.onUserDropDownChange(user_id);
-        } else {
+        if (!(users.length)) {
           this.onUserDropDownChange(null);
         }
       });
@@ -75,51 +76,23 @@ class Grid extends React.Component {
   columnDefinitions = [
     {
       headerName: 'Name',
-      field: 'item_name',
+      field: 'name',
       width: 290,
-      cellRenderer: ({ data }) => {
-        const { small_image, item_name } = data || {};
-        return `<img style='margin-right:10px' width='30px' height='30px' src='${(small_image && small_image.length) ? small_image : '/assets/no-image.png'}' />${(item_name && item_name.length) ? item_name : 'N/A'}`;
-      }
+      cellRenderer: ({ value }) => value
     }, {
-      headerName: 'SKU',
-      field: 'sku',
+      headerName: 'Sales',
+      field: 'sales',
+      width: 100,
+      cellRenderer: ({ value }) => value
+    },{
+      headerName: 'Profit with cost',
+      field: 'profit_with_cost',
+      width: 130,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    },{
+      headerName: 'Profit without cost',
+      field: 'profit_without_cost',
       width: 160,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
-    },{
-      headerName: 'ASIN',
-      field: 'asin',
-      width: 130,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
-    },{
-      headerName: 'FNSKU',
-      field: 'fnsku',
-      width: 130,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
-    },{
-      headerName: 'Status',
-      field: 'status',
-      width: 100,
-      cellRendererFramework: ({ value }) => value ? <Tag color={value === 'Inactive' ? 'red' : 'blue' }>{value}</Tag> : 'N/A'
-    },{
-      headerName: 'Price',
-      field: 'price',
-      width: 100,
       cellRenderer: ({ value }) => this.formatAmount(value)
     },{
       headerName: 'Cost',
@@ -127,24 +100,36 @@ class Grid extends React.Component {
       width: 100,
       cellRenderer: ({ value }) => this.formatAmount(value)
     },{
-      headerName: 'Included in Profit Calculation',
-      field: 'skip_from_calculation',
-      width: 210,
-      cellRendererFramework: ({ value }) => {
-        if (value === true){
-          return <Tag color='blue'>YES</Tag>
-        } else if (value === false) {
-          return <Tag color='red'>NO</Tag>
-        } else if (!value){
-          return 'N/A';
+      headerName: '30% Profit with cost',
+      field: 'tirty_percent_profit_with_cost',
+      width: 170,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    },{
+      headerName: 'Invoice Month',
+      field: 'month',
+      width: 140,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
         }
+        return 'N/A';
+      }
+    },{
+      headerName: 'Invoice Year',
+      field: 'year',
+      width: 140,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
       }
     },{
       headerName: 'Created At',
       field: 'created_at',
       width: 170,
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
-    }, {
+    },{
       headerName: 'Updated At',
       field: 'updated_at',
       width: 170,
@@ -154,7 +139,8 @@ class Grid extends React.Component {
       width: 100,
       pinned: 'right',
       cellRendererFramework: (params) => {
-        const { charge_type } = params.data;
+        const { pdf_url, csv_url } = params.data;
+
         return (
           <div style={{ textAlign: 'center' }}>
             <Tooltip placement='left' title='Download PDF'>
@@ -163,7 +149,8 @@ class Grid extends React.Component {
                 style={{ marginRight: 5 }}
                 size='small'
                 icon='file-pdf'
-                onClick={() => this.handleRemoveCharge(charge_type)}
+                href={pdf_url}
+                target='_blank'
                 >
               </Button>
             </Tooltip>
@@ -172,7 +159,8 @@ class Grid extends React.Component {
                 key='csv'
                 size='small'
                 icon='file-excel'
-                onClick={() => this.handleRemoveCharge(charge_type)}
+                href={csv_url}
+                target='_blank'
                 >
               </Button>
             </Tooltip>
@@ -231,11 +219,7 @@ class Grid extends React.Component {
     setPageNumber(1);
     getUsers().then(({ payload }) => {
       const { users } = payload;
-      if (users.length) {
-        const user_id = users[0].id;
-
-        this.onUserDropDownChange(user_id);
-      } else {
+      if (!(users.length)) {
         this.onUserDropDownChange(null);
       }
     });
@@ -259,7 +243,6 @@ class Grid extends React.Component {
           <Select
             loading={fetchingUsers}
             key='affiliate_manager'
-            showSearch
             style={{ width: '200px', marginRight: 5 }}
             placeholder='Select Affiliate Manager'
             onChange={this.onAffiliateManagerChange}
@@ -296,6 +279,7 @@ class Grid extends React.Component {
         message: 'GET SKUS',
         description: 'selected userID does not exist'
       });
+      getAffiliateInvoices(null);
     }
   }
 
@@ -313,17 +297,31 @@ class Grid extends React.Component {
     if (date){
       setMonthFilter(moment(date).format('MMMM'));
       setYearFilter(moment(date).year());
+      this.setState({ exportMonth: moment(date).format('MMMM'), exportYear: moment(date).year() });
     } else {
       setMonthFilter(null);
       setYearFilter(null);
+      this.setState({ exportMonth: null, exportYear: null });
     }
     setPageNumber(1);
     getAffiliateInvoices(selectedUser);
   }
 
+  disabledDate = (current) => {
+    // Can not select days before 01 January 2020
+    return current && current < moment('2020-01-01');
+  }
+
+  canExportAll = (noOfInvoices) => {
+    if(this.state.exportMonth && this.state.exportYear && noOfInvoices) {
+      return false;
+    }
+    return true;
+  }
+
   render() {
     const { affiliateInvoices }  = this.props;
-    const { pagination, total_records, invoices, fetching, users, selectedUser, fetchingUsers } = affiliateInvoices;
+    const { pagination, total_records, invoices, fetching, users, selectedUser, fetchingUsers, affiliate_manager_id } = affiliateInvoices;
     const userOptions = users && users.map(({ id, name, email }) => {
       name = ((name === '' || name === ' ') ? null : name);
       return (<Option key={id} value={id}>{name || email}</Option>);
@@ -335,20 +333,45 @@ class Grid extends React.Component {
           title='Invoices'
           extra={[
             this.showAffiliateManagerDropdown(),
-            <Tooltip key={2} title='Select User:'>
+
+            <Tooltip key='2' title='Select User:'>
               <Select
                 loading={fetchingUsers}
                 placeholder="Select a User"
                 style={{ width: '200px', marginRight: 5 }}
-                defaultActiveFirstOption={true}
+                defaultActiveFirstOption={false}
                 onChange={this.onUserDropDownChange}
                 value={selectedUser}
               >
                 {userOptions}
               </Select>
             </Tooltip>,
-            <MonthPicker key='4' format='MMMM/YYYY' onChange={this.onMonthChange} style={{width:160, marginRight:5}} placeholder='Select month' />,
-            <Input key='5' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search" style={{ width: 200 }} />
+
+            <MonthPicker
+              key='4'
+              format='MMMM/YYYY'
+              disabledDate={this.disabledDate}
+              onChange={this.onMonthChange}
+              style={{
+                width:160,
+                marginRight:5
+              }}
+              placeholder='Select month'
+            />,
+
+            <Input key='5' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search" style={{ width: 200 }} />,
+
+            <Tooltip key='6' placement='top' title='Please Select Month'>
+              <Button
+                key='exportAll'
+                style={{ marginRight: 5 }}
+                disabled={this.canExportAll(total_records)}
+                icon='file-pdf'
+                href={`https://fba-skynets-csvs.s3.amazonaws.com/${this.state.exportMonth}_${this.state.exportYear}_manager_${affiliate_manager_id}_pdfs.zip`}
+              >
+                  Export All
+              </Button>
+            </Tooltip>
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
