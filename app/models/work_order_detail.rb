@@ -13,11 +13,20 @@
 class WorkOrderDetail < ApplicationRecord
   has_many :outbound_shipment
 
-    def as_json(option={})
-      {
-        id: id,
-        total_received_quantity: received_quantity,
-        total_in_shipment_quantity: in_shipment_quantity
-      }
+  after_update :remove_empty_work_order
+
+  def as_json(option={})
+    {
+      id: id,
+      total_received_quantity: received_quantity,
+      total_in_shipment_quantity: in_shipment_quantity
+    }
+  end
+
+  def remove_empty_work_order
+    if (received_quantity - in_shipment_quantity) <= 0
+      original_work_order = OutboundShipment.find(original_work_order_ref)
+      original_work_order.destroy
     end
+  end
 end
