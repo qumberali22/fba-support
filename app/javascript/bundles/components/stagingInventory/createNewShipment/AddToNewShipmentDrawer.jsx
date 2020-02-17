@@ -2,7 +2,7 @@ import React, { Component } from 'react'
 import { Divider, Steps, Button, Icon, Drawer } from 'antd';
 const { Step } = Steps;
 
-import CreatePlanForm from './CreatePlanForm';
+import CreatePlanForm from './createPlan/CreatePlanForm';
 import ChoosePlanForm from './ChoosePlanForm';
 import UpdateQuantityForm from './UpdateQuantityForm';
 
@@ -27,9 +27,9 @@ const stepTypes = {
   UPDATE_QUANTITY: 2
 }
 
-export default class AddToNewShipmentModal extends Component {
+export default class AddToNewShipmentDrawer extends Component {
   state = {
-    current: 2
+    current: 0
   };
 
   componentWillReceiveProps(nextProps) {
@@ -57,26 +57,25 @@ export default class AddToNewShipmentModal extends Component {
   }
 
   submitCreatePlan = () => {
-    const { createPlan, selectedWorkOrderId, workOrders } = this.props;
+    const { createPlan, selectedWorkOrderId, workOrders, isCasePack } = this.props;
     const workOrder = workOrders.find(({ id }) => id === selectedWorkOrderId);
-    const {
-      loose_box: isLooseBox,
-      case_qty: caseQty
-    } = workOrder || {};
+    const { case_qty: caseQty } = workOrder || {};
     const { validateFieldsAndScroll } = this.currentForm;
 
     validateFieldsAndScroll((err, values) => {
       if (!err) {
         const { warehouse, looseQty, isSingle, boxQty } = values;
         let qty = isSingle ? 1 : (looseQty || boxQty);
-        if (!isLooseBox) {
+
+        if (isCasePack) {
           qty = caseQty * qty;
         }
 
         createPlan({
           stageId: selectedWorkOrderId,
           qty,
-          warehouseId: warehouse
+          warehouseId: warehouse,
+          isCasePack
         });
       }
     });
@@ -86,27 +85,6 @@ export default class AddToNewShipmentModal extends Component {
     const { choosePlan, selectedWorkOrderId } = this.props;
     choosePlan({
       stageId: selectedWorkOrderId
-    });
-  }
-
-  submitUpdateQty = () => {
-    const { updateQty, selectedWorkOrderId, inboundShipmentItems } = this.props;
-    const { validateFieldsAndScroll } = this.currentForm;
-    let shipmentItemsId;
-
-    if (inboundShipmentItems && inboundShipmentItems.length) {
-      shipmentItemsId = inboundShipmentItems[0].id
-    }
-
-    validateFieldsAndScroll((err, values) => {
-      if (!err) {
-        const { qty } = values;
-        updateQty({
-          qty,
-          stageId: selectedWorkOrderId,
-          shipmentItemsId
-        });
-      }
     });
   }
 

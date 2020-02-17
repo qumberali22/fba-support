@@ -158,7 +158,7 @@ export const submitReceiving = ({
           top: 65
         });
 
-        return dispatch({ type: 'SUBMIT_RECEIING_FAILED' });
+        return dispatch({ type: 'SUBMIT_RECEIVING_FAILED' });
       }
 
       notification.error({

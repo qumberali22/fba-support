@@ -135,7 +135,7 @@ export const setKeywordFilter = ({ keyword }) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
 };
 
-export const getShipmentsForWorkOrder = (stageId) => (dispatch, getState) => {
+export const getShipmentsForWorkOrder = ({ stageId, isCasePack }) => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().stagingInventory.addToShipment.pagination;
   const { filters } = getState().stagingInventory.addToShipment;
   dispatch({ type: 'GET_SHIPMENTS_FOR_WORK_ORDER_REQUEST' });
@@ -190,7 +190,7 @@ export const setBoxFilter = ({ isLooseBox }) => (dispatch, getState) => {
       filters.push({
         field: 'loose_box',
         operator: '=',
-        value: isLooseBox
+        value: Boolean(isLooseBox)
       });
     }
   } else if (isLooseBox) {
@@ -263,14 +263,17 @@ export const getWarehouses = ({ companyId }) => (dispatch) => {
     });
 };
 
-export const createPlan = ({ stageId, qty, warehouseId }) => (dispatch) => {
+export const createPlan = ({
+  stageId, qty, warehouseId, isCasePack
+}) => (dispatch) => {
   dispatch({ type: 'CREATE_PLAN_FOR_NEW_SHIPMENT_REQUEST' });
   return axios({
     method: 'post',
     url: `/api/v2/outbound_shipments/${stageId}/create_ship_plan`,
     data: {
       warehouse_id: warehouseId,
-      quantity: qty
+      quantity: qty,
+      are_cases_required: isCasePack
     }
   })
     .then(() => {
@@ -390,11 +393,19 @@ export const updateQty = ({ stageId, shipmentItemsId, qty }) => (dispatch) => {
       quantity: qty
     }
   })
-    .then(() => {
-      dispatch({ type: 'UPDATE_QTY_FOR_NEW_SHIPMENT_SUCCESS' });
+    .then(({ data }) => {
+      let { work_orders = [] } = data || {};
+
+      const workOrders = [];
+      work_orders.forEach((work_order) => workOrders.push({ work_order }));
+
+      dispatch({
+        type: 'UPDATE_QTY_FOR_NEW_SHIPMENT_SUCCESS',
+        payload: { workOrders }
+      });
 
       notification.success({
-        message: 'CHOOSE PLAN FOR NEW SHIPMENT',
+        message: 'UPDATE QUANTITY FOR NEW SHIPMENT',
         description: 'Plan has been created successfully',
         top: 65
       });
@@ -405,7 +416,7 @@ export const updateQty = ({ stageId, shipmentItemsId, qty }) => (dispatch) => {
 
       if (data) {
         notification.error({
-          message: 'SUBMIT RECEINING',
+          message: 'UPDATE QUANTITY FOR NEW SHIPMENT',
           description: data.message,
           top: 65
         });
@@ -414,7 +425,7 @@ export const updateQty = ({ stageId, shipmentItemsId, qty }) => (dispatch) => {
       }
 
       notification.error({
-        message: 'CHOOSE PLAN FOR NEW SHIPMENT',
+        message: 'UPDATE QUANTITY FOR NEW SHIPMENT',
         description: error.message,
         top: 65
       });
@@ -439,4 +450,66 @@ export const setPoFilter = ({ id }) => (dispatch, getState) => {
     filters.splice(filterIndex, 1);
   }
   dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
+};
+
+export const setCasePackFilter = ({ isCasePack }) => (dispatch, getState) => {
+  const { filters } = getState().stagingInventory.addToShipment;
+
+  const filterIndex = findIndex(filters, { field: 'are_cases_required' });
+  filters[filterIndex].value = isCasePack;
+
+  dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
+};
+
+export const saveCompanyAddress = ({
+  companyId,
+  title,
+  city,
+  addressTwo,
+  addressOne,
+  zipCode,
+  stateProvince,
+  country
+}) => (dispatch) => {
+  dispatch({ type: 'SAVE_COMPANY_ADDRESSES_STAGING_INVENTORY_REQUEST' });
+  const address = {
+    title,
+    address_line_1: addressOne,
+    address_line_2: addressTwo,
+    city,
+    zipcode: zipCode,
+    state_or_province: stateProvince,
+    country
+  };
+  return axios({
+    method: 'post',
+    url: '/api/v2/addresses/create_company_address',
+    params: {
+      id: companyId,
+      address
+    }
+  }).then(({ data }) => {
+    const { status, messages, message } = data;
+    if (status === 200) {
+      notification.success({
+        message: 'SAVE COMPANY ADDRESSES',
+        description: message,
+        top: 65
+      });
+      return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_STAGING_INVENTORY_SUCCESS' });
+    }
+    notification.warning({
+      message: 'SAVE COMPANY ADDRESSES',
+      description: messages.toString(),
+      top: 65
+    });
+    return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_STAGING_INVENTORY_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'SAVE COMPANY ADDRESSES',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_STAGING_INVENTORY_FAILED' });
+  });
 };

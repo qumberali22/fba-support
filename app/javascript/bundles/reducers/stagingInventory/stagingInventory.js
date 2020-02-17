@@ -13,7 +13,12 @@ const initialState = {
     fetching: false,
     shipments: [],
     total: 0,
-    filters: [],
+    filters: [
+      {
+        field: 'are_cases_required',
+        value: false
+      }
+    ],
     pagination: {
       pageNumber: 1,
       pageSize: 25
@@ -25,7 +30,8 @@ const initialState = {
     choosePlan: false,
     workOrders: [],
     warehouses: [],
-    plans: []
+    plans: [],
+    updatingQty: false
   }
 };
 
@@ -284,6 +290,61 @@ const stagingInventory = (state = initialState, action) => {
         createNewShipment: {
           ...state.createNewShipment,
           plans: []
+        }
+      };
+    }
+    case 'UPDATE_QTY_FOR_NEW_SHIPMENT_REQUEST': {
+      return {
+        ...state,
+        createNewShipment: {
+          ...state.createNewShipment,
+          updatingQty: true
+        }
+      };
+    }
+    case 'UPDATE_QTY_FOR_NEW_SHIPMENT_SUCCESS': {
+      return {
+        ...state,
+        createNewShipment: {
+          ...state.createNewShipment,
+          updatingQty: false,
+          ...action.payload
+        }
+      };
+    }
+    case 'UPDATE_QTY_FOR_NEW_SHIPMENT_FAILED': {
+      return {
+        ...state,
+        createNewShipment: {
+          ...state.createNewShipment,
+          updatingQty: false
+        }
+      };
+    }
+    case 'SAVE_COMPANY_ADDRESSES_STAGING_INVENTORY_REQUEST': {
+      return {
+        ...state,
+        createNewShipment: {
+          ...state.createNewShipment,
+          fetching: true
+        }
+      };
+    }
+    case 'SAVE_COMPANY_ADDRESSES_STAGING_INVENTORY_SUCCESS': {
+      return {
+        ...state,
+        createNewShipment: {
+          ...state.createNewShipment,
+          fetching: false
+        }
+      };
+    }
+    case 'SAVE_COMPANY_ADDRESSES_STAGING_INVENTORY_FAILED': {
+      return {
+        ...state,
+        createNewShipment: {
+          ...state.createNewShipment,
+          fetching: false
         }
       };
     }

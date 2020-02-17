@@ -84,7 +84,7 @@ const inboundFlow = (state = initialState, action) => {
         ...action.payload
       };
     }
-    case 'SUBMIT_RECEINING_FAILED': {
+    case 'SUBMIT_RECEIVING_FAILED': {
       return {
         ...state,
         fetching: false

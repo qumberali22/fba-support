@@ -1,5 +1,8 @@
-import React, { Component } from 'react'
+import React, { Component, Fragment } from 'react'
 import { Form, Select, InputNumber, Switch, Typography, Button, Input } from 'antd';
+
+import AddWarehouseModel from './AddWarehouseModel';
+const { Group } = Input;
 const { Text } = Typography;
 const { Option } = Select;
 
@@ -17,19 +20,28 @@ const formItemConfig = {
 
 class CreatePlan extends Component {
   state = {
-    isSingleShipment: true
+    isSingleShipment: true,
+    isModalForCompanyAddressVisible: false
   }
 
   handleOnChange = ({ isSingleShipment, receivedQty }) => {
     const { form } = this.props;
     const { setFields } = form;
-    
+
     const qty = isSingleShipment ? 1 : receivedQty;
     setFields({
       qty: { value: qty }
     });
 
     this.setState({ isSingleShipment });
+  }
+
+  handleOpenWarehouseModel = () => {
+    this.setState({ isModalForCompanyAddressVisible: true });
+  }
+
+  handleCloseWarehouseModel = () => {
+    this.setState({ isModalForCompanyAddressVisible: false });
   }
 
   completeFormItems = (getFieldDecorator, boxQty, caseQty) => {
@@ -85,7 +97,7 @@ class CreatePlan extends Component {
 
   render() {
     const { form, createNewShipment, selectedWorkOrderId, workOrders = [], isCasePack } = this.props;
-    const { isSingleShipment } = this.state;
+    const { isSingleShipment, isModalForCompanyAddressVisible } = this.state;
     const { warehouses = [] } = createNewShipment || {};
     const { getFieldDecorator } = form;
 
@@ -98,40 +110,56 @@ class CreatePlan extends Component {
     } = workOrder || {};
 
     return (
-      <Form {...formItemLayout}>
-        <Form.Item label="Select Warehouse">
-          {getFieldDecorator('warehouse',
-            {
-              rules: [
-                { required: true, message: 'Select Warehouse' }
-              ]
-            })(
-              <Select
-                showSearch
-                allowClear
-                style={{ minWidth: '200px' }}
-                placeholder='Select Warehouse'>
-                {addressOptions}
-              </Select>
+      <Fragment>
+        <Form {...formItemLayout}>
+          <Form.Item label="Select Warehouse">
+            <Group>
+              {getFieldDecorator('warehouse',
+                {
+                  rules: [
+                    { required: true, message: 'Select Warehouse' }
+                  ]
+                })(
+                  <Select
+                    showSearch
+                    allowClear
+                    style={{ minWidth: '200px', width: '90%' }}
+                    placeholder='Select Warehouse'>
+                    {addressOptions}
+                  </Select>
+                )}
+              <Button
+                type="primary"
+                onClick={this.handleOpenWarehouseModel}
+                style={{ marginLeft: '10px' }}>
+                Add
+              </Button>
+            </Group>
+          </Form.Item>
+          <Form.Item label="Shipment Type">
+            {getFieldDecorator('isSingle')(
+              <Switch
+                onChange={(isSingleShipment) => this.handleOnChange({ isSingleShipment, receivedQty })}
+                defaultChecked={isSingleShipment}
+                checkedChildren="Create Sigle"
+                unCheckedChildren="Create Multiple"
+                style={{ width: '120px' }}
+              />
             )}
-        </Form.Item>
-        <Form.Item label="Shipment Type">
-          {getFieldDecorator('isSingle')(
-            <Switch
-              onChange={(isSingleShipment) => this.handleOnChange({ isSingleShipment, receivedQty })}
-              defaultChecked={isSingleShipment}
-              checkedChildren="Create Sigle"
-              unCheckedChildren="Create Multiple"
-              style={{ width: '120px' }}
-            />
-          )}
-        </Form.Item>
-        {
-          isCasePack
-            ? this.completeFormItems(getFieldDecorator, boxQty, caseQty)
-            : this.looseFormItems(getFieldDecorator, receivedQty)
-        }
-      </Form>
+          </Form.Item>
+          {
+            isCasePack
+              ? this.completeFormItems(getFieldDecorator, boxQty, caseQty)
+              : this.looseFormItems(getFieldDecorator, receivedQty)
+          }
+        </Form>
+
+        <AddWarehouseModel
+          warehousesProp={this.props}
+          closeModalForCompanyAddress={this.handleCloseWarehouseModel}
+          isModalForCompanyAddressVisible={isModalForCompanyAddressVisible}
+        />
+      </Fragment>
     );
   }
 }

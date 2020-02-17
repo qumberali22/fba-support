@@ -7,7 +7,7 @@ import { connect } from 'react-redux';
 import * as actions from '../../actions/stagingInventory';
 import { openMix2DModal, getLooseItemsByShipment } from '../../actions/inboundFlow/shipment';
 import AddToShipmentModal from './AddToShipmentModal';
-import AddToNewShipmentDrawer from './AddToNewShipmentModal';
+import AddToNewShipmentDrawer from './createNewShipment/AddToNewShipmentDrawer';
 import mix2DLabel from '../../actions/utils/mix2DLablePdf';
 
 const { Option } = Select;
@@ -241,7 +241,7 @@ class Grid extends React.Component {
             <Popconfirm
               disabled={looseBox}
               placement="left"
-              title="How would you like to create Shipment?"
+              title="Please select the type of shipment you want to create?"
               onCancel={() => this.handleModalOpen({ id })}
               onConfirm={() => this.handleModalOpen({ id, isCasePack: true })}
               icon={
@@ -310,8 +310,10 @@ class Grid extends React.Component {
   }
 
   handleModalOpen = ({ id, isCasePack = false }) => {
-    const { getShipmentsForWorkOrder } = this.props;
-    getShipmentsForWorkOrder(id);
+    const { getShipmentsForWorkOrder, setCasePackFilter } = this.props;
+    setCasePackFilter({ isCasePack });
+    getShipmentsForWorkOrder({ stageId: id });
+
     this.setState({
       isModalOpen: true,
       selectedWorkOrderId: id,
@@ -420,16 +422,6 @@ class Grid extends React.Component {
     setBoxFilter({ isLooseBox });
     setPageNumber(1);
     getStagingInventory();
-    
-    // if (isLooseBox) {
-    //   this.columnApi.setColumnVisible('received_quantity', true);
-    //   this.columnApi.setColumnVisible('box_qty', false);
-    //   this.columnApi.setColumnVisible('case_qty', false);
-    // } else {
-    //   this.columnApi.setColumnVisible('received_quantity', false);
-    //   this.columnApi.setColumnVisible('box_qty', true);
-    //   this.columnApi.setColumnVisible('case_qty', true);
-    // }
   }
 
   render() {
@@ -458,17 +450,20 @@ class Grid extends React.Component {
           title='Work Order'
           subTitle={subTitle}
           extra={[
-            <Switch
+            <Select
               key='1'
               disabled={fetching}
-              checkedChildren="Loose Box"
-              unCheckedChildren='Complete Box'
+              allowClear
+              placeholder="Select Box Type"
               onChange={this.setLooseBoxFilter}
               style={{
                 marginLeft: '5px',
-                width: '113px'
+                width: '150px'
               }}
-            />,
+            >
+              <Option key="false">Complete Box</Option>
+              <Option key="true">Loose Box</Option>
+            </Select>,
             <Select
               key='2'
               allowClear

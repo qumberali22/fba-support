@@ -101,8 +101,8 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     ((render json: {status: false, message: 'Missing Are Case Required parameter!'}, status: 422);return) unless params[:are_cases_required] == true || params[:are_cases_required] == false
 
     ((render json: {status: false, message: 'It is unable to create shipplan.'}, status: 422);return) unless work_order.shipplan_creatable
-    ((render json: {status: false, message: 'Loose work order cannot be ship as pack!'}, status: 422);return) if (work_order.loose_box == true) && params[:are_cases_required] == false
-
+    ((render json: {status: false, message: 'Loose work order cannot be ship as pack!'}, status: 422);return) if work_order.loose_box && params[:are_cases_required]
+    
     work_order.inbound_shipplan_items.joins(:inbound_shipplan).pluck(:inbound_shipplan_id).each do |plan_id|
       ship_plan = InboundShipplan.find_by(id: plan_id)
       ship_plan.destroy unless ship_plan.nil?
