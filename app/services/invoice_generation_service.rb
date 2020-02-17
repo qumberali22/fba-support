@@ -22,12 +22,11 @@ class InvoiceGenerationService
     )
     @shipment.inbound_shipment_items.each do |item|
       item_hash = item.as_json
-      next if item_hash[:title].blank? && item_hash[:vendor_sku].blank?
       invoice_item = shipment_invoice.shipment_invoice_items.find_or_create_by(
                        vendor_sku: item_hash[:vendor_sku]
                      )
       invoice_item.update(
-        title: (item_hash[:title].first(200)),
+        title: (item_hash[:title].to_s.first(200)),
         vendor_sku: item_hash[:vendor_sku],
         upc: item_hash[:upc],
         quantity_in_case: item_hash[:quantity_in_case],
