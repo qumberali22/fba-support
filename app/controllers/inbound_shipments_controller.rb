@@ -211,6 +211,7 @@ class InboundShipmentsController < ApplicationController
 
           stage_item.update_pending_po_receive(qty - stage_item.box_qty)
           stage_item.box_qty = qty
+          stage_item.in_shipment_quantity += (stage_item.box_qty * stage_item.case_qty)
           stage_item.save
           render json: {'status'=>true, 'msg'=>'Shippment successfully created.'}
           return

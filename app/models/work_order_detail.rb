@@ -25,8 +25,8 @@ class WorkOrderDetail < ApplicationRecord
 
   def remove_empty_work_order
     if (received_quantity - in_shipment_quantity) <= 0
-      original_work_order = OutboundShipment.find(original_work_order_ref)
-      original_work_order.destroy
+      original_work_order = OutboundShipment.find_by_id(original_work_order_ref)
+      original_work_order.destroy if original_work_order.present?
     end
   end
 end
