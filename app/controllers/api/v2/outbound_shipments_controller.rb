@@ -135,9 +135,8 @@ class Api::V2::OutboundShipmentsController < ActionController::API
       seller_sku: sku.sku,
       quantity: qty,
       prep_details_list: prep_details, #need to check
-      quantity_in_case: params[:are_cases_required] ? 1 : work_order.case_qty
     }
-
+    inbound_shipment_plan_request_item[:quantity_in_case] = work_order.case_qty if params[:are_cases_required]
     inbound_shipment_plan_request_items << inbound_shipment_plan_request_item
 
     ((render json: {status: false, message: "Selected SKU is not valid to create Shipplan"}, status: 422);return) if inbound_shipment_plan_request_items.count == 0

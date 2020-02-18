@@ -326,9 +326,9 @@ class Api::V2::InboundShipmentsController < ActionController::API
     inbound_shipment_item = {
       :seller_sku => work_order.vendoritem.sellersku,
       :quantity_shipped => qty,
-      :prep_details_list => prep_details,
-      :quantity_in_case => shipment.are_cases_required ? 1 : work_order.case_qty
+      :prep_details_list => prep_details
     }
+    inbound_shipment_item[:quantity_in_case] = work_order.case_qty if shipment.are_cases_required
     inbound_shipment_items << inbound_shipment_item
     begin
       if Rails.env.production?
@@ -414,9 +414,9 @@ class Api::V2::InboundShipmentsController < ActionController::API
       inbound_shipment_item = {
         seller_sku: item.outbound_shipment.vendoritem.sellersku,
         quantity_shipped: item.ship_qty,
-        prep_details_list: prep_details,
-        quantity_in_case: ship_plan.are_cases_required ? item.outbound_shipment.case_qty : 1
+        prep_details_list: prep_details
       }
+      inbound_shipment_item[:quantity_in_case] = work_order.case_qty if ship_plan.are_cases_required
       inbound_shipment_items << inbound_shipment_item
     end
     begin
