@@ -416,7 +416,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
         quantity_shipped: item.ship_qty,
         prep_details_list: prep_details
       }
-      inbound_shipment_item[:quantity_in_case] = work_order.case_qty if ship_plan.are_cases_required
+      inbound_shipment_item[:quantity_in_case] = item.outbound_shipment.case_qty if ship_plan.are_cases_required
       inbound_shipment_items << inbound_shipment_item
     end
     begin
