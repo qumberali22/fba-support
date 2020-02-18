@@ -158,7 +158,6 @@ class Api::V2::OutboundShipmentsController < ActionController::API
       return
     end
     unless result["InboundShipmentPlans"]["member"].nil?
-      work_order.update(loose_box: !params[:are_cases_required], working_quantity: work_order.loose_box ? work_order.working_quantity : work_order.box_qty * work_order.case_qty)
       members = Array.wrap result["InboundShipmentPlans"]["member"]
       members.each do |shipment|
         destination_fulfillment_center_id = shipment["DestinationFulfillmentCenterId"]

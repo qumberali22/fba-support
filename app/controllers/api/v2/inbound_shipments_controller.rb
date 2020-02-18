@@ -158,6 +158,11 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
   def create_from_plan
     work_order = OutboundShipment.find(params[:stage_id])
+
+    ((render json: {status: false, message: 'Missing Are Case Required parameter!'}, status: 422);return) unless params[:are_cases_required] == true || params[:are_cases_required] == false
+
+    ((render json: {status: false, message: 'Loose work order cannot be ship as pack!'}, status: 422);return) if (work_order.loose_box == true) && params[:are_cases_required] == false
+
     shipments = []
     work_order.inbound_shipplan_items.each do |plan_item|
       next if work_order.nil? || plan_item.inbound_shipplan.nil?
@@ -171,9 +176,15 @@ class Api::V2::InboundShipmentsController < ActionController::API
   end
 
   def generate_work_orders(work_order, shipments)
+    return if shipments.blank?
     work_order_detail = WorkOrderDetail.where(original_work_order_ref: work_order.id).first_or_create
     work_order_detail.update(received_quantity: work_order.received_quantity, in_shipment_quantity: work_order.in_shipment_quantity)
     work_order.update(work_order_detail_id: work_order_detail.id)
+
+    if shipments.pluck(:status).include? true
+      work_order.update(loose_box: !params[:are_cases_required], working_quantity: work_order.loose_box ? work_order.working_quantity : work_order.box_qty * work_order.case_qty)
+    end
+    work_order.reload
     shipments.each do |shipment|
       if shipment[:status]
         shipment[:shipment].inbound_shipment_items.each do |is_item|
@@ -316,7 +327,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
       :seller_sku => work_order.vendoritem.sellersku,
       :quantity_shipped => qty,
       :prep_details_list => prep_details,
-      :quantity_in_case => work_order.case_qty
+      :quantity_in_case => work_order.loose_box ? 1 : work_order.case_qty
     }
     inbound_shipment_items << inbound_shipment_item
     begin
@@ -404,7 +415,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
         seller_sku: item.outbound_shipment.vendoritem.sellersku,
         quantity_shipped: item.ship_qty,
         prep_details_list: prep_details,
-        quantity_in_case: item.outbound_shipment.case_qty
+        quantity_in_case: item.outbound_shipment.loose_box ? 1 : item.outbound_shipment.case_qty
       }
       inbound_shipment_items << inbound_shipment_item
     end
