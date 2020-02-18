@@ -30,25 +30,14 @@ class AffiliateInvoiceService
   end
 
   def upload_zip(month, year, manager)
-    pdfs_path = Rails.root.to_s + "/public/affiliate_data/pdfs"
-    unless Dir[pdfs_path + "/*" ].empty?
-      pdfs_archive = pdfs_path + "/#{month}_#{year}_manager_#{manager.id}.zip"
-      `rm "#{pdfs_archive}"`
-      `zip -rj "#{pdfs_archive}" "#{pdfs_path}"`
+    affiliate_path = Rails.root.to_s + "/public/affiliate_data"
+    unless (Dir[affiliate_path + "/pdfs/*" ].empty? && Dir[affiliate_path + "/csvs/*" ].empty?)
+      affiliate_archive = "#{month}_#{year}_manager_#{manager.id}.zip"
+      `rm "#{affiliate_archive}"`
+      `cd "#{affiliate_path}"; zip -r "#{affiliate_archive}" .`
 
-      s3_pdfs_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_manager_#{manager.id}_pdfs.zip", body: open(pdfs_archive, 'rb'), acl: 'public-read'})
-      `rm -fr public/affiliate_data/pdfs/*`
-    end
-
-    csvs_path = Rails.root.to_s + "/public/affiliate_data/csvs"
-    unless Dir[csvs_path + "/*" ].empty?
-      pdfs_archive = csvs_path + "/#{month}_#{year}_manager_#{manager.id}.zip"
-      `rm "#{pdfs_archive}"`
-      `zip -rj "#{pdfs_archive}" "#{csvs_path}"`
-
-      s3_csvs_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_manager_#{manager.id}_csvs.zip", body: open(pdfs_archive, 'rb'), acl: 'public-read'})
-      `rm -fr public/affiliate_data/csvs/*`
+      s3_pdfs_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_manager_#{manager.id}_pdfs.zip", body: open(affiliate_path + '/' + affiliate_archive, 'rb'), acl: 'public-read'})
+      `rm -fr public/affiliate_data`
     end
   end
-
 end
