@@ -135,9 +135,9 @@ class Api::V2::OutboundShipmentsController < ActionController::API
       seller_sku: sku.sku,
       quantity: qty,
       prep_details_list: prep_details, #need to check
+      quantity_in_case: work_order.loose_box ? 1 : work_order.case_qty
     }
 
-    inbound_shipment_plan_request_item[:quantity_in_case] = work_order.case_qty if params[:are_cases_required]
     inbound_shipment_plan_request_items << inbound_shipment_plan_request_item
 
     ((render json: {status: false, message: "Selected SKU is not valid to create Shipplan"}, status: 422);return) if inbound_shipment_plan_request_items.count == 0
@@ -158,7 +158,6 @@ class Api::V2::OutboundShipmentsController < ActionController::API
       return
     end
     unless result["InboundShipmentPlans"]["member"].nil?
-      work_order.update(loose_box: !params[:are_cases_required], working_quantity: work_order.loose_box ? work_order.working_quantity : work_order.box_qty * work_order.case_qty)
       members = Array.wrap result["InboundShipmentPlans"]["member"]
       members.each do |shipment|
         destination_fulfillment_center_id = shipment["DestinationFulfillmentCenterId"]
