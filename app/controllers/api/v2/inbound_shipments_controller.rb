@@ -327,7 +327,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
       :seller_sku => work_order.vendoritem.sellersku,
       :quantity_shipped => qty,
       :prep_details_list => prep_details,
-      :quantity_in_case => work_order.loose_box ? 1 : work_order.case_qty
+      :quantity_in_case => shipment.are_cases_required ? 1 : work_order.case_qty
     }
     inbound_shipment_items << inbound_shipment_item
     begin
@@ -415,7 +415,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
         seller_sku: item.outbound_shipment.vendoritem.sellersku,
         quantity_shipped: item.ship_qty,
         prep_details_list: prep_details,
-        quantity_in_case: item.outbound_shipment.loose_box ? 1 : item.outbound_shipment.case_qty
+        quantity_in_case: ship_plan.are_cases_required ? item.outbound_shipment.case_qty : 1
       }
       inbound_shipment_items << inbound_shipment_item
     end

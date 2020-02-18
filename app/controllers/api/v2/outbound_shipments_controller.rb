@@ -135,7 +135,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
       seller_sku: sku.sku,
       quantity: qty,
       prep_details_list: prep_details, #need to check
-      quantity_in_case: work_order.loose_box ? 1 : work_order.case_qty
+      quantity_in_case: params[:are_cases_required] ? 1 : work_order.case_qty
     }
 
     inbound_shipment_plan_request_items << inbound_shipment_plan_request_item
