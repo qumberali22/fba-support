@@ -161,7 +161,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
     ((render json: {status: false, message: 'Missing Are Case Required parameter!'}, status: 422);return) unless params[:are_cases_required] == true || params[:are_cases_required] == false
 
-    ((render json: {status: false, message: 'Loose work order cannot be ship as pack!'}, status: 422);return) if (work_order.loose_box == true) && params[:are_cases_required] == false
+    ((render json: {status: false, message: 'Loose work order cannot be ship as pack!'}, status: 422);return) if (work_order.loose_box == true) && params[:are_cases_required] == true
 
     shipments = []
     work_order.inbound_shipplan_items.each do |plan_item|
