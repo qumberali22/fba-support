@@ -85,6 +85,10 @@ class Grid extends React.Component {
           <Tooltip title='Transport Plan'>
             <Button
               style={{ width: 35, marginRight: 5 }}
+              onClick={() => {
+                const { origin } = window.location;
+                window.open(`${origin}/inbound_shipments/${id}`)
+              }}
               size='small'>
               <Icon type='link' />
             </Button>

@@ -93,8 +93,7 @@ class UpdateQuantity extends Component {
   ];
 
   handleUpdateQty = ({ value, caseQty, shipmentId, stageId, max }) => {
-    debugger
-    const { isCasePack, updateQty } = this.props;
+    const { isCasePack, updateQty, getStagingInventory } = this.props;
     const isValid = value && !isNaN(value);
 
     if (!isValid) {
@@ -119,7 +118,8 @@ class UpdateQuantity extends Component {
       qty = qty * caseQty;
     }
 
-    updateQty({ stageId, shipmentItemsId: shipmentId, qty });
+    updateQty({ stageId, shipmentItemsId: shipmentId, qty })
+      .then(() => getStagingInventory());
   }
 
   gridReady = (params) => {

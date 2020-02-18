@@ -186,15 +186,15 @@ export const setBoxFilter = ({ isLooseBox }) => (dispatch, getState) => {
   const { filters } = getState().stagingInventory;
   const filterIndex = findIndex(filters, { field: 'loose_box' });
   if (filterIndex === -1) {
-    if (isLooseBox) {
+    if (isLooseBox !== null) {
       filters.push({
         field: 'loose_box',
         operator: '=',
-        value: Boolean(isLooseBox)
+        value: (isLooseBox === 'true')
       });
     }
-  } else if (isLooseBox) {
-    filters[filterIndex].value = isLooseBox;
+  } else if (isLooseBox === 'true' || isLooseBox === 'false') {
+    filters[filterIndex].value = (isLooseBox === 'true');
   } else if (!isLooseBox) {
     filters.splice(filterIndex, 1);
   }
@@ -291,7 +291,7 @@ export const createPlan = ({
 
       if (data) {
         notification.error({
-          message: 'SUBMIT RECEINING',
+          message: 'CREATE PLAN FOR NEW SHIPMENT',
           description: data.message,
           top: 65
         });
@@ -332,13 +332,14 @@ export const getShipmentPlans = ({ stageId }) => (dispatch) => {
       dispatch({ type: 'GET_PLAN_FOR_NEW_SHIPMENT_FAILED' }));
 };
 
-export const choosePlan = ({ stageId }) => (dispatch) => {
+export const choosePlan = ({ stageId, isCasePack }) => (dispatch) => {
   dispatch({ type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_REQUEST' });
   return axios({
     method: 'post',
     url: '/api/v2/inbound_shipments/create_from_plan',
     data: {
-      stage_id: stageId
+      stage_id: stageId,
+      are_cases_required: isCasePack
     }
   })
     .then(({ data }) => {

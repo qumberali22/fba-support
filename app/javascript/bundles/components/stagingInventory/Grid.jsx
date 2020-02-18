@@ -102,6 +102,38 @@ class Grid extends React.Component {
         }
       ]
     }, {
+      headerName: 'Received',
+      children: [
+        {
+          headerName: 'Quantity',
+          field: 'vendoritem.seller_sku.inbound_destination',
+          width: 100,
+          sortable: true,
+          cellRenderer: ({ data }) => {
+            const { received_quantity, loose_box } = data || {};
+            return loose_box ? received_quantity : "N/A"
+          }
+        }, {
+          headerName: 'Number of Box',
+          field: 'shipment_id',
+          width: 140,
+          sortable: true,
+          cellRenderer: ({ data }) => {
+            const { box_qty, loose_box } = data || {};
+            return loose_box ? 'N/A' : box_qty;
+          }
+        }, {
+          headerName: 'Quantity in a Box',
+          field: 'shipment_id',
+          width: 140,
+          sortable: true,
+          cellRenderer: ({ data }) => {
+            const { case_qty, loose_box } = data || {};
+            return loose_box ? "N/A" : case_qty;
+          }
+        }
+      ]
+    }, {
       headerName: 'Quantity',
       field: 'working_quantity',
       width: 100,
@@ -120,21 +152,6 @@ class Grid extends React.Component {
         headerName: 'Quantity',
         children: [
           {
-            headerName: 'Received',
-            field: 'received_quantity',
-            width: 100,
-            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-          },{
-            headerName: 'Box',
-            field: 'box_qty',
-            width: 70,
-            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-          },{
-            headerName: 'Case',
-            field: 'case_qty',
-            width: 75,
-            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-          }, {
             headerName: 'In Shipment',
             field: 'in_shipment_quantity',
             width: 110,
@@ -424,6 +441,14 @@ class Grid extends React.Component {
     getStagingInventory();
   }
 
+  removePoFilter = () => {
+    const { setPoFilter, setPageNumber, getStagingInventory } = this.props;
+
+    setPoFilter({});
+    setPageNumber(1);
+    getStagingInventory();
+  }
+
   render() {
     const { pagination, total, workOrders, fetching, users = [], filters } = this.props;
     const { pageNumber, pageSize } = pagination || {};
@@ -438,7 +463,7 @@ class Grid extends React.Component {
       const { seller_sku } = vendoritem || {};
       const { fnsku } = seller_sku || {};
 
-      subTitle = `${po_name} | ${fnsku}`;
+      subTitle = <Tag closable onClose={this.removePoFilter}>{`${po_name} | ${fnsku}`}</Tag>;
     }
 
     const usersOptions = [];
@@ -461,11 +486,12 @@ class Grid extends React.Component {
                 width: '150px'
               }}
             >
-              <Option key="false">Complete Box</Option>
-              <Option key="true">Loose Box</Option>
+              <Option key='false'>Complete Box</Option>
+              <Option key='true'>Loose Box</Option>
             </Select>,
             <Select
               key='2'
+              disabled={fetching}
               allowClear
               style={{ width: '200px' }}
               placeholder='Select stageable type'
@@ -473,7 +499,9 @@ class Grid extends React.Component {
               <Option value='PendingPo'>Pending PO</Option>
             </Select>,
             <Select
+              disabled={fetching}
               key='3'
+              optionFilterProp='children'
               showSearch
               allowClear
               style={{ width: '200px' }}
@@ -482,6 +510,7 @@ class Grid extends React.Component {
               {usersOptions}
             </Select>,
             <Input
+              disabled={fetching}
               key='4'
               onChange={(e) => {
                 e.persist();
@@ -517,6 +546,7 @@ class Grid extends React.Component {
           <Row gutter={24}>
             <Col span={22}>
               <Pagination
+                disabled={fetching}
                 style={{ float: 'right' }}
                 current={pageNumber}
                 defaultPageSize={pageSize}
@@ -533,6 +563,7 @@ class Grid extends React.Component {
             <Col span={1}>
               <div>
                 <Button
+                  disabled={fetching}
                   onClick={this.refreshGrid}
                   key='2'
                   type='primary'

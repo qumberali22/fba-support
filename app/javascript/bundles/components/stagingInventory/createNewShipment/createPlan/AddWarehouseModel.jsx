@@ -23,10 +23,8 @@ class Grid extends React.Component {
         const { title, city, addressTwo, addressOne, zipCode, stateProvince, country } = values;
         saveCompanyAddress({ companyId, title, city, addressTwo, addressOne, zipCode, stateProvince, country })
           .then(() => {
-            debugger
             getWarehouses({ companyId })
               .then(() => {
-                debugger
                 closeModalForCompanyAddress()
               });
           });

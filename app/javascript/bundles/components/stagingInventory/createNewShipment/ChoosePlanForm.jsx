@@ -21,7 +21,7 @@ const looseBoxCol = [
 
 const completeBoxCols = (caseQty) => ([
   {
-    title: 'Box Quantity',
+    title: 'Number of Box',
     dataIndex: 'ship_qty',
     render: (text, row, index) => {
       return {
@@ -31,7 +31,7 @@ const completeBoxCols = (caseQty) => ([
     }
   },
   {
-    title: 'Case Quantity',
+    title: 'Quantity in a Case',
     render: (text, row, index) => {
       return {
         children: caseQty,

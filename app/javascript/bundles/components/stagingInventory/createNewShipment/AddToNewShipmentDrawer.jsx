@@ -82,9 +82,10 @@ export default class AddToNewShipmentDrawer extends Component {
   }
 
   submitCreateShipment = () => {
-    const { choosePlan, selectedWorkOrderId } = this.props;
+    const { choosePlan, selectedWorkOrderId, isCasePack } = this.props;
     choosePlan({
-      stageId: selectedWorkOrderId
+      stageId: selectedWorkOrderId,
+      isCasePack
     });
   }
 
@@ -92,7 +93,7 @@ export default class AddToNewShipmentDrawer extends Component {
     e.preventDefault();
 
     let { current } = this.state;
-    const { CREATE_SHIPMENT, CREATE_PLAN, UPDATE_QUANTITY } = stepTypes;
+    const { CREATE_SHIPMENT, CREATE_PLAN } = stepTypes;
 
     switch (current) {
       case CREATE_PLAN: {
@@ -104,7 +105,7 @@ export default class AddToNewShipmentDrawer extends Component {
         break;
       }
       default: {
-        this.submitUpdateQty();
+        this.handleClose();
       }
     }
   }
@@ -201,6 +202,7 @@ export default class AddToNewShipmentDrawer extends Component {
         title="Create New Shipment"
         style={{ marginTop: '55px' }}
         visible={isAddToNewShipmentModalOpen}
+        destroyOnClose={true}
         closable={false}
         onCancel={this.handleClose}
       >

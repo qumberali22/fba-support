@@ -94,6 +94,7 @@ export default class AddToShipmentModal extends Component {
             title='Add to Shipment'
             extra={[
               <Button
+                key={1}
                 onClick={this.handleAddToNewShipment}
                 type="primary">
                 <Icon type="plus" />

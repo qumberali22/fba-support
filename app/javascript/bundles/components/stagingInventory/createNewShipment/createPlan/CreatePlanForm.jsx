@@ -48,7 +48,7 @@ class CreatePlan extends Component {
     const { isSingleShipment } = this.state;
     return (
       <React.Fragment>
-        <Form.Item label="Number of Boxes">
+        <Form.Item label="Number of Box">
           {getFieldDecorator('boxQty',
             {
               rules: [
@@ -65,7 +65,7 @@ class CreatePlan extends Component {
               />
             )}
         </Form.Item>
-        <Form.Item label="Case Quantity">
+        <Form.Item label="Quantity in a Case">
           <Text>{caseQty}</Text>
         </Form.Item>
       </React.Fragment>
@@ -123,7 +123,7 @@ class CreatePlan extends Component {
                   <Select
                     showSearch
                     allowClear
-                    style={{ minWidth: '200px', width: '90%' }}
+                    style={{ minWidth: '200px', width: 'calc(100% - 73px)' }}
                     placeholder='Select Warehouse'>
                     {addressOptions}
                   </Select>
