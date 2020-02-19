@@ -2,7 +2,7 @@ namespace :pay_invoices do
 
   desc "Pay approved invoices of shipment."
   task shipment_invoices: :environment do
-    invoices = ShipmentInvoice.where('paid_date IS NULL AND approval_date < ?', Date.current - 4.days).includes(:inbound_shipment)
+    invoices = ShipmentInvoice.where('paid_date IS NULL AND approval_date < ?', Date.current - 5.days).includes(:inbound_shipment)
     invoices_hash = []
     invoices.each do |invoice|
       amount = invoice.total
