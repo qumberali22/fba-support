@@ -5,6 +5,7 @@ const initialState = {
   selectedUser: null,
   invoices: [],
   total_records: 0,
+  totalInvoices: 0,
   filters: [],
   sortOptions: {},
   pagination: {
@@ -37,12 +38,12 @@ const affiliateInvoices = (state = initialState, action) => {
       };
     }
     case 'GET_AFFILIATE_INVOICES_SUCCESS': {
-      const { invoices, totalRecords } = action.payload;
+      const { invoices, totalInvoices } = action.payload;
       return {
         ...state,
         fetching: false,
         invoices,
-        total_records: totalRecords
+        totalInvoices
       };
     }
     case 'GET_AFFILIATE_INVOICES_FAILED': {

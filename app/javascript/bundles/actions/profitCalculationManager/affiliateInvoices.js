@@ -63,6 +63,22 @@ export const setMonthFilter = (selectedMonth) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTERS_AFFILIATE_INVOICES', payload: { filters } });
 };
 
+export const setUserFilter = (userId) => (dispatch, getState) => {
+  const { filters } = getState().affiliateInvoices;
+  const filterIndex = findIndex(filters, { field: 'user_id' });
+  if (filterIndex === -1 && userId) {
+    filters.push({
+      field: 'user_id',
+      value: userId
+    });
+  } else if (userId) {
+    filters[filterIndex].value = userId;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_AFFILIATE_INVOICES', payload: { filters } });
+};
+
 export const setApprovalStatusFilter = (status) => (dispatch, getState) => {
   const { filters } = getState().affiliateInvoices;
   const filterIndex = findIndex(filters, { field: 'status' });
@@ -83,7 +99,6 @@ export const getAffiliateInvoices = (userId) => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().affiliateInvoices.pagination;
   const { filters, sortOptions, affiliate_manager_id: manager_id } = getState().affiliateInvoices;
   dispatch({ type: 'GET_AFFILIATE_INVOICES_REQUEST' });
-
   return axios({
     method: 'get',
     url: '/api/v2/affiliate_invoices',
@@ -98,8 +113,8 @@ export const getAffiliateInvoices = (userId) => (dispatch, getState) => {
       }
     }
   }).then(({ data }) => {
-    const { total_records: totalRecords, storage_invoices: invoices } = data;
-    return dispatch({ type: 'GET_AFFILIATE_INVOICES_SUCCESS', payload: { invoices, totalRecords } });
+    const { total_invoices: totalInvoices, affiliate_invoices: invoices } = data;
+    return dispatch({ type: 'GET_AFFILIATE_INVOICES_SUCCESS', payload: { invoices, totalInvoices } });
   }).catch((error) => {
     notification.error({
       message: 'GET AFFILIATE INVOICES',

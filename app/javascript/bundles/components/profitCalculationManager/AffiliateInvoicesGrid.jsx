@@ -31,11 +31,11 @@ const sideBar = {
 };
 class Grid extends React.Component {
   state = {
-    exportMonth: null,
-    exportYear: null
+    exportMonth: moment().subtract(1, 'month').format('MMMM'),
+    exportYear: moment().subtract(1, 'month').year()
   }
   componentDidMount() {
-    const { getUsers, currentUser } = this.props;
+    const { getUsers, currentUser, setAffiliateManagerId } = this.props;
     
     if (currentUser.isOwner) {
       getUsers().then(({ payload }) => {
@@ -47,9 +47,15 @@ class Grid extends React.Component {
       })
     } else {
       getUsers().then(({ payload }) => {
-        const { users } = payload;
-        if (!(users.length)) {
+        const { users, affiliate_managers } = payload;
+        if (users.length) {
           this.onUserDropDownChange(null);
+        } else {
+          this.onUserDropDownChange(null, true);
+        }
+        const [currentAffiliate] = affiliate_managers.length && affiliate_managers.filter((mngr) => mngr.name === currentUser.name);
+        if(currentAffiliate) {
+          setAffiliateManagerId(currentAffiliate.id);
         }
       });
     }
@@ -214,13 +220,16 @@ class Grid extends React.Component {
   }
 
   onAffiliateManagerChange = (affiliate_manager_id) => {
-    const { getUsers, setAffiliateManagerId, setPageNumber } = this.props;
+    const { getUsers, setAffiliateManagerId, setPageNumber, setUserFilter } = this.props;
     setAffiliateManagerId(affiliate_manager_id);
     setPageNumber(1);
     getUsers().then(({ payload }) => {
       const { users } = payload;
-      if (!(users.length)) {
+      if (users.length) {
+        setUserFilter();
         this.onUserDropDownChange(null);
+      } else {
+        this.onUserDropDownChange(null, true);
       }
     });
   }
@@ -267,18 +276,21 @@ class Grid extends React.Component {
     getAffiliateInvoices(selectedUser);
   }, 500)
 
-  onUserDropDownChange = (value) => {
-    const { setSelectedUser, getAffiliateInvoices, setPageNumber } = this.props;
+  onUserDropDownChange = (value, notify) => {
+    const { setSelectedUser, getAffiliateInvoices, setPageNumber, setUserFilter } = this.props;
     setSelectedUser(value);
     setPageNumber(1);
     if (value){
+      setUserFilter(value);
       getAffiliateInvoices(value);
     } else {
-      notification.warning({
-        top: 65,
-        message: 'GET SKUS',
-        description: 'selected userID does not exist'
-      });
+      if(notify) {
+        notification.warning({
+          top: 65,
+          message: 'GET SKUS',
+          description: 'selected userID does not exist'
+        });
+      }
       getAffiliateInvoices(null);
     }
   }
@@ -308,7 +320,7 @@ class Grid extends React.Component {
   }
 
   disabledDate = (current) => {
-    // Can not select days before 01 January 2020
+    // Can not select days before 2020 January 01
     return current && current < moment('2020-01-01');
   }
 
@@ -319,9 +331,18 @@ class Grid extends React.Component {
     return true;
   }
 
+  getExportAllToolTipTitle = (noOfInvoices) => {
+    if(!noOfInvoices) {
+      return 'No Invoices to Export';
+    } else if(!this.state.exportMonth && !this.state.exportYear) {
+      return 'Please Select Month';
+    }
+    return 'Export All Invoices';
+  }
+
   render() {
     const { affiliateInvoices }  = this.props;
-    const { pagination, total_records, invoices, fetching, users, selectedUser, fetchingUsers, affiliate_manager_id } = affiliateInvoices;
+    const { pagination, totalInvoices, invoices, fetching, users, selectedUser, fetchingUsers, affiliate_manager_id } = affiliateInvoices;
     const userOptions = users && users.map(({ id, name, email }) => {
       name = ((name === '' || name === ' ') ? null : name);
       return (<Option key={id} value={id}>{name || email}</Option>);
@@ -338,6 +359,8 @@ class Grid extends React.Component {
               <Select
                 loading={fetchingUsers}
                 placeholder="Select a User"
+                showSearch
+                optionFilterProp='children'
                 style={{ width: '200px', marginRight: 5 }}
                 defaultActiveFirstOption={false}
                 onChange={this.onUserDropDownChange}
@@ -350,6 +373,7 @@ class Grid extends React.Component {
             <MonthPicker
               key='4'
               format='MMMM/YYYY'
+              defaultValue={moment().subtract(1, 'month')}
               disabledDate={this.disabledDate}
               onChange={this.onMonthChange}
               style={{
@@ -361,15 +385,15 @@ class Grid extends React.Component {
 
             <Input key='5' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search" style={{ width: 200 }} />,
 
-            <Tooltip key='6' placement='top' title='Please Select Month'>
+            <Tooltip key='6' placement='top' title={this.getExportAllToolTipTitle(totalInvoices)}>
               <Button
                 key='exportAll'
                 style={{ marginRight: 5 }}
-                disabled={this.canExportAll(total_records)}
+                disabled={this.canExportAll(totalInvoices)}
                 icon='file-pdf'
                 href={`https://fba-skynets-csvs.s3.amazonaws.com/${this.state.exportMonth}_${this.state.exportYear}_manager_${affiliate_manager_id}_pdfs.zip`}
               >
-                  Export All
+                Export All
               </Button>
             </Tooltip>
           ]}
@@ -410,7 +434,7 @@ class Grid extends React.Component {
                 showSizeChanger
                 onShowSizeChange={this.onPageSizeChange}
                 showQuickJumper
-                total={total_records}
+                total={totalInvoices}
                 onChange={this.onPageChange}
                 showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
               />
@@ -428,6 +452,3 @@ class Grid extends React.Component {
 }
 
 export default Grid;
-
-
-
