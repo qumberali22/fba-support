@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, isEmpty } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, DatePicker, Drawer, Modal, Tag, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification } from 'antd';
+import { Divider, Spin, Tooltip, DatePicker, Drawer, Modal, Tag, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { getStorageInvoicePDF, downloadStorageInvoice } from '../../actions/utils/generatePDF';
 
@@ -100,8 +100,11 @@ class Grid extends React.Component {
   }
 
   calculateTotalInvoiceBalance = (locations) => {
-    const balance = (locations.length) * 35
-    return this.formatAmountForBalance(balance);
+    const totalAmount = ((locations && locations.length) || 0) * 35;
+    const creditCardSurcharge = (totalAmount * 3.5 * 0.01);
+    const balanceDue = totalAmount + creditCardSurcharge;
+
+    return this.formatAmountForBalance(balanceDue);
   }
 
   columnDefinitions = [
@@ -449,21 +452,19 @@ class Grid extends React.Component {
   }
 
   confirmChargePayment = () => {
-    const { updateStorageInvoicePaidDate, confirmPayment } = this.props;
+    const { confirmPayment, getMasterStorageInvoices } = this.props;
     const { totalBalanceToCharge, selectedRow } = this.state;
 
     const { data } = selectedRow;
     const { id, user_id } = data || {};
 
-    confirmPayment(totalBalanceToCharge,user_id).then(({success}) => {
-      if (success){
-        nodeToBeUpdated = selectedRow;
-        updateStorageInvoicePaidDate(id, moment().format('LL')).then(() => {
-          this.closeModalForChargeAmount();
-        });
-      } else {
-        this.closeModalForChargeAmount();
-      }
+    confirmPayment({
+      amount: totalBalanceToCharge,
+      userId: user_id,
+      invoiceId: id
+    }).then(() => {
+      this.closeModalForChargeAmount();
+      getMasterStorageInvoices();
     });
   }
 
@@ -476,19 +477,21 @@ class Grid extends React.Component {
       <div>
         <Modal
           width='50%'
-          title='Create Charge'
+          title='Manually Charge Storage Invoice:'
           visible={openModalForAmountCharge}
           closable={false}
           destroyOnClose={true}
           maskClosable={false}
           onOk={this.confirmChargePayment}
           okText={fetching ? 'Charging' : 'Charge'}
-          okButtonProps={{loading: fetching}}
+          okButtonProps={fetching && { loading: true, disabled: true }}
           onCancel={this.closeModalForChargeAmount}
           cancelText='Close'>
-            <div>
-              <h4>{`You are about to charge the following invoice amount from user ${user_name}`}</h4>
-              <p style={{fontSize: '20px'}}><b>Invoice amount</b>{`: $${totalBalanceToCharge}`}</p>
+            <div>	
+              <p> <strong> User: </strong> {user_name || 'N/A'}</p>	
+              {/* <p> <strong> Email: </strong> {email || 'N/A'}</p> */}
+              <Divider />
+              <p> <strong> Amount to be Charged: </strong> ${totalBalanceToCharge}</p>
             </div>
         </Modal>
       </div>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200213073522) do
+ActiveRecord::Schema.define(version: 20200213121746) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -155,11 +155,11 @@ ActiveRecord::Schema.define(version: 20200213073522) do
     t.string   "title"
     t.string   "description"
     t.integer  "vendorasin_id"
-    t.string   "status",                      default: "processing"
-    t.datetime "created_at",                                         null: false
-    t.datetime "updated_at",                                         null: false
-    t.string   "error_message",               default: "N/A"
-    t.string   "service_status",   limit: 5,  default: "0"
+    t.string   "status",                   default: "processing"
+    t.datetime "created_at",                                      null: false
+    t.datetime "updated_at",                                      null: false
+    t.string   "error_message",            default: "N/A"
+    t.integer  "service_status",   limit: 1,  default: 0
     t.string   "asin"
     t.integer  "file_upload_id"
     t.float    "cost",             limit: 24

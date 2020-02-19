@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, find } from 'lodash';
 import moment from 'moment';
-import { notification, Spin, Popconfirm, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
+import { notification, Spin, Typography, Switch, Popconfirm, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
 import ReactOnRails from 'react-on-rails';
 import axios from 'axios';
 import { AgGridReact } from 'ag-grid-react';
@@ -10,6 +10,7 @@ import customDropDownFilter from '../ag-grid/customDropdownFilter';
 import { CONDITION_TYPE } from '../../constants/products';
 
 const { Option } = Select;
+const { Text } = Typography;
 
 const Description = ({ term, children, span = 7 }) => (
   <Col span={span}>
@@ -868,7 +869,8 @@ class Grid extends React.Component {
     isModalVisible: false,
     isInventoryRendered: false,
     isReStockRendered: false,
-    isSalesRendered: false
+    isSalesRendered: false,
+    missingCostText: 'Show Missing Cost Only'
   }
 
 
@@ -1073,6 +1075,22 @@ class Grid extends React.Component {
     }
   };
 
+  toggleMissingCost = (missingCost) => {
+    const { getProducts, setPageNumber, setMissingCostFilter } = this.props;
+
+    if (missingCost){
+      this.setState({ missingCostText: 'Show All' });
+      setMissingCostFilter(true);
+      setPageNumber(1);
+      getProducts();
+    } else {
+      this.setState({ missingCostText: 'Show Missing Cost Only' });
+      setMissingCostFilter(false);
+      setPageNumber(1);
+      getProducts();
+    }
+  }
+
   createDataListForPO = (vendor_items) => {
     const { selectedVendorId } = this.state;
     return vendor_items.map((vendor_item, index) => {
@@ -1118,14 +1136,14 @@ class Grid extends React.Component {
   render() {
     const { vendor_items, fetchingDataForPO, items, fetching, fetchingAggregateData, pagination, total, net_total, margin, aggregateData, vendors } = this.props;
     const { income_data, inventory_cost_data, sales_data, total_inbound_cost, total_inbound_quantity, total_sellable_cost, total_sellable_quantity } = aggregateData;
-    const { isInventoryRendered, isReStockRendered, isSalesRendered, isModalVisible, selectedVendor, reorder_quantity, selectedVendorId } = this.state;
+    const { isInventoryRendered, isReStockRendered, isSalesRendered, isModalVisible, selectedVendor, reorder_quantity, selectedVendorId, missingCostText } = this.state;
     let vendorNamesList = [];
 
     let headerTitle = '';
     if (isInventoryRendered) {
       headerTitle = 'Inventory';
     } else if (isReStockRendered) {
-      headerTitle = 'ReStock';
+      headerTitle = 'Restock';
     } else {
       headerTitle = 'Sales';
     }
@@ -1225,15 +1243,8 @@ class Grid extends React.Component {
             <Button key='1' onClick={this.renderGridForRestocks} style={{ marginRight: 10 }} type={isReStockRendered ? "primary" : "default"}>Restock</Button>,
             <Button key='2' onClick={this.renderGridForSales} style={{ marginRight: 10 }} type={isSalesRendered ? "primary" : "default"}>Sales</Button>,
             <Button key='3' onClick={this.renderGridForInventory} style={{ marginRight: 1 }} type={isInventoryRendered ? "primary" : "default"}>Inventory</Button>,
-            <Popconfirm
-              key='4'
-              placement='bottomRight'
-              title='Are you sure you want perform sync for inventory?'
-              onConfirm={this.performSync}
-              okText='Yes'
-              cancelText='No'>
-              <Button style={{marginRight:5}} type='primary'>Sync Inventory</Button>
-            </Popconfirm>,
+            <Text key='missingCostText' strong style={{marginRight:10}}>{missingCostText}:</Text>,
+            <Switch key='missingCost' style={{marginRight:5}} onChange={this.toggleMissingCost}/>,
             <Select
                 key='5'
                 showSearch
@@ -1251,7 +1262,19 @@ class Grid extends React.Component {
             <Input key='6' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder="Search by Title/ASIN/SKU/FNSKU" style={{ width: 240 }} />
           ]}
         />
-        <h5 style={{ marginLeft: '25px', height: '15px', marginTop: 10 }}>If you just recently created skus on Amazon.com, Please allow up to 20 minutes for them to sync with FBA.support</h5>
+        <h5 style={{ marginLeft: '25px', marginRight: '25px', height: '15px', marginTop: 10 }}>If you just recently created skus on Amazon.com, Please allow up to 20 minutes for them to sync with FBA.support
+          <span style={{ marginTop: '-7px', float: 'right' }}>
+            <Popconfirm
+              key='4'
+              placement='bottomRight'
+              title='Are you sure you want perform sync for inventory?'
+              onConfirm={this.performSync}
+              okText='Yes'
+              cancelText='No'>
+              <Button style={{ marginTop: '-7px' }} type='primary'>Sync Inventory</Button>
+            </Popconfirm>
+          </span>
+        </h5>
         <Spin tip='Loading...' spinning={fetching}>
           <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
             <AgGridReact

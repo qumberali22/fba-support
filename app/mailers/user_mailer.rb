@@ -160,7 +160,8 @@ class UserMailer < ApplicationMailer
     mail(to: "steven@fba.support", cc: ["alam@fba.support", "mike@fba.support"], from: "info@fba.support", subject: "Invoice Payment Stats For #{Date.current.to_s}")
   end
 
-  def shipment_invoice_approved(user, shipment_invoice)
+  def shipment_invoice_approved(user, shipment_invoice, invoice_name)
+    attachments["#{invoice_name}.pdf"] = File.read(Rails.root + "public/invoices/#{invoice_name}.pdf")
     @user = user
     @shipment_invoice = shipment_invoice
     mail(to: user.email,  from: "info@fba.support", subject: "Shipment Invoice Approved")

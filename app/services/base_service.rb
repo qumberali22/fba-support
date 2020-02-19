@@ -124,4 +124,10 @@ class BaseService
     end
   end
 
+  def update_entries_in_batches id_list, service_status
+    id_list.each_slice(500).each do |ids|
+      Entry.where(id: ids).update_all(service_status: service_status)
+    end
+  end
+
 end
