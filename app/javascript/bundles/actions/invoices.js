@@ -62,10 +62,10 @@ export const updateCostPriceOfInvoiceItem = ({ id, costPrice }) => (dispatch, ge
   return dispatch({ type: 'UPDATE_INVOICE_ITEM_COST_SUCCESS', payload });
 };
 
-export const updatePackQuantityOfInvoiceItem = ({ id, packQuantity }) => (dispatch, getState) => {
+export const updatePackQuantityOfInvoiceItem = ({ id, packQuantity, single }) => (dispatch, getState) => {
   dispatch({ type: 'UPDATE_INVOICE_ITEM_PACK_QUANTITY_REQUEST' });
 
-  const payload = { id, packQuantity };
+  const payload = { id, packQuantity, single };
 
   return dispatch({ type: 'UPDATE_INVOICE_ITEM_PACK_QUANTITY_SUCCESS', payload });
 };
@@ -263,5 +263,96 @@ export const updateInvoiceObj = (field, value) => (dispatch, getState) => {
     });
 
     return dispatch({ type: 'UPDATE_INVOICE_FAILED' });
+  });
+}
+
+export const approveInvoice = (base64Pdf, approval_date) => (dispatch, getState) => {
+  dispatch({ type: 'APPROVE_INVOICE_REQUEST' });
+
+  const { invoiceId } = getState().invoices;
+
+  const byteString = atob(base64Pdf.split(',')[1]);
+  const ab = new ArrayBuffer(byteString.length);
+  const ia = new Uint8Array(ab);
+
+  for (let i = 0; i < byteString.length; i += 1) {
+    ia[i] = byteString.charCodeAt(i);
+  }
+
+  const blob = new Blob([ia], {
+    type: 'application/pdf'
+  });
+
+  const data = new FormData();
+  data.append('file', blob);
+
+  return axios({
+    method: 'post',
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    },
+    url: `/api/v2/invoices/${invoiceId}/approve?approval_date=${approval_date}`,
+    data
+  }).then(({ data }) => {
+    if (data.error) {
+      notification['error']({
+        placement: 'bottomRight',
+        message: (approval_date ? 'Approve Invoice' : 'UnApprove Invoice'),
+        description: data.error,
+        top: 65
+      });
+
+      return dispatch({ type: 'APPROVE_INVOICE_FAILED' });
+    }
+
+    const { shipment_invoice, shipment_invoice_items } = data;
+
+    const payload = mapPayload({ shipment_invoice, shipment_invoice_items });
+    return dispatch({ type: 'GET_INVOICE_SUCCESS', payload });
+  }).catch((error) => {
+    notification['error']({
+      placement: 'bottomRight',
+      message: (approval_date ? 'Approve Invoice' : 'UnApprove Invoice'),
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'APPROVE_INVOICE_FAILED' });
+  });
+}
+
+export const unapproveInvoice = () => (dispatch, getState) => {
+  dispatch({ type: 'UNAPPROVE_INVOICE_REQUEST' });
+
+  const { invoiceId } = getState().invoices;
+
+  return axios({
+    method: 'post',
+    url: `/api/v2/invoices/${invoiceId}/approve?approval_date=null`,
+  }).then(({ data }) => {
+    if (data.error) {
+      notification['error']({
+        placement: 'bottomRight',
+        message: 'Un Approve Invoice',
+        description: data.error,
+        top: 65
+      });
+
+      return dispatch({ type: 'UNAPPROVE_INVOICE_FAILED' });
+    }
+
+    const { shipment_invoice, shipment_invoice_items } = data;
+
+    const payload = mapPayload({ shipment_invoice, shipment_invoice_items });
+    return dispatch({ type: 'GET_INVOICE_SUCCESS', payload });
+  }).catch((error) => {
+    notification['error']({
+      placement: 'bottomRight',
+      message: 'Un Approve Invoice',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'UNAPPROVE_INVOICE_FAILED' });
   });
 }

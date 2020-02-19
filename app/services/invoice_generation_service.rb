@@ -22,21 +22,21 @@ class InvoiceGenerationService
     )
     @shipment.inbound_shipment_items.each do |item|
       item_hash = item.as_json
-      next if item_hash[:title].blank? && item_hash[:vendor_sku].blank?
+      title = item_hash[:title].to_s.first(200)
       invoice_item = shipment_invoice.shipment_invoice_items.find_or_create_by(
-                       vendor_sku: item_hash[:vendor_sku]
+                       vendor_sku: item_hash[:vendor_sku],
+                       title: title
                      )
       invoice_item.update(
-        title: (item_hash[:title].first(200)),
+        title: title,
         vendor_sku: item_hash[:vendor_sku],
         upc: item_hash[:upc],
-        quantity: item_hash[:confirmed_quantity].to_i,
         quantity_in_case: item_hash[:quantity_in_case],
-        pack_quantity: item_hash[:quantity],
+        pack_quantity: item_hash[:quantity].to_i,
         single: item_hash[:quantity].to_i * item_hash[:quantity_in_case].to_i,
         cost: item_hash[:cost_price].to_f,
         total_price: item_hash[:total_price],
-        include_cost: item_hash["include_cost"],
+        include_cost: (item.pending_po.try(:status) == "Confirmed"),
         inbound_shipment_item_id: item.id
       )
     end

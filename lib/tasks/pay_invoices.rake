@@ -14,9 +14,18 @@ namespace :pay_invoices do
           invoices_hash << { status: false, message: "No credit card.", amount: amount.round(2), shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user }
           next
         end
-        charge = Stripe::Charge.create(customer: user.stripe_id, amount: (amount * 100).to_i, currency: "usd", description: "Invoice Payment")
+        charge = Stripe::Charge.create(customer: user.stripe_id,
+                                       amount: (amount * 100).to_i,
+                                       currency: "usd",
+                                       description: "Shipment Invoice Payment #{invoice.id} #{invoice.name}",
+                                       metadata: {
+                                         type: "ShipmentInvoice",
+                                         id: invoice.id,
+                                         total: invoice.total,
+                                         name: invoice.name
+                                       })
         next unless (charge && charge.status == "succeeded")
-        invoice.update(paid_date: Time.current)
+        invoice.update(paid_date: Time.current, stripe_charge_id: charge.id)
         UserMailer.invoice_charged(user, amount, invoice.inbound_shipment.shipment_id, invoice.name).deliver_now
         invoices_hash << { status: true, message: "Charged successfully.", amount: amount.round(2), shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user}
       rescue => e

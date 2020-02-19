@@ -250,3 +250,19 @@ export const setGridFilters = (gridfilters) => (dispatch, getState) => {
 export const setSortOptions = (sortOptions) => (dispatch) => {
   dispatch({ type: 'SET_SORT_OPTIONS_PRODUCTS', payload: { sortOptions } });
 }
+
+export const setMissingCostFilter = (missingCost) => (dispatch, getState) => {
+  const { filters } = getState().products;
+  const filterIndex = findIndex(filters, { field: 'missing_cost' });
+  if (filterIndex !== -1) {
+    if (!missingCost) {
+      filters.splice(filterIndex, 1);
+    } else {
+      filters[filterIndex].value = missingCost;
+    }
+  } else if (missingCost) {
+    filters.push({ field: 'missing_cost', value: missingCost });
+  }
+
+  dispatch({ type: 'SET_FILTERS_PRODUCTS', payload: { filters } });
+}
