@@ -24,8 +24,7 @@ class InvoiceGenerationService
       item_hash = item.as_json
       title = item_hash[:title].to_s.first(200)
       invoice_item = shipment_invoice.shipment_invoice_items.find_or_create_by(
-                       vendor_sku: item_hash[:vendor_sku],
-                       title: title
+                       inbound_shipment_item_id: item.id,
                      )
       invoice_item.update(
         title: title,
@@ -37,7 +36,8 @@ class InvoiceGenerationService
         cost: item_hash[:cost_price].to_f,
         total_price: item_hash[:total_price],
         include_cost: (item.pending_po.try(:status) == "Confirmed"),
-        inbound_shipment_item_id: item.id
+        vendor_sku: item_hash[:vendor_sku],
+        title: title
       )
     end
   end
