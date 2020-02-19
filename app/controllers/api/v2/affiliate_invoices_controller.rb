@@ -8,8 +8,8 @@ class Api::V2::AffiliateInvoicesController < ActionController::API
       @affiliate_invoices = AffiliateInvoice.joins(:user).where(users: {affiliate_manager_id: manager_id})
       @affiliate_invoices = @affiliate_invoices.where(@query)
       total_records = @affiliate_invoices.count
-      @affiliate_invoices = @affiliate_invoices.page(params[:page] || 1).per(params[:per_page] || 2)
-      render json: { storage_invoices: @affiliate_invoices, total_records: total_records }, status: 200
+      @affiliate_invoices = @affiliate_invoices.page(params[:page] || 1).per(params[:per_page] || 10)
+      render json: { affiliate_invoices: @affiliate_invoices, total_invoices: total_records }, status: 200
     else
       (render json: {status:false, message: 'You are not allowed to do this action'}, status: 404)
     end
