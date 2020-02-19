@@ -15,7 +15,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
   include ::SellerSkusHelper
   before_action :authenticate_user!
-  before_action :set_outbound_shipment, only: [:get_previous_address]
+  before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order]
 
   def list_work_order
     per_page   = params[:per_page] || 10
@@ -333,6 +333,16 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     seller_sku = OutboundShipment.find(params[:id]).vendoritem.seller_sku
     exist = seller_sku.user.inbound_shipments.joins(:inbound_shipment_items).where(inbound_shipment_items: {seller_sku: seller_sku.sku}).present?
     render json: {success: true, exist: exist}, status: 200
+  end
+
+  def reset_work_order
+    ((render json: {success: true, message: "Work Order is not valid!"}, status: 422);return) if @work_order.shipment_id.present?
+    if @work_order.shipment_id.blank? && @work_order.work_order_detail.present?
+      work_orders = OutboundShipment.where(work_order_detail_id: @work_order.work_order_detail_id)
+      work_orders.update(work_order_detail_id: nil)
+      @work_order.work_order_detail.delete
+    end
+    render json: {success: true, message: "Reset Completed Successfully!"}, status: 200
   end
 
   private
