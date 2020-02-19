@@ -121,7 +121,7 @@ when 'production'
     rake "generate_invoices:storage_invoices", :environment => :production
   end
 
-  every 1.day, at: '01:00 am' do
+  every 1.day, at: '11:00 pm' do
     rake "pay_invoices:shipment_invoices", :environment => :production
   end
 

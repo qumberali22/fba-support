@@ -8,12 +8,12 @@
       <td>
         <div style="color: rgb(68, 68, 68); font-size: 14px; font-weight: 300; line-height: 24px; margin: 0px auto;  padding: 0px;">
           <div style="border-bottom: 1px solid rgb(189, 189, 189);">&nbsp;</div>
-          <div style="font-size: 14px; font-weight: 300; margin: 0px 16px;">Your shipment has been paid successfully. You can download your Invoice by clicking this <a href="https://sales.support/react/invoices">link</a>! </div>
+          <div style="font-size: 14px; font-weight: 300; margin: 0px 16px;">Your shipment invoice has been paid successfully. You can download your Invoice by clicking this <a href="https://sales.support/react/invoices">link</a>! </div>
           <div style="font-size: 14px; font-weight: 300; margin: 0px 16px 16px;">IMPORTANT: The balance has been automatically charged so you don’t need to take any action.</div>
           <div style="font-size: 14px; font-weight: 300; margin: 0px 16px;">
-            <p style="margin: 0px 0px 10px !important; font-size: inherit !important; line-height: inherit !important; color: inherit !important;">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Shipment id: <%= @shipment_id %>
+            <p style="margin: 0px 0px 10px !important; font-size: inherit !important; line-height: inherit !important; color: inherit !important;">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Shipment ids: <%= @invoices_data.map{|i| i[:shipment_id]}.join(', ') %>
             </p>
-            <p style="margin: 0px 0px 10px !important; font-size: inherit !important; line-height: inherit !important; color: inherit !important;">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Invoice number: <%=@invoice_name%></p>
+            <p style="margin: 0px 0px 10px !important; font-size: inherit !important; line-height: inherit !important; color: inherit !important;">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Invoice number: <%= @invoices_data.map{|i| i[:invoice_name]}.join(', ') %></p>
           </div>
           <div style="font-size: 14px; font-weight: 300; margin: 0px 16px 16px;">If you want to view your payment history or update your payment info, visit your account by following this <a href="https://sales.support/react/payments">Link</a></div>
           <div style="font-size: 14px; font-weight: 300; margin: 0px 24px 32px 32px;">
