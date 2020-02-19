@@ -348,6 +348,15 @@ const stagingInventory = (state = initialState, action) => {
         }
       };
     }
+    case 'SET_FILTERS_ADD_TO_EXISTING_SHIPMENT': {
+      return {
+        ...state,
+        addToShipment: {
+          ...state.addToShipment,
+          ...action.payload
+        }
+      };
+    }
     default:
       return state;
   }

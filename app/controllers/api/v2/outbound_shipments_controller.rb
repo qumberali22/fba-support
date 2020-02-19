@@ -317,7 +317,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
   def users
     if current_user.admin?
-      @users = User.joins(:outbound_shipments).distinct
+      @users = User.joins(:work_orders).distinct
       response = {
         users: @users
       }

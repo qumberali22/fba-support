@@ -459,7 +459,7 @@ export const setCasePackFilter = ({ isCasePack }) => (dispatch, getState) => {
   const filterIndex = findIndex(filters, { field: 'are_cases_required' });
   filters[filterIndex].value = isCasePack;
 
-  dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
+  dispatch({ type: 'SET_FILTERS_ADD_TO_EXISTING_SHIPMENT', payload: { filters } });
 };
 
 export const saveCompanyAddress = ({
