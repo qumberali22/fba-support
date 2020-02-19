@@ -65,7 +65,7 @@ class InboundShipmentItem < ApplicationRecord
       if sku&.prepinstruction.downcase.include? "Bubble".downcase
         prep_fee_total += 0.80 * quantity_shipped
       end
-      if sku&.prepinstruction.downcase.include? "Polybag".downcase
+      if sku&.prepinstruction.downcase.include? "Polybag".downcase && quantity_in_case.to_i <= 1
         prep_fee_total += 0.46 * quantity_shipped
       end
       if sku&.prepinstruction.downcase.include? "Box".downcase
