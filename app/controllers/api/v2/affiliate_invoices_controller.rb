@@ -5,11 +5,11 @@ class Api::V2::AffiliateInvoicesController < ActionController::API
   def index
     if current_user.admin? || current_user.is_affiliate_manager?
       manager_id = current_user.is_affiliate_manager? ? current_user.id : params[:manager_id]
-      @affiliate_invoices = AffiliateInvoice.joins(:user).where(users: {affiliate_manager_id: manager_id})
-      @affiliate_invoices = @affiliate_invoices.where(@query)
-      total_records = @affiliate_invoices.count
-      @affiliate_invoices = @affiliate_invoices.page(params[:page] || 1).per(params[:per_page] || 10)
-      render json: { affiliate_invoices: @affiliate_invoices, total_invoices: total_records }, status: 200
+      affiliate_invoices = AffiliateInvoice.joins(:user).where(users: {affiliate_manager_id: manager_id})
+      affiliate_invoices = affiliate_invoices.where(@query)
+      total_records = affiliate_invoices.count
+      affiliate_invoices = affiliate_invoices.page(params[:page] || 1).per(params[:per_page] || 10)
+      render json: { affiliate_invoices: affiliate_invoices, total_invoices: total_records }, status: 200
     else
       (render json: {status:false, message: 'You are not allowed to do this action'}, status: 404)
     end
