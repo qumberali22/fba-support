@@ -126,10 +126,25 @@ class Api::V2::InvoicesController < ActionController::API
 
   def approve
     @shipment_invoice = ShipmentInvoice.find_by(id: params[:id])
-    @shipment_invoice.update(approval_date: Time.now)
+    @shipment_invoice.update(approval_date: params[:approval_date])
+    if @shipment_invoice.approval_date.present?
+      directory_name = "public/invoices"
+      Dir.mkdir(directory_name) unless File.exists?(directory_name)
+
+      base64_file = params[:file].tempfile.open.read
+      invoice_name = "#{@shipment_invoice.name} #{@shipment_invoice.shipment_id}"
+      File.open(Rails.root.join('public', 'invoices', "#{invoice_name}.pdf"), 'wb') do |file|
+        file.write(base64_file)
+      end
+      UserMailer.shipment_invoice_approved(@shipment_invoice.inbound_shipment.user, @shipment_invoice, invoice_name).deliver_now
+    else
+      # UserMailer.shipment_invoice_disapproved(@shipment_invoice.inbound_shipment.user, @shipment_invoice, invoice_name).deliver_now
+    end
+
     render json: {
       success: true,
-      shipment_invoice: @shipment_invoice
+      shipment_invoice: @shipment_invoice.as_json,
+      shipment_invoice_items: @shipment_invoice.shipment_invoice_items.as_json
     }, status: 200
   end
 
