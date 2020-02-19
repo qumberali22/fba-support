@@ -83,6 +83,7 @@ class GenerateFileOutputService
         roi_formula = "#{formula_string}/(C#{row_index_for_formula}*D#{row_index_for_formula}) * 100"
         bundle_cost_formula = "=C#{row_index_for_formula}*D#{row_index_for_formula}"
         amazon_pack_cost_formula = "=C#{row_index_for_formula}*H#{row_index_for_formula}"
+        commission_fee_formula = "=(X#{row_index_for_formula}/M#{row_index_for_formula})*100"
         item_profit = item.excel_profit
 
         next unless item.vendorasin
@@ -99,7 +100,7 @@ class GenerateFileOutputService
                              item.vendorasin.fbafee, item.vendorasin.referenceoffer,
                              item.vendorasin.fbaoffers, item.vendorasin.current_storage_fee, item.complete_fba_fee,
                              item.vendorasin.variableclosingfee, "#{item.vendorasin.commissionpct.presence || 15}%",
-                             item.vendorasin.commissiionfee, item.inbound_fee || 1, @file_upload.real_prep_fee ? item.prep_fee : item.vendorasin.calculate_prep_fee,
+                             commission_fee_formula, item.inbound_fee || 1, @file_upload.real_prep_fee ? item.prep_fee : item.vendorasin.calculate_prep_fee,
                              item.vendorasin.fbaoffers, item.vendorasin.fbmoffers,
                              item.vendorasin.lowestfbaoffer, item.vendorasin.lowestfbmoffer,
                              item.vendorasin.buy_box_seller, item.vendorasin.try(:product_type).try(:name),
