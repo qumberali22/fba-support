@@ -147,3 +147,5 @@ gem 'carrierwave', '~> 2.0'
 gem 'toastr-rails'
 
 gem 'sidekiq-limit_fetch'
+
+gem 'plaid'

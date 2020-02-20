@@ -423,4 +423,8 @@ class User < ApplicationRecord
 
     "#{directory_path}/#{full_name.first(25)} - bqool.csv"
   end
+
+  def current_subscription
+    SubscriptionPlansManagementService.new(self).get_subscription
+  end
 end
