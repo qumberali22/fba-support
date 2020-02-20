@@ -83,7 +83,7 @@ class Grid extends React.Component {
     {
       headerName: 'Name',
       field: 'name',
-      width: 290,
+      width: 270,
       cellRenderer: ({ value }) => value
     }, {
       headerName: 'Sales',
@@ -123,7 +123,7 @@ class Grid extends React.Component {
     },{
       headerName: 'Invoice Year',
       field: 'year',
-      width: 140,
+      width: 130,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -133,16 +133,16 @@ class Grid extends React.Component {
     },{
       headerName: 'Created At',
       field: 'created_at',
-      width: 170,
+      width: 160,
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
     },{
       headerName: 'Updated At',
       field: 'updated_at',
-      width: 170,
+      width: 160,
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
     }, {
       headerName: "Actions",
-      width: 100,
+      width: 160,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { pdf_url, csv_url } = params.data;
@@ -154,20 +154,20 @@ class Grid extends React.Component {
                 key='pdf'
                 style={{ marginRight: 5 }}
                 size='small'
-                icon='file-pdf'
+                icon='download'
                 href={pdf_url}
                 target='_blank'
-                >
+                >PDF
               </Button>
             </Tooltip>
             <Tooltip title='Download CSV'>
               <Button
                 key='csv'
                 size='small'
-                icon='file-excel'
+                icon='download'
                 href={csv_url}
                 target='_blank'
-                >
+                >CSV
               </Button>
             </Tooltip>
           </div>
@@ -291,6 +291,7 @@ class Grid extends React.Component {
           description: 'selected userID does not exist'
         });
       }
+      setUserFilter();
       getAffiliateInvoices(null);
     }
   }
@@ -360,6 +361,7 @@ class Grid extends React.Component {
                 loading={fetchingUsers}
                 placeholder="Select a User"
                 showSearch
+                allowClear={true}
                 optionFilterProp='children'
                 style={{ width: '200px', marginRight: 5 }}
                 defaultActiveFirstOption={false}
