@@ -13,7 +13,7 @@ class Api::V2::PendingPosController < ActionController::API
     ((render json: { pending_pos: [] }, status: 200);return) if @search == 'none_xxx'
 
     vendoritem = user_vendoritems.where(
-      'asin LIKE :search OR UPC LIKE :search OR vendorsku LIKE :search',
+      'asin LIKE :search OR upc LIKE :search OR vendorsku LIKE :search',
       search: "%#{@search}%"
     )
     if vendoritem.exists?
@@ -184,11 +184,9 @@ class Api::V2::PendingPosController < ActionController::API
     pending_pos = user_pending_pos.joins(:pending_po_index, vendoritem: [{ seller_sku: :user }, :vendorasin])
                                   .where(
                                     'vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search OR '\
-                                    'vendoritems.vendorsku like :search OR  seller_skus.sku LIKE :search',
+                                    'vendoritems.vendorsku like :search OR seller_skus.sku LIKE :search OR  seller_skus.fnsku LIKE :search',
                                     search: "%#{search}%"
-                                  ).where('vendoritems.vendortitle LIKE :search OR '\
-                                    '(vendoritems.vendortitle IS NULL AND vendorasins.name LIKE :search)', search: "%#{search}%")
-                                  .includes({ vendoritem: [{ vendorasin: :asin_sellers }, { seller_sku: { user: :company } }, :vendor] },
+                                  ).includes({ vendoritem: [{ vendorasin: :asin_sellers }, { seller_sku: { user: :company } }, :vendor] },
                                     :pending_po_index)
     pending_pos = pending_pos.where(users: { id: user_id }) if user_id.present?
     pending_pos = pending_pos.where(companies: { id: company_id }) if company_id.present?
