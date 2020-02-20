@@ -351,8 +351,8 @@ export const choosePlan = ({ stageId, isCasePack }) => (dispatch) => {
       });
 
       notification.success({
-        message: 'CHOOSE PLAN FOR NEW SHIPMENT',
-        description: 'Plan has been created successfully',
+        message: 'NEW SHIPMENT',
+        description: 'Shipment has been created successfully',
         top: 65
       });
     })

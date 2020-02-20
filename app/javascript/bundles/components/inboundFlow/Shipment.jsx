@@ -63,14 +63,13 @@ class Grid extends React.Component {
     headerName: 'Destination',
     field: 'destination_fulfillment_center_id',
     width: 150,
-    cellRenderer: ({ value }) => value || 'N/A'
+    cellRendererFramework: ({ value }) => <a target='_blank' href={`https://www.google.com/search?q=${value}`}>{value}</a>,
   }, {
     headerName: 'Actions',
     pinned: 'right',
     width: 140,
     cellRendererFramework: ({ data }) => {
       const { id, shipment_id: shipmentId } = data;
-      const { openMix2DModal } = this.props;
       return (
         <div>
           <Tooltip title='View Items'>

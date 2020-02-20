@@ -18,7 +18,7 @@ class UpdateQuantity extends Component {
       headerName: 'Destination',
       field: 'work_order.inbound_shipment_item.inbound_shipment.destination_fulfillment_center_id',
       width: 120,
-      sortable: true,
+      cellRendererFramework: ({ value }) => <a target='_blank' href={`https://www.google.com/search?q=${value}`}>{value}</a>,
     }, {
       colId: 'box_qty',
       headerName: 'No. of Boxes',
@@ -155,13 +155,19 @@ class UpdateQuantity extends Component {
     const received = total_received_quantity / caseQty;
     const inShipped = total_in_shipment_quantity / caseQty;
     const working = received - inShipped;
+
+    const descriptionItems = [
+      { title: 'Total Received', value: received },
+      { title: 'Total In Shipment', value: inShipped },
+      { title: 'Total Working', value: working },
+    ]
+      .map(({ title, value }) => {
+        if (isCasePack) title += " Box";
+        return <Descriptions.Item label={title}>{value}</Descriptions.Item>
+      })
     return (
       <Fragment>
-        <Descriptions>
-          <Descriptions.Item label="Total Received">{received}</Descriptions.Item>
-          <Descriptions.Item label="Total In Shipment">{inShipped}</Descriptions.Item>
-          <Descriptions.Item label="Total Working">{working}</Descriptions.Item>
-        </Descriptions>
+        <Descriptions>{descriptionItems}</Descriptions>
         <Spin spinning={updatingQty} tip="Loading...">
           <div className='ag-theme-balham' style={{ height: 'calc(100vh - 356px)'}}>
             <AgGridReact

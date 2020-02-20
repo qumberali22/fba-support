@@ -100,8 +100,8 @@ class CreatePlan extends Component {
     const { isSingleShipment, isModalForCompanyAddressVisible } = this.state;
     const { warehouses = [] } = createNewShipment || {};
     const { getFieldDecorator } = form;
-
-    const addressOptions = warehouses.map(({ id, title }) => (<Option key={id}>{title}</Option>));
+    const addressOptions = warehouses.map(({ id, title }, key) => (<Option key={key} value={id}>{title}</Option>));
+    const { id } = warehouses.find(({ default_address }) => default_address) || {};
     const workOrder = workOrders.find(({ id }) => id === selectedWorkOrderId);
     const {
       received_quantity: receivedQty,
@@ -118,7 +118,8 @@ class CreatePlan extends Component {
                 {
                   rules: [
                     { required: true, message: 'Select Warehouse' }
-                  ]
+                  ],
+                  initialValue: id
                 })(
                   <Select
                     showSearch
