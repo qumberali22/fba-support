@@ -4,7 +4,7 @@ import { findIndex, isEmpty } from 'lodash';
 import { notification } from 'antd';
 
 export const setUserFilter = (userId) => (dispatch, getState) => {
-  const { filters } = getState().inboundFlow;
+  const { filters } = getState().shipment;
   const filterIndex = findIndex(filters, { field: 'user_id' });
   if (filterIndex === -1) {
     if (userId) {
@@ -89,7 +89,7 @@ export const setPageSize = (pageSize) => (dispatch) => {
 };
 
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
-  const { filters } = getState().inboundFlow;
+  const { filters } = getState().shipment;
 
   const filterIndex = findIndex(filters, { field: 'keyword' });
   if (filterIndex === -1) {

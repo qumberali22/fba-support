@@ -58,7 +58,7 @@ class Grid extends React.Component {
           cellRenderer: ({ value }) => value || 'N/A'
         }, {
           headerName: 'Title',
-          field: 'vendoritem.vendorasin.name',
+          field: 'vendoritem.seller_sku.item_name',
           width: 270,
           cellRenderer: ({ data, value }) => {
             const { vendoritem } = data || {};
