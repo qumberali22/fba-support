@@ -86,7 +86,7 @@ class InboundShipment < ApplicationRecord
         id: id,
         shipment_id: shipment_id,
         destination_fulfillment_center_id: destination_fulfillment_center_id,
-        are_cases_required: shipment.are_cases_required,
+        are_cases_required: are_cases_required,
         sku_count: sku_count,
         ship_qty: ship_qty,
         user_name: user.full_name,
