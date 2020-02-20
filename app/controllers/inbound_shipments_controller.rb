@@ -497,8 +497,11 @@ class InboundShipmentsController < ApplicationController
         inbound_shipment_items << inbound_shipment_item
       end
       begin
-        result = client.create_inbound_shipment(ship_plan.shipplan_id, inbound_shipment_header, inbound_shipment_items).parse
-        shipment_id = result["ShipmentId"]
+        if Rails.env.production?
+          result = client.create_inbound_shipment(ship_plan.shipplan_id, inbound_shipment_header, inbound_shipment_items).parse
+          shipment_id = result["ShipmentId"]
+        end
+        shipment_id = shipment_id.presence || ship_plan.shipplan_id
         unless shipment_id.blank?
           shipment = user.inbound_shipments.create(shipment_id: shipment_id)
           shipment.copy_from_plan(ship_plan)
@@ -589,8 +592,10 @@ class InboundShipmentsController < ApplicationController
       }
       inbound_shipment_items << inbound_shipment_item
       begin
-        result = client.update_inbound_shipment(shipment.shipment_id, inbound_shipment_header, inbound_shipment_items).parse
-        puts "updateshipment_result #{result}"
+        if Rails.env.production?
+          result = client.update_inbound_shipment(shipment.shipment_id, inbound_shipment_header, inbound_shipment_items).parse
+          puts "updateshipment_result #{result}"
+        end
         # sku = out_stage.pending_po.vendoritem.sellersku
 
 
