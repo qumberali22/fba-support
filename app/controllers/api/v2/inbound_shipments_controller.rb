@@ -115,7 +115,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     sku = work_order.vendoritem.seller_sku.sku
     same_product = inbound_shipment.inbound_shipment_items.where(seller_sku:  sku).first
     if same_product
-      ((render json: {status: false, message: 'Case quantity is different!'}, status: 422); return) if (same_product.quantity_in_case != work_order.case_qty) && (same_product.quantity_in_case != 1)
+      ((render json: {status: false, message: 'Case quantity is different!'}, status: 422); return) if (inbound_shipment.are_cases_required) && (same_product.quantity_in_case != work_order.case_qty)
       new_qty = same_product.quantity_shipped +  work_order.workable_quantity
       result = updateshipment(inbound_shipment.id, params[:stage_id],0)
     else
