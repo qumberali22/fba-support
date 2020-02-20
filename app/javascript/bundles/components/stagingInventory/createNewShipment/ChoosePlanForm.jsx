@@ -4,11 +4,17 @@ import { Table } from 'antd';
 const columns = [
   {
     title: 'Shipment Id',
-    dataIndex: 'shipplan_id',
+    dataIndex: 'shipplan_id'
   },
   {
     title: 'Destination',
     dataIndex: 'destination_fulfillment_center_id',
+    render: (text) => {
+      return {
+        children: <a target='_blank' href={`https://www.google.com/search?q=${text}`}>{text}</a>,
+        props: {}
+      }
+    }
   }
 ];
 
