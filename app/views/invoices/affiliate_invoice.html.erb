@@ -130,7 +130,7 @@
                       <table>
                           <tr>
                               <td>
-                                  <%= affiliate.company.name %><br>
+                                  <%= affiliate.try(:company).try(:name) %><br>
                                   <%= affiliate.warehouse_name %><br>
                                   <%= affiliate.warehouse_address_line1 %><br>
                               </td>
