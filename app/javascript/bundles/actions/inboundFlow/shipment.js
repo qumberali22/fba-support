@@ -45,7 +45,7 @@ export const getUsers = () => (dispatch) => {
 export const getShipments = () => (dispatch, getState) => {
   dispatch({ type: 'GET_SHIPMENT_REQUEST' });
 
-  const { filters, pagination } = getState().inboundFlow;
+  const { filters, pagination } = getState().shipment;
   const { pageNumber, pageSize } = pagination;
 
   return axios({

@@ -440,28 +440,32 @@ class Grid extends React.Component {
             />
           </div>
         </Spin>
-        <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
-          <Row gutter={24}>
-            <Col span={22}>
-              <Pagination
-                style={{ float: 'right' }}
-                current={pagination.pageNumber}
-                defaultPageSize={pagination.pageSize}
-                pageSizeOptions={['25', '50', '100']}
-                size='small'
-                onShowSizeChange={this.onPageSizeChange}
-                total={total}
-                onChange={this.onPageChange}
-                showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
-              />
-            </Col>
-            <Col span={1}>
-              <div>
-                <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
-              </div>
-            </Col>
-          </Row>
-        </div>
+        <div
+          style={{
+            margin: '5px 10px 3px 10px',
+            height: '23px',
+            display: 'flex',
+            flexDirection: 'row',
+            float: 'right'
+          }}
+        >
+          <div>
+            <Pagination
+              style={{ float: 'right', marginRight: '20px' }}
+              current={pagination.pageNumber}
+              defaultPageSize={pagination.pageSize}
+              pageSizeOptions={['25', '50', '100']}
+              size='small'
+              onShowSizeChange={this.onPageSizeChange}
+              total={total}
+              onChange={this.onPageChange}
+              showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+            />
+            </div>
+            <div>
+              <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+            </div>
+          </div>
 
         <ReceiveModal
           {...this.props}

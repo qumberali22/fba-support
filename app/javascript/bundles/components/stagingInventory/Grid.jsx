@@ -138,82 +138,82 @@ class Grid extends React.Component {
       field: 'working_quantity',
       width: 100,
       cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-    },{
-        headerName: 'Stageable type',
-        field: 'workable_type',
-        width: 140,
-        cellRendererFramework: ({ value }) => {
-          if (value) {
-            return <Tag color={value === 'PendingPo' ? 'magenta' : 'red'}>{value}</Tag>;
-          }
-          return 'N/A';
+    }, {
+      headerName: 'Stageable type',
+      field: 'workable_type',
+      width: 140,
+      cellRendererFramework: ({ value }) => {
+        if (value) {
+          return <Tag color={value === 'PendingPo' ? 'magenta' : 'red'}>{value}</Tag>;
         }
-    },{
-        headerName: 'Quantity',
-        children: [
-          {
-            headerName: 'In Shipment',
-            field: 'in_shipment_quantity',
-            width: 110,
-            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-          }, {
-            headerName: 'Workable',
-            field: 'workable_quantity',
-            width: 110,
-            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-          }, {
-            headerName: 'Buy',
-            field: 'workable.order_quantity',
-            width: 110,
-            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-          }, {
-            headerName: 'Confirmed',
-            field: 'workable.confirmed_qty',
-            width: 110,
-            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-          }, {
-            headerName: 'Damaged',
-            field: 'workable.damaged_qty',
-            width: 110,
-            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-          }, {
-            headerName: 'Mispick',
-            field: 'workable.mispick_qty',
-            width: 110,
-            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-          }, {
-            headerName: 'Paid',
-            field: 'workable.paid_qty',
-            width: 110,
-            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-          }, {
-            headerName: 'Remained',
-            field: 'workable.remained',
-            width: 110,
-            cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-          }
-        ]
-    },{
+        return 'N/A';
+      }
+    }, {
+      headerName: 'Quantity',
+      children: [
+        {
+          headerName: 'In Shipment',
+          field: 'in_shipment_quantity',
+          width: 110,
+          cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
+        }, {
+          headerName: 'Workable',
+          field: 'workable_quantity',
+          width: 110,
+          cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
+        }, {
+          headerName: 'Buy',
+          field: 'workable.order_quantity',
+          width: 110,
+          cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
+        }, {
+          headerName: 'Confirmed',
+          field: 'workable.confirmed_qty',
+          width: 110,
+          cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
+        }, {
+          headerName: 'Damaged',
+          field: 'workable.damaged_qty',
+          width: 110,
+          cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
+        }, {
+          headerName: 'Mispick',
+          field: 'workable.mispick_qty',
+          width: 110,
+          cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
+        }, {
+          headerName: 'Paid',
+          field: 'workable.paid_qty',
+          width: 110,
+          cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
+        }, {
+          headerName: 'Remained',
+          field: 'workable.remained',
+          width: 110,
+          cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
+        }
+      ]
+    }, {
       headerName: 'Cost',
       field: 'workable.cost',
       width: 120,
       cellRenderer: ({ value }) => this.formatAmount(value)
-    },{
-        headerName: 'Warehouse Paid',
-        field: 'workable.warehouse_paid',
-        width: 140,
-        cellRenderer: ({ value }) => this.formatAmount(value)
-    },{
+    }, {
+      headerName: 'Warehouse Paid',
+      field: 'workable.warehouse_paid',
+      width: 140,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    }, {
       headerName: 'Warehouse invoiced unit cost',
       field: 'workable.warehouse_invoiced_unit_cost',
       width: 210,
       cellRenderer: ({ value }) => this.formatAmount(value)
-    },{
-        headerName: 'Status',
-        field: 'workable.status',
-        width: 80,
-        cellRenderer: ({ value }) => (value ? value : 'N/A')
-    },{
+    }, {
+      headerName: 'Status',
+      field: 'workable.status',
+      width: 80,
+      cellRenderer: ({ value }) => (value ? value : 'N/A')
+    }, {
       headerName: 'Data type',
       field: 'workable.datatype',
       width: 140,
@@ -223,7 +223,7 @@ class Grid extends React.Component {
         }
         return 'N/A';
       }
-    },{
+    }, {
       headerName: 'Stage status',
       field: 'workable.stage_status',
       width: 150,
@@ -249,9 +249,18 @@ class Grid extends React.Component {
       pinned: 'right',
       width: 140,
       cellRendererFramework: ({ data }) => {
-        const { id, loose_box: looseBox, shipment_id: shipmentId, vendoritem, box_qty, case_qty } = data;
+        const {
+          id,
+          loose_box: looseBox,
+          shipment_id: shipmentId,
+          vendoritem,
+          box_qty,
+          case_qty,
+          work_order_detail
+        } = data;
         const { seller_sku, full_name: userName } = vendoritem || {};
         const { fnsku } = seller_sku || {};
+        const hasDetails = work_order_detail != null;
 
         return (
           <div>
@@ -259,10 +268,10 @@ class Grid extends React.Component {
               disabled={looseBox}
               placement="left"
               title="Please select the type of shipment you want to create?"
-              onCancel={() => this.handleModalOpen({ id })}
-              onConfirm={() => this.handleModalOpen({ id, isCasePack: true })}
+              onCancel={() => this.handleModalOpen({ id, hasDetails })}
+              onConfirm={() => this.handleModalOpen({ id, isCasePack: true, hasDetails })}
               icon={
-                <Icon type="question-circle"/>
+                <Icon type="question-circle" />
               }
               okText="Case Pack"
               cancelText="Loose Pack"
@@ -270,7 +279,7 @@ class Grid extends React.Component {
               <Tooltip title='Add to Shipment'>
                 <Button
                   disabled={shipmentId}
-                  onClick={() => looseBox ? this.handleModalOpen({ id }) : null}
+                  onClick={() => looseBox ? this.handleModalOpen({ id, hasDetails }) : null}
                   style={{ width: 35, marginRight: 5 }}
                   size='small'>
                   <Icon type='car' />
@@ -309,7 +318,7 @@ class Grid extends React.Component {
     }
   ];
 
-  handleMix2DLabel  = ({ shipmentId }) => {
+  handleMix2DLabel = ({ shipmentId }) => {
     const { getLooseItemsByShipment, openMix2DModal } = this.props;
     getLooseItemsByShipment({ shipmentId });
     openMix2DModal();
@@ -319,23 +328,35 @@ class Grid extends React.Component {
     const items = [
       { fnsku, qty: qtyInBox }
     ];
-    const t0 = performance.now();
-    mix2DLabel({ shipmentId, items, userName, numberOfBox: boxQty });
-    const t1 = performance.now();
-    console.log("Generating content label in " + (t1 - t0) + " milliseconds.");
 
+    mix2DLabel({ shipmentId, items, userName, numberOfBox: boxQty });
   }
 
-  handleModalOpen = ({ id, isCasePack = false }) => {
-    const { getShipmentsForWorkOrder, setCasePackFilter } = this.props;
-    setCasePackFilter({ isCasePack });
-    getShipmentsForWorkOrder({ stageId: id });
+  handleModalOpen = ({ id, isCasePack = false, hasDetails = false }) => {
+    const { getShipmentsForWorkOrder, setCasePackFilter, resetWorkOrder } = this.props;
+    debugger
+    if (hasDetails) {
+      resetWorkOrder({ stageId: id })
+        .then(() => {
+          setCasePackFilter({ isCasePack });
+          getShipmentsForWorkOrder({ stageId: id });
 
-    this.setState({
-      isModalOpen: true,
-      selectedWorkOrderId: id,
-      isCasePack
-    });
+          this.setState({
+            isModalOpen: true,
+            selectedWorkOrderId: id,
+            isCasePack
+          });
+        })
+    } else {
+      setCasePackFilter({ isCasePack });
+      getShipmentsForWorkOrder({ stageId: id });
+
+      this.setState({
+        isModalOpen: true,
+        selectedWorkOrderId: id,
+        isCasePack
+      });
+    }
   }
 
   handleModalClose = () => {
@@ -425,7 +446,7 @@ class Grid extends React.Component {
     getStagingInventory();
   }
 
-  setKeywordFilter = _.debounce(({ target: { value: keyword }}) => {
+  setKeywordFilter = _.debounce(({ target: { value: keyword } }) => {
     const { setKeywordFilter, setPageNumber, getStagingInventory } = this.props;
 
     setKeywordFilter({ keyword });
@@ -435,7 +456,7 @@ class Grid extends React.Component {
 
   setLooseBoxFilter = (isLooseBox) => {
     const { setBoxFilter, getStagingInventory, setPageNumber } = this.props;
-    
+
     setBoxFilter({ isLooseBox });
     setPageNumber(1);
     getStagingInventory();
@@ -542,46 +563,50 @@ class Grid extends React.Component {
             />
           </div>
         </Spin>
-        <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
-          <Row gutter={24}>
-            <Col span={22}>
-              <Pagination
-                disabled={fetching}
-                style={{ float: 'right' }}
-                current={pageNumber}
-                defaultPageSize={pageSize}
-                pageSizeOptions={['25', '50', '100']}
-                showSizeChanger
-                size="small"
-                onShowSizeChange={this.onPageSizeChange}
-                showQuickJumper
-                total={total}
-                onChange={this.onPageChange}
-                showTotal={(total, [start, end]) => `${start}-${end} of ${total} items`}
-              />
-            </Col>
-            <Col span={1}>
-              <div>
-                <Button
-                  disabled={fetching}
-                  onClick={this.refreshGrid}
-                  key='2'
-                  type='primary'
-                  icon='reload'>
-                </Button>
-              </div>
-            </Col>
-          </Row>
+        <div
+          style={{
+            margin: '5px 10px 3px 10px',
+            height: '23px',
+            display: 'flex',
+            flexDirection: 'row',
+            float: 'right'
+          }}
+        >
+          <div>
+            <Pagination
+              disabled={fetching}
+              style={{ float: 'right', marginRight: '20px' }}
+              current={pageNumber}
+              defaultPageSize={pageSize}
+              pageSizeOptions={['25', '50', '100']}
+              showSizeChanger
+              size="small"
+              onShowSizeChange={this.onPageSizeChange}
+              showQuickJumper
+              total={total}
+              onChange={this.onPageChange}
+              showTotal={(total, [start, end]) => `${start}-${end} of ${total} items`}
+            />
+          </div>
+          <div>
+            <Button
+              disabled={fetching}
+              onClick={this.refreshGrid}
+              key='2'
+              type='primary'
+              icon='reload'>
+            </Button>
+          </div>
         </div>
         <AddToShipmentModal
-          { ...this.state }
-          { ...this.props }
+          {...this.state}
+          {...this.props}
           handleModalClose={this.handleModalClose}
           handleAddToNewShipmentModelOpen={this.handleAddToNewShipmentModelOpen}
         />
         <AddToNewShipmentDrawer
-          { ...this.state }
-          { ...this.props }
+          {...this.state}
+          {...this.props}
           handleAddToNewShipmentModelClose={this.handleAddToNewShipmentModelClose}
         />
       </div>
