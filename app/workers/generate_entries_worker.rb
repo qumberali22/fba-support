@@ -20,7 +20,7 @@ class GenerateEntriesWorker
           id_value: item['product_id_value'].to_s.first(20),
           title: item['item_description'].to_s.first(200),
           status: current_status,
-          service_status: (current_status == "error" ? "8" : "0"),
+          service_status: (current_status == "error" ? 8 : 0),
           error_message: item["error_message"],
           cost: item["cost_price"] || 0,
           vendor_sku: item["sku"].to_s.first(200),

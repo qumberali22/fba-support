@@ -422,7 +422,7 @@ class User < ApplicationRecord
     CSV.open(file_path, "w") do |csv|
       csv << ["CHANNEL", "SellerSku", "Cost", "Additional Cost", "Rule Name", "Min Price", "Max Price", "Shipping", "add-delete", "Group", "Enable Repricing"]
       seller_skus.valid.where('min_price > 0 AND max_price > 0').each do |seller_sku|
-        csv << ["Amazon US", seller_sku.sku.to_s, seller_sku.pack_cost, 0, "Match Buy Box", seller_sku.min_price, seller_sku.max_price, 0, "a", "",  1]
+        csv << ["Amazon US", seller_sku.sku.to_s, seller_sku.pack_cost, 0, "Maximize Profit", seller_sku.min_price, seller_sku.max_price, 0, "a", "",  1]
       end
     end
     s3_object = S3_BUCKET.put_object({ key: file_path, body: open(output_file_url, 'rb'), acl: 'public-read'})

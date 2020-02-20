@@ -15,6 +15,8 @@ const initialState = {
 
 const invoices = (state = initialState, action) => {
   switch (action.type) {
+    case 'UNAPPROVE_INVOICE_REQUEST':
+    case 'APPROVE_INVOICE_REQUEST':
     case 'UPDATE_INVOICE_REQUEST':
     case 'EMAIL_INVOICE_REQUEST':
     case 'GET_INVOICE_REQUEST':
@@ -31,6 +33,10 @@ const invoices = (state = initialState, action) => {
     case 'GET_INVOICE_FAILED':
     case 'EMAIL_INVOICE_SUCCESS':
     case 'EMAIL_INVOICE_FAILED':
+    case 'UNAPPROVE_INVOICE_SUCCESS':
+    case 'UNAPPROVE_INVOICE_FAILED':
+    case 'APPROVE_INVOICE_SUCCESS':
+    case 'APPROVE_INVOICE_FAILED':
     case 'UPDATE_INVOICE_FAILED': {
       return {
         ...state,
@@ -62,11 +68,12 @@ const invoices = (state = initialState, action) => {
     }
     case 'UPDATE_INVOICE_ITEM_PACK_QUANTITY_SUCCESS': {
       const { invoiceItems } = state;
-      const { packQuantity, id } = action.payload;
+      const { packQuantity, id, single } = action.payload;
 
       const index = findIndex(invoiceItems, { id });
       if (index >= 0) {
         invoiceItems[index].pack_quantity = packQuantity;
+        invoiceItems[index].single = single;
       }
 
       return {
