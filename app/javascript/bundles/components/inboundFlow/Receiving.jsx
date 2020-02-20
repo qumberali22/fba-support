@@ -94,8 +94,8 @@ class Grid extends React.Component {
       sortable: true,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
-      headerName: 'Dest',
-      field: 'pending_po.vendoritem.seller_sku.inbound_destination',
+      headerName: 'SKU Status',
+      field: 'pending_po.vendoritem.seller_sku.sku_status',
       width: 100,
       sortable: true,
       cellRenderer: ({ value }) => value || 'N/A'
