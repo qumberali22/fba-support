@@ -9,27 +9,13 @@ class Api::V2::InboundShipmentsController < ActionController::API
     query = map_filters(params[:filters_hash])
 
     if current_user.admin?
-      inbound_shipments = InboundShipment.where("shipment_status = 'WORKING'").where(query)
+      inbound_shipments = InboundShipment.where(query)
     else
-      inbound_shipments = current_user.where("shipment_status = 'WORKING'").inbound_shipments.where(query)
+      inbound_shipments = current_user.inbound_shipments.where(query)
     end
 
     total = inbound_shipments.count
     inbound_shipments = inbound_shipments.page(page_num.to_i).per(per_page.to_i)
-    filtered_data = []
-    inbound_shipments.each do |shipment|
-      data = {
-        id: shipment.id,
-        shipment_id: shipment.shipment_id,
-        destination_fulfillment_center_id: shipment.destination_fulfillment_center_id,
-        sku_count: shipment.sku_count,
-        ship_qty: shipment.ship_qty,
-        user_name: shipment.user.full_name,
-        status: shipment.shipment_status,
-        created_at: shipment.created_at.strftime("%B %d, %Y")
-      }
-      filtered_data << data
-    end
 
     render json: {inbound_shipments: inbound_shipments, total_records: total}, status: 200
   end
@@ -72,6 +58,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
         id: shipment.id,
         shipment_id: shipment.shipment_id,
         destination_fulfillment_center_id: shipment.destination_fulfillment_center_id,
+        are_cases_required: shipment.are_cases_required,
         sku_count: shipment.sku_count,
         ship_qty: shipment.ship_qty,
         user_name: user.full_name,
