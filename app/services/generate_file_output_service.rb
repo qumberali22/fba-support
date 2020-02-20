@@ -83,7 +83,7 @@ class GenerateFileOutputService
         roi_formula = "#{formula_string}/(C#{row_index_for_formula}*D#{row_index_for_formula}) * 100"
         bundle_cost_formula = "=C#{row_index_for_formula}*D#{row_index_for_formula}"
         amazon_pack_cost_formula = "=C#{row_index_for_formula}*H#{row_index_for_formula}"
-        commission_fee_formula = "=(X#{row_index_for_formula}/M#{row_index_for_formula})*100"
+        commission_fee_formula = "=(X#{row_index_for_formula}*M#{row_index_for_formula})"
         item_profit = item.excel_profit
 
         next unless item.vendorasin
