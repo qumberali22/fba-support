@@ -189,6 +189,8 @@ Rails.application.routes.draw do
           get :vendors
           post :sync
           get :inventories_stats
+          post :skip_from_calculation
+          get :for_profit_calculation
         end
         member do
           get :get_vendor_items
@@ -310,6 +312,14 @@ Rails.application.routes.draw do
           get :users
         end
       end
+
+      resources :affiliate_invoices do
+        collection do
+          get :user_invoices
+          get :users
+        end
+      end
+
       resources :staging_inventories, only: [:index]
 
       resources :removal_invoices do
@@ -501,6 +511,9 @@ Rails.application.routes.draw do
 
   # get '/react/payments/card_information' => 'react/payments#card_information'
   get '/react/transport_plans' => 'react/shipments#index'
+
+  get '/react/profit_calculation_manager/dashboard' => 'react/profit_calculation_managers#dashboard'
+  get '/react/profit_calculation_manager/invoices' => 'react/profit_calculation_managers#invoices'
 
   namespace :react do
     resources :seller_skus do

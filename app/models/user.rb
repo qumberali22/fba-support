@@ -106,6 +106,7 @@ class User < ApplicationRecord
   has_many  :removal_invoices
   has_many  :storage_invoices
   has_many :subscription_invoices
+  has_many :affiliate_invoices
   has_many :invoice_references
 
   has_many  :report_logs
@@ -257,6 +258,18 @@ class User < ApplicationRecord
       end
     end
   end
+
+  def sales_data(start_date, end_date)
+    sales_data = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date)
+    sales_data_without_cost = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date, exclude_without_cost: true)
+    {
+      sales: sales_data[:total_sale_amount],
+      cost: sales_data[:total_sale_cost_price],
+      profit_with_cost: sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] - sales_data[:total_amazon_fee].to_f.abs - sales_data[:total_promotions].to_f.abs - sales_data[:others_amazon_financials].to_f.abs,
+      profit_without_cost: sales_data_without_cost[:total_sale_amount] - sales_data_without_cost[:total_sale_cost_price] - sales_data_without_cost[:total_amazon_fee].to_f.abs - sales_data_without_cost[:total_promotions].to_f.abs - sales_data_without_cost[:others_amazon_financials].to_f.abs
+    }
+  end
+
 
   def formatted_state_code
     warehouse_state_or_province_code.present? ? warehouse_state_or_province_code.gsub(/[a-z]+/, "").gsub(" ", "") : ""

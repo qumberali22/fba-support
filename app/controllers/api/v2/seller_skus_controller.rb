@@ -2,17 +2,7 @@ class Api::V2::SellerSkusController < ApplicationController
   before_action :authenticate_user!
 
   def index
-    # set_params
-    @inventories = current_user.seller_skus.valid.joins(:vendorasin)
-    filter_records
-    sort_records
-
-    total_records = @inventories.count
-    @inventories = @inventories.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10)
-    render json: {
-                 total: total_records,
-                 items: @inventories.as_json(days_of_sale: @days_of_sale)
-    }
+    set_inventories current_user
   end
 
   def update
@@ -112,6 +102,22 @@ class Api::V2::SellerSkusController < ApplicationController
     }
   end
 
+  def for_profit_calculation
+    if (current_user.admin? || current_user.is_affiliate_manager)
+      user = User.find_by(id: params[:user_id])
+      set_inventories user
+    else
+      render json: { success: false, message: "You are not allowed to do this action"}, status: 401
+    end
+  end
+
+  def skip_from_calculation
+    user = User.find(params[:user_id])
+    seller_skus = user.seller_skus.where(id: params[:seller_sku_ids])
+    seller_skus.update_all(skip_from_calculation: params[:skip_from_calculation])
+    render json: {success: true, seller_skus: seller_skus}, status: 200
+  end
+
   def inventories_stats
     user = User.find_by(id: params[:user_id])
 
@@ -162,6 +168,19 @@ class Api::V2::SellerSkusController < ApplicationController
   def seller_sku_params
     params[:seller_sku] = JSON.parse(params[:seller_sku])
     params.require(:seller_sku).permit(:cost, :min_price, :max_price)
+  end
+
+  def set_inventories user
+    @inventories = user.seller_skus.valid.joins(:vendorasin)
+    filter_records
+    sort_records
+
+    total_records = @inventories.count
+    @inventories = @inventories.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10)
+    render json: {
+                 total: total_records,
+                 items: @inventories.as_json(days_of_sale: @days_of_sale)
+    }
   end
 
 end

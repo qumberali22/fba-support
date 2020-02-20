@@ -216,7 +216,7 @@ class FiltersService
       if filter[:operator] && filter[:operator] == '='
         search_query +=  " AND " + equal_query(filter[:field], filter[:value], type)
       else
-        if type == "storage_invoices"
+        if type == "storage_invoices" || type == "affiliate_invoices"
           search_query +=  " AND " + like_query_for_invoices(filter[:field], filter[:value], type)
         else
           search_query +=  " AND " + like_query(filter[:field], filter[:value], type)

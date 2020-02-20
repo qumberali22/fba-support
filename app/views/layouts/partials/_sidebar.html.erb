@@ -37,25 +37,31 @@
                   <li class="<%= 'active' if controller?('react/affiliate') && action?('dashboard')%>">
                      <%= link_to 'Dashboard', react_affiliate_dashboard_path %>
                   </li>
+                  <li class="<%= 'active' if controller?('react/profit_calculation_managers') && action?('dashboard')%>">
+                     <%= link_to 'Profit Calculation Manager', react_profit_calculation_manager_dashboard_path %>
+                  </li>
+                  <li class="<%= 'active' if controller?('react/profit_calculation_managers') && action?('invoices')%>">
+                     <%= link_to 'Invoices', react_profit_calculation_manager_invoices_path %>
+                  </li>
                </ul>
             </li>
          <% end %>
 
-            <li class="<%= 'active' if controller?('react/vendors') && action?('index') %>">
-               <%= link_to react_vendors_path do  %>
-                  <em class="fa fa-user"></em>
-                  <span>Vendors[new]</span>
+         <li class="<%= 'active' if controller?('react/vendors') && action?('index') %>">
+            <%= link_to react_vendors_path do  %>
+               <em class="fa fa-user"></em>
+               <span>Vendors[new]</span>
+            <% end %>
+         </li>
+
+         <% if current_user.admin? %>
+            <li class="<%= 'active ' if controller?('warehouse_vendors')%>">
+               <%= link_to warehouse_vendors_path do %>
+                  <em class="fa fa-tags"></em>
+                  <span>Warehouse Vendor</span>
                <% end %>
             </li>
-
-            <% if current_user.admin? %>
-               <li class="<%= 'active ' if controller?('warehouse_vendors')%>">
-                  <%= link_to warehouse_vendors_path do %>
-                     <em class="fa fa-tags"></em>
-                     <span>Warehouse Vendor</span>
-                  <% end %>
-               </li>
-            <% end %>
+         <% end %>
 
          <li class="<%= 'active' if controller?('react/catalog_jobs') && action?('index') %>">
             <%= link_to react_catalog_jobs_path do  %>
