@@ -122,6 +122,7 @@ class User < ApplicationRecord
   scope :affiliate_managers, -> {where(is_affiliate_manager: true)}
 
   after_save :validate_mws_credentials
+  after_destroy :cancel_subscription
 
   def strip_whitespace
     self.first_name = self.first_name.strip unless self.first_name.nil?
@@ -436,5 +437,16 @@ class User < ApplicationRecord
     FileUtils.mkdir_p directory_path
 
     "#{directory_path}/#{full_name.first(25)} - bqool.csv"
+  end
+
+  def cancel_subscription
+    begin
+      if stripe_subscription_id.present?
+        Stripe::Subscription.delete(stripe_subscription_id)
+        puts "Deleted subscription"
+      end
+    rescue => e
+      puts e
+    end
   end
 end

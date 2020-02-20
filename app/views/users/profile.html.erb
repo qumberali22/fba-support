@@ -100,11 +100,11 @@
       <div class="panel-heading">
         <div class="panel-title">Link For BQool Repricer </div>
       </div>
-        <div class="panel-body">
-          <div class="form-group has-feedback">
-            <span><%= link_to "Click here", generate_link_for_bqool_users_path, class: "btn btn-success btn-sm", target: "_blank" %> to download your file for BQool Repricer</span>
-          </div>
+      <div class="panel-body">
+        <div class="form-group has-feedback">
+          <span><%= link_to "Click here", generate_link_for_bqool_users_path, class: "btn btn-success btn-sm", target: "_blank" %> to download your file for BQool Repricer</span>
         </div>
+      </div>
       <% if @without_cost_skus != 0 %>
         <div class="panel-heading">
           <div class="panel-title text-warning"><span class="text-warning">You currently have <strong><%= @without_cost_skus %></strong> SKUs with missing Cost! Please add their costs in order to be able to download BQool file for your catalog </span></div>
