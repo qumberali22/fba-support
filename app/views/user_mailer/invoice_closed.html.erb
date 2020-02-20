@@ -1,0 +1,34 @@
+<div style="margin: 0px 0px 0px 16px;">
+  <%= image_tag(attachments['logo.png'].url)%>
+</div>
+
+<table border="0" cellpadding="0" cellspacing="0">
+ <tbody>
+    <tr>
+      <td>
+        <div style="color: rgb(68, 68, 68); font-size: 14px; font-weight: 300; line-height: 24px; margin: 0px auto;  padding: 0px;">
+          <div style="border-bottom: 1px solid rgb(189, 189, 189);">&nbsp;</div>
+          <div style="font-size: 14px; font-weight: 300; margin: 16px;">Your <%= @invoice_type %> invoice for : <u><%= @invoice.month + "-" + @invoice.year %></u> has been approved. We will try to charge it with in 5 days.
+          <div style="font-size: 14px; font-weight: 300; margin: 0px 16px 16px;">IMPORTANT: The balance will be automatically charged so you don’t need to take any action.</div>
+          <div style="font-size: 14px; font-weight: 300; margin: 0px 16px;">
+            <p style="margin: 0px 0px 10px !important; font-size: inherit !important; line-height: inherit !important; color: inherit !important;">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <b>Invoice Name:</b> <%= @invoice.name %>
+            </p>
+            <p style="margin: 0px 0px 10px !important; font-size: inherit !important; line-height: inherit !important; color: inherit !important;">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <b>Amount:</b> <%= @invoice.total %></p>
+          </div>
+          <div style="font-size: 14px; font-weight: 300; margin: 0px 16px 16px;">You can review your invoice in attachments or view your invoice by clicking this <a href="https://fba.support/react/user_invoices">link.</a></div>
+          <div style="font-size: 14px; font-weight: 300; margin: 0px 24px 32px 32px;">
+            <ul style="list-style: none;">
+
+            </ul>
+          </div>
+          <div style="border-top: 1px solid rgb(189, 189, 189); line-height: 14px; padding-top: 32px; text-align: center;">
+            <a style="margin: 0px 20px; text-decoration: none; text-transform: uppercase;" target="_blank">For Help</a>
+            <a href="https://fba.support/contact_us" style="color: rgb(66, 133, 244); margin: 0px 20px; text-decoration: none; text-transform: uppercase;" target="_blank">CONTACT US</a>
+            <div style="font-size: 12px; line-height: 16px; margin: 12px 12px 0px;">© 2018-All Rights reserved. Support.Sales
+            </div>
+          </div>
+        </div>
+      </td>
+    </tr>
+  </tbody>
+</table>

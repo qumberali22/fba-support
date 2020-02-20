@@ -16,7 +16,9 @@ namespace :generate_invoices do
 
   desc "Creates storage invoices for users(run at the start of month)"
   task storage_invoices: :environment do
-    continued_storage_invoices = StorageInvoice.where(month: I18n.l(1.month.ago, format: "%B"), year: I18n.l(1.month.ago, format: "%Y")).includes(:storage_invoice_line_items).where(storage_invoice_line_items: {in_use: true}).references(:storge_invoice_line_items)
+    month = I18n.l(1.month.ago, format: "%B")
+    year = I18n.l(1.month.ago, format: "%Y")
+    continued_storage_invoices = StorageInvoice.where(month: month, year: year).includes(:storage_invoice_line_items).where(storage_invoice_line_items: {in_use: true}).references(:storge_invoice_line_items)
     continued_storage_invoices.each do |storage_invoice|
       new_storage_invoice = storage_invoice.dup
       old_line_items = storage_invoice.storage_invoice_line_items.where(in_use: true)
@@ -26,6 +28,9 @@ namespace :generate_invoices do
         end
       end
       old_line_items.update_all(in_use: false)
+    end
+    %w[StorageInvoice RemovalInvoice].each do |invoice|
+      CloseInvoicesService.new.start(invoice, month, year)
     end
   end
 

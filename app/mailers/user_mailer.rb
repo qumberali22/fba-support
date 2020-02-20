@@ -167,4 +167,12 @@ class UserMailer < ApplicationMailer
     mail(to: user.email,  from: "info@fba.support", subject: "Shipment Invoice Approved")
   end
 
+  def invoice_closed(user, invoice, invoice_type)
+    @user = user
+    @invoice_type = invoice_type
+    @invoice = invoice
+    attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
+    mail(to: user.email,  from: "info@fba.support", subject: "#{invoice_type} Invoice Approved")
+  end
+
 end
