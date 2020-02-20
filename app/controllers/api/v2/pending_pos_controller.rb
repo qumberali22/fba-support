@@ -102,6 +102,9 @@ class Api::V2::PendingPosController < ActionController::API
         render json: {status: false, msg: 'FNSKU is not created successfully. Please recreate the SKU after enable Amazon Barcode.'}, status: 422
         return
       end
+
+      ((render json: {status: false, msg: "Can't generate work order because Sku status is #{seller_sku.sku_status}!"}, status: 422);return) unless seller_sku.sku_status == "OK"
+
       if loose_box && (working_qty > 0)
         pending_po.received_quantity = pending_po.received_quantity + working_qty
         if pending_po.save
