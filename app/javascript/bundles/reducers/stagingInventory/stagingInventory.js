@@ -357,6 +357,24 @@ const stagingInventory = (state = initialState, action) => {
         }
       };
     }
+    case 'RESET_WORKORDER_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'RESET_WORKORDER_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'RESET_WORKORDER_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
     default:
       return state;
   }

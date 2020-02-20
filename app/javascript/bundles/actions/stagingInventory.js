@@ -395,7 +395,7 @@ export const updateQty = ({ stageId, shipmentItemsId, qty }) => (dispatch) => {
     }
   })
     .then(({ data }) => {
-      let { work_orders = [] } = data || {};
+      const { work_orders = [] } = data || {};
 
       const workOrders = [];
       work_orders.forEach((work_order) => workOrders.push({ work_order }));
@@ -513,4 +513,21 @@ export const saveCompanyAddress = ({
     });
     return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_STAGING_INVENTORY_FAILED' });
   });
+};
+
+export const resetWorkOrder = ({ stageId }) => (dispatch) => {
+  dispatch({ type: 'RESET_WORKORDER_REQUEST' });
+  return axios({
+    method: 'get',
+    url: `/api/v2/outbound_shipments/${stageId}/reset_work_order`
+  })
+    .then(() => dispatch({ type: 'RESET_WORKORDER_SUCCESS' }))
+    .catch((error) => {
+      notification.error({
+        message: 'RESET WORK ORDER',
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'RESET_WORKORDER_FAILED' });
+    });
 };
