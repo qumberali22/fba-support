@@ -6,21 +6,12 @@ class Api::V2::PendingPosController < ActionController::API
     per_page   = params[:per_page] || 10
     page_num   = params[:page_num] || 1
     filters_hash = params[:filters_hash]
-    # params[:filters_hash] = "{\"filters\":[{\"field\": \"company_id\",\"operator\": \"=\",\"value\": 167}, {\"field\": \"user_id\",\"operator\": \"=\",\"value\": 209}, {\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"37\"}] }"
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     map_filters(params[:filters_hash])
 
     ((render json: { pending_pos: [] }, status: 200);return) if @search == 'none_xxx'
 
-    vendoritem = user_vendoritems.where(
-      'asin LIKE :search OR upc LIKE :search OR vendorsku LIKE :search',
-      search: "%#{@search}%"
-    )
-    if vendoritem.exists?
-      render json: pending_pos_json(search: @search.to_s, user_id: @user_id, company_id: @company_id,page: page_num, per_page: per_page), status: 200
-    else
-      render json: { pending_pos: [], total_records: 0}, status: 200
-    end
+    render json: pending_pos_json(search: @search.to_s, user_id: @user_id, company_id: @company_id,page: page_num, per_page: per_page), status: 200
   end
 
   def companies

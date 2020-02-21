@@ -25,16 +25,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
     ((render json: {work_orders: []}, status: 200);return) if @search == 'none_xxx'
 
-    seller_sku = user_seller_skus.joins(:vendorasin).where(
-      'seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search AND vendorasins.asin != :search',
-      search: "%#{@search}%"
-    )
-
-    if seller_sku.exists?
-      render json: work_orders_json(search: @search.to_s, user_id: @user_id, page: page_num, per_page: per_page), status: 200
-    else
-      render json: {work_orders: []}, status: 200
-    end
+    render json: work_orders_json(search: @search.to_s, user_id: @user_id, page: page_num, per_page: per_page), status: 200
   end
 
   def send_bagger
