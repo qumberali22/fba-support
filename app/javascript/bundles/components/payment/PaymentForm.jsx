@@ -3,6 +3,7 @@ import { CardElement, injectStripe } from 'react-stripe-elements';
 import { Spin, Row, Col, Tag, Card, Button, List, Popconfirm, message, Empty, notification, PageHeader, Input, Modal, Skeleton } from 'antd';
 import SubscriptionInfo from './Subscription';
 import InvoiceGrid from './InvoiceGrid';
+import PlaidLink from "react-plaid-link";
 
 class PaymentForm extends React.Component {
   componentDidMount() {
@@ -75,6 +76,32 @@ class PaymentForm extends React.Component {
     });
   }
 
+  addBankAccount = () => {
+
+    // const { paymentFormProps } = this.props;
+    // const { removeCardFromCustomer, getCardsForUser, current_user } = paymentFormProps;
+    // removeCardFromCustomer(card_id).then(() => {
+    //   const { id } = current_user;
+    //   getCardsForUser(id);
+    // });
+  }
+
+  handleOnSuccess = (public_token, metadata) => {
+    // Send the public_token and account ID to your app server.
+    console.log('public_token: ' + public_token);
+    console.log('account ID: ' + metadata.account_id);
+    // console.log('MEtaDAta: ' + JSON.stringify(metadata, null, 2));
+  }
+
+  handleOnExit = (err, metadata) => {
+    // The user exited the Link flow.
+    if (err) {
+      console.log('With Error Exiting...!');
+      // The user encountered a Plaid API error prior to exiting.
+    }
+    console.log('Without Error Exiting...!');
+  }
+
   saveAndValidateCoupon = _.debounce((event) => {
     const { verifyAndAddCoupon, getCardsForUser, current_user } = this.props.paymentFormProps;
     const coupon = event.target.value;
@@ -138,12 +165,34 @@ class PaymentForm extends React.Component {
             extra={[
               <Button
                 key='1'
-                style={{ marginRight: '31px' }}
+                style={{ marginRight: '10px' }}
                 icon='credit-card'
                 hidden={(cards && cards.length) ? false : true}
                 onClick={() => this.setState({ isCardModalOpen: true })}>
                 Add Card
-              </Button>
+              </Button>,
+              <span key='2' style={{ marginRight: '10px' }}>OR</span>,
+              <div>
+                <PlaidLink
+                  key='3'
+                  clientName="React Plaid Setup"
+                  env="sandbox"
+                  selectAccount
+                  product={["auth", "transactions"]}
+                  publicKey='f6181d4e23d542c2b186d9858a21c2'  //"add your public key here"
+                  onExit={this.handleOnExit}
+                  onSuccess={this.handleOnSuccess}
+                  className="test"
+                >
+                  <Button
+                    key='4'
+                    style={{ marginRight: '31px' }}
+                    icon='bank'
+                  >
+                    Add Bank Account
+                  </Button>
+                </PlaidLink>
+              </div>
             ]}
           />
         </div>
