@@ -228,7 +228,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
   def map_filters(filters_hash)
     return if filters_hash.blank? || filters_hash[:filters].blank?
-    search_query = "true "
+    search_query = "true"
     filters_hash[:filters].each do |filter|
       case filter[:field]
       when "keyword"
@@ -236,7 +236,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
         search_query +=  " AND " + "( inbound_shipments.destination_fulfillment_center_id LIKE '%#{filter[:value]}%' OR inbound_shipments.shipment_id LIKE '%#{filter[:value]}%')"
       when "user_id"
         @user_id = filter[:value]
-        search_query +=  " AND " + "user_id = '%#{filter[:value]}%'"
+        search_query +=  " AND " + "user_id = #{filter[:value]}"
       when "are_cases_required"
         @are_cases_required = filter[:value]
         search_query +=  " AND " + "are_cases_required = %#{filter[:value]}%"
