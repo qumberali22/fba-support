@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { Modal, PageHeader, Spin, Tooltip, Button, Icon } from 'antd';
+import { Modal, PageHeader, Spin, Tooltip, Button, Icon, Input } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 export default class AddToShipmentModal extends Component {
@@ -66,6 +66,13 @@ export default class AddToShipmentModal extends Component {
     handleAddToNewShipmentModelOpen();
   }
 
+  setKeywordFilter = _.debounce(function ({ target: { value }}) {
+    const { setKeywordFilterForWorkingShipment, getShipmentsForWorkOrder, selectedWorkOrderId } = this.props;
+
+    setKeywordFilterForWorkingShipment({ keyword: value });
+    getShipmentsForWorkOrder({ stageId: selectedWorkOrderId });
+  }, 500)
+
   gridReady = (params) => {
     window.grid = params;
     this.gridApi = params.api;
@@ -79,20 +86,33 @@ export default class AddToShipmentModal extends Component {
   }
 
   render() {
-    const { isModalOpen, addToShipment, handleModalClose } = this.props;
+    const { isModalOpen, addToShipment, handleModalClose, setKeywordFilterForWorkingShipment } = this.props;
     const { shipments, total, fetching } = addToShipment;
     return (
       <Modal
         width='60%'
         visible={isModalOpen}
         footer={null}
-        onCancel={handleModalClose}
+        destroyOnClose={true}
+        onCancel={() => {
+          handleModalClose();
+          setKeywordFilterForWorkingShipment({});
+        }}
       >
         <div>
           <PageHeader
             style={{ height: '54px' }}
             title='Add to Shipment'
             extra={[
+              <Input
+                key='2'
+                onChange={(e) => {
+                  e.persist();
+                  this.setKeywordFilter(e);
+                }}
+                placeholder="Search by Shipment ID"
+                style={{ width: '200px' }}
+              />,
               <Button
                 key={1}
                 onClick={this.handleAddToNewShipment}

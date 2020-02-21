@@ -50,7 +50,7 @@ class Grid extends React.Component {
     sortable: true,
     cellRenderer: ({ value }) => value || 'N/A'
   }, {
-    headerName: 'Name',
+    headerName: 'User',
     field: 'user_name',
     width: 200,
     sortable: true,
@@ -69,7 +69,7 @@ class Grid extends React.Component {
     pinned: 'right',
     width: 140,
     cellRendererFramework: ({ data }) => {
-      const { id, shipment_id: shipmentId } = data;
+      const { id, shipment_id: shipmentId, are_cases_required } = data;
       return (
         <div>
           <Tooltip title='View Items'>
@@ -96,6 +96,7 @@ class Grid extends React.Component {
           <Tooltip title='Mix 2D Label'>
             <Button
               style={{ width: 35, marginRight: 5 }}
+              disabled={are_cases_required}
               size='small'
               onClick={() => this.handleMix2DLabel({ shipmentId })}>
               <Icon type='barcode' />
@@ -232,11 +233,20 @@ class Grid extends React.Component {
               showSearch
               allowClear
               optionFilterProp='children'
-              style={{ width: '200px', marginRight: 10 }}
+              style={{ width: '150px', marginRight: 10 }}
               placeholder='Search by Users'
               onChange={this.selectUserFilter}>
               {usersList && usersList}
-            </Select>
+            </Select>,
+            <Input
+              key='2'
+              onChange={(e) => {
+                e.persist();
+                this.setKeywordFilter(e);
+              }}
+              placeholder="Shipment ID"
+              style={{ width: '150px' }}
+            />
           ]}>
         </PageHeader>
         <Spin tip='Loading...' spinning={fetching}>

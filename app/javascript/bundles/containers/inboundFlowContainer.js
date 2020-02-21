@@ -1,6 +1,5 @@
 import React, { Component } from 'react'
-import { connect } from 'react-redux';
-import { PageHeader, Row, Col } from 'antd';
+
 import GridReceiving from '../components/inboundFlow/Receiving';
 import GridShipment from '../components/inboundFlow/Shipment';
 import GridWorkOrder from '../components/stagingInventory/Grid';
@@ -9,8 +8,7 @@ class inboundFlowContainer extends Component {
   render() {
     return (
       <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
-        <PageHeader title='Inbound Flow' />
-        <div style={{ height: 'calc(100% - 74px)' }}>
+        <div style={{ height: 'calc(100% - 23px)' }}>
           <div
             style={{
               display: 'flex',

@@ -215,9 +215,13 @@ export const recreateSku = ({ id }) => (dispatch) => {
       dispatch({ type: 'RECREATE_SKU_SUCCESS' });
     })
     .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
       notification.error({
         message: 'RE-CREATE SKU',
-        description: error.message,
+        description: message || error.message,
         top: 65
       });
 
