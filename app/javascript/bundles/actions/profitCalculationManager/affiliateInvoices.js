@@ -104,10 +104,9 @@ export const getAffiliateInvoices = (userId) => (dispatch, getState) => {
     url: '/api/v2/affiliate_invoices',
     params: {
       manager_id,
+      page: (pageNumber || 1),
+      per_page: (pageSize || 25),
       filters_hash: {
-        user_id: userId,
-        page: (pageNumber || 1),
-        per_page: (pageSize || 25),
         filters: (filters || []),
         sortOptions: (sortOptions || {})
       }
