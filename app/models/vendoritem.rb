@@ -4,7 +4,7 @@
 #
 #  id               :integer          not null, primary key
 #  cost             :decimal(64, 2)   default(0.0), not null
-#  vendortitle      :text(16777215)
+#  vendortitle      :text(65535)
 #  vendorasin_id    :integer
 #  vendor_id        :integer
 #  asin             :string(11)
@@ -51,17 +51,17 @@ class Vendoritem < ApplicationRecord
 
   belongs_to :vendor
 
-  scope :profitable, -> {joins(:vendorasin).where("vendorasins.buyboxprice-vendoritems.cost*packcount-vendorasins.fbafee > 0")}
+  scope :profitable, -> {joins(:vendorasin).where("vendorasins.buyboxprice- vendoritems.cost * packcount - vendorasins.fbafee - vendorasins.commissiionfee > 0")}
 
   scope :find_sellersku, -> (column, value) {joins(:seller_sku).where("seller_skus.#{column} LIKE ?", "%#{value}%")}
 
   scope :missing_asin, -> {where("vendorasin_id = 0")}
   def profit
-    if vendorasin.nil? || vendorasin.buyboxprice.nil? || cost.nil? || vendorasin.fbafee.nil?
-      return 0
-    else
-      return (vendorasin.buyboxprice - cost * packcount - vendorasin.fbafee - prep_fee - vendorasin.commissiionfee - current_storage_fee).to_f.round(2)
-    end
+    return (vendorasin.try(:buyboxprice).to_f - cost.to_f * packcount.to_i - vendorasin.try(:fbafee).to_f - prep_fee - vendorasin.try(:commissiionfee).to_f - current_storage_fee).to_f.round(2)
+  end
+
+  def excel_profit
+    return (vendorasin.try(:buyboxprice).to_f - cost.to_f * packcount.to_i - vendorasin.try(:fbafee).to_f - vendorasin.try(:commissiionfee).to_f).to_f.round(2)
   end
 
   def margin
@@ -230,5 +230,13 @@ class Vendoritem < ApplicationRecord
 
   def current_storage_fee
     try(:vendorasin).try(:current_storage_fee).to_f
+  end
+
+  def amazon_pack_cost
+    (cost.to_f * vendorasin.packagequantity.to_i).round(2)
+  end
+
+  def complete_fba_fee
+    vendorasin.fbafee.to_f + current_storage_fee.to_f
   end
 end

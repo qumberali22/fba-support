@@ -97,10 +97,10 @@ export const getCardsForUser = (id) => (dispatch) => {
     method: 'get',
     url: `/api/v2/charges/${id}/by_user`
   }).then(({ data }) => {
-    const { cards, customer, success } = data;
+    const { cards, customer, coupon_code, success } = data;
     if (success) {
       const { default_source } = customer;
-      return dispatch({ type: 'GET_CUSTOMER_CARDS_SUCCESS', payload: { cards: cards.data, default_card: default_source } });
+      return dispatch({ type: 'GET_CUSTOMER_CARDS_SUCCESS', payload: { cards: cards.data, coupon_code, default_card: default_source } });
     }
     notification.warning({
       message: 'GET CUSTOMER CARDS',
@@ -326,26 +326,6 @@ export const setPaidFilter = (isPaid) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTERS_PAYMENT_INVOICES', payload: { filters } });
 };
 
-export const setApprovedFilter = (isApproved) => (dispatch, getState) => {
-  const { filters } = getState().payment.invoice;
-  const filterIndex = findIndex(filters, { field: 'approved' });
-  if (filterIndex === -1) {
-    if (isApproved) {
-      filters.push({
-        field: 'approved',
-        operator: 'equal',
-        value: isApproved
-      });
-    }
-  } else if (isApproved) {
-    filters[filterIndex].value = isApproved;
-  } else if (!isApproved) {
-    filters.splice(filterIndex, 1);
-  }
-
-  dispatch({ type: 'SET_FILTERS_PAYMENT_INVOICES', payload: { filters } });
-};
-
 export const setSortOptions = (sortOptions) => (dispatch) => {
   dispatch({ type: 'SET_SORT_OPTIONS_PAYMENT_INVOICES', payload: { sortOptions } });
 };
@@ -427,3 +407,47 @@ export const downloadRemovalInvoices = (invoice) => (dispatch) => {
 
   dispatch({ type: 'DOWNLOAD_REMOVAL_INVOICE' });
 };
+
+export const verifyAndAddCoupon = (coupon) => (dispatch) => {
+  dispatch({ type: 'ADD_COUPON_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: '/stripe/check_valid_coupon_for_user',
+    headers: {
+      'X-CSRF-Token': ReactOnRails.authenticityToken()
+    },
+    params: {
+      coupon_code: coupon
+    }
+  }).then(({ data }) => {
+    const { success, error } = data;
+    if (success) {
+      notification.success({
+        message: 'Add Coupon Code',
+        description: 'Completed successfully!',
+        top: 65
+      });
+      return dispatch({ type: 'ADD_COUPON_SUCCESS', success });
+    }
+    notification.error({
+      message: 'Add Coupon Code',
+      description: error,
+      top: 65
+    });
+    return dispatch({ type: 'ADD_COUPON_FAILED', success });
+  }).catch((error) => {
+    let errorMessage = error.message || '';
+    if (error.response && error.response.data && error.response.data.message) {
+      errorMessage = error.response.data.message || '';
+    }
+
+    notification.error({
+      message: 'Add Coupon Code',
+      description: errorMessage,
+      top: 65
+    });
+
+    return dispatch({ type: 'ADD_COUPON_FAILED' });
+  });
+}

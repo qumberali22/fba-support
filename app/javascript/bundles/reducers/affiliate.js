@@ -40,6 +40,10 @@ const initialState = {
   poStats: {
     total_pending_pos: 0,
     received_pending_pos: 0
+  },
+  userGridDateRange: {
+    startDate: moment().subtract(30, 'days').startOf('day'),
+    endDate: moment()
   }
 };
 
@@ -152,10 +156,18 @@ const affiliate = (state = initialState, action) => {
         fetching: true
       };
     }
-    case 'GET_PO_STATS_SUCCESS':{
+    case 'GET_PO_STATS_SUCCESS': {
       return {
         ...state,
         poStats: {
+          ...action.payload
+        }
+      };
+    }
+    case 'SET_USERS_DATE_RANGE_FILTER': {
+      return {
+        ...state,
+        userGridDateRange: {
           ...action.payload
         }
       };

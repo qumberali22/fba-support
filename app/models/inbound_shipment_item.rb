@@ -130,6 +130,10 @@ class InboundShipmentItem < ApplicationRecord
     end
   end
 
+  def quantity_for_invoice
+    quantity_shipped * pending_po.try(:vendoritem).try(:packcount).to_i
+  end
+
   private
   def number_to_currency(str)
     ActionController::Base.helpers.number_to_currency(str, delimiter: "", unit: "").to_f

@@ -18,6 +18,9 @@ module Angle
     # Settings in config/environments/* take precedence over those specified here.
     # Application configuration should go into files in config/initializers
     # -- all .rb files in that directory are automatically loaded.
+    config.session_store :cookie_store, key: "_fba_support_session_#{Rails.env}"
+    config.middleware.use ActionDispatch::Cookies # Required for all session management
+    config.middleware.use ActionDispatch::Session::CookieStore, config.session_options
 
     config.action_mailer.default_url_options = { host: 'www.fba.support' }
 
@@ -93,6 +96,7 @@ module Angle
                                  'warehouse_vendors.js',
                                  'invoices.js',
                                  'ship_cus_invoices.js',
+                                 'toastr.js',
                                  # Stylesheets
                                  'charts.css',
                                  'dashboard.css',
@@ -134,7 +138,8 @@ module Angle
                                  'file_uploads.css',
                                  'api/v2/vendor_items.css',
                                  'home-new.css',
-                                 'home-stylesheet.css'
+                                 'home-stylesheet.css',
+                                 'toastr.css'
                                 ]
 
 

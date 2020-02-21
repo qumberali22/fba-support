@@ -35,6 +35,23 @@ ActiveRecord::Schema.define(version: 20200221112018) do
     t.index ["zipcode"], name: "index_addresses_on_zipcode", using: :btree
   end
 
+  create_table "affiliate_invoices", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
+    t.integer  "user_id"
+    t.float    "sales",                          limit: 24
+    t.float    "profit_with_cost",               limit: 24
+    t.float    "profit_without_cost",            limit: 24
+    t.float    "cost",                           limit: 24
+    t.float    "tirty_percent_profit_with_cost", limit: 24
+    t.string   "month"
+    t.string   "year"
+    t.datetime "created_at",                                null: false
+    t.datetime "updated_at",                                null: false
+    t.string   "pdf_url"
+    t.string   "csv_url"
+    t.string   "name"
+    t.index ["user_id"], name: "index_affiliate_invoices_on_user_id", using: :btree
+  end
+
   create_table "asin_sellers", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string  "seller_id"
     t.string  "sub_condition"
@@ -91,6 +108,7 @@ ActiveRecord::Schema.define(version: 20200221112018) do
     t.string "aws_api_secretkey"
     t.string "aws_assoicate_tag"
     t.string "mws_api_key"
+    t.string "logo"
     t.index ["name"], name: "index_companies_on_name", unique: true, using: :btree
   end
 
@@ -141,9 +159,16 @@ ActiveRecord::Schema.define(version: 20200221112018) do
     t.datetime "created_at",                                      null: false
     t.datetime "updated_at",                                      null: false
     t.string   "error_message",            default: "N/A"
-    t.string   "service_status", limit: 5, default: "0"
+    t.integer  "service_status",   limit: 1,  default: 0
     t.string   "asin"
-    t.index ["id_type", "id_value"], name: "index_entries_on_id_type_and_id_value", unique: true, using: :btree
+    t.integer  "file_upload_id"
+    t.float    "cost",             limit: 24
+    t.integer  "pack_count"
+    t.integer  "case_quantity"
+    t.string   "vendor_sku"
+    t.string   "item_description"
+    t.index ["file_upload_id", "id_type", "id_value"], name: "index_entries_on_file_upload_id_and_id_type_and_id_value", unique: true, using: :btree
+    t.index ["file_upload_id"], name: "index_entries_on_file_upload_id", using: :btree
     t.index ["id_type"], name: "index_entries_on_id_type", using: :btree
     t.index ["id_value"], name: "index_entries_on_id_value", using: :btree
     t.index ["service_status"], name: "index_entries_on_service_status", using: :btree
@@ -232,20 +257,23 @@ ActiveRecord::Schema.define(version: 20200221112018) do
     t.string   "output_file_name"
     t.integer  "user_id"
     t.integer  "vendor_id"
-    t.datetime "created_at",                                                            null: false
-    t.datetime "updated_at",                                                            null: false
-    t.datetime "last_processed_at",                default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "created_at",                                                                       null: false
+    t.datetime "updated_at",                                                                       null: false
+    t.datetime "last_processed_at",                           default: -> { "CURRENT_TIMESTAMP" }
     t.string   "status"
-    t.integer  "progress",                         default: 0
+    t.integer  "progress",                                    default: 0
     t.string   "error_message"
-    t.datetime "matching_last_processed_at",       default: -> { "CURRENT_TIMESTAMP" }
-    t.datetime "lowest_price_last_processed_at",   default: -> { "CURRENT_TIMESTAMP" }
-    t.datetime "competitive_last_processed_at",    default: -> { "CURRENT_TIMESTAMP" }
-    t.datetime "estimate_fee_last_processed_at",   default: -> { "CURRENT_TIMESTAMP" }
-    t.datetime "scraping_last_processed_at",       default: -> { "CURRENT_TIMESTAMP" }
-    t.datetime "est_sale_last_processed_at",       default: -> { "CURRENT_TIMESTAMP" }
-    t.datetime "last_file_finalize_processed_at",  default: -> { "CURRENT_TIMESTAMP" }
-    t.datetime "outer_category_last_processed_at", default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "matching_last_processed_at",                  default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "lowest_price_last_processed_at",              default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "competitive_last_processed_at",               default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "estimate_fee_last_processed_at",              default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "scraping_last_processed_at",                  default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "est_sale_last_processed_at",                  default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "last_file_finalize_processed_at",             default: -> { "CURRENT_TIMESTAMP" }
+    t.datetime "outer_category_last_processed_at",            default: -> { "CURRENT_TIMESTAMP" }
+    t.float    "inbound_fee",                      limit: 24
+    t.boolean  "real_prep_fee",                               default: false
+    t.datetime "prep_details_last_processed_at",              default: -> { "CURRENT_TIMESTAMP" }
     t.index ["status"], name: "index_file_uploads_on_status", using: :btree
     t.index ["user_id"], name: "index_file_uploads_on_user_id", using: :btree
     t.index ["vendor_id"], name: "index_file_uploads_on_vendor_id", using: :btree
@@ -530,7 +558,20 @@ ActiveRecord::Schema.define(version: 20200221112018) do
     t.index ["user_id"], name: "index_location_items_on_user_id", using: :btree
   end
 
-  create_table "locations", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
+  create_table "location_logs", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
+    t.integer  "user_id"
+    t.integer  "location_id"
+    t.string   "asin"
+    t.string   "fnsku"
+    t.string   "title"
+    t.string   "action",      default: "added"
+    t.datetime "created_at",                    null: false
+    t.datetime "updated_at",                    null: false
+    t.index ["location_id"], name: "index_location_logs_on_location_id", using: :btree
+    t.index ["user_id"], name: "index_location_logs_on_user_id", using: :btree
+  end
+
+  create_table "locations", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
     t.string   "pallet"
     t.string   "row"
     t.integer  "user_id"
@@ -960,6 +1001,7 @@ ActiveRecord::Schema.define(version: 20200221112018) do
     t.integer  "excess_units_for_360_days",                                                       default: 0
     t.integer  "final_fullfillable_quantity",                                                     default: 0
     t.integer  "pack_count",                                                                      default: 1
+    t.boolean  "skip_from_calculation",                                                           default: false
     t.index ["cost"], name: "index_seller_skus_on_cost", using: :btree
     t.index ["margin"], name: "index_seller_skus_on_margin", using: :btree
     t.index ["profit"], name: "index_seller_skus_on_profit", using: :btree
@@ -1020,6 +1062,7 @@ ActiveRecord::Schema.define(version: 20200221112018) do
     t.string   "shipment_name"
     t.float    "warehouse_charges",     limit: 24
     t.datetime "approval_date"
+    t.string   "stripe_charge_id"
   end
 
   create_table "skynet_id_types", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
@@ -1244,6 +1287,8 @@ ActiveRecord::Schema.define(version: 20200221112018) do
     t.boolean  "is_affiliate_manager",                        default: false
     t.string   "stripe_subscription_id"
     t.boolean  "valid_subscription",                          default: true
+    t.string   "bqool_file_path"
+    t.string   "coupon_code"
     t.index ["affiliate_manager_id"], name: "index_users_on_affiliate_manager_id", using: :btree
     t.index ["company_id"], name: "index_users_on_company_id", using: :btree
     t.index ["email"], name: "index_users_on_email", unique: true, using: :btree
@@ -1328,6 +1373,7 @@ ActiveRecord::Schema.define(version: 20200221112018) do
     t.string   "reference_offer_type",     limit: 200,                               default: ""
     t.string   "availability_amazon",      limit: 25,                                default: ""
     t.string   "isbn"
+    t.string   "prep_instructions"
     t.index ["asin"], name: "index_vendorasins_on_asin", unique: true, using: :btree
     t.index ["brand_id"], name: "index_vendorasins_on_brand_id", using: :btree
     t.index ["ean"], name: "index_vendorasins_on_ean", using: :btree
@@ -1354,9 +1400,11 @@ ActiveRecord::Schema.define(version: 20200221112018) do
     t.integer  "packcount",                                                  default: 1
     t.integer  "seller_sku_id"
     t.string   "pre_defined_sku"
-    t.decimal  "min_price",                         precision: 10, scale: 2, default: "0.0"
-    t.decimal  "max_price",                         precision: 10, scale: 2, default: "0.0"
-    t.text     "item_description", limit: 16777215
+    t.decimal  "min_price",                      precision: 10, scale: 2, default: "0.0"
+    t.decimal  "max_price",                      precision: 10, scale: 2, default: "0.0"
+    t.text     "item_description", limit: 65535
+    t.integer  "case_quantity"
+    t.float    "inbound_fee",      limit: 24
     t.index ["asin", "upc"], name: "index_vendoritems_on_asin_and_upc", using: :btree
     t.index ["seller_sku_id"], name: "index_vendoritems_on_seller_sku_id", using: :btree
     t.index ["vendor_id"], name: "index_vendoritems_on_vendor_id", using: :btree
@@ -1434,6 +1482,9 @@ ActiveRecord::Schema.define(version: 20200221112018) do
     t.integer  "original_work_order_ref"
   end
 
+  add_foreign_key "affiliate_invoices", "users"
+  add_foreign_key "location_logs", "locations"
+  add_foreign_key "location_logs", "users"
   add_foreign_key "staging_inventories", "vendoritems"
   add_foreign_key "storage_invoice_line_items", "locations"
   add_foreign_key "storage_invoice_line_items", "storage_invoices"

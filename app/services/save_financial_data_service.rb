@@ -53,6 +53,9 @@ class SaveFinancialDataService
 
     rescue Exception => e
       puts e.message
+      if e.message.downcase.include?("denied")
+        return
+      end
       retries += 1
 
       if retries <= 1

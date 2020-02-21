@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, isEmpty } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, notification, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker } from 'antd';
+import { Spin, Tooltip, notification, Modal, Typography, Switch, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker, Divider } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import datePicker from '../ag-grid/datePicker';
 
@@ -45,8 +45,8 @@ class Grid extends React.Component {
 
   state = {
     invoiceStatus: 'All Invoices',
-    openModalForAmountCharge: false,
-    selectedRow: {}
+    selectedRow: {},
+    openModalForAmountCharge: false
   }
 
   formatAmount = (amount) => {
@@ -117,12 +117,12 @@ class Grid extends React.Component {
   calculateTotalBalance = (selectedRow) => {
     const { data } = selectedRow;
     const { id } = data;
-    if (id){
+    if (id) {
       const { calculateTotalBalance } = this.props;
       calculateTotalBalance(id).then(() => {
         const { customerInvoices } = this.props;
         const { totalBalanceToCharge } = customerInvoices;
-        if (totalBalanceToCharge !== -1){
+        if (totalBalanceToCharge !== -1) {
           this.setState({
             openModalForAmountCharge: true,
             selectedRow
@@ -140,20 +140,15 @@ class Grid extends React.Component {
 
   showApproveConfirm = (invoiceId,node) => {
     if (invoiceId){
-      const { updateInvoice, getCustomerInvoices } = this.props;
+      const { approveInvoice, getCustomerInvoices } = this.props;
       confirm({
         okText: 'Yes',
         cancelText: 'No',
         title: 'Are you sure you want to approve this invoice?',
         onOk() {
           nodeToBeUpdated = node;
-          updateInvoice(invoiceId,'approval_date',moment().format('LL')).then(() => {
+          approveInvoice(invoiceId, moment().format('LL')).then(() => {
             getCustomerInvoices();
-            notification.success({
-              message: 'Invoice Approval',
-              description: 'Invoice approved successfully !',
-              top: 65
-            });
           });
         },
         onCancel() {
@@ -168,23 +163,17 @@ class Grid extends React.Component {
     }
   }
 
-
   showUnApproveConfirm = (invoiceId, node) => {
     if (invoiceId){
-      const { updateInvoice, getCustomerInvoices } = this.props;
+      const { unapproveInvoice, getCustomerInvoices } = this.props;
       confirm({
         okText: 'Yes',
         cancelText: 'No',
         title: 'Are you sure you want to unapprove this invoice?',
         onOk() {
           nodeToBeUpdated = node;
-          updateInvoice(invoiceId, 'approval_date', null).then(() => {
+          unapproveInvoice(invoiceId).then(() => {
             getCustomerInvoices();
-            notification.success({
-              message: 'Invoice UnApproval',
-              description: 'Approved unapproved successfully !',
-              top: 65
-            });
           });
         },
         onCancel() {
@@ -457,23 +446,21 @@ class Grid extends React.Component {
   }
 
   confirmChargePayment = () => {
-    const { customerInvoices, confirmPayment, updateInvoice } = this.props;
+    const { customerInvoices, confirmPayment, getCustomerInvoices } = this.props;
     const { totalBalanceToCharge } = customerInvoices;
     const { selectedRow } = this.state;
-  
+
     const { data } = selectedRow;
     const { inbound_shipment, id } = data || {};
     const { user } = inbound_shipment || {};
 
-    confirmPayment(totalBalanceToCharge,user.id).then(({success}) => {
-      if (success){
-        nodeToBeUpdated = selectedRow;
-        updateInvoice(id, 'paid_date', moment().format('LL')).then(() => {
-          this.closeModalForChargeAmount();
-        });
-      } else {
-        this.closeModalForChargeAmount();
-      }
+    confirmPayment({
+      amount: totalBalanceToCharge,
+      userId: user.id,
+      invoiceId: id
+    }).then(() => {
+      this.closeModalForChargeAmount();
+      getCustomerInvoices();
     });
   }
 
@@ -482,6 +469,7 @@ class Grid extends React.Component {
       openModalForAmountCharge: false,
       selectedRow: {}
     });
+
     const { clearChargingAmount } = this.props;
     clearChargingAmount();
   }
@@ -489,11 +477,11 @@ class Grid extends React.Component {
   render() {
     const { customerInvoices } = this.props;
     const { users, pagination, total_records, invoices, fetching, totalBalanceToCharge } = customerInvoices;
-    const { invoiceStatus, openModalForAmountCharge, selectedRow } = this.state;
+    const { invoiceStatus, selectedRow, openModalForAmountCharge } = this.state;
     const { data } = selectedRow;
     const { inbound_shipment } = data || {}; 
     const { user } = inbound_shipment || {};
-    const { full_name } = user || {};
+    const { full_name, email } = user || {};
 
     let usersList = [];
     if (users && users.length) {
@@ -511,7 +499,7 @@ class Grid extends React.Component {
       <div id='mainDivForCustomerInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
-          title='Customer Invoices'
+          title='Shipment Invoices'
           extra={[
             <Text key='1' strong style={{marginRight:10}}>{invoiceStatus}</Text>,
             <Switch key='2' style={{marginRight:5}} onChange={this.toggleInvoiceStatus}/>,
@@ -577,19 +565,21 @@ class Grid extends React.Component {
         </div>
         <Modal
           width='50%'
-          title='Create Charge'
+          title='Manually Charge Shipment Invoice:'
           visible={openModalForAmountCharge}
           closable={false}
           destroyOnClose={true}
           maskClosable={false}
           onOk={this.confirmChargePayment}
           okText={fetching ? 'Charging' : 'Charge'}
-          okButtonProps={fetching}
+          okButtonProps={fetching && { disabled: true, loading: true }}
           onCancel={this.closeModalForChargeAmount}
           cancelText='Close'>
             <div>
-              <h4>{`You are about to charge the following invoice amount from user ${full_name}`}</h4>
-              <p style={{fontSize: '20px'}}><b>Invoice amount</b>{`: $${totalBalanceToCharge}`}</p>
+              <p> <strong> User: </strong> {full_name || 'N/A'}</p>
+              <p> <strong> Email: </strong> {email}</p>
+              <Divider />
+              <p> <strong> Amount to be Charged: </strong> ${totalBalanceToCharge}</p>
             </div>
         </Modal>
       </div>

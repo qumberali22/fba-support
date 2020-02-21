@@ -1,5 +1,5 @@
 class Api::V2::AddressesController < ActionController::API
-  before_action :authenticate_user! unless Rails.env.development?
+  before_action :authenticate_user!
   def index
 
   end
