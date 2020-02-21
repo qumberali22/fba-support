@@ -111,10 +111,11 @@ class Mix2DLabelModal extends Component {
   }
 
   handleClose = () => {
-    const { closeMix2DModal } = this.props;
+    const { closeMix2DModal, setKeywordFilterForMix2DLabel } = this.props;
 
     this.setState({ selectedRows: [], boxesToBeUpdated: [] });
     closeMix2DModal();
+    setKeywordFilterForMix2DLabel({});
   }
 
   handleGetMix2D = () => {
@@ -151,6 +152,14 @@ class Mix2DLabelModal extends Component {
         });
     }
   }
+
+  setKeywordFilter = _.debounce(({ target: { value }}) => {
+    const { setKeywordFilterForMix2DLabel, getLooseItemsByShipment } = this.props;
+    const keyword = value;
+
+    setKeywordFilterForMix2DLabel({ keyword });
+    getLooseItemsByShipment();
+  }, 500)
 
   handleMix2DLabel = () => {
     const { selectedRows, boxesToBeUpdated, numberOfBox } = this.state;
@@ -213,6 +222,7 @@ class Mix2DLabelModal extends Component {
         visible={isMix2DModalOpen}
         footer={null}
         onCancel={this.handleClose}
+        destroyOnClose={true}
       >
         <div>
           <PageHeader
@@ -223,8 +233,9 @@ class Mix2DLabelModal extends Component {
                 key='1'
                 onChange={(e) => {
                   e.persist();
+                  this.setKeywordFilter(e)
                 }}
-                placeholder="Search"
+                placeholder="Search by FNSKU"
                 style={{ width: '200px' }}
               />,
               <Button

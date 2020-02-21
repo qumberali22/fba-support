@@ -109,8 +109,9 @@ class Grid extends React.Component {
   ];
 
   handleMix2DLabel  = ({ shipmentId }) => {
-    const { getLooseItemsByShipment, openMix2DModal } = this.props;
-    getLooseItemsByShipment({ shipmentId });
+    const { getLooseItemsByShipment, openMix2DModal, setShipmentFilterForMix2DLabel } = this.props;
+    setShipmentFilterForMix2DLabel({ shipmentId });
+    getLooseItemsByShipment();
     openMix2DModal();
   }
 

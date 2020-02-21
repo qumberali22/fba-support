@@ -5,7 +5,7 @@ import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
 
 import * as actions from '../../actions/stagingInventory';
-import { openMix2DModal, getLooseItemsByShipment } from '../../actions/inboundFlow/shipment';
+import { openMix2DModal, getLooseItemsByShipment, getShipments, setShipmentFilterForMix2DLabel } from '../../actions/inboundFlow/shipment';
 import AddToShipmentModal from './AddToShipmentModal';
 import AddToNewShipmentDrawer from './createNewShipment/AddToNewShipmentDrawer';
 import mix2DLabel from '../../actions/utils/mix2DLablePdf';
@@ -319,8 +319,10 @@ class Grid extends React.Component {
   ];
 
   handleMix2DLabel = ({ shipmentId }) => {
-    const { getLooseItemsByShipment, openMix2DModal } = this.props;
-    getLooseItemsByShipment({ shipmentId });
+    const { getLooseItemsByShipment, openMix2DModal, setShipmentFilterForMix2DLabel } = this.props;
+    
+    setShipmentFilterForMix2DLabel({ shipmentId });
+    getLooseItemsByShipment();
     openMix2DModal();
   }
 
@@ -621,7 +623,9 @@ const mapStateToProps = ({ stagingInventory }) => ({
 const mapActionsToProps = {
   ...actions,
   openMix2DModal,
-  getLooseItemsByShipment
+  getLooseItemsByShipment,
+  getShipments,
+  setShipmentFilterForMix2DLabel
 };
 
 export default connect(mapStateToProps, mapActionsToProps, null, { forwardRef: true })(Grid);
