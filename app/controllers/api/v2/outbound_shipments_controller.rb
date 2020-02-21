@@ -345,7 +345,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def work_orders_json(search:, page:, per_page:, user_id: nil)
-    work_orders = user_work_orders.joins(vendoritem: [:vendor, { seller_sku: :user }]).where('seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR vendoritems.vendortitle LIKE :search OR vendoritems.vendortitle LIKE :search OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search', search: "%#{search}%")
+    work_orders = user_work_orders.where(by_new_flow: true).joins(vendoritem: [:vendor, { seller_sku: :user }]).where('seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR vendoritems.vendortitle LIKE :search OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search', search: "%#{search}%")
     work_orders = work_orders.where(users: { id: user_id }) if user_id.present?
     work_orders = work_orders.where(loose_box: @loose_box) if @loose_box.present?
     work_orders = work_orders.where(shipment_id: @shipment_id) if @shipment_id.present?

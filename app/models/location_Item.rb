@@ -16,6 +16,7 @@
 #  sellable_quantity   :integer          default(0)
 #  unsellable_quantity :integer          default(0)
 #  staging_quantity    :integer          default(0)
+#  item_status         :string(255)
 #
 # Indexes
 #
@@ -67,7 +68,7 @@ class LocationItem < ApplicationRecord
 
   def add_to_work_order
     quantity_to_be_added = staging_quantity.to_i > 0 ? staging_quantity : sellable_quantity
-    work_orders.create({working_quantity: quantity_to_be_added, vendoritem_id: storeditem.id, loose_box: true, cost: (quantity_to_be_added * storeditem.cost)})
+    work_orders.create({working_quantity: quantity_to_be_added, vendoritem_id: storeditem.id, loose_box: true, by_new_flow: true, cost: (quantity_to_be_added * storeditem.cost)})
   end
 
   def update_staging_quantity(quantity)

@@ -152,7 +152,7 @@ class FbaRemovalShipment < ApplicationRecord
 
   def add_to_work_order(vendoritem)
     quantity_to_be_added = sellable_quantity.to_i > 0 ? sellable_quantity : shipped_quantity
-    work_orders.create({working_quantity: quantity_to_be_added, vendoritem_id: vendoritem.id, loose_box: true, cost: (quantity_to_be_added * vendoritem.cost)})
+    work_orders.create({working_quantity: quantity_to_be_added, vendoritem_id: vendoritem.id, loose_box: true, by_new_flow: true, cost: (quantity_to_be_added * vendoritem.cost)})
   end
 
   def manage_po_for_quantity vendor, previous_sellable_quantity

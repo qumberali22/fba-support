@@ -26,6 +26,7 @@
 #  inbound_shipment_item_id :integer
 #  in_shipment_quantity     :integer          default(0)
 #  work_order_detail_id     :integer
+#  by_new_flow              :boolean          default(FALSE)
 #
 # Indexes
 #
