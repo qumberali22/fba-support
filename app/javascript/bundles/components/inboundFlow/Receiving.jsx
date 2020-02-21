@@ -1,0 +1,498 @@
+import React from 'react';
+import { Spin, Tooltip, Popconfirm, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, InputNumber, Popover } from 'antd';
+import { AgGridReact } from 'ag-grid-react';
+import { findKey } from 'lodash';
+import { connect } from 'react-redux';
+
+import * as actions from '../../actions/inboundFlow/inboundFlow';
+import { getStagingInventory, setPoFilter, setPageNumber } from '../../actions/stagingInventory';
+import generateFnskuLabels from '../../../utils/utils';
+import { CONDITION_TYPE } from '../../constants/products';
+import ReceiveModal from './ReceiveModal';
+
+const { Option } = Select;
+
+class Grid extends React.Component {
+  componentDidMount() {
+    const { getReceivings, getUsers, getCompanies } = this.props;
+    getReceivings().then(() => {
+      getUsers();
+      getCompanies();
+    });
+  }
+
+  componentWillReceiveProps(nextProps) {
+    const { newReceived } = nextProps;
+    const { selectedNode } = this.state;
+    const { clearNewReceived, getStagingInventory, setPoFilter, setWorkOrderPage } = this.props;
+
+    if (newReceived) {
+      const { pending_po: pendingPo } = newReceived;
+      const { id } = pendingPo || {};
+      selectedNode.data = newReceived;
+      this.gridApi.redrawRows({
+        rowNodes: [selectedNode]
+      });
+
+      selectedNode.setSelected(true);
+      this.setState({ isModalOpen: false, selectedNode: '' });
+
+      setPoFilter({ id });
+      setWorkOrderPage(1);
+      getStagingInventory();
+
+      this.receiveModal.resetFields();
+      clearNewReceived();
+    }
+  }
+
+  state = {
+    isModalOpen: false,
+    selectedId: '',
+    selectedNode: '',
+    noOfStickers: 1
+  }
+
+  columnDefinitions = [{
+    headerName: '',
+    field: '',
+    menuTabs: [],
+    pinned: true,
+    width: 40,
+    checkboxSelection: true,
+    sortable: false,
+  }, {
+      headerName: 'User',
+      field: 'pending_po.vendoritem.seller_sku.user.full_name',
+      width: 150,
+      sortable: true,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Missing',
+      field: 'missing',
+      width: 100,
+      sortable: true,
+    }, {
+      headerName: 'PO#',
+      field: 'pending_po.pending_po_index.po_name',
+      width: 150,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Title',
+      field: 'pending_po.vendoritem.title',
+      width: 180,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Vendor',
+      field: 'pending_po.vendoritem.vendor.name',
+      width: 80,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Vendor SKU',
+      field: 'pending_po.vendoritem.vendorsku',
+      width: 150,
+      sortable: true,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'SKU Status',
+      field: 'pending_po.vendoritem.seller_sku.sku_status',
+      width: 100,
+      sortable: true,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'FNSKU',
+      field: 'pending_po.vendoritem.seller_sku.fnsku',
+      width: 160,
+      sortable: true
+    }, {
+      headerName: 'UPC',
+      field: 'pending_po.vendoritem.upc',
+      width: 160,
+      sortable: true,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Received',
+      field: 'pending_po.received_quantity',
+      width: 100,
+      sortable: true
+    }, {
+      headerName: 'Buy Qty',
+      field: 'pending_po.order_quantity',
+      width: 100,
+      sortable: true
+    }, {
+      headerName: 'Confirmed Qty',
+      field: 'pending_po.confirmed_qty',
+      width: 100,
+      sortable: true
+    }, {
+      headerName: 'Damage',
+      field: 'pending_po.damaged_qty',
+      width: 100,
+      sortable: true
+    }, {
+      headerName: 'MisPack',
+      field: 'pending_po.mispick_qty',
+      width: 100,
+      sortable: true
+    }, {
+      headerName: 'PC',
+      field: 'pending_po.vendoritem.packcount',
+      width: 60,
+      sortable: true
+    }, {
+      headerName: 'Shipped Units',
+      field: 'received_quantity_pack',
+      width: 120,
+      cellRenderer: ({ value }) => value === undefined ? 'N/A' : value
+    }, {
+      headerName: 'Shipment',
+      width: 150
+    }, {
+      headerName: 'Prep Instruction',
+      field: 'pending_po.vendoritem.seller_sku.prepinstruction',
+      width: 150,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Actions',
+      pinned: 'right',
+      width: 180,
+      cellRendererFramework: ({ node, data }) => {
+        const { complete, recreateSku } = this.props;
+        const { pending_po } = data;
+        const { noOfStickers } = this.state;
+        return (
+          <div>
+            <Tooltip title='Receive'>
+              <Button
+                style={{ width: 35, marginRight: 5 }}
+                onClick={() => this.handleModalOpen({ id: pending_po.id, node })}
+                size='small'>
+                <Icon type='inbox' />
+              </Button>
+            </Tooltip>
+
+            <Tooltip title='Re-Create SKU'>
+              <Button
+                style={{ width: 35, marginRight: 5 }}
+                onClick={() => recreateSku({ id: pending_po.id })}
+                size='small'>
+                <Icon type='rollback' />
+              </Button>
+            </Tooltip>
+
+            <Popconfirm
+              placement="left"
+              title='Do you want to complete'
+              onConfirm={() => complete({ id: pending_po.id })}
+              okText="Yes"
+              cancelText="No">
+              <Tooltip title='Complete'>
+                <Button
+                  style={{ width: 35, marginRight: 5 }}
+                  size='small'>
+                  <Icon type='check' />
+                </Button>
+              </Tooltip>
+            </Popconfirm>
+
+            <Popover
+              placement="left"
+              trigger="click"
+              content={
+                <div>
+                  <span style={{ marginRight: '10px' }}>Number of Stickers</span>
+                  <InputNumber
+                    autoFocus={true}
+                    min={1}
+                    size="small"
+                    defaultValue={noOfStickers}
+                    onChange={this.onChangeNoOfSticker}
+                    style={{ width: '50px' }}
+                  />
+                  <Button
+                    type='primary'
+                    onClick={() => this.handleGetSticker(pending_po.id)}
+                    style={{
+                      marginLeft: '8px',
+                      marginTop: '-1px'
+                    }}
+                    size="small">
+                    <Icon type="download" />
+                  </Button>
+                </div>
+              }>
+              <Tooltip title='Get Sticker'>
+                <Button
+                  style={{ width: 35, marginRight: 5 }}
+                  size='small'>
+                  <Icon type='barcode' />
+                </Button>
+              </Tooltip>
+            </Popover>
+          </div>
+        );
+      }
+    }
+  ];
+
+  onChangeNoOfSticker = (number) => {
+    this.setState({ noOfStickers: number });
+  }
+
+  handleModalOpen = ({ id, node }) => {
+    this.setState({
+      isModalOpen: true,
+      selectedId: id,
+      selectedNode: node
+    });
+  }
+
+  handleModalClose = () => {
+    this.setState({
+      isModalOpen: false,
+      selectedNode: ''
+    });
+  }
+
+  onPageSizeChange = (current, pageSize) => {
+    const { setPageNumber, setPageSize, getReceivings } = this.props;
+
+    setPageNumber(1);
+    setPageSize(pageSize);
+    getReceivings();
+  }
+
+  onPageChange = (pageNumber) => {
+    const { getReceivings, setPageNumber } = this.props;
+    setPageNumber(pageNumber);
+    getReceivings();
+  }
+
+  onSortChange = (params) => {
+    const { setSortOptions, getReceivings } = this.props;
+    const sort = params.api.getSortModel();
+    let sortOptions = {};
+    if (sort.length > 0) {
+      sort.forEach(({ colId, sort }) => {
+        sortOptions[colId] = sort
+      });
+    }
+
+    setSortOptions(sortOptions);
+    getReceivings();
+  }
+
+  refreshGrid = () => {
+    const { getReceivings } = this.props;
+    getReceivings();
+  }
+
+  handleGetSticker = (id) => {
+    const { receiving } = this.props;
+    const { pending_po } = receiving.find(({ pending_po }) => pending_po.id === id) || {};
+    if (!pending_po) return;
+
+    const { vendoritem } = pending_po;
+    const { seller_sku, title, packcount } = vendoritem || {};
+    const { fnsku } = seller_sku || {};
+
+    const conditationKey = findKey(CONDITION_TYPE, ({ value }) => value == pending_po.vendoritem.seller_sku.item_condition );
+    const { label } = CONDITION_TYPE[conditationKey];
+    const { noOfStickers } = this.state;
+
+    generateFnskuLabels({
+      fnsku: fnsku,
+      title: title,
+      condition: label,
+      expiryDate: 'N/A',
+      packageQuantity: packcount,
+      numberOfLabels: noOfStickers || 1
+    });
+  }
+
+  defaultColDef = {
+    singleClickEdit: true,
+    resizable: true,
+    sortable: false
+  }
+
+  gridReady = (params) => {
+    window.grid = params;
+    this.gridApi = params.api;
+    this.columnApi = params.columnApi;
+  }
+
+  setKeywordFilter = _.debounce(function (event) {
+    const { setKeywordFilter, setPageNumber, getReceivings } = this.props;
+    const keyword = event.target.value;
+
+    setKeywordFilter(keyword);
+    setPageNumber(1);
+    getReceivings();
+  }, 500)
+
+  selectUserFilter = (userId) => {
+    const { setUserFilter, setPageNumber, getReceivings } = this.props;
+
+    setUserFilter(Number(userId));
+    setPageNumber(1);
+    getReceivings();
+  }
+
+  selectCompanyFilter = (companyId) => {
+    const { setCompanyFilter, setPageNumber, getReceivings } = this.props;
+
+    setCompanyFilter(Number(companyId));
+    setPageNumber(1);
+    getReceivings();
+  }
+
+  handleRowSelected = () => {
+    const { setPoFilter, getStagingInventory, setWorkOrderPage } = this.props;
+
+    const rows = this.gridApi.getSelectedRows();
+    const data = rows[0] || {};
+    const { pending_po: pendingPo } = data;
+    const { id } = pendingPo || {};
+
+    setPoFilter({ id });
+    setWorkOrderPage(1);
+    getStagingInventory();
+  }
+
+  render() {
+    const { users, pagination, total, receiving, fetching, companies = [] } = this.props;
+
+    const CompanyOptions = companies.map(({ id, name }) => <Option key={id}>{name}</Option>)
+
+    let usersList = [];
+    if (users && users.length) {
+      usersList = users.map(({ id, full_name }) => {
+        let user_name;
+        if (full_name) {
+          user_name = full_name.trim();
+        } else {
+          user_name = 'N/A';
+        }
+        return <Option key={id}>{user_name ? user_name : 'N/A'}</Option>;
+      });
+    }
+    return (
+      <div id='mainDivForCustomerInvoices' style={{ height: '100%' }}>
+        <PageHeader
+          style={{ height: '54px' }}
+          title='Receiving'
+          extra={[
+            <Select
+              key='1'
+              maxTagTextLength={10}
+              showSearch
+              allowClear
+              optionFilterProp='children'
+              style={{ width: '200px', marginRight: 5 }}
+              placeholder='Search by Company'
+              onChange={this.selectCompanyFilter}>
+                {CompanyOptions}
+            </Select>,
+            <Select
+              key='2'
+              maxTagTextLength={10}
+              showSearch
+              allowClear
+              optionFilterProp='children'
+              style={{ width: '200px', marginRight: 10 }}
+              placeholder='Search by Users'
+              onChange={this.selectUserFilter}>
+              {usersList && usersList}
+            </Select>,
+            <Input
+              key='3'
+              onChange={(e) => {
+                e.persist();
+                this.setKeywordFilter(e);
+              }}
+              placeholder="Search by UPC/ASIN/SKU/Product name"
+              style={{ width: '200px' }}
+            />
+          ]}>
+        </PageHeader>
+        <Spin tip='Loading...' spinning={fetching}>
+          <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
+            <AgGridReact
+              reactNext={true}
+              rowSelection='single'
+              onGridReady={this.gridReady}
+              deltaRowDataMode={true}
+              animateRows={true}
+              columnDefs={this.columnDefinitions}
+              rowData={receiving}
+              rowHeight={30}
+              onRowSelected={this.handleRowSelected}
+              getRowNodeId={({ pending_po: { id } }) => id}
+              pagination={false}
+              suppressRowClickSelection={true}
+              suppressPaginationPanel={true}
+              suppressScrollOnNewData={true}
+              defaultColDef={this.defaultColDef}
+              onSortChanged={this.onSortChange}
+              onFilterChanged={this.onFilterChange}
+            />
+          </div>
+        </Spin>
+        <div
+          style={{
+            margin: '5px 10px 3px 10px',
+            height: '23px',
+            display: 'flex',
+            flexDirection: 'row',
+            float: 'right'
+          }}
+        >
+          <div>
+            <Pagination
+              style={{ float: 'right', marginRight: '20px' }}
+              current={pagination.pageNumber}
+              defaultPageSize={pagination.pageSize}
+              pageSizeOptions={['25', '50', '100']}
+              size='small'
+              onShowSizeChange={this.onPageSizeChange}
+              total={total}
+              onChange={this.onPageChange}
+              showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+            />
+            </div>
+            <div>
+              <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+            </div>
+          </div>
+
+        <ReceiveModal
+          {...this.props}
+          {...this.state}
+          onClose={this.handleModalClose}
+          ref={(ref) => this.receiveModal = ref}
+        />
+      </div>
+    );
+  }
+}
+
+const mapStateToProps = ({
+  inboundFlow,
+  current_user_role,
+  current_user_id
+}) => ({
+  ...inboundFlow,
+  current_user_role,
+  current_user_id
+});
+
+const mapActionsToProps = {
+  ...actions,
+  getStagingInventory,
+  setPoFilter,
+  setWorkOrderPage: setPageNumber
+}
+
+export default connect(mapStateToProps, mapActionsToProps)(Grid);

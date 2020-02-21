@@ -19,7 +19,7 @@
 #  pre_defined_sku  :string(255)
 #  min_price        :decimal(10, 2)   default(0.0)
 #  max_price        :decimal(10, 2)   default(0.0)
-#  item_description :text(65535)
+#  item_description :text(16777215)
 #  case_quantity    :integer
 #  inbound_fee      :float(24)
 #
@@ -43,6 +43,7 @@ class Vendoritem < ApplicationRecord
   has_many  :location_items, foreign_key: "storeditem_id"
   has_many  :locations, through: :location_items
   has_many  :staging_inventories
+  has_many  :work_orders, class_name: 'OutboundShipment'
 
   accepts_nested_attributes_for :vendorasin, reject_if: proc { |attributes| attributes['name'].blank? }
   validates :packcount, numericality: { greater_than: 0 }

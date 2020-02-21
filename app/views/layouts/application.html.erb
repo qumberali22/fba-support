@@ -17,16 +17,12 @@
     <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/select/1.2.7/css/select.dataTables.min.css">
     <!-- Global site tag (gtag.js) - Google AdWords: 935748330 -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=AW-935748330"></script>
-
-
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
-
       gtag('config', 'AW-935748330');
     </script>
-
     <!-- =============== VENDOR STYLES ===============-->
     <%= stylesheet_link_tag 'base' %>
     <!-- =============== VIEW VENDOR STYLES ===============-->
@@ -35,92 +31,79 @@
         <%= stylesheet_link_tag params[:controller] %>
       <% end %>
     <% end %>
-
     <!-- =============== APP STYLES ===============-->
     <%= stylesheet_link_tag 'application', media: 'all', id: "maincss" %>
     <%= stylesheet_link_tag('wraith/themes/theme-a.css') %>
     <%= csrf_meta_tags %>
     <%= javascript_tag "window._token = '#{form_authenticity_token}'" %>
-
     <!-- =============== React Frontend styles and javascript ===============-->
     <% if controller.class.parent.to_s == "React" %>
       <%= javascript_pack_tag 'vendor' %>
       <%= stylesheet_pack_tag 'vendor' %>
     <% end %>
-
     <% if controller?("react/products") %>
       <%= javascript_pack_tag 'products-bundle' %>
     <% end %>
-
     <% if controller?("react/user_invoices") %>
       <%= javascript_pack_tag 'user-invoices-bundle' %>
     <% end %>
-
     <% if controller?("react/fba_removal_shipments") %>
       <%= javascript_pack_tag 'fba-removal-bundle' %>
     <% end %>
-
     <% if controller?("react/catalogs") or controller?("react/catalog_jobs") %>
       <%= javascript_pack_tag 'catalog-bundle' %>
     <% end %>
-
     <% if controller?("react/test") or controller?("react/test") %>
       <%= javascript_pack_tag 'test-bundle' %>
     <% end %>
-
     <% if controller?("react/sales") %>
       <%= javascript_pack_tag 'sales-bundle' %>
     <% end %>
-
     <% if controller?("react/invoices") %>
       <%= javascript_pack_tag 'invoices-bundle' %>
     <% end %>
-
     <% if controller?("react/user_removals") %>
       <%= javascript_pack_tag 'user-removals-bundle' %>
     <% end %>
-
     <% if controller?("react/received_removal_orders") %>
       <%= javascript_pack_tag 'master-removal-orders-bundle' %>
     <% end %>
-
     <% if controller?("react/payments") %>
      <%= javascript_pack_tag 'payments-bundle' %>
     <% end %>
-
+    <% if controller?("react/master_removal_invoices") %>
+     <%= javascript_pack_tag 'master-removal-invoice-bundle' %>
+    <% end %>
+    <% if controller?("react/user_removal_invoices") %>
+      <%= javascript_pack_tag 'user-removal-invoice-bundle' %>
+    <% end %>
+    <% if controller?("react/admin_users") %>
+      <%= javascript_pack_tag 'admin-users-bundle' %>
+    <% end %>
+    <% if controller?("react/affiliate") %>
+      <%= javascript_pack_tag 'affiliate-bundle' %>
+    <% end %>
+    <% if controller?("react/purchase_orders") %>
+      <%= javascript_pack_tag 'purchase-orders-bundle' %>
+    <% end %>
     <% if controller?("react/internal_storages") %>
       <%= javascript_pack_tag 'internal-storage-bundle' %>
     <% end %>
     <% if controller?("react/subscription_invoices") %>
       <%= javascript_pack_tag 'subscription-invoices-bundle' %>
     <% end %>
-
-    <% if controller?("react/master_removal_invoices") %>
-      <%= javascript_pack_tag 'master-removal-invoice-bundle' %>
-    <% end %>
-
-    <% if controller?("react/user_removal_invoices") %>
-      <%= javascript_pack_tag 'user-removal-invoice-bundle' %>
-    <% end %>
-
-    <% if controller?("react/admin_users") %>
-      <%= javascript_pack_tag 'admin-users-bundle' %>
-    <% end %>
-
-    <% if controller?("react/affiliate") %>
-      <%= javascript_pack_tag 'affiliate-bundle' %>
-    <% end %>
-
     <% if controller?("react/storage_invoices") %>
       <%= javascript_pack_tag 'storage-invoices-bundle' %>
     <% end %>
-
     <% if controller?("react/staging_inventories") %>
       <%= javascript_pack_tag 'staging-inventory-bundle' %>
     <% end %>
-
     <% if controller?("react/shipments") %>
       <%= javascript_pack_tag 'shipments-bundle' %>
+    <% end %>
+    
+    <% if controller?("react/inbound_flow") %>
+      <%= javascript_pack_tag 'inbound-flow-bundle' %>
     <% end %>
 
     <% if controller?("react/vendors") %>
@@ -132,7 +115,7 @@
     <% end %>
   </head>
   <body>
-    <div class="wrapper" style='<%= "height: 100%;" if controller.class.parent.to_s == "React" %>'>
+   <div class="wrapper" style='<%= "height: 100%;" if controller.class.parent.to_s == "React" %>'>
       <!-- top navbar-->
       <header style="height:55px" class="topnavbar-wrapper">
         <%= render partial: "layouts/partials/topnavbar" %>
@@ -146,7 +129,6 @@
       <section style="height:calc(100% - 55px)">
         <!-- Page content-->
         <!-- <p id="notice"><%= notice %></p> -->
-
         <%= render 'shared/error_messages' %>
         <div class="content-wrapper" style="<%= set_height_for_content_wrapper %>">
           <%= yield %>
@@ -168,9 +150,7 @@
     <% unless controller.class.parent.to_s == "React" %>
       <%= javascript_include_tag params[:controller] %>
     <% end %>
-
     <%= yield :page_scripts %>
     <%= yield :body_area %>
   </body>
-
 </html>

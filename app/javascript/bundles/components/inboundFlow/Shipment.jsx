@@ -1,0 +1,329 @@
+import PropTypes from 'prop-types';
+import React from 'react';
+import { round, isEmpty } from 'lodash';
+import moment from 'moment';
+import { Spin, Tooltip, Form, DatePicker, Typography, Popconfirm, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
+import { AgGridReact } from 'ag-grid-react';
+import { connect } from 'react-redux';
+
+import * as actions from '../../actions/inboundFlow/shipment';
+import ViewItemsDrawer from './ViewItemsDrawer';
+import Mix2DModel from './Mix2DLabelModal';
+
+const { Option } = Select;
+
+class Grid extends React.Component {
+  componentDidMount() {
+    const { getShipments, getUsers } = this.props;
+    getShipments().then(() => {
+      getUsers();
+    });
+  }
+
+  state = {
+    selectedRow: {},
+    isDrawerOpen: false
+  }
+
+  formatAmount = (amount) => {
+    let value = 'N/A';
+    if (amount || amount === 0) {
+      value = round(amount, 2).toFixed(2);
+      value = `$${value}`;
+    }
+    return value;
+  }
+
+  formatPercent = (amount) => {
+    let value = 'N/A';
+    if (amount || amount === 0) {
+      value = round(amount, 2).toFixed(2);
+      value = `${value}%`;
+    }
+    return value;
+  }
+
+  columnDefinitions = [{
+    headerName: 'ID',
+    field: 'shipment_id',
+    width: 150,
+    sortable: true,
+    cellRenderer: ({ value }) => value || 'N/A'
+  }, {
+    headerName: 'User',
+    field: 'user_name',
+    width: 200,
+    sortable: true,
+  }, {
+    headerName: 'Total SKU',
+    field: 'sku_count',
+    width: 120,
+    cellRenderer: ({ value }) => value || 'N/A'
+  }, {
+    headerName: 'Destination',
+    field: 'destination_fulfillment_center_id',
+    width: 150,
+    cellRendererFramework: ({ value }) => <a target='_blank' href={`https://www.google.com/search?q=${value}`}>{value}</a>,
+  }, {
+    headerName: 'Actions',
+    pinned: 'right',
+    width: 140,
+    cellRendererFramework: ({ data }) => {
+      const { id, shipment_id: shipmentId, are_cases_required } = data;
+      return (
+        <div>
+          <Tooltip title='View Items'>
+            <Button
+              style={{ width: 35, marginRight: 5 }}
+              onClick={() => this.handleOpenDrawer({ id })}
+              size='small'>
+              <Icon type='unordered-list' />
+            </Button>
+          </Tooltip>
+
+          <Tooltip title='Transport Plan'>
+            <Button
+              style={{ width: 35, marginRight: 5 }}
+              onClick={() => {
+                const { origin } = window.location;
+                window.open(`${origin}/inbound_shipments/${id}`)
+              }}
+              size='small'>
+              <Icon type='link' />
+            </Button>
+          </Tooltip>
+
+          <Tooltip title='Mix 2D Label'>
+            <Button
+              style={{ width: 35, marginRight: 5 }}
+              disabled={are_cases_required}
+              size='small'
+              onClick={() => this.handleMix2DLabel({ shipmentId })}>
+              <Icon type='barcode' />
+            </Button>
+          </Tooltip>
+        </div>
+      );
+    }
+  }
+  ];
+
+  handleMix2DLabel  = ({ shipmentId }) => {
+    const { getLooseItemsByShipment, openMix2DModal, setShipmentFilterForMix2DLabel } = this.props;
+    setShipmentFilterForMix2DLabel({ shipmentId });
+    getLooseItemsByShipment();
+    openMix2DModal();
+  }
+
+  handleOpenDrawer = ({ id }) => {
+    const { getShipmentItems } = this.props;
+    
+    getShipmentItems({ id });
+    this.setState({ isDrawerOpen: true });
+  }
+
+  handleDrawerClose = () => {
+    this.setState({ isDrawerOpen: false });
+  }
+
+  onPageSizeChange = (current, pageSize) => {
+    const { setPageNumber, setPageSize, getShipments } = this.props;
+
+    setPageNumber(1);
+    setPageSize(pageSize);
+    getShipments();
+    this.setState({ selectedRow: '' });
+  }
+
+  onPageChange = (pageNumber) => {
+    const { getShipments, setPageNumber } = this.props;
+    setPageNumber(pageNumber);
+    getShipments();
+    this.setState({ selectedRow: '' });
+  }
+
+  onSortChange = (params) => {
+    const { setSortOptions, getShipments } = this.props;
+    const sort = params.api.getSortModel();
+    let sortOptions = {};
+    if (sort.length > 0) {
+      sort.forEach(({ colId, sort }) => {
+        sortOptions[colId] = sort
+      });
+    }
+
+    setSortOptions(sortOptions);
+    getShipments();
+    this.setState({ selectedRow: '' });
+  }
+
+  refreshGrid = () => {
+    const { getShipments } = this.props;
+    getShipments();
+  }
+
+  defaultColDef = {
+    singleClickEdit: true,
+    resizable: true,
+    sortable: false
+  }
+
+  gridReady = (params) => {
+    window.grid = params;
+    this.gridApi = params.api;
+    this.columnApi = params.columnApi;
+  }
+
+  setKeywordFilter = _.debounce(function (event) {
+    const { setKeywordFilter, setPageNumber, getShipments } = this.props;
+    const keyword = event.target.value;
+
+    setKeywordFilter(keyword);
+    setPageNumber(1);
+    getShipments();
+    this.setState({ selectedRow: '' });
+  }, 500)
+
+  selectUserFilter = (userId) => {
+    const { setUserFilter, setPageNumber, getShipments } = this.props;
+
+    setUserFilter(Number(userId));
+    setPageNumber(1);
+    getShipments();
+    this.setState({ selectedRow: '' });
+  }
+
+  validatePositiveQty = (rule, value, callback) => {
+    if (value && value < 1) {
+      callback('Qty must be positive');
+    } else {
+      callback();
+    }
+  }
+
+  onRowSelect = () => {
+    this.setState({
+      selectedRow: this.gridApi.getSelectedRows()
+    });
+  }
+
+  render() {
+    const { users, pagination, total, shipments, fetching } = this.props;
+
+    let usersList = [];
+    if (users && users.length) {
+      usersList = users.map(({ id, full_name }) => {
+        let user_name;
+        if (full_name) {
+          user_name = full_name.trim();
+        } else {
+          user_name = 'N/A';
+        }
+        return <Option key={id}>{user_name ? user_name : 'N/A'}</Option>;
+      });
+    }
+    return (
+      <div id='mainDivForCustomerInvoices' style={{ height: '100%' }}>
+        <PageHeader
+          style={{ height: '54px' }}
+          title='Shipments'
+          extra={[
+            <Select
+              key='1'
+              maxTagTextLength={10}
+              showSearch
+              allowClear
+              optionFilterProp='children'
+              style={{ width: '150px', marginRight: 10 }}
+              placeholder='Search by Users'
+              onChange={this.selectUserFilter}>
+              {usersList && usersList}
+            </Select>,
+            <Input
+              key='2'
+              onChange={(e) => {
+                e.persist();
+                this.setKeywordFilter(e);
+              }}
+              placeholder="Shipment ID"
+              style={{ width: '150px' }}
+            />
+          ]}>
+        </PageHeader>
+        <Spin tip='Loading...' spinning={fetching}>
+          <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
+            <AgGridReact
+              reactNext={true}
+              rowSelection='single'
+              onGridReady={this.gridReady}
+              onSelectionChanged={this.onRowSelect}
+              deltaRowDataMode={false}
+              animateRows={true}
+              columnDefs={this.columnDefinitions}
+              rowData={shipments}
+              rowHeight={30}
+              // getRowNodeId={({ pending_po: { id } }) => id}
+              pagination={false}
+              suppressRowClickSelection={true}
+              suppressPaginationPanel={true}
+              suppressScrollOnNewData={true}
+              defaultColDef={this.defaultColDef}
+              onSortChanged={this.onSortChange}
+              onFilterChanged={this.onFilterChange}
+            />
+          </div>
+        </Spin>
+        <div
+          style={{
+            margin: '5px 10px 3px 10px',
+            height: '23px',
+            display: 'flex',
+            flexDirection: 'row',
+            float: 'right'
+          }}
+        >
+          <div>
+            <Pagination
+              style={{ float: 'right', marginRight: '20px' }}
+              current={pagination.pageNumber}
+              defaultPageSize={pagination.pageSize}
+              pageSizeOptions={['25', '50', '100']}
+              size='small'
+              onShowSizeChange={this.onPageSizeChange}
+              total={total}
+              onChange={this.onPageChange}
+              showTotal={(total, [start, end]) => `${start}-${end} of ${total} items`}
+            />
+          </div>
+          <div>
+            <Button
+              onClick={this.refreshGrid}
+              key="2"
+              type="primary"
+              icon="reload">
+            </Button>
+          </div>
+        </div>
+
+        <ViewItemsDrawer
+          { ...this.props }
+          { ...this.state }
+          handleDrawerClose={this.handleDrawerClose}
+        />
+
+        <Mix2DModel/>
+      </div>
+    );
+  }
+}
+
+const wrappedGrid = Form.create({ name: 'receivingForm' })(Grid);
+
+const mapStateToProps = ({ shipment }) => ({
+  ...shipment
+});
+
+export default connect(mapStateToProps, actions)(wrappedGrid);
+
+
+

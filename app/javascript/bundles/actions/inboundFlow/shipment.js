@@ -1,0 +1,283 @@
+import axios from 'axios';
+// eslint-disable-next-line import/no-extraneous-dependencies
+import { findIndex, isEmpty } from 'lodash';
+import { notification } from 'antd';
+
+export const setUserFilter = (userId) => (dispatch, getState) => {
+  const { filters } = getState().shipment;
+  const filterIndex = findIndex(filters, { field: 'user_id' });
+  if (filterIndex === -1) {
+    if (userId) {
+      filters.push({
+        field: 'user_id',
+        operator: 'in',
+        value: userId
+      });
+    }
+  } else if (userId) {
+    filters[filterIndex].value = userId;
+  } else if (!userId) {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTERS_SHIPMENT', payload: { filters } });
+};
+
+export const getUsers = () => (dispatch) => {
+  dispatch({ type: 'GET_USERS_FOR_SHIPMENT_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/inbound_shipments/users'
+  })
+    .then(({ data }) => dispatch({ type: 'GET_USERS_FOR_SHIPMENT_SUCCESS', payload: data }))
+    .catch((error) => {
+      notification.error({
+        message: 'GET USERS FOR SHIPMENT',
+        description: error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'GET_USERS_FOR_SHIPMENT_FAILED' });
+    });
+};
+
+export const getShipments = () => (dispatch, getState) => {
+  dispatch({ type: 'GET_SHIPMENT_REQUEST' });
+
+  const { filters, pagination } = getState().shipment;
+  const { pageNumber, pageSize } = pagination;
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/inbound_shipments',
+    params: {
+      per_page: pageSize,
+      page_num: pageNumber,
+      filters_hash: {
+        filters
+      }
+    }
+  })
+    .then(({ data }) => {
+      const { total_records: total, inbound_shipments: shipments } = data;
+      dispatch({
+        type: 'GET_SHIPMENT_SUCCESS',
+        payload: {
+          total,
+          shipments
+        }
+      });
+    })
+    .catch((error) => {
+      notification.error({
+        message: 'GET SHIPMENT',
+        description: error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'GET_SHIPMENT_FAILED' });
+    });
+};
+
+export const setPageNumber = (pageNumber) => (dispatch) => {
+  dispatch({ type: 'SET_PAGINATION_SHIPMENT', payload: { pageNumber } });
+};
+
+export const setPageSize = (pageSize) => (dispatch) => {
+  dispatch({ type: 'SET_PAGINATION_SHIPMENT', payload: { pageSize } });
+};
+
+export const setKeywordFilter = (keyword) => (dispatch, getState) => {
+  const { filters } = getState().shipment;
+
+  const filterIndex = findIndex(filters, { field: 'keyword' });
+  if (filterIndex === -1) {
+    if (keyword) {
+      filters.push({
+        field: 'keyword',
+        operator: 'contains',
+        value: keyword
+      });
+    }
+  } else if (keyword) {
+    filters[filterIndex].value = keyword;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTERS_CUSTOMER_INVOICES', payload: { filters } });
+};
+
+export const setGridFilters = (gridfilters) => (dispatch) => {
+  dispatch({ type: 'SET_FILTERS_SALES', payload: { filters: gridfilters } });
+};
+
+export const setSortOptions = (sortOptions) => (dispatch) => {
+  dispatch({ type: 'SET_SORT_OPTIONS_SHIPMENT', payload: { sortOptions } });
+};
+
+export const getShipmentItems = ({ id }) => (dispatch) => {
+  dispatch({ type: 'GET_SHIPMENT_ITEMS_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/inbound_shipments/${id}/inbound_shipment_items`
+  })
+    .then(({ data }) => {
+      const { inbound_shipment_items: inboundShipmentItems } = data || {};
+      dispatch({
+        type: 'GET_SHIPMENT_ITEMS_SUCCESS',
+        payload: { inboundShipmentItems }
+      });
+    })
+    .catch((error) => {
+      notification.error({
+        message: 'GET SHIPMENT ITEMS',
+        description: error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'GET_SHIPMENT_ITEMS_FAILED' });
+    });
+};
+
+export const openMix2DModal = () => (dispatch) => {
+  dispatch({ type: 'OPEN_MIX_2D_MODAL' });
+};
+
+export const closeMix2DModal = () => (dispatch) => {
+  dispatch({ type: 'CLOSE_MIX_2D_MODAL' });
+};
+
+export const getLooseItemsByShipment = () => (dispatch, getState) => {
+  const { mix2DLabel } = getState().shipment;
+  const { filters } = mix2DLabel || {};
+  dispatch({ type: 'GET_LOOSE_ITEMS_BY_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'get',
+    url: '/api/v2/outbound_shipments/list_work_order',
+    params: {
+      filters_hash: {
+        filters
+      }
+    }
+  })
+    .then(({ data }) => {
+      let {
+        work_orders: looseItems
+      } = data;
+
+      if (looseItems && looseItems.length) {
+        looseItems = looseItems.filter(({
+          boxable_quantity: boxableQuantity
+        }) => boxableQuantity > 0);
+      }
+
+      dispatch({
+        type: 'GET_LOOSE_ITEMS_BY_SHIPMENT_SUCCESS',
+        payload: { looseItems }
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      if (!(isEmpty(data)) && (data.message)) {
+        notification.error({
+          message: 'GET LOOSE ITEMS',
+          description: data.message,
+          top: 65
+        });
+        return dispatch({ type: 'GET_LOOSE_ITEMS_BY_SHIPMENT_FAILED' });
+      }
+      notification.error({
+        message: 'GET LOOSE ITEMS',
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'GET_LOOSE_ITEMS_BY_SHIPMENT_FAILED' });
+    });
+};
+
+export const updateQtyMix2D = ({ boxCount, shipmentId, workOrders }) => (dispatch) => {
+  dispatch({ type: 'UPDATE_QTY_MIX_2D_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: '/api/v2/outbound_shipments/print_mix_2d_barcode',
+    data: {
+      box_count: boxCount,
+      shipment_id: shipmentId,
+      work_orders: workOrders
+    }
+  })
+    .then(() => {
+      dispatch({
+        type: 'UPDATE_QTY_MIX_2D_SUCCESS'
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      if (!(isEmpty(data)) && (data.message)) {
+        notification.error({
+          message: 'UPDATE QTY MIX 2D LABEL',
+          description: data.message,
+          top: 65
+        });
+        return dispatch({ type: 'UPDATE_QTY_MIX_2D_FAILED' });
+      }
+      notification.error({
+        message: 'UPDATE QTY MIX 2D LABEL',
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'UPDATE_QTY_MIX_2D_FAILED' });
+    });
+};
+
+export const setUpdateQtyFalse = () => (dispatch) => dispatch({ type: 'SET_UPDATE_QTY_FALSE_FOR_MIX_2D_LABEL' });
+
+export const setKeywordFilterForMix2DLabel = ({ keyword }) => (dispatch, getState) => {
+  const { mix2DLabel } = getState().shipment;
+  const { filters } = mix2DLabel || {};
+
+  const filterIndex = findIndex(filters, { field: 'keyword' });
+  if (filterIndex === -1) {
+    if (keyword) {
+      filters.push({
+        field: 'keyword',
+        operator: 'contains',
+        value: keyword
+      });
+    }
+  } else if (keyword) {
+    filters[filterIndex].value = keyword;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTER_FOR_MIX_2D', payload: { filters } });
+};
+
+export const setShipmentFilterForMix2DLabel = ({ shipmentId }) => (dispatch, getState) => {
+  const { mix2DLabel } = getState().shipment;
+  const { filters } = mix2DLabel || {};
+
+  const filterIndex = findIndex(filters, { field: 'shipment_id' });
+  if (filterIndex === -1) {
+    if (shipmentId) {
+      filters.push({
+        field: 'shipment_id',
+        operator: 'contains',
+        value: shipmentId
+      });
+    }
+  } else if (shipmentId) {
+    filters[filterIndex].value = shipmentId;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTER_FOR_MIX_2D', payload: { filters } });
+};

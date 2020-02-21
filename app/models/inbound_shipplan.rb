@@ -42,10 +42,12 @@ class InboundShipplan < ApplicationRecord
 
     def as_json(option={})
     {
+        id: id,
         shipplan_id: shipplan_id,
         destination_fulfillment_center_id: destination_fulfillment_center_id,
         sku_count: sku_count,
-        ship_qty: ship_qty
+        ship_qty: ship_qty,
+        inbound_shipplan_items: inbound_shipplan_items.as_json
     }
     end
 
