@@ -531,3 +531,23 @@ export const resetWorkOrder = ({ stageId }) => (dispatch) => {
       return dispatch({ type: 'RESET_WORKORDER_FAILED' });
     });
 };
+
+export const setKeywordFilterForWorkingShipment = ({ keyword }) => (dispatch, getState) => {
+  const { addToShipment } = getState().stagingInventory;
+  const { filters } = addToShipment || {};
+  const filterIndex = findIndex(filters, { field: 'keyword' });
+  if (filterIndex === -1) {
+    if (keyword) {
+      filters.push({
+        field: 'keyword',
+        operator: '=',
+        value: keyword
+      });
+    }
+  } else if (keyword) {
+    filters[filterIndex].value = keyword;
+  } else if (!keyword) {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_ADD_TO_EXISTING_SHIPMENT', payload: { filters } });
+};

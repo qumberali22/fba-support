@@ -334,7 +334,7 @@ class Grid extends React.Component {
 
   handleModalOpen = ({ id, isCasePack = false, hasDetails = false }) => {
     const { getShipmentsForWorkOrder, setCasePackFilter, resetWorkOrder } = this.props;
-    debugger
+
     if (hasDetails) {
       resetWorkOrder({ stageId: id })
         .then(() => {

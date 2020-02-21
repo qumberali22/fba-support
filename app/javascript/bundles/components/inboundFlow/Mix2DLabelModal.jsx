@@ -209,7 +209,7 @@ class Mix2DLabelModal extends Component {
     const { selectedRows } = this.state;
     return (
       <Modal
-        width='60%'
+        width='70%'
         visible={isMix2DModalOpen}
         footer={null}
         onCancel={this.handleClose}
