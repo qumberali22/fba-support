@@ -32,6 +32,35 @@ class ShipmentInvoiceItem < ApplicationRecord
   end
 
   def set_single_quantity
-    update_columns(single: pack_quantity.to_i * quantity_in_case.to_i)
+    single = pack_quantity.to_i * quantity_in_case.to_i
+    update_columns(single: single, total_price: single * cost)
   end
+
+  def prep_fee_total
+    prep_fee_total = 0
+    sku = inbound_shipment_item&.pending_po&.vendoritem&.seller_sku
+
+    unless sku&.prepinstruction.nil?
+      if sku.prepinstruction.downcase.include?("Labeling".downcase)
+        prep_fee_total += 0.22 * pack_quantity
+      end
+      if sku.prepinstruction.downcase.include?("Bubble".downcase)
+        prep_fee_total += 0.80 * pack_quantity
+      end
+      if sku.prepinstruction.downcase.include?("Polybag".downcase) && inbound_shipment_item&.pending_po&.vendoritem&.packcount.to_i <= 1
+        prep_fee_total += 0.46 * pack_quantity
+      end
+      if sku.prepinstruction.downcase.include?("Box".downcase)
+        prep_fee_total += 1.5 * pack_quantity
+      end
+      if sku.prepinstruction.downcase.include?("Taping".downcase)
+        prep_fee_total += 0.22 * pack_quantity
+      end
+    end
+    if inbound_shipment_item&.pending_po&.vendoritem&.packcount.to_i > 1
+      prep_fee_total += 0.46 * pack_quantity
+    end
+    prep_fee_total
+  end
+
 end

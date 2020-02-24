@@ -42,10 +42,13 @@ const getMappedInvoiceItems = ({ invoiceItems, chargeList }) => {
     prepInstructions.forEach((key) => {
       key = key.replace(/\s+/g, '').toLowerCase();
 
-      const value = ((packQuantity || 0) * (PREP_FEE_LIST[key] || 0));
-      prepTotal += value;
+      if (quantityInCase >= 2 && key === 'polybagging') {
+      } else {
+        const value = ((packQuantity || 0) * (PREP_FEE_LIST[key] || 0));
+        prepTotal += value;
 
-      packString += `${upperFirst(key)}: ${formatValue(value)}\n`;
+        packString += `${upperFirst(key)}: ${formatValue(value)}\n`;
+      }
     });
 
     if (quantityInCase >= 2) {
