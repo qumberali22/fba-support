@@ -90,9 +90,9 @@ class InboundShipmentItem < ApplicationRecord
   end
 
   def cost
-    if outbound_shipments.present?
+    if outbound_shipments
       outbound_shipments.sum(:cost)/outbound_shipments.sum(&:received_quantity)
-    elsif pending_po.try(:id).present?
+    elsif pending_po
       pending_po.cost
     else
       0.0
@@ -100,9 +100,9 @@ class InboundShipmentItem < ApplicationRecord
   end
 
   def vendoritem
-    if outbound_shipment.present?
+    if outbound_shipment
       outbound_shipment.vendoritem
-    elsif (pending_po.try(:id)).present? && (pending_po.vendoritem.present?)
+    elsif pending_po && (pending_po.vendoritem.present?)
       pending_po.vendoritem
     end
   end
