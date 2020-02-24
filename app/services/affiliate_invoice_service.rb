@@ -16,13 +16,16 @@ class AffiliateInvoiceService
   end
 
   def create_csv(month, year, affiliate)
+    start_date = 1.month.ago.beginning_of_month
+    end_date = 1.month.ago.end_of_month
     s3_csv_object = nil
     FileUtils::mkdir_p 'public/affiliate_data/csvs' unless File.directory?('public/affiliate_data/csvs')
     save_path = Rails.root.join("public/affiliate_data/csvs","#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.csv")
     csv = CSV.open(save_path, "w") do |csv|
       csv << ["SellerSku", "Sales", "Cost", "Profit", "30\% profit"]
-      affiliate.seller_skus.each do |sku|
-        csv << sku.sales_data(1.month.ago.beginning_of_month, 1.month.ago.end_of_month)
+      user_skus = affiliate.seller_skus.valid.includes(:inventory_histories, user: :role, vendorasin: :asin_sellers, recent_vendor: [:warehouse_vendor, user: :role], vendoritems: :vendor).joins(:financial_events).where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).uniq
+      user_skus.each do |sku|
+        csv << sku.sales_data(start_date, end_date)
       end
     end
     s3_csv_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.csv", body: open(save_path, 'rb'), acl: 'public-read'})
