@@ -79,9 +79,15 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
       headerName: 'Title',
-      field: 'pending_po.vendoritem.title',
+      field: 'pending_po.vendoritem.vendorasin.name',
       width: 180,
-      cellRenderer: ({ value }) => value || 'N/A'
+      cellRenderer: ({ value, data }) => {
+        const { pending_po } = data || {};
+        const { vendoritem } = pending_po || {};
+        const { seller_sku } = vendoritem || {};
+        const { item_name } = seller_sku || {};
+        return item_name || value;
+      }
     }, {
       headerName: 'Vendor',
       field: 'pending_po.vendoritem.vendor.name',
