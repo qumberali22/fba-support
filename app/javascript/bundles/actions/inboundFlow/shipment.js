@@ -150,25 +150,16 @@ export const closeMix2DModal = () => (dispatch) => {
   dispatch({ type: 'CLOSE_MIX_2D_MODAL' });
 };
 
-export const getLooseItemsByShipment = ({ shipmentId }) => (dispatch) => {
+export const getLooseItemsByShipment = () => (dispatch, getState) => {
+  const { mix2DLabel } = getState().shipment;
+  const { filters } = mix2DLabel || {};
   dispatch({ type: 'GET_LOOSE_ITEMS_BY_SHIPMENT_REQUEST' });
   return axios({
     method: 'get',
     url: '/api/v2/outbound_shipments/list_work_order',
     params: {
       filters_hash: {
-        filters: [
-          {
-            field: 'shipment_id',
-            value: shipmentId
-          }, {
-            field: 'loose_box',
-            value: true
-          }, {
-            field: 'knsku',
-            value: ['X0021Y9Z91', 'X0021Y9Z91', 'X0021Y9Z91']
-          }
-        ]
+        filters
       }
     }
   })
@@ -246,3 +237,47 @@ export const updateQtyMix2D = ({ boxCount, shipmentId, workOrders }) => (dispatc
 };
 
 export const setUpdateQtyFalse = () => (dispatch) => dispatch({ type: 'SET_UPDATE_QTY_FALSE_FOR_MIX_2D_LABEL' });
+
+export const setKeywordFilterForMix2DLabel = ({ keyword }) => (dispatch, getState) => {
+  const { mix2DLabel } = getState().shipment;
+  const { filters } = mix2DLabel || {};
+
+  const filterIndex = findIndex(filters, { field: 'keyword' });
+  if (filterIndex === -1) {
+    if (keyword) {
+      filters.push({
+        field: 'keyword',
+        operator: 'contains',
+        value: keyword
+      });
+    }
+  } else if (keyword) {
+    filters[filterIndex].value = keyword;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTER_FOR_MIX_2D', payload: { filters } });
+};
+
+export const setShipmentFilterForMix2DLabel = ({ shipmentId }) => (dispatch, getState) => {
+  const { mix2DLabel } = getState().shipment;
+  const { filters } = mix2DLabel || {};
+
+  const filterIndex = findIndex(filters, { field: 'shipment_id' });
+  if (filterIndex === -1) {
+    if (shipmentId) {
+      filters.push({
+        field: 'shipment_id',
+        operator: 'contains',
+        value: shipmentId
+      });
+    }
+  } else if (shipmentId) {
+    filters[filterIndex].value = shipmentId;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTER_FOR_MIX_2D', payload: { filters } });
+};

@@ -34,6 +34,7 @@ append :linked_files, "config/application.yml"
 append :linked_files, "public/template/sample_po_template.csv"
 append :linked_files, "public/proxies.csv"
 append :linked_files, "public/VC_Feed.csv"
+append :linked_files, ".env"
 
 namespace :deploy do
   desc "Update crontab with whenever"
@@ -57,8 +58,8 @@ after 'deploy:publishing', 'systemd:finalize_file_upload:reload-or-restart'
 after 'deploy:publishing', 'systemd:fee_estimate:reload-or-restart'
 after 'deploy:publishing', 'systemd:competitive_price:reload-or-restart'
 after 'deploy:publishing', 'systemd:amazon_offers:reload-or-restart'
-# after 'deploy:publishing', 'systemd:amazon_scraping:reload-or-restart'
 after 'deploy:publishing', 'systemd:categories_by_api:reload-or-restart'
+after 'deploy:publishing', 'systemd:prep_fee_estimate:reload-or-restart'
 #
 # namespace :flock_assets do
 #   desc "npm install"

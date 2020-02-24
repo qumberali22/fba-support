@@ -75,12 +75,52 @@ class PaymentForm extends React.Component {
     });
   }
 
+  saveAndValidateCoupon = _.debounce((event) => {
+    const { verifyAndAddCoupon, getCardsForUser, current_user } = this.props.paymentFormProps;
+    const coupon = event.target.value;
+
+    verifyAndAddCoupon(coupon).then(() => {
+      const { id } = current_user;
+      getCardsForUser(id);
+    });
+  }, 500)
+
+  showCouponTemplate = () => {
+    const { paymentFormProps } = this.props;
+    const { payment } = paymentFormProps;
+    const { subscription, coupon_code, loading } = payment;
+    const { validSubscription } = subscription;
+
+    if (validSubscription) {
+      return (
+        <div style={{ background: 'white'}}>
+          <Row gutter={24} style={{ marginBottom: '10px' }}>
+            <Col span={6}>
+            </Col>
+            <Col span={12}>
+              {
+                coupon_code
+                ? (<Input disabled value={coupon_code} addonBefore="Coupon: " />)
+                : (<Input onChange={(e) => { e.persist(); this.saveAndValidateCoupon(e); }} addonBefore="Add Coupon: " />)
+              }
+            </Col>
+            <Col span={6}>
+            </Col>
+          </Row>
+        </div>
+      );
+    }
+
+    return null;
+  }
+
   render() {
     const { isCardModalOpen } = this.state;
     const { paymentFormProps } = this.props;
     const { current_user, payment } = paymentFormProps;
     const { loading, cards, default_card } = payment;
     const { email, name } = current_user;
+
     return (
       <div
       id='mainDivForPaymentForm'
@@ -94,7 +134,7 @@ class PaymentForm extends React.Component {
         <div>
           <PageHeader
             style={{ height: '54px' }}
-            title='Credit Cards:'
+            title='Payment:'
             extra={[
               <Button
                 key='1'
@@ -107,6 +147,7 @@ class PaymentForm extends React.Component {
             ]}
           />
         </div>
+        {this.showCouponTemplate()}
         <div style={{ padding: '10px'}}>
           <SubscriptionInfo subscriptionProps={paymentFormProps}/>
         </div>

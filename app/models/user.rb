@@ -56,6 +56,7 @@
 #  is_affiliate_manager             :boolean          default(FALSE)
 #  stripe_subscription_id           :string(255)
 #  valid_subscription               :boolean          default(TRUE)
+#  coupon_code                      :string(255)
 #  bqool_file_path                  :string(255)
 #
 # Indexes
@@ -106,6 +107,7 @@ class User < ApplicationRecord
   has_many  :removal_invoices
   has_many  :storage_invoices
   has_many :subscription_invoices
+  has_many :affiliate_invoices
   has_many :invoice_references
 
   has_many  :report_logs
@@ -121,6 +123,7 @@ class User < ApplicationRecord
   scope :affiliate_managers, -> {where(is_affiliate_manager: true)}
 
   after_save :validate_mws_credentials
+  after_destroy :cancel_subscription
 
   def strip_whitespace
     self.first_name = self.first_name.strip unless self.first_name.nil?
@@ -239,16 +242,36 @@ class User < ApplicationRecord
       hash[:last_sign_in_at] = last_sign_in_at
       hash[:payable_invoice] = payable_invoice?
       if options[:affiliates].present?
-        sales_data = FinancialStatsGenerator.call(user: self, start_date: (Date.today - 1.month), end_date: (Date.today))
+        start_date = Date.strptime(options[:start_date], '%d/%m/%Y') rescue DateTime.now - 1.month
+        end_date = Date.strptime(options[:end_date], '%d/%m/%Y') rescue DateTime.now
+        sales_data = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date)
+        sales_data_without_cost = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date, exclude_without_cost: true)
         hash[:affiliates] = user_affiliates
         hash[:total_affiliates] = user_affiliates.size
         hash[:affiliate_manager_email] = affiliate_manager.try(:email)
         hash[:active_inventory] = seller_skus.where(status: "Active").count
-        hash[:total_pos] = pending_pos.count
-        hash[:last_30_day_sales] = sales_data[:total_sale_amount]
+        hash[:total_pos] = pending_pos.where(created_at: (start_date.beginning_of_day)..(end_date.beginning_of_day)).count
+        hash[:total_po_units] = pending_pos.where(created_at: (start_date.beginning_of_day)..(end_date.beginning_of_day)).sum(:order_quantity)
+        hash[:total_recieved_units] = outbound_shipments.where(created_at: (start_date.beginning_of_day)..(end_date.beginning_of_day)).sum("box_qty * case_qty")
+        hash[:total_sales] = sales_data[:total_sale_amount]
+        hash[:total_cost_of_inventory] = sales_data[:total_sale_cost_price]
+        hash[:sale_price_profit] = sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] - sales_data[:total_amazon_fee].to_f.abs - sales_data[:total_promotions].to_f.abs - sales_data[:others_amazon_financials].to_f.abs
+        hash[:profit_without_missing_cost] = sales_data_without_cost[:total_sale_amount] - sales_data_without_cost[:total_sale_cost_price] - sales_data_without_cost[:total_amazon_fee].to_f.abs - sales_data_without_cost[:total_promotions].to_f.abs - sales_data_without_cost[:others_amazon_financials].to_f.abs
       end
     end
   end
+
+  def sales_data(start_date, end_date)
+    sales_data = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date)
+    sales_data_without_cost = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date, exclude_without_cost: true)
+    {
+      sales: sales_data[:total_sale_amount],
+      cost: sales_data[:total_sale_cost_price],
+      profit_with_cost: sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] - sales_data[:total_amazon_fee].to_f.abs - sales_data[:total_promotions].to_f.abs - sales_data[:others_amazon_financials].to_f.abs,
+      profit_without_cost: sales_data_without_cost[:total_sale_amount] - sales_data_without_cost[:total_sale_cost_price] - sales_data_without_cost[:total_amazon_fee].to_f.abs - sales_data_without_cost[:total_promotions].to_f.abs - sales_data_without_cost[:others_amazon_financials].to_f.abs
+    }
+  end
+
 
   def formatted_state_code
     warehouse_state_or_province_code.present? ? warehouse_state_or_province_code.gsub(/[a-z]+/, "").gsub(" ", "") : ""
@@ -306,6 +329,22 @@ class User < ApplicationRecord
       marketplace: ENV['MARKETPLACE_ID'],
       aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
       auth_token: self.try(:mws_access_token).try(:presence))
+  end
+
+  def set_client_for_products
+    @client = MWS.fulfillment_inbound_shipment(
+      merchant_id: self.try(:seller_id).try(:presence),
+      aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'],
+      marketplace: ENV['MARKETPLACE_ID'],
+      aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
+      auth_token: self.try(:mws_access_token).try(:presence))
+  end
+
+  def self.set_client_and_user_for_products
+    puts "I came here to update client and user"
+    user = User.set_user_for_client
+    client = user.set_client_for_products
+    {client: client, user: user}
   end
 
   def validate_mws_credentials
@@ -376,5 +415,39 @@ class User < ApplicationRecord
 
   def payable_invoice?
     recent_unpaid_invoice and recent_unpaid_invoice.unpaid?
+  end
+
+  def generate_csv_for_bqool
+    file_path = local_bqool_file_path
+    output_file_url = "#{Rails.root}/#{file_path}"
+
+    CSV.open(file_path, "w") do |csv|
+      csv << ["FileType = repricing,  Version = 1.2.3 (Please do not edit this line or this will result in error when uploading)"]
+      csv << ["CHANNEL", "SellerSku", "Cost", "Additional Cost", "Rule Name", "Min Price", "Max Price", "Shipping", "add-delete", "Group", "Enable Repricing"]
+      seller_skus.valid.where('min_price > 0 AND max_price > 0').each do |seller_sku|
+        csv << ["Amazon US", seller_sku.sku.to_s, seller_sku.pack_cost, 0, "Compete for the Buy Box - Maximize Profit", seller_sku.min_price, seller_sku.max_price, 0, "a", "",  1]
+      end
+    end
+    s3_object = S3_BUCKET.put_object({ key: file_path, body: open(output_file_url, 'rb'), acl: 'public-read'})
+    update_columns(bqool_file_path: s3_object.public_url)
+    s3_object.public_url
+  end
+
+  def local_bqool_file_path
+    directory_path = "bqool_csvs/#{id}"
+    FileUtils.mkdir_p directory_path
+
+    "#{directory_path}/#{full_name.first(25)} - bqool.csv"
+  end
+
+  def cancel_subscription
+    begin
+      if stripe_subscription_id.present?
+        Stripe::Subscription.delete(stripe_subscription_id)
+        puts "Deleted subscription"
+      end
+    rescue => e
+      puts e
+    end
   end
 end

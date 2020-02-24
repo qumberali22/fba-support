@@ -13,6 +13,10 @@ const initialState = {
   mix2DLabel: {
     fetching: false,
     looseItems: [],
+    filters: [{
+      field: 'loose_box',
+      value: true
+    }],
     qtyUpdated: false
   },
   isMix2DModalOpen: false
@@ -170,6 +174,15 @@ const inboundFlow = (state = initialState, action) => {
         mix2DLabel: {
           ...state.mix2DLabel,
           qtyUpdated: false
+        }
+      };
+    }
+    case 'SET_FILTER_FOR_MIX_2D': {
+      return {
+        ...state,
+        mix2DLabel: {
+          ...state.mix2DLabel,
+          ...action.payload
         }
       };
     }

@@ -21,9 +21,12 @@ class Api::V2::ChargesController < ActionController::API
     user = User.find_by(id: params[:id])
     if user.stripe_id.present?
       customer = Stripe::Customer.retrieve(user.stripe_id)
+      updated_coupone = customer.subscriptions.data[0].try(:discount).try(:coupon).try(:id)
+      user.update(coupon_code: updated_coupone)
       render json: {
         customer: customer,
         cards: customer.sources.all,
+        coupon_code: updated_coupone,
         success: true
       }
     else
@@ -120,16 +123,6 @@ class Api::V2::ChargesController < ActionController::API
   end
 
   def create_charge
-    params[:amount] = params[:amount] || 0
-    params[:amount] = params[:amount].to_f
-    unless params[:amount] > 0
-      render json: {
-        success: false,
-        error: 'Only valid amount can be charged !'
-      }
-      return
-    end
-
     begin
       user = User.find_by(id: params[:id])
       if user.stripe_id.present?
@@ -137,18 +130,57 @@ class Api::V2::ChargesController < ActionController::API
       else
         render json: {
           success: false,
-          error: 'User has not added the card details!'
+          message: 'User has not added the card details!'
         }
         UserMailer.send_invalid_card_notification(user).deliver_now
         return
       end
 
-      amount = params[:amount] * 100
+      invoice_model = params[:invoice_type].constantize
+      invoice_object = invoice_model.find_by(id: params[:invoice_id])
+
+      if invoice_object.user != user
+        response = {
+          success: false,
+          message: "User you are trying to charge does not belong to this invoice!",
+          invoice: invoice_object
+        }
+        render json: response
+        return
+      end
+
+      if (!invoice_object.approved?)
+        response = {
+          success: false,
+          message: "Please approve the invoice first!",
+          invoice: invoice_object
+        }
+        render json: response
+        return
+      end
+
+      if invoice_object.paid?
+        response = {
+          success: false,
+          message: "Invoice has already been paid!",
+          invoice: invoice_object
+        }
+        render json: response
+        return
+      end
 
       charge = Stripe::Charge.create(customer: user.stripe_id,
-                                     amount: (amount).to_i,
-                                     currency: "usd",
-                                     description: "Invoice Payment" )
+        amount: (invoice_object.total * 100).to_i,
+        currency: "usd",
+        description: "#{invoice_model} Payment #{invoice_object.id} #{invoice_object.name}",
+        metadata: {
+          type: invoice_model,
+          id: invoice_object.id,
+          total: invoice_object.total,
+          name: invoice_object.name
+        }
+      )
+      invoice_object.set_charge(charge.id)
       response = {
         success: true,
         charge: charge
@@ -156,7 +188,7 @@ class Api::V2::ChargesController < ActionController::API
     rescue => e
       response = {
         success: false,
-        error: e.to_s
+        message: e.to_s
       }
       UserMailer.send_invalid_card_notification(user).deliver_now
     end

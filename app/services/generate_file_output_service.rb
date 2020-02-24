@@ -1,0 +1,144 @@
+class GenerateFileOutputService
+
+  def initialize(file_upload)
+    @file_upload = file_upload
+  end
+
+  def generate_catalog_output
+    directory_name = "output_files"
+    Dir.mkdir(directory_name) unless File.exists?(directory_name)
+
+    headers = ["ASIN", "AMAZON UPC", "Cost", "Bundle Quantity", "Bundle Cost", "Case Quantity",
+               "ESTIMATED amzn bundle cost", "ESTIMATED amazon bundle quantity", "ITEM NUMBER",
+               "Supplier product description", "Amazon Product description", "Estimated Sales Monthly",
+               "BuyBox Price", "Net Profit $USD", "ROI",
+               "# Total Offers", "If Amazon is Selling", "FBA Fee",
+               "Reference Offer", "Amazon Offers", "Storage Fee", "Complete FBA Fee",
+               "Variable Closing Fee", "Comm. Pct",
+               "Comm. Fee", "Inbound Shipping", "Prep Fee", "FBA Sellers",
+               "# FBM Offers", "Lowest FBA Offer",
+               "Lowest MFN Offer", "IsBuybox FBA", "Product Type", "Weigth", "Length", "Width", "Height",
+               "Package Weight",
+               "Package Length", "Package Width", "Package Height", "SIZE TIER", "Brand", "Sales Rank"]
+    blue_header_indexes = [0, 1, 2, 3, 5, 6, 7, 8, 9, 13, 14]
+    yellow_header_indexes = [4, 10, 11, 12, 16]
+    id_type = @file_upload.entries.first.id_type
+    id_values = @file_upload.entries.processed.map(&:id_value)
+    asins = @file_upload. entries.processed.map(&:asin).uniq.reject(&:blank?)
+
+    vendor_items = @file_upload.user.vendoritems.joins(:vendorasin).where(vendor_id: @file_upload.vendor.id, vendorasins: {id_type => id_values}).or(@file_upload.user.vendoritems.joins(:vendorasin).where(vendor_id: @file_upload.vendor.id, vendorasins: {asin: asins}))
+    output_file_name = "#{@file_upload.file_name.gsub('.csv', '')}-#{@file_upload.id}-#{@file_upload.created_at.strftime("%d%m%Y")}.xlsx"
+    output_file_url = "#{Rails.root}/output_files/#{output_file_name}"
+
+    xlsx_package = Axlsx::Package.new
+    xlsx_package.use_autowidth = true
+    work_book = xlsx_package.workbook
+
+    blue_header_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "99CDFF"})
+    yellow_header_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "FFFF09"})
+    white_header_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
+
+    row_style                  = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top}})
+    green_row_style            = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top}, bg_color: "BFF8CE"})
+    green_cell_with_percentage = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top}, bg_color: "BFF8CE"})
+    red_row_style              = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top}, bg_color: "F9C9C5"})
+    extreme_red_row_style      = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top}, bg_color: "FE0000"})
+    red_cell_with_percentage   = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top}, bg_color: "F9C9C5"})
+    default_row_style          = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top}})
+    red_cell_style             = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top}, fg_color: "E80F00", bg_color: "BFF8CE"})
+
+    fba_seller_index = [25]
+    amazon_selling_index = 16
+    percentage_cells = [14]
+
+    red_background_cells = [0, 1, 3, 8, 9, 12, 17]
+    red_text_cells = [12, fba_seller_index].flatten
+    yellow_text_cells = [12]
+    always_green_cells = [12]
+    roi_cell = 14
+
+    work_book.add_worksheet(name: "Catalog Output") do |sheet|
+      work_book.styles.fonts.first.name = 'Calibri'
+      header_row = sheet.add_row headers, height: 100, b: true, sz: 10, a: true
+      sheet.sheet_view.pane do |pane|
+        pane.top_left_cell = "A2"
+        pane.state = :frozen_split
+        pane.y_split = 1
+        pane.x_split = 0
+        pane.active_pane = :bottom_right
+      end
+
+      header_row.cells.each_with_index do |header_cell, header_cell_index|
+        if blue_header_indexes.include? header_cell_index
+          header_cell.style = blue_header_style
+        elsif yellow_header_indexes.include? header_cell_index
+          header_cell.style = yellow_header_style
+        else
+          header_cell.style = white_header_style
+        end
+      end
+      vendor_items.order("vendorasins.salespermonth DESC").each_with_index do |item, index|
+        row_index_for_formula = index + 2
+        formula_string = "=(M#{row_index_for_formula}-C#{row_index_for_formula}*D#{row_index_for_formula}-R#{row_index_for_formula}-Y#{row_index_for_formula}-U#{row_index_for_formula}-Z#{row_index_for_formula})"
+        roi_formula = "#{formula_string}/(C#{row_index_for_formula}*D#{row_index_for_formula}) * 100"
+        bundle_cost_formula = "=C#{row_index_for_formula}*D#{row_index_for_formula}"
+        amazon_pack_cost_formula = "=C#{row_index_for_formula}*H#{row_index_for_formula}"
+        commission_fee_formula = "=(X#{row_index_for_formula}*M#{row_index_for_formula})"
+        item_profit = item.excel_profit
+
+        next unless item.vendorasin
+        description = item.item_description.present? ? item.item_description : item.vendorasin.notes
+
+        row = sheet.add_row [item.asin, item.vendorasin.upc || "-", item.cost.to_f, 1, bundle_cost_formula,
+                             (item.case_quantity || 1), amazon_pack_cost_formula,
+                             item.vendorasin.packagequantity.to_i, item.vendorsku,
+                             FiltersService.remove_special_characters(description),
+                             FiltersService.remove_special_characters(item.title),
+                             item.vendorasin.salespermonth,
+                             item.vendorasin.buyboxprice.to_f, formula_string, roi_formula,
+                             item.vendorasin.totaloffers, item.vendorasin.amazon_selling ? "AMZ" : "-",
+                             item.vendorasin.fbafee, item.vendorasin.referenceoffer,
+                             item.vendorasin.fbaoffers, item.vendorasin.current_storage_fee, item.complete_fba_fee,
+                             item.vendorasin.variableclosingfee, "#{item.vendorasin.commissionpct.presence || 15}%",
+                             commission_fee_formula, item.inbound_fee || 1, @file_upload.real_prep_fee ? item.prep_fee : item.vendorasin.calculate_prep_fee,
+                             item.vendorasin.fbaoffers, item.vendorasin.fbmoffers,
+                             item.vendorasin.lowestfbaoffer, item.vendorasin.lowestfbmoffer,
+                             item.vendorasin.buy_box_seller, item.vendorasin.try(:product_type).try(:name),
+                             item.vendorasin.weight, item.vendorasin.length, item.vendorasin.width,
+                             item.vendorasin.height, item.vendorasin.packageweight,
+                             item.vendorasin.packagelength, item.vendorasin.packagewidth,
+                             item.vendorasin.packageheight, item.vendorasin.current_size_tier,
+                             item.vendorasin.try(:brand).try(:name),
+                             item.vendorasin.salesrank,
+                             ], sz: 10
+        if item_profit.zero?
+          row.style = default_row_style
+        else
+          row.style = item_profit < 0 ? red_row_style : green_row_style
+        end
+        sheet.column_widths 12, 12, 10, 10, 10, 10, 10, 10, 10, 30, 30, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10 ,10, 10, 10, 10, 10, 10, 10, 15, 10, 10, 10, 10, 10, 10, 10
+        row.cells.each_with_index do |cell, cell_index|
+          cell.type = :string if red_background_cells.include?(cell_index)
+          if always_green_cells.include?(cell_index)
+            cell.style = green_row_style
+          else
+            if fba_seller_index.include?(cell_index)
+              cell.style = red_cell_style
+            elsif cell_index == amazon_selling_index
+              cell.style = extreme_red_row_style if cell.value == "AMZ"
+            elsif percentage_cells.include?(cell_index)
+              cell.style = item_profit < 0 ? red_cell_with_percentage : green_cell_with_percentage
+            else
+              cell.style = red_cell_style if (item_profit < 0 and red_text_cells.include?(cell_index))
+            end
+          end
+        end
+      end
+    end
+    File.write(output_file_url, xlsx_package.to_stream.read)
+    s3_object = S3_BUCKET.put_object({ key: @file_upload.generate_file_name, body: open(output_file_url, 'rb'), acl: 'public-read'})
+    @file_upload.update(output_file_name: output_file_name, output_file_url: s3_object.public_url)
+    s3_object.public_url
+  end
+
+end

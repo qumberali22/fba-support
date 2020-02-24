@@ -6,12 +6,18 @@ class Api::V2::VendorsController < ActionController::API
                else
                  current_user.vendors
                end
+
+    @categories = VendorCategory.all
+    filter_records
+    sort_records
+
     render json: {
       success: true,
       vendors: @vendors.page(params[:page]).per(params[:per]).as_json(
         methods: [:addresses]
       ),
-      total_records: @vendors.count
+      total_records: @vendors.count,
+      categories: @categories
     }
   end
 
@@ -20,7 +26,7 @@ class Api::V2::VendorsController < ActionController::API
   end
 
   def create
-    @vendor = Vendor.create(vendor_params)
+    @vendor = current_user.vendors.create(vendor_params)
     if @vendor.save
       response = {
         success: true,
@@ -38,7 +44,7 @@ class Api::V2::VendorsController < ActionController::API
   end
 
   def update
-    @vendor = Vendor.find_by(id: params[:id])
+    @vendor = current_user.vendors.find_by(id: params[:id])
     if @vendor.update(vendor_params)
       response = {
         success: true,
@@ -57,6 +63,7 @@ class Api::V2::VendorsController < ActionController::API
 
   def destroy
     @vendor = Vendor.find_by(id: params[:id])
+
     if @vendor.deleteable?
       @vendor.destroy
       response = {
@@ -69,6 +76,8 @@ class Api::V2::VendorsController < ActionController::API
         message: "This vendor contains data for POs so it cannot be deleted!"
       }
     end
+
+    render json: response
   end
 
   def vendor_categories
@@ -81,6 +90,7 @@ class Api::V2::VendorsController < ActionController::API
   private
 
   def vendor_params
+    params[:vendor] = JSON.parse(params[:vendor]);
     params.require(:vendor).permit(
       :name,
       :account_number,
@@ -92,10 +102,12 @@ class Api::V2::VendorsController < ActionController::API
       :dropship,
       :crossdock,
       :login,
+      :password,
       :ref_name,
       :ref_title,
       :ref_email,
       :ref_fax,
+      :ref_phone,
       :leadtime,
       :vendor_category_id,
       :supplier_prefix,
@@ -113,5 +125,36 @@ class Api::V2::VendorsController < ActionController::API
         :_destroy
       ]
     )
+  end
+
+  def filter_records
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    filters = params[:filters_hash][:filters] || [];
+    return if filters.count <= 0
+    format_filters
+    filters.each do |filter|
+      @vendors = @vendors.where("lower(name) LIKE :search_term", search_term: "%#{filter[:value].downcase}%") if (filter[:field] == "keyword" and filter[:value].present?)
+    end
+  end
+
+  def format_filters
+    params[:filters_hash][:filters].each do |filter|
+      if filter[:field] == "status" or filter[:field] == "condition"
+        next unless filter[:value].present?
+        filter[:value] = [filter[:value]] if !(filter[:value].kind_of?(Array))#converting single string search to array to make search uniform with IN Operator for queries
+        filter[:value] = filter[:value].select{|val| val.present? }
+      end
+    end
+  end
+
+  def sort_records
+    sortOptions = params[:filters_hash][:sortOptions] || {};
+    return if sortOptions.length <= 0
+
+    order_string = FiltersService.get_order_string_for_invoies sortOptions
+
+    if order_string != ''
+      @vendors = @vendors.order(order_string)
+    end
   end
 end

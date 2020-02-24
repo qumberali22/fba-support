@@ -3,7 +3,7 @@ import downloadCsv from 'download-csv';
 import { round, find, chunk, isEmpty, trim, invert } from 'lodash';
 import moment from 'moment';
 import papa from 'papaparse';
-import { notification, Table, Form, Spin, Modal, Progress, Upload,Tooltip, message, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
+import { notification, Switch, Table, Form, Spin, Modal, Progress, Upload,Tooltip, message, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 const { Dragger } = Upload;
@@ -484,10 +484,41 @@ class Grid extends React.Component {
             )}
             </Form.Item>
           </Col>
+          <Col key='10' span={12}>
+              <Form.Item style={{ marginBottom: '-1px' }} label='Inbound Fee '>
+                {getFieldDecorator(`inbound_fee`, {
+                  initialValue: 1,
+                  rules: [
+                  {
+                    required: true,
+                    message: 'Select a value'
+                  },
+                ],
+              })(
+                <Select style={{ width: 150 }}>
+                  <Option key={1} value={1}>1</Option>
+                  <Option key={0.75} value={0.75}>0.75</Option>
+                  <Option key={0.5} value={0.5}>0.5</Option>
+                  <Option key={0.25} value={0.25}>0.25</Option>
+                  <Option key={0} value={0}>0</Option>
+                </Select>
+              )}
+              </Form.Item>
+          </Col>
+
+          <Col key='11' span={12}>
+            <Form.Item style={{ marginBottom: '-1px' }} labelCol={{span: 12, offset: 1}} label='Include Actual Prep Fees'>
+              {getFieldDecorator(`real_prep_fee`, {
+                  initialValue: false
+              })(
+                <Switch />
+              )}
+            </Form.Item>
+          </Col>
 
           <Col key='8' span={6}>
           </Col>
-          <Col key='9' span={14}>
+          <Col key='9' span={16}>
               <Form.Item style={{ marginBottom: '-1px' }} label='Product Description '>
                 {getFieldDecorator(`descriptionField`, {
                   rules: [
@@ -646,7 +677,7 @@ class Grid extends React.Component {
   }
 
 
-  addDataToProducts = (products, importedAt, fileName) => {
+  addDataToProducts = (products, importedAt, fileName, real_prep_fee, inbound_fee) => {
     const { vendorId } = this.state;
     const uniqueId = this.generateUniqueIds() + '.json';
     const importedData = {
@@ -674,9 +705,9 @@ class Grid extends React.Component {
         });
         this.setState({ fileUploading: false });
         this.clearFieldsAndFileData();
-        
 
-        saveFileNameAndVendorId(fileName , uniqueId, vendorId).then(() => {
+
+        saveFileNameAndVendorId(fileName , uniqueId, vendorId, real_prep_fee, inbound_fee).then(() => {
           getUploadedFiles().then(() => {
             const intervalId = setInterval(getUploadedFiles,30000);
             this.setState({intervalId});
@@ -701,7 +732,11 @@ class Grid extends React.Component {
       if (!err) {
         const { data, mappedFields, fileList } = this.state;
         const fileData = data;
+
         if (fileData.length !== 0){
+          let { real_prep_fee, inbound_fee } = values;
+          real_prep_fee = real_prep_fee || false;
+
             if (!isEmpty(mappedFields)) {
               const validatedProducts = this.validateFileProducts(fileData);
               console.log({validatedProducts})
@@ -718,7 +753,7 @@ class Grid extends React.Component {
                     validatedFileProducts: validatedProducts
                   });
                 } else {
-                  this.addDataToProducts(validatedProducts, importedAt, name);
+                  this.addDataToProducts(validatedProducts, importedAt, name, real_prep_fee, inbound_fee);
                 }
               } else {
                 notification.error({
@@ -809,7 +844,7 @@ class Grid extends React.Component {
   createNewVendor = () => {
     const { newVendorName } = this.state;
     const { saveNewVendor, fetchVendorNames } = this.props;
-    
+
     saveNewVendor(newVendorName).then(() => {
       fetchVendorNames();
     });
@@ -886,7 +921,7 @@ class Grid extends React.Component {
     return (
       <Modal
         width='70%'
-        title={`Kindly Upload (${fileName ? fileName : 'N/A'}) again because we found some errors in it which needs to be fixed!.`} 
+        title={`Kindly Upload (${fileName ? fileName : 'N/A'}) again because we found some errors in it which needs to be fixed!.`}
         visible={isModalForInvalidItemsVisible}
         destroyOnClose={true}
         maskClosable={false}
@@ -894,11 +929,11 @@ class Grid extends React.Component {
         footer={null}>
           <div>
             {(validatedFileProducts && validatedFileProducts.length > 10) && <p>Currently showing first <b>10</b> items of the imported File</p>}
-            <Table 
-            pagination={false} 
+            <Table
+            pagination={false}
             size='small'
             bordered
-            columns={columns} 
+            columns={columns}
             dataSource={invalidFileItems}/>
           </div>
       </Modal>
@@ -908,7 +943,7 @@ class Grid extends React.Component {
   render() {
     const { ListForFileIssues, fileUploading, fileList, isNewVendorModalOpen } = this.state;
     const { fetching, fetchingForFileUploading, files, pagination, total_records } = this.props;
-    
+
     const columnDefinitions = [
       {
         headerName: 'FileName',
@@ -1004,7 +1039,8 @@ class Grid extends React.Component {
               <Input key='2' placeholder="Search by File name" onChange={(e) => this.onKeywordFilterChange(e)} style={{ width: 310 }} />
             ]}
           />
-          <div style={{ height: '45%', width:'100%', marginTop:10 }}>
+          <h5 style={{ textAlign: 'center', height: '25px', marginTop: 10, textDecoration: "underline" }} class="text-warning">*Note: Any files older than 7 days will be automatically deleted!</h5>
+          <div style={{ height: '48%', width:'100%', marginTop:10 }}>
             <div style={{ marginLeft:20 ,height:'80%', width:'30%',float:'left'}}>
               <Dragger className="ant-advanced-search-form" {...this.fileUploadProps} onRemove={this.clearFieldsAndFileData} beforeUpload={this.checkMultipleFileSelection} onChange={this.uploadFile} fileList={fileList}>
                 <p className="ant-upload-drag-icon">

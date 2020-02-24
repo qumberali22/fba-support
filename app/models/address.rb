@@ -35,11 +35,20 @@ class Address < ApplicationRecord
   validates_uniqueness_of :title, scope: [:addressable_type, :addressable_id]
 
   after_save :manage_default_address
+  after_destroy :assign_default_address
 
   def manage_default_address
     return unless default_address
-    owner = addressable
     owner.addresses.where(addressable_type: addressable_type).where.not(id: id).update_all(default_address: false)
+  end
+
+  def assign_default_address
+    return if !(default_address)
+    owner.addresses.where.not(id: id).first.update(default_address: true)
+  end
+
+  def owner
+    addressable
   end
 
   def pending_po_indices

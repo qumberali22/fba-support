@@ -1073,6 +1073,7 @@ footer {
     padding-bottom: 20px;
     .question {
       text-align: center;
+
     }
   }
   .navbar-default .navbar-toggle .icon-bar {
@@ -1115,4 +1116,8 @@ footer {
       }
     }
   }
+}
+
+.purple-btn:disabled, .purple-btn[disabled] {
+  background-color: grey !important;
 }

@@ -49,7 +49,6 @@ Rails.application.routes.draw do
   resources :mws_orders
   resources :user_market_places
   resources :mws_report_requests
-  # resources :outbound_shipments
   resources :seller_skus do
     collection do
       get :download_valid_skus, defaults: { format: :csv }
@@ -59,15 +58,15 @@ Rails.application.routes.draw do
   get '/sellerskus/load' => 'seller_skus#load'
 
   devise_scope :user do
-    # root to: "skynets#new"
     get 'users/sign_out' => "devise/sessions#destroy"
   end
 
   resources :pull_inventories
   resources :skynets
-  resources :users, only: :generate_link do
+  resources :users, only: [:generate_link, :generate_link_for_bqool] do
     collection do
       get :generate_link
+      get :generate_link_for_bqool
     end
   end
   resources :vendors do
@@ -89,7 +88,6 @@ Rails.application.routes.draw do
       get :list_pending
       post :complete
       post  :receive
-      # post :recreate_sku
       get :recreate_sku
       get :remove_sku
       get :check_sku
@@ -129,9 +127,6 @@ Rails.application.routes.draw do
     end
   end
   get '/profile' => 'users#profile'
-  # authenticated :user do
-    # root to: "skynets#new"
-  # end
 
   get '/plans' => 'subscriptions#plans'
   get '/stripe_notification' => 'subscriptions#stripe_notification'
@@ -146,7 +141,6 @@ Rails.application.routes.draw do
   resources :companies
 
   get '/' => 'home#index'
-  # defaults to dashboard
   root :to => redirect('/')
 
   # view routes
@@ -196,6 +190,8 @@ Rails.application.routes.draw do
           get :vendors
           post :sync
           get :inventories_stats
+          post :skip_from_calculation
+          get :for_profit_calculation
         end
         member do
           get :get_vendor_items
@@ -270,6 +266,7 @@ Rails.application.routes.draw do
         member do
           post :manage_prep_fee
           post :email_invoice
+          post :approve
         end
       end
       resources :users do
@@ -290,6 +287,7 @@ Rails.application.routes.draw do
           post :create_charge
         end
       end
+
       post '/location_items/:id/relist' => 'locations#relist'
       post '/location_items/:id/add_to_po' => 'locations#add_to_po'
       post '/location_items/:id/generate_work_order' => 'locations#generate_work_order'
@@ -316,6 +314,14 @@ Rails.application.routes.draw do
           get :users
         end
       end
+
+      resources :affiliate_invoices do
+        collection do
+          get :user_invoices
+          get :users
+        end
+      end
+
       resources :staging_inventories, only: [:index]
 
       resources :removal_invoices do
@@ -465,7 +471,6 @@ Rails.application.routes.draw do
   get 'pending_po/load' => 'pending_pos#load'
   get 'pending_po/loadpoindex' => 'pending_pos#loadpoindex'
 
-  # get 'outbound_shipments/list_pending' => 'outbound_shipments/list_pending'
   resources :outbound_shipments do
     collection do
       get :list_pending
@@ -529,88 +534,16 @@ Rails.application.routes.draw do
   get 'owner_steven' => 'admin#index'
 
 
-  # get 'elements/button'
   get 'elements/notification'
   get 'elements/spinner'
   get 'elements/animation'
-  # get 'elements/dropdown'
-  # get 'elements/nestable'
-  # get 'elements/sortable'
-  # get 'elements/panel'
-  # get 'elements/portlet'
   get 'elements/grid'
-  # get 'elements/gridmasonry'
-  # get 'elements/typography'
-  # get 'elements/fonticons'
-  # get 'elements/weathericons'
-  # get 'elements/colors'
-  # get 'elements/buttons'
-  # get 'elements/notifications'
-  # get 'elements/carousel'
-  # get 'elements/tour'
-  # get 'elements/sweetalert'
   get 'forms/standard'
   get 'forms/extended'
   get 'forms/validation'
-  # get 'forms/wizard'
-  # get 'forms/upload'
-  # get 'forms/xeditable'
-  # get 'forms/imgcrop'
-  # get 'multilevel/level1'
-  # get 'multilevel/level3'
-  # get 'charts/flot'
-  # get 'charts/radial'
-  # get 'charts/chartjs'
-  # get 'charts/chartist'
-  # get 'charts/morris'
-  # get 'charts/rickshaw'
-  # get 'tables/standard'
-  # get 'tables/extended'
   get 'tables/datatable'
   get 'tables/jqgrid'
-  # get 'maps/google'
-  # get 'maps/vector'
-  # get 'extras/mailbox'
-  # get 'extras/timeline'
-  # get 'extras/calendar'
-  # get 'extras/invoice'
-  # get 'extras/search'
-  # get 'extras/todo'
-  # get 'extras/profile'
-  # get 'extras/contacts'
-  # get 'extras/contact_details'
-  # get 'extras/projects'
-  # get 'extras/project_details'
-  # get 'extras/team_viewer'
-  # get 'extras/social_board'
-  # get 'extras/vote_links'
-  # get 'extras/bug_tracker'
-  # get 'extras/faq'
-  # get 'extras/help_center'
-  # get 'extras/followers'
-  # get 'extras/settings'
-  # get 'extras/plans'
-  # get 'extras/file_manager'
-  # get 'blog/blog'
-  # get 'blog/blog_post'
-  # get 'blog/blog_articles'
-  # get 'blog/blog_article_view'
   get 'ecommerce/ecommerce_orders'
-  # get 'ecommerce/ecommerce_order_view'
-  # get 'ecommerce/ecommerce_products'
-  # get 'ecommerce/ecommerce_product_view'
-  # get 'ecommerce/ecommerce_checkout'
-  # get 'forum/forum_categories'
-  # get 'forum/forum_topics'
-  # get 'forum/forum_discussion'
-  # get 'pages/login'
-  # get 'pages/register'
-  # get 'pages/recover'
-  # get 'pages/lock'
-  # get 'pages/template'
-  # get 'pages/notfound'
-  # get 'pages/maintenance'
-  # get 'pages/error500'
   resources :pages, path: "" do
     collection do
       get :contact_us
@@ -619,10 +552,7 @@ Rails.application.routes.draw do
     end
   end
 
-  # # api routes
-  # get '/api/documentation' => 'api#documentation'
   get '/api/datatable' => 'api#datatable'
-  # get '/api/skynethisotry' => 'api#skynethisotry'
   get '/api/jqgrid' => 'api#jqgrid'
   get '/api/jqgridtree' => 'api#jqgridtree'
 
@@ -630,12 +560,6 @@ Rails.application.routes.draw do
 
   get '/api/postbanner' => 'api#postbanner'
   get '/users/sendnotification'
-  # post '/api/xeditable' => 'api#xeditable'
-  # get '/api/xeditable-groups' => 'api#xeditablegroups'
-
-  # # the rest goes to root
-  # get '*path' => redirect('/')
-
   get '/react/catalogs/processing' => 'react/catalogs#index'
   get '/react/catalogs/processed' => 'react/catalogs#index'
   get '/react/catalogs/errors' => 'react/catalogs#index'
@@ -665,6 +589,8 @@ Rails.application.routes.draw do
   get '/react/pending_po_indices' => 'react/purchase_orders#pending_po_indices'
   get '/react/po/list' => 'react/purchase_orders#new_purchase_order'
   get '/react/pos/:id' => 'react/purchase_orders#purchase_order_detail'
+  get '/react/profit_calculation_manager/dashboard' => 'react/profit_calculation_managers#dashboard'
+  get '/react/profit_calculation_manager/invoices' => 'react/profit_calculation_managers#invoices'
 
   namespace :react do
     resources :seller_skus do
@@ -692,6 +618,7 @@ Rails.application.routes.draw do
     resources :test
     resources :subscription_invoices
     resources :inbound_flow
+    resources :vendors
   end
 
   resources :stripe do
@@ -704,6 +631,8 @@ Rails.application.routes.draw do
       get :invoices
       get :invoice_by_id
       get :retry_invoice
+      get :check_valid_coupon
+      post :check_valid_coupon_for_user
     end
   end
 

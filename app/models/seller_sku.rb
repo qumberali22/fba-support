@@ -96,6 +96,7 @@
 #  excess_units_for_360_days                :integer          default(0)
 #  final_fullfillable_quantity              :integer          default(0)
 #  pack_count                               :integer          default(1)
+#  skip_from_calculation                    :boolean          default(FALSE)
 #
 # Indexes
 #
@@ -127,6 +128,8 @@ class SellerSku < ApplicationRecord
                  '11' => 'New' }.freeze
 
   scope :valid, -> { where(status: %w[Active Inactive]) }
+  scope :allowed_for_profit, -> { where(skip_from_calculation: false) }
+  scope :skip_for_profit, -> { where(skip_from_calculation: true) }
 
   after_save :update_filterable_data
   # has_and_belongs_to_many :vendoritems, association_foreign_key: 'vendorasin_id', join_table: 'vendorasins'
@@ -175,12 +178,6 @@ class SellerSku < ApplicationRecord
                           end_date: end_date,
                           items_sold_between_value: @quantity_sold_between&.fetch("#{start_date}_#{end_date}", nil))
     end
-  end
-
-  def cost
-    current_cost = super
-    return current_cost if pack_count < 2
-    current_cost * pack_count
   end
 
   def total_amazon_fee(start_date, end_date)
@@ -456,6 +453,17 @@ class SellerSku < ApplicationRecord
     update(fnsku: fnsku)
   end
 
+  def pack_cost
+    (cost.to_f * pack_count.to_f)
+  end
+
+  def sales_data(start_date, end_date)
+    sales = quantity_sold_between(start_date, end_date)
+    cost_of_sales = cost_of_sales(start_date, end_date)
+    sale_price_profit = sale_price_profit.to_f
+    [sku, sales, cost_of_sales, sale_price_profit, sale_price_profit*0.3]
+  end
+
   private
 
   def memorize_financial_events_stats(financial_events_stats, start_date:, end_date:)
@@ -517,9 +525,9 @@ class SellerSku < ApplicationRecord
       'return_on_investment' => (sale_price_profit(start_date, end_date) / cost_of_sales(start_date, end_date)) * 100,
       'total_fees' => total_amazon_fee(start_date, end_date),
       'others' => others_amazon_financials(start_date, end_date),
-      'promotions' => amazon_promotions(start_date, end_date)
+      'promotions' => amazon_promotions(start_date, end_date),
+      'bundle_cost' => pack_cost
     )
   end
-
 
 end

@@ -24,14 +24,21 @@ class CreatePlan extends Component {
     isModalForCompanyAddressVisible: false
   }
 
-  handleOnChange = ({ isSingleShipment, receivedQty }) => {
-    const { form } = this.props;
+  handleOnChange = ({ isSingleShipment, receivedQty, boxQty }) => {
+    const { form, isCasePack } = this.props;
     const { setFields } = form;
 
-    const qty = isSingleShipment ? 1 : receivedQty;
-    setFields({
-      qty: { value: qty }
-    });
+    if (isCasePack) {
+      const qty = isSingleShipment ? 1 : boxQty;
+      setFields({
+        boxQty: { value: qty }
+      });
+    } else {
+      const qty = isSingleShipment ? 1 : receivedQty;
+      setFields({
+        looseQty: { value: qty }
+      });
+    }
 
     this.setState({ isSingleShipment });
   }
@@ -140,7 +147,7 @@ class CreatePlan extends Component {
           <Form.Item label="Shipment Type">
             {getFieldDecorator('isSingle')(
               <Switch
-                onChange={(isSingleShipment) => this.handleOnChange({ isSingleShipment, receivedQty })}
+                onChange={(isSingleShipment) => this.handleOnChange({ isSingleShipment, receivedQty, boxQty })}
                 defaultChecked={isSingleShipment}
                 checkedChildren="Create Sigle"
                 unCheckedChildren="Create Multiple"
