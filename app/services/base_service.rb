@@ -130,4 +130,8 @@ class BaseService
     end
   end
 
+  def current_pool_limit
+    (ActiveRecord::Base.connection_pool.size * 0.7).to_i
+  end
+
 end
