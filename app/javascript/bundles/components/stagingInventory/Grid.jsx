@@ -544,12 +544,17 @@ class Grid extends React.Component {
             </Select>,
             <Input
               disabled={fetching}
+              suffix={
+                <Tooltip title="UPC/ASIN/SKU/Product Name/PO Name">
+                  <Icon type="question-circle" />
+                </Tooltip>
+              }
               key='4'
               onChange={(e) => {
                 e.persist();
                 this.setKeywordFilter(e);
               }}
-              placeholder="Search by UPC/ASIN/SKU/Product name"
+              placeholder="Search"
               style={{ width: '200px', marginLeft: '5px' }}
             />
           ]}
