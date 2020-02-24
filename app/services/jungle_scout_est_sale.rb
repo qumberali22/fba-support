@@ -10,7 +10,7 @@ class JungleScoutEstSale < BaseService
 
     @entries = @file.entries.where(service_status: 5).limit(records_limit)
     @_cached_records = Vendorasin.where(asin: @entries.reject_nil_asins.pluck(:asin)).where.not(outer_category: nil).to_a
-    @thread_size = @_cached_records.count < 100 ? @_cached_records.count : 100
+    @thread_size = @_cached_records.count < 100 ? @_cached_records.count : (ActiveRecord::Base.connection_pool.size * 0.7).to_i
 
     @proxy_usage = proxy_usage
     @proxy_array = Proxy.order("user DESC, id ASC").all
