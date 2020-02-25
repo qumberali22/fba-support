@@ -78,40 +78,18 @@ class PaymentForm extends React.Component {
   }
 
   handleOnSuccess = (public_token, metadata) => {
-    console.log('public_token: ' + public_token);
-    console.log('account ID: ' + metadata.account_id);
-
     const { getAccessToken } = this.props.paymentFormProps;
     getAccessToken(public_token, metadata.account_id);
-      // .then((res) => {
-      //   console.log(res);
-
-        // const plaidClient = new Plaid.Client(
-        //   '5e54b6bf79118c0012647753',      // '{{PLAID_CLIENT_ID}}',
-        //   '8123d57ddd98388976b1c029836424',      // '{{PLAID_SECRET}}',
-        //   '10df8d16a198ad29188d6ca695250b',      // '{{PLAID_PUBLIC_KEY}}',
-        //   Plaid.environments.sandbox
-        // );
-        // console.log({ plaidClient });
-        // console.log('Client Created');
-        // plaidClient.exchangePublicToken(public_token, function(err, res) {
-        //   const accessToken = res.access_token;
-        //   // Generate a bank account token
-        //   plaidClient.createStripeToken(accessToken, metadata.account_id, function(err, res) {
-        //     const bankAccountToken = res.stripe_bank_account_token;
-        //     console.log('bankAccountToken :: ', bankAccountToken);
-        //   });
-        // });
-        // saveBankAccountToken();
-      // });
-
   }
 
   handleOnExit = (err, metadata) => {
     if (err) {
-      // console.log('With Error Exiting...!');
+      notification.error({
+        message: 'Account Selection',
+        description: err.message,
+        top: 65
+      });
     }
-    // console.log('Without Error Exiting...!');
   }
 
   saveAndValidateCoupon = _.debounce((event) => {
@@ -186,7 +164,7 @@ class PaymentForm extends React.Component {
                 Add Card
               </Button>,
               (cards && cards.length)? <span key='2' style={{ marginRight: '10px' }}>OR</span>: null,
-              (cards && cards.length)? //this.getPlaidLink() : null
+              (cards && cards.length)?
               <PlaidLink
                 key='3'
                 style={{ background: 'white', border: '1px solid rgb(200, 200, 200)', borderRadius: '4px', padding: '5px 15px' }}

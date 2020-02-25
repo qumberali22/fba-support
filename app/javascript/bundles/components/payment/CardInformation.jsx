@@ -40,19 +40,19 @@ class CardInformation extends React.Component {
       })
   }
 
-  handleOnSuccess = (public_token, metadata) => {
-    console.log('public_token: ' + public_token);
-    console.log('account ID: ' + metadata.account_id);
-
+  handleOnSuccess = (public_token, metadata) => {s
     const { getAccessToken } = this.props.cardInformationProps;
     getAccessToken(public_token, metadata.account_id);
   }
 
   handleOnExit = (err, metadata) => {
     if (err) {
-      // console.log('With Error Exiting...!');
+      notification.error({
+        message: 'Account Selection',
+        description: err.message,
+        top: 65
+      });
     }
-    // console.log('Without Error Exiting...!');
   }
 
   render() {
