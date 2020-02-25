@@ -300,8 +300,9 @@ class Grid extends React.Component {
     if (!pending_po) return;
 
     const { vendoritem } = pending_po;
-    const { seller_sku, title, packcount } = vendoritem || {};
-    const { fnsku } = seller_sku || {};
+    const { seller_sku, title, packcount, vendor } = vendoritem || {};
+    const { fnsku, prepinstruction, user } = seller_sku || {};
+    const { full_name } = user || {};
 
     const conditationKey = findKey(CONDITION_TYPE, ({ value }) => value == pending_po.vendoritem.seller_sku.item_condition );
     const { label } = CONDITION_TYPE[conditationKey];
@@ -313,7 +314,9 @@ class Grid extends React.Component {
       condition: label,
       expiryDate: 'N/A',
       packageQuantity: packcount,
-      numberOfLabels: noOfStickers || 1
+      numberOfLabels: noOfStickers || 1,
+      username: full_name,
+      prepInstruction: prepinstruction
     });
   }
 

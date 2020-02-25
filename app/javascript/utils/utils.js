@@ -31,23 +31,51 @@ const formatpdf = (pdfDoc, barcode, fnsku, packageQuantity, condition, expiryDat
   }
 };
 
+const instructionLabel = (pdfDoc, username, prapInstructions, packageQuantity, title) => {
+  let y = 0;
+  const centerX = 81;
+  const x = 8;
+
+  pdfDoc.setFont('sans-serif');
+
+  y += 15;
+  pdfDoc.setFontSize(12);
+  pdfDoc.setFontStyle('bold');
+  pdfDoc.text(username, centerX, y, 'center');
+
+  const instructions = pdfDoc.splitTextToSize(`Prep. Instructions: ${prapInstructions ? prapInstructions.toString() : 'N/A'}`, 150);
+  y += 15;
+  pdfDoc.setFontSize(8);
+  pdfDoc.setFontStyle('bold');
+  pdfDoc.text(instructions, x, y);
+
+  const product = pdfDoc.splitTextToSize(`Pack of ${packageQuantity}, ${title}`, 150);
+  y += 25;
+  pdfDoc.setFontSize(7);
+  pdfDoc.setFontStyle('normal');
+  pdfDoc.text(product, x, y);
+
+  return pdfDoc;
+};
+
 const generateFnskuLabels = ({
   fnsku,
   title,
   condition,
   packageQuantity,
   expiryDate,
-  numberOfLabels
+  numberOfLabels,
+  username,
+  prepInstruction = []
 }) => {
-  const pdfDoc = new JsPDF('landscape', 'pt', [162, 90]);
+  let pdfDoc = new JsPDF('landscape', 'pt', [162, 90]);
+  pdfDoc = instructionLabel(pdfDoc, username, prepInstruction, packageQuantity, title);
+
   const barcode = genrateFNSkuBarCode(fnsku);
   pdfDoc.setFont('times', 'normal');
   for (let index = 0; index < numberOfLabels; index += 1) {
+    pdfDoc.addPage([162, 90], 'landscape');
     formatpdf(pdfDoc, barcode, fnsku, packageQuantity, condition, expiryDate, title);
-
-    if ((index + 1) < numberOfLabels) {
-      pdfDoc.addPage([162, 90], 'landscape');
-    }
   }
   pdfDoc.save(`${fnsku}.pdf`);
 };

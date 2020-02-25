@@ -2,6 +2,7 @@ import React, { Component } from 'react'
 import { Modal, PageHeader, Spin, Button, Icon, InputNumber, Input } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
+import { debounce } from 'lodash';
 
 import mix2DLabel from '../../actions/utils/mix2DLablePdf';
 import * as actions from '../../actions/inboundFlow/shipment';
@@ -9,19 +10,31 @@ import * as actions from '../../actions/inboundFlow/shipment';
 const initialState = {
   boxesToBeUpdated: [],
   selectedRows: [],
-  numberOfBox: 1
+  numberOfBox: 1,
+  selectedNodes: []
 }
 
 class Mix2DLabelModal extends Component {
   state = { ...initialState };
 
   componentWillReceiveProps(nextProps) {
+    const { clearSearchForMix2D } = this.props;
     const { mix2DLabel, setUpdateQtyFalse } = nextProps;
-    const { qtyUpdated } = mix2DLabel || {};
+    const { qtyUpdated, searchedlooseItems } = mix2DLabel || {};
 
     if (qtyUpdated) {
       this.handleMix2DLabel();
       setUpdateQtyFalse();
+    }
+
+    if (searchedlooseItems && searchedlooseItems.length && this.gridApi) {
+      searchedlooseItems.forEach((item) => {
+        this.gridApi.updateRowData({ 'remove': [item] });
+        this.gridApi.updateRowData({ add: [item], addIndex: 0 });
+        this.gridApi.getRowNode(item.id).setSelected(true);
+      });
+      this.searchBox.state.value = '';
+      clearSearchForMix2D();
     }
   }
 
@@ -64,6 +77,8 @@ class Mix2DLabelModal extends Component {
           vendoritem
         } = data || {};
 
+        const refs= [];
+
         const { asin } = vendoritem || {};
         return (
           <div>
@@ -82,6 +97,7 @@ class Mix2DLabelModal extends Component {
               })}
               size='small'
               min={1}
+              autoFocus
               max={boxableQuantity}
               defaultValue={boxableQuantity}
             />
@@ -91,7 +107,7 @@ class Mix2DLabelModal extends Component {
     }
   ];
 
-  handleChangeQtyToBeBoxed = ({ shipment_id, asin, id: stageId, qty }) => {
+  handleChangeQtyToBeBoxed = debounce(({ shipment_id, asin, id: stageId, qty }) => {
     const { boxesToBeUpdated } = this.state;
     const boxToBeUpdated = boxesToBeUpdated.find(({ id }) => id === stageId);
     const quantity_to_be_boxed = qty ? qty : 1
@@ -108,7 +124,8 @@ class Mix2DLabelModal extends Component {
     }
 
     this.setState({ boxesToBeUpdated });
-  }
+    this.searchBox.focus();
+  }, 1000)
 
   handleClose = () => {
     const { closeMix2DModal, setKeywordFilterForMix2DLabel } = this.props;
@@ -131,7 +148,6 @@ class Mix2DLabelModal extends Component {
       }) => {
         const { asin } = vendoritem || {};
         const isUpdated = boxesToBeUpdated.some(({ id }) => id === stageId);
-        debugger
         if (!isUpdated) {
           boxesToBeUpdated.push({
             shipment_id,
@@ -154,11 +170,13 @@ class Mix2DLabelModal extends Component {
   }
 
   setKeywordFilter = _.debounce(({ target: { value }}) => {
-    const { setKeywordFilterForMix2DLabel, getLooseItemsByShipment } = this.props;
-    const keyword = value;
+    const { searchLooseItems, mix2DLabel } = this.props;
+    const { looseItems } = mix2DLabel || {};
 
-    setKeywordFilterForMix2DLabel({ keyword });
-    getLooseItemsByShipment();
+    if (looseItems && looseItems.length && value) {
+      const shipmentId = looseItems[0].shipment_id;
+      searchLooseItems({ shipmentId, fnsku: value });
+    }
   }, 500)
 
   handleMix2DLabel = () => {
@@ -235,6 +253,8 @@ class Mix2DLabelModal extends Component {
                   e.persist();
                   this.setKeywordFilter(e)
                 }}
+                autoFocus={true}
+                ref={(ref) => this.searchBox = ref}
                 placeholder="Search by FNSKU"
                 style={{ width: '200px' }}
               />,
