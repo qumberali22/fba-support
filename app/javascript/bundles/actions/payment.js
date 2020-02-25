@@ -48,46 +48,47 @@ export const createUserSubscription = ({ token }) => (dispatch) => {
   });
 };
 
-export const getAccessToken = (publicToken, accountId) => (dispatch) => {
+export const getAccessToken = (public_token) => (dispatch) => {
   // dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_REQUEST' });
 
-  console.log(publicToken, accountId);
+  console.log(public_token);
 
-  // return axios({
-  //   method: 'post',
-  //   // url: '/api/v2/charges/add_card',
-  //   headers: {
-  //     'X-CSRF-Token': ReactOnRails.authenticityToken()
-  //   },
-  //   params: {
-  //     publicToken,
-  //     accountId
-  //   }
-  // }).then(({ data }) => {
-  //   const { success, error } = data;
-  //   if (success) {
-  //     notification.success({
-  //       message: 'Add Account',
-  //       description: 'Your Bank Account has been added successfully!',
-  //       top: 65
-  //     });
-  //     return dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_SUCCESS', success });
-  //   }
-  //   notification.error({
-  //     message: 'Add Account',
-  //     description: error,
-  //     top: 65
-  //   });
-  //   return dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_FAILED', success });
-  // }).catch((error) => {
-  //   notification.error({
-  //     message: 'Add Account',
-  //     description: error.message,
-  //     top: 65
-  //   });
+  return axios({
+    method: 'post',
+    url: '/api/v2/plaid/generate_access_token',
+    headers: {
+      'X-CSRF-Token': ReactOnRails.authenticityToken()
+    },
+    data: {
+      public_token
+    }
+  }).then((data) => {
+    console.log('Response of generate_access_token', { data });
+    return 'dummy response';
+    // const { success, error } = data;
+    // if (success) {
+    //   notification.success({
+    //     message: 'Add Account',
+    //     description: 'Your Bank Account has been added successfully!',
+    //     top: 65
+    //   });
+    //   return dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_SUCCESS', success });
+    // }
+    // notification.error({
+    //   message: 'Add Account',
+    //   description: error,
+    //   top: 65
+    // });
+    // return dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_FAILED', success });
+  }).catch((error) => {
+    notification.error({
+      message: 'Add Account',
+      description: error.message,
+      top: 65
+    });
 
-  //   return dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_FAILED' });
-  // });
+    return dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_FAILED' });
+  });
 };
 
 export const initializeLoading = () => (dispatch) => {

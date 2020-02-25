@@ -82,7 +82,10 @@ class PaymentForm extends React.Component {
     console.log('account ID: ' + metadata.account_id);
 
     const { getAccessToken } = this.props.paymentFormProps;
-    getAccessToken(public_token, metadata.account_id);
+    getAccessToken(public_token)
+      .then((res) => {
+        console.log(res);
+      });
 
     // const plaidClient = new Plaid.Client(
     //   '5e4e4bf29baf5d00135f3890',      // '{{PLAID_CLIENT_ID}}',
