@@ -160,7 +160,7 @@
                   </td>
 
                   <td>
-                      <%= sales_data[:sales] %>
+                      $<%= sales_data[:sales].round(2) %>
                   </td>
               </tr>
 
@@ -170,7 +170,7 @@
                   </td>
 
                   <td>
-                      $<%= sales_data[:cost] %>
+                      $<%= (sales_data[:cost]).round(2) %>
                   </td>
               </tr>
 
@@ -180,7 +180,7 @@
                   </td>
 
                   <td>
-                      $<%= sales_data[:profit_with_cost] %>
+                      $<%= (sales_data[:profit_with_cost]).round(2) %>
                   </td>
               </tr>
 
@@ -190,7 +190,7 @@
                   </td>
 
                   <td>
-                      $<%= sales_data[:profit_without_cost] %>
+                      $<%= (sales_data[:profit_without_cost]).round(2) %>
                   </td>
               </tr>
 
@@ -200,7 +200,7 @@
                   </td>
 
                   <td>
-                      $<%= sales_data[:profit_with_cost]*0.3 %>
+                      $<%= (sales_data[:profit_with_cost]*0.3).round(2) %>
                   </td>
               </tr>
           </table>
