@@ -48,10 +48,10 @@ export const createUserSubscription = ({ token }) => (dispatch) => {
   });
 };
 
-export const getAccessToken = (public_token) => (dispatch) => {
-  // dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_REQUEST' });
+export const getAccessToken = (public_token, account_id) => (dispatch) => {
+  dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_REQUEST' });
 
-  console.log(public_token);
+  console.log(public_token, account_id);
 
   return axios({
     method: 'post',
@@ -60,26 +60,20 @@ export const getAccessToken = (public_token) => (dispatch) => {
       'X-CSRF-Token': ReactOnRails.authenticityToken()
     },
     data: {
-      public_token
+      public_token,
+      account_id
     }
-  }).then((data) => {
-    console.log('Response of generate_access_token', { data });
-    return 'dummy response';
-    // const { success, error } = data;
-    // if (success) {
-    //   notification.success({
-    //     message: 'Add Account',
-    //     description: 'Your Bank Account has been added successfully!',
-    //     top: 65
-    //   });
-    //   return dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_SUCCESS', success });
-    // }
-    // notification.error({
-    //   message: 'Add Account',
-    //   description: error,
-    //   top: 65
-    // });
-    // return dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_FAILED', success });
+  }).then(({ data }) => {
+    const { success } = data;
+    if (success) {
+      return dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_SUCCESS', success });
+    }
+    notification.error({
+      message: 'Add Account',
+      description: error,
+      top: 65
+    });
+    return dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_FAILED', success });
   }).catch((error) => {
     notification.error({
       message: 'Add Account',

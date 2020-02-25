@@ -82,27 +82,29 @@ class PaymentForm extends React.Component {
     console.log('account ID: ' + metadata.account_id);
 
     const { getAccessToken } = this.props.paymentFormProps;
-    getAccessToken(public_token)
-      .then((res) => {
-        console.log(res);
-      });
+    getAccessToken(public_token, metadata.account_id);
+      // .then((res) => {
+      //   console.log(res);
 
-    // const plaidClient = new Plaid.Client(
-    //   '5e4e4bf29baf5d00135f3890',      // '{{PLAID_CLIENT_ID}}',
-    //   '4b4d78b0b4516ed9a03e61d3ffe4d2',      // '{{PLAID_SECRET}}',
-    //   'f6181d4e23d542c2b186d9858a21c2',      // '{{PLAID_PUBLIC_KEY}}',
-    //   Plaid.environments.sandbox
-    // );
-    // console.log({ plaidClient });
-    // console.log('Client Created');
-    // plaidClient.exchangePublicToken(public_token, function(err, res) {
-    //   const accessToken = res.access_token;
-    //   // Generate a bank account token
-    //   plaidClient.createStripeToken(accessToken, metadata.account_id, function(err, res) {
-    //     const bankAccountToken = res.stripe_bank_account_token;
-    //     console.log('bankAccountToken :: ', bankAccountToken);
-    //   });
-    // });
+        // const plaidClient = new Plaid.Client(
+        //   '5e54b6bf79118c0012647753',      // '{{PLAID_CLIENT_ID}}',
+        //   '8123d57ddd98388976b1c029836424',      // '{{PLAID_SECRET}}',
+        //   '10df8d16a198ad29188d6ca695250b',      // '{{PLAID_PUBLIC_KEY}}',
+        //   Plaid.environments.sandbox
+        // );
+        // console.log({ plaidClient });
+        // console.log('Client Created');
+        // plaidClient.exchangePublicToken(public_token, function(err, res) {
+        //   const accessToken = res.access_token;
+        //   // Generate a bank account token
+        //   plaidClient.createStripeToken(accessToken, metadata.account_id, function(err, res) {
+        //     const bankAccountToken = res.stripe_bank_account_token;
+        //     console.log('bankAccountToken :: ', bankAccountToken);
+        //   });
+        // });
+        // saveBankAccountToken();
+      // });
+
   }
 
   handleOnExit = (err, metadata) => {
@@ -150,23 +152,6 @@ class PaymentForm extends React.Component {
 
     return null;
   }
-
-  // getPlaidLink = () => {
-  //   return <PlaidLink
-  //     key='7'
-  //     style={{ width: '100%', background: 'white', border: '1px solid rgb(200, 200, 200)', borderRadius: '4px', padding: '5px 15px' }}
-  //     clientName="React Plaid Setup"
-  //     env="sandbox"
-  //     selectAccount
-  //     product={["auth", "transactions"]}
-  //     publicKey='f6181d4e23d542c2b186d9858a21c2'
-  //     onExit={this.handleOnExit}
-  //     onSuccess={this.handleOnSuccess}
-  //   >
-  //     <Icon type='bank'/>
-  //     <span  style={{ paddingLeft: '5px' }}>Add Bank Account</span>
-  //   </PlaidLink>;
-  // }
 
   render() {
     const { isCardModalOpen } = this.state;
@@ -234,7 +219,7 @@ class PaymentForm extends React.Component {
                 renderItem={({ last4, id, exp_month, exp_year, brand, object }, index) => (
                   <List.Item>
                     <Card
-                      title={`${index + 1}) XXXX XXXX XXXX ${last4}`}
+                      title={<div>{index + 1})<Icon style={{ fontSize: '20px', padding: '0 10px', color: 'black' }} type={object === 'card' ? 'credit-card' : 'bank'} /> XXXX XXXX XXXX {last4}</div>}
                       extra={[
                         id === default_card ?
                           <div key='1'>
