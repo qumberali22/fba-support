@@ -52,6 +52,16 @@ class Grid extends React.Component {
       headerName: 'Product',
       children: [
         {
+          headerName: 'User',
+          field: 'vendoritem.seller_sku.recent_vendor.user.full_name',
+          width: 150,
+          cellRenderer: ({ value }) => value || 'N/A'
+        }, {
+          headerName: 'Company',
+          field: 'vendoritem.vendor_obj.user.company.name',
+          width: 150,
+          cellRenderer: ({ value }) => value || 'N/A'
+        }, {
           headerName: 'PO#',
           field: 'workable.pending_po_index.po_name',
           width: 120,
@@ -63,8 +73,8 @@ class Grid extends React.Component {
           cellRenderer: ({ data, value }) => {
             const { vendoritem } = data || {};
             const { vendorasin } = vendoritem || {};
-            const { small_image } = vendorasin || {};
-            return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${value}`;
+            const { small_image, name } = vendorasin || {};
+            return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${name || value}`;
           }
         }, {
           headerName: 'Vendor',
@@ -534,12 +544,17 @@ class Grid extends React.Component {
             </Select>,
             <Input
               disabled={fetching}
+              suffix={
+                <Tooltip title="UPC/ASIN/SKU/Product Name/PO Name">
+                  <Icon type="question-circle" />
+                </Tooltip>
+              }
               key='4'
               onChange={(e) => {
                 e.persist();
                 this.setKeywordFilter(e);
               }}
-              placeholder="Search by UPC/ASIN/SKU/Product name"
+              placeholder="Search"
               style={{ width: '200px', marginLeft: '5px' }}
             />
           ]}

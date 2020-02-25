@@ -17,7 +17,8 @@ const initialState = {
       field: 'loose_box',
       value: true
     }],
-    qtyUpdated: false
+    qtyUpdated: false,
+    searchedlooseItems: []
   },
   isMix2DModalOpen: false
 };
@@ -183,6 +184,43 @@ const inboundFlow = (state = initialState, action) => {
         mix2DLabel: {
           ...state.mix2DLabel,
           ...action.payload
+        }
+      };
+    }
+    case 'SEARCH_LOOSE_ITEMS_FOR_MIX_2D_LABEL_REQUEST': {
+      return {
+        ...state,
+        mix2DLabel: {
+          ...state.mix2DLabel,
+          fetching: true
+        }
+      };
+    }
+    case 'SEARCH_LOOSE_ITEMS_FOR_MIX_2D_LABEL_SUCCESS': {
+      return {
+        ...state,
+        mix2DLabel: {
+          ...state.mix2DLabel,
+          fetching: false,
+          ...action.payload
+        }
+      };
+    }
+    case 'SEARCH_LOOSE_ITEMS_FOR_MIX_2D_LABEL_FAILED': {
+      return {
+        ...state,
+        mix2DLabel: {
+          ...state.mix2DLabel,
+          fetching: false
+        }
+      };
+    }
+    case 'CLEAR_SEARCH_LOOSE_ITEMS_FOR_MIX_2D_LABEL': {
+      return {
+        ...state,
+        mix2DLabel: {
+          ...state.mix2DLabel,
+          searchedlooseItems: []
         }
       };
     }

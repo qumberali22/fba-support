@@ -281,3 +281,63 @@ export const setShipmentFilterForMix2DLabel = ({ shipmentId }) => (dispatch, get
 
   dispatch({ type: 'SET_FILTER_FOR_MIX_2D', payload: { filters } });
 };
+
+export const searchLooseItems = ({ shipmentId, fnsku }) => (dispatch) => {
+  dispatch({ type: 'SEARCH_LOOSE_ITEMS_FOR_MIX_2D_LABEL_REQUEST' });
+  return axios({
+    method: 'get',
+    url: '/api/v2/outbound_shipments/list_work_order',
+    params: {
+      filters_hash: {
+        filters: [{
+          field: 'loose_box',
+          value: true
+        }, {
+          field: 'shipment_id',
+          value: shipmentId
+        }, {
+          field: 'keyword',
+          value: fnsku
+        }]
+      }
+    }
+  })
+    .then(({ data }) => {
+      let {
+        work_orders: searchedlooseItems
+      } = data;
+
+      if (searchedlooseItems && searchedlooseItems.length) {
+        searchedlooseItems = searchedlooseItems.filter(({
+          boxable_quantity: boxableQuantity
+        }) => boxableQuantity > 0);
+      }
+
+      dispatch({
+        type: 'SEARCH_LOOSE_ITEMS_FOR_MIX_2D_LABEL_SUCCESS',
+        payload: { searchedlooseItems }
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      if (!(isEmpty(data)) && (data.message)) {
+        notification.error({
+          message: 'GET LOOSE ITEMS',
+          description: data.message,
+          top: 65
+        });
+        return dispatch({ type: 'SEARCH_LOOSE_ITEMS_FOR_MIX_2D_LABEL_FAILED' });
+      }
+      notification.error({
+        message: 'GET LOOSE ITEMS',
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'SEARCH_LOOSE_ITEMS_FOR_MIX_2D_LABEL_FAILED' });
+    });
+};
+
+export const clearSearchForMix2D = () => (dispatch) => {
+  dispatch({ type: 'CLEAR_SEARCH_LOOSE_ITEMS_FOR_MIX_2D_LABEL' });
+};

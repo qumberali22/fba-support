@@ -79,9 +79,15 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
       headerName: 'Title',
-      field: 'pending_po.vendoritem.title',
+      field: 'pending_po.vendoritem.vendorasin.name',
       width: 180,
-      cellRenderer: ({ value }) => value || 'N/A'
+      cellRenderer: ({ value, data }) => {
+        const { pending_po } = data || {};
+        const { vendoritem } = pending_po || {};
+        const { seller_sku } = vendoritem || {};
+        const { item_name } = seller_sku || {};
+        return item_name || value;
+      }
     }, {
       headerName: 'Vendor',
       field: 'pending_po.vendoritem.vendor.name',
@@ -294,8 +300,9 @@ class Grid extends React.Component {
     if (!pending_po) return;
 
     const { vendoritem } = pending_po;
-    const { seller_sku, title, packcount } = vendoritem || {};
-    const { fnsku } = seller_sku || {};
+    const { seller_sku, title, packcount, vendor } = vendoritem || {};
+    const { fnsku, prepinstruction, user } = seller_sku || {};
+    const { full_name } = user || {};
 
     const conditationKey = findKey(CONDITION_TYPE, ({ value }) => value == pending_po.vendoritem.seller_sku.item_condition );
     const { label } = CONDITION_TYPE[conditationKey];
@@ -307,7 +314,9 @@ class Grid extends React.Component {
       condition: label,
       expiryDate: 'N/A',
       packageQuantity: packcount,
-      numberOfLabels: noOfStickers || 1
+      numberOfLabels: noOfStickers || 1,
+      username: full_name,
+      prepInstruction: prepinstruction
     });
   }
 
@@ -407,12 +416,17 @@ class Grid extends React.Component {
               {usersList && usersList}
             </Select>,
             <Input
+              suffix={
+                <Tooltip title="UPC/ASIN/SKU/Product Name/PO Name">
+                  <Icon type="question-circle" />
+                </Tooltip>
+              }
               key='3'
               onChange={(e) => {
                 e.persist();
                 this.setKeywordFilter(e);
               }}
-              placeholder="Search by UPC/ASIN/SKU/Product name"
+              placeholder="Search"
               style={{ width: '200px' }}
             />
           ]}>

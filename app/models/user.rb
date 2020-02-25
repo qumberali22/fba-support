@@ -241,6 +241,7 @@ class User < ApplicationRecord
       hash[:is_admin] = admin?
       hash[:last_sign_in_at] = last_sign_in_at
       hash[:payable_invoice] = payable_invoice?
+      hash[:company] = company
       if options[:affiliates].present?
         start_date = Date.strptime(options[:start_date], '%d/%m/%Y') rescue DateTime.now - 1.month
         end_date = Date.strptime(options[:end_date], '%d/%m/%Y') rescue DateTime.now
