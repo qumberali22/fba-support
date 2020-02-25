@@ -1,6 +1,9 @@
 import React from 'react';
 import { CardElement, injectStripe } from 'react-stripe-elements';
-import { Card, Button, message, notification, PageHeader, Input, Row, Col } from 'antd';
+import { Card, Button, Icon, notification, PageHeader, Input, Row, Col } from 'antd';
+import PlaidLink from "react-plaid-link";
+import Plaid from "plaid";
+
 
 class CardInformation extends React.Component {
   submit = (e) => {
@@ -37,6 +40,21 @@ class CardInformation extends React.Component {
       })
   }
 
+  handleOnSuccess = (public_token, metadata) => {
+    console.log('public_token: ' + public_token);
+    console.log('account ID: ' + metadata.account_id);
+
+    const { getAccessToken } = this.props.cardInformationProps;
+    getAccessToken(public_token, metadata.account_id);
+  }
+
+  handleOnExit = (err, metadata) => {
+    if (err) {
+      // console.log('With Error Exiting...!');
+    }
+    // console.log('Without Error Exiting...!');
+  }
+
   render() {
     const { cardInformationProps } = this.props;
     const { current_user, payment } = cardInformationProps;
@@ -67,8 +85,9 @@ class CardInformation extends React.Component {
             />
             <div>
               <Card
-                extra={
+                extra={[
                   <Button
+                    key='1'
                     type='link'
                     onClick={() => {
                       const { origin } = window.location;
@@ -76,8 +95,22 @@ class CardInformation extends React.Component {
                     }}
                   >
                     Skip for now
-                  </Button>
-                }
+                  </Button>,
+                  <PlaidLink
+                    key='3'
+                    style={{ background: 'white', border: '1px solid rgb(200, 200, 200)', borderRadius: '4px', padding: '5px 15px' }}
+                    clientName="React Plaid Setup"
+                    env="sandbox"
+                    selectAccount
+                    product={["auth", "transactions"]}
+                    publicKey='f6181d4e23d542c2b186d9858a21c2'
+                    onExit={this.handleOnExit}
+                    onSuccess={this.handleOnSuccess}
+                  >
+                    <Icon type='bank'/>
+                    <span  style={{ paddingLeft: '5px' }}>Add Bank Account For Payment</span>
+                  </PlaidLink>
+                ]}
                 actions={[
                   <Button type='primary' loading={loading} onClick={this.submit}>{loading ? 'Subscribing' : 'Subscribe'}</Button>
                 ]}
