@@ -14,10 +14,18 @@ class Api::V2::AddressesController < ActionController::API
 
   def company_addresses
     @company = Company.find_by(id: params[:id])
-    render json: {
-      status: 200,
-      addresses: @company.addresses,
-    }
+    if @company
+      response = {
+        status: 200,
+        addresses: @company.addresses,
+      }
+    else
+      response = {
+        status: 401,
+        message: "No Company found! Please add your company details!",
+      }
+    end
+    render json: response
   end
 
   def create_company_address
