@@ -29,5 +29,7 @@ class Company < ApplicationRecord
   has_many :vendoritems, through: :users
   accepts_nested_attributes_for :users
 
+
   has_many :addresses, as: :addressable
+  accepts_nested_attributes_for :addresses
 end
