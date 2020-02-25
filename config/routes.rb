@@ -427,6 +427,7 @@ Rails.application.routes.draw do
         collection do
           post :create_company_address
           post :create_vendor_address
+          post :assign_company
         end
         member do
           get :vendor_addresses

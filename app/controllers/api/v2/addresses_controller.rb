@@ -58,6 +58,24 @@ class Api::V2::AddressesController < ActionController::API
     }
   end
 
+  def assign_company
+    @company = Company.find_or_create_by(name: params[:company_name])
+    @user = User.find_by(id: params[:user_id])
+    if @user
+      @user.update(company_id: @company.id)
+      render json: {
+        success: true,
+        message: "Company assigned to #{@user.email}",
+        company: @company
+      }
+    else
+      render json: {
+        success: false,
+        message: "No user found",
+      }
+    end
+  end
+
   private
 
   def addresses_params
