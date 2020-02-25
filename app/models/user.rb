@@ -106,6 +106,7 @@ class User < ApplicationRecord
   has_many  :removal_invoices
   has_many  :storage_invoices
   has_many :subscription_invoices
+  has_many :affiliate_invoices
   has_many :invoice_references
 
   has_many  :report_logs
@@ -121,6 +122,7 @@ class User < ApplicationRecord
   scope :affiliate_managers, -> {where(is_affiliate_manager: true)}
 
   after_save :validate_mws_credentials
+  after_destroy :cancel_subscription
 
   def strip_whitespace
     self.first_name = self.first_name.strip unless self.first_name.nil?
@@ -257,6 +259,18 @@ class User < ApplicationRecord
       end
     end
   end
+
+  def sales_data(start_date, end_date)
+    sales_data = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date)
+    sales_data_without_cost = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date, exclude_without_cost: true)
+    {
+      sales: sales_data[:total_sale_amount],
+      cost: sales_data[:total_sale_cost_price],
+      profit_with_cost: sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] - sales_data[:total_amazon_fee].to_f.abs - sales_data[:total_promotions].to_f.abs - sales_data[:others_amazon_financials].to_f.abs,
+      profit_without_cost: sales_data_without_cost[:total_sale_amount] - sales_data_without_cost[:total_sale_cost_price] - sales_data_without_cost[:total_amazon_fee].to_f.abs - sales_data_without_cost[:total_promotions].to_f.abs - sales_data_without_cost[:others_amazon_financials].to_f.abs
+    }
+  end
+
 
   def formatted_state_code
     warehouse_state_or_province_code.present? ? warehouse_state_or_province_code.gsub(/[a-z]+/, "").gsub(" ", "") : ""
@@ -407,9 +421,10 @@ class User < ApplicationRecord
     output_file_url = "#{Rails.root}/#{file_path}"
 
     CSV.open(file_path, "w") do |csv|
+      csv << ["FileType = repricing,  Version = 1.2.3 (Please do not edit this line or this will result in error when uploading)"]
       csv << ["CHANNEL", "SellerSku", "Cost", "Additional Cost", "Rule Name", "Min Price", "Max Price", "Shipping", "add-delete", "Group", "Enable Repricing"]
       seller_skus.valid.where('min_price > 0 AND max_price > 0').each do |seller_sku|
-        csv << ["Amazon US", seller_sku.sku.to_s, seller_sku.pack_cost, 0, "Maximize Profit", seller_sku.min_price, seller_sku.max_price, 0, "a", "",  1]
+        csv << ["Amazon US", seller_sku.sku.to_s, seller_sku.pack_cost, 0, "Compete for the Buy Box - Maximize Profit", seller_sku.min_price, seller_sku.max_price, 0, "a", "",  1]
       end
     end
     s3_object = S3_BUCKET.put_object({ key: file_path, body: open(output_file_url, 'rb'), acl: 'public-read'})
@@ -426,5 +441,15 @@ class User < ApplicationRecord
 
   def current_subscription
     SubscriptionPlansManagementService.new(self).get_subscription
+  end
+  def cancel_subscription
+    begin
+      if stripe_subscription_id.present?
+        Stripe::Subscription.delete(stripe_subscription_id)
+        puts "Deleted subscription"
+      end
+    rescue => e
+      puts e
+    end
   end
 end
