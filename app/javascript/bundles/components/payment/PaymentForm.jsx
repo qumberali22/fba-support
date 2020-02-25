@@ -151,22 +151,22 @@ class PaymentForm extends React.Component {
     return null;
   }
 
-  getPlaidLink = () => {
-    return <PlaidLink
-      key='7'
-      style={{ width: '100%', background: 'white', border: '1px solid rgb(200, 200, 200)', borderRadius: '4px', padding: '5px 15px' }}
-      clientName="React Plaid Setup"
-      env="sandbox"
-      selectAccount
-      product={["auth", "transactions"]}
-      publicKey='f6181d4e23d542c2b186d9858a21c2'
-      onExit={this.handleOnExit}
-      onSuccess={this.handleOnSuccess}
-    >
-      <Icon type='bank'/>
-      <span  style={{ paddingLeft: '5px' }}>Add Bank Account</span>
-    </PlaidLink>;
-  }
+  // getPlaidLink = () => {
+  //   return <PlaidLink
+  //     key='7'
+  //     style={{ width: '100%', background: 'white', border: '1px solid rgb(200, 200, 200)', borderRadius: '4px', padding: '5px 15px' }}
+  //     clientName="React Plaid Setup"
+  //     env="sandbox"
+  //     selectAccount
+  //     product={["auth", "transactions"]}
+  //     publicKey='f6181d4e23d542c2b186d9858a21c2'
+  //     onExit={this.handleOnExit}
+  //     onSuccess={this.handleOnSuccess}
+  //   >
+  //     <Icon type='bank'/>
+  //     <span  style={{ paddingLeft: '5px' }}>Add Bank Account</span>
+  //   </PlaidLink>;
+  // }
 
   render() {
     const { isCardModalOpen } = this.state;
@@ -209,7 +209,7 @@ class PaymentForm extends React.Component {
                 env="sandbox"
                 selectAccount
                 product={["auth", "transactions"]}
-                publicKey='f6181d4e23d542c2b186d9858a21c2'
+                publicKey='10df8d16a198ad29188d6ca695250b'
                 onExit={this.handleOnExit}
                 onSuccess={this.handleOnSuccess}
               >
@@ -297,7 +297,7 @@ class PaymentForm extends React.Component {
                       env="sandbox"
                       selectAccount
                       product={["auth", "transactions"]}
-                      publicKey='f6181d4e23d542c2b186d9858a21c2'
+                      publicKey='10df8d16a198ad29188d6ca695250b'
                       onExit={this.handleOnExit}
                       onSuccess={this.handleOnSuccess}
                     >
