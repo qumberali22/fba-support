@@ -518,13 +518,6 @@ const generatePurchaseOrderPDF = ({
     { title: 'Item UPC', dataKey: 'itemUpc' }
   ];
 
-  let totalAmount = ((locations && locations.length) || 0) * 35;
-  let creditCardSurcharge = (totalAmount * 3.5 * 0.01);
-  const balanceDue = totalAmount + creditCardSurcharge;
-
-  totalAmount = formatValue(totalAmount);
-  creditCardSurcharge = formatValue(creditCardSurcharge);
-
   const mappedPoList = orderLineItems.map(({ vendoritem, order_quantity, id }) => {
     const {
       vendortitle,
@@ -589,7 +582,7 @@ const generatePurchaseOrderPDF = ({
   pdfDoc.setFontSize(12);
 
   const aggregateColumnList = [
-    'TOTAL COST', 'CREDIT CARD SURCHARGE (3.5%)'
+    'SUBTOTAL', 'GRAND TOTAL', 'BALANCE'
   ];
 
   let subTotalValue = 0;
@@ -602,8 +595,8 @@ const generatePurchaseOrderPDF = ({
   grandTotal = subTotalValue;
 
   const aggregateValueList = [
-    totalAmount,
-    creditCardSurcharge
+    subTotalValue,
+    grandTotal
   ];
 
   pdfDoc.setFontSize(13);
@@ -617,7 +610,7 @@ const generatePurchaseOrderPDF = ({
     const key = aggregateColumnList[i];
     const value = aggregateValueList[i];
     pdfDoc.text(key, 510, tableHeight, 'right');
-    pdfDoc.text(value, 535, tableHeight);
+    pdfDoc.text(formatValue(value), 535, tableHeight);
 
     tableHeight += 15;
 
@@ -633,8 +626,8 @@ const generatePurchaseOrderPDF = ({
 
   pdfDoc.setFontSize(15);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.text('BALANCE DUE', 500, tableHeight + 20, 'right');
-  pdfDoc.text(formatValue(balanceDue), 525, tableHeight + 20);
+  pdfDoc.text('TOTAL', 500, tableHeight + 20, 'right');
+  pdfDoc.text(formatValue(grandTotal), 525, tableHeight + 20);
 
   pdfDoc.line(400, (tableHeight + 30), maxY, (tableHeight + 30));
 
