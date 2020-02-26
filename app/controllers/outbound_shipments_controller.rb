@@ -576,7 +576,7 @@ class OutboundShipmentsController < ApplicationController
           state_or_province_code: user.warehouse_address[:state_or_province_code],
           address_line2: user.warehouse_address[:address_line2],
           address_line1: user.warehouse_address[:address_line1],
-          are_cases_required: true,
+          are_cases_required: false,
           destination_fulfillment_center_id:  destination_fulfillment_center_id,
           ship_to_city: ship_address["City"],
           ship_to_postal_code: ship_address["PostalCode"],

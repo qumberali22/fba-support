@@ -15,7 +15,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
   include ::SellerSkusHelper
   before_action :authenticate_user!
-  before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order]
+  before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order, :destroy]
 
   def list_work_order
     per_page   = params[:per_page] || 10
@@ -336,6 +336,13 @@ class Api::V2::OutboundShipmentsController < ActionController::API
       @work_order.work_order_detail.delete
     end
     render json: {success: true, message: "Reset Completed Successfully!"}, status: 200
+  end
+
+  def destroy
+    ((render json: {success: true, message: "Work Order is not valid!"}, status: 422);return) if @work_order.shipment_id.present?
+    @work_order.sync_back_workable_quantity
+    @work_order.destroy
+    render json: {success: true, message: "Deleted Successfully!"}, status: 200
   end
 
   private

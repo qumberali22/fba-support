@@ -2,6 +2,18 @@ import axios from 'axios';
 import { findIndex } from 'lodash';
 import { notification } from 'antd';
 
+export const getBase64Image = (imageUrl) => (dispatch) => {
+  dispatch({ type: 'GET_BASE_64_IMAGE_FOR_PENDING_PO_INDICES_REQUEST' });
+  return axios({
+    method: 'get',
+    url: imageUrl || '/assets/no-image.png',
+    responseType: 'arraybuffer'
+  }).then(({ data }) => {
+    const base64Image = Buffer.from(data, 'binary').toString('base64');
+    return dispatch({ type: 'GET_BASE_64_IMAGE_FOR_PENDING_PO_INDICES_SUCCESS', payload: { base64Image } });
+  }).catch(() => dispatch({ type: 'GET_BASE_64_IMAGE_FOR_PENDING_PO_INDICES_FAILED' }));
+};
+
 export const getPendingPoIndices = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().pendingPoIndices.pagination;
   const { filters, sortOptions } = getState().pendingPoIndices;

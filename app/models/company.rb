@@ -30,4 +30,5 @@ class Company < ApplicationRecord
   accepts_nested_attributes_for :users
 
   has_many :addresses, as: :addressable
+  mount_uploader :logo, LogoUploader
 end

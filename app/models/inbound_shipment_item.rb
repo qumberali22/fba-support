@@ -68,7 +68,7 @@ class InboundShipmentItem < ApplicationRecord
       if sku&.prepinstruction.downcase.include? "Bubble".downcase
         prep_fee_total += 0.80 * quantity_shipped
       end
-      if sku&.prepinstruction.downcase.include? "Polybag".downcase
+      if sku&.prepinstruction.downcase.include? "Polybag".downcase && quantity_in_case.to_i <= 1
         prep_fee_total += 0.46 * quantity_shipped
       end
       if sku&.prepinstruction.downcase.include? "Box".downcase
@@ -92,7 +92,7 @@ class InboundShipmentItem < ApplicationRecord
   def cost
     if outbound_shipments.present?
       outbound_shipments.sum(:cost)/outbound_shipments.sum(&:received_quantity)
-    elsif pending_po.present?
+    elsif pending_po
       pending_po.cost
     else
       0.0
@@ -100,9 +100,9 @@ class InboundShipmentItem < ApplicationRecord
   end
 
   def vendoritem
-    if outbound_shipment.present?
+    if outbound_shipment
       outbound_shipment.vendoritem
-    elsif (pending_po.present?) && (pending_po.vendoritem.present?)
+    elsif pending_po && pending_po.vendoritem.present?
       pending_po.vendoritem
     end
   end

@@ -11,7 +11,7 @@ class FeeEstimateParseService < BaseService
     @_cached_records = @entries.reject_nil_asins.to_a
 
     @user_count = @users.count
-    @thread_size = @_cached_records.count < @user_count ? @_cached_records.count : @user_count
+    @thread_size = @_cached_records.count < @user_count ? @_cached_records.count : current_pool_limit
     @cur_user_index = 0
   end
 

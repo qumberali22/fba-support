@@ -457,13 +457,6 @@ class SellerSku < ApplicationRecord
     (cost.to_f * pack_count.to_f)
   end
 
-  def sales_data(start_date, end_date)
-    sales = quantity_sold_between(start_date, end_date)
-    cost_of_sales = cost_of_sales(start_date, end_date)
-    sale_price_profit = sale_price_profit.to_f
-    [sku, sales, cost_of_sales, sale_price_profit, sale_price_profit*0.3]
-  end
-
   private
 
   def memorize_financial_events_stats(financial_events_stats, start_date:, end_date:)

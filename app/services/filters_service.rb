@@ -233,6 +233,10 @@ class FiltersService
         str = like_query_for_ppo_indices(value)
       when 'storage_invoices'
         str = like_query_for_invoices(column, value, type)
+      when 'vendors'
+        str = like_query_for_vendors(column, value, type)
+      when 'pos'
+        str = like_query_for_pos(column, value, type)
       else
         str = "( fnsku LIKE '%#{value}%') OR ( sku LIKE '%#{value}%') OR ( order_id LIKE '%#{value}%')"
         str += " OR ( tracking_number LIKE '%#{value}%')" if type == "removal_shipment"
@@ -254,8 +258,27 @@ class FiltersService
     end
   end
 
+  def self.like_query_for_vendors(column, value, type)
+    if column == 'keyword'
+      str = "( lower(vendoritems.vendorsku) LIKE '%#{value}%')"
+      str
+    elsif column == 'user_id'
+      "( #{column} = '#{value}')"
+    else
+      "( #{column} LIKE '%#{value}%')"
+    end
+  end
+
+  def self.like_query_for_pos(column, value, type)
+    "(lower(vendorasins.asin) LIKE '%#{value}%' OR lower(vendorasins.upc) LIKE '%#{value}%' OR lower(vendoritems.vendortitle) LIKE '%#{value}%')"
+  end
+
   def self.equal_query(column, value, type)
+    if column == 'created_at'
+      "( Date(#{type}.#{column}) = '#{Date.strptime(value, "%m-%d-%Y")}')"
+    else
     "( #{type}.#{column} = '#{value}')"
+    end
   end
 
   def self.like_query_for_ppo_indices(value)
