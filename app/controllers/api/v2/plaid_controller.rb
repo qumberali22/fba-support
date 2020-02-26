@@ -11,26 +11,13 @@ class Api::V2::PlaidController < ActionController::API
       )
       exchange_token_response = client.item.public_token.exchange(params[:public_token])
       access_token = exchange_token_response['access_token']
-      response = {
-        success: true,
-        access_token: access_token
-      }
-      status = 200
-    rescue => e
-      response = {
-        success: false,
-        error: e
-      }
-      status = 401
-    end
-    render json: response
-  end
+      
+      stripe_response = client.processor.stripe.bank_account_token.create(access_token, params[:account_id])
+      bank_account_token = stripe_response['stripe_bank_account_token']
 
-  def generate_bank_account
-    begin
       stripe_response = Stripe::Customer.create_source(
         current_user.stripe_id,
-        { source: params[:bank_account_token] }
+        { source: bank_account_token }
       )
       response = {
         success: true,
