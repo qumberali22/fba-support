@@ -295,7 +295,6 @@ class Grid extends React.Component {
   }
 
   handleGetSticker = (id, stickerCount) => {
-    debugger
     const { receiving } = this.props;
     const { pending_po } = receiving.find(({ pending_po }) => pending_po.id === id) || {};
     if (!pending_po) return;
