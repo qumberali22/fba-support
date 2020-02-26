@@ -83,7 +83,6 @@ class ReceiveModal extends Component {
               <InputNumber
                 style={{ width: '100%' }}
                 placeholder="How many Boxes?"
-                min={1}
               />
             )
         }
@@ -100,7 +99,6 @@ class ReceiveModal extends Component {
               <InputNumber
                 style={{ width: '100%' }}
                 placeholder="How many in a Box?"
-                min={1}
               />
             )
         }
@@ -121,7 +119,6 @@ class ReceiveModal extends Component {
             <InputNumber
               style={{ width: '100%' }}
               placeholder="How many Quantity?"
-              min={1}
             />
           )
       }

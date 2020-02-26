@@ -376,7 +376,7 @@ class Grid extends React.Component {
   }
 
   handleAddToNewShipmentModelOpen = () => {
-    const { getWarehouses, workOrders = [], getShipmentPlans } = this.props;
+    const { getWarehouses, workOrders = [] } = this.props;
     const { selectedWorkOrderId } = this.state;
 
     const workOrder = workOrders.find(({ id }) => id === selectedWorkOrderId);
@@ -388,7 +388,6 @@ class Grid extends React.Component {
     const { company_id: companyId } = user || {};
 
     getWarehouses({ companyId });
-    getShipmentPlans({ stageId: selectedWorkOrderId });
     this.setState({ isAddToNewShipmentModalOpen: true });
   }
 

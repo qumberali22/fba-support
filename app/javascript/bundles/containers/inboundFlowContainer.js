@@ -8,7 +8,7 @@ class inboundFlowContainer extends Component {
   render() {
     return (
       <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
-        <div style={{ height: 'calc(100% - 23px)' }}>
+        <div style={{ height: 'calc(100% - 24px)' }}>
           <div
             style={{
               display: 'flex',

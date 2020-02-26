@@ -132,7 +132,7 @@ class Grid extends React.Component {
             </Col>
             <Col span={8}>
               <Form.Item label="Postal Code">
-                {getFieldDecorator('zipcode', {
+                {getFieldDecorator('zipCode', {
                   rules: [
                     {
                       required: false,
