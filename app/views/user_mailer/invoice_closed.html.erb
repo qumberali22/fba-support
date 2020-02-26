@@ -8,14 +8,14 @@
       <td>
         <div style="color: rgb(68, 68, 68); font-size: 14px; font-weight: 300; line-height: 24px; margin: 0px auto;  padding: 0px;">
           <div style="border-bottom: 1px solid rgb(189, 189, 189);">&nbsp;</div>
-          <div style="font-size: 14px; font-weight: 300; margin: 16px;">Your <%= @invoice_type %> invoice for : <u><%= @invoice.month + "-" + @invoice.year %></u> has been approved. We will try to charge it with in 5 days.
-          <div style="font-size: 14px; font-weight: 300; margin: 0px 16px 16px;">IMPORTANT: The balance will be automatically charged so you don’t need to take any action.</div>
+          <div style="font-size: 14px; font-weight: 300; margin: 16px;">Please be advised that your January-2019 <%= @invoice_type %> invoice has been approved.  invoice for : <u><%= @invoice.month + "-" + @invoice.year %></u> has been approved.
+          <div style="font-size: 14px; font-weight: 300; margin: 0px 16px 16px;">IYour account will be automatically charged within 1-5 days.</div>
           <div style="font-size: 14px; font-weight: 300; margin: 0px 16px;">
-            <p style="margin: 0px 0px 10px !important; font-size: inherit !important; line-height: inherit !important; color: inherit !important;">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <b>Invoice Name:</b> <%= @invoice.name %>
+            <p style="margin: 0px 0px 10px !important; font-size: inherit !important; line-height: inherit !important; color: inherit !important;">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <b>Invoice:</b> <%= @invoice.name %>
             </p>
-            <p style="margin: 0px 0px 10px !important; font-size: inherit !important; line-height: inherit !important; color: inherit !important;">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <b>Amount:</b> <%= @invoice.total %></p>
+            <p style="margin: 0px 0px 10px !important; font-size: inherit !important; line-height: inherit !important; color: inherit !important;">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <b>Total Amount:</b> <%= @invoice.total %></p>
           </div>
-          <div style="font-size: 14px; font-weight: 300; margin: 0px 16px 16px;">You can review your invoice in attachments or view your invoice by clicking this <a href="https://fba.support/react/user_invoices">link.</a></div>
+          <div style="font-size: 14px; font-weight: 300; margin: 0px 16px 16px;">To download your Invoice click <a href="https://fba.support/react/user_invoices">"here"</a>.</div>
           <div style="font-size: 14px; font-weight: 300; margin: 0px 24px 32px 32px;">
             <ul style="list-style: none;">
 
