@@ -96,7 +96,7 @@ class OutboundShipment < ApplicationRecord
 
     def sync_back_workable_quantity
       if workable_type == 'PendingPo'
-        workable.received_quantity += workable_quantity
+        workable.received_quantity -= workable_quantity
         workable.save
       end
     end
