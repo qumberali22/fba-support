@@ -13,7 +13,7 @@
 ActiveRecord::Schema.define(version: 20200221112018) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
-    t.string   "addressable_type"x
+    t.string   "addressable_type"
     t.integer  "addressable_id"
     t.string   "title"
     t.string   "address_line_1"
