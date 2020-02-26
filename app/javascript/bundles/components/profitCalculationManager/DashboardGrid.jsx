@@ -148,9 +148,9 @@ class Grid extends React.Component {
       field: 'skip_from_calculation',
       width: 210,
       cellRendererFramework: ({ value }) => {
-        if (value === true){
+        if (value === false){
           return <Tag color='blue'>YES</Tag>
-        } else if (value === false) {
+        } else if (value === true) {
           return <Tag color='red'>NO</Tag>
         } else if (!value){
           return 'N/A';
@@ -365,8 +365,8 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title='Dashboard'
           extra={[
-            <Button key={1} icon='check-circle' disabled={!(selectedItems.length)} onClick={() => this.confirmSkipFromCalculation(true)} type='primary'>Include for Profit Calculation</Button>,
-            <Button key={2} icon='close-circle' disabled={!(selectedItems.length)} onClick={() => this.confirmSkipFromCalculation(false)} type='primary' style={{marginRight: 5}}>Exclude from Profit Calculation</Button>,
+            <Button key={1} icon='check-circle' disabled={!(selectedItems.length)} onClick={() => this.confirmSkipFromCalculation(false)} type='primary'>Include for Profit Calculation</Button>,
+            <Button key={2} icon='close-circle' disabled={!(selectedItems.length)} onClick={() => this.confirmSkipFromCalculation(true)} type='primary' style={{marginRight: 5}}>Exclude from Profit Calculation</Button>,
             this.showAffiliateManagerDropdown(),
             <Tooltip key={4} title='Select User:'>
               <Select
