@@ -40,9 +40,13 @@ class CardInformation extends React.Component {
       })
   }
 
-  handleOnSuccess = (public_token, metadata) => {s
+  handleOnSuccess = (public_token, metadata) => {
     const { addBankAccount } = this.props.cardInformationProps;
-    addBankAccount(public_token, metadata.account_id);
+    addBankAccount(public_token, metadata.account_id)
+      .then(() => {
+        const { origin } = window.location;
+        window.location = `${origin}/stripe/manage_subscription`;
+      });
   }
 
   handleOnExit = (err, metadata) => {
@@ -103,7 +107,7 @@ class CardInformation extends React.Component {
                     env="sandbox"
                     selectAccount
                     product={["auth", "transactions"]}
-                    publicKey='f6181d4e23d542c2b186d9858a21c2'
+                    publicKey='10df8d16a198ad29188d6ca695250b'
                     onExit={this.handleOnExit}
                     onSuccess={this.handleOnSuccess}
                   >
