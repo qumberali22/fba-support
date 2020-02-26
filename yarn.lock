@@ -7032,6 +7032,18 @@ pbkdf2@^3.0.3:
     safe-buffer "^5.0.1"
     sha.js "^2.4.8"
 
+pdf417@0.0.3:
+  version "0.0.3"
+  resolved "https://registry.yarnpkg.com/pdf417/-/pdf417-0.0.3.tgz#9df2c9be0dca73d426a7f2a3dfb857b5b5635f7c"
+  integrity sha1-nfLJvg3Kc9Qmp/Kj37hXtbVjX3w=
+
+pdf417@^0.1.5:
+  version "0.1.5"
+  resolved "https://registry.yarnpkg.com/pdf417/-/pdf417-0.1.5.tgz#5234c1a985da1db4778eadde06bd80e86a2f8bb2"
+  integrity sha1-UjTBqYXaHbR3jq3eBr2A6Govi7I=
+  dependencies:
+    pdf417 "0.0.3"
+
 performance-now@^2.1.0:
   version "2.1.0"
   resolved "https://registry.yarnpkg.com/performance-now/-/performance-now-2.1.0.tgz#6309f4e0e5fa913ec1c69307ae364b4b377c9e7b"

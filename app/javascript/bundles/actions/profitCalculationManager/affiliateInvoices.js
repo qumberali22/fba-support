@@ -1,0 +1,177 @@
+/* eslint-disable import/no-extraneous-dependencies */
+import axios from 'axios';
+import { notification } from 'antd';
+import { findIndex } from 'lodash';
+
+export const setPageNumber = (pageNumber) => (dispatch) => {
+  dispatch({ type: 'SET_PAGINATION_FOR_AFFILIATE_INVOICES', payload: { pageNumber } });
+};
+
+export const setPageSize = (pageSize) => (dispatch) => {
+  dispatch({ type: 'SET_PAGINATION_FOR_AFFILIATE_INVOICES', payload: { pageSize } });
+};
+
+export const setKeywordFilter = (keyword) => (dispatch, getState) => {
+  const { filters } = getState().affiliateInvoices;
+
+  const filterIndex = findIndex(filters, { field: 'keyword' });
+  if (filterIndex === -1) {
+    if (keyword) {
+      filters.push({
+        field: 'keyword',
+        operator: 'contains',
+        value: keyword
+      });
+    }
+  } else if (keyword) {
+    filters[filterIndex].value = keyword;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_AFFILIATE_INVOICES', payload: { filters } });
+};
+
+export const setYearFilter = (selectedYear) => (dispatch, getState) => {
+  const { filters } = getState().affiliateInvoices;
+  const filterIndex = findIndex(filters, { field: 'year' });
+  if (filterIndex === -1) {
+    filters.push({
+      field: 'year',
+      value: selectedYear
+    });
+  } else if (selectedYear) {
+    filters[filterIndex].value = selectedYear;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_AFFILIATE_INVOICES', payload: { filters } });
+};
+
+export const setMonthFilter = (selectedMonth) => (dispatch, getState) => {
+  const { filters } = getState().affiliateInvoices;
+  const filterIndex = findIndex(filters, { field: 'month' });
+  if (filterIndex === -1) {
+    filters.push({
+      field: 'month',
+      value: selectedMonth
+    });
+  } else if (selectedMonth) {
+    filters[filterIndex].value = selectedMonth;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_AFFILIATE_INVOICES', payload: { filters } });
+};
+
+export const setUserFilter = (userId) => (dispatch, getState) => {
+  const { filters } = getState().affiliateInvoices;
+  const filterIndex = findIndex(filters, { field: 'user_id' });
+  if (filterIndex === -1 && userId) {
+    filters.push({
+      field: 'user_id',
+      value: userId
+    });
+  } else if (userId) {
+    filters[filterIndex].value = userId;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_AFFILIATE_INVOICES', payload: { filters } });
+};
+
+export const setApprovalStatusFilter = (status) => (dispatch, getState) => {
+  const { filters } = getState().affiliateInvoices;
+  const filterIndex = findIndex(filters, { field: 'status' });
+  if (filterIndex === -1) {
+    filters.push({
+      field: 'status',
+      value: status
+    });
+  } else if (status) {
+    filters[filterIndex].value = status;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_AFFILIATE_INVOICES', payload: { filters } });
+};
+
+export const getAffiliateInvoices = (userId) => (dispatch, getState) => {
+  const { pageSize, pageNumber } = getState().affiliateInvoices.pagination;
+  const { filters, sortOptions, affiliate_manager_id: manager_id } = getState().affiliateInvoices;
+  dispatch({ type: 'GET_AFFILIATE_INVOICES_REQUEST' });
+  return axios({
+    method: 'get',
+    url: '/api/v2/affiliate_invoices',
+    params: {
+      manager_id,
+      page: (pageNumber || 1),
+      per_page: (pageSize || 25),
+      filters_hash: {
+        filters: (filters || []),
+        sortOptions: (sortOptions || {})
+      }
+    }
+  }).then(({ data }) => {
+    const { total_invoices: totalInvoices, affiliate_invoices: invoices } = data;
+    return dispatch({ type: 'GET_AFFILIATE_INVOICES_SUCCESS', payload: { invoices, totalInvoices } });
+  }).catch((error) => {
+    notification.error({
+      message: 'GET AFFILIATE INVOICES',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_AFFILIATE_INVOICES_FAILED' });
+  });
+};
+
+export const setAffiliateManagerId = (affiliate_manager_id) => (dispatch) => {
+  dispatch({ type: 'SET_AFFILIATE_ID_FOR_AFFILIATE_INVOICES', payload: { affiliate_manager_id } });
+};
+
+export const setSelectedUser = (value) => (dispatch) => {
+  dispatch({
+    type: 'SET_SELECTED_USER_FOR_AFFILIATE_INVOICES',
+    payload: value
+  });
+};
+
+export const getUsers = () => (dispatch, getState) => {
+  const { pageSize, pageNumber } = getState().affiliateInvoices.pagination;
+  const { filters, sortOptions, affiliate_manager_id } = getState().affiliateInvoices;
+  dispatch({ type: 'GET_USERS_FOR_AFFILIATE_INVOICES_REQUEST' });
+  return axios({
+    method: 'get',
+    url: '/api/v2/affiliates',
+    params: {
+      affiliate_manager_id,
+      page: (pageNumber || 1),
+      per_page: (pageSize || 25),
+      filters_hash: {
+        filters: (filters || []),
+        sortOptions: (sortOptions || {})
+      },
+      start_date: null,
+      end_date: null
+    }
+  }).then(({ data }) => {
+    const { status, message } = data;
+    if (status === 404) {
+      notification.error({
+        message: 'GET USERS',
+        description: message,
+        top: 65
+      });
+      return dispatch({ type: 'GET_USERS_FOR_AFFILIATE_INVOICES_FAILED' });
+    }
+
+    return dispatch({ type: 'GET_USERS_FOR_AFFILIATE_INVOICES_SUCCESS', payload: data });
+  }).catch((error) => {
+    notification.error({
+      message: 'GET USERS',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'GET_USERS_FOR_AFFILIATE_INVOICES_FAILED' });
+  });
+};

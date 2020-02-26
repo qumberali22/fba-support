@@ -85,6 +85,7 @@ Rails.application.routes.draw do
   resources :pos
   resources :pending_pos do
     collection do
+      get :list_pending
       post :complete
       post  :receive
       get :recreate_sku
@@ -189,6 +190,8 @@ Rails.application.routes.draw do
           get :vendors
           post :sync
           get :inventories_stats
+          post :skip_from_calculation
+          get :for_profit_calculation
         end
         member do
           get :get_vendor_items
@@ -263,6 +266,7 @@ Rails.application.routes.draw do
         member do
           post :manage_prep_fee
           post :email_invoice
+          post :approve
         end
       end
       resources :users do
@@ -286,6 +290,7 @@ Rails.application.routes.draw do
 
       post '/location_items/:id/relist' => 'locations#relist'
       post '/location_items/:id/add_to_po' => 'locations#add_to_po'
+      post '/location_items/:id/generate_work_order' => 'locations#generate_work_order'
       resources :locations, only: [:index, :create, :update] do
         collection do
           get :stored_items_by_user
@@ -309,6 +314,14 @@ Rails.application.routes.draw do
           get :users
         end
       end
+
+      resources :affiliate_invoices do
+        collection do
+          get :user_invoices
+          get :users
+        end
+      end
+
       resources :staging_inventories, only: [:index]
 
       resources :removal_invoices do
@@ -341,6 +354,66 @@ Rails.application.routes.draw do
       end
 
       resources :combined_invoices
+      resources :outbound_shipments, only: [:index] do
+        collection do
+          get :list_work_order
+          get :get_box_information
+          get :list_bagger
+          get :users
+          post :print_mix_2d_barcode
+        end
+        member do
+          get :get_bagger
+          get :get_previous_address
+          get :get_ship_plan_from_stage
+          post :send_bagger
+          post :create_ship_plan
+          get :sku_exist_in_shipments
+          get :get_2d_label
+          get :reset_work_order
+        end
+      end
+      resources :pending_pos do
+        collection do
+          get :list_pending
+          get :check_sku
+          get :list_options
+          get :list_all_po
+          get :users
+          get :companies
+          post  :updateitem
+          post  :cancel
+        end
+
+        member do
+          post :recreate_sku
+          post  :receive
+          post :complete
+        end
+      end
+
+      resources :inbound_shipments do
+        collection do
+          post :create_from_plan
+          put :update_shipment_item
+          get :working_shipments
+          post :add_item_into_shipment
+          get :removeitem
+          get :users
+        end
+        member do
+          get :reset_transport_plan
+          get :sync_transport_plan
+          get :void_transport_plan
+          get :mark_as_shipped
+          get :send_invoice
+          post :add_invoice
+          post :update_invoice_charges
+          get :inbound_shipment_items
+        end
+      end
+      resources :inbound_shipplans, only: [:index]
+
       resources :transport_plans do
         collection do
           get :shipment_statuses
@@ -513,6 +586,7 @@ Rails.application.routes.draw do
   get '/react/master-storage-invoices' => 'react/storage_invoices#index'
   get '/react/storage-invoices' => 'react/storage_invoices#end_user'
   get '/react/staging-inventories' => 'react/staging_inventories#index'
+  get '/react/inbound_flow/combine' => 'react/inbound_flow#combine'
 
   # get '/react/payments/card_information' => 'react/payments#card_information'
   get '/react/transport_plans' => 'react/shipments#index'
@@ -520,6 +594,8 @@ Rails.application.routes.draw do
   get '/react/pending_po_indices' => 'react/purchase_orders#pending_po_indices'
   get '/react/po/list' => 'react/purchase_orders#new_purchase_order'
   get '/react/pos/:id' => 'react/purchase_orders#purchase_order_detail'
+  get '/react/profit_calculation_manager/dashboard' => 'react/profit_calculation_managers#dashboard'
+  get '/react/profit_calculation_manager/invoices' => 'react/profit_calculation_managers#invoices'
 
   namespace :react do
     resources :seller_skus do
@@ -546,6 +622,7 @@ Rails.application.routes.draw do
     resources :affiliate
     resources :test
     resources :subscription_invoices
+    resources :inbound_flow
     resources :vendors
   end
 

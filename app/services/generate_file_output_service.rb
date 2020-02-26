@@ -9,8 +9,8 @@ class GenerateFileOutputService
     Dir.mkdir(directory_name) unless File.exists?(directory_name)
 
     headers = ["ASIN", "AMAZON UPC", "Cost", "Bundle Quantity", "Bundle Cost", "Case Quantity",
-               "Amz Pack Cost", "AMZ Multi Pack Qty", "ITEM NUMBER",
-               "Product Description", "Item Name", "Estimated Sales Monthly",
+               "ESTIMATED amzn bundle cost", "ESTIMATED amazon bundle quantity", "ITEM NUMBER",
+               "Supplier product description", "Amazon Product description", "Estimated Sales Monthly",
                "BuyBox Price", "Net Profit $USD", "ROI",
                "# Total Offers", "If Amazon is Selling", "FBA Fee",
                "Reference Offer", "Amazon Offers", "Storage Fee", "Complete FBA Fee",
@@ -38,14 +38,14 @@ class GenerateFileOutputService
     yellow_header_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "FFFF09"})
     white_header_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
 
-    row_style                  = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
-    green_row_style            = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "BFF8CE"})
-    green_cell_with_percentage = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "BFF8CE"})
-    red_row_style              = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "F9C9C5"})
-    extreme_red_row_style      = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "FE0000"})
-    red_cell_with_percentage   = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, bg_color: "F9C9C5"})
-    default_row_style          = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}})
-    red_cell_style             = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top, wrap_text: true}, fg_color: "E80F00", bg_color: "BFF8CE"})
+    row_style                  = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top}})
+    green_row_style            = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top}, bg_color: "BFF8CE"})
+    green_cell_with_percentage = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top}, bg_color: "BFF8CE"})
+    red_row_style              = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top}, bg_color: "F9C9C5"})
+    extreme_red_row_style      = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top}, bg_color: "FE0000"})
+    red_cell_with_percentage   = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top}, bg_color: "F9C9C5"})
+    default_row_style          = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top}})
+    red_cell_style             = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top}, fg_color: "E80F00", bg_color: "BFF8CE"})
 
     fba_seller_index = [25]
     amazon_selling_index = 16
@@ -79,10 +79,11 @@ class GenerateFileOutputService
       end
       vendor_items.order("vendorasins.salespermonth DESC").each_with_index do |item, index|
         row_index_for_formula = index + 2
-        formula_string = "=(M#{row_index_for_formula}-C#{row_index_for_formula}*D#{row_index_for_formula}-R#{row_index_for_formula}-Y#{row_index_for_formula}-U#{row_index_for_formula})"
+        formula_string = "=(M#{row_index_for_formula}-C#{row_index_for_formula}*D#{row_index_for_formula}-R#{row_index_for_formula}-Y#{row_index_for_formula}-U#{row_index_for_formula}-Z#{row_index_for_formula})"
         roi_formula = "#{formula_string}/(C#{row_index_for_formula}*D#{row_index_for_formula}) * 100"
         bundle_cost_formula = "=C#{row_index_for_formula}*D#{row_index_for_formula}"
         amazon_pack_cost_formula = "=C#{row_index_for_formula}*H#{row_index_for_formula}"
+        commission_fee_formula = "=(X#{row_index_for_formula}*M#{row_index_for_formula})"
         item_profit = item.excel_profit
 
         next unless item.vendorasin
@@ -99,7 +100,7 @@ class GenerateFileOutputService
                              item.vendorasin.fbafee, item.vendorasin.referenceoffer,
                              item.vendorasin.fbaoffers, item.vendorasin.current_storage_fee, item.complete_fba_fee,
                              item.vendorasin.variableclosingfee, "#{item.vendorasin.commissionpct.presence || 15}%",
-                             item.vendorasin.commissiionfee, item.inbound_fee || 1, @file_upload.real_prep_fee ? item.prep_fee : item.vendorasin.calculate_prep_fee,
+                             commission_fee_formula, item.inbound_fee || 1, @file_upload.real_prep_fee ? item.prep_fee : item.vendorasin.calculate_prep_fee,
                              item.vendorasin.fbaoffers, item.vendorasin.fbmoffers,
                              item.vendorasin.lowestfbaoffer, item.vendorasin.lowestfbmoffer,
                              item.vendorasin.buy_box_seller, item.vendorasin.try(:product_type).try(:name),

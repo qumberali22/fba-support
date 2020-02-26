@@ -124,4 +124,14 @@ class BaseService
     end
   end
 
+  def update_entries_in_batches id_list, service_status
+    id_list.each_slice(500).each do |ids|
+      Entry.where(id: ids).update_all(service_status: service_status)
+    end
+  end
+
+  def current_pool_limit
+    (ActiveRecord::Base.connection_pool.size * 0.7).to_i
+  end
+
 end

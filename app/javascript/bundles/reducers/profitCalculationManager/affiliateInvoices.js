@@ -1,0 +1,95 @@
+const initialState = {
+  fetching: false,
+  fetchingUsers: false,
+  affiliate_manager_id: null,
+  selectedUser: null,
+  invoices: [],
+  total_records: 0,
+  totalInvoices: 0,
+  filters: [],
+  sortOptions: {},
+  pagination: {
+    pageNumber: 1,
+    pageSize: 25
+  }
+};
+
+const affiliateInvoices = (state = initialState, action) => {
+  switch (action.type) {
+    case 'SET_PAGINATION_FOR_AFFILIATE_INVOICES': {
+      return {
+        ...state,
+        pagination: {
+          ...state.pagination,
+          ...action.payload
+        }
+      };
+    }
+    case 'SET_FILTERS_AFFILIATE_INVOICES': {
+      return {
+        ...state,
+        ...action.payload
+      };
+    }
+    case 'GET_AFFILIATE_INVOICES_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'GET_AFFILIATE_INVOICES_SUCCESS': {
+      const { invoices, totalInvoices } = action.payload;
+      return {
+        ...state,
+        fetching: false,
+        invoices,
+        totalInvoices
+      };
+    }
+    case 'GET_AFFILIATE_INVOICES_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'SET_AFFILIATE_ID_FOR_AFFILIATE_INVOICES': {
+      return {
+        ...state,
+        ...action.payload,
+        fetching: false
+      };
+    }
+    case 'SET_SELECTED_USER_FOR_AFFILIATE_INVOICES': {
+      return {
+        ...state,
+        selectedUser: action.payload
+      };
+    }
+    case 'GET_USERS_FOR_AFFILIATE_INVOICES_REQUEST': {
+      return {
+        ...state,
+        fetching: true,
+        fetchingUsers: true
+      };
+    }
+    case 'GET_USERS_FOR_AFFILIATE_INVOICES_SUCCESS': {
+      return {
+        ...state,
+        ...action.payload,
+        fetching: false,
+        fetchingUsers: false
+      };
+    }
+    case 'GET_USERS_FOR_AFFILIATE_INVOICES_FAILED': {
+      return {
+        ...state,
+        fetching: false,
+        fetchingUsers: false
+      };
+    }
+    default:
+      return state;
+  }
+};
+
+export default affiliateInvoices;

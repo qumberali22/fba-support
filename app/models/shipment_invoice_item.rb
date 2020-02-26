@@ -23,10 +23,44 @@ class ShipmentInvoiceItem < ApplicationRecord
   belongs_to :shipment_invoice
   belongs_to :inbound_shipment_item
   scope :costable, -> { where(include_cost: true) }
+  after_save :set_single_quantity
 
   def as_json(attrs = {})
     super.tap do |hash|
       hash[:prep_instructions] = inbound_shipment_item.as_json[:prep_instruction] if inbound_shipment_item
     end
   end
+
+  def set_single_quantity
+    single = pack_quantity.to_i * quantity_in_case.to_i
+    update_columns(single: single, total_price: single * cost)
+  end
+
+  def prep_fee_total
+    prep_fee_total = 0
+    sku = inbound_shipment_item&.pending_po&.vendoritem&.seller_sku
+
+    unless sku&.prepinstruction.nil?
+      if sku.prepinstruction.downcase.include?("Labeling".downcase)
+        prep_fee_total += 0.22 * pack_quantity
+      end
+      if sku.prepinstruction.downcase.include?("Bubble".downcase)
+        prep_fee_total += 0.80 * pack_quantity
+      end
+      if sku.prepinstruction.downcase.include?("Polybag".downcase) && inbound_shipment_item&.pending_po&.vendoritem&.packcount.to_i <= 1
+        prep_fee_total += 0.46 * pack_quantity
+      end
+      if sku.prepinstruction.downcase.include?("Box".downcase)
+        prep_fee_total += 1.5 * pack_quantity
+      end
+      if sku.prepinstruction.downcase.include?("Taping".downcase)
+        prep_fee_total += 0.22 * pack_quantity
+      end
+    end
+    if inbound_shipment_item&.pending_po&.vendoritem&.packcount.to_i > 1
+      prep_fee_total += 0.46 * pack_quantity
+    end
+    prep_fee_total
+  end
+
 end

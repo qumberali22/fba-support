@@ -2,16 +2,17 @@
 #
 # Table name: storage_invoices
 #
-#  id            :integer          not null, primary key
-#  name          :string(255)
-#  user_id       :integer
-#  status        :string(255)
-#  month         :string(255)
-#  year          :string(255)
-#  approval_date :datetime
-#  paid_at       :datetime
-#  created_at    :datetime         not null
-#  updated_at    :datetime         not null
+#  id               :integer          not null, primary key
+#  name             :string(255)
+#  user_id          :integer
+#  status           :string(255)
+#  month            :string(255)
+#  year             :string(255)
+#  approval_date    :datetime
+#  paid_at          :datetime
+#  created_at       :datetime         not null
+#  updated_at       :datetime         not null
+#  stripe_charge_id :string(255)
 #
 # Indexes
 #
@@ -37,11 +38,29 @@ class StorageInvoice < ApplicationRecord
     "Storage Invoice - #{user.first_name} - #{Date.today.month}/#{(Date.today).year}"
   end
 
+  def approved?
+    status == "Closed"
+  end
+
+  def paid?
+    paid_at.present?
+  end
+
+  def total
+    sub_total = storage_invoice_line_items.map(&:location_id).uniq.count * 35
+    surcharge = (sub_total * 3.5 * 0.01)
+    (sub_total + surcharge).round(2)
+  end
+
   def as_json(option={})
     super.tap do |hash|
       hash[:locations] = locations
       hash[:user_name] = user.full_name
       hash[:location_names] = locations.map(&:name)
     end
+  end
+
+  def set_charge charge_id
+    update(paid_at: Time.now, stripe_charge_id: charge_id)
   end
 end

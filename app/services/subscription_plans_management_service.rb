@@ -218,7 +218,8 @@ class SubscriptionPlansManagementService
       user.update(valid_subscription: false)
       UserMailer.subscription_ended(user).deliver_now
     elsif event.include?("subscription.trial_will_end")
-      UserMailer.trial_ending_soon(user).deliver_now
+      cards = Stripe::Customer.list_sources(user.stripe_id) if user.stripe_id
+      UserMailer.trial_ending_soon(user).deliver_now if cards.try(:data).try(:length).to_i == 0
     elsif event.include?("invoice.payment_succeeded")
       invoice = user.subscription_invoices.find_or_create_by(
         stripe_id: params["data"]["object"]["id"]

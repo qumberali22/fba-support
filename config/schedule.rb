@@ -121,6 +121,14 @@ when 'production'
     rake "generate_invoices:storage_invoices", :environment => :production
   end
 
+  every 1.day, at: '08:00 pm' do
+    rake "pay_invoices:shipment_invoices", :environment => :production
+  end
+  
+  every 1.month, at: '12:00 am' do
+    rake "generate_invoices:affiliate_invoices", :environment => :production
+  end
+
 when 'staging'
 
   every 6.hours do

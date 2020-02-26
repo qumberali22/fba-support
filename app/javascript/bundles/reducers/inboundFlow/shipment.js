@@ -1,0 +1,232 @@
+const initialState = {
+  fetching: false,
+  shipments: [],
+  total: 0,
+  filters: [],
+  sortOptions: {},
+  pagination: {
+    pageNumber: 1,
+    pageSize: 25
+  },
+  inboundShipmentItems: [],
+  users: [],
+  mix2DLabel: {
+    fetching: false,
+    looseItems: [],
+    filters: [{
+      field: 'loose_box',
+      value: true
+    }],
+    qtyUpdated: false,
+    searchedlooseItems: []
+  },
+  isMix2DModalOpen: false
+};
+
+const inboundFlow = (state = initialState, action) => {
+  switch (action.type) {
+    case 'GET_USERS_FOR_SHIPMENT_REQUEST': {
+      return {
+        ...state
+      };
+    }
+    case 'GET_USERS_FOR_SHIPMENT_SUCCESS': {
+      return {
+        ...state,
+        ...action.payload
+      };
+    }
+    case 'GET_USERS_FOR_SHIPMENT_FAILED': {
+      return {
+        ...state
+      };
+    }
+    case 'SET_FILTERS_SHIPMENT': {
+      return {
+        ...state,
+        ...action.payload
+      };
+    }
+    case 'SET_SORT_OPTIONS_SHIPMENT': {
+      return {
+        ...state,
+        ...action.payload
+      };
+    }
+    case 'GET_SHIPMENT_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'GET_SHIPMENT_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        ...action.payload
+      };
+    }
+    case 'GET_SHIPMENT_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'SET_PAGINATION_SHIPMENT': {
+      return {
+        ...state,
+        pagination: {
+          ...state.pagination,
+          ...action.payload
+        }
+      };
+    }
+    case 'GET_SHIPMENT_ITEMS_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'GET_SHIPMENT_ITEMS_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        ...action.payload
+      };
+    }
+    case 'GET_SHIPMENT_ITEMS_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'OPEN_MIX_2D_MODAL': {
+      return {
+        ...state,
+        isMix2DModalOpen: true
+      };
+    }
+    case 'CLOSE_MIX_2D_MODAL': {
+      return {
+        ...state,
+        isMix2DModalOpen: false
+      };
+    }
+    case 'GET_LOOSE_ITEMS_BY_SHIPMENT_REQUEST': {
+      return {
+        ...state,
+        mix2DLabel: {
+          ...state.mix2DLabel,
+          fetching: true
+        }
+      };
+    }
+    case 'GET_LOOSE_ITEMS_BY_SHIPMENT_SUCCESS': {
+      return {
+        ...state,
+        mix2DLabel: {
+          ...state.mix2DLabel,
+          fetching: false,
+          ...action.payload
+        }
+      };
+    }
+    case 'GET_LOOSE_ITEMS_BY_SHIPMENT_FAILED': {
+      return {
+        ...state,
+        mix2DLabel: {
+          ...state.mix2DLabel,
+          fetching: false
+        }
+      };
+    }
+    case 'UPDATE_QTY_MIX_2D_REQUEST': {
+      return {
+        ...state,
+        mix2DLabel: {
+          ...state.mix2DLabel,
+          fetching: true
+        }
+      };
+    }
+    case 'UPDATE_QTY_MIX_2D_SUCCESS': {
+      return {
+        ...state,
+        mix2DLabel: {
+          ...state.mix2DLabel,
+          fetching: false,
+          qtyUpdated: true
+        }
+      };
+    }
+    case 'UPDATE_QTY_MIX_2D_FAILED': {
+      return {
+        ...state,
+        mix2DLabel: {
+          ...state.mix2DLabel,
+          fetching: false,
+          qtyUpdated: false
+        }
+      };
+    }
+    case 'SET_UPDATE_QTY_FALSE_FOR_MIX_2D_LABEL': {
+      return {
+        ...state,
+        mix2DLabel: {
+          ...state.mix2DLabel,
+          qtyUpdated: false
+        }
+      };
+    }
+    case 'SET_FILTER_FOR_MIX_2D': {
+      return {
+        ...state,
+        mix2DLabel: {
+          ...state.mix2DLabel,
+          ...action.payload
+        }
+      };
+    }
+    case 'SEARCH_LOOSE_ITEMS_FOR_MIX_2D_LABEL_REQUEST': {
+      return {
+        ...state,
+        mix2DLabel: {
+          ...state.mix2DLabel,
+          fetching: true
+        }
+      };
+    }
+    case 'SEARCH_LOOSE_ITEMS_FOR_MIX_2D_LABEL_SUCCESS': {
+      return {
+        ...state,
+        mix2DLabel: {
+          ...state.mix2DLabel,
+          fetching: false,
+          ...action.payload
+        }
+      };
+    }
+    case 'SEARCH_LOOSE_ITEMS_FOR_MIX_2D_LABEL_FAILED': {
+      return {
+        ...state,
+        mix2DLabel: {
+          ...state.mix2DLabel,
+          fetching: false
+        }
+      };
+    }
+    case 'CLEAR_SEARCH_LOOSE_ITEMS_FOR_MIX_2D_LABEL': {
+      return {
+        ...state,
+        mix2DLabel: {
+          ...state.mix2DLabel,
+          searchedlooseItems: []
+        }
+      };
+    }
+    default:
+      return state;
+  }
+};
+
+export default inboundFlow;
