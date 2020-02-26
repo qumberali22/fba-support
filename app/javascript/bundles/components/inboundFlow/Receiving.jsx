@@ -24,7 +24,7 @@ class Grid extends React.Component {
   componentWillReceiveProps(nextProps) {
     const { newReceived } = nextProps;
     const { selectedNode } = this.state;
-    const { clearNewReceived, getStagingInventory, setPoFilter, setWorkOrderPage } = this.props;
+    const { getStagingInventory, setPoFilter, setWorkOrderPage } = this.props;
 
     if (newReceived) {
       const { pending_po: pendingPo } = newReceived;
@@ -42,7 +42,7 @@ class Grid extends React.Component {
       getStagingInventory();
 
       this.receiveModal.resetFields();
-      clearNewReceived();
+      // clearNewReceived();
     }
   }
 
@@ -294,7 +294,8 @@ class Grid extends React.Component {
     getReceivings();
   }
 
-  handleGetSticker = (id) => {
+  handleGetSticker = (id, stickerCount) => {
+    debugger
     const { receiving } = this.props;
     const { pending_po } = receiving.find(({ pending_po }) => pending_po.id === id) || {};
     if (!pending_po) return;
@@ -314,7 +315,7 @@ class Grid extends React.Component {
       condition: label,
       expiryDate: 'N/A',
       packageQuantity: packcount,
-      numberOfLabels: noOfStickers || 1,
+      numberOfLabels: stickerCount || noOfStickers || 1,
       username: full_name,
       prepInstruction: prepinstruction
     });
@@ -486,6 +487,7 @@ class Grid extends React.Component {
           {...this.state}
           onClose={this.handleModalClose}
           ref={(ref) => this.receiveModal = ref}
+          getSticker={this.handleGetSticker}
         />
       </div>
     );

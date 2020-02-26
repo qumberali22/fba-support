@@ -552,3 +552,28 @@ export const setKeywordFilterForWorkingShipment = ({ keyword }) => (dispatch, ge
   }
   dispatch({ type: 'SET_FILTERS_ADD_TO_EXISTING_SHIPMENT', payload: { filters } });
 };
+
+export const deleteWorkOrder = ({ id }) => (dispatch) => {
+  dispatch({ type: 'DELETE_WORKORDER_REQUEST' });
+  return axios({
+    method: 'delete',
+    url: `/api/v2/outbound_shipments/${id}`
+  })
+    .then(() => {
+      notification.success({
+        message: 'DELETE WORK ORDER',
+        description: 'Work Order has been deleted successfully',
+        top: 65
+      });
+
+      dispatch({ type: 'DELETE_WORKORDER_SUCCESS' });
+    })
+    .catch((error) => {
+      notification.error({
+        message: 'DELETE WORK ORDER',
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'DELETE_WORKORDER_FAILED' });
+    });
+};
