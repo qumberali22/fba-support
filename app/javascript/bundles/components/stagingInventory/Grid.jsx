@@ -257,7 +257,7 @@ class Grid extends React.Component {
     }, {
       headerName: 'Actions',
       pinned: 'right',
-      width: 140,
+      width: 170,
       cellRendererFramework: ({ data }) => {
         const {
           id,
@@ -322,11 +322,28 @@ class Grid extends React.Component {
                 <Icon type='barcode' />
               </Button>
             </Tooltip>
+
+            <Tooltip title='Delete'>
+              <Button
+                disabled={shipmentId}
+                onClick={() => shipmentId ? null : this.handleDeleteWorkOrder({ id })}
+                style={{ width: 35, marginRight: 5 }}
+                size='small'>
+                <Icon type='delete' />
+              </Button>
+            </Tooltip>
           </div>
         );
       }
     }
   ];
+
+  handleDeleteWorkOrder = ({ id }) => {
+    const { deleteWorkOrder, getStagingInventory } = this.props;
+
+    deleteWorkOrder({ id })
+      .then(() => getStagingInventory());
+  }
 
   handleMix2DLabel = ({ shipmentId }) => {
     const { getLooseItemsByShipment, openMix2DModal, setShipmentFilterForMix2DLabel } = this.props;
@@ -376,7 +393,7 @@ class Grid extends React.Component {
   }
 
   handleAddToNewShipmentModelOpen = () => {
-    const { getWarehouses, workOrders = [], getShipmentPlans } = this.props;
+    const { getWarehouses, workOrders = [] } = this.props;
     const { selectedWorkOrderId } = this.state;
 
     const workOrder = workOrders.find(({ id }) => id === selectedWorkOrderId);
@@ -388,7 +405,6 @@ class Grid extends React.Component {
     const { company_id: companyId } = user || {};
 
     getWarehouses({ companyId });
-    getShipmentPlans({ stageId: selectedWorkOrderId });
     this.setState({ isAddToNewShipmentModalOpen: true });
   }
 

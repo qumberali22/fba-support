@@ -35,13 +35,8 @@ export default class AddToNewShipmentDrawer extends Component {
   componentWillReceiveProps(nextProps) {
     const { setCreatePlanFalse, setChoosePlanFalse, getShipmentPlans, selectedWorkOrderId, getStagingInventory, getShipments } = this.props;
     const { createNewShipment } = nextProps;
-    const { createPlan, choosePlan, plans } = createNewShipment || {};
+    const { createPlan, choosePlan } = createNewShipment || {};
     const { CREATE_SHIPMENT, UPDATE_QUANTITY, CREATE_PLAN } = stepTypes;
-    const { current } = this.state;
-
-    if (plans && plans.length && current === CREATE_PLAN) {
-      this.setState({ current: CREATE_SHIPMENT });
-    }
 
     if (createPlan) {
       setCreatePlanFalse();

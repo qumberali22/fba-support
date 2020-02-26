@@ -375,6 +375,24 @@ const stagingInventory = (state = initialState, action) => {
         fetching: false
       };
     }
+    case 'DELETE_WORKORDER_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'DELETE_WORKORDER_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'DELETE_WORKORDER_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
     default:
       return state;
   }

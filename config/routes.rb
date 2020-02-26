@@ -354,7 +354,7 @@ Rails.application.routes.draw do
       end
 
       resources :combined_invoices
-      resources :outbound_shipments, only: [:index] do
+      resources :outbound_shipments, only: [:index, :destroy] do
         collection do
           get :list_work_order
           get :get_box_information

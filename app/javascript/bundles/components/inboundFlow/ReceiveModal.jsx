@@ -15,7 +15,22 @@ const formItemLayout = {
 
 class ReceiveModal extends Component {
   state = {
-    isLooseQty: false
+    isLooseQty: false,
+    noOfStecker: 1
+  }
+
+  componentWillReceiveProps(nextProps) {
+    const { newReceived } = nextProps;
+    const { clearNewReceived, getSticker } = this.props;
+    const { noOfStecker } = this.state;
+
+    if (newReceived) {
+      const { pending_po: pendingPo } = newReceived;
+      const { id } = pendingPo || {};
+
+      getSticker(id, noOfStecker);
+      clearNewReceived();
+    }
   }
 
   handleReceivingSubmit = (e) => {
@@ -36,6 +51,9 @@ class ReceiveModal extends Component {
           isLooseQty,
           id: pending_po.id
         });
+
+        const noOfStecker = isLooseQty ? looseQty : (boxQty * boxInQty);
+        this.setState({ noOfStecker });
       }
     });
   }
@@ -83,7 +101,6 @@ class ReceiveModal extends Component {
               <InputNumber
                 style={{ width: '100%' }}
                 placeholder="How many Boxes?"
-                min={1}
               />
             )
         }
@@ -100,7 +117,6 @@ class ReceiveModal extends Component {
               <InputNumber
                 style={{ width: '100%' }}
                 placeholder="How many in a Box?"
-                min={1}
               />
             )
         }
@@ -121,7 +137,6 @@ class ReceiveModal extends Component {
             <InputNumber
               style={{ width: '100%' }}
               placeholder="How many Quantity?"
-              min={1}
             />
           )
       }

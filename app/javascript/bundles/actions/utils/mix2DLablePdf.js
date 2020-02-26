@@ -7,11 +7,8 @@ const generateMix2DLabelPdf = ({
   userName,
   pdfDoc
 }) => {
-  const t0 = performance.now();
   const barcode = mix2DBarcode({ shipmentId, items });
-  const t1 = performance.now();
 
-  console.log("Generating PDF417 in " + (t1 - t0) + " milliseconds.");
   let totalQuantity = 0;
   items.forEach(({ qty }) => { totalQuantity += qty; });
 

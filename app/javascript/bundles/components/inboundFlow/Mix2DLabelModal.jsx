@@ -70,14 +70,9 @@ class Mix2DLabelModal extends Component {
       headerName: 'Quantity to be Boxed',
       width: 170,
       cellRendererFramework: ({ data }) => {
-        const {
-          id,
-          boxable_quantity: boxableQuantity,
-          shipment_id,
-          vendoritem
-        } = data || {};
-
-        const refs= [];
+        const { boxesToBeUpdated = [] } = this.state;
+        const { id, boxable_quantity: boxableQuantity, shipment_id, vendoritem } = data || {};
+        const { quantity_to_be_boxed: updatedBoxableQuantity } = boxesToBeUpdated.find(({ id: stageId }) => stageId === id) || {};
 
         const { asin } = vendoritem || {};
         return (
@@ -99,7 +94,7 @@ class Mix2DLabelModal extends Component {
               min={1}
               autoFocus
               max={boxableQuantity}
-              defaultValue={boxableQuantity}
+              defaultValue={updatedBoxableQuantity || boxableQuantity}
             />
           </div>
         );
