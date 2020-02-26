@@ -48,10 +48,10 @@ export const createUserSubscription = ({ token }) => (dispatch) => {
   });
 };
 
-export const getAccessToken = (public_token) => (dispatch) => {
-  // dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_REQUEST' });
+export const getAccessToken = (public_token, account_id) => (dispatch) => {
+  dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_REQUEST' });
 
-  console.log(public_token);
+  console.log(public_token, account_id);
 
   return axios({
     method: 'post',
@@ -60,26 +60,20 @@ export const getAccessToken = (public_token) => (dispatch) => {
       'X-CSRF-Token': ReactOnRails.authenticityToken()
     },
     data: {
-      public_token
+      public_token,
+      account_id
     }
-  }).then((data) => {
-    console.log('Response of generate_access_token', { data });
-    return 'dummy response';
-    // const { success, error } = data;
-    // if (success) {
-    //   notification.success({
-    //     message: 'Add Account',
-    //     description: 'Your Bank Account has been added successfully!',
-    //     top: 65
-    //   });
-    //   return dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_SUCCESS', success });
-    // }
-    // notification.error({
-    //   message: 'Add Account',
-    //   description: error,
-    //   top: 65
-    // });
-    // return dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_FAILED', success });
+  }).then(({ data }) => {
+    const { success } = data;
+    if (success) {
+      return dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_SUCCESS', success });
+    }
+    notification.error({
+      message: 'Add Account',
+      description: error,
+      top: 65
+    });
+    return dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_FAILED', success });
   }).catch((error) => {
     notification.error({
       message: 'Add Account',
@@ -141,10 +135,6 @@ export const getCardsForUser = (id) => (dispatch) => {
     url: `/api/v2/charges/${id}/by_user`
   }).then(({ data }) => {
     const { cards, customer, coupon_code, success } = data;
-    // cards.data.push({
-    //   id: 'account_1GFcFeCX1MGvTYjdQ1U1QVj1', object: 'account', address_city: null, address_country: null, address_line1: null, address_line1_check: null, address_line2: null, address_state: null, address_zip: '24242', address_zip_check: 'pass', brand: 'Bank', country: 'US', customer: 'cus_Gm6LvMfbjxhq2G', cvc_check: 'pass', dynamic_last4: null, exp_month: 4, exp_year: 2022, fingerprint: 'WKejQIR8je1iCcq6', funding: 'credit', last4: '4242', metadata: {}, name: null, tokenization_method: null
-    // });
-    // cards.data = null;
     if (success) {
       const { default_source } = customer;
       return dispatch({ type: 'GET_CUSTOMER_CARDS_SUCCESS', payload: { cards: cards.data, coupon_code, default_card: default_source } });

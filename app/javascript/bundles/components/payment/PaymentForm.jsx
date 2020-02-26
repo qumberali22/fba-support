@@ -78,38 +78,18 @@ class PaymentForm extends React.Component {
   }
 
   handleOnSuccess = (public_token, metadata) => {
-    console.log('public_token: ' + public_token);
-    console.log('account ID: ' + metadata.account_id);
-
     const { getAccessToken } = this.props.paymentFormProps;
-    getAccessToken(public_token)
-      .then((res) => {
-        console.log(res);
-      });
-
-    // const plaidClient = new Plaid.Client(
-    //   '5e4e4bf29baf5d00135f3890',      // '{{PLAID_CLIENT_ID}}',
-    //   '4b4d78b0b4516ed9a03e61d3ffe4d2',      // '{{PLAID_SECRET}}',
-    //   'f6181d4e23d542c2b186d9858a21c2',      // '{{PLAID_PUBLIC_KEY}}',
-    //   Plaid.environments.sandbox
-    // );
-    // console.log({ plaidClient });
-    // console.log('Client Created');
-    // plaidClient.exchangePublicToken(public_token, function(err, res) {
-    //   const accessToken = res.access_token;
-    //   // Generate a bank account token
-    //   plaidClient.createStripeToken(accessToken, metadata.account_id, function(err, res) {
-    //     const bankAccountToken = res.stripe_bank_account_token;
-    //     console.log('bankAccountToken :: ', bankAccountToken);
-    //   });
-    // });
+    getAccessToken(public_token, metadata.account_id);
   }
 
   handleOnExit = (err, metadata) => {
     if (err) {
-      // console.log('With Error Exiting...!');
+      notification.error({
+        message: 'Account Selection',
+        description: err.message,
+        top: 65
+      });
     }
-    // console.log('Without Error Exiting...!');
   }
 
   saveAndValidateCoupon = _.debounce((event) => {
@@ -151,23 +131,6 @@ class PaymentForm extends React.Component {
     return null;
   }
 
-  // getPlaidLink = () => {
-  //   return <PlaidLink
-  //     key='7'
-  //     style={{ width: '100%', background: 'white', border: '1px solid rgb(200, 200, 200)', borderRadius: '4px', padding: '5px 15px' }}
-  //     clientName="React Plaid Setup"
-  //     env="sandbox"
-  //     selectAccount
-  //     product={["auth", "transactions"]}
-  //     publicKey='f6181d4e23d542c2b186d9858a21c2'
-  //     onExit={this.handleOnExit}
-  //     onSuccess={this.handleOnSuccess}
-  //   >
-  //     <Icon type='bank'/>
-  //     <span  style={{ paddingLeft: '5px' }}>Add Bank Account</span>
-  //   </PlaidLink>;
-  // }
-
   render() {
     const { isCardModalOpen } = this.state;
     const { paymentFormProps } = this.props;
@@ -201,7 +164,7 @@ class PaymentForm extends React.Component {
                 Add Card
               </Button>,
               (cards && cards.length)? <span key='2' style={{ marginRight: '10px' }}>OR</span>: null,
-              (cards && cards.length)? //this.getPlaidLink() : null
+              (cards && cards.length)?
               <PlaidLink
                 key='3'
                 style={{ background: 'white', border: '1px solid rgb(200, 200, 200)', borderRadius: '4px', padding: '5px 15px' }}
@@ -234,7 +197,7 @@ class PaymentForm extends React.Component {
                 renderItem={({ last4, id, exp_month, exp_year, brand, object }, index) => (
                   <List.Item>
                     <Card
-                      title={`${index + 1}) XXXX XXXX XXXX ${last4}`}
+                      title={<div>{index + 1})<Icon style={{ fontSize: '20px', padding: '0 10px', color: 'black' }} type={object === 'card' ? 'credit-card' : 'bank'} /> XXXX XXXX XXXX {last4}</div>}
                       extra={[
                         id === default_card ?
                           <div key='1'>
