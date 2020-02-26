@@ -135,7 +135,7 @@ class Grid extends React.Component {
                 {getFieldDecorator('zipCode', {
                   rules: [
                     {
-                      required: false,
+                      required: true,
                       type: 'string',
                       max: 30,
                       message: 'Enter a valid postal code'
