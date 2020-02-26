@@ -115,7 +115,7 @@
     <% end %>
   </head>
   <body>
-   <div class="wrapper" style='<%= "height: 100%;" if controller.class.parent.to_s == "React" %>'>
+    <div class="wrapper" style='<%= "height: 100%;" if controller.class.parent.to_s == "React" %>'>
       <!-- top navbar-->
       <header style="height:55px" class="topnavbar-wrapper">
         <%= render partial: "layouts/partials/topnavbar" %>

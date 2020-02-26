@@ -5,6 +5,7 @@ import moment from 'moment';
 import { Spin, Tooltip, notification, Tag, Switch, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { downloadPurchaseOrderPDF } from '../../actions/utils/generatePDF';
+import pendingPoStatus from '../../constants/poStatuses';
 
 const { Option } = Select;
 
@@ -29,17 +30,6 @@ const sideBar = {
   }],
   defaultToolPanel: false
 };
-
-const pendingPoStatus = [
-  {key: 0, value: 'NO STATUS'},
-  {key: 1, value: 'SENT'},
-  {key: 2, value: 'CONFIRMED'},
-  {key: 3, value: 'PAYMENT'},
-  {key: 4, value: 'INBOUND'},
-  {key: 5, value: 'INVOICE'},
-  {key: 6, value: 'REP PAYOUT'},
-  {key: 7, value: 'COMPLETED'}
-];
 
 class Grid extends React.Component {
   componentDidMount() {
@@ -67,21 +57,36 @@ class Grid extends React.Component {
   }
 
   handleDownloadPurchaseOrderPDF = (purchaseOrder) => {
-    const { pending_pos, po_name, vendor, created_at } = purchaseOrder;
-    const { name, addressline1, addressline2 } = vendor || {};
+    const { getBase64Image } = this.props;
+
+    const { pending_pos, po_name, vendor, ship_from, ship_to, company } = purchaseOrder;
+    const { name } = vendor || {};
+    const { name: companyName } = company || {};
+    const { title: shipFromTitle, address_line_1: shipFromAddressOne, city: shipFromCity, state_or_province: shipFromState, country: shipFromCountry } = ship_from || {};
+    const { title: shipToTitle, address_line_1: shipToAddressOne, city: shipToCity, state_or_province: shipToState, country: shipToCountry } = ship_to || {};
 
     if (pending_pos && pending_pos.length){
-      const orderInformation = {
-        name: po_name,
-        vendor: name,
-        date: created_at,
-        shipFrom: `${addressline1}, ${addressline2}`,
-        shipTo: '36-16 29th street Long Island City NY 11106',
-        account: 'VISA'
-      };
-      downloadPurchaseOrderPDF({
-        orderInformation,
-        orderLineItems: pending_pos
+      getBase64Image().then(({payload}) => {
+        const { base64Image } = payload;
+        const orderInformation = {
+          name: po_name,
+          vendor: name,
+          date: moment().format('LL'),
+          shipFrom: `${shipFromTitle || 'N/A'}, ${shipFromAddressOne || 'N/A'}, ${shipFromCity || 'N/A'}, ${shipFromState || 'N/A'}, ${shipFromCountry || 'N/A'}`,
+          shipTo: `${shipToTitle || 'N/A'}, ${shipToAddressOne || 'N/A'}, ${shipToCity || 'N/A'}, ${shipToState || 'N/A'}, ${shipToCountry || 'N/A'}`,
+          companyName: companyName || 'N/A',
+          imageUrl: base64Image
+        };
+        downloadPurchaseOrderPDF({
+          orderInformation,
+          orderLineItems: pending_pos
+        });
+      }).catch((error) => {
+        notification.error({
+          message: 'DOWNLOAD PURCHASE ORDER PDF',
+          description: error.message,
+          top: 65
+        });
       });
     } else {
       notification.warning({
@@ -341,7 +346,7 @@ class Grid extends React.Component {
               showSearch
               allowClear
               optionFilterProp='children'
-              style={{ width: '150px' }}
+              style={{ width: '150px', marginRight: 5 }}
               placeholder='Select PO Status'
               onChange={this.selectPoStatus}>
                 {statuses}

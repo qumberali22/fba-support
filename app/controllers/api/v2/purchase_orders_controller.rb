@@ -1,31 +1,40 @@
 class Api::V2::PurchaseOrdersController < ActionController::API
   before_action :authenticate_user!
-  include SellerSkusHelper
+  include ::SellerSkusHelper
 
   def index
 
   end
 
   def vendors_with_pos
-    vendors = current_user.vendors.where(id: current_user.pos.joins(:vendoritem).pluck("vendoritems.vendor_id").uniq)
+    # params[:filters_hash] = "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"ids\"}, {\"field\": \"id\",\"operator\": \"=\",\"value\": 226}] }"
+    vendors = current_user.vendors.joins(pos: :vendoritem).uniq
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    query = FiltersService.generate_query(params[:filters_hash], "vendors")
+    vendors = vendors.where(query)
     render json:
     {
       vendors: vendors.page(params[:page] || 1).per(params[:per] || 10).as_json(
         methods: [:po_order_costs, :po_order_skus, :po_order_qty, :po_order_profit],
-        include: [{pos: {include: {vendoritem: {include: [:vendorasin, :seller_sku, vendor: {include: :warehouse_vendor}]}}}}]
+        # include: [{pos: {include: {vendoritem: {include: [:vendorasin, :seller_sku, vendor: {include: :warehouse_vendor}]}}}}]
       ),
       total_records: vendors.count
     }
   end
 
   def by_vendor
+    # params[:filters_hash] = "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"B07PB35J\"}] }"
     @vendor = Vendor.find_by(id: params[:id])
     pos = Po.joins(vendoritem: :vendorasin).where("vendoritems.vendor_id =?", @vendor.id).joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    query = FiltersService.generate_query(params[:filters_hash], "pos")
+    pos = pos.where(query)
     render json: {
       purchase_orders: pos.page(params[:page] || 1).per(params[:per] || 10).includes(vendoritem: [:seller_sku,:vendor, :vendorasin]),
       company_addresses: @vendor.user.try(:company).try(:addresses),
       vendor_addresses: @vendor.addresses,
       vendor: @vendor.as_json,
+      company: @vendor.user.company,
       total_records: pos.count
     }
   end
@@ -88,7 +97,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     render json: {success: true, purchase_orders: purchase_orders}
   end
 
-  def send_pending
+  def check_purchase_order
     po_items = Po.where(id: params[:purchase_order_ids])
     if po_items.count == 0
       render json: {
@@ -96,8 +105,9 @@ class Api::V2::PurchaseOrdersController < ActionController::API
       }
       return
     end
-    unless current_user.mws_key_valid
-      render json: {success: false, message: 'Please input MWS keys to send Po.'}
+    user = po_items.first.vendoritem.vendor.user
+    unless user.mws_key_valid
+      render json: {success: false, message: 'User does not have valid MWS keys!'}
       return
     end
     vendoritem_ids = po_items.pluck(:vendoritem_id)
@@ -124,22 +134,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
         errored_shipment_items << po_item
       end
     end
-    if errored_shipment_items.count > 0
-      message = 'Some items may not have been added to Pending, Please check their SKU status!'
-    else
-      pending_po_index = Vendor.find(vendor_id).pending_po_indices.create
-      pending_po_index.update(company_address_id: params[:ship_to_address_id], vendor_address_id: params[:ship_from_address_id])
-      po_items.each do |po_item|
-        pending_po_index.pending_pos
-          .create([{vendoritem_id: po_item.vendoritem_id,
-            order_quantity: po_item.order_quantity,
-            cost: po_item.vendoritem.cost,
-            location_item_id: po_item.location_item_id}])
-        po_item.destroy
-      end
-      message = 'Selected items are added to Pending'
-    end
-    render json: {success: true, vendor_id: vendor_id, message:  message, po_items: po_items, pending_po_index: pending_po_index}
+    render json: {success: true, vendor_id: vendor_id, po_items: po_items}
   end
 
   def skip_gated

@@ -3,12 +3,16 @@ const initialState = {
   fetching: false,
   purchaseOrders: [],
   total_records: 0,
+  validatedOrders: [],
+  selectedItems: [],
+  fetchingForDrawer: false,
   companyAddresses: [],
   vendorAddresses: [],
   vendorId: -1,
+  pendingPoIndex: {},
   updatedPurchaseOrder: {},
   vendorName: '',
-  companyId: -1,
+  company: {},
   vendors: [],
   filters: [],
   sortOptions: {},
@@ -27,6 +31,18 @@ const purchaseOrderDetails = (state = initialState, action) => {
         companyAddresses: [...action.payload]
       };
     }
+    case 'CLEAR_SELECTED_ITEMS_PO_DETAILS_PAGE': {
+      return {
+        ...state,
+        selectedItems: []
+      };
+    }
+    case 'SET_SELECTED_ITEMS_PO_DETAILS_PAGE': {
+      return {
+        ...state,
+        selectedItems: action.payload
+      };
+    }
     case 'CLEAR_UPDATED_ROW_FOR_PURCHASE_ORDER': {
       return {
         ...state,
@@ -40,7 +56,46 @@ const purchaseOrderDetails = (state = initialState, action) => {
         ...action.payload
       };
     }
-    case 'SEND_UNGATED_ORDER_ITEMS_REQUEST':
+    case 'GET_BASE_64_IMAGE_REQUEST':
+    case 'VALIDATE_SELECTED_ITEMS_FOR_ORDER_CONFIRMATION_REQUEST': {
+      return {
+        ...state,
+        fetchingForDrawer: true
+      };
+    }
+    case 'SEND_UNGATED_ORDER_ITEMS_REQUEST': {
+      return {
+        ...state,
+        fetchingForDrawer: true
+      };
+    }
+    case 'GET_BASE_64_IMAGE_SUCCESS':
+    case 'GET_BASE_64_IMAGE_FAILED': {
+      return {
+        ...state,
+        fetchingForDrawer: false
+      };
+    }
+    case 'VALIDATE_SELECTED_ITEMS_FOR_ORDER_CONFIRMATION_SUCCESS': {
+      const { validatedOrders } = action.payload;
+      return {
+        ...state,
+        validatedOrders,
+        fetchingForDrawer: false
+      };
+    }
+    case 'VALIDATE_SELECTED_ITEMS_FOR_ORDER_CONFIRMATION_FAILED': {
+      return {
+        ...state,
+        fetchingForDrawer: false
+      };
+    }
+    case 'SEND_UNGATED_ORDER_ITEMS_FAILED': {
+      return {
+        ...state,
+        fetchingForDrawer: false
+      };
+    }
     case 'UPDATE_PURCHASE_ORDER_ITEM_REQUEST':
     case 'CONFIRM_PURCHASE_ORDER_ITEMS_REQUEST':
     case 'DELETE_PURCHASE_ORDER_ITEMS_REQUEST':
@@ -79,6 +134,12 @@ const purchaseOrderDetails = (state = initialState, action) => {
         fetching: false
       };
     }
+    case 'CLEAR_VALIDATED_ORDER_ITEMS': {
+      return {
+        ...state,
+        validatedOrders: []
+      };
+    }
     case 'UPDATE_PURCHASE_ORDER_ITEM_SUCCESS': {
       const { updatedPurchaseOrder } = action.payload;
       return {
@@ -93,20 +154,21 @@ const purchaseOrderDetails = (state = initialState, action) => {
         purchase_orders,
         company_addresses,
         vendor_addresses,
-        vendor
+        vendor,
+        company
       } = action.payload;
-      const { id: vendorId, name: vendorName, user } = vendor;
-      const { company_id: companyId } = user;
+      const { id: vendorId, name: vendorName } = vendor;
+      const { id, name, logo } = company;
       return {
         ...state,
         fetching: false,
         total_records,
         vendorId,
         vendorName,
-        companyId,
         purchaseOrders: purchase_orders,
         companyAddresses: company_addresses,
-        vendorAddresses: vendor_addresses
+        vendorAddresses: vendor_addresses,
+        company: { id, name, logo }
       };
     }
     case 'SET_PAGINATION_PURCHASE_ORDER_DETAILS': {
@@ -125,12 +187,19 @@ const purchaseOrderDetails = (state = initialState, action) => {
       };
     }
     case 'SEND_UNGATED_ORDER_ITEMS_SUCCESS': {
+      const { pendingPoIndex } = action.payload;
       return {
         ...state,
-        fetching: false
+        fetchingForDrawer: false,
+        pendingPoIndex
       };
     }
-    case 'SEND_UNGATED_ORDER_ITEMS_FAILED':
+    case 'CLEAR_PENDING_PO_INDEX': {
+      return {
+        ...state,
+        pendingPoIndex: {}
+      };
+    }
     case 'UPDATE_PURCHASE_ORDER_ITEM_FAILED':
     case 'CONFIRM_PURCHASE_ORDER_ITEMS_FAILED':
     case 'DELETE_PURCHASE_ORDER_ITEMS_FAILED':

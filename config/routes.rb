@@ -442,7 +442,7 @@ Rails.application.routes.draw do
       resources :purchase_orders do
         collection do
           get :vendors_with_pos
-          post :send_pending
+          post :check_purchase_order
           post :refresh
           delete :multi_delete
           post :skip_gated
@@ -450,6 +450,11 @@ Rails.application.routes.draw do
         member do
           get :by_vendor
           post :edit_item
+        end
+      end
+      resources :pos, only: [:create] do
+        collection do
+          get :presiged_url
         end
       end
     end
