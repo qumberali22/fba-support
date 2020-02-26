@@ -1,6 +1,6 @@
 namespace :pay_invoices do
 
-  desc "Pay approved invoices of shipment."
+  desc "Charge approved shipment invoices"
     task shipment_invoices: :environment do
     users = User.joins(inbound_shipments: :shipment_invoice).where('shipment_invoices.paid_date IS NULL AND shipment_invoices.approval_date < ?', Date.current - 5.days).distinct
     invoices_hash = []
