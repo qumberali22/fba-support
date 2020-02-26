@@ -94,6 +94,13 @@ class OutboundShipment < ApplicationRecord
       end
     end
 
+    def sync_back_workable_quantity
+      if workable_type == 'PendingPo'
+        workable.received_quantity += workable_quantity
+        workable.save
+      end
+    end
+
     def update_staging_receive(changed_qty)
     end
 
