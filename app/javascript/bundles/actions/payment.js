@@ -174,8 +174,8 @@ export const updateCustomersDefaultCard = (card_id) => (dispatch) => {
       const { default_source } = customer;
 
       notification.success({
-        message: 'UPDATE CUSTOMER DEFAULT CARD',
-        description: 'Default card successfully updated !',
+        message: 'UPDATE CUSTOMER DEFAULT Payment Source',
+        description: 'Default Payment Source successfully updated !',
         top: 65
       });
 

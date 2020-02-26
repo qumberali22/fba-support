@@ -199,7 +199,7 @@ class PaymentForm extends React.Component {
             <div>
             { cards && cards.length ? 
               <List
-                style={{ maxHeight: '300px', overflow: 'auto' }}
+                style={{ height: '30%', overflow: 'auto' }}
                 grid={{ column: 1 }}
                 dataSource={cards}
                 renderItem={({ last4, id, exp_month, exp_year, brand, object, bank_name, status }, index) => (
