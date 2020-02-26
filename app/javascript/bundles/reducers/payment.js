@@ -123,8 +123,13 @@ const payment = (state = initialState, action) => {
       };
     }
     case 'ADD_USER_ACCOUNT_FOR_PAYMENT_SUCCESS': {
+      const { success, response } = action.payload;
+      const { cards } = state;
+      cards.push(response);
       return {
         ...state,
+        cards,
+        success,
         loading: false
       };
     }

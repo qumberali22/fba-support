@@ -48,10 +48,8 @@ export const createUserSubscription = ({ token }) => (dispatch) => {
   });
 };
 
-export const getAccessToken = (public_token, account_id) => (dispatch) => {
+export const addBankAccount = (public_token, account_id) => (dispatch) => {
   dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_REQUEST' });
-
-  console.log(public_token, account_id);
 
   return axios({
     method: 'post',
@@ -64,13 +62,13 @@ export const getAccessToken = (public_token, account_id) => (dispatch) => {
       account_id
     }
   }).then(({ data }) => {
-    const { success } = data;
+    const { success, response } = data;
     if (success) {
-      return dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_SUCCESS', success });
+      return dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_SUCCESS', payload: { success, response } });
     }
     notification.error({
       message: 'Add Account',
-      description: error,
+      description: response,
       top: 65
     });
     return dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_FAILED', success });

@@ -1,5 +1,5 @@
 class Api::V2::PlaidController < ActionController::API
-  # before_action :authenticate_user!
+  before_action :authenticate_user!
 
   def generate_access_token
     begin
@@ -30,9 +30,5 @@ class Api::V2::PlaidController < ActionController::API
       }
     end
     render json: response
-  end
-
-  def current_user
-    User.find(8)
   end
 end

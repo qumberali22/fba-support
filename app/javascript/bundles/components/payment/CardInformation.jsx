@@ -41,8 +41,8 @@ class CardInformation extends React.Component {
   }
 
   handleOnSuccess = (public_token, metadata) => {s
-    const { getAccessToken } = this.props.cardInformationProps;
-    getAccessToken(public_token, metadata.account_id);
+    const { addBankAccount } = this.props.cardInformationProps;
+    addBankAccount(public_token, metadata.account_id);
   }
 
   handleOnExit = (err, metadata) => {

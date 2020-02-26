@@ -78,8 +78,8 @@ class PaymentForm extends React.Component {
   }
 
   handleOnSuccess = (public_token, metadata) => {
-    const { getAccessToken } = this.props.paymentFormProps;
-    getAccessToken(public_token, metadata.account_id);
+    const { addBankAccount } = this.props.paymentFormProps;
+    addBankAccount(public_token, metadata.account_id);
   }
 
   handleOnExit = (err, metadata) => {
@@ -129,6 +129,14 @@ class PaymentForm extends React.Component {
     }
 
     return null;
+  }
+
+  getStatus = (status) => {
+    if(status === 'verified') return <Tag color="green">Verified</Tag>;
+    else if(status === 'validated') return <Tag color="green">Validated</Tag>;
+    else if(status === 'new') return <Tag color="cyan">Need to be Verified</Tag>;
+    else if(status === 'verification_failed') return <Tag color="red">Verification Failed</Tag>;
+    else if(status === 'errored') return <Tag color="red">Errored:Something Went Wrong</Tag>;
   }
 
   render() {
@@ -191,13 +199,13 @@ class PaymentForm extends React.Component {
             <div>
             { cards && cards.length ? 
               <List
-                style={{ maxHeight: '100px', overflow: 'auto' }}
+                style={{ maxHeight: '300px', overflow: 'auto' }}
                 grid={{ column: 1 }}
                 dataSource={cards}
-                renderItem={({ last4, id, exp_month, exp_year, brand, object }, index) => (
+                renderItem={({ last4, id, exp_month, exp_year, brand, object, bank_name, status }, index) => (
                   <List.Item>
                     <Card
-                      title={<div>{index + 1})<Icon style={{ fontSize: '20px', padding: '0 10px', color: 'black' }} type={object === 'card' ? 'credit-card' : 'bank'} /> XXXX XXXX XXXX {last4}</div>}
+                      title={<div>{index + 1}: <Icon style={{ fontSize: '20px', padding: '0 10px', color: 'black' }} type={object === 'card' ? 'credit-card' : 'bank'} /> XXXX XXXX XXXX {last4}</div>}
                       extra={[
                         id === default_card ?
                           <div key='1'>
@@ -212,7 +220,7 @@ class PaymentForm extends React.Component {
                               Make Default
                             </Button>
                             <Popconfirm
-                              title='Are you sure you want to remove this credit card?'
+                              title={`Are you sure you want to remove this ${object === 'card'? 'Credit Card': 'Bank Account'}?`}
                               onConfirm={() => this.deleteCard(id)}
                               okText='Yes'
                               placement='bottomLeft'
@@ -224,9 +232,11 @@ class PaymentForm extends React.Component {
                           </div>
                       ]}>
                       <Row type="flex" justify="start">
+                        <Col span={6}><b>{`Type: `}</b>{(object === 'card') ? 'Credit Card' : 'Bank Account'}</Col>
+                        {bank_name ? <Col span={6}><b>Bank Name: </b>{bank_name}</Col> : null}
+                        {brand ? <Col span={6}><b>Card Brand: </b>{brand}</Col> : null}
                         {(object === 'card')? <Col span={6}><b>{`Expiry date: `}</b>{`${exp_month}/${exp_year}`}</Col>: null }
-                        <Col span={6}><b>{(object === 'card') ? `Card Brand: ` : `Bank Name: `}</b>{brand}</Col>
-                        <Col span={6}><b>{`Type: `}</b>{object}</Col>
+                        {(object === 'bank_account' && status)? <Col span={6}><b>{`Status: `}</b>{this.getStatus(status)}</Col>: null }
                       </Row>
                     </Card>
                   </List.Item>
