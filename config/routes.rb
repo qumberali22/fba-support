@@ -606,6 +606,7 @@ Rails.application.routes.draw do
 
     resources :products
     resources :sales
+    resources :reprice
     resources :fba_removal_shipments
     resources :catalogs
     resources :catalog_jobs

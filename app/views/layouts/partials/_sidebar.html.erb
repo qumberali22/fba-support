@@ -144,6 +144,13 @@
             <% end %>
          </li>
 
+         <li class="<%= 'active' if controller?('react/reprice') && action?('index') %>">
+            <%= link_to react_reprice_index_path do  %>
+               <em class="fa fa-tags"></em>
+               <span>Reprice</span>
+            <% end %>
+         </li>
+
          <li class="<%= 'active' if controller?('inbound_flow') %>">
             <a href="#inbound_flow" title="Layouts" data-toggle="collapse">
                <em class="fa fa-universal-access"></em>

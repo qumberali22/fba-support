@@ -1,0 +1,139 @@
+import axios from 'axios';
+import { notification } from 'antd';
+
+export const getProducts = (startDate, endDate) => (dispatch, getState) => {
+  const { pageSize, pageNumber } = getState().sales.pagination;
+  const { filters, sortOptions } = getState().sales;
+  dispatch({ type: 'GET_SALES_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/reports/products',
+    params: {
+      startDate,
+      endDate,
+      page: (pageNumber || 1),
+      per: (pageSize || 25),
+      filters: (filters || []),
+      sortOptions: (sortOptions || {})
+    }
+  }).then(({ data }) => {
+    return dispatch({ type: 'GET_SALES_SUCCESS', payload: data });
+  }).catch((error) => {
+    notification['error']({
+      message: 'Get sales',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_SALES_FAILED' });
+  });
+};
+
+export const getGraphAndAggregateData = (startDate, endDate) => (dispatch, getState) => {
+  const { filters } = getState().sales;
+  dispatch({ type: 'GET_GRAPH_DATA_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/reports/sales',
+    params: {
+      startDate,
+      endDate,
+      filters_hash: {
+        filters: (filters || [])
+      }
+    }
+  }).then(({ data }) => {
+    return dispatch({ type: 'GET_GRAPH_DATA_SUCCESS', payload: data });
+  }).catch((error) => {
+    notification['error']({
+      message: 'Get graph and aggregate data',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_GRAPH_DATA_FAILED' });
+  });
+};
+
+export const fetchVendorNames = () => (dispatch, getState) => {
+  dispatch({ type: 'GET_VENDOR_NAMES_REQUEST_FOR_SALES' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/seller_skus/vendors',
+  }).then(({ data }) => {
+    const { message } = data;
+    return dispatch({ type: 'GET_VENDOR_NAMES_SUCCESS_FOR_SALES', payload: message });
+  }).catch((error) => {
+    notification['error']({
+      message: 'FetchVendorNames',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_VENDOR_NAMES_FAILED_FOR_SALES' });
+  });
+};
+
+export const setVendorNameFilter = (vendorId) => (dispatch, getState) => {
+  const { filters } = getState().sales;
+  const filterIndex = findIndex(filters, { field: 'vendor_id' });
+  if (filterIndex === -1) {
+    if (vendorId) {
+      filters.push({
+        field: 'vendor_id',
+        operator: 'in',
+        value: vendorId
+      });
+    }
+  } else {
+    if (vendorId) {
+      filters[filterIndex].value = vendorId;
+    } else if (!vendorId) {
+      filters.splice(filterIndex, 1);
+    }
+  }
+
+  dispatch({ type: 'SET_FILTERS_SALES', payload: { filters } });
+}
+
+export const setPageNumber = (pageNumber) => (dispatch) => {
+  dispatch({ type: 'SET_PAGINATION_SALES', payload: { pageNumber } });
+}
+
+export const setPageSize = (pageSize) => (dispatch) => {
+  dispatch({ type: 'SET_PAGINATION_SALES', payload: { pageSize } });
+}
+
+export const setKeywordFilter = (keyword) => (dispatch, getState) => {
+  const { filters } = getState().sales;
+  
+  const filterIndex = findIndex(filters, { field: 'keyword'  });
+  if (filterIndex === -1) {
+    if (keyword) {
+      filters.push({
+        field: 'keyword',
+        operator: 'contains',
+        value: keyword
+      });
+    }
+  } else {
+    if (keyword) {
+      filters[filterIndex].value = keyword;
+    } else {
+      filters.splice(filterIndex, 1);
+    }
+  }
+
+  dispatch({ type: 'SET_FILTERS_SALES', payload: { filters } });
+}
+
+export const setGridFilters = (gridfilters) => (dispatch, getState) => {
+  dispatch({ type: 'SET_FILTERS_SALES', payload: { filters: gridfilters } });
+}
+
+export const setSortOptions = (sortOptions) => (dispatch) => {
+  dispatch({ type: 'SET_SORT_OPTIONS_SALES', payload: { sortOptions } });
+}
