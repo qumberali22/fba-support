@@ -158,7 +158,7 @@ class PaymentForm extends React.Component {
       }}>
         <div>
           <PageHeader
-            style={{ 
+            style={{
               height: '54px'
             }}
             title='Payment:'
@@ -194,10 +194,10 @@ class PaymentForm extends React.Component {
         <div style={{ padding: '10px'}}>
           <SubscriptionInfo subscriptionProps={paymentFormProps}/>
         </div>
-        <div style={{ height: '45%', padding: '10px', overflow: 'auto' }}>
+        <div style={{ height: '45%', padding: '10px'}}>
           <Spin tip='Loading...' spinning={loading}>
             <div>
-            { cards && cards.length ? 
+            { cards && cards.length ?
               <List
                 style={{ maxHeight: '210px', overflow: 'auto' }}
                 grid={{ column: 1 }}
@@ -330,6 +330,3 @@ class PaymentForm extends React.Component {
 }
 
 export default injectStripe(PaymentForm);
-
-
-

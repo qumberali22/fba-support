@@ -459,12 +459,19 @@ class User < ApplicationRecord
   def surcharge_according_to_total sub_total
     begin
       surcharge = (sub_total * 3.5 * 0.01)
-      customer_object = Stripe::Customer.retrieve(stripe_id)
-      default_source_id = customer_object.default_source
-      default_source = customer_object.sources.data.select{|source| source.id == default_source_id }.first
-      surcharge = default_source && default_source.object == "bank_account" ? 0 : surcharge
+      surcharge =  default_source_bank? ? 0 : surcharge
     rescue => e
     end
     surcharge
+  end
+
+  def default_source
+    customer_object = Stripe::Customer.retrieve(stripe_id)
+    default_source_id = customer_object.default_source
+    default_source = customer_object.sources.data.select{|source| source.id == default_source_id }.first
+  end
+
+  def default_source_bank?
+    default_source && default_source.object == "bank_account"
   end
 end
