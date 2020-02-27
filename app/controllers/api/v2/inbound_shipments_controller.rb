@@ -177,7 +177,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     shipments.each do |shipment|
       if shipment[:status]
         shipment[:shipment].inbound_shipment_items.each do |is_item|
-          work_order.sync_quantities_on_create_shipment(shipment, is_item, work_order_detail)
+          work_order.sync_quantities_on_create_shipment(shipment, is_item, work_order_detail, shipments.count)
         end
         shipment.delete(:shipment)
       end
@@ -219,11 +219,6 @@ class Api::V2::InboundShipmentsController < ActionController::API
       end
       render json: {success: true, message: 'Shippment successfully updated.', work_orders: OutboundShipment.where.not(shipment_id: nil).where(work_order_detail_id: work_order.work_order_detail_id)}, status: 200
     else
-      inbound_shipment_item = shipment.inbound_shipment_items.where(seller_sku: sku).first
-      inbound_shipment_item.destroy unless inbound_shipment_item.nil?
-
-      OutboundShipment.joins(vendoritem: :seller_sku).where(shipment_id: shipment.id).where("seller_skus.sku = ?", sku).update_all(shipment_id: "", stage_status: "RECEIVED")
-
       render json: {success: false, message: 'Failed to update the quantity of shipment item.'}
     end
   end

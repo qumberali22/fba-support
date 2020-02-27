@@ -219,17 +219,21 @@ class OutboundShipment < ApplicationRecord
 
     if loose_box
       per_uniq_cost = cost/working_quantity
-      update(working_quantity: (working_quantity + increased_quantity), cost: (working_quantity * per_uniq_cost))
+      update(working_quantity: (working_quantity + increased_quantity), cost: ((working_quantity + increased_quantity) * per_uniq_cost))
     else
       per_uniq_cost = cost/(box_qty * case_qty)
-      update(box_qty: (box_qty + (increased_quantity/case_qty)), cost: (working_quantity * per_uniq_cost))
+      update(box_qty: (box_qty + (increased_quantity/case_qty)))
+      update(cost: (working_quantity * per_uniq_cost))
     end
+    update_box_status(OutboundShipment.find_by_id(work_order_detail.original_work_order_ref), quantity)
+
     self.in_shipment_quantity += increased_quantity
     save
+
     work_order_detail.update(in_shipment_quantity: (work_order_detail.in_shipment_quantity + increased_quantity))
   end
 
-  def sync_quantities_on_create_shipment(shipment, is_item, wo_detail)
+  def sync_quantities_on_create_shipment(shipment, is_item, wo_detail, shipments_count)
     new_box_qty = is_item.quantity_shipped/case_qty
     new_wo = is_item.outbound_shipments.create(box_qty: new_box_qty, case_qty: case_qty, show_case_qty: case_qty, workable_id: workable_id, workable_type: workable_type, vendoritem_id: vendoritem_id, work_order_detail_id: wo_detail.id, in_shipment_quantity: is_item.quantity_shipped, loose_box: loose_box, by_new_flow: true, shipment_id: is_item.inbound_shipment.shipment_id)
     if loose_box
@@ -242,11 +246,19 @@ class OutboundShipment < ApplicationRecord
     new_wo.update(stage_status: "SHIPMENT")
     shipment[:work_order] = new_wo
 
+    new_wo.update_box_status(self, is_item.quantity_shipped) if (shipments_count == 1) && is_item.quantity_shipped == received_quantity
     wo_detail.in_shipment_quantity += is_item.quantity_shipped
     wo_detail.save
 
     loose_box ? self.working_quantity -= is_item.quantity_shipped : self.box_qty -= new_box_qty
     save
+  end
+
+  def update_box_status(original_work_order, updated_quantity)
+    work_orders = OutboundShipment.where.not(shipment_id: nil).where(work_order_detail_id: self.work_order_detail.id)
+    if (work_orders.count == 1) && ((in_shipment_quantity + workable_quantity) == updated_quantity)
+      work_orders.last.update(loose_box: true)
+    end
   end
 
     # def as_json(options={})
