@@ -67,7 +67,6 @@ class ReceiveModal extends Component {
   }
 
   validateDivisible = (rule, value, callback, packCount) => {
-    debugger
     if (value % packCount) {
       callback(`Quantity must be divisible by ${packCount}.`);
     } else {
