@@ -19,7 +19,7 @@
 #  pre_defined_sku  :string(255)
 #  min_price        :decimal(10, 2)   default(0.0)
 #  max_price        :decimal(10, 2)   default(0.0)
-#  item_description :text(65535)
+#  item_description :text(16777215)
 #  case_quantity    :integer
 #  inbound_fee      :float(24)
 #

@@ -14,7 +14,7 @@ class MatchingProductParseService < BaseService
     @_cached_records = @entries.to_a
     @entry_type = @entries.first.id_type
     @user_count = @users.count
-    @thread_size = @_cached_records.count < @user_count ? @_cached_records.count : @user_count
+    @thread_size = @_cached_records.count < @user_count ? @_cached_records.count : current_pool_limit
     @data_set = []
     @cur_user_index = 0
   end

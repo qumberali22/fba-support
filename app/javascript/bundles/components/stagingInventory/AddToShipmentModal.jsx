@@ -1,0 +1,149 @@
+import React, { Component } from 'react'
+import { Modal, PageHeader, Spin, Tooltip, Button, Icon, Input } from 'antd';
+import { AgGridReact } from 'ag-grid-react';
+
+export default class AddToShipmentModal extends Component {
+  columnDefinitions = [
+    {
+      headerName: 'User',
+      field: 'user_name',
+      width: 150,
+      sortable: true,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Shipment',
+      field: 'shipment_id',
+      width: 150,
+      sortable: true,
+    }, {
+      headerName: 'Destination',
+      field: 'destination_fulfillment_center_id',
+      width: 150,
+      cellRendererFramework: ({ value }) => <a target='_blank' href={`https://www.google.com/search?q=${value}`}>{value}</a>,
+    }, {
+      headerName: 'SKU Count',
+      field: 'sku_count',
+      width: 150
+    }, {
+      headerName: 'Actions',
+      pinned: 'right',
+      width: 90,
+      cellRendererFramework: ({ data }) => {
+        const { id } = data || {};
+        return (
+          <div>
+            <Tooltip title='Add to Shipment'>
+              <Button
+                onClick={() => this.handleAddToExistingShipment(id)}
+                style={{ width: 35, marginRight: 5 }}
+                size='small'>
+                <Icon type='car' />
+              </Button>
+            </Tooltip>
+          </div>
+        );
+      }
+    }
+  ];
+
+  handleAddToExistingShipment = (id) => {
+    const { addToExistingShipment, selectedWorkOrderId, getStagingInventory, handleModalClose  } = this.props;
+
+    addToExistingShipment({
+      stageId: selectedWorkOrderId,
+      shipmentId: id
+    })
+      .then(() => {
+        handleModalClose();
+        getStagingInventory();
+      });
+  }
+
+  handleAddToNewShipment = () => {
+    const { handleAddToNewShipmentModelOpen, handleModalClose} = this.props;
+
+    handleModalClose();
+    handleAddToNewShipmentModelOpen();
+  }
+
+  setKeywordFilter = _.debounce(function ({ target: { value }}) {
+    const { setKeywordFilterForWorkingShipment, getShipmentsForWorkOrder, selectedWorkOrderId } = this.props;
+
+    setKeywordFilterForWorkingShipment({ keyword: value });
+    getShipmentsForWorkOrder({ stageId: selectedWorkOrderId });
+  }, 500)
+
+  gridReady = (params) => {
+    window.grid = params;
+    this.gridApi = params.api;
+    this.columnApi = params.columnApi;
+  }
+
+  defaultColDef = {
+    singleClickEdit: true,
+    resizable: true,
+    sortable: false
+  }
+
+  render() {
+    const { isModalOpen, addToShipment, handleModalClose, setKeywordFilterForWorkingShipment } = this.props;
+    const { shipments, total, fetching } = addToShipment;
+    return (
+      <Modal
+        width='60%'
+        visible={isModalOpen}
+        footer={null}
+        destroyOnClose={true}
+        onCancel={() => {
+          handleModalClose();
+          setKeywordFilterForWorkingShipment({});
+        }}
+      >
+        <div>
+          <PageHeader
+            style={{ height: '54px' }}
+            title='Add to Shipment'
+            extra={[
+              <Input
+                key='2'
+                onChange={(e) => {
+                  e.persist();
+                  this.setKeywordFilter(e);
+                }}
+                placeholder="Search by Shipment ID"
+                style={{ width: '200px' }}
+              />,
+              <Button
+                key={1}
+                onClick={this.handleAddToNewShipment}
+                type="primary">
+                <Icon type="plus" />
+                <span> New Shipment</span>
+              </Button>
+            ]}
+          />
+          <Spin tip='Loading...' spinning={fetching}>
+            <div className='ag-theme-balham' style={{ height: 'calc(70vh - 54px)', padding: '10px' }}>
+              <AgGridReact
+                reactNext={true}
+                onGridReady={this.gridReady}
+                rowSelection='multiple'
+                deltaRowDataMode={false}
+                animateRows={true}
+                columnDefs={this.columnDefinitions}
+                rowData={shipments}
+                rowHeight={30}
+                getRowNodeId={({ id }) => id}
+                pagination={false}
+                suppressRowClickSelection={true}
+                suppressPaginationPanel={true}
+                suppressScrollOnNewData={true}
+                defaultColDef={this.defaultColDef}
+              />
+            </div>
+          </Spin>
+        </div>
+      </Modal>
+    );
+  }
+}

@@ -8,7 +8,7 @@ export const getStagingInventory = () => (dispatch, getState) => {
   dispatch({ type: 'GET_STAGING_INVENTORY_REQUEST' });
   return axios({
     method: 'get',
-    url: '/api/v2/staging_inventories',
+    url: '/api/v2/outbound_shipments/list_work_order',
     params: {
       page_num: (pageNumber || 1),
       per_page: (pageSize || 25),
@@ -17,24 +17,36 @@ export const getStagingInventory = () => (dispatch, getState) => {
         sortOptions: (sortOptions || {})
       }
     }
-  }).then(({ data }) => dispatch({ type: 'GET_STAGING_INVENTORY_SUCCESS', payload: data })).catch((error) => {
-    const { response } = error || {};
-    const { data } = response || {};
-    if (!(isEmpty(data)) && (data.message)) {
+  })
+    .then(({ data }) => {
+      const {
+        work_orders: workOrders,
+        total_records: total
+      } = data;
+
+      dispatch({
+        type: 'GET_STAGING_INVENTORY_SUCCESS',
+        payload: { workOrders, total }
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      if (!(isEmpty(data)) && (data.message)) {
+        notification.error({
+          message: 'GET STAGING INVENTORY',
+          description: data.message,
+          top: 65
+        });
+        return dispatch({ type: 'GET_STAGING_INVENTORY_FAILED' });
+      }
       notification.error({
         message: 'GET STAGING INVENTORY',
-        description: data.message,
+        description: error.message,
         top: 65
       });
       return dispatch({ type: 'GET_STAGING_INVENTORY_FAILED' });
-    }
-    notification.error({
-      message: 'GET STAGING INVENTORY',
-      description: error.message,
-      top: 65
     });
-    return dispatch({ type: 'GET_STAGING_INVENTORY_FAILED' });
-  });
 };
 
 export const setStageableType = (stageableType) => (dispatch, getState) => {
@@ -66,4 +78,501 @@ export const setPageSize = (pageSize) => (dispatch) => {
 
 export const setSortOptions = (sortOptions) => (dispatch) => {
   dispatch({ type: 'SET_SORT_OPTIONS_STAGING_INVENTORY', payload: { sortOptions } });
+};
+
+export const getUsersForFilter = () => (dispatch) => {
+  dispatch({ type: 'GET_FILTER_USERS_FOR_WORK_ORDER_REQUEST' });
+  return axios({
+    method: 'get',
+    url: '/api/v2/outbound_shipments/users'
+  })
+    .then(({ data }) => dispatch({ type: 'GET_FILTER_USERS_FOR_WORK_ORDER_SUCCESS', payload: data }))
+    .catch((error) => {
+      notification.error({
+        message: 'GET USERS FOR WORK ORDER',
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'GET_FILTER_USERS_FOR_WORK_ORDER_FAILED' });
+    });
+};
+
+export const setUserFilter = ({ id }) => (dispatch, getState) => {
+  const { filters } = getState().stagingInventory;
+  const filterIndex = findIndex(filters, { field: 'user_id' });
+  if (filterIndex === -1) {
+    if (id) {
+      filters.push({
+        field: 'user_id',
+        operator: '=',
+        value: id
+      });
+    }
+  } else if (id) {
+    filters[filterIndex].value = id;
+  } else if (!id) {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
+};
+
+export const setKeywordFilter = ({ keyword }) => (dispatch, getState) => {
+  const { filters } = getState().stagingInventory;
+  const filterIndex = findIndex(filters, { field: 'keyword' });
+  if (filterIndex === -1) {
+    if (keyword) {
+      filters.push({
+        field: 'keyword',
+        operator: '=',
+        value: keyword
+      });
+    }
+  } else if (keyword) {
+    filters[filterIndex].value = keyword;
+  } else if (!keyword) {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
+};
+
+export const getShipmentsForWorkOrder = ({ stageId, isCasePack }) => (dispatch, getState) => {
+  const { pageSize, pageNumber } = getState().stagingInventory.addToShipment.pagination;
+  const { filters } = getState().stagingInventory.addToShipment;
+  dispatch({ type: 'GET_SHIPMENTS_FOR_WORK_ORDER_REQUEST' });
+  return axios({
+    method: 'get',
+    url: '/api/v2/inbound_shipments/working_shipments',
+    params: {
+      stage_id: stageId,
+      filters_hash: {
+        filters
+      },
+      per_page: 100,
+      page_num: pageNumber
+    }
+  })
+    .then(({ data }) => {
+      const {
+        inbound_shipments: shipments,
+        total_records: total
+      } = data;
+
+      dispatch({
+        type: 'GET_SHIPMENTS_FOR_WORK_ORDER_SUCCESS',
+        payload: { shipments, total }
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      if (!(isEmpty(data)) && (data.message)) {
+        notification.error({
+          message: 'GET INBOUND SHIPMENT',
+          description: data.message,
+          top: 65
+        });
+        return dispatch({ type: 'GET_SHIPMENTS_FOR_WORK_ORDER_FAILED' });
+      }
+      notification.error({
+        message: 'GET INBOUND SHIPMENT',
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'GET_SHIPMENTS_FOR_WORK_ORDER_FAILED' });
+    });
+};
+
+export const setBoxFilter = ({ isLooseBox }) => (dispatch, getState) => {
+  const { filters } = getState().stagingInventory;
+  const filterIndex = findIndex(filters, { field: 'loose_box' });
+  if (filterIndex === -1) {
+    if (isLooseBox !== null) {
+      filters.push({
+        field: 'loose_box',
+        operator: '=',
+        value: (isLooseBox === 'true')
+      });
+    }
+  } else if (isLooseBox === 'true' || isLooseBox === 'false') {
+    filters[filterIndex].value = (isLooseBox === 'true');
+  } else if (!isLooseBox) {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
+};
+
+export const addToExistingShipment = ({ stageId, shipmentId }) => (dispatch) => {
+  dispatch({ type: 'ADD_TO_EXISTING_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'post',
+    url: '/api/v2/inbound_shipments/add_item_into_shipment',
+    data: {
+      stage_id: stageId,
+      shipment_id: shipmentId
+    }
+  })
+    .then(() => {
+      notification.success({
+        message: 'ADD TO EXISTING SHIPMENT',
+        description: 'Item has been added to existing shipment',
+        top: 65
+      });
+
+      dispatch({ type: 'ADD_TO_EXISTING_SHIPMENT_SUCCESS' });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      if (!(isEmpty(data)) && (data.message)) {
+        notification.error({
+          message: 'ADD TO EXISTING SHIPMENT',
+          description: data.message,
+          top: 65
+        });
+        return dispatch({ type: 'ADD_TO_EXISTING_SHIPMENT_FAILED' });
+      }
+      notification.error({
+        message: 'ADD TO EXISTING SHIPMENT',
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'ADD_TO_EXISTING_SHIPMENT_FAILED' });
+    });
+};
+
+export const getWarehouses = ({ companyId }) => (dispatch) => {
+  dispatch({ type: 'GET_WAREHOUSES_FOR_NEW_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'get',
+    url: `/api/v2/addresses/${companyId}/company_addresses`
+  })
+    .then(({ data }) => {
+      const { addresses: warehouses } = data || {};
+      dispatch({
+        type: 'GET_WAREHOUSES_FOR_NEW_SHIPMENT_SUCCESS',
+        payload: { warehouses }
+      });
+    })
+    .catch((error) => {
+      notification.error({
+        message: 'GET WAREHOUSES FOR NEW SHIPMENT',
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'GET_WAREHOUSES_FOR_NEW_SHIPMENT_FAILED' });
+    });
+};
+
+export const createPlan = ({
+  stageId, qty, warehouseId, isCasePack
+}) => (dispatch) => {
+  dispatch({ type: 'CREATE_PLAN_FOR_NEW_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'post',
+    url: `/api/v2/outbound_shipments/${stageId}/create_ship_plan`,
+    data: {
+      warehouse_id: warehouseId,
+      quantity: qty,
+      are_cases_required: isCasePack
+    }
+  })
+    .then(() => {
+      dispatch({ type: 'CREATE_PLAN_FOR_NEW_SHIPMENT_SUCCESS' });
+
+      notification.success({
+        message: 'CREATE PLAN FOR NEW SHIPMENT',
+        description: 'Plan has been created successfully',
+        top: 65
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+
+      if (data) {
+        notification.error({
+          message: 'CREATE PLAN FOR NEW SHIPMENT',
+          description: data.message,
+          top: 65
+        });
+
+        return dispatch({ type: 'CREATE_PLAN_FOR_NEW_SHIPMENT_FAILED' });
+      }
+
+      notification.error({
+        message: 'CREATE PLAN FOR NEW SHIPMENT',
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'CREATE_PLAN_FOR_NEW_SHIPMENT_FAILED' });
+    });
+};
+
+export const setCreatePlanFalse = () => (dispatch) => dispatch({ type: 'SET_CREATE_PLAN_FOR_NEW_SHIPMENT_FALSE' });
+
+export const getShipmentPlans = ({ stageId }) => (dispatch) => {
+  dispatch({ type: 'GET_PLAN_FOR_NEW_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'get',
+    url: `/api/v2/outbound_shipments/${stageId}/get_ship_plan_from_stage`
+  })
+    .then(({ data }) => {
+      const { shipplans: plans } = data || {};
+      dispatch({
+        type: 'GET_PLAN_FOR_NEW_SHIPMENT_SUCCESS',
+        payload: { plans }
+      });
+    })
+    .catch((error) =>
+      // notification.error({
+      //   message: 'GET PLAN FOR NEW SHIPMENT SUCCESS',
+      //   description: error.message,
+      //   top: 65
+      // });
+      dispatch({ type: 'GET_PLAN_FOR_NEW_SHIPMENT_FAILED' }));
+};
+
+export const choosePlan = ({ stageId, isCasePack }) => (dispatch) => {
+  dispatch({ type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'post',
+    url: '/api/v2/inbound_shipments/create_from_plan',
+    data: {
+      stage_id: stageId,
+      are_cases_required: isCasePack
+    }
+  })
+    .then(({ data }) => {
+      const { work_orders: workOrders } = data || {};
+
+      dispatch({
+        type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_SUCCESS',
+        payload: { workOrders }
+      });
+
+      notification.success({
+        message: 'NEW SHIPMENT',
+        description: 'Shipment has been created successfully',
+        top: 65
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+
+      if (data) {
+        notification.error({
+          message: 'SUBMIT RECEINING',
+          description: data.message,
+          top: 65
+        });
+
+        return dispatch({ type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_FAILED' });
+      }
+
+      notification.error({
+        message: 'CHOOSE PLAN FOR NEW SHIPMENT',
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_FAILED' });
+    });
+};
+
+export const setChoosePlanFalse = () => (dispatch) => dispatch({ type: 'SET_CHOOSE_PLAN_FOR_NEW_SHIPMENT_FALSE' });
+
+export const resetPlans = () => (dispatch) => dispatch({ type: 'REST_PLAN_FOR_NEW_SHIPMENT' });
+
+export const updateQty = ({ stageId, shipmentItemsId, qty }) => (dispatch) => {
+  dispatch({ type: 'UPDATE_QTY_FOR_NEW_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'put',
+    url: '/api/v2/inbound_shipments/update_shipment_item',
+    data: {
+      shipment_item_id: shipmentItemsId,
+      stage_id: stageId,
+      quantity: qty
+    }
+  })
+    .then(({ data }) => {
+      const { work_orders = [] } = data || {};
+
+      const workOrders = [];
+      work_orders.forEach((work_order) => workOrders.push({ work_order }));
+
+      dispatch({
+        type: 'UPDATE_QTY_FOR_NEW_SHIPMENT_SUCCESS',
+        payload: { workOrders }
+      });
+
+      notification.success({
+        message: 'UPDATE QUANTITY FOR NEW SHIPMENT',
+        description: 'Plan has been created successfully',
+        top: 65
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+
+      if (data) {
+        notification.error({
+          message: 'UPDATE QUANTITY FOR NEW SHIPMENT',
+          description: data.message,
+          top: 65
+        });
+
+        return dispatch({ type: 'UPDATE_QTY_FOR_NEW_SHIPMENT_FAILED' });
+      }
+
+      notification.error({
+        message: 'UPDATE QUANTITY FOR NEW SHIPMENT',
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'UPDATE_QTY_FOR_NEW_SHIPMENT_FAILED' });
+    });
+};
+
+export const setPoFilter = ({ id }) => (dispatch, getState) => {
+  const { filters } = getState().stagingInventory;
+  const filterIndex = findIndex(filters, { field: 'workable_id' });
+  if (filterIndex === -1) {
+    if (id) {
+      filters.push({
+        field: 'workable_id',
+        operator: '=',
+        value: id
+      });
+    }
+  } else if (id) {
+    filters[filterIndex].value = id;
+  } else if (!id) {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
+};
+
+export const setCasePackFilter = ({ isCasePack }) => (dispatch, getState) => {
+  const { filters } = getState().stagingInventory.addToShipment;
+
+  const filterIndex = findIndex(filters, { field: 'are_cases_required' });
+  filters[filterIndex].value = isCasePack;
+
+  dispatch({ type: 'SET_FILTERS_ADD_TO_EXISTING_SHIPMENT', payload: { filters } });
+};
+
+export const saveCompanyAddress = ({
+  companyId,
+  title,
+  city,
+  addressTwo,
+  addressOne,
+  zipCode,
+  stateProvince,
+  country
+}) => (dispatch) => {
+  dispatch({ type: 'SAVE_COMPANY_ADDRESSES_STAGING_INVENTORY_REQUEST' });
+  const address = {
+    title,
+    address_line_1: addressOne,
+    address_line_2: addressTwo,
+    city,
+    zipcode: zipCode,
+    state_or_province: stateProvince,
+    country
+  };
+  return axios({
+    method: 'post',
+    url: '/api/v2/addresses/create_company_address',
+    params: {
+      id: companyId,
+      address
+    }
+  }).then(({ data }) => {
+    const { status, messages, message } = data;
+    if (status === 200) {
+      notification.success({
+        message: 'SAVE COMPANY ADDRESSES',
+        description: message,
+        top: 65
+      });
+      return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_STAGING_INVENTORY_SUCCESS' });
+    }
+    notification.warning({
+      message: 'SAVE COMPANY ADDRESSES',
+      description: messages.toString(),
+      top: 65
+    });
+    return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_STAGING_INVENTORY_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'SAVE COMPANY ADDRESSES',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_STAGING_INVENTORY_FAILED' });
+  });
+};
+
+export const resetWorkOrder = ({ stageId }) => (dispatch) => {
+  dispatch({ type: 'RESET_WORKORDER_REQUEST' });
+  return axios({
+    method: 'get',
+    url: `/api/v2/outbound_shipments/${stageId}/reset_work_order`
+  })
+    .then(() => dispatch({ type: 'RESET_WORKORDER_SUCCESS' }))
+    .catch((error) => {
+      notification.error({
+        message: 'RESET WORK ORDER',
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'RESET_WORKORDER_FAILED' });
+    });
+};
+
+export const setKeywordFilterForWorkingShipment = ({ keyword }) => (dispatch, getState) => {
+  const { addToShipment } = getState().stagingInventory;
+  const { filters } = addToShipment || {};
+  const filterIndex = findIndex(filters, { field: 'keyword' });
+  if (filterIndex === -1) {
+    if (keyword) {
+      filters.push({
+        field: 'keyword',
+        operator: '=',
+        value: keyword
+      });
+    }
+  } else if (keyword) {
+    filters[filterIndex].value = keyword;
+  } else if (!keyword) {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_ADD_TO_EXISTING_SHIPMENT', payload: { filters } });
+};
+
+export const deleteWorkOrder = ({ id }) => (dispatch) => {
+  dispatch({ type: 'DELETE_WORKORDER_REQUEST' });
+  return axios({
+    method: 'delete',
+    url: `/api/v2/outbound_shipments/${id}`
+  })
+    .then(() => {
+      notification.success({
+        message: 'DELETE WORK ORDER',
+        description: 'Work Order has been deleted successfully',
+        top: 65
+      });
+
+      dispatch({ type: 'DELETE_WORKORDER_SUCCESS' });
+    })
+    .catch((error) => {
+      notification.error({
+        message: 'DELETE WORK ORDER',
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'DELETE_WORKORDER_FAILED' });
+    });
 };

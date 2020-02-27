@@ -56,8 +56,8 @@
 #  is_affiliate_manager             :boolean          default(FALSE)
 #  stripe_subscription_id           :string(255)
 #  valid_subscription               :boolean          default(TRUE)
-#  coupon_code                      :string(255)
 #  bqool_file_path                  :string(255)
+#  coupon_code                      :string(255)
 #
 # Indexes
 #
@@ -79,6 +79,7 @@ class User < ApplicationRecord
   has_many :vendors, dependent: :destroy
   has_many :skynets, dependent: :destroy
   has_many :vendoritems, through: :vendors
+  has_many  :work_orders, class_name: 'OutboundShipment', through: :vendoritems
   has_many  :seller_skus
   has_many  :pos, through:  :vendors
   has_many  :pending_pos, through:  :pending_po_indices
@@ -240,6 +241,7 @@ class User < ApplicationRecord
       hash[:is_admin] = admin?
       hash[:last_sign_in_at] = last_sign_in_at
       hash[:payable_invoice] = payable_invoice?
+      hash[:company] = company
       if options[:affiliates].present?
         start_date = Date.strptime(options[:start_date], '%d/%m/%Y') rescue DateTime.now - 1.month
         end_date = Date.strptime(options[:end_date], '%d/%m/%Y') rescue DateTime.now

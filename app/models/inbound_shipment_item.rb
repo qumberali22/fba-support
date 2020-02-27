@@ -2,34 +2,37 @@
 #
 # Table name: inbound_shipment_items
 #
-#  id                  :integer          not null, primary key
-#  inbound_shipment_id :integer
-#  seller_sku          :string(255)
-#  quantity_shipped    :integer          default(0), not null
-#  quantity_in_case    :integer          default(0), not null
-#  quantity_received   :integer          default(0), not null
-#  expired_date        :date
-#  created_at          :datetime         not null
-#  updated_at          :datetime         not null
-#  pending_po_id       :integer
-#  include_cost        :boolean          default(TRUE)
-#  pack_count          :integer          default(0)
+#  id                   :integer          not null, primary key
+#  inbound_shipment_id  :integer
+#  seller_sku           :string(255)
+#  quantity_shipped     :integer          default(0), not null
+#  quantity_in_case     :integer          default(1), not null
+#  quantity_received    :integer          default(0), not null
+#  expired_date         :date
+#  created_at           :datetime         not null
+#  updated_at           :datetime         not null
+#  pending_po_id        :integer
+#  include_cost         :boolean          default(TRUE)
+#  pack_count           :integer          default(0)
+#  outbound_shipment_id :integer
 #
 # Indexes
 #
-#  index_inbound_shipment_items_on_inbound_shipment_id  (inbound_shipment_id)
-#  index_inbound_shipment_items_on_pending_po_id        (pending_po_id)
-#  index_inbound_shipment_items_on_seller_sku           (seller_sku)
+#  index_inbound_shipment_items_on_inbound_shipment_id   (inbound_shipment_id)
+#  index_inbound_shipment_items_on_outbound_shipment_id  (outbound_shipment_id)
+#  index_inbound_shipment_items_on_pending_po_id         (pending_po_id)
+#  index_inbound_shipment_items_on_seller_sku            (seller_sku)
 #
 
 class InboundShipmentItem < ApplicationRecord
   belongs_to  :inbound_shipment
   belongs_to  :pending_po
   has_many :shipment_invoice_items
+  has_many :outbound_shipments
 
   def prep_fee_summary
     prep_fee_summary = ""
-    sku = pending_po&.vendoritem&.seller_sku
+    sku = vendoritem&.seller_sku
     unless sku&.prepinstruction.nil?
       if sku&.prepinstruction.downcase.include? "Labeling".downcase
         prep_fee_summary = prep_fee_summary + "Labeling $#{number_to_currency(0.22 * quantity_shipped)}, "
@@ -46,7 +49,7 @@ class InboundShipmentItem < ApplicationRecord
       if sku&.prepinstruction.downcase.include? "Taping".downcase
         prep_fee_summary = prep_fee_summary + "Taping $#{number_to_currency(0.22 * quantity_shipped)}, "
       end
-      if pending_po&.vendoritem&.packcount > 1
+      if vendoritem&.packcount > 1
         prep_fee_summary = prep_fee_summary + "Pack $#{number_to_currency(0.46 * quantity_shipped)}, "
       end
     end
@@ -56,7 +59,7 @@ class InboundShipmentItem < ApplicationRecord
 
   def prep_fee_total
     prep_fee_total = 0
-    sku = pending_po&.vendoritem&.seller_sku
+    sku = vendoritem&.seller_sku
 
     unless sku&.prepinstruction.nil?
       if sku&.prepinstruction.downcase.include? "Labeling".downcase
@@ -65,7 +68,7 @@ class InboundShipmentItem < ApplicationRecord
       if sku&.prepinstruction.downcase.include? "Bubble".downcase
         prep_fee_total += 0.80 * quantity_shipped
       end
-      if sku&.prepinstruction.downcase.include? "Polybag".downcase
+      if sku&.prepinstruction.downcase.include? "Polybag".downcase && quantity_in_case.to_i <= 1
         prep_fee_total += 0.46 * quantity_shipped
       end
       if sku&.prepinstruction.downcase.include? "Box".downcase
@@ -75,36 +78,55 @@ class InboundShipmentItem < ApplicationRecord
         prep_fee_total += 0.22 * quantity_shipped
       end
     end
-    if pending_po&.vendoritem&.packcount.to_i > 1
+    if vendoritem&.packcount.to_i > 1
       prep_fee_total += 0.46 * quantity_shipped
     end
     prep_fee_total
   end
 
   def item_cost
-    unless pending_po&.vendoritem.nil?
-      quantity_shipped * pending_po.vendoritem.packcount * pending_po.cost
+    return 0.0 if vendoritem.blank?
+    quantity_shipped * vendoritem.packcount * cost
+  end
+
+  def cost
+    if outbound_shipments.present?
+      outbound_shipments.sum(:cost)/outbound_shipments.sum(&:received_quantity)
+    elsif pending_po
+      pending_po.cost
     else
-      0
+      0.0
     end
   end
 
+  def vendoritem
+    if outbound_shipment
+      outbound_shipment.vendoritem
+    elsif pending_po && pending_po.vendoritem.present?
+      pending_po.vendoritem
+    end
+  end
+
+  def outbound_shipment
+    outbound_shipments.first
+  end
 
   def item_name
     SellerSku.find_by(sku: seller_sku).try(:item_name).presence || "N/A"
   end
 
   def as_json(option={})
-    super.except("created_at", "updated_at").tap do |hash|
-      next if pending_po.nil? || pending_po.vendoritem.nil?
-      hash[:title] = pending_po&.vendoritem&.vendorasin&.name
-      hash[:vendor_sku] = pending_po&.vendoritem&.vendorsku
-      hash[:upc] = pending_po&.vendoritem&.upc
+    super.except("created_at", "updated_at", "outbound_shipment_id").tap do |hash|
+      hash[:inbound_shipment] = inbound_shipment
       hash[:quantity] = quantity_shipped
-      hash[:quantity_in_case] = pending_po&.vendoritem&.packcount
-      hash[:cost_price] = pending_po.try(:cost)
-      hash[:total_price] = pending_po.try(:cost).to_f * quantity_shipped.to_f * try(:pending_po).try(:vendoritem).try(:packcount)
-      hash[:prep_instruction] = pending_po.try(:vendoritem).try(:seller_sku).try(:prepinstruction)
+      hash[:quantity_in_case] = quantity_in_case
+      next if vendoritem.nil?
+      hash[:title] = vendoritem&.vendorasin&.name
+      hash[:vendor_sku] = vendoritem&.vendorsku
+      hash[:upc] = vendoritem&.upc
+      hash[:cost_price] = cost
+      hash[:total_price] = hash[:cost_price].to_f * quantity_shipped.to_f * vendoritem.try(:packcount)
+      hash[:prep_instruction] = vendoritem.try(:seller_sku).try(:prepinstruction)
     end
   end
 

@@ -4,8 +4,8 @@ class Api::V2::LocationsController < ActionController::API
   before_action :check_authorise_user, only: [:stored_items, :create, :update, :remove_items, :index, :users, :un_assing_location]
   before_action :check_location_availability, only: [:create]
   after_action  :update_log_history, only: [:remove_items]
-  before_action :set_location_item, only: [:relist, :add_to_po]
-  before_action :validate_quantity, only: [:relist, :add_to_po]
+  before_action :set_location_item, only: [:relist, :add_to_po, :generate_work_order]
+  before_action :validate_quantity, only: [:relist, :add_to_po, :generate_work_order]
   before_action :validate_new_sku, only: [:relist]
   before_action :validate_asin, only: [:relist]
   before_action :check_quantity, only: [:location_removal_request, :un_assing_location]
@@ -70,6 +70,12 @@ class Api::V2::LocationsController < ActionController::API
     ((render json: {success: false, message: 'The quantity you want to ship should be less than or equal to sellable quantity!'}, status: 422);return) unless @location_item.update_staging_quantity(staging_quantity)
     @location_item.auto_add_to_po(@location_item.storeditem)
     render json: {location_item: @location_item, success: true, message: "Item has been successfully added to PO."}, status: 200
+  end
+
+  def generate_work_order
+    ((render json: {success: false, message: 'The quantity you want to ship should be less than or equal to sellable quantity!'}, status: 422);return) unless @location_item.update_staging_quantity(staging_quantity)
+    @location_item.add_to_work_order()
+    render json: {location_item: @location_item, success: true, message: "Item has been successfully added to Work Order."}, status: 200
   end
 
   def staging_quantity

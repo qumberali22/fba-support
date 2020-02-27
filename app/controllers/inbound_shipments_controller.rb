@@ -23,7 +23,6 @@ class InboundShipmentsController < ApplicationController
       format.html #{ redirect_to @inbound_shipment, notice: 'Inbound shipment was successfully created.' }
       format.json { render json: {'aaData'=>@inbound_shipments,"iTotalRecords": total,"iTotalDisplayRecords": filtered}, status: 200 }
     end
-
   end
 
   def getshipmentofstage
@@ -169,8 +168,6 @@ class InboundShipmentsController < ApplicationController
     end
   end
 
-
-
   def create_from_plan
     plan_id = params[:shipplan_id]
     qty = params[:qty].to_i
@@ -214,6 +211,7 @@ class InboundShipmentsController < ApplicationController
 
           stage_item.update_pending_po_receive(qty - stage_item.box_qty)
           stage_item.box_qty = qty
+          stage_item.in_shipment_quantity += (stage_item.box_qty * stage_item.case_qty)
           stage_item.save
           render json: {'status'=>true, 'msg'=>'Shippment successfully created.'}
           return
@@ -265,7 +263,9 @@ class InboundShipmentsController < ApplicationController
 
         out_stage.shipment_id = inbound_shipment.shipment_id
         out_stage.stage_status = "SHIPMENT"
+        out_stage.in_shipment_quantity += out_stage.workable_quantity
         out_stage.save
+
         render json: {'status'=>true, 'msg'=>'Operations successfully done.'}
         return
       else
@@ -497,8 +497,11 @@ class InboundShipmentsController < ApplicationController
         inbound_shipment_items << inbound_shipment_item
       end
       begin
-        result = client.create_inbound_shipment(ship_plan.shipplan_id, inbound_shipment_header, inbound_shipment_items).parse
-        shipment_id = result["ShipmentId"]
+        if Rails.env.production?
+          result = client.create_inbound_shipment(ship_plan.shipplan_id, inbound_shipment_header, inbound_shipment_items).parse
+          shipment_id = result["ShipmentId"]
+        end
+        shipment_id = shipment_id.presence || ship_plan.shipplan_id
         unless shipment_id.blank?
           shipment = user.inbound_shipments.create(shipment_id: shipment_id)
           shipment.copy_from_plan(ship_plan)
@@ -521,6 +524,7 @@ class InboundShipmentsController < ApplicationController
             unless out_stage_item.nil?
               out_stage_item.stage_status = "SHIPMENT"
               out_stage_item.shipment_id = shipment_id
+              out_stage_item
 
               out_stage_item.save
             end
@@ -588,8 +592,10 @@ class InboundShipmentsController < ApplicationController
       }
       inbound_shipment_items << inbound_shipment_item
       begin
-        result = client.update_inbound_shipment(shipment.shipment_id, inbound_shipment_header, inbound_shipment_items).parse
-        puts "updateshipment_result #{result}"
+        if Rails.env.production?
+          result = client.update_inbound_shipment(shipment.shipment_id, inbound_shipment_header, inbound_shipment_items).parse
+          puts "updateshipment_result #{result}"
+        end
         # sku = out_stage.pending_po.vendoritem.sellersku
 
 
