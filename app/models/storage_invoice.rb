@@ -48,8 +48,8 @@ class StorageInvoice < ApplicationRecord
 
   def total
     sub_total = storage_invoice_line_items.map(&:location_id).uniq.count * 35
-    surcharge = (sub_total * 3.5 * 0.01)
-    
+    surcharge = user.surcharge_according_to_total sub_total
+
     (sub_total + surcharge).round(2)
   end
 

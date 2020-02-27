@@ -58,8 +58,8 @@ class RemovalInvoice < ApplicationRecord
 
   def total
     sub_total = removal_box_invoices.sum("box_amount + units_amount")
-    surcharge = (sub_total * 3.5 * 0.01)
-    
+    surcharge = user.surcharge_according_to_total sub_total
+
     (sub_total + surcharge).round(2)
   end
 
