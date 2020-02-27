@@ -85,7 +85,7 @@ class SaveDataSetForEntriesService
       asins_data << { asin: asin,
         name: title,
         brand_id: brand.id,
-        packagequantity: package_quantity,
+        packagequantity: package_quantity > 30000 ? 30000 : package_quantity,
         product_type_id: product_type.id,
         height: height,
         width: width,
@@ -109,7 +109,7 @@ class SaveDataSetForEntriesService
     price_data = []
     pricing_data_set[:data].each do |pricing_data|
       asin = pricing_data["ASIN"]
-      next if pricing_data["Product"]["LowestOfferListings"].nil?
+      next if pricing_data["Product"].nil? || pricing_data["Product"]["LowestOfferListings"].nil?
       amazon_offers   = ([pricing_data["Product"]["LowestOfferListings"]["LowestOfferListing"]]).flatten
                         .select{|item| item["Qualifiers"]["FulfillmentChannel"] != "Merchant"}
                         .sort_by{|item| item["Price"]["ListingPrice"]["Amount"].to_f}
