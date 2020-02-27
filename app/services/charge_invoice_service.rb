@@ -5,7 +5,6 @@ class ChargeInvoiceService
     users = User.includes(:storage_invoices).where("storage_invoices.paid_at IS NULL AND storage_invoices.status = ?", 'Closed').references(:storage_invoices).distinct
     users.each do |user|
       invoices = user.storage_invoices
-      user.stripe_id = "cus_GnwnoLlB0RF1jB"
       unless user.stripe_id.present?
         invoices_hash += no_credit_cart_notification(invoices, user)
         next
@@ -16,7 +15,7 @@ class ChargeInvoiceService
         (invoice.update(paid_at: Time.current);next) if amount < 0.5
         begin
 
-          charge = Stripe::Charge.create(customer: index.even? ? "asadasadasad" : "cus_GnwnoLlB0RF1jB",#user.stripe_id,
+          charge = Stripe::Charge.create(customer: user.stripe_id,
                                          amount: (amount * 100).to_i,
                                          currency: "usd",
                                          description: "Storage Invoice Payment #{invoice.id} #{invoice.name}",
@@ -45,7 +44,6 @@ class ChargeInvoiceService
     users = User.includes(:removal_invoices).where("removal_invoices.paid_at IS NULL AND removal_invoices.status = ?", 'Closed').references(:removal_invoices).distinct
     users.each do |user|
       invoices = user.removal_invoices
-      user.stripe_id = "cus_GnwnoLlB0RF1jB"
       unless user.stripe_id.present?
         invoices_hash += no_credit_cart_notification(invoices, user)
         next
@@ -56,7 +54,7 @@ class ChargeInvoiceService
         (invoice.update(paid_at: Time.current);next) if amount < 0.5
         begin
 
-          charge = Stripe::Charge.create(customer: index.even? ? "asadasadasad" : "cus_GnwnoLlB0RF1jB",#user.stripe_id,
+          charge = Stripe::Charge.create(customer: user.stripe_id,
                                          amount: (amount * 100).to_i,
                                          currency: "usd",
                                          description: "Removal Invoice Payment #{invoice.id} #{invoice.name}",
