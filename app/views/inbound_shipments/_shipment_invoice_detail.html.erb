@@ -29,3 +29,9 @@
 
   </div>
 <% end %>
+<br>
+<% unless inbound_shipment.ship_cus_invoice.id.nil? %>
+  <%= link_to "Download Invoice", ship_cus_invoice_path(inbound_shipment.ship_cus_invoice, :format => 'pdf'), class: "btn btn-success btn-lg", target: :_blank  %>
+  <%= link_to "Send Invoice", send_invoice_ship_cus_invoice_path(inbound_shipment.ship_cus_invoice), remote: true, method: :get, class: "btn btn-primary btn-lg send_email" %>
+  <div class="clear20"></div>
+<% end %>
