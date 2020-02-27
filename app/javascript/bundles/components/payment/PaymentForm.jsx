@@ -194,12 +194,12 @@ class PaymentForm extends React.Component {
         <div style={{ padding: '10px'}}>
           <SubscriptionInfo subscriptionProps={paymentFormProps}/>
         </div>
-        <div style={{ height: '45%', padding: '10px', overflow: 'auto' }}>
+        <div style={{ height: '30%', padding: '10px'}}>
           <Spin tip='Loading...' spinning={loading}>
             <div>
             { cards && cards.length ? 
               <List
-                style={{ maxHeight: '210px', overflow: 'auto' }}
+                style={{ maxHeight: '160px', overflow: 'auto' }}
                 grid={{ column: 1 }}
                 dataSource={cards}
                 renderItem={({ last4, id, exp_month, exp_year, brand, object, bank_name, status }, index) => (
@@ -321,7 +321,7 @@ class PaymentForm extends React.Component {
             </Modal>
           </Spin>
         </div>
-        <div style={{ height: '100%' }}>
+        <div style={{ height: '70%' }}>
           <InvoiceGrid/>
         </div>
       </div>
@@ -330,6 +330,3 @@ class PaymentForm extends React.Component {
 }
 
 export default injectStripe(PaymentForm);
-
-
-
