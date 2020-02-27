@@ -187,7 +187,7 @@ class Mix2DLabelModal extends Component {
         shipment_id,
         vendoritem
       }) => {
-        const { seller_sku, full_name } = vendoritem || {};
+        const { seller_sku, full_name, packcount } = vendoritem || {};
         const { fnsku } = seller_sku || {};
         shipmentId = shipment_id;
         userName = full_name;

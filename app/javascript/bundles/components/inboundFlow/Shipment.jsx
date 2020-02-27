@@ -46,7 +46,7 @@ class Grid extends React.Component {
   columnDefinitions = [{
     headerName: 'ID',
     field: 'shipment_id',
-    width: 150,
+    width: 130,
     sortable: true,
     cellRenderer: ({ value }) => value || 'N/A'
   }, {
@@ -57,13 +57,17 @@ class Grid extends React.Component {
   }, {
     headerName: 'Total SKU',
     field: 'sku_count',
-    width: 120,
+    width: 110,
     cellRenderer: ({ value }) => value || 'N/A'
   }, {
     headerName: 'Destination',
     field: 'destination_fulfillment_center_id',
-    width: 150,
+    width: 120,
     cellRendererFramework: ({ value }) => <a target='_blank' href={`https://www.google.com/search?q=${value}`}>{value}</a>,
+  }, {
+    headerName: 'Status',
+    field: 'status',
+    width: 90
   }, {
     headerName: 'Actions',
     pinned: 'right',
@@ -207,9 +211,14 @@ class Grid extends React.Component {
     });
   }
 
-  render() {
-    const { users, pagination, total, shipments, fetching } = this.props;
+  componentDidUpdate() {
+    console.log('componentDidUpdate', this.props);
+  }
 
+  render() {
+    console.log('render of shipments')
+    const { users, pagination, total, shipments, fetching } = this.props;
+    console.log('......................\n\n', users);
     let usersList = [];
     if (users && users.length) {
       usersList = users.map(({ id, full_name }) => {
