@@ -199,7 +199,7 @@ class PaymentForm extends React.Component {
             <div>
             { cards && cards.length ?
               <List
-                style={{ maxHeight: '210px', overflow: 'auto' }}
+                style={{ maxHeight: '160px', overflow: 'auto' }}
                 grid={{ column: 1 }}
                 dataSource={cards}
                 renderItem={({ last4, id, exp_month, exp_year, brand, object, bank_name, status }, index) => (
@@ -321,7 +321,7 @@ class PaymentForm extends React.Component {
             </Modal>
           </Spin>
         </div>
-        <div style={{ height: '100%' }}>
+        <div style={{ height: '70%' }}>
           <InvoiceGrid/>
         </div>
       </div>
