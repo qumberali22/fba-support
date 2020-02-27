@@ -54,7 +54,7 @@ namespace :pay_invoices do
   def send_stats_to_admin(invoices_hash)
     success_charge = invoices_hash.select{|h| h[:status] == true}
     failed_charge = invoices_hash.select{|h| h[:status] == false}
-    UserMailer.shipment_invoices_charg_stats(success_charge, failed_charge, ShipmentInvoice.where(approval_date: nil)).deliver_now
+    UserMailer.shipment_invoices_charge_stats(success_charge, failed_charge, ShipmentInvoice.where(approval_date: nil)).deliver_now
   end
 
 end
