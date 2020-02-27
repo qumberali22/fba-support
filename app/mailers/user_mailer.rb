@@ -137,11 +137,9 @@ class UserMailer < ApplicationMailer
 	  mail(to: @user.email, from: "info@fba.support", subject: "Subscription Updated!")
 	end
 
-  def invoice_charged(user, amount, shipment_id, invoice_name)
+  def invoice_charged(user, invoices_data)
     @user = user
-    @amount = amount
-    @shipment_id = shipment_id
-    @invoice_name = invoice_name
+    @invoices_data = invoices_data
     attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
     mail(to: @user.email, from: "info@fba.support", subject: "Invoice Payment Success!")
   end
@@ -154,9 +152,10 @@ class UserMailer < ApplicationMailer
     mail(to: @user.email, from: "info@fba.support", subject: "Invoice Payment Failed!")
   end
 
-  def shipment_invoices_charg_stats(success_charged, failed_charged)
+  def shipment_invoices_charge_stats(success_charged, failed_charged, unapproved)
     @success_charged = success_charged
     @failed_charged = failed_charged
+    @unapproved = unapproved
     mail(to: "steven@fba.support", cc: ["alam@fba.support", "mike@fba.support"], from: "info@fba.support", subject: "Invoice Payment Stats For #{Date.current.to_s}")
   end
 
