@@ -56,6 +56,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
     inbound_shipments.each do |shipment|
       data = {
         id: shipment.id,
+        name: shipment.name,
+        shipment_name: shipment.shipment_name,
         shipment_id: shipment.shipment_id,
         destination_fulfillment_center_id: shipment.destination_fulfillment_center_id,
         are_cases_required: shipment.are_cases_required,
