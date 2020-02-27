@@ -33,7 +33,7 @@ export const getUsers = () => (dispatch) => {
     .then(({ data }) => dispatch({ type: 'GET_USERS_FOR_RECEIVING_SUCCESS', payload: data }))
     .catch((error) => {
       notification.error({
-        message: 'GET USERS FOR CUSTOMER INVOICES',
+        message: 'GET USERS FOR RECEIVING',
         description: error.message,
         top: 65
       });
@@ -106,11 +106,7 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
     filters.splice(filterIndex, 1);
   }
 
-  dispatch({ type: 'SET_FILTERS_CUSTOMER_INVOICES', payload: { filters } });
-};
-
-export const setGridFilters = (gridfilters) => (dispatch) => {
-  dispatch({ type: 'SET_FILTERS_SALES', payload: { filters: gridfilters } });
+  dispatch({ type: 'SET_FILTERS_RECEIVING', payload: { filters } });
 };
 
 export const setSortOptions = (sortOptions) => (dispatch) => {
@@ -241,7 +237,7 @@ export const getCompanies = () => (dispatch) => {
     .then(({ data }) => dispatch({ type: 'GET_COMPANIES_FOR_RECEIVING_SUCCESS', payload: data }))
     .catch((error) => {
       notification.error({
-        message: 'GET COMPANIES FOR CUSTOMER INVOICES',
+        message: 'GET COMPANIES FOR RECEIVING',
         description: error.message,
         top: 65
       });

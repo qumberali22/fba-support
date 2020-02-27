@@ -158,6 +158,8 @@ export const getLooseItemsByShipment = () => (dispatch, getState) => {
     method: 'get',
     url: '/api/v2/outbound_shipments/list_work_order',
     params: {
+      page_num: 1,
+      per_page: 200,
       filters_hash: {
         filters
       }
@@ -340,4 +342,31 @@ export const searchLooseItems = ({ shipmentId, fnsku }) => (dispatch) => {
 
 export const clearSearchForMix2D = () => (dispatch) => {
   dispatch({ type: 'CLEAR_SEARCH_LOOSE_ITEMS_FOR_MIX_2D_LABEL' });
+};
+
+export const setUserFilterFromReceiving = ({ user }) => (dispatch, getState) => {
+  const { id: userId } = user || {};
+  const { users = [], filters } = getState().shipment;
+
+  const isUserExist = users.some(({ id }) => id === userId);
+  if (!isUserExist && Object.keys(user).length) {
+    users.push(user);
+  }
+
+  const filterIndex = findIndex(filters, { field: 'user_id' });
+  if (filterIndex === -1) {
+    if (userId) {
+      filters.push({
+        field: 'user_id',
+        operator: 'in',
+        value: userId
+      });
+    }
+  } else if (userId) {
+    filters[filterIndex].value = userId;
+  } else if (!userId) {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTERS_SHIPMENT', payload: { filters, users } });
 };

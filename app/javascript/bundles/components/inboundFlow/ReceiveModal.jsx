@@ -66,6 +66,15 @@ class ReceiveModal extends Component {
     }
   }
 
+  validateDivisible = (rule, value, callback, packCount) => {
+    debugger
+    if (value % packCount) {
+      callback(`Quantity must be divisible by ${packCount}.`);
+    } else {
+      callback();
+    }
+  }
+
   modalTitle = (
     <div>
       <span>Receive</span>
@@ -87,7 +96,7 @@ class ReceiveModal extends Component {
     </div>
   );
 
-  fixQtyFormItems = (getFieldDecorator) => (
+  fixQtyFormItems = (getFieldDecorator, packCount) => (
     <React.Fragment>
       <Form.Item label="How many Boxes?">
         {
@@ -110,7 +119,8 @@ class ReceiveModal extends Component {
           getFieldDecorator('boxInQty', {
             rules: [
               { required: true, message: 'Enter Quantity in a box' },
-              { validator: this.validatePositiveQty }
+              { validator: this.validatePositiveQty },
+              { validator: (rule, value, callback) => this.validateDivisible(rule, value, callback, packCount) }
             ]
           })
             (
@@ -130,7 +140,8 @@ class ReceiveModal extends Component {
         getFieldDecorator('looseQty', {
           rules: [
             { required: true, message: 'Enter loose quantitiy' },
-            { validator: this.validatePositiveQty }
+            { validator: this.validatePositiveQty },
+            { validator: (rule, value, callback) => this.validateDivisible(rule, value, callback, packCount) }
           ]
         })
           (
@@ -151,7 +162,7 @@ class ReceiveModal extends Component {
     const selectedReceiving = receiving.find(({ pending_po: { id } }) => id === selectedId);
     const { pending_po } = selectedReceiving || {};
     const { vendoritem } = pending_po || {};
-    const { vendorasin, title } = vendoritem || {};
+    const { vendorasin, title, packcount } = vendoritem || {};
     const { large_image } = vendorasin || {};
     const imgURL = large_image ? large_image : '/assets/no-image.png';
 
@@ -200,8 +211,8 @@ class ReceiveModal extends Component {
         >
           {
             isLooseQty
-              ? this.looseQtyFormItems(getFieldDecorator)
-              : this.fixQtyFormItems(getFieldDecorator)
+              ? this.looseQtyFormItems(getFieldDecorator, packcount)
+              : this.fixQtyFormItems(getFieldDecorator, packcount)
           }
           <Form.Item label="Date Expiry">
             {getFieldDecorator('expiry')(

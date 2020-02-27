@@ -207,9 +207,14 @@ class Grid extends React.Component {
     });
   }
 
-  render() {
-    const { users, pagination, total, shipments, fetching } = this.props;
+  componentDidUpdate() {
+    console.log('componentDidUpdate', this.props);
+  }
 
+  render() {
+    console.log('render of shipments')
+    const { users, pagination, total, shipments, fetching } = this.props;
+    console.log('......................\n\n', users);
     let usersList = [];
     if (users && users.length) {
       usersList = users.map(({ id, full_name }) => {

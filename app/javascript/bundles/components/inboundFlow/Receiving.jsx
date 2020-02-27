@@ -6,6 +6,7 @@ import { connect } from 'react-redux';
 
 import * as actions from '../../actions/inboundFlow/inboundFlow';
 import { getStagingInventory, setPoFilter, setPageNumber } from '../../actions/stagingInventory';
+import { setUserFilterFromReceiving } from '../../actions/inboundFlow/shipment';
 import generateFnskuLabels from '../../../utils/utils';
 import { CONDITION_TYPE } from '../../constants/products';
 import ReceiveModal from './ReceiveModal';
@@ -147,16 +148,13 @@ class Grid extends React.Component {
       width: 60,
       sortable: true
     }, {
-      headerName: 'Shipped Units',
-      field: 'received_quantity_pack',
-      width: 120,
-      cellRenderer: ({ value }) => value === undefined ? 'N/A' : value
-    }, {
-      headerName: 'Shipment',
-      width: 150
-    }, {
       headerName: 'Prep Instruction',
       field: 'pending_po.vendoritem.seller_sku.prepinstruction',
+      width: 150,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Date Created',
+      field: 'created_at',
       width: 150,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
@@ -295,7 +293,6 @@ class Grid extends React.Component {
   }
 
   handleGetSticker = (id, stickerCount) => {
-    debugger
     const { receiving } = this.props;
     const { pending_po } = receiving.find(({ pending_po }) => pending_po.id === id) || {};
     if (!pending_po) return;
@@ -315,7 +312,7 @@ class Grid extends React.Component {
       condition: label,
       expiryDate: 'N/A',
       packageQuantity: packcount,
-      numberOfLabels: stickerCount || noOfStickers || 1,
+      numberOfLabels: (stickerCount || noOfStickers || 1) / packcount,
       username: full_name,
       prepInstruction: prepinstruction
     });
@@ -343,10 +340,14 @@ class Grid extends React.Component {
   }, 500)
 
   selectUserFilter = (userId) => {
-    const { setUserFilter, setPageNumber, getReceivings } = this.props;
+    const { setUserFilter, setPageNumber, getReceivings, setUserFilterForShipment, users = [] } = this.props;
+    const user = users.find(({ id }) => id == userId) || {};
 
     setUserFilter(Number(userId));
+    // setUserFilterForShipment({ user });
+
     setPageNumber(1);
+    //  setPageNumberForShipment(1);
     getReceivings();
   }
 
@@ -508,7 +509,9 @@ const mapActionsToProps = {
   ...actions,
   getStagingInventory,
   setPoFilter,
-  setWorkOrderPage: setPageNumber
+  setWorkOrderPage: setPageNumber,
+  setUserFilterForShipment: setUserFilterFromReceiving,
+  // setPageNumberForShipment
 }
 
 export default connect(mapStateToProps, mapActionsToProps)(Grid);

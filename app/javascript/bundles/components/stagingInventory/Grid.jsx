@@ -268,7 +268,7 @@ class Grid extends React.Component {
           case_qty,
           work_order_detail
         } = data;
-        const { seller_sku, full_name: userName } = vendoritem || {};
+        const { seller_sku, full_name: userName, packcount } = vendoritem || {};
         const { fnsku } = seller_sku || {};
         const hasDetails = work_order_detail != null;
 
@@ -305,7 +305,8 @@ class Grid extends React.Component {
                   fnsku,
                   boxQty: box_qty,
                   qtyInBox: case_qty,
-                  userName
+                  userName,
+                  packcount
                 })}
                 style={{ width: 35, marginRight: 5 }}
                 size='small'>
@@ -323,15 +324,33 @@ class Grid extends React.Component {
               </Button>
             </Tooltip>
 
-            <Tooltip title='Delete'>
-              <Button
-                disabled={shipmentId}
-                onClick={() => shipmentId ? null : this.handleDeleteWorkOrder({ id })}
-                style={{ width: 35, marginRight: 5 }}
-                size='small'>
-                <Icon type='delete' />
-              </Button>
-            </Tooltip>
+            <Popconfirm
+              disabled={shipmentId}
+              placement="left"
+              title="Are you sure to delete this Work Order?"
+              onConfirm={() => shipmentId ? null : this.handleDeleteWorkOrder({ id })}
+              okText='Delete'
+              okButtonProps={{
+                type: 'danger',
+                style: {
+                  backgroundColor: '#f5222d',
+                  color: '#fff'
+                }
+              }}
+            >
+              <Tooltip title='Delete'>
+                <Button
+                  disabled={shipmentId}
+                  type='ghost'
+                  style={{
+                    width: 35,
+                    marginRight: 5
+                  }}
+                  size='small'>
+                  <Icon type='delete' />
+                </Button>
+              </Tooltip>
+            </Popconfirm>
           </div>
         );
       }
@@ -353,9 +372,9 @@ class Grid extends React.Component {
     openMix2DModal();
   }
 
-  handleBoxCententLabel = ({ shipmentId, fnsku, boxQty, qtyInBox, userName }) => {
+  handleBoxCententLabel = ({ shipmentId, fnsku, boxQty, qtyInBox, userName, packcount }) => {
     const items = [
-      { fnsku, qty: qtyInBox }
+      { fnsku, qty: qtyInBox / packcount }
     ];
 
     mix2DLabel({ shipmentId, items, userName, numberOfBox: boxQty });
@@ -499,6 +518,7 @@ class Grid extends React.Component {
   }
 
   render() {
+    console.log('render of Work Order');
     const { pagination, total, workOrders, fetching, users = [], filters } = this.props;
     const { pageNumber, pageSize } = pagination || {};
 
