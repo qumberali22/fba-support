@@ -109,6 +109,18 @@ class Grid extends React.Component {
           width: 120,
           sortable: true,
           cellRenderer: ({ value }) => value || 'N/A'
+        }, {
+          headerName: 'Shipment Name',
+          field: 'inbound_shipment_item.inbound_shipment.shipment_name',
+          width: 150,
+          sortable: true,
+          cellRenderer: ({ value }) => value || 'N/A'
+        }, {
+          headerName: 'Shipment Status',
+          field: 'inbound_shipment_item.inbound_shipment.status',
+          width: 150,
+          sortable: true,
+          cellRenderer: ({ value }) => value || 'N/A'
         }
       ]
     }, {

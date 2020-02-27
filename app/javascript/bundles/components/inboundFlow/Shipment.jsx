@@ -46,7 +46,7 @@ class Grid extends React.Component {
   columnDefinitions = [{
     headerName: 'ID',
     field: 'shipment_id',
-    width: 150,
+    width: 130,
     sortable: true,
     cellRenderer: ({ value }) => value || 'N/A'
   }, {
@@ -57,13 +57,17 @@ class Grid extends React.Component {
   }, {
     headerName: 'Total SKU',
     field: 'sku_count',
-    width: 120,
+    width: 110,
     cellRenderer: ({ value }) => value || 'N/A'
   }, {
     headerName: 'Destination',
     field: 'destination_fulfillment_center_id',
-    width: 150,
+    width: 120,
     cellRendererFramework: ({ value }) => <a target='_blank' href={`https://www.google.com/search?q=${value}`}>{value}</a>,
+  }, {
+    headerName: 'Status',
+    field: 'status',
+    width: 90
   }, {
     headerName: 'Actions',
     pinned: 'right',
