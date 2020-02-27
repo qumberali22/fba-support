@@ -85,7 +85,7 @@ class SaveDataSetForEntriesService
       asins_data << { asin: asin,
         name: title,
         brand_id: brand.id,
-        packagequantity: package_quantity > 30000 ? 30000 : package_quantity,
+        packagequantity: package_quantity.to_i > 30000 ? 30000 : package_quantity.to_i,
         product_type_id: product_type.id,
         height: height,
         width: width,
