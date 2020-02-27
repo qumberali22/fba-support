@@ -94,6 +94,7 @@ class ShipmentInvoice < ApplicationRecord
   def total
     grand_total = sub_total.round(2) + prep_total + shipping_handling_fee.to_f - discount.to_f + (prep_total * tax_rate.to_f * 0.01)
     surcharge = (grand_total * 3.5 * 0.01)
+    
     (grand_total + surcharge).round(2)
   end
 

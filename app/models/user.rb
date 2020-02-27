@@ -444,6 +444,7 @@ class User < ApplicationRecord
   def current_subscription
     SubscriptionPlansManagementService.new(self).get_subscription
   end
+
   def cancel_subscription
     begin
       if stripe_subscription_id.present?
@@ -452,6 +453,15 @@ class User < ApplicationRecord
       end
     rescue => e
       puts e
+    end
+  end
+
+  def surcharge_according_to_total sub_total
+    begin
+      customer_object = Stripe::Customer.retrieve(stripe_id)
+      default_payment_source = customer_object.default_source
+    rescue => e
+      surcharge = (sub_total * 3.5 * 0.01)
     end
   end
 end
