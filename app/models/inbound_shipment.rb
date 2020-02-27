@@ -84,8 +84,8 @@ class InboundShipment < ApplicationRecord
   def as_json(option={})
       {
         id: id,
-        name: shipment.name,
-        shipment_name: shipment.shipment_name,
+        name: name,
+        shipment_name: shipment_name,
         shipment_id: shipment_id,
         destination_fulfillment_center_id: destination_fulfillment_center_id,
         are_cases_required: are_cases_required,
