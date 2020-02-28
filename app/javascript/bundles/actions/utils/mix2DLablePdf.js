@@ -11,7 +11,6 @@ const generateMix2DLabelPdf = ({
   list,
   totalQuantity
 }) => {
-
   let y = 0;
   const x = 1;
   const centerX = 40;

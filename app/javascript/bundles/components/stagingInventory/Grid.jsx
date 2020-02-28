@@ -380,6 +380,16 @@ class Grid extends React.Component {
   }
 
   handleBoxCententLabel = ({ shipmentId, fnsku, boxQty, qtyInBox, userName, packcount }) => {
+    if (qtyInBox % packcount) {
+      if (errorMessage) {
+        return notification.error({
+          message: 'MIX 2D LABEL',
+          description: `${fnsku} is not divisible by ${packcount} (Pack Count).`,
+          top: 65
+        });
+      }
+    }
+  
     const items = [
       { fnsku, qty: qtyInBox / packcount }
     ];

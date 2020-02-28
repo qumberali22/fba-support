@@ -13,10 +13,7 @@ const initialState = {
   mix2DLabel: {
     fetching: false,
     looseItems: [],
-    filters: [{
-      field: 'loose_box',
-      value: true
-    }],
+    filters: [],
     qtyUpdated: false,
     searchedlooseItems: []
   },

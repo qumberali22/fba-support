@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { Modal, PageHeader, Spin, Button, Icon, InputNumber, Input } from 'antd';
+import { Modal, PageHeader, Spin, Button, Icon, InputNumber, Input, Tag, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
 import { debounce } from 'lodash';
@@ -23,7 +23,7 @@ class Mix2DLabelModal extends Component {
     const { qtyUpdated, searchedlooseItems } = mix2DLabel || {};
 
     if (qtyUpdated) {
-      this.handleMix2DLabel();
+      // this.handleMix2DLabel();
       setUpdateQtyFalse();
     }
 
@@ -58,6 +58,22 @@ class Mix2DLabelModal extends Component {
       field: 'vendoritem.seller_sku.fnsku',
       width: 150,
       sortable: true,
+    }, {
+      headerName: 'Pack Count',
+      field: 'vendoritem.packcount',
+      width: 120,
+      sortable: true,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Pack',
+      field: 'loose_box',
+      width: 120,
+      sortable: true,
+      cellRendererFramework: ({ value }) => (
+        value
+          ? <Tag color='blue'>Loose Pack</Tag>
+          : <Tag color='magenta'>Case Pack</Tag>
+      )
     }, {
       headerName: 'Boxed Quantity',
       field: 'boxed_quantity',
@@ -134,6 +150,11 @@ class Mix2DLabelModal extends Component {
     const { updateQtyMix2D, getLooseItemsByShipment } = this.props;
     const { boxesToBeUpdated = [], selectedRows, numberOfBox } = this.state;
 
+    const items = []
+    let shipmentId;
+    let userName;
+    let errorMessage = '';
+
     if (selectedRows && selectedRows.length) {
       selectedRows.forEach(({
         id: stageId,
@@ -141,30 +162,50 @@ class Mix2DLabelModal extends Component {
         shipment_id,
         vendoritem
       }) => {
-        const { asin } = vendoritem || {};
-        const isUpdated = boxesToBeUpdated.some(({ id }) => id === stageId);
-        if (!isUpdated) {
-          boxesToBeUpdated.push({
-            shipment_id,
-            asin,
-            id: stageId,
-            quantity_to_be_boxed: boxableQuantity
-          });
+        const { asin, seller_sku, full_name, packcount } = vendoritem || {};
+        const { fnsku } = seller_sku || {};
+        shipmentId = shipment_id;
+        userName = full_name;
+
+        const { quantity_to_be_boxed } = boxesToBeUpdated.find(({ id }) => id === stageId) || {};
+        const qty = quantity_to_be_boxed || boxableQuantity;
+
+        if (qty % packcount) {
+          errorMessage = `${fnsku} is not divisible by ${packcount} (Pack Count).`
         }
+
+        boxesToBeUpdated.push({
+          shipment_id,
+          asin,
+          id: stageId,
+          quantity_to_be_boxed: qty
+        });
+        items.push({ fnsku, qty });
       });
 
+      if (errorMessage) {
+        return notification.error({
+          message: 'MIX 2D LABEL',
+          description: errorMessage,
+          top: 65
+        });
+      }
+
+      mix2DLabel({ shipmentId, items, userName });
       updateQtyMix2D({
         boxCount: numberOfBox,
-        shipmentId: boxesToBeUpdated[0].shipment_id,
+        shipmentId,
         workOrders: boxesToBeUpdated
       })
         .then(() => {
-          getLooseItemsByShipment({ shipmentId: boxesToBeUpdated[0].shipment_id });
+          getLooseItemsByShipment({ shipmentId });
+          this.state = initialState;
+          this.setState({ selectedRows: [], boxesToBeUpdated: [] });
         });
     }
   }
 
-  setKeywordFilter = _.debounce(({ target: { value }}) => {
+  setKeywordFilter = _.debounce(({ target: { value } }) => {
     const { searchLooseItems, mix2DLabel } = this.props;
     const { looseItems } = mix2DLabel || {};
 
@@ -175,7 +216,7 @@ class Mix2DLabelModal extends Component {
   }, 500)
 
   handleMix2DLabel = () => {
-    const { selectedRows, boxesToBeUpdated, numberOfBox } = this.state;
+    const { selectedRows, boxesToBeUpdated } = this.state;
     const items = []
     let shipmentId;
     let userName;
@@ -187,24 +228,18 @@ class Mix2DLabelModal extends Component {
         shipment_id,
         vendoritem
       }) => {
-        const { seller_sku, full_name, packcount } = vendoritem || {};
+        const { asin, seller_sku, full_name, packcount } = vendoritem || {};
         const { fnsku } = seller_sku || {};
         shipmentId = shipment_id;
         userName = full_name;
 
-        const item = boxesToBeUpdated.find(({ id }) => id === stageId);
+        const { quantity_to_be_boxed } = boxesToBeUpdated.find(({ id }) => id === stageId) || {};
 
-        if (item) {
-          const { quantity_to_be_boxed } = item || {};
-          items.push({ fnsku, qty:  quantity_to_be_boxed });
-        } else {
-          items.push({ fnsku, qty: boxableQuantity });
-        }
+        const qty = quantity_to_be_boxed || boxableQuantity;
+        items.push({ fnsku, qty });
       });
 
       mix2DLabel({ shipmentId, items, userName });
-      this.state = initialState;
-      this.setState({ selectedRows: [], boxesToBeUpdated: [] });
     }
   }
 
