@@ -67,7 +67,6 @@ class ReceiveModal extends Component {
   }
 
   validateDivisible = (rule, value, callback, packCount) => {
-    debugger
     if (value % packCount) {
       callback(`Quantity must be divisible by ${packCount}.`);
     } else {
@@ -134,7 +133,7 @@ class ReceiveModal extends Component {
     </React.Fragment>
   );
 
-  looseQtyFormItems = (getFieldDecorator) => (
+  looseQtyFormItems = (getFieldDecorator, packCount) => (
     <Form.Item label="How many Quantity?">
       {
         getFieldDecorator('looseQty', {

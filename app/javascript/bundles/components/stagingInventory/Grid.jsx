@@ -120,7 +120,7 @@ class Grid extends React.Component {
           field: 'inbound_shipment_item.inbound_shipment.status',
           width: 150,
           sortable: true,
-          cellRenderer: ({ value }) => value || 'N/A'
+          cellRendererFramework: ({ value }) => value ? <Tag color='red'>{value}</Tag> : 'N/A'
         }
       ]
     }, {

@@ -349,7 +349,7 @@ export const setUserFilterFromReceiving = ({ user }) => (dispatch, getState) => 
   const { users = [], filters } = getState().shipment;
 
   const isUserExist = users.some(({ id }) => id === userId);
-  if (!isUserExist && Object.keys(user).length) {
+  if (!isUserExist && user && Object.keys(user).length) {
     users.push(user);
   }
 
