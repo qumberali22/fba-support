@@ -24,7 +24,7 @@ class MatchingProductParseService < BaseService
     return if @files.blank?
     @threads = []
     (0...@thread_size).each do |thread_cnt|
-      @threads << Thread.new { do_scrap() }
+      @threads << Thread.new { do_scrap(thread_cnt) }
     end
     @threads.each { |t| t.join }
 
@@ -37,20 +37,20 @@ class MatchingProductParseService < BaseService
     puts ex.backtrace.join("\n")
     ExceptionNotifier.notify_exception(
       ex,
-      data: { file_upload_id: @file.id, error: ex.message.first(200)}
+      data: { error: ex.message.first(200)}
     )
-    @file.update(matching_last_processed_at: Time.now)
     puts "*********** Died ************"
   end
 
-  def do_scrap()
-    agent = get_available_user
+  def do_scrap(thread_num = 0)
+    user = get_available_user
+    Thread.current[:thread_num] = thread_num
     Thread.current[:data_set] = []
     while(current_entries = get_available())
       next if current_entries.blank?
       retries = 0
       begin
-        data_set = FetchMatchingProductDataService.new(agent, current_entries.first.id_type, current_entries.map(&:id_value)).get_data
+        data_set = FetchMatchingProductDataService.new(user, current_entries.first.id_type, current_entries.map{ |e| [e.id_value, e.id] }.to_h).get_data
         # SaveDataSetForEntriesService.new({"FetchMatchingProductDataService" => [data_set].flatten}).map_data
         add_to_array(data_set)
       rescue StandardError => ex
@@ -62,7 +62,7 @@ class MatchingProductParseService < BaseService
       end
     end
 
-    SaveDataSetForEntriesService.new({"FetchMatchingProductDataService" => Thread.current[:data_set].flatten}, @file.id).map_data
+    SaveDataSetForEntriesService.new({"FetchMatchingProductDataService" => Thread.current[:data_set].flatten}).map_data
     puts  "Scraper thread is finished."
     Thread.exit()
   end
@@ -102,8 +102,9 @@ class MatchingProductParseService < BaseService
 
   def add_to_array(data)
     # This function is not working, we have hashes in data variable but nothing in Thread.current[:data_set]
+    puts "Thread##{Thread.current[:thread_num] : Thread.current[:data_set].flatten.size}"
     if Thread.current[:data_set].flatten.size >= 100
-      SaveDataSetForEntriesService.new({"FetchMatchingProductDataService" => data.flatten}, @file.id).map_data
+      SaveDataSetForEntriesService.new({"FetchMatchingProductDataService" => data.flatten}).map_data
       Thread.current[:data_set] = [data].flatten
     else
       Thread.current[:data_set] << data.flatten
