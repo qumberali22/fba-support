@@ -79,7 +79,7 @@
                         <td><%= shipment.latest_transport_plan.try(:formatted_estimate) || "N/A" %></td>
                         <td><%= shipment.shipment_status %></td>
                         <td class="text-center">
-                          <i class="<%= set_class_for_bol(shipment.latest_transport_plan.try(:bill_of_lading_enabled)) %>"></i>
+                          <i class="<%= set_class_for_bol(shipment) %>"></i>
                           <span class="hidden"><%= shipment.latest_transport_plan.try(:bill_of_lading_enabled) %></span>
                         </td>
                         <td class="text-center">
