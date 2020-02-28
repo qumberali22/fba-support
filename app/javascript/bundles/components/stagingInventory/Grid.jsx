@@ -156,11 +156,6 @@ class Grid extends React.Component {
         }
       ]
     }, {
-      headerName: 'Quantity',
-      field: 'working_quantity',
-      width: 100,
-      cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-    }, {
       headerName: 'Stageable type',
       field: 'workable_type',
       width: 140,
@@ -353,7 +348,7 @@ class Grid extends React.Component {
               <Tooltip title='Delete'>
                 <Button
                   disabled={shipmentId}
-                  type='ghost'
+                  type='danger'
                   style={{
                     width: 35,
                     marginRight: 5
