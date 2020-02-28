@@ -257,7 +257,7 @@ class OutboundShipment < ApplicationRecord
   def update_box_status(original_work_order, updated_quantity)
     work_orders = OutboundShipment.where.not(shipment_id: nil).where(work_order_detail_id: self.work_order_detail.id)
     if (work_orders.count == 1) && ((in_shipment_quantity + workable_quantity) == updated_quantity)
-      work_orders.last.update(loose_box: true)
+      work_orders.last.update(loose_box: false)
     end
   end
 
