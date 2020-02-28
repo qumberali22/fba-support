@@ -105,15 +105,17 @@ class Api::V2::InboundShipmentsController < ActionController::API
     same_product = inbound_shipment.inbound_shipment_items.where(seller_sku:  sku).first
     if same_product
       ((render json: {status: false, message: 'Case quantity is different!'}, status: 422); return) if (inbound_shipment.are_cases_required) && (same_product.quantity_in_case != work_order.case_qty)
-      new_qty = same_product.quantity_shipped +  work_order.workable_quantity
+      new_qty = work_order.workable_quantity
+      shipping_quantity = same_product.quantity_shipped + work_order.workable_quantity
       result = updateshipment(inbound_shipment.id, params[:stage_id],0)
     else
       result = {status:  true}
       new_qty = work_order.workable_quantity
+      shipping_quantity = work_order.workable_quantity
     end
 
     if result[:status]
-      result = updateshipment(inbound_shipment.id, params[:stage_id], new_qty)
+      result = updateshipment(inbound_shipment.id, params[:stage_id], shipping_quantity)
       if result[:status]
         inbound_shipment_item = inbound_shipment.inbound_shipment_items.where(seller_sku:  sku).first_or_create
         inbound_shipment_item.quantity_shipped += new_qty
@@ -121,6 +123,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
         inbound_shipment_item.save
 
         work_order.shipment_id = inbound_shipment.shipment_id
+        work_order.inbound_shipment_item_id = inbound_shipment_item.id if work_order.inbound_shipment_item_id.blank?
         work_order.stage_status = "SHIPMENT"
         work_order.in_shipment_quantity += work_order.workable_quantity
         work_order.save
@@ -130,19 +133,12 @@ class Api::V2::InboundShipmentsController < ActionController::API
           work_order_detail.save
         end
         render json: {status: true, message: 'Operations successfully done.', work_order: work_order}, status: 200
-        return
       else
-        inbound_shipment_item = inbound_shipment.inbound_shipment_items.where(seller_sku:  sku).first
-        inbound_shipment_item.destroy unless inbound_shipment_item.nil?
-
-        OutboundShipment.joins(:vendoritem).joins("INNER JOIN seller_skus on seller_skus.id = vendoritems.seller_sku_id").where(shipment_id: inbound_shipment.shipment_id).where("seller_skus.sku = ?", sku).update_all(shipment_id: "", stage_status:  "RECEIVED")
-
         render json: {status: false, message: 'Failed to add the quantity of shipment item.'}, status: 422
-        return
       end
+    else
+      render json: {status: false, message: result[:msg]}, status: 422
     end
-
-    render json: {status: false, message: result[:msg]}, status: 422
   end
 
   def create_from_plan
