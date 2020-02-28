@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { Modal, PageHeader, Spin, Tooltip, Button, Icon, Input } from 'antd';
+import { Modal, PageHeader, Spin, Tag, Tooltip, Button, Icon, Input } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 export default class AddToShipmentModal extends Component {
@@ -13,17 +13,30 @@ export default class AddToShipmentModal extends Component {
     }, {
       headerName: 'Shipment',
       field: 'shipment_id',
-      width: 150,
+      width: 120,
       sortable: true,
     }, {
       headerName: 'Destination',
       field: 'destination_fulfillment_center_id',
-      width: 150,
-      cellRendererFramework: ({ value }) => <a target='_blank' href={`https://www.google.com/search?q=${value}`}>{value}</a>,
+      width: 90,
+      cellRendererFramework: ({ value }) =>
+        <a target='_blank' href={`https://www.google.com/search?q=${value}`}>{value}</a>
     }, {
-      headerName: 'SKU Count',
+      headerName: 'Shipment Name',
+      field: 'shipment_name',
+      width: 160,
+      sortable: true,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Shipment Status',
+      field: 'status',
+      width: 140,
+      sortable: true,
+      cellRendererFramework: ({ value }) => <Tag color='red'>{value}</Tag> || 'N/A'
+    }, {
+      headerName: `SKU's`,
       field: 'sku_count',
-      width: 150
+      width: 90
     }, {
       headerName: 'Actions',
       pinned: 'right',

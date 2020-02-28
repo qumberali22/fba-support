@@ -149,7 +149,7 @@ class CreatePlan extends Component {
               <Switch
                 onChange={(isSingleShipment) => this.handleOnChange({ isSingleShipment, receivedQty, boxQty })}
                 defaultChecked={isSingleShipment}
-                checkedChildren="Create Sigle"
+                checkedChildren="Create Single"
                 unCheckedChildren="Create Multiple"
                 style={{ width: '120px' }}
               />
