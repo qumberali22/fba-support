@@ -13,10 +13,7 @@ const initialState = {
   mix2DLabel: {
     fetching: false,
     looseItems: [],
-    filters: [{
-      field: 'loose_box',
-      value: true
-    }],
+    filters: [],
     qtyUpdated: false,
     searchedlooseItems: []
   },
@@ -222,6 +219,24 @@ const inboundFlow = (state = initialState, action) => {
           ...state.mix2DLabel,
           searchedlooseItems: []
         }
+      };
+    }
+    case 'REMOVE_ITEM_FROM_SHIPMENT_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'REMOVE_ITEM_FROM_SHIPMENT_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'REMOVE_ITEM_FROM_SHIPMENT_FAILED': {
+      return {
+        ...state,
+        fetching: false
       };
     }
     default:

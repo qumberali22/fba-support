@@ -292,9 +292,6 @@ export const searchLooseItems = ({ shipmentId, fnsku }) => (dispatch) => {
     params: {
       filters_hash: {
         filters: [{
-          field: 'loose_box',
-          value: true
-        }, {
           field: 'shipment_id',
           value: shipmentId
         }, {
@@ -349,7 +346,7 @@ export const setUserFilterFromReceiving = ({ user }) => (dispatch, getState) => 
   const { users = [], filters } = getState().shipment;
 
   const isUserExist = users.some(({ id }) => id === userId);
-  if (!isUserExist && Object.keys(user).length) {
+  if (!isUserExist && user && Object.keys(user).length) {
     users.push(user);
   }
 
@@ -369,4 +366,33 @@ export const setUserFilterFromReceiving = ({ user }) => (dispatch, getState) => 
   }
 
   dispatch({ type: 'SET_FILTERS_SHIPMENT', payload: { filters, users } });
+};
+
+export const removeItemFromShiment = ({ id }) => (dispatch) => {
+  dispatch({ type: 'REMOVE_ITEM_FROM_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'delete',
+    url: `/api/v2/inbound_shipment_items/${id}`
+  })
+    .then(() => {
+      notification.success({
+        message: 'REMOVE ITEM FROM SHIPMENT',
+        description: 'Work Order has been deleted successfully',
+        top: 65
+      });
+
+      dispatch({ type: 'REMOVE_ITEM_FROM_SHIPMENT_SUCCESS' });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'REMOVE ITEM FROM SHIPMENT',
+        description: message || error.message,
+        top: 65
+      });
+      return dispatch({ type: 'REMOVE_ITEM_FROM_SHIPMENT_FAILED' });
+    });
 };

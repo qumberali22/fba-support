@@ -120,7 +120,7 @@ class Grid extends React.Component {
           field: 'inbound_shipment_item.inbound_shipment.status',
           width: 150,
           sortable: true,
-          cellRenderer: ({ value }) => value || 'N/A'
+          cellRendererFramework: ({ value }) => value ? <Tag color='red'>{value}</Tag> : 'N/A'
         }
       ]
     }, {
@@ -155,11 +155,6 @@ class Grid extends React.Component {
           }
         }
       ]
-    }, {
-      headerName: 'Quantity',
-      field: 'working_quantity',
-      width: 100,
-      cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
     }, {
       headerName: 'Stageable type',
       field: 'workable_type',
@@ -353,7 +348,7 @@ class Grid extends React.Component {
               <Tooltip title='Delete'>
                 <Button
                   disabled={shipmentId}
-                  type='ghost'
+                  type='danger'
                   style={{
                     width: 35,
                     marginRight: 5
@@ -385,6 +380,16 @@ class Grid extends React.Component {
   }
 
   handleBoxCententLabel = ({ shipmentId, fnsku, boxQty, qtyInBox, userName, packcount }) => {
+    if (qtyInBox % packcount) {
+      if (errorMessage) {
+        return notification.error({
+          message: 'MIX 2D LABEL',
+          description: `${fnsku} is not divisible by ${packcount} (Pack Count).`,
+          top: 65
+        });
+      }
+    }
+  
     const items = [
       { fnsku, qty: qtyInBox / packcount }
     ];

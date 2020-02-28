@@ -133,7 +133,7 @@ class ReceiveModal extends Component {
     </React.Fragment>
   );
 
-  looseQtyFormItems = (getFieldDecorator) => (
+  looseQtyFormItems = (getFieldDecorator, packCount) => (
     <Form.Item label="How many Quantity?">
       {
         getFieldDecorator('looseQty', {

@@ -1,8 +1,8 @@
 import PropTypes from 'prop-types';
 import React from 'react';
 import { round, isEmpty } from 'lodash';
-import moment from 'moment';
-import { Spin, Tooltip, Form, DatePicker, Typography, Popconfirm, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
+
+import { Spin, Tooltip, Form, Tag, Typography, Popconfirm, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
 
@@ -22,7 +22,8 @@ class Grid extends React.Component {
 
   state = {
     selectedRow: {},
-    isDrawerOpen: false
+    isDrawerOpen: false,
+    selectedShipmentId: ''
   }
 
   formatAmount = (amount) => {
@@ -52,12 +53,12 @@ class Grid extends React.Component {
   }, {
     headerName: 'User',
     field: 'user_name',
-    width: 200,
+    width: 150,
     sortable: true,
   }, {
-    headerName: 'Total SKU',
+    headerName: `SKU's`,
     field: 'sku_count',
-    width: 110,
+    width: 90,
     cellRenderer: ({ value }) => value || 'N/A'
   }, {
     headerName: 'Destination',
@@ -67,7 +68,8 @@ class Grid extends React.Component {
   }, {
     headerName: 'Status',
     field: 'status',
-    width: 90
+    width: 90,
+    cellRendererFramework: ({ value }) => value ? <Tag color='red'>{value}</Tag> : 'N/A'
   }, {
     headerName: 'Actions',
     pinned: 'right',
@@ -123,7 +125,10 @@ class Grid extends React.Component {
     const { getShipmentItems } = this.props;
     
     getShipmentItems({ id });
-    this.setState({ isDrawerOpen: true });
+    this.setState({
+      isDrawerOpen: true,
+      selectedShipmentId: id
+    });
   }
 
   handleDrawerClose = () => {

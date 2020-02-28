@@ -392,13 +392,13 @@ Rails.application.routes.draw do
         end
       end
 
+      delete '/inbound_shipment_items/:id' => 'inbound_shipments#removeitem'
       resources :inbound_shipments do
         collection do
           post :create_from_plan
           put :update_shipment_item
           get :working_shipments
           post :add_item_into_shipment
-          get :removeitem
           get :users
         end
         member do
