@@ -55,6 +55,8 @@
                       <th>City</th>
                       <th>Estimate</th>
                       <th>Shipment Status</th>
+                      <th>Bill of Lading enabled?</th>
+                      <th>Custom file uploaded?</th>
                      </tr>
                   </thead>
                   <tbody>
@@ -76,6 +78,14 @@
                         <td><%= shipment.city %></td>
                         <td><%= shipment.latest_transport_plan.try(:formatted_estimate) || "N/A" %></td>
                         <td><%= shipment.shipment_status %></td>
+                        <td class="text-center">
+                          <i class="<%= shipment.latest_transport_plan.try(:bill_of_lading_enabled) ? 'fa fa-check' : 'fa fa-times' %>"></i>
+                          <span class="hidden"><%= shipment.latest_transport_plan.try(:bill_of_lading_enabled) %></span>
+                        </td>
+                        <td class="text-center">
+                          <i class="<%= shipment.attachment.present? ? 'fa fa-check' : 'fa fa-times' %>"></i>
+                          <span class="hidden"><%= shipment.attachment.present? %></span>
+                        </td>
                       </tr>
                     <% end %>
                   </tbody>
