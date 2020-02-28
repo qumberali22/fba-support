@@ -58,6 +58,7 @@ class ShipmentInvoice < ApplicationRecord
       hash["preparation_charges"] = preparation_charges.as_json
       hash["shipment_invoice_items"] = shipment_invoice_items if include_shipment_items
       hash["ship_cost"] = shipment_invoice_items.where(include_cost: true).map{|item| item.single * item.cost.to_f}.sum
+      hash["default_source_bank"] = user.default_source_bank?
     end
   end
 
@@ -94,7 +95,7 @@ class ShipmentInvoice < ApplicationRecord
   def total
     grand_total = sub_total.round(2) + prep_total + shipping_handling_fee.to_f - discount.to_f + (prep_total * tax_rate.to_f * 0.01)
     surcharge = user.surcharge_according_to_total sub_total
-    
+
     (grand_total + surcharge).round(2)
   end
 

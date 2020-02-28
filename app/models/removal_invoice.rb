@@ -31,6 +31,7 @@ class RemovalInvoice < ApplicationRecord
     super.tap do |hash|
       hash[:removal_box_invoices] = removal_box_invoices
       hash[:user_name] = user.full_name
+      hash[:default_source_bank] = user.default_source_bank?
     end
   end
 

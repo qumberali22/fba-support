@@ -466,12 +466,16 @@ class User < ApplicationRecord
   end
 
   def default_source
-    customer_object = Stripe::Customer.retrieve(stripe_id)
-    default_source_id = customer_object.default_source
-    default_source = customer_object.sources.data.select{|source| source.id == default_source_id }.first
+    begin
+      customer_object = Stripe::Customer.retrieve(stripe_id)
+      default_source_id = customer_object.default_source
+      default_source = customer_object.sources.data.select{|source| source.id == default_source_id }.first
+    rescue => e
+      nil
+    end
   end
 
   def default_source_bank?
-    default_source && default_source.object == "bank_account"
+    default_source.present? && default_source.object == "bank_account"
   end
 end
