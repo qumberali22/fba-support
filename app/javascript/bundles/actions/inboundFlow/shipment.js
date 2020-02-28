@@ -370,3 +370,28 @@ export const setUserFilterFromReceiving = ({ user }) => (dispatch, getState) => 
 
   dispatch({ type: 'SET_FILTERS_SHIPMENT', payload: { filters, users } });
 };
+
+export const removeItemFromShiment = ({ id }) => (dispatch) => {
+  dispatch({ type: 'REMOVE_ITEM_FROM_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'delete',
+    url: `/api/v2/outbound_shipmnts/${id}`
+  })
+    .then(() => {
+      notification.success({
+        message: 'REMOVE ITEM FROM SHIPMENT',
+        description: 'Work Order has been deleted successfully',
+        top: 65
+      });
+
+      dispatch({ type: 'REMOVE_ITEM_FROM_SHIPMENT_SUCCESS' });
+    })
+    .catch((error) => {
+      notification.error({
+        message: 'REMOVE ITEM FROM SHIPMENT',
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'REMOVE_ITEM_FROM_SHIPMENT_FAILED' });
+    });
+};

@@ -224,6 +224,24 @@ const inboundFlow = (state = initialState, action) => {
         }
       };
     }
+    case 'REMOVE_ITEM_FROM_SHIPMENT_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'REMOVE_ITEM_FROM_SHIPMENT_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'REMOVE_ITEM_FROM_SHIPMENT_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
     default:
       return state;
   }

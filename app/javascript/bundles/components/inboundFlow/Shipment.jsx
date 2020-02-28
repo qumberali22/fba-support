@@ -22,7 +22,8 @@ class Grid extends React.Component {
 
   state = {
     selectedRow: {},
-    isDrawerOpen: false
+    isDrawerOpen: false,
+    selectedShipmentId: ''
   }
 
   formatAmount = (amount) => {
@@ -124,7 +125,10 @@ class Grid extends React.Component {
     const { getShipmentItems } = this.props;
     
     getShipmentItems({ id });
-    this.setState({ isDrawerOpen: true });
+    this.setState({
+      isDrawerOpen: true,
+      selectedShipmentId: id
+    });
   }
 
   handleDrawerClose = () => {

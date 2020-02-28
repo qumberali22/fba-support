@@ -5,10 +5,9 @@ const generateMix2DLabelPdf = ({
   shipmentId,
   items = [],
   userName,
-  pdfDoc
+  pdfDoc,
+  barcode
 }) => {
-  const barcode = mix2DBarcode({ shipmentId, items });
-
   let totalQuantity = 0;
   items.forEach(({ qty }) => { totalQuantity += qty; });
 
@@ -78,6 +77,7 @@ export default ({
   const height = 227;
 
   let pdfDoc = new JsPDF('p', 'mm', [height, width]);
+  const barcode = mix2DBarcode({ shipmentId, items });
 
   // eslint-disable-next-line no-plusplus
   for (let page = 1; page <= numberOfBox; page++) {
@@ -85,7 +85,8 @@ export default ({
       shipmentId,
       items,
       userName,
-      pdfDoc
+      pdfDoc,
+      barcode
     });
 
     if (page < numberOfBox) {
