@@ -17,7 +17,7 @@ class SaveDataSetForEntriesService
             vendor_asins << result_data
           end
           columns = [:asin, :name, :brand_id, :packagequantity, :product_type_id, :height, :width, :length, :weight, :packageweight, :packageheight, :packagelength, :packagewidth, :salesrank, :upc, :ean, :isbn, :small_image ]
-          Entry.import([:file_upload_id, :id_value, :id_type, :asin], entries.flatten.reject(&:blank?), on_duplicate_key_update: [:asin])
+          Entry.import([:file_upload_id, :id_value, :id_type, :asin], entries.flatten.reject(&:blank?), on_duplicate_key_update: [:asin, :service_status])
         end
       elsif report_name == "FetchLowestPriceListingService"
         @data_set[report_name].each do |pricing_data_set|
@@ -49,7 +49,7 @@ class SaveDataSetForEntriesService
     asins = [product_data["Products"]["Product"]].flatten
     asins.each do |asin_data|
       asin = asin_data["Identifiers"]["MarketplaceASIN"]["ASIN"]
-      entry_array << {file_upload_id: @file_upload_id, id_type: product_data["IdType"], id_value: product_data["Id"], asin: asin}
+      entry_array << {file_upload_id: @file_upload_id, id_type: product_data["IdType"], id_value: product_data["Id"], asin: asin, service_status: 1}
       if product_data["IdType"] == "UPC"
         upc = product_data["Id"]
       elsif product_data["IdType"] == "EAN"
