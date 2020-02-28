@@ -11,12 +11,13 @@ class FetchMatchingProductDataService
     @list.each_slice(5).each do |list_item|
       retries = 0
       begin
-        response = @client.get_matching_product_for_id(ENV['MARKETPLACE_ID'], @list_type, list_item)
+        response = @client.get_matching_product_for_id(ENV['MARKETPLACE_ID'], @list_type, list_item.map(&:first).flatten)
         percentage_remaining = (response.headers["x-mws-quota-remaining"].to_i.to_f / response.headers["x-mws-quota-max"].to_i.to_f * 100).to_i
         update_user_and_client if percentage_remaining <= 25
         response_arr << response.parse
       rescue => e
         retries += 1
+        puts e.message
         if e.message.include?("throttled")
           puts e.message
           update_user_and_client
@@ -29,7 +30,7 @@ class FetchMatchingProductDataService
 
       end
     end
-    return response_arr.flatten
+    return response_arr.flatten.map!{ |p| p[:entry_id] = @list[p['Id']] ; p }
   end
 
   private
