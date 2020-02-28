@@ -254,6 +254,26 @@ class Api::V2::InboundShipmentsController < ActionController::API
     render json: response
   end
 
+  def removeitem
+    inbound_shipment_item = InboundShipmentItem.find_by_id(params[:id])
+    inbound_shipment = inbound_shipment_item.inbound_shipment
+    work_orders = inbound_shipment_item.outbound_shipments
+
+    ((render json: {status: false, message: 'Related Stage Item is not present!.'}, status: 404);return) if work_orders.first.blank?
+
+    ((render json: {status: false, message: 'Shipment Item Not Found!'}, status: 404);return) if inbound_shipment_item.nil?
+    ((render json: {status: false, message: 'Shipment is not valid!'}, status: 422);return) if inbound_shipment.nil?
+
+    result = updateshipment(inbound_shipment.id, work_orders.first.id, 0)
+    if result[:status]
+      inbound_shipment_item.destroy
+      work_orders.update_all(shipment_id: "", stage_status: "RECEIVED", in_shipment_quantity: 0, work_order_detail_id: nil)
+      render json: {status: true, message: "Shipment Item destroyed successfully!"}, status: 200
+    else
+      render json: {status: false, message: result[:msg]}, status: 422
+    end
+  end
+
   private
   #shipment_id => inbound_shipment, stage_id => outbound_shipment, qty => shipped_qty
   def updateshipment(shipment_id, stage_id, qty)
