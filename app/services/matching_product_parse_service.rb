@@ -10,7 +10,7 @@ class MatchingProductParseService < BaseService
 
     @file_processed_index = 0
     @files = FileUpload.processable.joins(:entries).where(entries: {service_status: 0}).where("progress <> 100").order("matching_last_processed_at asc").distinct.limit(MAX_CONCURENT_FILES)
-    return unless @files
+    return unless @files.present?
 
     @entries = @files[@file_processed_index].entries.where(service_status: 0).limit(@records_limit)
 
