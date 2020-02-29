@@ -1,6 +1,6 @@
 class MatchingProductParseService < BaseService
 
-  MAX_CONCURENT_FILES = 10
+  MAX_CONCURENT_FILES = 30
 
   def initialize(records_limit = 1000)
     @records_limit = records_limit
