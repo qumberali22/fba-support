@@ -102,7 +102,7 @@ class MatchingProductParseService < BaseService
 
   def add_to_array(data)
     # This function is not working, we have hashes in data variable but nothing in Thread.current[:data_set]
-    puts "Thread##{Thread.current[:thread_num] : Thread.current[:data_set].flatten.size}"
+    puts "Thread##{Thread.current[:thread_num]} : #{Thread.current[:data_set].flatten.size}"
     if Thread.current[:data_set].flatten.size >= 100
       SaveDataSetForEntriesService.new({"FetchMatchingProductDataService" => data.flatten}).map_data
       Thread.current[:data_set] = [data].flatten
