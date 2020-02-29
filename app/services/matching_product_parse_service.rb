@@ -77,7 +77,7 @@ class MatchingProductParseService < BaseService
 
         # Start
         processed_file = @files[@file_processed_index]
-        processed_file.update(matching_last_processed_at: Time.now)
+        processed_file.update(matching_last_processed_at: Time.now) if processed_file
         # End
 
         @file_processed_index += 1
