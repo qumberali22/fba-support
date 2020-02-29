@@ -6,6 +6,7 @@ class MatchingProductParseService < BaseService
     @records_limit = records_limit
     @search_key_semaphore = Mutex.new
     @search_user_semaphore = Mutex.new
+    @data_set_semaphore = Mutex.new
 
     @file_processed_index = 0
     @files = FileUpload.processable.joins(:entries).where(entries: {service_status: 0}).where("progress <> 100").order("matching_last_processed_at asc").distinct.limit(MAX_CONCURENT_FILES)
@@ -17,6 +18,7 @@ class MatchingProductParseService < BaseService
     @_cached_records = @entries.to_a
     @user_count = @users.count
     @thread_size = current_pool_limit
+    @data_set = []
     @cur_user_index = 0
   end
 
@@ -27,6 +29,8 @@ class MatchingProductParseService < BaseService
       @threads << Thread.new { do_scrap(thread_cnt) }
     end
     @threads.each { |t| t.join }
+
+    SaveDataSetForEntriesService.new({"FetchMatchingProductDataService" => @data_set.flatten}).map_data
 
     # Moved to save data service
     # update_entries_in_batches(@entries.ids, 1)
@@ -44,8 +48,6 @@ class MatchingProductParseService < BaseService
 
   def do_scrap(thread_num = 0)
     user = get_available_user
-    Thread.current[:thread_num] = thread_num
-    Thread.current[:data_set] = []
     while(current_entries = get_available())
       next if current_entries.blank?
       retries = 0
@@ -62,8 +64,6 @@ class MatchingProductParseService < BaseService
       end
     end
 
-    SaveDataSetForEntriesService.new({"FetchMatchingProductDataService" => Thread.current[:data_set].flatten}).map_data
-    puts  "Scraper thread is finished."
     Thread.exit()
   end
 
@@ -82,7 +82,7 @@ class MatchingProductParseService < BaseService
 
         @file_processed_index += 1
 
-        if @file_processed_index < MAX_CONCURENT_FILES
+        if @file_processed_index < MAX_CONCURENT_FILES && @files[@file_processed_index]
           @entries = @files[@file_processed_index].entries.where(service_status: 0).limit(@records_limit)
           @_cached_records = @entries.to_a
           return @_cached_records.shift(5)
@@ -101,14 +101,14 @@ class MatchingProductParseService < BaseService
   end
 
   def add_to_array(data)
-    # This function is not working, we have hashes in data variable but nothing in Thread.current[:data_set]
-    puts "Thread##{Thread.current[:thread_num]} : #{Thread.current[:data_set].flatten.size}"
-    if Thread.current[:data_set].flatten.size >= 100
-      SaveDataSetForEntriesService.new({"FetchMatchingProductDataService" => data.flatten}).map_data
-      Thread.current[:data_set] = [data].flatten
-    else
-      Thread.current[:data_set] << data.flatten
-    end
+    @data_set_semaphore.synchronize {
+      if @data_set.size >= 100
+        SaveDataSetForEntriesService.new({"FetchMatchingProductDataService" => @data_set.flatten}).map_data
+        @data_set = [data]
+      else
+        @data_set << data
+      end
+    }
   end
 
 end

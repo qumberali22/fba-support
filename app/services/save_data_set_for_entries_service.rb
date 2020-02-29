@@ -17,7 +17,9 @@ class SaveDataSetForEntriesService
             vendor_asins << result_data
           end
           columns = [:asin, :name, :brand_id, :packagequantity, :product_type_id, :height, :width, :length, :weight, :packageweight, :packageheight, :packagelength, :packagewidth, :salesrank, :upc, :ean, :isbn, :small_image ]
-          Entry.import([:id, :asin, :service_status], entries.flatten.reject(&:blank?), on_duplicate_key_update: [:asin, :service_status])
+
+          Entry.import([:id, :asin, :service_status, :status], entries.flatten.reject(&:blank?), on_duplicate_key_update: [:asin, :service_status, :status]) if entries.flatten.reject(&:blank?)
+
         end
       elsif report_name == "FetchLowestPriceListingService"
         @data_set[report_name].each do |pricing_data_set|
@@ -43,8 +45,8 @@ class SaveDataSetForEntriesService
     asins_data = []
     entry_array = []
     if product_data["Error"].present?
-      Entry.find(product_data[:entry_id]).update(status: "error")
-      return
+      entry_array << {id: product_data[:entry_id], asin: nil, service_status: 8, status: 'error'}
+      return [asins_data, entry_array]
     end
     asins = [product_data["Products"]["Product"]].flatten
     asins.each do |asin_data|
