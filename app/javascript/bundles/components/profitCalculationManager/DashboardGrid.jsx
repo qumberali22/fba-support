@@ -32,7 +32,7 @@ const sideBar = {
 class Grid extends React.Component {
   componentDidMount() {
     const { getUsers, currentUser } = this.props;
-    
+
     if (currentUser.isOwner) {
       getUsers().then(({ payload }) => {
         const { affiliate_managers } = payload;
@@ -334,7 +334,7 @@ class Grid extends React.Component {
   confirmSkipFromCalculation = (isSkip) => {
     const handleCheckMethod = this.handleCheck;
     confirm({
-      title: `Do you want to ${isSkip === true ? 'include' : 'exclude' } the selected items ${isSkip === true ? 'for' : 'from' } profit calculation?`,
+      title: `Do you want to ${isSkip === true ? 'exclude' : 'inlcude' } the selected items ${isSkip === true ? 'from' : 'for' } profit calculation?`,
       onOk() {
         handleCheckMethod(isSkip);
       },
@@ -437,6 +437,3 @@ class Grid extends React.Component {
 }
 
 export default Grid;
-
-
-
