@@ -51,7 +51,7 @@ class SaveDataSetForEntriesService
     asins = [product_data["Products"]["Product"]].flatten
     asins.each do |asin_data|
       asin = asin_data["Identifiers"]["MarketplaceASIN"]["ASIN"]
-      entry_array << {id: product_data[:entry_id], asin: asin, service_status: 1}
+      entry_array << {id: product_data[:entry_id], asin: asin, service_status: 1, status: 'processing'}
       if product_data["IdType"] == "UPC"
         upc = product_data["Id"]
       elsif product_data["IdType"] == "EAN"
