@@ -21,6 +21,27 @@ class Api::V2::AffiliatesController < ActionController::API
     }
   end
 
+    def all_users_of_affiliate
+    user = User.find(params[:affiliate_manager_id]) if params[:affiliate_manager_id] && current_user.is_owner?
+    @users = if user.present?
+               user.affiliates
+             elsif current_user.is_owner?
+               User.all
+             else
+              current_user.affiliates
+             end
+
+    filter_records
+    sort_records
+    total_records = @users.count
+    render json: {
+      users: @users.as_json({for_drop_down: true}),
+      roles: Role.all,
+      affiliate_managers: User.affiliate_manager_information,
+      total_records: total_records
+    }
+  end
+
   def create
     @affiliate_manager = User.new(affiliate_manager_params)
     if @affiliate_manager.save
