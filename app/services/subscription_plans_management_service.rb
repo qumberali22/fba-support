@@ -216,7 +216,7 @@ class SubscriptionPlansManagementService
       user.update(valid_subscription: true)
     elsif event.include?("subscription.deleted")
       user.update(valid_subscription: false)
-      UserMailer.subscription_ended(user).deliver_now
+      # UserMailer.subscription_ended(user).deliver_now
     elsif event.include?("subscription.trial_will_end")
       cards = Stripe::Customer.list_sources(user.stripe_id) if user.stripe_id
       UserMailer.trial_ending_soon(user).deliver_now if cards.try(:data).try(:length).to_i == 0
