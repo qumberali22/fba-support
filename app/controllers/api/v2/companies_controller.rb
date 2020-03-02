@@ -1,28 +1,59 @@
 class Api::V2::CompaniesController < ActionController::API
 
   def create
-
+    @company = Company.create(company_params)
+    if @company.save
+      response = {
+        success: true,
+        company: @company
+      }
+    else
+      response = {
+        success: false,
+        message: @company.errors.full_messages
+      }
+    end
   end
 
   def update
-
+    @company = Company.find_by(params[:id])
+    if @company && @company.update(company_params)
+      response = {
+        success: true,
+        company: @company
+      }
+    else
+      response = {
+        success: false,
+        message: @company.errors.full_messages
+      }
+    end
   end
 
   def show
+    @company = Company.find_by(id: params[:id])
+  end
 
+  def destroy
+    @company = Company.find_by(id: params[:id])
+    @company.destroy
   end
 
   def company_params
-    params[:address] = JSON.parse(params[:address])
+    params[:company] = JSON.parse(params[:company])
     params.require(:company).permit(
+      :id,
       :name,
-      :address_line_1,
-      :address_line_2,
-      :city,
-      :zipcode,
-      :state_or_province,
-      :country,
-      :default_address
+      addresses_attributes: [
+        :name,
+        :address_line_1,
+        :address_line_2,
+        :city,
+        :zipcode,
+        :state_or_province,
+        :country,
+        :default_address
+      ]
     )
   end
 end
