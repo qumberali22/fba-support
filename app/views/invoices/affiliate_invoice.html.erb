@@ -156,11 +156,21 @@
 
               <tr class="item">
                   <td>
-                      Sales
+                      Sales Units
                   </td>
 
                   <td>
-                      $<%= sales_data[:sales].round(2) %>
+                      <%= sales_data[:sales_unit].round(2) %>
+                  </td>
+              </tr>
+
+              <tr class="item">
+                  <td>
+                      Sales Amount
+                  </td>
+
+                  <td>
+                      $<%= sales_data[:sales_cost].round(2) %>
                   </td>
               </tr>
 

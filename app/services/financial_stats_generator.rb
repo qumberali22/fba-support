@@ -31,8 +31,7 @@ class FinancialStatsGenerator < ApplicationService
 
   def stats
     financial_data = user.financials_data.where(FiltersService.purchase_date_query_string_for_financials(start_date, end_date))
-    financials_with_skus = financial_data.left_outer_joins(:seller_sku)
-    financials_with_skus = financials_with_skus.where.not(seller_skus: {cost: nil, cost: 0}) if @exclude_without_cost
+    financials_with_skus = financial_data.left_outer_joins(:seller_sku).where.not(seller_skus: {skip_from_calculation: @exclude_without_cost})
     aggregate_data_hash(
       financials_stats: financial_data.select(FINANCIALS_STATS_SQL).first,
       financials_with_sku_stats: financials_with_skus.select(FINANCIALS_WITH_SKU_STATS_SQL).first
