@@ -13,6 +13,9 @@ class Api::V2::CompaniesController < ActionController::API
         message: @company.errors.full_messages
       }
     end
+    render json: response.as_json(
+      methods: :addresses
+    )
   end
 
   def update
@@ -40,7 +43,7 @@ class Api::V2::CompaniesController < ActionController::API
   end
 
   def company_params
-    params[:company] = JSON.parse(params[:company])
+    # params[:company] = JSON.parse(params[:company])
     params.require(:company).permit(
       :id,
       :name,
