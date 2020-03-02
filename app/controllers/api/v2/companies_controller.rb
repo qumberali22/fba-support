@@ -31,6 +31,9 @@ class Api::V2::CompaniesController < ActionController::API
         message: @company.errors.full_messages
       }
     end
+    render json: response.as_json(
+      methods: :addresses
+    )
   end
 
   def show
@@ -48,7 +51,8 @@ class Api::V2::CompaniesController < ActionController::API
       :id,
       :name,
       addresses_attributes: [
-        :name,
+        :id,
+        :title,
         :address_line_1,
         :address_line_2,
         :city,
