@@ -10,8 +10,8 @@ namespace :pay_invoices do
       (invoice.update(paid_date: Time.current);next) if amount < 0.5
       begin
         unless user.stripe_id.present?
-          UserMailer.shipment_invoice_failed(user, "Please add credit card so that we can charge you for invoice of shipment", invoice.inbound_shipment.shipment_id).deliver_now
-          invoices_hash << { status: false, message: "No credit card.", amount: amount.round(2), shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user }
+          UserMailer.shipment_invoice_failed(user, "Please add valid payment details so that we can charge you for invoice of shipment", invoice.inbound_shipment.shipment_id).deliver_now
+          invoices_hash << { status: false, message: "No valid payment details.", amount: amount.round(2), shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user }
           next
         end
         charge = Stripe::Charge.create(customer: user.stripe_id,

@@ -216,7 +216,7 @@ const generatePDF = ({
   const aggregateColumnList = [
     'SUBTOTAL', 'DISCOUNT', 'SUBTOTAL LESS DISCOUNT', 'PREP TOTAL', 'TAX RATE', 'TOTAL TAX', 'SHIPPING/HANDLING', 'TOTAL', 'CREDIT CARD SURCHARGE (3.5%)'
   ];
-  
+
 
   let subTotalLessDiscount = (subTotal - (invoice.discount || 0));
   let totalTax = ((invoice.tax_rate || 0) * prepTotal * 0.01);
@@ -250,7 +250,7 @@ const generatePDF = ({
 
   pdfDoc.setFontSize(13);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.text('Remarks / Payment Instructions: Credit Card', 25, tableHeight);
+  pdfDoc.text('Remarks / Payment Instructions: Credit Card / Bank Account', 25, tableHeight);
 
   pdfDoc.setFontSize(12);
   pdfDoc.setFontStyle('normal');
@@ -420,7 +420,7 @@ const generateRemovalInvoicePDF = ({
 
   pdfDoc.setFontSize(13);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.text('Remarks / Payment Instructions: Credit Card', 25, tableHeight);
+  pdfDoc.text('Remarks / Payment Instructions: Credit Card / Bank Account', 25, tableHeight);
 
   pdfDoc.setFontSize(12);
   pdfDoc.setFontStyle('normal');
@@ -597,7 +597,7 @@ const generatePurchaseOrderPDF = ({
 
   pdfDoc.setFontSize(13);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.text('Remarks / Payment Instructions: Credit Card', 25, tableHeight);
+  pdfDoc.text('Remarks / Payment Instructions: Credit Card / Bank Account', 25, tableHeight);
 
   pdfDoc.setFontSize(12);
   pdfDoc.setFontStyle('normal');
@@ -820,7 +820,7 @@ const generateStorageInvoicePDF = ({
 
   pdfDoc.setFontSize(13);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.text('Remarks / Payment Instructions: Credit Card', 25, tableHeight);
+  pdfDoc.text('Remarks / Payment Instructions: Credit Card / Bank Account', 25, tableHeight);
 
   pdfDoc.setFontSize(12);
   pdfDoc.setFontStyle('normal');
@@ -978,7 +978,7 @@ const generateSubscriptionInvoicePDF = ({
 
   pdfDoc.setFontSize(13);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.text('Remarks / Payment Instructions: Credit Card', 25, tableHeight);
+  pdfDoc.text('Remarks / Payment Instructions: Credit Card / Bank Account', 25, tableHeight);
 
   pdfDoc.setFontSize(12);
   pdfDoc.setFontStyle('normal');

@@ -105,7 +105,7 @@ class Api::V2::ChargesController < ActionController::API
         else
           render json: {
             success: false,
-            error: 'Unable to remove credit card!'
+            error: 'Unable to remove payment details!'
           }
         end
       else
@@ -130,7 +130,7 @@ class Api::V2::ChargesController < ActionController::API
       else
         render json: {
           success: false,
-          message: 'User has not added the card details!'
+          message: 'User has not added the valid payment details!'
         }
         UserMailer.send_invalid_card_notification(user).deliver_now
         return
