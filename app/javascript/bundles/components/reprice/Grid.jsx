@@ -1,40 +1,55 @@
 import PropTypes from 'prop-types';
 import React from 'react';
-import { Tooltip, Icon, PageHeader, Input, Row, Col, Select, Switch, Button, Form, Divider, Card } from 'antd';
+import { Tooltip, Icon, PageHeader, Input, Row, Col, Select, Switch, Button, Form, Divider, Card, Empty } from 'antd';
 
 const { Option } = Select;
 
 class Grid extends React.Component {
+  state = {
+    competitorAmazonFlag: false,
+    competitorFBAFlag: false,
+    competitorFBMFlag: false,
+
+    repricingFieldsInBuyboxWinnerSectionFlag: true,
+    repricingFieldAnyBuyboxOfferFlag: false,
+    repricingFieldNoBuyboxOfferFlag: true,
+  }
+
   componentDidMount() {
     console.log('Mounting');
   }
+  
   selectPeriod = (selectedPeriod) => {
     console.log({ selectedPeriod });
-    
-    // this.setState({
-    //   selectedPeriod,
-    //   yearValue: null,
-    //   yearValueWithQuarter: null,
-    //   quarterValue: 'q1',
-    //   dailyValue: null,
-    //   weeklyValue: null,
-    //   defaultValueForMonth: null,
-    //   monthlyValue: null
-    // })
   }
 
+  checkToShowRepricingFields = (option) => {
+    // console.log({ option });
+    if(option === 'noNeedToReprice') {
+      this.setState({ repricingFieldsInBuyboxWinnerSectionFlag: false });
+    } else {
+      this.setState({ repricingFieldsInBuyboxWinnerSectionFlag: true });
+    }
+  }
 
-  // prefixSelector = () => {
-  //   const { getFieldDecorator } = this.props.form;
-  //   return getFieldDecorator('prefix', {
-  //     initialValue: '86',
-  //   })(
-  //     <Select style={{ width: 70 }}>
-  //       <Option value="86">+86</Option>
-  //       <Option value="87">+87</Option>
-  //     </Select>,
-  //   );
-  // }
+  shouldShowRepricingFieldAnyBuyboxOffer = (option) => {
+    // console.log({ option });
+    if(option === 'noNeedToReprice' || option === 'matchPrice' || option === 'competeToHigherCompetition') {
+      this.setState({ repricingFieldAnyBuyboxOfferFlag: false });
+    } else {
+      this.setState({ repricingFieldAnyBuyboxOfferFlag: true });
+    }
+  }
+
+  shouldShowRepricingFieldNoBuyboxOffer = (option) => {
+    console.log({ option });
+    if(option === 'noNeedToReprice' || option === 'matchPrice' || option === 'competeToHigherCompetition') {
+      this.setState({ repricingFieldNoBuyboxOfferFlag: false });
+    } else {
+      this.setState({ repricingFieldNoBuyboxOfferFlag: true });
+    }
+  }
+
 
   render() {
     const { getFieldDecorator } = this.props.form;
@@ -45,18 +60,6 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title='Reprice'
           extra={[
-              // <Input key='1' style={{ width: 200, float: 'right' }} onChange={this.setKeywordFilter} placeholder="Enter Keyword" />,
-              // <Select
-              //   key='23'
-              //   showSearch
-              //   allowClear={true}
-              //   optionFilterProp='children'
-              //   maxTagTextLength={10}
-              //   style={{ width: '200px' }}
-              //   placeholder="Search by Vendors"
-              //   onChange={this.selectVendorFilter}>
-              //   {vendorNamesList && vendorNamesList}
-              // </Select>,
           ]}
         />
         <div style={{height:'calc(100% - 54px)', textAlign: 'center'}}>
@@ -70,7 +73,7 @@ class Grid extends React.Component {
                 }}
               >
               <Form.Item style={{ width: '250px' }} label="Strategy Name">
-                {getFieldDecorator('name', {
+                {getFieldDecorator('strategyName', {
                   rules: [
                     {
                       required: true,
@@ -88,68 +91,127 @@ class Grid extends React.Component {
                 borderRadius: '10px'
               }}
             >
+              
               <h3>Competition</h3>
               <Divider />
-              <div style={{ display: 'flex', flexDirection: 'row'}}>
-                <Form.Item
-                  style={{ width: '350px' }}
-                  label={
-                  <span>Competition Type&nbsp;
-                    <Tooltip title='Select the type of offer you want to compete with:'>
-                      <Icon type="question-circle" />
-                    </Tooltip>
-                  </span>}
-                >
-                  {getFieldDecorator('competitionType', {
-                    initialValue: 'buyBoxThenLowest',
-                    rules: [
-                      { required: true, message: 'Please select your Competition Type!' },
-                    ],
-                  })(<Select
-                      key='1'
-                      onChange={this.selectPeriod}
-                      showSearch
-                      allowClear
-                      optionFilterProp='children'
-                    >
-                      <Option value="onlyBuyBox">Only Buy Box</Option>
-                      <Option value="onlyLowest">Only Lowest</Option>
-                      <Option value="buyBoxThenLowest">Buy Box then Lowest</Option>
-                    </Select>
-                  )}
-                </Form.Item>
 
-                <Form.Item
-                  style={{ width: '350px' }}
-                  label={
-                  <span>Choose Lowest Offer From&nbsp;
-                    <Tooltip title='Choose the type of offers to compete with lowest offer'>
-                      <Icon type="question-circle" />
-                    </Tooltip>
-                  </span>}
+              <div style={{ display: 'flex', flexDirection: 'row'}}>          
+                <Card
+                  style={{
+                    width: '33%',
+                    // boxShadow: '0px -2px 3px red',
+                    margin: '5px',
+                    // borderRadius: '10px',
+                    border: 'none'
+                  }}
+                >              
+                  <Form.Item
+                    style={{ width: '350px' }}
+                    label={
+                    <span>Competition Type&nbsp;
+                      <Tooltip title='Select the type of offer you want to compete with:'>
+                        <Icon type="question-circle" />
+                      </Tooltip>
+                    </span>}
+                  >
+                    {getFieldDecorator('competitionType', {
+                      initialValue: 'buyBoxThenLowest',
+                      rules: [
+                        { required: true, message: 'Please select your Competition Type!' },
+                      ],
+                    })(<Select
+                        key='1'
+                        onChange={this.selectPeriod}
+                        showSearch
+                        optionFilterProp='children'
+                      >
+                        <Option value="onlyBuyBox">Only Buy Box</Option>
+                        <Option value="onlyLowest">Only Lowest</Option>
+                        <Option value="buyBoxThenLowest">Buy Box then Lowest</Option>
+                      </Select>
+                    )}
+                  </Form.Item>
+                </Card>
+            
+                <Card
+                  style={{
+                    width: '33%',
+                    // boxShadow: '0px -2px 3px red',
+                    margin: '5px',
+                    // borderRadius: '10px',
+                    border: 'none'
+                  }}
                 >
-                  {getFieldDecorator('lowestOfferFrom', {
-                    initialValue: 'onlyFBA',
-                    rules: [
-                      { required: true, message: 'Please select lowest offer from any!' },
-                    ],
-                  })(<Select
-                      key='1'
-                      onChange={this.selectPeriod}
-                      showSearch
-                      allowClear
-                      optionFilterProp='children'
-                    >
-                      <Option value="onlyFBA">Only FBA</Option>
-                      <Option value="onlyFBM">Only FBM</Option>
-                      <Option value="FBA then FBM">FBA then FBM</Option>
-                      <Option value="FBM then FBA">FBM then FBA</Option>
-                      <Option value="all">All</Option>
-                    </Select>
-                  )}
-                </Form.Item>
-
+                  <Form.Item
+                    style={{ width: '350px' }}
+                    label={
+                    <span>Choose Lowest Offer From&nbsp;
+                      <Tooltip title='Choose the type of offers to compete with Buy Box offer'>
+                        <Icon type="question-circle" />
+                      </Tooltip>
+                    </span>}
+                  >
+                    {getFieldDecorator('buyboxOfferFrom', {
+                      initialValue: 'all',
+                      rules: [
+                        { required: true, message: 'Please select any offfer to compete with buybox!' },
+                      ],
+                    })(<Select
+                        key='2'
+                        onChange={this.selectPeriod}
+                        showSearch
+                        optionFilterProp='children'
+                      >
+                        <Option value="onlyFBA">Only FBA</Option>
+                        <Option value="onlyFBM">Only FBM</Option>
+                        <Option value="FBAThenFBM">FBA then FBM</Option>
+                        <Option value="FBMThenFBA">FBM then FBA</Option>
+                        <Option value="all">All</Option>
+                      </Select>
+                    )}
+                  </Form.Item>
+                </Card>
+            
+                <Card
+                  style={{
+                    width: '33%',
+                    // boxShadow: '0px -2px 3px red',
+                    margin: '5px',
+                    // borderRadius: '10px',
+                    border: 'none'
+                  }}
+                >
+                  <Form.Item
+                    style={{ width: '350px' }}
+                    label={
+                    <span>Choose Lowest Offer From&nbsp;
+                      <Tooltip title='Choose the type of offers to compete with lowest offer'>
+                        <Icon type="question-circle" />
+                      </Tooltip>
+                    </span>}
+                  >
+                    {getFieldDecorator('lowestOfferFrom', {
+                      initialValue: 'onlyFBA',
+                      rules: [
+                        { required: true, message: 'Please select any lowest offer!' },
+                      ],
+                    })(<Select
+                        key='3'
+                        onChange={this.selectPeriod}
+                        showSearch
+                        optionFilterProp='children'
+                      >
+                        <Option value="onlyFBA">Only FBA</Option>
+                        <Option value="onlyFBM">Only FBM</Option>
+                        <Option value="FBAThenFBM">FBA then FBM</Option>
+                        <Option value="FBMThenFBA">FBM then FBA</Option>
+                        <Option value="all">All</Option>
+                      </Select>
+                    )}
+                  </Form.Item>
+                </Card>
               </div>
+
             </Card>
 
             <Card
@@ -161,10 +223,12 @@ class Grid extends React.Component {
             >
               <h3>How To Compete Against Particular Competitor</h3>
               <Divider />
-              <div style={{ display: 'flex', flexDirection: 'row'}}>
-                <div style={{ display: 'flex', flexDirection: 'column', width: '50%'}}>
+
+              <div style={{ display: 'flex', flexDirection: 'column'}}>
+                <div style={{ display: 'flex', flexDirection: 'row' }}>
                   <Card
                     style={{
+                      width: '50%',
                       // boxShadow: '0px -1px 1px',
                       margin: '5px',
                       borderRadius: '10px'
@@ -176,9 +240,75 @@ class Grid extends React.Component {
                       </Tooltip>
                     </span>
                   </Card>
+                  <Card
+                    bodyStyle={{
+                      padding: '0px 10px'
+                    }}
+                    style={{
+                      width: '50%',
+                      // boxShadow: '0px -1px 1px red',
+                      margin: '5px',
+                      borderRadius: '10px'
+                    }}
+                  >
+                    <Form.Item
+                      colon={false}
+                      labelCol= {{
+                        xs: { span: 24 },
+                        sm: { span: 9 },
+                      }}
+                      wrapperCol= {{
+                        xs: { span: 24 },
+                        sm: { span: 15 },
+                      }}
+                      label={
+                        <span>How to Reprice Against Competitor &nbsp;
+                          <Tooltip title='Enter the dollar amount or percentage that will be used to reprice you against your competition.'>
+                            <Icon type="question-circle" />
+                          </Tooltip>
+                        </span>
+                    }
+                    >
+                      {getFieldDecorator('defaultRepricingValue', {
+                        rules: [
+                          { message: 'Please input a Valid price!' }
+                        ],
+                        initialValue: 0.01
+                      })(
+                      <Input
+                        type='number'
+                        style={{ width: '90%', size:"small" }}
+                        addonBefore={
+                          getFieldDecorator('defaultRepricingStrategy', {
+                            initialValue: 'subtractFromPrice',
+                          })(
+                            <Select style={{ width: '170px' }}>
+                              <Option value='addToPrice'>Add to Price</Option>
+                              <Option value='subtractFromPrice'>Subtract from Price</Option>
+                              <Option value='matchPrice'>Match Price</Option>
+                            </Select>,
+                          )
+                        }
+                        addonAfter={
+                          getFieldDecorator('defaultRepricingUnit', {
+                            initialValue: '$',
+                          })(
+                            <Select style={{ width: 70 }}>
+                              <Option value='$'>$</Option>
+                              <Option value='%'>%</Option>
+                            </Select>,
+                          )
+                        }
+                      />
+                      )}
+                    </Form.Item>
+                  </Card>
+                </div>
 
+                <div style={{ display: 'flex', flexDirection: 'row' }}>
                   <Card
                     style={{
+                      width: '50%',
                       // boxShadow: '0px -1px 1px red',
                       margin: '5px',
                       borderRadius: '10px'
@@ -188,8 +318,8 @@ class Grid extends React.Component {
                       style={{
                         marginRight: '10px'
                       }}
-                      key='2'
-                      onChange={this.selectPeriod}
+                      key='4'
+                      onChange={(show) => this.setState({ competitorAmazonFlag: show })}
                     />
                     <span>Against Amazon Competitor&nbsp;
                       <Tooltip title='Compete Differently Against Amazon.'>
@@ -197,9 +327,77 @@ class Grid extends React.Component {
                       </Tooltip>
                     </span>
                   </Card>
+                  {this.state.competitorAmazonFlag ?
+                    <Card
+                      bodyStyle={{
+                        padding: '0px 10px'
+                      }}
+                      style={{
+                        width: '50%',
+                        // boxShadow: '0px -1px 1px red',
+                        margin: '5px',
+                        borderRadius: '10px'
+                      }}
+                    >
+                      <Form.Item
+                        colon={false}
+                        labelCol= {{
+                          xs: { span: 24 },
+                          sm: { span: 9 },
+                        }}
+                        wrapperCol= {{
+                          xs: { span: 24 },
+                          sm: { span: 15 },
+                        }}
+                        label={
+                          <span>How to Reprice Against Amazon &nbsp;
+                            <Tooltip title='Enter the dollar amount or percentage that will be used to reprice you against your competitor Amazon.'>
+                              <Icon type="question-circle" />
+                            </Tooltip>
+                          </span>
+                      }
+                      >
+                        {getFieldDecorator('amazonRepricingValue', {
+                          rules: [
+                            { message: 'Please input a Valid price!' }
+                          ],
+                          initialValue: 0.01
+                        })(
+                        <Input
+                          type='number'
+                          style={{ width: '90%', size:"small" }}
+                          addonBefore={
+                            getFieldDecorator('amazonRepricingStrategy', {
+                              initialValue: 'subtractFromPrice',
+                            })(
+                              <Select style={{ width: '170px' }}>
+                                <Option value='addToPrice'>Add to Price</Option>
+                                <Option value='subtractFromPrice'>Subtract from Price</Option>
+                                <Option value='matchPrice'>Match Price</Option>
+                              </Select>,
+                            )
+                          }
+                          addonAfter={
+                            getFieldDecorator('amazonRepricingUnit', {
+                              initialValue: '$',
+                            })(
+                              <Select style={{ width: 70 }}>
+                                <Option value='$'>$</Option>
+                                <Option value='%'>%</Option>
+                              </Select>,
+                            )
+                          }
+                        />
+                        )}
+                      </Form.Item>
+                    </Card>
+                  : null }
+                </div>
 
+                <div style={{ display: 'flex', flexDirection: 'row' }}>
                   <Card
                     style={{
+                      width: '50%',
                       // boxShadow: '0px -1px 1px red',
                       margin: '5px',
                       borderRadius: '10px'
@@ -209,8 +407,8 @@ class Grid extends React.Component {
                       style={{
                         marginRight: '10px'
                       }}
-                      key='2'
-                      onChange={this.selectPeriod}
+                      key='5'
+                      onChange={(show) => this.setState({ competitorFBAFlag: show })}
                     />
                     <span>Against FBA Competitor&nbsp;
                       <Tooltip title='Compete Differently Against FBA.'>
@@ -218,9 +416,77 @@ class Grid extends React.Component {
                       </Tooltip>
                     </span>
                   </Card>
+                  {this.state.competitorFBAFlag ? 
+                    <Card
+                      bodyStyle={{
+                        padding: '0px 10px'
+                      }}
+                      style={{
+                        width: '50%',
+                        // boxShadow: '0px -1px 1px red',
+                        margin: '5px',
+                        borderRadius: '10px'
+                      }}
+                    >
+                      <Form.Item
+                        colon={false}
+                        labelCol= {{
+                          xs: { span: 24 },
+                          sm: { span: 9 },
+                        }}
+                        wrapperCol= {{
+                          xs: { span: 24 },
+                          sm: { span: 15 },
+                        }}
+                        label={
+                          <span>How to Reprice Against FBA &nbsp;
+                            <Tooltip title='Enter the dollar amount or percentage that will be used to reprice you against your competition.'>
+                              <Icon type="question-circle" />
+                            </Tooltip>
+                          </span>
+                      }
+                      >
+                        {getFieldDecorator('fbaRepricingValue', {
+                          rules: [
+                            { message: 'Please input a Valid price!' }
+                          ],
+                          initialValue: 0.01
+                        })(
+                        <Input
+                          type='number'
+                          style={{ width: '90%', size:"small" }}
+                          addonBefore={
+                            getFieldDecorator('fbaRepricingStrategy', {
+                              initialValue: 'subtractFromPrice',
+                            })(
+                              <Select style={{ width: '170px' }}>
+                                <Option value='addToPrice'>Add to Price</Option>
+                                <Option value='subtractFromPrice'>Subtract from Price</Option>
+                                <Option value='matchPrice'>Match Price</Option>
+                              </Select>,
+                            )
+                          }
+                          addonAfter={
+                            getFieldDecorator('fbaRepricingUnit', {
+                              initialValue: '$',
+                            })(
+                              <Select style={{ width: 70 }}>
+                                <Option value='$'>$</Option>
+                                <Option value='%'>%</Option>
+                              </Select>,
+                            )
+                          }
+                        />
+                        )}
+                      </Form.Item>
+                    </Card>
+                  : null }
+                </div>
 
+                <div style={{ display: 'flex', flexDirection: 'row' }}>
                   <Card
                     style={{
+                      width: '50%',
                       // boxShadow: '0px -1px 1px red',
                       margin: '5px',
                       borderRadius: '10px'
@@ -230,8 +496,8 @@ class Grid extends React.Component {
                       style={{
                         marginRight: '10px'
                       }}
-                      key='2'
-                      onChange={this.selectPeriod}
+                      key='6'
+                      onChange={(show) => this.setState({ competitorFBMFlag: show })}
                     />
                     <span>Against FBM Competitor&nbsp;
                       <Tooltip title='Compete Differently Against FBM.'>
@@ -239,118 +505,465 @@ class Grid extends React.Component {
                       </Tooltip>
                     </span>
                   </Card>
-
+                  {this.state.competitorFBMFlag ? 
+                    <Card
+                      bodyStyle={{
+                        padding: '0px 10px'
+                      }}
+                      style={{
+                        width: '50%',
+                        // boxShadow: '0px -1px 1px red',
+                        margin: '5px',
+                        borderRadius: '10px'
+                      }}
+                    >
+                      <Form.Item
+                        colon={false}
+                        labelCol= {{
+                          xs: { span: 24 },
+                          sm: { span: 9 },
+                        }}
+                        wrapperCol= {{
+                          xs: { span: 24 },
+                          sm: { span: 15 },
+                        }}
+                        label={
+                          <span>How to Reprice Against FBM &nbsp;
+                            <Tooltip title='Enter the dollar amount or percentage that will be used to reprice you against your competition.'>
+                              <Icon type="question-circle" />
+                            </Tooltip>
+                          </span>
+                      }
+                      >
+                        {getFieldDecorator('fbmRepricingValue', {
+                          rules: [
+                            { message: 'Please input a Valid price!' }
+                          ],
+                          initialValue: 0.01
+                        })(
+                        <Input
+                          type='number'
+                          style={{ width: '90%', size:"small" }}
+                          addonBefore={
+                            getFieldDecorator('fbmRepricingStrategy', {
+                              initialValue: 'subtractFromPrice',
+                            })(
+                              <Select style={{ width: '170px' }}>
+                                <Option value='addToPrice'>Add to Price</Option>
+                                <Option value='subtractFromPrice'>Subtract from Price</Option>
+                                <Option value='matchPrice'>Match Price</Option>
+                              </Select>,
+                            )
+                          }
+                          addonAfter={
+                            getFieldDecorator('fbmRepricingUnit', {
+                              initialValue: '$',
+                            })(
+                              <Select style={{ width: 70 }}>
+                                <Option value='$'>$</Option>
+                                <Option value='%'>%</Option>
+                              </Select>,
+                            )
+                          }
+                        />
+                        )}
+                      </Form.Item>
+                    </Card>
+                  : null }
                 </div>
-
-                <div style={{ display: 'flex', flexDirection: 'colomn'}}>
-                <Form.Item label={
-                    <span>How to Reprice Against Competitor &nbsp;
-                      <Tooltip title='Enter the dollar amount or percentage that will be used to reprice you against your competition.'>
-                        <Icon type="question-circle" />
-                      </Tooltip>
-                    </span>
-                }
-                >
-                  {getFieldDecorator('phone', {
-                    rules: [{ message: 'Please input your phone number!' }],
-                  })(
-                  <Input
-                    style={{ width: '100%', size:"small" }}
-                    addonBefore={
-                      getFieldDecorator('prefix', {
-                        initialValue: '86',
-                      })(
-                        <Select style={{ width: 70 }}>
-                          <Option value="86">+86</Option>
-                          <Option value="87">+87</Option>
-                        </Select>,
-                      )
-                    }
-                    addonAfter={
-                      getFieldDecorator('prefix', {
-                        initialValue: '86',
-                      })(
-                        <Select style={{ width: 70 }}>
-                          <Option value="86">+86</Option>
-                          <Option value="87">+87</Option>
-                        </Select>,
-                      )
-                    }
-                  />
-                  )}
-                </Form.Item>
-                </div>
-
               </div>
             </Card>
-              {/* <Form.Item      Against FBA Competitor
-                style={{ width: '250px' }}
-                label={
-                  <span>
-                    Nickname&nbsp;
-                    <Tooltip title="What do you want others to call you?">
-                      <Icon type="question-circle-o" />
-                    </Tooltip>
-                  </span>
-                }
-              >
-                {getFieldDecorator('nickname', {
-                  rules: [{ required: true, message: 'Please input your nickname!', whitespace: true }],
-                })(<Input />)}
-              </Form.Item> */}
-              
 
-            {/* <Form.Item label="Phone Number">
-              {getFieldDecorator('phone', {
-                rules: [{ required: true, message: 'Please input your phone number!' }],
-              })(<Input addonBefore={prefixSelector} style={{ width: '100%' }} />)}
-            </Form.Item>
-            <Form.Item label="Website">
-              {getFieldDecorator('website', {
-                rules: [{ required: true, message: 'Please input website!' }],
-              })(
-                <AutoComplete
-                  dataSource={websiteOptions}
-                  onChange={this.handleWebsiteChange}
-                  placeholder="website"
+            <Card
+              style={{
+                // boxShadow: '0px -2px 3px red',
+                margin: '5px',
+                borderRadius: '10px',
+              }}
+            >
+              
+              <h3>If You Are Buy Box Winner</h3>
+              <Divider />
+
+              <div style={{ display: 'flex', flexDirection: 'row'}}>
+
+                <Card
+                  style={{
+                    width: '33%',
+                    // boxShadow: '0px -2px 3px red',
+                    margin: '5px',
+                    // borderRadius: '10px',
+                    border: 'none'
+                  }}
+                >                  
+                  <Form.Item
+                    // style={{ width: '250px' }}
+                    label='Compete With'
+                  >
+                    {getFieldDecorator('competeWith', {
+                      initialValue: 'all',
+                      rules: [
+                        { required: true, message: 'Please select any offfer to compete with buybox!' },
+                      ],
+                    })(<Select
+                        key='7'
+                        onChange={this.checkToShowRepricingFields}
+                        showSearch
+                        optionFilterProp='children'
+                      >
+                        <Option value="onlyFBA">Only FBA</Option>
+                        <Option value="onlyFBM">Only FBM</Option>
+                        <Option value="FBAThenFBM">FBA then FBM</Option>
+                        <Option value="FBMThenFBA">FBM then FBA</Option>
+                        <Option value="all">All</Option>
+                        <Option value="noNeedToReprice">Don't Reprice</Option>
+                      </Select>
+                    )}
+                  </Form.Item>
+                </Card>
+
+                {this.state.repricingFieldsInBuyboxWinnerSectionFlag ? 
+                  <Card
+                    style={{
+                      width: '33%',
+                      // boxShadow: '0px -2px 3px red',
+                      margin: '5px',
+                      // borderRadius: '10px',
+                      border: 'none'
+                    }}
+                  >                  
+                    <Form.Item
+                      // style={{ width: '350px' }}
+                      label='If Any Offer Below or Equal to Buy Box Price'
+                    >
+                      {getFieldDecorator('offerBelowEqualToBuyBoxStrategy', {
+                        initialValue: 'noNeedToReprice',
+                      })(
+                        <Select
+                          key='8'
+                          onChange={this.shouldShowRepricingFieldAnyBuyboxOffer}
+                          showSearch
+                          optionFilterProp='children'
+                        >
+                          <Option value="addToPrice">Add to Price</Option>
+                          <Option value="subtractFromPrice">Subtract from Price</Option>
+                          <Option value="matchPrice">Match Price</Option>
+                          <Option value="competeToHigherCompetition">
+                            <span>Compete to Higher Competition&nbsp;
+                              <Tooltip title='Compete to competition above your price using competitor settings.'>
+                                <Icon type="question-circle" />
+                              </Tooltip>
+                            </span>
+                          </Option>
+                          <Option value="noNeedToReprice">Don't Reprice</Option>
+                        </Select>
+                      )}
+                      
+                      {this.state.repricingFieldAnyBuyboxOfferFlag ?
+                        getFieldDecorator('offerBelowEqualToBuyBoxValue', {
+                        rules: [
+                          { message: 'Please input a Valid price!' }
+                        ],
+                        initialValue: 0.01
+                      })(
+                      <Input
+                        type='number'
+                        style={{ width: '90%', size:"small" }}
+                        addonAfter={
+                          getFieldDecorator('offerBelowEqualToBuyBoxUnit', {
+                            initialValue: '$',
+                          })(
+                            <Select style={{ width: 70 }}>
+                              <Option value='$'>$</Option>
+                              <Option value='%'>%</Option>
+                            </Select>,
+                          )
+                        }
+                      />
+                      ) : null}
+                    </Form.Item>
+                  </Card>                  
+                  : null
+                }
+
+                {this.state.repricingFieldsInBuyboxWinnerSectionFlag ? 
+                  <Card
+                    style={{
+                      width: '33%',
+                      // boxShadow: '0px -2px 3px red',
+                      margin: '5px',
+                      // borderRadius: '10px',
+                      border: 'none'
+                    }}
+                  >                  
+                    <Form.Item
+                      // style={{ width: '350px' }}
+                      label='If No Offer Below or Equal to Buy Box Price'
+                    >
+                      {getFieldDecorator('noOfferBelowEqualToBuyBoxStrategy', {
+                        initialValue: 'subtractFromPrice',
+                      })(
+                        <Select
+                          key='9'
+                          onChange={this.shouldShowRepricingFieldNoBuyboxOffer}
+                          showSearch
+                          optionFilterProp='children'
+                        >
+                          <Option value="addToPrice">Add to Price</Option>
+                          <Option value="subtractFromPrice">Subtract from Price</Option>
+                          <Option value="matchPrice">Match Price</Option>
+                          <Option value="competeToHigherCompetition">
+                            <span>Compete to Higher Competition&nbsp;
+                              <Tooltip title='Compete to competition above your price using competitor settings.'>
+                                <Icon type="question-circle" />
+                              </Tooltip>
+                            </span>
+                          </Option>
+                          <Option value="noNeedToReprice">Don't Reprice</Option>
+                        </Select>
+                      )}
+                      
+                      {this.state.repricingFieldNoBuyboxOfferFlag ?
+                        getFieldDecorator('noOfferBelowEqualToBuyBoxValue', {
+                        rules: [
+                          { message: 'Please input a Valid price!' }
+                        ],
+                        initialValue: 0.01
+                      })(
+                      <Input
+                        type='number'
+                        style={{ width: '90%', size:"small" }}
+                        addonAfter={
+                          getFieldDecorator('noOfferBelowEqualToBuyBoxUnit', {
+                            initialValue: '$',
+                          })(
+                            <Select style={{ width: 70 }}>
+                              <Option value='$'>$</Option>
+                              <Option value='%'>%</Option>
+                            </Select>,
+                          )
+                        }
+                      />
+                      ) : null}
+                    </Form.Item>
+                  </Card>
+                  : null
+                }
+              </div>
+            </Card>
+          
+            <Card
+              style={{
+                // boxShadow: '0px -2px 3px red',
+                margin: '5px',
+                borderRadius: '10px',
+              }}
+            >
+              
+              <h3>Exclude Sellers</h3>
+              <Divider />
+
+              <div style={{ display: 'flex', flexDirection: 'row'}}>          
+
+                <Form.Item
+                  style={{ width: '33%' }}
+                  label={
+                  <span>If Seller Rating Less Than&nbsp;
+                    <Tooltip title='Exclude Sellers with Rating Less Than Following:'>
+                      <Icon type="question-circle" />
+                    </Tooltip>
+                  </span>}
                 >
-                  <Input />
-                </AutoComplete>,
-              )}
-            </Form.Item>
-            <Form.Item label="Captcha" extra="We must make sure that your are a human.">
-              <Row gutter={8}>
-                <Col span={12}>
-                  {getFieldDecorator('captcha', {
-                    rules: [{ required: true, message: 'Please input the captcha you got!' }],
-                  })(<Input />)}
-                </Col>
-                <Col span={12}>
-                  <Button>Get captcha</Button>
-                </Col>
-              </Row>
-            </Form.Item>
-            <Form.Item {...tailFormItemLayout}>
-              {getFieldDecorator('agreement', {
-                valuePropName: 'checked',
-              })(
-                <Checkbox>
-                  I have read the <a href="">agreement</a>
-                </Checkbox>,
-              )}
-            </Form.Item>
-            <Form.Item {...tailFormItemLayout}>
-              <Button type="primary" htmlType="submit">
-                Register
-              </Button>
-            </Form.Item> */}
+                  {getFieldDecorator('sellerRating', {
+                    rules: [
+                      { message: 'Please select' },
+                    ],
+                  })(
+                    <Input
+                      type='number'
+                      style={{ width: '90%' }}
+                      addonAfter={
+                        <span>%</span>
+                      }
+                    />
+                  )}
+                </Form.Item>
+                <Form.Item
+                  style={{ width: '33%' }}
+                  label={
+                  <span>If Seller Feedback Count Less Than&nbsp;
+                    <Tooltip title='Exclude Sellers with Feedback Rating Count Less Than Following'>
+                      <Icon type="question-circle" />
+                    </Tooltip>
+                  </span>}
+                >
+                  {getFieldDecorator('sellerFeedbackCount', {
+                    initialValue: 'all',
+                    rules: [
+                      { message: 'Please select!' },
+                    ],
+                  })(
+                    <Input
+                      type='number'
+                      style={{ width: '90%' }}
+                    />
+                  )}
+                </Form.Item>
+                <Form.Item
+                  style={{ width: '33%' }}
+                  label={
+                  <span>From Seller ID List &nbsp;
+                    <Tooltip title="Enter the Seller ID's you dont want to compete with">
+                      <Icon type="question-circle" />
+                    </Tooltip>
+                  </span>}
+                >
+                  {getFieldDecorator('sellerIdWantToCompeteWith', {
+                    rules: [
+                      { message: 'Please type!' },
+                    ],
+                  })(
+                    <Input
+                      type='text'
+                      style={{ width: '90%' }}
+                    />
+                  )}
+                </Form.Item>
+
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'row'}}>          
+
+                <Card
+                  bodyStyle={{
+                    padding: '8px'
+                  }}
+                  style={{
+                    width: '33%',
+                    // boxShadow: '0px -1px 1px red',
+                    margin: '0 25px',
+                    borderRadius: '10px'
+                  }}
+                >
+                  <Form.Item
+                    label={
+                      <span>
+                        If Amazon (amazon.com)
+                      </span>
+                    }
+                  >
+                    {getFieldDecorator('ifAmazon', {
+                      rules: [
+                        { message: 'Please type!' },
+                      ],
+                    })(
+                      <Switch
+                        style={{
+                          marginRight: '10px'
+                        }}
+                        key='11'
+                        // onChange={(show) => /*this.setState({ competitorAmazonFlag: show })*/}
+                      />
+                    )}
+                  </Form.Item>
+                </Card>                  
+                <Card
+                  bodyStyle={{
+                    padding: '8px'
+                  }}
+                  style={{
+                    width: '33%',
+                    // boxShadow: '0px -1px 1px red',
+                    margin: '0 25px',
+                    borderRadius: '10px'
+                  }}
+                >
+                  <Form.Item
+                    label={
+                      <span>
+                        If Amazon Warehouse Deals
+                      </span>
+                    }
+                  >
+                    {getFieldDecorator('ifAmazon', {
+                      rules: [
+                        { message: 'Please type!' },
+                      ],
+                    })(
+                      <Switch
+                        style={{
+                          marginRight: '10px'
+                        }}
+                        key='11'
+                        // onChange={(show) => /*this.setState({ competitorAmazonFlag: show })*/}
+                      />
+                    )}
+                  </Form.Item>
+                </Card>                  
+                <Card
+                  bodyStyle={{
+                    padding: '8px'
+                  }}
+                  style={{
+                    width: '33%',
+                    // boxShadow: '0px -1px 1px red',
+                    margin: '0 25px',
+                    borderRadius: '10px'
+                  }}
+                >
+                  <Form.Item
+                    label={
+                      <span>
+                        With Free Shipping
+                      </span>
+                    }
+                  >
+                    {getFieldDecorator('ifAmazon', {
+                      rules: [
+                        { message: 'Please type!' },
+                      ],
+                    })(
+                    <Switch
+                      style={{
+                        marginRight: '10px'
+                      }}
+                      key='11'
+                      // onChange={(show) => /*this.setState({ competitorAmazonFlag: show })*/}
+                    />
+                    )}
+                  </Form.Item>
+                </Card>                  
+
+              </div>
+                
+                {/* <Card
+                    style={{
+                      width: '33%',
+                      // boxShadow: '0px -1px 1px red',
+                      margin: '5px',
+                      borderRadius: '10px'
+                    }}
+                  >
+                    <Switch
+                      style={{
+                        marginRight: '10px'
+                      }}
+                      key='11'
+                      // onChange={(show) => /*this.setState({ competitorAmazonFlag: show })*/}
+                    />
+                    <span>
+                      Ignore Backordered
+                    </span>
+                  </Card>                   */}
+
+            </Card>
+          
           </Form>
         </div>
       </div>
     );
   }
 }
-
 
 const WrappedForm = Form.create({ name: 'strategy' })(Grid);
 
