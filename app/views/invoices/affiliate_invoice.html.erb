@@ -174,41 +174,21 @@
 
               <tr class="item">
                   <td>
-                      Cost of include SKUs
+                      Cost
                   </td>
 
                   <td>
-                      $<%= (sales_data[:cost_of_included_skus]).round(2) %>
-                  </td>
-              </tr>
-
-              <tr class="item">
-                  <td>
-                      Cost of excludes SKUs
-                  </td>
-
-                  <td>
-                      $<%= (sales_data[:cost_of_excludes_skus]).round(2) %>
+                      $<%= (sales_data[:cost]).round(2) %>
                   </td>
               </tr>
 
               <tr class="item">
                   <td>
-                      Profit of included SKUs
+                      Profit
                   </td>
 
                   <td>
-                      $<%= (sales_data[:profit_of_included_skus]).round(2) %>
-                  </td>
-              </tr>
-
-              <tr class="item last">
-                  <td>
-                      Profit of excluded SKUs
-                  </td>
-
-                  <td>
-                      $<%= (sales_data[:profit_of_excluded_skus]).round(2) %>
+                      $<%= (sales_data[:profit_with_cost]).round(2) %>
                   </td>
               </tr>
 
@@ -218,7 +198,7 @@
                   </td>
 
                   <td>
-                      $<%= (sales_data[:profit_of_included_skus]*0.3).round(2) %>
+                      $<%= (sales_data[:profit_with_cost] * 0.3).round(2) %>
                   </td>
               </tr>
           </table>
