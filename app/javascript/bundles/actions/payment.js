@@ -426,20 +426,7 @@ export const downloadShipmentInvoice = (invoice) => (dispatch) => {
 };
 
 export const downloadRemovalInvoices = (invoice) => (dispatch) => {
-  const {
-    name: invoiceName,
-    user_name: userName,
-    created_at: createdAt,
-    removal_box_invoices: removalBoxInvoices
-  } = invoice;
-
-  downloadRemovalInvoice({
-    invoiceName,
-    userName,
-    createdAt,
-    removalBoxInvoices
-  });
-
+  downloadRemovalInvoice(invoice);
   dispatch({ type: 'DOWNLOAD_REMOVAL_INVOICE' });
 };
 

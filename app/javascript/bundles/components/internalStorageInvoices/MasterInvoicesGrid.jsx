@@ -99,10 +99,16 @@ class Grid extends React.Component {
     return value;
   }
 
-  calculateTotalInvoiceBalance = (locations) => {
+  calculateTotalInvoiceBalance = (invoice) => {
+    const { locations, default_source_bank } = invoice;
+
     const totalAmount = ((locations && locations.length) || 0) * 35;
-    const creditCardSurcharge = (totalAmount * 3.5 * 0.01);
-    const balanceDue = totalAmount + creditCardSurcharge;
+
+    let balanceDue = totalAmount;
+    if (!default_source_bank) {
+      const creditCardSurcharge = (totalAmount * 3.5 * 0.01);
+      balanceDue = totalAmount + creditCardSurcharge;
+    }
 
     return this.formatAmountForBalance(balanceDue);
   }
@@ -200,7 +206,7 @@ class Grid extends React.Component {
                 size='small'
                 onClick={() => {
                   if (id){
-                    this.handleDownloadInvoice(locations, user_name, created_at, name);
+                    this.handleDownloadInvoice(data);
                   } else {
                     notification.error({
                       message: 'DOWNLOAD INVOICE',
@@ -217,12 +223,7 @@ class Grid extends React.Component {
         }
 
         const previewPDF = () => {
-          const [pdfDoc, previewPDF] = getStorageInvoicePDF({
-            locations,
-            userName: user_name,
-            createdAt: created_at,
-            invoiceName: name
-          });
+          const [pdfDoc, previewPDF] = getStorageInvoicePDF(data);
 
           this.setState({ previewPDF });
           this.pdfDoc = pdfDoc;
@@ -262,7 +263,7 @@ class Grid extends React.Component {
                   size='small'
                   onClick={() => {
                     if (id){
-                      const totalAmount = this.calculateTotalInvoiceBalance(locations);
+                      const totalAmount = this.calculateTotalInvoiceBalance(data);
                       if (totalAmount !== -1){
                         this.setState({
                           openModalForAmountCharge: true,
@@ -303,13 +304,8 @@ class Grid extends React.Component {
     }
   ];
 
-  handleDownloadInvoice = (locations, user_name, created_at, name) => {
-    downloadStorageInvoice({
-      locations,
-      userName: user_name,
-      createdAt: created_at,
-      invoiceName: name
-    });
+  handleDownloadInvoice = (invoice) => {
+    downloadStorageInvoice(invoice);
   }
 
   onPageSizeChange = (current, pageSize) => {
