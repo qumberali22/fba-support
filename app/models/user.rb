@@ -271,6 +271,8 @@ class User < ApplicationRecord
       sales_cost: sales_data[:total_sale_amount],
       cost: sales_data[:total_sale_cost_price],
       profit_with_cost: sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] - sales_data[:total_amazon_fee].to_f.abs - sales_data[:total_promotions].to_f.abs - sales_data[:others_amazon_financials].to_f.abs,
+      units_inbound: sales_data[:units_inbound],
+      units_instock: sales_data[:units_instock]
     }
   end
 

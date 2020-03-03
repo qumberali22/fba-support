@@ -11,7 +11,9 @@ class FinancialStatsGenerator < ApplicationService
     SUM(financials_data.total_amazon_fee + financials_data.total_taxes + financials_data.total_promotions + financials_data.total_other_finances) AS total_fee_sum
   SQL
   FINANCIALS_WITH_SKU_STATS_SQL = <<-SQL.squish
-    SUM(financials_data.total_quantity * (seller_skus.pack_count * seller_skus.cost)) AS total_sale_cost_price
+    SUM(financials_data.total_quantity * (seller_skus.pack_count * seller_skus.cost)) AS total_sale_cost_price,
+    SUM(seller_skus.inbound_quantity) AS inbound_quantity,
+    SUM(seller_skus.final_fullfillable_quantity) AS instock_quantity
   SQL
 
   def initialize(user:, start_date:, end_date:, exclude_without_cost: false)
@@ -51,7 +53,9 @@ class FinancialStatsGenerator < ApplicationService
       total_promotions: financials_stats&.total_promotions_sum.to_f,
       total_other_finances: financials_stats&.total_other_finances_sum.to_f,
       total_gross_profit: (financials_stats&.total_income_sum.to_f - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2),
-      total_net_profit: total_net_profit
+      total_net_profit: total_net_profit,
+      units_inbound: financials_with_sku_stats&.inbound_quantity,
+      units_instock: financials_with_sku_stats&.instock_quantity
     }
   end
 end
