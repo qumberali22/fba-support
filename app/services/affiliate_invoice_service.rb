@@ -32,9 +32,9 @@ class AffiliateInvoiceService
     s3_pdf_object
   end
 
-  def create_csv(month, year, affiliate)
-    start_date = 1.month.ago.beginning_of_month
-    end_date = 1.month.ago.end_of_month
+  def create_csv(date, month, year, affiliate)
+    start_date = date.beginning_of_month
+    end_date = date.end_of_month
     s3_csv_object = nil
     FileUtils::mkdir_p 'public/affiliate_data/csvs' unless File.directory?('public/affiliate_data/csvs')
     save_path = Rails.root.join("public/affiliate_data/csvs","#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.csv")

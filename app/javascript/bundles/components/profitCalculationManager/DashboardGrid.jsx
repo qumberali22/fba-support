@@ -144,6 +144,21 @@ class Grid extends React.Component {
       width: 100,
       cellRenderer: ({ value }) => this.formatAmount(value)
     },{
+      headerName: 'Units In Stock',
+      field: 'fulfillable_quantity',
+      width: 150,
+      cellRenderer: ({ value }) => value
+    },{
+      headerName: 'Units Sold',
+      field: 'sold_units',
+      width: 120,
+      cellRenderer: ({ value }) => value
+    },{
+      headerName: 'Units Inbound',
+      field: 'inbound_quantity',
+      width: 150,
+      cellRenderer: ({ value }) => value
+    },{
       headerName: 'Included in Profit Calculation',
       field: 'skip_from_calculation',
       width: 210,
