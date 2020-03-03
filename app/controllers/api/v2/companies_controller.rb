@@ -3,6 +3,7 @@ class Api::V2::CompaniesController < ActionController::API
   def create
     @company = Company.create(company_params)
     if @company.save
+      current_user.update(company_id: @company.id)
       response = {
         success: true,
         company: @company
@@ -37,7 +38,11 @@ class Api::V2::CompaniesController < ActionController::API
   end
 
   def show
-    @company = Company.find_by(id: params[:id])
+    render json: {
+      company: current_user.company.as_json(
+        methods: :addresses
+      )
+    }
   end
 
   def destroy
@@ -46,7 +51,7 @@ class Api::V2::CompaniesController < ActionController::API
   end
 
   def company_params
-    # params[:company] = JSON.parse(params[:company])
+    params[:company] = JSON.parse(params[:company])
     params.require(:company).permit(
       :id,
       :name,
