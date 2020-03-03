@@ -61,6 +61,14 @@ class ShipmentInvoice < ApplicationRecord
     end
   end
 
+  def default_source_bank
+    user.default_source_bank?
+  end
+
+  def account_last_four
+    user.default_source.try(:last4)
+  end
+
   def generate_preparation_charges
     DEFAULT_PREPARATION_CHARGES.keys.each do |charge_type|
       prep_charge = preparation_charges.find_or_create_by(
