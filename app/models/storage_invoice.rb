@@ -59,6 +59,7 @@ class StorageInvoice < ApplicationRecord
       hash[:user_name] = user.full_name
       hash[:location_names] = locations.map(&:name)
       hash[:default_source_bank] = user.default_source_bank?
+      hash[:account_last_four] = user.default_source.try(:last4)
     end
   end
 

@@ -109,6 +109,7 @@ class User < ApplicationRecord
   has_many :subscription_invoices
   has_many :affiliate_invoices
   has_many :invoice_references
+  has_many :shipment_invoices, through: :inbound_shipments
 
   has_many  :report_logs
   validates :email, presence: true, uniqueness: true
