@@ -121,7 +121,7 @@ class InboundShipmentItem < ApplicationRecord
       hash[:quantity] = quantity_shipped
       hash[:quantity_in_case] = quantity_in_case
       next if vendoritem.nil?
-      hash[:title] = vendoritem&.vendorasin&.name
+      hash[:title] = vendoritem&.title
       hash[:vendor_sku] = vendoritem&.vendorsku
       hash[:upc] = vendoritem&.upc
       hash[:cost_price] = cost
