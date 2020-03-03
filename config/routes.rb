@@ -287,7 +287,11 @@ Rails.application.routes.draw do
           post :create_charge
         end
       end
-      resources :companies
+      resources :companies do
+        collection do
+          get :my_company
+        end
+      end
 
       post '/location_items/:id/relist' => 'locations#relist'
       post '/location_items/:id/add_to_po' => 'locations#add_to_po'

@@ -22,7 +22,7 @@ class Api::V2::CompaniesController < ActionController::API
 
   def update
     @company = Company.find_by(id: params[:id])
-    
+
     if @company && @company.update(company_params)
       response = {
         success: true,
@@ -40,6 +40,14 @@ class Api::V2::CompaniesController < ActionController::API
   end
 
   def show
+    render json: {
+      company: current_user.company.as_json(
+        methods: :addresses
+      )
+    }
+  end
+
+  def my_company
     render json: {
       company: current_user.company.as_json(
         methods: :addresses
