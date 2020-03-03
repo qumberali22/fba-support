@@ -29,17 +29,18 @@ namespace :generate_invoices do
     end
   end
 
-  task affiliate_invoices: :environment do
-    month = I18n.l(1.month.ago, format: "%B")
-    year = I18n.l(1.month.ago, format: "%Y")
+  task :affiliate_invoices,[:month_ago] => :environment do |t, args|
+    date = [args[:month_ago].to_i, 1].max.month.ago
+    month = I18n.l(date, format: "%B")
+    year = I18n.l(date, format: "%Y")
     User.affiliate_managers.includes(:affiliates).each do |manager|
       manager.affiliates.each do |affiliate|
-        sales_data = affiliate.sales_data(1.month.ago.beginning_of_month, 1.month.ago.end_of_month)
-        affiliate_invoice = affiliate.affiliate_invoices.first_or_create(month: month, year: year)
+        sales_data = affiliate.sales_data(date.beginning_of_month, date.end_of_month)
+        affiliate_invoice = affiliate.affiliate_invoices.find_or_create_by(month: month, year: year)
         s3_pdf = AffiliateInvoiceService.new.create_pdf(month, year, affiliate, sales_data, affiliate_invoice)
-        s3_csv = AffiliateInvoiceService.new.create_csv(month, year, affiliate)
-        affiliate_invoice.update(name: affiliate_invoice.generate_affiliate_invoice_name ,sales: sales_data[:sales], cost: sales_data[:cost], profit_with_cost: sales_data[:profit_with_cost],
-                                profit_without_cost: sales_data[:profit_without_cost], tirty_percent_profit_with_cost: sales_data[:profit_with_cost] * 0.3, pdf_url: s3_pdf.try(:public_url),
+        s3_csv = AffiliateInvoiceService.new.create_csv(date, month, year, affiliate)
+        affiliate_invoice.update(name: affiliate_invoice.generate_affiliate_invoice_name, sales: sales_data[:sales_unit], cost: sales_data[:cost_of_included_skus], profit_with_cost: sales_data[:profit_of_included_skus],
+                                profit_without_cost: sales_data[:profit_of_excluded_skus], tirty_percent_profit_with_cost: sales_data[:profit_of_included_skus] * 0.3, pdf_url: s3_pdf.try(:public_url),
                                 csv_url: s3_csv.try(:public_url))
       end
       AffiliateInvoiceService.new.upload_zip(month, year, manager)

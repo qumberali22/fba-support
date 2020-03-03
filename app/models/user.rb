@@ -270,9 +270,10 @@ class User < ApplicationRecord
     {
       sales_unit: sales_data[:total_units_sold],
       sales_cost: sales_data[:total_sale_amount],
-      cost: sales_data[:total_sale_cost_price],
-      profit_with_cost: sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] - sales_data[:total_amazon_fee].to_f.abs - sales_data[:total_promotions].to_f.abs - sales_data[:others_amazon_financials].to_f.abs,
-      profit_without_cost: sales_data_without_cost[:total_sale_amount] - sales_data_without_cost[:total_sale_cost_price] - sales_data_without_cost[:total_amazon_fee].to_f.abs - sales_data_without_cost[:total_promotions].to_f.abs - sales_data_without_cost[:others_amazon_financials].to_f.abs
+      cost_of_included_skus: sales_data[:total_sale_cost_price],
+      cost_of_excludes_skus: sales_data_without_cost[:total_sale_cost_price],
+      profit_of_included_skus: sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] - sales_data[:total_amazon_fee].to_f.abs - sales_data[:total_promotions].to_f.abs - sales_data[:others_amazon_financials].to_f.abs,
+      profit_of_excluded_skus: sales_data_without_cost[:total_sale_amount] - sales_data_without_cost[:total_sale_cost_price] - sales_data_without_cost[:total_amazon_fee].to_f.abs - sales_data_without_cost[:total_promotions].to_f.abs - sales_data_without_cost[:others_amazon_financials].to_f.abs
     }
   end
 
