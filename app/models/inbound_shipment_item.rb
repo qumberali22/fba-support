@@ -119,7 +119,7 @@ class InboundShipmentItem < ApplicationRecord
     super.except("created_at", "updated_at", "outbound_shipment_id").tap do |hash|
       hash[:inbound_shipment] = inbound_shipment
       hash[:quantity] = quantity_shipped
-      hash[:quantity_in_case] = quantity_in_case
+      hash[:quantity_in_case] = (quantity_in_case.zero? ? 1 : quantity_in_case)
       next if vendoritem.nil?
       hash[:title] = vendoritem&.title
       hash[:vendor_sku] = vendoritem&.vendorsku
