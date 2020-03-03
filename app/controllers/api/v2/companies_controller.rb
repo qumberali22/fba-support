@@ -1,4 +1,5 @@
 class Api::V2::CompaniesController < ActionController::API
+  before_action :authenticate_user!
 
   def create
     @company = Company.create(company_params)
@@ -20,7 +21,8 @@ class Api::V2::CompaniesController < ActionController::API
   end
 
   def update
-    @company = Company.find_by(params[:id])
+    @company = Company.find_by(id: params[:id])
+    
     if @company && @company.update(company_params)
       response = {
         success: true,
@@ -68,4 +70,5 @@ class Api::V2::CompaniesController < ActionController::API
       ]
     )
   end
+
 end
