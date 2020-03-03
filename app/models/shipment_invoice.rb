@@ -58,8 +58,6 @@ class ShipmentInvoice < ApplicationRecord
       hash["preparation_charges"] = preparation_charges.as_json
       hash["shipment_invoice_items"] = shipment_invoice_items if include_shipment_items
       hash["ship_cost"] = shipment_invoice_items.where(include_cost: true).map{|item| item.single * item.cost.to_f}.sum
-      hash["default_source_bank"] = user.default_source_bank?
-      hash["account_last_four"] = user.default_source.try(:last4)
     end
   end
 
