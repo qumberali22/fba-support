@@ -1,7 +1,7 @@
 class FinalizeFileUploadsService
 
   def initialize()
-    file_limit = Sidekiq::Queue['file_uploads'].process_limit || 20
+    file_limit = Sidekiq::Queue['file_uploads'].process_limit || 1
     @files = []
     FileUpload.processable.finalizeable.order(last_file_finalize_processed_at: :asc).each do |current_file|
       current_statuses = current_file.entries.map(&:service_status).uniq

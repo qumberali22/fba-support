@@ -2,7 +2,7 @@ class FinalizeFileWorker
   include Sidekiq::Worker
   include Sidekiq::Status::Worker
 
-  sidekiq_options retry: true, backtrace: true, queue: :file_uploads
+  sidekiq_options retry: true, backtrace: true, queue: :finalize_files
   def perform(file_id)
     file = FileUpload.find_by(id: file_id)
     retry_count = 0
