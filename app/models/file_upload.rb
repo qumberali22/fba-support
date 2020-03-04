@@ -66,6 +66,7 @@ class FileUpload < ApplicationRecord
   require 'axlsx'
 
   scope :processable, -> { where(output_file_url: nil, error_message: nil) }
+  scope :finalizeable, -> { where(status: nil) }
 
   has_many :entries
   belongs_to :user
@@ -127,34 +128,44 @@ class FileUpload < ApplicationRecord
   def generate_vendor_items
     columns = [:vendorasin_id, :asin, :cost, :vendortitle, :upc,
                :packcount, :vendorsku, :vendor_id, :item_description, :inbound_fee]
-    entries.each_slice(2000).each do |list|
+    processed_entries = entries.processed.load
+    total_arrays = processed_entries.find_in_batches(batch_size: 2000)
+    array_count = total_arrays.count
+    id_type = processed_entries.first.id_type
+
+    total_arrays.each_with_index do |list, index|
+      asins = list.map{|list_item| list_item.asin}.uniq
+      vendor_asins = Vendorasin.where(id_type.downcase => list.map{|list_item| list_item.id_value}).or(Vendorasin.where(asin: asins.reject(&:blank?))).load
       data_arr = []
-      list.each do |entry|
+      list.each_with_index do |entry, entry_index|
         next if entry.status == "error" || entry.id_value.blank?
-        vendor_asins = Vendorasin.where(entry.id_type.downcase => entry.id_value).or(Vendorasin.where(asin: entry.asin))
-        next if vendor_asins.blank?
-        vendor_asins.each do |vendor_asin|
-          data_arr << {
-            vendorasin_id: vendor_asin.id,
-            asin:          vendor_asin.asin,
-            cost:          entry.cost.to_f,
-            vendortitle:   vendor_asin.name,
-            upc:           vendor_asin.upc,
-            case_quantity: entry.pack_count || 1,
-            packcount:     vendor_asin.pack_count_for_vendor_item,
-            vendorsku:     entry.vendor_sku,
-            vendor_id:     vendor.id,
-            item_description: entry.item_description,
-            inbound_fee: inbound_fee
-          }
+        current_vendor_asins = vendor_asins.where(entry.id_type.downcase => entry.id_value).or(Vendorasin.where(asin: entry.asin));
+        if current_vendor_asins.present?
+          current_vendor_asins.each do |vendor_asin|
+            data_arr << {
+              vendorasin_id: vendor_asin.id,
+              asin:          vendor_asin.asin,
+              cost:          entry.cost.to_f,
+              vendortitle:   vendor_asin.name,
+              upc:           vendor_asin.upc,
+              case_quantity: entry.pack_count || 1,
+              packcount:     vendor_asin.pack_count_for_vendor_item,
+              vendorsku:     entry.vendor_sku,
+              vendor_id:     vendor.id,
+              item_description: entry.item_description,
+              inbound_fee: inbound_fee
+            }
+          end
         end
       end
+      puts "TIME START IMPORTING #{Time.now} for #{id}"
       Vendoritem.import(columns,
                         data_arr,
-                        validate: true,
                         on_duplicate_key_update: [:asin, :cost, :vendortitle,
                                                   :upc, :packcount, :vendorsku,
                                                   :item_description, :inbound_fee])
+      puts "TIME END IMPORTING #{Time.now} #{id}"
+      puts "Processed #{index + 1} out of #{array_count} collections of total #{processed_entries.count} of file #{id}: #{file_name}"
     end
     generate_xlsx
   end
