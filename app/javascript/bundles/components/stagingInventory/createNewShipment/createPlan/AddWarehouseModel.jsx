@@ -7,11 +7,9 @@ class Grid extends React.Component {
   handleSubmitForCompanyAddress = (e) => {
     e.preventDefault();
     const { warehousesProp, form } = this.props;
-    const { saveCompanyAddress, selectedWorkOrderId, workOrders, getWarehouses } = warehousesProp || {};
+    const { saveCompanyAddress, getWarehouses, selectedWorkOrder } = warehousesProp || {};
 
-    const workOrder = workOrders.find(({ id }) => id === selectedWorkOrderId);
-
-    const { vendoritem } = workOrder || {};
+    const { vendoritem } = selectedWorkOrder || {};
     const { seller_sku: sellerSKU } = vendoritem || {};
     const { recent_vendor: recentVendor } = sellerSKU || {};
     const { user } = recentVendor || {};

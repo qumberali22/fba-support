@@ -16,17 +16,11 @@ class Grid extends React.Component {
   componentDidMount() {
     const { getStagingInventory, getUsersForFilter } = this.props;
     getStagingInventory()
-      .then(() => {
-        getUsersForFilter()
-      });
+      .then(() => getUsersForFilter());
   }
 
   state = {
-    isModalOpen: false,
-    selectedWorkOrderId: '',
-    isAddToNewShipmentModalOpen: false,
-    isLooseBox: false,
-    isCasePack: false
+    isAddToNewShipmentDrawerOpen: false,
   }
 
   formatAmount = (amount) => {
@@ -398,54 +392,48 @@ class Grid extends React.Component {
   }
 
   handleModalOpen = ({ id, isCasePack = false, hasDetails = false }) => {
-    const { getShipmentsForWorkOrder, setCasePackFilter, resetWorkOrder } = this.props;
+    const {
+      getShipmentsForWorkOrder,
+      setCasePackFilter,
+      resetWorkOrder,
+      openAddToShipmentModal,
+      setSelectedValuesForAddToShipment,
+      workOrders = []
+    } = this.props;
 
+    debugger
+    const workOrder = workOrders.find(({ id: selectedWorkOrderId }) => id === selectedWorkOrderId);
     if (hasDetails) {
       resetWorkOrder({ stageId: id })
         .then(() => {
           setCasePackFilter({ isCasePack });
           getShipmentsForWorkOrder({ stageId: id });
-
-          this.setState({
-            isModalOpen: true,
-            selectedWorkOrderId: id,
-            isCasePack
-          });
-        })
+          openAddToShipmentModal();
+          setSelectedValuesForAddToShipment({ selectedWorkOrder: workOrder, isCasePack });
+        });
     } else {
       setCasePackFilter({ isCasePack });
       getShipmentsForWorkOrder({ stageId: id });
-
-      this.setState({
-        isModalOpen: true,
-        selectedWorkOrderId: id,
-        isCasePack
-      });
+      openAddToShipmentModal();
+      setSelectedValuesForAddToShipment({ selectedWorkOrder: workOrder, isCasePack });
     }
   }
 
-  handleModalClose = () => {
-    this.setState({ isModalOpen: false });
-  }
-
   handleAddToNewShipmentModelOpen = () => {
-    const { getWarehouses, workOrders = [] } = this.props;
-    const { selectedWorkOrderId } = this.state;
+    const { getWarehouses, selectedWorkOrder } = this.props;
 
-    const workOrder = workOrders.find(({ id }) => id === selectedWorkOrderId);
-
-    const { vendoritem } = workOrder || {};
+    const { vendoritem } = selectedWorkOrder || {};
     const { seller_sku: sellerSKU } = vendoritem || {};
     const { recent_vendor: recentVendor } = sellerSKU || {};
     const { user } = recentVendor || {};
     const { company_id: companyId } = user || {};
 
     getWarehouses({ companyId });
-    this.setState({ isAddToNewShipmentModalOpen: true });
+    this.setState({ isAddToNewShipmentDrawerOpen: true });
   }
 
   handleAddToNewShipmentModelClose = () => {
-    this.setState({ isAddToNewShipmentModalOpen: false });
+    this.setState({ isAddToNewShipmentDrawerOpen: false });
   }
   onPageSizeChange = (current, pageSize) => {
     const { setPageNumber, setPageSize, getStagingInventory } = this.props;
@@ -535,7 +523,6 @@ class Grid extends React.Component {
   }
 
   render() {
-    console.log('render of Work Order');
     const { pagination, total, workOrders, fetching, users = [], filters } = this.props;
     const { pageNumber, pageSize } = pagination || {};
 
@@ -671,7 +658,6 @@ class Grid extends React.Component {
         <AddToShipmentModal
           {...this.state}
           {...this.props}
-          handleModalClose={this.handleModalClose}
           handleAddToNewShipmentModelOpen={this.handleAddToNewShipmentModelOpen}
         />
         <AddToNewShipmentDrawer

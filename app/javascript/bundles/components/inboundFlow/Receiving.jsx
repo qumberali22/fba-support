@@ -5,7 +5,7 @@ import { findKey } from 'lodash';
 import { connect } from 'react-redux';
 
 import * as actions from '../../actions/inboundFlow/inboundFlow';
-import { getStagingInventory, setPoFilter, setPageNumber } from '../../actions/stagingInventory';
+import { getStagingInventory, setPoFilter, setPageNumber, openAddToShipmentModal, setSelectedValuesForAddToShipment, getShipmentsForWorkOrder, setCasePackFilter } from '../../actions/stagingInventory';
 import { setUserFilterFromReceiving } from '../../actions/inboundFlow/shipment';
 import generateFnskuLabels from '../../../utils/utils';
 import { CONDITION_TYPE } from '../../constants/products';
@@ -36,14 +36,11 @@ class Grid extends React.Component {
       });
 
       selectedNode.setSelected(true);
-      this.setState({ isModalOpen: false, selectedNode: '' });
+      this.setState({ selectedNode: '' });
 
       setPoFilter({ id });
       setWorkOrderPage(1);
       getStagingInventory();
-
-      this.receiveModal.resetFields();
-      // clearNewReceived();
     }
   }
 
@@ -511,6 +508,10 @@ const mapActionsToProps = {
   setPoFilter,
   setWorkOrderPage: setPageNumber,
   setUserFilterForShipment: setUserFilterFromReceiving,
+  openAddToShipmentModal,
+  setSelectedValuesForAddToShipment,
+  getShipmentsForWorkOrder,
+  setCasePackFilter
   // setPageNumberForShipment
 }
 
