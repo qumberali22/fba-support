@@ -135,11 +135,10 @@ class FileUpload < ApplicationRecord
 
     total_arrays.each_with_index do |list, index|
       asins = list.map{|list_item| list_item.asin}.uniq
-      vendor_asins = Vendorasin.where(id_type.downcase => list.map{|list_item| list_item.id_value}).or(Vendorasin.where(asin: asins.reject(&:blank?))).load
       data_arr = []
       list.each_with_index do |entry, entry_index|
         next if entry.status == "error" || entry.id_value.blank?
-        current_vendor_asins = vendor_asins.where(entry.id_type.downcase => entry.id_value).or(Vendorasin.where(asin: entry.asin));
+        current_vendor_asins = Vendorasin.where(entry.id_type.downcase => entry.id_value).or(Vendorasin.where(asin: entry.asin));
         if current_vendor_asins.present?
           current_vendor_asins.each do |vendor_asin|
             data_arr << {
