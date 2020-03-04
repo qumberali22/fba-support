@@ -4,7 +4,7 @@ import XLSX from 'xlsx';
 import downloadCsv from 'download-csv';
 import { Modal, notification, Form, Table, Divider, Tag, Button, Select, PageHeader, Upload, message, Icon, Col, Row } from 'antd';
 import papa from 'papaparse';
-import { isEmpty } from 'lodash';
+import { isEmpty, trim } from 'lodash';
 import moment from 'moment';
 
 const { Option } = Select;
@@ -251,12 +251,18 @@ class Grid extends React.Component {
     const invalidItem = {};
     let parsedValue = value;
 
-    if (actualKey === 'identityColumn' && identityType === 'asin' && value.length !== 10){
+    if (actualKey === 'identityColumn') {
+      value = trim(value);
+      value = trim(value,'\\t');
+      value = value.replace(/[&\/\\#,+()$~%.'":*?<>{}]/g, '');
+    }
+
+    if (actualKey === 'identityColumn' && identityType === 'asin' && (!(/^[0-9A-Za-z]{10}$/.test(value)))){
       invalidItem.identityColumn = value;
       invalidItem.identityType = identityType;
       invalidItem.reason = 'ASIN must always be a block of 10 letters and/or numbers';
     }
-    else if (actualKey === 'identityColumn' && identityType === 'upc' && value.length !== 12){
+    else if (actualKey === 'identityColumn' && identityType === 'upc' && (!(/^[0-9]{12}$/.test(value)))){
       invalidItem.identityColumn = value;
       invalidItem.identityType = identityType;
       invalidItem.reason = 'UPC must always be a 12-digit bar code';

@@ -341,6 +341,7 @@ Rails.application.routes.draw do
           post :remove_affiliates
           get :users_to_be_affiliated
           get :affiliate_managers
+          get :all_users_of_affiliate
         end
         member do
           get :by_user

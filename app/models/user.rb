@@ -233,16 +233,18 @@ class User < ApplicationRecord
     role.name == "Affiliate"
   end
 
-  def as_json(options={})
+  def as_json(options={for_drop_down: false})
     super.except("updated_at").tap do |hash|
-      user_affiliates = affiliates.load
       hash[:full_name] = full_name
-      hash[:role] = role
-      hash[:is_admin] = admin?
-      hash[:last_sign_in_at] = last_sign_in_at
-      hash[:payable_invoice] = payable_invoice?
-      hash[:company] = company
+      unless options[:for_drop_down]
+        hash[:role] = role
+        hash[:is_admin] = admin?
+        hash[:last_sign_in_at] = last_sign_in_at
+        hash[:payable_invoice] = payable_invoice?
+        hash[:company] = company
+      end
       if options[:affiliates].present?
+        user_affiliates = affiliates.load
         start_date = Date.strptime(options[:start_date], '%d/%m/%Y') rescue DateTime.now - 1.month
         end_date = Date.strptime(options[:end_date], '%d/%m/%Y') rescue DateTime.now
         sales_data = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date)
@@ -264,12 +266,11 @@ class User < ApplicationRecord
 
   def sales_data(start_date, end_date)
     sales_data = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date)
-    sales_data_without_cost = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date, exclude_without_cost: true)
     {
-      sales: sales_data[:total_sale_amount],
+      sales_unit: sales_data[:total_units_sold],
+      sales_cost: sales_data[:total_sale_amount],
       cost: sales_data[:total_sale_cost_price],
-      profit_with_cost: sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] - sales_data[:total_amazon_fee].to_f.abs - sales_data[:total_promotions].to_f.abs - sales_data[:others_amazon_financials].to_f.abs,
-      profit_without_cost: sales_data_without_cost[:total_sale_amount] - sales_data_without_cost[:total_sale_cost_price] - sales_data_without_cost[:total_amazon_fee].to_f.abs - sales_data_without_cost[:total_promotions].to_f.abs - sales_data_without_cost[:others_amazon_financials].to_f.abs
+      profit_with_cost: sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] - sales_data[:total_amazon_fee].to_f.abs - sales_data[:total_promotions].to_f.abs - sales_data[:others_amazon_financials].to_f.abs
     }
   end
 
@@ -424,7 +425,7 @@ class User < ApplicationRecord
 
     CSV.open(file_path, "w") do |csv|
       csv << ["FileType = repricing,  Version = 1.2.3 (Please do not edit this line or this will result in error when uploading)"]
-      csv << ["CHANNEL", "SellerSku", "Cost", "Additional Cost", "Rule Name", "Min Price", "Max Price", "Shipping", "add-delete", "Group", "Enable Repricing"]
+      csv << ["Channel", "SellerSku", "Cost", "Additional Cost", "Rule Name", "Min Price", "Max Price", "Shipping", "add-delete", "Group", "Enable Repricing"]
       seller_skus.valid.where('min_price > 0 AND max_price > 0').each do |seller_sku|
         csv << ["Amazon US", seller_sku.sku.to_s, seller_sku.pack_cost, 0, "Compete for the Buy Box - Maximize Profit", seller_sku.min_price, seller_sku.max_price, 0, "a", "",  1]
       end

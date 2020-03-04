@@ -7,12 +7,11 @@ export const getUsers = () => (dispatch, getState) => {
   const { filters, sortOptions, affiliate_manager_id, userGridDateRange } = getState().affiliate;
   dispatch({ type: 'GET_USERS_FOR_ADMIN_DASHBOARD_REQUEST' });
 
-
   const { startDate, endDate } = userGridDateRange;
 
   return axios({
     method: 'get',
-    url: '/api/v2/affiliates',
+    url: '/api/v2/affiliates/all_users_of_affiliate',
     params: {
       affiliate_manager_id,
       page: (pageNumber || 1),
@@ -112,13 +111,14 @@ export const getSaleStats = () => (dispatch, getState) => {
   });
   const { dateRange, selectedUser } = getState().affiliate;
   const { startDate, endDate } = dateRange;
+
   axios({
     method: 'get',
     url: '/api/v2/reports/sales_stats',
     params: {
       user_id: selectedUser,
-      start_date: startDate,
-      end_date: endDate
+      start_date: startDate.format('DD/MM/YYYY'),
+      end_date: endDate.format('DD/MM/YYYY')
     }
   })
     .then(({ data }) => {
