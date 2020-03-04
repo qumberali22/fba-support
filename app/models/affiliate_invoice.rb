@@ -29,4 +29,9 @@ class AffiliateInvoice < ApplicationRecord
   def generate_affiliate_invoice_name
     "Affiliate Invoice - #{user.first_name} - #{1.month.ago.month}/#{(1.month.ago).year}"
   end
+
+  def invoice_number
+    "#{id}#{created_at.to_i}"
+  end
+
 end

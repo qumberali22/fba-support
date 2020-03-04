@@ -265,7 +265,7 @@ class User < ApplicationRecord
   end
 
   def sales_data(start_date, end_date)
-    sales_data = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date)
+    sales_data = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date, for_invoices: true)
     {
       sales_unit: sales_data[:total_units_sold],
       sales_cost: sales_data[:total_sale_amount],
