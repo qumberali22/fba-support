@@ -12,16 +12,19 @@ export default class AddToShipmentModal extends Component {
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
       headerName: 'FNSKU',
-      field: 'seller_sku',
+      field: 'fnsku',
       width: 130,
       sortable: true,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
       headerName: 'ASIN',
-      field: 'seller_sku',
+      field: 'asin',
       width: 130,
       sortable: true,
-      cellRenderer: ({ value }) => value || 'N/A'
+      cellRendererFramework: ({ value }) =>
+        value
+          ? <a href={`https://www.amazon.com/gp/product/${value}`} target="_blank">{value}</a>
+          : <div>N/A</div>
     }, {
       headerName: 'Quantity Shipped',
       field: 'quantity_shipped',

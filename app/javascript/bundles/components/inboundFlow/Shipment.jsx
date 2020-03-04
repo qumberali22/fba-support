@@ -49,6 +49,17 @@ class Grid extends React.Component {
     sortable: true,
     cellRenderer: ({ value }) => value || 'N/A'
   }, {
+    headerName: 'Shipment Name',
+    field: 'shipment_name',
+    width: 150,
+    sortable: true,
+    cellRenderer: ({ value }) => value || 'N/A'
+  }, {
+    headerName: 'Status',
+    field: 'status',
+    width: 90,
+    cellRendererFramework: ({ value }) => value ? <Tag color='red'>{value}</Tag> : 'N/A'
+  }, {
     headerName: 'User',
     field: 'user_name',
     width: 150,
@@ -62,11 +73,6 @@ class Grid extends React.Component {
     field: 'destination_fulfillment_center_id',
     width: 120,
     cellRendererFramework: ({ value }) => <a target='_blank' href={`https://www.google.com/search?q=${value}`}>{value}</a>,
-  }, {
-    headerName: 'Status',
-    field: 'status',
-    width: 90,
-    cellRendererFramework: ({ value }) => value ? <Tag color='red'>{value}</Tag> : 'N/A'
   }, {
     headerName: 'Actions',
     pinned: 'right',

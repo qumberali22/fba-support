@@ -70,9 +70,9 @@ export default class AddToShipmentModal extends Component {
       .then(() => {
         closeAddToShipmentModal();
         setShipmentSelectedId({ id });
-        openShipmentDrawer();
         getShipmentItems({ id });
         getStagingInventory();
+        openShipmentDrawer();
       });
   }
 
