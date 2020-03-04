@@ -119,7 +119,8 @@ export const submitReceiving = ({
   expiry,
   looseQty,
   isLooseQty,
-  id
+  id,
+  isReceivedForShipment
 }) => (dispatch, getState) => {
   dispatch({ type: 'SUBMIT_RECEINING_REQUEST' });
 
@@ -135,13 +136,21 @@ export const submitReceiving = ({
     }
   })
     .then(({ data }) => {
-      const { pending_po: pendingPoRoot } = data || {};
+      const { pending_po: pendingPoRoot, work_order: newWorkOrder } = data || {};
       const { pending_po: pendingPo } = pendingPoRoot || {};
 
       const { receiving } = getState().inboundFlow;
       const index = findIndex(receiving, ({ pending_po: po }) => po.id === pendingPo.id);
       receiving[index] = pendingPoRoot;
-      dispatch({ type: 'SUBMIT_RECEINING_SUCCESS', payload: { receiving, newReceived: pendingPoRoot } });
+      dispatch({
+        type: 'SUBMIT_RECEINING_SUCCESS',
+        payload: {
+          receiving,
+          newReceived: pendingPoRoot,
+          newWorkOrder,
+          isReceivedForShipment
+        }
+      });
     })
     .catch((error) => {
       const { response } = error || {};

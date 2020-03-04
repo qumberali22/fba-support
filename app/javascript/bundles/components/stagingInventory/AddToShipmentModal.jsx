@@ -73,9 +73,9 @@ export default class AddToShipmentModal extends Component {
   }
 
   handleAddToNewShipment = () => {
-    const { handleAddToNewShipmentModelOpen, handleModalClose} = this.props;
+    const { handleAddToNewShipmentModelOpen, closeAddToShipmentModal} = this.props;
 
-    handleModalClose();
+    closeAddToShipmentModal();
     handleAddToNewShipmentModelOpen();
   }
 
@@ -99,16 +99,16 @@ export default class AddToShipmentModal extends Component {
   }
 
   render() {
-    const { isModalOpen, addToShipment, handleModalClose, setKeywordFilterForWorkingShipment } = this.props;
-    const { shipments, total, fetching } = addToShipment;
+    const { addToShipment, closeAddToShipmentModal, setKeywordFilterForWorkingShipment } = this.props;
+    const { isModalOpenAddToShipment, shipments, total, fetching } = addToShipment;
     return (
       <Modal
         width='60%'
-        visible={isModalOpen}
+        visible={isModalOpenAddToShipment}
         footer={null}
         destroyOnClose={true}
         onCancel={() => {
-          handleModalClose();
+          closeAddToShipmentModal();
           setKeywordFilterForWorkingShipment({});
         }}
       >

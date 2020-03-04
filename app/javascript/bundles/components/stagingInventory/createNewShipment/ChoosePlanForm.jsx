@@ -47,11 +47,10 @@ const completeBoxCols = (caseQty) => ([
   }
 ]);
 
-const ChoosePlanForm = ({ createNewShipment, selectedWorkOrderId, workOrders, isCasePack }) => {
+const ChoosePlanForm = ({ createNewShipment, isCasePack, selectedWorkOrder }) => {
   const { plans = [] } = createNewShipment || {};
 
-  const workOrder = workOrders.find(({ id }) => id === selectedWorkOrderId);
-  const { case_qty: caseQty } = workOrder || {};
+  const { case_qty: caseQty } = selectedWorkOrder || {};
   
   let computedCols = [];
 

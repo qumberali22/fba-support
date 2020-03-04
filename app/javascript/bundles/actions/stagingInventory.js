@@ -135,8 +135,8 @@ export const setKeywordFilter = ({ keyword }) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
 };
 
-export const getShipmentsForWorkOrder = ({ stageId, isCasePack }) => (dispatch, getState) => {
-  const { pageSize, pageNumber } = getState().stagingInventory.addToShipment.pagination;
+export const getShipmentsForWorkOrder = ({ stageId }) => (dispatch, getState) => {
+  const { pageNumber } = getState().stagingInventory.addToShipment.pagination;
   const { filters } = getState().stagingInventory.addToShipment;
   dispatch({ type: 'GET_SHIPMENTS_FOR_WORK_ORDER_REQUEST' });
   return axios({
@@ -575,4 +575,22 @@ export const deleteWorkOrder = ({ id }) => (dispatch) => {
       });
       return dispatch({ type: 'DELETE_WORKORDER_FAILED' });
     });
+};
+
+export const openAddToShipmentModal = () => (dispatch) => {
+  dispatch({ type: 'OPEN_MODAL_ADD_TO_SHIPMENT' });
+};
+
+export const closeAddToShipmentModal = () => (dispatch) => {
+  dispatch({ type: 'CLOSE_MODAL_ADD_TO_SHIPMENT' });
+};
+
+export const setSelectedValuesForAddToShipment = ({
+  selectedWorkOrder,
+  isCasePack
+}) => (dispatch) => {
+  dispatch({
+    type: 'SET_SELECTED_VALUES_ON_ADD_TO_SHIPMENT',
+    payload: { selectedWorkOrder, isCasePack }
+  });
 };
