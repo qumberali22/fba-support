@@ -441,6 +441,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
           #   work_order.save
           # end
         end
+        @shipment.update(inbound_shipment_params)
         ship_plan.destroy
       end
     rescue Exception => error
@@ -451,6 +452,29 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
   def check_environment
     ((render json: {success: false, message: 'Not available in development environment'}, status: 401); return) if Rails.env.development?
+  end
+
+  def inbound_shipment_params
+    params.require(:inbound_shipment).permit(
+      :id,
+      tranport_content_tmp: [
+        :delivery_by_amazon,
+        :shipment_type,
+        :carrier,
+        :tracking_id,
+        :name,
+        :email,
+        :phone,
+        :fax,
+        :box_count,
+        :frieght_class,
+        :frieght_read_date,
+        :total_weight,
+        :declared_value,
+        :pro_number,
+        :shipping_fee
+      ]
+    )
   end
 
 end

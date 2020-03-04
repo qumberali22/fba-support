@@ -43,6 +43,8 @@ class OutboundShipment < ApplicationRecord
     has_many   :inbound_shipplan_items, dependent: :delete_all
     belongs_to :inbound_shipment_item
     belongs_to :work_order_detail
+    has_many   :outbound_shipmemt_packages
+    has_many   :packages, through: :outbound_shipmemt_packages
 
     after_update :update_storage
 
@@ -247,6 +249,39 @@ class OutboundShipment < ApplicationRecord
 
     loose_box ? self.working_quantity -= is_item.quantity_shipped : self.box_qty -= new_box_qty
     save
+  end
+
+  def generate_transport_content_and_pakages(params, shipment, work_order)
+    ActiveRecord::Base.transaction do
+      transport_content = shipment.transport_contents.create(shipment.tranport_content_tmp)
+      transport_content.update(frieght_read_date: (parse_frieght_date shipment.tranport_content_tmp[:frieght_read_date]))
+      work_order.packages.destroy_all if work_order.packages.count > 0
+      (0..work_order.box_qty).each do |box_num|
+        params[:transport_content_id] = transport_content.id
+        work_order.packages.create(params)
+      end
+      begin
+        generate_transport_content(transport_content)
+        return {success: true, message: "Transport Content updated successfully!", status: 200, id: transport_content.id}
+      rescue Exception => e
+        return {success: false, message: e.message, status: 422}
+      end
+    end
+  end
+
+  def generate_transport_content(transport_content)
+    error_message  = transport_content.check_plan_structure
+    if transport_content.save and error_message.nil?
+      response = TransportContentService.new(transport_content.id).upload_to_amazon
+      raise response[:error].to_s unless response[:success]
+    else
+      transport_content.destroy
+      raise error_message.try(:first).presence || transport_content.errors.full_messages
+    end
+  end
+
+  def parse_frieght_date date_str
+    Date.strptime(date_str, '%m/%d/%Y') rescue nil
   end
 
     # def as_json(options={})

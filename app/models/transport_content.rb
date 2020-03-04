@@ -152,4 +152,11 @@ class TransportContent < ApplicationRecord
     return "$#{amazon_estimate}" if amazon_estimate
   end
 
+  def generate_label_request
+    if (shipment_type == "SP" && delivery_by_amazon == true) || (shipment_type == "LTL" && delivery_by_amazon == true)
+      TransportContentService.new(id).get_package_labels
+    end
+  end
+
+
 end

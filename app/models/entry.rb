@@ -3,22 +3,22 @@
 # Table name: entries
 #
 #  id               :integer          not null, primary key
-#  id_type          :string(255)      default("ASIN")
-#  id_value         :string(255)
+#  id_type          :string(5)        default("ASIN")
+#  id_value         :string(20)
 #  title            :string(255)
 #  description      :string(255)
 #  vendorasin_id    :integer
-#  status           :string(255)      default("processing")
+#  status           :string(20)       default("processing")
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
 #  error_message    :string(255)      default("N/A")
 #  service_status   :integer          default(0)
-#  asin             :string(255)
+#  asin             :string(10)
 #  file_upload_id   :integer
 #  cost             :float(24)
 #  pack_count       :integer
 #  case_quantity    :integer
-#  vendor_sku       :string(255)
+#  vendor_sku       :string(60)
 #  item_description :string(255)
 #
 # Indexes
