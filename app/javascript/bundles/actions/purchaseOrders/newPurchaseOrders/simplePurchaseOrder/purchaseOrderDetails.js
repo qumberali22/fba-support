@@ -169,7 +169,7 @@ export const createPurchaseOrder = (
     method: 'post',
     url: '/api/v2/purchase_orders/skip_gated',
     params: {
-      purchase_order_ids: purchaseOrderItemIds,
+      purchase_orders: JSON.stringify(purchaseOrderItemIds),
       ship_to_address_id: defaultCompanyAddress,
       ship_from_address_id: defaultVendorAddress,
       vendor_id: vendorId

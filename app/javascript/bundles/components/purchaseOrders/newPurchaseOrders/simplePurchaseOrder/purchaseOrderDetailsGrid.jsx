@@ -562,7 +562,7 @@ class Grid extends React.Component {
       if (allowGatedProductList && allowGatedProductList.length) {
         purchaseOrderItems = validatedOrders.filter(( { id, sku_status }) => id !== allowGatedProductList.includes(id) || sku_status === 'OK' );
       } else {
-        purchaseOrderItems = validatedOrders.fiter(({ sku_status }) => (sku_status === 'OK'));
+        purchaseOrderItems = validatedOrders.filter(({ sku_status }) => (sku_status === 'OK'));
       }
       mappedList = this.mapListForDownloading(purchaseOrderItems);
 
@@ -631,7 +631,7 @@ class Grid extends React.Component {
 
     // console.log('Data: ', purchaseOrderItems);
 
-    createPurchaseOrder(purchaseOrderItemIds, defaultCompanyAddress, defaultVendorAddress, vendorId).then(({payload}) => {
+    createPurchaseOrder(purchaseOrderItems, defaultCompanyAddress, defaultVendorAddress, vendorId).then(({payload}) => {
       const { success } = payload;
       if (success){
         this.setState({
