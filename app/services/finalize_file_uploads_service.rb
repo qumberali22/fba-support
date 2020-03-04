@@ -23,7 +23,7 @@ class FinalizeFileUploadsService
   end
 
   # FOR FUTURE REFERENCE
-  
+
   def already_in_worker file_id
     already_processing = false
     Sidekiq::Workers.new.each do |worker|
