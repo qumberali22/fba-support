@@ -153,9 +153,13 @@ class TransportContent < ApplicationRecord
   end
 
   def generate_label_request
-    if (shipment_type == "SP" && delivery_by_amazon == true) || (shipment_type == "LTL" && delivery_by_amazon == true)
-      TransportContentService.new(id).get_package_labels
+    response = {}
+    if (shipment_type == "LTL" && delivery_by_amazon == true)
+      response = TransportContentService.new(id).get_package_labels
+    else
+      response = {error: "You can print label for only LTL and is Partnered shipment.", success: false}
     end
+    response
   end
 
 

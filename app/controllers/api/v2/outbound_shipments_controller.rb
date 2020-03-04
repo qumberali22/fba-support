@@ -279,13 +279,12 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     begin
       transport_content = TransportContent.find_by(id: response[:id])
       response = transport_content.generate_label_request()
-      if true
+      if response[:success]
         decoded_string = Base64.decode64(response[:base64_pdf])
         zip_file = File.open("Output.zip", "wb") do |f|
           f.write(decoded_string)
         end
         Zip::File.open("Output.zip") do |zipfile|
-
           zipfile.each do |file|
             send_data(
               file.get_input_stream.read,
