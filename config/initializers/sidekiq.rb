@@ -25,3 +25,5 @@ elsif Rails.env.development?
     Sidekiq::Status.configure_client_middleware config, expiration: 30.minutes
   end
 end
+
+Sidekiq::Queue['file_uploads'].process_limit = Rails.env.production? ? 20 : 2
