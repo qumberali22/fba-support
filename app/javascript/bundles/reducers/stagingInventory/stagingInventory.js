@@ -9,20 +9,21 @@ const initialState = {
     pageSize: 25
   },
   users: [],
+  selectedWorkOrder: {},
+  isCasePack: false,
   addToShipment: {
     fetching: false,
     shipments: [],
     total: 0,
-    filters: [
-      {
-        field: 'are_cases_required',
-        value: false
-      }
-    ],
+    filters: [{
+      field: 'are_cases_required',
+      value: false
+    }],
     pagination: {
       pageNumber: 1,
       pageSize: 25
-    }
+    },
+    isModalOpenAddToShipment: false
   },
   createNewShipment: {
     fetching: false,
@@ -391,6 +392,30 @@ const stagingInventory = (state = initialState, action) => {
       return {
         ...state,
         fetching: false
+      };
+    }
+    case 'OPEN_MODAL_ADD_TO_SHIPMENT': {
+      return {
+        ...state,
+        addToShipment: {
+          ...state.addToShipment,
+          isModalOpenAddToShipment: true
+        }
+      };
+    }
+    case 'CLOSE_MODAL_ADD_TO_SHIPMENT': {
+      return {
+        ...state,
+        addToShipment: {
+          ...state.addToShipment,
+          isModalOpenAddToShipment: false
+        }
+      };
+    }
+    case 'SET_SELECTED_VALUES_ON_ADD_TO_SHIPMENT': {
+      return {
+        ...state,
+        ...action.payload
       };
     }
     default:

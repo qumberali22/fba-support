@@ -21,9 +21,7 @@ class Grid extends React.Component {
   }
 
   state = {
-    selectedRow: {},
-    isDrawerOpen: false,
-    selectedShipmentId: ''
+    selectedRow: {}
   }
 
   formatAmount = (amount) => {
@@ -51,6 +49,17 @@ class Grid extends React.Component {
     sortable: true,
     cellRenderer: ({ value }) => value || 'N/A'
   }, {
+    headerName: 'Shipment Name',
+    field: 'shipment_name',
+    width: 150,
+    sortable: true,
+    cellRenderer: ({ value }) => value || 'N/A'
+  }, {
+    headerName: 'Status',
+    field: 'status',
+    width: 90,
+    cellRendererFramework: ({ value }) => value ? <Tag color='red'>{value}</Tag> : 'N/A'
+  }, {
     headerName: 'User',
     field: 'user_name',
     width: 150,
@@ -58,18 +67,12 @@ class Grid extends React.Component {
   }, {
     headerName: `SKU's`,
     field: 'sku_count',
-    width: 90,
-    cellRenderer: ({ value }) => value || 'N/A'
+    width: 90
   }, {
     headerName: 'Destination',
     field: 'destination_fulfillment_center_id',
     width: 120,
     cellRendererFramework: ({ value }) => <a target='_blank' href={`https://www.google.com/search?q=${value}`}>{value}</a>,
-  }, {
-    headerName: 'Status',
-    field: 'status',
-    width: 90,
-    cellRendererFramework: ({ value }) => value ? <Tag color='red'>{value}</Tag> : 'N/A'
   }, {
     headerName: 'Actions',
     pinned: 'right',
@@ -122,13 +125,11 @@ class Grid extends React.Component {
   }
 
   handleOpenDrawer = ({ id }) => {
-    const { getShipmentItems } = this.props;
+    const { getShipmentItems, openShipmentDrawer, setShipmentSelectedId } = this.props;
     
     getShipmentItems({ id });
-    this.setState({
-      isDrawerOpen: true,
-      selectedShipmentId: id
-    });
+    setShipmentSelectedId({ id });
+    openShipmentDrawer();
   }
 
   handleDrawerClose = () => {

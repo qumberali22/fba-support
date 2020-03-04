@@ -103,18 +103,19 @@ class CreatePlan extends Component {
   }
 
   render() {
-    const { form, createNewShipment, selectedWorkOrderId, workOrders = [], isCasePack } = this.props;
+    const { form, createNewShipment, isCasePack, selectedWorkOrder } = this.props;
     const { isSingleShipment, isModalForCompanyAddressVisible } = this.state;
     const { warehouses = [] } = createNewShipment || {};
     const { getFieldDecorator } = form;
+    
     const addressOptions = warehouses.map(({ id, title }, key) => (<Option key={key} value={id}>{title}</Option>));
     const { id } = warehouses.find(({ default_address }) => default_address) || {};
-    const workOrder = workOrders.find(({ id }) => id === selectedWorkOrderId);
+
     const {
       received_quantity: receivedQty,
       box_qty: boxQty,
       case_qty: caseQty
-    } = workOrder || {};
+    } = selectedWorkOrder || {};
 
     return (
       <Fragment>

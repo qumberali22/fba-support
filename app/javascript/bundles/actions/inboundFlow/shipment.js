@@ -396,3 +396,15 @@ export const removeItemFromShiment = ({ id }) => (dispatch) => {
       return dispatch({ type: 'REMOVE_ITEM_FROM_SHIPMENT_FAILED' });
     });
 };
+
+export const openShipmentDrawer = () => (dispatch) => {
+  dispatch({ type: 'OPEN_DRAWER_FOR_SHIPMENT_ITEMS' });
+};
+
+export const closeShipmentDrawer = () => (dispatch) => {
+  dispatch({ type: 'CLOSE_DRAWER_FOR_SHIPMENT_ITEMS' });
+};
+
+export const setShipmentSelectedId = ({ id }) => (dispatch) => {
+  dispatch({ type: 'SET_SELECTED_SHIPMENT_ID_FOR_SHIPMENT', payload: { selectedShipmentId: id } });
+};
