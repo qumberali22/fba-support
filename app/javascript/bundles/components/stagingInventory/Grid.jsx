@@ -5,7 +5,7 @@ import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
 
 import * as actions from '../../actions/stagingInventory';
-import { openMix2DModal, getLooseItemsByShipment, getShipments, setShipmentFilterForMix2DLabel } from '../../actions/inboundFlow/shipment';
+import { openMix2DModal, getLooseItemsByShipment, getShipments, setShipmentFilterForMix2DLabel, setShipmentSelectedId, openShipmentDrawer, getShipmentItems } from '../../actions/inboundFlow/shipment';
 import AddToShipmentModal from './AddToShipmentModal';
 import AddToNewShipmentDrawer from './createNewShipment/AddToNewShipmentDrawer';
 import mix2DLabel from '../../actions/utils/mix2DLablePdf';
@@ -70,6 +70,12 @@ class Grid extends React.Component {
             const { small_image, name } = vendorasin || {};
             return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${name || value}`;
           }
+        }, {
+          headerName: 'ASIN',
+          field: 'vendoritem.asin',
+          width: 110,
+          cellRendererFramework: ({ value }) =>
+            <a href={`https://www.amazon.com/gp/product/${value}`} target="_blank">{value}</a>
         }, {
           headerName: 'Vendor',
           field: 'vendoritem.vendor',
@@ -401,7 +407,6 @@ class Grid extends React.Component {
       workOrders = []
     } = this.props;
 
-    debugger
     const workOrder = workOrders.find(({ id: selectedWorkOrderId }) => id === selectedWorkOrderId);
     if (hasDetails) {
       resetWorkOrder({ stageId: id })
@@ -679,7 +684,10 @@ const mapActionsToProps = {
   openMix2DModal,
   getLooseItemsByShipment,
   getShipments,
-  setShipmentFilterForMix2DLabel
+  setShipmentFilterForMix2DLabel,
+  setShipmentSelectedId,
+  openShipmentDrawer,
+  getShipmentItems
 };
 
 export default connect(mapStateToProps, mapActionsToProps, null, { forwardRef: true })(Grid);

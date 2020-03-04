@@ -9,6 +9,8 @@ const initialState = {
     pageSize: 25
   },
   inboundShipmentItems: [],
+  isShipmentDrawerOpen: false,
+  selectedShipmentId: '',
   users: [],
   mix2DLabel: {
     fetching: false,
@@ -237,6 +239,24 @@ const inboundFlow = (state = initialState, action) => {
       return {
         ...state,
         fetching: false
+      };
+    }
+    case 'OPEN_DRAWER_FOR_SHIPMENT_ITEMS': {
+      return {
+        ...state,
+        isShipmentDrawerOpen: true
+      };
+    }
+    case 'CLOSE_DRAWER_FOR_SHIPMENT_ITEMS': {
+      return {
+        ...state,
+        isShipmentDrawerOpen: false
+      };
+    }
+    case 'SET_SELECTED_SHIPMENT_ID_FOR_SHIPMENT': {
+      return {
+        ...state,
+        ...action.payload
       };
     }
     default:

@@ -7,7 +7,19 @@ export default class AddToShipmentModal extends Component {
     {
       headerName: 'Seller SKU',
       field: 'seller_sku',
-      width: 150,
+      width: 130,
+      sortable: true,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'FNSKU',
+      field: 'seller_sku',
+      width: 130,
+      sortable: true,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'ASIN',
+      field: 'seller_sku',
+      width: 130,
       sortable: true,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
@@ -81,13 +93,13 @@ export default class AddToShipmentModal extends Component {
   }
 
   render() {
-    const { fetching, isDrawerOpen, inboundShipmentItems = [], handleDrawerClose } = this.props;
+    const { fetching, isShipmentDrawerOpen, inboundShipmentItems = [], closeShipmentDrawer } = this.props;
     return (
       <Drawer
-        width={700}
+        width={850}
         title='Shipment Items'
-        visible={isDrawerOpen}
-        onClose={handleDrawerClose}
+        visible={isShipmentDrawerOpen}
+        onClose={closeShipmentDrawer}
         style={{
           marginTop: '55px',
         }}
