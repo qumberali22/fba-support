@@ -129,7 +129,7 @@ class FileUpload < ApplicationRecord
     columns = [:vendorasin_id, :asin, :cost, :vendortitle, :upc,
                :packcount, :vendorsku, :vendor_id, :item_description, :inbound_fee]
     processed_entries = entries.processed.load
-    total_arrays = processed_entries.each_slice(2000)
+    total_arrays = processed_entries.find_in_batches(batch_size: 2000)
     array_count = total_arrays.count
     id_type = processed_entries.first.id_type
 
