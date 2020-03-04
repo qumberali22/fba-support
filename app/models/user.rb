@@ -425,7 +425,7 @@ class User < ApplicationRecord
 
     CSV.open(file_path, "w") do |csv|
       csv << ["FileType = repricing,  Version = 1.2.3 (Please do not edit this line or this will result in error when uploading)"]
-      csv << ["CHANNEL", "SellerSku", "Cost", "Additional Cost", "Rule Name", "Min Price", "Max Price", "Shipping", "add-delete", "Group", "Enable Repricing"]
+      csv << ["Channel", "SellerSku", "Cost", "Additional Cost", "Rule Name", "Min Price", "Max Price", "Shipping", "add-delete", "Group", "Enable Repricing"]
       seller_skus.valid.where('min_price > 0 AND max_price > 0').each do |seller_sku|
         csv << ["Amazon US", seller_sku.sku.to_s, seller_sku.pack_cost, 0, "Compete for the Buy Box - Maximize Profit", seller_sku.min_price, seller_sku.max_price, 0, "a", "",  1]
       end
