@@ -113,11 +113,11 @@
                       <table >
                           <tr>
                               <td>
-                                  <img src="<%=Rails.root%>/app/assets/images/affiliate-logo.png" style="width:100%; max-width:300px;">
+                                  <img src="<%=Rails.root%>/app/assets/images/affiliate-logo.png" style="width:100%; max-width:150;">
                               </td>
 
                               <td style="padding-top: 140px; text-align:right;">
-                                  Invoice: <%= invoice.name %><br>
+                                  Invoice: <%= invoice.generate_affiliate_invoice_name %><br>
                                   Date: <%= invoice.month %>, <%= invoice.year %>
                               </td>
                           </tr>
