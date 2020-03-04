@@ -140,13 +140,14 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   def skip_gated
     pending_po_index = Vendor.find_by(id: params[:vendor_id]).pending_po_indices.create
     pending_po_index.update(company_address_id: params[:ship_to_address_id], vendor_address_id: params[:ship_from_address_id])
-
-    po_items = Po.where(id: params[:purchase_order_ids])
+    purchase_order_ids = params[:purchase_orders].map{|po| po[:id]}
+    po_items = Po.where(id: purchase_order_ids)
     po_items.each do |po_item|
+      hold_for_pictures = params[:purchase_orders].detect{|f| f[:id] == po_item.id }[:hold_for_pictures]
       pending_po_index.pending_pos
         .create([{vendoritem_id: po_item.vendoritem_id,
           order_quantity: po_item.order_quantity,
-          cost: po_item.vendoritem.cost,
+          cost: po_item.vendoritem.cost, hold_for_pictures: hold_for_pictures,
           location_item_id: po_item.location_item_id}])
       po_item.destroy
     end
