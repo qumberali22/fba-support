@@ -72,7 +72,7 @@ class CreatePlan extends Component {
               />
             )}
         </Form.Item>
-        <Form.Item label="Quantity in a Case">
+        <Form.Item label="Bundles in a Box">
           <Text>{caseQty}</Text>
         </Form.Item>
       </React.Fragment>
@@ -82,11 +82,11 @@ class CreatePlan extends Component {
   looseFormItems = (getFieldDecorator, receivedQty) => {
     const { isSingleShipment } = this.state;
     return (
-      <Form.Item label="Enter Quantity">
+      <Form.Item label="Enter Bundle Quantity">
         {getFieldDecorator('looseQty',
           {
             rules: [
-              { required: true, message: 'Enter Box Quantity' }
+              { required: true, message: 'Enter bundle quantity' }
             ],
             initialValue: isSingleShipment ? 1 : receivedQty
           })(

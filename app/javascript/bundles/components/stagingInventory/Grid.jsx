@@ -104,32 +104,41 @@ class Grid extends React.Component {
           sortable: true,
           cellRenderer: ({ value }) => value || 'N/A'
         }, {
-          headerName: 'Shipment ID',
+          headerName: 'ID',
           field: 'shipment_id',
           width: 120,
           sortable: true,
           cellRenderer: ({ value }) => value || 'N/A'
         }, {
-          headerName: 'Shipment Name',
+          headerName: 'Name',
           field: 'inbound_shipment_item.inbound_shipment.shipment_name',
           width: 150,
           sortable: true,
           cellRenderer: ({ value }) => value || 'N/A'
         }, {
-          headerName: 'Shipment Status',
+          headerName: 'Status',
           field: 'inbound_shipment_item.inbound_shipment.status',
-          width: 150,
+          width: 90,
           sortable: true,
           cellRendererFramework: ({ value }) => value ? <Tag color='red'>{value}</Tag> : 'N/A'
+        }, {
+          headerName: 'Pack Count',
+          field: 'shipment_id',
+          width: 100,
+          sortable: true,
+          cellRenderer: ({ data }) => {
+            const { vendoritem } = data || {};
+            const { packcount } = vendoritem || {};
+            return packcount || 1;
+          }
         }
       ]
     }, {
       headerName: 'Received',
       children: [
         {
-          headerName: 'Quantity',
-          field: 'vendoritem.seller_sku.inbound_destination',
-          width: 100,
+          headerName: 'Bundles Quantity',
+          width: 130,
           sortable: true,
           cellRenderer: ({ data }) => {
             const { received_quantity, loose_box } = data || {};
@@ -145,13 +154,21 @@ class Grid extends React.Component {
             return loose_box ? 'N/A' : box_qty;
           }
         }, {
-          headerName: 'Quantity in a Box',
-          field: 'shipment_id',
+          headerName: 'Bundles in a Box',
           width: 140,
           sortable: true,
           cellRenderer: ({ data }) => {
             const { case_qty, loose_box } = data || {};
             return loose_box ? "N/A" : case_qty;
+          }
+        }, {
+          headerName: 'Units',
+          width: 90,
+          sortable: true,
+          cellRenderer: ({ data }) => {
+            const { vendoritem, received_quantity } = data || {};
+            const { packcount } = vendoritem || {};
+            return received_quantity * (packcount || 1);
           }
         }
       ]
@@ -379,19 +396,9 @@ class Grid extends React.Component {
     openMix2DModal();
   }
 
-  handleBoxCententLabel = ({ shipmentId, fnsku, boxQty, qtyInBox, userName, packcount }) => {
-    if (qtyInBox % packcount) {
-      if (errorMessage) {
-        return notification.error({
-          message: 'MIX 2D LABEL',
-          description: `${fnsku} is not divisible by ${packcount} (Pack Count).`,
-          top: 65
-        });
-      }
-    }
-  
+  handleBoxCententLabel = ({ shipmentId, fnsku, boxQty, qtyInBox, userName }) => {  
     const items = [
-      { fnsku, qty: qtyInBox / packcount }
+      { fnsku, qty: qtyInBox }
     ];
 
     mix2DLabel({ shipmentId, items, userName, numberOfBox: boxQty });

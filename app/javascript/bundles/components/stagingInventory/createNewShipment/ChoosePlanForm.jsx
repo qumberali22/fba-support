@@ -20,7 +20,7 @@ const columns = [
 
 const looseBoxCol = [
   {
-    title: 'Shipment Quantity',
+    title: 'Bundle(s) Quantity',
     dataIndex: 'ship_qty',
   }
 ]
@@ -29,7 +29,7 @@ const completeBoxCols = (caseQty) => ([
   {
     title: 'Number of Box',
     dataIndex: 'ship_qty',
-    render: (text, row, index) => {
+    render: (text) => {
       return {
         children: text / caseQty,
         props: {}
@@ -37,8 +37,8 @@ const completeBoxCols = (caseQty) => ([
     }
   },
   {
-    title: 'Quantity in a Case',
-    render: (text, row, index) => {
+    title: 'Bundle(s) in a Box',
+    render: () => {
       return {
         children: caseQty,
         props: {}
