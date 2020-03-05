@@ -120,6 +120,7 @@ class InboundShipmentItem < ApplicationRecord
       hash[:inbound_shipment] = inbound_shipment
       hash[:quantity] = quantity_shipped
       hash[:quantity_in_case] = quantity_in_case
+      hash[:pack_count] = pack_count == 0 ? 1 : pack_count
       next if vendoritem.nil?
       hash[:title] = vendoritem&.vendorasin&.name
       hash[:vendor_sku] = vendoritem&.vendorsku
@@ -129,6 +130,7 @@ class InboundShipmentItem < ApplicationRecord
       hash[:prep_instruction] = vendoritem.try(:seller_sku).try(:prepinstruction)
       hash[:fnsku] = vendoritem.try(:seller_sku).try(:fnsku)
       hash[:asin] = vendoritem&.vendorasin&.asin
+      hash[:pack_count] = vendoritem.packcount
     end
   end
 
