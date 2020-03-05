@@ -511,10 +511,14 @@ const generatePurchaseOrderPDF = ({
   pdfDoc.text(companyName, 75, 80);
   pdfDoc.text('PURCHASE ORDER', 450, 75);
 
+  pdfDoc.setFontSize(10);
+  pdfDoc.setFontStyle('normal');
+  pdfDoc.text(`PO NAME: ${name}`, 75, 90);
+
   const createdAt = date;
   pdfDoc.setFontSize(10);
   pdfDoc.setFontStyle('normal');
-  pdfDoc.text([createdAt, name], 450, 90);
+  pdfDoc.text([createdAt], 450, 90);
 
   pdfDoc.line(25, 175, 280, 175);
   pdfDoc.line(290, 175, 585, 175);
