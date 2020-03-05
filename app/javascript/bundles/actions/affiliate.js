@@ -11,7 +11,7 @@ export const getUsers = () => (dispatch, getState) => {
 
   return axios({
     method: 'get',
-    url: '/api/v2/affiliates/all_users_of_affiliate',
+    url: '/api/v2/affiliates',
     params: {
       affiliate_manager_id,
       page: (pageNumber || 1),
