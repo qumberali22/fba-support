@@ -55,6 +55,8 @@
                       <th>City</th>
                       <th>Estimate</th>
                       <th>Shipment Status</th>
+                      <th>Bill of Lading enabled?</th>
+                      <th>Custom file uploaded?</th>
                      </tr>
                   </thead>
                   <tbody>
@@ -62,7 +64,7 @@
                       <tr>
                         <td title="Click to view transport plan"><%= link_to shipment.shipment_id, inbound_shipment_path(shipment.id) %></td>
                         <td class="text-center">
-                          <i class="<%= shipment.created_on_fba ? 'fa fa-check' : 'fa fa-times' %>"></i>
+                          <i class="<%= set_class_for_created_on_fba(shipment) %>"></i>
                           <span class="hidden"><%= shipment.created_on_fba %></span>
                         </td>
                         <td class="text-center"><%= shipment.created_at.strftime("%d/%B/%Y") %></td>
@@ -76,6 +78,14 @@
                         <td><%= shipment.city %></td>
                         <td><%= shipment.latest_transport_plan.try(:formatted_estimate) || "N/A" %></td>
                         <td><%= shipment.shipment_status %></td>
+                        <td class="text-center">
+                          <i class="<%= set_class_for_bol(shipment) %>"></i>
+                          <span class="hidden"><%= shipment.latest_transport_plan.try(:bill_of_lading_enabled) %></span>
+                        </td>
+                        <td class="text-center">
+                          <i class="<%= set_class_for_attachment(shipment) %>"></i>
+                          <span class="hidden"><%= shipment.attachment.present? %></span>
+                        </td>
                       </tr>
                     <% end %>
                   </tbody>

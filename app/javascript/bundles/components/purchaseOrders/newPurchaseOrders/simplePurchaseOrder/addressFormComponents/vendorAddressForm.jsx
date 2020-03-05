@@ -10,8 +10,8 @@ class Grid extends React.Component {
     const { form, closeModalForVendorAddress, selectVendorAddress, saveVendorAddress, getVendorAddresses, vendorId } = this.props;
     form.validateFieldsAndScroll((err, values) => {
       if (!err) {
-       const { title, city, addressTwo, addressOne, zipCode, stateProvince, country } = values;
-       saveVendorAddress({ vendorId, title, city, addressTwo, addressOne, zipCode, stateProvince, country }).then(() => {
+       const { title, city, addressTwo, addressOne, zipcode, stateProvince, country } = values;
+       saveVendorAddress({ vendorId, title, city, addressTwo, addressOne, zipcode, stateProvince, country }).then(() => {
         getVendorAddresses(vendorId).then(({payload: addresses}) => {
           if (addresses && addresses.length){
             const { id } = addresses.find(({default_address}) => default_address);
@@ -130,7 +130,7 @@ class Grid extends React.Component {
                 {getFieldDecorator('zipcode', {
                     rules: [
                     {
-                      required: false,
+                      required: true,
                       type: 'string',
                       max: 30,
                       message: 'Enter a valid postal code'

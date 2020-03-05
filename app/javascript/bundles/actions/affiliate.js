@@ -7,7 +7,6 @@ export const getUsers = () => (dispatch, getState) => {
   const { filters, sortOptions, affiliate_manager_id, userGridDateRange } = getState().affiliate;
   dispatch({ type: 'GET_USERS_FOR_ADMIN_DASHBOARD_REQUEST' });
 
-
   const { startDate, endDate } = userGridDateRange;
 
   return axios({
@@ -45,6 +44,39 @@ export const getUsers = () => (dispatch, getState) => {
     return dispatch({ type: 'GET_USERS_FOR_ADMIN_DASHBOARD_FAILED' });
   });
 };
+
+export const getUsersForFilter = () => (dispatch, getState) => {
+  const { affiliate_manager_id } = getState().affiliate;
+  dispatch({ type: 'GET_USERS_FOR_ADMIN_DASHBOARD_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/affiliates/all_users_of_affiliate',
+    params: {
+      affiliate_manager_id
+    }
+  }).then(({ data }) => {
+    const { status, message } = data;
+    if (status === 404) {
+      notification.error({
+        message: 'GET USERS',
+        description: message,
+        top: 65
+      });
+      return dispatch({ type: 'GET_USERS_FOR_ADMIN_DASHBOARD_FAILED' });
+    }
+
+    return dispatch({ type: 'GET_USERS_FOR_ADMIN_DASHBOARD_SUCCESS', payload: data });
+  }).catch((error) => {
+    notification.error({
+      message: 'GET USERS',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'GET_USERS_FOR_ADMIN_DASHBOARD_FAILED' });
+  });
+};
+
 
 export const setPageNumber = (pageNumber) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_ADMIN_USERS', payload: { pageNumber } });
@@ -112,13 +144,14 @@ export const getSaleStats = () => (dispatch, getState) => {
   });
   const { dateRange, selectedUser } = getState().affiliate;
   const { startDate, endDate } = dateRange;
+
   axios({
     method: 'get',
     url: '/api/v2/reports/sales_stats',
     params: {
       user_id: selectedUser,
-      start_date: startDate,
-      end_date: endDate
+      start_date: startDate.format('DD/MM/YYYY'),
+      end_date: endDate.format('DD/MM/YYYY')
     }
   })
     .then(({ data }) => {

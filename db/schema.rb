@@ -150,22 +150,22 @@ ActiveRecord::Schema.define(version: 20200305101648) do
   end
 
   create_table "entries", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
-    t.string   "id_type",                  default: "ASIN"
-    t.string   "id_value"
+    t.string   "id_type",          limit: 5,  default: "ASIN"
+    t.string   "id_value",         limit: 20
     t.string   "title"
     t.string   "description"
     t.integer  "vendorasin_id"
-    t.string   "status",                   default: "processing"
-    t.datetime "created_at",                                      null: false
-    t.datetime "updated_at",                                      null: false
-    t.string   "error_message",            default: "N/A"
+    t.string   "status",           limit: 20, default: "processing"
+    t.datetime "created_at",                                         null: false
+    t.datetime "updated_at",                                         null: false
+    t.string   "error_message",               default: "N/A"
     t.integer  "service_status",   limit: 1,  default: 0
-    t.string   "asin"
+    t.string   "asin",             limit: 10
     t.integer  "file_upload_id"
     t.float    "cost",             limit: 24
     t.integer  "pack_count"
     t.integer  "case_quantity"
-    t.string   "vendor_sku"
+    t.string   "vendor_sku",       limit: 60
     t.string   "item_description"
     t.index ["file_upload_id", "id_type", "id_value"], name: "index_entries_on_file_upload_id_and_id_type_and_id_value", unique: true, using: :btree
     t.index ["file_upload_id"], name: "index_entries_on_file_upload_id", using: :btree

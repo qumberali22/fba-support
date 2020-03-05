@@ -169,7 +169,7 @@ export const createPurchaseOrder = (
     method: 'post',
     url: '/api/v2/purchase_orders/skip_gated',
     params: {
-      purchase_order_ids: purchaseOrderItemIds,
+      purchase_orders: JSON.stringify(purchaseOrderItemIds),
       ship_to_address_id: defaultCompanyAddress,
       ship_from_address_id: defaultVendorAddress,
       vendor_id: vendorId
@@ -356,7 +356,7 @@ export const saveCompanyAddress = ({
   city,
   addressTwo,
   addressOne,
-  zipCode,
+  zipcode,
   stateProvince,
   country
 }) => (dispatch) => {
@@ -366,7 +366,7 @@ export const saveCompanyAddress = ({
     address_line_1: addressOne,
     address_line_2: addressTwo,
     city,
-    zipcode: zipCode,
+    zipcode,
     state_or_province: stateProvince,
     country
   };
@@ -410,7 +410,7 @@ export const saveVendorAddress = ({
   city,
   addressTwo,
   addressOne,
-  zipCode,
+  zipcode,
   stateProvince,
   country
 }) => (dispatch) => {
@@ -420,7 +420,7 @@ export const saveVendorAddress = ({
     address_line_1: addressOne,
     address_line_2: addressTwo,
     city,
-    zipcode: zipCode,
+    zipcode,
     state_or_province: stateProvince,
     country
   };
