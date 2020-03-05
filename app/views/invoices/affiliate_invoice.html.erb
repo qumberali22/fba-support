@@ -9,8 +9,6 @@
           margin: auto;
 
           padding: 100px 0 0 0;
-          border: 1px solid #eee;
-          box-shadow: 0 0 10px rgba(0, 0, 0, .15);
           font-size: 20px!important;
           line-height: 24px;
           font-family: 'Helvetica Neue', 'Helvetica', Helvetica, Arial, sans-serif;
@@ -113,11 +111,11 @@
                       <table >
                           <tr>
                               <td>
-                                  <img src="<%=Rails.root%>/app/assets/images/affiliate-logo.png" style="width:100%; max-width:300px;">
+                                  <img src="<%=Rails.root%>/app/assets/images/affiliate-logo.png" style="width:100%; max-width:130px;">
                               </td>
 
                               <td style="padding-top: 140px; text-align:right;">
-                                  Invoice: <%= invoice.name %><br>
+                                  Invoice: <%= invoice.invoice_number %><br>
                                   Date: <%= invoice.month %>, <%= invoice.year %>
                               </td>
                           </tr>
@@ -130,9 +128,7 @@
                       <table>
                           <tr>
                               <td>
-                                  <%= affiliate.try(:company).try(:name) %><br>
-                                  <%= affiliate.warehouse_name %><br>
-                                  <%= affiliate.warehouse_address_line1 %><br>
+
                               </td>
 
                               <td>
@@ -156,17 +152,27 @@
 
               <tr class="item">
                   <td>
-                      Sales
+                      Sales Units
                   </td>
 
                   <td>
-                      $<%= sales_data[:sales].round(2) %>
+                      <%= sales_data[:sales_unit].round(2) %>
                   </td>
               </tr>
 
               <tr class="item">
                   <td>
-                      Cost
+                      Sales Amount
+                  </td>
+
+                  <td>
+                      $<%= sales_data[:sales_cost].round(2) %>
+                  </td>
+              </tr>
+
+              <tr class="item">
+                  <td>
+                      Total Pack Cost
                   </td>
 
                   <td>
@@ -176,7 +182,7 @@
 
               <tr class="item">
                   <td>
-                      Profit with cost
+                      Profit
                   </td>
 
                   <td>
@@ -186,21 +192,11 @@
 
               <tr class="item last">
                   <td>
-                      Profit without cost
+                      30% profit of included SKUs
                   </td>
 
                   <td>
-                      $<%= (sales_data[:profit_without_cost]).round(2) %>
-                  </td>
-              </tr>
-
-              <tr class="item last">
-                  <td>
-                      30% profit with cost
-                  </td>
-
-                  <td>
-                      $<%= (sales_data[:profit_with_cost]*0.3).round(2) %>
+                      $<%= (sales_data[:profit_with_cost] * 0.3).round(2) %>
                   </td>
               </tr>
           </table>

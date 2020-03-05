@@ -5,7 +5,8 @@ import { findKey } from 'lodash';
 import { connect } from 'react-redux';
 
 import * as actions from '../../actions/inboundFlow/inboundFlow';
-import { getStagingInventory, setPoFilter, setPageNumber } from '../../actions/stagingInventory';
+import { getStagingInventory, setPoFilter, setPageNumber, openAddToShipmentModal, setSelectedValuesForAddToShipment, getShipmentsForWorkOrder, setCasePackFilter } from '../../actions/stagingInventory';
+import { setUserFilterFromReceiving } from '../../actions/inboundFlow/shipment';
 import generateFnskuLabels from '../../../utils/utils';
 import { CONDITION_TYPE } from '../../constants/products';
 import ReceiveModal from './ReceiveModal';
@@ -35,14 +36,11 @@ class Grid extends React.Component {
       });
 
       selectedNode.setSelected(true);
-      this.setState({ isModalOpen: false, selectedNode: '' });
+      this.setState({ selectedNode: '' });
 
       setPoFilter({ id });
       setWorkOrderPage(1);
       getStagingInventory();
-
-      this.receiveModal.resetFields();
-      // clearNewReceived();
     }
   }
 
@@ -64,18 +62,23 @@ class Grid extends React.Component {
   }, {
       headerName: 'User',
       field: 'pending_po.vendoritem.seller_sku.user.full_name',
-      width: 150,
+      width: 130,
       sortable: true,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
       headerName: 'Missing',
       field: 'missing',
-      width: 100,
+      width: 85,
       sortable: true,
     }, {
       headerName: 'PO#',
       field: 'pending_po.pending_po_index.po_name',
-      width: 150,
+      width: 110,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Date Created',
+      field: 'created_at',
+      width: 130,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
       headerName: 'Title',
@@ -88,6 +91,12 @@ class Grid extends React.Component {
         const { item_name } = seller_sku || {};
         return item_name || value;
       }
+    }, {
+      headerName: 'ASIN',
+      field: 'pending_po.vendoritem.asin',
+      width: 110,
+      cellRendererFramework: ({ value }) =>
+        <a href={`https://www.amazon.com/gp/product/${value}`} target="_blank">{value}</a>
     }, {
       headerName: 'Vendor',
       field: 'pending_po.vendoritem.vendor.name',
@@ -147,14 +156,6 @@ class Grid extends React.Component {
       width: 60,
       sortable: true
     }, {
-      headerName: 'Shipped Units',
-      field: 'received_quantity_pack',
-      width: 120,
-      cellRenderer: ({ value }) => value === undefined ? 'N/A' : value
-    }, {
-      headerName: 'Shipment',
-      width: 150
-    }, {
       headerName: 'Prep Instruction',
       field: 'pending_po.vendoritem.seller_sku.prepinstruction',
       width: 150,
@@ -166,13 +167,20 @@ class Grid extends React.Component {
       cellRendererFramework: ({ node, data }) => {
         const { complete, recreateSku } = this.props;
         const { pending_po } = data;
+        const { id, hold_for_pictures } = pending_po || {};
         const { noOfStickers } = this.state;
         return (
           <div>
-            <Tooltip title='Receive'>
+            <Tooltip
+              title={
+                hold_for_pictures
+                  ? `You can't receive because product is gated.`
+                  : 'Receive'
+              }>
               <Button
+                disabled={hold_for_pictures}
                 style={{ width: 35, marginRight: 5 }}
-                onClick={() => this.handleModalOpen({ id: pending_po.id, node })}
+                onClick={() => this.handleModalOpen({ id, node })}
                 size='small'>
                 <Icon type='inbox' />
               </Button>
@@ -181,7 +189,7 @@ class Grid extends React.Component {
             <Tooltip title='Re-Create SKU'>
               <Button
                 style={{ width: 35, marginRight: 5 }}
-                onClick={() => recreateSku({ id: pending_po.id })}
+                onClick={() => recreateSku({ id })}
                 size='small'>
                 <Icon type='rollback' />
               </Button>
@@ -190,7 +198,7 @@ class Grid extends React.Component {
             <Popconfirm
               placement="left"
               title='Do you want to complete'
-              onConfirm={() => complete({ id: pending_po.id })}
+              onConfirm={() => complete({ id })}
               okText="Yes"
               cancelText="No">
               <Tooltip title='Complete'>
@@ -218,7 +226,7 @@ class Grid extends React.Component {
                   />
                   <Button
                     type='primary'
-                    onClick={() => this.handleGetSticker(pending_po.id)}
+                    onClick={() => this.handleGetSticker(id)}
                     style={{
                       marginLeft: '8px',
                       marginTop: '-1px'
@@ -228,7 +236,7 @@ class Grid extends React.Component {
                   </Button>
                 </div>
               }>
-              <Tooltip title='Get Sticker'>
+              <Tooltip title='Print Additional Units'>
                 <Button
                   style={{ width: 35, marginRight: 5 }}
                   size='small'>
@@ -314,7 +322,7 @@ class Grid extends React.Component {
       condition: label,
       expiryDate: 'N/A',
       packageQuantity: packcount,
-      numberOfLabels: stickerCount || noOfStickers || 1,
+      numberOfLabels: (stickerCount || noOfStickers || 1) / packcount,
       username: full_name,
       prepInstruction: prepinstruction
     });
@@ -342,10 +350,14 @@ class Grid extends React.Component {
   }, 500)
 
   selectUserFilter = (userId) => {
-    const { setUserFilter, setPageNumber, getReceivings } = this.props;
+    const { setUserFilter, setPageNumber, getReceivings, setUserFilterForShipment, users = [] } = this.props;
+    const user = users.find(({ id }) => id == userId) || {};
 
     setUserFilter(Number(userId));
+    // setUserFilterForShipment({ user });
+
     setPageNumber(1);
+    //  setPageNumberForShipment(1);
     getReceivings();
   }
 
@@ -461,8 +473,7 @@ class Grid extends React.Component {
             display: 'flex',
             flexDirection: 'row',
             float: 'right'
-          }}
-        >
+          }}>
           <div>
             <Pagination
               style={{ float: 'right', marginRight: '20px' }}
@@ -507,7 +518,13 @@ const mapActionsToProps = {
   ...actions,
   getStagingInventory,
   setPoFilter,
-  setWorkOrderPage: setPageNumber
+  setWorkOrderPage: setPageNumber,
+  setUserFilterForShipment: setUserFilterFromReceiving,
+  openAddToShipmentModal,
+  setSelectedValuesForAddToShipment,
+  getShipmentsForWorkOrder,
+  setCasePackFilter
+  // setPageNumberForShipment
 }
 
 export default connect(mapStateToProps, mapActionsToProps)(Grid);

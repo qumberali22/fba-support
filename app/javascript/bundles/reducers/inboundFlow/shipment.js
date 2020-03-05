@@ -9,14 +9,13 @@ const initialState = {
     pageSize: 25
   },
   inboundShipmentItems: [],
+  isShipmentDrawerOpen: false,
+  selectedShipmentId: '',
   users: [],
   mix2DLabel: {
     fetching: false,
     looseItems: [],
-    filters: [{
-      field: 'loose_box',
-      value: true
-    }],
+    filters: [],
     qtyUpdated: false,
     searchedlooseItems: []
   },
@@ -222,6 +221,42 @@ const inboundFlow = (state = initialState, action) => {
           ...state.mix2DLabel,
           searchedlooseItems: []
         }
+      };
+    }
+    case 'REMOVE_ITEM_FROM_SHIPMENT_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'REMOVE_ITEM_FROM_SHIPMENT_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'REMOVE_ITEM_FROM_SHIPMENT_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'OPEN_DRAWER_FOR_SHIPMENT_ITEMS': {
+      return {
+        ...state,
+        isShipmentDrawerOpen: true
+      };
+    }
+    case 'CLOSE_DRAWER_FOR_SHIPMENT_ITEMS': {
+      return {
+        ...state,
+        isShipmentDrawerOpen: false
+      };
+    }
+    case 'SET_SELECTED_SHIPMENT_ID_FOR_SHIPMENT': {
+      return {
+        ...state,
+        ...action.payload
       };
     }
     default:

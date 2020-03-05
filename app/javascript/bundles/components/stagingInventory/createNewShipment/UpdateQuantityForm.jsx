@@ -15,6 +15,12 @@ class UpdateQuantity extends Component {
       sortable: true,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
+      headerName: 'Shipment Name',
+      field: 'work_order.inbound_shipment_item.inbound_shipment.shipment_name',
+      width: 150,
+      sortable: true,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
       headerName: 'Destination',
       field: 'work_order.inbound_shipment_item.inbound_shipment.destination_fulfillment_center_id',
       width: 120,
@@ -54,12 +60,12 @@ class UpdateQuantity extends Component {
       }
     }, {
       colId: 'case_qty',
-      headerName: 'Quantity in a Box',
+      headerName: 'Bundle(s) in a Box',
       field: 'work_order.case_qty',
       width: 130
     }, {
       colId: 'loose_qty',
-      headerName: 'Quantity',
+      headerName: 'Bundle(s)',
       width: 100,
       cellRendererFramework: ({ data }) => {
         const { work_order } = data || {};

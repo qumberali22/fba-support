@@ -216,7 +216,6 @@ class SubscriptionPlansManagementService
       user.update(valid_subscription: true)
     elsif event.include?("subscription.deleted")
       user.update(valid_subscription: false)
-      UserMailer.subscription_ended(user).deliver_now
     elsif event.include?("subscription.trial_will_end")
       cards = Stripe::Customer.list_sources(user.stripe_id) if user.stripe_id
       UserMailer.trial_ending_soon(user).deliver_now if cards.try(:data).try(:length).to_i == 0
@@ -236,8 +235,9 @@ class SubscriptionPlansManagementService
       invoice.update_information(params)
       invoice_from = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["start"].to_s,'%s')
       invoice_to = DateTime.strptime(params["data"]["object"]["lines"]["data"][0]["period"]["end"].to_s,'%s')
-      UserMailer.payment_failure_for_subscription(user, invoice_from, invoice_to).deliver_now
+      UserMailer.payment_failure_for_subscription(user, invoice_from, invoice_to).deliver_now if !(invoice.skip_failure_notification)
       user.update(valid_subscription: false)
+      invoice.update(skip_failure_notification: true)
     elsif event.include?("invoice.payment_action_required")
       UserMailer.payment_action_required(user).deliver_now
       invoice = user.subscription_invoices.find_or_create_by(
@@ -245,7 +245,6 @@ class SubscriptionPlansManagementService
       )
       invoice.update_information(params)
     elsif event.include?("customer.subscription.updated")
-      # UserMailer.subscription_updated(user).deliver_now
     elsif event.include?("invoice")
       invoice = user.subscription_invoices.find_or_create_by(
         stripe_id: params["data"]["object"]["id"]

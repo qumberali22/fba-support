@@ -158,6 +158,8 @@ export const getLooseItemsByShipment = () => (dispatch, getState) => {
     method: 'get',
     url: '/api/v2/outbound_shipments/list_work_order',
     params: {
+      page_num: 1,
+      per_page: 200,
       filters_hash: {
         filters
       }
@@ -290,9 +292,6 @@ export const searchLooseItems = ({ shipmentId, fnsku }) => (dispatch) => {
     params: {
       filters_hash: {
         filters: [{
-          field: 'loose_box',
-          value: true
-        }, {
           field: 'shipment_id',
           value: shipmentId
         }, {
@@ -340,4 +339,72 @@ export const searchLooseItems = ({ shipmentId, fnsku }) => (dispatch) => {
 
 export const clearSearchForMix2D = () => (dispatch) => {
   dispatch({ type: 'CLEAR_SEARCH_LOOSE_ITEMS_FOR_MIX_2D_LABEL' });
+};
+
+export const setUserFilterFromReceiving = ({ user }) => (dispatch, getState) => {
+  const { id: userId } = user || {};
+  const { users = [], filters } = getState().shipment;
+
+  const isUserExist = users.some(({ id }) => id === userId);
+  if (!isUserExist && user && Object.keys(user).length) {
+    users.push(user);
+  }
+
+  const filterIndex = findIndex(filters, { field: 'user_id' });
+  if (filterIndex === -1) {
+    if (userId) {
+      filters.push({
+        field: 'user_id',
+        operator: 'in',
+        value: userId
+      });
+    }
+  } else if (userId) {
+    filters[filterIndex].value = userId;
+  } else if (!userId) {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTERS_SHIPMENT', payload: { filters, users } });
+};
+
+export const removeItemFromShiment = ({ id }) => (dispatch) => {
+  dispatch({ type: 'REMOVE_ITEM_FROM_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'delete',
+    url: `/api/v2/inbound_shipment_items/${id}`
+  })
+    .then(() => {
+      notification.success({
+        message: 'REMOVE ITEM FROM SHIPMENT',
+        description: 'Work Order has been deleted successfully',
+        top: 65
+      });
+
+      dispatch({ type: 'REMOVE_ITEM_FROM_SHIPMENT_SUCCESS' });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'REMOVE ITEM FROM SHIPMENT',
+        description: message || error.message,
+        top: 65
+      });
+      return dispatch({ type: 'REMOVE_ITEM_FROM_SHIPMENT_FAILED' });
+    });
+};
+
+export const openShipmentDrawer = () => (dispatch) => {
+  dispatch({ type: 'OPEN_DRAWER_FOR_SHIPMENT_ITEMS' });
+};
+
+export const closeShipmentDrawer = () => (dispatch) => {
+  dispatch({ type: 'CLOSE_DRAWER_FOR_SHIPMENT_ITEMS' });
+};
+
+export const setShipmentSelectedId = ({ id }) => (dispatch) => {
+  dispatch({ type: 'SET_SELECTED_SHIPMENT_ID_FOR_SHIPMENT', payload: { selectedShipmentId: id } });
 };

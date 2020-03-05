@@ -1,8 +1,8 @@
 import PropTypes from 'prop-types';
 import React from 'react';
 import { round, isEmpty } from 'lodash';
-import moment from 'moment';
-import { Spin, Tooltip, Form, DatePicker, Typography, Popconfirm, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
+
+import { Spin, Tooltip, Form, Tag, Typography, Popconfirm, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
 
@@ -21,8 +21,7 @@ class Grid extends React.Component {
   }
 
   state = {
-    selectedRow: {},
-    isDrawerOpen: false
+    selectedRow: {}
   }
 
   formatAmount = (amount) => {
@@ -46,23 +45,33 @@ class Grid extends React.Component {
   columnDefinitions = [{
     headerName: 'ID',
     field: 'shipment_id',
+    width: 130,
+    sortable: true,
+    cellRenderer: ({ value }) => value || 'N/A'
+  }, {
+    headerName: 'Shipment Name',
+    field: 'shipment_name',
     width: 150,
     sortable: true,
     cellRenderer: ({ value }) => value || 'N/A'
+  }, {
+    headerName: 'Status',
+    field: 'status',
+    width: 90,
+    cellRendererFramework: ({ value }) => value ? <Tag color='red'>{value}</Tag> : 'N/A'
   }, {
     headerName: 'User',
     field: 'user_name',
-    width: 200,
+    width: 150,
     sortable: true,
   }, {
-    headerName: 'Total SKU',
+    headerName: `SKU's`,
     field: 'sku_count',
-    width: 120,
-    cellRenderer: ({ value }) => value || 'N/A'
+    width: 90
   }, {
     headerName: 'Destination',
     field: 'destination_fulfillment_center_id',
-    width: 150,
+    width: 120,
     cellRendererFramework: ({ value }) => <a target='_blank' href={`https://www.google.com/search?q=${value}`}>{value}</a>,
   }, {
     headerName: 'Actions',
@@ -116,10 +125,11 @@ class Grid extends React.Component {
   }
 
   handleOpenDrawer = ({ id }) => {
-    const { getShipmentItems } = this.props;
+    const { getShipmentItems, openShipmentDrawer, setShipmentSelectedId } = this.props;
     
     getShipmentItems({ id });
-    this.setState({ isDrawerOpen: true });
+    setShipmentSelectedId({ id });
+    openShipmentDrawer();
   }
 
   handleDrawerClose = () => {
@@ -207,9 +217,14 @@ class Grid extends React.Component {
     });
   }
 
-  render() {
-    const { users, pagination, total, shipments, fetching } = this.props;
+  componentDidUpdate() {
+    console.log('componentDidUpdate', this.props);
+  }
 
+  render() {
+    console.log('render of shipments')
+    const { users, pagination, total, shipments, fetching } = this.props;
+    console.log('......................\n\n', users);
     let usersList = [];
     if (users && users.length) {
       usersList = users.map(({ id, full_name }) => {

@@ -341,6 +341,7 @@ Rails.application.routes.draw do
           post :remove_affiliates
           get :users_to_be_affiliated
           get :affiliate_managers
+          get :all_users_of_affiliate
         end
         member do
           get :by_user
@@ -392,13 +393,13 @@ Rails.application.routes.draw do
         end
       end
 
+      delete '/inbound_shipment_items/:id' => 'inbound_shipments#removeitem'
       resources :inbound_shipments do
         collection do
           post :create_from_plan
           put :update_shipment_item
           get :working_shipments
           post :add_item_into_shipment
-          get :removeitem
           get :users
         end
         member do

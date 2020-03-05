@@ -5,6 +5,8 @@ const initialState = {
   filters: [],
   sortOptions: {},
   newReceived: '',
+  isReceivedForShipment: false,
+  newWorkOrder: [],
   pagination: {
     pageNumber: 1,
     pageSize: 25
@@ -129,7 +131,8 @@ const inboundFlow = (state = initialState, action) => {
     case 'CLEAR_NEW_RECEIVED': {
       return {
         ...state,
-        newReceived: ''
+        newReceived: '',
+        newWorkOrder: []
       };
     }
     case 'GET_COMPANIES_FOR_RECEIVING_REQUEST': {

@@ -453,6 +453,28 @@ const generateRemovalInvoicePDF = ({
   return pdfDoc;
 };
 
+const formatAddress = (address) => {
+  const {
+    title,
+    address_line_1,
+    address_line_2,
+    city,
+    state_or_province,
+    zipcode,
+    country
+  } = address || {};
+
+  const addressTextList = [
+    title || 'N/A',
+    address_line_1 || 'N/A'
+  ];
+
+  if (address_line_2) addressTextList.push(address_line_2);
+  addressTextList.push(`${city || 'N/A'} ${state_or_province || 'N/A'} ${zipcode || 'N/A'}, ${country || 'N/A'}`);
+
+  return addressTextList;
+}
+
 const generatePurchaseOrderPDF = ({
   orderInformation,
   orderLineItems
@@ -471,26 +493,32 @@ const generatePurchaseOrderPDF = ({
 
   pdfDoc.setDrawColor(0);
   pdfDoc.setFillColor(69, 194, 233);
-  pdfDoc.rect(25, 25, 561, 15, 'F');
 
   pdfDoc.setFillColor(245, 245, 245);
   pdfDoc.rect(25, 40, 561, 100, 'F');
 
-  pdfDoc.addImage(imageUrl, 'PNG', 33, 67, 35, 25);
+  if (imageUrl) {
+    pdfDoc.addImage(imageUrl, 'PNG', 33, 67, 35, 25);
+  } else {
+    pdfDoc.setFontSize(30);
+    pdfDoc.setFontStyle('bold');
+    pdfDoc.text(companyName[0], 40, 90);
+  }
 
   pdfDoc.setFont('Times');
   pdfDoc.setFontSize(12);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.text(companyName, 75, 75);
+  pdfDoc.text(companyName, 75, 80);
   pdfDoc.text('PURCHASE ORDER', 450, 75);
+
+  pdfDoc.setFontSize(10);
+  pdfDoc.setFontStyle('normal');
+  pdfDoc.text(`PO NAME: ${name}`, 75, 90);
 
   const createdAt = date;
   pdfDoc.setFontSize(10);
-  pdfDoc.setFontStyle('bold');
-  pdfDoc.text(['Vendor: '], 75, 90);
   pdfDoc.setFontStyle('normal');
-  pdfDoc.text([vendor], 113, 90);
-  pdfDoc.text([createdAt, name], 450, 90);
+  pdfDoc.text([createdAt], 450, 90);
 
   pdfDoc.line(25, 175, 280, 175);
   pdfDoc.line(290, 175, 585, 175);
@@ -502,13 +530,27 @@ const generatePurchaseOrderPDF = ({
 
   pdfDoc.setFontSize(10);
   pdfDoc.setFontStyle('normal');
-  pdfDoc.text(shipFrom, 25, 185, { maxWidth: 250 });
 
-  pdfDoc.text(shipTo, 290, 185, { maxWidth: 250 });
+  const shipFromList = formatAddress(shipFrom);
+
+  let y = 185;
+  shipFromList.forEach((line) => {
+    pdfDoc.text(line, 25, y, { maxWidth: 200 });
+    y = y + 12;
+  });
+
+  const shipToList = formatAddress(shipTo);
+
+  y = 185;
+  shipToList.forEach((line) => {
+    pdfDoc.text(line, 290, y, { maxWidth: 200 });
+    y = y + 12;
+  });
 
   const columns = [
     { title: 'Product Name', dataKey: 'productName' },
-    { title: 'Item UPC', dataKey: 'itemUpc' },
+    { title: 'Vendor SKU', dataKey: 'vendorsku' },
+    { title: 'UPC', dataKey: 'itemUpc' },
     { title: 'Total Case Buy', dataKey: 'totalCaseBuy' },
     { title: 'Total Unit Buy', dataKey: 'totalUnitBuy' },
     { title: 'Unit Cost', dataKey: 'unitsCost' },
@@ -519,12 +561,14 @@ const generatePurchaseOrderPDF = ({
     const {
       vendortitle,
       cost,
-      upc
+      upc,
+      vendorsku
     } = vendoritem || {};
     return {
       totalUnitBuy: order_quantity,
       itemNo: id,
       productName: vendortitle,
+      vendorsku,
       unitsCost: formatValue(Number(cost)),
       subTotal: formatValue((order_quantity * Number(cost))),
       caseUpc: '',
@@ -537,19 +581,20 @@ const generatePurchaseOrderPDF = ({
 
   let tableHeight;
   pdfDoc.autoTable(columns, mappedPoList, {
-    headStyles: { fillColor: [69, 194, 233] },
+    headStyles: { fillColor: [255, 255, 255], textColor: 'black' },
     margin: { left: 25, right: 25 },
     columnStyles: {
       totalUnitBuy: { cellWidth: 80 },
       itemNo: { cellWidth: 50 },
-      productName: { cellWidth: 130 },
-      unitsCost: { cellWidth: 80 },
+      productName: { cellWidth: 120 },
+      vendorsku: { cellWidth: 60 },
+      unitsCost: { cellWidth: 70 },
       subTotal: { cellWidth: 70 },
-      caseUpc: { cellWidth: 70 },
-      totalCaseBuy: { cellWidth: 80 },
-      itemUpc: { cellWidth: 120 }
+      caseUpc: { cellWidth: 60 },
+      totalCaseBuy: { cellWidth: 70 },
+      itemUpc: { cellWidth: 90 }
     },
-    startY: 230,
+    startY: 240,
     styles: {
       overflow: 'linebreak',
       fontSize: 12,
@@ -594,10 +639,6 @@ const generatePurchaseOrderPDF = ({
     subTotalValue,
     grandTotal
   ];
-
-  pdfDoc.setFontSize(13);
-  pdfDoc.setFontStyle('bold');
-  pdfDoc.text('Remarks / Payment Instructions: Credit Card', 25, tableHeight);
 
   pdfDoc.setFontSize(12);
   pdfDoc.setFontStyle('normal');
