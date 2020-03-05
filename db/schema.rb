@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200221112018) do
+ActiveRecord::Schema.define(version: 20200305101648) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -698,6 +698,7 @@ ActiveRecord::Schema.define(version: 20200221112018) do
     t.integer  "in_shipment_quantity",                default: 0
     t.integer  "work_order_detail_id"
     t.boolean  "by_new_flow",                         default: false
+    t.string   "on_create_box_status"
     t.index ["inbound_shipment_item_id"], name: "index_outbound_shipments_on_inbound_shipment_item_id", using: :btree
     t.index ["pending_po_id"], name: "index_outbound_shipments_on_pending_po_id", using: :btree
     t.index ["vendoritem_id"], name: "index_outbound_shipments_on_vendoritem_id", using: :btree

@@ -35,6 +35,7 @@
 #  ship_to_address2                  :string(255)
 #  ship_to_state                     :string(255)
 #  attachment                        :string(255)
+#  tranport_content_tmp              :text(65535)
 #
 # Indexes
 #
