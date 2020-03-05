@@ -62,18 +62,23 @@ class Grid extends React.Component {
   }, {
       headerName: 'User',
       field: 'pending_po.vendoritem.seller_sku.user.full_name',
-      width: 150,
+      width: 130,
       sortable: true,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
       headerName: 'Missing',
       field: 'missing',
-      width: 100,
+      width: 85,
       sortable: true,
     }, {
       headerName: 'PO#',
       field: 'pending_po.pending_po_index.po_name',
-      width: 150,
+      width: 110,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Date Created',
+      field: 'created_at',
+      width: 130,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
       headerName: 'Title',
@@ -86,6 +91,12 @@ class Grid extends React.Component {
         const { item_name } = seller_sku || {};
         return item_name || value;
       }
+    }, {
+      headerName: 'ASIN',
+      field: 'pending_po.vendoritem.asin',
+      width: 110,
+      cellRendererFramework: ({ value }) =>
+        <a href={`https://www.amazon.com/gp/product/${value}`} target="_blank">{value}</a>
     }, {
       headerName: 'Vendor',
       field: 'pending_po.vendoritem.vendor.name',
@@ -147,11 +158,6 @@ class Grid extends React.Component {
     }, {
       headerName: 'Prep Instruction',
       field: 'pending_po.vendoritem.seller_sku.prepinstruction',
-      width: 150,
-      cellRenderer: ({ value }) => value || 'N/A'
-    }, {
-      headerName: 'Date Created',
-      field: 'created_at',
       width: 150,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
@@ -223,7 +229,7 @@ class Grid extends React.Component {
                   </Button>
                 </div>
               }>
-              <Tooltip title='Get Sticker'>
+              <Tooltip title='Print Additional Units'>
                 <Button
                   style={{ width: 35, marginRight: 5 }}
                   size='small'>

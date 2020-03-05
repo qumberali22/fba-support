@@ -7,9 +7,24 @@ export default class AddToShipmentModal extends Component {
     {
       headerName: 'Seller SKU',
       field: 'seller_sku',
-      width: 150,
+      width: 130,
       sortable: true,
       cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'FNSKU',
+      field: 'fnsku',
+      width: 130,
+      sortable: true,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'ASIN',
+      field: 'asin',
+      width: 130,
+      sortable: true,
+      cellRendererFramework: ({ value }) =>
+        value
+          ? <a href={`https://www.amazon.com/gp/product/${value}`} target="_blank">{value}</a>
+          : <div>N/A</div>
     }, {
       headerName: 'Quantity Shipped',
       field: 'quantity_shipped',
@@ -81,13 +96,13 @@ export default class AddToShipmentModal extends Component {
   }
 
   render() {
-    const { fetching, isDrawerOpen, inboundShipmentItems = [], handleDrawerClose } = this.props;
+    const { fetching, isShipmentDrawerOpen, inboundShipmentItems = [], closeShipmentDrawer } = this.props;
     return (
       <Drawer
-        width={700}
+        width={850}
         title='Shipment Items'
-        visible={isDrawerOpen}
-        onClose={handleDrawerClose}
+        visible={isShipmentDrawerOpen}
+        onClose={closeShipmentDrawer}
         style={{
           marginTop: '55px',
         }}

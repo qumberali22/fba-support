@@ -318,9 +318,10 @@ class ReceiveModal extends Component {
     const selectedReceiving = receiving.find(({ pending_po: { id } }) => id === selectedId);
     const { pending_po } = selectedReceiving || {};
     const { vendoritem } = pending_po || {};
-    const { vendorasin, title, packcount } = vendoritem || {};
-    const { large_image } = vendorasin || {};
-    const imgURL = large_image ? large_image : '/assets/no-image.png';
+    const { vendorasin, packcount, asin, seller_sku } = vendoritem || {};
+    const { small_image, name  } = vendorasin || {};
+    const imgURL = small_image || '/assets/no-image.png';
+    const { item_name, prepinstruction } = seller_sku || {};
 
     return (
       <Modal
@@ -336,19 +337,23 @@ class ReceiveModal extends Component {
             marginBottom: '24px'
           }}>
           <div>
-            <Avatar
-              shape='square'
-              size={150}
-              src={imgURL}
-              icon="inbox"
-            />
+            <a href={`https://www.amazon.com/gp/product/${asin}`} target="_blank">
+              <Avatar
+                shape='square'
+                size={150}
+                src={imgURL}
+                icon="inbox"
+              />
+            </a>
+            <div style={{ textAlign: 'center' }}>Pack of {packcount}</div>
           </div>
           <div
             style={{
               margin: '24px',
               fontSize: 'unset'
             }}>
-            <Text>{title}</Text>
+              <a target='_blank' href={`https://www.amazon.com/gp/product/${asin}`}>{name || item_name}</a>
+              <p>Prep. Instructions: {prepinstruction || 'N/A'}</p>
           </div>
         </div>
         <Divider/>

@@ -47,7 +47,7 @@ export default class AddToShipmentModal extends Component {
           <div>
             <Tooltip title='Add to Shipment'>
               <Button
-                onClick={() => this.handleAddToExistingShipment(id)}
+                onClick={() => this.handleAddToExistingShipment({ id })}
                 style={{ width: 35, marginRight: 5 }}
                 size='small'>
                 <Icon type='car' />
@@ -59,16 +59,20 @@ export default class AddToShipmentModal extends Component {
     }
   ];
 
-  handleAddToExistingShipment = (id) => {
-    const { addToExistingShipment, selectedWorkOrderId, getStagingInventory, handleModalClose  } = this.props;
+  handleAddToExistingShipment = ({ id }) => {
+    const { addToExistingShipment, selectedWorkOrder, getStagingInventory, closeAddToShipmentModal, openShipmentDrawer, getShipmentItems, setShipmentSelectedId  } = this.props;
+    const { id: workOrderId } = selectedWorkOrder || {};
 
     addToExistingShipment({
-      stageId: selectedWorkOrderId,
+      stageId: workOrderId,
       shipmentId: id
     })
       .then(() => {
-        handleModalClose();
+        closeAddToShipmentModal();
+        setShipmentSelectedId({ id });
+        getShipmentItems({ id });
         getStagingInventory();
+        openShipmentDrawer();
       });
   }
 
@@ -80,10 +84,11 @@ export default class AddToShipmentModal extends Component {
   }
 
   setKeywordFilter = _.debounce(function ({ target: { value }}) {
-    const { setKeywordFilterForWorkingShipment, getShipmentsForWorkOrder, selectedWorkOrderId } = this.props;
+    const { setKeywordFilterForWorkingShipment, getShipmentsForWorkOrder, selectedWorkOrder } = this.props;
+    const { id } = selectedWorkOrder || {};
 
     setKeywordFilterForWorkingShipment({ keyword: value });
-    getShipmentsForWorkOrder({ stageId: selectedWorkOrderId });
+    getShipmentsForWorkOrder({ stageId: id });
   }, 500)
 
   gridReady = (params) => {
