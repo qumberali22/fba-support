@@ -69,17 +69,20 @@ class ReceiveModal extends Component {
     const { form, submitReceiving, receiving, selectedId } = this.props;
     const { isLooseQty } = this.state;
     const { pending_po } = receiving.find(({ pending_po }) => pending_po.id === selectedId) || {};
+    const { id, vendoritem } = pending_po || {};
+    const { packcount } = vendoritem || {};
 
     form.validateFieldsAndScroll((err, values) => {
       if (!err) {
         const { boxQty, boxInQty, expiry, looseQty } = values;
+
         submitReceiving({
           boxQty,
-          boxInQty,
+          boxInQty: boxInQty ? boxInQty / (packcount || 1) : undefined,
           expiry,
-          looseQty,
+          looseQty: looseQty ? looseQty / (packcount || 1) : undefined,
           isLooseQty,
-          id: pending_po.id,
+          id,
           isReceivedForShipment
         });
 

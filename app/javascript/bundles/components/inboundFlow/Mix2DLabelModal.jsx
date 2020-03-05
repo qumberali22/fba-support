@@ -23,7 +23,6 @@ class Mix2DLabelModal extends Component {
     const { qtyUpdated, searchedlooseItems } = mix2DLabel || {};
 
     if (qtyUpdated) {
-      // this.handleMix2DLabel();
       setUpdateQtyFalse();
     }
 
@@ -153,7 +152,6 @@ class Mix2DLabelModal extends Component {
     const items = []
     let shipmentId;
     let userName;
-    let errorMessage = '';
 
     if (selectedRows && selectedRows.length) {
       selectedRows.forEach(({
@@ -170,10 +168,6 @@ class Mix2DLabelModal extends Component {
         const { quantity_to_be_boxed } = boxesToBeUpdated.find(({ id }) => id === stageId) || {};
         const qty = quantity_to_be_boxed || boxableQuantity;
 
-        if (qty % packcount) {
-          errorMessage = `${fnsku} is not divisible by ${packcount} (Pack Count).`
-        }
-
         boxesToBeUpdated.push({
           shipment_id,
           asin,
@@ -182,14 +176,6 @@ class Mix2DLabelModal extends Component {
         });
         items.push({ fnsku, qty });
       });
-
-      if (errorMessage) {
-        return notification.error({
-          message: 'MIX 2D LABEL',
-          description: errorMessage,
-          top: 65
-        });
-      }
 
       mix2DLabel({ shipmentId, items, userName });
       updateQtyMix2D({

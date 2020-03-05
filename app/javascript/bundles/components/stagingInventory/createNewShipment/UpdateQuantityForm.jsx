@@ -60,12 +60,12 @@ class UpdateQuantity extends Component {
       }
     }, {
       colId: 'case_qty',
-      headerName: 'Quantity in a Box',
+      headerName: 'Bundle(s) in a Box',
       field: 'work_order.case_qty',
       width: 130
     }, {
       colId: 'loose_qty',
-      headerName: 'Quantity',
+      headerName: 'Bundle(s)',
       width: 100,
       cellRendererFramework: ({ data }) => {
         const { work_order } = data || {};
