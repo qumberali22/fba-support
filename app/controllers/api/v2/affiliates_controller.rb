@@ -31,8 +31,6 @@ class Api::V2::AffiliatesController < ActionController::API
               current_user.affiliates
              end
 
-    filter_records
-    sort_records
     total_records = @users.count
     render json: {
       users: @users.as_json({for_drop_down: true}),
