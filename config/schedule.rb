@@ -133,6 +133,10 @@ when 'production'
     runner "MissingSkuFeeService.new.schedule_workers", :environment => :production
   end
 
+  every '0 0 5 * *' do
+    rake "pay_invoices:storage_and_removal_invoices", :environment => :production
+  end
+
 when 'staging'
 
   every 6.hours do

@@ -41,6 +41,12 @@ namespace :pay_invoices do
     send_stats_to_admin(invoices_hash)
   end
 
+  desc "Charge closed(approved) Storage/Removal invoices."
+  task storage_and_removal_invoices: :environment do
+    ChargeInvoiceService.new.charge_storage_invoices
+    ChargeInvoiceService.new.charge_removal_invoices
+  end
+
   def no_credit_cart_notification(invoices, user)
     invoices_hash, shipment_ids = [], []
     invoices.each do |invoice|
