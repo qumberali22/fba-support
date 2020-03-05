@@ -45,6 +45,39 @@ export const getUsers = () => (dispatch, getState) => {
   });
 };
 
+export const getUsersForFilter = () => (dispatch, getState) => {
+  const { affiliate_manager_id } = getState().affiliate;
+  dispatch({ type: 'GET_USERS_FOR_ADMIN_DASHBOARD_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/affiliates/all_users_of_affiliate',
+    params: {
+      affiliate_manager_id
+    }
+  }).then(({ data }) => {
+    const { status, message } = data;
+    if (status === 404) {
+      notification.error({
+        message: 'GET USERS',
+        description: message,
+        top: 65
+      });
+      return dispatch({ type: 'GET_USERS_FOR_ADMIN_DASHBOARD_FAILED' });
+    }
+
+    return dispatch({ type: 'GET_USERS_FOR_ADMIN_DASHBOARD_SUCCESS', payload: data });
+  }).catch((error) => {
+    notification.error({
+      message: 'GET USERS',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'GET_USERS_FOR_ADMIN_DASHBOARD_FAILED' });
+  });
+};
+
+
 export const setPageNumber = (pageNumber) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_ADMIN_USERS', payload: { pageNumber } });
 };

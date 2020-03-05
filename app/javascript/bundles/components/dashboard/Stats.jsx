@@ -19,10 +19,10 @@ const { RangePicker } = DatePicker;
 
 class Stats extends React.Component {
   componentDidMount() {
-    const { getUsers, getSaleStats, getInventoryStats, getPoStats, currentUser } = this.props;
+    const { getUsersForFilter, getSaleStats, getInventoryStats, getPoStats, currentUser } = this.props;
 
     if (currentUser.isOwner) {
-      getUsers().then(({ payload }) => {
+      getUsersForFilter().then(({ payload }) => {
         const { affiliate_managers } = payload;
         if (affiliate_managers.length) {
           const affiliate_manager_id = affiliate_managers[0].id
@@ -30,7 +30,7 @@ class Stats extends React.Component {
         }
       });
     } else {
-      getUsers().then(({ payload }) => {
+      getUsersForFilter().then(({ payload }) => {
         const { users } = payload;
         if (users.length) {
           const user_id = users[0].id;
@@ -61,9 +61,9 @@ class Stats extends React.Component {
   }
 
   onAffiliateManagerChange = (affiliate_manager_id) => {
-    const { getUsers, setAffiliateManagerId, setSelectedUser, getSaleStats, getInventoryStats, getPoStats } = this.props;
+    const { getUsersForFilter, setAffiliateManagerId, setSelectedUser, getSaleStats, getInventoryStats, getPoStats } = this.props;
     setAffiliateManagerId(affiliate_manager_id);
-    getUsers().then(({ payload }) => {
+    getUsersForFilter().then(({ payload }) => {
       const { users } = payload;
       if (users.length) {
         const user_id = users[0].id;
