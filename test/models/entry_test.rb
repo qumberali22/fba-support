@@ -12,7 +12,7 @@
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
 #  error_message    :string(255)      default("N/A")
-#  service_status   :string(5)        default("0")
+#  service_status   :integer          default(0)
 #  asin             :string(255)
 #  file_upload_id   :integer
 #  cost             :float(24)

@@ -311,10 +311,11 @@ class Grid extends React.Component {
   renderDrawerForVendorCreateOrUpdate = () => {
     const { isDrawerVisible, selectedVendor } = this.state;
     const { vendors } = this.props;
-
+    console.log("vendors:" ,vendors);
     let vendorObj = null;
     if (selectedVendor) {
       vendorObj = find(vendors, { id: selectedVendor });
+      console.log("VendorObj:",vendorObj);
     }
 
     return (
@@ -341,7 +342,7 @@ class Grid extends React.Component {
 
   render() {
     const { vendors, fetching, pagination, total } = this.props;
-
+    console.log("Vendors:", vendors);
     return (
       <div id='mainDivForVendors' style={{ height: '100%', marginLeft: "-20px", marginRight: "-20px" }}>
         <PageHeader

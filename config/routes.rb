@@ -606,6 +606,8 @@ Rails.application.routes.draw do
     end
 
     resources :products
+    resources :hello
+    resources :companies
     resources :sales
     resources :fba_removal_shipments
     resources :catalogs

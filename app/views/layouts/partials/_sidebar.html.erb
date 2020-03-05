@@ -231,6 +231,13 @@
                             <span>Company</span>
                          <% end %>
                        </li>
+                       <li class="<%= 'active' if controller?('react/company') && action?('index') %>">
+                         <%= link_to react_companies_path do  %>
+                           <em class="fa fa-user"></em>
+                           <span>New Company</span>
+                         <% end %>
+                       </li>
+                       
                        <li class="<%= 'active' if controller?('companies') && action?('show') %>" >
                         <%= link_to company_path(current_user.company) do %>
                           <span>Users</span>
@@ -286,6 +293,7 @@
                <% end %>
              </ul>
          </li>
+         
 
          <li class="<%= 'active' if controller?('react/invoices') %>">
             <a href='#customer-invoices' data-toggle="collapse">

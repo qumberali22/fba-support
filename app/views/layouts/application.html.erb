@@ -112,6 +112,9 @@
 
     <% if controller?("react/profit_calculation_managers") %>
       <%= javascript_pack_tag 'profit-calculation-manager-bundle' %>
+      <% end %>
+    <% if controller?("react/companies") %>
+      <%= javascript_pack_tag 'company-bundle' %>
     <% end %>
   </head>
   <body>
