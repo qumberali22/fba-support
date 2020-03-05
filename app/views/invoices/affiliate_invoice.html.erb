@@ -9,8 +9,6 @@
           margin: auto;
 
           padding: 100px 0 0 0;
-          border: 1px solid #eee;
-          box-shadow: 0 0 10px rgba(0, 0, 0, .15);
           font-size: 20px!important;
           line-height: 24px;
           font-family: 'Helvetica Neue', 'Helvetica', Helvetica, Arial, sans-serif;
@@ -113,11 +111,11 @@
                       <table >
                           <tr>
                               <td>
-                                  <img src="<%=Rails.root%>/app/assets/images/affiliate-logo.png" style="width:100%; max-width:300px;">
+                                  <img src="<%=Rails.root%>/app/assets/images/affiliate-logo.png" style="width:100%; max-width:130px;">
                               </td>
 
                               <td style="padding-top: 140px; text-align:right;">
-                                  Invoice: <%= invoice.name %><br>
+                                  Invoice: <%= invoice.invoice_number %><br>
                                   Date: <%= invoice.month %>, <%= invoice.year %>
                               </td>
                           </tr>
@@ -174,7 +172,7 @@
 
               <tr class="item">
                   <td>
-                      Cost
+                      Total Pack Cost
                   </td>
 
                   <td>
