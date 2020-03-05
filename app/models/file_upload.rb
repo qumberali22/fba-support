@@ -157,13 +157,18 @@ class FileUpload < ApplicationRecord
           end
         end
       end
-      puts "TIME START IMPORTING #{Time.now} for #{id}"
-      Vendoritem.import(columns,
-                        data_arr,
-                        on_duplicate_key_update: [:asin, :cost, :vendortitle,
-                                                  :upc, :packcount, :vendorsku,
-                                                  :item_description, :inbound_fee])
-      puts "TIME END IMPORTING #{Time.now} #{id}"
+
+      data_arr.each_slice(2000).each do |arr_item|
+        puts "TIME START IMPORTING #{Time.now} for #{id}"
+        puts arr_item.count
+        Vendoritem.import(columns,
+                          arr_item,
+                          on_duplicate_key_update: [:asin, :cost, :vendortitle,
+                                                    :upc, :packcount, :vendorsku,
+                                                    :item_description, :inbound_fee])
+        puts "TIME END IMPORTING #{Time.now} #{id}"
+      end
+
       puts "Processed #{index + 1} out of #{array_count} collections of total #{processed_entries.count} of file #{id}: #{file_name}"
     end
     generate_xlsx
