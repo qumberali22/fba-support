@@ -1,9 +1,9 @@
 import React, { Component, Fragment } from 'react'
-import { Form, Select, InputNumber, Switch, Typography, Button, Input } from 'antd';
+import { Form, Select, InputNumber, Switch, Typography, Button, Input, Divider } from 'antd';
 
 import AddWarehouseModel from './AddWarehouseModel';
 const { Group } = Input;
-const { Text } = Typography;
+const { Text, Title } = Typography;
 const { Option } = Select;
 
 const formItemLayout = {
@@ -161,6 +161,55 @@ class CreatePlan extends Component {
               ? this.completeFormItems(getFieldDecorator, boxQty, caseQty)
               : this.looseFormItems(getFieldDecorator, receivedQty)
           }
+          <Divider />
+          <div style={{ textAlign: 'center', fontSize: 'large' }}>
+            <Text
+              strong={true}
+              type='secondary'>
+              Please add Transport Details
+            </Text>
+          </div>
+          <Form.Item label='Shipping Method'>
+            {getFieldDecorator('method',
+              {
+                rules: [
+                  { required: true, message: 'Select Shipping Method' }
+                ],
+              })(
+                <Select
+                  showSearch
+                  allowClear
+                  placeholder='Select Shipping Method'>
+                  {addressOptions}
+                </Select>
+              )}
+          </Form.Item>
+          <Form.Item label='Shipping Carrier'>
+            {getFieldDecorator('isSingle')(
+              <Switch
+                onChange={(isSingleShipment) => this.handleOnChange({ isSingleShipment, receivedQty, boxQty })}
+                defaultChecked={isSingleShipment}
+                checkedChildren="Create Single"
+                unCheckedChildren="Create Multiple"
+                style={{ width: '120px' }}
+              />
+            )}
+          </Form.Item>
+          <Form.Item label='Partnered Small Parcel'>
+            {getFieldDecorator('method',
+              {
+                rules: [
+                  { required: true, message: 'Select Shipping Method' }
+                ],
+              })(
+                <Select
+                  showSearch
+                  allowClear
+                  placeholder='Select Shipping Method'>
+                  {addressOptions}
+                </Select>
+              )}
+          </Form.Item>
         </Form>
 
         <AddWarehouseModel
