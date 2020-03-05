@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200221112018) do
+ActiveRecord::Schema.define(version: 20200305101648) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -571,7 +571,7 @@ ActiveRecord::Schema.define(version: 20200221112018) do
     t.index ["user_id"], name: "index_location_logs_on_user_id", using: :btree
   end
 
-  create_table "locations", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+  create_table "locations", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "pallet"
     t.string   "row"
     t.integer  "user_id"
@@ -698,6 +698,7 @@ ActiveRecord::Schema.define(version: 20200221112018) do
     t.integer  "in_shipment_quantity",                default: 0
     t.integer  "work_order_detail_id"
     t.boolean  "by_new_flow",                         default: false
+    t.string   "on_create_box_status"
     t.index ["inbound_shipment_item_id"], name: "index_outbound_shipments_on_inbound_shipment_item_id", using: :btree
     t.index ["pending_po_id"], name: "index_outbound_shipments_on_pending_po_id", using: :btree
     t.index ["vendoritem_id"], name: "index_outbound_shipments_on_vendoritem_id", using: :btree
@@ -771,6 +772,7 @@ ActiveRecord::Schema.define(version: 20200221112018) do
     t.datetime "status_date"
     t.integer  "status",                                                 default: 0
     t.integer  "location_item_id"
+    t.boolean  "hold_for_pictures",                                      default: false
     t.index ["customer_invoice_id"], name: "index_pending_pos_on_customer_invoice_id", using: :btree
     t.index ["invoice_id"], name: "index_pending_pos_on_invoice_id", using: :btree
     t.index ["location_item_id"], name: "index_pending_pos_on_location_item_id", using: :btree
@@ -867,11 +869,12 @@ ActiveRecord::Schema.define(version: 20200221112018) do
     t.integer  "user_id"
     t.string   "status"
     t.string   "month"
-    t.datetime "created_at",    null: false
-    t.datetime "updated_at",    null: false
+    t.datetime "created_at",       null: false
+    t.datetime "updated_at",       null: false
     t.datetime "approval_date"
     t.datetime "paid_at"
     t.string   "year"
+    t.string   "stripe_charge_id"
     t.index ["user_id"], name: "index_removal_invoices_on_user_id", using: :btree
   end
 
@@ -1132,8 +1135,9 @@ ActiveRecord::Schema.define(version: 20200221112018) do
     t.string   "year"
     t.datetime "approval_date"
     t.datetime "paid_at"
-    t.datetime "created_at",    null: false
-    t.datetime "updated_at",    null: false
+    t.datetime "created_at",       null: false
+    t.datetime "updated_at",       null: false
+    t.string   "stripe_charge_id"
     t.index ["user_id"], name: "index_storage_invoices_on_user_id", using: :btree
   end
 
@@ -1142,14 +1146,15 @@ ActiveRecord::Schema.define(version: 20200221112018) do
     t.string   "description"
     t.string   "stripe_id"
     t.integer  "user_id"
-    t.float    "amount_due",   limit: 24
-    t.float    "amount_paid",  limit: 24
+    t.float    "amount_due",                limit: 24
+    t.float    "amount_paid",               limit: 24
     t.string   "invoice_type"
     t.datetime "invoice_from"
     t.datetime "invoice_to"
     t.string   "status"
-    t.datetime "created_at",              null: false
-    t.datetime "updated_at",              null: false
+    t.datetime "created_at",                                           null: false
+    t.datetime "updated_at",                                           null: false
+    t.boolean  "skip_failure_notification",            default: false
     t.index ["invoice_name"], name: "index_subscription_invoices_on_invoice_name", using: :btree
     t.index ["status"], name: "index_subscription_invoices_on_status", using: :btree
     t.index ["stripe_id"], name: "index_subscription_invoices_on_stripe_id", unique: true, using: :btree
@@ -1287,8 +1292,8 @@ ActiveRecord::Schema.define(version: 20200221112018) do
     t.boolean  "is_affiliate_manager",                        default: false
     t.string   "stripe_subscription_id"
     t.boolean  "valid_subscription",                          default: true
-    t.string   "bqool_file_path"
     t.string   "coupon_code"
+    t.string   "bqool_file_path"
     t.index ["affiliate_manager_id"], name: "index_users_on_affiliate_manager_id", using: :btree
     t.index ["company_id"], name: "index_users_on_company_id", using: :btree
     t.index ["email"], name: "index_users_on_email", unique: true, using: :btree
@@ -1400,9 +1405,9 @@ ActiveRecord::Schema.define(version: 20200221112018) do
     t.integer  "packcount",                                                  default: 1
     t.integer  "seller_sku_id"
     t.string   "pre_defined_sku"
-    t.decimal  "min_price",                      precision: 10, scale: 2, default: "0.0"
-    t.decimal  "max_price",                      precision: 10, scale: 2, default: "0.0"
-    t.text     "item_description", limit: 65535
+    t.decimal  "min_price",                         precision: 10, scale: 2, default: "0.0"
+    t.decimal  "max_price",                         precision: 10, scale: 2, default: "0.0"
+    t.text     "item_description", limit: 16777215
     t.integer  "case_quantity"
     t.float    "inbound_fee",      limit: 24
     t.index ["asin", "upc"], name: "index_vendoritems_on_asin_and_upc", using: :btree

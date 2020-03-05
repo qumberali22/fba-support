@@ -167,13 +167,20 @@ class Grid extends React.Component {
       cellRendererFramework: ({ node, data }) => {
         const { complete, recreateSku } = this.props;
         const { pending_po } = data;
+        const { id, hold_for_pictures } = pending_po || {};
         const { noOfStickers } = this.state;
         return (
           <div>
-            <Tooltip title='Receive'>
+            <Tooltip
+              title={
+                hold_for_pictures
+                  ? `You can't receive because product is gated.`
+                  : 'Receive'
+              }>
               <Button
+                disabled={hold_for_pictures}
                 style={{ width: 35, marginRight: 5 }}
-                onClick={() => this.handleModalOpen({ id: pending_po.id, node })}
+                onClick={() => this.handleModalOpen({ id, node })}
                 size='small'>
                 <Icon type='inbox' />
               </Button>
@@ -182,7 +189,7 @@ class Grid extends React.Component {
             <Tooltip title='Re-Create SKU'>
               <Button
                 style={{ width: 35, marginRight: 5 }}
-                onClick={() => recreateSku({ id: pending_po.id })}
+                onClick={() => recreateSku({ id })}
                 size='small'>
                 <Icon type='rollback' />
               </Button>
@@ -191,7 +198,7 @@ class Grid extends React.Component {
             <Popconfirm
               placement="left"
               title='Do you want to complete'
-              onConfirm={() => complete({ id: pending_po.id })}
+              onConfirm={() => complete({ id })}
               okText="Yes"
               cancelText="No">
               <Tooltip title='Complete'>
@@ -219,7 +226,7 @@ class Grid extends React.Component {
                   />
                   <Button
                     type='primary'
-                    onClick={() => this.handleGetSticker(pending_po.id)}
+                    onClick={() => this.handleGetSticker(id)}
                     style={{
                       marginLeft: '8px',
                       marginTop: '-1px'
@@ -466,8 +473,7 @@ class Grid extends React.Component {
             display: 'flex',
             flexDirection: 'row',
             float: 'right'
-          }}
-        >
+          }}>
           <div>
             <Pagination
               style={{ float: 'right', marginRight: '20px' }}

@@ -26,11 +26,10 @@ export default class AddToShipmentModal extends Component {
           ? <a href={`https://www.amazon.com/gp/product/${value}`} target="_blank">{value}</a>
           : <div>N/A</div>
     }, {
-      headerName: 'Quantity Shipped',
+      headerName: 'Bundles Shipped',
       field: 'quantity_shipped',
       width: 150,
-      sortable: true,
-      cellRenderer: ({ value }) => value || 'N/A'
+      sortable: true
     }, {
       headerName: 'Date Expiry',
       field: 'expired_date',
