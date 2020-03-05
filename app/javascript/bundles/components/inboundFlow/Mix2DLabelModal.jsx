@@ -74,15 +74,15 @@ class Mix2DLabelModal extends Component {
           : <Tag color='magenta'>Case Pack</Tag>
       )
     }, {
-      headerName: 'Boxed Quantity',
+      headerName: 'Boxed Bundle(s)',
       field: 'boxed_quantity',
       width: 150
     }, {
-      headerName: 'Boxable Quantity',
+      headerName: 'Boxable Bundle(s)',
       field: 'boxable_quantity',
       width: 150,
     }, {
-      headerName: 'Quantity to be Boxed',
+      headerName: 'Bundle(s) to be Boxed',
       width: 170,
       cellRendererFramework: ({ data }) => {
         const { boxesToBeUpdated = [] } = this.state;
