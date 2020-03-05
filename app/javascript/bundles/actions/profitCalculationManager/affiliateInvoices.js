@@ -142,7 +142,7 @@ export const getUsers = () => (dispatch, getState) => {
   dispatch({ type: 'GET_USERS_FOR_AFFILIATE_INVOICES_REQUEST' });
   return axios({
     method: 'get',
-    url: '/api/v2/affiliates',
+    url: '/api/v2/affiliates/all_users_of_affiliate',
     params: {
       affiliate_manager_id,
       page: (pageNumber || 1),
