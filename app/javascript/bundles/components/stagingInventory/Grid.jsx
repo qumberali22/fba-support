@@ -92,6 +92,12 @@ class Grid extends React.Component {
           field: 'vendoritem.seller_sku.fnsku',
           width: 110,
           sortable: true
+        }, {
+          headerName: 'SKU Status',
+          field: 'vendoritem.seller_sku.sku_status',
+          width: 110,
+          sortable: true,
+          cellRenderer: ({ value }) => value || 'N/A'
         }
       ]
     }, {
