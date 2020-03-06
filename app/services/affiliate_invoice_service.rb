@@ -42,7 +42,7 @@ class AffiliateInvoiceService
       csv << ["SellerSku", "Sales Units", "Sales Amount", "Cost", "Profit", "30\% profit"]
       user_skus = skus_data(affiliate, start_date, end_date)
       user_skus.each do |sku|
-        csv << [sku['sku'], sku['sold_units'], sku['sold_amount_for_sales'].round(2), sku['bundle_cost'].round(2), sku['sale_price_profit'].round(2), (sku['sale_price_profit'] * 0.3).round(2)]
+        csv << [sku['sku'], sku['sold_units'], sku['sold_amount_for_sales'].round(2), sku['bundle_cost'].round(2), sku['pack_sale_price_profit'].round(2), (sku['pack_sale_price_profit'] * 0.3).round(2)]
       end
     end
     s3_csv_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.csv", body: open(save_path, 'rb'), acl: 'public-read'})
