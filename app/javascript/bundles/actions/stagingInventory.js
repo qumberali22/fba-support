@@ -223,21 +223,19 @@ export const addToExistingShipment = ({ stageId, shipmentId }) => (dispatch) => 
     .catch((error) => {
       const { response } = error || {};
       const { data } = response || {};
-      if (!(isEmpty(data)) && (data.message)) {
-        notification.error({
-          message: 'ADD TO EXISTING SHIPMENT',
-          description: data.message,
-          top: 65
-        });
-        return dispatch({ type: 'ADD_TO_EXISTING_SHIPMENT_FAILED' });
-      }
+      const { message } = data || {};
+
       notification.error({
         message: 'ADD TO EXISTING SHIPMENT',
-        description: error.message,
+        description: message || error.message,
         top: 65
       });
       return dispatch({ type: 'ADD_TO_EXISTING_SHIPMENT_FAILED' });
     });
+};
+
+export const makeAddedToExistingShipmentFalse = () => (dispatch) => {
+  dispatch({ type: 'Make_ADDED_TO_EXISTING_SHIPMENT_FALSE' });
 };
 
 export const getWarehouses = ({ companyId }) => (dispatch) => {
