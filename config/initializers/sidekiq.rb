@@ -26,4 +26,4 @@ elsif Rails.env.development?
   end
 end
 
-Sidekiq::Queue['finalize_files'].process_limit = 1
+Sidekiq::Queue['finalize_files'].process_limit = 1 if Rails.env.production?
