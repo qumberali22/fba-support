@@ -313,11 +313,11 @@ class Grid extends React.Component {
 
     const { vendoritem } = pending_po;
     const { seller_sku, title, packcount } = vendoritem || {};
-    const { fnsku, prepinstruction, user } = seller_sku || {};
+    const { fnsku, prepinstruction, user, item_condition } = seller_sku || {};
     const { full_name } = user || {};
 
-    const conditationKey = findKey(CONDITION_TYPE, ({ value }) => value == pending_po.vendoritem.seller_sku.item_condition );
-    const { label } = CONDITION_TYPE[conditationKey];
+    const conditationKey = findKey(CONDITION_TYPE, ({ value }) => value == item_condition );
+    const { label } = CONDITION_TYPE[conditationKey] || {};
     const { noOfStickers } = this.state;
 
     if (!fnsku) return;
