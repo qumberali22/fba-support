@@ -204,22 +204,24 @@ class Api::V2::InboundShipmentsController < ActionController::API
     ((render json: {success: false, message: 'Shippment not present against this plan!'}, status: 422); return) if shipment.blank?
 
     ((render json: {success: false, message: 'Quantity cannot be more then received quantity!'}, status: 401); return) if quantity > work_order.work_order_detail.received_quantity
-
-    result = updateshipment(shipment.id, params[:stage_id], quantity)
+    result = updateshipment(shipment.id, params[:stage_id], 0)
     if result[:status]
-      work_order.sync_quantities_on_update_shipment_item(shipment_item, quantity)
+      result = updateshipment(shipment.id, params[:stage_id], quantity)
+      if result[:status]
+        work_order.sync_quantities_on_update_shipment_item(shipment_item, quantity)
 
-      original_work_order = OutboundShipment.find_by_id(work_order.work_order_detail.original_work_order_ref)
-      if original_work_order.present?
-        if original_work_order.loose_box
-          original_work_order.update(working_quantity: work_order.workable_quantity)
-        else
-          original_work_order.update(box_qty: work_order.workable_quantity/work_order.case_qty)
+        original_work_order = OutboundShipment.find_by_id(work_order.work_order_detail.original_work_order_ref)
+        if original_work_order.present?
+          if original_work_order.loose_box
+            original_work_order.update(working_quantity: work_order.workable_quantity)
+          else
+            original_work_order.update(box_qty: work_order.workable_quantity/work_order.case_qty)
+          end
         end
+        render json: {success: true, message: 'Shippment successfully updated.', work_orders: OutboundShipment.where.not(shipment_id: nil).where(work_order_detail_id: work_order.work_order_detail_id)}, status: 200
+      else
+        render json: {success: false, message: 'Failed to update the quantity of shipment item.'}
       end
-      render json: {success: true, message: 'Shippment successfully updated.', work_orders: OutboundShipment.where.not(shipment_id: nil).where(work_order_detail_id: work_order.work_order_detail_id)}, status: 200
-    else
-      render json: {success: false, message: 'Failed to update the quantity of shipment item.'}
     end
   end
 
