@@ -220,8 +220,10 @@ class Api::V2::InboundShipmentsController < ActionController::API
         end
         render json: {success: true, message: 'Shippment successfully updated.', work_orders: OutboundShipment.where.not(shipment_id: nil).where(work_order_detail_id: work_order.work_order_detail_id)}, status: 200
       else
-        render json: {success: false, message: 'Failed to update the quantity of shipment item.'}
+        render json: {success: false, message: 'Failed to update the quantity of shipment item.'}, 422
       end
+    else
+      render json: {success: false, message: 'Failed to update the quantity of shipment item.'}, 422
     end
   end
 
