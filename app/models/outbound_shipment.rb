@@ -256,9 +256,11 @@ class OutboundShipment < ApplicationRecord
       transport_content = shipment.transport_contents.create(shipment.tranport_content_tmp)
       transport_content.update(frieght_read_date: (parse_frieght_date shipment.tranport_content_tmp[:frieght_read_date]))
       work_order.packages.destroy_all if work_order.packages.count > 0
-      (0..work_order.box_qty).each do |box_num|
-        params[:transport_content_id] = transport_content.id
-        work_order.packages.create(params)
+      if params.present?
+        (0..work_order.box_qty).each do |box_num|
+          params[:transport_content_id] = transport_content.id
+          work_order.packages.create(params)
+        end
       end
       begin
         generate_transport_content(transport_content)

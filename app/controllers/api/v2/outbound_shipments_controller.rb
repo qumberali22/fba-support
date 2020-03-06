@@ -15,7 +15,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
   include ::SellerSkusHelper
   before_action :authenticate_user!
-  before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order, :destroy]
+  before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order, :destroy, :print_fba_labels]
 
   def list_work_order
     per_page   = params[:per_page] || 10
@@ -267,14 +267,15 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def print_fba_labels
-    work_order = OutboundShipment.find_by(id: params[:id])
-    ((render json: {success: true, message: "Cannot generate Fba label of loose box!"}, status: 404);return)if work_order.loose_box
+    ((render json: {success: true, message: "Cannot generate Fba label of loose box!"}, status: 422);return) if @work_order.loose_box
 
-    ((render json: {success: true, message: "Shipment ID not present! Please try again later!"}, status: 404);return) if work_order.shipment_id.nil?
+    ((render json: {success: true, message: "Shipment ID not present! Please try again later!"}, status: 404);return) if @work_order.shipment_id.nil?
 
-    ((render json: {success: true, message: "Cannot print labels for this shipment! Reason: Negative Per Box Quantity"}, status: 422);return) if work_order.case_qty < 1
-    shipment = InboundShipment.find_by_shipment_id(work_order.shipment_id)
-    response = work_order.generate_transport_content_and_pakages(package_params, shipment, work_order)
+    ((render json: {success: true, message: "Cannot print labels for this shipment! Reason: Negative Per Box Quantity"}, status: 422);return) if @work_order.case_qty < 1
+
+    shipment = InboundShipment.find_by_shipment_id(@work_order.shipment_id)
+
+    response = @work_order.generate_transport_content_and_pakages(package_params, shipment, @work_order)
     ((render json: {success: response[:success], message: response[:message]}, status: response[:status]);return) unless response[:success]
     begin
       transport_content = TransportContent.find_by(id: response[:id])
