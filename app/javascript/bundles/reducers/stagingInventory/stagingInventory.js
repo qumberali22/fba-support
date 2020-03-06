@@ -13,6 +13,7 @@ const initialState = {
   isCasePack: false,
   addToShipment: {
     fetching: false,
+    addedToExistingShipment: false,
     shipments: [],
     total: 0,
     filters: [{
@@ -139,7 +140,8 @@ const stagingInventory = (state = initialState, action) => {
         ...state,
         addToShipment: {
           ...state.addToShipment,
-          fetching: false
+          fetching: false,
+          addedToExistingShipment: true
         }
       };
     }
@@ -416,6 +418,15 @@ const stagingInventory = (state = initialState, action) => {
       return {
         ...state,
         ...action.payload
+      };
+    }
+    case 'Make_ADDED_TO_EXISTING_SHIPMENT_FALSE': {
+      return {
+        ...state,
+        addToShipment: {
+          ...state.addToShipment,
+          addedToExistingShipment: false
+        }
       };
     }
     default:

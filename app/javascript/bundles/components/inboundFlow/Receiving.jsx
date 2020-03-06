@@ -167,18 +167,15 @@ class Grid extends React.Component {
       cellRendererFramework: ({ node, data }) => {
         const { complete, recreateSku } = this.props;
         const { pending_po } = data;
-        const { id, hold_for_pictures } = pending_po || {};
+        const { id, vendoritem } = pending_po || {};
+        const { seller_sku } = vendoritem || {};
+        const { fnsku } = seller_sku || {};
         const { noOfStickers } = this.state;
         return (
           <div>
             <Tooltip
-              title={
-                hold_for_pictures
-                  ? `You can't receive because product is gated.`
-                  : 'Receive'
-              }>
+              title='Receive'>
               <Button
-                disabled={hold_for_pictures}
                 style={{ width: 35, marginRight: 5 }}
                 onClick={() => this.handleModalOpen({ id, node })}
                 size='small'>
@@ -226,6 +223,7 @@ class Grid extends React.Component {
                   />
                   <Button
                     type='primary'
+                    disabled={!fnsku}
                     onClick={() => this.handleGetSticker(id)}
                     style={{
                       marginLeft: '8px',
@@ -236,8 +234,14 @@ class Grid extends React.Component {
                   </Button>
                 </div>
               }>
-              <Tooltip title='Print Additional Units'>
+              <Tooltip
+                title={
+                  fnsku
+                    ? 'Print Additional Units'
+                    : 'FNSKU Missing...!'
+                }>
                 <Button
+                  disabled={!fnsku}
                   style={{ width: 35, marginRight: 5 }}
                   size='small'>
                   <Icon type='barcode' />
@@ -308,13 +312,15 @@ class Grid extends React.Component {
     if (!pending_po) return;
 
     const { vendoritem } = pending_po;
-    const { seller_sku, title, packcount, vendor } = vendoritem || {};
-    const { fnsku, prepinstruction, user } = seller_sku || {};
+    const { seller_sku, title, packcount } = vendoritem || {};
+    const { fnsku, prepinstruction, user, item_condition } = seller_sku || {};
     const { full_name } = user || {};
 
-    const conditationKey = findKey(CONDITION_TYPE, ({ value }) => value == pending_po.vendoritem.seller_sku.item_condition );
-    const { label } = CONDITION_TYPE[conditationKey];
+    const conditationKey = findKey(CONDITION_TYPE, ({ value }) => value == item_condition );
+    const { label } = CONDITION_TYPE[conditationKey] || {};
     const { noOfStickers } = this.state;
+
+    if (!fnsku) return;
 
     generateFnskuLabels({
       fnsku: fnsku,
