@@ -169,29 +169,15 @@ class CreatePlan extends Component {
               Please add Transport Details
             </Text>
           </div>
-          <Form.Item label='Shipping Method'>
-            {getFieldDecorator('method',
-              {
-                rules: [
-                  { required: true, message: 'Select Shipping Method' }
-                ],
-              })(
-                <Select
-                  showSearch
-                  allowClear
-                  placeholder='Select Shipping Method'>
-                  {addressOptions}
-                </Select>
-              )}
+          <Form.Item label='Shipping Method: '>
+            LESS THAN TRUCKLOAD (I AM SHIPPING PALLETS)
           </Form.Item>
           <Form.Item label='Shipping Carrier'>
             {getFieldDecorator('isSingle')(
               <Switch
-                onChange={(isSingleShipment) => this.handleOnChange({ isSingleShipment, receivedQty, boxQty })}
-                defaultChecked={isSingleShipment}
-                checkedChildren="Create Single"
-                unCheckedChildren="Create Multiple"
-                style={{ width: '120px' }}
+                checkedChildren="Delivery by Amazon"
+                unCheckedChildren="Delivery by my Own"
+                style={{ width: '160px' }}
               />
             )}
           </Form.Item>
