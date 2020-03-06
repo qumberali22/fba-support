@@ -94,8 +94,6 @@ class Api::V2::PendingPosController < ActionController::API
         return
       end
 
-      ((render json: {status: false, msg: "Can't generate work order because Sku status is #{seller_sku.sku_status}!"}, status: 422);return) unless seller_sku.sku_status == "OK"
-
       work_order = nil
       if loose_box && (working_qty > 0)
         pending_po.received_quantity = pending_po.received_quantity + (working_qty * pending_po.try(:vendoritem).try(:packcount).to_i)
