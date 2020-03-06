@@ -60,7 +60,19 @@ namespace :pay_invoices do
   def send_stats_to_admin(invoices_hash)
     success_charge = invoices_hash.select{|h| h[:status] == true}
     failed_charge = invoices_hash.select{|h| h[:status] == false}
-    UserMailer.shipment_invoices_charge_stats(success_charge, failed_charge, ShipmentInvoice.where(approval_date: nil)).deliver_now
+    units_processed = units_processed_stats(Date.yesterday)
+    UserMailer.shipment_invoices_charge_stats(success_charge, failed_charge, ShipmentInvoice.where(approval_date: nil), units_processed).deliver_now
   end
 
+  def units_processed_stats(date)
+    work_orders = OutboundShipment.where('created_at > ? AND created_at < ?', date.beginning_of_day, date.end_of_day).includes(:vendoritem).limit(10)
+    received_quantity = work_orders.map(&:received_quantity).sum
+    prep_fee_total = work_orders.map{|work_order| work_order&.vendoritem&.prep_fee.to_i}.sum
+    quantity_shipped = InboundShipmentItem.where('created_at > ? AND created_at < ?', date.beginning_of_day, date.end_of_day).sum(:quantity_shipped)
+    {
+      received_quantity: received_quantity,
+      quantity_shipped: quantity_shipped,
+      prep_fee_total: prep_fee_total
+    }
+  end
 end
