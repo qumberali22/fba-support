@@ -320,6 +320,8 @@ class Grid extends React.Component {
     const { label } = CONDITION_TYPE[conditationKey];
     const { noOfStickers } = this.state;
 
+    if (!fnsku) return;
+
     generateFnskuLabels({
       fnsku: fnsku,
       title: title,
