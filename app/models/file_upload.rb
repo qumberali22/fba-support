@@ -111,8 +111,10 @@ class FileUpload < ApplicationRecord
     done  = entries.where(service_status: 8).count
     return 0 if total == 0 and done == 0
 
-    entry_percentage = 5
     percentage = ((done.to_f / total.to_f) * 100)
+    return 0 if percentage.infinite?
+
+    entry_percentage = 5
     percentage == 100 ? percentage : entry_percentage + percentage
     percentage == 100 ? (percentage - 10).to_i : percentage.to_i
   end
@@ -129,6 +131,10 @@ class FileUpload < ApplicationRecord
     columns = [:vendorasin_id, :asin, :cost, :vendortitle, :upc,
                :packcount, :vendorsku, :vendor_id, :item_description, :inbound_fee]
     processed_entries = entries.processed.load
+    if processed_entries.count == 0
+      update(status: "errored", error_message: "No Valid Entries found")
+      return
+    end
     total_arrays = processed_entries.find_in_batches(batch_size: 2000)
     array_count = total_arrays.count
     id_type = processed_entries.first.id_type
@@ -157,13 +163,18 @@ class FileUpload < ApplicationRecord
           end
         end
       end
-      puts "TIME START IMPORTING #{Time.now} for #{id}"
-      Vendoritem.import(columns,
-                        data_arr,
-                        on_duplicate_key_update: [:asin, :cost, :vendortitle,
-                                                  :upc, :packcount, :vendorsku,
-                                                  :item_description, :inbound_fee])
-      puts "TIME END IMPORTING #{Time.now} #{id}"
+
+      data_arr.each_slice(2000).each do |arr_item|
+        puts "TIME START IMPORTING #{Time.now} for #{id}"
+        puts arr_item.count
+        Vendoritem.import(columns,
+                          arr_item,
+                          on_duplicate_key_update: [:asin, :cost, :vendortitle,
+                                                    :upc, :packcount, :vendorsku,
+                                                    :item_description, :inbound_fee])
+        puts "TIME END IMPORTING #{Time.now} #{id}"
+      end
+
       puts "Processed #{index + 1} out of #{array_count} collections of total #{processed_entries.count} of file #{id}: #{file_name}"
     end
     generate_xlsx

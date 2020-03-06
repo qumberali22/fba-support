@@ -121,7 +121,7 @@ when 'production'
     rake "generate_invoices:storage_invoices", :environment => :production
   end
 
-  every 1.day, at: '08:00 pm' do
+  every 1.day, at: '11:00 pm' do
     rake "pay_invoices:shipment_invoices", :environment => :production
   end
 
@@ -131,6 +131,10 @@ when 'production'
 
   every 6.hour do
     runner "MissingSkuFeeService.new.schedule_workers", :environment => :production
+  end
+
+  every '0 0 5 * *' do
+    rake "pay_invoices:storage_and_removal_invoices", :environment => :production
   end
 
 when 'staging'
