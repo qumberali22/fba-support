@@ -399,13 +399,18 @@ class CompanyGrid extends React.Component {
     const { selectedCompany } = this.state;
     const { companies } = this.props;
     const { company } = companies || {};
-    const { name } = company || {};
+    const { name, id } = company || {};
+    const { addresses } = company || {};
+    if(addresses.length != 0){
+      this.setState({ addresses_attributes: addresses });
+    }
     var companyObj = {
       name: name,
       addresses_attributes: []
     };
     console.log("SELECTED COMPANY.......:", company.addresses);
     form.validateFieldsAndScroll((err, values) => {
+      console.log("Values:", values);
       if (!err) {
         const { addresses_attributes } = this.state;
 
@@ -413,37 +418,43 @@ class CompanyGrid extends React.Component {
           values.addresses_attributes = addresses_attributes;
         }
         console.log("ADDRESS:", addresses_attributes);
-        if (company.addresses.length == 0) {
-          console.log("COMPANYADDRESSES", company.addresses);
-          companyObj.addresses_attributes.push(addresses_attributes);
-          console.log("-----:", companyObj);
-          createCompany(companyObj).then(() => {
-            this.clearLocalState();
-            getCompanies();
-          });
-        } else {
-          var companyUpdateObj = {
-            name: name,
-            addresses_attributes: [
-              {
-                id: company.addresses.id,
-                title: values.title,
-                address_line_1: values.address_line_1,
-                address_line_2: values.address_line_2,
-                city: values.city,
-                zipcode: values.zipcode,
-                state_or_province: values.state_or_province,
-                country: values.country,
-                default_address: null
-              }
-            ]
-          };
-          // const { id } = selectedCompany;
-          updateCompany(id, companyUpdateObj).then(() => {
-            this.clearLocalState();
-            getCompanies();
-          });
-        }
+        var companyUpdateObj = {
+              name: name,
+              addresses_attributes: [
+                {
+                  ...addresses_attributes
+                }
+              ]
+            };
+            console.log("CompanyObj:", companyUpdateObj);
+            updateCompany(id, companyUpdateObj).then(() => {
+              this.clearLocalState();
+              getCompanies();
+            });
+        // if (company.addresses.length == 0) {
+        //   console.log("COMPANYADDRESSES", company.addresses);
+        //   companyObj.addresses_attributes.push(addresses_attributes);
+        //   console.log("-----:", companyObj);
+        //   createCompany(companyObj).then(() => {
+        //     this.clearLocalState();
+        //     getCompanies();
+        //   });
+        // } 
+        // else {
+        //   var companyUpdateObj = {
+        //     name: name,
+        //     addresses_attributes: [
+        //       {
+        //         ...addresses_attributes
+        //       }
+        //     ]
+        //   };
+        //   console.log("CompanyObj:", companyUpdateObj);
+        //   updateCompany(id, companyUpdateObj).then(() => {
+        //     this.clearLocalState();
+        //     getCompanies();
+        //   });
+        // }
       }
     });
   };

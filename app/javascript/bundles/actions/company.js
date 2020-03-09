@@ -36,6 +36,8 @@ export const createCompany = (createObj) => (dispatch) => {
       company: JSON.stringify(createObj)
     }
   }).then(({ data }) => {
+    console.log('Data fo Api /api/v2/companies', { data });
+    
     return dispatch({ type: 'CREATE_COMPANY_SUCCESS' });
   }).catch((error) => {
       notification.error({
@@ -49,12 +51,12 @@ export const createCompany = (createObj) => (dispatch) => {
 
 export const updateCompany = (companyId, updateObj) => (dispatch) => {
   dispatch({ type: 'UPDATE_COMPANY_REQUEST' });
-  console.log("Object of update Company:", updateObj);
+  console.log("companyId:", companyId, "Object of update Company:", updateObj);
     return axios({
       method: 'patch',
       url: `/api/v2/companies/${companyId}`,
       data: {
-        company: updateObj
+        company: JSON.stringify(updateObj)
       }
     }).then(({ data }) => {
       return dispatch({ type: 'UPDATE_COMPANY_SUCCESS' });
