@@ -15,13 +15,22 @@ const formItemLayout = {
 };
 
 const formItemConfig = {
-  style: { marginBottom: "3px" }
+  style: { marginBottom: "0px" }
 };
+
+const myOwnDeliiveryCarrier = [
+  'DHL_EXPRESS_USA_INC',
+  'FEDERAL_EXPRESS_CORP',
+  'UNITED_STATES_POSTAL_SERVICE',
+  'UNITED_PARCEL_SERVICE_INC',
+  'OTHER'
+];
 
 class CreatePlan extends Component {
   state = {
     isSingleShipment: true,
-    isModalForCompanyAddressVisible: false
+    isModalForCompanyAddressVisible: false,
+    deliveredByAmazon: false
   }
 
   handleOnChange = ({ isSingleShipment, receivedQty, boxQty }) => {
@@ -55,7 +64,7 @@ class CreatePlan extends Component {
     const { isSingleShipment } = this.state;
     return (
       <React.Fragment>
-        <Form.Item label="Number of Box">
+        <Form.Item label="Number of Box" {...formItemConfig}>
           {getFieldDecorator('boxQty',
             {
               rules: [
@@ -72,7 +81,7 @@ class CreatePlan extends Component {
               />
             )}
         </Form.Item>
-        <Form.Item label="Bundles in a Box">
+        <Form.Item label="Bundles in a Box" {...formItemConfig}>
           <Text>{caseQty}</Text>
         </Form.Item>
       </React.Fragment>
@@ -82,7 +91,7 @@ class CreatePlan extends Component {
   looseFormItems = (getFieldDecorator, receivedQty) => {
     const { isSingleShipment } = this.state;
     return (
-      <Form.Item label="Enter Bundle Quantity">
+      <Form.Item label="Enter Bundle Quantity" {...formItemConfig}>
         {getFieldDecorator('looseQty',
           {
             rules: [
@@ -102,9 +111,52 @@ class CreatePlan extends Component {
     )
   }
 
+  deliveredByMyOwnFormItems = (getFieldDecorator) => {
+    const carrierOptions = myOwnDeliiveryCarrier.map((carrier, key) => <Option key={key}>{carrier}</Option>)
+    return (
+      <Form.Item label='Non Partnered LTL Parcel' {...formItemConfig}>
+        {getFieldDecorator('method',
+          {
+            rules: [
+              { required: true, message: 'Select Shipping Method' }
+            ],
+          })(
+            <Select
+              showSearch
+              allowClear
+              placeholder='Select Shipping Method'>
+              {carrierOptions}
+            </Select>
+          )}
+      </Form.Item>
+    )
+  }
+
+  deliveredByAmazonFormItems = (getFieldDecorator) => {
+    return (
+      <Fragment>
+        <Form.Item label='Non Partnered LTL Parcel' {...formItemConfig}>
+          {getFieldDecorator('method',
+            {
+              rules: [
+                { required: true, message: 'Select Shipping Method' }
+              ],
+            })(
+              <Select
+                showSearch
+                allowClear
+                placeholder='Select Shipping Method'>
+                {carrierOptions}
+              </Select>
+            )}
+        </Form.Item>
+      </Fragment>
+    )
+  }
+
   render() {
     const { form, createNewShipment, isCasePack, selectedWorkOrder } = this.props;
-    const { isSingleShipment, isModalForCompanyAddressVisible } = this.state;
+    const { isSingleShipment, isModalForCompanyAddressVisible, deliveredByAmazon } = this.state;
     const { warehouses = [] } = createNewShipment || {};
     const { getFieldDecorator } = form;
     
@@ -120,7 +172,7 @@ class CreatePlan extends Component {
     return (
       <Fragment>
         <Form {...formItemLayout}>
-          <Form.Item label="Select Warehouse">
+          <Form.Item label="Select Warehouse" {...formItemConfig}>
             <Group>
               {getFieldDecorator('warehouse',
                 {
@@ -145,7 +197,7 @@ class CreatePlan extends Component {
               </Button>
             </Group>
           </Form.Item>
-          <Form.Item label="Shipment Type">
+          <Form.Item label="Shipment Type" {...formItemConfig}>
             {getFieldDecorator('isSingle')(
               <Switch
                 onChange={(isSingleShipment) => this.handleOnChange({ isSingleShipment, receivedQty, boxQty })}
@@ -169,33 +221,24 @@ class CreatePlan extends Component {
               Please add Transport Details
             </Text>
           </div>
-          <Form.Item label='Shipping Method: '>
+          <Form.Item label='Shipping Method: ' {...formItemConfig}>
             LESS THAN TRUCKLOAD (I AM SHIPPING PALLETS)
           </Form.Item>
-          <Form.Item label='Shipping Carrier'>
-            {getFieldDecorator('isSingle')(
+          <Form.Item label='Shipping Carrier' {...formItemConfig}>
+            {getFieldDecorator('isDeliveredByAmazon')(
               <Switch
                 checkedChildren="Delivery by Amazon"
                 unCheckedChildren="Delivery by my Own"
+                onChange={(isChecked) => this.setState({ deliveredByAmazon: isChecked })}
                 style={{ width: '160px' }}
               />
             )}
           </Form.Item>
-          <Form.Item label='Partnered Small Parcel'>
-            {getFieldDecorator('method',
-              {
-                rules: [
-                  { required: true, message: 'Select Shipping Method' }
-                ],
-              })(
-                <Select
-                  showSearch
-                  allowClear
-                  placeholder='Select Shipping Method'>
-                  {addressOptions}
-                </Select>
-              )}
-          </Form.Item>
+          {
+            deliveredByAmazon
+              ? ''
+              : this.deliveredByMyOwnFormItems(getFieldDecorator)
+          }
         </Form>
 
         <AddWarehouseModel
