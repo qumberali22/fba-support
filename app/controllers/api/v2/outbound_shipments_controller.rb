@@ -275,7 +275,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
     shipment = InboundShipment.find_by_shipment_id(@work_order.shipment_id)
 
-    response = @work_order.generate_transport_content_and_pakages(package_params, shipment, @work_order)
+    response = @work_order.generate_transport_content_and_pakages(tranport_content_params, shipment, @work_order)
     ((render json: {success: response[:success], message: response[:message]}, status: response[:status]);return) unless response[:success]
     begin
       transport_content = TransportContent.find_by(id: response[:id])
@@ -420,15 +420,24 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     current_user.admin? ? SellerSku.all : current_user.seller_skus
   end
 
-  def package_params
-    params.require(:package).permit(
+  def tranport_content_params
+    params.require(:tranport_content).permit(
       :id,
-      :dimenstion_unit,
-      :length,
-      :width,
-      :height,
-      :weight_unit,
-      :weight
+      :delivery_by_amazon,
+      :shipment_type,
+      :carrier,
+      :tracking_id,
+      :name,
+      :email,
+      :phone,
+      :fax,
+      :box_count,
+      :frieght_class,
+      :frieght_read_date,
+      :total_weight,
+      :declared_value,
+      :pro_number,
+      :shipping_fee
     )
   end
 end

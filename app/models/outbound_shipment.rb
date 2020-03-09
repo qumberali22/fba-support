@@ -251,17 +251,11 @@ class OutboundShipment < ApplicationRecord
     save
   end
 
-  def generate_transport_content_and_pakages(params, shipment, work_order)
+  def generate_transport_content_and_pakages(tranport_content_params, shipment, work_order)
     ActiveRecord::Base.transaction do
       transport_content = shipment.transport_contents.create(shipment.tranport_content_tmp)
-      transport_content.update(frieght_read_date: (parse_frieght_date shipment.tranport_content_tmp[:frieght_read_date]))
-      work_order.packages.destroy_all if work_order.packages.count > 0
-      if params.present?
-        (0..work_order.box_qty).each do |box_num|
-          params[:transport_content_id] = transport_content.id
-          work_order.packages.create(params)
-        end
-      end
+      transport_content.update(tranport_content_params)
+      transport_content.update(frieght_read_date: (parse_frieght_date transport_content.frieght_read_date))
       begin
         generate_transport_content(transport_content)
         return {success: true, message: "Transport Content updated successfully!", status: 200, id: transport_content.id}
