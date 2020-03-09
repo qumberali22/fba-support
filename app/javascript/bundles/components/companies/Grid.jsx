@@ -24,6 +24,7 @@ class CompanyGrid extends React.Component {
       visible: false,
       selectedCompany: null,
       nameInput: "",
+      successVisible: false,
       addresses_attributes: []
     };
 
@@ -87,16 +88,18 @@ class CompanyGrid extends React.Component {
   };
 
   componentDidMount() {
-    const { getCompanies} = this.props;
+    const { getCompanies } = this.props;
     // console.log("COMPANY:", company);
-    getCompanies();
-    //   // const { companies } = this.props;
-    //   // const { company } = companies || {};
-    //   const { addresses } = company || {};
-    //   if (addresses.length != 0) {
-    //     this.setState({ formFilled: true, addresses_attributes: (company.addresses || []) });
-    // }
-    this.setAddresses();
+    getCompanies().then(() => {
+      const { companies } = this.props;
+      const { company } = companies;
+      console.log("companies:", companies, "company:", company);
+      this.setState({
+        formFilled: true,
+        addresses_attributes: company.addresses || []
+      });
+    });
+    // this.setAddresses();
   }
   setAddresses = () => {
     const { companies } = this.props;
@@ -345,17 +348,23 @@ class CompanyGrid extends React.Component {
       addresses_attributes[index]._destroy = true;
 
       if (addresses_attributes[index].default_address) {
-        const dIndex = findIndex(addressList, { default_address: false });
+        const dIndex = findIndex(addresses_attributes, {
+          default_address: false
+        });
         if (dIndex !== -1) {
           addresses_attributes[dIndex].default_address = true;
         }
         addresses_attributes[index].default_address = false;
       }
-    } else {
+      console.log("before address_delete::", this.state.addresses_attributes);
       addresses_attributes.splice(index, 1);
+    } else {
+      // console.log("before address_delete::", this.state.addresses_attributes);
+      // addresses_attributes.splice(index, 1);
     }
 
     this.setState({ addresses_attributes });
+    console.log("after address_delete::", this.state.addresses_attributes);
     this.refreshGrid(addresses_attributes);
   };
   defaultColDef = {
@@ -401,7 +410,7 @@ class CompanyGrid extends React.Component {
     const { company } = companies || {};
     const { name, id } = company || {};
     const { addresses } = company || {};
-    if(addresses.length != 0){
+    if (addresses.length != 0) {
       this.setState({ addresses_attributes: addresses });
     }
     var companyObj = {
@@ -417,20 +426,25 @@ class CompanyGrid extends React.Component {
         if (addresses_attributes.length) {
           values.addresses_attributes = addresses_attributes;
         }
-        console.log("ADDRESS:", addresses_attributes);
+        // console.log("ADDRESS:", addresses_attributes);
+        console.log("Values:::::", values);
         var companyUpdateObj = {
-              name: name,
-              addresses_attributes: [
-                {
-                  ...addresses_attributes
-                }
-              ]
-            };
-            console.log("CompanyObj:", companyUpdateObj);
-            updateCompany(id, companyUpdateObj).then(() => {
-              this.clearLocalState();
-              getCompanies();
+          name: name,
+          addresses_attributes: [...addresses_attributes]
+        };
+        console.log("CompanyObj:", companyUpdateObj);
+        updateCompany(id, companyUpdateObj).then(() => {
+          this.clearLocalState();
+          this.setState({
+            successVisible: true
+          });
+          setTimeout(() => {
+            this.setState({
+              successVisible: false
             });
+          }, 2000);
+          getCompanies();
+        });
         // if (company.addresses.length == 0) {
         //   console.log("COMPANYADDRESSES", company.addresses);
         //   companyObj.addresses_attributes.push(addresses_attributes);
@@ -439,7 +453,7 @@ class CompanyGrid extends React.Component {
         //     this.clearLocalState();
         //     getCompanies();
         //   });
-        // } 
+        // }
         // else {
         //   var companyUpdateObj = {
         //     name: name,
@@ -472,15 +486,20 @@ class CompanyGrid extends React.Component {
         <Form /*onSubmit="{}"*/ className="login-form">
           <Form.Item>
             <Card>
-              <span>
-                <Button
-                  style={{ float: "right" }}
-                  onClick={this.updateOrCreateCompany}
-                >
-                  Save Company
-                </Button>
-                <p></p>
-              </span>
+              <div style={{ float: "right"}}>
+                <span>
+                  {this.state.successVisible && name ? (
+                    <label style={{ color: "green", marginRight:'2px'  }}>Success</label>
+                  ) : null}
+                </span>
+                <span>
+                  <Button onClick={this.updateOrCreateCompany}>
+                    Save Company
+                  </Button>
+                  
+                </span>
+              </div>
+              <p></p>
               <h4>My Company</h4>
               <Card name="General Settings">
                 <Form.Item label="Name">
