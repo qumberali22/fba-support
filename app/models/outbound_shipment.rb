@@ -71,6 +71,10 @@ class OutboundShipment < ApplicationRecord
       loose_box ? working_quantity : box_qty * case_qty
     end
 
+    def received_quantity_in_units
+      received_quantity * vendoritem.packcount
+    end
+
     def workable_quantity
       if work_order_detail
         work_order_detail.received_quantity - work_order_detail.in_shipment_quantity
