@@ -69,7 +69,7 @@ namespace :pay_invoices do
     received_quantity = work_orders.map(&:received_quantity_in_units).sum
     prep_fee_total = work_orders.map{|work_order| work_order&.vendoritem&.prep_fee.to_i}.sum
     shipped_items = InboundShipmentItem.where('inbound_shipment_items.created_at > ? AND inbound_shipment_items.created_at < ?', start_date.beginning_of_day, end_date.end_of_day).joins(:outbound_shipments)
-    shipped_quantity = shipped_items.map{|item| item.quantity_shipped * item.outbound_shipments.last&.vendoritem&.packcount.to_i }.sum
+    shipped_quantity = shipped_items.map{|item| item.quantity_shipped * [item.outbound_shipments.last&.vendoritem&.packcount.to_i, 1].max }.sum
     {
       received_quantity: received_quantity,
       quantity_shipped: shipped_quantity,
