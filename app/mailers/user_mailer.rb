@@ -152,10 +152,11 @@ class UserMailer < ApplicationMailer
     mail(to: @user.email, from: "info@fba.support", subject: "Invoice Payment Failed!")
   end
 
-  def shipment_invoices_charge_stats(success_charged, failed_charged, unapproved)
+  def shipment_invoices_charge_stats(success_charged, failed_charged, unapproved, units_processed)
     @success_charged = success_charged
     @failed_charged = failed_charged
     @unapproved = unapproved
+    @units_processed = units_processed
     mail(to: "steven@fba.support", cc: ["alam@fba.support", "mike@fba.support"], from: "info@fba.support", subject: "Invoice Payment Stats For #{Date.current.to_s}")
   end
 
