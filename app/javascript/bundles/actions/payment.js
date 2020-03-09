@@ -460,6 +460,9 @@ export const deleteAcount = () => (dispatch) => {
     url: '/api/v2/users/remove_account'
   })
     .then(() => {
+      const { origin } = window.location;
+      window.location = origin;
+
       notification.success({
         message: 'DELETE ACCOUNT',
         description: 'Completed successfully!',
