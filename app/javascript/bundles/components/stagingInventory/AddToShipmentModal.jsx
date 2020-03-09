@@ -2,7 +2,22 @@ import React, { Component } from 'react'
 import { Modal, PageHeader, Spin, Tag, Tooltip, Button, Icon, Input, Popconfirm } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
+let selectedId = null;
 export default class AddToShipmentModal extends Component {
+  componentWillReceiveProps(nextProps) {
+    const { makeAddedToExistingShipmentFalse, closeAddToShipmentModal, setShipmentSelectedId, getShipmentItems, getStagingInventory, openShipmentDrawer } = this.props;
+    const { addToShipment } = nextProps;
+    const { addedToExistingShipment } = addToShipment || {};
+
+    if (addedToExistingShipment) {
+      makeAddedToExistingShipmentFalse();
+      closeAddToShipmentModal();
+      setShipmentSelectedId({ id: selectedId });
+      getShipmentItems({ id: selectedId });
+      getStagingInventory();
+      openShipmentDrawer();
+    }
+  }
   columnDefinitions = [
     {
       headerName: 'User',
@@ -60,20 +75,14 @@ export default class AddToShipmentModal extends Component {
   ];
 
   handleAddToExistingShipment = ({ id }) => {
-    const { addToExistingShipment, selectedWorkOrder, getStagingInventory, closeAddToShipmentModal, openShipmentDrawer, getShipmentItems, setShipmentSelectedId  } = this.props;
+    selectedId = id;
+    const { addToExistingShipment, selectedWorkOrder } = this.props;
     const { id: workOrderId } = selectedWorkOrder || {};
 
     addToExistingShipment({
       stageId: workOrderId,
       shipmentId: id
-    })
-      .then(() => {
-        closeAddToShipmentModal();
-        setShipmentSelectedId({ id });
-        getShipmentItems({ id });
-        getStagingInventory();
-        openShipmentDrawer();
-      });
+    });
   }
 
   handleAddToNewShipment = () => {
