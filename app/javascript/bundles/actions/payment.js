@@ -450,4 +450,34 @@ export const verifyAndAddCoupon = (coupon) => (dispatch) => {
 
     return dispatch({ type: 'ADD_COUPON_FAILED' });
   });
-}
+};
+
+export const deleteAcount = () => (dispatch) => {
+  dispatch({ type: 'DELETE_ACCOUNT_REQUEST' });
+
+  return axios({
+    method: 'DELETE',
+    url: '/api/v2/users/remove_account'
+  })
+    .then(() => {
+      notification.success({
+        message: 'DELETE ACCOUNT',
+        description: 'Completed successfully!',
+        top: 65
+      });
+      dispatch({ type: 'DELETE_ACCOUNT_SUCCESS' });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'DELETE ACCOUNT',
+        description: error.message || message,
+        top: 65
+      });
+
+      return dispatch({ type: 'DELETE_ACCOUNT_FAILED' });
+    });
+};

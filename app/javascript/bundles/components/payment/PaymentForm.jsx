@@ -1,6 +1,6 @@
 import React from 'react';
 import { CardElement, injectStripe } from 'react-stripe-elements';
-import { Spin, Row, Col, Tag, Card, Button, List, Popconfirm, message, Empty, notification, PageHeader, Input, Modal, Skeleton } from 'antd';
+import { Spin, Row, Col, Tag, Card, Button, List, Popconfirm, message, Empty, notification, PageHeader, Input, Modal, Skeleton, Icon } from 'antd';
 import SubscriptionInfo from './Subscription';
 import InvoiceGrid from './InvoiceGrid';
 
@@ -117,7 +117,7 @@ class PaymentForm extends React.Component {
   render() {
     const { isCardModalOpen } = this.state;
     const { paymentFormProps } = this.props;
-    const { current_user, payment } = paymentFormProps;
+    const { current_user, payment, deleteAcount } = paymentFormProps;
     const { loading, cards, default_card } = payment;
     const { email, name } = current_user;
 
@@ -138,11 +138,18 @@ class PaymentForm extends React.Component {
             extra={[
               <Button
                 key='1'
-                style={{ marginRight: '31px' }}
                 icon='credit-card'
                 hidden={(cards && cards.length) ? false : true}
                 onClick={() => this.setState({ isCardModalOpen: true })}>
                 Add Card
+              </Button>,
+              <Button
+                key='2'
+                type='danger'
+                style={{ marginRight: '31px' }}
+                onClick={() => deleteAcount()}
+                icon='delete'>
+                Delete Account
               </Button>
             ]}
           />
