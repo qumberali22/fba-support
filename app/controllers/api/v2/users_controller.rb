@@ -37,6 +37,15 @@ class Api::V2::UsersController < ActionController::API
     render json: response
   end
 
+  def remove_account
+    user = User.find_by(id: params[:id]).presence || current_user
+    user.destroy
+    render json: {
+      success: true,
+      user: user
+    }
+  end
+
   private
 
   def vendor_params
