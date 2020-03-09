@@ -40,10 +40,10 @@ class Api::V2::UsersController < ActionController::API
   def remove_account
     user = User.find_by(id: params[:id]).presence || current_user
     user.destroy
-    render json: {
+    render json: ({
       success: true,
       user: user
-    }
+    }), status: 200
   end
 
   private
