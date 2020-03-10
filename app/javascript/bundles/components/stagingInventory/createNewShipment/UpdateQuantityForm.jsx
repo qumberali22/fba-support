@@ -1,5 +1,5 @@
 import React, { Component, Fragment } from 'react'
-import { Input, notification, Spin, Descriptions } from 'antd';
+import { Input, notification, Spin, Descriptions, Tooltip } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 class UpdateQuantity extends Component {
@@ -38,24 +38,29 @@ class UpdateQuantity extends Component {
         const workingQty = total_received_quantity - total_in_shipment_quantity;
         const max = (workingQty + quantity_shipped) / case_qty;
         return (
-          <Input
-            size='small'
-            defaultValue={quantity_shipped / case_qty}
-            min={1}
-            max={max}
-            onPressEnter={({ target: { value } }) => this.handleUpdateQty({
-              value,
-              caseQty: case_qty,
-              stageId: id,
-              shipmentId,
-              max
-            })}
-            style={{
-              width: '116px',
-              marginLeft: '-10px',
-              marginTop: '1px'
-            }}
-          />
+          <Tooltip
+            placement="top"
+            title='Press Enter to update qunatity'>
+            <Input
+              size='small'
+              key={id}
+              defaultValue={quantity_shipped / case_qty}
+              min={1}
+              max={max}
+              onPressEnter={({ target: { value } }) => this.handleUpdateQty({
+                value,
+                caseQty: case_qty,
+                stageId: id,
+                shipmentId,
+                max
+              })}
+              style={{
+                width: '116px',
+                marginLeft: '-10px',
+                marginTop: '1px'
+              }}
+            />
+          </Tooltip>
         );
       }
     }, {
@@ -76,23 +81,28 @@ class UpdateQuantity extends Component {
         const workingQty = total_received_quantity - total_in_shipment_quantity;
         const max = workingQty + quantity_shipped;
         return (
-          <Input
-            size='small'
-            defaultValue={quantity_shipped}
-            min={1}
-            max={max}
-            onPressEnter={({ target: { value }}) => this.handleUpdateQty({
-              value,
-              stageId: id,
-              shipmentId,
-              max
-            })}
-            style={{
-              width: '96px',
-              marginLeft: '-10px',
-              marginTop: '1px'
-            }}
-          />
+          <Tooltip
+            placement="top"
+            title='Press Enter to update qunatity'>
+            <Input
+              size='small'
+              key={id}
+              defaultValue={quantity_shipped}
+              min={1}
+              max={max}
+              onPressEnter={({ target: { value } }) => this.handleUpdateQty({
+                value,
+                stageId: id,
+                shipmentId,
+                max
+              })}
+              style={{
+                width: '96px',
+                marginLeft: '-10px',
+                marginTop: '1px'
+              }}
+            />
+          </Tooltip>
         );
       }
     }
@@ -167,9 +177,9 @@ class UpdateQuantity extends Component {
       { title: 'Total In Shipment', value: inShipped },
       { title: 'Total Working', value: working },
     ]
-      .map(({ title, value }) => {
+      .map(({ title, value }, key) => {
         if (isCasePack) title += " Box";
-        return <Descriptions.Item label={title}>{value}</Descriptions.Item>
+        return <Descriptions.Item key={key} label={title}>{value}</Descriptions.Item>
       })
     return (
       <Fragment>
