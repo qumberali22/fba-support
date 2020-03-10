@@ -173,6 +173,7 @@ export default class AddToNewShipmentDrawer extends Component {
           <Button
             type="primary"
             loading={loading}
+            hidden={current === UPDATE_QUANTITY}
             onClick={this.handleNext}>
             {nextBtnText}
             <Icon type="right" />
@@ -181,7 +182,7 @@ export default class AddToNewShipmentDrawer extends Component {
         <div style={{ float: "left" }}>
           <Button
             onClick={this.handleClose}>
-            Cancel
+            Close
           </Button>
         </div>
       </div>
