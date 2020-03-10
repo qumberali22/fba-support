@@ -143,14 +143,14 @@ class PaymentForm extends React.Component {
                 onClick={() => this.setState({ isCardModalOpen: true })}>
                 Add Card
               </Button>,
-              <Button
-                key='2'
-                type='danger'
-                style={{ marginRight: '31px' }}
-                onClick={() => deleteAcount()}
-                icon='delete'>
-                Delete Account
-              </Button>
+              // <Button
+              //   key='2'
+              //   type='danger'
+              //   style={{ marginRight: '31px' }}
+              //   onClick={() => deleteAcount()}
+              //   icon='delete'>
+              //   Delete Account
+              // </Button>
             ]}
           />
         </div>
