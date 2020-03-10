@@ -9,6 +9,7 @@ import { openMix2DModal, getLooseItemsByShipment, getShipments, setShipmentFilte
 import AddToShipmentModal from './AddToShipmentModal';
 import AddToNewShipmentDrawer from './createNewShipment/AddToNewShipmentDrawer';
 import mix2DLabel from '../../actions/utils/mix2DLablePdf';
+import BoxContentModel from './BoxContentModal';
 
 const { Option } = Select;
 
@@ -21,6 +22,7 @@ class Grid extends React.Component {
 
   state = {
     isAddToNewShipmentDrawerOpen: false,
+    isBoxContentModelOpen: false
   }
 
   formatAmount = (amount) => {
@@ -402,7 +404,9 @@ class Grid extends React.Component {
     openMix2DModal();
   }
 
-  handleBoxCententLabel = ({ shipmentId, fnsku, boxQty, qtyInBox, userName }) => {  
+  handleBoxCententLabel = ({ shipmentId, fnsku, boxQty, qtyInBox, userName }) => {
+    this.setState({ isBoxContentModelOpen: true });
+    return;
     const items = [
       { fnsku, qty: qtyInBox }
     ];
@@ -682,6 +686,10 @@ class Grid extends React.Component {
           {...this.state}
           {...this.props}
           handleAddToNewShipmentModelClose={this.handleAddToNewShipmentModelClose}
+        />
+        <BoxContentModel
+          {...this.state}
+          {...this.props}
         />
       </div>
     );

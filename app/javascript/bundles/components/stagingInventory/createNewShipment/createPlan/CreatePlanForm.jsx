@@ -14,6 +14,11 @@ const formItemLayout = {
   hideRequiredMark: true
 };
 
+const ContactformItemLayout = {
+  labelCol: { span: 6 },
+  wrapperCol: { span: 14 }
+};
+
 const formItemConfig = {
   style: { marginBottom: "0px" }
 };
@@ -157,6 +162,61 @@ class CreatePlan extends Component {
     )
   }
 
+  deliveredByAmazonLTLFormItems = (getFieldDecorator) => {
+    return (
+      <Fragment>
+        <Divider />
+        <div style={{ textAlign: 'center' }}>
+          <Text
+            strong={true}
+            type='secondary'>
+            Contact Info
+            </Text>
+        </div>
+        <Form.Item label='Name' {...formItemConfig} {...ContactformItemLayout}>
+          {getFieldDecorator('carrier',
+            {
+              rules: [
+                { required: true, message: 'Select carrier' }
+              ]
+            })(
+              <Input/>
+            )}
+        </Form.Item>
+        <Form.Item label='Phone' {...formItemConfig} {...ContactformItemLayout}>
+          {getFieldDecorator('carrier',
+            {
+              rules: [
+                { required: true, message: 'Select carrier' }
+              ]
+            })(
+              <Input/>
+            )}
+        </Form.Item>
+        <Form.Item label='Email' {...formItemConfig} {...ContactformItemLayout}>
+          {getFieldDecorator('carrier',
+            {
+              rules: [
+                { required: true, message: 'Select carrier' }
+              ]
+            })(
+              <Input/>
+            )}
+        </Form.Item>
+        <Form.Item label='Fax' {...formItemConfig} {...ContactformItemLayout}>
+          {getFieldDecorator('carrier',
+            {
+              rules: [
+                { required: true, message: 'Select carrier' }
+              ]
+            })(
+              <Input/>
+            )}
+        </Form.Item>
+      </Fragment>
+    )
+  }
+
   render() {
     const { form, createNewShipment, isCasePack, selectedWorkOrder } = this.props;
     const { isSingleShipment, isModalForCompanyAddressVisible } = this.state;
@@ -259,6 +319,10 @@ class CreatePlan extends Component {
           {
             (deliveredByAmazon && shippingMethod === 'SP')
               && this.deliveredByAmazonSPFormItems(getFieldDecorator)
+          }
+          {
+            (deliveredByAmazon && shippingMethod === 'LTL')
+              && this.deliveredByAmazonLTLFormItems(getFieldDecorator)
           }
         </Form>
 
