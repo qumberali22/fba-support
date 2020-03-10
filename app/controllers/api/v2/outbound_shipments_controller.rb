@@ -15,7 +15,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
   include ::SellerSkusHelper
   before_action :authenticate_user!
-  before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order, :destroy]
+  before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order, :destroy, :print_fba_labels]
 
   def list_work_order
     per_page   = params[:per_page] || 10
@@ -268,6 +268,42 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     render json: {success: true, message: "Data updated successfully!"}, status: 200
   end
 
+  def print_fba_labels
+    ((render json: {success: true, message: "Cannot generate Fba label of loose box!"}, status: 422);return) if @work_order.loose_box
+
+    ((render json: {success: true, message: "Shipment ID not present! Please try again later!"}, status: 404);return) if @work_order.shipment_id.nil?
+
+    ((render json: {success: true, message: "Cannot print labels for this shipment! Reason: Negative Per Box Quantity"}, status: 422);return) if @work_order.case_qty < 1
+
+    shipment = InboundShipment.find_by_shipment_id(@work_order.shipment_id)
+
+    response = @work_order.generate_transport_content_and_pakages(tranport_content_params, shipment, @work_order)
+    ((render json: {success: response[:success], message: response[:message]}, status: response[:status]);return) unless response[:success]
+    begin
+      transport_content = TransportContent.find_by(id: response[:id])
+      response = transport_content.generate_label_request()
+      if response[:success]
+        decoded_string = Base64.decode64(response[:base64_pdf])
+        zip_file = File.open("Output.zip", "wb") do |f|
+          f.write(decoded_string)
+        end
+        Zip::File.open("Output.zip") do |zipfile|
+          zipfile.each do |file|
+            send_data(
+              file.get_input_stream.read,
+              file_name: "box_labels.pdf",
+              type: "application/pdf"
+            )
+          end
+        end
+      else
+        render json: {success: false, message: response[:error].to_s}, status: 422
+      end
+    rescue => e
+      render json: {success: false, message: e.to_s}, status: 422
+    end
+  end
+
   def print_mix_2d_barcode
     @label_data = ""
     @asin_info = []
@@ -384,5 +420,26 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
   def user_seller_skus
     current_user.admin? ? SellerSku.all : current_user.seller_skus
+  end
+
+  def tranport_content_params
+    params.require(:tranport_content).permit(
+      :id,
+      :delivery_by_amazon,
+      :shipment_type,
+      :carrier,
+      :tracking_id,
+      :name,
+      :email,
+      :phone,
+      :fax,
+      :box_count,
+      :frieght_class,
+      :frieght_read_date,
+      :total_weight,
+      :declared_value,
+      :pro_number,
+      :shipping_fee
+    )
   end
 end

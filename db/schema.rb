@@ -393,6 +393,7 @@ ActiveRecord::Schema.define(version: 20200305101648) do
     t.string   "ship_to_address2"
     t.string   "ship_to_state"
     t.string   "attachment"
+    t.text     "tranport_content_tmp",              limit: 65535
     t.index ["shipment_id"], name: "index_inbound_shipments_on_shipment_id", unique: true, using: :btree
     t.index ["user_id"], name: "index_inbound_shipments_on_user_id", using: :btree
   end
@@ -661,6 +662,15 @@ ActiveRecord::Schema.define(version: 20200305101648) do
     t.datetime "created_at",                         null: false
     t.datetime "updated_at",                         null: false
     t.index ["pending_po_id"], name: "index_out_stages_on_pending_po_id", using: :btree
+  end
+
+  create_table "outbound_shipmemt_packages", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
+    t.integer  "outbound_shipment_id"
+    t.integer  "package_id"
+    t.datetime "created_at",           null: false
+    t.datetime "updated_at",           null: false
+    t.index ["outbound_shipment_id"], name: "index_outbound_shipmemt_packages_on_outbound_shipment_id", using: :btree
+    t.index ["package_id"], name: "index_outbound_shipmemt_packages_on_package_id", using: :btree
   end
 
   create_table "outbound_shipment_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|

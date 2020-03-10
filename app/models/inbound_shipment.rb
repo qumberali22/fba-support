@@ -35,6 +35,7 @@
 #  ship_to_address2                  :string(255)
 #  ship_to_state                     :string(255)
 #  attachment                        :string(255)
+#  tranport_content_tmp              :text(65535)
 #
 # Indexes
 #
@@ -43,6 +44,8 @@
 #
 
 class InboundShipment < ApplicationRecord
+  serialize :tranport_content_tmp, Hash
+
   SHIPMENT_STATUSES = ["WORKING", "SHIPPED", "IN_TRANSIT", "DELIVERED", "CHECKED_IN", "RECEIVING", "CANCELLED", "DELETED", "CLOSED"]
   WORKING_SHIPMENT_STATUSES = ['WORKING', 'ESTIMATED', 'ESTIMATING']
   FINAL_SHIPMENT_STATUS = ["SHIPPED", "IN_TRANSIT", "DELIVERED", "CHECKED_IN", "RECEIVING"]
@@ -93,7 +96,9 @@ class InboundShipment < ApplicationRecord
         ship_qty: ship_qty,
         user_name: user.full_name,
         status: shipment_status,
-        created_at: created_at.strftime("%B %d, %Y")
+        transport_plan: latest_transport_plan,
+        created_at: created_at.strftime("%B %d, %Y"),
+        tranport_content_tmp: tranport_content_tmp.presence || latest_transport_plan
       }
   end
 

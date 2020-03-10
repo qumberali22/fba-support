@@ -371,6 +371,7 @@ Rails.application.routes.draw do
           post :create_ship_plan
           get :sku_exist_in_shipments
           get :get_2d_label
+          post :print_fba_labels
           get :reset_work_order
         end
       end

@@ -152,4 +152,17 @@ class TransportContent < ApplicationRecord
     return "$#{amazon_estimate}" if amazon_estimate
   end
 
+  def generate_label_request
+    response = {}
+    if (shipment_type == "LTL") && (delivery_by_amazon == true)
+      response = TransportContentService.new(id).get_package_labels
+    elsif (shipment_type == "LTL") && (delivery_by_amazon == false)
+      response = TransportContentService.new(id).get_package_labels_for_NPLTL("PackageLabel_Plain_Paper", box_count)
+    else
+      response = {error: "You can print label for only LTL and is Partnered shipment.", success: false}
+    end
+    response
+  end
+
+
 end
