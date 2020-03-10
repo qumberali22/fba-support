@@ -254,6 +254,8 @@ class OutboundShipment < ApplicationRecord
   def generate_transport_content_and_pakages(tranport_content_params, shipment, work_order)
     ActiveRecord::Base.transaction do
       transport_content = shipment.transport_contents.create(shipment.tranport_content_tmp)
+      tranport_content_params[:box_count] = shipment_label_box_count(shipment)
+      tranport_content_params[:pro_number] = dummy_pro_number if (shipment.tranport_content_tmp[:delivery_by_amazon] == false) && (shipment.tranport_content_tmp[:shipment_type] == "LTL")
       transport_content.update(tranport_content_params)
       transport_content.update(frieght_read_date: (parse_frieght_date transport_content.frieght_read_date))
       begin
@@ -263,6 +265,19 @@ class OutboundShipment < ApplicationRecord
         return {success: false, message: e.message, status: 422}
       end
     end
+  end
+
+  def shipment_label_box_count(shipment)
+    total_box_count = 0
+    shipment.inbound_shipment_items.each do |item|
+      total_box_count += item.outbound_shipments.where(loose_box: false).sum(:box_qty)
+    end
+    total_box_count
+  end
+
+  def dummy_pro_number
+    o = [(1..9), ('A'..'Z')].map(&:to_a).flatten
+    (0...10).map { o[rand(o.length)] }.join
   end
 
   def generate_transport_content(transport_content)
