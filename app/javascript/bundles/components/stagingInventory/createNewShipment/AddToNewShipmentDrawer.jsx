@@ -61,18 +61,25 @@ export default class AddToNewShipmentDrawer extends Component {
 
     validateFieldsAndScroll((err, values) => {
       if (!err) {
-        const { warehouse, looseQty, isSingle, boxQty } = values;
+        const { warehouse, looseQty, isSingle, boxQty, shippingMethod, isDeliveredByAmazon = false, carrier } = values;
         let qty = isSingle ? 1 : (looseQty || boxQty);
 
         if (isCasePack) {
           qty = caseQty * qty;
         }
 
+        const transportContent = {
+          delivery_by_amazon: isDeliveredByAmazon,
+          shipment_type: shippingMethod,
+          carrier
+        };
+
         createPlan({
           stageId: id,
           qty,
           warehouseId: warehouse,
-          isCasePack
+          isCasePack,
+          transportContent
         });
       }
     });

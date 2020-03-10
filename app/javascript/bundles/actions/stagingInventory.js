@@ -262,7 +262,11 @@ export const getWarehouses = ({ companyId }) => (dispatch) => {
 };
 
 export const createPlan = ({
-  stageId, qty, warehouseId, isCasePack
+  stageId,
+  qty,
+  warehouseId,
+  isCasePack,
+  transportContent
 }) => (dispatch) => {
   dispatch({ type: 'CREATE_PLAN_FOR_NEW_SHIPMENT_REQUEST' });
   return axios({
@@ -271,7 +275,8 @@ export const createPlan = ({
     data: {
       warehouse_id: warehouseId,
       quantity: qty,
-      are_cases_required: isCasePack
+      are_cases_required: isCasePack,
+      tranport_content_tmp: transportContent
     }
   })
     .then(() => {
