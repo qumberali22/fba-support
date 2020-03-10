@@ -355,12 +355,10 @@ class CompanyGrid extends React.Component {
           addresses_attributes[dIndex].default_address = true;
         }
         addresses_attributes[index].default_address = false;
-      }
-      console.log("before address_delete::", this.state.addresses_attributes);
-      addresses_attributes.splice(index, 1);
+      }     
     } else {
-      // console.log("before address_delete::", this.state.addresses_attributes);
-      // addresses_attributes.splice(index, 1);
+
+      addresses_attributes.splice(index, 1);
     }
 
     this.setState({ addresses_attributes });
@@ -438,12 +436,14 @@ class CompanyGrid extends React.Component {
           this.setState({
             successVisible: true
           });
+          getCompanies();
           setTimeout(() => {
             this.setState({
               successVisible: false
             });
           }, 2000);
-          getCompanies();
+        }).then(() => {
+          
         });
         // if (company.addresses.length == 0) {
         //   console.log("COMPANYADDRESSES", company.addresses);

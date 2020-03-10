@@ -74,7 +74,8 @@ class Api::V2::CompaniesController < ActionController::API
         :zipcode,
         :state_or_province,
         :country,
-        :default_address
+        :default_address,
+        :_destroy
       ]
     )
   end
