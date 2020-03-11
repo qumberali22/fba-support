@@ -259,6 +259,42 @@ const inboundFlow = (state = initialState, action) => {
         ...action.payload
       };
     }
+    case 'ATTACH_LOCATION_FOR_SHIPMENT_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'ATTACH_LOCATION_FOR_SHIPMENT_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'ATTACH_LOCATION_FOR_SHIPMENT_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'MARK_AS_SHIPPED_FOR_SHIPMENT_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'MARK_AS_SHIPPED_FOR_SHIPMENT_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'MARK_AS_SHIPPED_FOR_SHIPMENT_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
     default:
       return state;
   }

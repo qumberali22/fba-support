@@ -408,3 +408,53 @@ export const closeShipmentDrawer = () => (dispatch) => {
 export const setShipmentSelectedId = ({ id }) => (dispatch) => {
   dispatch({ type: 'SET_SELECTED_SHIPMENT_ID_FOR_SHIPMENT', payload: { selectedShipmentId: id } });
 };
+
+export const attachLocation = ({ id }) => (dispatch) => {
+  dispatch({ type: 'ATTACH_LOCATION_FOR_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'get',
+    url: '/api/v2/outbound_shipments/list_work_order'
+  })
+    .then(({ data }) => {
+      dispatch({
+        type: 'ATTACH_LOCATION_FOR_SHIPMENT_SUCCESS'
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'GET LOOSE ITEMS',
+        description: message || error.message,
+        top: 65
+      });
+      return dispatch({ type: 'ATTACH_LOCATION_FOR_SHIPMENT_FAILED' });
+    });
+};
+
+export const martAsShipped = ({ id }) => (dispatch) => {
+  dispatch({ type: 'MARK_AS_SHIPPED_FOR_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'get',
+    url: '/api/v2/outbound_shipments/list_work_order'
+  })
+    .then(({ data }) => {
+      dispatch({
+        type: 'MARK_AS_SHIPPED_FOR_SHIPMENT_SUCCESS'
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'GET LOOSE ITEMS',
+        description: message || error.message,
+        top: 65
+      });
+      return dispatch({ type: 'MARK_AS_SHIPPED_FOR_SHIPMENT_FAILED' });
+    });
+};

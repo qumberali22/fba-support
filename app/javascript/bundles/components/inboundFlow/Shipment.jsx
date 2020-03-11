@@ -9,6 +9,7 @@ import { connect } from 'react-redux';
 import * as actions from '../../actions/inboundFlow/shipment';
 import ViewItemsDrawer from './ViewItemsDrawer';
 import Mix2DModel from './Mix2DLabelModal';
+import LocationModal from './LocationModal';
 
 const { Option } = Select;
 
@@ -21,25 +22,8 @@ class Grid extends React.Component {
   }
 
   state = {
-    selectedRow: {}
-  }
-
-  formatAmount = (amount) => {
-    let value = 'N/A';
-    if (amount || amount === 0) {
-      value = round(amount, 2).toFixed(2);
-      value = `$${value}`;
-    }
-    return value;
-  }
-
-  formatPercent = (amount) => {
-    let value = 'N/A';
-    if (amount || amount === 0) {
-      value = round(amount, 2).toFixed(2);
-      value = `${value}%`;
-    }
-    return value;
+    selectedRow: {},
+    isLocationModalOpen: false
   }
 
   columnDefinitions = [{
@@ -76,9 +60,10 @@ class Grid extends React.Component {
   }, {
     headerName: 'Actions',
     pinned: 'right',
-    width: 140,
+    width: 170,
     cellRendererFramework: ({ data }) => {
       const { id, shipment_id: shipmentId, are_cases_required } = data;
+      const { attachLocation } = this.props;
       return (
         <div>
           <Tooltip title='View Items'>
@@ -111,6 +96,17 @@ class Grid extends React.Component {
               <Icon type='barcode' />
             </Button>
           </Tooltip>
+
+          <Tooltip
+            title='Attach Location'
+            placement='topRight'>
+            <Button
+              style={{ width: 35, marginRight: 5 }}
+              size='small'
+              onClick={() => attachLocation({ id })}>
+              <Icon type='tags-o' />
+            </Button>
+          </Tooltip>
         </div>
       );
     }
@@ -134,6 +130,10 @@ class Grid extends React.Component {
 
   handleDrawerClose = () => {
     this.setState({ isDrawerOpen: false });
+  }
+
+  handleLocationModalClose = () => {
+    this.setState({ isLocationModalOpen: false });
   }
 
   onPageSizeChange = (current, pageSize) => {
@@ -249,7 +249,17 @@ class Grid extends React.Component {
               }}
               placeholder="Shipment ID"
               style={{ width: '150px' }}
-            />
+            />,
+            <Tooltip
+              title='Show Locations'
+              placement='topRight'>
+              <Button
+                type='primary'
+                icon='inbox'
+                style={{ marginRight: '-10px' }}
+                onClick={() => this.setState({ isLocationModalOpen: true })}
+              />
+            </Tooltip>
           ]}>
         </PageHeader>
         <Spin tip='Loading...' spinning={fetching}>
@@ -314,6 +324,12 @@ class Grid extends React.Component {
         />
 
         <Mix2DModel/>
+
+        <LocationModal
+          { ...this.props}
+          { ...this.state}
+          onClose={this.handleLocationModalClose}
+        />
       </div>
     );
   }
