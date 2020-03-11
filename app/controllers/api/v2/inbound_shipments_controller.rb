@@ -162,7 +162,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     end
     generate_work_orders(work_order, shipments)
 
-    if (shipments.pluck(:code).include? 422) ? 422 : 200
+    if (shipments.pluck(:code).include? 422)
       render json: {success: false, message: 'This operation may partially not successful!', work_orders: shipments}, status: 422
     else
       render json: {success: true, message: 'Shippment successfully created.', work_orders: shipments}, status: 200
