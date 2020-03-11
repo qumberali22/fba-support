@@ -272,6 +272,7 @@ Rails.application.routes.draw do
       resources :users do
         collection do
           post :add_vendor
+          delete :remove_account
         end
       end
       resources :charges do
