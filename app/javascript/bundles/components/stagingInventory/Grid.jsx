@@ -543,6 +543,8 @@ class Grid extends React.Component {
   render() {
     const { pagination, total, workOrders, fetching, users = [], filters } = this.props;
     const { pageNumber, pageSize } = pagination || {};
+    const userFilterIndex = findIndex(filters, { field: 'user_id' });
+    const { value } = filters[userFilterIndex] || {};
 
     let subTitle = '';
     const filterIndex = findIndex(filters, { field: 'workable_id' });
@@ -557,8 +559,7 @@ class Grid extends React.Component {
       subTitle = <Tag closable onClose={this.removePoFilter}>{`${po_name} | ${fnsku}`}</Tag>;
     }
 
-    const usersOptions = [];
-    users.forEach(({ full_name, id }) => usersOptions.push(<Option key={id}>{full_name}</Option>));
+    const usersOptions = users.map(({ full_name, id }) => <Option value={id}>{full_name}</Option>);
     return (
       <div id='mainDivForStagingInventoriesApp' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -590,6 +591,7 @@ class Grid extends React.Component {
               <Option value='PendingPo'>Pending PO</Option>
             </Select>,
             <Select
+              value={value}
               disabled={fetching}
               key='3'
               optionFilterProp='children'
