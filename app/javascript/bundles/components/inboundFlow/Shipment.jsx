@@ -1,8 +1,8 @@
 import PropTypes from 'prop-types';
 import React from 'react';
-import { round, isEmpty } from 'lodash';
+import { round, findIndex } from 'lodash';
 
-import { Spin, Tooltip, Form, Tag, Typography, Popconfirm, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
+import { Spin, Tooltip, Tag, Typography, Popconfirm, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
 
@@ -217,26 +217,12 @@ class Grid extends React.Component {
     });
   }
 
-  componentDidUpdate() {
-    console.log('componentDidUpdate', this.props);
-  }
-
   render() {
-    console.log('render of shipments')
-    const { users, pagination, total, shipments, fetching } = this.props;
-    console.log('......................\n\n', users);
-    let usersList = [];
-    if (users && users.length) {
-      usersList = users.map(({ id, full_name }) => {
-        let user_name;
-        if (full_name) {
-          user_name = full_name.trim();
-        } else {
-          user_name = 'N/A';
-        }
-        return <Option key={id}>{user_name ? user_name : 'N/A'}</Option>;
-      });
-    }
+    const { users = [], pagination, total, shipments, fetching, filters = [] } = this.props;
+    const filterIndex = findIndex(filters, { field: 'user_id' });
+    const { value } = filters[filterIndex] || {};
+
+    const usersOptions = users.map(({ id, full_name }) => <Option value={id}>{full_name}</Option>);
     return (
       <div id='mainDivForCustomerInvoices' style={{ height: '100%' }}>
         <PageHeader
@@ -244,6 +230,7 @@ class Grid extends React.Component {
           title='Shipments'
           extra={[
             <Select
+              value={value}
               key='1'
               maxTagTextLength={10}
               showSearch
@@ -252,7 +239,7 @@ class Grid extends React.Component {
               style={{ width: '150px', marginRight: 10 }}
               placeholder='Search by Users'
               onChange={this.selectUserFilter}>
-              {usersList && usersList}
+              {usersOptions}
             </Select>,
             <Input
               key='2'
@@ -332,13 +319,11 @@ class Grid extends React.Component {
   }
 }
 
-const wrappedGrid = Form.create({ name: 'receivingForm' })(Grid);
-
 const mapStateToProps = ({ shipment }) => ({
   ...shipment
 });
 
-export default connect(mapStateToProps, actions)(wrappedGrid);
+export default connect(mapStateToProps, actions)(Grid);
 
 
 
