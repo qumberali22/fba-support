@@ -366,7 +366,8 @@ class Grid extends React.Component {
       setUserFilterForWorkOrderFromReceiving,
       getStagingInventory,
       setWorkOrderPage,
-      setPageForShipment
+      setPageForShipment,
+      setPoFilter
     } = this.props;
     const user = users.find(({ id }) => id == userId) || {};
 
@@ -380,6 +381,7 @@ class Grid extends React.Component {
 
     setUserFilterForWorkOrderFromReceiving({ user });
     setWorkOrderPage(1);
+    setPoFilter({});
     getStagingInventory();
   }
 

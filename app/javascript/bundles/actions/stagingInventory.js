@@ -357,20 +357,13 @@ export const choosePlan = ({ stageId, isCasePack }) => (dispatch) => {
     .catch((error) => {
       const { response } = error || {};
       const { data } = response || {};
+      const { message, work_orders = [] } = data || {};
 
-      if (data) {
-        notification.error({
-          message: 'SUBMIT RECEINING',
-          description: data.message,
-          top: 65
-        });
-
-        return dispatch({ type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_FAILED' });
-      }
+      const { message: shipmentMessage } = work_orders.find(({ status }) => !status) || {};
 
       notification.error({
         message: 'CHOOSE PLAN FOR NEW SHIPMENT',
-        description: error.message,
+        description: shipmentMessage || message || error.message,
         top: 65
       });
       return dispatch({ type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_FAILED' });
