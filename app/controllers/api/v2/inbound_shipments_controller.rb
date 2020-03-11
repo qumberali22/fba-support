@@ -161,7 +161,12 @@ class Api::V2::InboundShipmentsController < ActionController::API
       shipments << result
     end
     generate_work_orders(work_order, shipments)
-    render json: {success: true, message: 'Shippment successfully created.', work_orders: shipments}, status: 200
+
+    if (shipments.pluck(:code).include? 422)
+      render json: {success: false, message: 'This operation may partially not successful!', work_orders: shipments}, status: 422
+    else
+      render json: {success: true, message: 'Shippment successfully created.', work_orders: shipments}, status: 200
+    end
   end
 
   def generate_work_orders(work_order, shipments)
@@ -463,9 +468,9 @@ class Api::V2::InboundShipmentsController < ActionController::API
         ship_plan.destroy
       end
     rescue Exception => error
-      return {status: false, msg: error.message}
+      return {status: false, message: error.message, code: 422}
     end
-    return {status: true, msg: 'Created Successfully!'}
+    return {status: true, message: 'Created Successfully!'}
   end
 
   def check_environment
