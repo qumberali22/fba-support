@@ -72,10 +72,10 @@ class AffiliateInvoiceService
       sku_data = {sku: seller_sku.sku, orders: []}
       financial_events = seller_sku.financial_events.with_orders.where(query)
       financial_events.group(:amazon_order_id).select(FINANCIALS_EVENTS_STATS_SQL).each do |e|
-        total_pack_cost = (seller_sku.pack_cost * e[:principal_quantity_sum])
-        sales_price_profit = (e[:principal_amount_sum] - total_pack_cost - e[:amazon_fee_sum].abs -  e[:amazon_promotions_sum].abs - e[:amazon_financials_sum].abs)
-        prep_fee = e[:principal_quantity_sum] * seller_sku.prep_fee
-        sku_data[:orders] << {amazon_order_id: e[:amazon_order_id], sales_units: e[:principal_quantity_sum], sales_amount: e[:principal_amount_sum].to_f.round(2), total_pack_cost: total_pack_cost.to_f.round(2), sales_price_profit: sales_price_profit.to_f.round(2), amazon_finalcials_total: e[:amazon_financials_sum].abs.to_f.round(2), amazon_promotions_total: e[:amazon_promotions_sum].abs.to_f.round(2), amazon_fee_total: e[:amazon_fee_sum].abs.to_f.round(2), prep_fee: prep_fee}
+        total_pack_cost = (seller_sku.pack_cost * e[:principal_quantity_sum].to_i)
+        sales_price_profit = (e[:principal_amount_sum].to_f - total_pack_cost - e[:amazon_fee_sum].to_f.abs -  e[:amazon_promotions_sum].to_f.abs - e[:amazon_financials_sum].to_f.abs)
+        prep_fee = e[:principal_quantity_sum].to_i * seller_sku.prep_fee
+        sku_data[:orders] << {amazon_order_id: e[:amazon_order_id], sales_units: e[:principal_quantity_sum].to_i, sales_amount: e[:principal_amount_sum].to_f.round(2), total_pack_cost: total_pack_cost.to_f.round(2), sales_price_profit: sales_price_profit.to_f.round(2), amazon_finalcials_total: e[:amazon_financials_sum].to_f.abs.round(2), amazon_promotions_total: e[:amazon_promotions_sum].to_f.abs.round(2), amazon_fee_total: e[:amazon_fee_sum].to_f.abs.round(2), prep_fee: prep_fee}
       end
       skus << sku_data
     end
