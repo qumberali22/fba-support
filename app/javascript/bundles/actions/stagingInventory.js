@@ -622,7 +622,7 @@ export const GetFBALabel = ({ stageId }) => (dispatch) => {
   dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_REQUEST' });
   return axios({
     method: 'post',
-    url: `api/v2/outbound_shipments/${stageId}/print_fba_labels`
+    url: `/api/v2/outbound_shipments/${stageId}/print_fba_labels`
   })
     .then(() => {
       notification.success({
