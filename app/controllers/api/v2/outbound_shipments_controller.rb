@@ -275,6 +275,8 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
     shipment = InboundShipment.find_by_shipment_id(@work_order.shipment_id)
 
+    ((render json: {success: true, message: "Related shipment doesn't belongs to any tanport."}, status: 404);return) if shipment.tranport_content_tmp.blank?
+
     start_and_end_indexes = @work_order.setup_label_index(shipment)
     response = @work_order.generate_transport_content_and_pakages(shipment, @work_order)
     ((render json: {success: response[:success], message: response[:message]}, status: response[:status]);return) unless response[:success]
