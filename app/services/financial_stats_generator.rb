@@ -42,7 +42,7 @@ class FinancialStatsGenerator < ApplicationService
   def stats
     financial_data = user.financials_data.where(FiltersService.purchase_date_query_string_for_financials(start_date, end_date))
     financials_with_skus = financial_data.left_outer_joins(:seller_sku).where(seller_skus: {skip_from_calculation: @exclude_without_cost})
-    prep_fee = financials_with_skus.map{|f_data| f_data.seller_sku&.vendoritems.last&.prep_fee.to_f * f_data.total_quantity}.sum
+    prep_fee = financials_with_skus.map{|f_data| f_data.seller_sku.prep_fee.to_f * f_data.total_quantity}.sum
 
     if @for_invoices
       aggregate_data_hash_for_invoices(financials_with_skus.select(FINANCIALS_STATS_FOR_INVOICES_SQL).first, prep_fee)
