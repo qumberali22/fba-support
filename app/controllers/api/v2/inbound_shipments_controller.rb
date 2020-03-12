@@ -130,6 +130,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
         work_order.inbound_shipment_item_id = inbound_shipment_item.id if work_order.inbound_shipment_item_id.blank?
         work_order.stage_status = "SHIPMENT"
         work_order.in_shipment_quantity += work_order.workable_quantity
+        work_order.inbound_shipment_item_id = inbound_shipment_item.id
         work_order.save
         work_order_detail = work_order.work_order_detail
         if work_order_detail
