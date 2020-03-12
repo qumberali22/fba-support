@@ -5,8 +5,8 @@ import { findKey } from 'lodash';
 import { connect } from 'react-redux';
 
 import * as actions from '../../actions/inboundFlow/inboundFlow';
-import { getStagingInventory, setPoFilter, setPageNumber, openAddToShipmentModal, setSelectedValuesForAddToShipment, getShipmentsForWorkOrder, setCasePackFilter } from '../../actions/stagingInventory';
-import { setUserFilterFromReceiving } from '../../actions/inboundFlow/shipment';
+import { getStagingInventory, setPoFilter, setPageNumber, openAddToShipmentModal, setSelectedValuesForAddToShipment, getShipmentsForWorkOrder, setCasePackFilter, setUserFilterForWorkOrderFromReceiving } from '../../actions/stagingInventory';
+import { setUserFilterFromReceiving, getShipments, setPageNumber as setPageForShipment } from '../../actions/inboundFlow/shipment';
 import generateFnskuLabels from '../../../utils/utils';
 import { CONDITION_TYPE } from '../../constants/products';
 import ReceiveModal from './ReceiveModal';
@@ -356,15 +356,33 @@ class Grid extends React.Component {
   }, 500)
 
   selectUserFilter = (userId) => {
-    const { setUserFilter, setPageNumber, getReceivings, setUserFilterForShipment, users = [] } = this.props;
+    const {
+      setUserFilter,
+      setPageNumber,
+      getReceivings,
+      users = [],
+      setUserFilterFromReceiving,
+      getShipments,
+      setUserFilterForWorkOrderFromReceiving,
+      getStagingInventory,
+      setWorkOrderPage,
+      setPageForShipment,
+      setPoFilter
+    } = this.props;
     const user = users.find(({ id }) => id == userId) || {};
 
     setUserFilter(Number(userId));
-    // setUserFilterForShipment({ user });
-
     setPageNumber(1);
-    //  setPageNumberForShipment(1);
     getReceivings();
+
+    setUserFilterFromReceiving({ user });
+    getShipments();
+    setPageForShipment(1);
+
+    setUserFilterForWorkOrderFromReceiving({ user });
+    setWorkOrderPage(1);
+    setPoFilter({});
+    getStagingInventory();
   }
 
   selectCompanyFilter = (companyId) => {
@@ -525,12 +543,14 @@ const mapActionsToProps = {
   getStagingInventory,
   setPoFilter,
   setWorkOrderPage: setPageNumber,
-  setUserFilterForShipment: setUserFilterFromReceiving,
   openAddToShipmentModal,
   setSelectedValuesForAddToShipment,
   getShipmentsForWorkOrder,
-  setCasePackFilter
-  // setPageNumberForShipment
+  setCasePackFilter,
+  setUserFilterFromReceiving,
+  getShipments,
+  setUserFilterForWorkOrderFromReceiving,
+  setPageForShipment
 }
 
 export default connect(mapStateToProps, mapActionsToProps)(Grid);

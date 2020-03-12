@@ -362,20 +362,13 @@ export const choosePlan = ({ stageId, isCasePack }) => (dispatch) => {
     .catch((error) => {
       const { response } = error || {};
       const { data } = response || {};
+      const { message, work_orders = [] } = data || {};
 
-      if (data) {
-        notification.error({
-          message: 'SUBMIT RECEINING',
-          description: data.message,
-          top: 65
-        });
-
-        return dispatch({ type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_FAILED' });
-      }
+      const { message: shipmentMessage } = work_orders.find(({ status }) => !status) || {};
 
       notification.error({
         message: 'CHOOSE PLAN FOR NEW SHIPMENT',
-        description: error.message,
+        description: shipmentMessage || message || error.message,
         top: 65
       });
       return dispatch({ type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_FAILED' });
@@ -596,4 +589,31 @@ export const setSelectedValuesForAddToShipment = ({
     type: 'SET_SELECTED_VALUES_ON_ADD_TO_SHIPMENT',
     payload: { selectedWorkOrder, isCasePack }
   });
+};
+
+export const setUserFilterForWorkOrderFromReceiving = ({ user }) => (dispatch, getState) => {
+  const { id: userId } = user || {};
+  const { users = [], filters } = getState().stagingInventory;
+
+  const isUserExist = users.some(({ id }) => id === userId);
+  if (!isUserExist && user && Object.keys(user).length) {
+    users.push(user);
+  }
+
+  const filterIndex = findIndex(filters, { field: 'user_id' });
+  if (filterIndex === -1) {
+    if (userId) {
+      filters.push({
+        field: 'user_id',
+        operator: 'in',
+        value: userId
+      });
+    }
+  } else if (userId) {
+    filters[filterIndex].value = userId;
+  } else if (!userId) {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters, users } });
 };

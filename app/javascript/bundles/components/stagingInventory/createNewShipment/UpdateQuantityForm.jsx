@@ -1,5 +1,5 @@
 import React, { Component, Fragment } from 'react'
-import { Input, notification, Spin, Descriptions, Tooltip } from 'antd';
+import { Input, notification, Spin, Descriptions, Button, Tooltip } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 class UpdateQuantity extends Component {
@@ -37,30 +37,42 @@ class UpdateQuantity extends Component {
 
         const workingQty = total_received_quantity - total_in_shipment_quantity;
         const max = (workingQty + quantity_shipped) / case_qty;
+        let refvalue = null;
         return (
-          <Tooltip
-            placement="top"
-            title='Press Enter to update qunatity'>
-            <Input
-              size='small'
-              key={id}
-              defaultValue={quantity_shipped / case_qty}
-              min={1}
-              max={max}
-              onPressEnter={({ target: { value } }) => this.handleUpdateQty({
-                value,
-                caseQty: case_qty,
-                stageId: id,
-                shipmentId,
-                max
-              })}
-              style={{
-                width: '116px',
-                marginLeft: '-10px',
-                marginTop: '1px'
-              }}
-            />
-          </Tooltip>
+          <Input
+            size='small'
+            defaultValue={quantity_shipped / case_qty}
+            ref={(ref) => refvalue = ref}
+            onPressEnter={() => this.handleUpdateQty({
+              value: refvalue.state.value,
+              caseQty: case_qty,
+              stageId: id,
+              shipmentId,
+              max
+            })}
+            style={{
+              width: '116px',
+              marginLeft: '-10px',
+              marginTop: '1px'
+            }}
+            suffix={
+              <Tooltip title='Update Quantity'>
+                <Button
+                  type='primary'
+                  style={{ marginRight: '-11px' }}
+                  size='small'
+                  icon='edit'
+                  onClick={() => this.handleUpdateQty({
+                    value: refvalue.state.value,
+                    caseQty: case_qty,
+                    stageId: id,
+                    shipmentId,
+                    max
+                  })}
+                />
+              </Tooltip>
+            }
+          />
         );
       }
     }, {
@@ -80,29 +92,40 @@ class UpdateQuantity extends Component {
 
         const workingQty = total_received_quantity - total_in_shipment_quantity;
         const max = workingQty + quantity_shipped;
+        let refvalue = null;
         return (
-          <Tooltip
-            placement="top"
-            title='Press Enter to update qunatity'>
-            <Input
-              size='small'
-              key={id}
-              defaultValue={quantity_shipped}
-              min={1}
-              max={max}
-              onPressEnter={({ target: { value } }) => this.handleUpdateQty({
-                value,
-                stageId: id,
-                shipmentId,
-                max
-              })}
-              style={{
-                width: '96px',
-                marginLeft: '-10px',
-                marginTop: '1px'
-              }}
-            />
-          </Tooltip>
+          <Input
+            size='small'
+            defaultValue={quantity_shipped}
+            ref={(ref) => refvalue = ref}
+            onPressEnter={({ target: { value }}) => this.handleUpdateQty({
+              value,
+              stageId: id,
+              shipmentId,
+              max
+            })}
+            style={{
+              width: '96px',
+              marginLeft: '-10px',
+              marginTop: '1px'
+            }}
+            suffix={
+              <Tooltip title='Update Quantity'>
+                <Button
+                  type='primary'
+                  style={{ marginRight: '-11px' }}
+                  size='small'
+                  icon='edit'
+                  onClick={() => this.handleUpdateQty({
+                    value: refvalue.state.value,
+                    stageId: id,
+                    shipmentId,
+                    max
+                  })}
+                />
+              </Tooltip>
+            }
+          />
         );
       }
     }

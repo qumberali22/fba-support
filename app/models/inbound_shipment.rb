@@ -89,6 +89,7 @@ class InboundShipment < ApplicationRecord
         id: id,
         name: name,
         shipment_name: shipment_name,
+        user: user,
         shipment_id: shipment_id,
         destination_fulfillment_center_id: destination_fulfillment_center_id,
         are_cases_required: are_cases_required,
@@ -218,7 +219,7 @@ class InboundShipment < ApplicationRecord
   end
 
   def created_on_fba
-    inbound_shipment_items.joins(:pending_po).present?
+    inbound_shipment_items.joins(:pending_po).present? || inbound_shipment_items.joins(:outbound_shipments).present?
   end
 
   def update_location_item
