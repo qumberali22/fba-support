@@ -1,5 +1,5 @@
 import React, { Component, Fragment } from 'react'
-import { Form, Select, InputNumber, Switch, Typography, Button, Input, Divider } from 'antd';
+import { Form, Select, InputNumber, Switch, Typography, Button, Input, Divider, Row, Col } from 'antd';
 
 import AddWarehouseModel from './AddWarehouseModel';
 const { Group } = Input;
@@ -165,7 +165,6 @@ class CreatePlan extends Component {
   deliveredByAmazonLTLFormItems = (getFieldDecorator) => {
     return (
       <Fragment>
-        <Divider />
         <div style={{ textAlign: 'center' }}>
           <Text
             strong={true}
@@ -173,46 +172,95 @@ class CreatePlan extends Component {
             Contact Info
             </Text>
         </div>
-        <Form.Item label='Name' {...formItemConfig} {...ContactformItemLayout}>
-          {getFieldDecorator('carrier',
-            {
-              rules: [
-                { required: true, message: 'Select carrier' }
-              ]
-            })(
-              <Input/>
-            )}
-        </Form.Item>
-        <Form.Item label='Phone' {...formItemConfig} {...ContactformItemLayout}>
-          {getFieldDecorator('carrier',
-            {
-              rules: [
-                { required: true, message: 'Select carrier' }
-              ]
-            })(
-              <Input/>
-            )}
-        </Form.Item>
-        <Form.Item label='Email' {...formItemConfig} {...ContactformItemLayout}>
-          {getFieldDecorator('carrier',
-            {
-              rules: [
-                { required: true, message: 'Select carrier' }
-              ]
-            })(
-              <Input/>
-            )}
-        </Form.Item>
-        <Form.Item label='Fax' {...formItemConfig} {...ContactformItemLayout}>
-          {getFieldDecorator('carrier',
-            {
-              rules: [
-                { required: true, message: 'Select carrier' }
-              ]
-            })(
-              <Input/>
-            )}
-        </Form.Item>
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'row'
+          }}>
+          <div style={{ width: '50%' }}>
+            <Form.Item
+              label='Name'
+              labelCol={{ span: 3, offset: 8 }}
+              wrapperCol={{ span: 13 }}
+              style={{ marginBottom: '0px' }}>
+              {getFieldDecorator('name',
+                {
+                  rules: [
+                    { required: true, message: 'Enter Name' }
+                  ]
+                })(
+                  <Input
+                    style={{ width: '100%' }}
+                    placeholder='Enter name'
+                  />
+                )}
+            </Form.Item>
+          </div>
+          <div style={{ width: '50%' }}>
+            <Form.Item
+              label='Phone'
+              labelCol={{ span: 3 }}
+              wrapperCol={{ span: 13 }}
+              style={{ marginBottom: '0px' }}>
+              {getFieldDecorator('phone',
+                {
+                  rules: [
+                    { required: true, message: 'Enter Phone number' }
+                  ]
+                })(
+                  <Input
+                    style={{ width: '100%' }}
+                    placeholder='Enter phone number'
+                  />
+                )}
+            </Form.Item>
+          </div>
+        </div>
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'row'
+          }}>
+          <div style={{ width: '50%' }}>
+            <Form.Item
+              label='Email'
+              labelCol={{ span: 3, offset: 8 }}
+              wrapperCol={{ span: 13 }}
+              style={{ marginBottom: '0px' }}>
+              {getFieldDecorator('email',
+                {
+                  rules: [
+                    { required: true, message: 'Enter email address' }
+                  ]
+                })(
+                  <Input
+                    style={{ width: '100%' }}
+                    placeholder='Enter email address'
+                  />
+                )}
+            </Form.Item>
+          </div>
+          <div style={{ width: '50%' }}>
+            <Form.Item
+              label='Fax'
+              labelCol={{ span: 3 }}
+              wrapperCol={{ span: 13 }}
+              style={{ marginBottom: '0px' }}
+            >
+              {getFieldDecorator('fax',
+                {
+                  rules: [
+                    { required: true, message: 'Enter fax' }
+                  ]
+                })(
+                  <Input
+                    style={{ width: '100%' }}
+                    placeholder='Enter fax'
+                  />
+                )}
+            </Form.Item>
+          </div>
+        </div>
       </Fragment>
     )
   }
