@@ -479,6 +479,31 @@ class SellerSku < ApplicationRecord
     end
   end
 
+  def prep_fee
+    fee = 0.0
+    unless prepinstruction.nil?
+      if prepinstruction.downcase.include? "Labeling".downcase
+        fee += 0.22
+      end
+      if prepinstruction.downcase.include? "Bubble".downcase
+        fee += 0.80
+      end
+      if prepinstruction.downcase.include? "Polybag".downcase
+        fee += 0.46
+      end
+      if prepinstruction.downcase.include? "Box".downcase
+        fee += 1.5
+      end
+      if prepinstruction.downcase.include? "Taping".downcase
+        fee += 0.22
+      end
+      if pack_count > 1
+        fee += 0.46
+      end
+    end
+    fee
+  end
+
   private
 
   def memorize_financial_events_stats(financial_events_stats, start_date:, end_date:)
