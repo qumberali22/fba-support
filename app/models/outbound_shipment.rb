@@ -263,7 +263,6 @@ class OutboundShipment < ApplicationRecord
     save
   end
 
-<<<<<<< HEAD
   def update_box_status(original_work_order, updated_quantity)
     work_orders = OutboundShipment.where.not(shipment_id: nil).where(work_order_detail_id: self.work_order_detail.id)
     if on_create_box_status == "Complete" && loose_box && (work_orders.count == 1) && ((in_shipment_quantity + workable_quantity) == updated_quantity)
@@ -272,10 +271,7 @@ class OutboundShipment < ApplicationRecord
     end
   end
 
-  def generate_transport_content_and_pakages(tranport_content_params, shipment, work_order)
-=======
   def generate_transport_content_and_pakages(shipment, work_order)
->>>>>>> 50aef42894e254b0c7f7e58c1712005d4bcd1ae9
     ActiveRecord::Base.transaction do
       tranport_content_params[:pro_number] = dummy_pro_number if (shipment.tranport_content_tmp[:delivery_by_amazon] == false) && (shipment.tranport_content_tmp[:shipment_type] == "LTL")
       transport_content = shipment.transport_contents.create(shipment.tranport_content_tmp)

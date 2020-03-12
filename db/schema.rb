@@ -368,24 +368,24 @@ ActiveRecord::Schema.define(version: 20200310153754) do
     t.string   "address_line2"
     t.string   "address_line1"
     t.string   "city"
-    t.boolean  "are_cases_required",                                                    default: false
-    t.string   "shipment_id",                                                                               null: false
+    t.boolean  "are_cases_required",                                                       default: false
+    t.string   "shipment_id",                                                                                  null: false
     t.string   "shipment_name"
     t.string   "destination_fulfillment_center_id"
     t.string   "label_prep_type"
     t.date     "checked_date"
-    t.decimal  "partnered_estimate",                           precision: 64, scale: 2, default: "0.0"
+    t.decimal  "partnered_estimate",                              precision: 64, scale: 2, default: "0.0"
     t.integer  "user_id"
-    t.datetime "created_at",                                                                                null: false
-    t.datetime "updated_at",                                                                                null: false
-    t.string   "shipment_status",                                                       default: "WORKING"
-    t.string   "invoice_name",                                                          default: ""
-    t.boolean  "invoice_status",                                                        default: false
-    t.float    "mix_label_charges",                 limit: 24,                          default: 0.0
-    t.boolean  "invoice_sent",                                                          default: false
-    t.integer  "mix_label_count",                                                       default: 0
-    t.integer  "new_box_count",                                                         default: 0
-    t.integer  "sold_as_set_count",                                                     default: 0
+    t.datetime "created_at",                                                                                   null: false
+    t.datetime "updated_at",                                                                                   null: false
+    t.string   "shipment_status",                                                          default: "WORKING"
+    t.string   "invoice_name",                                                             default: ""
+    t.boolean  "invoice_status",                                                           default: false
+    t.float    "mix_label_charges",                 limit: 24,                             default: 0.0
+    t.boolean  "invoice_sent",                                                             default: false
+    t.integer  "mix_label_count",                                                          default: 0
+    t.integer  "new_box_count",                                                            default: 0
+    t.integer  "sold_as_set_count",                                                        default: 0
     t.string   "ship_to_city"
     t.string   "ship_to_postal_code"
     t.string   "ship_to_name"
