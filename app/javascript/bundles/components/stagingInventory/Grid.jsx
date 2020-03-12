@@ -9,7 +9,6 @@ import { openMix2DModal, getLooseItemsByShipment, getShipments, setShipmentFilte
 import AddToShipmentModal from './AddToShipmentModal';
 import AddToNewShipmentDrawer from './createNewShipment/AddToNewShipmentDrawer';
 import mix2DLabel from '../../actions/utils/mix2DLablePdf';
-import BoxContentModel from './BoxContentModal';
 
 const { Option } = Select;
 
@@ -338,7 +337,8 @@ class Grid extends React.Component {
                   boxQty: box_qty,
                   qtyInBox: case_qty,
                   userName,
-                  packcount
+                  packcount,
+                  id
                 })}
                 style={{ width: 35, marginRight: 5 }}
                 size='small'>
@@ -404,13 +404,13 @@ class Grid extends React.Component {
     openMix2DModal();
   }
 
-  handleBoxCententLabel = ({ shipmentId, fnsku, boxQty, qtyInBox, userName }) => {
-    this.setState({ isBoxContentModelOpen: true });
-    return;
+  handleBoxCententLabel = ({ shipmentId, fnsku, boxQty, qtyInBox, userName, id }) => {
+    const { GetFBALabel } = this.props;
     const items = [
       { fnsku, qty: qtyInBox }
     ];
-
+    
+    GetFBALabel({ stageId: id });
     mix2DLabel({ shipmentId, items, userName, numberOfBox: boxQty });
   }
 
@@ -688,10 +688,6 @@ class Grid extends React.Component {
           {...this.state}
           {...this.props}
           handleAddToNewShipmentModelClose={this.handleAddToNewShipmentModelClose}
-        />
-        <BoxContentModel
-          {...this.state}
-          {...this.props}
         />
       </div>
     );

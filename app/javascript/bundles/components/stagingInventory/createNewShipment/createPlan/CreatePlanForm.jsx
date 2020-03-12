@@ -230,7 +230,8 @@ class CreatePlan extends Component {
               {getFieldDecorator('email',
                 {
                   rules: [
-                    { required: true, message: 'Enter email address' }
+                    { required: true, message: 'Enter email address' },
+                    { type: 'email', message: 'Please enter valid email' }
                   ]
                 })(
                   <Input
@@ -245,8 +246,7 @@ class CreatePlan extends Component {
               label='Fax'
               labelCol={{ span: 3 }}
               wrapperCol={{ span: 13 }}
-              style={{ marginBottom: '0px' }}
-            >
+              style={{ marginBottom: '0px' }}>
               {getFieldDecorator('fax',
                 {
                   rules: [

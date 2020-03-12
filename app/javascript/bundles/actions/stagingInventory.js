@@ -617,3 +617,32 @@ export const setUserFilterForWorkOrderFromReceiving = ({ user }) => (dispatch, g
 
   dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters, users } });
 };
+
+export const GetFBALabel = ({ stageId }) => (dispatch) => {
+  dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_REQUEST' });
+  return axios({
+    method: 'post',
+    url: `api/v2/outbound_shipments/${stageId}/print_fba_labels`
+  })
+    .then(() => {
+      notification.success({
+        message: 'GET FBA LABEL FOR',
+        description: 'Work Order has been GET_FBA_LABEL_FORd successfully',
+        top: 65
+      });
+
+      dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_SUCCESS' });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'GET FBA LABEL',
+        description: message || error.message,
+        top: 65
+      });
+      return dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_FAILED' });
+    });
+};
