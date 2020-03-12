@@ -19,7 +19,7 @@ import {
 } from "antd";
 import { reduce } from "highcharts";
 import { find, findIndex } from "lodash";
-import { STATES } from '../../constants/vendors';
+import { STATES } from "../../constants/vendors";
 
 const { Option } = Select;
 
@@ -34,24 +34,7 @@ class AddressModal extends React.Component {
     };
   }
 
-  // componentWillUnmount() {
-  //   this.props.forms.resetFields();
-  // }
-
-  componentDidUpdate(prevProps) {
-    // const { selectedCompany } = this.props;
-    // const { formFilled } = this.state;
-
-    // if (selectedCompany && !formFilled) {
-    //   const { setFieldsValue } = this.props.form;
-
-    //   setFieldsValue({
-    //     ...selectedCompany
-    //   });
-
-    //   this.setState({ formFilled: true });
-    // }
-  }
+  componentDidUpdate(prevProps) {}
 
   showModal = () => {
     this.setState({
@@ -62,247 +45,234 @@ class AddressModal extends React.Component {
     const { closeAddressModal } = this.props;
     closeAddressModal();
     this.props.form.resetFields();
-    // this.setState({ formFilled: false });
-  }
+  };
   handleOk = e => {
     this.setState({
       visible: false,
-      selectedCompany: null
+      selectedAddress: null
     });
   };
 
   handleCancel = e => {
     this.setState({
       visible: false,
-      selectedCompany: null
+      selectedAddress: null
     });
   };
-  
-  handleSubmitForCompanyAddress = e => {
 
+  handleSubmitForCompanyAddress = e => {
     e.preventDefault();
-    const { form, selectedCompany } = this.props;
+    const { form, selectedAddress } = this.props;
     form.validateFieldsAndScroll((err, values) => {
       const { updateAddress, addAddress, closeAddressModal } = this.props;
       if (!err) {
-        if (selectedCompany ) {
-            const { title } = selectedCompany ;
-            updateAddress(title, values);
-            this.props.form.resetFields();
-            closeAddressModal();
-            // this.setState({ formFilled: false });
+        if (selectedAddress) {
+          const { title } = selectedAddress;
+          updateAddress(title, values);
+          this.props.form.resetFields();
+          closeAddressModal();
         } else {
-            addAddress(values);
-            this.props.form.resetFields();
-            closeAddressModal();
-            // this.setState({ formFilled: false });
+          addAddress(values);
+          this.props.form.resetFields();
+          closeAddressModal();
         }
       }
     });
-
   };
-  renderFormForAddresses = selectedCompany => {
+  renderFormForAddresses = selectedAddress => {
     const { getFieldDecorator } = this.props.form;
     const { isAddressModalVisible } = this.props;
-      const statesOptions = STATES.map(({value, name}, index) => {
-        return <Option value={value} key={index}>{name}</Option>;
-      });
+    const statesOptions = STATES.map(({ value, name }, index) => {
+      return (
+        <Option value={value} key={index}>
+          {name}
+        </Option>
+      );
+    });
     return (
       <Modal
-        title={ selectedCompany ? `Edit Address -> ${selectedCompany.title}: ` : 'Add Address: '}
+        title={
+          selectedAddress
+            ? `Edit Address -> ${selectedAddress.title}: `
+            : "Add Address: "
+        }
         visible={isAddressModalVisible}
-        style={{ width: '55%' }}
+        style={{ width: "55%" }}
         bodyStyle={{ backgroundColor: "rgb(240, 242, 245)" }}
         width="55%"
         maskClosable={false}
         footer={null}
         destroyOnClose={true}
         onCancel={this.cancelAddressUpdate}
-        >
-      <div style={{ textAlign: "center" }}>
-        <Form layout="vertical">
-          <Row gutter={24}>
-            <Col span={24}>
-              <Form.Item label="Name">
-                {getFieldDecorator("title", {
-                  initialValue:
-                    selectedCompany != null ? selectedCompany.title : null,
-                  rules: [
-                    {
-                      required: true,
-                      max: 180,
-                      type: "string",
-                      message: "Enter a valid address name"
-                    }
-                  ]
-                })(<Input />)}
-              </Form.Item>
-            </Col>
-          </Row>
-          <Row gutter={24}>
-            <Col>
-              <Form.Item label="Address Line 1">
-                {getFieldDecorator("address_line_1", {
-                  initialValue:
-                    selectedCompany != null
-                      ? selectedCompany.address_line_1
-                      : null,
-                  rules: [
-                    {
-                      required: true,
-                      max: 180,
-                      type: "string",
-                      message: "Enter a valid addressLine 1"
-                    }
-                  ]
-                })(<Input />)}
-              </Form.Item>
-            </Col>
-          </Row>
-          <Row gutter={24}>
-          <Col span={12}>
-              <Form.Item label="Address Line 2">
-                {getFieldDecorator("address_line_2", {
-                  initialValue:
-                    selectedCompany != null
-                      ? selectedCompany.address_line_2
-                      : null,
-                  rules: [
-                    {
-                      max: 180,
-                      type: "string",
-                      message: "Enter a valid addressLine 2",
-                      required: false
-                    }
-                  ]
-                })(<Input />)}
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item label="City">
-                {getFieldDecorator("city", {
-                  initialValue:
-                    selectedCompany != null ? selectedCompany.city : null,
-                  rules: [
-                    {
-                      required: true,
-                      type: "string",
-                      max: 60,
-                      message: "Enter a valid city"
-                    }
-                  ]
-                })(<Input />)}
-              </Form.Item>
-            </Col>
-          </Row>
-          <Row gutter={24}>
-          <Col span={8}>
-              <Form.Item label="ZipCode">
-                {getFieldDecorator("zipcode", {
-                  initialValue:
-                    selectedCompany != null ? selectedCompany.zipcode : null,
-                  rules: [
-                    {
-                      required: true,
-                      type: "string",
-                      max: 65,
-                      message: "Enter a valid zipcode"
-                    }
-                  ]
-                })(<Input />)}
-              </Form.Item>
-            </Col>
-            {/* <Col span={6}>
-              <Form.Item label="State">
-                {getFieldDecorator("state_or_province", {
-                  initialValue:
-                    selectedCompany != null ? selectedCompany.state_or_province : null,
-                  rules: [
-                    {
-                      required: true,
-                      type: "string",
-                      max: 65,
-                      message: "Enter a valid state"
-                    }
-                  ]
-                })(<Input />)}
-              </Form.Item>
-            </Col> */}
-            <Col span={8}>
-              <Form.Item className="state-select" label="State">
-                {getFieldDecorator('state_or_province', {
-                  initialValue:
-                  selectedCompany != null ? selectedCompany.state_or_province : null,
+      >
+        <div style={{ textAlign: "center" }}>
+          <Form layout="vertical">
+            <Row gutter={24}>
+              <Col span={24}>
+                <Form.Item label="Name">
+                  {getFieldDecorator("title", {
+                    initialValue:
+                      selectedAddress != null ? selectedAddress.title : null,
                     rules: [
-                    {
-                      required: true,
-                      message: 'Select a state/province'
-                    },
-                  ],
-                })(
-                  <Select
-                    optionFilterProp='children'
-                    showSearch
-                  >
-                    {statesOptions}
-                  </Select>
-                )}
-              </Form.Item>
-            </Col>
-            <Col span={8}>
-              <Form.Item label="Country">
-                {getFieldDecorator('country', {
+                      {
+                        required: true,
+                        max: 180,
+                        type: "string",
+                        message: "Enter a valid address name"
+                      }
+                    ]
+                  })(<Input />)}
+                </Form.Item>
+              </Col>
+            </Row>
+            <Row gutter={24}>
+              <Col>
+                <Form.Item label="Address Line 1">
+                  {getFieldDecorator("address_line_1", {
+                    initialValue:
+                      selectedAddress != null
+                        ? selectedAddress.address_line_1
+                        : null,
                     rules: [
-                    {
-                      required: true,
-                      message: 'Enter your country code'
-                    },
-                  ],
-                  initialValue: 'US'
-                })(
-                  <Select disabled>
-                    <Option value={'US'} key={'US'}>United States</Option>
-                  </Select>
-                )}
-              </Form.Item>
-            </Col>
-          </Row>
+                      {
+                        required: true,
+                        max: 180,
+                        type: "string",
+                        message: "Enter a valid addressLine 1"
+                      }
+                    ]
+                  })(<Input />)}
+                </Form.Item>
+              </Col>
+            </Row>
+            <Row gutter={24}>
+              <Col span={12}>
+                <Form.Item label="Address Line 2">
+                  {getFieldDecorator("address_line_2", {
+                    initialValue:
+                      selectedAddress != null
+                        ? selectedAddress.address_line_2
+                        : null,
+                    rules: [
+                      {
+                        max: 180,
+                        type: "string",
+                        message: "Enter a valid addressLine 2",
+                        required: false
+                      }
+                    ]
+                  })(<Input />)}
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item label="City">
+                  {getFieldDecorator("city", {
+                    initialValue:
+                      selectedAddress != null ? selectedAddress.city : null,
+                    rules: [
+                      {
+                        required: true,
+                        type: "string",
+                        max: 60,
+                        message: "Enter a valid city"
+                      }
+                    ]
+                  })(<Input />)}
+                </Form.Item>
+              </Col>
+            </Row>
+            <Row gutter={24}>
+              <Col span={8}>
+                <Form.Item label="ZipCode">
+                  {getFieldDecorator("zipcode", {
+                    initialValue:
+                      selectedAddress != null ? selectedAddress.zipcode : null,
+                    rules: [
+                      {
+                        required: true,
+                        type: "string",
+                        max: 65,
+                        message: "Enter a valid zipcode"
+                      }
+                    ]
+                  })(<Input />)}
+                </Form.Item>
+              </Col>
+              <Col span={8}>
+                <Form.Item className="state-select" label="State">
+                  {getFieldDecorator("state_or_province", {
+                    initialValue:
+                      selectedAddress != null
+                        ? selectedAddress.state_or_province
+                        : null,
+                    rules: [
+                      {
+                        required: true,
+                        message: "Select a state/province"
+                      }
+                    ]
+                  })(
+                    <Select optionFilterProp="children" showSearch>
+                      {statesOptions}
+                    </Select>
+                  )}
+                </Form.Item>
+              </Col>
+              <Col span={8}>
+                <Form.Item label="Country">
+                  {getFieldDecorator("country", {
+                    rules: [
+                      {
+                        required: true,
+                        message: "Enter your country code"
+                      }
+                    ],
+                    initialValue: "US"
+                  })(
+                    <Select disabled>
+                      <Option value={"US"} key={"US"}>
+                        United States
+                      </Option>
+                    </Select>
+                  )}
+                </Form.Item>
+              </Col>
+            </Row>
 
-          <Divider />
-          <Row style={{ marginBottom: "-20px" }}>
-            <Form.Item>
-              <Button
-                icon="save"
-                size="large"
-                htmlType="submit"
-                onClick={this.handleSubmitForCompanyAddress}
-                type="primary"
-              >
-                SAVE
-              </Button>
-              {this.state.labelVisible ? (
-                <span>
-                  <label style={{ color: "red", marginLeft: "5px" }}>
-                    All Fields are required
-                  </label>
-                </span>
-              ) : null}
-            </Form.Item>
-          </Row>
-        </Form>
-      </div>
+            <Divider />
+            <Row style={{ marginBottom: "-20px" }}>
+              <Form.Item>
+                <Button
+                  icon="save"
+                  size="large"
+                  htmlType="submit"
+                  onClick={this.handleSubmitForCompanyAddress}
+                  type="primary"
+                >
+                  SAVE
+                </Button>
+                {this.state.labelVisible ? (
+                  <span>
+                    <label style={{ color: "red", marginLeft: "5px" }}>
+                      All Fields are required
+                    </label>
+                  </span>
+                ) : null}
+              </Form.Item>
+            </Row>
+          </Form>
+        </div>
       </Modal>
     );
   };
 
-  renderModalForCompanyAddress = selectedCompany => {
-    // const { address, isAddressModalVisible } = this.props;
-    return <div>{this.renderFormForAddresses(selectedCompany)}</div>;
+  renderModalForCompanyAddress = selectedAddress => {
+    return <div>{this.renderFormForAddresses(selectedAddress)}</div>;
   };
 
   render() {
-    const { selectedCompany, data } = this.props;
-    return <div>{this.renderModalForCompanyAddress(selectedCompany)}</div>;
+    const { selectedAddress, data } = this.props;
+    return <div>{this.renderModalForCompanyAddress(selectedAddress)}</div>;
   }
 }
 
