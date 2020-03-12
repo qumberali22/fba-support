@@ -253,13 +253,12 @@ class OutboundShipment < ApplicationRecord
     save
   end
 
-  def generate_transport_content_and_pakages(tranport_content_params, shipment, work_order)
+  def generate_transport_content_and_pakages(shipment, work_order)
     ActiveRecord::Base.transaction do
       tranport_content_params[:pro_number] = dummy_pro_number if (shipment.tranport_content_tmp[:delivery_by_amazon] == false) && (shipment.tranport_content_tmp[:shipment_type] == "LTL")
       transport_content = shipment.transport_contents.create(shipment.tranport_content_tmp)
-      tranport_content_params[:box_count] = shipment_label_box_count(shipment)
-      transport_content.update!(tranport_content_params)
-      transport_content.update(frieght_read_date: (parse_frieght_date transport_content.frieght_read_date))
+      transport_content.update!(frieght_read_date: (parse_frieght_date transport_content.frieght_read_date), box_count: shipment_label_box_count(shipment))
+      transport_content.reload
       begin
         generate_transport_content(transport_content)
         return {success: true, message: "Transport Content updated successfully!", status: 200, id: transport_content.id}
@@ -280,7 +279,7 @@ class OutboundShipment < ApplicationRecord
 
   def generate_transport_content(transport_content)
     error_message  = transport_content.check_plan_structure
-    if transport_content.save and error_message.nil?
+    if error_message.nil?
       response = TransportContentService.new(transport_content.id).upload_to_amazon
       raise response[:error].to_s unless response[:success]
     else

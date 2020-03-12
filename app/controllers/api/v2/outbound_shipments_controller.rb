@@ -274,7 +274,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     shipment = InboundShipment.find_by_shipment_id(@work_order.shipment_id)
 
     start_and_end_indexes = @work_order.setup_label_index(shipment)
-    response = @work_order.generate_transport_content_and_pakages(tranport_content_params, shipment, @work_order)
+    response = @work_order.generate_transport_content_and_pakages(shipment, @work_order)
     ((render json: {success: response[:success], message: response[:message]}, status: response[:status]);return) unless response[:success]
     begin
       transport_content = TransportContent.find_by(id: response[:id])
@@ -434,24 +434,4 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     'public/box_labels.pdf'
   end
 
-  def tranport_content_params
-    params.require(:tranport_content).permit(
-      :id,
-      :delivery_by_amazon,
-      :shipment_type,
-      :carrier,
-      :tracking_id,
-      :name,
-      :email,
-      :phone,
-      :fax,
-      :box_count,
-      :frieght_class,
-      :frieght_read_date,
-      :total_weight,
-      :declared_value,
-      :pro_number,
-      :shipping_fee
-    )
-  end
 end
