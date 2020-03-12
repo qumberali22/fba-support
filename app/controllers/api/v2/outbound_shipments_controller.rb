@@ -267,14 +267,13 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def print_fba_labels
-    ((render json: {success: true, message: "Cannot generate Fba label of loose box!"}, status: 422);return) if @work_order.loose_box
-
     ((render json: {success: true, message: "Shipment ID not present! Please try again later!"}, status: 404);return) if @work_order.shipment_id.nil?
 
     ((render json: {success: true, message: "Cannot print labels for this shipment! Reason: Negative Per Box Quantity"}, status: 422);return) if @work_order.case_qty < 1
 
     shipment = InboundShipment.find_by_shipment_id(@work_order.shipment_id)
 
+    start_and_end_indexes = @work_order.setup_label_index(shipment)
     response = @work_order.generate_transport_content_and_pakages(tranport_content_params, shipment, @work_order)
     ((render json: {success: response[:success], message: response[:message]}, status: response[:status]);return) unless response[:success]
     begin
@@ -285,10 +284,14 @@ class Api::V2::OutboundShipmentsController < ActionController::API
         zip_file = File.open("Output.zip", "wb") do |f|
           f.write(decoded_string)
         end
+
         Zip::File.open("Output.zip") do |zipfile|
           zipfile.each do |file|
-            send_data(
-              file.get_input_stream.read,
+            File.open('public/box_labels.pdf', 'wb') do |f|
+              f << file.get_input_stream.read
+            end
+            send_file(
+              generate_pdf(start_and_end_indexes),
               file_name: "box_labels.pdf",
               type: "application/pdf"
             )
@@ -418,6 +421,17 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
   def user_seller_skus
     current_user.admin? ? SellerSku.all : current_user.seller_skus
+  end
+
+  def generate_pdf(indexs)
+    pages = CombinePDF.load('public/box_labels.pdf').pages
+    pdf = CombinePDF.new
+    (indexs.first..indexs.last).each do |page_num|
+      pdf << pages[(page_num-1)]
+    end
+
+    pdf.save("public/box_labels.pdf")
+    'public/box_labels.pdf'
   end
 
   def tranport_content_params

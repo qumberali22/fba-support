@@ -36,6 +36,7 @@
 #  ship_to_state                     :string(255)
 #  attachment                        :string(255)
 #  tranport_content_tmp              :text(65535)
+#  sid_label_count                   :integer          default(0)
 #
 # Indexes
 #
@@ -52,6 +53,7 @@ class InboundShipment < ApplicationRecord
 
   belongs_to  :user
   has_many    :inbound_shipment_items
+  has_many    :outbound_shipments, through: :inbound_shipment_items
 
   has_many  :transport_contents
   has_one   :ship_cus_invoice

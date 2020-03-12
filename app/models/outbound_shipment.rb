@@ -27,6 +27,8 @@
 #  in_shipment_quantity     :integer          default(0)
 #  work_order_detail_id     :integer
 #  by_new_flow              :boolean          default(FALSE)
+#  on_create_box_status     :string(255)
+#  label_index              :integer
 #
 # Indexes
 #
@@ -253,10 +255,10 @@ class OutboundShipment < ApplicationRecord
 
   def generate_transport_content_and_pakages(tranport_content_params, shipment, work_order)
     ActiveRecord::Base.transaction do
+      tranport_content_params[:pro_number] = dummy_pro_number if (shipment.tranport_content_tmp[:delivery_by_amazon] == false) && (shipment.tranport_content_tmp[:shipment_type] == "LTL")
       transport_content = shipment.transport_contents.create(shipment.tranport_content_tmp)
       tranport_content_params[:box_count] = shipment_label_box_count(shipment)
-      tranport_content_params[:pro_number] = dummy_pro_number if (shipment.tranport_content_tmp[:delivery_by_amazon] == false) && (shipment.tranport_content_tmp[:shipment_type] == "LTL")
-      transport_content.update(tranport_content_params)
+      transport_content.update!(tranport_content_params)
       transport_content.update(frieght_read_date: (parse_frieght_date transport_content.frieght_read_date))
       begin
         generate_transport_content(transport_content)
@@ -268,11 +270,7 @@ class OutboundShipment < ApplicationRecord
   end
 
   def shipment_label_box_count(shipment)
-    total_box_count = 0
-    shipment.inbound_shipment_items.each do |item|
-      total_box_count += item.outbound_shipments.where(loose_box: false).sum(:box_qty)
-    end
-    total_box_count
+    shipment.outbound_shipments.where.not(label_index: nil).sum(:box_qty) + shipment.mix_label_count
   end
 
   def dummy_pro_number
@@ -289,6 +287,31 @@ class OutboundShipment < ApplicationRecord
       transport_content.destroy
       raise error_message.try(:first).presence || transport_content.errors.full_messages
     end
+  end
+
+  def setup_label_index(shipment)
+    work_orders_with_index = shipment.outbound_shipments.where.not(label_index: nil).order("label_index asc")
+    start_and_end_indexes = []
+    unless loose_box
+      if work_orders_with_index.present?
+        last_work_order = work_orders_with_index.last
+        if label_index.present?
+          start_and_end_indexes = [label_index, (label_index+box_qty)-1]
+        else
+          start_index = (work_orders_with_index.sum(:box_qty) + shipment.mix_label_count)
+          update(label_index: start_index+1)
+          start_and_end_indexes = [start_index + 1, start_index + box_qty]
+        end
+      else
+        update(label_index: 1)
+        start_and_end_indexes = [1, box_qty]
+      end
+    else
+      shipment.mix_label_count += 1
+      shipment.save
+      start_and_end_indexes = [-1, -1]
+    end
+    start_and_end_indexes
   end
 
   def parse_frieght_date date_str
