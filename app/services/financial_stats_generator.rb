@@ -23,7 +23,7 @@ class FinancialStatsGenerator < ApplicationService
     SUM(financials_data.total_quantity * (seller_skus.pack_count * seller_skus.cost)) AS total_sale_cost_price
   SQL
 
-  def initialize(user:, start_date:, end_date:, exclude_without_cost: false, for_invoices: true)
+  def initialize(user:, start_date:, end_date:, exclude_without_cost: false, for_invoices: false)
     @user       = user
     @start_date = start_date
     @end_date   = end_date
