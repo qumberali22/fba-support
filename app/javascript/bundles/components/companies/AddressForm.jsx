@@ -28,38 +28,29 @@ class AddressModal extends React.Component {
     super(props);
     this.state = {
       visible: false,
-      labelVisible: false
+      labelVisible: false,
+      isAddressModalVisible: false,
+      formFilled: false
     };
   }
 
-  componentDidMount() {
-    const { selectedCompany, companyName, data } = this.props;
-    console.log("InputState:", companyName);
-    if (selectedCompany /*&& !formFilled*/) {
-      const { setFieldsValue } = this.props.form;
-
-      // setFieldsValue({
-      //   ...selectedCompany
-      // });
-
-      // this.setState({ addressList: selectedCompany|| [] });
-      // console.log("addressList:", addressList);
-    }
-  }
+  // componentWillUnmount() {
+  //   this.props.forms.resetFields();
+  // }
 
   componentDidUpdate(prevProps) {
-    const { address } = this.props;
-    const { formFilled } = this.state;
+    // const { selectedCompany } = this.props;
+    // const { formFilled } = this.state;
 
-    if (address && !formFilled) {
-      const { setFieldsValue } = this.props.form;
+    // if (selectedCompany && !formFilled) {
+    //   const { setFieldsValue } = this.props.form;
 
-      setFieldsValue({
-        ...address
-      });
+    //   setFieldsValue({
+    //     ...selectedCompany
+    //   });
 
-      this.setState({ formFilled: true });
-    }
+    //   this.setState({ formFilled: true });
+    // }
   }
 
   showModal = () => {
@@ -67,9 +58,13 @@ class AddressModal extends React.Component {
       visible: true
     });
   };
- 
+  cancelAddressUpdate = () => {
+    const { closeAddressModal } = this.props;
+    closeAddressModal();
+    this.props.form.resetFields();
+    // this.setState({ formFilled: false });
+  }
   handleOk = e => {
-    console.log(e);
     this.setState({
       visible: false,
       selectedCompany: null
@@ -77,7 +72,6 @@ class AddressModal extends React.Component {
   };
 
   handleCancel = e => {
-    console.log(e);
     this.setState({
       visible: false,
       selectedCompany: null
@@ -89,16 +83,19 @@ class AddressModal extends React.Component {
     e.preventDefault();
     const { form, selectedCompany } = this.props;
     form.validateFieldsAndScroll((err, values) => {
-      const { updateAddress, addAddress } = this.props;
+      const { updateAddress, addAddress, closeAddressModal } = this.props;
       if (!err) {
         if (selectedCompany ) {
             const { title } = selectedCompany ;
+            console.log("title and values::",title,values );
             updateAddress(title, values);
             this.props.form.resetFields();
+            closeAddressModal();
             // this.setState({ formFilled: false });
         } else {
             addAddress(values);
             this.props.form.resetFields();
+            closeAddressModal();
             // this.setState({ formFilled: false });
         }
       }
@@ -171,10 +168,22 @@ class AddressModal extends React.Component {
     // });
     // const { fetching, form } = this.props;
     const { getFieldDecorator } = this.props.form;
+    const { isAddressModalVisible } = this.props;
       const statesOptions = STATES.map(({value, name}, index) => {
         return <Option value={value} key={index}>{name}</Option>;
       });
     return (
+      <Modal
+        title={ selectedCompany ? `Edit Address -> ${selectedCompany.title}: ` : 'Add Address: '}
+        visible={isAddressModalVisible}
+        style={{ width: '55%' }}
+        bodyStyle={{ backgroundColor: "rgb(240, 242, 245)" }}
+        width="55%"
+        maskClosable={false}
+        footer={null}
+        destroyOnClose={true}
+        onCancel={this.cancelAddressUpdate}
+        >
       <div style={{ textAlign: "center" }}>
         <Form layout="vertical">
           <Row gutter={24}>
@@ -347,6 +356,7 @@ class AddressModal extends React.Component {
           </Row>
         </Form>
       </div>
+      </Modal>
     );
   };
 
@@ -357,7 +367,6 @@ class AddressModal extends React.Component {
 
   render() {
     const { selectedCompany, data } = this.props;
-    // console.log("ModalProps:", selectedCompany);
     return <div>{this.renderModalForCompanyAddress(selectedCompany)}</div>;
   }
 }

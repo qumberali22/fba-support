@@ -22,6 +22,11 @@ class Api::V2::CompaniesController < ActionController::API
 
   def update
     @company = Company.find_by(id: params[:id])
+    
+    puts '************'
+    # puts company_params
+    puts params[:id]
+    puts '************'
 
     if @company && @company.update(company_params)
       response = {
@@ -61,7 +66,6 @@ class Api::V2::CompaniesController < ActionController::API
   end
 
   def company_params
-    params[:company] = JSON.parse(params[:company])
     params.require(:company).permit(
       :id,
       :name,

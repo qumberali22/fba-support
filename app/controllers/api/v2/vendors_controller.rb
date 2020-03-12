@@ -45,6 +45,11 @@ class Api::V2::VendorsController < ActionController::API
 
   def update
     @vendor = current_user.vendors.find_by(id: params[:id])
+
+    puts "***********"
+    puts vendor_params
+    puts '*************'
+
     if @vendor.update(vendor_params)
       response = {
         success: true,

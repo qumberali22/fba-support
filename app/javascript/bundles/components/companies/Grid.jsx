@@ -25,7 +25,8 @@ class CompanyGrid extends React.Component {
       selectedCompany: null,
       nameInput: "",
       successVisible: false,
-      addresses_attributes: []
+      addresses_attributes: [],
+      isAddressModalVisible:false
     };
 
     this.handleNameInputChange = this.handleNameInputChange.bind(this);
@@ -36,7 +37,6 @@ class CompanyGrid extends React.Component {
   };
 
   addAddress = addressObj => {
-    console.log("addressObj:", addressObj);
     const { addresses_attributes } = this.state;
 
     const index = findIndex(addresses_attributes, { title: addressObj.title });
@@ -63,28 +63,22 @@ class CompanyGrid extends React.Component {
   };
   updateAddress = (title, addressObj) => {
     const { addresses_attributes } = this.state;
-    console.log(
-      "BeforeUpdateaddressList:",
-      addresses_attributes,
-      "title:",
-      addressObj
-    );
     const index = findIndex(addresses_attributes, { title });
-    console.log("Index:", index);
     addresses_attributes[index] = {
       ...addresses_attributes[index],
       ...addressObj
-    };
+  }
     this.setState({ addresses_attributes });
     console.log("UpdatedaddressList:", addresses_attributes);
     this.handleCancel();
     this.refreshGrid(addresses_attributes);
+   
   };
 
   showModal = () => {
     this.setState({
-      visible: true
-    });
+      isAddressModalVisible: true
+  }) 
   };
 
   componentDidMount() {
@@ -93,7 +87,6 @@ class CompanyGrid extends React.Component {
     getCompanies().then(() => {
       const { companies } = this.props;
       const { company } = companies;
-      console.log("companies:", companies, "company:", company);
       this.setState({
         formFilled: true,
         addresses_attributes: company.addresses || []
@@ -114,7 +107,6 @@ class CompanyGrid extends React.Component {
     }
   };
   handleOk = e => {
-    console.log(e);
     this.setState({
       visible: false,
       selectedCompany: null
@@ -127,10 +119,9 @@ class CompanyGrid extends React.Component {
   };
 
   handleCancel = e => {
-    console.log(e);
     this.setState({
       visible: false,
-      selectedCompany: null
+      // selectedCompany: null
     });
   };
   // columnDefinitions = [
@@ -297,7 +288,7 @@ class CompanyGrid extends React.Component {
               <Button
                 style={{ width: 35 }}
                 size="small"
-                onClick={() => this.showCompanyDeleteConfirm(title)}
+                onClick={() => this.deleteAddress(title)}
               >
                 <Icon type="delete" />
               </Button>
@@ -318,31 +309,16 @@ class CompanyGrid extends React.Component {
   ];
   showCompanyUpdate = company => {
     this.setState({
-      visible: true
+     isAddressModalVisible:true,
+     selectedCompany: null
     });
 
     this.setState({
       selectedCompany: company
     });
   };
-  handleDefaultAddress = data => {
-    console.log("My name:", data);
-    // const { addressList } = this.state;
-    const index = findIndex(this.addresses, { data });
-    if (this.addresses[index]) {
-      const dIndex = findIndex(addresses, { default_address: true });
-      if (dIndex !== -1) {
-        this.addresses[dIndex].default_address = false;
-      }
-
-      this.addresses[index].default_address = true;
-    }
-    // this.setState({ addressList });
-    // this.refreshGrid(addressList);
-  };
-  showCompanyDeleteConfirm = title => {
+  deleteAddress = title => {
     const { addresses_attributes } = this.state;
-
     const index = findIndex(addresses_attributes, { title });
     if (addresses_attributes[index].id) {
       addresses_attributes[index]._destroy = true;
@@ -354,7 +330,7 @@ class CompanyGrid extends React.Component {
         if (dIndex !== -1) {
           addresses_attributes[dIndex].default_address = true;
         }
-        addresses_attributes[index].default_address = false;
+          addresses_attributes[index].default_address = false;
       }     
     } else {
 
@@ -362,7 +338,7 @@ class CompanyGrid extends React.Component {
     }
 
     this.setState({ addresses_attributes });
-    console.log("after address_delete::", this.state.addresses_attributes);
+    console.log("after delete", this.state.addresses_attributes);
     this.refreshGrid(addresses_attributes);
   };
   defaultColDef = {
@@ -385,9 +361,14 @@ class CompanyGrid extends React.Component {
       selectedCompany: null
     });
   };
+  closeAddressModal = () => {
+    this.setState({
+        isAddressModalVisible: false,
+        selectedCompany: null
+    }) 
+  }
   handleDefaultAddress = title => {
     const { addresses_attributes } = this.state;
-
     const index = findIndex(addresses_attributes, { title });
     if (addresses_attributes[index]) {
       const dIndex = findIndex(addresses_attributes, { default_address: true });
@@ -415,9 +396,7 @@ class CompanyGrid extends React.Component {
       name: name,
       addresses_attributes: []
     };
-    console.log("SELECTED COMPANY.......:", company.addresses);
     form.validateFieldsAndScroll((err, values) => {
-      console.log("Values:", values);
       if (!err) {
         const { addresses_attributes } = this.state;
 
@@ -425,7 +404,6 @@ class CompanyGrid extends React.Component {
           values.addresses_attributes = addresses_attributes;
         }
         // console.log("ADDRESS:", addresses_attributes);
-        console.log("Values:::::", values);
         var companyUpdateObj = {
           name: name,
           addresses_attributes: [...addresses_attributes]
@@ -443,7 +421,7 @@ class CompanyGrid extends React.Component {
             });
           }, 2000);
         }).then(() => {
-          
+          this.refreshGrid(addresses_attributes);
         });
         // if (company.addresses.length == 0) {
         //   console.log("COMPANYADDRESSES", company.addresses);
@@ -477,8 +455,8 @@ class CompanyGrid extends React.Component {
     const { companies } = this.props;
     const { company } = companies || {};
     const { name } = company || {};
-    console.log("Company name......................", name);
     const { selectedCompany, nameInput } = this.state;
+    const { isAddressModalVisible } = this.state;
     // const { getFieldDecorator } = this.props.form;
 
     return (
@@ -544,14 +522,7 @@ class CompanyGrid extends React.Component {
             suppressScrollOnNewData={true}
           />
         </div>
-        <Modal
-          visible={this.state.visible}
-          // onOk={this.handleOk}
-          onCancel={this.handleCancel}
-          width="70%"
-          height="80%"
-          okButtonProps={{ style: { display: "none" } }}
-        >
+       
           <AddressForm
             selectedCompany={selectedCompany}
             addAddress={this.addAddress}
@@ -559,8 +530,10 @@ class CompanyGrid extends React.Component {
             refreshGrid={this.refreshGrid}
             companyName={name}
             data={this.props}
+            closeAddressModal={this.closeAddressModal}
+            isAddressModalVisible={isAddressModalVisible}
           />
-        </Modal>
+
       </div>
     );
   }

@@ -51,12 +51,19 @@ export const createCompany = (createObj) => (dispatch) => {
 
 export const updateCompany = (companyId, updateObj) => (dispatch) => {
   dispatch({ type: 'UPDATE_COMPANY_REQUEST' });
+  // delete updateObj.addresses_attributes["addressable_type"];
+  // delete updateObj.addresses_attributes["addressable_id"];
+  // delete updateObj.addresses_attributes["created_at"];
+  // delete updateObj.addresses_attributes["updated_at"];
+
   console.log("companyId:", companyId, "Object of update Company:", updateObj);
+
+
     return axios({
       method: 'patch',
       url: `/api/v2/companies/${companyId}`,
       data: {
-        company: JSON.stringify(updateObj)
+        company: updateObj
       }
     }).then(({ data }) => {
       return dispatch({ type: 'UPDATE_COMPANY_SUCCESS' });
