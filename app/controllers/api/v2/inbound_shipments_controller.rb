@@ -468,6 +468,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
         ship_plan.destroy
       end
     rescue Exception => error
+      UserMailer.shipment_fail_on_2d_barcode(user).deliver_now if error.message.include? "2D_BARCODE"
       return {status: false, message: error.message, code: 422}
     end
     return {status: true, message: 'Created Successfully!'}
