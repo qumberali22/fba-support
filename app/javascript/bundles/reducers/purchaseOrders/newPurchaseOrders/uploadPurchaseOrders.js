@@ -1,42 +1,60 @@
 
 const initialState = {
   fetching: false,
-  addresses: [],
-  sortOptions: {}
+  fetchingForUploading: false,
+  sortOptions: {},
+  vendors: []
 };
 
-const uploadPurchaseOrder = (state = initialState, action) => {
+export const uploadPurchaseOrder = (state = initialState, action) => {
   switch (action.type) {
-    case 'SAVE_COMPANY_ADDRESSES_REQUEST':
-    case 'GET_COMPANY_ADDRESSES_REQUEST': {
+    case 'GET_VENDORS_FOR_UPLOAD_PO_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
-    case 'GET_COMPANY_ADDRESSES_SUCCESS': {
+    case 'SAVE_FILENAME_FOR_UPLOAD_PO_REQUEST': {
+      return {
+        ...state,
+        fetchingForUploading: true
+      };
+    }
+    case 'UPLOAD_PO_FILE_REQUEST': {
+      return {
+        ...state,
+        fetchingForUploading: true
+      };
+    }
+    case 'GET_VENDORS_FOR_UPLOAD_PO_SUCCESS': {
       return {
         ...state,
         fetching: false,
-        addresses: [...action.payload]
+        vendors: action.payload
       };
     }
-    case 'SAVE_COMPANY_ADDRESSES_SUCCESS': {
+    case 'UPLOAD_PO_FILE_SUCCESS':
+    case 'UPLOAD_PO_FILE_FAILED': {
+      return {
+        ...state,
+        fetchingForUploading: false
+      };
+    }
+    case 'GET_VENDORS_FOR_UPLOAD_PO_FAILED': {
       return {
         ...state,
         fetching: false
       };
     }
-    case 'SAVE_COMPANY_ADDRESSES_FAILED':
-    case 'GET_COMPANY_ADDRESSES_FAILED': {
+    case 'SAVE_FILENAME_FOR_UPLOAD_PO_FAILED':
+    case 'SAVE_FILENAME_FOR_UPLOAD_PO_SUCCESS': {
       return {
         ...state,
-        fetching: false
+        fetchingForUploading: false
       };
     }
     default:
       return state;
   }
 };
-
-export default uploadPurchaseOrder;
+export const currentUser = (state = initialState) => state;

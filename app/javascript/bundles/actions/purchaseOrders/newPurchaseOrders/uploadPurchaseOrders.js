@@ -1,31 +1,76 @@
 import axios from 'axios';
 import { notification } from 'antd';
 
-export const getCompanyAddresses = () => (dispatch) => {
-  dispatch({ type: 'GET_COMPANY_ADDRESSES_REQUEST' });
+export const getVendors = () => (dispatch) => {
+  dispatch({ type: 'GET_VENDORS_FOR_UPLOAD_PO_REQUEST' });
 
   return axios({
     method: 'get',
-    url: '/api/v2/addresses/company_addresses'
+    url: '/api/v2/seller_skus/vendors'
   }).then(({ data }) => {
-    const { status, addresses } = data;
-    if (status === 200) {
-      return dispatch({ type: 'GET_COMPANY_ADDRESSES_SUCCESS', payload: addresses });
-    }
-    notification.warning({
-      message: 'GET COMPANY ADDRESSES',
-      description: 'Error in fetching company addresses',
-      top: 65
-    });
-    return dispatch({ type: 'GET_COMPANY_ADDRESSES_FAILED' });
+    const { message } = data;
+    return dispatch({ type: 'GET_VENDORS_FOR_UPLOAD_PO_SUCCESS', payload: message });
   }).catch((error) => {
     notification.error({
-      message: 'GET COMPANY ADDRESSES',
+      message: 'GET VENDORS',
       description: error.message,
       top: 65
     });
 
-    return dispatch({ type: 'GET_COMPANY_ADDRESSES_FAILED' });
+    return dispatch({ type: 'GET_VENDORS_FOR_UPLOAD_PO_FAILED' });
+  });
+};
+
+export const uploadFileOnS3 = (products, fileName) => (dispatch) => {
+  dispatch({ type: 'UPLOAD_PO_FILE_REQUEST' });
+  const json = JSON.stringify(products);
+  return axios({
+    method: 'get',
+    url: '/api/v2/pos/presiged_url',
+    params: {
+      file_name: fileName
+    }
+  }).then(({ data }) => {
+    const { url } = data;
+    const signedRequest = url;
+    const options = {
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    };
+    return axios.put(signedRequest, json, options)
+      .then(() => dispatch({ type: 'UPLOAD_PO_FILE_SUCCESS' }));
+  }).catch(() => {
+    notification.error({
+      top: 65,
+      message: 'UPLOAD PO FILE',
+      description: 'Unable to upload po file on S3'
+    });
+    dispatch({ type: 'UPLOAD_PO_FILE_FAILED' });
+  });
+};
+
+export const saveFileName = (fileName) => (dispatch) => {
+  dispatch({ type: 'SAVE_FILENAME_FOR_UPLOAD_PO_REQUEST' });
+  return axios({
+    method: 'post',
+    url: '/api/v2/pos',
+    params: {
+      file_path: `https://s3.us-west-1.amazonaws.com/fba.support-dev/${fileName}`
+    }
+  }).then(() => {
+    notification.success({
+      top: 65,
+      message: 'UPLOAD PO FILE',
+      description: 'PO file uploaded successfully'
+    });
+    return dispatch({ type: 'SAVE_FILENAME_FOR_UPLOAD_PO_SUCCESS' });
+  }).catch(() => {
+    notification.error({
+      top: 65,
+      message: 'SAVE PO FILE NAME'
+    });
+    return dispatch({ type: 'SAVE_FILENAME_FOR_UPLOAD_PO_FAILED' });
   });
 };
 
@@ -34,7 +79,7 @@ export const saveCompanyAddress = ({
   city,
   addressTwo,
   addressOne,
-  zipCode,
+  zipcode,
   stateProvince,
   country
 }) => (dispatch) => {
@@ -44,7 +89,7 @@ export const saveCompanyAddress = ({
     address_line_1: addressOne,
     address_line_2: addressTwo,
     city,
-    zipCode,
+    zipcode,
     state_or_province: stateProvince,
     country
   };

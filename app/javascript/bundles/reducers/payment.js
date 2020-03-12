@@ -235,6 +235,24 @@ const payment = (state = initialState, action) => {
         }
       };
     }
+    case 'DELETE_ACCOUNT_REQUEST': {
+      return {
+        ...state,
+        loading: true
+      };
+    }
+    case 'DELETE_ACCOUNT_SUCCESS': {
+      return {
+        ...state,
+        loading: false
+      };
+    }
+    case 'DELETE_ACCOUNT_FAILED': {
+      return {
+        ...state,
+        loading: false
+      };
+    }
     default:
       return state;
   }

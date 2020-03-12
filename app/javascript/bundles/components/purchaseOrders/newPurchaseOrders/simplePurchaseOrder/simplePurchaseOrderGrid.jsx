@@ -2,6 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import moment from 'moment';
 import { round } from 'lodash';
+import { Link } from "react-router-dom";
 import { AgGridReact } from 'ag-grid-react';
 import { Tooltip, Tag, Form, Input, Spin, Pagination, Button, Select, PageHeader, DatePicker, Divider, Upload, message, Icon, Col, Row } from 'antd';
 
@@ -37,8 +38,9 @@ const sideBar = {
 
 class Grid extends React.Component {
   componentDidMount(){
-    const { getSimplePurchaseOrders } = this.props;
+    const { getSimplePurchaseOrders, getVendors } = this.props;
     getSimplePurchaseOrders();
+    getVendors();
   }
 
   formatAmount = (amount) => {
@@ -76,18 +78,44 @@ class Grid extends React.Component {
     );
   }
 
+  selectVendorFilterForSimplePO = (vendorId) => {
+    const { setVendorNameFilter, setPageNumber, getSimplePurchaseOrders } = this.props;
+    setVendorNameFilter(Number(vendorId));
+    setPageNumber(1);
+    getSimplePurchaseOrders();
+  }
+
+  onKeywordFilterChange = _.debounce(function (event) {
+    const { setKeywordFilter, setPageNumber, getSimplePurchaseOrders } = this.props;
+    const keyword = event.target.value;
+
+    setKeywordFilter(keyword);
+    setPageNumber(1);
+    getSimplePurchaseOrders();
+  }, 500)
+
   displayFiltersForSimplePO = () => {
+    const { fetchingForVendors } = this.props;
+    let vendorNamesList = []; 
+    const { vendors } = this.props;
+    if (vendors && vendors.length) {
+      vendorNamesList = vendors.map(({id, name}) => {
+        return <Option key={id}>{name}</Option>;
+      });
+    }
     return (
       <div style={{ height: '40px', float: 'right', marginTop: '20px' }}>
         <Select
+          loading={fetchingForVendors}
           key='1'
+          allowClear
           showSearch
           optionFilterProp='children'
-          style={{ width: '200px', marginRight: '10px' }}
+          style={{ width: '250px' }}
           placeholder='Select Vendors'
           onChange={this.selectVendorFilterForSimplePO}>
+          {vendorNamesList}
         </Select>
-        <Input key='2' style={{width: '200px'}} placeholder='Search'></Input>
       </div>
     );
   }
@@ -123,7 +151,7 @@ class Grid extends React.Component {
         if (value) {
           const { id, name } = data;
           return <div>
-            <Button size='small' style={{ fontSize: '13px' }} onClick={() => this.showDetailsForPurchaseOrder(id, name)} type='link'>{value}</Button>
+            <Link target="_blank" style={{fontSize: '13px'}} to={`/react/pos/${id}`}>{name}</Link>
           </div>;
         }
         return 'N/A';

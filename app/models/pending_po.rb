@@ -22,6 +22,7 @@
 #  status_date                  :datetime
 #  status                       :integer          default("")
 #  location_item_id             :integer
+#  hold_for_pictures            :boolean          default(FALSE)
 #
 # Indexes
 #

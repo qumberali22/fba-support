@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { Drawer, Spin, Tooltip, Button, Icon } from 'antd';
+import { Drawer, Spin, Tooltip, Button, Icon, Popconfirm } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 export default class AddToShipmentModal extends Component {
@@ -7,22 +7,80 @@ export default class AddToShipmentModal extends Component {
     {
       headerName: 'Seller SKU',
       field: 'seller_sku',
-      width: 150,
+      width: 130,
       sortable: true,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
-      headerName: 'Quantity Shipped',
-      field: 'quantity_shipped',
-      width: 150,
+      headerName: 'FNSKU',
+      field: 'fnsku',
+      width: 130,
       sortable: true,
       cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'ASIN',
+      field: 'asin',
+      width: 130,
+      sortable: true,
+      cellRendererFramework: ({ value }) =>
+        value
+          ? <a href={`https://www.amazon.com/gp/product/${value}`} target="_blank">{value}</a>
+          : <div>N/A</div>
+    }, {
+      headerName: 'Bundles Shipped',
+      field: 'quantity_shipped',
+      width: 150,
+      sortable: true
     }, {
       headerName: 'Date Expiry',
       field: 'expired_date',
       width: 150,
       cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Actions',
+      pinned: 'right',
+      width: 90,
+      cellRendererFramework: ({ data }) => {
+        const { id } = data || {};
+        return (
+          <div>
+            <Popconfirm
+              placement="left"
+              title="Do you want to remove this item from Shipment?"
+              okText='Remove'
+              onConfirm={() => this.handleRemoveItem({ id })}
+              okButtonProps={{
+                type: 'danger',
+                style: {
+                  backgroundColor: '#f5222d',
+                  color: '#fff'
+                }
+              }}
+            >
+              <Tooltip title='Remove'>
+                <Button
+                  type='danger'
+                  style={{
+                    width: 35,
+                    marginRight: 5
+                  }}
+                  size='small'>
+                  <Icon type='delete' />
+                </Button>
+              </Tooltip>
+            </Popconfirm>
+          </div>
+        );
+      }
     }
   ];
+
+  handleRemoveItem = ({ id }) => {
+    const { removeItemFromShiment, getShipmentItems, selectedShipmentId } = this.props;
+
+    removeItemFromShiment({ id })
+      .then(() =>
+        getShipmentItems({ id: selectedShipmentId }));
+  }
 
   gridReady = (params) => {
     window.grid = params;
@@ -37,13 +95,13 @@ export default class AddToShipmentModal extends Component {
   }
 
   render() {
-    const { fetching, isDrawerOpen, inboundShipmentItems = [], handleDrawerClose } = this.props;
+    const { fetching, isShipmentDrawerOpen, inboundShipmentItems = [], closeShipmentDrawer } = this.props;
     return (
       <Drawer
-        width={700}
+        width={850}
         title='Shipment Items'
-        visible={isDrawerOpen}
-        onClose={handleDrawerClose}
+        visible={isShipmentDrawerOpen}
+        onClose={closeShipmentDrawer}
         style={{
           marginTop: '55px',
         }}

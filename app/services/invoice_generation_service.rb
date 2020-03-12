@@ -4,7 +4,7 @@ class InvoiceGenerationService
   end
 
   def generate_shipment_invoice
-    shipment_invoice = @shipment.build_shipment_invoice
+    shipment_invoice = @shipment.shipment_invoice.presence || @shipment.build_shipment_invoice
     shipment_invoice.update(
       name: @shipment.generate_invoice_name,
       shipment_name: @shipment.name,

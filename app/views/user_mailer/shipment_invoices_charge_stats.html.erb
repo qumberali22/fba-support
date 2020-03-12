@@ -1,0 +1,98 @@
+<h3 style="margin: auto;">Stats for shipment invoices</h3>
+<% if @success_charged.present? %>
+  <h4>Successfull Charged Invoices</h4>
+  <table style="width:80%; border-collapse: collapse; text-align: center; margin: 0 auto" border="1">
+    <tbody>
+      <tr style="background-color: rgb(37, 229, 255); ">
+        <th>S.No</th>
+        <th>User Name</th>
+        <th>Email</th>
+        <th>Shipment Id</th>
+        <th>Invoice Name</th>
+        <th>Total</th>
+      </tr>
+      <% @success_charged.each_with_index do |h, index|%>
+        <tr>
+          <td><%= index + 1 %></td>
+          <td><%= h[:user].full_name %></td>
+          <td><%= h[:user].email %></td>
+          <td><%= h[:shipment_id]%></td>
+          <td><%= h[:invoice_name]%></td>
+          <td>$<%= h[:amount] %></td>
+        </tr>
+      <% end %>
+    <tbody>
+  </table>
+<% end %>
+<% if @failed_charged.present? %>
+  <h4>Failed Charged Invoices</h4>
+  <table style="width:80%; border-collapse: collapse; border-spacing: 0; text-align: center; margin: 0 auto" border="1">
+    <tbody>
+      <tr style="background-color: rgb(37, 229, 255); ">
+        <th>S.No</th>
+        <th>User Name</th>
+        <th>Email</th>
+        <th>Shipment Id</th>
+        <th>Invoice Name</th>
+        <th>Total</th>
+        <th>Failed Reason</th>
+      </tr>
+      <% @failed_charged.each_with_index do |h, index|%>
+        <tr>
+          <td><%= index + 1 %></td>
+          <td><%= h[:user].full_name %></td>
+          <td><%= h[:user].email %></td>
+          <td><%= h[:shipment_id]%></td>
+          <td><%= h[:invoice_name]%></td>
+          <td>$<%= h[:amount] %></td>
+          <td><%= h[:message] %></td>
+        </tr>
+      <% end %>
+    <tbody>
+  </table>
+<% end %>
+<% if @unapproved.present? %>
+  <h4>Unapproved Invoices</h4>
+  <table style="width:80%; border-collapse: collapse; border-spacing: 0; text-align: center; margin: 0 auto" border="1">
+    <tbody>
+      <tr style="background-color: rgb(37, 229, 255); ">
+        <th>S.No</th>
+        <th>User Name</th>
+        <th>Email</th>
+        <th>Shipment Id</th>
+        <th>Invoice Name</th>
+        <th>Total</th>
+      </tr>
+      <% @unapproved.each_with_index do |invoice, index|%>
+        <tr>
+          <td><%= index + 1 %></td>
+          <td><%= invoice.inbound_shipment.user.full_name %></td>
+          <td><%= invoice.inbound_shipment.user.email %></td>
+          <td><%= invoice.inbound_shipment.shipment_id %></td>
+          <td><%= invoice.name %></td>
+          <td>$<%= invoice.total %></td>
+        </tr>
+      <% end %>
+    <tbody>
+  </table>
+<% end %>
+
+<h3 style="margin: auto; margin-top: 20px">Units Porcessed Stats</h3>
+
+<table border="0" cellpadding="0" cellspacing="0" style="margin-top: 20px; width:80%;">
+ <tbody>
+    <tr>
+      <td>
+      <div style="color: rgb(68, 68, 68); font-size: 14px; font-weight: 300; line-height: 24px; margin: 0px auto;  padding: 0px;">
+          <div style="font-size: 14px; font-weight: 300; margin: 0px 16px;">
+            <p style="margin: 0px 0px 10px !important; font-size: inherit !important; line-height: inherit !important; color: inherit !important;">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <b>Units Received:    </b><%= @units_processed[:received_quantity] %>
+            </p>
+            <p style="margin: 0px 0px 10px !important; font-size: inherit !important; line-height: inherit !important; color: inherit !important;">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <b>Units Shipped:      </b><%= @units_processed[:quantity_shipped] %>
+            </p>
+            <p style="margin: 0px 0px 10px !important; font-size: inherit !important; line-height: inherit !important; color: inherit !important;">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <b>Prep Fee Total:</b>  $<%= @units_processed[:prep_fee_total] %></p>
+          </div>
+        </div>
+      </td>
+    </tr>
+  </tbody>
+</table>

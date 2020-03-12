@@ -32,17 +32,17 @@ class AffiliateInvoiceService
     s3_pdf_object
   end
 
-  def create_csv(month, year, affiliate)
-    start_date = 1.month.ago.beginning_of_month
-    end_date = 1.month.ago.end_of_month
+  def create_csv(date, month, year, affiliate)
+    start_date = date.beginning_of_month
+    end_date = date.end_of_month
     s3_csv_object = nil
     FileUtils::mkdir_p 'public/affiliate_data/csvs' unless File.directory?('public/affiliate_data/csvs')
     save_path = Rails.root.join("public/affiliate_data/csvs","#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.csv")
     csv = CSV.open(save_path, "w") do |csv|
-      csv << ["SellerSku", "Sales", "Cost", "Profit", "30\% profit"]
+      csv << ["SellerSku", "Sales Units", "Sales Amount", "Cost", "Profit", "30\% profit"]
       user_skus = skus_data(affiliate, start_date, end_date)
       user_skus.each do |sku|
-        csv << [sku['sku'], sku['sold_units'], sku['cost_of_sales'], sku['sale_price_profit'], sku['sale_price_profit'] * 0.3]
+        csv << [sku['sku'], sku['sold_units'], sku['sold_amount_for_sales'].round(2), sku['bundle_cost'].round(2), sku['pack_sale_price_profit'].round(2), (sku['pack_sale_price_profit'] * 0.3).round(2)]
       end
     end
     s3_csv_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.csv", body: open(save_path, 'rb'), acl: 'public-read'})

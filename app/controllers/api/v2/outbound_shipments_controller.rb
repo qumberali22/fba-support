@@ -15,7 +15,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
   include ::SellerSkusHelper
   before_action :authenticate_user!
-  before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order]
+  before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order, :destroy]
 
   def list_work_order
     per_page   = params[:per_page] || 10
@@ -103,6 +103,8 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     sku = work_order.vendoritem.seller_sku
 
     ((render json: {status: false, message: 'Seller SKU information is not existed.'}, status: 422 );return) if sku.nil?
+
+    ((render json: {status: false, message: "Can't create plan because Sku status is not ok, and it is#{sku.sku_status}!"}, status: 422);return) unless sku.sku_status == "OK"
 
     user = sku.user
     ((render json: {status: false, message: 'Customer\'s API KEY is not valid.'}, status: 422);return) if user.nil? || user.mws_key_valid == false
@@ -338,6 +340,13 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     render json: {success: true, message: "Reset Completed Successfully!"}, status: 200
   end
 
+  def destroy
+    ((render json: {success: true, message: "Work Order is not valid!"}, status: 422);return) if @work_order.shipment_id.present?
+    @work_order.sync_back_workable_quantity
+    @work_order.destroy
+    render json: {success: true, message: "Deleted Successfully!"}, status: 200
+  end
+
   private
     # Use callbacks to share common setup or constraints between actions.
   def set_outbound_shipment
@@ -345,7 +354,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def work_orders_json(search:, page:, per_page:, user_id: nil)
-    work_orders = user_work_orders.where(by_new_flow: true).joins(vendoritem: [:vendor, { seller_sku: :user }]).where('seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR vendoritems.vendortitle LIKE :search OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search', search: "%#{search}%")
+    work_orders = user_work_orders.where(by_new_flow: true).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]).where('seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{search}%")
     work_orders = work_orders.where(users: { id: user_id }) if user_id.present?
     work_orders = work_orders.where(loose_box: @loose_box) if @loose_box.present?
     work_orders = work_orders.where(shipment_id: @shipment_id) if @shipment_id.present?

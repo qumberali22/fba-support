@@ -5,7 +5,7 @@ import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
 
 import * as actions from '../../actions/stagingInventory';
-import { openMix2DModal, getLooseItemsByShipment, getShipments, setShipmentFilterForMix2DLabel } from '../../actions/inboundFlow/shipment';
+import { openMix2DModal, getLooseItemsByShipment, getShipments, setShipmentFilterForMix2DLabel, setShipmentSelectedId, openShipmentDrawer, getShipmentItems } from '../../actions/inboundFlow/shipment';
 import AddToShipmentModal from './AddToShipmentModal';
 import AddToNewShipmentDrawer from './createNewShipment/AddToNewShipmentDrawer';
 import mix2DLabel from '../../actions/utils/mix2DLablePdf';
@@ -16,17 +16,11 @@ class Grid extends React.Component {
   componentDidMount() {
     const { getStagingInventory, getUsersForFilter } = this.props;
     getStagingInventory()
-      .then(() => {
-        getUsersForFilter()
-      });
+      .then(() => getUsersForFilter());
   }
 
   state = {
-    isModalOpen: false,
-    selectedWorkOrderId: '',
-    isAddToNewShipmentModalOpen: false,
-    isLooseBox: false,
-    isCasePack: false
+    isAddToNewShipmentDrawerOpen: false,
   }
 
   formatAmount = (amount) => {
@@ -52,6 +46,16 @@ class Grid extends React.Component {
       headerName: 'Product',
       children: [
         {
+          headerName: 'User',
+          field: 'vendoritem.seller_sku.recent_vendor.user.full_name',
+          width: 150,
+          cellRenderer: ({ value }) => value || 'N/A'
+        }, {
+          headerName: 'Company',
+          field: 'vendoritem.vendor_obj.user.company.name',
+          width: 150,
+          cellRenderer: ({ value }) => value || 'N/A'
+        }, {
           headerName: 'PO#',
           field: 'workable.pending_po_index.po_name',
           width: 120,
@@ -63,9 +67,15 @@ class Grid extends React.Component {
           cellRenderer: ({ data, value }) => {
             const { vendoritem } = data || {};
             const { vendorasin } = vendoritem || {};
-            const { small_image } = vendorasin || {};
-            return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${value}`;
+            const { small_image, name } = vendorasin || {};
+            return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${name || value}`;
           }
+        }, {
+          headerName: 'ASIN',
+          field: 'vendoritem.asin',
+          width: 110,
+          cellRendererFramework: ({ value }) =>
+            <a href={`https://www.amazon.com/gp/product/${value}`} target="_blank">{value}</a>
         }, {
           headerName: 'Vendor',
           field: 'vendoritem.vendor',
@@ -82,6 +92,12 @@ class Grid extends React.Component {
           field: 'vendoritem.seller_sku.fnsku',
           width: 110,
           sortable: true
+        }, {
+          headerName: 'SKU Status',
+          field: 'vendoritem.seller_sku.sku_status',
+          width: 110,
+          sortable: true,
+          cellRenderer: ({ value }) => value || 'N/A'
         }
       ]
     }, {
@@ -94,20 +110,41 @@ class Grid extends React.Component {
           sortable: true,
           cellRenderer: ({ value }) => value || 'N/A'
         }, {
-          headerName: 'Shipment ID',
+          headerName: 'ID',
           field: 'shipment_id',
           width: 120,
           sortable: true,
           cellRenderer: ({ value }) => value || 'N/A'
+        }, {
+          headerName: 'Name',
+          field: 'inbound_shipment_item.inbound_shipment.shipment_name',
+          width: 150,
+          sortable: true,
+          cellRenderer: ({ value }) => value || 'N/A'
+        }, {
+          headerName: 'Status',
+          field: 'inbound_shipment_item.inbound_shipment.status',
+          width: 90,
+          sortable: true,
+          cellRendererFramework: ({ value }) => value ? <Tag color='red'>{value}</Tag> : 'N/A'
+        }, {
+          headerName: 'Pack Count',
+          field: 'shipment_id',
+          width: 100,
+          sortable: true,
+          cellRenderer: ({ data }) => {
+            const { vendoritem } = data || {};
+            const { packcount } = vendoritem || {};
+            return packcount || 1;
+          }
         }
       ]
     }, {
       headerName: 'Received',
       children: [
         {
-          headerName: 'Quantity',
-          field: 'vendoritem.seller_sku.inbound_destination',
-          width: 100,
+          headerName: 'Bundles Quantity',
+          width: 130,
           sortable: true,
           cellRenderer: ({ data }) => {
             const { received_quantity, loose_box } = data || {};
@@ -123,21 +160,24 @@ class Grid extends React.Component {
             return loose_box ? 'N/A' : box_qty;
           }
         }, {
-          headerName: 'Quantity in a Box',
-          field: 'shipment_id',
+          headerName: 'Bundles in a Box',
           width: 140,
           sortable: true,
           cellRenderer: ({ data }) => {
             const { case_qty, loose_box } = data || {};
             return loose_box ? "N/A" : case_qty;
           }
+        }, {
+          headerName: 'Units',
+          width: 90,
+          sortable: true,
+          cellRenderer: ({ data }) => {
+            const { vendoritem, received_quantity } = data || {};
+            const { packcount } = vendoritem || {};
+            return received_quantity * (packcount || 1);
+          }
         }
       ]
-    }, {
-      headerName: 'Quantity',
-      field: 'working_quantity',
-      width: 100,
-      cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
     }, {
       headerName: 'Stageable type',
       field: 'workable_type',
@@ -247,7 +287,7 @@ class Grid extends React.Component {
     }, {
       headerName: 'Actions',
       pinned: 'right',
-      width: 140,
+      width: 170,
       cellRendererFramework: ({ data }) => {
         const {
           id,
@@ -258,7 +298,7 @@ class Grid extends React.Component {
           case_qty,
           work_order_detail
         } = data;
-        const { seller_sku, full_name: userName } = vendoritem || {};
+        const { seller_sku, full_name: userName, packcount } = vendoritem || {};
         const { fnsku } = seller_sku || {};
         const hasDetails = work_order_detail != null;
 
@@ -295,7 +335,8 @@ class Grid extends React.Component {
                   fnsku,
                   boxQty: box_qty,
                   qtyInBox: case_qty,
-                  userName
+                  userName,
+                  packcount
                 })}
                 style={{ width: 35, marginRight: 5 }}
                 size='small'>
@@ -312,11 +353,46 @@ class Grid extends React.Component {
                 <Icon type='barcode' />
               </Button>
             </Tooltip>
+
+            <Popconfirm
+              disabled={shipmentId}
+              placement="left"
+              title="Are you sure to delete this Work Order?"
+              onConfirm={() => shipmentId ? null : this.handleDeleteWorkOrder({ id })}
+              okText='Delete'
+              okButtonProps={{
+                type: 'danger',
+                style: {
+                  backgroundColor: '#f5222d',
+                  color: '#fff'
+                }
+              }}
+            >
+              <Tooltip title='Delete'>
+                <Button
+                  disabled={shipmentId}
+                  type='danger'
+                  style={{
+                    width: 35,
+                    marginRight: 5
+                  }}
+                  size='small'>
+                  <Icon type='delete' />
+                </Button>
+              </Tooltip>
+            </Popconfirm>
           </div>
         );
       }
     }
   ];
+
+  handleDeleteWorkOrder = ({ id }) => {
+    const { deleteWorkOrder, getStagingInventory } = this.props;
+
+    deleteWorkOrder({ id })
+      .then(() => getStagingInventory());
+  }
 
   handleMix2DLabel = ({ shipmentId }) => {
     const { getLooseItemsByShipment, openMix2DModal, setShipmentFilterForMix2DLabel } = this.props;
@@ -326,7 +402,7 @@ class Grid extends React.Component {
     openMix2DModal();
   }
 
-  handleBoxCententLabel = ({ shipmentId, fnsku, boxQty, qtyInBox, userName }) => {
+  handleBoxCententLabel = ({ shipmentId, fnsku, boxQty, qtyInBox, userName }) => {  
     const items = [
       { fnsku, qty: qtyInBox }
     ];
@@ -335,55 +411,47 @@ class Grid extends React.Component {
   }
 
   handleModalOpen = ({ id, isCasePack = false, hasDetails = false }) => {
-    const { getShipmentsForWorkOrder, setCasePackFilter, resetWorkOrder } = this.props;
+    const {
+      getShipmentsForWorkOrder,
+      setCasePackFilter,
+      resetWorkOrder,
+      openAddToShipmentModal,
+      setSelectedValuesForAddToShipment,
+      workOrders = []
+    } = this.props;
 
+    const workOrder = workOrders.find(({ id: selectedWorkOrderId }) => id === selectedWorkOrderId);
     if (hasDetails) {
       resetWorkOrder({ stageId: id })
         .then(() => {
           setCasePackFilter({ isCasePack });
           getShipmentsForWorkOrder({ stageId: id });
-
-          this.setState({
-            isModalOpen: true,
-            selectedWorkOrderId: id,
-            isCasePack
-          });
-        })
+          openAddToShipmentModal();
+          setSelectedValuesForAddToShipment({ selectedWorkOrder: workOrder, isCasePack });
+        });
     } else {
       setCasePackFilter({ isCasePack });
       getShipmentsForWorkOrder({ stageId: id });
-
-      this.setState({
-        isModalOpen: true,
-        selectedWorkOrderId: id,
-        isCasePack
-      });
+      openAddToShipmentModal();
+      setSelectedValuesForAddToShipment({ selectedWorkOrder: workOrder, isCasePack });
     }
   }
 
-  handleModalClose = () => {
-    this.setState({ isModalOpen: false });
-  }
-
   handleAddToNewShipmentModelOpen = () => {
-    const { getWarehouses, workOrders = [], getShipmentPlans } = this.props;
-    const { selectedWorkOrderId } = this.state;
+    const { getWarehouses, selectedWorkOrder } = this.props;
 
-    const workOrder = workOrders.find(({ id }) => id === selectedWorkOrderId);
-
-    const { vendoritem } = workOrder || {};
+    const { vendoritem } = selectedWorkOrder || {};
     const { seller_sku: sellerSKU } = vendoritem || {};
     const { recent_vendor: recentVendor } = sellerSKU || {};
     const { user } = recentVendor || {};
     const { company_id: companyId } = user || {};
 
     getWarehouses({ companyId });
-    getShipmentPlans({ stageId: selectedWorkOrderId });
-    this.setState({ isAddToNewShipmentModalOpen: true });
+    this.setState({ isAddToNewShipmentDrawerOpen: true });
   }
 
   handleAddToNewShipmentModelClose = () => {
-    this.setState({ isAddToNewShipmentModalOpen: false });
+    this.setState({ isAddToNewShipmentDrawerOpen: false });
   }
   onPageSizeChange = (current, pageSize) => {
     const { setPageNumber, setPageSize, getStagingInventory } = this.props;
@@ -475,6 +543,8 @@ class Grid extends React.Component {
   render() {
     const { pagination, total, workOrders, fetching, users = [], filters } = this.props;
     const { pageNumber, pageSize } = pagination || {};
+    const userFilterIndex = findIndex(filters, { field: 'user_id' });
+    const { value } = filters[userFilterIndex] || {};
 
     let subTitle = '';
     const filterIndex = findIndex(filters, { field: 'workable_id' });
@@ -489,8 +559,7 @@ class Grid extends React.Component {
       subTitle = <Tag closable onClose={this.removePoFilter}>{`${po_name} | ${fnsku}`}</Tag>;
     }
 
-    const usersOptions = [];
-    users.forEach(({ full_name, id }) => usersOptions.push(<Option key={id}>{full_name}</Option>));
+    const usersOptions = users.map(({ full_name, id }) => <Option value={id}>{full_name}</Option>);
     return (
       <div id='mainDivForStagingInventoriesApp' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -522,6 +591,7 @@ class Grid extends React.Component {
               <Option value='PendingPo'>Pending PO</Option>
             </Select>,
             <Select
+              value={value}
               disabled={fetching}
               key='3'
               optionFilterProp='children'
@@ -534,12 +604,17 @@ class Grid extends React.Component {
             </Select>,
             <Input
               disabled={fetching}
+              suffix={
+                <Tooltip title="UPC/ASIN/SKU/Product Name/PO Name">
+                  <Icon type="question-circle" />
+                </Tooltip>
+              }
               key='4'
               onChange={(e) => {
                 e.persist();
                 this.setKeywordFilter(e);
               }}
-              placeholder="Search by UPC/ASIN/SKU/Product name"
+              placeholder="Search"
               style={{ width: '200px', marginLeft: '5px' }}
             />
           ]}
@@ -603,7 +678,6 @@ class Grid extends React.Component {
         <AddToShipmentModal
           {...this.state}
           {...this.props}
-          handleModalClose={this.handleModalClose}
           handleAddToNewShipmentModelOpen={this.handleAddToNewShipmentModelOpen}
         />
         <AddToNewShipmentDrawer
@@ -625,7 +699,10 @@ const mapActionsToProps = {
   openMix2DModal,
   getLooseItemsByShipment,
   getShipments,
-  setShipmentFilterForMix2DLabel
+  setShipmentFilterForMix2DLabel,
+  setShipmentSelectedId,
+  openShipmentDrawer,
+  getShipmentItems
 };
 
 export default connect(mapStateToProps, mapActionsToProps, null, { forwardRef: true })(Grid);

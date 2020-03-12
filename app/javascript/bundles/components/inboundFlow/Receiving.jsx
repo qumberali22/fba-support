@@ -5,7 +5,8 @@ import { findKey } from 'lodash';
 import { connect } from 'react-redux';
 
 import * as actions from '../../actions/inboundFlow/inboundFlow';
-import { getStagingInventory, setPoFilter, setPageNumber } from '../../actions/stagingInventory';
+import { getStagingInventory, setPoFilter, setPageNumber, openAddToShipmentModal, setSelectedValuesForAddToShipment, getShipmentsForWorkOrder, setCasePackFilter, setUserFilterForWorkOrderFromReceiving } from '../../actions/stagingInventory';
+import { setUserFilterFromReceiving, getShipments, setPageNumber as setPageForShipment } from '../../actions/inboundFlow/shipment';
 import generateFnskuLabels from '../../../utils/utils';
 import { CONDITION_TYPE } from '../../constants/products';
 import ReceiveModal from './ReceiveModal';
@@ -24,7 +25,7 @@ class Grid extends React.Component {
   componentWillReceiveProps(nextProps) {
     const { newReceived } = nextProps;
     const { selectedNode } = this.state;
-    const { clearNewReceived, getStagingInventory, setPoFilter, setWorkOrderPage } = this.props;
+    const { getStagingInventory, setPoFilter, setWorkOrderPage } = this.props;
 
     if (newReceived) {
       const { pending_po: pendingPo } = newReceived;
@@ -35,14 +36,11 @@ class Grid extends React.Component {
       });
 
       selectedNode.setSelected(true);
-      this.setState({ isModalOpen: false, selectedNode: '' });
+      this.setState({ selectedNode: '' });
 
       setPoFilter({ id });
       setWorkOrderPage(1);
       getStagingInventory();
-
-      this.receiveModal.resetFields();
-      clearNewReceived();
     }
   }
 
@@ -64,24 +62,41 @@ class Grid extends React.Component {
   }, {
       headerName: 'User',
       field: 'pending_po.vendoritem.seller_sku.user.full_name',
-      width: 150,
+      width: 130,
       sortable: true,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
       headerName: 'Missing',
       field: 'missing',
-      width: 100,
+      width: 85,
       sortable: true,
     }, {
       headerName: 'PO#',
       field: 'pending_po.pending_po_index.po_name',
-      width: 150,
+      width: 110,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Date Created',
+      field: 'created_at',
+      width: 130,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
       headerName: 'Title',
-      field: 'pending_po.vendoritem.title',
+      field: 'pending_po.vendoritem.vendorasin.name',
       width: 180,
-      cellRenderer: ({ value }) => value || 'N/A'
+      cellRenderer: ({ value, data }) => {
+        const { pending_po } = data || {};
+        const { vendoritem } = pending_po || {};
+        const { seller_sku } = vendoritem || {};
+        const { item_name } = seller_sku || {};
+        return item_name || value;
+      }
+    }, {
+      headerName: 'ASIN',
+      field: 'pending_po.vendoritem.asin',
+      width: 110,
+      cellRendererFramework: ({ value }) =>
+        <a href={`https://www.amazon.com/gp/product/${value}`} target="_blank">{value}</a>
     }, {
       headerName: 'Vendor',
       field: 'pending_po.vendoritem.vendor.name',
@@ -141,14 +156,6 @@ class Grid extends React.Component {
       width: 60,
       sortable: true
     }, {
-      headerName: 'Shipped Units',
-      field: 'received_quantity_pack',
-      width: 120,
-      cellRenderer: ({ value }) => value === undefined ? 'N/A' : value
-    }, {
-      headerName: 'Shipment',
-      width: 150
-    }, {
       headerName: 'Prep Instruction',
       field: 'pending_po.vendoritem.seller_sku.prepinstruction',
       width: 150,
@@ -160,13 +167,17 @@ class Grid extends React.Component {
       cellRendererFramework: ({ node, data }) => {
         const { complete, recreateSku } = this.props;
         const { pending_po } = data;
+        const { id, vendoritem } = pending_po || {};
+        const { seller_sku } = vendoritem || {};
+        const { fnsku } = seller_sku || {};
         const { noOfStickers } = this.state;
         return (
           <div>
-            <Tooltip title='Receive'>
+            <Tooltip
+              title='Receive'>
               <Button
                 style={{ width: 35, marginRight: 5 }}
-                onClick={() => this.handleModalOpen({ id: pending_po.id, node })}
+                onClick={() => this.handleModalOpen({ id, node })}
                 size='small'>
                 <Icon type='inbox' />
               </Button>
@@ -175,7 +186,7 @@ class Grid extends React.Component {
             <Tooltip title='Re-Create SKU'>
               <Button
                 style={{ width: 35, marginRight: 5 }}
-                onClick={() => recreateSku({ id: pending_po.id })}
+                onClick={() => recreateSku({ id })}
                 size='small'>
                 <Icon type='rollback' />
               </Button>
@@ -184,7 +195,7 @@ class Grid extends React.Component {
             <Popconfirm
               placement="left"
               title='Do you want to complete'
-              onConfirm={() => complete({ id: pending_po.id })}
+              onConfirm={() => complete({ id })}
               okText="Yes"
               cancelText="No">
               <Tooltip title='Complete'>
@@ -212,7 +223,8 @@ class Grid extends React.Component {
                   />
                   <Button
                     type='primary'
-                    onClick={() => this.handleGetSticker(pending_po.id)}
+                    disabled={!fnsku}
+                    onClick={() => this.handleGetSticker(id)}
                     style={{
                       marginLeft: '8px',
                       marginTop: '-1px'
@@ -222,8 +234,14 @@ class Grid extends React.Component {
                   </Button>
                 </div>
               }>
-              <Tooltip title='Get Sticker'>
+              <Tooltip
+                title={
+                  fnsku
+                    ? 'Print Additional Units'
+                    : 'FNSKU Missing...!'
+                }>
                 <Button
+                  disabled={!fnsku}
                   style={{ width: 35, marginRight: 5 }}
                   size='small'>
                   <Icon type='barcode' />
@@ -288,18 +306,21 @@ class Grid extends React.Component {
     getReceivings();
   }
 
-  handleGetSticker = (id) => {
+  handleGetSticker = (id, stickerCount) => {
     const { receiving } = this.props;
     const { pending_po } = receiving.find(({ pending_po }) => pending_po.id === id) || {};
     if (!pending_po) return;
 
     const { vendoritem } = pending_po;
     const { seller_sku, title, packcount } = vendoritem || {};
-    const { fnsku } = seller_sku || {};
+    const { fnsku, prepinstruction, user, item_condition } = seller_sku || {};
+    const { full_name } = user || {};
 
-    const conditationKey = findKey(CONDITION_TYPE, ({ value }) => value == pending_po.vendoritem.seller_sku.item_condition );
-    const { label } = CONDITION_TYPE[conditationKey];
+    const conditationKey = findKey(CONDITION_TYPE, ({ value }) => value == item_condition );
+    const { label } = CONDITION_TYPE[conditationKey] || {};
     const { noOfStickers } = this.state;
+
+    if (!fnsku) return;
 
     generateFnskuLabels({
       fnsku: fnsku,
@@ -307,7 +328,9 @@ class Grid extends React.Component {
       condition: label,
       expiryDate: 'N/A',
       packageQuantity: packcount,
-      numberOfLabels: noOfStickers || 1
+      numberOfLabels: (stickerCount || noOfStickers || 1) / packcount,
+      username: full_name,
+      prepInstruction: prepinstruction
     });
   }
 
@@ -333,11 +356,33 @@ class Grid extends React.Component {
   }, 500)
 
   selectUserFilter = (userId) => {
-    const { setUserFilter, setPageNumber, getReceivings } = this.props;
+    const {
+      setUserFilter,
+      setPageNumber,
+      getReceivings,
+      users = [],
+      setUserFilterFromReceiving,
+      getShipments,
+      setUserFilterForWorkOrderFromReceiving,
+      getStagingInventory,
+      setWorkOrderPage,
+      setPageForShipment,
+      setPoFilter
+    } = this.props;
+    const user = users.find(({ id }) => id == userId) || {};
 
     setUserFilter(Number(userId));
     setPageNumber(1);
     getReceivings();
+
+    setUserFilterFromReceiving({ user });
+    getShipments();
+    setPageForShipment(1);
+
+    setUserFilterForWorkOrderFromReceiving({ user });
+    setWorkOrderPage(1);
+    setPoFilter({});
+    getStagingInventory();
   }
 
   selectCompanyFilter = (companyId) => {
@@ -407,12 +452,17 @@ class Grid extends React.Component {
               {usersList && usersList}
             </Select>,
             <Input
+              suffix={
+                <Tooltip title="UPC/ASIN/SKU/Product Name/PO Name">
+                  <Icon type="question-circle" />
+                </Tooltip>
+              }
               key='3'
               onChange={(e) => {
                 e.persist();
                 this.setKeywordFilter(e);
               }}
-              placeholder="Search by UPC/ASIN/SKU/Product name"
+              placeholder="Search"
               style={{ width: '200px' }}
             />
           ]}>
@@ -447,8 +497,7 @@ class Grid extends React.Component {
             display: 'flex',
             flexDirection: 'row',
             float: 'right'
-          }}
-        >
+          }}>
           <div>
             <Pagination
               style={{ float: 'right', marginRight: '20px' }}
@@ -472,6 +521,7 @@ class Grid extends React.Component {
           {...this.state}
           onClose={this.handleModalClose}
           ref={(ref) => this.receiveModal = ref}
+          getSticker={this.handleGetSticker}
         />
       </div>
     );
@@ -492,7 +542,15 @@ const mapActionsToProps = {
   ...actions,
   getStagingInventory,
   setPoFilter,
-  setWorkOrderPage: setPageNumber
+  setWorkOrderPage: setPageNumber,
+  openAddToShipmentModal,
+  setSelectedValuesForAddToShipment,
+  getShipmentsForWorkOrder,
+  setCasePackFilter,
+  setUserFilterFromReceiving,
+  getShipments,
+  setUserFilterForWorkOrderFromReceiving,
+  setPageForShipment
 }
 
 export default connect(mapStateToProps, mapActionsToProps)(Grid);

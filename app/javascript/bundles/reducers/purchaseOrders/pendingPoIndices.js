@@ -21,6 +21,7 @@ const pendingPoIndices = (state = initialState, action) => {
         ...action.payload
       };
     }
+    case 'GET_BASE_64_IMAGE_FOR_PENDING_PO_INDICES_REQUEST':
     case 'GET_VENDORS_FOR_PENDING_PO_INDICES_REQUEST':
     case 'GET_PENDING_PO_INDICES_REQUEST': {
       return {
@@ -46,6 +47,8 @@ const pendingPoIndices = (state = initialState, action) => {
         }
       };
     }
+    case 'GET_BASE_64_IMAGE_FOR_PENDING_PO_INDICES_SUCCESS':
+    case 'GET_BASE_64_IMAGE_FOR_PENDING_PO_INDICES_FAILED':
     case 'GET_PENDING_PO_INDICES_FAILED':
     case 'GET_VENDORS_FOR_PENDING_PO_INDICES_FAILED': {
       return {

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200221112018) do
+ActiveRecord::Schema.define(version: 20200305101648) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -149,22 +149,22 @@ ActiveRecord::Schema.define(version: 20200221112018) do
   end
 
   create_table "entries", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
-    t.string   "id_type",                     default: "ASIN"
-    t.string   "id_value"
+    t.string   "id_type",          limit: 5,  default: "ASIN"
+    t.string   "id_value",         limit: 20
     t.string   "title"
     t.string   "description"
     t.integer  "vendorasin_id"
-    t.string   "status",                      default: "processing"
+    t.string   "status",           limit: 20, default: "processing"
     t.datetime "created_at",                                         null: false
     t.datetime "updated_at",                                         null: false
     t.string   "error_message",               default: "N/A"
     t.integer  "service_status",   limit: 1,  default: 0
-    t.string   "asin"
+    t.string   "asin",             limit: 10
     t.integer  "file_upload_id"
     t.float    "cost",             limit: 24
     t.integer  "pack_count"
     t.integer  "case_quantity"
-    t.string   "vendor_sku"
+    t.string   "vendor_sku",       limit: 60
     t.string   "item_description"
     t.index ["file_upload_id", "id_type", "id_value"], name: "index_entries_on_file_upload_id_and_id_type_and_id_value", unique: true, using: :btree
     t.index ["file_upload_id"], name: "index_entries_on_file_upload_id", using: :btree
@@ -543,7 +543,20 @@ ActiveRecord::Schema.define(version: 20200221112018) do
     t.index ["user_id"], name: "index_location_items_on_user_id", using: :btree
   end
 
-  create_table "locations", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+  create_table "location_logs", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
+    t.integer  "user_id"
+    t.integer  "location_id"
+    t.string   "asin"
+    t.string   "fnsku"
+    t.string   "title"
+    t.string   "action",      default: "added"
+    t.datetime "created_at",                    null: false
+    t.datetime "updated_at",                    null: false
+    t.index ["location_id"], name: "index_location_logs_on_location_id", using: :btree
+    t.index ["user_id"], name: "index_location_logs_on_user_id", using: :btree
+  end
+
+  create_table "locations", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "pallet"
     t.string   "row"
     t.integer  "user_id"
@@ -669,6 +682,7 @@ ActiveRecord::Schema.define(version: 20200221112018) do
     t.integer  "in_shipment_quantity",                default: 0
     t.integer  "work_order_detail_id"
     t.boolean  "by_new_flow",                         default: false
+    t.string   "on_create_box_status"
     t.index ["inbound_shipment_item_id"], name: "index_outbound_shipments_on_inbound_shipment_item_id", using: :btree
     t.index ["pending_po_id"], name: "index_outbound_shipments_on_pending_po_id", using: :btree
     t.index ["vendoritem_id"], name: "index_outbound_shipments_on_vendoritem_id", using: :btree
@@ -742,6 +756,7 @@ ActiveRecord::Schema.define(version: 20200221112018) do
     t.datetime "status_date"
     t.integer  "status",                                                 default: 0
     t.integer  "location_item_id"
+    t.boolean  "hold_for_pictures",                                      default: false
     t.index ["customer_invoice_id"], name: "index_pending_pos_on_customer_invoice_id", using: :btree
     t.index ["invoice_id"], name: "index_pending_pos_on_invoice_id", using: :btree
     t.index ["location_item_id"], name: "index_pending_pos_on_location_item_id", using: :btree
@@ -1104,8 +1119,9 @@ ActiveRecord::Schema.define(version: 20200221112018) do
     t.string   "year"
     t.datetime "approval_date"
     t.datetime "paid_at"
-    t.datetime "created_at",    null: false
-    t.datetime "updated_at",    null: false
+    t.datetime "created_at",       null: false
+    t.datetime "updated_at",       null: false
+    t.string   "stripe_charge_id"
     t.index ["user_id"], name: "index_storage_invoices_on_user_id", using: :btree
   end
 
@@ -1114,14 +1130,15 @@ ActiveRecord::Schema.define(version: 20200221112018) do
     t.string   "description"
     t.string   "stripe_id"
     t.integer  "user_id"
-    t.float    "amount_due",   limit: 24
-    t.float    "amount_paid",  limit: 24
+    t.float    "amount_due",                limit: 24
+    t.float    "amount_paid",               limit: 24
     t.string   "invoice_type"
     t.datetime "invoice_from"
     t.datetime "invoice_to"
     t.string   "status"
-    t.datetime "created_at",              null: false
-    t.datetime "updated_at",              null: false
+    t.datetime "created_at",                                           null: false
+    t.datetime "updated_at",                                           null: false
+    t.boolean  "skip_failure_notification",            default: false
     t.index ["invoice_name"], name: "index_subscription_invoices_on_invoice_name", using: :btree
     t.index ["status"], name: "index_subscription_invoices_on_status", using: :btree
     t.index ["stripe_id"], name: "index_subscription_invoices_on_stripe_id", unique: true, using: :btree

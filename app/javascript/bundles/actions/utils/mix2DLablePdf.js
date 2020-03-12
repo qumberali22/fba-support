@@ -1,20 +1,16 @@
 import JsPDF from 'jspdf';
+import { findIndex } from 'lodash';
+
 import { mix2DBarcode } from './barcode';
 
 const generateMix2DLabelPdf = ({
   shipmentId,
-  items = [],
   userName,
-  pdfDoc
+  pdfDoc,
+  barcode,
+  list,
+  totalQuantity
 }) => {
-  const t0 = performance.now();
-  const barcode = mix2DBarcode({ shipmentId, items });
-  const t1 = performance.now();
-
-  console.log("Generating PDF417 in " + (t1 - t0) + " milliseconds.");
-  let totalQuantity = 0;
-  items.forEach(({ qty }) => { totalQuantity += qty; });
-
   let y = 0;
   const x = 1;
   const centerX = 40;
@@ -43,9 +39,6 @@ const generateMix2DLabelPdf = ({
 
   y += 5;
   pdfDoc.setFontStyle('normal');
-
-  const list = [];
-  items.forEach(({ fnsku, qty }) => list.push(`${fnsku}: ${qty}`));
 
   let count = list.length;
 
@@ -81,14 +74,33 @@ export default ({
   const height = 227;
 
   let pdfDoc = new JsPDF('p', 'mm', [height, width]);
+  const barcode = mix2DBarcode({ shipmentId, items });
+
+  let totalQuantity = 0;
+  const list = [];
+
+  items.forEach(({ qty, fnsku }) => {
+    totalQuantity += qty;
+    const index = findIndex(list, (value) => value.includes(fnsku));
+
+    if (index !== -1) {
+      const listItems = list[index].split(': ');
+      const itemQty = Number(listItems.pop());
+      list[index] = `${fnsku}: ${qty + itemQty}`;
+    } else {
+      list.push(`${fnsku}: ${qty}`);
+    }
+  });
 
   // eslint-disable-next-line no-plusplus
   for (let page = 1; page <= numberOfBox; page++) {
     pdfDoc = generateMix2DLabelPdf({
       shipmentId,
-      items,
       userName,
-      pdfDoc
+      pdfDoc,
+      barcode,
+      totalQuantity,
+      list
     });
 
     if (page < numberOfBox) {

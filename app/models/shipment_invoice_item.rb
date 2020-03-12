@@ -57,7 +57,7 @@ class ShipmentInvoiceItem < ApplicationRecord
         prep_fee_total += 0.22 * pack_quantity
       end
     end
-    if inbound_shipment_item&.pending_po&.vendoritem&.packcount.to_i > 1
+    if quantity_in_case.to_i > 1
       prep_fee_total += 0.46 * pack_quantity
     end
     prep_fee_total

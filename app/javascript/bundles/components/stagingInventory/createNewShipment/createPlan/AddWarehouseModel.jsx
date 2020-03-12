@@ -7,11 +7,9 @@ class Grid extends React.Component {
   handleSubmitForCompanyAddress = (e) => {
     e.preventDefault();
     const { warehousesProp, form } = this.props;
-    const { saveCompanyAddress, selectedWorkOrderId, workOrders, getWarehouses } = warehousesProp || {};
+    const { saveCompanyAddress, getWarehouses, selectedWorkOrder } = warehousesProp || {};
 
-    const workOrder = workOrders.find(({ id }) => id === selectedWorkOrderId);
-
-    const { vendoritem } = workOrder || {};
+    const { vendoritem } = selectedWorkOrder || {};
     const { seller_sku: sellerSKU } = vendoritem || {};
     const { recent_vendor: recentVendor } = sellerSKU || {};
     const { user } = recentVendor || {};
@@ -132,10 +130,10 @@ class Grid extends React.Component {
             </Col>
             <Col span={8}>
               <Form.Item label="Postal Code">
-                {getFieldDecorator('zipcode', {
+                {getFieldDecorator('zipCode', {
                   rules: [
                     {
-                      required: false,
+                      required: true,
                       type: 'string',
                       max: 30,
                       message: 'Enter a valid postal code'

@@ -9,20 +9,22 @@ const initialState = {
     pageSize: 25
   },
   users: [],
+  selectedWorkOrder: {},
+  isCasePack: false,
   addToShipment: {
     fetching: false,
+    addedToExistingShipment: false,
     shipments: [],
     total: 0,
-    filters: [
-      {
-        field: 'are_cases_required',
-        value: false
-      }
-    ],
+    filters: [{
+      field: 'are_cases_required',
+      value: false
+    }],
     pagination: {
       pageNumber: 1,
       pageSize: 25
-    }
+    },
+    isModalOpenAddToShipment: false
   },
   createNewShipment: {
     fetching: false,
@@ -138,7 +140,8 @@ const stagingInventory = (state = initialState, action) => {
         ...state,
         addToShipment: {
           ...state.addToShipment,
-          fetching: false
+          fetching: false,
+          addedToExistingShipment: true
         }
       };
     }
@@ -373,6 +376,57 @@ const stagingInventory = (state = initialState, action) => {
       return {
         ...state,
         fetching: false
+      };
+    }
+    case 'DELETE_WORKORDER_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'DELETE_WORKORDER_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'DELETE_WORKORDER_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'OPEN_MODAL_ADD_TO_SHIPMENT': {
+      return {
+        ...state,
+        addToShipment: {
+          ...state.addToShipment,
+          isModalOpenAddToShipment: true
+        }
+      };
+    }
+    case 'CLOSE_MODAL_ADD_TO_SHIPMENT': {
+      return {
+        ...state,
+        addToShipment: {
+          ...state.addToShipment,
+          isModalOpenAddToShipment: false
+        }
+      };
+    }
+    case 'SET_SELECTED_VALUES_ON_ADD_TO_SHIPMENT': {
+      return {
+        ...state,
+        ...action.payload
+      };
+    }
+    case 'Make_ADDED_TO_EXISTING_SHIPMENT_FALSE': {
+      return {
+        ...state,
+        addToShipment: {
+          ...state.addToShipment,
+          addedToExistingShipment: false
+        }
       };
     }
     default:

@@ -2,19 +2,20 @@
 #
 # Table name: subscription_invoices
 #
-#  id           :integer          not null, primary key
-#  invoice_name :string(255)
-#  description  :string(255)
-#  stripe_id    :string(255)
-#  user_id      :integer
-#  amount_due   :float(24)
-#  amount_paid  :float(24)
-#  invoice_type :string(255)
-#  invoice_from :datetime
-#  invoice_to   :datetime
-#  status       :string(255)
-#  created_at   :datetime         not null
-#  updated_at   :datetime         not null
+#  id                        :integer          not null, primary key
+#  invoice_name              :string(255)
+#  description               :string(255)
+#  stripe_id                 :string(255)
+#  user_id                   :integer
+#  amount_due                :float(24)
+#  amount_paid               :float(24)
+#  invoice_type              :string(255)
+#  invoice_from              :datetime
+#  invoice_to                :datetime
+#  status                    :string(255)
+#  created_at                :datetime         not null
+#  updated_at                :datetime         not null
+#  skip_failure_notification :boolean          default(FALSE)
 #
 # Indexes
 #

@@ -72,7 +72,7 @@ class CreatePlan extends Component {
               />
             )}
         </Form.Item>
-        <Form.Item label="Quantity in a Case">
+        <Form.Item label="Bundles in a Box">
           <Text>{caseQty}</Text>
         </Form.Item>
       </React.Fragment>
@@ -82,11 +82,11 @@ class CreatePlan extends Component {
   looseFormItems = (getFieldDecorator, receivedQty) => {
     const { isSingleShipment } = this.state;
     return (
-      <Form.Item label="Enter Quantity">
+      <Form.Item label="Enter Bundle Quantity">
         {getFieldDecorator('looseQty',
           {
             rules: [
-              { required: true, message: 'Enter Box Quantity' }
+              { required: true, message: 'Enter bundle quantity' }
             ],
             initialValue: isSingleShipment ? 1 : receivedQty
           })(
@@ -103,18 +103,19 @@ class CreatePlan extends Component {
   }
 
   render() {
-    const { form, createNewShipment, selectedWorkOrderId, workOrders = [], isCasePack } = this.props;
+    const { form, createNewShipment, isCasePack, selectedWorkOrder } = this.props;
     const { isSingleShipment, isModalForCompanyAddressVisible } = this.state;
     const { warehouses = [] } = createNewShipment || {};
     const { getFieldDecorator } = form;
+    
     const addressOptions = warehouses.map(({ id, title }, key) => (<Option key={key} value={id}>{title}</Option>));
     const { id } = warehouses.find(({ default_address }) => default_address) || {};
-    const workOrder = workOrders.find(({ id }) => id === selectedWorkOrderId);
+
     const {
       received_quantity: receivedQty,
       box_qty: boxQty,
       case_qty: caseQty
-    } = workOrder || {};
+    } = selectedWorkOrder || {};
 
     return (
       <Fragment>
@@ -149,7 +150,7 @@ class CreatePlan extends Component {
               <Switch
                 onChange={(isSingleShipment) => this.handleOnChange({ isSingleShipment, receivedQty, boxQty })}
                 defaultChecked={isSingleShipment}
-                checkedChildren="Create Sigle"
+                checkedChildren="Create Single"
                 unCheckedChildren="Create Multiple"
                 style={{ width: '120px' }}
               />

@@ -9,15 +9,15 @@ const initialState = {
     pageSize: 25
   },
   inboundShipmentItems: [],
+  isShipmentDrawerOpen: false,
+  selectedShipmentId: '',
   users: [],
   mix2DLabel: {
     fetching: false,
     looseItems: [],
-    filters: [{
-      field: 'loose_box',
-      value: true
-    }],
-    qtyUpdated: false
+    filters: [],
+    qtyUpdated: false,
+    searchedlooseItems: []
   },
   isMix2DModalOpen: false
 };
@@ -184,6 +184,79 @@ const inboundFlow = (state = initialState, action) => {
           ...state.mix2DLabel,
           ...action.payload
         }
+      };
+    }
+    case 'SEARCH_LOOSE_ITEMS_FOR_MIX_2D_LABEL_REQUEST': {
+      return {
+        ...state,
+        mix2DLabel: {
+          ...state.mix2DLabel,
+          fetching: true
+        }
+      };
+    }
+    case 'SEARCH_LOOSE_ITEMS_FOR_MIX_2D_LABEL_SUCCESS': {
+      return {
+        ...state,
+        mix2DLabel: {
+          ...state.mix2DLabel,
+          fetching: false,
+          ...action.payload
+        }
+      };
+    }
+    case 'SEARCH_LOOSE_ITEMS_FOR_MIX_2D_LABEL_FAILED': {
+      return {
+        ...state,
+        mix2DLabel: {
+          ...state.mix2DLabel,
+          fetching: false
+        }
+      };
+    }
+    case 'CLEAR_SEARCH_LOOSE_ITEMS_FOR_MIX_2D_LABEL': {
+      return {
+        ...state,
+        mix2DLabel: {
+          ...state.mix2DLabel,
+          searchedlooseItems: []
+        }
+      };
+    }
+    case 'REMOVE_ITEM_FROM_SHIPMENT_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'REMOVE_ITEM_FROM_SHIPMENT_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'REMOVE_ITEM_FROM_SHIPMENT_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'OPEN_DRAWER_FOR_SHIPMENT_ITEMS': {
+      return {
+        ...state,
+        isShipmentDrawerOpen: true
+      };
+    }
+    case 'CLOSE_DRAWER_FOR_SHIPMENT_ITEMS': {
+      return {
+        ...state,
+        isShipmentDrawerOpen: false
+      };
+    }
+    case 'SET_SELECTED_SHIPMENT_ID_FOR_SHIPMENT': {
+      return {
+        ...state,
+        ...action.payload
       };
     }
     default:

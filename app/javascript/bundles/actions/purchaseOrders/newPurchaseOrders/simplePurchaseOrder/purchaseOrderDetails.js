@@ -29,6 +29,62 @@ export const getPurchaseOrderDetails = (vendorId) => (dispatch, getState) => {
   });
 };
 
+export const getBase64Image = (imageUrl) => (dispatch) => {
+  dispatch({ type: 'GET_BASE_64_IMAGE_REQUEST' });
+  return axios({
+    method: 'get',
+    url: imageUrl || '/assets/no-image.png',
+    responseType: 'arraybuffer'
+  }).then(({ data }) => {
+    const base64Image = Buffer.from(data, 'binary').toString('base64');
+    return dispatch({ type: 'GET_BASE_64_IMAGE_SUCCESS', payload: { base64Image } });
+  }).catch(() => dispatch({ type: 'GET_BASE_64_IMAGE_FAILED' }));
+};
+
+export const clearValidatedOrderItems = () => (dispatch) => {
+  dispatch({ type: 'CLEAR_VALIDATED_ORDER_ITEMS' });
+};
+
+export const clearPendingPoIndex = () => (dispatch) => {
+  dispatch({ type: 'CLEAR_PENDING_PO_INDEX' });
+};
+
+export const validateOrderItemsForConfirmation = (purchaseOrderItemIds) => (dispatch) => {
+  dispatch({ type: 'VALIDATE_SELECTED_ITEMS_FOR_ORDER_CONFIRMATION_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: '/api/v2/purchase_orders/check_purchase_order',
+    params: {
+      purchase_order_ids: purchaseOrderItemIds
+    }
+  }).then(({ data }) => {
+    const { success, message, po_items: poItems } = data;
+    if (success) {
+      notification.success({
+        top: 65,
+        message: 'VALIDATE SELECTED ITEMS FOR ORDER CONFIRMATION',
+        description: 'Successfully validated the selected po items!'
+      });
+      return dispatch({ type: 'VALIDATE_SELECTED_ITEMS_FOR_ORDER_CONFIRMATION_SUCCESS', payload: { validatedOrders: poItems, success } });
+    }
+    notification.warning({
+      top: 65,
+      message: 'VALIDATE SELECTED ITEMS FOR ORDER CONFIRMATION',
+      description: message
+    });
+    return dispatch({ type: 'VALIDATE_SELECTED_ITEMS_FOR_ORDER_CONFIRMATION_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'VALIDATE SELECTED ITEMS FOR ORDER CONFIRMATION',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'VALIDATE_SELECTED_ITEMS_FOR_ORDER_CONFIRMATION_FAILED' });
+  });
+};
+
 export const refreshPurchaseOrderItems = (purchaseOrderItemIds) => (dispatch) => {
   dispatch({ type: 'REFRESH_PURCHASE_ORDER_ITEMS_REQUEST' });
   
@@ -101,34 +157,42 @@ export const deletePurchaseOrderItems = (purchaseOrderItemIds) => (dispatch) => 
   });
 };
 
-export const sendUnGatedOrderItems = (purchaseOrderItemIds) => (dispatch) => {
+export const createPurchaseOrder = (
+  purchaseOrderItemIds,
+  defaultCompanyAddress,
+  defaultVendorAddress,
+  vendorId
+) => (dispatch) => {
   dispatch({ type: 'SEND_UNGATED_ORDER_ITEMS_REQUEST' });
 
   return axios({
-    method: 'delete',
-    url: '/api/v2/purchase_orders/multi_delete',
+    method: 'post',
+    url: '/api/v2/purchase_orders/skip_gated',
     params: {
-      purchase_order_ids: purchaseOrderItemIds
+      purchase_orders: JSON.stringify(purchaseOrderItemIds),
+      ship_to_address_id: defaultCompanyAddress,
+      ship_from_address_id: defaultVendorAddress,
+      vendor_id: vendorId
     }
   }).then(({ data }) => {
-    const { success } = data;
+    const { success, pending_po_index: pendingPoIndex } = data;
     if (success) {
       notification.success({
-        message: 'SEND UNGATED PURCHASE ORDER ITEMS',
-        description: 'PO items confirmed successfully',
+        message: 'CREATE PURCHASE ORDER',
+        description: 'PO created successfully !',
         top: 65
       });
-      return dispatch({ type: 'SEND_UNGATED_ORDER_ITEMS_SUCCESS' });
+      return dispatch({ type: 'SEND_UNGATED_ORDER_ITEMS_SUCCESS', payload: { success, pendingPoIndex } });
     }
     notification.error({
-      message: 'SEND UNGATED PURCHASE ORDER ITEMS',
+      message: 'CREATE PURCHASE ORDER',
       description: 'PO items could not be confirmed successfully',
       top: 65
     });
     return dispatch({ type: 'SEND_UNGATED_ORDER_ITEMS_FAILED' });
   }).catch((error) => {
     notification.error({
-      message: 'SEND UNGATED PURCHASE ORDER ITEMS',
+      message: 'CREATE PURCHASE ORDER',
       description: error.message,
       top: 65
     });
@@ -200,14 +264,18 @@ export const confirmPurchaseOrderItems = (
       ship_from_address_id: defaultVendorAddress
     }
   }).then(({ data }) => {
-    const { success, message } = data;
+    const {
+      success,
+      message, po_items: poItems,
+      pending_po_index: pendingPoIndex
+    } = data;
     if (success) {
       notification.success({
         message: 'CONFIRM PURCHASE ORDER ITEMS',
         description: message,
         top: 65
       });
-      return dispatch({ type: 'CONFIRM_PURCHASE_ORDER_ITEMS_SUCCESS' });
+      return dispatch({ type: 'CONFIRM_PURCHASE_ORDER_ITEMS_SUCCESS', payload: { poItems, pendingPoIndex } });
     }
     notification.warning({
       message: 'CONFIRM PURCHASE ORDER ITEMS',
@@ -288,7 +356,7 @@ export const saveCompanyAddress = ({
   city,
   addressTwo,
   addressOne,
-  zipCode,
+  zipcode,
   stateProvince,
   country
 }) => (dispatch) => {
@@ -298,7 +366,7 @@ export const saveCompanyAddress = ({
     address_line_1: addressOne,
     address_line_2: addressTwo,
     city,
-    zipCode,
+    zipcode,
     state_or_province: stateProvince,
     country
   };
@@ -342,7 +410,7 @@ export const saveVendorAddress = ({
   city,
   addressTwo,
   addressOne,
-  zipCode,
+  zipcode,
   stateProvince,
   country
 }) => (dispatch) => {
@@ -352,7 +420,7 @@ export const saveVendorAddress = ({
     address_line_1: addressOne,
     address_line_2: addressTwo,
     city,
-    zipCode,
+    zipcode,
     state_or_province: stateProvince,
     country
   };
@@ -394,6 +462,14 @@ export const clearReducerState = () => (dispatch) => {
   dispatch({ type: 'CLEAR_PURCHASE_ORDERS_DETAILS_STATE' });
 };
 
+export const setSelectedItems = (selectedItems) => (dispatch) => {
+  dispatch({ type: 'SET_SELECTED_ITEMS_PO_DETAILS_PAGE', payload: selectedItems });
+};
+
+export const clearSelectedItems = () => (dispatch) => {
+  dispatch({ type: 'CLEAR_SELECTED_ITEMS_PO_DETAILS_PAGE' });
+};
+
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   const { filters } = getState().purchaseOrderDetails;
   const filterIndex = findIndex(filters, { field: 'keyword' });
@@ -401,7 +477,7 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
     if (keyword) {
       filters.push({
         field: 'keyword',
-        operator: 'contains',
+        operator: 'like',
         value: keyword
       });
     }

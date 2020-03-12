@@ -1,6 +1,7 @@
 import React, { Component } from 'react'
-import { Form, Modal, InputNumber, Switch, DatePicker, Avatar, Typography, Divider } from 'antd';
+import { Form, Modal, InputNumber, Select, Switch, DatePicker, Avatar, Button, Typography, Divider, Alert, Icon } from 'antd';
 const { Text } = Typography;
+const { Option } = Select;
 
 const formItemLayout = {
   labelCol: {
@@ -13,29 +14,80 @@ const formItemLayout = {
   }
 };
 
+const formItemStyle = {
+  style: {
+    marginBottom: '0px'
+  }
+};
+
 class ReceiveModal extends Component {
   state = {
-    isLooseQty: false
+    isLooseQty: false,
+    noOfStecker: 1
   }
 
-  handleReceivingSubmit = (e) => {
+  componentWillReceiveProps(nextProps) {
+    const { newReceived, isReceivedForShipment, newWorkOrder } = nextProps;
+    const { clearNewReceived, getSticker, openAddToShipmentModal, setSelectedValuesForAddToShipment, getShipmentsForWorkOrder, form, setCasePackFilter } = this.props;
+    const { noOfStecker, isLooseQty } = this.state;
+
+    if (newReceived) {
+      const { pending_po: pendingPo, } = newReceived;
+      const { id } = pendingPo || {};
+
+      getSticker(id, noOfStecker);
+      clearNewReceived();
+      
+      if (!isReceivedForShipment) {
+        return this.handleClose();
+      }
+
+      const workOrder = newWorkOrder.pop() || {};
+      const { id: selectedWorkOrderId } = workOrder || {};
+
+      if (isLooseQty) {
+        setSelectedValuesForAddToShipment({ selectedWorkOrder: workOrder, isCasePack: false });
+        setCasePackFilter({ isCasePack: false });
+      }
+
+      const isCasePack = form.getFieldValue('shipmentType');
+      if (isCasePack) {
+        setSelectedValuesForAddToShipment({ selectedWorkOrder: workOrder, isCasePack: isCasePack === '1' });
+        setCasePackFilter({ isCasePack: isCasePack === '1'})
+      }
+
+      openAddToShipmentModal();
+      getShipmentsForWorkOrder({ stageId: selectedWorkOrderId });
+      form.resetFields();
+      return this.handleClose();
+    }
+  }
+
+  handleReceivingSubmit = (e, isReceivedForShipment) => {
     e.preventDefault();
 
     const { form, submitReceiving, receiving, selectedId } = this.props;
     const { isLooseQty } = this.state;
     const { pending_po } = receiving.find(({ pending_po }) => pending_po.id === selectedId) || {};
+    const { id, vendoritem } = pending_po || {};
+    const { packcount } = vendoritem || {};
 
     form.validateFieldsAndScroll((err, values) => {
       if (!err) {
         const { boxQty, boxInQty, expiry, looseQty } = values;
+
         submitReceiving({
           boxQty,
-          boxInQty,
+          boxInQty: boxInQty ? boxInQty / (packcount || 1) : undefined,
           expiry,
-          looseQty,
+          looseQty: looseQty ? looseQty / (packcount || 1) : undefined,
           isLooseQty,
-          id: pending_po.id
+          id,
+          isReceivedForShipment
         });
+
+        const noOfStecker = isLooseQty ? looseQty : (boxQty * boxInQty);
+        this.setState({ noOfStecker });
       }
     });
   }
@@ -43,6 +95,14 @@ class ReceiveModal extends Component {
   validatePositiveQty = (rule, value, callback) => {
     if (value && value < 1) {
       callback('Quantity must be positive number.');
+    } else {
+      callback();
+    }
+  }
+
+  validateDivisible = (rule, value, callback, packCount) => {
+    if (value % packCount) {
+      callback(`Quantity must be divisible by ${packCount}.`);
     } else {
       callback();
     }
@@ -61,6 +121,7 @@ class ReceiveModal extends Component {
         checkedChildren="Loose Box"
         unCheckedChildren='Complete Box'
         onChange={(isLooseQty) => this.setState({ isLooseQty })}
+        defaultChecked={false}
         style={{
           marginLeft: '5px',
           width: '113px'
@@ -69,9 +130,9 @@ class ReceiveModal extends Component {
     </div>
   );
 
-  fixQtyFormItems = (getFieldDecorator) => (
+  fixQtyFormItems = (getFieldDecorator, packCount) => (
     <React.Fragment>
-      <Form.Item label="How many Boxes?">
+      <Form.Item label="How many Boxes?" {...formItemStyle}>
         {
           getFieldDecorator('boxQty', {
             rules: [
@@ -83,24 +144,23 @@ class ReceiveModal extends Component {
               <InputNumber
                 style={{ width: '100%' }}
                 placeholder="How many Boxes?"
-                min={1}
               />
             )
         }
       </Form.Item>
-      <Form.Item label="How many in a Box?">
+      <Form.Item label="How many in a Box?" {...formItemStyle}>
         {
           getFieldDecorator('boxInQty', {
             rules: [
               { required: true, message: 'Enter Quantity in a box' },
-              { validator: this.validatePositiveQty }
+              { validator: this.validatePositiveQty },
+              { validator: (rule, value, callback) => this.validateDivisible(rule, value, callback, packCount) }
             ]
           })
             (
               <InputNumber
                 style={{ width: '100%' }}
                 placeholder="How many in a Box?"
-                min={1}
               />
             )
         }
@@ -108,50 +168,170 @@ class ReceiveModal extends Component {
     </React.Fragment>
   );
 
-  looseQtyFormItems = (getFieldDecorator) => (
-    <Form.Item label="How many Quantity?">
+  looseQtyFormItems = (getFieldDecorator, packCount) => (
+    <Form.Item label="How many Quantity?" {...formItemStyle}>
       {
         getFieldDecorator('looseQty', {
           rules: [
             { required: true, message: 'Enter loose quantitiy' },
-            { validator: this.validatePositiveQty }
+            { validator: this.validatePositiveQty },
+            { validator: (rule, value, callback) => this.validateDivisible(rule, value, callback, packCount) }
           ]
         })
           (
             <InputNumber
               style={{ width: '100%' }}
               placeholder="How many Quantity?"
-              min={1}
             />
           )
       }
     </Form.Item>
   );
 
-  render() {
-    const { fetching, form, isModalOpen, onClose, selectedId, receiving = [] } = this.props;
+  shipmentTypeFormItem = (getFieldDecorator) => (
+    <Form.Item label="Type of Shipment" {...formItemStyle}>
+      {
+        getFieldDecorator('shipmentType', {
+          initialValue: '0'
+        })
+          (
+            <Select
+              style={{ width: '100%' }}
+              placeholder="Select the type of Shipment"
+            >
+              <Option value='1'>Case Pack</Option>
+              <Option value='0'>Loose Pack</Option>
+            </Select>
+          )
+      }
+    </Form.Item>
+  );
+
+  shipmentTypeConfirmation = () => {
+    return (
+      <div style={{ height: '70px' }}>
+        <Alert message="Please select the type of shipment you want to create?" type="info" />
+        <div
+          style={{
+          float: "right",
+          margin: '10px 0px'
+        }}>
+          <Button>Loose Pack</Button>
+          <Button
+            type="primary"
+            style={{ marginLeft: '10px' }}
+          >
+            Case Pack
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  receiveForm = ({ packcount }) => {
+    const { form } = this.props;
     const { getFieldDecorator } = form;
     const { isLooseQty } = this.state;
+    return (
+      <Form
+        {...formItemLayout}
+        layout="horizontal"
+        colon={false}
+        hideRequiredMark={true}
+        onSubmit={this.handleReceivingSubmit}
+      >
+        {
+          isLooseQty
+            ? this.looseQtyFormItems(getFieldDecorator, packcount)
+            : this.fixQtyFormItems(getFieldDecorator, packcount)
+        }
+        <Form.Item label="Date Expiry" {...formItemStyle}>
+          {getFieldDecorator('expiry')(
+            <DatePicker
+              style={{ width: '100%' }}
+              format='LL'
+              placeholder='Expired Date (optional)'
+            />
+          )}
+        </Form.Item>
+        {
+          !isLooseQty
+            && this.shipmentTypeFormItem(getFieldDecorator)
+        }
+      </Form>
+    );
+  }
+
+  handleClose = () => {
+    const { onClose, form, setSelectedValuesForAddToShipment } = this.props;
+    form.resetFields();
+    onClose();
+
+    this.setState({
+      noOfStecker: 1
+    });
+  }
+
+
+  footerContent = () => {
+    const { fetching } = this.props;
+    return (
+      <div style={{ height: '33px' }}>
+        <div style={{ float: 'left' }}>
+          <Button
+            onClick={this.handleClose}>
+            Cancel
+          </Button>
+        </div>
+        <div style={{ float: 'right' }}>
+          {
+            fetching
+            && (
+              <Icon
+                type='loading'
+                style={{
+                  margin: '0px 20px 0px 0px',
+                  fontSize: '24px'
+                }}
+              />
+            )
+          }
+          <Button
+            disabled={fetching}
+            type="primary"
+            onClick={this.handleReceivingSubmit}>
+            Receive
+          </Button>
+          <Button
+            disabled={fetching}
+            onClick={(e) => {
+              this.handleReceivingSubmit(e, true);
+            }}
+            type="primary">
+            Receive and Add to Shipment
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  render() {
+    const { isModalOpen, selectedId, receiving = [] } = this.props;
 
     const selectedReceiving = receiving.find(({ pending_po: { id } }) => id === selectedId);
     const { pending_po } = selectedReceiving || {};
     const { vendoritem } = pending_po || {};
-    const { vendorasin, title } = vendoritem || {};
-    const { large_image } = vendorasin || {};
-    const imgURL = large_image ? large_image : '/assets/no-image.png';
+    const { vendorasin, packcount, asin, seller_sku } = vendoritem || {};
+    const { small_image, name  } = vendorasin || {};
+    const imgURL = small_image || '/assets/no-image.png';
+    const { item_name, prepinstruction } = seller_sku || {};
 
     return (
       <Modal
         title={this.modalTitle}
         visible={isModalOpen}
-        okText="Receive"
-        onOk={this.handleReceivingSubmit}
-        confirmLoading={fetching}
-        onCancel={() => {
-          const { form } = this.props;
-          form.resetFields();
-          onClose();
-        }}
+        footer={this.footerContent()}
+        onCancel={this.handleClose}
       >
         <div
           style={{
@@ -160,44 +340,29 @@ class ReceiveModal extends Component {
             marginBottom: '24px'
           }}>
           <div>
-            <Avatar
-              shape='square'
-              size={150}
-              src={imgURL}
-              icon="inbox"
-            />
+            <a href={`https://www.amazon.com/gp/product/${asin}`} target="_blank">
+              <Avatar
+                shape='square'
+                size={150}
+                src={imgURL}
+                icon="inbox"
+              />
+            </a>
+            <div style={{ textAlign: 'center' }}>Pack of {packcount}</div>
           </div>
           <div
             style={{
               margin: '24px',
               fontSize: 'unset'
             }}>
-            <Text>{title}</Text>
+              <a target='_blank' href={`https://www.amazon.com/gp/product/${asin}`}>{name || item_name}</a>
+              <p>Prep. Instructions: {prepinstruction || 'N/A'}</p>
           </div>
         </div>
         <Divider/>
-        <Form
-          {...formItemLayout}
-          layout="horizontal"
-          colon={false}
-          hideRequiredMark={true}
-          onSubmit={this.handleReceivingSubmit}
-        >
-          {
-            isLooseQty
-              ? this.looseQtyFormItems(getFieldDecorator)
-              : this.fixQtyFormItems(getFieldDecorator)
-          }
-          <Form.Item label="Date Expiry">
-            {getFieldDecorator('expiry')(
-              <DatePicker
-                style={{ width: '100%' }}
-                format='LL'
-                placeholder='Expired Date (optional)'
-              />
-            )}
-          </Form.Item>
-        </Form>
+        {
+          this.receiveForm({ packcount })
+        }
       </Modal>
     )
   }

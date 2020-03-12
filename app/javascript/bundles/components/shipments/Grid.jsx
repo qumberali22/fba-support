@@ -262,7 +262,6 @@ class Grid extends React.Component {
   }
 
   selectUserFilter = (userId) => {
-    debugger
     const { setUserFilter, setPageNumber, getShipments } = this.props;
 
     setUserFilter(Number(userId));

@@ -33,19 +33,15 @@ export default class AddToNewShipmentDrawer extends Component {
   };
 
   componentWillReceiveProps(nextProps) {
-    const { setCreatePlanFalse, setChoosePlanFalse, getShipmentPlans, selectedWorkOrderId, getStagingInventory, getShipments } = this.props;
+    const { setCreatePlanFalse, setChoosePlanFalse, getShipmentPlans, selectedWorkOrder, getStagingInventory, getShipments } = this.props;
     const { createNewShipment } = nextProps;
-    const { createPlan, choosePlan, plans } = createNewShipment || {};
+    const { createPlan, choosePlan } = createNewShipment || {};
     const { CREATE_SHIPMENT, UPDATE_QUANTITY, CREATE_PLAN } = stepTypes;
-    const { current } = this.state;
-
-    if (plans && plans.length && current === CREATE_PLAN) {
-      this.setState({ current: CREATE_SHIPMENT });
-    }
+    const { id } = selectedWorkOrder || {};
 
     if (createPlan) {
       setCreatePlanFalse();
-      getShipmentPlans({ stageId: selectedWorkOrderId })
+      getShipmentPlans({ stageId: id })
         .then(() => this.setState({ current: CREATE_SHIPMENT }));
     }
 
@@ -58,9 +54,9 @@ export default class AddToNewShipmentDrawer extends Component {
   }
 
   submitCreatePlan = () => {
-    const { createPlan, selectedWorkOrderId, workOrders, isCasePack } = this.props;
-    const workOrder = workOrders.find(({ id }) => id === selectedWorkOrderId);
-    const { case_qty: caseQty } = workOrder || {};
+    const { createPlan, isCasePack, selectedWorkOrder } = this.props;
+
+    const { case_qty: caseQty, id } = selectedWorkOrder || {};
     const { validateFieldsAndScroll } = this.currentForm;
 
     validateFieldsAndScroll((err, values) => {
@@ -73,7 +69,7 @@ export default class AddToNewShipmentDrawer extends Component {
         }
 
         createPlan({
-          stageId: selectedWorkOrderId,
+          stageId: id,
           qty,
           warehouseId: warehouse,
           isCasePack
@@ -83,9 +79,10 @@ export default class AddToNewShipmentDrawer extends Component {
   }
 
   submitCreateShipment = () => {
-    const { choosePlan, selectedWorkOrderId, isCasePack } = this.props;
+    const { choosePlan, selectedWorkOrder, isCasePack } = this.props;
+    const { id } = selectedWorkOrder || {};
     choosePlan({
-      stageId: selectedWorkOrderId,
+      stageId: id,
       isCasePack
     });
   }
@@ -176,6 +173,7 @@ export default class AddToNewShipmentDrawer extends Component {
           <Button
             type="primary"
             loading={loading}
+            hidden={current === UPDATE_QUANTITY}
             onClick={this.handleNext}>
             {nextBtnText}
             <Icon type="right" />
@@ -184,7 +182,7 @@ export default class AddToNewShipmentDrawer extends Component {
         <div style={{ float: "left" }}>
           <Button
             onClick={this.handleClose}>
-            Cancel
+            Close
           </Button>
         </div>
       </div>
@@ -192,7 +190,7 @@ export default class AddToNewShipmentDrawer extends Component {
   }
 
   render() {
-    const { isAddToNewShipmentModalOpen } = this.props;
+    const { isAddToNewShipmentDrawerOpen } = this.props;
     const { current } = this.state;
     const stepsOptions = steps.map(({ title }, index) => <Step key={index} title={title} />);
     const CurrentStep = steps[current].content
@@ -202,7 +200,7 @@ export default class AddToNewShipmentDrawer extends Component {
         width='70%'
         title="Create New Shipment"
         style={{ marginTop: '55px' }}
-        visible={isAddToNewShipmentModalOpen}
+        visible={isAddToNewShipmentDrawerOpen}
         destroyOnClose={true}
         closable={false}
         onCancel={this.handleClose}

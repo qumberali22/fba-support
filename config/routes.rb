@@ -272,6 +272,7 @@ Rails.application.routes.draw do
       resources :users do
         collection do
           post :add_vendor
+          delete :remove_account
         end
       end
       resources :charges do
@@ -346,6 +347,7 @@ Rails.application.routes.draw do
           post :remove_affiliates
           get :users_to_be_affiliated
           get :affiliate_managers
+          get :all_users_of_affiliate
         end
         member do
           get :by_user
@@ -359,7 +361,7 @@ Rails.application.routes.draw do
       end
 
       resources :combined_invoices
-      resources :outbound_shipments, only: [:index] do
+      resources :outbound_shipments, only: [:index, :destroy] do
         collection do
           get :list_work_order
           get :get_box_information
@@ -397,13 +399,13 @@ Rails.application.routes.draw do
         end
       end
 
+      delete '/inbound_shipment_items/:id' => 'inbound_shipments#removeitem'
       resources :inbound_shipments do
         collection do
           post :create_from_plan
           put :update_shipment_item
           get :working_shipments
           post :add_item_into_shipment
-          get :removeitem
           get :users
         end
         member do
@@ -448,7 +450,7 @@ Rails.application.routes.draw do
       resources :purchase_orders do
         collection do
           get :vendors_with_pos
-          post :send_pending
+          post :check_purchase_order
           post :refresh
           delete :multi_delete
           post :skip_gated
@@ -456,6 +458,11 @@ Rails.application.routes.draw do
         member do
           get :by_vendor
           post :edit_item
+        end
+      end
+      resources :pos, only: [:create] do
+        collection do
+          get :presiged_url
         end
       end
     end
