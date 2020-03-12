@@ -22,11 +22,6 @@ class Api::V2::CompaniesController < ActionController::API
 
   def update
     @company = Company.find_by(id: params[:id])
-    
-    puts '************'
-    # puts company_params
-    puts params[:id]
-    puts '************'
 
     if @company && @company.update(company_params)
       response = {
@@ -71,6 +66,8 @@ class Api::V2::CompaniesController < ActionController::API
       :name,
       addresses_attributes: [
         :id,
+        :addressable_type,
+        :addressable_id,
         :title,
         :address_line_1,
         :address_line_2,
