@@ -45,7 +45,7 @@ class FinancialStatsGenerator < ApplicationService
     prep_fee = financials_with_skus.map{|f_data| f_data.seller_sku&.vendoritems.last&.prep_fee.to_f * f_data.total_quantity}.sum
 
     if @for_invoices
-      aggregate_data_hash_for_ivoices(financials_with_skus.select(FINANCIALS_STATS_FOR_INVOICES_SQL).first, prep_fee)
+      aggregate_data_hash_for_invoices(financials_with_skus.select(FINANCIALS_STATS_FOR_INVOICES_SQL).first, prep_fee)
     else
       aggregate_data_hash(
         financials_stats: financial_data.select(FINANCIALS_STATS_SQL).first,
@@ -54,7 +54,7 @@ class FinancialStatsGenerator < ApplicationService
     end
   end
 
-  def aggregate_data_hash_for_ivoices(financials_with_sku_stats, prep_fee)
+  def aggregate_data_hash_for_invoices(financials_with_sku_stats, prep_fee)
     {
       total_units_sold: financials_with_sku_stats&.total_quantity_sum.to_i,
       total_sale_amount: financials_with_sku_stats&.total_income_sum.to_f,
