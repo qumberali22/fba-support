@@ -66,13 +66,17 @@ namespace :pay_invoices do
 
   def units_processed_stats(start_date = Date.yesterday, end_date = Date.yesterday)
     work_orders = OutboundShipment.where('outbound_shipments.created_at > ? AND outbound_shipments.created_at < ?', start_date.beginning_of_day, end_date.end_of_day).joins(:vendoritem)
-    received_quantity = work_orders.map(&:received_quantity_in_units).sum
-    prep_fee_total = work_orders.map{|work_order| work_order&.vendoritem&.prep_fee.to_i}.sum
+    received_quantity_in_units = work_orders.map(&:received_quantity_in_units).sum
+    received_quantity_in_packs = work_orders.map(&:received_quantity).sum
+    prep_fee_total = ShipmentInvoice.where(paid_date: start_date.beginning_of_day..end_date.end_of_day).map(&:prep_total).sum.round(2)
     shipped_items = InboundShipmentItem.where('inbound_shipment_items.created_at > ? AND inbound_shipment_items.created_at < ?', start_date.beginning_of_day, end_date.end_of_day).joins(:outbound_shipments)
-    shipped_quantity = shipped_items.map{|item| item.quantity_shipped * [item.outbound_shipments.last&.vendoritem&.packcount.to_i, 1].max }.sum
+    shipped_quantity_in_units = shipped_items.map{|item| item.quantity_shipped * [item.outbound_shipments.last&.vendoritem&.packcount.to_i, 1].max }.sum
+    shipped_quantity_in_packs = shipped_items.sum(:quantity_shipped)
     {
-      received_quantity: received_quantity,
-      quantity_shipped: shipped_quantity,
+      received_quantity_in_units: received_quantity_in_units,
+      received_quantity_in_packs: received_quantity_in_packs,
+      shipped_quantity_in_units: shipped_quantity_in_units,
+      shipped_quantity_in_packs: shipped_quantity_in_packs,
       prep_fee_total: prep_fee_total
     }
   end
