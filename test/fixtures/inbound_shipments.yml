@@ -36,6 +36,7 @@
 #  ship_to_state                     :string(255)
 #  attachment                        :string(255)
 #  tranport_content_tmp              :text(65535)
+#  sid_label_count                   :integer          default(0)
 #
 # Indexes
 #
