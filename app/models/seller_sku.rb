@@ -120,6 +120,7 @@ class SellerSku < ApplicationRecord
   has_many    :inventory_histories, dependent: :destroy
   has_many    :financial_events
   has_many    :fba_removal_shipments
+  has_many    :financials_data
 
   VALID_DAYS = [1, 7, 30, 60, 90, 360].freeze
   CONDITIONS = { '1' => 'UsedLikeNew', '2' => 'UsedVeryGood', '3' => 'UsedGood', '4' => 'UsedAcceptable',
