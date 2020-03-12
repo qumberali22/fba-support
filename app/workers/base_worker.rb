@@ -537,20 +537,19 @@ class BaseWorker
 
                   break
               else
-                  sleep tried*30
+                  sleep(1)
                   tried = tried + 1
               end
-          rescue Peddler::Errors::FeedProcessingResultNotReady => error
-              tried += 1
-              if tried < retries
-                  puts tried
-                  sleep tried*30
-                  retry
-              end
-          rescue Exception => error
-              result[:status] = 500;
-              error_message = error.to_s
-              return result
+          rescue => error
+            tried += 1
+            if tried < retries
+                puts tried
+                sleep(1)
+                retry
+            end
+            result[:status] = 500;
+            error_message = error.to_s
+            return result
           end
       end
     else
