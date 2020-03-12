@@ -322,7 +322,7 @@ class CompanyGrid extends React.Component {
     const index = findIndex(addresses_attributes, { title });
     if (addresses_attributes[index].id) {
       addresses_attributes[index]._destroy = true;
-
+      
       if (addresses_attributes[index].default_address) {
         const dIndex = findIndex(addresses_attributes, {
           default_address: false
@@ -388,14 +388,13 @@ class CompanyGrid extends React.Component {
     const { companies } = this.props;
     const { company } = companies || {};
     const { name, id } = company || {};
-    const { addresses } = company || {};
-    if (addresses.length != 0) {
-      this.setState({ addresses_attributes: addresses });
+    if (company !== null) {
+      const { addresses } = company || {};
+      if(addresses.length != 0){
+        this.setState({ addresses_attributes: addresses });
+      } 
     }
-    var companyObj = {
-      name: name,
-      addresses_attributes: []
-    };
+    
     form.validateFieldsAndScroll((err, values) => {
       if (!err) {
         const { addresses_attributes } = this.state;
@@ -403,55 +402,51 @@ class CompanyGrid extends React.Component {
         if (addresses_attributes.length) {
           values.addresses_attributes = addresses_attributes;
         }
-        // console.log("ADDRESS:", addresses_attributes);
-        var companyUpdateObj = {
-          name: name,
-          addresses_attributes: [...addresses_attributes]
-        };
-        console.log("CompanyObj:", companyUpdateObj);
-        updateCompany(id, companyUpdateObj).then(() => {
-          this.clearLocalState();
-          this.setState({
-            successVisible: true
-          });
-          getCompanies();
-          setTimeout(() => {
+        if(company){
+          var companyUpdateObj = {
+            name: name,
+            addresses_attributes: [...addresses_attributes]
+          };
+          updateCompany(id, companyUpdateObj).then(() => {
+            this.clearLocalState();
             this.setState({
-              successVisible: false
+              successVisible: true
             });
-          }, 2000);
-        }).then(() => {
-          this.refreshGrid(addresses_attributes);
-        });
-        // if (company.addresses.length == 0) {
-        //   console.log("COMPANYADDRESSES", company.addresses);
-        //   companyObj.addresses_attributes.push(addresses_attributes);
-        //   console.log("-----:", companyObj);
-        //   createCompany(companyObj).then(() => {
-        //     this.clearLocalState();
-        //     getCompanies();
-        //   });
-        // }
-        // else {
-        //   var companyUpdateObj = {
-        //     name: name,
-        //     addresses_attributes: [
-        //       {
-        //         ...addresses_attributes
-        //       }
-        //     ]
-        //   };
-        //   console.log("CompanyObj:", companyUpdateObj);
-        //   updateCompany(id, companyUpdateObj).then(() => {
-        //     this.clearLocalState();
-        //     getCompanies();
-        //   });
-        // }
+            getCompanies();
+            setTimeout(() => {
+              this.setState({
+                successVisible: false
+              });
+            }, 2000);
+          }).then(() => {
+            this.refreshGrid(addresses_attributes);
+          });
+        }
+        else{
+          var companyObj = {
+            name: this.state.nameInput,
+            addresses_attributes: [...addresses_attributes]
+          };
+          createCompany(companyObj).then(() => {
+            this.clearLocalState();
+            this.setState({
+              successVisible: true
+            });
+            getCompanies();
+            setTimeout(() => {
+              this.setState({
+                successVisible: false
+              });
+            }, 2000);
+          }).then(() => {
+            this.refreshGrid(addresses_attributes);
+          });
+        }
+        
       }
     });
   };
   render() {
-    console.log(this.props);
     const { companies } = this.props;
     const { company } = companies || {};
     const { name } = company || {};
@@ -483,7 +478,7 @@ class CompanyGrid extends React.Component {
                 <Form.Item label="Name">
                   <Input
                     placeholder="Name"
-                    value={name}
+                    value={name? name : this.state.nameInput}
                     onChange={this.handleNameInputChange}
                   />
                 </Form.Item>

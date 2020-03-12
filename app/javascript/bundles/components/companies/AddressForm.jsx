@@ -87,7 +87,6 @@ class AddressModal extends React.Component {
       if (!err) {
         if (selectedCompany ) {
             const { title } = selectedCompany ;
-            console.log("title and values::",title,values );
             updateAddress(title, values);
             this.props.form.resetFields();
             closeAddressModal();
@@ -100,73 +99,9 @@ class AddressModal extends React.Component {
         }
       }
     });
-    
-    // e.preventDefault();
-    // const { form, address, data, selectedCompany, companyName } = this.props;
-    // form.validateFieldsAndScroll((err, values) => {
-    //   var companyObj = {
-    //     name: companyName,
-    //     addresses_attributes: []
-    //   };
-      
-    //   const { createCompany, getCompanies, updateCompany } = data;
-    //   if (!err) {
-    //     if (selectedCompany) {
-    //       // var companyUpdateObj = {
-    //       //   name: companyName,
-    //       //   addresses_attributes: [
-    //       //     {
-    //       //       id: selectedCompany.id,
-    //       //       title: values.title,
-    //       //       address_line_1: values.address_line_1,
-    //       //       address_line_2: values.address_line_2,
-    //       //       city: values.city,
-    //       //       zipcode: values.zipcode,
-    //       //       state_or_province: values.state_or_province,
-    //       //       country: values.country,
-    //       //       default_address: null
-    //       //     }
-    //       //   ]
-    //       // };
-    //       const { title } = selectedCompany;
-    //       this.updateAddress(title, selectedCompany);
-    //       // updateCompany(
-    //       //   selectedCompany.id,
-    //       //   companyUpdateObj
-    //       // ).then(() => {
-    //       //   getCompanies();
-    //       // });
-    //       this.setState({ formFilled: false });
-    //     } else {
-    //       console.log("Values:",values);
-    //       this.addAddress(values);
-    //       // this.state.addresses_attributes.push(values);
-    //       // companyObj.addresses_attributes.push(this.state.addresses_attributes);
-    //       // console.log("companyObj:", companyObj);
-    //       // createCompany(companyObj).then(() => {
-    //       //   console.log("InCreateCompany:", companyObj);
-    //       //   getCompanies();
-    //       // });
-    //     }
-    //   } else {
-    //     this.setState({
-    //       labelVisible: true
-    //     });
-    //     setTimeout(() => {
-    //       this.setState({
-    //         labelVisible: false
-    //       });
-    //     }, 2000);
-    //   }
-    // });
-    // this.props.form.resetFields();
 
   };
   renderFormForAddresses = selectedCompany => {
-    // const statesOptions = STATES.map(({value, name}, index) => {
-    //   return <Option value={value} key={index}>{name}</Option>;
-    // });
-    // const { fetching, form } = this.props;
     const { getFieldDecorator } = this.props.form;
     const { isAddressModalVisible } = this.props;
       const statesOptions = STATES.map(({value, name}, index) => {

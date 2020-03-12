@@ -28,15 +28,13 @@ export const getCompanies = () => (dispatch, getState) => {
 };
 export const createCompany = (createObj) => (dispatch) => {
   dispatch({ type: 'CREATE_COMPANY_REQUEST' });
-  console.log("Object of create Company:",createObj);
   return axios({
     method: 'post',
     url: '/api/v2/companies',
     data: {
-      company: JSON.stringify(createObj)
+      company: createObj
     }
   }).then(({ data }) => {
-    console.log('Data fo Api /api/v2/companies', { data });
     
     return dispatch({ type: 'CREATE_COMPANY_SUCCESS' });
   }).catch((error) => {
@@ -51,14 +49,6 @@ export const createCompany = (createObj) => (dispatch) => {
 
 export const updateCompany = (companyId, updateObj) => (dispatch) => {
   dispatch({ type: 'UPDATE_COMPANY_REQUEST' });
-  // delete updateObj.addresses_attributes["addressable_type"];
-  // delete updateObj.addresses_attributes["addressable_id"];
-  // delete updateObj.addresses_attributes["created_at"];
-  // delete updateObj.addresses_attributes["updated_at"];
-
-  console.log("companyId:", companyId, "Object of update Company:", updateObj);
-
-
     return axios({
       method: 'patch',
       url: `/api/v2/companies/${companyId}`,
@@ -77,37 +67,3 @@ export const updateCompany = (companyId, updateObj) => (dispatch) => {
       return dispatch({ type: 'UPDATE_COMPANY_FAILED' });
     });
   }
-
-  export const updateCompanyForm = (updateObj) => (dispatch) => {
-      return dispatch({ type: 'UPDATE_COMPANY_FORM_SUCCESS', payload: updateObj });
-    }
-
-export const removeCompany = (companyId) => (dispatch) => {
-  console.log("removeCompany:",companyId);
-    dispatch({ type: 'DELETE_COMPANY_REQUEST' });
-
-  
-    return axios({
-      method: 'delete',
-      url: `/api/v2/companies/${companyId}`,
-    }).then(({ data }) => {
-      const { success } = data;
-      if (!success) {
-        notification.error({
-          message: 'Delete Company',
-          description: 'Unable to delete company and its data associated to it.',
-          top: 65
-        });
-      }
-  
-      return dispatch({ type: 'DELETE_COMPANY_SUCCESS' });
-    }).catch((error) => {
-      notification.error({
-        message: 'Delete COMPANY',
-        description: error.message,
-        top: 65
-      });
-  
-      return dispatch({ type: 'DELETE_COMPANY_FAILED' });
-    });
-};
