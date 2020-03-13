@@ -2,6 +2,7 @@
 
 class React::CompaniesController < ApplicationController
     before_action :authenticate_user!
+    skip_before_action :check_mws_keys
 
     def index
 
