@@ -2,7 +2,7 @@ import React from "react";
 import { Drawer, Spin, Row, Col, PageHeader, Pagination, Icon, Input, Table, Tag, Button, Modal, Checkbox, Select, Tooltip, notification } from 'antd';
 import { AgGridReact } from "ag-grid-react";
 import { isEmpty, round, find } from 'lodash';
-import { downloadPurchaseOrderPDF } from '../../../../actions/utils/generatePDF';
+import { downloadPurchaseOrderPDF, getPOPDF } from '../../../../actions/utils/generatePDF';
 import CompanyAddressForm from '../simplePurchaseOrder/addressFormComponents/companyAddressForm';
 import VendorAddressForm from '../simplePurchaseOrder/addressFormComponents/vendorAddressForm';
 
@@ -600,6 +600,63 @@ class Grid extends React.Component {
     }
   }
 
+  sendPurchaseOrderEmailPDF = () => {
+    const { allowGatedProductList } = this.state;
+    const { pendingPoIndex, sendPurchaseOrderConfirmEmail, company, getBase64Image } = this.props;
+    const { name: companyName, logo } = company || {};
+    const { url: logoUrl } = logo || {};
+    const { po_name, vendor, ship_from, ship_to, id: pendingPoIndexId } = pendingPoIndex || {};
+    const { validatedOrders } = this.props;
+    let mappedList = [];
+
+    let base64Image = null;
+
+    const sendToDownloadPOPDF = () => {
+      const { name } = vendor;
+
+      const orderInformation = {
+        name: po_name,
+        vendor: name,
+        date: moment().format('LL'),
+        shipFrom: ship_from,
+        shipTo: ship_to,
+        companyName,
+        imageUrl: base64Image
+      };
+
+      let purchaseOrderItems = [];
+      if (allowGatedProductList && allowGatedProductList.length) {
+        purchaseOrderItems = validatedOrders.filter(( { id, sku_status }) => id !== allowGatedProductList.includes(id) || sku_status === 'OK' );
+      } else {
+        purchaseOrderItems = validatedOrders.filter(({ sku_status }) => (sku_status === 'OK'));
+      }
+      mappedList = this.mapListForDownloading(purchaseOrderItems);
+
+      const purchaseOrderPdf = getPOPDF({
+        orderInformation,
+        orderLineItems: mappedList
+      });
+
+      sendPurchaseOrderConfirmEmail(pendingPoIndexId, purchaseOrderPdf);
+    }
+
+    if (logoUrl) {
+      getBase64Image(logoUrl).then(({payload}) => {
+        ({ base64Image } = payload);
+
+        sendToDownloadPOPDF();
+      }).catch((error) => {
+        notification.error({
+          top: 65,
+          message: 'CONVERT COMPANY IMAGE FOR PDF',
+          description: error.message
+        });
+      });
+    } else {
+      sendToDownloadPOPDF();
+    }
+  }
+
   closeModalForCompanyAddress = () => {
     this.setState({
       isModalForCompanyAddressVisible: false
@@ -615,7 +672,6 @@ class Grid extends React.Component {
   handleConfirm = () => {
     const { defaultCompanyAddress, defaultVendorAddress, allowGatedProductList, holdForPictureIdList } = this.state;
     const { createPurchaseOrder, getPurchaseOrderDetails, clearValidatedOrderItems, vendorId, validatedOrders } = this.props;
-    let purchaseOrderItemIds = [];
 
     let purchaseOrderItems = [];
     if (allowGatedProductList && allowGatedProductList.length) {
@@ -629,14 +685,14 @@ class Grid extends React.Component {
       return { id, hold_for_pictures };
     });
 
-    // console.log('Data: ', purchaseOrderItems);
-
     createPurchaseOrder(purchaseOrderItems, defaultCompanyAddress, defaultVendorAddress, vendorId).then(({payload}) => {
       const { success } = payload;
-      if (success){
+      if (success) {
         this.setState({
           showDownloadPDFButton: true
         });
+
+        this.sendPurchaseOrderEmailPDF();
       } else {
         getPurchaseOrderDetails(vendorId).then(() => {
           this.clearLocalState();
