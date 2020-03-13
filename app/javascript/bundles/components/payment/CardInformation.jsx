@@ -105,10 +105,10 @@ class CardInformation extends React.Component {
                     key='3'
                     style={{ background: 'white', border: '1px solid rgb(200, 200, 200)', borderRadius: '4px', padding: '5px 15px' }}
                     clientName="React Plaid Setup"
-                    env="sandbox"
+                    env={process.env.PLAID_ENV}
                     selectAccount
-                    product={["auth", "transactions"]}
-                    publicKey='10df8d16a198ad29188d6ca695250b'
+                    product={[process.env.PLAID_PRODUCTS]}
+                    publicKey={process.env.PLAID_PUBLIC_KEY}
                     onExit={this.handleOnExit}
                     onSuccess={this.handleOnSuccess}
                   >
