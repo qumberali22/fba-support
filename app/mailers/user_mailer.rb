@@ -195,4 +195,11 @@ class UserMailer < ApplicationMailer
     mail(to: "steven@fba.support", cc: ["alam@fba.support", "mike@fba.support"], from: "info@fba.support", subject: "#{invoice_type} Invoices Payment Stats ")
   end
 
+  def order_received_notification(user, csv, file_name)
+    @user = user
+    attachments["#{file_name}.csv"] = {mime_type: 'text/csv', content: csv}
+    attachments["#{file_name}.pdf"] = File.read(Rails.root + "public/po_received/#{file_name}.pdf")
+    mail(to: user.email, from: "info@fba.support", subject: "Purchase Order confirmed!")
+  end
+
 end
