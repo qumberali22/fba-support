@@ -183,7 +183,7 @@ class UpdateVendorForm extends React.Component {
         if (addressList.length) {
             values.addresses_attributes = addressList;
         }
-
+         console.log("ADDRESS:", addressList);
         if (!selectedVendor) {
             createVendor(values).then(() => {
                 clearLocalState();
@@ -293,7 +293,7 @@ class UpdateVendorForm extends React.Component {
 
         addressList[index].default_address = true;
     }
-
+    console.log("AddressList:", addressList);
     this.setState({ addressList });
     this.refreshGrid(addressList);
   }
