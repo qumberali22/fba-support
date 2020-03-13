@@ -110,6 +110,6 @@ const reprice = (state = initialState, action) => {
   }
 };
 
-const repriceReducer = combineReducers({ reprice });
+const repriceReducer = combineReducers({ reprice, current_user: (state = initialState) => state });
 
 export default repriceReducer;
