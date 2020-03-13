@@ -199,7 +199,7 @@ class UserMailer < ApplicationMailer
     @user = user
     attachments["#{file_name}.csv"] = {mime_type: 'text/csv', content: csv}
     attachments["#{file_name}.pdf"] = File.read(Rails.root + "public/po_received/#{file_name}.pdf")
-    mail(to: user.email, from: "info@fba.support", subject: "Purchase Order confirmed!")
+    mail(to: user.email, from: "noreply@fba.support", subject: "Purchase Order confirmed!")
   end
 
 end
