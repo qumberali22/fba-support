@@ -287,6 +287,42 @@ class Api::V2::InboundShipmentsController < ActionController::API
     end
   end
 
+  def print_mix_fba_labels
+    shipment = InboundShipment.find(params[:id])
+    transport_content = shipment.latest_transport_plan
+
+    ((render json: {success: true, message: "Related shipment doesn't belongs to any tanport."}, status: 404);return) if transport_content.blank?
+
+    start_and_end_indexes = shipment.setup_mix_label_count
+    transport_content.update(box_count: shipment.shipment_label_box_count() )
+    begin
+      response = transport_content.generate_label_request()
+      if response[:success]
+        decoded_string = Base64.decode64(response[:base64_pdf])
+        zip_file = File.open("Output.zip", "wb") do |f|
+          f.write(decoded_string)
+        end
+
+        Zip::File.open("Output.zip") do |zipfile|
+          zipfile.each do |file|
+            File.open('public/box_labels.pdf', 'wb') do |f|
+              f << file.get_input_stream.read
+            end
+            send_file(
+              generate_pdf(start_and_end_indexes),
+              file_name: "box_labels.pdf",
+              type: "application/pdf"
+            )
+          end
+        end
+      else
+        render json: {success: false, message: response[:error].to_s}, status: 422
+      end
+    rescue => e
+      render json: {success: false, message: e.to_s}, status: 422
+    end
+  end
+
   private
   #shipment_id => inbound_shipment, stage_id => outbound_shipment, qty => shipped_qty
   def updateshipment(shipment_id, stage_id, qty)
@@ -471,11 +507,22 @@ class Api::V2::InboundShipmentsController < ActionController::API
     rescue Exception => error
       return {status: false, message: error.message, code: 422}
     end
-    return {status: true, message: 'Created Successfully!'}
+    @shipment.generate_transport_content
   end
 
   def check_environment
     ((render json: {success: false, message: 'Not available in development environment'}, status: 401); return) if Rails.env.development?
+  end
+
+  def generate_pdf(indexs)
+    pages = CombinePDF.load('public/box_labels.pdf').pages
+    pdf = CombinePDF.new
+    (indexs.first..indexs.last).each do |page_num|
+      pdf << pages[(page_num-1)]
+    end
+
+    pdf.save("public/box_labels.pdf")
+    'public/box_labels.pdf'
   end
 
   def inbound_shipment_params

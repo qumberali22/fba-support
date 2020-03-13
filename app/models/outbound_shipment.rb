@@ -271,62 +271,21 @@ class OutboundShipment < ApplicationRecord
     end
   end
 
-  def generate_transport_content_and_pakages(shipment, work_order)
-    ActiveRecord::Base.transaction do
-      tranport_content_params[:pro_number] = dummy_pro_number if (shipment.tranport_content_tmp[:delivery_by_amazon] == false) && (shipment.tranport_content_tmp[:shipment_type] == "LTL")
-      transport_content = shipment.transport_contents.create(shipment.tranport_content_tmp)
-      transport_content.update!(frieght_read_date: (parse_frieght_date transport_content.frieght_read_date), box_count: shipment_label_box_count(shipment))
-      transport_content.reload
-      begin
-        generate_transport_content(transport_content)
-        return {success: true, message: "Transport Content updated successfully!", status: 200, id: transport_content.id}
-      rescue Exception => e
-        return {success: false, message: e.message, status: 422}
-      end
-    end
-  end
-
-  def shipment_label_box_count(shipment)
-    shipment.outbound_shipments.where.not(label_index: nil).sum(:box_qty) + shipment.mix_label_count
-  end
-
-  def dummy_pro_number
-    o = [(1..9), ('A'..'Z')].map(&:to_a).flatten
-    (0...10).map { o[rand(o.length)] }.join
-  end
-
-  def generate_transport_content(transport_content)
-    error_message  = transport_content.check_plan_structure
-    if error_message.nil?
-      response = TransportContentService.new(transport_content.id).upload_to_amazon
-      raise response[:error].to_s unless response[:success]
-    else
-      transport_content.destroy
-      raise error_message.try(:first).presence || transport_content.errors.full_messages
-    end
-  end
-
   def setup_label_index(shipment)
     work_orders_with_index = shipment.outbound_shipments.where.not(label_index: nil).order("label_index asc")
     start_and_end_indexes = []
-    unless loose_box
-      if work_orders_with_index.present?
-        last_work_order = work_orders_with_index.last
-        if label_index.present?
-          start_and_end_indexes = [label_index, (label_index+box_qty)-1]
-        else
-          start_index = (work_orders_with_index.sum(:box_qty) + shipment.mix_label_count)
-          update(label_index: start_index+1)
-          start_and_end_indexes = [start_index + 1, start_index + box_qty]
-        end
+    if work_orders_with_index.present?
+      last_work_order = work_orders_with_index.last
+      if label_index.present?
+        start_and_end_indexes = [label_index, (label_index+box_qty)-1]
       else
-        update(label_index: 1)
-        start_and_end_indexes = [1, box_qty]
+        start_index = (work_orders_with_index.sum(:box_qty) + shipment.mix_label_count)
+        update(label_index: start_index+1)
+        start_and_end_indexes = [start_index + 1, start_index + box_qty]
       end
     else
-      shipment.mix_label_count += 1
-      shipment.save
-      start_and_end_indexes = [-1, -1]
+      update(label_index: 1)
+      start_and_end_indexes = [1, box_qty]
     end
     start_and_end_indexes
   end

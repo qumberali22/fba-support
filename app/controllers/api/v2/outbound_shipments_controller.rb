@@ -275,13 +275,15 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
     shipment = InboundShipment.find_by_shipment_id(@work_order.shipment_id)
 
-    ((render json: {success: true, message: "Related shipment doesn't belongs to any tanport."}, status: 404);return) if shipment.tranport_content_tmp.blank?
+    ((render json: {success: true, message: "Shipment not present!"}, status: 404);return) if shipment.nil?
+
+    transport_content = shipment.latest_transport_plan
+
+    ((render json: {success: true, message: "Related shipment doesn't belongs to any tanport."}, status: 404);return) if transport_content.blank?
 
     start_and_end_indexes = @work_order.setup_label_index(shipment)
-    response = @work_order.generate_transport_content_and_pakages(shipment, @work_order)
-    ((render json: {success: response[:success], message: response[:message]}, status: response[:status]);return) unless response[:success]
+    transport_content.update(box_count: shipment.shipment_label_box_count() )
     begin
-      transport_content = TransportContent.find_by(id: response[:id])
       response = transport_content.generate_label_request()
       if response[:success]
         decoded_string = Base64.decode64(response[:base64_pdf])

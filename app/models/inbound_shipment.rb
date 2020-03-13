@@ -245,4 +245,45 @@ class InboundShipment < ApplicationRecord
     end
   end
 
+  def setup_mix_label_count
+    self.mix_label_count += 1
+    self.save
+    [-1, -1]
+  end
+
+  def generate_transport_content
+    ActiveRecord::Base.transaction do
+      tranport_content_params[:pro_number] = dummy_pro_number if (tranport_content_tmp[:delivery_by_amazon] == false) && (tranport_content_tmp[:shipment_type] == "LTL")
+      transport_content = transport_contents.create(tranport_content_tmp)
+      transport_content.update!(frieght_read_date: (parse_frieght_date transport_content.frieght_read_date), box_count: shipment_label_box_count() )
+      transport_content.reload
+      begin
+        generate_transport_content_on_amazon(transport_content)
+        return {status: true, message: "Transport Content and Shipemnt created successfully!"}
+      rescue Exception => e
+        return {status: false, message: "Shipment created successfully! but for transport content. #{e.message}"}
+      end
+    end
+  end
+
+  def shipment_label_box_count
+    outbound_shipments.where.not(label_index: nil).sum(:box_qty) + mix_label_count
+  end
+
+  def dummy_pro_number
+    o = [(1..9), ('A'..'Z')].map(&:to_a).flatten
+    (0...10).map { o[rand(o.length)] }.join
+  end
+
+  def generate_transport_content_on_amazon(transport_content)
+    error_message  = transport_content.check_plan_structure
+    if error_message.nil?
+      response = TransportContentService.new(transport_content.id).upload_to_amazon
+      raise response[:error].to_s unless response[:success]
+    else
+      transport_content.destroy
+      raise error_message.try(:first).presence || transport_content.errors.full_messages
+    end
+  end
+
 end
