@@ -164,5 +164,15 @@ class TransportContent < ApplicationRecord
     response
   end
 
+  def generate_transport_content_on_amazon
+    error_message  = check_plan_structure
+    if error_message.nil?
+      response = TransportContentService.new(id).upload_to_amazon
+      raise response[:error].to_s unless response[:success]
+    else
+      self.destroy
+      raise error_message.try(:first).presence || self.errors.full_messages
+    end
+  end
 
 end

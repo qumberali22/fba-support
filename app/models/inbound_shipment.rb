@@ -258,7 +258,7 @@ class InboundShipment < ApplicationRecord
       transport_content.update!(frieght_read_date: (parse_frieght_date transport_content.frieght_read_date), box_count: shipment_label_box_count() )
       transport_content.reload
       begin
-        generate_transport_content_on_amazon(transport_content)
+        transport_content.generate_transport_content_on_amazon()
         return {status: true, message: "Transport Content and Shipemnt created successfully!"}
       rescue Exception => e
         return {status: false, message: "Shipment created successfully! but for transport content. #{e.message}"}
@@ -273,17 +273,6 @@ class InboundShipment < ApplicationRecord
   def dummy_pro_number
     o = [(1..9), ('A'..'Z')].map(&:to_a).flatten
     (0...10).map { o[rand(o.length)] }.join
-  end
-
-  def generate_transport_content_on_amazon(transport_content)
-    error_message  = transport_content.check_plan_structure
-    if error_message.nil?
-      response = TransportContentService.new(transport_content.id).upload_to_amazon
-      raise response[:error].to_s unless response[:success]
-    else
-      transport_content.destroy
-      raise error_message.try(:first).presence || transport_content.errors.full_messages
-    end
   end
 
 end

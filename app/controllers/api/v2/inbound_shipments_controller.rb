@@ -295,6 +295,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
     start_and_end_indexes = shipment.setup_mix_label_count
     transport_content.update(box_count: shipment.shipment_label_box_count() )
+    transport_content.generate_transport_content_on_amazon()
     begin
       response = transport_content.generate_label_request()
       if response[:success]
@@ -305,12 +306,12 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
         Zip::File.open("Output.zip") do |zipfile|
           zipfile.each do |file|
-            File.open('public/box_labels.pdf', 'wb') do |f|
+            File.open('public/mix_box_labels.pdf', 'wb') do |f|
               f << file.get_input_stream.read
             end
             send_file(
               generate_pdf(start_and_end_indexes),
-              file_name: "box_labels.pdf",
+              file_name: "mix_box_labels.pdf",
               type: "application/pdf"
             )
           end
@@ -515,14 +516,11 @@ class Api::V2::InboundShipmentsController < ActionController::API
   end
 
   def generate_pdf(indexs)
-    pages = CombinePDF.load('public/box_labels.pdf').pages
+    pages = CombinePDF.load('public/mix_box_labels.pdf').pages
     pdf = CombinePDF.new
-    (indexs.first..indexs.last).each do |page_num|
-      pdf << pages[(page_num-1)]
-    end
-
-    pdf.save("public/box_labels.pdf")
-    'public/box_labels.pdf'
+    pdf << pages.last
+    pdf.save("public/mix_shipment_labels.pdf")
+    'public/mix_shipment_labels.pdf'
   end
 
   def inbound_shipment_params
