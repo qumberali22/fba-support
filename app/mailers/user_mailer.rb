@@ -188,6 +188,12 @@ class UserMailer < ApplicationMailer
     mail(to: @user.email, from: "info@fba.support", subject: "Invoice Payment Success!")
   end
 
+  def shipment_fail_on_2d_barcode(user)
+    @user = user
+    attachments.inline["2d-barcode-info.png"] = File.read("#{Rails.root}/app/assets/images/step-3.png")
+    mail(to: @user.email, from: "info@fba.support", subject: "Enrolle 2D Barcode")
+  end
+
   def invoices_charge_stats(success_charged, failed_charged, invoice_type)
     @success_charged = success_charged
     @failed_charged = failed_charged
