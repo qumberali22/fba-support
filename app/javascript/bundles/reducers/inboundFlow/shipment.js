@@ -143,8 +143,7 @@ const inboundFlow = (state = initialState, action) => {
       return {
         ...state,
         mix2DLabel: {
-          ...state.mix2DLabel,
-          fetching: true
+          ...state.mix2DLabel
         }
       };
     }
@@ -153,7 +152,6 @@ const inboundFlow = (state = initialState, action) => {
         ...state,
         mix2DLabel: {
           ...state.mix2DLabel,
-          fetching: false,
           qtyUpdated: true
         }
       };
@@ -163,7 +161,6 @@ const inboundFlow = (state = initialState, action) => {
         ...state,
         mix2DLabel: {
           ...state.mix2DLabel,
-          fetching: false,
           qtyUpdated: false
         }
       };

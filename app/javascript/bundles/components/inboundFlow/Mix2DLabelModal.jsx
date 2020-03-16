@@ -173,12 +173,15 @@ class Mix2DLabelModal extends Component {
         const { quantity_to_be_boxed } = boxesToBeUpdated.find(({ id }) => id === stageId) || {};
         const qty = quantity_to_be_boxed || boxableQuantity;
 
-        boxesToBeUpdated.push({
-          shipment_id,
-          asin,
-          id: stageId,
-          quantity_to_be_boxed: qty
-        });
+        if (!quantity_to_be_boxed) {
+          boxesToBeUpdated.push({
+            shipment_id,
+            asin,
+            id: stageId,
+            quantity_to_be_boxed: qty
+          });
+        }
+
         items.push({ fnsku, qty });
       });
 
