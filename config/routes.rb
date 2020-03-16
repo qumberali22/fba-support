@@ -353,6 +353,9 @@ Rails.application.routes.draw do
         collection do
           get :vendors
         end
+        member do
+          post :send_email
+        end
       end
 
       resources :combined_invoices

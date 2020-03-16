@@ -243,22 +243,28 @@ class BaseWorker
       image_info = item
     end
 
-    url = image_info["SmallImage"]["URL"].to_s unless image_info["SmallImage"]["URL"].blank?
-    url.sub! 'images-na.ssl-images-amazon.com', 'ecx.wraithco.com'
-    url.sub! 'https://', 'http://'
-    asin.small_image = url unless url.blank?
+    if image_info["SmallImage"]
+      url = image_info["SmallImage"]["URL"].to_s unless image_info["SmallImage"]["URL"].blank?
+      url.sub! 'images-na.ssl-images-amazon.com', 'ecx.wraithco.com'
+      url.sub! 'https://', 'http://'
+      asin.small_image = url unless url.blank?
+    end
 
-    url = "";
-    url = image_info["MediumImage"]["URL"].to_s unless image_info["MediumImage"]["URL"].blank?
-    url.sub! 'images-na.ssl-images-amazon.com', 'ecx.wraithco.com'
-    url.sub! 'https://', 'http://'
-    asin.medium_image = url unless url.blank?
+    if image_info["MediumImage"]
+      url = "";
+      url = image_info["MediumImage"]["URL"].to_s unless image_info["MediumImage"]["URL"].blank?
+      url.sub! 'images-na.ssl-images-amazon.com', 'ecx.wraithco.com'
+      url.sub! 'https://', 'http://'
+      asin.medium_image = url unless url.blank?
+    end
 
-    url = "";
-    url = image_info["LargeImage"]["URL"].to_s unless image_info["LargeImage"]["URL"].blank?
-    url.sub! 'images-na.ssl-images-amazon.com', 'ecx.wraithco.com'
-    url.sub! 'https://', 'http://'
-    asin.large_image = url unless url.blank?
+    if image_info["LargeImage"]
+      url = "";
+      url = image_info["LargeImage"]["URL"].to_s unless image_info["LargeImage"]["URL"].blank?
+      url.sub! 'images-na.ssl-images-amazon.com', 'ecx.wraithco.com'
+      url.sub! 'https://', 'http://'
+      asin.large_image = url unless url.blank?
+    end
 
     item_attributes = item["ItemAttributes"]
 
@@ -531,20 +537,19 @@ class BaseWorker
 
                   break
               else
-                  sleep tried*30
+                  sleep(1)
                   tried = tried + 1
               end
-          rescue Peddler::Errors::FeedProcessingResultNotReady => error
-              tried += 1
-              if tried < retries
-                  puts tried
-                  sleep tried*30
-                  retry
-              end
-          rescue Exception => error
-              result[:status] = 500;
-              error_message = error.to_s
-              return result
+          rescue => error
+            tried += 1
+            if tried < retries
+                puts tried
+                sleep(1)
+                retry
+            end
+            result[:status] = 500;
+            error_message = error.to_s
+            return result
           end
       end
     else

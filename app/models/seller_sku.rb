@@ -120,6 +120,7 @@ class SellerSku < ApplicationRecord
   has_many    :inventory_histories, dependent: :destroy
   has_many    :financial_events
   has_many    :fba_removal_shipments
+  has_many    :financials_data
 
   VALID_DAYS = [1, 7, 30, 60, 90, 360].freeze
   CONDITIONS = { '1' => 'UsedLikeNew', '2' => 'UsedVeryGood', '3' => 'UsedGood', '4' => 'UsedAcceptable',
@@ -476,6 +477,31 @@ class SellerSku < ApplicationRecord
     else
       return (sale_price_profit / cost / pack_count * 100).to_f.round(2)
     end
+  end
+
+  def prep_fee
+    fee = 0.0
+    unless prepinstruction.nil?
+      if prepinstruction.downcase.include? "Labeling".downcase
+        fee += 0.22
+      end
+      if prepinstruction.downcase.include? "Bubble".downcase
+        fee += 0.80
+      end
+      if prepinstruction.downcase.include? "Polybag".downcase
+        fee += 0.46
+      end
+      if prepinstruction.downcase.include? "Box".downcase
+        fee += 1.5
+      end
+      if prepinstruction.downcase.include? "Taping".downcase
+        fee += 0.22
+      end
+      if pack_count > 1
+        fee += 0.46
+      end
+    end
+    fee
   end
 
   private
