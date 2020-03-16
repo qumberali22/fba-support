@@ -51,12 +51,10 @@ class Api::V2::PosController < ActionController::API
     return {result: false, msg: 'Selected items are already existed on PO'} if new_ids.length ==  0
 
     new_ids.each do |id|
-      unless bundle_quantity_data[id].blank?
-        po = Po.where(vendoritem_id: id).first_or_create
-        po.order_quantity = buy_qty_data[id].to_i unless buy_qty_data[id].blank?
-        po.bundle_quantity = bundle_quantity_data[id].to_i
-        po.save
-      end
+      po = Po.where(vendoritem_id: id).first_or_create
+      po.order_quantity = buy_qty_data[id].to_i unless buy_qty_data[id].blank?
+      po.bundle_quantity = bundle_quantity_data[id].to_i
+      po.save
     end
     return {result: true, vendor_id: vendor_id, msg: 'Successfully created vendoritems and pos.'}
   end
