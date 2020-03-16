@@ -21,6 +21,7 @@ class Grid extends React.Component {
 
   state = {
     isAddToNewShipmentDrawerOpen: false,
+    isBoxContentModelOpen: false
   }
 
   formatAmount = (amount) => {
@@ -336,7 +337,8 @@ class Grid extends React.Component {
                   boxQty: box_qty,
                   qtyInBox: case_qty,
                   userName,
-                  packcount
+                  packcount,
+                  id
                 })}
                 style={{ width: 35, marginRight: 5 }}
                 size='small'>
@@ -402,11 +404,13 @@ class Grid extends React.Component {
     openMix2DModal();
   }
 
-  handleBoxCententLabel = ({ shipmentId, fnsku, boxQty, qtyInBox, userName }) => {  
+  handleBoxCententLabel = ({ shipmentId, fnsku, boxQty, qtyInBox, userName, id }) => {
+    const { GetFBALabel } = this.props;
     const items = [
       { fnsku, qty: qtyInBox }
     ];
-
+    
+    GetFBALabel({ stageId: id });
     mix2DLabel({ shipmentId, items, userName, numberOfBox: boxQty });
   }
 

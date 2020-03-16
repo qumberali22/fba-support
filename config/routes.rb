@@ -372,6 +372,7 @@ Rails.application.routes.draw do
           post :create_ship_plan
           get :sku_exist_in_shipments
           get :get_2d_label
+          get :print_fba_labels
           get :reset_work_order
         end
       end
@@ -412,6 +413,7 @@ Rails.application.routes.draw do
           post :add_invoice
           post :update_invoice_charges
           get :inbound_shipment_items
+          get :print_mix_fba_labels
         end
       end
       resources :inbound_shipplans, only: [:index]

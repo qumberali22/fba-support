@@ -200,9 +200,9 @@ class UpdateQuantity extends Component {
       { title: 'Total In Shipment', value: inShipped },
       { title: 'Total Working', value: working },
     ]
-      .map(({ title, value }) => {
+      .map(({ title, value }, key) => {
         if (isCasePack) title += " Box";
-        return <Descriptions.Item label={title}>{value}</Descriptions.Item>
+        return <Descriptions.Item key={key} label={title}>{value}</Descriptions.Item>
       })
     return (
       <Fragment>
