@@ -10,6 +10,7 @@
 #  received_qty     :integer          default(0)
 #  po_status_id     :integer          default(0)
 #  location_item_id :integer
+#  bundle_quantity  :integer
 #
 # Indexes
 #
@@ -47,6 +48,7 @@ class Po < ApplicationRecord
     {
       id: id,
       created_at: created_at.strftime("%B %d, %Y"),
+      bundle_quantity: bundle_quantity,
 
 
       asin: vendoritem.vendorasin.asin,

@@ -149,7 +149,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
         .create([{vendoritem_id: po_item.vendoritem_id,
           order_quantity: po_item.order_quantity,
           cost: po_item.vendoritem.cost, hold_for_pictures: hold_for_pictures,
-          location_item_id: po_item.location_item_id}])
+          location_item_id: po_item.location_item_id, bundle_quantity: po_item.bundle_quantity}])
       po_item.destroy
     end
     render json: {

@@ -23,6 +23,7 @@
 #  status                       :integer          default("")
 #  location_item_id             :integer
 #  hold_for_pictures            :boolean          default(FALSE)
+#  bundle_quantity              :integer
 #
 # Indexes
 #
