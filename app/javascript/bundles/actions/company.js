@@ -4,7 +4,6 @@ import { findIndex, find } from 'lodash';
 import { notification } from 'antd';
 
 export const getCompanies = () => (dispatch, getState) => {
-
   const { companies } = getState().companies;
   dispatch({ type: 'GET_COMPANIES_REQUEST' });
 
