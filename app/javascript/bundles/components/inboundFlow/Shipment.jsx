@@ -222,6 +222,10 @@ class Grid extends React.Component {
     const filterIndex = findIndex(filters, { field: 'user_id' });
     const { value } = filters[filterIndex] || {};
 
+    const keywordIndex = findIndex(filters, { field: 'keyword' });
+    const { value: keyword } = filters[keywordIndex] || {};
+    this.searchBox && (this.searchBox.state.value = keyword);
+
     const usersOptions = users.map(({ id, full_name }) => <Option value={id}>{full_name}</Option>);
     return (
       <div id='mainDivForCustomerInvoices' style={{ height: '100%' }}>
@@ -243,6 +247,7 @@ class Grid extends React.Component {
             </Select>,
             <Input
               key='2'
+              ref={(ref) => this.searchBox = ref}
               onChange={(e) => {
                 e.persist();
                 this.setKeywordFilter(e);
