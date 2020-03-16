@@ -537,14 +537,14 @@ class BaseWorker
 
                   break
               else
-                  sleep(10)
+                  sleep(tried * 30)
                   tried = tried + 1
               end
           rescue => error
             tried += 1
             if tried < retries
                 puts tried
-                sleep(10)
+                sleep(tried * 30)
                 retry
             end
             result[:status] = 500;
