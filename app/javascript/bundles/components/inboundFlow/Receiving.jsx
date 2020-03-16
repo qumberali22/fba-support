@@ -5,8 +5,24 @@ import { findKey } from 'lodash';
 import { connect } from 'react-redux';
 
 import * as actions from '../../actions/inboundFlow/inboundFlow';
-import { getStagingInventory, setPoFilter, setPageNumber, openAddToShipmentModal, setSelectedValuesForAddToShipment, getShipmentsForWorkOrder, setCasePackFilter, setUserFilterForWorkOrderFromReceiving } from '../../actions/stagingInventory';
-import { setUserFilterFromReceiving, getShipments, setPageNumber as setPageForShipment } from '../../actions/inboundFlow/shipment';
+import {
+  getStagingInventory,
+  setPoFilter,
+  setPageNumber,
+  openAddToShipmentModal,
+  setSelectedValuesForAddToShipment,
+  getShipmentsForWorkOrder,
+  setCasePackFilter,
+  setUserFilterForWorkOrderFromReceiving,
+  setKeywordFilter as setKeywordFilterWorkorder
+} from '../../actions/stagingInventory';
+
+import {
+  setUserFilterFromReceiving,
+  getShipments, setPageNumber as setPageForShipment,
+  setKeywordFilter as setKeywordFilterShipment
+} from '../../actions/inboundFlow/shipment';
+
 import generateFnskuLabels from '../../../utils/utils';
 import { CONDITION_TYPE } from '../../constants/products';
 import ReceiveModal from './ReceiveModal';
@@ -346,13 +362,21 @@ class Grid extends React.Component {
     this.columnApi = params.columnApi;
   }
 
-  setKeywordFilter = _.debounce(function (event) {
-    const { setKeywordFilter, setPageNumber, getReceivings } = this.props;
-    const keyword = event.target.value;
+  setKeywordFilter = _.debounce(({ target: { value }}) => {
+    const { setKeywordFilter, setPageNumber, getReceivings, setKeywordFilterWorkorder, getStagingInventory, setWorkOrderPage, setKeywordFilterShipment, getShipments, setPageForShipment } = this.props;
+    const keyword = value;
 
     setKeywordFilter(keyword);
     setPageNumber(1);
     getReceivings();
+
+    setKeywordFilterWorkorder({ keyword });
+    setWorkOrderPage(1);
+    getStagingInventory();
+
+    setKeywordFilterShipment(keyword);
+    setPageForShipment(1);
+    getShipments();
   }, 500)
 
   selectUserFilter = (userId) => {
@@ -366,7 +390,8 @@ class Grid extends React.Component {
       setUserFilterForWorkOrderFromReceiving,
       getStagingInventory,
       setWorkOrderPage,
-      setPageForShipment
+      setPageForShipment,
+      setPoFilter
     } = this.props;
     const user = users.find(({ id }) => id == userId) || {};
 
@@ -380,6 +405,7 @@ class Grid extends React.Component {
 
     setUserFilterForWorkOrderFromReceiving({ user });
     setWorkOrderPage(1);
+    setPoFilter({});
     getStagingInventory();
   }
 
@@ -548,7 +574,9 @@ const mapActionsToProps = {
   setUserFilterFromReceiving,
   getShipments,
   setUserFilterForWorkOrderFromReceiving,
-  setPageForShipment
+  setPageForShipment,
+  setKeywordFilterWorkorder,
+  setKeywordFilterShipment
 }
 
 export default connect(mapStateToProps, mapActionsToProps)(Grid);

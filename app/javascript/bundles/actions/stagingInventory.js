@@ -262,7 +262,11 @@ export const getWarehouses = ({ companyId }) => (dispatch) => {
 };
 
 export const createPlan = ({
-  stageId, qty, warehouseId, isCasePack
+  stageId,
+  qty,
+  warehouseId,
+  isCasePack,
+  transportContent
 }) => (dispatch) => {
   dispatch({ type: 'CREATE_PLAN_FOR_NEW_SHIPMENT_REQUEST' });
   return axios({
@@ -271,7 +275,8 @@ export const createPlan = ({
     data: {
       warehouse_id: warehouseId,
       quantity: qty,
-      are_cases_required: isCasePack
+      are_cases_required: isCasePack,
+      tranport_content_tmp: transportContent
     }
   })
     .then(() => {
@@ -357,20 +362,13 @@ export const choosePlan = ({ stageId, isCasePack }) => (dispatch) => {
     .catch((error) => {
       const { response } = error || {};
       const { data } = response || {};
+      const { message, work_orders = [] } = data || {};
 
-      if (data) {
-        notification.error({
-          message: 'SUBMIT RECEINING',
-          description: data.message,
-          top: 65
-        });
-
-        return dispatch({ type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_FAILED' });
-      }
+      const { message: shipmentMessage } = work_orders.find(({ status }) => !status) || {};
 
       notification.error({
         message: 'CHOOSE PLAN FOR NEW SHIPMENT',
-        description: error.message,
+        description: shipmentMessage || message || error.message,
         top: 65
       });
       return dispatch({ type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_FAILED' });
@@ -618,4 +616,40 @@ export const setUserFilterForWorkOrderFromReceiving = ({ user }) => (dispatch, g
   }
 
   dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters, users } });
+};
+
+export const GetFBALabel = ({ stageId }) => (dispatch) => {
+  dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_REQUEST' });
+  return axios({
+    method: 'GET',
+    url: `/api/v2/outbound_shipments/${stageId}/print_fba_labels`,
+    responseType: 'blob'
+  })
+    .then(({ data }) => {
+      const blob = new Blob([data], { type: 'arraybuffer' });
+      const link = document.createElement('a');
+      link.href = window.URL.createObjectURL(blob);
+      link.setAttribute('download', `FBA_label_${stageId}.pdf`);
+      link.click();
+
+      notification.success({
+        message: 'GET FBA LABEL FOR',
+        description: 'FBA Label found successfully',
+        top: 65
+      });
+
+      dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_SUCCESS' });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'GET FBA LABEL',
+        description: message || error.message,
+        top: 65
+      });
+      return dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_FAILED' });
+    });
 };

@@ -14,7 +14,7 @@ class Subscription extends React.Component {
       <div style={{ textAlign: "center" }}>
         <Tag color="red">
           Subscription is Cancelled.
-      </Tag>
+        </Tag>
       </div>
     </Col>
   )
@@ -123,6 +123,25 @@ class Subscription extends React.Component {
     </Button>
   )
 
+  btnCancelSubscription = (
+    <Button
+      style={{
+        hight: '40px',
+        marginTop: '20px',
+        backgroundColor: '#f5222d',
+        color: '#fff'
+      }}
+      type="danger"
+      icon='close'
+      onClick={() => {
+        const { origin } = window.location;
+        window.location = `${origin}/stripe/cancel_subscription`
+      }}
+    >
+      Cancel Subscription
+    </Button>
+  )
+
   render() {
     const { subscriptionProps } = this.props;
     const { payment } = subscriptionProps;
@@ -138,7 +157,15 @@ class Subscription extends React.Component {
       return (
         <div style={{ textAlign: 'center' }}>
           {this.resubscribeButton(cards)}
-          {payableInvoice && this.retryInvoice}
+          {
+            payableInvoice
+            && (
+              <React.Fragment>
+                {this.retryInvoice}
+                {this.btnCancelSubscription}
+              </React.Fragment>
+            )
+          }
         </div>
       )
     }
@@ -146,51 +173,40 @@ class Subscription extends React.Component {
     return (
       <div>
         <Row type='flex'>
-          {cancelled ?
-            <React.Fragment>
-              {this.cancelledTag()}
-              {this.resubscribeButton(cards)}
-            </React.Fragment>
-            :
-            <React.Fragment>
-              {moment(trialStart).isValid() ?
-                this.allStats(trialStart, trialEnd, nextChargeOn, cancelAt)
-                : (
-                    !cancelAt
-                    ? this.nextBillingStat(nextChargeOn)
-                    : this.cancelStat(cancelAt)
-                  )
-              }
-              <Col span={24}>
-                <div style={{ textAlign: "center" }}>
-                { cancelAt  ? 
-                    this.resubscribeButton(cards)
-                  : (
-                    <Button
-                      style={{
-                        hight: '40px',
-                        marginTop: '20px',
-                        backgroundColor: '#f5222d',
-                        color: '#fff'
-                      }}
-                      type="danger"
-                      icon='close'
-                      onClick={() => {
-                        const { origin } = window.location;
-                        window.location = `${origin}/stripe/cancel_subscription`
-                      }}
-                    >
-                      Cancel Subscription
-                    </Button>
-                  )
-                }
-                {
-                  payableInvoice &&
-                  this.retryInvoice
-                }
-                </div>
-              </Col>
-            </React.Fragment>
+          {
+            cancelled
+              ? (
+                <React.Fragment>
+                  {this.cancelledTag()}
+                  {this.resubscribeButton(cards)}
+                </React.Fragment>
+              )
+              : (
+                <React.Fragment>
+                  {
+                    moment(trialStart).isValid()
+                      ? this.allStats(trialStart, trialEnd, nextChargeOn, cancelAt)
+                      : (
+                        !cancelAt
+                          ? this.nextBillingStat(nextChargeOn)
+                          : this.cancelStat(cancelAt)
+                      )
+                  }
+                  <Col span={24}>
+                    <div style={{ textAlign: "center" }}>
+                      {
+                        cancelAt
+                          ? this.resubscribeButton(cards)
+                          : this.btnCancelSubscription
+                      }
+                      {
+                        payableInvoice
+                          && this.retryInvoice
+                      }
+                    </div>
+                  </Col>
+                </React.Fragment>
+              )
           }
         </Row>
       </div>
