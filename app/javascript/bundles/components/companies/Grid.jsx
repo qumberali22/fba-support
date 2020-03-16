@@ -83,11 +83,14 @@ class CompanyGrid extends React.Component {
     getCompanies().then(() => {
       const { companies } = this.props;
       const { company } = companies;
-      const { name } = company;
+      const { name } = company || {};
+      const { addresses } = company || {};
+      if(name){
       this.setState({
         nameInput: name
       });
-      if(company.addresses){
+    }
+      if(addresses){
         this.setState({
           formFilled: true,
           addresses_attributes: company.addresses || []
