@@ -621,13 +621,20 @@ export const setUserFilterForWorkOrderFromReceiving = ({ user }) => (dispatch, g
 export const GetFBALabel = ({ stageId }) => (dispatch) => {
   dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_REQUEST' });
   return axios({
-    method: 'post',
-    url: `/api/v2/outbound_shipments/${stageId}/print_fba_labels`
+    method: 'GET',
+    url: `/api/v2/outbound_shipments/${stageId}/print_fba_labels`,
+    responseType: 'blob'
   })
-    .then(() => {
+    .then(({ data }) => {
+      const blob = new Blob([data], { type: 'arraybuffer' });
+      const link = document.createElement('a');
+      link.href = window.URL.createObjectURL(blob);
+      link.setAttribute('download', `FBA_label_${stageId}.pdf`);
+      link.click();
+
       notification.success({
         message: 'GET FBA LABEL FOR',
-        description: 'Work Order has been GET_FBA_LABEL_FORd successfully',
+        description: 'FBA Label found successfully',
         top: 65
       });
 

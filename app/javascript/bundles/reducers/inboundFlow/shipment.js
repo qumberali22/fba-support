@@ -259,6 +259,33 @@ const inboundFlow = (state = initialState, action) => {
         ...action.payload
       };
     }
+    case 'GET_FBA_LABEL_FOR_SHIPMENT_REQUEST': {
+      return {
+        ...state,
+        mix2DLabel: {
+          ...state.mix2DLabel,
+          fetching: true
+        }
+      };
+    }
+    case 'GET_FBA_LABEL_FOR_SHIPMENT_SUCCESS': {
+      return {
+        ...state,
+        mix2DLabel: {
+          ...state.mix2DLabel,
+          fetching: false
+        }
+      };
+    }
+    case 'GET_FBA_LABEL_FOR_SHIPMENT_FAILED': {
+      return {
+        ...state,
+        mix2DLabel: {
+          ...state.mix2DLabel,
+          fetching: false
+        }
+      };
+    }
     default:
       return state;
   }
