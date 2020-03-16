@@ -293,7 +293,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
     ((render json: {success: true, message: "Related shipment doesn't belongs to any tanport."}, status: 404);return) if transport_content.blank?
 
-    start_and_end_indexes = shipment.setup_mix_label_count
+    start_and_end_indexes = shipment.setup_sid_label_count
     transport_content.update(box_count: shipment.shipment_label_box_count() )
     transport_content.generate_transport_content_on_amazon()
     begin

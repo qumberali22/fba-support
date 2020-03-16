@@ -279,7 +279,7 @@ class OutboundShipment < ApplicationRecord
       if label_index.present?
         start_and_end_indexes = [label_index, (label_index+box_qty)-1]
       else
-        start_index = (work_orders_with_index.sum(:box_qty) + shipment.mix_label_count)
+        start_index = (work_orders_with_index.sum(:box_qty) + shipment.sid_label_count)
         update(label_index: start_index+1)
         start_and_end_indexes = [start_index + 1, start_index + box_qty]
       end

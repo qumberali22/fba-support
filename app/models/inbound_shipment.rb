@@ -245,8 +245,8 @@ class InboundShipment < ApplicationRecord
     end
   end
 
-  def setup_mix_label_count
-    self.mix_label_count += 1
+  def setup_sid_label_count
+    self.sid_label_count += 1
     self.save
     [-1, -1]
   end
@@ -267,7 +267,7 @@ class InboundShipment < ApplicationRecord
   end
 
   def shipment_label_box_count
-    outbound_shipments.where.not(label_index: nil).sum(:box_qty) + mix_label_count
+    outbound_shipments.where.not(label_index: nil).sum(:box_qty) + sid_label_count
   end
 
   def dummy_pro_number
