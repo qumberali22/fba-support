@@ -157,6 +157,59 @@ export const deletePurchaseOrderItems = (purchaseOrderItemIds) => (dispatch) => 
   });
 };
 
+export const sendPurchaseOrderConfirmEmail = (pendingPoIndexId, purchaseOrderPDF) => (dispatch) => {
+  dispatch({ type: 'PURCHASE_ORDER_CONFRIM_EMAIL_REQUEST' });
+
+  const byteString = atob(purchaseOrderPDF.split(',')[1]);
+  const ab = new ArrayBuffer(byteString.length);
+  const ia = new Uint8Array(ab);
+
+  for (let i = 0; i < byteString.length; i += 1) {
+    ia[i] = byteString.charCodeAt(i);
+  }
+
+  const blob = new Blob([ia], {
+    type: 'application/pdf'
+  });
+
+  const data = new FormData();
+  data.append('file', blob);
+
+  return axios({
+    method: 'post',
+    url: `/api/v2/pending_po_indices/${pendingPoIndexId}/send_email`,
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    },
+    data
+  }).then(({ data }) => {
+    const { success } = data;
+    if (success) {
+      notification.success({
+        message: 'Purchase Order Confirm Email',
+        description: 'Sent successfully !',
+        top: 65
+      });
+      return dispatch({ type: 'PURCHASE_ORDER_CONFRIM_EMAIL_SUCCESS' });
+    }
+
+    notification.error({
+      message: 'Purchase Order Confirm Email',
+      description: 'Unable to sent email.',
+      top: 65
+    });
+    return dispatch({ type: 'PURCHASE_ORDER_CONFRIM_EMAIL_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'Purchase Order Confirm Email',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'PURCHASE_ORDER_CONFRIM_EMAIL_FAILED' });
+  });
+};
+
 export const createPurchaseOrder = (
   purchaseOrderItemIds,
   defaultCompanyAddress,
@@ -169,7 +222,7 @@ export const createPurchaseOrder = (
     method: 'post',
     url: '/api/v2/purchase_orders/skip_gated',
     params: {
-      purchase_order_ids: purchaseOrderItemIds,
+      purchase_orders: JSON.stringify(purchaseOrderItemIds),
       ship_to_address_id: defaultCompanyAddress,
       ship_from_address_id: defaultVendorAddress,
       vendor_id: vendorId
@@ -356,7 +409,7 @@ export const saveCompanyAddress = ({
   city,
   addressTwo,
   addressOne,
-  zipCode,
+  zipcode,
   stateProvince,
   country
 }) => (dispatch) => {
@@ -366,7 +419,7 @@ export const saveCompanyAddress = ({
     address_line_1: addressOne,
     address_line_2: addressTwo,
     city,
-    zipcode: zipCode,
+    zipcode,
     state_or_province: stateProvince,
     country
   };
@@ -410,7 +463,7 @@ export const saveVendorAddress = ({
   city,
   addressTwo,
   addressOne,
-  zipCode,
+  zipcode,
   stateProvince,
   country
 }) => (dispatch) => {
@@ -420,7 +473,7 @@ export const saveVendorAddress = ({
     address_line_1: addressOne,
     address_line_2: addressTwo,
     city,
-    zipcode: zipCode,
+    zipcode,
     state_or_province: stateProvince,
     country
   };

@@ -142,7 +142,7 @@ class PaymentForm extends React.Component {
   render() {
     const { isCardModalOpen } = this.state;
     const { paymentFormProps } = this.props;
-    const { current_user, payment } = paymentFormProps;
+    const { current_user, payment, deleteAcount } = paymentFormProps;
     const { loading, cards, default_card } = payment;
     const { email, name } = current_user;
 
@@ -187,6 +187,14 @@ class PaymentForm extends React.Component {
                 <Icon type='bank'/>
                 <span  style={{ paddingLeft: '5px' }}>Add Bank Account</span>
               </PlaidLink>: null
+              // <Button
+              //   key='2'
+              //   type='danger'
+              //   style={{ marginRight: '31px' }}
+              //   onClick={() => deleteAcount()}
+              //   icon='delete'>
+              //   Delete Account
+              // </Button>
             ]}
           />
         </div>

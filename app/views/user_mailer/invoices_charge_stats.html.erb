@@ -1,5 +1,4 @@
-
-<p>Stats for approved shipment invoies.</p>
+<p>Stats for approved <%= @invoice_type %> invoices.</p>
 <% if @success_charged.present? %>
   <h4>Successfull Charged Invoices</h4>
   <table style="width:80%; border-collapse: collapse; text-align: center; margin: 0 auto" border="1">
@@ -8,7 +7,7 @@
         <th>S.No</th>
         <th>User Name</th>
         <th>Email</th>
-        <th>Shipment Id</th>
+        <th>Month</th>
         <th>Invoice Name</th>
         <th>Total</th>
       </tr>
@@ -17,9 +16,9 @@
           <td><%= index + 1 %></td>
           <td><%= h[:user].full_name %></td>
           <td><%= h[:user].email %></td>
-          <td><%= h[:shipment_id]%></td>
+          <td><%= h[:month] + '-' + h[:year] %></td>
           <td><%= h[:invoice_name]%></td>
-          <td><%= h[:amount] %></td>
+          <td>$<%= h[:amount] %></td>
         </tr>
       <% end %>
     <tbody>
@@ -33,7 +32,7 @@
         <th>S.No</th>
         <th>User Name</th>
         <th>Email</th>
-        <th>Shipment Id</th>
+        <th>Month</th>
         <th>Invoice Name</th>
         <th>Total</th>
         <th>Failed Reason</th>
@@ -43,9 +42,9 @@
           <td><%= index + 1 %></td>
           <td><%= h[:user].full_name %></td>
           <td><%= h[:user].email %></td>
-          <td><%= h[:shipment_id]%></td>
+          <td><%= h[:month] + '-' + h[:year] %></td>
           <td><%= h[:invoice_name]%></td>
-          <td><%= h[:amount] %></td>
+          <td>$<%= h[:amount] %></td>
           <td><%= h[:message] %></td>
         </tr>
       <% end %>

@@ -1,8 +1,23 @@
 import React, { Component } from 'react'
-import { Modal, PageHeader, Spin, Tooltip, Button, Icon, Input } from 'antd';
+import { Modal, PageHeader, Spin, Tag, Tooltip, Button, Icon, Input, Popconfirm } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
+let selectedId = null;
 export default class AddToShipmentModal extends Component {
+  componentWillReceiveProps(nextProps) {
+    const { makeAddedToExistingShipmentFalse, closeAddToShipmentModal, setShipmentSelectedId, getShipmentItems, getStagingInventory, openShipmentDrawer } = this.props;
+    const { addToShipment } = nextProps;
+    const { addedToExistingShipment } = addToShipment || {};
+
+    if (addedToExistingShipment) {
+      makeAddedToExistingShipmentFalse();
+      closeAddToShipmentModal();
+      setShipmentSelectedId({ id: selectedId });
+      getShipmentItems({ id: selectedId });
+      getStagingInventory();
+      openShipmentDrawer();
+    }
+  }
   columnDefinitions = [
     {
       headerName: 'User',
@@ -13,17 +28,30 @@ export default class AddToShipmentModal extends Component {
     }, {
       headerName: 'Shipment',
       field: 'shipment_id',
-      width: 150,
+      width: 120,
       sortable: true,
     }, {
       headerName: 'Destination',
       field: 'destination_fulfillment_center_id',
-      width: 150,
-      cellRendererFramework: ({ value }) => <a target='_blank' href={`https://www.google.com/search?q=${value}`}>{value}</a>,
+      width: 90,
+      cellRendererFramework: ({ value }) =>
+        <a target='_blank' href={`https://www.google.com/search?q=${value}`}>{value}</a>
     }, {
-      headerName: 'SKU Count',
+      headerName: 'Shipment Name',
+      field: 'shipment_name',
+      width: 160,
+      sortable: true,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Shipment Status',
+      field: 'status',
+      width: 140,
+      sortable: true,
+      cellRendererFramework: ({ value }) => <Tag color='red'>{value}</Tag> || 'N/A'
+    }, {
+      headerName: `SKU's`,
       field: 'sku_count',
-      width: 150
+      width: 90
     }, {
       headerName: 'Actions',
       pinned: 'right',
@@ -34,7 +62,7 @@ export default class AddToShipmentModal extends Component {
           <div>
             <Tooltip title='Add to Shipment'>
               <Button
-                onClick={() => this.handleAddToExistingShipment(id)}
+                onClick={() => this.handleAddToExistingShipment({ id })}
                 style={{ width: 35, marginRight: 5 }}
                 size='small'>
                 <Icon type='car' />
@@ -46,31 +74,30 @@ export default class AddToShipmentModal extends Component {
     }
   ];
 
-  handleAddToExistingShipment = (id) => {
-    const { addToExistingShipment, selectedWorkOrderId, getStagingInventory, handleModalClose  } = this.props;
+  handleAddToExistingShipment = ({ id }) => {
+    selectedId = id;
+    const { addToExistingShipment, selectedWorkOrder } = this.props;
+    const { id: workOrderId } = selectedWorkOrder || {};
 
     addToExistingShipment({
-      stageId: selectedWorkOrderId,
+      stageId: workOrderId,
       shipmentId: id
-    })
-      .then(() => {
-        handleModalClose();
-        getStagingInventory();
-      });
+    });
   }
 
   handleAddToNewShipment = () => {
-    const { handleAddToNewShipmentModelOpen, handleModalClose} = this.props;
+    const { handleAddToNewShipmentModelOpen, closeAddToShipmentModal} = this.props;
 
-    handleModalClose();
+    closeAddToShipmentModal();
     handleAddToNewShipmentModelOpen();
   }
 
   setKeywordFilter = _.debounce(function ({ target: { value }}) {
-    const { setKeywordFilterForWorkingShipment, getShipmentsForWorkOrder, selectedWorkOrderId } = this.props;
+    const { setKeywordFilterForWorkingShipment, getShipmentsForWorkOrder, selectedWorkOrder } = this.props;
+    const { id } = selectedWorkOrder || {};
 
     setKeywordFilterForWorkingShipment({ keyword: value });
-    getShipmentsForWorkOrder({ stageId: selectedWorkOrderId });
+    getShipmentsForWorkOrder({ stageId: id });
   }, 500)
 
   gridReady = (params) => {
@@ -86,16 +113,16 @@ export default class AddToShipmentModal extends Component {
   }
 
   render() {
-    const { isModalOpen, addToShipment, handleModalClose, setKeywordFilterForWorkingShipment } = this.props;
-    const { shipments, total, fetching } = addToShipment;
+    const { addToShipment, closeAddToShipmentModal, setKeywordFilterForWorkingShipment } = this.props;
+    const { isModalOpenAddToShipment, shipments, total, fetching } = addToShipment;
     return (
       <Modal
         width='60%'
-        visible={isModalOpen}
+        visible={isModalOpenAddToShipment}
         footer={null}
         destroyOnClose={true}
         onCancel={() => {
-          handleModalClose();
+          closeAddToShipmentModal();
           setKeywordFilterForWorkingShipment({});
         }}
       >

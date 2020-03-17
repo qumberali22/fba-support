@@ -32,7 +32,7 @@ const sideBar = {
 class Grid extends React.Component {
   componentDidMount() {
     const { getUsers, currentUser } = this.props;
-    
+
     if (currentUser.isOwner) {
       getUsers().then(({ payload }) => {
         const { affiliate_managers } = payload;
@@ -143,6 +143,21 @@ class Grid extends React.Component {
       field: 'cost',
       width: 100,
       cellRenderer: ({ value }) => this.formatAmount(value)
+    },{
+      headerName: 'Units In Stock',
+      field: 'fulfillable_quantity',
+      width: 150,
+      cellRenderer: ({ value }) => value
+    },{
+      headerName: 'Units Sold',
+      field: 'sold_units',
+      width: 120,
+      cellRenderer: ({ value }) => value
+    },{
+      headerName: 'Units Inbound',
+      field: 'inbound_quantity',
+      width: 150,
+      cellRenderer: ({ value }) => value
     },{
       headerName: 'Included in Profit Calculation',
       field: 'skip_from_calculation',
@@ -334,7 +349,7 @@ class Grid extends React.Component {
   confirmSkipFromCalculation = (isSkip) => {
     const handleCheckMethod = this.handleCheck;
     confirm({
-      title: `Do you want to ${isSkip === true ? 'include' : 'exclude' } the selected items ${isSkip === true ? 'for' : 'from' } profit calculation?`,
+      title: `Do you want to ${isSkip === true ? 'exclude' : 'inlcude' } the selected items ${isSkip === true ? 'from' : 'for' } profit calculation?`,
       onOk() {
         handleCheckMethod(isSkip);
       },
@@ -437,6 +452,3 @@ class Grid extends React.Component {
 }
 
 export default Grid;
-
-
-

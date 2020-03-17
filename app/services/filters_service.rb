@@ -77,7 +77,7 @@ class FiltersService
                         "vendorasins.commissionpct"
                       elsif key == "commissiionfee"
                         "vendorasins.commissiionfee"
-                      elsif key == "salespermonth"
+                      elsif key.include?"salespermonth"
                         "vendorasins.salespermonth"
                       elsif key == "review"
                         "vendorasins.review"

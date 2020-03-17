@@ -135,8 +135,8 @@ export const setKeywordFilter = ({ keyword }) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
 };
 
-export const getShipmentsForWorkOrder = ({ stageId, isCasePack }) => (dispatch, getState) => {
-  const { pageSize, pageNumber } = getState().stagingInventory.addToShipment.pagination;
+export const getShipmentsForWorkOrder = ({ stageId }) => (dispatch, getState) => {
+  const { pageNumber } = getState().stagingInventory.addToShipment.pagination;
   const { filters } = getState().stagingInventory.addToShipment;
   dispatch({ type: 'GET_SHIPMENTS_FOR_WORK_ORDER_REQUEST' });
   return axios({
@@ -223,21 +223,19 @@ export const addToExistingShipment = ({ stageId, shipmentId }) => (dispatch) => 
     .catch((error) => {
       const { response } = error || {};
       const { data } = response || {};
-      if (!(isEmpty(data)) && (data.message)) {
-        notification.error({
-          message: 'ADD TO EXISTING SHIPMENT',
-          description: data.message,
-          top: 65
-        });
-        return dispatch({ type: 'ADD_TO_EXISTING_SHIPMENT_FAILED' });
-      }
+      const { message } = data || {};
+
       notification.error({
         message: 'ADD TO EXISTING SHIPMENT',
-        description: error.message,
+        description: message || error.message,
         top: 65
       });
       return dispatch({ type: 'ADD_TO_EXISTING_SHIPMENT_FAILED' });
     });
+};
+
+export const makeAddedToExistingShipmentFalse = () => (dispatch) => {
+  dispatch({ type: 'Make_ADDED_TO_EXISTING_SHIPMENT_FALSE' });
 };
 
 export const getWarehouses = ({ companyId }) => (dispatch) => {
@@ -264,7 +262,11 @@ export const getWarehouses = ({ companyId }) => (dispatch) => {
 };
 
 export const createPlan = ({
-  stageId, qty, warehouseId, isCasePack
+  stageId,
+  qty,
+  warehouseId,
+  isCasePack,
+  transportContent
 }) => (dispatch) => {
   dispatch({ type: 'CREATE_PLAN_FOR_NEW_SHIPMENT_REQUEST' });
   return axios({
@@ -273,7 +275,8 @@ export const createPlan = ({
     data: {
       warehouse_id: warehouseId,
       quantity: qty,
-      are_cases_required: isCasePack
+      are_cases_required: isCasePack,
+      tranport_content_tmp: transportContent
     }
   })
     .then(() => {
@@ -359,20 +362,13 @@ export const choosePlan = ({ stageId, isCasePack }) => (dispatch) => {
     .catch((error) => {
       const { response } = error || {};
       const { data } = response || {};
+      const { message, work_orders = [] } = data || {};
 
-      if (data) {
-        notification.error({
-          message: 'SUBMIT RECEINING',
-          description: data.message,
-          top: 65
-        });
-
-        return dispatch({ type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_FAILED' });
-      }
+      const { message: shipmentMessage } = work_orders.find(({ status }) => !status) || {};
 
       notification.error({
         message: 'CHOOSE PLAN FOR NEW SHIPMENT',
-        description: error.message,
+        description: shipmentMessage || message || error.message,
         top: 65
       });
       return dispatch({ type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_FAILED' });
@@ -574,5 +570,101 @@ export const deleteWorkOrder = ({ id }) => (dispatch) => {
         top: 65
       });
       return dispatch({ type: 'DELETE_WORKORDER_FAILED' });
+    });
+};
+
+export const openAddToShipmentModal = () => (dispatch) => {
+  dispatch({ type: 'OPEN_MODAL_ADD_TO_SHIPMENT' });
+};
+
+export const closeAddToShipmentModal = () => (dispatch) => {
+  dispatch({ type: 'CLOSE_MODAL_ADD_TO_SHIPMENT' });
+};
+
+export const setSelectedValuesForAddToShipment = ({
+  selectedWorkOrder,
+  isCasePack
+}) => (dispatch) => {
+  dispatch({
+    type: 'SET_SELECTED_VALUES_ON_ADD_TO_SHIPMENT',
+    payload: { selectedWorkOrder, isCasePack }
+  });
+};
+
+export const setUserFilterForWorkOrderFromReceiving = ({ user }) => (dispatch, getState) => {
+  const { id: userId } = user || {};
+  const { users = [], filters } = getState().stagingInventory;
+
+  const isUserExist = users.some(({ id }) => id === userId);
+  if (!isUserExist && user && Object.keys(user).length) {
+    users.push(user);
+  }
+
+  const filterIndex = findIndex(filters, { field: 'user_id' });
+  if (filterIndex === -1) {
+    if (userId) {
+      filters.push({
+        field: 'user_id',
+        operator: 'in',
+        value: userId
+      });
+    }
+  } else if (userId) {
+    filters[filterIndex].value = userId;
+  } else if (!userId) {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters, users } });
+};
+
+export const GetFBALabel = ({ stageId }) => (dispatch) => {
+  dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_REQUEST' });
+  return axios({
+    method: 'GET',
+    url: `/api/v2/outbound_shipments/${stageId}/print_fba_labels`,
+    responseType: 'blob'
+  })
+    .then(({ data }) => {
+      const blob = new Blob([data], { type: 'arraybuffer' });
+      const link = document.createElement('a');
+      link.href = window.URL.createObjectURL(blob);
+      link.setAttribute('download', `FBA_label_${stageId}.pdf`);
+      link.click();
+
+      notification.success({
+        message: 'GET FBA LABEL FOR',
+        description: 'FBA Label found successfully',
+        top: 65
+      });
+
+      dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_SUCCESS' });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      if (data) {
+        const reader = new FileReader();
+
+        reader.onload = () => {
+          let { result } = reader || {};
+          result = JSON.parse(result);
+          const { message } = result || {};
+
+          notification.error({
+            message: 'GET FBA LABEL',
+            description: message || error.message,
+            top: 65
+          });
+        };
+        reader.readAsText(data);
+      } else {
+        notification.error({
+          message: 'GET FBA LABEL',
+          description: error.message,
+          top: 65
+        });
+      }
+      return dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_FAILED' });
     });
 };

@@ -51,3 +51,5 @@ yarn-debug.log*
 
 #ignore env file for frontend
 .env
+
+public/*.pdf
