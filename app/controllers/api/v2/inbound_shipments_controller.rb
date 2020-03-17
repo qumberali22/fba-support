@@ -308,6 +308,13 @@ class Api::V2::InboundShipmentsController < ActionController::API
     end
   end
 
+  def release_locations
+    shipment = InboundShipment.find_by_id(params[:id])
+    ((render json: {success: false, message: 'Shipment Not Found!'}, status: 404);return) if shipment.blank?
+    shipment.shipment_locations.update(inbound_shipment_id: nil)
+    render json: {success: true, message: "Locations has been released!"}, status: 200
+  end
+
   private
   #shipment_id => inbound_shipment, stage_id => outbound_shipment, qty => shipped_qty
   def updateshipment(shipment_id, stage_id, qty)

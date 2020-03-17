@@ -417,6 +417,7 @@ Rails.application.routes.draw do
           post :update_invoice_charges
           get :inbound_shipment_items
           post :add_location
+          put :release_locations
         end
       end
       resources :inbound_shipplans, only: [:index]
