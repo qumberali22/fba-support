@@ -107,14 +107,14 @@ module SellerSkusHelper
             end
             break
           else
-            sleep(1)
+            sleep(tried * 30)
             tried = tried + 1
           end
         rescue => error
           tried += 1
           if tried < retries
               puts tried
-              sleep(1)
+              sleep(tried * 30)
               retry
           end
           result[:status] = false;
@@ -249,14 +249,14 @@ module SellerSkusHelper
           end
           break
         else
-            sleep(1)
+            sleep(tried * 30)
             tried = tried + 1
         end
       rescue => error
         tried += 1
         if tried < retries
           puts tried
-          sleep(1)
+          sleep(tried * 30)
           retry
         end
         result[:status] = false
@@ -401,14 +401,14 @@ module SellerSkusHelper
 
                   break
               else
-                  sleep(1)
+                  sleep(tried * 30)
                   tried = tried + 1
               end
           rescue => error
             tried += 1
             if tried < retries
               puts tried
-              sleep(1)
+              sleep(tried * 30)
               retry
             end
             result[:status] = 500;
