@@ -14,6 +14,13 @@ class Api::V2::PendingPosController < ActionController::API
     render json: pending_pos_json(search: @search.to_s, user_id: @user_id, company_id: @company_id,page: page_num, per_page: per_page), status: 200
   end
 
+  def update
+    # params[:pending_po] = "{\"case_quantity\":9}"
+    pending_po = PendingPo.find(params[:id])
+    pending_po.update(pending_po_params)
+    render json: {success: true, pending_po: pending_po.as_json}
+  end
+
   def companies
     companies = Company.joins(vendoritems: :pending_pos).uniq
     render json: { companies: companies, total_records: 0}, status: 200
@@ -218,6 +225,11 @@ class Api::V2::PendingPosController < ActionController::API
         :pending_po_index
       ]
     )
+  end
+
+  def pending_po_params
+    params[:pending_po] = JSON.parse(params[:pending_po])
+    params.require(:pending_po).permit(:case_quantity)
   end
 
 end
