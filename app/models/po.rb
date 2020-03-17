@@ -50,6 +50,7 @@ class Po < ApplicationRecord
       id: id,
       created_at: created_at.strftime("%B %d, %Y"),
       bundle_quantity: bundle_quantity,
+      case_quantity: case_quantity,
 
 
       asin: vendoritem.vendorasin.asin,
