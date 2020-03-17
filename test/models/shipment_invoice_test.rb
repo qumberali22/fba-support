@@ -25,6 +25,7 @@
 #  warehouse_charges     :float(24)
 #  approval_date         :datetime
 #  stripe_charge_id      :string(255)
+#  payment_requested_at  :datetime
 #
 
 require 'test_helper'

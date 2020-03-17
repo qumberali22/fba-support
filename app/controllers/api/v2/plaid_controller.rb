@@ -4,14 +4,14 @@ class Api::V2::PlaidController < ActionController::API
   def generate_access_token
     begin
       client = Plaid::Client.new(
-        env: :sandbox,
+        env: Rails.env.production? ? :production : :sandbox,
         client_id: ENV['PLAID_CLIENT_ID'],
         secret: ENV['PLAID_SECRET'],
         public_key: ENV['PLAID_PUBLIC_KEY']
       )
       exchange_token_response = client.item.public_token.exchange(params[:public_token])
       access_token = exchange_token_response['access_token']
-      
+
       stripe_response = client.processor.stripe.bank_account_token.create(access_token, params[:account_id])
       bank_account_token = stripe_response['stripe_bank_account_token']
 

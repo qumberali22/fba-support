@@ -2,17 +2,18 @@
 #
 # Table name: storage_invoices
 #
-#  id               :integer          not null, primary key
-#  name             :string(255)
-#  user_id          :integer
-#  status           :string(255)
-#  month            :string(255)
-#  year             :string(255)
-#  approval_date    :datetime
-#  paid_at          :datetime
-#  created_at       :datetime         not null
-#  updated_at       :datetime         not null
-#  stripe_charge_id :string(255)
+#  id                   :integer          not null, primary key
+#  name                 :string(255)
+#  user_id              :integer
+#  status               :string(255)
+#  month                :string(255)
+#  year                 :string(255)
+#  approval_date        :datetime
+#  paid_at              :datetime
+#  created_at           :datetime         not null
+#  updated_at           :datetime         not null
+#  stripe_charge_id     :string(255)
+#  payment_requested_at :datetime
 #
 # Indexes
 #
