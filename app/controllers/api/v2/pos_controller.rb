@@ -27,7 +27,7 @@ class Api::V2::PosController < ActionController::API
     vendors_json = JSON.parse open(URI.escape(params[:file_path])) {|f| f.read }
     # vendors_json = JSON.parse File.read("/Users/qbatch/Projects/fba_support/public/vendors.json")
     vendoritem_ids = []
-    sku_data, buy_qty_data, bundle_quantity_data = {}, {}, {}
+    sku_data, buy_qty_data, bundle_quantity_data, case_quantity_data =  {}, {}, {}, {}
     vendors_json.each do |v|
       vendoritem_id  = ProcessVendorAndPoService.new.get_vendoritem_new(v)
       next if vendoritem_id.nil?
@@ -35,14 +35,15 @@ class Api::V2::PosController < ActionController::API
       sku_data[vendoritem_id] = v['sellerSku'].to_s.strip
       buy_qty_data[vendoritem_id] = v['buyQuantity']
       bundle_quantity_data[vendoritem_id] = v['bundleQuantity']
+      case_quantity_data[vendoritem_id] = v['caseQuantity']
     end
-    response = send_vendoritem_to_po(vendoritem_ids, sku_data, buy_qty_data, bundle_quantity_data)
+    response = send_vendoritem_to_po(vendoritem_ids, sku_data, buy_qty_data, bundle_quantity_data, case_quantity_data)
     render json: {status: response[:result], message: response[:msg] }
   end
 
   private
 
-  def send_vendoritem_to_po(ids, sku_data={}, buy_qty_data={}, bundle_quantity_data={})
+  def send_vendoritem_to_po(ids, sku_data={}, buy_qty_data={}, bundle_quantity_data={}, case_quantity_data={})
     vendoritems = Vendoritem.where(id: ids)
     return {success: false, msg: 'There is no valid items.'} if vendoritems.length == 0
     vendor_id = vendoritems[0].vendor_id
@@ -54,6 +55,7 @@ class Api::V2::PosController < ActionController::API
       po = Po.where(vendoritem_id: id).first_or_create
       po.order_quantity = buy_qty_data[id].to_i unless buy_qty_data[id].blank?
       po.bundle_quantity = bundle_quantity_data[id].to_i
+      po.case_quantity = [case_quantity_data[id].to_i, 1].max
       po.save
     end
     return {result: true, vendor_id: vendor_id, msg: 'Successfully created vendoritems and pos.'}
