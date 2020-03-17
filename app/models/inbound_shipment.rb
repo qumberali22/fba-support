@@ -58,6 +58,7 @@ class InboundShipment < ApplicationRecord
   has_many  :transport_contents
   has_one   :ship_cus_invoice
   has_one   :shipment_invoice
+  has_many  :shipment_locations
   accepts_nested_attributes_for :ship_cus_invoice
 
   mount_uploader :attachment, AttachmentUploader
@@ -100,8 +101,9 @@ class InboundShipment < ApplicationRecord
         user_name: user.full_name,
         status: shipment_status,
         transport_plan: latest_transport_plan,
-        created_at: created_at.strftime("%B %d, %Y"),
         tranport_content_tmp: tranport_content_tmp.presence || latest_transport_plan
+        locations: shipment_locations,
+        created_at: created_at.strftime("%B %d, %Y")
       }
   end
 

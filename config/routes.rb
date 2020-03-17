@@ -406,6 +406,7 @@ Rails.application.routes.draw do
           get :working_shipments
           post :add_item_into_shipment
           get :users
+          get :locations
         end
         member do
           get :reset_transport_plan
@@ -417,6 +418,7 @@ Rails.application.routes.draw do
           post :update_invoice_charges
           get :inbound_shipment_items
           get :print_mix_fba_labels
+          post :add_location
         end
       end
       resources :inbound_shipplans, only: [:index]

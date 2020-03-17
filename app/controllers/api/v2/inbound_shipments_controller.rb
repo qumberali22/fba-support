@@ -323,6 +323,24 @@ class Api::V2::InboundShipmentsController < ActionController::API
       end
     rescue => e
       render json: {success: false, message: e.to_s}, status: 422
+  def locations
+    if params[:available_locations_only] == true
+      locations = ShipmentLocation.where(inbound_shipment_id: nil)
+    else
+      locations = ShipmentLocation.all
+    end
+    render json: {locations: locations}, status: 200
+  end
+
+  def add_location
+    shipment = InboundShipment.find_by_id(params[:id])
+    ((render json: {success: false, message: 'Shipment Not Found!'}, status: 404);return) if shipment.blank?
+    location = ShipmentLocation.latest_available_location
+    if location.present?
+      location.update(inbound_shipment_id: shipment.id)
+      render json: {shipment: shipment}, status: 200
+    else
+      render json: {success: false, message: "Location not available!"}, status: 422
     end
   end
 
