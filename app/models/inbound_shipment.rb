@@ -35,6 +35,8 @@
 #  ship_to_address2                  :string(255)
 #  ship_to_state                     :string(255)
 #  attachment                        :string(255)
+#  tranport_content_tmp              :text(65535)
+#  sid_label_count                   :integer          default(0)
 #
 # Indexes
 #
@@ -53,6 +55,7 @@ class InboundShipment < ApplicationRecord
   has_many  :transport_contents
   has_one   :ship_cus_invoice
   has_one   :shipment_invoice
+  has_many  :shipment_locations
   accepts_nested_attributes_for :ship_cus_invoice
 
   mount_uploader :attachment, AttachmentUploader
@@ -94,6 +97,7 @@ class InboundShipment < ApplicationRecord
         ship_qty: ship_qty,
         user_name: user.full_name,
         status: shipment_status,
+        locations: shipment_locations,
         created_at: created_at.strftime("%B %d, %Y")
       }
   end
