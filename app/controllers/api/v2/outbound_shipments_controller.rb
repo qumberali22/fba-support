@@ -283,8 +283,8 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
     start_and_end_indexes = @work_order.setup_label_index(shipment)
     transport_content.update(box_count: shipment.shipment_label_box_count() )
-    transport_content.generate_transport_content_on_amazon()
     begin
+      transport_content.generate_transport_content_on_amazon()
       response = transport_content.generate_label_request()
       if response[:success]
         decoded_string = Base64.decode64(response[:base64_pdf])

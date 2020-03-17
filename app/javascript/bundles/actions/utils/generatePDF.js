@@ -681,6 +681,12 @@ export const downloadPurchaseOrderPDF = ({ orderInformation, orderLineItems }) =
   pdfDoc.save(`${orderInformation.name || 'PURCHASE ORDER'}.pdf`);
 };
 
+export const getPOPDF = ({ orderInformation, orderLineItems }) => {
+  let pdfDoc = generatePurchaseOrderPDF({ orderInformation, orderLineItems });
+  pdfDoc = pdfDoc.output('datauristring');
+  return pdfDoc;
+}
+
 export const downloadRemovalInvoice = ({
   invoiceName,
   userName,

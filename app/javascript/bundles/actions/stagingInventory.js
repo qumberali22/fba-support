@@ -643,13 +643,28 @@ export const GetFBALabel = ({ stageId }) => (dispatch) => {
     .catch((error) => {
       const { response } = error || {};
       const { data } = response || {};
-      const { message } = data || {};
+      if (data) {
+        const reader = new FileReader();
 
-      notification.error({
-        message: 'GET FBA LABEL',
-        description: message || error.message,
-        top: 65
-      });
+        reader.onload = () => {
+          let { result } = reader || {};
+          result = JSON.parse(result);
+          const { message } = result || {};
+
+          notification.error({
+            message: 'GET FBA LABEL',
+            description: message || error.message,
+            top: 65
+          });
+        };
+        reader.readAsText(data);
+      } else {
+        notification.error({
+          message: 'GET FBA LABEL',
+          description: error.message,
+          top: 65
+        });
+      }
       return dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_FAILED' });
     });
 };

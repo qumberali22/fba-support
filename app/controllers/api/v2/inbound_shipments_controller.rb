@@ -9,10 +9,12 @@ class Api::V2::InboundShipmentsController < ActionController::API
     query = map_filters(params[:filters_hash])
 
     if current_user.admin?
-      inbound_shipments = InboundShipment.where(query)
+      inbound_shipments = InboundShipment.all
     else
-      inbound_shipments = current_user.inbound_shipments.where(query)
+      inbound_shipments = current_user.inbound_shipments
     end
+
+    inbound_shipments = inbound_shipments.left_outer_joins(outbound_shipments: {vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]}).distinct.where('inbound_shipments.destination_fulfillment_center_id LIKE :search OR inbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{@search}%")
 
     total = inbound_shipments.count
     inbound_shipments = inbound_shipments.page(page_num.to_i).per(per_page.to_i)
@@ -49,7 +51,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     # end
 
     inbound_shipments = user.inbound_shipments.where("shipment_status = 'WORKING'").where(are_cases_required: @are_cases_required)
-    inbound_shipments = inbound_shipments.search_on(@search)
+    inbound_shipments = inbound_shipments.left_outer_joins(outbound_shipments: {vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]}).distinct.where('inbound_shipments.destination_fulfillment_center_id LIKE :search OR inbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{@search}%")
     total = inbound_shipments.count
     inbound_shipments = inbound_shipments.page(page_num.to_i).per(per_page.to_i)
     filtered_data = []
@@ -295,8 +297,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
     start_and_end_indexes = shipment.setup_sid_label_count
     transport_content.update(box_count: shipment.shipment_label_box_count() )
-    transport_content.generate_transport_content_on_amazon()
     begin
+      transport_content.generate_transport_content_on_amazon()
       response = transport_content.generate_label_request()
       if response[:success]
         decoded_string = Base64.decode64(response[:base64_pdf])
@@ -506,6 +508,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
         ship_plan.destroy
       end
     rescue Exception => error
+      UserMailer.shipment_fail_on_2d_barcode(user).deliver_now if error.message.include? "2D_BARCODE"
       return {status: false, message: error.message, code: 422}
     end
     @shipment.generate_transport_content
