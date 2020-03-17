@@ -101,7 +101,7 @@ class InboundShipment < ApplicationRecord
         user_name: user.full_name,
         status: shipment_status,
         transport_plan: latest_transport_plan,
-        tranport_content_tmp: tranport_content_tmp.presence || latest_transport_plan
+        tranport_content_tmp: tranport_content_tmp.presence || latest_transport_plan,
         locations: shipment_locations,
         created_at: created_at.strftime("%B %d, %Y")
       }

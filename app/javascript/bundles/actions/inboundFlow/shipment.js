@@ -413,9 +413,9 @@ export const attachLocation = ({ id }) => (dispatch) => {
   dispatch({ type: 'ATTACH_LOCATION_FOR_SHIPMENT_REQUEST' });
   return axios({
     method: 'get',
-    url: '/api/v2/outbound_shipments/list_work_order'
+    url: `/api/v2/inbound_shipments/${id}/add_location`
   })
-    .then(({ data }) => {
+    .then(() => {
       dispatch({
         type: 'ATTACH_LOCATION_FOR_SHIPMENT_SUCCESS'
       });
@@ -426,7 +426,7 @@ export const attachLocation = ({ id }) => (dispatch) => {
       const { message } = data || {};
 
       notification.error({
-        message: 'GET LOOSE ITEMS',
+        message: 'SHIPMENT LOCATION',
         description: message || error.message,
         top: 65
       });
