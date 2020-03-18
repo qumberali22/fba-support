@@ -26,6 +26,8 @@
 #  approval_date         :datetime
 #  stripe_charge_id      :string(255)
 #  payment_requested_at  :datetime
+#  default_source_bank   :boolean          default(FALSE)
+#  source_last_four      :string(255)
 #
 
 class ShipmentInvoice < ApplicationRecord
@@ -38,6 +40,8 @@ class ShipmentInvoice < ApplicationRecord
 
   accepts_nested_attributes_for :shipment_invoice_items
   accepts_nested_attributes_for :preparation_charges, allow_destroy: true
+
+  scope :requested, -> { where.not(payment_requested_at: nil).where(paid_date: nil) }
 
   after_create :generate_preparation_charges
   after_save :set_invoice_reference
@@ -129,5 +133,10 @@ class ShipmentInvoice < ApplicationRecord
 
   def set_charge charge_id
     update(paid_date: Time.now, stripe_charge_id: charge_id)
+  end
+
+  def set_paid_date valid_charge
+    update(paid_date: (valid_charge ? Time.now : nil),
+           payment_requested_at: (valid_charge ? payment_requested_at : nil))
   end
 end

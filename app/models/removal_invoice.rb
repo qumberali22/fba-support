@@ -14,6 +14,8 @@
 #  year                 :string(255)
 #  stripe_charge_id     :string(255)
 #  payment_requested_at :datetime
+#  default_source_bank  :boolean          default(FALSE)
+#  source_last_four     :string(255)
 #
 # Indexes
 #
@@ -25,6 +27,8 @@ class RemovalInvoice < ApplicationRecord
   has_many :removal_box_invoices
 
   has_one :invoice_reference, as: :invoiceable
+
+  scope :requested, -> { where.not(payment_requested_at: nil).where(paid_at: nil) }
 
   after_save :set_invoice_reference
 
@@ -76,6 +80,11 @@ class RemovalInvoice < ApplicationRecord
 
   def set_charge charge_id
     update(paid_at: Time.now, stripe_charge_id: charge_id)
+  end
+
+  def set_paid_date valid_charge
+    update(paid_at: (valid_charge ? Time.now : nil),
+           payment_requested_at: (valid_charge ? payment_requested_at : nil))
   end
 
 end

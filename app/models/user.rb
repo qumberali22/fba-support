@@ -468,11 +468,20 @@ class User < ApplicationRecord
     surcharge
   end
 
+  def all_sources
+    begin
+      customer_object = Stripe::Customer.retrieve(stripe_id)
+      customer_object.sources.data
+    rescue => e
+      []
+    end
+  end
+
   def default_source
     begin
       customer_object = Stripe::Customer.retrieve(stripe_id)
       default_source_id = customer_object.default_source
-      default_source = customer_object.sources.data.select{|source| source.id == default_source_id }.first
+      default_source = all_sources.select{|source| source.id == default_source_id }.first
     rescue => e
       nil
     end

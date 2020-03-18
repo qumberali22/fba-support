@@ -14,6 +14,8 @@
 #  updated_at           :datetime         not null
 #  stripe_charge_id     :string(255)
 #  payment_requested_at :datetime
+#  default_source_bank  :boolean          default(FALSE)
+#  source_last_four     :string(255)
 #
 # Indexes
 #
@@ -22,9 +24,11 @@
 
 class StorageInvoice < ApplicationRecord
   belongs_to :user
-  validates_uniqueness_of :user_id, scope:  [:year, :month], message: "aleready have this month invoice."
+  validates_uniqueness_of :user_id, scope:  [:year, :month], message: "already have this month invoice."
   has_many :storage_invoice_line_items
   has_many :locations, through: :storage_invoice_line_items
+
+  scope :requested, -> { where.not(payment_requested_at: nil).where(paid_at: nil) }
 
   before_create :set_attributes
 
@@ -66,5 +70,10 @@ class StorageInvoice < ApplicationRecord
 
   def set_charge charge_id
     update(paid_at: Time.now, stripe_charge_id: charge_id)
+  end
+
+  def set_paid_date valid_charge
+    update(paid_at: (valid_charge ? Time.now : nil),
+           payment_requested_at: (valid_charge ? payment_requested_at : nil))
   end
 end
