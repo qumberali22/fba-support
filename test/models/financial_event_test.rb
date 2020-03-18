@@ -18,11 +18,8 @@
 #
 # Indexes
 #
-#  index_financial_events_on_amazon_order_id  (amazon_order_id)
-#  index_financial_events_on_amount_type      (amount_type)
-#  index_financial_events_on_posted_date      (posted_date)
-#  index_financial_events_on_seller_sku_id    (seller_sku_id)
-#  index_financial_events_on_user_id          (user_id)
+#  index_financial_events_on_seller_sku_id  (seller_sku_id)
+#  index_financial_events_on_user_id        (user_id)
 #
 
 require 'test_helper'
