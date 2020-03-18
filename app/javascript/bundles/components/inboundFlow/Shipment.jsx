@@ -217,6 +217,10 @@ class Grid extends React.Component {
     });
   }
 
+  handleOpenLocstionPopup = () => {
+    const { showLocations } = this.props;
+  }
+
   render() {
     const { users = [], pagination, total, shipments, fetching, filters = [] } = this.props;
     const filterIndex = findIndex(filters, { field: 'user_id' });

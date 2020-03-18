@@ -412,7 +412,7 @@ export const setShipmentSelectedId = ({ id }) => (dispatch) => {
 export const attachLocation = ({ id }) => (dispatch) => {
   dispatch({ type: 'ATTACH_LOCATION_FOR_SHIPMENT_REQUEST' });
   return axios({
-    method: 'get',
+    method: 'post',
     url: `/api/v2/inbound_shipments/${id}/add_location`
   })
     .then(() => {
@@ -507,5 +507,31 @@ export const GetFBALabel = ({ inboundShipmentId }) => (dispatch) => {
         });
       }
       return dispatch({ type: 'GET_FBA_LABEL_FOR_SHIPMENT_FAILED' });
+    });
+};
+
+export const showLocations = () => (dispatch) => {
+  dispatch({ type: 'SHOW_ALL_LOCATIONS_FOR_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'get',
+    url: '/api/v2/inbound_shipments/locations'
+  })
+    .then(({ data }) => {
+
+      dispatch({
+        type: 'SHOW_ALL_LOCATIONS_FOR_SHIPMENT_SUCCESS'
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'SHIPMENT LOCATION',
+        description: message || error.message,
+        top: 65
+      });
+      return dispatch({ type: 'SHOW_ALL_LOCATIONS_FOR_SHIPMENT_FAILED' });
     });
 };
