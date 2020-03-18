@@ -25,7 +25,6 @@ class Api::V2::PosController < ActionController::API
   def create
     ((render json: {status: false, message: "Invalid file."}, status: 422);return) unless params[:file_path]
     vendors_json = JSON.parse open(URI.escape(params[:file_path])) {|f| f.read }
-    # vendors_json = JSON.parse File.read("/Users/qbatch/Projects/fba_support/public/vendors.json")
     vendoritem_ids = []
     sku_data, buy_qty_data, bundle_quantity_data, case_quantity_data =  {}, {}, {}, {}
     vendors_json.each do |v|
@@ -54,7 +53,7 @@ class Api::V2::PosController < ActionController::API
     new_ids.each do |id|
       po = Po.where(vendoritem_id: id).first_or_create
       po.order_quantity = buy_qty_data[id].to_i unless buy_qty_data[id].blank?
-      po.bundle_quantity = bundle_quantity_data[id].to_i
+      po.bundle_quantity = [bundle_quantity_data[id].to_i, 1].max
       po.case_quantity = [case_quantity_data[id].to_i, 1].max
       po.save
     end
