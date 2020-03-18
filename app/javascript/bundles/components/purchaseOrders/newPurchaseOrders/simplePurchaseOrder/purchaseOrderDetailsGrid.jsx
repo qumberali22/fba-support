@@ -164,7 +164,7 @@ class Grid extends React.Component {
     return false;
   }
 
-  updatePackCount = (params) => {
+  updateBundleQuantity = (params) => {
     if (params.newValue !== params.oldValue) {
       if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
         const packCount = Number(params.newValue);
@@ -173,7 +173,7 @@ class Grid extends React.Component {
           const { id } = data;
           const { updatePurchaseOrder } = this.props;
           nodeToBeUpdated = node;
-          updatePurchaseOrder(id, 'vendor_item', 'packcount', params.newValue);
+          updatePurchaseOrder(id, 'purchase_order', 'bundle_quantity', params.newValue);
           return true;
         } else {
           notification.warning({
@@ -325,6 +325,16 @@ class Grid extends React.Component {
         return 'N/A';
       }
     },{
+      headerName: 'Case Quantity',
+      field: 'case_quantity',
+      width: 140,
+      cellRenderer: ({ value }) => {
+        if (value || value >= 0){
+          return value;
+        }
+        return 'N/A';
+      }
+    },{
       headerName: 'Order Cost',
       field: 'order_cost',
       width: 140,
@@ -351,11 +361,11 @@ class Grid extends React.Component {
         );
       }
     },{
-      headerName: 'PackCount',
-      field: 'packcount',
+      headerName: 'Bundle Quantity',
+      field: 'bundle_quantity',
       width: 130,
       editable: true,
-      valueSetter: this.updatePackCount,
+      valueSetter: this.updateBundleQuantity,
       cellRendererFramework: ({value}) => {
         return (
           <div>
@@ -365,7 +375,7 @@ class Grid extends React.Component {
         );
       }
     },{
-      headerName: 'PackCost',
+      headerName: 'Bundle Cost',
       field: 'packcost',
       width: 130,
       cellRenderer: ({ value }) => this.formatAmount(value)
@@ -517,7 +527,7 @@ class Grid extends React.Component {
   }
 
   mapListForDownloading = (selectedRows) => {
-    const mappedList = selectedRows.map(({id, vendortitle, cost, order_quantity, upc, vendorsku}) => {
+    const mappedList = selectedRows.map(({id, vendortitle, cost, order_quantity, case_quantity, upc, vendorsku}) => {
       const vendoritem = {
         vendortitle,
         vendorsku,
@@ -528,6 +538,7 @@ class Grid extends React.Component {
         vendoritem,
         vendorsku,
         order_quantity,
+        case_quantity,
         id
       };
     });
