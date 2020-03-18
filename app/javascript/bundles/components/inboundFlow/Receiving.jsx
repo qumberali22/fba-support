@@ -183,7 +183,7 @@ class Grid extends React.Component {
       cellRendererFramework: ({ node, data }) => {
         const { complete, recreateSku } = this.props;
         const { pending_po } = data;
-        const { id, vendoritem } = pending_po || {};
+        const { id, vendoritem, bundle_quantity } = pending_po || {};
         const { seller_sku } = vendoritem || {};
         const { fnsku } = seller_sku || {};
         const { noOfStickers } = this.state;
@@ -193,7 +193,7 @@ class Grid extends React.Component {
               title='Receive'>
               <Button
                 style={{ width: 35, marginRight: 5 }}
-                onClick={() => this.handleModalOpen({ id, node })}
+                onClick={() => this.handleModalOpen({ id, node, packcount: bundle_quantity ? bundle_quantity : 1 })}
                 size='small'>
                 <Icon type='inbox' />
               </Button>
@@ -274,12 +274,18 @@ class Grid extends React.Component {
     this.setState({ noOfStickers: number });
   }
 
-  handleModalOpen = ({ id, node }) => {
+  handleChildInstance = ({ instance }) => {
+    this.receiveModal = instance;
+  }
+
+  handleModalOpen = ({ id, node, packcount }) => {
     this.setState({
       isModalOpen: true,
       selectedId: id,
       selectedNode: node
     });
+
+    this.receiveModal.setState({ packcount });
   }
 
   handleModalClose = () => {
@@ -544,8 +550,8 @@ class Grid extends React.Component {
           {...this.props}
           {...this.state}
           onClose={this.handleModalClose}
-          ref={(ref) => this.receiveModal = ref}
           getSticker={this.handleGetSticker}
+          handleChildInstance={this.handleChildInstance}
         />
       </div>
     );
