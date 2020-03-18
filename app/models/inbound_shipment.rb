@@ -261,7 +261,7 @@ class InboundShipment < ApplicationRecord
         transport_content.generate_transport_content_on_amazon()
         return {status: true, message: "Transport Content and Shipemnt created successfully!"}
       rescue Exception => e
-        return {status: false, message: "Shipment created successfully! but for transport content. #{e.message}"}
+        return {status: true, message: "Shipment created successfully! but for transport content. #{e.message}"}
       end
     end
   end
