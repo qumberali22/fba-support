@@ -295,6 +295,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
     ((render json: {success: true, message: "Related shipment doesn't belongs to any tanport."}, status: 404);return) if transport_content.blank?
 
+    ((render json: {success: true, message: "This operation is only available on production!"}, status: 404);return) unless Rails.env.production?
     start_and_end_indexes = shipment.setup_sid_label_count
     transport_content.update(box_count: shipment.shipment_label_box_count() )
     begin
