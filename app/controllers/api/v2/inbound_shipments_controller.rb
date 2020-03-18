@@ -302,7 +302,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     location = ShipmentLocation.latest_available_location
     if location.present?
       location.update(inbound_shipment_id: shipment.id)
-      render json: {shipment: shipment}, status: 200
+      render json: {shipment: shipment, message: "Location assigned successfully!"}, status: 200
     else
       render json: {success: false, message: "Location not available!"}, status: 422
     end
