@@ -29,6 +29,7 @@
 #  by_new_flow              :boolean          default(FALSE)
 #  on_create_box_status     :string(255)
 #  label_index              :integer
+#  ppo_bundle_quantity      :integer          default(1)
 #
 # Indexes
 #

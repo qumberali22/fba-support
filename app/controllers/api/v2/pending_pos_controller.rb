@@ -15,7 +15,7 @@ class Api::V2::PendingPosController < ActionController::API
   end
 
   def update
-    # params[:pending_po] = "{\"case_quantity\":9}"
+    # params[:pending_po] = "{\"bundle_quantity\":9}"
     pending_po = PendingPo.find(params[:id])
     pending_po.update(pending_po_params)
     render json: {success: true, pending_po: pending_po.as_json}
@@ -100,16 +100,16 @@ class Api::V2::PendingPosController < ActionController::API
         render json: {status: false, msg: 'FNSKU is not created successfully. Please recreate the SKU after enable Amazon Barcode.'}, status: 422
         return
       end
-
+      ppo_bundle_quantity = (pending_po.bundle_quantity.to_i < 1) ? 1 : pending_po.bundle_quantity.to_i
       work_order = nil
       if loose_box && (working_qty > 0)
         pending_po.received_quantity = pending_po.received_quantity + (working_qty * pending_po.try(:vendoritem).try(:packcount).to_i)
         if pending_po.save
           begin
             expired_date =  Date.strptime(exp_date, "%m/%d/%Y").to_s if exp_date
-            work_order = pending_po.work_orders.create([{working_quantity: working_qty, expired_date: expired_date, vendoritem_id: pending_po.vendoritem_id, loose_box: true, by_new_flow: true, cost: ((working_qty * pending_po.cost)), on_create_box_status: "Loose"}])
+            work_order = pending_po.work_orders.create([{working_quantity: working_qty, expired_date: expired_date, vendoritem_id: pending_po.vendoritem_id, loose_box: true, by_new_flow: true, cost: ((working_qty * pending_po.cost)), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity}])
           rescue Exception => e
-            work_order = pending_po.work_orders.create([{working_quantity: working_qty, vendoritem_id: pending_po.vendoritem_id, loose_box: true, by_new_flow: true, cost: ((working_qty * pending_po.cost)), on_create_box_status: "Loose"}])
+            work_order = pending_po.work_orders.create([{working_quantity: working_qty, vendoritem_id: pending_po.vendoritem_id, loose_box: true, by_new_flow: true, cost: ((working_qty * pending_po.cost)), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity}])
           end
           render json: {status: true, message: "Received and added to work order successfully!", pending_po: pending_po_json(pending_po), work_order: work_order }, status: 200
           return
@@ -121,9 +121,9 @@ class Api::V2::PendingPosController < ActionController::API
           if box_qty > 0 && case_qty > 0
             begin
               expired_date =  Date.strptime(exp_date, "%m/%d/%Y").to_s if exp_date
-              work_order = pending_po.work_orders.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, expired_date: expired_date, vendoritem_id: pending_po.vendoritem_id, by_new_flow: true, cost: ((box_qty * case_qty) * pending_po.cost), on_create_box_status: "Complete"}])
+              work_order = pending_po.work_orders.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, expired_date: expired_date, vendoritem_id: pending_po.vendoritem_id, by_new_flow: true, cost: ((box_qty * case_qty) * pending_po.cost), on_create_box_status: "Complete", ppo_bundle_quantity: ppo_bundle_quantity}])
             rescue Exception => e
-              work_order = pending_po.work_orders.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, vendoritem_id: pending_po.vendoritem_id, by_new_flow: true, cost: ((box_qty * case_qty) * pending_po.cost), on_create_box_status: "Complete"}])
+              work_order = pending_po.work_orders.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, vendoritem_id: pending_po.vendoritem_id, by_new_flow: true, cost: ((box_qty * case_qty) * pending_po.cost), on_create_box_status: "Complete", ppo_bundle_quantity: ppo_bundle_quantity}])
             end
           elsif box_qty * case_qty < 0
             last_out_bound = pending_po.work_orders.last
@@ -229,7 +229,7 @@ class Api::V2::PendingPosController < ActionController::API
 
   def pending_po_params
     params[:pending_po] = JSON.parse(params[:pending_po])
-    params.require(:pending_po).permit(:case_quantity)
+    params.require(:pending_po).permit(:bundle_quantity)
   end
 
 end

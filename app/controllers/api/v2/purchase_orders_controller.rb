@@ -6,6 +6,13 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   end
 
+  def update
+    # params[:purchase_order] = "{\"bundle_quantity\":9}"
+    po = Po.find(params[:id])
+    po.update(purchase_order_params)
+    render json: {success: true, po: po.as_json}
+  end
+
   def vendors_with_pos
     # params[:filters_hash] = "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"ids\"}, {\"field\": \"id\",\"operator\": \"=\",\"value\": 226}] }"
     vendors = current_user.vendors.joins(pos: :vendoritem).uniq
@@ -169,6 +176,6 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   def purchase_order_params
     params[:purchase_order] = JSON.parse(params[:purchase_order])
-    params.require(:purchase_order).permit(:order_quantity)
+    params.require(:purchase_order).permit(:bundle_quantity)
   end
 end

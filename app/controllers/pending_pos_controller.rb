@@ -198,14 +198,14 @@ class PendingPosController < ApplicationController
 			end
 			pending_po.received_quantity = pending_po.received_quantity + box_qty * case_qty
       pending_po.update_staging_inventory(box_qty, case_qty)
-
+      ppo_bundle_quantity = (pending_po.bundle_quantity.to_i < 1) ? 1 : pending_po.bundle_quantity.to_i
 			if pending_po.save
 				if box_qty > 0 && case_qty > 0
 					begin
 						expired_date =  Date.strptime(exp_date, "%m/%d/%Y").to_s
-						pending_po.outbound_shipments.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, expired_date: expired_date, cost: ((box_qty * case_qty) * pending_po.cost), vendoritem_id: pending_po.vendoritem_id}])
+						pending_po.outbound_shipments.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, expired_date: expired_date, cost: ((box_qty * case_qty) * pending_po.cost), vendoritem_id: pending_po.vendoritem_id, ppo_bundle_quantity: ppo_bundle_quantity}])
 					rescue ArgumentError
-						pending_po.outbound_shipments.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, cost: ((box_qty * case_qty) * pending_po.cost), vendoritem_id: pending_po.vendoritem_id}])
+						pending_po.outbound_shipments.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, cost: ((box_qty * case_qty) * pending_po.cost), vendoritem_id: pending_po.vendoritem_id, ppo_bundle_quantity: ppo_bundle_quantity}])
           end
         elsif box_qty * case_qty < 0
           last_out_bound = pending_po.outbound_shipments.last
