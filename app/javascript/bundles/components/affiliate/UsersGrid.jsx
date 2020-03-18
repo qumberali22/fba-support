@@ -154,7 +154,7 @@ class Grid extends React.Component {
         return '$' + round(value, 2).toFixed(2);
       }
     }, {
-      headerName: 'Proft for Skipped SKUs',
+      headerName: 'Profit for Skipped SKUs',
       field: 'profit_without_missing_cost',
       width: 200,
       cellRenderer: ({ value }) => {
