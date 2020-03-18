@@ -1,10 +1,10 @@
 {
-  "name": "FBA.Support",
+  "name": "Sales.Support",
   "version": "0.0.0",
   "authors": [
     "@themicon_co"
   ],
-  "description": "FBA.Support + Rails",
+  "description": "Sales.Support + Rails",
   "main": "index.html",
   "keywords": [
     "bootstrap",
