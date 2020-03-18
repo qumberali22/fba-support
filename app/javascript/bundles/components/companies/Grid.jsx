@@ -85,18 +85,17 @@ class CompanyGrid extends React.Component {
       const { company } = companies;
       const { name } = company || {};
       const { addresses } = company || {};
-      if(name){
-      this.setState({
-        nameInput: name
-      });
-    }
-      if(addresses){
+      if (name) {
+        this.setState({
+          nameInput: name
+        });
+      }
+      if (addresses) {
         this.setState({
           formFilled: true,
           addresses_attributes: company.addresses || []
         });
       }
-      
     });
     // this.setAddresses();
   }
@@ -278,7 +277,9 @@ class CompanyGrid extends React.Component {
       addresses_attributes[index]._destroy = true;
 
       if (addresses_attributes[index].default_address) {
-        let addressList = addresses_attributes.filter(({ _destroy }) => !_destroy);
+        let addressList = addresses_attributes.filter(
+          ({ _destroy }) => !_destroy
+        );
         const dIndex = findIndex(addressList, {
           default_address: false
         });
@@ -289,7 +290,9 @@ class CompanyGrid extends React.Component {
       }
     } else {
       if (addresses_attributes[index].default_address) {
-        let addressList = addresses_attributes.filter(({ _destroy }) => !_destroy);
+        let addressList = addresses_attributes.filter(
+          ({ _destroy }) => !_destroy
+        );
         const dIndex = findIndex(addressList, {
           default_address: false
         });
@@ -410,21 +413,6 @@ class CompanyGrid extends React.Component {
         <Form /*onSubmit="{}"*/ className="login-form">
           <Form.Item>
             <Card>
-              <div style={{ float: "right" }}>
-                <span>
-                  {this.state.successVisible && name ? (
-                    <label style={{ color: "green", marginRight: "2px" }}>
-                      Success
-                    </label>
-                  ) : null}
-                </span>
-                <span>
-                  <Button onClick={this.updateOrCreateCompany}>
-                    Save Company
-                  </Button>
-                </span>
-              </div>
-              <p></p>
               <h4>My Company</h4>
               <Card name="General Settings">
                 <Form.Item label="Name">
@@ -446,7 +434,7 @@ class CompanyGrid extends React.Component {
         </Form>
         <div
           className="ag-theme-balham"
-          style={{ height: "500px", padding: "10px" }}
+          style={{ height: "300px", padding: "10px" }}
         >
           <AgGridReact
             reactNext={true}
@@ -480,6 +468,13 @@ class CompanyGrid extends React.Component {
           closeAddressModal={this.closeAddressModal}
           isAddressModalVisible={isAddressModalVisible}
         />
+        <div style={{ textAlign: "center", marginTop: "10px" }}>
+          <span>
+            <Button type="primary" onClick={this.updateOrCreateCompany}>
+              Save Company
+            </Button>
+          </span>
+        </div>
       </div>
     );
   }
