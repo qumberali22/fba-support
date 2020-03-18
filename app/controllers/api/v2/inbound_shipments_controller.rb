@@ -510,9 +510,18 @@ class Api::V2::InboundShipmentsController < ActionController::API
       end
     rescue Exception => error
       UserMailer.shipment_fail_on_2d_barcode(user).deliver_now if error.message.include? "2D_BARCODE"
-      return {status: false, message: error.message, code: 422}
+
+      return {status: false, message: parse_exception_message(error), code: 422}
     end
     @shipment.generate_transport_content
+  end
+
+  def parse_exception_message(error)
+    if error.message.include? "2D_BARCODE"
+      "It seems like you haven't enrolled in FBA 2D Barcode program."
+    else
+      error.message
+    end
   end
 
   def check_environment
