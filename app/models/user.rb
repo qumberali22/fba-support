@@ -248,7 +248,7 @@ class User < ApplicationRecord
         start_date = Date.strptime(options[:start_date], '%d/%m/%Y') rescue DateTime.now - 1.month
         end_date = Date.strptime(options[:end_date], '%d/%m/%Y') rescue DateTime.now
         sales_data = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date)
-        sales_data_without_cost = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date, exclude_without_cost: true)
+        sales_data_without_cost = FinancialStatsGenerator.call(user: self, start_date: start_date, end_date: end_date, for_invoices: true, exclude_without_cost: true)
         hash[:affiliates] = user_affiliates
         hash[:total_affiliates] = user_affiliates.size
         hash[:affiliate_manager_email] = affiliate_manager.try(:email)
