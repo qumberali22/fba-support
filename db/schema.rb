@@ -368,24 +368,24 @@ ActiveRecord::Schema.define(version: 20200317084827) do
     t.string   "address_line2"
     t.string   "address_line1"
     t.string   "city"
-    t.boolean  "are_cases_required",                                                    default: false
-    t.string   "shipment_id",                                                                               null: false
+    t.boolean  "are_cases_required",                                                       default: false
+    t.string   "shipment_id",                                                                                  null: false
     t.string   "shipment_name"
     t.string   "destination_fulfillment_center_id"
     t.string   "label_prep_type"
     t.date     "checked_date"
-    t.decimal  "partnered_estimate",                           precision: 64, scale: 2, default: "0.0"
+    t.decimal  "partnered_estimate",                              precision: 64, scale: 2, default: "0.0"
     t.integer  "user_id"
-    t.datetime "created_at",                                                                                null: false
-    t.datetime "updated_at",                                                                                null: false
-    t.string   "shipment_status",                                                       default: "WORKING"
-    t.string   "invoice_name",                                                          default: ""
-    t.boolean  "invoice_status",                                                        default: false
-    t.float    "mix_label_charges",                 limit: 24,                          default: 0.0
-    t.boolean  "invoice_sent",                                                          default: false
-    t.integer  "mix_label_count",                                                       default: 0
-    t.integer  "new_box_count",                                                         default: 0
-    t.integer  "sold_as_set_count",                                                     default: 0
+    t.datetime "created_at",                                                                                   null: false
+    t.datetime "updated_at",                                                                                   null: false
+    t.string   "shipment_status",                                                          default: "WORKING"
+    t.string   "invoice_name",                                                             default: ""
+    t.boolean  "invoice_status",                                                           default: false
+    t.float    "mix_label_charges",                 limit: 24,                             default: 0.0
+    t.boolean  "invoice_sent",                                                             default: false
+    t.integer  "mix_label_count",                                                          default: 0
+    t.integer  "new_box_count",                                                            default: 0
+    t.integer  "sold_as_set_count",                                                        default: 0
     t.string   "ship_to_city"
     t.string   "ship_to_postal_code"
     t.string   "ship_to_name"
@@ -393,6 +393,8 @@ ActiveRecord::Schema.define(version: 20200317084827) do
     t.string   "ship_to_address2"
     t.string   "ship_to_state"
     t.string   "attachment"
+    t.text     "tranport_content_tmp",              limit: 65535
+    t.integer  "sid_label_count",                                                          default: 0
     t.index ["shipment_id"], name: "index_inbound_shipments_on_shipment_id", unique: true, using: :btree
     t.index ["user_id"], name: "index_inbound_shipments_on_user_id", using: :btree
   end
@@ -663,6 +665,15 @@ ActiveRecord::Schema.define(version: 20200317084827) do
     t.index ["pending_po_id"], name: "index_out_stages_on_pending_po_id", using: :btree
   end
 
+  create_table "outbound_shipmemt_packages", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
+    t.integer  "outbound_shipment_id"
+    t.integer  "package_id"
+    t.datetime "created_at",           null: false
+    t.datetime "updated_at",           null: false
+    t.index ["outbound_shipment_id"], name: "index_outbound_shipmemt_packages_on_outbound_shipment_id", using: :btree
+    t.index ["package_id"], name: "index_outbound_shipmemt_packages_on_package_id", using: :btree
+  end
+
   create_table "outbound_shipment_items", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.integer  "outbound_shipment_id"
     t.integer  "inbound_shipment_item_id"
@@ -699,6 +710,7 @@ ActiveRecord::Schema.define(version: 20200317084827) do
     t.integer  "work_order_detail_id"
     t.boolean  "by_new_flow",                         default: false
     t.string   "on_create_box_status"
+    t.integer  "label_index"
     t.index ["inbound_shipment_item_id"], name: "index_outbound_shipments_on_inbound_shipment_item_id", using: :btree
     t.index ["pending_po_id"], name: "index_outbound_shipments_on_pending_po_id", using: :btree
     t.index ["vendoritem_id"], name: "index_outbound_shipments_on_vendoritem_id", using: :btree

@@ -429,6 +429,24 @@ const stagingInventory = (state = initialState, action) => {
         }
       };
     }
+    case 'GET_FBA_LABEL_FOR_WORKORDER_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'GET_FBA_LABEL_FOR_WORKORDER_SUCCESS': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'GET_FBA_LABEL_FOR_WORKORDER_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
     default:
       return state;
   }

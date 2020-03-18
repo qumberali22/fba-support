@@ -45,6 +45,7 @@ gem 'capistrano-systemd-multiservice', require: false
 gem 'rswag'
 gem 'rspec-core'
 gem 'rspec-rails'
+gem 'combine_pdf'
 
 group :development do
   gem 'web-console', '>= 3.3.0'

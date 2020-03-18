@@ -21,6 +21,7 @@ class Grid extends React.Component {
 
   state = {
     isAddToNewShipmentDrawerOpen: false,
+    isBoxContentModelOpen: false
   }
 
   formatAmount = (amount) => {
@@ -336,7 +337,8 @@ class Grid extends React.Component {
                   boxQty: box_qty,
                   qtyInBox: case_qty,
                   userName,
-                  packcount
+                  packcount,
+                  id
                 })}
                 style={{ width: 35, marginRight: 5 }}
                 size='small'>
@@ -402,11 +404,13 @@ class Grid extends React.Component {
     openMix2DModal();
   }
 
-  handleBoxCententLabel = ({ shipmentId, fnsku, boxQty, qtyInBox, userName }) => {  
+  handleBoxCententLabel = ({ shipmentId, fnsku, boxQty, qtyInBox, userName, id }) => {
+    const { GetFBALabel } = this.props;
     const items = [
       { fnsku, qty: qtyInBox }
     ];
-
+    
+    GetFBALabel({ stageId: id });
     mix2DLabel({ shipmentId, items, userName, numberOfBox: boxQty });
   }
 
@@ -546,6 +550,10 @@ class Grid extends React.Component {
     const userFilterIndex = findIndex(filters, { field: 'user_id' });
     const { value } = filters[userFilterIndex] || {};
 
+    const keywordIndex = findIndex(filters, { field: 'keyword' });
+    const { value: keyword } = filters[keywordIndex] || {};
+    this.searchBox && (this.searchBox.state.value = keyword);
+
     let subTitle = '';
     const filterIndex = findIndex(filters, { field: 'workable_id' });
     if (filterIndex !== -1 && workOrders && workOrders.length && !fetching) {
@@ -559,7 +567,7 @@ class Grid extends React.Component {
       subTitle = <Tag closable onClose={this.removePoFilter}>{`${po_name} | ${fnsku}`}</Tag>;
     }
 
-    const usersOptions = users.map(({ full_name, id }) => <Option value={id}>{full_name}</Option>);
+    const usersOptions = users.map(({ full_name, id }) => <Option key={id} value={id}>{full_name}</Option>);
     return (
       <div id='mainDivForStagingInventoriesApp' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -603,13 +611,15 @@ class Grid extends React.Component {
               {usersOptions}
             </Select>,
             <Input
+              key='4'
               disabled={fetching}
+              ref={(ref) => this.searchBox = ref}
               suffix={
                 <Tooltip title="UPC/ASIN/SKU/Product Name/PO Name">
                   <Icon type="question-circle" />
                 </Tooltip>
               }
-              key='4'
+              key='5'
               onChange={(e) => {
                 e.persist();
                 this.setKeywordFilter(e);
