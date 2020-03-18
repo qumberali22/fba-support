@@ -281,7 +281,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
     ((render json: {success: true, message: "Related shipment doesn't belongs to any tanport."}, status: 404);return) if transport_content.blank?
 
-    ((render json: {success: true, message: "This operation is only available on production!"}, status: 404);return) unless Rails.env.production?
+    ((render json: {success: true, message: "This operation is only available on production!"}, status: 422);return) unless Rails.env.production?
 
     start_and_end_indexes = @work_order.setup_label_index(shipment)
     transport_content.update(box_count: shipment.shipment_label_box_count() )
@@ -388,7 +388,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
   def destroy
     if @work_order.shipment_id.present?
-      ((render json: {success: true, message: "This operation is only available on production!"}, status: 404);return) unless Rails.env.production?
+      ((render json: {success: true, message: "This operation is only available on production!"}, status: 422);return) unless Rails.env.production?
       shipment = InboundShipment.find_by_shipment_id(@work_order.shipment_id)
       in_shipment_quantity = @work_order.in_shipment_quantity
       shipment_item = @work_order.inbound_shipment_item
