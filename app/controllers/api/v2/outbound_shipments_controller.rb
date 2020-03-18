@@ -78,6 +78,12 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     ((render json: {success: false, message: "Shipment is already created."}, status: 422);return) if work_order.stage_status == "SHIPMENT"
 
     shipplans = InboundShipplan.joins(:inbound_shipplan_items).where(inbound_shipplan_items: {outbound_shipment_id: work_order.id})
+    locations = ShipmentLocation.where(inbound_shipment_id: nil)
+
+    shipplans.each_with_index do |plan, index|
+      plan.expected_location = locations[index]
+    end
+
     ((render json: {success: false, message: 'Shipplan is not created.'}, status: 422);return) if shipplans.count == 0
     render json: {shipplans: shipplans}, status: 200
   end
