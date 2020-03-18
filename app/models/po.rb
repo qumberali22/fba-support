@@ -58,6 +58,7 @@ class Po < ApplicationRecord
       vendor: vendoritem.vendor.name,
       upc: vendoritem.upc,
       cost: vendoritem.cost,
+      bundle_cost: bundle_cost,
       buyboxprice: vendoritem.vendorasin.buyboxprice,
       fbafee: vendoritem.vendorasin.fbafee,
       storagefee: vendoritem.vendorasin.storagefee,
@@ -70,7 +71,9 @@ class Po < ApplicationRecord
       fbaoffers: vendoritem.vendorasin.fbaoffers,
       fbmoffers: vendoritem.vendorasin.fbmoffers,
       margin: vendoritem.margin,
+      bundle_margin: bundle_margin,
       profit: vendoritem.profit,
+      bundle_profit: bundle_profit,
       packcount: vendoritem.packcount,
       packcost: vendoritem.packcost,
       vendorsku: vendoritem.vendorsku,
@@ -96,6 +99,49 @@ class Po < ApplicationRecord
 
       where("(vendorasins.buyboxprice-cost*vendoritems.packcount-vendorasins.fbafee) < #{value}")
     end
+  end
+
+  def bundle_cost
+    bundle_quantity * vendoritem.cost
+  end
+
+  def bundle_margin
+    if vendoritem.vendorasin.nil? || vendoritem.vendorasin.buyboxprice.nil? || vendoritem.cost.nil? || vendoritem.vendorasin.fbafee.nil?
+      return 0
+    else
+      return (bundle_profit / vendoritem.cost / bundle_quantity * 100).to_f.round(2)
+    end
+  end
+
+  def bundle_profit
+    (vendoritem.vendorasin.try(:buyboxprice).to_f - vendoritem.cost.to_f * bundle_quantity.to_i - vendoritem.vendorasin.try(:fbafee).to_f - bundle_prep_fee - vendoritem.vendorasin.try(:commissiionfee).to_f - vendoritem.current_storage_fee).to_f.round(2)
+  end
+
+  def bundle_prep_fee
+    fee = 0.0
+    unless vendoritem.seller_sku.nil?
+      unless vendoritem.seller_sku.prepinstruction.nil?
+        if vendoritem.seller_sku.prepinstruction.downcase.include? "Labeling".downcase
+          fee += 0.22
+        end
+        if vendoritem.seller_sku.prepinstruction.downcase.include? "Bubble".downcase
+          fee += 0.80
+        end
+        if vendoritem.seller_sku.prepinstruction.downcase.include? "Polybag".downcase
+          fee += 0.46
+        end
+        if vendoritem.seller_sku.prepinstruction.downcase.include? "Box".downcase
+          fee += 1.5
+        end
+        if vendoritem.seller_sku.prepinstruction.downcase.include? "Taping".downcase
+          fee += 0.22
+        end
+        if bundle_quantity > 1
+          fee += 0.46
+        end
+      end
+    end
+    fee
   end
 
   def self.number_compare(op, value, field)
