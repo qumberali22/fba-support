@@ -419,6 +419,7 @@ Rails.application.routes.draw do
           get :inbound_shipment_items
           get :print_mix_fba_labels
           post :add_location
+          put :release_locations
         end
       end
       resources :inbound_shipplans, only: [:index]
