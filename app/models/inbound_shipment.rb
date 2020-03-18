@@ -277,4 +277,7 @@ class InboundShipment < ApplicationRecord
     (0...10).map { o[rand(o.length)] }.join
   end
 
+  def parse_frieght_date date_str
+    Date.strptime(date_str, '%m/%d/%Y') rescue nil
+  end
 end
