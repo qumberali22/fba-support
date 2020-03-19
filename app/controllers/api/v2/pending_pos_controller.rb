@@ -18,7 +18,7 @@ class Api::V2::PendingPosController < ActionController::API
     # params[:pending_po] = "{\"bundle_quantity\":9}"
     pending_po = PendingPo.find(params[:id])
     pending_po.update(pending_po_params)
-    render json: {success: true, pending_po: pending_po.as_json}
+    render json: {success: true, pending_po: pending_po_json(pending_po)}
   end
 
   def companies
