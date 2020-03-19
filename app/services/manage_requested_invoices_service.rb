@@ -13,29 +13,51 @@ class ManageRequestedInvoicesService
         charge = Stripe::Charge.retrieve(invoice.stripe_charge_id)
         next if charge.status == "pending"
         if charge.status == "failed"
-          payment_sources = invoice.user.all_sources.select{|source| source.id != charge.source.id}
-          payment_sources.each do |payment_source|
-            user = invoice.user
-            amount = invoice.total
-            begin
-              charge = Stripe::Charge.create(customer: user.stripe_id,
-                                             amount: (amount * 100).to_i,
-                                             currency: "usd",
-                                             description: "Removal Invoice Payment #{invoice.id} #{invoice.name}",
-                                             metadata: {
-                                               type: invoice.class.name,
-                                               id: invoice.id,
-                                               total: amount,
-                                               name: invoice.name
-                                             })
-            rescue => e
-            end
-          end
+          parse_all_payment_sources invoice, charge
         else
           invoice.set_paid_date charge.status == "succeeded"
         end
-      rescue
+      rescue => e
+        
+      end
+      sleep(1)
+    end
+  end
+
+  private
+
+  def parse_all_payment_sources invoice, current_charge
+    invoice_successful = false
+    payment_sources = invoice.user.all_sources.select{|source| source.id != current_charge.source.id && source.object != "bank_account"}
+    payment_sources.each do |payment_source|
+      user = invoice.user
+      amount = invoice.total
+      begin
+        charge = Stripe::Charge.create( customer: user.stripe_id,
+                                        source: payment_source.id,
+                                        amount: (amount * 100).to_i,
+                                        currency: "usd",
+                                        description: "Removal Invoice Payment #{invoice.id} #{invoice.name}",
+                                        metadata: {
+                                          type: invoice.class.name,
+                                          id: invoice.id,
+                                          total: amount,
+                                          name: invoice.name
+                                        })
+        if charge.status == "succeeded"
+          Stripe::Customer.update(user.stripe_id, {default_source: charge.source.id} )
+          invoice.set_paid_date true
+          invoice.update(stripe_charge_id: charge.id,
+                         default_source_bank: charge.source.object == "bank_account",
+                         source_last_four: charge.source.last4)
+          invoice_successful = true
+        else
+          next
+        end
+      rescue => e
+        next
       end
     end
+    invoice.set_paid_date false if !(invoice_successful)
   end
 end
