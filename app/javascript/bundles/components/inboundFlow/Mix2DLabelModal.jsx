@@ -58,8 +58,8 @@ class Mix2DLabelModal extends Component {
       width: 150,
       sortable: true,
     }, {
-      headerName: 'Pack Count',
-      field: 'vendoritem.packcount',
+      headerName: 'Bundle Quantity',
+      field: 'ppo_bundle_quantity',
       width: 120,
       sortable: true,
       cellRenderer: ({ value }) => value || 'N/A'

@@ -129,15 +129,11 @@ class Grid extends React.Component {
           sortable: true,
           cellRendererFramework: ({ value }) => value ? <Tag color='red'>{value}</Tag> : 'N/A'
         }, {
-          headerName: 'Pack Count',
-          field: 'shipment_id',
+          headerName: 'Bundle Quantity',
+          field: 'ppo_bundle_quantity',
           width: 100,
           sortable: true,
-          cellRenderer: ({ data }) => {
-            const { vendoritem } = data || {};
-            const { packcount } = vendoritem || {};
-            return packcount || 1;
-          }
+          cellRenderer: ({ value }) => value || 'N/A'
         }
       ]
     }, {
@@ -173,9 +169,8 @@ class Grid extends React.Component {
           width: 90,
           sortable: true,
           cellRenderer: ({ data }) => {
-            const { vendoritem, received_quantity } = data || {};
-            const { packcount } = vendoritem || {};
-            return received_quantity * (packcount || 1);
+            const { received_quantity, ppo_bundle_quantity } = data || {};
+            return received_quantity * (ppo_bundle_quantity || 1);
           }
         }
       ]
@@ -299,7 +294,7 @@ class Grid extends React.Component {
           case_qty,
           work_order_detail
         } = data;
-        const { seller_sku, full_name: userName, packcount } = vendoritem || {};
+        const { seller_sku, full_name: userName } = vendoritem || {};
         const { fnsku } = seller_sku || {};
         const hasDetails = work_order_detail != null;
 
@@ -336,8 +331,7 @@ class Grid extends React.Component {
                   fnsku,
                   boxQty: box_qty,
                   qtyInBox: case_qty,
-                  userName,
-                  packcount,
+                  userName
                   id
                 })}
                 style={{ width: 35, marginRight: 5 }}
