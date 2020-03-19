@@ -171,9 +171,15 @@ class Grid extends React.Component {
         if (packCount > 0){
           const { data, node } = params;
           const { id } = data;
-          const { updatePurchaseOrder } = this.props;
+          const { updatePOItem } = this.props;
           nodeToBeUpdated = node;
-          updatePurchaseOrder(id, 'purchase_order', 'bundle_quantity', params.newValue);
+
+          updatePOItem({
+            purchaseOrderItemId: id,
+            columnName: 'bundle_quantity',
+            updatedValue: params.newValue
+          });
+
           return true;
         } else {
           notification.warning({
@@ -376,7 +382,7 @@ class Grid extends React.Component {
       }
     },{
       headerName: 'Bundle Cost',
-      field: 'packcost',
+      field: 'bundle_cost',
       width: 130,
       cellRenderer: ({ value }) => this.formatAmount(value)
     },{
@@ -386,7 +392,7 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => this.formatAmount(value)
     },{
       headerName: 'Profit',
-      field: 'profit',
+      field: 'bundle_profit',
       width: 130,
       cellStyle: ({value}) => (!value || value.length === 0) ? {'text-align': 'center'} : (value < 0)  ? {'background-color': 'red', color: 'white', 'text-align': 'center'} : {'background-color': '#54FF48', 'text-align': 'center', color: 'black'},
       cellRenderer: ({ value }) => this.formatAmount(value)
@@ -397,7 +403,7 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },{
       headerName: 'Margin',
-      field: 'margin',
+      field: 'bundle_margin',
       width: 130,
       cellRenderer: ({ value }) => this.formatPercent(value)
     },{

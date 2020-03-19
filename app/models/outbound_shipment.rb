@@ -28,6 +28,8 @@
 #  work_order_detail_id     :integer
 #  by_new_flow              :boolean          default(FALSE)
 #  on_create_box_status     :string(255)
+#  label_index              :integer
+#  ppo_bundle_quantity      :integer          default(1)
 #
 # Indexes
 #
@@ -44,6 +46,8 @@ class OutboundShipment < ApplicationRecord
     has_many   :inbound_shipplan_items, dependent: :delete_all
     belongs_to :inbound_shipment_item
     belongs_to :work_order_detail
+    has_many   :outbound_shipmemt_packages
+    has_many   :packages, through: :outbound_shipmemt_packages
 
     after_update :update_storage
 
@@ -266,6 +270,29 @@ class OutboundShipment < ApplicationRecord
       per_uniq_cost = cost/(box_qty * case_qty)
       work_orders.last.update(loose_box: false, box_qty: original_work_order.box_qty, case_qty: original_work_order.case_qty, cost: (per_uniq_cost * (original_work_order.box_qty * original_work_order.case_qty)))
     end
+  end
+
+  def setup_label_index(shipment)
+    work_orders_with_index = shipment.outbound_shipments.where.not(label_index: nil).order("label_index asc")
+    start_and_end_indexes = []
+    if work_orders_with_index.present?
+      last_work_order = work_orders_with_index.last
+      if label_index.present?
+        start_and_end_indexes = [label_index, (label_index+box_qty)-1]
+      else
+        start_index = (work_orders_with_index.sum(:box_qty) + shipment.sid_label_count)
+        update(label_index: start_index+1)
+        start_and_end_indexes = [start_index + 1, start_index + box_qty]
+      end
+    else
+      update(label_index: 1)
+      start_and_end_indexes = [1, box_qty]
+    end
+    start_and_end_indexes
+  end
+
+  def parse_frieght_date date_str
+    Date.strptime(date_str, '%m/%d/%Y') rescue nil
   end
 
     # def as_json(options={})

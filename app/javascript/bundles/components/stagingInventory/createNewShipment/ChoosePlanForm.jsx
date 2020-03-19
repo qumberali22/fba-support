@@ -70,6 +70,7 @@ const ChoosePlanForm = ({ createNewShipment, isCasePack, selectedWorkOrder }) =>
     <Table
       columns={computedCols}
       dataSource={plans}
+      rowKey='id'
       size='small'
       pagination={false}
     />
