@@ -58,7 +58,7 @@ class Mix2DLabelModal extends Component {
       width: 150,
       sortable: true,
     }, {
-      headerName: 'Bundle Quantity',
+      headerName: 'Pack Count',
       field: 'ppo_bundle_quantity',
       width: 120,
       sortable: true,

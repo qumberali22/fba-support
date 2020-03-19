@@ -129,7 +129,7 @@ class Grid extends React.Component {
           sortable: true,
           cellRendererFramework: ({ value }) => value ? <Tag color='red'>{value}</Tag> : 'N/A'
         }, {
-          headerName: 'Bundle Quantity',
+          headerName: 'Pack Count',
           field: 'ppo_bundle_quantity',
           width: 100,
           sortable: true,
@@ -331,7 +331,7 @@ class Grid extends React.Component {
                   fnsku,
                   boxQty: box_qty,
                   qtyInBox: case_qty,
-                  userName
+                  userName,
                   id
                 })}
                 style={{ width: 35, marginRight: 5 }}
