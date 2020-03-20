@@ -557,13 +557,15 @@ const generatePurchaseOrderPDF = ({
     { title: 'Subtotal', dataKey: 'subTotal' }
   ];
 
-  const mappedPoList = orderLineItems.map(({ vendoritem, order_quantity, id, case_quantity }) => {
+  const mappedPoList = orderLineItems.map(({ vendoritem, order_quantity, id, case_quantity, cost }) => {
     const {
       vendortitle,
-      cost,
       upc,
       vendorsku
     } = vendoritem || {};
+
+    cost = cost || vendoritem.cost;
+
     return {
       totalUnitBuy: order_quantity,
       itemNo: id,
