@@ -129,9 +129,9 @@ class Grid extends React.Component {
           sortable: true,
           cellRendererFramework: ({ value }) => value ? <Tag color='red'>{value}</Tag> : 'N/A'
         }, {
-          headerName: 'Pack Count',
+          headerName: 'Bundle Quantity',
           field: 'ppo_bundle_quantity',
-          width: 100,
+          width: 150,
           sortable: true,
           cellRenderer: ({ value }) => value || 'N/A'
         }
@@ -140,8 +140,8 @@ class Grid extends React.Component {
       headerName: 'Received',
       children: [
         {
-          headerName: 'Bundles Quantity',
-          width: 130,
+          headerName: 'No. Of Bundles',
+          width: 140,
           sortable: true,
           cellRenderer: ({ data }) => {
             const { received_quantity, loose_box } = data || {};

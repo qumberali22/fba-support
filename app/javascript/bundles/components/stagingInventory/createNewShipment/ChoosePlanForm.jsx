@@ -20,7 +20,7 @@ const columns = [
 
 const looseBoxCol = [
   {
-    title: 'Bundle(s) Quantity',
+    title: 'No. Of Bundle(s)',
     dataIndex: 'ship_qty',
   }
 ]
