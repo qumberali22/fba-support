@@ -119,7 +119,7 @@ class InboundShipmentItem < ApplicationRecord
     super.except("created_at", "updated_at", "outbound_shipment_id").tap do |hash|
       hash[:inbound_shipment] = inbound_shipment
       hash[:quantity] = quantity_shipped
-      hash[:quantity_in_case] = (quantity_in_case.zero? ? 1 : quantity_in_case)
+      hash[:quantity_in_case] = (quantity_in_case.zero? ? quantity_from_item : quantity_in_case)
       hash[:pack_count] = pack_count == 0 ? 1 : pack_count
       next if vendoritem.nil?
       hash[:title] = vendoritem&.vendorasin&.name
@@ -136,6 +136,10 @@ class InboundShipmentItem < ApplicationRecord
 
   def quantity_for_invoice
     quantity_shipped * pending_po.try(:vendoritem).try(:packcount).to_i
+  end
+
+  def quantity_from_item
+    vendoritem.present? ? vendoritem.packcount : 1
   end
 
   private
