@@ -255,8 +255,8 @@ class Grid extends React.Component {
       if (!(isNaN(params.newValue)) && params.newValue > 0) {
         const { data } = params;
         const { updateProductInformation } = this.props;
-        const { id, cost, min_price } = data;
-        updateProductInformation(id, { cost, min_price, max_price: params.newValue });
+        const { id, cost, min_price, pack_count } = data;
+        updateProductInformation(id, { cost, min_price, max_price: params.newValue, pack_count });
         return true;
       } else {
         notification['warning']({
@@ -275,8 +275,8 @@ class Grid extends React.Component {
       if (!(isNaN(params.newValue)) && params.newValue > 0) {
         const { data } = params;
         const { updateProductInformation } = this.props;
-        const { id, cost, max_price } = data;
-        updateProductInformation(id, { cost, min_price: params.newValue, max_price });
+        const { id, cost, max_price, pack_count } = data;
+        updateProductInformation(id, { cost, min_price: params.newValue, max_price, pack_count });
         return true;
       } else {
         notification['warning']({
@@ -295,12 +295,33 @@ class Grid extends React.Component {
       if (!(isNaN(params.newValue)) && params.newValue > 0) {
         const { data } = params;
         const { updateProductInformation } = this.props;
-        const { id, min_price, max_price } = data;
-        updateProductInformation(id, { cost: params.newValue, min_price, max_price });
+        const { id, min_price, max_price, pack_count } = data;
+        updateProductInformation(id, { cost: params.newValue, min_price, max_price, pack_count });
         return true;
       } else {
         notification['warning']({
           message: 'Please enter a valid amount!',
+          duration: 3,
+          top: 65
+        });
+        return false;
+      }
+    }
+
+    return false;
+  }
+
+  packCountSetter = (params) => {
+    if (params.newValue !== params.oldValue) {
+      if (!(isNaN(params.newValue)) && params.newValue > 0) {
+        const { data } = params;
+        const { updateProductInformation } = this.props;
+        const { id, min_price, max_price, cost } = data;
+        updateProductInformation(id, { pack_count: params.newValue, min_price, max_price, cost });
+        return true;
+      } else {
+        notification['warning']({
+          message: 'Please enter a valid value!',
           duration: 3,
           top: 65
         });
@@ -453,9 +474,21 @@ class Grid extends React.Component {
           field: 'pack_count',
           width: 100,
           suppressMenu: true,
-          headerTooltip: "Bundle Cost",
-          cellRenderer: (params) => {
-            return `<div style="text-align: center;"}}> ${params.value} </div>`
+          editable: true,
+          headerTooltip: "Bundle Quantity",
+          valueSetter: this.packCountSetter,
+          cellRendererFramework: (params) => {
+            let { value } = params;
+            if (value) {
+              value = formatAmount(value);
+            }
+
+            return (
+              <div>
+                {value}
+                <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+              </div>
+            );
           },
         },
         {
