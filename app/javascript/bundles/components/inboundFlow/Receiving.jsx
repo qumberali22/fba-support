@@ -31,11 +31,9 @@ const { Option } = Select;
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getReceivings, getUsers, getCompanies } = this.props;
-    getReceivings().then(() => {
-      getUsers();
-      getCompanies();
-    });
+    const { getUsers, getCompanies } = this.props;
+    getUsers();
+    getCompanies();
   }
 
   componentWillReceiveProps(nextProps) {
@@ -435,18 +433,13 @@ class Grid extends React.Component {
 
     const CompanyOptions = companies.map(({ id, name }) => <Option key={id}>{name}</Option>)
 
-    let usersList = [];
-    if (users && users.length) {
-      usersList = users.map(({ id, full_name }) => {
-        let user_name;
-        if (full_name) {
-          user_name = full_name.trim();
-        } else {
-          user_name = 'N/A';
-        }
-        return <Option key={id}>{user_name ? user_name : 'N/A'}</Option>;
-      });
-    }
+    const usersList = users.map(({ id, full_name, email }) => (
+      <Option key={id} value={id} label={full_name}>
+        <div>{full_name}</div>
+        <div style={{ fontSize: '13px' }}>{email}</div>
+      </Option>
+    ));
+
     return (
       <div id='mainDivForCustomerInvoices' style={{ height: '100%' }}>
         <PageHeader
@@ -469,8 +462,12 @@ class Grid extends React.Component {
               maxTagTextLength={10}
               showSearch
               allowClear
-              optionFilterProp='children'
-              style={{ width: '200px', marginRight: 10 }}
+              optionFilterProp="label"
+              style={{
+                width: '200px',
+                marginRight: 10,
+                height: '30px'
+              }}
               placeholder='Search by Users'
               onChange={this.selectUserFilter}>
               {usersList && usersList}

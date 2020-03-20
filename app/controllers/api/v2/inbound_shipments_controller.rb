@@ -158,7 +158,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     work_order.inbound_shipplan_items.each do |plan_item|
       next if work_order.nil? || plan_item.inbound_shipplan.nil?
 
-      result = createshipment(InboundShipplan.find(plan_item.inbound_shipplan))
+      result = createshipment(plan_item.inbound_shipplan)
       result[:shipment] = @shipment
       shipments << result
     end
@@ -295,6 +295,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
     ((render json: {success: true, message: "Related shipment doesn't belongs to any tanport."}, status: 404);return) if transport_content.blank?
 
+    ((render json: {success: true, message: "This operation is only available on production!"}, status: 422);return) unless Rails.env.production?
     start_and_end_indexes = shipment.setup_sid_label_count
     transport_content.update(box_count: shipment.shipment_label_box_count() )
     begin
@@ -536,9 +537,18 @@ class Api::V2::InboundShipmentsController < ActionController::API
       end
     rescue Exception => error
       UserMailer.shipment_fail_on_2d_barcode(user).deliver_now if error.message.include? "2D_BARCODE"
-      return {status: false, message: error.message, code: 422}
+
+      return {status: false, message: parse_exception_message(error), code: 422}
     end
     @shipment.generate_transport_content
+  end
+
+  def parse_exception_message(error)
+    if error.message.include? "2D_BARCODE"
+      "It seems like you haven't enrolled in FBA 2D Barcode program."
+    else
+      error.message
+    end
   end
 
   def check_environment

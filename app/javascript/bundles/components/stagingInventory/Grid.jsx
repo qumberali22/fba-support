@@ -357,10 +357,10 @@ class Grid extends React.Component {
             </Tooltip>
 
             <Popconfirm
-              disabled={shipmentId}
               placement="left"
-              title="Are you sure to delete this Work Order?"
-              onConfirm={() => shipmentId ? null : this.handleDeleteWorkOrder({ id })}
+              disabled={!shipmentId}
+              title="This product is already added to a shipment. Are you sure you want to remove it from the shipment?"
+              onConfirm={() => this.handleDeleteWorkOrder({ id })}
               okText='Delete'
               okButtonProps={{
                 type: 'danger',
@@ -372,15 +372,15 @@ class Grid extends React.Component {
             >
               <Tooltip title='Delete'>
                 <Button
-                  disabled={shipmentId}
                   type='danger'
                   style={{
                     width: 35,
                     marginRight: 5
                   }}
-                  size='small'>
-                  <Icon type='delete' />
-                </Button>
+                  icon='delete'
+                  size='small'
+                  onClick={() => shipmentId ? null : this.handleDeleteWorkOrder({ id })}
+                />
               </Tooltip>
             </Popconfirm>
           </div>
@@ -567,7 +567,13 @@ class Grid extends React.Component {
       subTitle = <Tag closable onClose={this.removePoFilter}>{`${po_name} | ${fnsku}`}</Tag>;
     }
 
-    const usersOptions = users.map(({ full_name, id }) => <Option key={id} value={id}>{full_name}</Option>);
+    const usersOptions = users.map(({ id, full_name, email }) => (
+      <Option key={id} value={id} label={full_name}>
+        <div>{full_name}</div>
+        <div style={{ fontSize: '13px' }}>{email}</div>
+      </Option>
+    ));
+
     return (
       <div id='mainDivForStagingInventoriesApp' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -602,10 +608,10 @@ class Grid extends React.Component {
               value={value}
               disabled={fetching}
               key='3'
-              optionFilterProp='children'
+              optionFilterProp='lebel'
               showSearch
               allowClear
-              style={{ width: '200px' }}
+              style={{ width: '200px', height: '30px' }}
               placeholder='Select User'
               onChange={this.selectUser}>
               {usersOptions}

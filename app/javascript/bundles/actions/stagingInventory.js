@@ -265,8 +265,7 @@ export const createPlan = ({
   stageId,
   qty,
   warehouseId,
-  isCasePack,
-  transportContent
+  isCasePack
 }) => (dispatch) => {
   dispatch({ type: 'CREATE_PLAN_FOR_NEW_SHIPMENT_REQUEST' });
   return axios({
@@ -275,8 +274,7 @@ export const createPlan = ({
     data: {
       warehouse_id: warehouseId,
       quantity: qty,
-      are_cases_required: isCasePack,
-      tranport_content_tmp: transportContent
+      are_cases_required: isCasePack
     }
   })
     .then(() => {
@@ -335,14 +333,15 @@ export const getShipmentPlans = ({ stageId }) => (dispatch) => {
       dispatch({ type: 'GET_PLAN_FOR_NEW_SHIPMENT_FAILED' }));
 };
 
-export const choosePlan = ({ stageId, isCasePack }) => (dispatch) => {
+export const choosePlan = ({ stageId, isCasePack, transportContent }) => (dispatch) => {
   dispatch({ type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_REQUEST' });
   return axios({
     method: 'post',
     url: '/api/v2/inbound_shipments/create_from_plan',
     data: {
       stage_id: stageId,
-      are_cases_required: isCasePack
+      are_cases_required: isCasePack,
+      tranport_content_tmp: transportContent
     }
   })
     .then(({ data }) => {
@@ -564,9 +563,13 @@ export const deleteWorkOrder = ({ id }) => (dispatch) => {
       dispatch({ type: 'DELETE_WORKORDER_SUCCESS' });
     })
     .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
       notification.error({
         message: 'DELETE WORK ORDER',
-        description: error.message,
+        description: message || error.message,
         top: 65
       });
       return dispatch({ type: 'DELETE_WORKORDER_FAILED' });
