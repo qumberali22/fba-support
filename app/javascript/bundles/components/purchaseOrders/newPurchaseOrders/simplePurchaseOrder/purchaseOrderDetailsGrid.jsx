@@ -897,7 +897,7 @@ class Grid extends React.Component {
                     <div style={{ height: 'calc(100% - 80% - 5px)', overflowY: 'auto' }}>
                       <Row>
                         <Col span={12}>
-                          <h5>Ship From:</h5>
+                          <h5>Vendor Ship From:</h5>
                           <Select
                             value={(defaultVendorAddress === -1) ? '' : defaultVendorAddress}
                             optionFilterProp='children'
