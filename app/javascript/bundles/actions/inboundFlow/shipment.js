@@ -416,9 +416,13 @@ export const attachLocation = ({ id }) => (dispatch) => {
     url: `/api/v2/inbound_shipments/${id}/add_location`
   })
     .then(() => {
-      dispatch({
-        type: 'ATTACH_LOCATION_FOR_SHIPMENT_SUCCESS'
+      notification.success({
+        message: 'SHIPMENT LOCATION',
+        description: 'Location has been attached successfully',
+        top: 65
       });
+
+      dispatch({ type: 'ATTACH_LOCATION_FOR_SHIPMENT_SUCCESS' });
     })
     .catch((error) => {
       const { response } = error || {};
@@ -434,16 +438,20 @@ export const attachLocation = ({ id }) => (dispatch) => {
     });
 };
 
-export const martAsShipped = ({ id }) => (dispatch) => {
+export const markAsShipped = ({ id }) => (dispatch) => {
   dispatch({ type: 'MARK_AS_SHIPPED_FOR_SHIPMENT_REQUEST' });
   return axios({
-    method: 'get',
-    url: '/api/v2/outbound_shipments/list_work_order'
+    method: 'put',
+    url: `/api/v2/inbound_shipments/${id}/release_locations`
   })
-    .then(({ data }) => {
-      dispatch({
-        type: 'MARK_AS_SHIPPED_FOR_SHIPMENT_SUCCESS'
+    .then(() => {
+      notification.success({
+        message: 'SHIPMENT LOCATION',
+        description: 'Shipment has been marked as shipped successfully',
+        top: 65
       });
+
+      dispatch({ type: 'MARK_AS_SHIPPED_FOR_SHIPMENT_SUCCESS' });
     })
     .catch((error) => {
       const { response } = error || {};
@@ -451,7 +459,7 @@ export const martAsShipped = ({ id }) => (dispatch) => {
       const { message } = data || {};
 
       notification.error({
-        message: 'GET LOOSE ITEMS',
+        message: 'SHIPMENT LOCATION',
         description: message || error.message,
         top: 65
       });
@@ -517,9 +525,10 @@ export const showLocations = () => (dispatch) => {
     url: '/api/v2/inbound_shipments/locations'
   })
     .then(({ data }) => {
-
+      const { locations } = data || {};
       dispatch({
-        type: 'SHOW_ALL_LOCATIONS_FOR_SHIPMENT_SUCCESS'
+        type: 'SHOW_ALL_LOCATIONS_FOR_SHIPMENT_SUCCESS',
+        payload: { locations }
       });
     })
     .catch((error) => {

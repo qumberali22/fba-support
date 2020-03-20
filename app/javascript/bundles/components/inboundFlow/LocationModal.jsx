@@ -1,34 +1,63 @@
 import React, { Component } from 'react'
-import { Modal, PageHeader, Spin } from 'antd';
+import { Modal, PageHeader, Spin, Button, Tooltip } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 class LocationModal extends Component {
   columnDefinitions = [
     {
-      headerName: '',
-      field: '',
-      menuTabs: [],
-      pinned: true,
-      width: 40,
-      checkboxSelection: true,
-      sortable: false,
+      headerName: 'Location #',
+      field: 'location_number',
+      width: 110,
+      sortable: true,
+      cellRenderer: ({ value }) => value || 'N/A'
     }, {
-      headerName: 'Shipment ID',
+      headerName: 'shipment ID',
       field: 'shipment_id',
       width: 150,
       sortable: true,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
-      headerName: 'FNSKU',
-      field: 'vendoritem.seller_sku.fnsku',
-      width: 150,
-      sortable: true,
-    }, {
-      headerName: 'Pack Count',
-      field: 'vendoritem.packcount',
+      headerName: 'Shipmnet Name',
+      field: 'shipment_name',
       width: 120,
       sortable: true,
       cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Destination',
+      field: 'shipment_destination',
+      width: 120,
+      sortable: true,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: `SKU's`,
+      field: 'items_count',
+      width: 120,
+      sortable: true,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Actions',
+      pinned: 'right',
+      width: 85,
+      sortable: false,
+      cellRendererFramework: ({ data }) => {
+        const { markAsShipped, showLocations } = this.props;
+        const { inbound_shipment_id } = data || {};
+        return (
+          <div>
+            <Tooltip title='Mark as Shipped'>
+              <Button
+                icon='check'
+                onClick={() => {
+                  markAsShipped({ id: inbound_shipment_id })
+                    .then(() => showLocations())
+                }}
+                style={{ width: 35, marginRight: 5 }}
+                size='small'>
+              </Button>
+            </Tooltip>
+          </div>
+        );
+      }
     }
   ];
 
@@ -48,25 +77,23 @@ class LocationModal extends Component {
   }
 
   render() {
-    const { isLocationModalOpen, fetching, onClose } = this.props;
-
+    const { isLocationModalOpen, onClose, shipmentLocataions } = this.props;
+    const { fetching, locations } = shipmentLocataions || {};
     return (
       <Modal
         width='70%'
         visible={isLocationModalOpen}
+        title='Shipment Locations'
         footer={null}
         onCancel={onClose}
         destroyOnClose={true}>
         <div>
-          <PageHeader
-            style={{ height: '54px' }}
-            title='Shipment Locations'
-          />
           <Spin tip='Loading...' spinning={fetching}>
             <div className='ag-theme-balham' style={{ height: 'calc(70vh - 54px)', padding: '10px' }}>
               <AgGridReact
                 reactNext={true}
                 onGridReady={this.gridReady}
+                rowData={locations}
                 rowSelection='multiple'
                 deltaRowDataMode={false}
                 animateRows={true}

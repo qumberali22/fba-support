@@ -217,8 +217,11 @@ class Grid extends React.Component {
     });
   }
 
-  handleOpenLocstionPopup = () => {
+  handleOpenLocstionOpen = () => {
     const { showLocations } = this.props;
+
+    this.setState({ isLocationModalOpen: true });
+    showLocations();
   }
 
   render() {
@@ -276,7 +279,7 @@ class Grid extends React.Component {
                 type='primary'
                 icon='inbox'
                 style={{ marginRight: '-10px' }}
-                onClick={() => this.setState({ isLocationModalOpen: true })}
+                onClick={() => this.handleOpenLocstionOpen()}
               />
             </Tooltip>
           ]}>

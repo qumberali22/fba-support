@@ -19,7 +19,11 @@ const initialState = {
     qtyUpdated: false,
     searchedlooseItems: []
   },
-  isMix2DModalOpen: false
+  isMix2DModalOpen: false,
+  shipmentLocataions: {
+    fetching: false,
+    locations: []
+  }
 };
 
 const inboundFlow = (state = initialState, action) => {
@@ -318,6 +322,34 @@ const inboundFlow = (state = initialState, action) => {
           fetching: false
         }
       };
+    }
+    case 'SHOW_ALL_LOCATIONS_FOR_SHIPMENT_REQUEST': {
+      return {
+        ...state,
+        shipmentLocataions: {
+          ...state.shipmentLocataions,
+          fetching: true
+        }
+      }
+    }
+    case 'SHOW_ALL_LOCATIONS_FOR_SHIPMENT_SUCCESS': {
+      return {
+        ...state,
+        shipmentLocataions: {
+          ...state.shipmentLocataions,
+          fetching: false,
+          ...action.payload
+        }
+      }
+    }
+    case 'SHOW_ALL_LOCATIONS_FOR_SHIPMENT_FAILED': {
+      return {
+        ...state,
+        shipmentLocataions: {
+          ...state.shipmentLocataions,
+          fetching: false
+        }
+      }
     }
     default:
       return state;
