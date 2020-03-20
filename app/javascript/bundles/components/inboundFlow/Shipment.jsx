@@ -226,7 +226,13 @@ class Grid extends React.Component {
     const { value: keyword } = filters[keywordIndex] || {};
     this.searchBox && (this.searchBox.state.value = keyword);
 
-    const usersOptions = users.map(({ id, full_name }) => <Option value={id}>{full_name}</Option>);
+    const usersOptions = users.map(({ id, full_name, email }) => (
+      <Option key={id} value={id} label={full_name}>
+        <div>{full_name}</div>
+        <div style={{ fontSize: '13px' }}>{email}</div>
+      </Option>
+    ));
+
     return (
       <div id='mainDivForCustomerInvoices' style={{ height: '100%' }}>
         <PageHeader
@@ -239,8 +245,12 @@ class Grid extends React.Component {
               maxTagTextLength={10}
               showSearch
               allowClear
-              optionFilterProp='children'
-              style={{ width: '150px', marginRight: 10 }}
+              optionFilterProp='label'
+              style={{
+                width: '150px',
+                marginRight: 10,
+                height: '30px'
+              }}
               placeholder='Search by Users'
               onChange={this.selectUserFilter}>
               {usersOptions}

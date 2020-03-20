@@ -43,11 +43,21 @@ export const getUsers = () => (dispatch) => {
 };
 
 export const getReceivings = () => (dispatch, getState) => {
-  dispatch({ type: 'GET_RECEIVING_REQUEST' });
-
   const { filters, pagination } = getState().inboundFlow;
   const { pageNumber, pageSize } = pagination;
 
+  const isRequiredFilterExist = filters.some(({ field }) => (field === 'user_id' || field === 'company_id'));
+  if (!isRequiredFilterExist) {
+    return dispatch({
+      type: 'GET_RECEIVING_SUCCESS',
+      payload: {
+        total: 0,
+        receiving: []
+      }
+    });
+  }
+
+  dispatch({ type: 'GET_RECEIVING_REQUEST' });
   return axios({
     method: 'get',
     url: '/api/v2/pending_pos/list_pending',

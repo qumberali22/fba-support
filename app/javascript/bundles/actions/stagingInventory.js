@@ -563,9 +563,13 @@ export const deleteWorkOrder = ({ id }) => (dispatch) => {
       dispatch({ type: 'DELETE_WORKORDER_SUCCESS' });
     })
     .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
       notification.error({
         message: 'DELETE WORK ORDER',
-        description: error.message,
+        description: message || error.message,
         top: 65
       });
       return dispatch({ type: 'DELETE_WORKORDER_FAILED' });
