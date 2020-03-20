@@ -302,6 +302,49 @@ export const updatePurchaseOrder = (
   });
 };
 
+export const updatePOItem = ({
+  purchaseOrderItemId,
+  columnName,
+  updatedValue
+}) => (dispatch) => {
+  dispatch({ type: 'UPDATE_PURCHASE_ORDER_ITEM_REQUEST' });
+  const purchase_order = {
+    [columnName]: updatedValue
+  };
+
+  return axios({
+    method: 'patch',
+    url: `/api/v2/purchase_orders/${purchaseOrderItemId}`,
+    params: {
+      purchase_order
+    }
+  }).then(({ data }) => {
+    const { success, po: updatedPurchaseOrder } = data;
+    if (success) {
+      notification.success({
+        message: 'UPDATE PURCHASE ORDER ITEM',
+        description: 'PO items updated successfully',
+        top: 65
+      });
+      return dispatch({ type: 'UPDATE_PURCHASE_ORDER_ITEM_SUCCESS', payload: { updatedPurchaseOrder } });
+    }
+    notification.error({
+      message: 'UPDATE PURCHASE ORDER ITEM',
+      description: 'PO items could not be updated successfully',
+      top: 65
+    });
+    return dispatch({ type: 'UPDATE_PURCHASE_ORDER_ITEM_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'UPDATE PURCHASE ORDER ITEM',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'UPDATE_PURCHASE_ORDER_ITEM_FAILED' });
+  });
+};
+
 export const confirmPurchaseOrderItems = (
   purchaseOrderItemIds,
   defaultCompanyAddress,

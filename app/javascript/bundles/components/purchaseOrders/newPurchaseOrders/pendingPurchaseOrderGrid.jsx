@@ -183,7 +183,7 @@ class Grid extends React.Component {
 
   tableColumns = [
     {
-      title: 'Total Unit Buy',
+      title: 'Total Units Buy',
       dataIndex: 'totalUnitBuy',
       key: 'totalUnitBuy',
     },
@@ -282,7 +282,7 @@ class Grid extends React.Component {
     const { fetching } = this.props;
     const { showDrawerForPos, pendingPoItem } = this.state;
     const { po_name: poName, pending_pos: pendingPos } = pendingPoItem;
-    let tableData = pendingPos && pendingPos.map(({order_quantity, vendoritem_id, vendoritem, cost, id}) => {
+    let tableData = pendingPos && pendingPos.map(({order_quantity, case_quantity, vendoritem_id, vendoritem, cost, id}) => {
       return {
         key: id,
         cost: this.formatAmount(cost),
@@ -291,7 +291,7 @@ class Grid extends React.Component {
         title: vendoritem.vendortitle,
         caseUpc: 'N/A',
         subTotal: this.formatAmount(Number(cost) * Number(order_quantity)),
-        totalCaseBuy: order_quantity,
+        totalCaseBuy: (order_quantity / (case_quantity || 1)),
         upc: vendoritem.upc || 'N/A'
       };
     });

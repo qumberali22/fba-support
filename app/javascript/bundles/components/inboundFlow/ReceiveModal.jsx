@@ -1,7 +1,8 @@
 import React, { Component } from 'react'
-import { Form, Modal, InputNumber, Select, Switch, DatePicker, Avatar, Button, Typography, Divider, Alert, Icon } from 'antd';
+import { Form, Modal, InputNumber, Select, Switch, DatePicker, notification, Avatar, Button, Typography, Divider, Alert, Icon, Input } from 'antd';
 const { Text } = Typography;
 const { Option } = Select;
+const { Group } = Input;
 
 const formItemLayout = {
   labelCol: {
@@ -20,14 +21,21 @@ const formItemStyle = {
   }
 };
 
+let oldPackcount = 1;
+
 class ReceiveModal extends Component {
   state = {
     isLooseQty: false,
-    noOfStecker: 1
+    noOfStecker: 1,
+    packcount: ''
+  }
+  componentDidMount() {
+    const { handleChildInstance } = this.props;
+    handleChildInstance({ instance: this });
   }
 
   componentWillReceiveProps(nextProps) {
-    const { newReceived, isReceivedForShipment, newWorkOrder } = nextProps;
+    const { newReceived, isReceivedForShipment, newWorkOrder, setUpdatePackcount } = nextProps;
     const { clearNewReceived, getSticker, openAddToShipmentModal, setSelectedValuesForAddToShipment, getShipmentsForWorkOrder, form, setCasePackFilter } = this.props;
     const { noOfStecker, isLooseQty } = this.state;
 
@@ -69,18 +77,18 @@ class ReceiveModal extends Component {
     const { form, submitReceiving, receiving, selectedId } = this.props;
     const { isLooseQty } = this.state;
     const { pending_po } = receiving.find(({ pending_po }) => pending_po.id === selectedId) || {};
-    const { id, vendoritem } = pending_po || {};
-    const { packcount } = vendoritem || {};
+    const { id, bundle_quantity } = pending_po || {};
 
+    form.validateFields();
     form.validateFieldsAndScroll((err, values) => {
       if (!err) {
         const { boxQty, boxInQty, expiry, looseQty } = values;
 
         submitReceiving({
           boxQty,
-          boxInQty: boxInQty ? boxInQty / (packcount || 1) : undefined,
+          boxInQty: boxInQty ? boxInQty / (bundle_quantity || 1) : undefined,
           expiry,
-          looseQty: looseQty ? looseQty / (packcount || 1) : undefined,
+          looseQty: looseQty ? looseQty / (bundle_quantity || 1) : undefined,
           isLooseQty,
           id,
           isReceivedForShipment
@@ -100,13 +108,26 @@ class ReceiveModal extends Component {
     }
   }
 
-  validateDivisible = (rule, value, callback, packCount) => {
-    if (value % packCount) {
-      callback(`Quantity must be divisible by ${packCount}.`);
+  validateDivisible = (rule, value, callback, packcount) => {
+    if (value % packcount) {
+      callback(`Quantity must be divisible by ${packcount}.`);
     } else {
       callback();
     }
   }
+
+  handleOnChangePack = _.debounce(({ target: { value }}, id) => {
+    const { setUpdatePackcount } = this.props;
+
+    if (!/^\d+$/.test(value)) {
+      return notification.error({
+        message: 'PACK COUNT',
+        description: 'Invalid pack count',
+        top: 65
+      });
+    };
+    setUpdatePackcount({ id, packcount: Number(value) });
+  }, 1000);
 
   modalTitle = (
     <div>
@@ -121,7 +142,7 @@ class ReceiveModal extends Component {
         checkedChildren="Loose Box"
         unCheckedChildren='Complete Box'
         onChange={(isLooseQty) => this.setState({ isLooseQty })}
-        defaultChecked={false}
+        defaultChecked={this.state.isLooseQty}
         style={{
           marginLeft: '5px',
           width: '113px'
@@ -130,7 +151,7 @@ class ReceiveModal extends Component {
     </div>
   );
 
-  fixQtyFormItems = (getFieldDecorator, packCount) => (
+  fixQtyFormItems = (getFieldDecorator, packcount) => (
     <React.Fragment>
       <Form.Item label="How many Boxes?" {...formItemStyle}>
         {
@@ -154,7 +175,7 @@ class ReceiveModal extends Component {
             rules: [
               { required: true, message: 'Enter Quantity in a box' },
               { validator: this.validatePositiveQty },
-              { validator: (rule, value, callback) => this.validateDivisible(rule, value, callback, packCount) }
+              { validator: (rule, value, callback) => this.validateDivisible(rule, value, callback, packcount) }
             ]
           })
             (
@@ -168,14 +189,14 @@ class ReceiveModal extends Component {
     </React.Fragment>
   );
 
-  looseQtyFormItems = (getFieldDecorator, packCount) => (
+  looseQtyFormItems = (getFieldDecorator, packcount) => (
     <Form.Item label="How many Quantity?" {...formItemStyle}>
       {
         getFieldDecorator('looseQty', {
           rules: [
             { required: true, message: 'Enter loose quantitiy' },
             { validator: this.validatePositiveQty },
-            { validator: (rule, value, callback) => this.validateDivisible(rule, value, callback, packCount) }
+            { validator: (rule, value, callback) =>  this.validateDivisible(rule, value, callback, packcount) }
           ]
         })
           (
@@ -268,7 +289,8 @@ class ReceiveModal extends Component {
     onClose();
 
     this.setState({
-      noOfStecker: 1
+      noOfStecker: 1,
+      isLooseQty: false
     });
   }
 
@@ -316,15 +338,18 @@ class ReceiveModal extends Component {
   }
 
   render() {
-    const { isModalOpen, selectedId, receiving = [] } = this.props;
+    const { isModalOpen, selectedId, receiving = [], updatePackcount } = this.props;
 
     const selectedReceiving = receiving.find(({ pending_po: { id } }) => id === selectedId);
     const { pending_po } = selectedReceiving || {};
-    const { vendoritem } = pending_po || {};
-    const { vendorasin, packcount, asin, seller_sku } = vendoritem || {};
+    const { id, vendoritem, bundle_quantity = 1 } = pending_po || {};
+    const { vendorasin, asin, seller_sku } = vendoritem || {};
     const { small_image, name  } = vendorasin || {};
     const imgURL = small_image || '/assets/no-image.png';
     const { item_name, prepinstruction } = seller_sku || {};
+
+    const { fetching } = updatePackcount || {};
+    (this.packcountBox && !fetching) && (this.packcountBox.state.value = bundle_quantity);
 
     return (
       <Modal
@@ -332,7 +357,7 @@ class ReceiveModal extends Component {
         visible={isModalOpen}
         footer={this.footerContent()}
         onCancel={this.handleClose}
-      >
+        destroyOnClose={true}>
         <div
           style={{
             display: 'flex',
@@ -348,7 +373,24 @@ class ReceiveModal extends Component {
                 icon="inbox"
               />
             </a>
-            <div style={{ textAlign: 'center' }}>Pack of {packcount}</div>
+            <div style={{ textAlign: 'center' }}>
+              <Group compact>
+                <Input
+                  size='small'
+                  style={{ width: '150px' }}
+                  onChange={(e) => {
+                    e.persist();
+                    this.handleOnChangePack(e, id);
+                  }}
+                  ref={(ref) => this.packcountBox = ref}
+                  addonBefore='Pack of'
+                  defaultValue={bundle_quantity}
+                  addonAfter={
+                    <Icon type='edit'/>
+                  }
+                />
+              </Group>
+            </div>
           </div>
           <div
             style={{
@@ -361,7 +403,7 @@ class ReceiveModal extends Component {
         </div>
         <Divider/>
         {
-          this.receiveForm({ packcount })
+          this.receiveForm({ packcount: bundle_quantity })
         }
       </Modal>
     )
