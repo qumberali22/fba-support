@@ -103,7 +103,7 @@ class Api::V2::PendingPosController < ActionController::API
       ppo_bundle_quantity = (pending_po.bundle_quantity.to_i < 1) ? 1 : pending_po.bundle_quantity.to_i
       work_order = nil
       if loose_box && (working_qty > 0)
-        pending_po.received_quantity = pending_po.received_quantity + (working_qty * pending_po.try(:vendoritem).try(:packcount).to_i)
+        pending_po.received_quantity = pending_po.received_quantity + (working_qty * pending_po.bundle_quantity.to_i)
         if pending_po.save
           begin
             expired_date =  Date.strptime(exp_date, "%m/%d/%Y").to_s if exp_date
