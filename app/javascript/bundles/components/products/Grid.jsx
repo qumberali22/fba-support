@@ -479,9 +479,6 @@ class Grid extends React.Component {
           valueSetter: this.packCountSetter,
           cellRendererFramework: (params) => {
             let { value } = params;
-            if (value) {
-              value = formatAmount(value);
-            }
 
             return (
               <div>
