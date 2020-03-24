@@ -1,7 +1,9 @@
 class Api::V2::RepricerController < ActionController::API
 
   def strategies
-    url = action_url + "strategies"
+    url = action_url + "strategies?per_page=#{params[:per_page] || 25}&page=#{params[:page] || 1}"
+    url = url + "&user_id=#{params[:user_id]}" if params[:user_id]
+
     response = HTTParty.get(url)
     render json: {
       url: url,
@@ -37,7 +39,9 @@ class Api::V2::RepricerController < ActionController::API
   end
 
   def list_products
-    url = action_url + "products"
+    url = action_url + "products?per_page=#{params[:per_page] || 25}&page=#{params[:page] || 1}"
+    url = url + "&user_id=#{params[:user_id]}" if params[:user_id]
+    
     response = HTTParty.get(url)
     render json: {
       url: url,
