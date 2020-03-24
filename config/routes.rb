@@ -464,6 +464,18 @@ Rails.application.routes.draw do
           get :presiged_url
         end
       end
+
+      resources :repricer, except: [:index, :show, :new, :create, :edit, :update, :destroy] do
+        collection do
+          get :strategies
+          post :create_strategy
+          delete :delete_strategy
+          patch :update_strategy
+
+          get :list_products
+          post :update_products
+        end
+      end
     end
   end
 
