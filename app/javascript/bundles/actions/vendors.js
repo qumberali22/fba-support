@@ -96,8 +96,6 @@ export const setPageSize = (pageSize) => (dispatch) => {
 export const updateVendor = (vendorId, updateObj) => (dispatch) => {
   dispatch({ type: 'UPDATE_VENDORS_REQUEST' });
 
-  updateObj.addresses_attributes = JSON.stringify(updateObj.addresses_attributes);
-
   return axios({
     method: 'patch',
     url: `/api/v2/vendors/${vendorId}`,
