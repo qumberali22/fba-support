@@ -1,7 +1,7 @@
 class Api::V2::FbaRemovalShipmentsController < ActionController::API
   before_action :authenticate_user!
   before_action :check_authorise_user, only: [:by_tracking_id, :presigned_urls]
-  before_action :set_fba_removal_shipment, only: [:update, :relist, :add_to_po]
+  before_action :set_fba_removal_shipment, only: [:update, :relist, :add_to_po, :generate_work_order]
   before_action :set_vendor, only: [:relist, :add_to_po, :check_valid_asin, :update]
   before_action :validate_new_sku, only: [:relist]
   before_action :validate_asin, only: [:relist]
@@ -201,6 +201,15 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
 
     item = current_user.seller_skus.valid.find_by(vendorasin_id: vendor_asin.id)
     ((render json: {found: item.present?, message: "The provided ASIN is already attached with other sku by removal vendor.", item: item}, status: 200))
+  end
+
+  def generate_work_order
+    ((render json: {success: false, message: 'Missing Parameter!'}, status: 422);return) if [params[:quantity], params[:bundle_quantity]].any?(&:blank?)
+    stag_qty = params[:quantity].to_i * params[:bundle_quantity].to_i
+    ((render json: {success: false, message: 'The quantity you want to ship should be less than or equal to sellable quantity!'}, status: 422);return) if stag_qty > @fba_removal_shipment.sellable_quantity
+
+    @fba_removal_shipment.add_to_work_order(params[:quantity].to_i, params[:bundle_quantity].to_i)
+    render json: {fba_removal_shipment: @fba_removal_shipment, success: true, message: "Item has been successfully added to Work Order."}, status: 200
   end
 
   private
