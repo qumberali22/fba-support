@@ -211,7 +211,7 @@ class UserMailer < ApplicationMailer
   def affiliates_stats_for_manager(manager, affiliates_data)
     @manager = manager
     @affiliates_data = affiliates_data
-    mail(to: manager.email, from: "info@fba.support", subject: "Purchase Order confirmed!")
+    mail(to: manager.email, from: "info@fba.support", subject: "Affilatre Stats For #{Date.current.to_s}")
   end
 
 end
