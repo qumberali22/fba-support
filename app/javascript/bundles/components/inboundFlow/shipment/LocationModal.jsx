@@ -49,7 +49,7 @@ class LocationModal extends Component {
                 icon='check'
                 onClick={() => {
                   markAsShipped({ id: inbound_shipment_id })
-                    .then(() => showLocations())
+                    .then(() => showLocations({ availableLocationsOnly: false }))
                 }}
                 style={{ width: 35, marginRight: 5 }}
                 size='small'>

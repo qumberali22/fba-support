@@ -263,37 +263,55 @@ const inboundFlow = (state = initialState, action) => {
     case 'ATTACH_LOCATION_FOR_SHIPMENT_REQUEST': {
       return {
         ...state,
-        fetching: true
+        shipmentLocataions: {
+          ...state.shipmentLocataions,
+          fetching: true
+        }
       };
     }
     case 'ATTACH_LOCATION_FOR_SHIPMENT_SUCCESS': {
       return {
         ...state,
-        fetching: false
+        shipmentLocataions: {
+          ...state.shipmentLocataions,
+          fetching: false
+        }
       };
     }
     case 'ATTACH_LOCATION_FOR_SHIPMENT_FAILED': {
       return {
         ...state,
-        fetching: false
+        shipmentLocataions: {
+          ...state.shipmentLocataions,
+          fetching: false
+        }
       };
     }
     case 'MARK_AS_SHIPPED_FOR_SHIPMENT_REQUEST': {
       return {
         ...state,
-        fetching: true
+        shipmentLocataions: {
+          ...state.shipmentLocataions,
+          fetching: true
+        }
       };
     }
     case 'MARK_AS_SHIPPED_FOR_SHIPMENT_SUCCESS': {
       return {
         ...state,
-        fetching: false
+        shipmentLocataions: {
+          ...state.shipmentLocataions,
+          fetching: false
+        }
       };
     }
     case 'MARK_AS_SHIPPED_FOR_SHIPMENT_FAILED': {
       return {
         ...state,
-        fetching: false
+        shipmentLocataions: {
+          ...state.shipmentLocataions,
+          fetching: false
+        }
       };
     }
     case 'GET_FBA_LABEL_FOR_SHIPMENT_REQUEST': {
