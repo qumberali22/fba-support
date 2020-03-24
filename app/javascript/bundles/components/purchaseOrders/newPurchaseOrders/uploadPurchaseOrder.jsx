@@ -101,9 +101,9 @@ class Grid extends React.Component {
 
   downloadSampleTemplate = () => {
     const dummyData = [{
-      asin:'', upc:'', sellerSku:'', buyQuantity: '', caseQuantity: '', unitCost: '', vendorSku: '', title: '', minPrice: '', maxPrice:''
+      asin:'', upc:'', sellerSku:'', buyQuantity: '', caseQuantity: '', bundleQuantity: '', unitCost: '', vendorSku: '', title: '', minPrice: '', maxPrice:''
     }];
-    const headers = { asin: 'ASIN', upc: 'UPC', sellerSku: 'SELLER SKU', buyQuantity: 'BUY QUANTITY', caseQuantity: 'CASE QUANTITY', unitCost: 'UNIT COST', vendorSku: 'VENDOR SKU', title: 'PRODUCT TITLE', minPrice: 'MIN PRICE', maxPrice: 'MAX PRICE' };
+    const headers = { asin: 'ASIN', upc: 'UPC', sellerSku: 'SELLER SKU', buyQuantity: 'BUY QUANTITY', caseQuantity: 'CASE QUANTITY', bundleQuantity: 'BUNDLE QUANTITY', unitCost: 'UNIT COST', vendorSku: 'VENDOR SKU', title: 'PRODUCT TITLE', minPrice: 'MIN PRICE', maxPrice: 'MAX PRICE' };
 
     downloadCsv(dummyData, headers, 'sample_po_template.csv');
   }
@@ -280,6 +280,8 @@ class Grid extends React.Component {
       parsedValue = Number(value);
     } else if (actualKey === 'caseQuantity' && typeof(value) === 'string'){
       parsedValue = Number(value);
+    } else if (actualKey === 'bundleQuantity' && typeof(value) === 'string'){
+      parsedValue = Number(value);
     }
     return { parsedValue, invalidItem };
   }
@@ -391,6 +393,22 @@ class Grid extends React.Component {
     });
   }
 
+  selectBundleQuantity = (columnName) => {
+    const { form } = this.props;
+    const formValuesHash = form.getFieldsValue();
+    const { fileColumns } = this.state;
+    const formValue = formValuesHash['bundleQuantity'];
+    let excludedList = [];
+    excludedList = fileColumns.filter((col) => col !== columnName);
+
+    if (formValue){
+      excludedList.push(formValue);
+    }
+    this.setState({
+      fileColumns: excludedList
+    });
+  }
+
   selectUnitCost = (columnName) => {
     const { form } = this.props;
     const formValuesHash = form.getFieldsValue();
@@ -475,8 +493,8 @@ class Grid extends React.Component {
     const { form } = this.props;
     const { getFieldsValue } = form;
     const formValuesHash = getFieldsValue();
-    const areFormValuesPresent = Object.entries(formValuesHash).filter((value) => ((value[0] === 'vendorId' && value[1]) || (value[0] === 'identityType' && value[1]) || (value[0] === 'unitCost' && value[1]) || (value[0] === 'identityColumn' && value[1])));
-    if (areFormValuesPresent && areFormValuesPresent.length && areFormValuesPresent.length === 4){
+    const areFormValuesPresent = Object.entries(formValuesHash).filter((value) => ((value[0] === 'vendorId' && value[1]) || (value[0] === 'identityType' && value[1]) || (value[0] === 'unitCost' && value[1]) || (value[0] === 'identityColumn' && value[1]) || (value[0] === 'bundleQuantity' && value[1])));
+    if (areFormValuesPresent && areFormValuesPresent.length && areFormValuesPresent.length === 5){
       return true;
     } else if (isEmpty(formValuesHash)) {
       return false;
@@ -618,6 +636,22 @@ class Grid extends React.Component {
               </Col>
 
               <Col span={4}>
+                <h5>Bundle Quantity <span style={{color:'red'}}>*</span></h5>
+                <Form.Item style={{width: '90%'}}>
+                  {getFieldDecorator('bundleQuantity')(
+                    <Select
+                      allowClear
+                      showSearch
+                      optionFilterProp='children'
+                      onChange={this.selectBundleQuantity}>
+                      {columnOptions}
+                    </Select>
+                  )}
+                </Form.Item>
+              </Col>
+            </Row>
+            <Row style={{ marginTop: '21px' }}>
+              <Col span={4}>
                 <h5>Unit Cost <span style={{color:'red'}}>*</span></h5>
                 <Form.Item style={{width: '90%'}}>
                   {getFieldDecorator('unitCost')(
@@ -631,8 +665,6 @@ class Grid extends React.Component {
                   )}
                 </Form.Item>
               </Col>
-            </Row>
-            <Row style={{ marginTop: '21px' }}>
               <Col span={4}>
                 <h5>Vendor <span style={{color:'red'}}>*</span></h5>
                 <Form.Item style={{width: '90%'}}>

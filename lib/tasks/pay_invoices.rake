@@ -68,9 +68,10 @@ namespace :pay_invoices do
     work_orders = OutboundShipment.where('outbound_shipments.created_at > ? AND outbound_shipments.created_at < ?', start_date.beginning_of_day, end_date.end_of_day).joins(:vendoritem)
     received_quantity_in_units = work_orders.map(&:received_quantity_in_units).sum
     received_quantity_in_packs = work_orders.map(&:received_quantity).sum
+    received_prep_fee = work_orders.sum{|w_o| w_o.vendoritem.seller_sku.prep_fee * w_o.received_quantity}.round(2)
     charged_prep_fee = ShipmentInvoice.where(paid_date: start_date.beginning_of_day..end_date.end_of_day).map(&:prep_total).sum.round(2)
     approved_prep_fee = ShipmentInvoice.where(approval_date: start_date.beginning_of_day..end_date.end_of_day).map(&:prep_total).sum.round(2)
-    added_prep_fee = ShipmentInvoice.where(created_at: start_date.beginning_of_day..end_date.end_of_day).map(&:prep_total).sum.round(2)
+    shipped_prep_fee = ShipmentInvoice.where(created_at: start_date.beginning_of_day..end_date.end_of_day).map(&:prep_total).sum.round(2)
     shipped_items = InboundShipmentItem.where('inbound_shipment_items.created_at > ? AND inbound_shipment_items.created_at < ?', start_date.beginning_of_day, end_date.end_of_day).joins(:outbound_shipments)
     shipped_quantity_in_units = shipped_items.map{|item| item.quantity_shipped * [item.outbound_shipments.last&.vendoritem&.packcount.to_i, 1].max }.sum
     shipped_quantity_in_packs = shipped_items.sum(:quantity_shipped)
@@ -81,7 +82,8 @@ namespace :pay_invoices do
       shipped_quantity_in_packs: shipped_quantity_in_packs,
       charged_prep_fee: charged_prep_fee,
       approved_prep_fee: approved_prep_fee,
-      added_prep_fee: added_prep_fee,
+      shipped_prep_fee: shipped_prep_fee,
+      received_prep_fee: received_prep_fee,
     }
   end
 

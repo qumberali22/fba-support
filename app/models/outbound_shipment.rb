@@ -29,6 +29,7 @@
 #  by_new_flow              :boolean          default(FALSE)
 #  on_create_box_status     :string(255)
 #  label_index              :integer
+#  ppo_bundle_quantity      :integer          default(1)
 #
 # Indexes
 #
@@ -104,7 +105,7 @@ class OutboundShipment < ApplicationRecord
 
     def sync_back_workable_quantity
       if workable_type == 'PendingPo'
-        workable.received_quantity -= (workable_quantity * vendoritem.try(:packcount).to_i)
+        workable.received_quantity -= (workable_quantity * ppo_bundle_quantity.to_i)
         workable.save
       end
     end

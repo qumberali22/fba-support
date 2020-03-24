@@ -551,19 +551,21 @@ const generatePurchaseOrderPDF = ({
     { title: 'Product Name', dataKey: 'productName' },
     { title: 'Vendor SKU', dataKey: 'vendorsku' },
     { title: 'UPC', dataKey: 'itemUpc' },
+    { title: 'Total Units Buy', dataKey: 'totalUnitBuy' },
     { title: 'Total Case Buy', dataKey: 'totalCaseBuy' },
-    { title: 'Total Unit Buy', dataKey: 'totalUnitBuy' },
     { title: 'Unit Cost', dataKey: 'unitsCost' },
     { title: 'Subtotal', dataKey: 'subTotal' }
   ];
 
-  const mappedPoList = orderLineItems.map(({ vendoritem, order_quantity, id }) => {
+  const mappedPoList = orderLineItems.map(({ vendoritem, order_quantity, id, case_quantity, cost }) => {
     const {
       vendortitle,
-      cost,
       upc,
       vendorsku
     } = vendoritem || {};
+
+    cost = cost || vendoritem.cost;
+
     return {
       totalUnitBuy: order_quantity,
       itemNo: id,
@@ -572,7 +574,7 @@ const generatePurchaseOrderPDF = ({
       unitsCost: formatValue(Number(cost)),
       subTotal: formatValue((order_quantity * Number(cost))),
       caseUpc: '',
-      totalCaseBuy: order_quantity,
+      totalCaseBuy: (order_quantity / (case_quantity || 1)),
       itemUpc: upc
     };
   });

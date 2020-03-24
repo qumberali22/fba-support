@@ -164,16 +164,22 @@ class Grid extends React.Component {
     return false;
   }
 
-  updatePackCount = (params) => {
+  updateBundleQuantity = (params) => {
     if (params.newValue !== params.oldValue) {
       if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
         const packCount = Number(params.newValue);
         if (packCount > 0){
           const { data, node } = params;
           const { id } = data;
-          const { updatePurchaseOrder } = this.props;
+          const { updatePOItem } = this.props;
           nodeToBeUpdated = node;
-          updatePurchaseOrder(id, 'vendor_item', 'packcount', params.newValue);
+
+          updatePOItem({
+            purchaseOrderItemId: id,
+            columnName: 'bundle_quantity',
+            updatedValue: params.newValue
+          });
+
           return true;
         } else {
           notification.warning({
@@ -325,6 +331,16 @@ class Grid extends React.Component {
         return 'N/A';
       }
     },{
+      headerName: 'Case Quantity',
+      field: 'case_quantity',
+      width: 140,
+      cellRenderer: ({ value }) => {
+        if (value || value >= 0){
+          return value;
+        }
+        return 'N/A';
+      }
+    },{
       headerName: 'Order Cost',
       field: 'order_cost',
       width: 140,
@@ -351,11 +367,11 @@ class Grid extends React.Component {
         );
       }
     },{
-      headerName: 'PackCount',
-      field: 'packcount',
+      headerName: 'Bundle Quantity',
+      field: 'bundle_quantity',
       width: 130,
       editable: true,
-      valueSetter: this.updatePackCount,
+      valueSetter: this.updateBundleQuantity,
       cellRendererFramework: ({value}) => {
         return (
           <div>
@@ -365,8 +381,8 @@ class Grid extends React.Component {
         );
       }
     },{
-      headerName: 'PackCost',
-      field: 'packcost',
+      headerName: 'Bundle Cost',
+      field: 'bundle_cost',
       width: 130,
       cellRenderer: ({ value }) => this.formatAmount(value)
     },{
@@ -376,7 +392,7 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => this.formatAmount(value)
     },{
       headerName: 'Profit',
-      field: 'profit',
+      field: 'bundle_profit',
       width: 130,
       cellStyle: ({value}) => (!value || value.length === 0) ? {'text-align': 'center'} : (value < 0)  ? {'background-color': 'red', color: 'white', 'text-align': 'center'} : {'background-color': '#54FF48', 'text-align': 'center', color: 'black'},
       cellRenderer: ({ value }) => this.formatAmount(value)
@@ -387,7 +403,7 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => value ? value : 'N/A'
     },{
       headerName: 'Margin',
-      field: 'margin',
+      field: 'bundle_margin',
       width: 130,
       cellRenderer: ({ value }) => this.formatPercent(value)
     },{
@@ -517,7 +533,7 @@ class Grid extends React.Component {
   }
 
   mapListForDownloading = (selectedRows) => {
-    const mappedList = selectedRows.map(({id, vendortitle, cost, order_quantity, upc, vendorsku}) => {
+    const mappedList = selectedRows.map(({id, vendortitle, cost, order_quantity, case_quantity, upc, vendorsku}) => {
       const vendoritem = {
         vendortitle,
         vendorsku,
@@ -528,6 +544,7 @@ class Grid extends React.Component {
         vendoritem,
         vendorsku,
         order_quantity,
+        case_quantity,
         id
       };
     });
@@ -880,7 +897,7 @@ class Grid extends React.Component {
                     <div style={{ height: 'calc(100% - 80% - 5px)', overflowY: 'auto' }}>
                       <Row>
                         <Col span={12}>
-                          <h5>Ship From:</h5>
+                          <h5>Vendor Ship From:</h5>
                           <Select
                             value={(defaultVendorAddress === -1) ? '' : defaultVendorAddress}
                             optionFilterProp='children'
