@@ -409,11 +409,14 @@ export const setShipmentSelectedId = ({ id }) => (dispatch) => {
   dispatch({ type: 'SET_SELECTED_SHIPMENT_ID_FOR_SHIPMENT', payload: { selectedShipmentId: id } });
 };
 
-export const attachLocation = ({ id }) => (dispatch) => {
+export const attachLocation = ({ id, locationId }) => (dispatch) => {
   dispatch({ type: 'ATTACH_LOCATION_FOR_SHIPMENT_REQUEST' });
   return axios({
     method: 'post',
-    url: `/api/v2/inbound_shipments/${id}/add_location`
+    url: `/api/v2/inbound_shipments/${id}/add_location`,
+    data: {
+      shipment_location_id: locationId
+    }
   })
     .then(() => {
       notification.success({
@@ -518,11 +521,14 @@ export const GetFBALabel = ({ inboundShipmentId }) => (dispatch) => {
     });
 };
 
-export const showLocations = () => (dispatch) => {
+export const showLocations = ({ availableLocationsOnly }) => (dispatch) => {
   dispatch({ type: 'SHOW_ALL_LOCATIONS_FOR_SHIPMENT_REQUEST' });
   return axios({
     method: 'get',
-    url: '/api/v2/inbound_shipments/locations'
+    url: '/api/v2/inbound_shipments/locations',
+    params: {
+      available_locations_only: availableLocationsOnly
+    }
   })
     .then(({ data }) => {
       const { locations } = data || {};

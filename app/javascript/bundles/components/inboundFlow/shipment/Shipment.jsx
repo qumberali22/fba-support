@@ -6,10 +6,11 @@ import { Spin, Tooltip, Tag, Typography, Popconfirm, Pagination, Icon, PageHeade
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
 
-import * as actions from '../../actions/inboundFlow/shipment';
+import * as actions from '../../../actions/inboundFlow/shipment';
 import ViewItemsDrawer from './ViewItemsDrawer';
 import Mix2DModel from './Mix2DLabelModal';
 import LocationModal from './LocationModal';
+import ChooseLocationModal from './ChooseLocationModal';
 
 const { Option } = Select;
 
@@ -23,7 +24,9 @@ class Grid extends React.Component {
 
   state = {
     selectedRow: {},
-    isLocationModalOpen: false
+    isLocationModalOpen: false,
+    isChooseLocationModalOpen: false,
+    selectedInboundShipmentId: ''
   }
 
   columnDefinitions = [{
@@ -63,7 +66,6 @@ class Grid extends React.Component {
     width: 170,
     cellRendererFramework: ({ data }) => {
       const { id, shipment_id: shipmentId, are_cases_required } = data;
-      const { attachLocation } = this.props;
       return (
         <div>
           <Tooltip title='View Items'>
@@ -103,7 +105,7 @@ class Grid extends React.Component {
             <Button
               style={{ width: 35, marginRight: 5 }}
               size='small'
-              onClick={() => attachLocation({ id })}>
+              onClick={() => this.handleAttachLocation({ id })}>
               <Icon type='tags-o' />
             </Button>
           </Tooltip>
@@ -112,6 +114,21 @@ class Grid extends React.Component {
     }
   }
   ];
+
+  handleAttachLocation = ({ id }) => {
+    const { showLocations } = this.props;
+
+    this.setState({
+      isChooseLocationModalOpen: true,
+      selectedInboundShipmentId: id
+    });
+    
+    showLocations({ availableLocationsOnly: true });
+  }
+
+  handleCloseChooseShipmwntModal = () => {
+    this.setState({ isChooseLocationModalOpen: false });
+  }
 
   handleMix2DLabel  = ({ shipmentId }) => {
     const { getLooseItemsByShipment, openMix2DModal, setShipmentFilterForMix2DLabel } = this.props;
@@ -221,7 +238,7 @@ class Grid extends React.Component {
     const { showLocations } = this.props;
 
     this.setState({ isLocationModalOpen: true });
-    showLocations();
+    showLocations({ availableLocationsOnly: false });
   }
 
   render() {
@@ -351,6 +368,12 @@ class Grid extends React.Component {
           { ...this.props}
           { ...this.state}
           onClose={this.handleLocationModalClose}
+        />
+
+        <ChooseLocationModal
+          { ...this.props}
+          { ...this.state}
+          onClose={this.handleCloseChooseShipmwntModal}
         />
       </div>
     );
