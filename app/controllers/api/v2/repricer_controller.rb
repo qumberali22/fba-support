@@ -2,6 +2,7 @@ class Api::V2::RepricerController < ActionController::API
 
   def strategies
     url = action_url + "strategies"
+    response = HTTParty.get(url)
     render json: {
       url: url,
       type: "list"
@@ -9,7 +10,8 @@ class Api::V2::RepricerController < ActionController::API
   end
 
   def create_strategy
-    url = action_url + "strategies" + formatted_params
+    url = action_url + "strategies"
+    response = HTTParty.post(url, body: formatted_params)
     render json: {
       url: url,
       type: "create"
@@ -17,7 +19,8 @@ class Api::V2::RepricerController < ActionController::API
   end
 
   def update_strategy
-    url = action_url + "strategies/#{params[:id]}" + formatted_params
+    url = action_url + "strategies/#{params[:id]}"
+    response = HTTParty.post(url, body: formatted_params)
     render json: {
       url: url,
       type: "update"
@@ -26,6 +29,7 @@ class Api::V2::RepricerController < ActionController::API
 
   def delete_strategy
     url = action_url + "strategies/#{params[:id]}"
+    response = HTTParty.delete(url)
     render json: {
       url: url,
       type: "delete"
@@ -34,6 +38,7 @@ class Api::V2::RepricerController < ActionController::API
 
   def list_products
     url = action_url + "products"
+    response = HTTParty.get(url)
     render json: {
       url: url,
       type: "list"
@@ -42,6 +47,7 @@ class Api::V2::RepricerController < ActionController::API
 
   def update_products
     url = action_url + "products" + formatted_params
+    response = HTTParty.post(url, body: formatted_params)
     render json: {
       url: url,
       type: "update"
