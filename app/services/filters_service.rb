@@ -205,13 +205,6 @@ class FiltersService
     "financials_data.purchase_date >= '#{start_date.strftime("%Y-%m-%d")} 00:00:00' AND financials_data.purchase_date <= '#{end_date.strftime("%Y-%m-%d")} 23:59:59'"
   end
 
-  # def self.purchase_date_query_string_for_financials start_date, end_date, time_zone='Etc/UTC'
-  #   hours_offset = Time.now.in_time_zone(time_zone).utc_offset()/3600
-  #   zoned_start_date = (start_date.beginning_of_day - hours_offset.hours).strftime("%Y-%m-%d %H:%M:%S")
-  #   zoned_end_date = (end_date.end_of_day - hours_offset.hours).strftime("%Y-%m-%d %H:%M:%S")
-  #   "financials_data.purchase_date >= '#{zoned_start_date}' AND financials_data.purchase_date <= '#{zoned_end_date}'"
-  # end
-
   def self.purchase_date_query_string_for_events start_date, end_date
     "DATE_FORMAT(CONVERT_TZ(financial_events.posted_date,'UTC','America/Los_Angeles'), '%Y-%m-%d %H:%i:%S') >= '#{start_date.strftime("%Y-%m-%d")} 00:00:00' AND DATE_FORMAT(CONVERT_TZ(financial_events.posted_date,'UTC','America/Los_Angeles'), '%Y-%m-%d %H:%i:%S') <= '#{end_date.strftime("%Y-%m-%d")} 23:59:59'"
   end
