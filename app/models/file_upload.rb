@@ -154,7 +154,6 @@ class FileUpload < ApplicationRecord
               vendortitle:   vendor_asin.name,
               upc:           vendor_asin.upc,
               case_quantity: entry.pack_count || 1,
-              packcount:     vendor_asin.pack_count_for_vendor_item,
               vendorsku:     entry.vendor_sku,
               vendor_id:     vendor.id,
               item_description: entry.item_description,
@@ -169,9 +168,8 @@ class FileUpload < ApplicationRecord
         puts arr_item.count
         Vendoritem.import(columns,
                           arr_item,
-                          on_duplicate_key_update: [:asin, :cost, :vendortitle,
-                                                    :upc, :packcount, :vendorsku,
-                                                    :item_description, :inbound_fee])
+                          on_duplicate_key_update: [:asin, :cost, :vendortitle, :upc,
+                                                    :vendorsku, :item_description, :inbound_fee])
         puts "TIME END IMPORTING #{Time.now} #{id}"
       end
 
