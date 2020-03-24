@@ -6,9 +6,11 @@ import { Spin, Tooltip, Tag, Typography, Popconfirm, Pagination, Icon, PageHeade
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
 
-import * as actions from '../../actions/inboundFlow/shipment';
+import * as actions from '../../../actions/inboundFlow/shipment';
 import ViewItemsDrawer from './ViewItemsDrawer';
 import Mix2DModel from './Mix2DLabelModal';
+import LocationModal from './LocationModal';
+import ChooseLocationModal from './ChooseLocationModal';
 
 const { Option } = Select;
 
@@ -21,25 +23,10 @@ class Grid extends React.Component {
   }
 
   state = {
-    selectedRow: {}
-  }
-
-  formatAmount = (amount) => {
-    let value = 'N/A';
-    if (amount || amount === 0) {
-      value = round(amount, 2).toFixed(2);
-      value = `$${value}`;
-    }
-    return value;
-  }
-
-  formatPercent = (amount) => {
-    let value = 'N/A';
-    if (amount || amount === 0) {
-      value = round(amount, 2).toFixed(2);
-      value = `${value}%`;
-    }
-    return value;
+    selectedRow: {},
+    isLocationModalOpen: false,
+    isChooseLocationModalOpen: false,
+    selectedInboundShipmentId: ''
   }
 
   columnDefinitions = [{
@@ -76,7 +63,7 @@ class Grid extends React.Component {
   }, {
     headerName: 'Actions',
     pinned: 'right',
-    width: 140,
+    width: 170,
     cellRendererFramework: ({ data }) => {
       const { id, shipment_id: shipmentId, are_cases_required } = data;
       return (
@@ -111,11 +98,37 @@ class Grid extends React.Component {
               <Icon type='barcode' />
             </Button>
           </Tooltip>
+
+          <Tooltip
+            title='Attach Location'
+            placement='topRight'>
+            <Button
+              style={{ width: 35, marginRight: 5 }}
+              size='small'
+              onClick={() => this.handleAttachLocation({ id })}>
+              <Icon type='tags-o' />
+            </Button>
+          </Tooltip>
         </div>
       );
     }
   }
   ];
+
+  handleAttachLocation = ({ id }) => {
+    const { showLocations } = this.props;
+
+    this.setState({
+      isChooseLocationModalOpen: true,
+      selectedInboundShipmentId: id
+    });
+    
+    showLocations({ availableLocationsOnly: true });
+  }
+
+  handleCloseChooseShipmwntModal = () => {
+    this.setState({ isChooseLocationModalOpen: false });
+  }
 
   handleMix2DLabel  = ({ shipmentId }) => {
     const { getLooseItemsByShipment, openMix2DModal, setShipmentFilterForMix2DLabel } = this.props;
@@ -134,6 +147,10 @@ class Grid extends React.Component {
 
   handleDrawerClose = () => {
     this.setState({ isDrawerOpen: false });
+  }
+
+  handleLocationModalClose = () => {
+    this.setState({ isLocationModalOpen: false });
   }
 
   onPageSizeChange = (current, pageSize) => {
@@ -217,6 +234,13 @@ class Grid extends React.Component {
     });
   }
 
+  handleOpenLocstionOpen = () => {
+    const { showLocations } = this.props;
+
+    this.setState({ isLocationModalOpen: true });
+    showLocations({ availableLocationsOnly: false });
+  }
+
   render() {
     const { users = [], pagination, total, shipments, fetching, filters = [] } = this.props;
     const filterIndex = findIndex(filters, { field: 'user_id' });
@@ -264,7 +288,17 @@ class Grid extends React.Component {
               }}
               placeholder="Shipment ID"
               style={{ width: '150px' }}
-            />
+            />,
+            <Tooltip
+              title='Show Locations'
+              placement='topRight'>
+              <Button
+                type='primary'
+                icon='inbox'
+                style={{ marginRight: '-10px' }}
+                onClick={() => this.handleOpenLocstionOpen()}
+              />
+            </Tooltip>
           ]}>
         </PageHeader>
         <Spin tip='Loading...' spinning={fetching}>
@@ -329,6 +363,18 @@ class Grid extends React.Component {
         />
 
         <Mix2DModel/>
+
+        <LocationModal
+          { ...this.props}
+          { ...this.state}
+          onClose={this.handleLocationModalClose}
+        />
+
+        <ChooseLocationModal
+          { ...this.props}
+          { ...this.state}
+          onClose={this.handleCloseChooseShipmwntModal}
+        />
       </div>
     );
   }

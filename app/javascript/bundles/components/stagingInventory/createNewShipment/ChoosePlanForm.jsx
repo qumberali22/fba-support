@@ -15,6 +15,16 @@ const columns = [
         props: {}
       }
     }
+  },
+  {
+    title: 'Estimated Location',
+    dataIndex: 'expected_location.location_number',
+    render: (text) => {
+      return {
+        children: text || 'All the available shipment locations are occupied. So we will create shipment without a location',
+        props: {}
+      }
+    }
   }
 ];
 
