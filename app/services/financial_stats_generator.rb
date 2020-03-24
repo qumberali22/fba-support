@@ -47,9 +47,7 @@ class FinancialStatsGenerator < ApplicationService
     financials_with_skus.group(:sku).select("financials_data.id, financials_data.sku, SUM(total_quantity) as amz_quantity").each do |f_data|
       work_orders_quantity = OutboundShipment.where.not(shipment_id: nil).joins(vendoritem: :seller_sku).where("seller_skus.sku = ? AND outbound_shipments.created_at > ?", f_data[:sku], old_date - 1.month).sum(:case_qty)
       prep_fee += SellerSku.find_by(sku: f_data[:sku]).prep_fee.to_f * (f_data[:amz_quantity] >= work_orders_quantity ? work_orders_quantity : f_data[:amz_quantity])
-      # puts"#{old_date}-------------#{work_orders_quantity}-----------------#{prep_fee}-------------------#{f_data[:amz_quantity]}"
     end
-    # prep_fee = financials_with_skus.map{|f_data| f_data.seller_sku.prep_fee.to_f * f_data.total_quantity}.sum
 
     if @for_invoices
       aggregate_data_hash_for_invoices(financials_with_skus.select(FINANCIALS_STATS_FOR_INVOICES_SQL).first, prep_fee)
