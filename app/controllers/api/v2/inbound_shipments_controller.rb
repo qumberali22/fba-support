@@ -158,7 +158,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     work_order.inbound_shipplan_items.each do |plan_item|
       next if work_order.nil? || plan_item.inbound_shipplan.nil?
 
-      result = createshipment(InboundShipplan.find(plan_item.inbound_shipplan))
+      result = createshipment(plan_item.inbound_shipplan)
       result[:shipment] = @shipment
       shipments << result
     end
