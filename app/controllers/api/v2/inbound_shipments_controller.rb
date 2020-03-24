@@ -288,7 +288,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
   end
 
   def locations
-    if params[:available_locations_only] == true
+    if params[:available_locations_only] == "true"
       locations = ShipmentLocation.where(inbound_shipment_id: nil)
     else
       locations = ShipmentLocation.all
