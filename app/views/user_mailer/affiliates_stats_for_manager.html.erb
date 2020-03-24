@@ -1,0 +1,96 @@
+<link href="//netdna.bootstrapcdn.com/bootstrap/3.1.0/css/bootstrap.min.css" rel="stylesheet" id="bootstrap-css">
+<script src="//netdna.bootstrapcdn.com/bootstrap/3.1.0/js/bootstrap.min.js"></script>
+<script src="//code.jquery.com/jquery-1.11.1.min.js"></script>
+
+<style type="text/css">
+  .invoice-title h2, .invoice-title h3 {
+      display: inline-block;
+  }
+
+  .table > tbody > tr > .no-line {
+      border-top: none;
+  }
+
+  .table > thead > tr > .no-line {
+      border-bottom: none;
+  }
+
+  .table > tbody > tr > .thick-line {
+      border-top: 2px solid;
+  }
+</style>
+
+
+
+<div class="container">
+  <h2>Hi <%= @manager.full_name %></h2>
+  <div class="row">
+      <div class="col-xs-12">
+      <div class="invoice-title">
+        <h3>Title</h3><h3 class="pull-right">Total</h3>
+      </div>
+      <hr>
+      <div class="row">
+        <div class="col-xs-6">
+          <address>
+            <p><strong>Total Sales Units</strong></p>
+            <p><strong>Total Sales Amount</strong></p>
+            <p><strong>Total Cost</strong></p>
+            <p><strong>Total Profit</strong></p>
+            <p><strong>Total 30% Profit</strong></p>
+          </address>
+        </div>
+        <div class="col-xs-6 text-right">
+          <address>
+            <p><%= @affiliates_data.map{|sales| sales[:sales_data][:sales_unit] }.sum %></p>
+            <p><%= @affiliates_data.map{|sales| sales[:sales_data][:sales_cost] }.sum.round(2) %></p>
+            <p><%= @affiliates_data.map{|sales| sales[:sales_data][:cost] }.sum.round(2) %></p>
+            <p><%= @affiliates_data.map{|sales| sales[:sales_data][:profit_with_cost] }.sum.round(2) %></p>
+            <p><%= @affiliates_data.map{|sales| sales[:sales_data][:profit_with_cost] * 0.3 }.sum.round(2) %></p>
+          </address>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-12">
+      <div class="panel panel-default">
+        <div class="panel-heading">
+          <h3 class="panel-title"><strong>Sales Breakdown</strong></h3>
+        </div>
+        <div class="panel-body">
+          <div class="table-responsive">
+            <table class="table table-condensed">
+              <thead>
+                <tr>
+                  <td><strong>Name</strong></td>
+                  <td class="text-center"><strong>Email</strong></td>
+                  <td class="text-center"><strong>Sales Units</strong></td>
+                  <td class="text-center"><strong>Sales Amount</strong></td>
+                  <td class="text-center"><strong>Cost</strong></td>
+                  <td class="text-center"><strong>Profit</strong></td>
+                  <td class="text-right"><strong>30% Profit</strong></td>
+                </tr>
+              </thead>
+              <tbody>
+                <% @affiliates_data.each do |affiliate| %>
+                  <tr>
+                    <td><%= affiliate[:full_name] %></td>
+                    <td class="text-center"><%= affiliate[:email] %></td>
+                    <td class="text-center"><%= affiliate[:sales_data][:sales_unit] %></td>
+                    <td class="text-center"><%= affiliate[:sales_data][:sales_cost].round(2) %></td>
+                    <td class="text-center"><%= affiliate[:sales_data][:cost].round(2) %></td>
+                    <td class="text-center"><%= affiliate[:sales_data][:profit_with_cost].round(2) %></td>
+                    <td class="text-right"><%= (affiliate[:sales_data][:profit_with_cost] * 0.3).round(2) %></td>
+                  </tr>
+                <% end %>
+                <tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
