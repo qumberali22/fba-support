@@ -67,9 +67,9 @@ class Grid extends React.Component {
           width: 270,
           cellRenderer: ({ data, value }) => {
             const { vendoritem } = data || {};
-            const { vendorasin } = vendoritem || {};
+            const { vendorasin, vendortitle } = vendoritem || {};
             const { small_image, name } = vendorasin || {};
-            return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${name || value}`;
+            return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${name || value || vendortitle}`;
           }
         }, {
           headerName: 'ASIN',

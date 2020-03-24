@@ -101,9 +101,9 @@ class Grid extends React.Component {
       cellRenderer: ({ value, data }) => {
         const { pending_po } = data || {};
         const { vendoritem } = pending_po || {};
-        const { seller_sku } = vendoritem || {};
+        const { seller_sku, vendortitle } = vendoritem || {};
         const { item_name } = seller_sku || {};
-        return item_name || value;
+        return item_name || value || vendortitle;
       }
     }, {
       headerName: 'ASIN',
