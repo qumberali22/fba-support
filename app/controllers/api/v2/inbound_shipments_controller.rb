@@ -473,6 +473,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
       unless shipment_id.blank?
         @shipment = user.inbound_shipments.find_or_create_by(shipment_id: shipment_id)
         @shipment.copy_from_plan(ship_plan)
+        location = ShipmentLocation.latest_available_location
+        location.update(inbound_shipment_id: @shipment.id) if location.present?
         ship_plan.inbound_shipplan_items.each do |item|
           item_sku = item.try(:outbound_shipment).try(:vendoritem).try(:seller_sku).try(:sku)
           if item_sku.blank?
