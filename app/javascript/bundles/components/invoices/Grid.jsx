@@ -137,6 +137,31 @@ class Grid extends React.Component {
     return isValueChanged;
   }
 
+  packCountSetter = (params) => {
+    const { updatePackCountOfInvoiceItem } = this.props;
+    let { newValue, oldValue } = params;
+    const { id, pack_quantity } = params.data;
+
+    let isValueChanged = false;
+    if (newValue) {
+      newValue = parseInt(newValue, 10);
+      oldValue = parseInt(oldValue, 10);
+
+      if (newValue >= 0 && newValue !== oldValue) {
+        params.data.quantity_in_case = newValue;
+        isValueChanged = true;
+
+        updatePackCountOfInvoiceItem({
+          id,
+          quantity_in_case: newValue,
+          single: (parseInt(newValue) * )
+        });
+      }
+    }
+
+    return isValueChanged;
+  }
+
   handleInvoiceUpdate = () => {
     const { updateInvoice } = this.props;
     updateInvoice();
@@ -179,6 +204,24 @@ class Grid extends React.Component {
         );
       },
       valueSetter: this.packQuantitySetter
+    },
+    {
+      headerName: "PC",
+      field: "quantity_in_case",
+      width: 130,
+      editable: true,
+      filter: false,
+      cellRendererFramework: (params) => {
+        let { value } = params;
+
+        return (
+          <div>
+            {value}
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+          </div>
+        );
+      },
+      valueSetter: this.packCountSetter
     },
     {
       headerName: "Cost",

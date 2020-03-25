@@ -53,7 +53,6 @@ export const getInvoice = () => (dispatch, getState) => {
   });
 };
 
-
 export const updateCostPriceOfInvoiceItem = ({ id, costPrice }) => (dispatch, getState) => {
   dispatch({ type: 'UPDATE_INVOICE_ITEM_COST_REQUEST' });
 
