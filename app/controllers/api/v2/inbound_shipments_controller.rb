@@ -384,8 +384,18 @@ class Api::V2::InboundShipmentsController < ActionController::API
   def release_locations
     shipment = InboundShipment.find_by_id(params[:id])
     ((render json: {success: false, message: 'Shipment Not Found!'}, status: 404);return) if shipment.blank?
-    shipment.shipment_locations.update(inbound_shipment_id: nil)
-    render json: {success: true, message: "Locations has been released!"}, status: 200
+    transport_plan = shipment.latest_transport_plan
+    ((render json: {success: false, message: "Shipment is not shipable due to plan doesn't exist!"}, status: 422);return) if transport_plan.blank?
+    ((render json: {success: false, message: 'Shipment is not shipable!'}, status: 422);return) unless transport_plan.shipable?
+    response = TransportContentService.new(nil, shipment.shipment_id).mark_as_shipped
+    if response[:success]
+      shipment.generate_invoice
+      shipment.generate_shipment_invoice
+      shipment.shipment_locations.update(inbound_shipment_id: nil)
+      render json: {success: true, message: "Shipment mark as SHIPPED and Locations have been released!"}, status: 200
+    else
+      render json: {success: false, message: response[:error].to_s}, status: 422
+    end
   end
 
   private
