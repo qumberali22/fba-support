@@ -17,45 +17,44 @@ export const getProducts = (startDate, endDate) => (dispatch, getState) => {
       filters: (filters || []),
       sortOptions: (sortOptions || {})
     }
-  }).then(({ data }) => {
-    return dispatch({ type: 'GET_SALES_SUCCESS', payload: data });
-  }).catch((error) => {
-    notification['error']({
-      message: 'Get sales',
-      description: error.message,
-      top: 65
-    });
+  }).then(({ data }) => dispatch({ type: 'GET_SALES_SUCCESS', payload: data }))
+    .catch((error) => {
+      notification.error({
+        message: 'Get sales',
+        description: error.message,
+        top: 65
+      });
 
-    return dispatch({ type: 'GET_SALES_FAILED' });
-  });
+      return dispatch({ type: 'GET_SALES_FAILED' });
+    });
 };
 
-export const getGraphAndAggregateData = (startDate, endDate) => (dispatch, getState) => {
-  const { filters } = getState().sales;
-  dispatch({ type: 'GET_GRAPH_DATA_REQUEST' });
-
-  return axios({
-    method: 'get',
-    url: '/api/v2/reports/sales',
-    params: {
-      startDate,
-      endDate,
-      filters_hash: {
-        filters: (filters || [])
-      }
-    }
-  }).then(({ data }) => {
-    return dispatch({ type: 'GET_GRAPH_DATA_SUCCESS', payload: data });
-  }).catch((error) => {
-    notification['error']({
-      message: 'Get graph and aggregate data',
-      description: error.message,
-      top: 65
-    });
-
-    return dispatch({ type: 'GET_GRAPH_DATA_FAILED' });
-  });
+export const setSelectedItems = (items) => (dispatch) => {
+  dispatch({ type: 'SET_SELECTED_ITEMS', payload: { selectedItems: items } });
+  // const { isViewing } = getState().reprice;
+  // console.log({ isViewing });
 };
+
+export const setViewingFlag = (flag) => (dispatch, getState) => {
+  dispatch({ type: 'SET_IS_VIEWING_FLAG', payload: { isViewing: flag } });
+  // const { isViewing } = getState().reprice;
+  // console.log({ isViewing });
+};
+
+export const setEditStrategy = (flag) => (dispatch, getState) => {
+  dispatch({ type: 'SET_EDIT_STRATEGY', payload: { isEditing: flag } });
+  // const { isEditing } = getState().reprice;
+  // console.log({ isEditing });
+};
+
+export const setPageNumber = (pageNumber) => (dispatch) => {
+  dispatch({ type: 'SET_PAGINATION_STRATEGIES', payload: { pageNumber } });
+};
+
+export const setPageSize = (pageSize) => (dispatch) => {
+  dispatch({ type: 'SET_PAGINATION_STRATEGIES', payload: { pageSize, pageNumber: 1 } });
+};
+
 
 export const fetchVendorNames = () => (dispatch, getState) => {
   dispatch({ type: 'GET_VENDOR_NAMES_REQUEST_FOR_SALES' });
@@ -67,7 +66,7 @@ export const fetchVendorNames = () => (dispatch, getState) => {
     const { message } = data;
     return dispatch({ type: 'GET_VENDOR_NAMES_SUCCESS_FOR_SALES', payload: message });
   }).catch((error) => {
-    notification['error']({
+    notification.error({
       message: 'FetchVendorNames',
       description: error.message,
       top: 65
@@ -97,15 +96,7 @@ export const setVendorNameFilter = (vendorId) => (dispatch, getState) => {
   }
 
   dispatch({ type: 'SET_FILTERS_SALES', payload: { filters } });
-}
-
-export const setPageNumber = (pageNumber) => (dispatch) => {
-  dispatch({ type: 'SET_PAGINATION_SALES', payload: { pageNumber } });
-}
-
-export const setPageSize = (pageSize) => (dispatch) => {
-  dispatch({ type: 'SET_PAGINATION_SALES', payload: { pageSize } });
-}
+};
 
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   const { filters } = getState().sales;
@@ -128,12 +119,12 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   }
 
   dispatch({ type: 'SET_FILTERS_SALES', payload: { filters } });
-}
+};
 
-export const setGridFilters = (gridfilters) => (dispatch, getState) => {
+export const setGridFilters = (gridfilters) => (dispatch) => {
   dispatch({ type: 'SET_FILTERS_SALES', payload: { filters: gridfilters } });
-}
+};
 
 export const setSortOptions = (sortOptions) => (dispatch) => {
   dispatch({ type: 'SET_SORT_OPTIONS_SALES', payload: { sortOptions } });
-}
+};

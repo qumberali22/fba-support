@@ -1,28 +1,49 @@
 import { combineReducers } from 'redux';
 
 const initialState = {
-  fetchingForGrid: false,
-  fetchingForGraphData: false,
+  fetching: false,
+  isViewing: false,
+  isEditing: false,
   products: [],
-  vendors: [],
-  total_records: 0,
   filters: [],
   sortOptions: {},
+  selectedItems: [],
   pagination: {
     pageNumber: 1,
     pageSize: 25
-  },
-  aggregate_data: {},
-  graph_data: {}
+  }
 };
 
 const reprice = (state = initialState, action) => {
   switch (action.type) {
-    case 'GET_VENDOR_NAMES_REQUEST_FOR_SALES': {
+    case 'SET_IS_VIEWING_FLAG': {
       return {
-        ...state
+        ...state,
+        ...action.payload
       };
     }
+    case 'SET_EDIT_STRATEGY': {
+      return {
+        ...state,
+        ...action.payload
+      };
+    }
+    case 'SET_PAGINATION_STRATEGIES': {
+      return {
+        ...state,
+        pagination: {
+          ...state.pagination,
+          ...action.payload
+        }
+      };
+    }
+    case 'SET_SELECTED_ITEMS': {
+      return {
+        ...state,
+        ...action.payload
+      };
+    }
+
     case 'GET_VENDOR_NAMES_SUCCESS_FOR_SALES': {
       return {
         ...state,
@@ -82,15 +103,6 @@ const reprice = (state = initialState, action) => {
         ...state,
         fetchingForGrid: false
       };
-    }
-    case 'SET_PAGINATION_SALES': {
-      return {
-        ...state,
-        pagination: {
-          ...state.pagination,
-          ...action.payload
-        }
-      }
     }
     case 'SET_FILTERS_SALES': {
       return {

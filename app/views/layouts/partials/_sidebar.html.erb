@@ -144,11 +144,19 @@
             <% end %>
          </li>
 
-         <li class="<%= 'active' if controller?('react/reprice') && action?('index') %>">
-            <%= link_to react_reprice_index_path do  %>
+         <li class="<%= 'active' if controller?('react/reprice') %>">
+            <a href='#react-rp' data-toggle="collapse">
                <em class="fa fa-tags"></em>
                <span>Reprice</span>
-            <% end %>
+            </a>
+            <ul id="react-rp" class="nav sidebar-subnav collapse">
+               <li class="<%= 'active' if controller?('react/reprice') && action?('repricing_listing') %>">
+                  <%= link_to 'Strategies', react_reprice_strategy_listing_path %>
+               </li>
+               <li class="<%= 'active' if controller?('react/reprice') && action?('repricing_strategy') %>">
+                  <%= link_to 'Add Strategies Form', react_reprice_strategy_products_path %>
+               </li>
+            </ul>
          </li>
 
          <li class="<%= 'active' if controller?('inbound_flow') %>">
