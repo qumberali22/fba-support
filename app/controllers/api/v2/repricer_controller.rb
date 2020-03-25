@@ -39,12 +39,28 @@ class Api::V2::RepricerController < ActionController::API
   end
 
   def update_strategy
-    url = action_url + "strategies/#{params[:id]}"
-    response = HTTParty.post(url, body: formatted_params)
-    render json: {
-      url: url,
-      type: "update"
-    }
+    url = action_url  + "strategies/" + params[:id]
+
+    begin
+      response = HTTParty.patch(url, body: params[:repricer].to_json)
+
+      if response['error']
+        render json: {
+          success: false,
+          error: response['error']
+        }
+      else
+        render json: {
+          success: true,
+          strategy: response['strategy']
+        }
+      end
+    rescue => e
+      render json: {
+        success: false,
+        error: e.to_s
+      }
+    end
   end
 
   def delete_strategy
@@ -83,7 +99,6 @@ class Api::V2::RepricerController < ActionController::API
         error: e.to_s
       }
     end
-
   end
 
   def update_product
