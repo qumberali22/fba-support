@@ -32,8 +32,7 @@ class LocationModal extends Component {
       headerName: `SKU's`,
       field: 'items_count',
       width: 120,
-      sortable: true,
-      cellRenderer: ({ value }) => value || 'N/A'
+      sortable: true
     }, {
       headerName: 'Actions',
       pinned: 'right',

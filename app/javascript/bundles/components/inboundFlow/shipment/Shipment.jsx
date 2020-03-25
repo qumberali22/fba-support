@@ -60,6 +60,23 @@ class Grid extends React.Component {
     width: 120,
     cellRendererFramework: ({ value }) => <a target='_blank' href={`https://www.google.com/search?q=${value}`}>{value}</a>,
   }, {
+    headerName: 'Shipment Location',
+    width: 120,
+    cellRenderer: ({ data }) => {
+      const { locations } = data || {};
+      if (!locations || !locations.length) {
+        return 'N/A';
+      }
+
+      let location = ''
+      locations.forEach(({ location_number }, index) => {
+        location += location_number;
+        if (index !== locations.length - 1) location += ', ';
+      });
+
+      return location
+    }
+  }, {
     headerName: 'Actions',
     pinned: 'right',
     width: 170,

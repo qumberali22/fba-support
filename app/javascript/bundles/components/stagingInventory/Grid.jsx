@@ -129,6 +129,25 @@ class Grid extends React.Component {
           sortable: true,
           cellRendererFramework: ({ value }) => value ? <Tag color='red'>{value}</Tag> : 'N/A'
         }, {
+          headerName: 'Location',
+          width: 120,
+          cellRenderer: ({ data }) => {
+            const { inbound_shipment_item } = data || {};
+            const { inbound_shipment } = inbound_shipment_item || {};
+            const { locations } = inbound_shipment || {};
+            if (!locations || !locations.length) {
+              return 'N/A';
+            }
+      
+            let location = ''
+            locations.forEach(({ location_number }, index) => {
+              location += location_number;
+              if (index !== locations.length - 1) location += ', ';
+            });
+      
+            return location
+          }
+        },{
           headerName: 'Bundle Quantity',
           field: 'ppo_bundle_quantity',
           width: 150,

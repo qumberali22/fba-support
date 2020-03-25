@@ -8,14 +8,17 @@ class ChooseLocationModal extends Component {
   }
 
   handleAttachLocation = () => {
-    const { selectedInboundShipmentId, attachLocation, onClose } = this.props;
+    const { selectedInboundShipmentId, attachLocation, getShipments } = this.props;
     const { locationId } = this.state;
 
     attachLocation({
       id: selectedInboundShipmentId,
       locationId
     })
-      .then(() => this.handleClose());
+      .then(() => {
+        this.handleClose();
+        getShipments();
+      });
   }
 
   setLocationId = (id) => {
