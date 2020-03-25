@@ -35,6 +35,8 @@
 #  ship_to_address2                  :string(255)
 #  ship_to_state                     :string(255)
 #  attachment                        :string(255)
+#  tranport_content_tmp              :text(65535)
+#  sid_label_count                   :integer          default(0)
 #
 # Indexes
 #
@@ -43,12 +45,15 @@
 #
 
 class InboundShipment < ApplicationRecord
+  serialize :tranport_content_tmp, Hash
+
   SHIPMENT_STATUSES = ["WORKING", "SHIPPED", "IN_TRANSIT", "DELIVERED", "CHECKED_IN", "RECEIVING", "CANCELLED", "DELETED", "CLOSED"]
   WORKING_SHIPMENT_STATUSES = ['WORKING', 'ESTIMATED', 'ESTIMATING']
   FINAL_SHIPMENT_STATUS = ["SHIPPED", "IN_TRANSIT", "DELIVERED", "CHECKED_IN", "RECEIVING"]
 
   belongs_to  :user
   has_many    :inbound_shipment_items
+  has_many    :outbound_shipments, through: :inbound_shipment_items
 
   has_many  :transport_contents
   has_one   :ship_cus_invoice
@@ -94,7 +99,9 @@ class InboundShipment < ApplicationRecord
         ship_qty: ship_qty,
         user_name: user.full_name,
         status: shipment_status,
-        created_at: created_at.strftime("%B %d, %Y")
+        transport_plan: latest_transport_plan,
+        created_at: created_at.strftime("%B %d, %Y"),
+        tranport_content_tmp: tranport_content_tmp.presence || latest_transport_plan
       }
   end
 
@@ -238,4 +245,37 @@ class InboundShipment < ApplicationRecord
     end
   end
 
+  def setup_sid_label_count
+    self.sid_label_count += 1
+    self.save
+    [-1, -1]
+  end
+
+  def generate_transport_content
+    ActiveRecord::Base.transaction do
+      tranport_content_tmp[:pro_number] = dummy_pro_number if (tranport_content_tmp[:delivery_by_amazon] == false) && (tranport_content_tmp[:shipment_type] == "LTL")
+      transport_content = transport_contents.create(tranport_content_tmp)
+      transport_content.update!(frieght_read_date: (parse_frieght_date transport_content.frieght_read_date), box_count: shipment_label_box_count() )
+      transport_content.reload
+      begin
+        transport_content.generate_transport_content_on_amazon()
+        return {status: true, message: "Transport Content and Shipemnt created successfully!"}
+      rescue Exception => e
+        return {status: true, message: "Shipment created successfully! but for transport content. #{e.message}"}
+      end
+    end
+  end
+
+  def shipment_label_box_count
+    outbound_shipments.where.not(label_index: nil).sum(:box_qty) + sid_label_count
+  end
+
+  def dummy_pro_number
+    o = [(1..9), ('A'..'Z')].map(&:to_a).flatten
+    (0...10).map { o[rand(o.length)] }.join
+  end
+
+  def parse_frieght_date date_str
+    Date.strptime(date_str, '%m/%d/%Y') rescue nil
+  end
 end

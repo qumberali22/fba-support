@@ -408,3 +408,54 @@ export const closeShipmentDrawer = () => (dispatch) => {
 export const setShipmentSelectedId = ({ id }) => (dispatch) => {
   dispatch({ type: 'SET_SELECTED_SHIPMENT_ID_FOR_SHIPMENT', payload: { selectedShipmentId: id } });
 };
+
+export const GetFBALabel = ({ inboundShipmentId }) => (dispatch) => {
+  dispatch({ type: 'GET_FBA_LABEL_FOR_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'GET',
+    url: `/api/v2/inbound_shipments/${inboundShipmentId}/print_mix_fba_labels`,
+    responseType: 'blob'
+  })
+    .then(({ data }) => {
+      const blob = new Blob([data], { type: 'arraybuffer' });
+      const link = document.createElement('a');
+      link.href = window.URL.createObjectURL(blob);
+      link.setAttribute('download', `FBA_label_${inboundShipmentId}.pdf`);
+      link.click();
+
+      notification.success({
+        message: 'GET FBA LABEL FOR',
+        description: 'FBA Label found successfully',
+        top: 65
+      });
+
+      dispatch({ type: 'GET_FBA_LABEL_FOR_SHIPMENT_SUCCESS' });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      if (data) {
+        const reader = new FileReader();
+
+        reader.onload = () => {
+          let { result } = reader || {};
+          result = JSON.parse(result);
+          const { message } = result || {};
+
+          notification.error({
+            message: 'GET FBA LABEL',
+            description: message || error.message,
+            top: 65
+          });
+        };
+        reader.readAsText(data);
+      } else {
+        notification.error({
+          message: 'GET FBA LABEL',
+          description: error.message,
+          top: 65
+        });
+      }
+      return dispatch({ type: 'GET_FBA_LABEL_FOR_SHIPMENT_FAILED' });
+    });
+};

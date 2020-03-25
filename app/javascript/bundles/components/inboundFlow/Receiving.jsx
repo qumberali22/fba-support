@@ -5,8 +5,24 @@ import { findKey } from 'lodash';
 import { connect } from 'react-redux';
 
 import * as actions from '../../actions/inboundFlow/inboundFlow';
-import { getStagingInventory, setPoFilter, setPageNumber, openAddToShipmentModal, setSelectedValuesForAddToShipment, getShipmentsForWorkOrder, setCasePackFilter, setUserFilterForWorkOrderFromReceiving } from '../../actions/stagingInventory';
-import { setUserFilterFromReceiving, getShipments, setPageNumber as setPageForShipment } from '../../actions/inboundFlow/shipment';
+import {
+  getStagingInventory,
+  setPoFilter,
+  setPageNumber,
+  openAddToShipmentModal,
+  setSelectedValuesForAddToShipment,
+  getShipmentsForWorkOrder,
+  setCasePackFilter,
+  setUserFilterForWorkOrderFromReceiving,
+  setKeywordFilter as setKeywordFilterWorkorder
+} from '../../actions/stagingInventory';
+
+import {
+  setUserFilterFromReceiving,
+  getShipments, setPageNumber as setPageForShipment,
+  setKeywordFilter as setKeywordFilterShipment
+} from '../../actions/inboundFlow/shipment';
+
 import generateFnskuLabels from '../../../utils/utils';
 import { CONDITION_TYPE } from '../../constants/products';
 import ReceiveModal from './ReceiveModal';
@@ -23,9 +39,10 @@ class Grid extends React.Component {
   }
 
   componentWillReceiveProps(nextProps) {
-    const { newReceived } = nextProps;
+    const { newReceived, updatePackcount } = nextProps;
     const { selectedNode } = this.state;
-    const { getStagingInventory, setPoFilter, setWorkOrderPage } = this.props;
+    const { getStagingInventory, setPoFilter, setWorkOrderPage, setIsUpdatedPackcountToFalse } = this.props;
+    const { fetching, newPackcountReceived } = updatePackcount || {};
 
     if (newReceived) {
       const { pending_po: pendingPo } = newReceived;
@@ -41,6 +58,14 @@ class Grid extends React.Component {
       setPoFilter({ id });
       setWorkOrderPage(1);
       getStagingInventory();
+    }
+
+    if (newPackcountReceived && Object.keys(newPackcountReceived).length) {
+      setIsUpdatedPackcountToFalse();
+      selectedNode.data = newPackcountReceived;
+      this.gridApi.redrawRows({
+        rowNodes: [selectedNode]
+      });
     }
   }
 
@@ -151,9 +176,9 @@ class Grid extends React.Component {
       width: 100,
       sortable: true
     }, {
-      headerName: 'PC',
-      field: 'pending_po.vendoritem.packcount',
-      width: 60,
+      headerName: 'Bundle Quantity',
+      field: 'pending_po.bundle_quantity',
+      width: 150,
       sortable: true
     }, {
       headerName: 'Prep Instruction',
@@ -167,7 +192,7 @@ class Grid extends React.Component {
       cellRendererFramework: ({ node, data }) => {
         const { complete, recreateSku } = this.props;
         const { pending_po } = data;
-        const { id, vendoritem } = pending_po || {};
+        const { id, vendoritem, bundle_quantity } = pending_po || {};
         const { seller_sku } = vendoritem || {};
         const { fnsku } = seller_sku || {};
         const { noOfStickers } = this.state;
@@ -177,7 +202,7 @@ class Grid extends React.Component {
               title='Receive'>
               <Button
                 style={{ width: 35, marginRight: 5 }}
-                onClick={() => this.handleModalOpen({ id, node })}
+                onClick={() => this.handleModalOpen({ id, node, packcount: bundle_quantity ? bundle_quantity : 1 })}
                 size='small'>
                 <Icon type='inbox' />
               </Button>
@@ -258,12 +283,18 @@ class Grid extends React.Component {
     this.setState({ noOfStickers: number });
   }
 
-  handleModalOpen = ({ id, node }) => {
+  handleChildInstance = ({ instance }) => {
+    this.receiveModal = instance;
+  }
+
+  handleModalOpen = ({ id, node, packcount }) => {
     this.setState({
       isModalOpen: true,
       selectedId: id,
       selectedNode: node
     });
+
+    this.receiveModal.setState({ packcount });
   }
 
   handleModalClose = () => {
@@ -311,8 +342,8 @@ class Grid extends React.Component {
     const { pending_po } = receiving.find(({ pending_po }) => pending_po.id === id) || {};
     if (!pending_po) return;
 
-    const { vendoritem } = pending_po;
-    const { seller_sku, title, packcount } = vendoritem || {};
+    const { vendoritem, bundle_quantity } = pending_po;
+    const { seller_sku, title } = vendoritem || {};
     const { fnsku, prepinstruction, user, item_condition } = seller_sku || {};
     const { full_name } = user || {};
 
@@ -327,8 +358,8 @@ class Grid extends React.Component {
       title: title,
       condition: label,
       expiryDate: 'N/A',
-      packageQuantity: packcount,
-      numberOfLabels: (stickerCount || noOfStickers || 1) / packcount,
+      packageQuantity: bundle_quantity,
+      numberOfLabels: (stickerCount || noOfStickers || 1) / bundle_quantity,
       username: full_name,
       prepInstruction: prepinstruction
     });
@@ -346,13 +377,21 @@ class Grid extends React.Component {
     this.columnApi = params.columnApi;
   }
 
-  setKeywordFilter = _.debounce(function (event) {
-    const { setKeywordFilter, setPageNumber, getReceivings } = this.props;
-    const keyword = event.target.value;
+  setKeywordFilter = _.debounce(({ target: { value }}) => {
+    const { setKeywordFilter, setPageNumber, getReceivings, setKeywordFilterWorkorder, getStagingInventory, setWorkOrderPage, setKeywordFilterShipment, getShipments, setPageForShipment } = this.props;
+    const keyword = value;
 
     setKeywordFilter(keyword);
     setPageNumber(1);
     getReceivings();
+
+    setKeywordFilterWorkorder({ keyword });
+    setWorkOrderPage(1);
+    getStagingInventory();
+
+    setKeywordFilterShipment(keyword);
+    setPageForShipment(1);
+    getShipments();
   }, 500)
 
   selectUserFilter = (userId) => {
@@ -520,8 +559,8 @@ class Grid extends React.Component {
           {...this.props}
           {...this.state}
           onClose={this.handleModalClose}
-          ref={(ref) => this.receiveModal = ref}
           getSticker={this.handleGetSticker}
+          handleChildInstance={this.handleChildInstance}
         />
       </div>
     );
@@ -550,7 +589,9 @@ const mapActionsToProps = {
   setUserFilterFromReceiving,
   getShipments,
   setUserFilterForWorkOrderFromReceiving,
-  setPageForShipment
+  setPageForShipment,
+  setKeywordFilterWorkorder,
+  setKeywordFilterShipment
 }
 
 export default connect(mapStateToProps, mapActionsToProps)(Grid);

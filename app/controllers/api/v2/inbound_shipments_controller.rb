@@ -9,10 +9,12 @@ class Api::V2::InboundShipmentsController < ActionController::API
     query = map_filters(params[:filters_hash])
 
     if current_user.admin?
-      inbound_shipments = InboundShipment.where(query)
+      inbound_shipments = InboundShipment.all
     else
-      inbound_shipments = current_user.inbound_shipments.where(query)
+      inbound_shipments = current_user.inbound_shipments
     end
+
+    inbound_shipments = inbound_shipments.left_outer_joins(outbound_shipments: {vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]}).distinct.where('inbound_shipments.destination_fulfillment_center_id LIKE :search OR inbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{@search}%")
 
     total = inbound_shipments.count
     inbound_shipments = inbound_shipments.page(page_num.to_i).per(per_page.to_i)
@@ -49,7 +51,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     # end
 
     inbound_shipments = user.inbound_shipments.where("shipment_status = 'WORKING'").where(are_cases_required: @are_cases_required)
-    inbound_shipments = inbound_shipments.search_on(@search)
+    inbound_shipments = inbound_shipments.left_outer_joins(outbound_shipments: {vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]}).distinct.where('inbound_shipments.destination_fulfillment_center_id LIKE :search OR inbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{@search}%")
     total = inbound_shipments.count
     inbound_shipments = inbound_shipments.page(page_num.to_i).per(per_page.to_i)
     filtered_data = []
@@ -156,7 +158,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     work_order.inbound_shipplan_items.each do |plan_item|
       next if work_order.nil? || plan_item.inbound_shipplan.nil?
 
-      result = createshipment(InboundShipplan.find(plan_item.inbound_shipplan))
+      result = createshipment(plan_item.inbound_shipplan)
       result[:shipment] = @shipment
       shipments << result
     end
@@ -284,6 +286,43 @@ class Api::V2::InboundShipmentsController < ActionController::API
       render json: {status: true, message: "Shipment Item destroyed successfully!"}, status: 200
     else
       render json: {status: false, message: result[:msg]}, status: 422
+    end
+  end
+
+  def print_mix_fba_labels
+    shipment = InboundShipment.find(params[:id])
+    transport_content = shipment.latest_transport_plan
+
+    ((render json: {success: true, message: "Related shipment doesn't belongs to any tanport."}, status: 404);return) if transport_content.blank?
+
+    start_and_end_indexes = shipment.setup_sid_label_count
+    transport_content.update(box_count: shipment.shipment_label_box_count() )
+    begin
+      transport_content.generate_transport_content_on_amazon()
+      response = transport_content.generate_label_request()
+      if response[:success]
+        decoded_string = Base64.decode64(response[:base64_pdf])
+        zip_file = File.open("Output.zip", "wb") do |f|
+          f.write(decoded_string)
+        end
+
+        Zip::File.open("Output.zip") do |zipfile|
+          zipfile.each do |file|
+            File.open('public/mix_box_labels.pdf', 'wb') do |f|
+              f << file.get_input_stream.read
+            end
+            send_file(
+              generate_pdf(start_and_end_indexes),
+              file_name: "mix_box_labels.pdf",
+              type: "application/pdf"
+            )
+          end
+        end
+      else
+        render json: {success: false, message: response[:error].to_s}, status: 422
+      end
+    rescue => e
+      render json: {success: false, message: e.to_s}, status: 422
     end
   end
 
@@ -465,16 +504,49 @@ class Api::V2::InboundShipmentsController < ActionController::API
           #   work_order.save
           # end
         end
+        @shipment.update(inbound_shipment_params)
         ship_plan.destroy
       end
     rescue Exception => error
+      UserMailer.shipment_fail_on_2d_barcode(user).deliver_now if error.message.include? "2D_BARCODE"
       return {status: false, message: error.message, code: 422}
     end
-    return {status: true, message: 'Created Successfully!'}
+    @shipment.generate_transport_content
   end
 
   def check_environment
     ((render json: {success: false, message: 'Not available in development environment'}, status: 401); return) if Rails.env.development?
+  end
+
+  def generate_pdf(indexs)
+    pages = CombinePDF.load('public/mix_box_labels.pdf').pages
+    pdf = CombinePDF.new
+    pdf << pages.last
+    pdf.save("public/mix_shipment_labels.pdf")
+    'public/mix_shipment_labels.pdf'
+  end
+
+  def inbound_shipment_params
+    params.require(:inbound_shipment).permit(
+      :id,
+      tranport_content_tmp: [
+        :delivery_by_amazon,
+        :shipment_type,
+        :carrier,
+        :tracking_id,
+        :name,
+        :email,
+        :phone,
+        :fax,
+        :box_count,
+        :frieght_class,
+        :frieght_read_date,
+        :total_weight,
+        :declared_value,
+        :pro_number,
+        :shipping_fee
+      ]
+    )
   end
 
 end

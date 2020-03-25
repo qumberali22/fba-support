@@ -59,7 +59,7 @@ class Mix2DLabelModal extends Component {
       sortable: true,
     }, {
       headerName: 'Pack Count',
-      field: 'vendoritem.packcount',
+      field: 'ppo_bundle_quantity',
       width: 120,
       sortable: true,
       cellRenderer: ({ value }) => value || 'N/A'
@@ -146,43 +146,54 @@ class Mix2DLabelModal extends Component {
   }
 
   handleGetMix2D = () => {
-    const { updateQtyMix2D, getLooseItemsByShipment } = this.props;
+    const { updateQtyMix2D, getLooseItemsByShipment, GetFBALabel } = this.props;
     const { boxesToBeUpdated = [], selectedRows, numberOfBox } = this.state;
 
     const items = []
     let shipmentId;
     let userName;
+    let inboundShipmentId;
 
     if (selectedRows && selectedRows.length) {
       selectedRows.forEach(({
         id: stageId,
         boxable_quantity: boxableQuantity,
         shipment_id,
-        vendoritem
+        vendoritem,
+        inbound_shipment_item
       }) => {
-        const { asin, seller_sku, full_name, packcount } = vendoritem || {};
+        const { asin, seller_sku, full_name } = vendoritem || {};
+        const { inbound_shipment_id } = inbound_shipment_item || {};
         const { fnsku } = seller_sku || {};
+
         shipmentId = shipment_id;
         userName = full_name;
+        inboundShipmentId = inbound_shipment_id;
 
         const { quantity_to_be_boxed } = boxesToBeUpdated.find(({ id }) => id === stageId) || {};
         const qty = quantity_to_be_boxed || boxableQuantity;
 
-        boxesToBeUpdated.push({
-          shipment_id,
-          asin,
-          id: stageId,
-          quantity_to_be_boxed: qty
-        });
+        if (!quantity_to_be_boxed) {
+          boxesToBeUpdated.push({
+            shipment_id,
+            asin,
+            id: stageId,
+            quantity_to_be_boxed: qty
+          });
+        }
+
         items.push({ fnsku, qty });
       });
 
-      mix2DLabel({ shipmentId, items, userName });
-      updateQtyMix2D({
-        boxCount: numberOfBox,
-        shipmentId,
-        workOrders: boxesToBeUpdated
-      })
+      Promise.all([
+        new Promise((resolve) => resolve(mix2DLabel({ shipmentId, items, userName }))),
+        GetFBALabel({ inboundShipmentId }),
+        updateQtyMix2D({
+          boxCount: numberOfBox,
+          shipmentId,
+          workOrders: boxesToBeUpdated
+        })
+      ])
         .then(() => {
           getLooseItemsByShipment({ shipmentId });
           this.state = initialState;

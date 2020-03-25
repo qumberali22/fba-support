@@ -20,7 +20,7 @@ const columns = [
 
 const looseBoxCol = [
   {
-    title: 'Bundle(s) Quantity',
+    title: 'No. Of Bundle(s)',
     dataIndex: 'ship_qty',
   }
 ]
@@ -70,6 +70,7 @@ const ChoosePlanForm = ({ createNewShipment, isCasePack, selectedWorkOrder }) =>
     <Table
       columns={computedCols}
       dataSource={plans}
+      rowKey='id'
       size='small'
       pagination={false}
     />
