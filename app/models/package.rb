@@ -17,6 +17,8 @@
 class Package < ApplicationRecord
   belongs_to :transport_content
   has_many :package_informations, dependent: :destroy
+  has_many :outbound_shipmemt_packages
+  has_many :outbound_shipmemts, through: :outbound_shipmemt_packages
 
   accepts_nested_attributes_for :package_informations, :allow_destroy => true
 
