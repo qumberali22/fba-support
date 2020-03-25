@@ -41,8 +41,7 @@ class Api::V2::RepricerController < ActionController::API
       else
         response =  {
           success: true,
-          strategies: response['strategies'],
-          total_records: response['total']
+          strategy: response['strategy'],
         }
       end
     rescue => e
@@ -82,11 +81,26 @@ class Api::V2::RepricerController < ActionController::API
   def delete_strategy
     url = action_url  + "strategies/" + params[:id]
 
-    response = HTTParty.delete(url)
-    render json: {
-      url: url,
-      type: "delete"
-    }
+    begin
+      response = HTTParty.delete(url)
+
+      if response['error']
+        render json: {
+          success: false,
+          error: response['error']
+        }
+      else
+        render json: {
+          success: true,
+          strategyId: response['id']
+        }
+      end
+    rescue => e
+      render json: {
+        success: false,
+        error: e.to_s
+      }
+    end
   end
 
   def list_products
