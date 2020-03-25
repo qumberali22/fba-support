@@ -39,7 +39,7 @@ class ShipmentInvoiceItem < ApplicationRecord
 
   def prep_fee_total
     prep_fee_total = 0
-    sku = inbound_shipment_item&.vendoritem&.seller_sku
+    sku = inbound_shipment_item.item_sku
 
     unless sku&.prepinstruction.nil?
       if sku.prepinstruction.downcase.include?("Labeling".downcase)
@@ -48,7 +48,7 @@ class ShipmentInvoiceItem < ApplicationRecord
       if sku.prepinstruction.downcase.include?("Bubble".downcase)
         prep_fee_total += 0.80 * pack_quantity
       end
-      if sku.prepinstruction.downcase.include?("Polybag".downcase) && inbound_shipment_item&.pending_po&.vendoritem&.packcount.to_i <= 1
+      if sku.prepinstruction.downcase.include?("Polybag".downcase) && inbound_shipment_item&.pending_po&.bundle_quantity.to_i <= 1
         prep_fee_total += 0.46 * pack_quantity
       end
       if sku.prepinstruction.downcase.include?("Box".downcase)

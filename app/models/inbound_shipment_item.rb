@@ -127,7 +127,7 @@ class InboundShipmentItem < ApplicationRecord
       hash[:upc] = vendoritem&.upc
       hash[:cost_price] = cost
       hash[:total_price] = hash[:cost_price].to_f * quantity_shipped.to_f * vendoritem.try(:packcount)
-      hash[:prep_instruction] = vendoritem.try(:seller_sku).try(:prepinstruction)
+      hash[:prep_instruction] = item_sku.prepinstruction
       hash[:fnsku] = vendoritem.try(:seller_sku).try(:fnsku)
       hash[:asin] = vendoritem&.vendorasin&.asin
       hash[:pack_count] = vendoritem.packcount
@@ -140,6 +140,10 @@ class InboundShipmentItem < ApplicationRecord
 
   def quantity_from_item
     vendoritem.present? ? vendoritem.packcount : 1
+  end
+
+  def item_sku
+    inbound_shipment.user.seller_skus.find_by(sku: seller_sku)
   end
 
   private
