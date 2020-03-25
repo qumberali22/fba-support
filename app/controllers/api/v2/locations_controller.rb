@@ -73,8 +73,10 @@ class Api::V2::LocationsController < ActionController::API
   end
 
   def generate_work_order
-    ((render json: {success: false, message: 'The quantity you want to ship should be less than or equal to sellable quantity!'}, status: 422);return) unless @location_item.update_staging_quantity(staging_quantity)
-    @location_item.add_to_work_order()
+    stag_qty = params[:quantity].to_i * params[:bundle_quantity].to_i
+    ((render json: {success: false, message: 'Missing Parameter!'}, status: 422);return) if params[:bundle_quantity].blank?
+    ((render json: {success: false, message: 'The quantity you want to ship should be less than or equal to sellable quantity!'}, status: 422);return) unless @location_item.update_staging_quantity(stag_qty)
+    @location_item.add_to_work_order(params[:quantity].to_i, params[:bundle_quantity].to_i)
     render json: {location_item: @location_item, success: true, message: "Item has been successfully added to Work Order."}, status: 200
   end
 

@@ -212,6 +212,7 @@ Rails.application.routes.draw do
         member do
           post :relist
           post :add_to_po
+          post :generate_work_order
         end
       end
 
