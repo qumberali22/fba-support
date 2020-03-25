@@ -1,14 +1,32 @@
 class Api::V2::RepricerController < ActionController::API
 
   def strategies
-    url = action_url + "strategies?per_page=#{params[:per_page] || 25}&page=#{params[:page] || 1}"
-    url = url + "&user_id=#{params[:user_id]}" if params[:user_id]
+    request_url = request.original_fullpath
+    query_params = request_url.split('/strategies')[1]
 
-    response = HTTParty.get(url)
-    render json: {
-      url: url,
-      type: "list"
-    }
+    url = action_url + "strategies/" + query_params
+
+    begin
+      response = HTTParty.get(url)
+
+      if response['error']
+        render json: {
+          success: false,
+          error: response['error']
+        }
+      else
+        render json: {
+          success: true,
+          strategies: response['strategies'],
+          total_records: response['total']
+        }
+      end
+    rescue => e
+      render json: {
+        success: false,
+        error: e.to_s
+      }
+    end
   end
 
   def create_strategy
@@ -39,14 +57,33 @@ class Api::V2::RepricerController < ActionController::API
   end
 
   def list_products
-    url = action_url + "products?per_page=#{params[:per_page] || 25}&page=#{params[:page] || 1}"
-    url = url + "&user_id=#{params[:user_id]}" if params[:user_id]
-    
-    response = HTTParty.get(url)
-    render json: {
-      url: url,
-      type: "list"
-    }
+    request_url = request.original_fullpath
+    query_params = request_url.split('/list_products')[1]
+
+    url = action_url + "products/" + query_params
+
+    begin
+      response = HTTParty.get(url)
+
+      if response['error']
+        render json: {
+          success: false,
+          error: response['error']
+        }
+      else
+        render json: {
+          success: true,
+          products: response['products'],
+          total_records: response['total']
+        }
+      end
+    rescue => e
+      render json: {
+        success: false,
+        error: e.to_s
+      }
+    end
+
   end
 
   def update_products
