@@ -4,7 +4,7 @@
 #
 #  id               :integer          not null, primary key
 #  cost             :decimal(64, 2)   default(0.0), not null
-#  vendortitle      :text(65535)
+#  vendortitle      :text(16777215)
 #  vendorasin_id    :integer
 #  vendor_id        :integer
 #  asin             :string(11)
@@ -26,6 +26,7 @@
 # Indexes
 #
 #  index_vendoritems_on_asin_and_upc                 (asin,upc)
+#  index_vendoritems_on_case_quantity                (case_quantity)
 #  index_vendoritems_on_seller_sku_id                (seller_sku_id)
 #  index_vendoritems_on_vendor_id                    (vendor_id)
 #  index_vendoritems_on_vendorasin_id                (vendorasin_id)

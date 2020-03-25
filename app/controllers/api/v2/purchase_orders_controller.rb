@@ -6,6 +6,13 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   end
 
+  def update
+    # params[:purchase_order] = "{\"bundle_quantity\":9}"
+    po = Po.find(params[:id])
+    po.update(purchase_order_params)
+    render json: {success: true, po: po.as_json}
+  end
+
   def vendors_with_pos
     # params[:filters_hash] = "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"ids\"}, {\"field\": \"id\",\"operator\": \"=\",\"value\": 226}] }"
     vendors = current_user.vendors.joins(pos: :vendoritem).uniq
@@ -138,16 +145,20 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   end
 
   def skip_gated
+    params[:purchase_orders] = JSON.parse(params[:purchase_orders])
     pending_po_index = Vendor.find_by(id: params[:vendor_id]).pending_po_indices.create
     pending_po_index.update(company_address_id: params[:ship_to_address_id], vendor_address_id: params[:ship_from_address_id])
-
-    po_items = Po.where(id: params[:purchase_order_ids])
+    purchase_order_ids = params[:purchase_orders].map{|po| po[:id]}
+    po_items = Po.where(id: purchase_order_ids)
     po_items.each do |po_item|
+      hold_for_pictures = params[:purchase_orders].detect{|f| f[:id] == po_item.id }[:hold_for_pictures]
       pending_po_index.pending_pos
         .create([{vendoritem_id: po_item.vendoritem_id,
           order_quantity: po_item.order_quantity,
-          cost: po_item.vendoritem.cost,
-          location_item_id: po_item.location_item_id}])
+          cost: po_item.vendoritem.cost, hold_for_pictures: hold_for_pictures,
+          location_item_id: po_item.location_item_id, bundle_quantity: po_item.bundle_quantity,
+          case_quantity: po_item.case_quantity
+        }])
       po_item.destroy
     end
     render json: {
@@ -165,6 +176,6 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   def purchase_order_params
     params[:purchase_order] = JSON.parse(params[:purchase_order])
-    params.require(:purchase_order).permit(:order_quantity)
+    params.require(:purchase_order).permit(:bundle_quantity)
   end
 end

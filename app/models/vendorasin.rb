@@ -5,7 +5,7 @@
 #  id                       :integer          not null, primary key
 #  asin                     :string(255)
 #  brand_id                 :integer
-#  name                     :text(65535)
+#  name                     :text(16777215)
 #  salesrank                :integer
 #  packagequantity          :integer          default(1)
 #  buyboxprice              :decimal(64, 2)   default(0.0)
@@ -37,7 +37,7 @@
 #  packageheight            :decimal(64, 2)
 #  packagelength            :decimal(64, 2)
 #  packageweight            :decimal(64, 2)
-#  notes                    :text(65535)
+#  notes                    :text(16777215)
 #  review                   :decimal(10, )    default(0)
 #  numreview                :integer          default(0)
 #  amazonoffer              :boolean          default(FALSE)
@@ -215,22 +215,21 @@ class Vendorasin < ApplicationRecord
                 elsif size_tier_by_item != "N/A"
                   size_tier_by_item
                 end
-    return 2.48 if size_tier.nil?
-    case size_tier
-    when "Small Standard"
-      2.41
-    when "Large Standard"
-      3.28
-    when "Small Oversize"
+    return 2.63 if size_tier.nil?
+    if size_tier.include?("Small Standard")
+      2.50
+    elsif size_tier.include?("Large Standard")
+      3.48
+    elsif size_tier.include?("Small Oversize")
       8.26
-    when "Mediumn Oversize"
-      9.79
-    when "Large Oversize"
+    elsif size_tier.include?("Mediumn Oversize")
+      11.37
+    elsif size_tier.include?("Large Oversize")
       75.78
-    when "Special Oversize"
+    elsif size_tier.include?("Special Oversize")
       137.32
     else
-      2.48
+      2.63
     end
   end
 

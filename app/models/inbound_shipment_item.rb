@@ -68,7 +68,7 @@ class InboundShipmentItem < ApplicationRecord
       if sku&.prepinstruction.downcase.include? "Bubble".downcase
         prep_fee_total += 0.80 * quantity_shipped
       end
-      if sku&.prepinstruction.downcase.include? "Polybag".downcase && quantity_in_case.to_i <= 1
+      if (sku&.prepinstruction.downcase.include? "Polybag".downcase) && (quantity_in_case.to_i <= 1)
         prep_fee_total += 0.46 * quantity_shipped
       end
       if sku&.prepinstruction.downcase.include? "Box".downcase
@@ -119,7 +119,8 @@ class InboundShipmentItem < ApplicationRecord
     super.except("created_at", "updated_at", "outbound_shipment_id").tap do |hash|
       hash[:inbound_shipment] = inbound_shipment
       hash[:quantity] = quantity_shipped
-      hash[:quantity_in_case] = quantity_in_case
+      hash[:quantity_in_case] = (quantity_in_case.zero? ? quantity_from_item : quantity_in_case)
+      hash[:pack_count] = pack_count == 0 ? 1 : pack_count
       next if vendoritem.nil?
       hash[:title] = vendoritem&.vendorasin&.name
       hash[:vendor_sku] = vendoritem&.vendorsku
@@ -127,11 +128,18 @@ class InboundShipmentItem < ApplicationRecord
       hash[:cost_price] = cost
       hash[:total_price] = hash[:cost_price].to_f * quantity_shipped.to_f * vendoritem.try(:packcount)
       hash[:prep_instruction] = vendoritem.try(:seller_sku).try(:prepinstruction)
+      hash[:fnsku] = vendoritem.try(:seller_sku).try(:fnsku)
+      hash[:asin] = vendoritem&.vendorasin&.asin
+      hash[:pack_count] = vendoritem.packcount
     end
   end
 
   def quantity_for_invoice
     quantity_shipped * pending_po.try(:vendoritem).try(:packcount).to_i
+  end
+
+  def quantity_from_item
+    vendoritem.present? ? vendoritem.packcount : 1
   end
 
   private

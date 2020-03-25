@@ -23,4 +23,24 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     render json: { vendors: vendors, total_records: vendors.count }, status: 200
   end
 
+  def send_email
+    pending_po_index = PendingPoIndex.find_by(id: params[:id])
+    user = pending_po_index.vendor.user
+    file_name = "#{pending_po_index.vendor.name}-#{pending_po_index.po_index}"
+    csv_is = CSV.generate do |csv|
+      csv << ["Product Name", "Vendor SKU", "UPC", "Total Case Buy", "Total Unit Buy", "Unit Cost", "Subtotal"]
+      pending_po_index.pending_pos.each do |pending_po|
+        csv << [pending_po.vendoritem.title, pending_po.vendoritem.vendorsku, pending_po.vendoritem.upc,  pending_po.order_quantity / pending_po.case_quantity, pending_po.order_quantity, pending_po.cost, (pending_po.order_quantity * pending_po.cost )]
+      end
+    end
+
+    Dir.mkdir("public/po_received") unless File.exists?("public/po_received")
+    base64_file = params[:file].tempfile.open.read
+    File.open(Rails.root.join('public', 'po_received', "#{file_name}.pdf"), 'wb') do |file|
+      file.write(base64_file)
+    end
+    UserMailer.order_received_notification(user, csv_is, file_name).deliver_now
+    render json: {success: true, message: "Email notification sent successfully."}
+  end
+
 end

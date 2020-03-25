@@ -95,11 +95,11 @@ class Grid extends React.Component {
       field: 'profit_with_cost',
       width: 130,
       cellRenderer: ({ value }) => this.formatAmount(value)
-    },{
-      headerName: 'Profit without cost',
-      field: 'profit_without_cost',
-      width: 160,
-      cellRenderer: ({ value }) => this.formatAmount(value)
+    // },{
+    //   headerName: 'Profit without cost',
+    //   field: 'profit_without_cost',
+    //   width: 160,
+    //   cellRenderer: ({ value }) => this.formatAmount(value)
     },{
       headerName: 'Cost',
       field: 'cost',

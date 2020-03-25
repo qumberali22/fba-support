@@ -183,7 +183,7 @@ class Grid extends React.Component {
 
   tableColumns = [
     {
-      title: 'Total Unit Buy',
+      title: 'Total Units Buy',
       dataIndex: 'totalUnitBuy',
       key: 'totalUnitBuy',
     },
@@ -228,35 +228,46 @@ class Grid extends React.Component {
     const { pendingPoItem } = this.state;
     const { pending_pos, po_name, vendor, ship_from, ship_to, company } = pendingPoItem;
     const { name, addressline1, addressline2 } = vendor || {};
-    const { name: companyName } = company || {};
+    const { name: companyName, logo } = company || {};
+    const { url: logoUrl } = logo || {}; 
 
-    const { title: shipFromTitle, address_line_1: shipFromAddressOne, city: shipFromCity, state_or_province: shipFromState, country: shipFromCountry } = ship_from || {};
-    const { title: shipToTitle, address_line_1: shipToAddressOne, city: shipToCity, state_or_province: shipToState, country: shipToCountry } = ship_to || {};
+    let base64Image = null;
+
+    const sendToDownloadPOPDF = () => {
+      const orderInformation = {
+        name: po_name,
+        vendor: name,
+        date: moment().format('LL'),
+        shipFrom: ship_from,
+        shipTo: ship_to,
+        companyName: companyName || 'N/A',
+        imageUrl: base64Image
+      };
+
+      downloadPurchaseOrderPDF({
+        orderInformation,
+        orderLineItems: pending_pos
+      });
+    }
 
     if (pending_pos && pending_pos.length){
       const { getBase64Image } = this.props;
-      getBase64Image().then(({payload}) => {
-        const { base64Image } = payload;
-        const orderInformation = {
-          name: po_name,
-          vendor: name,
-          date: moment().format('LL'),
-          shipFrom: `${shipFromTitle || 'N/A'}, ${shipFromAddressOne || 'N/A'}, ${shipFromCity || 'N/A'}, ${shipFromState || 'N/A'}, ${shipFromCountry || 'N/A'}`,
-          shipTo: `${shipToTitle || 'N/A'}, ${shipToAddressOne || 'N/A'}, ${shipToCity || 'N/A'}, ${shipToState || 'N/A'}, ${shipToCountry || 'N/A'}`,
-          companyName: companyName || 'N/A',
-          imageUrl: base64Image
-        };
-        downloadPurchaseOrderPDF({
-          orderInformation,
-          orderLineItems: pending_pos
+
+      if (logoUrl) {
+        getBase64Image().then(({payload}) => {
+          ({ base64Image } = payload);
+  
+          sendToDownloadPOPDF();
+        }).catch((error) => {
+          notification.error({
+            message: 'DOWNLOAD PURCHASE ORDER PDF',
+            description: error.message,
+            top: 65
+          });
         });
-      }).catch((error) => {
-        notification.error({
-          message: 'DOWNLOAD PURCHASE ORDER PDF',
-          description: error.message,
-          top: 65
-        });
-      });
+      } else {
+        sendToDownloadPOPDF();
+      }
     } else {
       notification.warning({
         message: 'DOWNLOAD PURCHASE ORDER PDF',
@@ -271,7 +282,7 @@ class Grid extends React.Component {
     const { fetching } = this.props;
     const { showDrawerForPos, pendingPoItem } = this.state;
     const { po_name: poName, pending_pos: pendingPos } = pendingPoItem;
-    let tableData = pendingPos && pendingPos.map(({order_quantity, vendoritem_id, vendoritem, cost, id}) => {
+    let tableData = pendingPos && pendingPos.map(({order_quantity, case_quantity, vendoritem_id, vendoritem, cost, id}) => {
       return {
         key: id,
         cost: this.formatAmount(cost),
@@ -280,7 +291,7 @@ class Grid extends React.Component {
         title: vendoritem.vendortitle,
         caseUpc: 'N/A',
         subTotal: this.formatAmount(Number(cost) * Number(order_quantity)),
-        totalCaseBuy: order_quantity,
+        totalCaseBuy: (order_quantity / (case_quantity || 1)),
         upc: vendoritem.upc || 'N/A'
       };
     });

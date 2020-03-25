@@ -21,12 +21,6 @@
     <% if @transport_plan.present? %>
       <%= render "transport_plan_information" %>
       <%= render "shipment_invoice_detail", inbound_shipment: @inbound_shipment %>
-      <br>
-      <% unless @inbound_shipment.ship_cus_invoice.id.nil? %>
-        <%= link_to "Download Invoice", ship_cus_invoice_path(@inbound_shipment.ship_cus_invoice, :format => 'pdf'), class: "btn btn-success btn-lg", target: :_blank  %>
-        <%= link_to "Send Invoice", send_invoice_ship_cus_invoice_path(@inbound_shipment.ship_cus_invoice), remote: true, method: :get, class: "btn btn-primary btn-lg send_email" %>
-        <div class="clear20"></div>
-      <% end %>
       <% if @transport_plan.truck_and_not_partnered? or @transport_plan.small_package_and_not_partnered?  %>
         <div class="col-md-12">
           <% unless @transport_plan.small_package_and_not_partnered? %>

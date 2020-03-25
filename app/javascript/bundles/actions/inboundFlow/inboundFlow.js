@@ -33,7 +33,7 @@ export const getUsers = () => (dispatch) => {
     .then(({ data }) => dispatch({ type: 'GET_USERS_FOR_RECEIVING_SUCCESS', payload: data }))
     .catch((error) => {
       notification.error({
-        message: 'GET USERS FOR CUSTOMER INVOICES',
+        message: 'GET USERS FOR RECEIVING',
         description: error.message,
         top: 65
       });
@@ -106,11 +106,7 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
     filters.splice(filterIndex, 1);
   }
 
-  dispatch({ type: 'SET_FILTERS_CUSTOMER_INVOICES', payload: { filters } });
-};
-
-export const setGridFilters = (gridfilters) => (dispatch) => {
-  dispatch({ type: 'SET_FILTERS_SALES', payload: { filters: gridfilters } });
+  dispatch({ type: 'SET_FILTERS_RECEIVING', payload: { filters } });
 };
 
 export const setSortOptions = (sortOptions) => (dispatch) => {
@@ -123,7 +119,8 @@ export const submitReceiving = ({
   expiry,
   looseQty,
   isLooseQty,
-  id
+  id,
+  isReceivedForShipment
 }) => (dispatch, getState) => {
   dispatch({ type: 'SUBMIT_RECEINING_REQUEST' });
 
@@ -139,13 +136,21 @@ export const submitReceiving = ({
     }
   })
     .then(({ data }) => {
-      const { pending_po: pendingPoRoot } = data || {};
+      const { pending_po: pendingPoRoot, work_order: newWorkOrder } = data || {};
       const { pending_po: pendingPo } = pendingPoRoot || {};
 
       const { receiving } = getState().inboundFlow;
       const index = findIndex(receiving, ({ pending_po: po }) => po.id === pendingPo.id);
       receiving[index] = pendingPoRoot;
-      dispatch({ type: 'SUBMIT_RECEINING_SUCCESS', payload: { receiving, newReceived: pendingPoRoot } });
+      dispatch({
+        type: 'SUBMIT_RECEINING_SUCCESS',
+        payload: {
+          receiving,
+          newReceived: pendingPoRoot,
+          newWorkOrder,
+          isReceivedForShipment
+        }
+      });
     })
     .catch((error) => {
       const { response } = error || {};
@@ -241,7 +246,7 @@ export const getCompanies = () => (dispatch) => {
     .then(({ data }) => dispatch({ type: 'GET_COMPANIES_FOR_RECEIVING_SUCCESS', payload: data }))
     .catch((error) => {
       notification.error({
-        message: 'GET COMPANIES FOR CUSTOMER INVOICES',
+        message: 'GET COMPANIES FOR RECEIVING',
         description: error.message,
         top: 65
       });
@@ -269,3 +274,60 @@ export const setCompanyFilter = (companyId) => (dispatch, getState) => {
 
   dispatch({ type: 'SET_FILTERS_RECEIVING', payload: { filters } });
 };
+
+export const setUpdatePackcount = ({ id, packcount }) => (dispatch, getState) => {
+  dispatch({ type: 'UPDATE_PACK_COUNT_FOR_RECEIVING_REQUEST' });
+
+  return axios({
+    method: 'patch',
+    url: `/api/v2/pending_pos/${id}`,
+    data: {
+      pending_po: JSON.stringify({
+        bundle_quantity: packcount
+      })
+    }
+  })
+    .then(({ data }) => {
+      const { pending_po: pendingPoRoot } = data || {};
+      const { pending_po: pendingPo } = pendingPoRoot || {};
+
+      const { receiving, updatePackcount } = getState().inboundFlow;
+      const index = findIndex(receiving, ({ pending_po: po }) => po.id === pendingPo.id);
+      receiving[index] = pendingPoRoot;
+
+      dispatch({
+        type: 'UPDATE_PACK_COUNT_FOR_RECEIVING_SUCCESS',
+        payload: {
+          receiving,
+          updatePackcount: {
+            ...updatePackcount,
+            fetching: false,
+            newPackcountReceived: pendingPoRoot
+          }
+        }
+      });
+
+      notification.success({
+        message: 'UPDATE PACK COUNT',
+        description: 'Pack count has benn updated successfully',
+        top: 65
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'UPDATE PACK COUNT',
+        description: message || error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'UPDATE_PACK_COUNT_FOR_RECEIVING_FAILED' });
+    });
+};
+
+export const setIsUpdatedPackcountToFalse = () => (dispatch) => {
+  dispatch({ type: 'SET_IS_UPDATED_PACKCOUNT_FALSE' });
+}

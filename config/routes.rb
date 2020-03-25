@@ -272,6 +272,7 @@ Rails.application.routes.draw do
       resources :users do
         collection do
           post :add_vendor
+          delete :remove_account
         end
       end
       resources :charges do
@@ -341,6 +342,7 @@ Rails.application.routes.draw do
           post :remove_affiliates
           get :users_to_be_affiliated
           get :affiliate_managers
+          get :all_users_of_affiliate
         end
         member do
           get :by_user
@@ -350,6 +352,9 @@ Rails.application.routes.draw do
       resources :pending_po_indices, only: [:index] do
         collection do
           get :vendors
+        end
+        member do
+          post :send_email
         end
       end
 
@@ -370,6 +375,7 @@ Rails.application.routes.draw do
           post :create_ship_plan
           get :sku_exist_in_shipments
           get :get_2d_label
+          get :print_fba_labels
           get :reset_work_order
         end
       end
@@ -392,13 +398,13 @@ Rails.application.routes.draw do
         end
       end
 
+      delete '/inbound_shipment_items/:id' => 'inbound_shipments#removeitem'
       resources :inbound_shipments do
         collection do
           post :create_from_plan
           put :update_shipment_item
           get :working_shipments
           post :add_item_into_shipment
-          get :removeitem
           get :users
         end
         member do
@@ -410,6 +416,7 @@ Rails.application.routes.draw do
           post :add_invoice
           post :update_invoice_charges
           get :inbound_shipment_items
+          get :print_mix_fba_labels
         end
       end
       resources :inbound_shipplans, only: [:index]
@@ -455,6 +462,18 @@ Rails.application.routes.draw do
       resources :pos, only: [:create] do
         collection do
           get :presiged_url
+        end
+      end
+
+      resources :repricer, except: [:index, :show, :new, :create, :edit, :update, :destroy] do
+        collection do
+          get :strategies
+          post :create_strategy
+          delete :delete_strategy
+          patch :update_strategy
+
+          get :list_products
+          post :update_products
         end
       end
     end

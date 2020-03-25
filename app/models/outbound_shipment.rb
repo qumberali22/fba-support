@@ -27,6 +27,9 @@
 #  in_shipment_quantity     :integer          default(0)
 #  work_order_detail_id     :integer
 #  by_new_flow              :boolean          default(FALSE)
+#  on_create_box_status     :string(255)
+#  label_index              :integer
+#  ppo_bundle_quantity      :integer          default(1)
 #
 # Indexes
 #
@@ -43,6 +46,8 @@ class OutboundShipment < ApplicationRecord
     has_many   :inbound_shipplan_items, dependent: :delete_all
     belongs_to :inbound_shipment_item
     belongs_to :work_order_detail
+    has_many   :outbound_shipmemt_packages
+    has_many   :packages, through: :outbound_shipmemt_packages
 
     after_update :update_storage
 
@@ -68,6 +73,10 @@ class OutboundShipment < ApplicationRecord
 
     def received_quantity
       loose_box ? working_quantity : box_qty * case_qty
+    end
+
+    def received_quantity_in_units
+      received_quantity * vendoritem.packcount
     end
 
     def workable_quantity
@@ -96,7 +105,7 @@ class OutboundShipment < ApplicationRecord
 
     def sync_back_workable_quantity
       if workable_type == 'PendingPo'
-        workable.received_quantity -= workable_quantity
+        workable.received_quantity -= (workable_quantity * ppo_bundle_quantity.to_i)
         workable.save
       end
     end
@@ -219,23 +228,28 @@ class OutboundShipment < ApplicationRecord
 
     if loose_box
       per_uniq_cost = cost/working_quantity
-      update(working_quantity: (working_quantity + increased_quantity), cost: (working_quantity * per_uniq_cost))
+      update(working_quantity: (working_quantity + increased_quantity), cost: ((working_quantity + increased_quantity) * per_uniq_cost))
     else
       per_uniq_cost = cost/(box_qty * case_qty)
-      update(box_qty: (box_qty + (increased_quantity/case_qty)), cost: (working_quantity * per_uniq_cost))
+      update(box_qty: (box_qty + (increased_quantity/case_qty)))
+      update(cost: (working_quantity * per_uniq_cost))
     end
+    update_box_status(OutboundShipment.find_by_id(work_order_detail.original_work_order_ref), quantity)
+
     self.in_shipment_quantity += increased_quantity
     save
+
     work_order_detail.update(in_shipment_quantity: (work_order_detail.in_shipment_quantity + increased_quantity))
   end
 
-  def sync_quantities_on_create_shipment(shipment, is_item, wo_detail)
-    new_box_qty = is_item.quantity_shipped/case_qty
-    new_wo = is_item.outbound_shipments.create(box_qty: new_box_qty, case_qty: case_qty, show_case_qty: case_qty, workable_id: workable_id, workable_type: workable_type, vendoritem_id: vendoritem_id, work_order_detail_id: wo_detail.id, in_shipment_quantity: is_item.quantity_shipped, loose_box: loose_box, by_new_flow: true, shipment_id: is_item.inbound_shipment.shipment_id)
+  def sync_quantities_on_create_shipment(shipment, is_item, wo_detail, shipments_count)
     if loose_box
+      new_wo = is_item.outbound_shipments.create(box_qty: is_item.quantity_shipped, show_case_qty: 1, workable_id: workable_id, workable_type: workable_type, vendoritem_id: vendoritem_id, work_order_detail_id: wo_detail.id, in_shipment_quantity: is_item.quantity_shipped, loose_box: loose_box, by_new_flow: true, shipment_id: is_item.inbound_shipment.shipment_id, on_create_box_status: on_create_box_status)
       per_uniq_cost = cost/working_quantity
       new_wo.update(working_quantity: is_item.quantity_shipped, cost: is_item.quantity_shipped * per_uniq_cost)
     else
+      new_box_qty = is_item.quantity_shipped/case_qty
+      new_wo = is_item.outbound_shipments.create(box_qty: new_box_qty, case_qty: case_qty, show_case_qty: case_qty, workable_id: workable_id, workable_type: workable_type, vendoritem_id: vendoritem_id, work_order_detail_id: wo_detail.id, in_shipment_quantity: is_item.quantity_shipped, loose_box: loose_box, by_new_flow: true, shipment_id: is_item.inbound_shipment.shipment_id, on_create_box_status: on_create_box_status)
       per_uniq_cost = cost/(box_qty * case_qty)
       new_wo.update(cost: (box_qty * case_qty) * per_uniq_cost)
     end
@@ -245,8 +259,40 @@ class OutboundShipment < ApplicationRecord
     wo_detail.in_shipment_quantity += is_item.quantity_shipped
     wo_detail.save
 
+    new_wo.update_box_status(self, is_item.quantity_shipped) if (shipments_count == 1) && is_item.quantity_shipped == received_quantity
     loose_box ? self.working_quantity -= is_item.quantity_shipped : self.box_qty -= new_box_qty
     save
+  end
+
+  def update_box_status(original_work_order, updated_quantity)
+    work_orders = OutboundShipment.where.not(shipment_id: nil).where(work_order_detail_id: self.work_order_detail.id)
+    if on_create_box_status == "Complete" && loose_box && (work_orders.count == 1) && ((in_shipment_quantity + workable_quantity) == updated_quantity)
+      per_uniq_cost = cost/(box_qty * case_qty)
+      work_orders.last.update(loose_box: false, box_qty: original_work_order.box_qty, case_qty: original_work_order.case_qty, cost: (per_uniq_cost * (original_work_order.box_qty * original_work_order.case_qty)))
+    end
+  end
+
+  def setup_label_index(shipment)
+    work_orders_with_index = shipment.outbound_shipments.where.not(label_index: nil).order("label_index asc")
+    start_and_end_indexes = []
+    if work_orders_with_index.present?
+      last_work_order = work_orders_with_index.last
+      if label_index.present?
+        start_and_end_indexes = [label_index, (label_index+box_qty)-1]
+      else
+        start_index = (work_orders_with_index.sum(:box_qty) + shipment.sid_label_count)
+        update(label_index: start_index+1)
+        start_and_end_indexes = [start_index + 1, start_index + box_qty]
+      end
+    else
+      update(label_index: 1)
+      start_and_end_indexes = [1, box_qty]
+    end
+    start_and_end_indexes
+  end
+
+  def parse_frieght_date date_str
+    Date.strptime(date_str, '%m/%d/%Y') rescue nil
   end
 
     # def as_json(options={})

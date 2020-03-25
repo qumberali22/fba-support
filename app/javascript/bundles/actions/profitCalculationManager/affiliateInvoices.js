@@ -137,22 +137,13 @@ export const setSelectedUser = (value) => (dispatch) => {
 };
 
 export const getUsers = () => (dispatch, getState) => {
-  const { pageSize, pageNumber } = getState().affiliateInvoices.pagination;
-  const { filters, sortOptions, affiliate_manager_id } = getState().affiliateInvoices;
+  const { affiliate_manager_id } = getState().affiliateInvoices;
   dispatch({ type: 'GET_USERS_FOR_AFFILIATE_INVOICES_REQUEST' });
   return axios({
     method: 'get',
-    url: '/api/v2/affiliates',
+    url: '/api/v2/affiliates/all_users_of_affiliate',
     params: {
-      affiliate_manager_id,
-      page: (pageNumber || 1),
-      per_page: (pageSize || 25),
-      filters_hash: {
-        filters: (filters || []),
-        sortOptions: (sortOptions || {})
-      },
-      start_date: null,
-      end_date: null
+      affiliate_manager_id
     }
   }).then(({ data }) => {
     const { status, message } = data;
