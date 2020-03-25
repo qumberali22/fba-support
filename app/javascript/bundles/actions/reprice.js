@@ -1,6 +1,60 @@
 import axios from 'axios';
 import { notification } from 'antd';
 
+export const getStrategies = () => (dispatch, getState) => {
+  const { pageSize, pageNumber } = getState().reprice.pagination;
+  const { filters, sortOptions } = getState().reprice;
+  dispatch({ type: 'GET_STRATEGIES_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/reports/products',
+    params: {
+      page: (pageNumber || 1),
+      per: (pageSize || 25),
+      filters: (filters || []),
+      sortOptions: (sortOptions || {})
+    }
+  }).then(({ data }) => {
+    console.log({ data });
+    return dispatch({ type: 'GET_STRATEGIES_SUCCESS', payload: data })
+  }).catch((error) => {
+    notification.error({
+      message: 'Get sales',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_STRATEGIES_FAILED' });
+  });
+};
+
+export const addStrategy = (strategy) => (dispatch, getState) => {
+  // const { pageSize, pageNumber } = getState().reprice.pagination;
+  // const { filters, sortOptions } = getState().sales;
+  dispatch({ type: 'ADD_STRATEGIES_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: '/api/v2/repricer/create_strategy',
+    params: {
+      strategy
+    }
+  }).then((data) => {
+    console.log({ data });
+    return dispatch({ type: 'ADD_STRATEGIES_SUCCESS', payload: data })
+  }).catch((error) => {
+    console.log({ error });
+    notification.error({
+      message: 'Get sales',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'ADD_STRATEGIES_FAILED' });
+  });
+};
+
 export const getProducts = (startDate, endDate) => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().sales.pagination;
   const { filters, sortOptions } = getState().sales;

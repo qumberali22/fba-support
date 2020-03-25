@@ -182,6 +182,7 @@ class Grid extends React.Component {
 
   generateHashForBackend = (values) => {
     const hashForBackend = {
+      userId: this.props.currentUser.id,
       companyId: this.props.currentUser.company_id,
       name: values.strategyName,
       competitionType: values.competitionType,
@@ -627,6 +628,8 @@ class Grid extends React.Component {
         const hashForBackend = this.generateHashForBackend(values);
         console.log({ hashForBackend });
 
+        this.props.addStrategy(hashForBackend);
+
         form.resetFields();
         this.resetFormState();
       }
@@ -676,9 +679,9 @@ class Grid extends React.Component {
           title={this.getPageTitle()}
           onBack={() => window.history.back()}
           extra={[
-            <Button key='update' onClick={() => this.handleUpdate()}>Update (Hard Coted Hash)</Button>,
-            <Button key='submit' onClick={() => this.handleSubmit()}>Submit(Log Values & Generated Hash in Console)</Button>,
-            <Button key='cancel' onClick={() => this.handleCancel()}>Cancel(Form & Fields to initial state)</Button>
+            <Button key='update' onClick={() => this.handleUpdate()}>Update</Button>,
+            <Button key='submit' onClick={() => this.handleSubmit()}>Submit</Button>,
+            <Button key='cancel' onClick={() => this.handleCancel()}>Cancel</Button>
           ]}
         />
         <div style={{height:'calc(100% - 54px)', textAlign: 'center'}}>

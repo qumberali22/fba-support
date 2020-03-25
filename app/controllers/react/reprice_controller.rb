@@ -1,9 +1,9 @@
 class React::RepriceController < ApplicationController
   before_action :authenticate_user!
 
-  def repricing_strategy
+  def repricing_strategy_listing
   end
 
-  def repricing_listing
+  def repricing_products_listing
   end
 end

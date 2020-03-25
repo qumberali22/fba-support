@@ -43,6 +43,49 @@ const reprice = (state = initialState, action) => {
         ...action.payload
       };
     }
+    case 'GET_STRATEGY_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'GET_STRATEGY_SUCCESS': {
+      // const {total_records, products} = action.payload;
+      return {
+        ...state,
+        fetching: false
+        // total_records,
+        // products
+      };
+    }
+    case 'GET_STRATEGY_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'ADD_STRATEGY_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'ADD_STRATEGIES_SUCCESS': {
+      // const {total_records, products} = action.payload;
+      return {
+        ...state,
+        fetching: false
+        // total_records,
+        // products
+      };
+    }
+    case 'ADD_STRATEGY_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+
 
     case 'GET_VENDOR_NAMES_SUCCESS_FOR_SALES': {
       return {

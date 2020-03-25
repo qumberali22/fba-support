@@ -68,7 +68,8 @@ class Listing extends React.Component {
       field: 'assignedProducts',
       filter: true,
       width: 600,
-      cellRendererFramework: ({ value }) => (<Link from='*' to='/react/reprice/strategy/products' >{value}</Link>)
+      // cellRendererFramework: ({ value }) => (<Link from='*' to='/react/reprice/strategy/products' >{value}</Link>)
+      cellRendererFramework: ({ value }) => (<Button type='link' onClick={() => window.location.assign('/react/reprice/strategy/products')} >{value}</Button>)
     }, {
       headerName: "Actions",
       width: 400,
