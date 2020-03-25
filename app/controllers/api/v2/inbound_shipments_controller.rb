@@ -385,8 +385,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     shipment = InboundShipment.find_by_id(params[:id])
     ((render json: {success: false, message: 'Shipment Not Found!'}, status: 404);return) if shipment.blank?
     transport_plan = shipment.latest_transport_plan
-    ((render json: {success: false, message: "Shipment is not shipable due to plan doesn't exist!"}, status: 422);return) if transport_plan.blank?
-    ((render json: {success: false, message: 'Shipment is not shipable!'}, status: 422);return) unless transport_plan.shipable?
+    ((render json: {success: false, message: 'Shipment is not shipable!'}, status: 422);return) if transport_plan.blank? || !(transport_plan.shipable?)
     response = TransportContentService.new(nil, shipment.shipment_id).mark_as_shipped
     if response[:success]
       shipment.generate_invoice
