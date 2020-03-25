@@ -210,10 +210,10 @@ class OutboundShipment < ApplicationRecord
         sellable_quantity = workable.sellable_quantity
         staging_quantity = workable.staging_quantity
         if stage_status_changed?
-          shipment_quantity = in_shipment_quantity.to_i > staging_quantity ? staging_quantity : in_shipment_quantity
+          shipment_quantity = (in_shipment_quantity * ppo_bundle_quantity).to_i > staging_quantity ? staging_quantity : (in_shipment_quantity * ppo_bundle_quantity)
         elsif in_shipment_quantity_changed? && (in_shipment_quantity_was < in_shipment_quantity)
           changed_qty = (in_shipment_quantity_was - in_shipment_quantity).abs
-          shipment_quantity = changed_qty.to_i > staging_quantity ? staging_quantity : changed_qty
+          shipment_quantity = (changed_qty.to_i * ppo_bundle_quantity) > staging_quantity ? staging_quantity : (changed_qty.to_i * ppo_bundle_quantity)
         end
         workable.update(sellable_quantity: (sellable_quantity - shipment_quantity), staging_quantity: (staging_quantity - shipment_quantity) )
       end
