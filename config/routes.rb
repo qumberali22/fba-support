@@ -477,6 +477,7 @@ Rails.application.routes.draw do
         member do
           patch :update_strategy
           patch :update_product
+          delete :delete_strategy
         end
       end
     end

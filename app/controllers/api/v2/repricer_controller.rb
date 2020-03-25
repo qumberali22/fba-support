@@ -1,48 +1,64 @@
 class Api::V2::RepricerController < ActionController::API
 
   def strategies
-    request_url = request.original_fullpath
     query_params = request_url.split('/strategies')[1]
-
     url = action_url + "strategies/" + query_params
 
     begin
       response = HTTParty.get(url)
 
       if response['error']
-        render json: {
+        response =  {
           success: false,
           error: response['error']
         }
       else
-        render json: {
+        response =  {
           success: true,
           strategies: response['strategies'],
           total_records: response['total']
         }
       end
     rescue => e
-      render json: {
+      response = {
         success: false,
         error: e.to_s
       }
     end
+    render json: response
   end
 
   def create_strategy
     url = action_url + "strategies"
-    response = HTTParty.post(url, body: formatted_params)
-    render json: {
-      url: url,
-      type: "create"
-    }
+    begin
+      response = HTTParty.post(url, body: repricer_params)
+
+      if response['error']
+        response =  {
+          success: false,
+          error: response['error']
+        }
+      else
+        response =  {
+          success: true,
+          strategies: response['strategies'],
+          total_records: response['total']
+        }
+      end
+    rescue => e
+      response = {
+        success: false,
+        error: e.to_s
+      }
+    end
+    render json: response
   end
 
   def update_strategy
     url = action_url  + "strategies/" + params[:id]
 
     begin
-      response = HTTParty.patch(url, body: params[:repricer].to_json)
+      response = HTTParty.patch(url, body: repricer_params)
 
       if response['error']
         render json: {
@@ -64,7 +80,8 @@ class Api::V2::RepricerController < ActionController::API
   end
 
   def delete_strategy
-    url = action_url + "strategies/#{params[:id]}"
+    url = action_url  + "strategies/" + params[:id]
+
     response = HTTParty.delete(url)
     render json: {
       url: url,
@@ -105,7 +122,7 @@ class Api::V2::RepricerController < ActionController::API
     url = action_url  + "products/" + params[:id]
 
     begin
-      response = HTTParty.patch(url, body: params[:repricer].to_json)
+      response = HTTParty.patch(url, body: repricer_params)
 
       if response['error']
         render json: {
@@ -126,12 +143,22 @@ class Api::V2::RepricerController < ActionController::API
     end
   end
 
+  private
+
+  def request_url
+    request.original_fullpath
+  end
+
   def action_url
     Rails.env.development? ? "http://localhost:3300/local/" : "https://tq2ax3voy0.execute-api.us-west-2.amazonaws.com/prod/"
   end
 
   def formatted_params
     JSON.parse(params) rescue params
+  end
+
+  def repricer_params
+    params[:repricer].to_json
   end
 
 end
