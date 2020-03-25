@@ -470,10 +470,13 @@ Rails.application.routes.draw do
           get :strategies
           post :create_strategy
           delete :delete_strategy
-          patch :update_strategy
 
           get :list_products
-          post :update_products
+        end
+
+        member do
+          patch :update_strategy
+          patch :update_product
         end
       end
     end
