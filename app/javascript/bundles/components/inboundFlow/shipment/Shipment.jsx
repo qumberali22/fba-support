@@ -60,7 +60,7 @@ class Grid extends React.Component {
     width: 120,
     cellRendererFramework: ({ value }) => <a target='_blank' href={`https://www.google.com/search?q=${value}`}>{value}</a>,
   }, {
-    headerName: 'Shipment Location',
+    headerName: 'Location',
     width: 120,
     cellRenderer: ({ data }) => {
       const { locations } = data || {};
