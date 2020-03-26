@@ -4,7 +4,7 @@ const initialState = {
   fetching: false,
   isViewing: false,
   isEditing: false,
-  products: [],
+  strategies: [],
   filters: [],
   sortOptions: {},
   selectedItems: [],
@@ -71,10 +71,13 @@ const reprice = (state = initialState, action) => {
       };
     }
     case 'ADD_STRATEGIES_SUCCESS': {
-      // const {total_records, products} = action.payload;
+      const { strategy } = action.payload;
+      const { strategies } = state;
+      strategies.push(strategy);
       return {
         ...state,
-        fetching: false
+        fetching: false,
+        strategies
         // total_records,
         // products
       };

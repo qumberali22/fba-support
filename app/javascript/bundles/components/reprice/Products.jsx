@@ -326,7 +326,7 @@ class Products extends React.Component {
         <PageHeader
           style={{ height: '54px' }}
           title='Products for Strategy'
-          onBack={() => window.history.back()}
+          // onBack={() => window.history.back()}
           // onBack={() => this.props.history.back()}
           extra={[
             <Input key='filter' style={{ borderRadius: '10px'}} placeholder='Search Products' />,

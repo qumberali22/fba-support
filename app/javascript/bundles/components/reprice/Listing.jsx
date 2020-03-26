@@ -314,7 +314,7 @@ class Listing extends React.Component {
             deltaRowDataMode={false}
             animateRows={true}
             columnDefs={this.columnDefinitions}
-            rowData={this.rowData}
+            rowData={(this.props.strategies.length) ? this.rowData : this.props.strategies}
             rowHeight={30}
             getRowNodeId={({ id }) => id}
             pagination={false}
