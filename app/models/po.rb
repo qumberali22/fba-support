@@ -10,8 +10,8 @@
 #  received_qty     :integer          default(0)
 #  po_status_id     :integer          default(0)
 #  location_item_id :integer
-#  bundle_quantity  :integer          default(1)
-#  case_quantity    :integer          default(1)
+#  bundle_quantity  :integer
+#  case_quantity    :integer
 #
 # Indexes
 #
