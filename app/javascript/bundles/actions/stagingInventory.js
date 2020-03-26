@@ -671,3 +671,22 @@ export const GetFBALabel = ({ stageId }) => (dispatch) => {
       return dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_FAILED' });
     });
 };
+
+export const setGatedFilter = ({ isGated }) => (dispatch, getState) => {
+  const { filters } = getState().stagingInventory;
+  const filterIndex = findIndex(filters, { field: 'gated' });
+  if (filterIndex === -1) {
+    if (isGated) {
+      filters.push({
+        field: 'gated',
+        operator: '=',
+        value: isGated
+      });
+    }
+  } else if (isGated) {
+    filters[filterIndex].value = isGated;
+  } else if (!isGated) {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
+};

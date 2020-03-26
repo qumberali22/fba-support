@@ -1,6 +1,6 @@
 import React from 'react';
 import { round, findIndex } from 'lodash';
-import { Spin, Pagination, Tag, PageHeader, Switch, Input, Row, Col, Select, Button, Tooltip, Icon, Popconfirm } from 'antd';
+import { Spin, Pagination, Tag, PageHeader, Checkbox, Input, Row, Col, Select, Button, Tooltip, Icon, Popconfirm } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
 
@@ -557,6 +557,14 @@ class Grid extends React.Component {
     getStagingInventory();
   }
 
+  handleGatedFilter = ({ target: { checked }}) => {
+    const { setGatedFilter, setPageNumber, getStagingInventory } = this.props;
+
+    setGatedFilter({ isGated: checked ? checked : null });
+    setPageNumber(1);
+    getStagingInventory();
+  }
+
   render() {
     const { pagination, total, workOrders, fetching, users = [], filters } = this.props;
     const { pageNumber, pageSize } = pagination || {};
@@ -594,6 +602,11 @@ class Grid extends React.Component {
           title='Work Order'
           subTitle={subTitle}
           extra={[
+            <Checkbox
+              onChange={this.handleGatedFilter}
+              key={6}>
+              Only Gated
+            </Checkbox>,
             <Select
               key='1'
               disabled={fetching}
