@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200326085256) do
+ActiveRecord::Schema.define(version: 20200326103348) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
     t.string   "addressable_type"
@@ -751,7 +751,7 @@ ActiveRecord::Schema.define(version: 20200326085256) do
   end
 
   create_table "pending_pos", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
-    t.integer  "order_quantity",                                         default: 0
+    t.integer  "order_quantity"
     t.integer  "received_quantity",                                      default: 0
     t.integer  "pending_po_index_id"
     t.integer  "vendoritem_id"
@@ -785,7 +785,7 @@ ActiveRecord::Schema.define(version: 20200326085256) do
   end
 
   create_table "pos", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
-    t.integer  "order_quantity",   default: 1
+    t.integer  "order_quantity"
     t.integer  "vendoritem_id"
     t.datetime "created_at",                   null: false
     t.datetime "updated_at",                   null: false
