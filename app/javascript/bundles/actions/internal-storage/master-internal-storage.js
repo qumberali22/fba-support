@@ -401,3 +401,62 @@ export const setPageNumber = (pageNumber) => (dispatch) => {
 export const setPageSize = (pageSize) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_LOCATIONS_FOR_MASTER', payload: { pageSize } });
 };
+
+export const submitAddToWorkOrder = ({
+  id,
+  isLooseQty,
+  looseQty,
+  boxQty,
+  boxInQty,
+  bundleQuantity
+}) => (dispatch, getState) => {
+  dispatch({ type: 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `/api/v2/location_items/${id}/generate_work_order`,
+    data: {
+      quantity: looseQty,
+      bundle_quantity: bundleQuantity,
+      box_qty: boxQty,
+      case_qty: boxInQty,
+      loose_box: isLooseQty
+    }
+  })
+    .then(({ data }) => {
+      const { location_item } = data || {};
+
+      const { masterInternalStorage } = getState();
+      const { locationsItems = [], addToWorkOrder } = masterInternalStorage || {};
+      const index = findIndex(locationsItems, ({ id: locationId }) => locationId === id);
+      locationsItems[index] = location_item;
+
+      dispatch({
+        type: 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_SUCCESS',
+        payload: {
+          ...masterInternalStorage,
+          locationsItems,
+          addToWorkOrder: {
+            ...addToWorkOrder,
+            fetching: false,
+            locationItem: location_item
+          }
+        }
+      });
+
+      return { locationItem: location_item };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'ADD TO WORK ORDER FOR',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_FAILED' });
+    });
+};

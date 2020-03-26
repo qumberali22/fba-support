@@ -2,6 +2,7 @@ import React from "react";
 import { Tooltip, Spin, Row, Col, Tag, Select, PageHeader, Input, Icon, Pagination, Button, Modal, notification } from 'antd';
 import { AgGridReact } from "ag-grid-react";
 import { isEmpty } from 'lodash';
+import AddToWorkOrderModal from './AddToWorkOrderModal';
 
 const { confirm } = Modal;
 const { Option } = Select;
@@ -37,7 +38,8 @@ class Grid extends React.Component {
     selectedRow: {},
     asin: '',
     sku: '',
-    isAsinVefired: false
+    isAsinVefired: false,
+    isAddToWorkOrderOpen: false,
   }
 
   componentDidMount() {
@@ -343,7 +345,7 @@ class Grid extends React.Component {
     {
       headerName: 'Actions',
       field: 'actions',
-      width: 170,
+      width: 210,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
@@ -411,16 +413,39 @@ class Grid extends React.Component {
             </Tooltip>
           );
         }
+
+        const AddToWorkOrderButton = () => (
+          <Tooltip title='Add to Work Order'>
+            <Button
+              style={{ marginLeft: 5 }}
+              size='small'
+              icon='inbox'
+              onClick={() => {
+                nodeToBeUpdated = node;
+                this.setState({
+                  isAddToWorkOrderOpen: true,
+                  selectedRow: data
+                });
+              }}>
+            </Button>
+          </Tooltip>
+        );
+
         return (
           <div style={{textAlign:'center'}}>
             {showRelistButton(relist_status, data)}
             {showAddToPoButton()}
             {showRemoveButton()}
+            <AddToWorkOrderButton/>
           </div>
         );
       }
     }
   ];
+
+  handleCloseAddToWorkOrder = () => {
+    this.setState({ isAddToWorkOrderOpen: false });
+  }
 
   showModalForReList = (selectedRow) => {
     this.setState({
@@ -573,6 +598,15 @@ class Grid extends React.Component {
         </Modal>
       </div>
     );
+  }
+
+  onAddToWorkOrder = ({ locationItem }) => {
+    if (nodeToBeUpdated) {
+      nodeToBeUpdated.data = locationItem;
+      this.gridApi.redrawRows({
+        rowNodes: [nodeToBeUpdated]
+      });
+    }
   }
 
   onPageSizeChange = (current, pageSize) => {
@@ -746,6 +780,13 @@ class Grid extends React.Component {
         </div>
         {this.renderModalForRelist()}
         {this.renderModalForPO()}
+
+        <AddToWorkOrderModal
+          {...this.state}
+          {...this.props}
+          onClose={this.handleCloseAddToWorkOrder}
+          onAddToWorkOrder={this.onAddToWorkOrder}
+        />
       </div>
     );
   }
