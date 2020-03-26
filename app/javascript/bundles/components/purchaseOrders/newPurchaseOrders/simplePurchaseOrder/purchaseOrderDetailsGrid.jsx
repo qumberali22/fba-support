@@ -141,9 +141,11 @@ class Grid extends React.Component {
         if (cost >= 0){
           const { data, node } = params;
           const { id } = data;
-          const { updatePurchaseOrder } = this.props;
+          const { updatePurchaseOrder, clearSelectedItems } = this.props;
           nodeToBeUpdated = node;
           updatePurchaseOrder(id, 'vendor_item', 'cost', params.newValue);
+          clearSelectedItems();
+          this.gridApi.deselectAll();
           return true;
         } else {
           notification.warning({
@@ -165,7 +167,7 @@ class Grid extends React.Component {
   }
 
   updateOrderQuantity = (params) => {
-    const { updatePOItem } = this.props;
+    const { updatePOItem, clearSelectedItems } = this.props;
     let { newValue, oldValue } = params;
     const { id, case_quantity } = params.data;
 
@@ -187,6 +189,9 @@ class Grid extends React.Component {
             columnName: 'order_quantity',
             updatedValue: params.newValue
           });
+
+          clearSelectedItems();
+          this.gridApi.deselectAll();
         }
       } else {
         error = 'Please enter a Valid Order Quantity!';
@@ -213,7 +218,7 @@ class Grid extends React.Component {
         if (packCount > 0){
           const { data, node } = params;
           const { id } = data;
-          const { updatePOItem } = this.props;
+          const { updatePOItem, clearSelectedItems } = this.props;
           nodeToBeUpdated = node;
 
           updatePOItem({
@@ -221,6 +226,9 @@ class Grid extends React.Component {
             columnName: 'bundle_quantity',
             updatedValue: params.newValue
           });
+
+          clearSelectedItems();
+          this.gridApi.deselectAll();
 
           return true;
         } else {
@@ -1135,6 +1143,31 @@ class Grid extends React.Component {
     }
   }
 
+  handleSelectedConfirm = () => {
+    const { validateOrderItemsForConfirmation, clearSelectedItems, selectedItems } = this.props;
+    const isInvalid = selectedItems.filter(({ poItem }) => (!poItem.order_quantity || poItem.order_quantity <= 0));
+
+    if (isInvalid.length) {
+      notification.error({
+        message: 'Please add valid Order Quantity for selcted rows.',
+        duration: 5,
+        top: 60
+      });
+
+      return;
+    }
+
+    this.setState({isDrawerVisibleForConfirmation: true});
+    const poIds = selectedItems.map(({poItem}) => poItem.id);
+    validateOrderItemsForConfirmation(poIds).then(({payload}) => {
+      const { success } = payload;
+      if (!success){
+        this.clearLocalState();
+        clearSelectedItems();
+      }
+    });
+  }
+
   render() {
     const { selectedItems, clearSelectedItems } = this.props;
     const { purchaseOrders, pagination, total_records, fetching, vendorName } = this.props;
@@ -1151,18 +1184,7 @@ class Grid extends React.Component {
               type='primary' 
               disabled={!(selectedItems.length)} 
               style={{ marginRight: 10 }} 
-              onClick={() => {
-                this.setState({isDrawerVisibleForConfirmation: true});
-                const { validateOrderItemsForConfirmation } = this.props;
-                const poIds = selectedItems.map(({poItem}) => poItem.id);
-                validateOrderItemsForConfirmation(poIds).then(({payload}) => {
-                  const { success } = payload;
-                  if (!success){
-                    this.clearLocalState();
-                    clearSelectedItems();
-                  }
-                });
-              }} 
+              onClick={() => this.handleSelectedConfirm()}
               icon='login'>
               Confirm
             </Button>,
