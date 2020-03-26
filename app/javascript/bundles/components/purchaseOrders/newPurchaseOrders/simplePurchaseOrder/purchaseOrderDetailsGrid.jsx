@@ -164,6 +164,48 @@ class Grid extends React.Component {
     return false;
   }
 
+  updateOrderQuantity = (params) => {
+    const { updatePOItem } = this.props;
+    let { newValue, oldValue } = params;
+    const { id, case_quantity } = params.data;
+
+    let isValueChanged = false;
+    let error = null;
+    if (newValue) {
+      newValue = parseInt(newValue, 10);
+      oldValue = parseInt(oldValue, 10);
+
+      if (newValue >= 0 && newValue !== oldValue) {
+        if (case_quantity && ((newValue % case_quantity) !== 0)) {
+          error = 'Order Quantity must be divisible by Case Quantity!';
+        } else {
+          params.data.order_quantity = newValue;
+          isValueChanged = true;
+
+          updatePOItem({
+            purchaseOrderItemId: id,
+            columnName: 'order_quantity',
+            updatedValue: params.newValue
+          });
+        }
+      } else {
+        error = 'Please enter a Valid Order Quantity!';
+      }
+    } else {
+      error = 'Please enter a Valid Order Quantity!';
+    }
+
+    if (error) {
+      notification.error({
+        message: error,
+        duration: 5,
+        top: 60
+      });
+    }
+
+    return isValueChanged;
+  }
+
   updateBundleQuantity = (params) => {
     if (params.newValue !== params.oldValue) {
       if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
@@ -221,7 +263,7 @@ class Grid extends React.Component {
     {
       headerName: 'ID',
       field: 'id',
-      width: 100,
+      width: 90,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -231,7 +273,7 @@ class Grid extends React.Component {
     }, {
       headerName: 'Created At',
       field: 'created_at',
-      width: 150,
+      width: 130,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -241,7 +283,7 @@ class Grid extends React.Component {
     }, {
       headerName: 'Name',
       field: 'vendortitle',
-      width: 300,
+      width: 220,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -251,7 +293,7 @@ class Grid extends React.Component {
     }, {
       headerName: 'SKU',
       field: 'sku',
-      width: 180,
+      width: 150,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -261,7 +303,7 @@ class Grid extends React.Component {
     }, {
       headerName: 'SKU Status',
       field: 'sku_status',
-      width: 110,
+      width: 150,
       cellRendererFramework: ({ value }) => {
         if (value && value === 'OK') {
           return (
@@ -293,7 +335,7 @@ class Grid extends React.Component {
     }, {
       headerName: 'VendorSKU',
       field: 'vendorsku',
-      width: 180,
+      width: 140,
       cellRenderer: ({ value }) => {
         if (value){
           return value;
@@ -310,25 +352,23 @@ class Grid extends React.Component {
         }
         return 'N/A';
       }
-    }, {
-      headerName: 'Prep Estimate',
-      field: 'prep_fee_estimate',
-      width: 120,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
-        }
-        return 'N/A';
-      }
     },{
-      headerName: 'Order Quantity',
+      headerName: 'Order Quantity(Singles)',
       field: 'order_quantity',
-      width: 140,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
+      width: 160,
+      editable: true,
+      valueSetter: this.updateOrderQuantity,
+      cellRendererFramework: ({ value }) => {
+        if (!value || value < 0) {
+          value = 'N/A';
         }
-        return 'N/A';
+
+        return (
+          <div>
+            {value}
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+          </div>
+        );
       }
     },{
       headerName: 'Case Quantity',
@@ -341,14 +381,9 @@ class Grid extends React.Component {
         return 'N/A';
       }
     },{
-      headerName: 'Order Cost',
-      field: 'order_cost',
-      width: 140,
-      cellRenderer: ({ value }) => this.formatAmount(value)
-    },{
       headerName: 'Cost',
       field: 'cost',
-      width: 130,
+      width: 120,
       editable: true,
       valueSetter: this.updateCost,
       cellRendererFramework: (params) => {
@@ -367,9 +402,14 @@ class Grid extends React.Component {
         );
       }
     },{
+      headerName: 'Order Cost',
+      field: 'order_cost',
+      width: 130,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    },{
       headerName: 'Bundle Quantity',
       field: 'bundle_quantity',
-      width: 130,
+      width: 140,
       editable: true,
       valueSetter: this.updateBundleQuantity,
       cellRendererFramework: ({value}) => {
@@ -383,8 +423,18 @@ class Grid extends React.Component {
     },{
       headerName: 'Bundle Cost',
       field: 'bundle_cost',
-      width: 130,
+      width: 120,
       cellRenderer: ({ value }) => this.formatAmount(value)
+    }, {
+      headerName: 'Prep Estimate',
+      field: 'prep_fee_estimate',
+      width: 120,
+      cellRenderer: ({ value }) => {
+        if (value || value >= 0){
+          return value;
+        }
+        return 'N/A';
+      }
     },{
       headerName: 'BBP',
       field: 'buyboxprice',
