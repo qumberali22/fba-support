@@ -301,10 +301,10 @@ class Grid extends React.Component {
     }
     else if (['minPrice', 'maxPrice', 'unitCost'].includes(actualKey) && typeof(value) === 'string'){
       parsedValue = value.replace(/[$]/g, "");
-      parsedValue = (/^[.0-9]*$/.test(value) ? Number(value) : null);
+      parsedValue = (/^[.0-9]*$/.test(value) ? (Number(value) || null) : null);
     } 
     else if (['buyQuantity', 'caseQuantity', 'bundleQuantity'].includes(actualKey) && typeof(value) === 'string'){
-      parsedValue = (/^\d+$/.test(value) ? Number(value) : null);
+      parsedValue = (/^\d+$/.test(value) ? (Number(value) || null) : null);
     }
 
     return { parsedValue, invalidItem };
