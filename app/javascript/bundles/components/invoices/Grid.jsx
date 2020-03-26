@@ -125,11 +125,34 @@ class Grid extends React.Component {
       if (newValue >= 0 && newValue !== oldValue) {
         params.data.pack_quantity = newValue;
         isValueChanged = true;
-
         updatePackQuantityOfInvoiceItem({
           id,
           packQuantity: newValue,
           single: (parseInt(quantity_in_case) * newValue)
+        });
+      }
+    }
+
+    return isValueChanged;
+  }
+  packCountSetter = (params) => {
+    const { updatePackCountOfInvoiceItem } = this.props;
+    let { newValue, oldValue } = params;
+    const { id, pack_quantity } = params.data;
+
+    let isValueChanged = false;
+    if (newValue) {
+      newValue = parseInt(newValue, 10);
+      oldValue = parseInt(oldValue, 10);
+
+      if (newValue >= 0 && newValue !== oldValue) {
+        params.data.quantity_in_case= newValue;
+        isValueChanged = true;
+
+        updatePackCountOfInvoiceItem({
+          id,
+          packCount: newValue,
+          single: (parseInt(pack_quantity) * newValue)
         });
       }
     }
@@ -198,6 +221,24 @@ class Grid extends React.Component {
         );
       },
       valueSetter: this.costPriceSetter
+    },
+    {
+      headerName: "PC",
+      field: "quantity_in_case",
+      width: 130,
+      editable: true,
+      filter: false,
+      cellRendererFramework: (params) => {
+        let { value } = params;
+
+        return (
+          <div>
+            {value}
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+          </div>
+        );
+      },
+      valueSetter: this.packCountSetter
     },
     {
       headerName: "Remove Cost",
@@ -763,3 +804,4 @@ class Grid extends React.Component {
 }
 
 export default Grid;
+

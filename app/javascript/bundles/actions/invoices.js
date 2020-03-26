@@ -69,6 +69,13 @@ export const updatePackQuantityOfInvoiceItem = ({ id, packQuantity, single }) =>
 
   return dispatch({ type: 'UPDATE_INVOICE_ITEM_PACK_QUANTITY_SUCCESS', payload });
 };
+export const updatePackCountOfInvoiceItem = ({ id, packCount, single }) => (dispatch, getState) => {
+  dispatch({ type: 'UPDATE_INVOICE_ITEM_PACK_COUNT_REQUEST' });
+
+  const payload = { id, packCount, single };
+
+  return dispatch({ type: 'UPDATE_INVOICE_ITEM_PACK_COUNT_SUCCESS', payload });
+};
 
 export const updateCostIncludedOfInvoiceItems = ({ invoiceItemIdList }) => (dispatch, getState) => {
   dispatch({ type: 'UPDATE_INVOICE_ITEMS_COST_INCLUDED_REQUEST' });
@@ -115,11 +122,12 @@ export const updateInvoice = () => (dispatch, getState) => {
     preparation_charges_attributes.push(charge);
   });
 
-  const shipment_invoice_items_attributes = invoiceItems.map(({ id, include_cost, pack_quantity, cost }) => {
+  const shipment_invoice_items_attributes = invoiceItems.map(({ id, include_cost, pack_quantity, quantity_in_case, cost }) => {
     return {
       id,
       include_cost,
       pack_quantity,
+      quantity_in_case,
       cost
     }
   });
