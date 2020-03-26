@@ -76,7 +76,7 @@ class OutboundShipment < ApplicationRecord
     end
 
     def received_quantity_in_units
-      received_quantity * vendoritem.packcount
+      received_quantity * bundle_quantity
     end
 
     def workable_quantity
@@ -88,17 +88,17 @@ class OutboundShipment < ApplicationRecord
     end
 
     def received_quantity_pack
-      (received_quantity / (vendoritem.present? ? vendoritem : pending_po.vendoritem).packcount).to_i
+      (received_quantity / bundle_quantity).to_i
     end
 
     def update_pending_po_receive(changed_qty)
-        self.pending_po.received_quantity = self.pending_po.received_quantity + (changed_qty * self.case_qty / self.pending_po.vendoritem.packcount).to_i
+        self.pending_po.received_quantity = self.pending_po.received_quantity + (changed_qty * self.case_qty / bundle_quantity).to_i
         self.pending_po.save
     end
 
     def wo_update_pending_po_receive(changed_qty)
       if workable_type == 'PendingPo'
-        workable.received_quantity = workable.received_quantity + (changed_qty * self.case_qty / vendoritem.packcount).to_i
+        workable.received_quantity = workable.received_quantity + (changed_qty * self.case_qty / bundle_quantity).to_i
         workable.save
       end
     end
@@ -111,6 +111,10 @@ class OutboundShipment < ApplicationRecord
     end
 
     def update_staging_receive(changed_qty)
+    end
+
+    def bundle_quantity
+      ppo_bundle_quantity
     end
 
     def as_json(*)
@@ -163,7 +167,7 @@ class OutboundShipment < ApplicationRecord
                           case_qty: outbound_shipment.case_qty,
                           boxable_quantity: outbound_shipment.boxable_quantity,
                           received_quantity: shipment["received_quantity"],
-                          packed_quantity: shipment["vendoritem"]["packcount"],
+                          packed_quantity: outbound_shipment.bundle_quantity,
                           case_quantity: shipment["shipped_packs"],
                           vendor: shipment["vendoritem"]["vendor"],
                           vendoritem: shipment["vendoritem"]}
@@ -190,7 +194,7 @@ class OutboundShipment < ApplicationRecord
                           case_qty: outbound_shipment.case_qty,
                           boxable_quantity: outbound_shipment.boxable_quantity,
                           received_quantity: shipment["received_quantity"],
-                          packed_quantity: shipment["vendoritem"]["packcount"],
+                          packed_quantity: outbound_shipment.bundle_quantity,
                           case_quantity: shipment["shipped_packs"],
                           vendor: shipment["vendoritem"]["vendor"],
                           vendoritem: shipment["vendoritem"]}

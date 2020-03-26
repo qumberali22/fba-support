@@ -49,7 +49,7 @@ class InboundShipmentItem < ApplicationRecord
       if sku&.prepinstruction.downcase.include? "Taping".downcase
         prep_fee_summary = prep_fee_summary + "Taping $#{number_to_currency(0.22 * quantity_shipped)}, "
       end
-      if vendoritem&.packcount > 1
+      if related_model.bundle_quantity > 1
         prep_fee_summary = prep_fee_summary + "Pack $#{number_to_currency(0.46 * quantity_shipped)}, "
       end
     end
@@ -78,7 +78,7 @@ class InboundShipmentItem < ApplicationRecord
         prep_fee_total += 0.22 * quantity_shipped
       end
     end
-    if vendoritem&.packcount.to_i > 1
+    if related_model.bundle_quantity > 1
       prep_fee_total += 0.46 * quantity_shipped
     end
     prep_fee_total
@@ -86,7 +86,16 @@ class InboundShipmentItem < ApplicationRecord
 
   def item_cost
     return 0.0 if vendoritem.blank?
-    quantity_shipped * vendoritem.packcount * cost
+    quantity_shipped * related_model.bundle_quantity * cost
+  end
+
+  def related_model
+    outbound_shipments.last.presence || pending_po.presence || vendoritem.seller_sku
+  end
+
+  def bundle_quantity
+    return 0 unless related_model
+    related_model.bundle_quantity.to_i
   end
 
   def cost
@@ -126,20 +135,20 @@ class InboundShipmentItem < ApplicationRecord
       hash[:vendor_sku] = vendoritem&.vendorsku
       hash[:upc] = vendoritem&.upc
       hash[:cost_price] = cost
-      hash[:total_price] = hash[:cost_price].to_f * quantity_shipped.to_f * vendoritem.try(:packcount)
+      hash[:total_price] = hash[:cost_price].to_f * quantity_shipped.to_f * related_model.bundle_quantity
       hash[:prep_instruction] = vendoritem.try(:seller_sku).try(:prepinstruction)
       hash[:fnsku] = vendoritem.try(:seller_sku).try(:fnsku)
       hash[:asin] = vendoritem&.vendorasin&.asin
-      hash[:pack_count] = vendoritem.packcount
+      hash[:pack_count] = related_model.bundle_quantity
     end
   end
 
   def quantity_for_invoice
-    quantity_shipped * pending_po.try(:vendoritem).try(:packcount).to_i
+    quantity_shipped * related_model.bundle_quantity
   end
 
   def quantity_from_item
-    vendoritem.present? ? vendoritem.packcount : 1
+    related_model.bundle_quantity || 1
   end
 
   private

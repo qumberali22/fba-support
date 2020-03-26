@@ -83,7 +83,7 @@ class PendingPo < ApplicationRecord
 
   def shipped_packs
     return 0 if vendoritem.blank?
-    (received_quantity / vendoritem.packcount).to_i
+    (received_quantity / ( bundle_quantity || vendoritem.packcount)).to_i
   end
 
   def confirmed_cost
@@ -91,7 +91,7 @@ class PendingPo < ApplicationRecord
   end
 
   def confiremd_pack_qty
-    (confirmed_qty / vendoritem.packcount).to_i
+    (confirmed_qty / ( bundle_quantity || vendoritem.packcount)).to_i
   end
 
   def received_cost
