@@ -565,6 +565,7 @@ Rails.application.routes.draw do
   resources :pages, path: "" do
     collection do
       get :contact_us
+      get :terms
       post :send_contact_information
       get :card_information
     end
