@@ -177,7 +177,7 @@ class Grid extends React.Component {
       newValue = parseInt(newValue, 10);
       oldValue = parseInt(oldValue, 10);
 
-      if (newValue >= 0 && newValue !== oldValue) {
+      if (newValue > 0 && newValue !== oldValue) {
         if (case_quantity && ((newValue % case_quantity) !== 0)) {
           error = 'Order Quantity must be divisible by Case Quantity!';
         } else {
@@ -355,7 +355,7 @@ class Grid extends React.Component {
       field: 'upc',
       width: 135  ,
       cellRenderer: ({ value }) => {
-        if (value){
+        if (value) {
           return value;
         }
         return 'N/A';
@@ -370,7 +370,6 @@ class Grid extends React.Component {
         if (!value || value < 0) {
           value = 'N/A';
         }
-
         return (
           <div>
             {value}
@@ -383,7 +382,7 @@ class Grid extends React.Component {
       field: 'case_quantity',
       width: 140,
       cellRenderer: ({ value }) => {
-        if (value || value >= 0){
+        if (value && value > 0){
           return value;
         }
         return 'N/A';
@@ -396,7 +395,7 @@ class Grid extends React.Component {
       valueSetter: this.updateCost,
       cellRendererFramework: (params) => {
         let { value } = params;
-        if (value || value >= 0) {
+        if (value && value >= 0) {
           value = this.formatAmount(value);
         } else {
           value = 'N/A';
@@ -423,7 +422,7 @@ class Grid extends React.Component {
       cellRendererFramework: ({value}) => {
         return (
           <div>
-            {value || value >= 0 ? value : 'N/A'}
+            {value && value >= 0 ? value : 'N/A'}
             <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
           </div>
         );
@@ -438,7 +437,7 @@ class Grid extends React.Component {
       field: 'prep_fee_estimate',
       width: 120,
       cellRenderer: ({ value }) => {
-        if (value || value >= 0){
+        if (value && value >= 0){
           return value;
         }
         return 'N/A';
