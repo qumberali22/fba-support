@@ -113,7 +113,7 @@ class Api::V2::LocationsController < ActionController::API
       return
     else
       stag_qty = (box_qty * case_qty) * ppo_bundle_quantity
-      # ((render json: {success: false, message: 'The quantity you want to ship should be less than or equal to sellable quantity!'}, status: 422);return) unless @location_item.update_staging_quantity(stag_qty)
+      ((render json: {success: false, message: 'The quantity you want to ship should be less than or equal to sellable quantity!'}, status: 422);return) unless @location_item.update_staging_quantity(stag_qty)
       work_order = @location_item.work_orders.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, vendoritem_id: @location_item.storeditem_id, by_new_flow: true, cost: ((box_qty * case_qty) * @location_item.storeditem.cost), on_create_box_status: "Complete", ppo_bundle_quantity: ppo_bundle_quantity}])
       render json: {success: true, message: "Added to work order successfully!", location_item: @location_item, work_order: work_order }, status: 200
       return
