@@ -69,10 +69,12 @@ class PendingPo < ApplicationRecord
     end
   }
 
-  after_save :update_related_seller_sku
+  after_save :update_vendoritem_and_ssku
 
-  def update_related_seller_sku
-    vendoritem.update_seller_sku  if vendoritem
+  def update_vendoritem_and_ssku
+    return unless vendoritem
+    vendoritem.update(packcount: bundle_quantity)
+    vendoritem.update_seller_sku
   end
 
   def order_cost
