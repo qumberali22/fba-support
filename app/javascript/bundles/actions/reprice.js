@@ -40,9 +40,14 @@ export const addStrategy = (strategy) => (dispatch, getState) => {
     params: {
       strategy
     }
-  }).then((data) => {
+  }).then(({ data }) => {
     console.log({ data });
-    return dispatch({ type: 'ADD_STRATEGIES_SUCCESS', payload: data })
+    if (data.success) {
+      dispatch({ type: 'ADD_STRATEGIES_SUCCESS', payload: { strategy: data.strategy } });
+    } else {
+      return dispatch({ type: 'ADD_STRATEGIES_FAILED' });
+    }
+    return data.success;
   }).catch((error) => {
     console.log({ error });
     notification.error({

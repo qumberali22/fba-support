@@ -628,7 +628,12 @@ class Grid extends React.Component {
         const hashForBackend = this.generateHashForBackend(values);
         console.log({ hashForBackend });
 
-        this.props.addStrategy(hashForBackend);
+        this.props.addStrategy(hashForBackend)
+          .then((move) => {
+            if (move) {
+              window.location.assign('/react/reprice/strategy/listing');
+            }
+          });
 
         form.resetFields();
         this.resetFormState();
