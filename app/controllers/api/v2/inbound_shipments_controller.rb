@@ -369,6 +369,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
   def add_location
     shipment = InboundShipment.find_by_id(params[:id])
     ((render json: {success: false, message: 'Shipment Not Found!'}, status: 404);return) if shipment.blank?
+    ((render json: {success: false, message: 'Only working shipment can be assign to a location!'}, status: 422);return) unless shipment.shipment_status == 'WORKING'
     location = ShipmentLocation.find_by_id(params[:shipment_location_id])
     ((render json: {success: false, message: 'Shipment Location Not Found!'}, status: 404);return) if location.blank?
     ((render json: {success: false, message: 'Already assigned to other shipment!'}, status: 422);return) if location.inbound_shipment_id.present?
