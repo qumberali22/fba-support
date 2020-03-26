@@ -15,7 +15,8 @@ const formatValue = (value) => {
 
 class Grid extends React.Component {
   state = {
-    showChargeModal: false
+    showChargeModal: false,
+    prepChecked: false
   }
 
   componentDidMount() {
@@ -67,7 +68,6 @@ class Grid extends React.Component {
 
     return isValueChanged;
   }
-
   chargePriceSetter = (params) => {
     const { updateCharge } = this.props;
     let { newValue, oldValue } = params;
@@ -148,7 +148,6 @@ class Grid extends React.Component {
       if (newValue >= 0 && newValue !== oldValue) {
         params.data.quantity_in_case= newValue;
         isValueChanged = true;
-
         updatePackCountOfInvoiceItem({
           id,
           packCount: newValue,
@@ -158,6 +157,19 @@ class Grid extends React.Component {
     }
 
     return isValueChanged;
+  }
+
+  handlePrepFee = (prep) => {
+    const { updateIncludePrepFee } = this.props;
+    const { e, data } = prep;
+    const { id } = data; 
+    const { target } = e;
+    const { checked } = target;
+    
+    updateIncludePrepFee({
+      id,
+      IncludePrepFee: !checked 
+    })
   }
 
   handleInvoiceUpdate = () => {
@@ -256,6 +268,25 @@ class Grid extends React.Component {
         if (index !== -1) {
           params.node.setSelected(true);
         }
+      }
+    },
+    {
+      headerName: "Remove Prep Fee",
+      width: 140,
+      filter: false,
+      pinned: 'right',
+      cellRendererFramework: (params) => {
+        const { data } = params;
+        const { include_prep_fee } = data;
+        return (
+          <div>
+            <Checkbox
+            defaultChecked={!include_prep_fee}
+            onChange={(e) => this.handlePrepFee({ e, data })}
+          >
+          </Checkbox>
+          </div>
+        );
       }
     }
   ];
