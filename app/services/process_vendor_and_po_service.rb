@@ -3,7 +3,7 @@ class ProcessVendorAndPoService
   end
   def get_vendoritem_new(vendor_hash)
     vendor = Vendor.find_by(id: vendor_hash['vendorId'])
-    return nil if vendor_hash['identityColumn'].blank? || vendor.nil? || !['asin', 'upc'].include?(vendor_hash['identityType'])
+    return nil if vendor_hash['identityColumn'].blank? || vendor.nil? || !['asin', 'upc'].include?(vendor_hash['identityType']) || v['bundleQuantity'].to_i.zero?
     vendor_asin = Vendorasin.where(vendor_hash['identityType'] => vendor_hash['identityColumn']).first
     vendor_asin = Vendorasin.create(vendor_hash['identityType'] => vendor_hash['identityColumn'], fetched: 0) unless vendor_asin
     user = vendor.user
