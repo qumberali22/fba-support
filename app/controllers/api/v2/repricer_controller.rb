@@ -31,7 +31,7 @@ class Api::V2::RepricerController < ActionController::API
   def create_strategy
     url = action_url + "strategies"
     begin
-      response = HTTParty.post(url, body: repricer_params)
+      response = HTTParty.post(url, body: params[:strategy])
 
       if response['error']
         response =  {
@@ -57,7 +57,7 @@ class Api::V2::RepricerController < ActionController::API
     url = action_url  + "strategies/" + params[:id]
 
     begin
-      response = HTTParty.patch(url, body: repricer_params)
+      response = HTTParty.patch(url, body: params[:strategy])
 
       if response['error']
         render json: {
@@ -136,7 +136,7 @@ class Api::V2::RepricerController < ActionController::API
     url = action_url  + "products/" + params[:id]
 
     begin
-      response = HTTParty.patch(url, body: repricer_params)
+      response = HTTParty.patch(url, body: params[:product])
 
       if response['error']
         render json: {
