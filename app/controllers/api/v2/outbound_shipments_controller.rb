@@ -184,7 +184,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
           if work_order.loose_box
             inbound_shipplan_item = {inbound_shipplan_id: shipplan.id, ship_qty: quantity}
           else
-            inbound_shipplan_item = {inbound_shipplan_id: shipplan.id, box_qty: quantity * work_order.vendoritem.packcount / work_order.case_qty, case_qty: work_order.case_qty, ship_qty: quantity}
+            inbound_shipplan_item = {inbound_shipplan_id: shipplan.id, box_qty: quantity * work_order.bundle_quantity / work_order.case_qty, case_qty: work_order.case_qty, ship_qty: quantity}
           end
           plan_item = work_order.inbound_shipplan_items.create(inbound_shipplan_item)
           unless plan_item.nil?

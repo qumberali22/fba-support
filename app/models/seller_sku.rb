@@ -471,6 +471,10 @@ class SellerSku < ApplicationRecord
     (cost.to_f * pack_count.to_f)
   end
 
+  def bundle_quantity
+    pack_count
+  end
+
   def margin
     if vendorasin.nil? || vendorasin.buyboxprice.nil? || cost.nil? || vendorasin.fbafee.nil?
       return 0

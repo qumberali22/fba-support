@@ -94,7 +94,7 @@ class InboundShipmentItem < ApplicationRecord
   end
 
   def bundle_quantity
-    return 0 unless related_model
+    return 1 unless related_model
     related_model.bundle_quantity.to_i
   end
 
