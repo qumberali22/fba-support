@@ -8,13 +8,13 @@
     <div style="text-align:center;font-size:8px;">
         <%= stage.pending_po.vendoritem.vendorasin.name %>
         <br>
-        Pack of <%= stage.pending_po.vendoritem.packcount %>
+        Pack of <%= stage.bundle_quantity %>
     </div>
     <div style="text-align:center;font-size:12px;">
         <% if stage.pending_po.vendoritem.seller_sku.snl %>
-            SNL, 
+            SNL,
         <% end %>
-        <%= stage.pending_po.vendoritem.seller_sku.fnsku %>, 
+        <%= stage.pending_po.vendoritem.seller_sku.fnsku %>,
         NEW
         <% unless stage.expired_date.blank? %>
            , EXP. <%= stage.expired_date %>,
@@ -31,8 +31,8 @@
             <img src="<%= barcode_url %>" />
         </div>
         <div style="text-align:center;font-size:12px;">
-            <%= stage.pending_po.vendoritem.seller_sku.fnsku %>, 
-            Pack of <%= stage.pending_po.vendoritem.packcount %>,
+            <%= stage.pending_po.vendoritem.seller_sku.fnsku %>,
+            Pack of <%= stage.bundle_quantity %>,
             NEW
             <% unless stage.expired_date.blank? %>
             , EXP. <%= stage.expired_date %>,
@@ -41,6 +41,6 @@
         <div style="text-align:center;font-size:8px;">
             <%= stage.pending_po.vendoritem.vendorasin.name %>
         </div>
-        
+
     </div>
 <% end %>
