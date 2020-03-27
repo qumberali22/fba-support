@@ -1,0 +1,36 @@
+# == Schema Information
+#
+# Table name: shipment_locations
+#
+#  id                  :integer          not null, primary key
+#  name                :string(255)
+#  location_number     :integer
+#  inbound_shipment_id :integer
+#  created_at          :datetime         not null
+#  updated_at          :datetime         not null
+#
+# Indexes
+#
+#  index_shipment_locations_on_inbound_shipment_id  (inbound_shipment_id)
+#
+
+class ShipmentLocation < ApplicationRecord
+  belongs_to :inbound_shipment
+
+  def self.latest_available_location
+    where(inbound_shipment_id: nil).order("location_number asc").first
+  end
+
+  def as_json(attrs = {})
+    {
+      id: id,
+      name: name,
+      location_number: location_number,
+      inbound_shipment_id: inbound_shipment_id,
+      shipment_name: inbound_shipment&.name,
+      shipment_id: inbound_shipment&.shipment_id,
+      shipment_destination: inbound_shipment&.destination_fulfillment_center_id,
+      items_count: inbound_shipment&.inbound_shipment_items&.count
+    }
+  end
+end

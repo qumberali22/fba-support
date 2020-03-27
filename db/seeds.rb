@@ -14,3 +14,8 @@ roles = Role.create([{id: 1, name: Role::WAREHOUSE_MANAGER}, {id: 2, name: Role:
 # PoStatus.create([{id: 1, po_status:'PO'}, {id: 2, po_status:'Sent'}])
 PoStatus.create([{id: 3, po_status:'COMPLETED'}])
 VendorCategory.where(name: 'Removal').first_or_create
+
+(1..30).each do |ln|
+  ShipmentLocation.where(location_number: ln).first_or_create
+end
+

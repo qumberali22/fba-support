@@ -563,9 +563,13 @@ export const deleteWorkOrder = ({ id }) => (dispatch) => {
       dispatch({ type: 'DELETE_WORKORDER_SUCCESS' });
     })
     .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
       notification.error({
         message: 'DELETE WORK ORDER',
-        description: error.message,
+        description: message || error.message,
         top: 65
       });
       return dispatch({ type: 'DELETE_WORKORDER_FAILED' });
@@ -666,4 +670,23 @@ export const GetFBALabel = ({ stageId }) => (dispatch) => {
       }
       return dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_FAILED' });
     });
+};
+
+export const setGatedFilter = ({ isGated }) => (dispatch, getState) => {
+  const { filters } = getState().stagingInventory;
+  const filterIndex = findIndex(filters, { field: 'gated' });
+  if (filterIndex === -1) {
+    if (isGated) {
+      filters.push({
+        field: 'gated',
+        operator: '=',
+        value: isGated
+      });
+    }
+  } else if (isGated) {
+    filters[filterIndex].value = isGated;
+  } else if (!isGated) {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
 };
