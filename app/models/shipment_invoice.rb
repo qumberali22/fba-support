@@ -66,12 +66,12 @@ class ShipmentInvoice < ApplicationRecord
     end
   end
 
-  def default_source_bank
-    user.default_source_bank?
+  def current_default_source_bank
+    (user.default_source_bank? == default_source_bank) ? default_source_bank : user.default_source_bank?
   end
 
   def account_last_four
-    user.default_source.try(:last4)
+    source_last_four.presence || user.default_source.try(:last4)
   end
 
   def generate_preparation_charges
