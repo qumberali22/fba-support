@@ -12,7 +12,7 @@ const formatValue = (value) => {
 
 const PREP_FEE_LIST = {
   polybagging: 0.46,
-  taping: 0.24,
+  taping: 0.22,
   bundle: 0.46,
   bubblewrapping: 0.80,
   labeling: 0.22
