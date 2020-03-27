@@ -288,6 +288,11 @@ Rails.application.routes.draw do
           post :create_charge
         end
       end
+      resources :companies do
+        collection do
+          get :my_company
+        end
+      end
 
       post '/location_items/:id/relist' => 'locations#relist'
       post '/location_items/:id/add_to_po' => 'locations#add_to_po'
@@ -434,6 +439,7 @@ Rails.application.routes.draw do
         collection do
           post :create_company_address
           post :create_vendor_address
+          post :assign_company
         end
         member do
           get :vendor_addresses
@@ -612,6 +618,7 @@ Rails.application.routes.draw do
     end
 
     resources :products
+    resources :companies
     resources :sales
     resources :fba_removal_shipments
     resources :catalogs

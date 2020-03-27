@@ -29,7 +29,7 @@
 #
 
 class Address < ApplicationRecord
-  belongs_to :addressable, polymorphic: true
+  belongs_to :addressable, polymorphic: true, optional: true
   validates :address_line_1, :city, :state_or_province, presence: true
   validates_uniqueness_of :title, :address_line_1, scope: [:addressable_type, :addressable_id]
   validates_uniqueness_of :title, scope: [:addressable_type, :addressable_id]
