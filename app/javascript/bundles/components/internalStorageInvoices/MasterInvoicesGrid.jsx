@@ -197,7 +197,7 @@ class Grid extends React.Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data, node } = params;
-        const { id, status, paid_at, locations, created_at, name, user_name } = data;
+        const { id, status, paid_at, locations, created_at, name, user_name, payment_requested_at } = data;
         const showDownloadInvoiceButton = () => {
           return (
             <Tooltip title='Download invoice'>
@@ -257,38 +257,51 @@ class Grid extends React.Component {
 
         const showChargeAmountButton = () => {
           if ((status === 'Closed') && (!paid_at)) {
-            return (
-              <Tooltip title='Charge Amount'>
-                <Button
-                  size='small'
-                  onClick={() => {
-                    if (id){
-                      const totalAmount = this.calculateTotalInvoiceBalance(data);
-                      if (totalAmount !== -1){
-                        this.setState({
-                          openModalForAmountCharge: true,
-                          selectedRow: node,
-                          totalBalanceToCharge: totalAmount
-                        });
+            if( payment_requested_at ){
+              return (
+                <Tooltip title='Charge Amount'>
+                  <Button
+                    size='small'
+                    disabled>
+                    <Icon type='dollar' />
+                  </Button>
+                </Tooltip>
+              );
+            }
+            else{
+              return (
+                <Tooltip title='Charge Amount'>
+                  <Button
+                    size='small'
+                    onClick={() => {
+                      if (id){
+                        const totalAmount = this.calculateTotalInvoiceBalance(data);
+                        if (totalAmount !== -1){
+                          this.setState({
+                            openModalForAmountCharge: true,
+                            selectedRow: node,
+                            totalBalanceToCharge: totalAmount
+                          });
+                        } else {
+                          notification.error({
+                            message: 'CHARGE INVOICE',
+                            description: `Unable to calculate balance for invoiceID ${id} !`,
+                            top: 60
+                          });
+                        }
                       } else {
-                        notification.error({
+                        notification.warning({
                           message: 'CHARGE INVOICE',
-                          description: `Unable to calculate balance for invoiceID ${id} !`,
+                          description: 'InvoiceID does not exist !',
                           top: 60
                         });
                       }
-                    } else {
-                      notification.warning({
-                        message: 'CHARGE INVOICE',
-                        description: 'InvoiceID does not exist !',
-                        top: 60
-                      });
-                    }
-                  }}>
-                  <Icon type='dollar' />
-                </Button>
-              </Tooltip>
-            );
+                    }}>
+                    <Icon type='dollar' />
+                  </Button>
+                </Tooltip>
+              );
+            }
           }
           return null;
         }

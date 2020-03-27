@@ -282,7 +282,7 @@ class Grid extends React.Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data, node } = params;
-        const { approval_date, paid_date, inbound_shipment } = data;
+        const { approval_date, paid_date, inbound_shipment, payment_requested_at } = data;
         const { user } = inbound_shipment;
         const { id } = data;
 
@@ -333,16 +333,30 @@ class Grid extends React.Component {
 
         const showChargeAmountButton = () => {
           if (approval_date && (!paid_date)) {
-            return (
-              <Tooltip title='Charge Amount'>
-                <Button
-                  style={{ width:35 }}
-                  size='small'
-                  onClick={() => this.calculateTotalBalance(node)}>
-                  <Icon type='dollar' />
-                </Button>
-              </Tooltip>
-            );
+            if(payment_requested_at){
+              return (
+                <Tooltip title='Charge Amount'>
+                  <Button
+                    style={{ width:35 }}
+                    size='small'
+                    disabled>
+                    <Icon type='dollar' />
+                  </Button>
+                </Tooltip>
+              );
+            }
+            else{
+              return (
+                <Tooltip title='Charge Amount'>
+                  <Button
+                    style={{ width:35 }}
+                    size='small'
+                    onClick={() => this.calculateTotalBalance(node)}>
+                    <Icon type='dollar'/>
+                  </Button>
+                </Tooltip>
+              );
+            }
           }
           return null;
         }
