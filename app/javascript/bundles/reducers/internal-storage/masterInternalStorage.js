@@ -11,6 +11,10 @@ const initialState = {
   pagination: {
     pageNumber: 1,
     pageSize: 25
+  },
+  addToWorkOrder: {
+    fetching: false,
+    locationItem: {}
   }
 };
 
@@ -118,6 +122,30 @@ const masterInternalStorage = (state = initialState, action) => {
         pagination: {
           ...state.pagination,
           ...action.payload
+        }
+      };
+    }
+    case 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_REQUEST': {
+      return {
+        ...state,
+        addToWorkOrder: {
+          ...state.addToWorkOrder,
+          fetching: true
+        }
+      };
+    }
+    case 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_SUCCESS': {
+      return {
+        ...state,
+        ...action.payload
+      };
+    }
+    case 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_FAILED': {
+      return {
+        ...state,
+        addToWorkOrder: {
+          ...state.addToWorkOrder,
+          fetching: false
         }
       };
     }
