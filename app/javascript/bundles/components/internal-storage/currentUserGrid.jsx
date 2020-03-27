@@ -3,6 +3,9 @@ import { Tooltip, Spin, Row, Col, Tag, Select, PageHeader, Input, Icon, Paginati
 import { AgGridReact } from "ag-grid-react";
 import { isEmpty } from 'lodash';
 
+import AddToWorkOrderModal from './AddToWorkOrderModal';
+import RelabelModal from './RelabelModal';
+
 const { confirm } = Modal;
 const { Option } = Select;
 
@@ -34,7 +37,8 @@ class Grid extends React.Component {
   state = {
     quantityForPO: -1,
     selectedRow: {},
-    isModalForPoVisible: false
+    isModalForPoVisible: false,
+    isModalForReListVisible: false
   }
 
   componentDidMount() {
@@ -199,14 +203,29 @@ class Grid extends React.Component {
     {
       headerName: 'Actions',
       field: 'actions',
-      width: 90,
+      width: 180,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { node, data } = params;
-        const { sellable_quantity, staging_quantity } = data || {};
-        const showAddToPoButton = () => {
-          return (
+        const { sellable_quantity, staging_quantity, relist_status } = data || {};
+        return (
+          <div>
+            <Tooltip title='Add to Work Order'>
+              <Button
+                style={{ marginRight: 5 }}
+                size='small'
+                icon='inbox'
+                onClick={() => {
+                  nodeToBeUpdated = node;
+                  this.setState({
+                    isAddToWorkOrderOpen: true,
+                    selectedRow: data
+                  });
+                }}>
+              </Button>
+            </Tooltip>
+
             <Tooltip title='Add to PO'>
               <Button
                 size='small'
@@ -221,16 +240,45 @@ class Grid extends React.Component {
                 <Icon type="shopping" />
               </Button>
             </Tooltip>
-          );
-        }
-        return (
-          <div style={{textAlign:'center'}}>
-            {showAddToPoButton()}
+
+            <Button
+              style={{ marginLeft: 5 }}
+              disabled={
+                ['Completed', 'Pending', 'Error'].includes(relist_status)
+              }
+              size='small'
+              onClick={() => {
+                nodeToBeUpdated = node;
+                this.showModalForReList(data)
+              }}
+              icon='retweet'>
+              Relabel
+            </Button>
           </div>
         );
       }
     }
   ];
+
+  handleCloseAddToWorkOrder = () => {
+    this.setState({ isAddToWorkOrderOpen: false });
+  }
+
+  onAddToWorkOrder = ({ locationItem }) => {
+    if (nodeToBeUpdated) {
+      nodeToBeUpdated.data = locationItem;
+      this.gridApi.redrawRows({
+        rowNodes: [nodeToBeUpdated]
+      });
+    }
+  }
+
+  showModalForReList = (selectedRow) => {
+    this.setState({
+      isModalForReListVisible: true,
+      selectedRow
+    });
+  };
 
   onPageSizeChange = (current, pageSize) => {
     const { setPageNumber, setPageSize, getCurrentUserLocationsItems } = this.props;
@@ -251,6 +299,7 @@ class Grid extends React.Component {
       isModalForPoVisible: false,
       quantityForPO: -1,
       selectedRow: {},
+      isModalForReListVisible: false
     });
   }
 
@@ -417,6 +466,20 @@ class Grid extends React.Component {
           </Row>
         </div>
         {this.renderModalForPO()}
+        <AddToWorkOrderModal
+          {...this.state}
+          {...this.props}
+          {...currentUserInternalStorage}
+          onClose={this.handleCloseAddToWorkOrder}
+          onAddToWorkOrder={this.onAddToWorkOrder}
+        />
+
+        <RelabelModal
+          {...this.state}
+          {...this.props}
+          {...currentUserInternalStorage}
+          onClose={this.clearLocalState}
+        />
       </div>
     );
   }
