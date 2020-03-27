@@ -3,7 +3,7 @@ module SellerSkusHelper
   $mws_developer_id = ENV['AWS_ACCESS_KEY_ID']
   $mws_developer_secret = ENV['AWS_SECRET_ACCESS_KEY']
 
-  def remove_sku_from_vendor(ids)
+  def remove_sku_from_vendor(ids, delete_locally = true)
     success = true
     result = {
       :status => true,
@@ -133,11 +133,13 @@ module SellerSkusHelper
     if success
         delete_list.each do |item|
           unless error_list.include? item[:sku_title]
+            if delete_locally
               user.seller_skus.where(:sku => item[:sku_title], :vendorasin_id => item[:asin_id]).destroy_all
               user.vendoritems.where(:vendorasin_id => item[:asin_id]).each do |vi|
                 vi.seller_sku_id = nil
                 vi.save
               end
+            end
           end
         end
     end

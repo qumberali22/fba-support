@@ -34,12 +34,15 @@ class Api::V2::PendingPosController < ActionController::API
   def recreate_sku
     pending_po = PendingPo.find(params[:id])
     seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
-    result = {
-      :status => 200,
-      :error_message => "",
-      :msg => "OK"
-    }
+
     if seller_sku.present?
+      puts "START _DELETE__"
+      result = remove_sku_from_vendor(pending_po.vendoritem_id, false)
+      ((render json: {success: false, message: result[:error_message]}, status: 422);return) if result[:status] == false
+
+      seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
+      ((render json: {status: false, error_message: 'Item was not removed from Amazon.'}, status: 422);return) unless seller_sku.nil?
+
       puts "START CREATE__"
       result = recreate_skus_from_vendor(pending_po.vendoritem_id, true)
       puts result
@@ -57,8 +60,10 @@ class Api::V2::PendingPosController < ActionController::API
         end
         puts "END FNSKU__"
       end
+      render json: result, status: result[:status]
+    else
+      render json: { :status => 422, :error_message => "Dosn't associate to any sku!", :msg => "Dosn't associate to any sku!" }, status: 422
     end
-    render json: result, status: result[:status]
   end
 
   def receive

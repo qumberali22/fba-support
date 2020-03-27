@@ -140,29 +140,36 @@ class PendingPosController < ApplicationController
 		pending_po_id = params[:pending_po_id]
 		pending_po = PendingPo.find(pending_po_id)
 		seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
-		unless seller_sku.nil?
-			render json: {'status' => false, 'error_message'=>'Item was not removed from Amazon.'}
-			return
-		end
-		puts "START CREATE__"
-		result = recreate_skus_from_vendor(pending_po.vendoritem_id, true)
-		puts result
-		if result[:status] == 200
-			pending_po.reload
-			seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
-			if seller_sku.needed_refresh_prep
-				update_prepinstructions(seller_sku.id)
-				seller_sku.reload
-			end
-			puts "START FNSKU__"
-			if seller_sku.fnsku.blank?
-				r = update_shipplaninformation(seller_sku.id)
-				puts r
-			end
-			puts "END FNSKU__"
-		end
 
-		render json: result
+    if seller_sku.present?
+      puts "START _DELETE__"
+      result = remove_sku_from_vendor(pending_po.vendoritem_id, false)
+      ((render json: {success: false, message: result[:error_message]}, status: 422);return) if result[:status] == false
+
+      seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
+      ((render json: {status: false, error_message: 'Item was not removed from Amazon.'}, status: 422);return) unless seller_sku.nil?
+
+      puts "START CREATE__"
+      result = recreate_skus_from_vendor(pending_po.vendoritem_id, true)
+      puts result
+      if result[:status] == 200
+        pending_po.reload
+        seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
+        if seller_sku.needed_refresh_prep
+          update_prepinstructions(seller_sku.id)
+          seller_sku.reload
+        end
+        puts "START FNSKU__"
+        if seller_sku.fnsku.blank?
+          r = update_shipplaninformation(seller_sku.id)
+          puts r
+        end
+        puts "END FNSKU__"
+      end
+      render json: result, status: result[:status]
+    else
+      render json: { :status => 422, :error_message => "Dosn't associate to any sku!", :msg => "Dosn't associate to any sku!" }, status: 422
+    end
 	end
 
   def receive
