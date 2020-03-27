@@ -326,36 +326,6 @@ class Api::V2::InboundShipmentsController < ActionController::API
       render json: {success: false, message: e.to_s}, status: 422
     end
   end
-  def locations
-    if params[:available_locations_only] == "true"
-      locations = ShipmentLocation.where(inbound_shipment_id: nil)
-    else
-      locations = ShipmentLocation.all
-    end
-    render json: {locations: locations}, status: 200
-  end
-
-  def add_location
-    shipment = InboundShipment.find_by_id(params[:id])
-    ((render json: {success: false, message: 'Shipment Not Found!'}, status: 404);return) if shipment.blank?
-    location = ShipmentLocation.find_by_id(params[:shipment_location_id])
-    ((render json: {success: false, message: 'Shipment Location Not Found!'}, status: 404);return) if location.blank?
-    ((render json: {success: false, message: 'Already assigned to other shipment!'}, status: 422);return) if location.inbound_shipment_id.present?
-
-    if location.present?
-      location.update(inbound_shipment_id: shipment.id)
-      render json: {shipment: shipment, message: "Location assigned successfully!"}, status: 200
-    else
-      render json: {success: false, message: "Location not available!"}, status: 422
-    end
-  end
-
-  def release_locations
-    shipment = InboundShipment.find_by_id(params[:id])
-    ((render json: {success: false, message: 'Shipment Not Found!'}, status: 404);return) if shipment.blank?
-    shipment.shipment_locations.update(inbound_shipment_id: nil)
-    render json: {success: true, message: "Locations have been released!"}, status: 200
-  end
 
   def locations
     if params[:available_locations_only] == "true"
