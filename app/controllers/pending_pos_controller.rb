@@ -145,7 +145,7 @@ class PendingPosController < ApplicationController
 			return
 		end
 		puts "START CREATE__"
-		result = create_skus_from_vendor(pending_po.vendoritem_id, true)
+		result = recreate_skus_from_vendor(pending_po.vendoritem_id, true)
 		puts result
 		if result[:status] == 200
 			pending_po.reload
