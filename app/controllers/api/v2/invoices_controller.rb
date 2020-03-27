@@ -23,7 +23,7 @@ class Api::V2::InvoicesController < ActionController::API
     render json: {
       status: 200,
       shipment_invoice: @shipment_invoice.as_json(
-        methods: [:default_source_bank, :account_last_four]
+        methods: [:current_default_source_bank, :account_last_four]
       ),
       shipment_invoice_items: @shipment_invoice_items.as_json
     }
@@ -146,7 +146,7 @@ class Api::V2::InvoicesController < ActionController::API
     render json: {
       success: true,
       shipment_invoice: @shipment_invoice.as_json(
-        methods: [:default_source_bank, :account_last_four]
+        methods: [:current_default_source_bank, :account_last_four]
       ),
       shipment_invoice_items: @shipment_invoice.shipment_invoice_items.as_json
     }, status: 200

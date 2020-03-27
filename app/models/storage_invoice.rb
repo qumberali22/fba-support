@@ -63,9 +63,17 @@ class StorageInvoice < ApplicationRecord
       hash[:locations] = locations
       hash[:user_name] = user.full_name
       hash[:location_names] = locations.map(&:name)
-      hash[:default_source_bank] = user.default_source_bank?
+      hash[:current_default_source_bank] = current_default_source_bank
       hash[:account_last_four] = user.default_source.try(:last4)
     end
+  end
+
+  def current_default_source_bank
+    (user.default_source_bank? == default_source_bank) ? default_source_bank : user.default_source_bank?
+  end
+
+  def account_last_four
+    source_last_four.presence || user.default_source.try(:last4)
   end
 
   def set_charge charge_id

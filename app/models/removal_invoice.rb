@@ -36,9 +36,17 @@ class RemovalInvoice < ApplicationRecord
     super.tap do |hash|
       hash[:removal_box_invoices] = removal_box_invoices
       hash[:user_name] = user.full_name
-      hash[:default_source_bank] = user.default_source_bank?
-      hash[:account_last_four] = user.default_source.try(:last4)
+      hash[:current_default_source_bank] = current_default_source_bank
+      hash[:account_last_four] = account_last_four
     end
+  end
+
+  def current_default_source_bank
+    (user.default_source_bank? == default_source_bank) ? default_source_bank : user.default_source_bank?
+  end
+
+  def account_last_four
+    source_last_four.presence || user.default_source.try(:last4)
   end
 
   def generate_removal_invoice_name
