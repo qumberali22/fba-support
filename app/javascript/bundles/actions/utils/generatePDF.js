@@ -221,7 +221,7 @@ const generatePDF = ({
   let creditCardSurcharge = (totalAmount * 3.5 * 0.01);
 
   let balanceDue = totalAmount;
-  if (!invoice.default_source_bank) {
+  if (!invoice.current_default_source_bank) {
     balanceDue = totalAmount + creditCardSurcharge;
   }
 
@@ -250,7 +250,7 @@ const generatePDF = ({
     'SUBTOTAL', 'DISCOUNT', 'SUBTOTAL LESS DISCOUNT', 'PREP TOTAL', 'TAX RATE', 'TOTAL TAX', 'SHIPPING/HANDLING', 'TOTAL'
   ];
 
-  if (!invoice.default_source_bank) {
+  if (!invoice.current_default_source_bank) {
     aggregateColumnList.push('CREDIT CARD SURCHARGE (3.5%)');
     aggregateValueList.push(creditCardSurcharge);
   };
@@ -258,8 +258,8 @@ const generatePDF = ({
   pdfDoc.setFontSize(13);
   pdfDoc.setFontStyle('bold');
 
-  if (invoice.default_source_bank) {
-    pdfDoc.text(`Remarks / Payment Instructions: ACH Withdrawal Acct# ${invoice.account_last_four}`, 25, tableHeight);
+  if (invoice.current_default_source_bank) {
+    pdfDoc.text(`Remarks / Payment Instructions: ACH Withdrawal Acct# ${invoice.source_last_four}`, 25, tableHeight);
   } else {
     pdfDoc.text('Remarks / Payment Instructions: Credit Card', 25, tableHeight);
   }
@@ -302,8 +302,8 @@ const generateRemovalInvoicePDF = (invoice) => {
     user_name: userName,
     createdAt,
     removal_box_invoices: removalBoxInvoices,
-    default_source_bank,
-    account_last_four
+    current_default_source_bank,
+    source_last_four
   } = invoice;
 
   const pdfDoc = new JsPDF('p', 'pt', 'letter');
@@ -418,7 +418,7 @@ const generateRemovalInvoicePDF = (invoice) => {
   let creditCardSurcharge = (totalAmount * 3.5 * 0.01);
 
   let balanceDue = totalAmount;
-  if (!default_source_bank) {
+  if (!current_default_source_bank) {
     balanceDue = totalAmount + creditCardSurcharge;
   }
 
@@ -437,7 +437,7 @@ const generateRemovalInvoicePDF = (invoice) => {
     totalAmount
   ];
 
-  if (!default_source_bank) {
+  if (!current_default_source_bank) {
     aggregateColumnList.push('CREDIT CARD SURCHARGE (3.5%)');
     aggregateValueList.push(creditCardSurcharge);
   };
@@ -445,8 +445,8 @@ const generateRemovalInvoicePDF = (invoice) => {
   pdfDoc.setFontSize(13);
   pdfDoc.setFontStyle('bold');
 
-  if (invoice.default_source_bank) {
-    pdfDoc.text(`Remarks / Payment Instructions: ACH Withdrawal Acct# ${account_last_four}`, 25, tableHeight);
+  if (invoice.current_default_source_bank) {
+    pdfDoc.text(`Remarks / Payment Instructions: ACH Withdrawal Acct# ${source_last_four}`, 25, tableHeight);
   } else {
     pdfDoc.text('Remarks / Payment Instructions: Credit Card', 25, tableHeight);
   }
@@ -740,7 +740,7 @@ export const calculateTotalAmount = ({ invoice, invoiceItems, chargeList }) => {
     + (invoice.shipping_handling_fee || 0));
 
   let balanceDue = totalAmount;
-  if (!invoice.default_source_bank) {
+  if (!invoice.current_default_source_bank) {
     const creditCardSurcharge = (totalAmount * 3.5 * 0.01);
     balanceDue = totalAmount + creditCardSurcharge;
   }
@@ -763,8 +763,8 @@ export const getRemovalInvoicePDF = (invoice) => {
 const generateStorageInvoicePDF = (invoice) => {
   const {
     name: invoiceName,
-    default_source_bank,
-    account_last_four,
+    current_default_source_bank,
+    source_last_four,
     locations,
     user_name: userName,
     createdAt
@@ -816,7 +816,7 @@ const generateStorageInvoicePDF = (invoice) => {
   let creditCardSurcharge = (totalAmount * 3.5 * 0.01);
 
   let balanceDue = totalAmount;
-  if (!default_source_bank) {
+  if (!current_default_source_bank) {
     balanceDue = totalAmount + creditCardSurcharge;
   }
 
@@ -876,7 +876,7 @@ const generateStorageInvoicePDF = (invoice) => {
     totalAmount
   ];
 
-  if (!default_source_bank) {
+  if (!current_default_source_bank) {
     aggregateColumnList.push('CREDIT CARD SURCHARGE (3.5%)');
     aggregateValueList.push(creditCardSurcharge);
   };
@@ -884,8 +884,8 @@ const generateStorageInvoicePDF = (invoice) => {
   pdfDoc.setFontSize(13);
   pdfDoc.setFontStyle('bold');
 
-  if (default_source_bank) {
-    pdfDoc.text(`Remarks / Payment Instructions: ACH Withdrawal Acct# ${account_last_four}`, 25, tableHeight);
+  if (current_default_source_bank) {
+    pdfDoc.text(`Remarks / Payment Instructions: ACH Withdrawal Acct# ${source_last_four}`, 25, tableHeight);
   } else {
     pdfDoc.text('Remarks / Payment Instructions: Credit Card', 25, tableHeight);
   }
