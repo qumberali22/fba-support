@@ -9,6 +9,7 @@ const InputGroup = Input.Group;
 const { confirm } = Modal;
 
 const formatValue = (value) => {
+  value = parseInt(value);
   value = (value || 0);
   return `$${value.toFixed(2)}`;
 }
@@ -172,31 +173,6 @@ class Grid extends React.Component {
     })
   }
 
-  packCountSetter = (params) => {
-    const { updatePackCountOfInvoiceItem } = this.props;
-    let { newValue, oldValue } = params;
-    const { id, pack_quantity } = params.data;
-
-    let isValueChanged = false;
-    if (newValue) {
-      newValue = parseInt(newValue, 10);
-      oldValue = parseInt(oldValue, 10);
-
-      if (newValue >= 0 && newValue !== oldValue) {
-        params.data.quantity_in_case = newValue;
-        isValueChanged = true;
-
-        updatePackCountOfInvoiceItem({
-          id,
-          quantity_in_case: newValue,
-          single: (parseInt(newValue) * )
-        });
-      }
-    }
-
-    return isValueChanged;
-  }
-
   handleInvoiceUpdate = () => {
     const { updateInvoice } = this.props;
     updateInvoice();
@@ -266,7 +242,9 @@ class Grid extends React.Component {
       filter: false,
       cellRendererFramework: (params) => {
         let { value } = params;
-        value = (value || 0).toFixed(2);
+        if (value && value >= 0) {
+          value = formatValue(value)
+        } 
 
         return (
           <div>
@@ -276,24 +254,6 @@ class Grid extends React.Component {
         );
       },
       valueSetter: this.costPriceSetter
-    },
-    {
-      headerName: "PC",
-      field: "quantity_in_case",
-      width: 130,
-      editable: true,
-      filter: false,
-      cellRendererFramework: (params) => {
-        let { value } = params;
-
-        return (
-          <div>
-            {value}
-            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-          </div>
-        );
-      },
-      valueSetter: this.packCountSetter
     },
     {
       headerName: "Remove Cost",
