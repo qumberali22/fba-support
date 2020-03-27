@@ -259,7 +259,7 @@ const generatePDF = ({
   pdfDoc.setFontStyle('bold');
 
   if (invoice.current_default_source_bank) {
-    pdfDoc.text(`Remarks / Payment Instructions: ACH Withdrawal Acct# ${invoice.source_last_four}`, 25, tableHeight);
+    pdfDoc.text(`Remarks / Payment Instructions: ACH Withdrawal Acct# ${invoice.account_last_four}`, 25, tableHeight);
   } else {
     pdfDoc.text('Remarks / Payment Instructions: Credit Card', 25, tableHeight);
   }
@@ -303,7 +303,7 @@ const generateRemovalInvoicePDF = (invoice) => {
     createdAt,
     removal_box_invoices: removalBoxInvoices,
     current_default_source_bank,
-    source_last_four
+    account_last_four
   } = invoice;
 
   const pdfDoc = new JsPDF('p', 'pt', 'letter');
@@ -446,7 +446,7 @@ const generateRemovalInvoicePDF = (invoice) => {
   pdfDoc.setFontStyle('bold');
 
   if (invoice.current_default_source_bank) {
-    pdfDoc.text(`Remarks / Payment Instructions: ACH Withdrawal Acct# ${source_last_four}`, 25, tableHeight);
+    pdfDoc.text(`Remarks / Payment Instructions: ACH Withdrawal Acct# ${account_last_four}`, 25, tableHeight);
   } else {
     pdfDoc.text('Remarks / Payment Instructions: Credit Card', 25, tableHeight);
   }
@@ -764,7 +764,7 @@ const generateStorageInvoicePDF = (invoice) => {
   const {
     name: invoiceName,
     current_default_source_bank,
-    source_last_four,
+    account_last_four,
     locations,
     user_name: userName,
     createdAt
@@ -885,7 +885,7 @@ const generateStorageInvoicePDF = (invoice) => {
   pdfDoc.setFontStyle('bold');
 
   if (current_default_source_bank) {
-    pdfDoc.text(`Remarks / Payment Instructions: ACH Withdrawal Acct# ${source_last_four}`, 25, tableHeight);
+    pdfDoc.text(`Remarks / Payment Instructions: ACH Withdrawal Acct# ${account_last_four}`, 25, tableHeight);
   } else {
     pdfDoc.text('Remarks / Payment Instructions: Credit Card', 25, tableHeight);
   }
