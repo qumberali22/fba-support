@@ -335,7 +335,7 @@ class Grid extends React.Component {
           if (approval_date && (!paid_date)) {
             if(payment_requested_at){
               return (
-                <Tooltip title='Charge Amount'>
+                <Tooltip title='You already requested charge for this invoice.'>
                   <Button
                     style={{ width:35 }}
                     size='small'

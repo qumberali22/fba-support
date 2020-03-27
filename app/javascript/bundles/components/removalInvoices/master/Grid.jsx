@@ -101,7 +101,7 @@ class Grid extends React.Component {
   }
 
   calculateTotalInvoiceBalance = (invoice) => {
-    const { default_source_bank, removal_box_invoices } = invoice;
+    const { current_default_source_bank, removal_box_invoices } = invoice;
     let totalUnitsAmount = 0;
     let totalBoxAmount = 0;
     
@@ -113,7 +113,7 @@ class Grid extends React.Component {
     const totalAmount = (totalBoxAmount + totalUnitsAmount);
 
     let balanceDue = totalAmount;
-    if (!default_source_bank) {
+    if (!current_default_source_bank) {
       const creditCardSurcharge = (totalAmount * 3.5 * 0.01);
       balanceDue = totalAmount + creditCardSurcharge;
     }
@@ -252,7 +252,7 @@ class Grid extends React.Component {
           if (status === 'Closed' && (!paid_at)) {
             if( payment_requested_at ){
               return (
-                <Tooltip title='Charge Amount'>
+                <Tooltip title='You already requested charge for this invoice.'>
                   <Button
                     size='small'
                     disabled>

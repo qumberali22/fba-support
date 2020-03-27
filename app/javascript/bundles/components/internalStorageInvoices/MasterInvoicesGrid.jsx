@@ -100,12 +100,12 @@ class Grid extends React.Component {
   }
 
   calculateTotalInvoiceBalance = (invoice) => {
-    const { locations, default_source_bank } = invoice;
+    const { locations, current_default_source_bank } = invoice;
 
     const totalAmount = ((locations && locations.length) || 0) * 35;
 
     let balanceDue = totalAmount;
-    if (!default_source_bank) {
+    if (!current_default_source_bank) {
       const creditCardSurcharge = (totalAmount * 3.5 * 0.01);
       balanceDue = totalAmount + creditCardSurcharge;
     }
