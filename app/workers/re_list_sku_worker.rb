@@ -14,7 +14,6 @@ class ReListSkuWorker < BaseWorker
         if result[:error_message].include? 'seller account is not approved to offer seller-fulfilled'
           @relist_object.update(relist_status: 'Completed', relist_message: result[:error_message])
           @relist_object.assign_same_shipments if assign_to_same_shipments
-          @relist_object.add_to_work_order(vendoritem) unless relist_model == 'LocationItem'
         else
           @relist_object.update(relist_status: 'Error', relist_message: result[:error_message])
           vendoritem.update(seller_sku_id: seller_sku_id)
@@ -23,7 +22,6 @@ class ReListSkuWorker < BaseWorker
       else
         @relist_object.update(relist_status: 'Completed', relist_message: "Completed Successfully!")
         @relist_object.assign_same_shipments if assign_to_same_shipments
-        @relist_object.add_to_work_order(vendoritem) unless relist_model == 'LocationItem'
         sku = SellerSku.find_by(sku: new_sku)
         sku.set_fnsku if sku
       end
