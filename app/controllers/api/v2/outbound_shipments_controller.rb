@@ -15,7 +15,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
   include ::SellerSkusHelper
   before_action :authenticate_user!
-  before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order, :destroy, :print_fba_labels]
+  before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order, :destroy, :print_fba_labels, :update_remove_2d_label_data]
 
   def list_work_order
     per_page   = params[:per_page] || 10
@@ -413,6 +413,20 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     @work_order.sync_back_workable_quantity
     @work_order.destroy
     render json: {success: true, message: "Deleted Successfully!"}, status: 200
+  end
+
+  def update_remove_2d_label_data
+    ((render json: {success: false, message: 'Cannot print removal 2D label for loose box!'}, status: 422);return) if @work_order.loose_box
+    @work_order.removed_from_belt += 1 unless @work_order.removal_label_status = "HIDDEN"
+    @work_order.removal_label_status = "HIDDEN" if @work_order.removed_from_belt >= @work_order.box_qty
+    @work_order.save
+    render json: {success: true, message: "Updated Successfully!", work_order: @work_order}, status: 200
+  end
+
+  def update_remove_mix_2d_label_data
+    work_orders = params[:work_orders].to_a
+    work_orders = OutboundShipment.mix_2d_removal_update(work_orders)
+    render json: {success: true, message: "Updated Successfully!", work_orders: work_orders}, status: 200
   end
 
   private
