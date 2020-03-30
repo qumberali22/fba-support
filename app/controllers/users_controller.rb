@@ -105,7 +105,7 @@ class UsersController < ApplicationController
     user = User.find(params[:id])
     if true_user.is_owner?
       impersonate_user(user)
-      redirect_to root_path
+      redirect_to react_catalog_jobs_path
     else
       redirect_to react_catalog_jobs_path, flash: {warning: "You are not allowed to do this action!"}
     end
@@ -113,7 +113,7 @@ class UsersController < ApplicationController
 
   def stop_impersonating
     stop_impersonating_user
-    redirect_to root_path
+    redirect_to admin_users_path
   end
 
   private
