@@ -40,7 +40,10 @@
           <% else %>
             <li class="hidden-xs"><%= link_to('Logout', destroy_user_session_path, :method => :delete) %></li>
           <% end %>
-
+          <% if true_user.is_owner? and !(current_user.is_owner?) %>
+            You (<%= true_user.full_name %>) are signed in as <%= current_user.full_name %>
+            <%= link_to "Stop Impersonating", stop_impersonating_users_path, method: :post, class: "btn btn-warning" %>
+          <% end %>
           <% if current_user.email == "steven@wraithco.com" %>
             <% if controller?('admin') && action?('index') %>
                <li class="hidden-xs"><%= link_to('Back', new_skynet_path) %></li>
