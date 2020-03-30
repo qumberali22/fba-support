@@ -136,6 +136,7 @@ class OutboundShipment < ApplicationRecord
             hash["workable_quantity"] = workable_quantity
             hash["in_shipment_quantity"] = in_shipment_quantity
             hash["boxable_quantity"] = boxable_quantity
+            hash["bundle_quantity"] = bundle_quantity
 
             hash["datatype"] =  'stage_item'
             # hash["item_id"] =  pending_po.vendoritem.id
