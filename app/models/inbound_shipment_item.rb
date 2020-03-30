@@ -49,7 +49,7 @@ class InboundShipmentItem < ApplicationRecord
       if sku&.prepinstruction.downcase.include? "Taping".downcase
         prep_fee_summary = prep_fee_summary + "Taping $#{number_to_currency(0.22 * quantity_shipped)}, "
       end
-      if related_model.bundle_quantity > 1
+      if bundle_quantity > 1
         prep_fee_summary = prep_fee_summary + "Pack $#{number_to_currency(0.46 * quantity_shipped)}, "
       end
     end
