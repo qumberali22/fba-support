@@ -3,11 +3,13 @@ class ApplicationController < ActionController::Base
   # For APIs, you may want to use :null_session instead.
   include ActionController::RequestForgeryProtection
   protect_from_forgery with: :null_session, unless: -> { request.format.json? }
-  
+
   rescue_from ActiveRecord::RecordNotFound, :with => :render_not_found
   rescue_from ActionController::RoutingError, :with => :render_not_found
   before_action :configure_permitted_parameters, if: :devise_controller?
   before_action :check_mws_keys
+
+  impersonates :user
 
   def check_mws_keys
     return unless current_user
