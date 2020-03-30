@@ -90,7 +90,7 @@ class InboundShipmentItem < ApplicationRecord
   end
 
   def related_model
-    outbound_shipments.last.presence || pending_po.presence || vendoritem.seller_sku
+    outbound_shipments.last.presence || pending_po.presence || vendoritem&.seller_sku
   end
 
   def bundle_quantity
