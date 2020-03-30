@@ -86,7 +86,7 @@ class InboundShipmentItem < ApplicationRecord
 
   def item_cost
     return 0.0 if vendoritem.blank?
-    quantity_shipped * related_model.bundle_quantity * cost
+    quantity_shipped * bundle_quantity * cost
   end
 
   def related_model
@@ -135,20 +135,20 @@ class InboundShipmentItem < ApplicationRecord
       hash[:vendor_sku] = vendoritem&.vendorsku
       hash[:upc] = vendoritem&.upc
       hash[:cost_price] = cost
-      hash[:total_price] = hash[:cost_price].to_f * quantity_shipped.to_f * related_model.bundle_quantity
+      hash[:total_price] = hash[:cost_price].to_f * quantity_shipped.to_f * bundle_quantity
       hash[:prep_instruction] = vendoritem.try(:seller_sku).try(:prepinstruction)
       hash[:fnsku] = vendoritem.try(:seller_sku).try(:fnsku)
       hash[:asin] = vendoritem&.vendorasin&.asin
-      hash[:pack_count] = related_model.bundle_quantity
+      hash[:pack_count] = bundle_quantity
     end
   end
 
   def quantity_for_invoice
-    quantity_shipped * related_model.bundle_quantity
+    quantity_shipped * bundle_quantity
   end
 
   def quantity_from_item
-    related_model.bundle_quantity || 1
+    bundle_quantity || 1
   end
 
   private
