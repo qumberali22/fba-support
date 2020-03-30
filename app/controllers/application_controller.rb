@@ -13,7 +13,7 @@ class ApplicationController < ActionController::Base
 
   def check_mws_keys
     return unless current_user
-    if current_user.admin? || current_user.is_affiliate_manager
+    if current_user.admin? || current_user.is_affiliate_manager || (true_user && true_user.is_owner?)
       # DO NOTHING
     elsif !(current_user.valid_subscription)
       redirect_to react_payments_path, flash: { alert: "Seems like your subscription has expired! Please add proper card details to re-subscribe and use our features!"}
