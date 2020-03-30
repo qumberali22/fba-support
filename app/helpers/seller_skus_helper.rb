@@ -540,7 +540,7 @@ module SellerSkusHelper
       sku = SellerSku.find_by id: sku_id_list
     end
     if sku.nil?
-      return {message: "SellerSku is not invalid on Fba.Support", status: false}
+      return {message: "SellerSku is not invalid on Sales.Support", status: false}
     end
     seller_sku_list = SellerSku.where(:id => sku_id_list).distinct.pluck(:sku)
 
@@ -570,7 +570,7 @@ module SellerSkusHelper
     end
 
     if inbound_shipment_plan_request_items.count == 0
-      return {message: "SellerSku is not invalid on Fba.Support", status: false}
+      return {message: "SellerSku is not invalid on Sales.Support", status: false}
     end
     opts = {
       ship_to_country_code: "US",
