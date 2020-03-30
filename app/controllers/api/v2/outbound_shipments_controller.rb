@@ -15,7 +15,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
   include ::SellerSkusHelper
   before_action :authenticate_user!
-  before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order, :destroy, :print_fba_labels, :update_remove_2d_label_data]
+  before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order, :destroy, :print_fba_labels, :remove_from_belt]
 
   def list_work_order
     per_page   = params[:per_page] || 10
@@ -415,11 +415,8 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     render json: {success: true, message: "Deleted Successfully!"}, status: 200
   end
 
-  def update_remove_2d_label_data
-    ((render json: {success: false, message: 'Cannot print removal 2D label for loose box!'}, status: 422);return) if @work_order.loose_box
-    @work_order.removed_from_belt += 1 unless @work_order.removal_label_status = "HIDDEN"
-    @work_order.removal_label_status = "HIDDEN" if @work_order.removed_from_belt >= @work_order.box_qty
-    @work_order.save
+  def remove_from_belt
+    @work_order.update(removal_label_status: "HIDDEN")
     render json: {success: true, message: "Updated Successfully!", work_order: @work_order}, status: 200
   end
 
@@ -462,7 +459,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def user_work_orders
-    current_user.admin? ? OutboundShipment.all : current_user.work_orders
+    current_user.admin? ? OutboundShipment.where.not(removal_label_status: "HIDDEN") : current_user.work_orders.where.not(removal_label_status: "HIDDEN")
   end
 
   def user_vendoritems

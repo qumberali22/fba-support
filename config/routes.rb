@@ -384,7 +384,7 @@ Rails.application.routes.draw do
           get :get_2d_label
           get :print_fba_labels
           get :reset_work_order
-          put :update_remove_2d_label_data
+          put :remove_from_belt
         end
       end
       resources :pending_pos do
