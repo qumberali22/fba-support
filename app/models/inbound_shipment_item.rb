@@ -78,7 +78,7 @@ class InboundShipmentItem < ApplicationRecord
         prep_fee_total += 0.22 * quantity_shipped
       end
     end
-    if related_model.bundle_quantity > 1
+    if bundle_quantity > 1
       prep_fee_total += 0.46 * quantity_shipped
     end
     prep_fee_total
