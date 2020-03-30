@@ -660,4 +660,9 @@ Rails.application.routes.draw do
     end
   end
 
+  resources :users, only: [:index] do
+    post :impersonate, on: :member
+    post :stop_impersonating, on: :collection
+  end
+
 end
