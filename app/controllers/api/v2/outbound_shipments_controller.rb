@@ -459,7 +459,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def user_work_orders
-    current_user.admin? ? OutboundShipment.where.not(removal_label_status: "HIDDEN") : current_user.work_orders.where.not(removal_label_status: "HIDDEN")
+    current_user.admin? ? OutboundShipment.where(removal_label_status: nil) : current_user.work_orders.where(removal_label_status: nil)
   end
 
   def user_vendoritems
