@@ -468,6 +468,7 @@ Rails.application.routes.draw do
       resources :repricer, except: [:index, :show, :new, :create, :edit, :update, :destroy] do
         collection do
           get :strategies
+          get :get_strategies
           post :create_strategy
           delete :delete_strategy
 
