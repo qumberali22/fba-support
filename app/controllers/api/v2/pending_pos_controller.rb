@@ -40,9 +40,6 @@ class Api::V2::PendingPosController < ActionController::API
       result = remove_sku_from_vendor(pending_po.vendoritem_id, false)
       ((render json: {success: false, message: result[:error_message]}, status: 422);return) if result[:status] == false
 
-      seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
-      ((render json: {status: false, error_message: 'Item was not removed from Amazon.'}, status: 422);return) unless seller_sku.nil?
-
       puts "START CREATE__"
       result = recreate_skus_from_vendor(pending_po.vendoritem_id, true)
       puts result
