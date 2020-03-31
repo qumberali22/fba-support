@@ -71,11 +71,21 @@ class PendingPo < ApplicationRecord
   }
 
   after_save :update_vendoritem_and_ssku
+  after_save :update_shipment_invoice_items, if: -> { bundle_quantity_changed? || cost_changed? }
 
   def update_vendoritem_and_ssku
     return unless vendoritem
     vendoritem.update(packcount: bundle_quantity)
     vendoritem.update_seller_sku
+  end
+
+  def update_shipment_invoice_items
+    invoice_items = ShipmentInvoiceItem.joins(:shipment_invoice).where('shipment_invoices.approval_date IS NULL AND shipment_invoices.paid_date IS NULL AND shipment_invoice_items.inbound_shipment_item_id IN (?)', inbound_shipment_item_ids).includes(:inbound_shipment_item)
+    invoice_items.each do |invoice_item|
+      ship_item = invoice_item.inbound_shipment_item
+      quantity_in_case = ship_item.quantity_in_case.zero? ? ship_item.quantity_from_item : ship_item.quantity_in_case
+      invoice_item.update(cost: ship_item.cost, quantity_in_case: quantity_in_case)
+    end
   end
 
   def order_cost
