@@ -31,14 +31,32 @@ const sideBar = {
 };
 class Grid extends React.Component {
   componentDidMount() {
+    const params = window.location.search;
+
+    let affiliateId = null;
+    let userId = null;
+    if (params) {
+      ([affiliateId, userId] = params.split('&'));
+
+      affiliateId = affiliateId.split('=')[1];
+      affiliateId = parseInt(affiliateId, 10);
+
+      userId = userId.split('=')[1];
+      userId = parseInt(userId, 10);
+    }
+
     const { getUsers, currentUser } = this.props;
 
     if (currentUser.isOwner) {
       getUsers().then(({ payload }) => {
         const { affiliate_managers } = payload;
         if (affiliate_managers.length) {
-          const affiliate_manager_id = affiliate_managers[0].id
-          this.onAffiliateManagerChange(affiliate_manager_id);
+          if (affiliateId && userId) {
+            this.onQueryAffiliateManagerChange(affiliateId, userId);
+          } else {
+            const affiliate_manager_id = affiliate_managers[0].id
+            this.onAffiliateManagerChange(affiliate_manager_id);
+          }
         }
       })
     } else {
@@ -238,6 +256,20 @@ class Grid extends React.Component {
       if (users.length) {
         const user_id = users[0].id;
 
+        this.onUserDropDownChange(user_id);
+      } else {
+        this.onUserDropDownChange(null);
+      }
+    });
+  }
+
+  onQueryAffiliateManagerChange = (affiliate_manager_id, user_id) => {
+    const { getUsers, setAffiliateManagerId, setPageNumber } = this.props;
+    setAffiliateManagerId(affiliate_manager_id);
+    setPageNumber(1);
+    getUsers().then(({ payload }) => {
+      const { users } = payload;
+      if (users.length) {
         this.onUserDropDownChange(user_id);
       } else {
         this.onUserDropDownChange(null);
