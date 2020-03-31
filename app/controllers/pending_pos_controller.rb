@@ -149,7 +149,7 @@ class PendingPosController < ApplicationController
       puts "START CREATE__"
       result = recreate_skus_from_vendor(pending_po.vendoritem_id, true)
       puts result
-      if result[:status] == 200
+      if result[:status] == 200 && result[:error_message].blank?
         pending_po.reload
         seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
         if seller_sku.needed_refresh_prep
@@ -163,7 +163,11 @@ class PendingPosController < ApplicationController
         end
         puts "END FNSKU__"
       end
-      render json: result, status: result[:status]
+      if result[:error_message].present?
+        render json: result, status: 422
+      else
+        render json: result, status: result[:status]
+      end
     else
       render json: { :status => 422, :error_message => "Dosn't associate to any sku!", :msg => "Dosn't associate to any sku!" }, status: 422
     end

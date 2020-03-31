@@ -594,6 +594,7 @@ module SellerSkusHelper
       end
     end
     result[:error_message] = error_message
+    result[:message] = error_message
     return result
   end
 
