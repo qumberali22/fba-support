@@ -44,6 +44,7 @@ Rails.application.routes.draw do
       post :update_invoice_charges
       post :upload_bill_of_lading
       delete :delete_from_amazon
+      post :generate_shipment_invoice
     end
   end
   resources :mws_orders
