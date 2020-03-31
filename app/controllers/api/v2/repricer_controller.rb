@@ -28,6 +28,33 @@ class Api::V2::RepricerController < ActionController::API
     render json: response
   end
 
+  def get_strategies
+    query_params = request_url.split('/get_strategies')[1]
+    url = action_url + "get_strategies/" + query_params
+
+    begin
+      response = HTTParty.get(url)
+
+      if response['error']
+        response =  {
+          success: false,
+          error: response['error']
+        }
+      else
+        response =  {
+          success: true,
+          strategies: response['strategies']
+        }
+      end
+    rescue => e
+      response = {
+        success: false,
+        error: e.to_s
+      }
+    end
+    render json: response
+  end
+
   def create_strategy
     url = action_url + "strategies"
     begin
