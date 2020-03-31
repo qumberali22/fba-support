@@ -70,7 +70,7 @@ config.webpacker.check_yarn_integrity = false
 
   # Generate digests for assets URLs.
   #config.assets.digest = true
-  # config.action_mailer.default_url_options = { host: 'fba.suuport' }
+  # config.action_mailer.default_url_options = { host: 'sales.suuport' }
   # config.action_mailer.delivery_method = :smtp
   # config.action_mailer.perform_deliveries = true
   # config.action_mailer.raise_delivery_errors = false
@@ -80,12 +80,12 @@ config.webpacker.check_yarn_integrity = false
   ActionMailer::Base.smtp_settings = {
     address: "email-smtp.us-west-2.amazonaws.com",
     port:  '587',
-    domain:  'fba.support',
+    domain:  'sales.support',
     authentication: 'login',
     user_name: ENV["MAILER_USER_NAME"],
     password: ENV["MAILER_PASSWORD"],
     enable_starttls_auto: true,
-    from: "info@fba.support"
+    from: "info@sales.support"
   }
 
   # Raises error for missing translations
@@ -98,8 +98,8 @@ config.webpacker.check_yarn_integrity = false
     config.middleware.use ExceptionNotification::Rack,
     email: {
       email_prefix: "[#{Rails.env}] ",
-      sender_address: "info@fba.support",
-      exception_recipients: %w{hassan.akram3282@gmail.com steven@fba.support usama.nasir@qbatch.com nayab.tahir@qbatch.com qumber.ali@qbatch.com}
+      sender_address: "info@sales.support",
+      exception_recipients: %w{hassan.akram3282@gmail.com steven@sales.support usama.nasir@qbatch.com nayab.tahir@qbatch.com qumber.ali@qbatch.com asad.ur.rehman@qbatch.com}
     }
   # Rails.application.routes.default_url_options[:host] = "XXX"
 end

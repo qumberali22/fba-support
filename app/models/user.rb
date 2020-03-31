@@ -293,7 +293,7 @@ class User < ApplicationRecord
       }
     else
       {
-        name: "FBA.support Prep & Pack",
+        name: "Sales.support Prep & Pack",
         address_line1: "36-16 29th street",
         address_line2: "",
         city: "Long Island City",

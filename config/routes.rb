@@ -44,6 +44,7 @@ Rails.application.routes.draw do
       post :update_invoice_charges
       post :upload_bill_of_lading
       delete :delete_from_amazon
+      post :generate_shipment_invoice
     end
   end
   resources :mws_orders
@@ -660,6 +661,11 @@ Rails.application.routes.draw do
       get :check_valid_coupon
       post :check_valid_coupon_for_user
     end
+  end
+
+  resources :users, only: [:index] do
+    post :impersonate, on: :member
+    post :stop_impersonating, on: :collection
   end
 
 end
