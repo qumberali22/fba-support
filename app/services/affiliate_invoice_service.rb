@@ -66,7 +66,7 @@ class AffiliateInvoiceService
 
   def skus_data(affiliate, start_date, end_date)
     query = FiltersService.purchase_date_query_string_for_events(start_date, end_date)
-    affiliate_skus = affiliate.seller_skus.where(skip_from_calculation: false).includes(:inventory_histories, user: :role, vendorasin: :asin_sellers, recent_vendor: [:warehouse_vendor, user: :role], vendoritems: :vendor).joins(:financial_events).where(query).uniq
+    affiliate_skus = affiliate.seller_skus.where(skip_from_calculation: false).includes(:inventory_histories, user: :role, vendorasin: :asin_sellers, recent_vendor: [:warehouse_vendor, user: :role], vendoritems: :vendor).joins(:financial_events).where("financial_events.amazon_order_id IS NOT NULL").where(query).uniq
     skus = []
     affiliate_skus.each do |seller_sku|
       sku_data = {sku: seller_sku.sku, orders: []}
