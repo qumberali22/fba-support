@@ -1,6 +1,6 @@
 import React from 'react';
 import { round, findIndex } from 'lodash';
-import { Spin, Pagination, Tag, PageHeader, Checkbox, Input, Row, Col, Select, Button, Tooltip, Icon, Popconfirm } from 'antd';
+import { Spin, Pagination, Tag, PageHeader, Checkbox, Input, Row, Col, Select, Button, Tooltip, Icon, Popconfirm, Switch } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
 
@@ -300,6 +300,7 @@ class Grid extends React.Component {
       sortable: true,
       cellRenderer: ({ value }) => (value ? value : 'N/A')
     }, {
+      colId: 'workorderModeActions',
       headerName: 'Actions',
       pinned: 'right',
       width: 170,
@@ -329,8 +330,7 @@ class Grid extends React.Component {
                 <Icon type="question-circle" />
               }
               okText="Case Pack"
-              cancelText="Loose Pack"
-            >
+              cancelText="Loose Pack">
               <Tooltip title='Add to Shipment'>
                 <Button
                   disabled={shipmentId}
@@ -398,6 +398,42 @@ class Grid extends React.Component {
             </Popconfirm>
           </div>
         );
+      }
+    }, {
+      colId: 'beltModeActions',
+      headerName: 'Actions',
+      pinned: 'right',
+      width: 85,
+      cellRendererFramework: ({ data }) => {
+        const { removeFromBelt, getStagingInventory } = this.props;
+        const { id } = data;
+        return (
+          <Popconfirm
+            placement="left"
+            title="Are you sure to remove from Belt?"
+            onConfirm={() => removeFromBelt({ id }).then(() => getStagingInventory())}
+            okText='Remove from Belt'
+            okButtonProps={{
+              type: 'danger',
+              style: {
+                backgroundColor: '#f5222d',
+                color: '#fff'
+              }
+            }}
+          >
+            <Tooltip title='Remove from Belt'>
+              <Button
+                type='danger'
+                style={{
+                  width: 35,
+                  marginRight: 5
+                }}
+                icon='close-circle'
+                size='small'
+              />
+            </Tooltip>
+          </Popconfirm>
+        )
       }
     }
   ];
@@ -515,6 +551,7 @@ class Grid extends React.Component {
     this.columnApi = params.columnApi;
 
     this.columnApi.setColumnVisible('received_quantity', false);
+    this.handleOnChangeMode();
   }
 
   selectStageableType = (stageableType) => {
@@ -565,6 +602,15 @@ class Grid extends React.Component {
     getStagingInventory();
   }
 
+  handleOnChangeMode = (isBeltMode = false) => {
+    [
+      { id: 'beltModeActions', value: isBeltMode },
+      { id: 'workorderModeActions', value: !isBeltMode }
+    ]
+      .forEach(({ id, value }) =>
+        this.columnApi.setColumnVisible(id, value));
+  }
+
   render() {
     const { pagination, total, workOrders, fetching, users = [], filters } = this.props;
     const { pageNumber, pageSize } = pagination || {};
@@ -598,8 +644,29 @@ class Grid extends React.Component {
     return (
       <div id='mainDivForStagingInventoriesApp' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
-          style={{ height: '54px' }}
-          title='Work Order'
+          style={{ height: '65px' }}
+          title={
+            <div>
+              <div>Work Order </div>
+              <Switch
+                style={{ width: '50px' }}
+                checkedChildren={
+                  <Tooltip
+                    title='Belt mode is on'>
+                    <Icon type='delete'/>
+                  </Tooltip>
+                }
+                unCheckedChildren={
+                  <Tooltip
+                    title='Work Order mode is on'>
+                    <Icon type='inbox'/>
+                  </Tooltip>
+                }
+                size='small'
+                onChange={this.handleOnChangeMode}
+              />
+            </div>
+          }
           subTitle={subTitle}
           extra={[
             <Checkbox
@@ -689,8 +756,7 @@ class Grid extends React.Component {
             display: 'flex',
             flexDirection: 'row',
             float: 'right'
-          }}
-        >
+          }}>
           <div>
             <Pagination
               disabled={fetching}
