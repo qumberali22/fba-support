@@ -1,4 +1,5 @@
 import axios from 'axios';
+import React from 'react';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { findIndex, isEmpty } from 'lodash';
 import { notification } from 'antd';
@@ -501,11 +502,19 @@ export const GetFBALabel = ({ inboundShipmentId }) => (dispatch) => {
         reader.onload = () => {
           let { result } = reader || {};
           result = JSON.parse(result);
-          const { message } = result || {};
+          const { message, link } = result || {};
 
           notification.error({
             message: 'GET FBA LABEL',
-            description: message || error.message,
+            description: (
+              <div>
+                {message || error.message}
+                {
+                  link
+                  && <a href={`${window.location.origin}${link}`} target='_blank' > Click Here</a>
+                }
+              </div>
+            ),
             top: 65
           });
         };
