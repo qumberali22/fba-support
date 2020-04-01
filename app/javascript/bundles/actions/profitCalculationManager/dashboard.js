@@ -1,7 +1,7 @@
 /* eslint-disable import/no-extraneous-dependencies */
 import axios from 'axios';
 import { notification } from 'antd';
-import { findIndex, isEmpty } from 'lodash';
+import { findIndex } from 'lodash';
 import ReactOnRails from 'react-on-rails';
 
 export const getSkus = (userId) => (dispatch, getState) => {
@@ -10,10 +10,6 @@ export const getSkus = (userId) => (dispatch, getState) => {
   let { sortOptions } = getState().profitCalculationManagerDashboard;
 
   dispatch({ type: 'GET_SKUS_REQUEST' });
-
-  if (isEmpty(sortOptions)) {
-    sortOptions = { sold_units: 1 };
-  }
 
   return axios({
     method: 'get',
@@ -24,7 +20,7 @@ export const getSkus = (userId) => (dispatch, getState) => {
         pageNumber: (pageNumber || 1),
         limit: (pageSize || 25),
         filters: (filters || []),
-        sortOptions
+        sortOptions: (sortOptions || {})
       }
     }
   }).then(({ data }) => {
