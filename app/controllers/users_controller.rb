@@ -107,13 +107,17 @@ class UsersController < ApplicationController
       impersonate_user(user)
       redirect_to react_catalog_jobs_path
     else
-      redirect_to react_catalog_jobs_path, flash: {warning: "You are not allowed to do this action!"}
+      redirect_to react_catalog_jobs_path, flash: {notice: "You are not allowed to do this action!"}
     end
   end
 
   def stop_impersonating
     stop_impersonating_user
-    redirect_to admin_users_path
+    if true_user.is_owner?
+      redirect_to admin_users_path
+    else
+      redirect_to react_affiliate_index_path
+    end
   end
 
   private
