@@ -138,7 +138,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
         errored_shipment_items << po_item
       end
     end
-    render json: {success: true, vendor_id: vendor_id, po_items: po_items}
+    render json: {success: true, vendor_id: vendor_id, po_items: po_items, message: error_sku_create}
   end
 
   def skip_gated
