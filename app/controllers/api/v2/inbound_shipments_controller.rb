@@ -1,5 +1,6 @@
 class Api::V2::InboundShipmentsController < ActionController::API
   before_action :authenticate_user!
+  impersonates :user
   # before_action :check_environment, only: [:add_item_into_shipment, :update_shipment_item, :create_from_plan]
 
   def index

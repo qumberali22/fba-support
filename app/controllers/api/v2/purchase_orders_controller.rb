@@ -1,20 +1,19 @@
 class Api::V2::PurchaseOrdersController < ActionController::API
   before_action :authenticate_user!
   include ::SellerSkusHelper
+  impersonates :user
 
   def index
 
   end
 
   def update
-    # params[:purchase_order] = "{\"bundle_quantity\":9}"
     po = Po.find(params[:id])
     po.update(purchase_order_params)
     render json: {success: true, po: po.as_json}
   end
 
   def vendors_with_pos
-    # params[:filters_hash] = "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"ids\"}, {\"field\": \"id\",\"operator\": \"=\",\"value\": 226}] }"
     vendors = current_user.vendors.joins(pos: :vendoritem).uniq
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash], "vendors")
@@ -23,14 +22,12 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     {
       vendors: vendors.page(params[:page] || 1).per(params[:per] || 10).as_json(
         methods: [:po_order_costs, :po_order_skus, :po_order_qty, :po_order_profit],
-        # include: [{pos: {include: {vendoritem: {include: [:vendorasin, :seller_sku, vendor: {include: :warehouse_vendor}]}}}}]
       ),
       total_records: vendors.count
     }
   end
 
   def by_vendor
-    # params[:filters_hash] = "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"B07PB35J\"}] }"
     @vendor = Vendor.find_by(id: params[:id])
     pos = Po.joins(vendoritem: :vendorasin).where("vendoritems.vendor_id =?", @vendor.id).joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
     params[:filters_hash] = JSON.parse(params[:filters_hash])

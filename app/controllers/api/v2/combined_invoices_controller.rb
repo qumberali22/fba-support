@@ -1,5 +1,6 @@
 class Api::V2::CombinedInvoicesController < ActionController::API
   before_action :authenticate_user!
+  impersonates :user
 
   def index
     @combined_invoices = if current_user.admin?

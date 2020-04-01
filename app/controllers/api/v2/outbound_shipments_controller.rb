@@ -16,6 +16,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   include ::SellerSkusHelper
   before_action :authenticate_user!
   before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order, :destroy, :print_fba_labels]
+  impersonates :user
 
   def list_work_order
     per_page   = params[:per_page] || 10
