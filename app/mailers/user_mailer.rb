@@ -214,4 +214,11 @@ class UserMailer < ApplicationMailer
     mail(to: manager.email, from: "info@fba.support", subject: "Affiliate Stats For #{Date.current.to_s}")
   end
 
+  def bundle_quantity_changed(old_bundle_quantity, new_bundle_quantity, cost)
+    @old_bundle_quantity = old_bundle_quantity
+    @new_bundle_quantity = new_bundle_quantity
+    @cost = cost
+    mail(to: "steven@sales.support", cc: ["sina@sales.support", "mike@sales.support"], from: "info@sales.support", subject: "Your bundle quantity has changed ! ")
+  end
+
 end
