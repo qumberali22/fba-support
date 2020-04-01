@@ -147,6 +147,13 @@ class Grid extends React.Component {
         return '$' + round(value, 2).toFixed(2);
       }
     }, {
+      headerName: 'Prep Fee',
+      field: 'prep_fee',
+      width: 150,
+      cellRenderer: ({ value }) => {
+        return '$' + round(value, 2).toFixed(2);
+      }
+    }, {
       headerName: 'Total Profit Amount',
       field: 'sale_price_profit',
       width: 150,
