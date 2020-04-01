@@ -649,19 +649,9 @@ class Grid extends React.Component {
             <div>
               <div>Work Order </div>
               <Switch
-                style={{ width: '50px' }}
-                checkedChildren={
-                  <Tooltip
-                    title='Belt mode is on'>
-                    <Icon type='delete'/>
-                  </Tooltip>
-                }
-                unCheckedChildren={
-                  <Tooltip
-                    title='Work Order mode is on'>
-                    <Icon type='inbox'/>
-                  </Tooltip>
-                }
+                style={{ width: '140px' }}
+                checkedChildren='Remove From Belt Mode'
+                unCheckedChildren='Work Order Mode'
                 size='small'
                 onChange={this.handleOnChangeMode}
               />
