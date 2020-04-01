@@ -116,7 +116,8 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     end
     vendoritem_ids = po_items.pluck(:vendoritem_id)
     result = create_skus_from_vendor(vendoritem_ids)
-    
+    error_sku_create = nil
+
     if result[:error_message].present? and !(result[:error_message].include?("Please select the valid items"))
       error_sku_create = "Seller SKU is not created."
       error_sku_create += result[:error_message]
