@@ -201,19 +201,17 @@ export const downloadInvoice = (invoiceId) => (dispatch, getState) => {
 
 export const approveInvoice = (invoiceId, approval_date) => (dispatch, getState) => {
   dispatch({ type: 'APPROVE_INVOICE_REQUEST' });
-
   return axios({
     method: 'get',
     url: `/api/v2/invoices/${invoiceId}`
   }).then(({ data }) => {
     const { shipment_invoice, shipment_invoice_items } = data;
 
-    const [doc, previewPDF] = getCustomerInvoicePDF({
+    const [doc, previewPDF, balanceDue] = getCustomerInvoicePDF({
       invoice: shipment_invoice,
       invoiceItems: shipment_invoice_items,
       chargeList: shipment_invoice.preparation_charges || []
     });
-
     const byteString = atob(previewPDF.split(',')[1]);
     const ab = new ArrayBuffer(byteString.length);
     const ia = new Uint8Array(ab);
@@ -228,7 +226,7 @@ export const approveInvoice = (invoiceId, approval_date) => (dispatch, getState)
 
     const dataG = new FormData();
     dataG.append('file', blob);
-
+    dataG.append('chargeable_total', balanceDue);
     return axios({
       method: 'post',
       headers: {
@@ -368,7 +366,7 @@ export const confirmPayment = ({ invoiceId, amount, userId }) => (dispatch, getS
       id: userId,
       invoice_id: invoiceId,
       invoice_type: 'ShipmentInvoice',
-      amount
+      chargeable_total: amount
     }
   }).then(({ data }) => {
     const { success, message } = data;

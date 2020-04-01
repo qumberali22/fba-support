@@ -279,7 +279,7 @@ const generatePDF = ({
 
   pdfDoc.line(400, (tableHeight + 30), maxY, (tableHeight + 30));
 
-  return pdfDoc;
+  return {pdfDoc: pdfDoc, balanceDue: balanceDue};
 };
 
 const generateRemovalInvoicePDF = ({
@@ -595,7 +595,7 @@ const generateStorageInvoicePDF = ({
 };
 
 export const downloadCustomerInvoice = ({ invoice, invoiceItems, chargeList }) => {
-  const pdfDoc = generatePDF({ invoice, invoiceItems, chargeList });
+  const { pdfDoc } = generatePDF({ invoice, invoiceItems, chargeList });
   pdfDoc.save(`${invoice.name || 'INVOICE'}.pdf`);
 };
 
@@ -648,9 +648,10 @@ export const calculateTotalAmount = ({ invoice, invoiceItems, chargeList }) => {
 };
 
 export const getCustomerInvoicePDF = ({ invoice, invoiceItems, chargeList }) => {
-  const pdfDoc = generatePDF({ invoice, invoiceItems, chargeList });
+  const pdfDocs = generatePDF({ invoice, invoiceItems, chargeList });
+  const { pdfDoc, balanceDue } = pdfDocs;
   const previewPDF = pdfDoc.output('datauristring');
-  return [pdfDoc, previewPDF];
+  return [pdfDoc, previewPDF, balanceDue];
 };
 
 export const getRemovalInvoicePDF = ({

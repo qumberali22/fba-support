@@ -333,16 +333,16 @@ class Grid extends React.Component {
 
         const showChargeAmountButton = () => {
           if (approval_date && (!paid_date)) {
-            return (
-              <Tooltip title='Charge Amount'>
-                <Button
-                  style={{ width:35 }}
-                  size='small'
-                  onClick={() => this.calculateTotalBalance(node)}>
-                  <Icon type='dollar' />
-                </Button>
-              </Tooltip>
-            );
+              return (
+                <Tooltip title='Charge Amount'>
+                  <Button
+                    style={{ width:35 }}
+                    size='small'
+                    onClick={() => this.calculateTotalBalance(node)}>
+                    <Icon type='dollar'/>
+                  </Button>
+                </Tooltip>
+              );
           }
           return null;
         }

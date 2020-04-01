@@ -163,7 +163,7 @@ export const confirmPayment = ({ invoiceId, amount, userId }) => (dispatch, getS
       id: userId,
       invoice_id: invoiceId,
       invoice_type: 'RemovalInvoice',
-      amount
+      chargeable_total: amount
     }
   }).then(({ data }) => {
     const { success, message } = data;

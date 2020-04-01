@@ -210,7 +210,7 @@ export const confirmPayment = ({ invoiceId, amount, userId }) => (dispatch) => {
       id: userId,
       invoice_id: invoiceId,
       invoice_type: 'StorageInvoice',
-      amount
+      chargeable_total: amount
     }
   }).then(({ data }) => {
     const { success, message } = data;
