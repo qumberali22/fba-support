@@ -62,7 +62,7 @@ export const validateOrderItemsForConfirmation = (purchaseOrderItemIds) => (disp
     const { success, message, po_items: poItems } = data;
     if (success) {
       if (message) {
-        notification.success({
+        notification.warning({
           top: 65,
           message: 'VALIDATE SELECTED ITEMS FOR ORDER CONFIRMATION',
           description: message
