@@ -3,9 +3,11 @@ import { round, findIndex } from 'lodash';
 import { Spin, Pagination, Tag, PageHeader, Checkbox, Input, Row, Col, Select, Button, Tooltip, Icon, Popconfirm, Switch } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
+import moment from 'moment';
 
 import * as actions from '../../actions/stagingInventory';
 import { openMix2DModal, getLooseItemsByShipment, getShipments, setShipmentFilterForMix2DLabel, setShipmentSelectedId, openShipmentDrawer, getShipmentItems } from '../../actions/inboundFlow/shipment';
+import { getReceivings } from '../../actions/inboundFlow/inboundFlow';
 import AddToShipmentModal from './AddToShipmentModal';
 import AddToNewShipmentDrawer from './createNewShipment/AddToNewShipmentDrawer';
 import mix2DLabel from '../../actions/utils/mix2DLablePdf';
@@ -96,6 +98,12 @@ class Grid extends React.Component {
         }, {
           headerName: 'SKU Status',
           field: 'vendoritem.seller_sku.sku_status',
+          width: 110,
+          sortable: true,
+          cellRenderer: ({ value }) => value || 'N/A'
+        }, {
+          headerName: 'Seller SKU',
+          field: 'vendoritem.seller_sku.sku',
           width: 110,
           sortable: true,
           cellRenderer: ({ value }) => value || 'N/A'
@@ -216,36 +224,6 @@ class Grid extends React.Component {
           field: 'workable_quantity',
           width: 110,
           cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-        }, {
-          headerName: 'Buy',
-          field: 'workable.order_quantity',
-          width: 110,
-          cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-        }, {
-          headerName: 'Confirmed',
-          field: 'workable.confirmed_qty',
-          width: 110,
-          cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-        }, {
-          headerName: 'Damaged',
-          field: 'workable.damaged_qty',
-          width: 110,
-          cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-        }, {
-          headerName: 'Mispick',
-          field: 'workable.mispick_qty',
-          width: 110,
-          cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-        }, {
-          headerName: 'Paid',
-          field: 'workable.paid_qty',
-          width: 110,
-          cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-        }, {
-          headerName: 'Remained',
-          field: 'workable.remained',
-          width: 110,
-          cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
         }
       ]
     }, {
@@ -264,21 +242,6 @@ class Grid extends React.Component {
       width: 210,
       cellRenderer: ({ value }) => this.formatAmount(value)
     }, {
-      headerName: 'Status',
-      field: 'workable.status',
-      width: 80,
-      cellRenderer: ({ value }) => (value ? value : 'N/A')
-    }, {
-      headerName: 'Data type',
-      field: 'workable.datatype',
-      width: 140,
-      ellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
-    }, {
       headerName: 'Stage status',
       field: 'workable.stage_status',
       width: 150,
@@ -295,10 +258,10 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
       headerName: 'Created at',
-      field: 'workable.created_at',
+      field: 'created_at',
       width: 170,
       sortable: true,
-      cellRenderer: ({ value }) => (value ? value : 'N/A')
+      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
     }, {
       colId: 'workorderModeActions',
       headerName: 'Actions',
@@ -362,7 +325,7 @@ class Grid extends React.Component {
             <Tooltip title='Mix 2D Label'>
               <Button
                 disabled={!shipmentId || !looseBox}
-                onClick={() => this.handleMix2DLabel({ shipmentId })}
+                onClick={() => this.handleMix2DLabel({ shipmentId, data })}
                 style={{ width: 35, marginRight: 5 }}
                 size='small'>
                 <Icon type='barcode' />
@@ -439,18 +402,22 @@ class Grid extends React.Component {
   ];
 
   handleDeleteWorkOrder = ({ id }) => {
-    const { deleteWorkOrder, getStagingInventory } = this.props;
+    const { deleteWorkOrder, getStagingInventory, getReceivings } = this.props;
 
     deleteWorkOrder({ id })
-      .then(() => getStagingInventory());
+      .then(() => {
+        getStagingInventory();
+        getReceivings();
+      });
   }
 
-  handleMix2DLabel = ({ shipmentId }) => {
-    const { getLooseItemsByShipment, openMix2DModal, setShipmentFilterForMix2DLabel } = this.props;
+  handleMix2DLabel = ({ shipmentId, data }) => {
+    const { getLooseItemsByShipment, openMix2DModal, setShipmentFilterForMix2DLabel, setSelectedValuesForAddToShipment} = this.props;
     
     setShipmentFilterForMix2DLabel({ shipmentId });
     getLooseItemsByShipment();
     openMix2DModal();
+    setSelectedValuesForAddToShipment({ selectedWorkOrder: data });
   }
 
   handleBoxCententLabel = ({ shipmentId, fnsku, boxQty, qtyInBox, userName, id }) => {
@@ -800,7 +767,8 @@ const mapActionsToProps = {
   setShipmentFilterForMix2DLabel,
   setShipmentSelectedId,
   openShipmentDrawer,
-  getShipmentItems
+  getShipmentItems,
+  getReceivings
 };
 
 export default connect(mapStateToProps, mapActionsToProps, null, { forwardRef: true })(Grid);
