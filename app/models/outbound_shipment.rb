@@ -116,7 +116,7 @@ class OutboundShipment < ApplicationRecord
     end
 
     def as_json(*)
-        super.except("created_at", "updated_at").tap do |hash|
+        super.except("updated_at").tap do |hash|
             # hash["pending_po"] = pending_po
             # hash["pending_po_index"] = pending_po.pending_po_index
             # hash["vendoritem"] = pending_po.vendoritem
