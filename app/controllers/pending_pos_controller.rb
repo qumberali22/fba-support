@@ -169,7 +169,7 @@ class PendingPosController < ApplicationController
         render json: result, status: result[:status]
       end
     else
-      render json: { :status => 422, :error_message => "Dosn't associate to any sku!", :msg => "Dosn't associate to any sku!" }, status: 422
+      render json: { :status => 422, :error_message => "Doesn't associate to any sku!", :msg => "Doesn't associate to any sku!" }, status: 422
     end
 	end
 

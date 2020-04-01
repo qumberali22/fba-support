@@ -64,7 +64,7 @@ class Api::V2::PendingPosController < ActionController::API
         render json: result, status: 200
       end
     else
-      render json: { :success => false, :error_message => "Dosn't associate to any sku!", :msg => "Dosn't associate to any sku!" }, status: 422
+      render json: { :success => false, :error_message => "Doesn't associate to any sku!", :msg => "Doesn't associate to any sku!" }, status: 422
     end
   end
 
