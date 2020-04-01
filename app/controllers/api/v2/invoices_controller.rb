@@ -204,7 +204,8 @@ class Api::V2::InvoicesController < ActionController::API
                                         :cost,
                                         :total_price,
                                         :include_cost,
-                                        :pack_quantity],
+                                        :pack_quantity,
+                                        :include_prep_fee],
      preparation_charges_attributes: [
                                       :id,
                                       :charge_type,
