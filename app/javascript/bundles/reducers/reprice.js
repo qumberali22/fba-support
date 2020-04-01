@@ -1,20 +1,38 @@
 import { combineReducers } from 'redux';
 
-const initialState = {
+const initialStateStrategy = {
   fetching: false,
   isViewing: false,
   isEditing: false,
   strategies: [],
+  filters: [],
+  hashToLoad: {},
+  sortOptions: {},
+  selectedItems: [],
+  pagination: {
+    pageNumber: 1,
+    pageSize: 25
+  },
+  totalStartegies: 0
+};
+
+const initialStateProduct = {
+  fetching: false,
+  products: [],
+  strategies: [],
+  // strategiesList: [],
+  // strategiesName: [''],
   filters: [],
   sortOptions: {},
   selectedItems: [],
   pagination: {
     pageNumber: 1,
     pageSize: 25
-  }
+  },
+  totalProducts: 0
 };
 
-const reprice = (state = initialState, action) => {
+const Strategies = (state = initialStateStrategy, action) => {
   switch (action.type) {
     case 'SET_IS_VIEWING_FLAG': {
       return {
@@ -43,22 +61,28 @@ const reprice = (state = initialState, action) => {
         ...action.payload
       };
     }
-    case 'GET_STRATEGY_REQUEST': {
+    case 'LOAD_HASH_TO_FORM': {
+      return {
+        ...state,
+        ...action.payload
+      };
+    }
+    case 'GET_STRATEGIES_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
-    case 'GET_STRATEGY_SUCCESS': {
-      // const {total_records, products} = action.payload;
+    case 'GET_STRATEGIES_SUCCESS': {
+      const { total_records: totalStartegies, strategies } = action.payload;
       return {
         ...state,
-        fetching: false
-        // total_records,
-        // products
+        fetching: false,
+        totalStartegies,
+        strategies
       };
     }
-    case 'GET_STRATEGY_FAILED': {
+    case 'GET_STRATEGIES_FAILED': {
       return {
         ...state,
         fetching: false
@@ -70,16 +94,15 @@ const reprice = (state = initialState, action) => {
         fetching: true
       };
     }
-    case 'ADD_STRATEGIES_SUCCESS': {
+    case 'ADD_STRATEGY_SUCCESS': {
       const { strategy } = action.payload;
       const { strategies } = state;
       strategies.push(strategy);
       return {
         ...state,
         fetching: false,
-        strategies
-        // total_records,
-        // products
+        strategies,
+        totalStartegies: strategies.length
       };
     }
     case 'ADD_STRATEGY_FAILED': {
@@ -88,78 +111,53 @@ const reprice = (state = initialState, action) => {
         fetching: false
       };
     }
-
-
-    case 'GET_VENDOR_NAMES_SUCCESS_FOR_SALES': {
+    case 'UPDATE_STRATEGY_REQUEST': {
       return {
         ...state,
-        vendors: [...action.payload]
+        fetching: true
       };
     }
-    case 'GET_VENDOR_NAMES_FAILED_FOR_SALES': {
-      return {
-        ...state
-      };
-    }
-    case 'GET_GRAPH_DATA_REQUEST': {
-      return {
-        ...state,
-        fetchingForGraphData: true
-      };
-    }
-    case 'GET_GRAPH_DATA_SUCCESS': {
-      const { data } = action.payload;
-      const { graph_data, aggregate_data } = data;
+    case 'UPDATE_STRATEGY_SUCCESS': {
+      const { strategy } = action.payload;
+      let { strategies } = state;
+      strategies = strategies.filter((strtgy) => {
+        return (strtgy._id !== strategy._id);
+      });
+      strategies.push(strategy);
       return {
         ...state,
-        fetchingForGraphData: false,
-        graph_data,
-        aggregate_data
+        fetching: false,
+        strategies,
+        totalStartegies: strategies.length
       };
     }
-    case 'GET_GRAPH_DATA_FAILED': {
+    case 'UPDATE_STRATEGY_FAILED': {
       return {
         ...state,
-        fetchingForGraphData: false
+        fetching: false
       };
     }
-    case 'GET_SALES_REQUEST': {
+    case 'DELETE_STRATEGY_REQUEST': {
       return {
         ...state,
-        fetchingForGrid: true
+        fetching: true
       };
     }
-    case 'GET_SALES_SUCCESS': {
-      const {total_records, products} = action.payload;
+    case 'DELETE_STRATEGY_SUCCESS': {
+      const { id } = action.payload;
+      let { strategies } = state;
+      strategies = strategies.filter((strtgy) => (strtgy._id !== id));
       return {
         ...state,
-        fetchingForGrid: false,
-        total_records,
-        products
+        fetching: false,
+        strategies,
+        totalStartegies: strategies.length
       };
     }
-    case 'GET_SALES_FAILED': {
+    case 'DELETE_STRATEGY_FAILED': {
       return {
         ...state,
-        fetchingForGrid: false
-      };
-    }
-    case 'UPDATE_PRODUCT_INFO_FAILED': {
-      return {
-        ...state,
-        fetchingForGrid: false
-      };
-    }
-    case 'SET_FILTERS_SALES': {
-      return {
-        ...state,
-        ...action.payload
-      };
-    }
-    case 'SET_SORT_OPTIONS_SALES': {
-      return {
-        ...state,
-        ...action.payload
+        fetching: false
       };
     }
 
@@ -168,6 +166,96 @@ const reprice = (state = initialState, action) => {
   }
 };
 
-const repriceReducer = combineReducers({ reprice, current_user: (state = initialState) => state });
+
+const Products = (state = initialStateProduct, action) => {
+  switch (action.type) {
+    case 'GET_PRODUCTS_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'GET_PRODUCTS_SUCCESS': {
+      const { totalProducts, products } = action.payload;
+      return {
+        ...state,
+        fetching: false,
+        totalProducts,
+        products
+      };
+    }
+    case 'GET_PRODUCTS_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'UPDATE_PRODUCT_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'UPDATE_PRODUCT_SUCCESS': {
+      const { product } = action.payload;
+      let { products } = state;
+      let duplicateProducts = products;
+      for(let i = 0; i < products.length; i += 1) {
+        if (products[i]._id === product._id) {
+          duplicateProducts.splice(i, 1, product);
+        }
+      }
+      console.log({ duplicateProducts });
+      return {
+        ...state,
+        fetching: false,
+        products: [...duplicateProducts]
+      };
+    }
+    case 'UPDATE_PRODUCT_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'GET_STRATEGIES_FOR_DROPDOWN_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'GET_STRATEGIES_FOR_DROPDOWN_SUCCESS': {
+      const { strategies } = action.payload;
+      // const strategiesList = [];
+      // const strategiesName = [''];
+      // strategies.forEach((strategy) => {
+      //   strategiesList.push({ name: strategy.name, _id: strategy._id });
+      //   strategiesName.push(strategy.name);
+      // });
+      return {
+        ...state,
+        fetching: false,
+        strategies
+        // strategiesList,
+        // strategiesName
+      };
+    }
+    case 'GET_STRATEGIES_FOR_DROPDOWN_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+
+    default:
+      return state;
+  }
+};
+
+const repriceReducer = combineReducers({
+  Strategies,
+  Products,
+  current_user: (state = initialStateStrategy) => state
+});
 
 export default repriceReducer;

@@ -1,7 +1,6 @@
 import React from 'react';
 import { Tooltip, Icon, PageHeader, Input, Row, Col, Drawer, Spin, Button, Pagination, Card } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import { Link } from 'react-router-dom';
 
 import 'ag-grid-community/dist/styles/ag-grid.css';
 import 'ag-grid-community/dist/styles/ag-theme-balham.css';
@@ -33,19 +32,9 @@ class Listing extends React.Component {
     isDrawerVisible: false
   }
 
-  rowData = [
-    { id : "DZd2zvcuD1", name: 'a', assignedProducts: 122 },
-    { id : "ykNTzvcuD2", name: 'eeeee', assignedProducts: 712 },
-    { id : "ykd2zvcuD3", name: 'ccc', assignedProducts: 912 },
-    { id : "yZd2zvcuD4", name: 'bb', assignedProducts: 152 },
-    { id : "DZd2zvcuD5", name: 'a', assignedProducts: 132 },
-    { id : "yZd2zvcuD6", name: 'bb', assignedProducts: 129 },
-    { id : "ykvcuD7", assignedProducts: 125, companyId : "rRGSw3wudkNL6FBhn", name : "Christmas", competitionType : "onlyBuyBox", onlyBuyBox : { buyBox : "fba" }, settings : { default : { operator : "=" }, fba : { operator : "-", changePrice : 0.01, priceType : "$" } }, excludeSeller : { byIds : [ ], ifAmazon : false, ifAmazonWarehouse : false, withFreeShipping : false, ignoreBackordered : true }, belowMinimum : { type : "setMinimum" }, aboveMaximum : { type : "setMaximum" }, noCompetitor : { type : "dontReprice" }, buyBoxWinner : { type : "dontReprice" } },
-    { id : "ykN2zv8", assignedProducts: 352, companyId : "rRGSw3wudkNL6FBhn", name : "Christmas1", competitionType : "onlyBuyBox", onlyBuyBox : { buyBox : "fba" }, settings : { default : { operator : "=" }, fba : { operator : "-", changePrice : 0.01, priceType : "$" } }, excludeSeller : { byIds : [ ], ifAmazon : false, ifAmazonWarehouse : false, withFreeShipping : false, ignoreBackordered : true }, belowMinimum : { type : "setMinimum" }, aboveMaximum : { type : "setMaximum" }, noCompetitor : { type : "dontReprice" }, buyBoxWinner : { type : "dontReprice" } },
-    { id : "ykN2uD9", assignedProducts: 789, companyId : "rRGSw3wudkNL6FBhn", name : "Christmas2", competitionType : "onlyBuyBox", onlyBuyBox : { buyBox : "fba" }, settings : { default : { operator : "=" }, fba : { operator : "-", changePrice : 0.01, priceType : "$" } }, excludeSeller : { byIds : [ ], ifAmazon : false, ifAmazonWarehouse : false, withFreeShipping : false, ignoreBackordered : true }, belowMinimum : { type : "setMinimum" }, aboveMaximum : { type : "setMaximum" }, noCompetitor : { type : "dontReprice" }, buyBoxWinner : { type : "dontReprice" } },
-    { id : "ykNcuD10", assignedProducts: 178, companyId : "rRGSw3wudkNL6FBhn", name : "Christmas3", competitionType : "onlyBuyBox", onlyBuyBox : { buyBox : "fba" }, settings : { default : { operator : "=" }, fba : { operator : "-", changePrice : 0.01, priceType : "$" } }, excludeSeller : { byIds : [ ], ifAmazon : false, ifAmazonWarehouse : false, withFreeShipping : false, ignoreBackordered : true }, belowMinimum : { type : "setMinimum" }, aboveMaximum : { type : "setMaximum" }, noCompetitor : { type : "dontReprice" }, buyBoxWinner : { type : "dontReprice" } },
-    { id : "ykvcuD11", assignedProducts: 669, companyId : "rRGSw3wudkNL6FBhn", name : "Christmas4", competitionType : "onlyBuyBox", onlyBuyBox : { buyBox : "fba" }, settings : { default : { operator : "=" }, fba : { operator : "-", changePrice : 0.01, priceType : "$" } }, excludeSeller : { byIds : [ ], ifAmazon : false, ifAmazonWarehouse : false, withFreeShipping : false, ignoreBackordered : true }, belowMinimum : { type : "setMinimum" }, aboveMaximum : { type : "setMaximum" }, noCompetitor : { type : "dontReprice" }, buyBoxWinner : { type : "dontReprice" } },
-  ];
+  componentDidMount() {
+    this.props.getStrategies();
+  }
   
   columnDefinitions = [
     {
@@ -63,21 +52,22 @@ class Listing extends React.Component {
       filter: true,
       width: 600,
       cellRenderer: ({ value }) => value
-    }, {
-      headerName: 'Assigned Products',
-      field: 'assignedProducts',
-      filter: true,
-      width: 600,
-      // cellRendererFramework: ({ value }) => (<Link from='*' to='/react/reprice/strategy/products' >{value}</Link>)
-      cellRendererFramework: ({ value }) => (<Button type='link' onClick={() => window.location.assign('/react/reprice/strategy/products')} >{value}</Button>)
+    // }, {
+    //   headerName: 'Assigned Products',
+    //   field: 'assignedProducts',
+    //   filter: true,
+    //   width: 600,
+    //   // cellRendererFramework: ({ value }) => (<Link from='*' to='/react/reprice/strategy/products' >{value}</Link>)
+    //   cellRendererFramework: ({ value }) => (<Button type='link' onClick={() => window.location.assign('/react/reprice/strategy/products')} >{value}</Button>)
     }, {
       headerName: "Actions",
       width: 400,
       pinned: 'right',
       cellRendererFramework: (params) => {
+        const { data } = params;
         return (
           <div style={{ textAlign: 'center' }}>
-            <Tooltip placement='left' title='Information'>
+            {/* <Tooltip placement='left' title='Information'>
               <Button
                 key='info'
                 style={{ marginRight: 5 }}
@@ -85,30 +75,32 @@ class Listing extends React.Component {
                 icon='info-circle'
                 onClick={() => this.setState({ isDrawerVisible: true }) }
               />
-            </Tooltip>
+            </Tooltip> */}
             <Tooltip title='Delete Strategy'>
               <Button
                 key='delete'
                 style={{ marginRight: 5 }}
                 size='small'
                 icon='delete'
+                onClick={() => this.handleDeleteStrategy(data._id)}
               />
             </Tooltip>
-            <Tooltip placement='bottom' title='Clone Strategy'>
+            {/* <Tooltip placement='bottom' title='Clone Strategy'>
               <Button
                 key='copy'
                 style={{ marginRight: 5 }}
                 size='small'
                 icon='copy'
+                onClick={() => this.handleCloneStrategy(data)}
               />
-            </Tooltip>
+            </Tooltip> */}
             <Tooltip title='View Strategy'>
               <Button
                 key='eye'
                 style={{ marginRight: 5 }}
                 size='small'
                 icon='eye'
-                onClick={() => this.handleViewStrategy()}
+                onClick={() => this.handleViewStrategy(data)}
                 />
             </Tooltip>
             <Tooltip placement='right' title='Edit Strategy'>
@@ -117,7 +109,7 @@ class Listing extends React.Component {
                 style={{ marginRight: 5 }}
                 size='small'
                 icon='edit'
-                onClick={() => this.handleEditStrategy()}
+                onClick={() => this.handleEditStrategy(data)}
               />
             </Tooltip>
           </div>
@@ -126,18 +118,23 @@ class Listing extends React.Component {
     }
   ];
 
-  handleViewStrategy = () => {
+  handleViewStrategy = (hash) => {    
     this.props.setViewingFlag(true);
-    //redirection to addstrategyform
+    this.props.loadHashToAddStrategyForm(hash);
+    this.props.history.push('/react/reprice/strategy');
+
+    // window.location.assign('/react/reprice/strategy');
+  }
+
+  handleEditStrategy = (hash) => {
+    this.props.setEditStrategy(true);
+    this.props.loadHashToAddStrategyForm(hash);
     this.props.history.push('/react/reprice/strategy');
     // window.location.assign('/react/reprice/strategy');
   }
 
-  handleEditStrategy = () => {
-    this.props.setEditStrategy(true);
-    //redirection to addstrategyform
-    this.props.history.push('/react/reprice/strategy');
-    // window.location.assign('/react/reprice/strategy');
+  handleDeleteStrategy = (id) => {
+    this.props.deleteStrategy(id);
   }
 
   clearLocalState = () => {
@@ -287,7 +284,7 @@ class Listing extends React.Component {
   }
 
   onPageChange = (pageNumber) => {
-    const { setPageNumber } = this.props;
+    const { setPageNumber } = this.props.Strategies;
     // const { selectedUser } = affiliateInvoices;
     console.log({ pageNumber });
     setPageNumber(pageNumber);
@@ -295,7 +292,7 @@ class Listing extends React.Component {
   }
 
   render() {
-    const { pagination, fetching } = this.props;
+    const { pagination, fetching, strategies, totalStartegies } = this.props.Strategies;
     return (
       <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -314,7 +311,8 @@ class Listing extends React.Component {
             deltaRowDataMode={false}
             animateRows={true}
             columnDefs={this.columnDefinitions}
-            rowData={(this.props.strategies.length) ? this.rowData : this.props.strategies}
+            // rowData={this.rowData}
+            rowData={strategies}
             rowHeight={30}
             getRowNodeId={({ id }) => id}
             pagination={false}
@@ -339,7 +337,7 @@ class Listing extends React.Component {
             showSizeChanger
             onShowSizeChange={this.onPageSizeChange}
             // showQuickJumper
-            total={this.rowData.length}
+            total={totalStartegies}
             onChange={this.onPageChange}
             showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} Strategies`}
           />

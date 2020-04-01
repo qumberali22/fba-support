@@ -41,11 +41,11 @@ class Grid extends React.Component {
     console.log('Mounting');
     this.props.form.resetFields();
     this.resetFormState();
-    if(this.props.isViewing || this.props.isEditing) {
-      const jsonStrategy = { "_id" : "xSiXhHrLEPDLgADpp", "companyId" : "one-app", "name" : "Compete with Lowest Offer For FBM SELLER", "competitionType" : "onlyLowest", "onlyLowest" : { "lowest" : "fbmThenFba" }, "settings" : { "default" : { "operator" : "-", "changePrice" : 0.01, "priceType" : "$" }, "fba" : { "operator" : "-", "changePrice" : 0.1, "priceType" : "$" }, "fbm" : { "operator" : "-", "changePrice" : 0.01, "priceType" : "$" }, "amazon" : { "operator" : "=" } }, "excludeSeller" : { "byIds" : [ ], "ifAmazon" : false, "ifAmazonWarehouse" : false, "withFreeShipping" : false, "ignoreBackordered" : true }, "belowMinimum" : { "type" : "byCompetition", "byCompetition" : { "competeAccordingToSeller" : true } }, "aboveMaximum" : { "type" : "setMaximum" }, "noCompetitor" : { "type" : "byCompetition", "byCompetition" : { "competeAccordingToSeller" : true } }, "ifYouAreOnlySeller" : "setMaximum", "buyBoxWinner" : { "type" : "fbmThenFba", "byCompetition" : { "competitionBelowBuyBoxExists" : { "dontReprice" : true }, "competitionBelowBuyBoxNotExists" : { "competeAccordingToSeller" : true } } } };
-      const stringifiedStrategy = JSON.stringify(jsonStrategy);
-      const hashFromBackend = JSON.parse(stringifiedStrategy);
-      const generatedFieldsData = this.generateFieldsDataUsingHash(hashFromBackend);
+    if(this.props.Strategies.isViewing || this.props.Strategies.isEditing) {
+      // const jsonStrategy = { "_id" : "xSiXhHrLEPDLgADpp", "companyId" : "one-app", "name" : "Compete with Lowest Offer For FBM SELLER", "competitionType" : "onlyLowest", "onlyLowest" : { "lowest" : "fbmThenFba" }, "settings" : { "default" : { "operator" : "-", "changePrice" : 0.01, "priceType" : "$" }, "fba" : { "operator" : "-", "changePrice" : 0.1, "priceType" : "$" }, "fbm" : { "operator" : "-", "changePrice" : 0.01, "priceType" : "$" }, "amazon" : { "operator" : "=" } }, "excludeSeller" : { "byIds" : [ ], "ifAmazon" : false, "ifAmazonWarehouse" : false, "withFreeShipping" : false, "ignoreBackordered" : true }, "belowMinimum" : { "type" : "byCompetition", "byCompetition" : { "competeAccordingToSeller" : true } }, "aboveMaximum" : { "type" : "setMaximum" }, "noCompetitor" : { "type" : "byCompetition", "byCompetition" : { "competeAccordingToSeller" : true } }, "ifYouAreOnlySeller" : "setMaximum", "buyBoxWinner" : { "type" : "fbmThenFba", "byCompetition" : { "competitionBelowBuyBoxExists" : { "dontReprice" : true }, "competitionBelowBuyBoxNotExists" : { "competeAccordingToSeller" : true } } } };
+      // const stringifiedStrategy = JSON.stringify(jsonStrategy);
+      // const hashFromBackend = JSON.parse(stringifiedStrategy);
+      const generatedFieldsData = this.generateFieldsDataUsingHash(this.props.Strategies.hashToLoad);
       
       setTimeout(function(){ this.props.form.setFieldsValue(generatedFieldsData) }.bind(this), 200);
     }
@@ -53,9 +53,11 @@ class Grid extends React.Component {
   
   componentWillUnmount() {
     console.log('Unmounting');
-    if(this.props.isViewing) {
+    if(this.props.Strategies.isViewing) {
       this.props.setViewingFlag(false);
-    } else if(this.props.isEditing) {
+      this.props.loadHashToAddStrategyForm(null);
+    } else if(this.props.Strategies.isEditing) {
+      this.props.loadHashToAddStrategyForm(null);
       this.props.setEditStrategy(false);
     }
   }
@@ -182,7 +184,7 @@ class Grid extends React.Component {
 
   generateHashForBackend = (values) => {
     const hashForBackend = {
-      userId: this.props.currentUser.id,
+      userId: process.env.USER_ID,
       companyId: this.props.currentUser.company_id,
       name: values.strategyName,
       competitionType: values.competitionType,
@@ -484,13 +486,13 @@ class Grid extends React.Component {
     }
 
     // Exclude Sellers
-    if(hashFromBackend.excludeSeller.ratingLessThan){
+    if(hashFromBackend.excludeSeller && hashFromBackend.excludeSeller.ratingLessThan){
       fieldsData.sellerRating = hashFromBackend.excludeSeller.ratingLessThan;
     }
-    if(hashFromBackend.excludeSeller.feedbackCountLessThan){
+    if(hashFromBackend.excludeSeller && hashFromBackend.excludeSeller.feedbackCountLessThan){
       fieldsData.sellerFeedbackCount = hashFromBackend.excludeSeller.feedbackCountLessThan;
     }
-    if(hashFromBackend.excludeSeller.byIds && hashFromBackend.excludeSeller.byIds.length !== 0) {
+    if(hashFromBackend.excludeSeller && hashFromBackend.excludeSeller.byIds && hashFromBackend.excludeSeller.byIds.length !== 0) {
       let idsString = '';
       for(let i = 0; i < hashFromBackend.excludeSeller.byIds.length; i++) {
         idsString = idsString + hashFromBackend.excludeSeller.byIds[i];
@@ -501,19 +503,19 @@ class Grid extends React.Component {
       fieldsData.sellerIdWantToCompeteWith = idsString;
       // fieldsData.sellerIdWantToCompeteWith = hashFromBackend.excludeSeller.byIds.toString();
     }
-    if(hashFromBackend.excludeSeller.ifAmazon) {
+    if(hashFromBackend.excludeSeller && hashFromBackend.excludeSeller.ifAmazon) {
       fieldsData.ifAmazon = true;
       this.setState({ excludeSellerSectionIfAmazon: true });
     }
-    if(hashFromBackend.excludeSeller.ifAmazonWarehouse) {
+    if(hashFromBackend.excludeSeller && hashFromBackend.excludeSeller.ifAmazonWarehouse) {
       fieldsData.amazonWarehouseDeals = true;
       this.setState({ excludeSellerSectionAmazonWarehouseDeals: true });
     }
-    if(hashFromBackend.excludeSeller.withFreeShipping) {
+    if(hashFromBackend.excludeSeller && hashFromBackend.excludeSeller.withFreeShipping) {
       fieldsData.withFreeShipping = true;
       this.setState({ excludeSellerSectionWithFreeShipping: true });
     }
-    if(hashFromBackend.excludeSeller.ignoreBackordered) {
+    if(hashFromBackend.excludeSeller && hashFromBackend.excludeSeller.ignoreBackordered) {
       fieldsData.ignoreBackordered = true;
       this.setState({ excludeSellerSectionIgnoreBackordered: true });
     }
@@ -651,24 +653,41 @@ class Grid extends React.Component {
   }
 
   handleUpdate = () => {
-    const { form } = this.props;
-    form.resetFields();
-    this.resetFormState();
+    const { form, updateStrategy } = this.props;
 
+    form.validateFieldsAndScroll((err, values) => {
+      if (!err) {
+        const hashForBackend = this.generateHashForBackend(values);
+        updateStrategy(hashForBackend)
+          .then((move) => {
+            if (move) {
+              window.location.assign('/react/reprice/strategy/listing');
+            }
+          });
+
+        form.resetFields();
+        this.resetFormState();
+      }
+      if (err) {
+        console.log({ err });
+        // debugger
+      }
+
+    });
     // Hash Coming From Backend To update strategy
-    const jsonStrategy = { "_id" : "xSiXhHrLEPDLgADpp", "companyId" : "one-app", "name" : "Compete with Lowest Offer For FBM SELLER", "competitionType" : "onlyLowest", "onlyLowest" : { "lowest" : "fbmThenFba" }, "settings" : { "default" : { "operator" : "-", "changePrice" : 0.01, "priceType" : "$" }, "fba" : { "operator" : "-", "changePrice" : 0.1, "priceType" : "$" }, "fbm" : { "operator" : "-", "changePrice" : 0.01, "priceType" : "$" }, "amazon" : { "operator" : "=" } }, "excludeSeller" : { "byIds" : [ ], "ifAmazon" : false, "ifAmazonWarehouse" : false, "withFreeShipping" : false, "ignoreBackordered" : true }, "belowMinimum" : { "type" : "byCompetition", "byCompetition" : { "competeAccordingToSeller" : true } }, "aboveMaximum" : { "type" : "setMaximum" }, "noCompetitor" : { "type" : "byCompetition", "byCompetition" : { "competeAccordingToSeller" : true } }, "ifYouAreOnlySeller" : "setMaximum", "buyBoxWinner" : { "type" : "fbmThenFba", "byCompetition" : { "competitionBelowBuyBoxExists" : { "dontReprice" : true }, "competitionBelowBuyBoxNotExists" : { "competeAccordingToSeller" : true } } } };
-    const stringifiedStrategy = JSON.stringify(jsonStrategy);
-    const hashFromBackend = JSON.parse(stringifiedStrategy);
-    const generatedFieldsData = this.generateFieldsDataUsingHash(hashFromBackend);
+    // const jsonStrategy = { "_id" : "xSiXhHrLEPDLgADpp", "companyId" : "one-app", "name" : "Compete with Lowest Offer For FBM SELLER", "competitionType" : "onlyLowest", "onlyLowest" : { "lowest" : "fbmThenFba" }, "settings" : { "default" : { "operator" : "-", "changePrice" : 0.01, "priceType" : "$" }, "fba" : { "operator" : "-", "changePrice" : 0.1, "priceType" : "$" }, "fbm" : { "operator" : "-", "changePrice" : 0.01, "priceType" : "$" }, "amazon" : { "operator" : "=" } }, "excludeSeller" : { "byIds" : [ ], "ifAmazon" : false, "ifAmazonWarehouse" : false, "withFreeShipping" : false, "ignoreBackordered" : true }, "belowMinimum" : { "type" : "byCompetition", "byCompetition" : { "competeAccordingToSeller" : true } }, "aboveMaximum" : { "type" : "setMaximum" }, "noCompetitor" : { "type" : "byCompetition", "byCompetition" : { "competeAccordingToSeller" : true } }, "ifYouAreOnlySeller" : "setMaximum", "buyBoxWinner" : { "type" : "fbmThenFba", "byCompetition" : { "competitionBelowBuyBoxExists" : { "dontReprice" : true }, "competitionBelowBuyBoxNotExists" : { "competeAccordingToSeller" : true } } } };
+    // const stringifiedStrategy = JSON.stringify(jsonStrategy);
+    // const hashFromBackend = JSON.parse(stringifiedStrategy);
+    // const generatedFieldsData = this.generateFieldsDataUsingHash(hashFromBackend);
 
-    setTimeout(function(){ form.setFieldsValue(generatedFieldsData) }.bind(this), 500);
+    // setTimeout(function(){ form.setFieldsValue(generatedFieldsData) }.bind(this), 500);
   }
 
   getPageTitle = () => {
-    if(this.props.isViewing) {
+    if(this.props.Strategies.isViewing) {
       return 'Viewing Strategy'
     }
-    if(this.props.isEditing) {
+    if(this.props.Strategies.isEditing) {
       return 'Editing Strategy'
     }
     return 'New Strategy Form'
@@ -684,9 +703,9 @@ class Grid extends React.Component {
           title={this.getPageTitle()}
           onBack={() => window.history.back()}
           extra={[
-            <Button key='update' onClick={() => this.handleUpdate()}>Update</Button>,
-            <Button key='submit' onClick={() => this.handleSubmit()}>Submit</Button>,
-            <Button key='cancel' onClick={() => this.handleCancel()}>Cancel</Button>
+            this.props.Strategies.isEditing ? <Button key='update' onClick={() => this.handleUpdate()}>Update Strategy</Button>
+            : (!this.props.Strategies.isViewing) ? <Button key='submit' onClick={() => this.handleSubmit()}>Submit</Button> : null,
+            // <Button key='cancel' onClick={() => this.handleCancel()}>Cancel</Button>
           ]}
         />
         <div style={{height:'calc(100% - 54px)', textAlign: 'center'}}>
@@ -711,7 +730,7 @@ class Grid extends React.Component {
                       message: 'Please input Strategy Name!',
                     }
                   ],
-                })(<Input disabled={this.props.isViewing} placeholder='Strategy Name' />)}
+                })(<Input disabled={this.props.Strategies.isViewing} placeholder='Strategy Name' />)}
               </Form.Item>
             </Card>
             
@@ -753,7 +772,7 @@ class Grid extends React.Component {
                       ],
                     })(<Select
                         key='1'
-                        disabled={this.props.isViewing} 
+                        disabled={this.props.Strategies.isViewing} 
                         onChange={(value) =>this.setState({ competitionType: value })}
                         showSearch
                         optionFilterProp='children'
@@ -792,7 +811,7 @@ class Grid extends React.Component {
                         ],
                       })(<Select
                           key='2'
-                          disabled={this.props.isViewing} 
+                          disabled={this.props.Strategies.isViewing} 
                           showSearch
                           optionFilterProp='children'
                         >
@@ -834,7 +853,7 @@ class Grid extends React.Component {
                         ],
                       })(<Select
                           key='3'
-                          disabled={this.props.isViewing} 
+                          disabled={this.props.Strategies.isViewing} 
                           showSearch
                           optionFilterProp='children'
                         >
@@ -924,7 +943,7 @@ class Grid extends React.Component {
                         initialValue: 0.01
                       })(
                       <Input
-                        disabled={this.props.isViewing}
+                        disabled={this.props.Strategies.isViewing}
                         style={{
                           width: '90%',
                           size:"small",
@@ -935,7 +954,7 @@ class Grid extends React.Component {
                           getFieldDecorator('defaultRepricingStrategy', {
                             initialValue: '-',
                           })(
-                            <Select disabled={this.props.isViewing} style={{ width: '170px' }} onChange={this.particularCompetitorSectionDefaultCompetitorFieldController}>
+                            <Select disabled={this.props.Strategies.isViewing} style={{ width: '170px' }} onChange={this.particularCompetitorSectionDefaultCompetitorFieldController}>
                               <Option value='+'>Add to Price</Option>
                               <Option value='-'>Subtract from Price</Option>
                               <Option value='='>Match Price</Option>
@@ -946,7 +965,7 @@ class Grid extends React.Component {
                           getFieldDecorator('defaultRepricingUnit', {
                             initialValue: '$',
                           })(
-                            <Select disabled={this.props.isViewing} style={{ width: 70 }}>
+                            <Select disabled={this.props.Strategies.isViewing} style={{ width: 70 }}>
                               <Option value='$'>$</Option>
                               <Option value='%'>%</Option>
                             </Select>,
@@ -981,6 +1000,7 @@ class Grid extends React.Component {
                         ],
                       })(
                         <Select 
+                          disabled={this.props.Strategies.isViewing}
                           style={{
                             width: '170px',
                             paddingLeft: '20px'
@@ -1010,7 +1030,7 @@ class Grid extends React.Component {
                     }}
                   >
                     <Switch
-                      disabled={this.props.isViewing} 
+                      disabled={this.props.Strategies.isViewing} 
                       size="small"
                       style={{
                         marginRight: '10px',
@@ -1068,7 +1088,7 @@ class Grid extends React.Component {
                             initialValue: 0.01
                           })(
                           <Input
-                            disabled={this.props.isViewing} 
+                            disabled={this.props.Strategies.isViewing} 
                             style={{
                               width: '90%',
                               size:"small",
@@ -1079,7 +1099,7 @@ class Grid extends React.Component {
                               getFieldDecorator('amazonRepricingStrategy', {
                                 initialValue: '-',
                               })(
-                                <Select disabled={this.props.isViewing} style={{ width: '170px' }} onChange={this.particularCompetitorSectionAmazonCompetitorFieldController}>
+                                <Select disabled={this.props.Strategies.isViewing} style={{ width: '170px' }} onChange={this.particularCompetitorSectionAmazonCompetitorFieldController}>
                                   <Option value='+'>Add to Price</Option>
                                   <Option value='-'>Subtract from Price</Option>
                                   <Option value='='>Match Price</Option>
@@ -1090,7 +1110,7 @@ class Grid extends React.Component {
                               getFieldDecorator('amazonRepricingUnit', {
                                 initialValue: '$',
                               })(
-                                <Select disabled={this.props.isViewing} style={{ width: 70 }}>
+                                <Select disabled={this.props.Strategies.isViewing} style={{ width: 70 }}>
                                   <Option value='$'>$</Option>
                                   <Option value='%'>%</Option>
                                 </Select>,
@@ -1125,7 +1145,7 @@ class Grid extends React.Component {
                             ],
                           })(
                             <Select 
-                              disabled={this.props.isViewing} 
+                              disabled={this.props.Strategies.isViewing} 
                               style={{
                                 width: '170px',
                                 paddingLeft: '20px'
@@ -1156,7 +1176,7 @@ class Grid extends React.Component {
                     }}
                   >
                     <Switch
-                      disabled={this.props.isViewing} 
+                      disabled={this.props.Strategies.isViewing} 
                       key='5'
                       size="small"
                       style={{
@@ -1214,7 +1234,7 @@ class Grid extends React.Component {
                             initialValue: 0.01
                           })(
                           <Input
-                            disabled={this.props.isViewing} 
+                            disabled={this.props.Strategies.isViewing} 
                             style={{
                               width: '90%',
                               size:"small",
@@ -1225,7 +1245,7 @@ class Grid extends React.Component {
                               getFieldDecorator('fbaRepricingStrategy', {
                                 initialValue: '-',
                               })(
-                                <Select disabled={this.props.isViewing} style={{ width: '170px' }} onChange={this.particularCompetitorSectionFBACompetitorFieldController}>
+                                <Select disabled={this.props.Strategies.isViewing} style={{ width: '170px' }} onChange={this.particularCompetitorSectionFBACompetitorFieldController}>
                                   <Option value='+'>Add to Price</Option>
                                   <Option value='-'>Subtract from Price</Option>
                                   <Option value='='>Match Price</Option>
@@ -1236,7 +1256,7 @@ class Grid extends React.Component {
                               getFieldDecorator('fbaRepricingUnit', {
                                 initialValue: '$',
                               })(
-                                <Select disabled={this.props.isViewing} style={{ width: 70 }}>
+                                <Select disabled={this.props.Strategies.isViewing} style={{ width: 70 }}>
                                   <Option value='$'>$</Option>
                                   <Option value='%'>%</Option>
                                 </Select>,
@@ -1271,7 +1291,7 @@ class Grid extends React.Component {
                             ],
                           })(
                             <Select 
-                              disabled={this.props.isViewing} 
+                              disabled={this.props.Strategies.isViewing} 
                               style={{
                                 width: '170px',
                                 paddingLeft: '20px'
@@ -1302,7 +1322,7 @@ class Grid extends React.Component {
                     }}
                   >
                     <Switch
-                      disabled={this.props.isViewing} 
+                      disabled={this.props.Strategies.isViewing} 
                       size="small"
                       style={{
                         marginRight: '10px',
@@ -1360,7 +1380,7 @@ class Grid extends React.Component {
                             initialValue: 0.01
                           })(
                           <Input
-                            disabled={this.props.isViewing} 
+                            disabled={this.props.Strategies.isViewing} 
                             style={{
                               width: '90%',
                               size:"small",
@@ -1371,7 +1391,7 @@ class Grid extends React.Component {
                               getFieldDecorator('fbmRepricingStrategy', {
                                 initialValue: '-',
                               })(
-                                <Select disabled={this.props.isViewing} style={{ width: '170px' }} onChange={this.particularCompetitorSectionFBMCompetitorFieldController}>
+                                <Select disabled={this.props.Strategies.isViewing} style={{ width: '170px' }} onChange={this.particularCompetitorSectionFBMCompetitorFieldController}>
                                   <Option value='+'>Add to Price</Option>
                                   <Option value='-'>Subtract from Price</Option>
                                   <Option value='='>Match Price</Option>
@@ -1382,7 +1402,7 @@ class Grid extends React.Component {
                               getFieldDecorator('fbmRepricingUnit', {
                                 initialValue: '$',
                               })(
-                                <Select disabled={this.props.isViewing} style={{ width: 70 }}>
+                                <Select disabled={this.props.Strategies.isViewing} style={{ width: 70 }}>
                                   <Option value='$'>$</Option>
                                   <Option value='%'>%</Option>
                                 </Select>,
@@ -1417,7 +1437,7 @@ class Grid extends React.Component {
                             ],
                           })(
                             <Select 
-                              disabled={this.props.isViewing} 
+                              disabled={this.props.Strategies.isViewing} 
                               style={{
                                 width: '170px',
                                 paddingLeft: '20px'
@@ -1466,13 +1486,13 @@ class Grid extends React.Component {
                     label='Compete With'
                   >
                     {getFieldDecorator('competeWith', {
-                      initialValue: 'all',
+                      initialValue: 'All',
                       rules: [
                         { message: 'Please select any offfer to compete with buybox!' },
                       ],
                     })(<Select
                         key='7'
-                        disabled={this.props.isViewing} 
+                        disabled={this.props.Strategies.isViewing} 
                         onChange={this.checkToShowRepricingFieldsInBuyboxWinnerSection}
                         showSearch
                         optionFilterProp='children'
@@ -1481,7 +1501,7 @@ class Grid extends React.Component {
                         <Option value="fbm">Only FBM</Option>
                         <Option value="fbaThenFbm">FBA then FBM</Option>
                         <Option value="FbmThenFba">FBM then FBA</Option>
-                        <Option value="all">All</Option>
+                        <Option value="All">All</Option>
                         <Option value="dontReprice">Don't Reprice</Option>
                       </Select>
                     )}
@@ -1513,7 +1533,7 @@ class Grid extends React.Component {
                         initialValue: 0.01
                       })(
                       <Input
-                        disabled={this.props.isViewing} 
+                        disabled={this.props.Strategies.isViewing} 
                         style={{
                           width: '80%',
                           size:"small",
@@ -1522,7 +1542,7 @@ class Grid extends React.Component {
                           getFieldDecorator('offerBelowEqualToBuyBoxStrategy', {
                             initialValue: 'dontReprice'
                           })(
-                            <Select disabled={this.props.isViewing} onChange={this.buyboxWinnerSectionAnyBuyboxOfferFieldController}>
+                            <Select disabled={this.props.Strategies.isViewing} onChange={this.buyboxWinnerSectionAnyBuyboxOfferFieldController}>
                               <Option value='+'>Add to Price</Option>
                               <Option value='-'>Subtract from Price</Option>
                               <Option value='='>Match Price</Option>
@@ -1541,7 +1561,7 @@ class Grid extends React.Component {
                           getFieldDecorator('offerBelowEqualToBuyBoxUnit', {
                             initialValue: '$',
                           })(
-                            <Select disabled={this.props.isViewing} style={{ width: 70 }}>
+                            <Select disabled={this.props.Strategies.isViewing} style={{ width: 70 }}>
                               <Option value='$'>$</Option>
                               <Option value='%'>%</Option>
                             </Select>,
@@ -1559,7 +1579,7 @@ class Grid extends React.Component {
                         initialValue: 'dontReprice'
                       })(
                         <Select 
-                          disabled={this.props.isViewing} 
+                          disabled={this.props.Strategies.isViewing} 
                           style={{
                             width: 'fit-content',
                             minWidth: '250px',
@@ -1611,7 +1631,7 @@ class Grid extends React.Component {
                         initialValue: 0.01
                       })(
                       <Input
-                        disabled={this.props.isViewing} 
+                        disabled={this.props.Strategies.isViewing} 
                         style={{
                           width: '80%',
                           size:"small",
@@ -1620,7 +1640,7 @@ class Grid extends React.Component {
                           getFieldDecorator('noOfferBelowEqualToBuyBoxStrategy', {
                             initialValue: '-'
                           })(
-                            <Select disabled={this.props.isViewing} onChange={this.buyboxWinnerSectionNoBuyboxOfferFieldController}>
+                            <Select disabled={this.props.Strategies.isViewing} onChange={this.buyboxWinnerSectionNoBuyboxOfferFieldController}>
                               <Option value='+'>Add to Price</Option>
                               <Option value='-'>Subtract from Price</Option>
                               <Option value='='>Match Price</Option>
@@ -1639,7 +1659,7 @@ class Grid extends React.Component {
                           getFieldDecorator('noOfferBelowEqualToBuyBoxUnit', {
                             initialValue: '$',
                           })(
-                            <Select disabled={this.props.isViewing} style={{ width: 70 }}>
+                            <Select disabled={this.props.Strategies.isViewing} style={{ width: 70 }}>
                               <Option value='$'>$</Option>
                               <Option value='%'>%</Option>
                             </Select>,
@@ -1657,7 +1677,7 @@ class Grid extends React.Component {
                         initialValue: 'dontReprice'
                       })(
                         <Select 
-                          disabled={this.props.isViewing} 
+                          disabled={this.props.Strategies.isViewing} 
                           style={{
                             width: 'fit-content',
                             minWidth: '250px',
@@ -1714,7 +1734,7 @@ class Grid extends React.Component {
                     }]
                   })(
                     <Input
-                      disabled={this.props.isViewing} 
+                      disabled={this.props.Strategies.isViewing} 
                       placeholder='Exclude Seller with Ratings less than(in %)'
                       type='number'
                       style={{ width: '90%' }}
@@ -1736,7 +1756,7 @@ class Grid extends React.Component {
                   {getFieldDecorator('sellerFeedbackCount', {
                   })(
                     <Input
-                      disabled={this.props.isViewing} 
+                      disabled={this.props.Strategies.isViewing} 
                       placeholder='Exclude Seller with Feedback Count less than'
                       type='number'
                       style={{ width: '90%' }}
@@ -1758,7 +1778,7 @@ class Grid extends React.Component {
                     ],
                   })(
                     <Input
-                      disabled={this.props.isViewing} 
+                      disabled={this.props.Strategies.isViewing} 
                       placeholder='Enter Comma Separated Seller IDs list you want to Exclude'
                       type='text'
                       style={{ width: '90%' }}
@@ -1803,7 +1823,7 @@ class Grid extends React.Component {
                     {getFieldDecorator('ifAmazon', {
                     })(
                       <Switch 
-                        disabled={this.props.isViewing} 
+                        disabled={this.props.Strategies.isViewing} 
                         checked={this.state.excludeSellerSectionIfAmazon}
                         size="small"
                         style={{
@@ -1851,7 +1871,7 @@ class Grid extends React.Component {
                     {getFieldDecorator('amazonWarehouseDeals', {
                     })(
                       <Switch
-                        disabled={this.props.isViewing} 
+                        disabled={this.props.Strategies.isViewing} 
                         checked={this.state.excludeSellerSectionAmazonWarehouseDeals}
                         size="small"
                         style={{
@@ -1898,7 +1918,7 @@ class Grid extends React.Component {
                     {getFieldDecorator('withFreeShipping', {
                     })(
                     <Switch
-                      disabled={this.props.isViewing} 
+                      disabled={this.props.Strategies.isViewing} 
                       checked={this.state.excludeSellerSectionWithFreeShipping}
                       size="small"
                       style={{
@@ -1948,7 +1968,7 @@ class Grid extends React.Component {
                     {getFieldDecorator('ignoreBackordered', {
                     })(
                     <Switch
-                      disabled={this.props.isViewing} 
+                      disabled={this.props.Strategies.isViewing} 
                       checked={this.state.excludeSellerSectionIgnoreBackordered}
                       size="small"
                       style={{
@@ -2006,7 +2026,7 @@ class Grid extends React.Component {
                         ],
                       })(<Select
                           key='1'
-                          disabled={this.props.isViewing} 
+                          disabled={this.props.Strategies.isViewing} 
                           onChange={this.extremeSectionOfferBelowMinimumPrice}
                           showSearch
                           optionFilterProp='children'
@@ -2053,7 +2073,7 @@ class Grid extends React.Component {
                           initialValue: 0.01
                         })(
                         <Input
-                          disabled={this.props.isViewing} 
+                          disabled={this.props.Strategies.isViewing} 
                           style={{
                             size:"small",
                             paddingLeft: '20px'
@@ -2063,7 +2083,7 @@ class Grid extends React.Component {
                               initialValue: '-',
                             })(
                               <Select
-                                disabled={this.props.isViewing} 
+                                disabled={this.props.Strategies.isViewing} 
                                 style={{ minWidth: '200px' }}
                                 onChange={this.extremesSectionOfferBelowMinimumPriceFieldController}
                               >
@@ -2084,7 +2104,7 @@ class Grid extends React.Component {
                             getFieldDecorator('offerBelowYourMinimumPriceUnit', {
                               initialValue: '$',
                             })(
-                              <Select disabled={this.props.isViewing} style={{ width: 70 }}>
+                              <Select disabled={this.props.Strategies.isViewing} style={{ width: 70 }}>
                                 <Option value='$'>$</Option>
                                 <Option value='%'>%</Option>
                               </Select>,
@@ -2112,7 +2132,7 @@ class Grid extends React.Component {
                           ],
                         })(
                           <Select 
-                            disabled={this.props.isViewing} 
+                            disabled={this.props.Strategies.isViewing} 
                             style={{
                               width: 'fit-content',
                               minWidth: '270px',
@@ -2168,7 +2188,7 @@ class Grid extends React.Component {
                         ],
                       })(<Select
                           key='1'
-                          disabled={this.props.isViewing} 
+                          disabled={this.props.Strategies.isViewing} 
                           onChange={this.extremeSectionOfferAboveMaximumPrice}
                           showSearch
                           optionFilterProp='children'
@@ -2215,7 +2235,7 @@ class Grid extends React.Component {
                           initialValue: 0.01
                         })(
                         <Input
-                          disabled={this.props.isViewing} 
+                          disabled={this.props.Strategies.isViewing} 
                           style={{
                             size:"small",
                             paddingLeft: '20px'
@@ -2225,7 +2245,7 @@ class Grid extends React.Component {
                               initialValue: '-',
                             })(
                               <Select
-                                disabled={this.props.isViewing} 
+                                disabled={this.props.Strategies.isViewing} 
                                 style={{ minWidth: '200px' }}
                                 onChange={this.extremesSectionOfferAboveMaximumPriceFieldController}
                               >
@@ -2246,7 +2266,7 @@ class Grid extends React.Component {
                             getFieldDecorator('offerAboveYourMaximumPriceUnit', {
                               initialValue: '$',
                             })(
-                              <Select disabled={this.props.isViewing} style={{ width: 70 }}>
+                              <Select disabled={this.props.Strategies.isViewing} style={{ width: 70 }}>
                                 <Option value='$'>$</Option>
                                 <Option value='%'>%</Option>
                               </Select>,
@@ -2274,7 +2294,7 @@ class Grid extends React.Component {
                           ],
                         })(
                           <Select 
-                            disabled={this.props.isViewing} 
+                            disabled={this.props.Strategies.isViewing} 
                             style={{
                               width: 'fit-content',
                               minWidth: '270px',
@@ -2330,7 +2350,7 @@ class Grid extends React.Component {
                         ],
                       })(<Select
                           key='1'
-                          disabled={this.props.isViewing} 
+                          disabled={this.props.Strategies.isViewing} 
                           onChange={this.extremeSectionNoCompetitorPrice}
                           showSearch
                           optionFilterProp='children'
@@ -2377,7 +2397,7 @@ class Grid extends React.Component {
                           initialValue: 0.01
                         })(
                         <Input
-                          disabled={this.props.isViewing} 
+                          disabled={this.props.Strategies.isViewing} 
                           style={{
                             size:"small",
                             paddingLeft: '20px'
@@ -2387,7 +2407,7 @@ class Grid extends React.Component {
                               initialValue: '-',
                             })(
                               <Select
-                                disabled={this.props.isViewing} 
+                                disabled={this.props.Strategies.isViewing} 
                                 style={{ minWidth: '200px' }}
                                 onChange={this.extremesSectionNoCompetitorPriceFieldController}
                               >
@@ -2408,7 +2428,7 @@ class Grid extends React.Component {
                             getFieldDecorator('noCompetitorPriceUnit', {
                               initialValue: '$',
                             })(
-                              <Select disabled={this.props.isViewing} style={{ width: 70 }}>
+                              <Select disabled={this.props.Strategies.isViewing} style={{ width: 70 }}>
                                 <Option value='$'>$</Option>
                                 <Option value='%'>%</Option>
                               </Select>,
@@ -2436,7 +2456,7 @@ class Grid extends React.Component {
                           ],
                         })(
                           <Select 
-                            disabled={this.props.isViewing} 
+                            disabled={this.props.Strategies.isViewing} 
                             style={{
                               width: 'fit-content',
                               minWidth: '270px',
@@ -2492,7 +2512,7 @@ class Grid extends React.Component {
                         ],
                       })(<Select
                           key='1'
-                          disabled={this.props.isViewing} 
+                          disabled={this.props.Strategies.isViewing} 
                           onChange={this.extremeSectionOnlySeller}
                           showSearch
                           optionFilterProp='children'
