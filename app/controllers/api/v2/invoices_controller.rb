@@ -126,7 +126,7 @@ class Api::V2::InvoicesController < ActionController::API
 
   def approve
     @shipment_invoice = ShipmentInvoice.find_by(id: params[:id])
-    @shipment_invoice.update(approval_date: params[:approval_date])
+    @shipment_invoice.update(approval_date: params[:approval_date], chargeable_total: params[:chargeable_total])
     if @shipment_invoice.approval_date.present?
       directory_name = "public/invoices"
       Dir.mkdir(directory_name) unless File.exists?(directory_name)

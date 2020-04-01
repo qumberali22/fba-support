@@ -5,7 +5,7 @@ namespace :pay_invoices do
     invoices = ShipmentInvoice.where('paid_date IS NULL AND approval_date < ?', Date.current - 4.days).includes(:inbound_shipment)
     invoices_hash = []
     invoices.each do |invoice|
-      amount = invoice.total
+      amount = invoice.chargeable_total.presence || invoice.total
       user = invoice.inbound_shipment.user
       (invoice.update(paid_date: Time.current);next) if amount < 0.5
       begin
