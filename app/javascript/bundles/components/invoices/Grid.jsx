@@ -9,6 +9,7 @@ const InputGroup = Input.Group;
 const { confirm } = Modal;
 
 const formatValue = (value) => {
+  value = parseInt(value);
   value = (value || 0);
   return `$${value.toFixed(2)}`;
 }
@@ -216,25 +217,6 @@ class Grid extends React.Component {
       valueSetter: this.packQuantitySetter
     },
     {
-      headerName: "Cost",
-      field: "cost",
-      width: 100,
-      editable: true,
-      filter: false,
-      cellRendererFramework: (params) => {
-        let { value } = params;
-        value = (value || 0).toFixed(2);
-
-        return (
-          <div>
-            ${value}
-            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-          </div>
-        );
-      },
-      valueSetter: this.costPriceSetter
-    },
-    {
       headerName: "PC",
       field: "quantity_in_case",
       width: 130,
@@ -251,6 +233,27 @@ class Grid extends React.Component {
         );
       },
       valueSetter: this.packCountSetter
+    },
+    {
+      headerName: "Cost",
+      field: "cost",
+      width: 100,
+      editable: true,
+      filter: false,
+      cellRendererFramework: (params) => {
+        let { value } = params;
+        if (value && value >= 0) {
+          value = formatValue(value)
+        } 
+
+        return (
+          <div>
+            ${value}
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+          </div>
+        );
+      },
+      valueSetter: this.costPriceSetter
     },
     {
       headerName: "Remove Cost",
