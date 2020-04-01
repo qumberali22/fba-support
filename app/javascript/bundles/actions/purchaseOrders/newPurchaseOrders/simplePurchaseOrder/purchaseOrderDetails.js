@@ -64,6 +64,7 @@ export const validateOrderItemsForConfirmation = (purchaseOrderItemIds) => (disp
       if (message) {
         notification.warning({
           top: 65,
+          duration: 0,
           message: 'VALIDATE SELECTED ITEMS FOR ORDER CONFIRMATION',
           description: message
         });
@@ -79,6 +80,7 @@ export const validateOrderItemsForConfirmation = (purchaseOrderItemIds) => (disp
     }
     notification.warning({
       top: 65,
+      duration: 0,
       message: 'VALIDATE SELECTED ITEMS FOR ORDER CONFIRMATION',
       description: message
     });
