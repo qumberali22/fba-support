@@ -7,7 +7,6 @@ import ReactOnRails from 'react-on-rails';
 export const getSkus = (userId) => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().profitCalculationManagerDashboard.pagination;
   const { filters, sortOptions } = getState().profitCalculationManagerDashboard;
-
   dispatch({ type: 'GET_SKUS_REQUEST' });
 
   return axios({

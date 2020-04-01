@@ -64,7 +64,12 @@ class Grid extends React.Component {
         const { users } = payload;
         if (users.length) {
           const user_id = users[0].id;
-          this.onUserDropDownChange(user_id);
+
+          if (userId) {
+            this.onUserDropDownChange(userId);
+          } else {
+            this.onUserDropDownChange(user_id);
+          }
         } else {
           this.onUserDropDownChange(null);
         }
