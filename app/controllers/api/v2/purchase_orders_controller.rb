@@ -116,8 +116,11 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     end
     vendoritem_ids = po_items.pluck(:vendoritem_id)
     result = create_skus_from_vendor(vendoritem_ids)
-    error_sku_create = "Seller SKU is not created."
-    error_sku_create = result[:error_message] unless result[:error_message].blank?
+    
+    if result[:error_message].present? and !(result[:error_message].include?("Please select the valid items"))
+      error_sku_create = "Seller SKU is not created."
+      error_sku_create += result[:error_message]
+    end
 
     po_items = po_items.joins(:vendoritem).where("vendoritems.seller_sku_id is not null")
     if po_items.count == 0
@@ -138,7 +141,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
         errored_shipment_items << po_item
       end
     end
-    render json: {success: true, vendor_id: vendor_id, po_items: po_items}
+    render json: {success: true, vendor_id: vendor_id, po_items: po_items, message: error_sku_create}
   end
 
   def skip_gated
