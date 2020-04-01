@@ -65,9 +65,8 @@ class LocationItem < ApplicationRecord
     purchase_order
   end
 
-  def add_to_work_order
-    quantity_to_be_added = staging_quantity.to_i > 0 ? staging_quantity : sellable_quantity
-    work_orders.create({working_quantity: quantity_to_be_added, vendoritem_id: storeditem.id, loose_box: true, by_new_flow: true, cost: (quantity_to_be_added * storeditem.cost), on_create_box_status: "Loose"})
+  def add_to_work_order(quantity, bundle_quantity)
+    work_orders.create({working_quantity: quantity, vendoritem_id: storeditem.id, loose_box: true, by_new_flow: true, cost: (quantity_to_be_added * storeditem.cost), on_create_box_status: "Loose", ppo_bundle_quantity: bundle_quantity})
   end
 
   def update_staging_quantity(quantity)

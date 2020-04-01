@@ -44,6 +44,7 @@ Rails.application.routes.draw do
       post :update_invoice_charges
       post :upload_bill_of_lading
       delete :delete_from_amazon
+      post :generate_shipment_invoice
     end
   end
   resources :mws_orders
@@ -212,6 +213,7 @@ Rails.application.routes.draw do
         member do
           post :relist
           post :add_to_po
+          post :generate_work_order
         end
       end
 
@@ -411,6 +413,7 @@ Rails.application.routes.draw do
           get :working_shipments
           post :add_item_into_shipment
           get :users
+          get :locations
         end
         member do
           get :reset_transport_plan
@@ -422,6 +425,8 @@ Rails.application.routes.draw do
           post :update_invoice_charges
           get :inbound_shipment_items
           get :print_mix_fba_labels
+          post :add_location
+          put :release_locations
         end
       end
       resources :inbound_shipplans, only: [:index]
@@ -565,6 +570,7 @@ Rails.application.routes.draw do
   resources :pages, path: "" do
     collection do
       get :contact_us
+      get :terms
       post :send_contact_information
       get :card_information
     end
@@ -653,6 +659,11 @@ Rails.application.routes.draw do
       get :check_valid_coupon
       post :check_valid_coupon_for_user
     end
+  end
+
+  resources :users, only: [:index] do
+    post :impersonate, on: :member
+    post :stop_impersonating, on: :collection
   end
 
 end

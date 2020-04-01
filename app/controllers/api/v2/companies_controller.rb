@@ -1,5 +1,6 @@
 class Api::V2::CompaniesController < ActionController::API
   before_action :authenticate_user!
+  impersonates :user
 
   def create
     @company = Company.create(company_params)
