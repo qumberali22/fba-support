@@ -207,7 +207,7 @@ export const approveInvoice = (invoiceId, approval_date) => (dispatch, getState)
   }).then(({ data }) => {
     const { shipment_invoice, shipment_invoice_items } = data;
 
-    const [doc, previewPDF, balanceDue] = getCustomerInvoicePDF({
+    let [doc, previewPDF, balanceDue] = getCustomerInvoicePDF({
       invoice: shipment_invoice,
       invoiceItems: shipment_invoice_items,
       chargeList: shipment_invoice.preparation_charges || []
