@@ -243,8 +243,8 @@ class Grid extends React.Component {
       cellRendererFramework: (params) => {
         let { value } = params;
         if (value && value >= 0) {
-          value = formatValue(value)
-        } 
+          value = parseFloat(value)
+        }
 
         return (
           <div>
