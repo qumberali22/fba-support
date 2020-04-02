@@ -219,7 +219,7 @@ class UserMailer < ApplicationMailer
     @pending_po = pending_po
     @old_bundle_quantity = old_bundle_quantity
     attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
-    mail(to: "steven@sales.support", cc: ["sina@sales.support", "mike@sales.support"], from: "info@sales.support", subject: "Your bundle quantity has changed ! ")
+    mail(to: "steven@sales.support", cc: "sina@sales.support", from: "info@sales.support", subject: "Your bundle quantity has changed ! ")
   end
 
 end
