@@ -153,6 +153,8 @@ export const clearUpdatedRow = () => (dispatch) => {
 export const confirmPayment = ({ invoiceId, amount, userId }) => (dispatch, getState) => {
   dispatch({ type: 'CONFIRM_PAYMENT_FOR_REMOVAL_INVOICES_REQUEST' });
 
+  amount = ((amount) / (1 + (3.5 * 0.01)));
+
   return axios({
     method: 'post',
     url: '/api/v2/charges/create_charge',

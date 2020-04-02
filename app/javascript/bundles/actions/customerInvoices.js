@@ -212,6 +212,9 @@ export const approveInvoice = (invoiceId, approval_date) => (dispatch, getState)
       invoiceItems: shipment_invoice_items,
       chargeList: shipment_invoice.preparation_charges || []
     });
+
+    balanceDue = ((balanceDue) / (1 + (3.5 * 0.01)));
+
     const byteString = atob(previewPDF.split(',')[1]);
     const ab = new ArrayBuffer(byteString.length);
     const ia = new Uint8Array(ab);
@@ -355,6 +358,8 @@ export const clearChargingAmount = () => (dispatch, getState) => {
 
 export const confirmPayment = ({ invoiceId, amount, userId }) => (dispatch, getState) => {
   dispatch({ type: 'CONFIRM_PAYMENT_REQUEST' });
+
+  amount = ((amount) / (1 + (3.5 * 0.01)));
 
   return axios({
     method: 'post',
