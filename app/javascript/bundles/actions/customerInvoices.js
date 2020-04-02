@@ -229,13 +229,12 @@ export const approveInvoice = (invoiceId, approval_date) => (dispatch, getState)
 
     const dataG = new FormData();
     dataG.append('file', blob);
-    dataG.append('chargeable_total', balanceDue);
     return axios({
       method: 'post',
       headers: {
         'Content-Type': 'multipart/form-data'
       },
-      url: `/api/v2/invoices/${invoiceId}/approve?approval_date=${approval_date}`,
+      url: `/api/v2/invoices/${invoiceId}/approve?approval_date=${approval_date}&chargeable_total=${balanceDue}`,
       data: dataG
     }).then(({ data }) => {
       if (data.error) {
