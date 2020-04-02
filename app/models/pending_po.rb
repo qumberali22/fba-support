@@ -73,7 +73,7 @@ class PendingPo < ApplicationRecord
   after_save :bundle_quantity_changed_notification, if: :bundle_quantity_changed?
 
   def bundle_quantity_changed_notification
-    UserMailer.bundle_quantity_changed(bundle_quantity_was, bundle_quantity, cost).deliver_now
+    UserMailer.bundle_quantity_changed(bundle_quantity_was, self, vendoritem).deliver_now
   end
 
   def update_related_seller_sku
