@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { findIndex } from 'lodash';
+import { findIndex, round } from 'lodash';
 import { notification } from 'antd';
 
 const mapPayload = ({ shipment_invoice, shipment_invoice_items }) => {
@@ -281,7 +281,7 @@ export const updateInvoiceObj = (field, value) => (dispatch, getState) => {
   });
 }
 
-export const approveInvoice = (base64Pdf, approval_date) => (dispatch, getState) => {
+export const approveInvoice = (base64Pdf, approval_date, balanceDue) => (dispatch, getState) => {
   dispatch({ type: 'APPROVE_INVOICE_REQUEST' });
 
   const { invoiceId } = getState().invoices;
@@ -301,12 +301,15 @@ export const approveInvoice = (base64Pdf, approval_date) => (dispatch, getState)
   const data = new FormData();
   data.append('file', blob);
 
+  balanceDue = ((balanceDue) / (1 + (3.5 * 0.01)));
+  balanceDue = round(balanceDue, 2);
+
   return axios({
     method: 'post',
     headers: {
       'Content-Type': 'multipart/form-data'
     },
-    url: `/api/v2/invoices/${invoiceId}/approve?approval_date=${approval_date}`,
+    url: `/api/v2/invoices/${invoiceId}/approve?approval_date=${approval_date}&chargeable_total=${balanceDue}`,
     data
   }).then(({ data }) => {
     if (data.error) {
