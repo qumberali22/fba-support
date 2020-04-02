@@ -1,5 +1,7 @@
 class Api::V2::AffiliatesController < ActionController::API
   before_action :authenticate_user!
+  impersonates :user
+  
   def index
     user = User.find(params[:affiliate_manager_id]) if params[:affiliate_manager_id] && current_user.is_owner?
     @users = if user.present?
@@ -15,6 +17,25 @@ class Api::V2::AffiliatesController < ActionController::API
     total_records = @users.count
     render json: {
       users: @users.page(params[:page] || 1).per(params[:per_page] || 10).as_json({affiliates: true, start_date: params[:start_date], end_date: params[:end_date]}),
+      roles: Role.all,
+      affiliate_managers: User.affiliate_manager_information,
+      total_records: total_records
+    }
+  end
+
+    def all_users_of_affiliate
+    user = User.find(params[:affiliate_manager_id]) if params[:affiliate_manager_id] && current_user.is_owner?
+    @users = if user.present?
+               user.affiliates
+             elsif current_user.is_owner?
+               User.all
+             else
+              current_user.affiliates
+             end
+
+    total_records = @users.count
+    render json: {
+      users: @users.as_json({for_drop_down: true}),
       roles: Role.all,
       affiliate_managers: User.affiliate_manager_information,
       total_records: total_records

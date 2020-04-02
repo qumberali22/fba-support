@@ -1,5 +1,7 @@
 class Api::V2::VendorsController < ActionController::API
-  before_action :authenticate_user! unless Rails.env.development?
+  before_action :authenticate_user!
+  impersonates :user
+
   def index
     @vendors = if current_user.admin?
                  Vendor.all
@@ -44,7 +46,7 @@ class Api::V2::VendorsController < ActionController::API
   end
 
   def update
-    @vendor = current_user.vendors.find_by(id: params[:id])
+    @vendor = Vendor.find_by(id: params[:id])
     if @vendor.update(vendor_params)
       response = {
         success: true,

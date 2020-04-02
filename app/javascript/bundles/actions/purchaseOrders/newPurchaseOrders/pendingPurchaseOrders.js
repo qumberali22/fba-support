@@ -1,0 +1,153 @@
+import axios from 'axios';
+import { findIndex } from 'lodash';
+import { notification } from 'antd';
+
+export const getPendingPurchaseOrders = () => (dispatch, getState) => {
+  const { pageSize, pageNumber } = getState().pendingPurchaseOrders.pagination;
+  const { filters, sortOptions } = getState().pendingPurchaseOrders;
+  dispatch({ type: 'GET_PENDING_PURCHASE_ORDERS_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/pending_po_indices',
+    params: {
+      page_num: (pageNumber || 1),
+      per_page: (pageSize || 25),
+      filters_hash: {
+        filters: (filters || []),
+        sortOptions: (sortOptions || {})
+      }
+    }
+  }).then(({ data }) => dispatch({ type: 'GET_PENDING_PURCHASE_ORDERS_SUCCESS', payload: data })).catch((error) => {
+    notification.error({
+      message: 'GET PENDING PURCHASE ORDERS',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_PENDING_PURCHASE_ORDERS_FAILED' });
+  });
+};
+
+export const getBase64Image = (imageUrl) => (dispatch) => {
+  dispatch({ type: 'GET_BASE_64_IMAGE_FOR_PENDING_PO_REQUEST' });
+  return axios({
+    method: 'get',
+    url: imageUrl || '/assets/no-image.png',
+    responseType: 'arraybuffer'
+  }).then(({ data }) => {
+    const base64Image = Buffer.from(data, 'binary').toString('base64');
+    return dispatch({ type: 'GET_BASE_64_IMAGE_FOR_PENDING_PO_SUCCESS', payload: { base64Image } });
+  }).catch(() => dispatch({ type: 'GET_BASE_64_IMAGE_FOR_PENDING_PO_FAILED' }));
+};
+
+export const getVendors = () => (dispatch) => {
+  dispatch({ type: 'GET_VENDORS_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/pending_po_indices/vendors'
+  }).then(({ data }) => {
+    const { vendors } = data;
+    return dispatch({ type: 'GET_VENDORS_FOR_PENDING_PURCHASE_ORDERS_SUCCESS', payload: vendors });
+  }).catch((error) => {
+    notification.error({
+      message: 'GET VENDORS',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_VENDORS_FOR_PENDING_PURCHASE_ORDERS_FAILED' });
+  });
+};
+
+export const setVendorNameFilter = (vendorId) => (dispatch, getState) => {
+  const { filters } = getState().pendingPurchaseOrders;
+  const filterIndex = findIndex(filters, { field: 'vendor_id' });
+  if (filterIndex === -1) {
+    if (vendorId) {
+      filters.push({
+        field: 'vendor_id',
+        operator: 'in',
+        value: vendorId
+      });
+    }
+  } else if (vendorId) {
+    filters[filterIndex].value = vendorId;
+  } else if (!vendorId) {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_PENDING_PURCHASE_ORDERS', payload: { filters } });
+};
+
+export const setPageNumber = (pageNumber) => (dispatch) => {
+  dispatch({ type: 'SET_PAGINATION_PENDING_PURCHASE_ORDERS', payload: { pageNumber } });
+};
+
+export const setPageSize = (pageSize) => (dispatch) => {
+  dispatch({ type: 'SET_PAGINATION_PENDING_PURCHASE_ORDERS', payload: { pageSize } });
+};
+
+export const setSortOptions = (sortOptions) => (dispatch) => {
+  dispatch({ type: 'SET_SORT_OPTIONS_PENDING_PURCHASE_ORDERS', payload: { sortOptions } });
+};
+
+export const setPoStatusFilter = (status) => (dispatch, getState) => {
+  const { filters } = getState().pendingPurchaseOrders;
+  const filterIndex = findIndex(filters, { field: 'pending_status' });
+  if (filterIndex === -1) {
+    if (status || status === 0) {
+      filters.push({
+        field: 'pending_status',
+        operator: '=',
+        value: status
+      });
+    }
+  } else if (status || status === 0) {
+    filters[filterIndex].value = status;
+  } else if (!status) {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTERS_PENDING_PURCHASE_ORDERS', payload: { filters } });
+};
+
+export const setDateFilter = (date) => (dispatch, getState) => {
+  const { filters } = getState().pendingPurchaseOrders;
+  const filterIndex = findIndex(filters, { field: 'created_at' });
+  if (filterIndex === -1) {
+    if (date) {
+      filters.push({
+        field: 'created_at',
+        operator: '=',
+        value: date
+      });
+    }
+  } else if (date) {
+    filters[filterIndex].value = date;
+  } else if (!date) {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTERS_PENDING_PURCHASE_ORDERS', payload: { filters } });
+};
+
+export const setKeywordFilter = (keyword) => (dispatch, getState) => {
+  const { filters } = getState().pendingPurchaseOrders;
+  const filterIndex = findIndex(filters, { field: 'keyword' });
+  if (filterIndex === -1) {
+    if (keyword) {
+      filters.push({
+        field: 'keyword',
+        operator: 'like',
+        value: keyword
+      });
+    }
+  } else if (keyword) {
+    filters[filterIndex].value = keyword;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTERS_PENDING_PURCHASE_ORDERS', payload: { filters } });
+};

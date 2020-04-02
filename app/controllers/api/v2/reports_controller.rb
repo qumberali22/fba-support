@@ -2,6 +2,7 @@
 
 class Api::V2::ReportsController < ApplicationController
   before_action :authenticate_user!
+  
   TOTAL_AMOUNT_FINANCIAL_EVENTS = FinancialEvent::TOTAL_AMOUNT_FINANCIAL_EVENTS.map { |s| "'#{s}'" }.join(', ').freeze
   OTHERS_FINANCIAL_EVENTS = FinancialEvent::OTHERS_FINANCIAL_EVENTS.map { |s| "'#{s}'" }.join(', ').freeze
   FINANCIALS_EVENTS_STATS_SQL = <<-SQL.squish
@@ -71,8 +72,8 @@ class Api::V2::ReportsController < ApplicationController
   end
 
   def sales_stats
-    start_date = Date.strptime(params[:start_date], '%d/%m/%Y') rescue Date.today - 1.month
-    end_date   = Date.strptime(params[:end_date], '%d/%m/%Y') rescue Date.today
+    start_date = params[:start_date].to_date rescue Date.today - 1.month
+    end_date   = params[:end_date].to_date rescue Date.today
 
     render json: {
       status: 200,

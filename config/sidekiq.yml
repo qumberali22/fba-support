@@ -5,6 +5,7 @@ production:
 :queues:
   - critical
   - file_uploads
+  - finalize_files
   - default
   - low
   - mws

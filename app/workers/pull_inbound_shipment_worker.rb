@@ -1,13 +1,14 @@
 class PullInboundShipmentWorker
   include Sidekiq::Worker
   include Sidekiq::Status::Worker
-  
+
   sidekiq_options :retry => false, :backtrace => true, :queue => :critical
   def perform()
     mws_developer_id = ENV['AWS_ACCESS_KEY_ID']
     mws_developer_secret = ENV['AWS_SECRET_ACCESS_KEY']
     User.where(mws_key_valid: true).find_each do |user|
       begin
+        puts "#{user.full_name}"
         client = MWS.fulfillment_inbound_shipment(marketplace: user.mws_market_place_id,
           merchant_id: user.seller_id,
           aws_access_key_id: mws_developer_id,
@@ -89,9 +90,7 @@ class PullInboundShipmentWorker
     end_date =  Time.current.iso8601
 
     response = client.list_inbound_shipment_items({
-      :shipment_id => inbound_shipment.shipment_id,
-      :last_updated_after => start_date,
-      :last_updated_before => end_date
+      :shipment_id => inbound_shipment.shipment_id
     }).parse
     unless response["ItemData"].nil?
       add_item(response["ItemData"],inbound_shipment)

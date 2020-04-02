@@ -198,16 +198,31 @@ class Grid extends React.Component {
       }
     }, {
       headerName: 'Actions',
-      width: 90,
+      width: 120,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data } = params;
         const { is_affiliate_manager, id } = data;
 
+        const renderImpersonate = () => {
+          return (
+            <Tooltip title="Impersonate">
+              <a rel="nofollow" data-method="post" href={`/users/${id}/impersonate`}>
+                <Button
+                  style={{width:40, marginRight:5}}
+                  size='small'>
+                  <Icon type='user' />
+                </Button>
+              </a>
+            </Tooltip>
+          )
+        }
+
         if (is_affiliate_manager) {
           return (
             <div>
+                {renderImpersonate()}
                 <Tooltip title='Generate Affliate Link'>
                   <Button
                     style={{width:40, marginRight:5}}
@@ -221,7 +236,7 @@ class Grid extends React.Component {
           );
         }
 
-        return null;
+        return renderImpersonate();
       }
     }
   ];

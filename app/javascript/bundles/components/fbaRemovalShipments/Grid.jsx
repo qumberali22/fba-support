@@ -2,6 +2,7 @@ import PropTypes from "prop-types";
 import React from "react";
 import { round } from "lodash";
 import moment from "moment";
+import { connect } from 'react-redux';
 import {
   Spin,
   Pagination,
@@ -12,9 +13,8 @@ import {
   Statistic,
   Button
 } from "antd";
-import ReactOnRails from "react-on-rails";
-import axios from "axios";
 import { AgGridReact } from "ag-grid-react";
+import * as actions from '../../actions/fbaRemovalShipments/grid';
 
 const formatAmount = amount => {
   let value = "N/A";
@@ -282,4 +282,5 @@ class Grid extends React.Component {
   }
 }
 
-export default Grid;
+const mapStateToProps = ({ fbaremovalshipments }) => (fbaremovalshipments);
+export default connect(mapStateToProps, actions, null, { forwardRef: true })(Grid);

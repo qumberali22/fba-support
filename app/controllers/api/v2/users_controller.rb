@@ -1,5 +1,6 @@
 class Api::V2::UsersController < ActionController::API
   before_action :authenticate_user!
+  impersonates :user
 
   def index
     if current_user.admin?
@@ -35,6 +36,15 @@ class Api::V2::UsersController < ActionController::API
       }
     end
     render json: response
+  end
+
+  def remove_account
+    user = User.find_by(id: params[:id]).presence || current_user
+    user.destroy
+    render json: ({
+      success: true,
+      user: user
+    }), status: 200
   end
 
   private

@@ -24,7 +24,7 @@
 #  location_item_id             :integer
 #  hold_for_pictures            :boolean          default(FALSE)
 #  bundle_quantity              :integer
-#  case_quantity                :integer
+#  case_quantity                :integer          default(1)
 #
 # Indexes
 #

@@ -23,8 +23,8 @@
 #  status                       :integer          default("")
 #  location_item_id             :integer
 #  hold_for_pictures            :boolean          default(FALSE)
-#  bundle_quantity              :integer
-#  case_quantity                :integer
+#  bundle_quantity              :integer          default(1)
+#  case_quantity                :integer          default(1)
 #
 # Indexes
 #
@@ -49,6 +49,7 @@ class PendingPo < ApplicationRecord
 
   has_many  :outbound_shipments, dependent: :destroy
   has_one :staging_inventory, as: :stageable
+  has_many  :work_orders, as: :workable, class_name: 'OutboundShipment'
 
   enum status: ['', "Backorder", "Mismatch", "Confirmed", "Discontinued", "Completed", "All", "Cancelled"]
   # belongs_to  :seller_sku
@@ -79,6 +80,7 @@ class PendingPo < ApplicationRecord
   end
 
   def shipped_packs
+    return 0 if vendoritem.blank?
     (received_quantity / vendoritem.packcount).to_i
   end
 
@@ -175,7 +177,8 @@ class PendingPo < ApplicationRecord
 
       # hash["status_date"] = status == "Backorder" || status == "Confirmed"? status_date&.strftime("%B %d, %Y") : ""
       # hash["customer_invoice"] = customer_invoice
-      # hash["pending_po_index"] = pending_po_index.po_name
+      hash["pending_po_index"] = pending_po_index
+      hash["missing"] = missing
     end
   end
 

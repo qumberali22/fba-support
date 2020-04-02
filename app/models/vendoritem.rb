@@ -26,11 +26,11 @@
 # Indexes
 #
 #  index_vendoritems_on_asin_and_upc                 (asin,upc)
+#  index_vendoritems_on_case_quantity                (case_quantity)
 #  index_vendoritems_on_seller_sku_id                (seller_sku_id)
 #  index_vendoritems_on_vendor_id                    (vendor_id)
 #  index_vendoritems_on_vendorasin_id                (vendorasin_id)
 #  index_vendoritems_on_vendorasin_id_and_vendor_id  (vendorasin_id,vendor_id) UNIQUE
-#  index_vendoritems_on_vendorsku                    (vendorsku)
 #
 
 class Vendoritem < ApplicationRecord
@@ -43,6 +43,7 @@ class Vendoritem < ApplicationRecord
   has_many  :location_items, foreign_key: "storeditem_id"
   has_many  :locations, through: :location_items
   has_many  :staging_inventories
+  has_many  :work_orders, class_name: 'OutboundShipment'
 
   accepts_nested_attributes_for :vendorasin, reject_if: proc { |attributes| attributes['name'].blank? }
   validates :packcount, numericality: { greater_than: 0 }
@@ -123,6 +124,7 @@ class Vendoritem < ApplicationRecord
 
       vendorasin: vendorasin,
       seller_sku: seller_sku,
+      vendor_obj: vendor,
       full_name: try(:vendor).try(:user).try(:full_name),
       brand: try(:vendorasin).try(:brand),
       product_category: try(:vendorasin).try(:product_category),

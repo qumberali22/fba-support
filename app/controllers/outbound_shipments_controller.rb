@@ -821,7 +821,7 @@ class OutboundShipmentsController < ApplicationController
   end
 
   def user_outbound_shipments
-    current_user.admin? ? OutboundShipment.all : current_user.outbound_shipments
+    current_user.admin? ? OutboundShipment.where(loose_box: false) : current_user.outbound_shipments.where(loose_box: false)
   end
 
   def user_vendoritems

@@ -77,7 +77,7 @@ class FiltersService
                         "vendorasins.commissionpct"
                       elsif key == "commissiionfee"
                         "vendorasins.commissiionfee"
-                      elsif key == "salespermonth"
+                      elsif key.include?"salespermonth"
                         "vendorasins.salespermonth"
                       elsif key == "review"
                         "vendorasins.review"
@@ -216,7 +216,7 @@ class FiltersService
       if filter[:operator] && filter[:operator] == '='
         search_query +=  " AND " + equal_query(filter[:field], filter[:value], type)
       else
-        if type == "storage_invoices"
+        if type == "storage_invoices" || type == "affiliate_invoices"
           search_query +=  " AND " + like_query_for_invoices(filter[:field], filter[:value], type)
         else
           search_query +=  " AND " + like_query(filter[:field], filter[:value], type)
@@ -228,10 +228,20 @@ class FiltersService
 
   def self.like_query(column, value, type)
     if column == 'keyword'
-      str = "( fnsku LIKE '%#{value}%') OR ( sku LIKE '%#{value}%') OR ( order_id LIKE '%#{value}%')"
-      str += " OR ( tracking_number LIKE '%#{value}%')" if type == "removal_shipment"
-      str = "( ( lower(sku) LIKE lower('%#{value}%') ) OR ( lower(asin) LIKE lower('%#{value}%')) OR ( lower(item_name) LIKE lower('%#{value}%')) )" if type == 'location_items'
-      str
+      case type
+      when 'pending_po_indices'
+        str = like_query_for_ppo_indices(value)
+      when 'storage_invoices'
+        str = like_query_for_invoices(column, value, type)
+      when 'vendors'
+        str = like_query_for_vendors(column, value, type)
+      when 'pos'
+        str = like_query_for_pos(column, value, type)
+      else
+        str = "( fnsku LIKE '%#{value}%') OR ( sku LIKE '%#{value}%') OR ( order_id LIKE '%#{value}%')"
+        str += " OR ( tracking_number LIKE '%#{value}%')" if type == "removal_shipment"
+        str = "( ( lower(sku) LIKE lower('%#{value}%') ) OR ( lower(asin) LIKE lower('%#{value}%')) OR ( lower(item_name) LIKE lower('%#{value}%')) )" if type == 'location_items'
+      end
     else
       "( #{column} LIKE '%#{value}%')"
     end
@@ -248,8 +258,31 @@ class FiltersService
     end
   end
 
+  def self.like_query_for_vendors(column, value, type)
+    if column == 'keyword'
+      str = "( lower(vendoritems.vendorsku) LIKE '%#{value}%')"
+      str
+    elsif column == 'user_id'
+      "( #{column} = '#{value}')"
+    else
+      "( #{column} LIKE '%#{value}%')"
+    end
+  end
+
+  def self.like_query_for_pos(column, value, type)
+    "(lower(vendorasins.asin) LIKE '%#{value}%' OR lower(vendorasins.upc) LIKE '%#{value}%' OR lower(vendoritems.vendortitle) LIKE '%#{value}%')"
+  end
+
   def self.equal_query(column, value, type)
+    if column == 'created_at'
+      "( Date(#{type}.#{column}) = '#{Date.strptime(value, "%m-%d-%Y")}')"
+    else
     "( #{type}.#{column} = '#{value}')"
+    end
+  end
+
+  def self.like_query_for_ppo_indices(value)
+    "( po_name LIKE '%#{value}%' OR users.first_name LIKE '%#{value}%' OR users.last_name LIKE '%#{value}%')"
   end
 
   def self.remove_special_characters str

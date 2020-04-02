@@ -4,10 +4,10 @@
    <div class="navbar-header">
       <a href="#/" class="navbar-brand">
          <div class="brand-logo">
-            <img src="<%= image_path('angle/logo.png') %>" alt="FBA Support" class="img-responsive" />
+            <img src="<%= image_path('angle/logo.png') %>" alt="Sales Support" class="img-responsive" />
          </div>
          <div class="brand-logo-collapsed">
-            <img src="<%= image_path('angle/logo-single.png') %>" alt="FBA Support" class="img-responsive" />
+            <img src="<%= image_path('angle/logo-single.png') %>" alt="Sales Support" class="img-responsive" />
          </div>
       </a>
    </div>
@@ -40,7 +40,6 @@
           <% else %>
             <li class="hidden-xs"><%= link_to('Logout', destroy_user_session_path, :method => :delete) %></li>
           <% end %>
-
           <% if current_user.email == "steven@wraithco.com" %>
             <% if controller?('admin') && action?('index') %>
                <li class="hidden-xs"><%= link_to('Back', new_skynet_path) %></li>
@@ -50,6 +49,9 @@
           <% end %>
          <!-- END lock screen-->
       </ul>
+      <% if true_user != current_user %>
+        <%= link_to "Stop Impersonating #{current_user.full_name} - #{current_user.email}", stop_impersonating_users_path, method: :post, class: "btn btn-warning btn-sm impersonate-btn" %>
+      <% end %>
       <!-- END Left navbar-->
       <!-- START Right Navbar-->
 

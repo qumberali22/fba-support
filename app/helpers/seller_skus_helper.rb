@@ -107,17 +107,16 @@ module SellerSkusHelper
             end
             break
           else
-            sleep tried*30
+            sleep(tried * 30)
             tried = tried + 1
           end
-        rescue Peddler::Errors::FeedProcessingResultNotReady => error
+        rescue => error
           tried += 1
           if tried < retries
               puts tried
-              sleep tried*30
+              sleep(tried * 30)
               retry
           end
-        rescue Exception => error
           result[:status] = false;
           error_message = error.to_s
           return result
@@ -250,17 +249,16 @@ module SellerSkusHelper
           end
           break
         else
-            sleep tried*30
+            sleep(tried * 30)
             tried = tried + 1
         end
-      rescue Peddler::Errors::FeedProcessingResultNotReady => error
+      rescue => error
         tried += 1
         if tried < retries
           puts tried
-          sleep tried*30
+          sleep(tried * 30)
           retry
         end
-      rescue Exception => error
         result[:status] = false
         result[:error_message] = error.to_s
         return result
@@ -403,20 +401,19 @@ module SellerSkusHelper
 
                   break
               else
-                  sleep tried*30
+                  sleep(tried * 30)
                   tried = tried + 1
               end
-          rescue Peddler::Errors::FeedProcessingResultNotReady => error
-              tried += 1
-              if tried < retries
-                  puts tried
-                  sleep tried*30
-                  retry
-              end
-          rescue Exception => error
-              result[:status] = 500;
-              error_message = error.to_s
-              return result
+          rescue => error
+            tried += 1
+            if tried < retries
+              puts tried
+              sleep(tried * 30)
+              retry
+            end
+            result[:status] = 500;
+            error_message = error.to_s
+            return result
           end
       end
     else
@@ -543,7 +540,7 @@ module SellerSkusHelper
       sku = SellerSku.find_by id: sku_id_list
     end
     if sku.nil?
-      return {message: "SellerSku is not invalid on Fba.Support", status: false}
+      return {message: "SellerSku is not invalid on Sales.Support", status: false}
     end
     seller_sku_list = SellerSku.where(:id => sku_id_list).distinct.pluck(:sku)
 
@@ -573,7 +570,7 @@ module SellerSkusHelper
     end
 
     if inbound_shipment_plan_request_items.count == 0
-      return {message: "SellerSku is not invalid on Fba.Support", status: false}
+      return {message: "SellerSku is not invalid on Sales.Support", status: false}
     end
     opts = {
       ship_to_country_code: "US",
