@@ -1,10 +1,11 @@
 import axios from 'axios';
 import { notification } from 'antd';
 
+const USER_ID = process.env.USER_ID;
+
 export const getStrategies = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().Strategies.pagination;
   const { filters, sortOptions } = getState().Strategies;
-  const { id } = getState().current_user;
   dispatch({ type: 'GET_STRATEGIES_REQUEST' });
 
   return axios({
@@ -13,9 +14,7 @@ export const getStrategies = () => (dispatch, getState) => {
     params: {
       page: (pageNumber || 1),
       per_page: (pageSize || 25),
-      user_id: id,
-      filters: (filters || []),
-      sortOptions: (sortOptions || {})
+      user_id: USER_ID
     }
   }).then(({ data }) => {
     return dispatch({ type: 'GET_STRATEGIES_SUCCESS', payload: data });
@@ -129,7 +128,7 @@ export const getProducts = () => (dispatch, getState) => {
     method: 'get',
     url: '/api/v2/repricer/list_products',
     params: {
-      user_id: '5e79a4ea115fe3e9c8fce9ba', // process.env.USER_ID,
+      user_id: USER_ID,
       page: (pageNumber || 1),
       per: (pageSize || 25),
       filters: (filters || []),
@@ -219,14 +218,13 @@ export const updateProduct = ({
 };
 
 export const getStrategiesForDropdown = () => (dispatch, getState) => {
-  const { id } = getState().current_user;
   dispatch({ type: 'GET_STRATEGIES_FOR_DROPDOWN_REQUEST' });
 
   return axios({
     method: 'get',
     url: '/api/v2/repricer/get_strategies',
     params: {
-      user_id: id
+      user_id: USER_ID
     }
   }).then(({ data }) => {
     return dispatch({ type: 'GET_STRATEGIES_FOR_DROPDOWN_SUCCESS', payload: data });

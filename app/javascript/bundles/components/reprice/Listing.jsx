@@ -76,15 +76,6 @@ class Listing extends React.Component {
                 onClick={() => this.setState({ isDrawerVisible: true }) }
               />
             </Tooltip> */}
-            <Tooltip title='Delete Strategy'>
-              <Button
-                key='delete'
-                style={{ marginRight: 5 }}
-                size='small'
-                icon='delete'
-                onClick={() => this.handleDeleteStrategy(data._id)}
-              />
-            </Tooltip>
             {/* <Tooltip placement='bottom' title='Clone Strategy'>
               <Button
                 key='copy'
@@ -110,6 +101,15 @@ class Listing extends React.Component {
                 size='small'
                 icon='edit'
                 onClick={() => this.handleEditStrategy(data)}
+              />
+            </Tooltip>
+            <Tooltip title='Delete Strategy'>
+              <Button
+                key='delete'
+                style={{ marginRight: 5 }}
+                size='small'
+                icon='delete'
+                onClick={() => this.handleDeleteStrategy(data._id)}
               />
             </Tooltip>
           </div>

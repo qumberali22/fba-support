@@ -373,7 +373,7 @@ class Products extends React.Component {
       <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
-          title='Products for Strategy'
+          title='Repricer -> Products'
           extra={[
             <Input key='filter' style={{ borderRadius: '10px'}} placeholder='Search Products' />,
             // <Button key='save' onClick={() => this.props.history.push('/react/reprice/strategy')}>Save</Button>,
