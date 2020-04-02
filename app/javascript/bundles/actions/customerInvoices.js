@@ -1,6 +1,6 @@
 import axios from 'axios';
 import ReactOnRails from 'react-on-rails';
-import { findIndex, find, isEmpty } from 'lodash';
+import { findIndex, find, isEmpty, round } from 'lodash';
 import { notification } from 'antd';
 import { downloadCustomerInvoice, getCustomerInvoicePDF, calculateTotalAmount } from './utils/generatePDF';
 
@@ -214,6 +214,7 @@ export const approveInvoice = (invoiceId, approval_date) => (dispatch, getState)
     });
 
     balanceDue = ((balanceDue) / (1 + (3.5 * 0.01)));
+    balanceDue = round(balanceDue, 2);
 
     const byteString = atob(previewPDF.split(',')[1]);
     const ab = new ArrayBuffer(byteString.length);
@@ -359,6 +360,7 @@ export const confirmPayment = ({ invoiceId, amount, userId }) => (dispatch, getS
   dispatch({ type: 'CONFIRM_PAYMENT_REQUEST' });
 
   amount = ((amount) / (1 + (3.5 * 0.01)));
+  amount = round(amount, 2);
 
   return axios({
     method: 'post',

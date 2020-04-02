@@ -1,6 +1,6 @@
 import axios from 'axios';
 import ReactOnRails from 'react-on-rails';
-import { findIndex, isEmpty } from 'lodash';
+import { findIndex, isEmpty, round } from 'lodash';
 import { notification } from 'antd';
 
 export const getUsers = () => (dispatch) => {
@@ -154,6 +154,7 @@ export const confirmPayment = ({ invoiceId, amount, userId }) => (dispatch, getS
   dispatch({ type: 'CONFIRM_PAYMENT_FOR_REMOVAL_INVOICES_REQUEST' });
 
   amount = ((amount) / (1 + (3.5 * 0.01)));
+  amount = round(amount, 2);
 
   return axios({
     method: 'post',
