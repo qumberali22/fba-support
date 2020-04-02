@@ -20,7 +20,7 @@ class AmazonOffersDetail  < BaseService
       entries = file.entries.where(service_status: 6).limit(@records_limit)
       @_cached_records = Vendorasin.where(asin: entries.reject_nil_asins.pluck(:asin)).to_a
 
-      thread_size = @_cached_records.count < 100 ? @_cached_records.count : 100
+      thread_size = @_cached_records.count < 100 ? @_cached_records.count : current_pool_limit
       begin
         threads = []
         @data_set = []

@@ -20,11 +20,12 @@
 class InboundShipplanItem < ApplicationRecord
     belongs_to :inbound_shipplan
     belongs_to :outbound_shipment
-    
+
     def as_json(options={})
     {
-        plan_id: inbound_shipplan.id,
-        plan_shipment_id: inbound_shipplan.shipplan_id
+      id: id,
+      plan_id: inbound_shipplan.id,
+      plan_shipment_id: inbound_shipplan.shipplan_id
     }
     end
 end

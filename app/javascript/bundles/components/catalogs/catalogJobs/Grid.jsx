@@ -739,7 +739,6 @@ class Grid extends React.Component {
 
             if (!isEmpty(mappedFields)) {
               const validatedProducts = this.validateFileProducts(fileData);
-              console.log({validatedProducts})
               this.setState({
                 fileUploading: true
               });
@@ -1039,6 +1038,7 @@ class Grid extends React.Component {
               <Input key='2' placeholder="Search by File name" onChange={(e) => this.onKeywordFilterChange(e)} style={{ width: 310 }} />
             ]}
           />
+          <h5 style={{ textAlign: 'center', height: '25px', marginTop: 10, textDecoration: "underline" }} class="text-warning">*Note: Any files older than 7 days will be automatically deleted!</h5>
           <div style={{ height: '48%', width:'100%', marginTop:10 }}>
             <div style={{ marginLeft:20 ,height:'80%', width:'30%',float:'left'}}>
               <Dragger className="ant-advanced-search-form" {...this.fileUploadProps} onRemove={this.clearFieldsAndFileData} beforeUpload={this.checkMultipleFileSelection} onChange={this.uploadFile} fileList={fileList}>

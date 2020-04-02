@@ -30,6 +30,7 @@ class LocationItem < ApplicationRecord
   belongs_to :location
   validates_uniqueness_of :user_id, scope: [:storeditem_id, :location_id]
   has_one :staging_inventory, as: :stageable
+  has_many :work_orders, as: :workable, class_name: 'OutboundShipment'
 
   def as_json(attrs = {})
     {
@@ -62,6 +63,10 @@ class LocationItem < ApplicationRecord
       purchase_order.update(order_quantity: quantity_to_be_added) if update_po
     end
     purchase_order
+  end
+
+  def add_to_work_order(quantity, bundle_quantity)
+    work_orders.create({working_quantity: quantity, vendoritem_id: storeditem.id, loose_box: true, by_new_flow: true, cost: (quantity_to_be_added * storeditem.cost), on_create_box_status: "Loose", ppo_bundle_quantity: bundle_quantity})
   end
 
   def update_staging_quantity(quantity)

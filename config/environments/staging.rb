@@ -102,8 +102,8 @@ Rails.application.configure do
     config.middleware.use ExceptionNotification::Rack,
     email: {
       email_prefix: "[#{Rails.env}] ",
-      sender_address: "info@fba.support",
-      exception_recipients: %w{hassan.akram3282@gmail.com steven@fba.support kam@fba.support usama.nasir@qbatch.com nayab.tahir@qbatch.com}
+      sender_address: "info@sales.support",
+      exception_recipients: %w{hassan.akram3282@gmail.com usama.nasir@qbatch.com nayab.tahir@qbatch.com qumber.ali@qbatch.com asad.ur.rehman@qbatch.com}
     }
   # Rails.application.routes.default_url_options[:host] = "XXX"
 end

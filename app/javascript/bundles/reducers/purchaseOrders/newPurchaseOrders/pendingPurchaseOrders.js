@@ -1,0 +1,82 @@
+
+const initialState = {
+  fetching: false,
+  purchaseOrders: [],
+  fetchingForVendors: false,
+  total_records: 0,
+  vendors: [],
+  filters: [],
+  sortOptions: {},
+  pagination: {
+    pageNumber: 1,
+    pageSize: 25
+  }
+};
+
+const pendingPurchaseOrders = (state = initialState, action) => {
+  switch (action.type) {
+    case 'SET_FILTERS_PENDING_PURCHASE_ORDERS':
+    case 'SET_SORT_OPTIONS_PENDING_PURCHASE_ORDERS': {
+      return {
+        ...state,
+        ...action.payload
+      };
+    }
+    case 'GET_VENDORS_FOR_PENDING_PURCHASE_ORDERS_REQUEST': {
+      return {
+        ...state,
+        fetchingForVendors: true
+      };
+    }
+    case 'GET_VENDORS_FOR_PENDING_PURCHASE_ORDERS_SUCCESS': {
+      return {
+        ...state,
+        fetchingForVendors: false,
+        vendors: [...action.payload]
+      };
+    }
+    case 'GET_VENDORS_FOR_PENDING_PURCHASE_ORDERS_FAILED': {
+      return {
+        ...state,
+        fetchingForVendors: false
+      };
+    }
+    case 'GET_BASE_64_IMAGE_FOR_PENDING_PO_REQUEST':
+    case 'GET_PENDING_PURCHASE_ORDERS_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'GET_BASE_64_IMAGE_FOR_PENDING_PO_SUCCESS':
+    case 'GET_BASE_64_IMAGE_FOR_PENDING_PO_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'GET_PENDING_PURCHASE_ORDERS_SUCCESS': {
+      const { total_records, pending_po_indices } = action.payload;
+      return {
+        ...state,
+        fetching: false,
+        total_records,
+        purchaseOrders: pending_po_indices
+      };
+    }
+    case 'SET_PAGINATION_PENDING_PURCHASE_ORDERS': {
+      return {
+        ...state,
+        pagination: {
+          ...state.pagination,
+          ...action.payload
+        }
+      };
+    }
+    case 'GET_PENDING_PURCHASE_ORDERS_FAILED':
+    default:
+      return state;
+  }
+};
+
+export default pendingPurchaseOrders;

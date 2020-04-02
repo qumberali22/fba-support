@@ -164,7 +164,6 @@ class Grid extends React.Component {
   }
 
   onSortChange = (params) => {
-    console.log(params);
     const { setSortOptions, getPaymentInvoices } = this.props;
     const sort = params.api.getSortModel();
     let sortOptions = {};

@@ -63,4 +63,8 @@ class StorageInvoice < ApplicationRecord
       hash[:location_names] = locations.map(&:name)
     end
   end
+
+  def set_charge charge_id
+    update(paid_at: Time.now, stripe_charge_id: charge_id)
+  end
 end

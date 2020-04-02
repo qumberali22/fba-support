@@ -28,11 +28,45 @@ class ShipmentInvoiceItem < ApplicationRecord
 
   def as_json(attrs = {})
     super.tap do |hash|
-      hash[:prep_instructions] = inbound_shipment_item.as_json[:prep_instruction] if inbound_shipment_item
+      next unless inbound_shipment_item
+      shipment_item_json = inbound_shipment_item.as_json
+      hash[:prep_instructions] = shipment_item_json[:prep_instruction]
+      hash[:title] = shipment_item_json[:title]
+      hash[:cost] = shipment_item_json[:cost_price]
+      hash[:upc] = shipment_item_json[:upc]
     end
   end
 
   def set_single_quantity
-    update_columns(single: pack_quantity.to_i * quantity_in_case.to_i)
+    single = pack_quantity.to_i * quantity_in_case.to_i
+    update_columns(single: single, total_price: single * cost)
   end
+
+  def prep_fee_total
+    prep_fee_total = 0
+    sku = inbound_shipment_item.item_sku
+
+    unless sku&.prepinstruction.nil?
+      if sku.prepinstruction.downcase.include?("Labeling".downcase)
+        prep_fee_total += 0.22 * pack_quantity
+      end
+      if sku.prepinstruction.downcase.include?("Bubble".downcase)
+        prep_fee_total += 0.80 * pack_quantity
+      end
+      if sku.prepinstruction.downcase.include?("Polybag".downcase) && quantity_in_case.to_i <= 1
+        prep_fee_total += 0.46 * pack_quantity
+      end
+      if sku.prepinstruction.downcase.include?("Box".downcase)
+        prep_fee_total += 1.5 * pack_quantity
+      end
+      if sku.prepinstruction.downcase.include?("Taping".downcase)
+        prep_fee_total += 0.22 * pack_quantity
+      end
+    end
+    if quantity_in_case.to_i > 1
+      prep_fee_total += 0.46 * pack_quantity
+    end
+    prep_fee_total
+  end
+
 end

@@ -373,8 +373,10 @@ class TransportContentService
         are_cases_required: shipment.are_cases_required,
         shipment_status: "SHIPPED",
       }
-      response = @client.update_inbound_shipment(shipment.shipment_id, inbound_shipment_header, []).parse
-      TransportContentService.new(nil, @shipment_id).sync_shipment
+      if Rails.env.production?
+        response = @client.update_inbound_shipment(shipment.shipment_id, inbound_shipment_header, []).parse
+        TransportContentService.new(nil, @shipment_id).sync_shipment
+      end
       {success: true}
     rescue => e
       { success: false, error: e.to_s}

@@ -120,6 +120,7 @@ class SellerSku < ApplicationRecord
   has_many    :inventory_histories, dependent: :destroy
   has_many    :financial_events
   has_many    :fba_removal_shipments
+  has_many    :financials_data
 
   VALID_DAYS = [1, 7, 30, 60, 90, 360].freeze
   CONDITIONS = { '1' => 'UsedLikeNew', '2' => 'UsedVeryGood', '3' => 'UsedGood', '4' => 'UsedAcceptable',
@@ -128,6 +129,8 @@ class SellerSku < ApplicationRecord
                  '11' => 'New' }.freeze
 
   scope :valid, -> { where(status: %w[Active Inactive]) }
+  scope :allowed_for_profit, -> { where(skip_from_calculation: false) }
+  scope :skip_for_profit, -> { where(skip_from_calculation: true) }
 
   after_save :update_filterable_data
   # has_and_belongs_to_many :vendoritems, association_foreign_key: 'vendorasin_id', join_table: 'vendorasins'
@@ -326,6 +329,14 @@ class SellerSku < ApplicationRecord
     end
   end
 
+  def pack_sale_price_profit(start_date = nil, end_date = nil)
+    if start_date.present? && end_date.present?
+      sold_amount_between(start_date, end_date) - pack_cost_of_sales(start_date, end_date) - total_amazon_fee(start_date, end_date).abs - amazon_promotions(start_date, end_date).abs - others_amazon_financials(start_date, end_date).abs
+    else
+      price - pack_cost - total_fba_fee
+    end
+  end
+
   def buy_box_profit
     vendorasin.try(:buyboxprice).to_f - cost - total_fba_fee
   end
@@ -422,6 +433,11 @@ class SellerSku < ApplicationRecord
     (cost * quantity_sold).round(2)
   end
 
+  def pack_cost_of_sales(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
+    quantity_sold = quantity_sold_between(start_date, end_date)
+    (pack_cost * quantity_sold).round(2)
+  end
+
   def sold_amount_between(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
     @sold_amount_between ||= {}
     @sold_amount_between["#{start_date}_#{end_date}"] ||= items_sold_between(start_date, end_date).sum('amount')
@@ -453,6 +469,39 @@ class SellerSku < ApplicationRecord
 
   def pack_cost
     (cost.to_f * pack_count.to_f)
+  end
+
+  def margin
+    if vendorasin.nil? || vendorasin.buyboxprice.nil? || cost.nil? || vendorasin.fbafee.nil?
+      return 0
+    else
+      return (sale_price_profit / cost / pack_count * 100).to_f.round(2)
+    end
+  end
+
+  def prep_fee
+    fee = 0.0
+    unless prepinstruction.nil?
+      if prepinstruction.downcase.include? "Labeling".downcase
+        fee += 0.22
+      end
+      if prepinstruction.downcase.include? "Bubble".downcase
+        fee += 0.80
+      end
+      if prepinstruction.downcase.include? "Polybag".downcase
+        fee += 0.46
+      end
+      if prepinstruction.downcase.include? "Box".downcase
+        fee += 1.5
+      end
+      if prepinstruction.downcase.include? "Taping".downcase
+        fee += 0.22
+      end
+      if pack_count > 1
+        fee += 0.46
+      end
+    end
+    fee
   end
 
   private
@@ -507,6 +556,7 @@ class SellerSku < ApplicationRecord
       'recent_vendor' => recent_vendor,
       'buy_box_profit' => buy_box_profit.to_f,
       'sale_price_profit' => sale_price_profit.to_f,
+      'pack_sale_price_profit' => pack_sale_price_profit.to_f,
       'fulfillable_quantity' => quantity_for_restocking,
       'sold_units' => quantity_sold_between(start_date, end_date),
       'cost_of_sales' => cost_of_sales(start_date, end_date),
@@ -520,6 +570,5 @@ class SellerSku < ApplicationRecord
       'bundle_cost' => pack_cost
     )
   end
-
 
 end

@@ -183,7 +183,6 @@ class UpdateVendorForm extends React.Component {
         if (addressList.length) {
             values.addresses_attributes = addressList;
         }
-
         if (!selectedVendor) {
             createVendor(values).then(() => {
                 clearLocalState();
@@ -261,20 +260,36 @@ class UpdateVendorForm extends React.Component {
 
   handleAddressDelete = (title) => {
     const { addressList } = this.state;
-
     const index = findIndex(addressList, { title });
     if (addressList[index].id) {
         addressList[index]._destroy = true;
 
-        if (addressList[index].default_address) {
-            const dIndex = findIndex(addressList, { default_address: false });
-            if (dIndex !== -1) {
-                addressList[dIndex].default_address = true;
-            }
-            addressList[index].default_address = false;
+      if (addressList[index].default_address) {
+        let addresses_attributes = addressList.filter(
+          ({ _destroy }) => !_destroy
+        );
+        const dIndex = findIndex(addresses_attributes, {
+          default_address: false
+        });
+        if (dIndex !== -1) {
+            addresses_attributes[dIndex].default_address = true;
         }
+        addressList[index].default_address = false;
+      }
     } else {
-        addressList.splice(index, 1);
+      if (addressList[index].default_address) {
+        let addresses_attributes = addressList.filter(
+          ({ _destroy }) => !_destroy
+        );
+        const dIndex = findIndex(addresses_attributes, {
+          default_address: false
+        });
+        if (dIndex !== -1) {
+            addresses_attributes[dIndex].default_address = true;
+        }
+        addressList[index].default_address = false;
+      }
+      addressList.splice(index, 1);
     }
 
     this.setState({ addressList });
@@ -293,7 +308,6 @@ class UpdateVendorForm extends React.Component {
 
         addressList[index].default_address = true;
     }
-
     this.setState({ addressList });
     this.refreshGrid(addressList);
   }

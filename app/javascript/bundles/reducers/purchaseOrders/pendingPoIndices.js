@@ -1,0 +1,71 @@
+
+const initialState = {
+  fetching: false,
+  purchaseOrders: [],
+  total_records: 0,
+  vendors: [],
+  filters: [],
+  sortOptions: {},
+  pagination: {
+    pageNumber: 1,
+    pageSize: 25
+  }
+};
+
+const pendingPoIndices = (state = initialState, action) => {
+  switch (action.type) {
+    case 'SET_FILTERS_PENDING_PO_INDICES':
+    case 'SET_SORT_OPTIONS_PENDING_PO_INDICES': {
+      return {
+        ...state,
+        ...action.payload
+      };
+    }
+    case 'GET_BASE_64_IMAGE_FOR_PENDING_PO_INDICES_REQUEST':
+    case 'GET_VENDORS_FOR_PENDING_PO_INDICES_REQUEST':
+    case 'GET_PENDING_PO_INDICES_REQUEST': {
+      return {
+        ...state,
+        fetching: true
+      };
+    }
+    case 'GET_PENDING_PO_INDICES_SUCCESS': {
+      const { total_records, pending_po_indices } = action.payload;
+      return {
+        ...state,
+        fetching: false,
+        total_records,
+        purchaseOrders: pending_po_indices
+      };
+    }
+    case 'SET_PAGINATION_PENDING_PO_INDICES': {
+      return {
+        ...state,
+        pagination: {
+          ...state.pagination,
+          ...action.payload
+        }
+      };
+    }
+    case 'GET_BASE_64_IMAGE_FOR_PENDING_PO_INDICES_SUCCESS':
+    case 'GET_BASE_64_IMAGE_FOR_PENDING_PO_INDICES_FAILED':
+    case 'GET_PENDING_PO_INDICES_FAILED':
+    case 'GET_VENDORS_FOR_PENDING_PO_INDICES_FAILED': {
+      return {
+        ...state,
+        fetching: false
+      };
+    }
+    case 'GET_VENDORS_FOR_PENDING_PO_INDICES_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        vendors: [...action.payload]
+      };
+    }
+    default:
+      return state;
+  }
+};
+
+export default pendingPoIndices;

@@ -1,5 +1,7 @@
 class Api::V2::AddressesController < ActionController::API
   before_action :authenticate_user!
+  impersonates :user
+  
   def index
 
   end
@@ -13,11 +15,19 @@ class Api::V2::AddressesController < ActionController::API
   end
 
   def company_addresses
-    @vendor = Vendor.find_by(id: params[:id])
-    render json: {
-      status: 200,
-      addresses: @vendor.user.try(:company).try(:addresses),
-    }
+    @company = Company.find_by(id: params[:id])
+    if @company
+      response = {
+        status: 200,
+        addresses: @company.addresses,
+      }
+    else
+      response = {
+        status: 401,
+        message: "No Company found! Please add your company details!",
+      }
+    end
+    render json: response
   end
 
   def create_company_address
@@ -50,9 +60,28 @@ class Api::V2::AddressesController < ActionController::API
     }
   end
 
+  def assign_company
+    @company = Company.find_or_create_by(name: params[:company_name])
+    @user = User.find_by(id: params[:user_id])
+    if @user
+      @user.update(company_id: @company.id)
+      render json: {
+        success: true,
+        message: "Company assigned to #{@user.email}",
+        company: @company
+      }
+    else
+      render json: {
+        success: false,
+        message: "No user found",
+      }
+    end
+  end
+
   private
 
   def addresses_params
+    params[:address] = JSON.parse(params[:address])
     params.require(:address).permit(
       :title,
       :address_line_1,

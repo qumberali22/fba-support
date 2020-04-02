@@ -340,7 +340,7 @@ def sendpo
   def load
     vendoritem_columns = ['id','cost','upc','created_at','vendorsku','packcount','vendortitle']
     express_columns = ['profit','margin','salespermonth','salesrank'];
-    sku_columns = ['sku']
+    sku_columns = ['sku', 'sku_status']
     po_columns = ['order_quantity', 'received_qty']
     notsearch_columns = ['packcost']
 
