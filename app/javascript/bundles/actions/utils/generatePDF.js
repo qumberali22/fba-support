@@ -648,8 +648,7 @@ export const calculateTotalAmount = ({ invoice, invoiceItems, chargeList }) => {
 };
 
 export const getCustomerInvoicePDF = ({ invoice, invoiceItems, chargeList }) => {
-  const pdfDocs = generatePDF({ invoice, invoiceItems, chargeList });
-  const { pdfDoc, balanceDue } = pdfDocs;
+  const { pdfDoc, balanceDue } = generatePDF({ invoice, invoiceItems, chargeList });
   const previewPDF = pdfDoc.output('datauristring');
   return [pdfDoc, previewPDF, balanceDue];
 };
