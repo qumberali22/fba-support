@@ -237,6 +237,8 @@ class FiltersService
         str = like_query_for_vendors(column, value, type)
       when 'pos'
         str = like_query_for_pos(column, value, type)
+      when 'pending_pos'
+        str = like_query_for_pending_pos(column, value, type)
       else
         str = "( fnsku LIKE '%#{value}%') OR ( sku LIKE '%#{value}%') OR ( order_id LIKE '%#{value}%')"
         str += " OR ( tracking_number LIKE '%#{value}%')" if type == "removal_shipment"
@@ -271,6 +273,10 @@ class FiltersService
 
   def self.like_query_for_pos(column, value, type)
     "(lower(vendorasins.asin) LIKE '%#{value}%' OR lower(vendorasins.upc) LIKE '%#{value}%' OR lower(vendoritems.vendortitle) LIKE '%#{value}%')"
+  end
+
+  def self.like_query_for_pending_pos(column, value, type)
+    "lower(vendoritems.vendortitle) LIKE '%#{value}%' OR (lower(vendoritems.asin) LIKE '%#{value}%' OR lower(vendoritems.upc) LIKE '%#{value}%' OR lower(vendoritems.pre_defined_sku) LIKE '%#{value}%' OR lower(seller_skus.sku) LIKE '%#{value}%' OR seller_skus.fnsku LIKE '%#{value}%' OR lower(seller_skus.item_name) LIKE '%#{value}%')"
   end
 
   def self.equal_query(column, value, type)
