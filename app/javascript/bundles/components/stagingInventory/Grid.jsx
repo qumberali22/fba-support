@@ -113,14 +113,8 @@ class Grid extends React.Component {
       headerName: 'Shipment',
       children: [
         {
-          headerName: 'Dest',
-          field: 'vendoritem.seller_sku.inbound_destination',
-          width: 80,
-          sortable: true,
-          cellRenderer: ({ value }) => value || 'N/A'
-        }, {
           headerName: 'ID',
-          field: 'shipment_id',
+          field: 'inbound_shipment_item.inbound_shipment.shipment_id',
           width: 120,
           sortable: true,
           cellRenderer: ({ value }) => value || 'N/A'
@@ -131,11 +125,23 @@ class Grid extends React.Component {
           sortable: true,
           cellRenderer: ({ value }) => value || 'N/A'
         }, {
+          headerName: 'Dest',
+          field: 'inbound_shipment_item.inbound_shipment.destination_fulfillment_center_id',
+          width: 80,
+          sortable: true,
+          cellRendererFramework: ({ value }) =>
+            value
+              ? <a target='_blank' href={`https://www.google.com/search?q=${value}`}>{value}</a>
+              : <div>N/A</div>
+        }, {
           headerName: 'Status',
           field: 'inbound_shipment_item.inbound_shipment.status',
           width: 90,
           sortable: true,
-          cellRendererFramework: ({ value }) => value ? <Tag color='red'>{value}</Tag> : 'N/A'
+          cellRendererFramework: ({ value }) => 
+            value
+              ? <Tag color='red'>{value}</Tag>
+              : <div>N/A</div>
         }, {
           headerName: 'Location',
           width: 120,
@@ -176,7 +182,6 @@ class Grid extends React.Component {
           }
         }, {
           headerName: 'Number of Box',
-          field: 'shipment_id',
           width: 140,
           sortable: true,
           cellRenderer: ({ data }) => {
@@ -271,15 +276,18 @@ class Grid extends React.Component {
         const {
           id,
           loose_box: looseBox,
-          shipment_id: shipmentId,
           vendoritem,
           box_qty,
           case_qty,
-          work_order_detail
+          work_order_detail,
+          inbound_shipment_item
         } = data;
         const { seller_sku, full_name: userName } = vendoritem || {};
         const { fnsku } = seller_sku || {};
         const hasDetails = work_order_detail != null;
+
+        const { inbound_shipment } = inbound_shipment_item || {};
+        const { shipment_id: shipmentId } = inbound_shipment || {};
 
         return (
           <div>
@@ -369,10 +377,14 @@ class Grid extends React.Component {
       width: 85,
       cellRendererFramework: ({ data }) => {
         const { removeFromBelt, getStagingInventory } = this.props;
-        const { id } = data;
+        const { id, inbound_shipment_item } = data;
+
+        const { inbound_shipment } = inbound_shipment_item || {};
+        const { shipment_id } = inbound_shipment || {};
         return (
           <Popconfirm
             placement="left"
+            disabled={!shipment_id}
             title="Are you sure to remove from Belt?"
             onConfirm={() => removeFromBelt({ id }).then(() => getStagingInventory())}
             okText='Remove from Belt'
@@ -386,6 +398,7 @@ class Grid extends React.Component {
           >
             <Tooltip title='Remove from Belt'>
               <Button
+                disabled={!shipment_id}
                 type='danger'
                 style={{
                   width: 35,
@@ -628,7 +641,7 @@ class Grid extends React.Component {
           extra={[
             <Checkbox
               onChange={this.handleGatedFilter}
-              key={6}>
+              key='5'>
               Only Gated
             </Checkbox>,
             <Select
@@ -671,11 +684,10 @@ class Grid extends React.Component {
               disabled={fetching}
               ref={(ref) => this.searchBox = ref}
               suffix={
-                <Tooltip title="UPC/ASIN/SKU/Product Name/PO Name">
+                <Tooltip key='1' title="UPC/ASIN/SKU/Product Name/PO Name">
                   <Icon type="question-circle" />
                 </Tooltip>
               }
-              key='5'
               onChange={(e) => {
                 e.persist();
                 this.setKeywordFilter(e);
