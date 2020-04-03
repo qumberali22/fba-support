@@ -291,7 +291,7 @@ class SellerSku < ApplicationRecord
   end
 
   def break_even
-    cost.to_f + gross_fba_fee
+    pack_cost.to_f + gross_fba_fee
   end
 
   def net
@@ -342,7 +342,7 @@ class SellerSku < ApplicationRecord
   end
 
   def buy_box_profit
-    vendorasin.try(:buyboxprice).to_f - cost - total_fba_fee
+    vendorasin.try(:buyboxprice).to_f - pack_cost - gross_fba_fee
   end
 
   def quantity_for_restocking
@@ -429,12 +429,12 @@ class SellerSku < ApplicationRecord
   end
 
   def self.sold_items_cost
-    sum('mws_order_items.quantity * cost')
+    sum('mws_order_items.quantity * cost * pack_count')
   end
 
   def cost_of_sales(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
     quantity_sold = quantity_sold_between(start_date, end_date)
-    (cost * quantity_sold).round(2)
+    (pack_cost * quantity_sold).round(2)
   end
 
   def pack_cost_of_sales(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
