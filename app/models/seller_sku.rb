@@ -295,7 +295,7 @@ class SellerSku < ApplicationRecord
   end
 
   def net
-    price.to_f - cost.to_f - gross_fba_fee
+    price.to_f - pack_cost.to_f - gross_fba_fee
   end
 
   def gross_fba_fee
@@ -329,7 +329,7 @@ class SellerSku < ApplicationRecord
     if start_date.present? && end_date.present?
       sold_amount_between(start_date, end_date) - cost_of_sales(start_date, end_date) - total_amazon_fee(start_date, end_date).abs - amazon_promotions(start_date, end_date).abs - others_amazon_financials(start_date, end_date).abs
     else
-      price - cost - gross_fba_fee
+      price - pack_cost - gross_fba_fee
     end
   end
 
@@ -479,7 +479,7 @@ class SellerSku < ApplicationRecord
     if vendorasin.nil? || vendorasin.buyboxprice.nil? || cost.nil? || vendorasin.fbafee.nil?
       return 0
     else
-      return (sale_price_profit / cost / pack_count * 100).to_f.round(2)
+      return (sale_price_profit / pack_cost / pack_count * 100).to_f.round(2)
     end
   end
 
