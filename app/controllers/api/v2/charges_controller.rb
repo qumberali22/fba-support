@@ -180,7 +180,12 @@ class Api::V2::ChargesController < ActionController::API
           name: invoice_object.name
         }
       )
-      invoice_object.set_charge(charge.id)
+      if charge.status == "pending"
+        invoice_object.update(payment_requested_at: Time.current, stripe_charge_id: charge.id,
+                       default_source_bank: charge.source.object == "bank_account", source_last_four: charge.source.last4)
+      else
+        invoice_object.set_charge(charge.id)
+      end
       response = {
         success: true,
         charge: charge
