@@ -113,11 +113,17 @@ class Grid extends React.Component {
       headerName: 'PO',
       field: 'po_name',
       width: 210,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
+      cellRendererFramework: ({ value, data }) => {
+        const { id } = data;
+
+        const href = `/react/pending_po_indices/${id}`;
+        value = value || 'N/A';
+
+        return (
+          <div>
+            <a target="_blank" href={href}> {value} </a>
+          </div>
+        );
       }
     }, {
       headerName: 'Created',
