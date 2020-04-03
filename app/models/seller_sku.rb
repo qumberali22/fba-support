@@ -327,7 +327,7 @@ class SellerSku < ApplicationRecord
 
   def sale_price_profit(start_date = nil, end_date = nil)
     if start_date.present? && end_date.present?
-      sold_amount_between(start_date, end_date) - cost_of_sales(start_date, end_date) - total_amazon_fee(start_date, end_date).abs - amazon_promotions(start_date, end_date).abs - others_amazon_financials(start_date, end_date).abs
+      sold_amount_between(start_date, end_date) - pack_cost_of_sales(start_date, end_date) - total_amazon_fee(start_date, end_date).abs - amazon_promotions(start_date, end_date).abs - others_amazon_financials(start_date, end_date).abs
     else
       price - pack_cost - gross_fba_fee
     end
@@ -434,7 +434,7 @@ class SellerSku < ApplicationRecord
 
   def cost_of_sales(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
     quantity_sold = quantity_sold_between(start_date, end_date)
-    (pack_cost * quantity_sold).round(2)
+    (cost * quantity_sold).round(2)
   end
 
   def pack_cost_of_sales(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
@@ -563,11 +563,11 @@ class SellerSku < ApplicationRecord
       'pack_sale_price_profit' => pack_sale_price_profit.to_f,
       'fulfillable_quantity' => quantity_for_restocking,
       'sold_units' => quantity_sold_between(start_date, end_date),
-      'cost_of_sales' => cost_of_sales(start_date, end_date),
+      'cost_of_sales' => pack_cost_of_sales(start_date, end_date),
       'sold_amount_for_sales' => sold_amount_between(start_date, end_date),
       'total_cost' => (items_sold_between_value || items_sold_between(start_date, end_date).sum('quantity')) * cost,
       'percentage_profit' => (sale_price_profit(start_date, end_date) / sold_amount_between(start_date, end_date)) * 100,
-      'return_on_investment' => (sale_price_profit(start_date, end_date) / cost_of_sales(start_date, end_date)) * 100,
+      'return_on_investment' => (sale_price_profit(start_date, end_date) / pack_cost_of_sales(start_date, end_date)) * 100,
       'total_fees' => total_amazon_fee(start_date, end_date),
       'others' => others_amazon_financials(start_date, end_date),
       'promotions' => amazon_promotions(start_date, end_date),
