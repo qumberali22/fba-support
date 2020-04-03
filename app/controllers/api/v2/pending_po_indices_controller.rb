@@ -27,7 +27,8 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     ppo_index = PendingPoIndex.find_by(id: params[:id])
     ((render json: {success: false, message: "Invalid Pending Po Index."}, status: 404);return) unless ppo_index
     ppos = ppo_index.pending_pos.joins(vendoritem: :seller_sku).where(query)
-    render json: {success: true, pending_po_index: ppo_index, pendin_pos: ppos}
+    ppos = ppos.page(params[:page_num] || 1).per(params[:per_page] || 10)
+    render json: {success: true, pending_po_index: ppo_index, pendin_pos: ppos.as_json({ all_info: true })}
   end
 
   def vendors
