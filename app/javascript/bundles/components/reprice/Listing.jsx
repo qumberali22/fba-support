@@ -1,10 +1,11 @@
 import React from 'react';
-import { Tooltip, Icon, PageHeader, Input, Row, Col, Drawer, Spin, Button, Pagination, Card } from 'antd';
+import { Tooltip, Icon, PageHeader, Modal, Row, Col, Drawer, Spin, Button, Pagination, Card } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 import 'ag-grid-community/dist/styles/ag-grid.css';
 import 'ag-grid-community/dist/styles/ag-theme-balham.css';
 
+const { confirm } = Modal;
 const sideBar = {
   toolPanels: [{
     id: 'columns',
@@ -109,7 +110,7 @@ class Listing extends React.Component {
                 style={{ marginRight: 5 }}
                 size='small'
                 icon='delete'
-                onClick={() => this.handleDeleteStrategy(data._id)}
+                onClick={() => this.handleDeleteStrategy(data)}
               />
             </Tooltip>
           </div>
@@ -132,9 +133,23 @@ class Listing extends React.Component {
     this.props.history.push('/react/reprice/strategy');
     // window.location.assign('/react/reprice/strategy');
   }
+  
+  handleDeleteStrategy = (data) => {
+    // e.preventDefault();
+    const { name, _id } = data;
 
-  handleDeleteStrategy = (id) => {
-    this.props.deleteStrategy(id);
+    const instance = this;
+    confirm({
+      title: 'Delete Strategy',
+      content: `Do you really want to Delete Strategy "${name}"?`,
+      okText: 'Yes',
+      cancelText: 'No',
+      onOk() {
+        instance.props.deleteStrategy(_id);
+      },
+      onCancel() {
+      },
+    });
   }
 
   clearLocalState = () => {
@@ -275,20 +290,15 @@ class Listing extends React.Component {
   }
 
   onPageSizeChange = (current, pageSize) => {
-    const { setPageNumber, setPageSize } = this.props;
-    // const { selectedUser } = affiliateInvoices;
-
-    // setPageNumber(1);
+    const { setPageSize } = this.props;
     setPageSize(pageSize);
-    // getAffiliateInvoices(selectedUser);
+    this.props.getStrategies();
   }
 
   onPageChange = (pageNumber) => {
-    const { setPageNumber } = this.props.Strategies;
-    // const { selectedUser } = affiliateInvoices;
-    console.log({ pageNumber });
+    const { setPageNumber } = this.props;
     setPageNumber(pageNumber);
-    // getAffiliateInvoices(selectedUser);
+    this.props.getStrategies();
   }
 
   render() {
@@ -333,7 +343,7 @@ class Listing extends React.Component {
             style={{ float: 'right' }}
             current={pagination.pageNumber}
             defaultPageSize={pagination.pageSize}
-            pageSizeOptions={['2', '5', '25', '50', '100']}
+            pageSizeOptions={['25', '50', '100']}
             showSizeChanger
             onShowSizeChange={this.onPageSizeChange}
             // showQuickJumper

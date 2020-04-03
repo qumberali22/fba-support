@@ -176,7 +176,14 @@ const Products = (state = initialStateProduct, action) => {
       };
     }
     case 'GET_PRODUCTS_SUCCESS': {
-      const { totalProducts, products } = action.payload;
+      let { totalProducts, products } = action.payload;
+      products = products.map((pro) => {
+        const proDup = pro;
+        if (!pro.reprice) {
+          proDup.reprice = {};
+        }
+        return proDup;
+      });
       return {
         ...state,
         fetching: false,
@@ -190,6 +197,15 @@ const Products = (state = initialStateProduct, action) => {
         fetching: false
       };
     }
+    case 'SET_PAGINATION_PRODUCTS': {
+      return {
+        ...state,
+        pagination: {
+          ...state.pagination,
+          ...action.payload
+        }
+      };
+    }
     case 'UPDATE_PRODUCT_REQUEST': {
       return {
         ...state,
@@ -198,14 +214,17 @@ const Products = (state = initialStateProduct, action) => {
     }
     case 'UPDATE_PRODUCT_SUCCESS': {
       const { product } = action.payload;
-      let { products } = state;
-      let duplicateProducts = products;
-      for(let i = 0; i < products.length; i += 1) {
+      const proDup = product;
+      if (!product.reprice) {
+        proDup.reprice = {};
+      }
+      const { products } = state;
+      const duplicateProducts = products;
+      for (let i = 0; i < products.length; i += 1) {
         if (products[i]._id === product._id) {
-          duplicateProducts.splice(i, 1, product);
+          duplicateProducts.splice(i, 1, proDup);
         }
       }
-      console.log({ duplicateProducts });
       return {
         ...state,
         fetching: false,

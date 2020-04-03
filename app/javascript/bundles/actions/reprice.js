@@ -130,7 +130,7 @@ export const getProducts = () => (dispatch, getState) => {
     params: {
       user_id: USER_ID,
       page: (pageNumber || 1),
-      per: (pageSize || 25),
+      per_page: (pageSize || 25),
       filters: (filters || []),
       sortOptions: (sortOptions || {})
     }
@@ -178,9 +178,9 @@ export const updateProduct = ({
   if (strategyId) {
     product.strategyId = strategyId;
   }
-  product.active = active || false;
-  // console.log({ _id });
-  // console.log({ param });
+  if (active !== undefined) {
+    product.active = active;
+  }
 
   dispatch({ type: 'UPDATE_PRODUCT_REQUEST' });
   return axios({
@@ -245,14 +245,10 @@ export const loadHashToAddStrategyForm = (hash) => (dispatch) => {
 
 export const setSelectedItems = (items) => (dispatch) => {
   dispatch({ type: 'SET_SELECTED_ITEMS', payload: { selectedItems: items } });
-  // const { isViewing } = getState().Strategies;
-  // console.log({ isViewing });
 };
 
 export const setViewingFlag = (flag) => (dispatch, getState) => {
   dispatch({ type: 'SET_IS_VIEWING_FLAG', payload: { isViewing: flag } });
-  // const { isViewing } = getState().Strategies;
-  // console.log({ isViewing });
 };
 
 export const setEditStrategy = (flag) => (dispatch) => {
@@ -267,69 +263,14 @@ export const setPageSize = (pageSize) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_STRATEGIES', payload: { pageSize, pageNumber: 1 } });
 };
 
-export const fetchVendorNames = () => (dispatch, getState) => {
-  dispatch({ type: 'GET_VENDOR_NAMES_REQUEST_FOR_SALES' });
-
-  return axios({
-    method: 'get',
-    url: '/api/v2/seller_skus/vendors',
-  }).then(({ data }) => {
-    const { message } = data;
-    return dispatch({ type: 'GET_VENDOR_NAMES_SUCCESS_FOR_SALES', payload: message });
-  }).catch((error) => {
-    notification.error({
-      message: 'FetchVendorNames',
-      description: error.message,
-      top: 65
-    });
-
-    return dispatch({ type: 'GET_VENDOR_NAMES_FAILED_FOR_SALES' });
-  });
+export const setProductsPageNumber = (pageNumber) => (dispatch) => {
+  dispatch({ type: 'SET_PAGINATION_PRODUCTS', payload: { pageNumber } });
 };
 
-export const setVendorNameFilter = (vendorId) => (dispatch, getState) => {
-  const { filters } = getState().sales;
-  const filterIndex = findIndex(filters, { field: 'vendor_id' });
-  if (filterIndex === -1) {
-    if (vendorId) {
-      filters.push({
-        field: 'vendor_id',
-        operator: 'in',
-        value: vendorId
-      });
-    }
-  } else {
-    if (vendorId) {
-      filters[filterIndex].value = vendorId;
-    } else if (!vendorId) {
-      filters.splice(filterIndex, 1);
-    }
-  }
-
-  dispatch({ type: 'SET_FILTERS_SALES', payload: { filters } });
+export const setProductsPageSize = (pageSize) => (dispatch) => {
+  dispatch({ type: 'SET_PAGINATION_PRODUCTS', payload: { pageSize, pageNumber: 1 } });
 };
 
-export const setKeywordFilter = (keyword) => (dispatch, getState) => {
-  const { filters } = getState().sales;
-  const filterIndex = findIndex(filters, { field: 'keyword' });
-  if (filterIndex === -1) {
-    if (keyword) {
-      filters.push({
-        field: 'keyword',
-        operator: 'contains',
-        value: keyword
-      });
-    }
-  } else {
-    if (keyword) {
-      filters[filterIndex].value = keyword;
-    } else {
-      filters.splice(filterIndex, 1);
-    }
-  }
-
-  dispatch({ type: 'SET_FILTERS_SALES', payload: { filters } });
-};
 
 export const setGridFilters = (gridfilters) => (dispatch) => {
   dispatch({ type: 'SET_FILTERS_SALES', payload: { filters: gridfilters } });
