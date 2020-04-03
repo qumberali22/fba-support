@@ -138,6 +138,9 @@ class Api::V2::InvoicesController < ActionController::API
         file.write(base64_file)
       end
       UserMailer.shipment_invoice_approved(@shipment_invoice.inbound_shipment.user, @shipment_invoice, invoice_name).deliver_now
+      if @shipment_invoice.grand_total != params[:chargeable_total].to_f.round(2)
+        UserMailer.notify_total_mismatch(@shipment_invoice, params[:chargeable_total].to_f).deliver_now
+      end
     else
       # UserMailer.shipment_invoice_disapproved(@shipment_invoice.inbound_shipment.user, @shipment_invoice, invoice_name).deliver_now
     end

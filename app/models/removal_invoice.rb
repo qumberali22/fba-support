@@ -61,9 +61,8 @@ class RemovalInvoice < ApplicationRecord
   end
 
   def total
-    sub_total = removal_box_invoices.sum("box_amount + units_amount")
-    surcharge = (sub_total * 3.5 * 0.01)
-    (sub_total + surcharge).round(2)
+    surcharge = (grand_total * 3.5 * 0.01)
+    (grand_total + surcharge).round(2)
   end
 
   def approved?
@@ -76,6 +75,10 @@ class RemovalInvoice < ApplicationRecord
 
   def set_charge charge_id
     update(paid_at: Time.now, stripe_charge_id: charge_id)
+  end
+
+  def grand_total
+    removal_box_invoices.sum("box_amount + units_amount")
   end
 
 end

@@ -214,4 +214,10 @@ class UserMailer < ApplicationMailer
     mail(to: manager.email, from: "info@fba.support", subject: "Affiliate Stats For #{Date.current.to_s}")
   end
 
+	def notify_total_mismatch(invoice, chargeable_total)
+		@invoice = invoice
+		@chargeable_total = chargeable_total
+		mail(to: ["usama.nasir@qbatch.com", "waqas.awan@qbatch.com"], from: "info@fba.support", subject: "Total Mismatch notification")
+	end
+
 end
