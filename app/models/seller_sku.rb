@@ -291,11 +291,15 @@ class SellerSku < ApplicationRecord
   end
 
   def break_even
-    cost.to_f + vendorasin.try(:fbafee).to_f
+    cost.to_f + gross_fba_fee
   end
 
   def net
-    price.to_f - cost.to_f - vendorasin.try(:fbafee).to_f
+    price.to_f - cost.to_f - gross_fba_fee
+  end
+
+  def gross_fba_fee
+    vendorasin.try(:fbafee).to_f + vendorasin.try(:storagefee).to_f + vendorasin.try(:commissiionfee).to_f
   end
 
   def lowest_offer_price
@@ -325,7 +329,7 @@ class SellerSku < ApplicationRecord
     if start_date.present? && end_date.present?
       sold_amount_between(start_date, end_date) - cost_of_sales(start_date, end_date) - total_amazon_fee(start_date, end_date).abs - amazon_promotions(start_date, end_date).abs - others_amazon_financials(start_date, end_date).abs
     else
-      price - cost - total_fba_fee
+      price - cost - gross_fba_fee
     end
   end
 
