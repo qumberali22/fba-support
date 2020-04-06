@@ -16,11 +16,13 @@
 #  invoice_number     :string(255)
 #  invoice_file       :string(255)
 #  customer_code      :string(255)
+#  order_id           :string(255)
 #
 # Indexes
 #
 #  index_pending_po_indices_on_customer_code    (customer_code)
 #  index_pending_po_indices_on_invoice_number   (invoice_number)
+#  index_pending_po_indices_on_order_id         (order_id)
 #  index_pending_po_indices_on_tracking_number  (tracking_number)
 #  index_pending_po_indices_on_vendor_id        (vendor_id)
 #
@@ -34,6 +36,8 @@ class PendingPoIndex < ApplicationRecord
   belongs_to :vendor_address, class_name: "Address", foreign_key: "vendor_address_id"
   enum pending_status: ["","Sent", "Confirmed", "Payment", "Inbound", "Invoice","Rep Payout", "Completed","All"]
   before_save :verify_addresses
+  after_save :generate_customer_code, unless: :customer_code
+  mount_uploader :invoice_file, AttachmentUploader
 
   scope :per_status, ->(status) {
     if status == "" || status == nil
@@ -133,5 +137,10 @@ class PendingPoIndex < ApplicationRecord
       errors.add(:vendor_address, 'Invalid Vendor Address!')
       throw(:abort)
     end
+  end
+
+  def generate_customer_code
+    code = "#{vendor.id.to_s.rjust(4, '0')}-#{po_name}"
+    update_columns(customer_code: code)
   end
 end
