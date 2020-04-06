@@ -299,7 +299,7 @@ class Grid extends React.Component {
               </Tooltip>
             )
           }
-          if (!paid_date){
+          if (!paid_date && !payment_requested_at){
             return (
               <Tooltip title='Unapprove Invoice'>
                 <Button

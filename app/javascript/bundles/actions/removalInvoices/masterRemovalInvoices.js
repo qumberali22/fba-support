@@ -166,13 +166,19 @@ export const confirmPayment = ({ invoiceId, amount, userId }) => (dispatch, getS
       amount
     }
   }).then(({ data }) => {
-    const { success, message } = data;
+    const { success, message, charge } = data;
     if (success) {
+      let notiMessage = 'Payment successful !';
+      if (charge.status === 'pending') {
+        notiMessage = 'Payment requested successfully !!';
+      }
+
       notification.success({
         message: 'Charge Invoice',
-        description: 'payment successful!',
+        description: notiMessage,
         top: 65
       });
+
       return dispatch({ type: 'CONFIRM_PAYMENT_FOR_REMOVAL_INVOICES_SUCCESS', success });
     }
 
