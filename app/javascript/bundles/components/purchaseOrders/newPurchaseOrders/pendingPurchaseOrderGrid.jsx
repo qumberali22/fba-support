@@ -3,7 +3,7 @@ import React from 'react';
 import moment from 'moment';
 import { round } from 'lodash';
 import { AgGridReact } from 'ag-grid-react';
-import { Drawer, Tag, Table, Input, Spin, Pagination, Button, Select, notification, DatePicker, Divider, Upload, message, Icon, Col, Row } from 'antd';
+import { Tooltip, Drawer, Tag, Table, Input, Spin, Pagination, Button, Select, notification, DatePicker, Divider, Upload, message, Icon, Col, Row } from 'antd';
 import pendingPoStatus from '../../../constants/poStatuses';
 import { downloadPurchaseOrderPDF } from '../../../actions/utils/generatePDF';
 
@@ -164,7 +164,15 @@ class Grid extends React.Component {
             {statuses}
         </Select>
         <DatePicker format='LL' key='3' style={{ marginRight: '5px', width: '170px' }} onChange={this.onDateChange} />
-        <Input key='4' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder='Search by PO Name/OrderId' style={{ width: '200px' }} />
+        <Input
+          suffix={
+            <Tooltip title="PO Name/Customer Code/OrderID">
+              <Icon type="question-circle" />
+            </Tooltip>
+          }
+          key='4'
+          onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }}
+          placeholder='Search ...' style={{ width: '250px' }} />
       </div>
     );
   }
@@ -225,7 +233,7 @@ class Grid extends React.Component {
 
   handleDownloadPDF = () => {
     const { pendingPoItem } = this.state;
-    const { pending_pos, po_name, vendor, ship_from, ship_to, company } = pendingPoItem;
+    const { pending_pos, po_name, customer_code, vendor, ship_from, ship_to, company } = pendingPoItem;
     const { name, addressline1, addressline2 } = vendor || {};
     const { name: companyName, logo } = company || {};
     const { url: logoUrl } = logo || {};
@@ -235,6 +243,7 @@ class Grid extends React.Component {
     const sendToDownloadPOPDF = () => {
       const orderInformation = {
         name: po_name,
+        customer_code,
         vendor: name,
         date: moment().format('LL'),
         shipFrom: ship_from,

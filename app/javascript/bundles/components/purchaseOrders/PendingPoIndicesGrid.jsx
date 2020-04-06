@@ -93,7 +93,7 @@ class Grid extends React.Component {
   handleDownloadPurchaseOrderPDF = (purchaseOrder) => {
     const { getBase64Image } = this.props;
 
-    const { pending_pos, po_name, vendor, ship_from, ship_to, company } = purchaseOrder;
+    const { pending_pos, po_name, vendor, ship_from, ship_to, company, customer_code } = purchaseOrder;
     const { name } = vendor || {};
     const { name: companyName, logo } = company || {};
     const { url: logoUrl } = logo || {}; 
@@ -102,6 +102,7 @@ class Grid extends React.Component {
     const sendToDownloadPOPDF = () => {
       const orderInformation = {
         name: po_name,
+        customer_code,
         vendor: name,
         date: moment().format('LL'),
         shipFrom: ship_from,
@@ -484,7 +485,16 @@ class Grid extends React.Component {
               onChange={this.selectVendorFilter}>
               {vendorNamesList && vendorNamesList}
             </Select>,
-            <Input key='3' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder='Search by PO Name/Customer/OrderId' style={{ width: 260 }} />
+            <Input
+              suffix={
+                <Tooltip title="PO Name/Customer Code/Order ID">
+                  <Icon type="question-circle" />
+                </Tooltip>
+              }
+              key='3'
+              onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }}
+              placeholder='Search ...'
+              style={{ width: 250 }} />
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>

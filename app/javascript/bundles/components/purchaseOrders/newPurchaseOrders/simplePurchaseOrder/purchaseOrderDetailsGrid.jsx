@@ -556,7 +556,7 @@ class Grid extends React.Component {
     const { pendingPoIndex, clearValidatedOrderItems, clearPendingPoIndex, company, getBase64Image } = this.props;
     const { name: companyName, logo } = company || {};
     const { url: logoUrl } = logo || {}; 
-    const { po_name, vendor, ship_from, ship_to } = pendingPoIndex || {};
+    const { po_name, vendor, customer_code, ship_from, ship_to } = pendingPoIndex || {};
     const { validatedOrders } = this.props;
     let mappedList = [];
 
@@ -568,6 +568,7 @@ class Grid extends React.Component {
       const orderInformation = {
         name: po_name,
         vendor: name,
+        customer_code,
         date: moment().format('LL'),
         shipFrom: ship_from,
         shipTo: ship_to,
@@ -622,7 +623,7 @@ class Grid extends React.Component {
     const { pendingPoIndex, sendPurchaseOrderConfirmEmail, company, getBase64Image } = this.props;
     const { name: companyName, logo } = company || {};
     const { url: logoUrl } = logo || {};
-    const { po_name, vendor, ship_from, ship_to, id: pendingPoIndexId } = pendingPoIndex || {};
+    const { po_name, vendor, ship_from, ship_to, id: pendingPoIndexId, customer_code } = pendingPoIndex || {};
     const { validatedOrders } = this.props;
     let mappedList = [];
 
@@ -634,6 +635,7 @@ class Grid extends React.Component {
       const orderInformation = {
         name: po_name,
         vendor: name,
+        customer_code,
         date: moment().format('LL'),
         shipFrom: ship_from,
         shipTo: ship_to,
