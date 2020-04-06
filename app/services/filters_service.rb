@@ -288,7 +288,7 @@ class FiltersService
   end
 
   def self.like_query_for_ppo_indices(value)
-    "( po_name LIKE '%#{value}%' OR users.first_name LIKE '%#{value}%' OR users.last_name LIKE '%#{value}%')"
+    "( po_name LIKE '%#{value}%' OR users.first_name LIKE '%#{value}%' OR users.last_name LIKE '%#{value}%' OR order_id LIKE '%#{value}%' OR customer_code LIKE '%#{value}%' OR tracking_number LIKE '%#{value}%' OR invoice_number LIKE '%#{value}%')"
   end
 
   def self.remove_special_characters str
