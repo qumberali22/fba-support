@@ -11,10 +11,18 @@
 #  pending_status     :integer          default("")
 #  company_address_id :integer
 #  vendor_address_id  :integer
+#  tracking_number    :string(255)
+#  paid_quantity      :integer          default(0)
+#  invoice_number     :string(255)
+#  invoice_file       :string(255)
+#  customer_code      :string(255)
 #
 # Indexes
 #
-#  index_pending_po_indices_on_vendor_id  (vendor_id)
+#  index_pending_po_indices_on_customer_code    (customer_code)
+#  index_pending_po_indices_on_invoice_number   (invoice_number)
+#  index_pending_po_indices_on_tracking_number  (tracking_number)
+#  index_pending_po_indices_on_vendor_id        (vendor_id)
 #
 
 require 'test_helper'
