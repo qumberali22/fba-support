@@ -150,7 +150,7 @@ class PendingPo < ApplicationRecord
   end
 
   def bundle_cost
-    (bundle_quantity || 1) * cost
+    [bundle_quantity.to_i, 1].max * cost
   end
 
   def as_json(options={ all_info: false })
@@ -208,7 +208,7 @@ class PendingPo < ApplicationRecord
     if vendoritem.vendorasin.nil? || vendoritem.vendorasin.buyboxprice.nil? || vendoritem.cost.nil? || vendoritem.vendorasin.fbafee.nil?
       return 0
     else
-      return (bundle_profit / vendoritem.cost / (bundle_quantity || 1) * 100).to_f.round(2)
+      return (bundle_profit / vendoritem.cost / [bundle_quantity.to_i, 1].max * 100).to_f.round(2)
     end
   end
 
