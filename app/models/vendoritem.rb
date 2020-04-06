@@ -52,7 +52,6 @@ class Vendoritem < ApplicationRecord
   after_update :update_pos_and_pending_pos, if: :packcount_changed?
 
   def update_pos_and_pending_pos
-    binding.pry
     pending_pos.update_all(bundle_quantity: packcount)
     po.update_column(:bundle_quantity, packcount) if po.present?
   end

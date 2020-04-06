@@ -95,7 +95,7 @@ class InboundShipmentItem < ApplicationRecord
 
   def bundle_quantity
     return 1 unless related_model
-    related_model.bundle_quantity.to_i
+    [related_model.bundle_quantity.to_i, 1].max
   end
 
   def cost
@@ -157,7 +157,7 @@ class InboundShipmentItem < ApplicationRecord
   end
 
   def quantity_from_item
-    bundle_quantity || 1
+    bundle_quantity
   end
 
   def item_sku
