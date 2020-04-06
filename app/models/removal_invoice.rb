@@ -2,17 +2,21 @@
 #
 # Table name: removal_invoices
 #
-#  id               :integer          not null, primary key
-#  name             :string(255)
-#  user_id          :integer
-#  status           :string(255)
-#  month            :string(255)
-#  created_at       :datetime         not null
-#  updated_at       :datetime         not null
-#  approval_date    :datetime
-#  paid_at          :datetime
-#  year             :string(255)
-#  stripe_charge_id :string(255)
+#  id                   :integer          not null, primary key
+#  name                 :string(255)
+#  user_id              :integer
+#  status               :string(255)
+#  month                :string(255)
+#  created_at           :datetime         not null
+#  updated_at           :datetime         not null
+#  approval_date        :datetime
+#  paid_at              :datetime
+#  year                 :string(255)
+#  stripe_charge_id     :string(255)
+#  payment_requested_at :datetime
+#  default_source_bank  :boolean          default(FALSE)
+#  source_last_four     :string(255)
+#  chargeable_total     :float(24)
 #
 # Indexes
 #
