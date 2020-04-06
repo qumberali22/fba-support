@@ -214,4 +214,12 @@ class UserMailer < ApplicationMailer
     mail(to: manager.email, from: "info@fba.support", subject: "Affiliate Stats For #{Date.current.to_s}")
   end
 
+  def bundle_quantity_changed(old_bundle_quantity, pending_po, vendoritem)
+    @vendoritem = vendoritem
+    @pending_po = pending_po
+    @old_bundle_quantity = old_bundle_quantity
+    attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
+    mail(to: "steven@sales.support", cc: "sina@sales.support", from: "info@sales.support", subject: "Your bundle quantity has changed ! ")
+  end
+
 end

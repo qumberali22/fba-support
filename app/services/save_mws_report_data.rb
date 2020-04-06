@@ -19,6 +19,7 @@ class SaveMwsReportData < BaseService
     rescue Exception => e
       error_details = [e.message, e.backtrace.join("\n")].join("\n")
       puts error_details
+      error_mail(error_details)
     end
   end
 
@@ -75,6 +76,7 @@ class SaveMwsReportData < BaseService
 
   def fba_fulfillment_removal_shipment_detail(csv_rows)
     set_removal_vendor
+    client_fulfillment_inventory
     csv_rows.each do |row|
       removal_shipment_detail = format_row(row)
       seller_sku = @current_user.seller_skus.where(sku: removal_shipment_detail.delete("sku")).first_or_create
@@ -92,12 +94,13 @@ class SaveMwsReportData < BaseService
       else
         options = {}
         options[:seller_skus] = seller_sku.sku
-        fulfillment_inventory_data = @client.list_inventory_supply(options).parse
+        fulfillment_inventory_data = @client_fulfillment.list_inventory_supply(options).parse
         inventory_supply_list = fulfillment_inventory_data['InventorySupplyList']
         return if inventory_supply_list.blank?
         members = inventory_supply_list['member']
         members = members.is_a?(Array) ? members : [members]
         members.each do |member|
+          supply_detail = member.delete("SupplyDetail")
           earliest_availability = member.delete('EarliestAvailability')
           format_fields(member, earliest_availability, 'EarliestAvailability')
           member = member.transform_keys { |key| key.to_s.underscore }
@@ -135,6 +138,16 @@ class SaveMwsReportData < BaseService
   def set_removal_vendor
     @vendor_category = VendorCategory.where(name: 'Removal').first_or_create
     @vendor = @current_user.vendors.where(name: 'Removal Order').first_or_create
+  end
+
+  def client_fulfillment_inventory
+    @client_fulfillment = MWS::FulfillmentInventory::Client.new(
+      marketplace: @current_user.mws_market_place_id,
+      merchant_id: @current_user.seller_id,
+      aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
+      aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'],
+      auth_token: @current_user.mws_access_token,
+    )
   end
 
 end

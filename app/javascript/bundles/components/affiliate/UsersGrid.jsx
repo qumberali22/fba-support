@@ -62,6 +62,10 @@ class Grid extends React.Component {
     this.setState({ collapsed });
   };
 
+  goToCalculationManager = (affiliate_manager_id, userId) => {
+    window.open(`/react/profit_calculation_manager/dashboard?affiliate_id=${affiliate_manager_id}&user_id=${userId}`);
+  }
+
   formatAmount = (amount) => {
     let value = 'N/A';
     if (amount || amount === 0) {
@@ -147,6 +151,13 @@ class Grid extends React.Component {
         return '$' + round(value, 2).toFixed(2);
       }
     }, {
+      headerName: 'Prep Fee',
+      field: 'prep_fee',
+      width: 150,
+      cellRenderer: ({ value }) => {
+        return '$' + round(value, 2).toFixed(2);
+      }
+    }, {
       headerName: 'Total Profit Amount',
       field: 'sale_price_profit',
       width: 150,
@@ -179,6 +190,38 @@ class Grid extends React.Component {
           return moment(value).format('YYYY-MM-DD hh:mm:ss');
         }
         return 'N/A';
+      }
+    }, {
+      headerName: 'Actions',
+      width: 120,
+      sortable: false,
+      pinned: 'right',
+      cellRendererFramework: (params) => {
+        const { data } = params;
+        const { affiliate_manager_id, id } = data;
+
+        return (
+          <div>
+            <Tooltip title="Impersonate">
+              <a rel="nofollow" data-method="post" href={`/users/${id}/impersonate`}>
+                <Button
+                  style={{width:40, marginRight:5}}
+                  size='small'>
+                  <Icon type='user' />
+                </Button>
+              </a>
+            </Tooltip>
+            <Tooltip title='Go to Profit Calculation Manager'>
+              <Button
+                style={{width:40, marginRight:5}}
+                size='small'
+                onClick={() => this.goToCalculationManager(affiliate_manager_id, id)}
+                >
+                <Icon type="arrow-right" />
+              </Button>
+            </Tooltip>
+          </div>
+        );
       }
     }
   ];

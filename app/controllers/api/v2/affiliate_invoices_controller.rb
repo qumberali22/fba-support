@@ -1,6 +1,7 @@
 class Api::V2::AffiliateInvoicesController < ActionController::API
   before_action :authenticate_user!
   before_action :generate_query, only: [:index, :user_invoices]
+  impersonates :user
 
   def index
     if current_user.admin? || current_user.is_affiliate_manager?

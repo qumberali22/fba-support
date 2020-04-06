@@ -1,6 +1,7 @@
 class Api::V2::StorageInvoicesController < ActionController::API
   before_action :authenticate_user!
   before_action :generate_query, only: [:index, :user_invoices]
+  impersonates :user
 
   def index
     @storage_invoices = StorageInvoice.where(@query)
