@@ -15,7 +15,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
   include ::SellerSkusHelper
   before_action :authenticate_user!
-  before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order, :destroy, :print_fba_labels]
+  before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order, :destroy, :print_fba_labels, :remove_from_belt]
   impersonates :user
 
   def list_work_order
@@ -416,6 +416,17 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     render json: {success: true, message: "Deleted Successfully!"}, status: 200
   end
 
+  def remove_from_belt
+    @work_order.update(removal_label_status: "HIDDEN")
+    render json: {success: true, message: "Updated Successfully!", work_order: @work_order}, status: 200
+  end
+
+  def update_remove_mix_2d_label_data
+    work_orders = params[:work_orders].to_a
+    work_orders = OutboundShipment.mix_2d_removal_update(work_orders)
+    render json: {success: true, message: "Updated Successfully!", work_orders: work_orders}, status: 200
+  end
+
   private
     # Use callbacks to share common setup or constraints between actions.
   def set_outbound_shipment
@@ -449,7 +460,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def user_work_orders
-    current_user.admin? ? OutboundShipment.all : current_user.work_orders
+    current_user.admin? ? OutboundShipment.where(removal_label_status: nil) : current_user.work_orders.where(removal_label_status: nil)
   end
 
   def user_vendoritems
