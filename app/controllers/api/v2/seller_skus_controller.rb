@@ -26,7 +26,7 @@ class Api::V2::SellerSkusController < ApplicationController
     filter_records
     sort_records
 
-    data_hash = FiltersService.make_aggregate_records_hash(@inventories)
+    data_hash = FiltersService.make_aggregate_records_hash(@inventories, current_user)
     render json: data_hash
   end
 
