@@ -101,16 +101,42 @@
             </ul>
          </li>
 
-         <li class="<%= 'active' if controller?('po') || controller?('pending_po_indices') || controller?('pos') %>">
+        <!--  <li class="<%#= 'active' if controller?('po') || controller?('pending_po_indices') || controller?('pos') %>">
             <a href='#pos' data-toggle="collapse">
                <em class="fa fa-wpforms"></em>
                <span>Purchase Orders</span>
             </a>
             <ul id="pos" class="nav sidebar-subnav collapse">
-               <li class="<%= 'active' if controller?('po') && action?('list') %>">
+               <li class="<%#= 'active' if controller?('po') && action?('list') %>">
                   <a href='/po/list' >New PO</a>
                </li>
-               <li class="<%= 'active' if controller?('pending_po_indices') && action?('index') %>">
+               <li class="<%#= 'active' if controller?('pending_po_indices') && action?('index') %>">
+                  <%= link_to 'My Orders', pending_po_indices_path %>
+               </li>
+               <%# if current_user.admin? %>
+                  <li class="<%#= 'active' if controller?('pending_pos') && action?('index') %>">
+                     <%#= link_to 'All Orders', pending_pos_path %>
+                  </li>
+               <%# end %>
+
+            </ul>
+         </li> -->
+
+         <li class="<%= 'active' if controller?('react/purchase_orders') %>">
+            <a href='#react-pos' data-toggle="collapse">
+               <em class="fa fa-wpforms"></em>
+               <span>Purchase Orders</span>
+            </a>
+            <ul id="react-pos" class="nav sidebar-subnav collapse">
+               <li class="<%= 'active' if controller?('react/purchase_orders') && action?('new_purchase_order') %>">
+                  <%= link_to 'New PO', react_po_list_path %>
+               </li>
+               <!--
+               <li class="<%= 'active' if controller?('react/purchase_orders') && action?('pending_po_indices') %>">
+                  <%= link_to 'My Orders', react_pending_po_indices_path %>
+               </li>
+               -->
+               <li class="<%#= 'active' if controller?('pending_po_indices') && action?('index') %>">
                   <%= link_to 'My Orders', pending_po_indices_path %>
                </li>
                <% if current_user.admin? %>
@@ -118,22 +144,6 @@
                      <%= link_to 'All Orders', pending_pos_path %>
                   </li>
                <% end %>
-
-            </ul>
-         </li>
-
-         <li class="<%= 'active' if controller?('react/purchase_orders') %>">
-            <a href='#react-pos' data-toggle="collapse">
-               <em class="fa fa-wpforms"></em>
-               <span>Purchase Orders (Beta)</span>
-            </a>
-            <ul id="react-pos" class="nav sidebar-subnav collapse">
-               <li class="<%= 'active' if controller?('react/purchase_orders') && action?('new_purchase_order') %>">
-                  <%= link_to 'New PO', react_po_list_path %>
-               </li>
-               <li class="<%= 'active' if controller?('react/purchase_orders') && action?('pending_po_indices') %>">
-                  <%= link_to 'My Orders', react_pending_po_indices_path %>
-               </li>
             </ul>
          </li>
 
@@ -147,7 +157,7 @@
          <li class="<%= 'active' if controller?('inbound_flow') %>">
             <a href="#inbound_flow" title="Layouts" data-toggle="collapse">
                <em class="fa fa-universal-access"></em>
-               <span>Inbound Flow (Beta)</span>
+               <span>Inbound Flow</span>
             </a>
             <ul id="inbound_flow" class="nav sidebar-subnav collapse">
                <li class="<%= 'active' if controller?('inbound_flow') && action?('index') %>">
@@ -156,22 +166,22 @@
             </ul>
          </li>
 
-         <li class="<%= 'active' if controller?('outbound_shipments') %>">
+         <!-- <li class="<%#= 'active' if controller?('outbound_shipments') %>">
             <a href="#outbound_shipments" title="Layouts" data-toggle="collapse">
                <em class="fa fa-universal-access"></em>
                <span>Inbound Flow</span>
             </a>
             <ul id="outbound_shipments" class="nav sidebar-subnav collapse">
-               <li class="<%= 'active' if controller?('outbound_shipments') && action?('index') %>">
-                  <%= link_to 'Start', outbound_shipments_path %>
+               <li class="<%#= 'active' if controller?('outbound_shipments') && action?('index') %>">
+                  <%#= link_to 'Start', outbound_shipments_path %>
                </li>
-               <% if current_user.admin? %>
-                  <li class="<%= 'active' if controller?('outbound_shipments') && action?('bagger_list') %>">
-                     <%= link_to 'Bagger', bagger_list_outbound_shipments_path %>
+               <%# if current_user.admin? %>
+                  <li class="<%#= 'active' if controller?('outbound_shipments') && action?('bagger_list') %>">
+                     <%#= link_to 'Bagger', bagger_list_outbound_shipments_path %>
                   </li>
-               <% end %>
+               <%# end %>
             </ul>
-         </li>
+         </li> -->
 
          <li class="<%= 'active' if controller?('fba_removal_shipments') %>">
             <a href="#reimbursement" title="Layouts" data-toggle="collapse">
@@ -299,7 +309,7 @@
                <% end %>
              </ul>
          </li>
-         
+
 
          <li class="<%= 'active' if controller?('react/invoices') %>">
             <a href='#customer-invoices' data-toggle="collapse">

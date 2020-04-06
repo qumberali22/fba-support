@@ -102,7 +102,7 @@ class ShipmentInvoice < ApplicationRecord
 
   def prep_total
     return 0 if inbound_shipment.blank? || shipment_invoice_items.blank?
-    shipment_invoice_items.map(&:prep_fee_total).sum.round(2) + preparation_charges.sum("units * unit_price")
+    shipment_invoice_items.where(include_prep_fee: true).map(&:prep_fee_total).sum.round(2) + preparation_charges.sum("units * unit_price")
   end
 
   def sub_total
