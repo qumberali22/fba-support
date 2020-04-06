@@ -33,9 +33,11 @@ const sideBar = {
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getPendingPoIndices, getVendors } = this.props;
-    getPendingPoIndices();
-    getVendors();
+    const { getPendingPoDetails } = this.props;
+    const queryString = location.pathname;
+    const formattedQueryString = queryString.split('/');
+    const poId = Number(formattedQueryString[3]);
+    getPendingPoDetails(poId);
   }
 
   formatAmount = (amount) => {
@@ -56,79 +58,23 @@ class Grid extends React.Component {
     return value;
   }
 
-  handleDownloadPurchaseOrderPDF = (purchaseOrder) => {
-    const { getBase64Image } = this.props;
-
-    const { pending_pos, po_name, vendor, ship_from, ship_to, company } = purchaseOrder;
-    const { name } = vendor || {};
-    const { name: companyName, logo } = company || {};
-    const { url: logoUrl } = logo || {}; 
-    let base64Image = null;
-
-    const sendToDownloadPOPDF = () => {
-      const orderInformation = {
-        name: po_name,
-        vendor: name,
-        date: moment().format('LL'),
-        shipFrom: ship_from,
-        shipTo: ship_to,
-        companyName: companyName || 'N/A',
-        imageUrl: base64Image
-      };
-
-      downloadPurchaseOrderPDF({
-        orderInformation,
-        orderLineItems: pending_pos
-      });
-    }
-
-    if (pending_pos && pending_pos.length){
-
-      if (logoUrl) {
-        getBase64Image().then(({payload}) => {
-          ({ base64Image } = payload);
-  
-          sendToDownloadPOPDF();
-        }).catch((error) => {
-          notification.error({
-            message: 'DOWNLOAD PURCHASE ORDER PDF',
-            description: error.message,
-            top: 65
-          });
-        });
-      } else {
-        sendToDownloadPOPDF();
-      }
-    } else {
-      notification.warning({
-        message: 'DOWNLOAD PURCHASE ORDER PDF',
-        description: 'There are no pending pos for this order',
-        top: 65
-      });
-    }
-  }
 
   columnDefinitions = [
     {
-      headerName: 'PO',
-      field: 'po_name',
-      width: 210,
-      cellRendererFramework: ({ value, data }) => {
-        const { id } = data;
-
-        const href = `/react/pending_po_indices/${id}`;
-        value = value || 'N/A';
-
-        return (
-          <div>
-            <a target="_blank" href={href}> {value} </a>
-          </div>
-        );
+      headerName: 'ID',
+      field: 'id',
+      width: 100,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
       }
-    }, {
-      headerName: 'Created',
-      field: 'created_at',
-      width: 150,
+    },
+    {
+      headerName: 'Name',
+      field: 'vendortitle',
+      width: 300,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -136,8 +82,18 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
-      headerName: 'Customer',
-      field: 'vendor.user.full_name',
+      headerName: 'SKU',
+      field: 'sku',
+      width: 180,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    }, {
+      headerName: 'ASIN',
+      field: 'asin',
       width: 160,
       cellRenderer: ({ value }) => {
         if (value) {
@@ -146,8 +102,8 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
-      headerName: 'Vendor',
-      field: 'vendor.name',
+      headerName: 'VendorSKU',
+      field: 'vendor_sku',
       width: 160,
       cellRenderer: ({ value }) => {
         if (value) {
@@ -156,8 +112,8 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
-      headerName: 'SUPPLIER',
-      field: 'vendor.warehouse_vendor.name',
+      headerName: 'UPC',
+      field: 'upc',
       width: 120,
       cellRenderer: ({ value }) => {
         if (value) {
@@ -166,30 +122,18 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
-      headerName: 'Status',
-      field: 'pending_status',
+      headerName: 'Order Quantity',
+      field: 'order_quantity',
       width: 100,
-      cellRendererFramework: ({ value }) => {
-        if (value) {
-          return <div>
-            <Tag 
-              color={
-                value === 'Completed' ? '#23C220' : 
-                value === 'Rep Payout' ? '#EA9604' : 
-                value === 'Invoice' ? '#3033F7' : 
-                value === 'Inbound' ? '#E53838' : 
-                value === 'Payment' ? '#9A34EA' : 
-                value === 'Confirmed' ? '#EF62DE' :
-                '#40A2FF'}>
-                {value}
-            </Tag>
-          </div>;
+      cellRenderer: ({ value }) => {
+        if (value || value >= 0){
+          return value;
         }
-        return <div>N/A</div>;
+        return 'N/A';
       }
     }, {
-      headerName: 'ORDERS Qty',
-      field: 'order_qty',
+      headerName: 'Recieved Quantity',
+      field: 'received_quantity',
       width: 120,
       cellRenderer: ({ value }) => {
         if (value || value >= 0){
@@ -198,7 +142,7 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
-      headerName: 'CONFIRMED Qty',
+      headerName: 'Confirmed Quantity',
       field: 'confirmed_qty',
       width: 135  ,
       cellRenderer: ({ value }) => {
@@ -208,87 +152,168 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
-      headerName: 'Received Qty',
-      field: 'received_quantity',
-      width: 115,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
-        }
-        return 'N/A';
-      }
-    },{
-      headerName: 'Total Shipped Qty',
-      field: 'total_shipped_pack',
-      width: 140,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
-        }
-        return 'N/A';
-      }
-    },{
-      headerName: 'Missing Qty',
-      field: 'missing_quantity',
-      width: 110,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
-        }
-        return 'N/A';
-      }
-    },{
-      headerName: 'ORDERS E.COST',
-      field: 'order_e_cost',
+      headerName: 'Order Cost',
+      field: 'pending_po_index.order_e_cost',
       width: 140,
       cellRenderer: ({ value }) => this.formatAmount(value)
     },{
-      headerName: 'CONFIRMED E.COST',
-      field: 'confiremd_e_cost',
+      headerName: 'Confirmed Cost',
+      field: 'pending_po_index.confiremd_e_cost',
+      width: 140,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    },{
+      headerName: 'COST',
+      field: 'cost',
+      width: 110,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    },{
+      headerName: 'Packcount',
+      field: 'pack_count',
+      width: 158,
+      cellRenderer: ({ value }) => {
+        if (value || value >= 0){
+          return value;
+        }
+        return 'N/A';
+      }
+    },
+    {
+      headerName: 'PackCost',
+      field: 'pack_cost',
       width: 158,
       cellRenderer: ({ value }) => this.formatAmount(value)
-    },{
-      headerName: 'Actions',
-      width: 90,
-      sortable: false,
-      pinned: 'right',
-      cellRendererFramework: (params) => {
-        const { data } = params;
-        return (
-          <div style={{textAlign:'center'}}>
-            <Tooltip placement='left' title='Download Purchase Order PDF'>
-              <Button
-                style={{ width:35,marginRight:5 }}
-                size='small'
-                onClick={() => {
-                  this.handleDownloadPurchaseOrderPDF(data);
-                }}
-                >
-                <Icon type='download' />
-              </Button>
-            </Tooltip>
-          </div>
-        );
+    },
+    {
+      headerName: 'Status',
+      field: 'status',
+      width: 158,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return 'Active';
+        }
+        return 'Inactive';
+      }
+    },
+    {
+      headerName: 'Date',
+      field: 'created_at',
+      width: 158,
+      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
+    },
+    {
+      headerName: 'BBP',
+      field: 'buy_box_price',
+      width: 158,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    },
+    {
+      headerName: 'SalesRank',
+      field: 'sales_rank',
+      width: 158,
+      cellRenderer: ({ value }) => {
+        if (value || value >= 0){
+          return value;
+        }
+        return 'N/A';
+      }
+    },
+    {
+      headerName: 'Profit',
+      field: 'profit',
+      width: 158,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    },
+    {
+      headerName: 'Margin',
+      field: 'margin',
+      width: 158,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    },
+    {
+      headerName: 'FBAfee',
+      field: 'fba_fee',
+      width: 158,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    },
+    {
+      headerName: 'ComPCT',
+      field: 'commission_pct',
+      width: 158,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    },
+    {
+      headerName: 'ComFee',
+      field: 'commissiion_fee',
+      width: 158,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    },
+    {
+      headerName: 'OFFER',
+      field: 'total_offers',
+      width: 158,
+      cellRenderer: ({ value }) => {
+        if (value || value >= 0){
+          return value;
+        }
+        return 'N/A';
+      }
+    },
+    {
+      headerName: 'FBA',
+      field: 'fba_offers',
+      width: 158,
+      cellRenderer: ({ value }) => {
+        if (value || value >= 0){
+          return value;
+        }
+        return 'N/A';
+      }
+    },
+    {
+      headerName: 'FBM',
+      field: 'fbm_offers',
+      width: 158,
+      cellRenderer: ({ value }) => {
+        if (value || value >= 0){
+          return value;
+        }
+        return 'N/A';
+      }
+    },
+    {
+      headerName: 'ITEMId',
+      field: 'item_id',
+      width: 158,
+      cellRenderer: ({ value }) => {
+        if (value || value >= 0){
+          return value;
+        }
+        return 'N/A';
       }
     }
   ];
 
   onPageSizeChange = (current, pageSize) => {
-    const { setPageNumber, setPageSize, getPendingPoIndices } = this.props;
-
+    const { setPageNumber, setPageSize, getPendingPoDetails } = this.props;
+    const { pending_PoIndex } = this.props;
+    const { id } = pending_PoIndex;
     setPageNumber(1);
     setPageSize(pageSize);
-    getPendingPoIndices();
+    getPendingPoDetails(id);
   }
 
   onPageChange = (pageNumber) => {
-    const { getPendingPoIndices,setPageNumber } = this.props;
+    const { getPendingPoDetails, setPageNumber } = this.props;
+    const { pending_PoIndex } = this.props;
+    const { id } = pending_PoIndex;
     setPageNumber(pageNumber);
-    getPendingPoIndices();
+    getPendingPoDetails(id);
   }
 
   onSortChange = (params) => {
     const { setSortOptions, getPendingPoIndices } = this.props;
+    const { pending_PoIndex } = this.props;
+    const { id } = pending_PoIndex;
     const sort = params.api.getSortModel();
     let sortOptions = {};
     if (sort.length > 0) {
@@ -298,12 +323,14 @@ class Grid extends React.Component {
     }
 
     setSortOptions(sortOptions);
-    getPendingPoIndices();
+    getPendingPoDetails(id);
   }
 
   refreshGrid = () => {
-    const { getPendingPoIndices } = this.props;
-    getPendingPoIndices();
+    const { getPendingPoDetails } = this.props;
+    const { pending_PoIndex } = this.props;
+    const { id } = pending_PoIndex;
+    getPendingPoDetails(id);
   }
 
   defaultColDef = {
@@ -319,46 +346,25 @@ class Grid extends React.Component {
   }
 
   onKeywordFilterChange = _.debounce(function (event) {
-    const { setKeywordFilter, setPageNumber, getPendingPoIndices } = this.props;
+    const { setKeywordFilter, setPageNumber, getPendingPoDetails } = this.props;
+    const { pending_PoIndex } = this.props;
+    const { id } = pending_PoIndex;
     const keyword = event.target.value;
-
     setKeywordFilter(keyword);
     setPageNumber(1);
-    getPendingPoIndices();
+    getPendingPoDetails(id);
   }, 500)
 
-  selectPoStatus = (status) => {
-    const { setPoStatusFilter, setPageNumber, getPendingPoIndices } = this.props;
-    setPoStatusFilter(status);
-    setPageNumber(1);
-    getPendingPoIndices();
-  }
-
-  selectVendorFilter = (vendorId) => {
-    const { setVendorNameFilter, setPageNumber, getPendingPoIndices } = this.props;
-    setVendorNameFilter(Number(vendorId));
-    setPageNumber(1);
-    getPendingPoIndices();
-  }
-
   render() {
-    const { pagination, vendors, total_records, purchaseOrders, fetching } = this.props;
-    let vendorNamesList = [];
-    const statuses = pendingPoStatus.map(({ key, value }) => {
-      return <Option key={key}>{value}</Option>;
-    });
-    if (vendors && vendors.length) {
-      vendorNamesList = vendors.map(({id, name}) => {
-        return <Option key={id}>{name}</Option>;
-      });
-    }
+    const { pagination, total_records, pendingPos, fetching } = this.props;
+    
     return (
       <div id='mainDivForPendingPos' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
           title='Pending POs'
           extra={[
-            <Input key='3' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder='Search by PO Name/Customer' style={{ width: 260 }} />
+            <Input key='3' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder='Search by ASIN, SKU and Product Name' style={{ width: 260 }} />
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
@@ -370,7 +376,7 @@ class Grid extends React.Component {
               deltaRowDataMode={false}
               animateRows={true}
               columnDefs={this.columnDefinitions}
-              rowData={purchaseOrders}
+              rowData={pendingPos}
               rowHeight={30}
               getRowNodeId={({ id }) => id}
               pagination={false}
