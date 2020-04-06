@@ -567,7 +567,13 @@ class SellerSku < ApplicationRecord
       'total_fees' => total_amazon_fee(start_date, end_date),
       'others' => others_amazon_financials(start_date, end_date),
       'promotions' => amazon_promotions(start_date, end_date),
-      'bundle_cost' => pack_cost
+      'bundle_cost' => pack_cost,
+      "last1daysales" => quantity_sold_between(Time.now - 1.day, Time.now),
+      "last7daysales" => quantity_sold_between(Time.now - 7.days, Time.now),
+      "last30daysales" => quantity_sold_between(Time.now - 30.days, Time.now),
+      "last60daysales" => quantity_sold_between(Time.now - 60.days, Time.now),
+      "last90daysales" => quantity_sold_between(Time.now - 90.days, Time.now),
+      "last360daysales" => quantity_sold_between(Time.now - 360.days, Time.now),
     )
   end
 
