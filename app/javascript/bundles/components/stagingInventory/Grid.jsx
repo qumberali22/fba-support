@@ -629,8 +629,8 @@ class Grid extends React.Component {
             <div>
               <div>Work Order </div>
               <Switch
-                style={{ width: '140px' }}
-                checkedChildren='Remove From Belt Mode'
+                style={{ width: '160px' }}
+                checkedChildren='Complete Work Order'
                 unCheckedChildren='Work Order Mode'
                 size='small'
                 onChange={this.handleOnChangeMode}
