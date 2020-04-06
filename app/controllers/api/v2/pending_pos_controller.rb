@@ -16,10 +16,15 @@ class Api::V2::PendingPosController < ActionController::API
   end
 
   def update
-    # params[:pending_po] = "{\"bundle_quantity\":9}"
     pending_po = PendingPo.find(params[:id])
     pending_po.update(pending_po_params)
     render json: {success: true, pending_po: pending_po_json(pending_po)}
+  end
+
+  def destroy
+    pending_po = PendingPo.find(params[:id])
+    pending_po.destroy
+    render json: ({success: true, pending_po: pending_po}), status: 200
   end
 
   def companies
@@ -230,7 +235,7 @@ class Api::V2::PendingPosController < ActionController::API
 
   def pending_po_params
     params[:pending_po] = JSON.parse(params[:pending_po])
-    params.require(:pending_po).permit(:bundle_quantity)
+    params.require(:pending_po).permit(:bundle_quantity, :order_quantity, :received_quantity, :confirmed_qty)
   end
 
 end

@@ -74,6 +74,15 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     render json: response
   end
 
+  def destroy
+    @pending_po_index = PendingPoIndex.find_by(id: params[:id])
+    @pending_po_index.destroy
+    render json: {
+      success: true,
+      pending_po_index: @pending_po_index
+    }
+  end
+
   private
 
   def pending_po_indices_params
