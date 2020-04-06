@@ -21,10 +21,6 @@ when 'production'
     runner "PullAsinSellerWorker.perform_async()", :environment => :production
   end
 
-  every 1.day, at: '0:00 am' do
-    runner "User.send_notification", :environment => :production
-  end
-
   every 4.hours do
     rake "reports:run_real_time", :environment => :production
   end
@@ -77,9 +73,9 @@ when 'production'
     runner "InventoryHealthWorker.perform_async()", :environment => :production
   end
 
-  every 1.day, at: '12:00 am' do
-    rake "remove:old_logs", :environment => :production
-  end
+  # every 1.day, at: '12:00 am' do
+  #   rake "remove:old_logs", :environment => :production
+  # end
 
   every 30.minutes do
     runner "SyncSellerSkusForAllUsers.new.perform()", :environment => :production

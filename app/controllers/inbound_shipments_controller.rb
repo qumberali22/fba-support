@@ -433,6 +433,13 @@ class InboundShipmentsController < ApplicationController
     end
   end
 
+  def generate_shipment_invoice
+    @inbound_shipment = InboundShipment.find_by(id: params[:id])
+    InvoiceGenerationService.new(@inbound_shipment).generate_shipment_invoice if @inbound_shipment.shipment_invoice.blank?
+
+    redirect_to inbound_shipment_path(@inbound_shipment), flash: {success: "Shipment Invoice Generated successfully!"}
+  end
+
   private
     # Use callbacks to share common setup or constraints between actions.
     def set_inbound_shipment

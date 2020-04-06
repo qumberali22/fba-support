@@ -134,4 +134,14 @@ class BaseService
     (ActiveRecord::Base.connection_pool.size * 0.7).to_i
   end
 
+	def error_mail(message)
+		ActionMailer::Base.mail(
+			from: "info@sales.support",
+      to: "qumber.ali@qbatch.com",
+      cc: ["asad.ur.rehman@qbatch.com", "usama.nasir@qbatch.com"],
+			subject: "Error in Backgound Jobs",
+			body: message
+		).deliver_now
+	end
+
 end

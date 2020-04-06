@@ -49,6 +49,14 @@ class Vendoritem < ApplicationRecord
   accepts_nested_attributes_for :vendorasin, reject_if: proc { |attributes| attributes['name'].blank? }
   validates :packcount, numericality: { greater_than: 0 }
 
+  after_update :update_pos_and_pending_pos, if: :packcount_changed?
+
+  def update_pos_and_pending_pos
+    binding.pry
+    pending_pos.update_all(bundle_quantity: packcount)
+    po.update_column(:bundle_quantity, packcount) if po.present?
+  end
+
 
   belongs_to :vendor
 
@@ -69,12 +77,12 @@ class Vendoritem < ApplicationRecord
     if vendorasin.nil? || vendorasin.buyboxprice.nil? || cost.nil? || vendorasin.fbafee.nil?
       return 0
     else
-      return (profit / cost / packcount * 100).to_f.round(2)
+      return (profit / cost / [packcount.to_i, 1].max * 100).to_f.round(2)
     end
   end
 
   def packcost
-    (packcount || 1) *cost
+    ([packcount.to_i, 1].max || 1) *cost
   end
 
   def self.sorted_by_margin
@@ -205,7 +213,7 @@ class Vendoritem < ApplicationRecord
         if seller_sku.prepinstruction.downcase.include? "Taping".downcase
           fee += 0.22
         end
-        if packcount > 1
+        if [packcount.to_i, 1].max  > 1
           fee += 0.46
         end
       end
@@ -222,7 +230,7 @@ class Vendoritem < ApplicationRecord
                         min_price: min_price.to_f,
                         max_price: max_price.to_f,
                         vendor_id: vendor.try(:id).presence,
-                        pack_count: packcount)
+                        pack_count: [packcount.to_i, 1].max)
     end
   end
 

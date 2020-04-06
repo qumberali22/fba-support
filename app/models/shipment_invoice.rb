@@ -25,6 +25,9 @@
 #  warehouse_charges     :float(24)
 #  approval_date         :datetime
 #  stripe_charge_id      :string(255)
+#  payment_requested_at  :datetime
+#  default_source_bank   :boolean          default(FALSE)
+#  source_last_four      :string(255)
 #
 
 class ShipmentInvoice < ApplicationRecord
@@ -99,7 +102,7 @@ class ShipmentInvoice < ApplicationRecord
 
   def prep_total
     return 0 if inbound_shipment.blank? || shipment_invoice_items.blank?
-    shipment_invoice_items.map(&:prep_fee_total).sum.round(2) + preparation_charges.sum("units * unit_price")
+    shipment_invoice_items.where(include_prep_fee: true).map(&:prep_fee_total).sum.round(2) + preparation_charges.sum("units * unit_price")
   end
 
   def sub_total

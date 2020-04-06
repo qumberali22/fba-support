@@ -4,8 +4,8 @@ import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
 import { debounce } from 'lodash';
 
-import mix2DLabel from '../../actions/utils/mix2DLablePdf';
-import * as actions from '../../actions/inboundFlow/shipment';
+import mix2DLabel from '../../../actions/utils/mix2DLablePdf';
+import * as actions from '../../../actions/inboundFlow/shipment';
 
 const initialState = {
   boxesToBeUpdated: [],

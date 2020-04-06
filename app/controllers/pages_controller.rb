@@ -1,6 +1,6 @@
 class PagesController < ApplicationController
   skip_before_action :check_mws_keys
-  layout 'contact', only: [:contact_us, :card_information]
+  layout 'contact', only: [:contact_us, :card_information, :terms]
 
   def login
   end
@@ -43,6 +43,10 @@ class PagesController < ApplicationController
   end
 
   def card_information
+
+  end
+
+  def terms
 
   end
 

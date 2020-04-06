@@ -16,6 +16,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   include ::SellerSkusHelper
   before_action :authenticate_user!
   before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order, :destroy, :print_fba_labels]
+  impersonates :user
 
   def list_work_order
     per_page   = params[:per_page] || 10
@@ -78,6 +79,12 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     ((render json: {success: false, message: "Shipment is already created."}, status: 422);return) if work_order.stage_status == "SHIPMENT"
 
     shipplans = InboundShipplan.joins(:inbound_shipplan_items).where(inbound_shipplan_items: {outbound_shipment_id: work_order.id})
+    locations = ShipmentLocation.where(inbound_shipment_id: nil)
+
+    shipplans.each_with_index do |plan, index|
+      plan.expected_location = locations[index]
+    end
+
     ((render json: {success: false, message: 'Shipplan is not created.'}, status: 422);return) if shipplans.count == 0
     render json: {shipplans: shipplans}, status: 200
   end
@@ -233,6 +240,8 @@ class Api::V2::OutboundShipmentsController < ActionController::API
         @loose_box = filter[:value]
       when "workable_id"
         @workable_id = filter[:value]
+      when "gated"
+        @sku_status = filter[:value]
       end
     end
   end
@@ -279,7 +288,9 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
     transport_content = shipment.latest_transport_plan
 
-    ((render json: {success: true, message: "Related shipment doesn't belongs to any tanport."}, status: 404);return) if transport_content.blank?
+    ((render json: {success: true, message: "Related shipment doesn't have any Transport Plan Information (Shipment Type, Is Par-terned and Carrier Name) attached to it, You can attach using following page!", link: "/inbound_shipments/#{shipment.id}"}, status: 404);return) if transport_content.blank?
+
+    ((render json: {success: true, message: "This operation is only available on production!"}, status: 422);return) unless Rails.env.production?
 
     start_and_end_indexes = @work_order.setup_label_index(shipment)
     transport_content.update(box_count: shipment.shipment_label_box_count() )
@@ -385,7 +396,21 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def destroy
-    ((render json: {success: true, message: "Work Order is not valid!"}, status: 422);return) if @work_order.shipment_id.present?
+    if @work_order.shipment_id.present?
+      shipment = InboundShipment.find_by_shipment_id(@work_order.shipment_id)
+      in_shipment_quantity = @work_order.in_shipment_quantity
+      shipment_item = @work_order.inbound_shipment_item
+      new_qty = shipment_item.quantity_shipped - in_shipment_quantity.to_i
+
+      result = updateshipment(shipment.id, @work_order.id, (new_qty <= 0) ? 0 : new_qty)
+      if result[:status]
+        shipment_item.quantity_shipped = new_qty
+        shipment_item.save
+        shipment_item.destroy if new_qty <= 0
+      else
+        ((render json: {success: false, message: 'Failed to update the quantity of shipment item.'}, status: 422);return)
+      end
+    end
     @work_order.sync_back_workable_quantity
     @work_order.destroy
     render json: {success: true, message: "Deleted Successfully!"}, status: 200
@@ -403,6 +428,11 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     work_orders = work_orders.where(loose_box: @loose_box) if @loose_box.present?
     work_orders = work_orders.where(shipment_id: @shipment_id) if @shipment_id.present?
     work_orders = work_orders.where(workable_type: 'PendingPo', workable_id: @workable_id) if @workable_id.present?
+    if @sku_status
+      work_orders = work_orders.where.not(seller_skus: {sku_status: "OK"})
+    elsif @sku_status == false
+      work_orders = work_orders.where(seller_skus: {sku_status: "OK"})
+    end
     total_work_orders = work_orders.count
     work_orders = work_orders.page(page.to_i).per(per_page.to_i)
 
@@ -440,5 +470,100 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     pdf.save("public/box_labels.pdf")
     'public/box_labels.pdf'
   end
+  #shipment_id => inbound_shipment, stage_id => outbound_shipment, qty => shipped_qty
+  def updateshipment(shipment_id, stage_id, qty)
+    work_order = OutboundShipment.find(stage_id)
+    shipment = InboundShipment.find(shipment_id)
 
+    # if shipment.shipment_id != work_order.shipment_id && qty == 0
+    #   return false
+    # end
+
+    adderss = {
+      name: shipment.name,
+      address_line1: shipment.address_line1,
+      address_line2: shipment.address_line2,
+      city: shipment.city,
+      state_or_province_code: shipment.state_or_province_code,
+      postal_code: shipment.postal_code,
+      country_code: shipment.country_code
+    }
+    inbound_shipment_header = {
+      shipment_name: shipment.shipment_name,
+      ship_from_address: adderss,
+      destination_fulfillment_center_id: shipment.destination_fulfillment_center_id,
+      label_prep_preference: "SELLER_LABEL",
+      are_cases_required: shipment.are_cases_required,
+      shipment_status: "WORKING",
+      intended_box_contents_source: "2D_BARCODE",
+    }
+
+    user = shipment.user
+
+    client = MWS.fulfillment_inbound_shipment(marketplace: user.mws_market_place_id,
+      merchant_id: user.seller_id,
+      aws_access_key_id: $mws_developer_id,
+      auth_token: user.mws_access_token,
+      aws_secret_access_key: $mws_developer_secret)
+
+    inbound_shipment_items = []
+    prep_details = []
+    prep_instructions = work_order.vendoritem.seller_sku.prepinstruction
+    if prep_instructions.present?
+      prep_instructions.split(',').each do |prep|
+        prep_detail = {
+          prep_instruction: prep,
+          prep_owner: "SELLER"
+        }
+        prep_details << prep_detail
+      end
+    end
+    inbound_shipment_item = {
+      :seller_sku => work_order.vendoritem.sellersku,
+      :quantity_shipped => qty,
+      :prep_details_list => prep_details
+    }
+    inbound_shipment_item[:quantity_in_case] = work_order.case_qty if shipment.are_cases_required
+    inbound_shipment_items << inbound_shipment_item
+    begin
+      if Rails.env.production?
+        result = client.update_inbound_shipment(shipment.shipment_id, inbound_shipment_header, inbound_shipment_items).parse
+        puts "updateshipment_result #{result}"
+      end
+      # sku = work_order.pending_po.vendoritem.sellersku
+
+
+      # if qty == 0
+      #   inbound_shipment_item = shipment.inbound_shipment_items.where(:seller_sku => sku).first
+      #   inbound_shipment_item.destroy unless inbound_shipment_item.nil?
+
+
+      #   # work_order.box_qty = qty
+      #   work_order.shipment_id = ""
+      #   work_order.stage_status = "RECEIVED"
+      #   work_order.save
+
+
+      # else
+      #   inbound_shipment_item = shipment.inbound_shipment_items.where(:seller_sku => sku).first_or_create
+      #   inbound_shipment_item.quantity_shipped = qty
+
+      #   inbound_shipment_item.save
+
+      #   #
+
+      #   # work_order.box_qty = qty
+
+      #   work_order.shipment_id = shipment.shipment_id
+      #   work_order.stage_status = "SHIPMENT"
+      #   work_order.save
+      # end
+
+    rescue Exception => error
+      puts "updateshipment_error #{error.message}"
+      puts inbound_shipment_items
+      return {status: false, msg: error.message}
+    end
+    return {status: true, msg: ''}
+  end
 end
