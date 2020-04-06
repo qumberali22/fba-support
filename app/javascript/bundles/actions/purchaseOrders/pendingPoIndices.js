@@ -65,8 +65,7 @@ export const updatePendingPoIndices = ({ id, updateObj }) => (dispatch) => {
   dispatch({ type: 'UPDATE_PENDING_PO_INDICES_REQUEST' });
   const pending_po_index = {
     ...updateObj
-  }
-  console.log("id:", id ,"InActionOBj:", pending_po_index);
+  };
   return axios({
     method: 'put',
     url: `/api/v2/pending_po_indices/${id}`,
