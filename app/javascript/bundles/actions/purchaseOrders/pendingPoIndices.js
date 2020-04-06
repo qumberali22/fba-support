@@ -61,6 +61,36 @@ export const getVendors = () => (dispatch) => {
   });
 };
 
+export const updatePendingPoIndices = ({ id, updateObj }) => (dispatch) => {
+  dispatch({ type: 'UPDATE_PENDING_PO_INDICES_REQUEST' });
+  const pending_po_index = {
+    ...updateObj
+  }
+  console.log("id:", id ,"InActionOBj:", pending_po_index);
+  return axios({
+    method: 'put',
+    url: `/api/v2/pending_po_indices/${id}`,
+    params: {
+      id,
+      pending_po_index
+    }
+  }).then(({ data }) => {
+    const { success } = data;
+    if (success) {
+      return dispatch({ type: 'UPDATE_PENDING_PO_INDICES_ORDER_ID_SUCCESS' });
+    }
+    return dispatch({ type: 'UPDATE_PENDING_PO_INDICES_ORDER_ID_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'UPDATE ORDERID FAILED',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'UPDATE_PENDING_PO_INDICES_ORDER_ID_FAILED' });
+  });
+};
+
 export const setVendorNameFilter = (vendorId) => (dispatch, getState) => {
   const { filters } = getState().pendingPoIndices;
   const filterIndex = findIndex(filters, { field: 'vendor_id' });

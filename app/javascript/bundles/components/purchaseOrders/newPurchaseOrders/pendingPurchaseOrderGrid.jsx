@@ -66,7 +66,6 @@ class Grid extends React.Component {
     }
     return value;
   }
-
   onPageSizeChange = (current, pageSize) => {
     const { setPageNumber, setPageSize, getPendingPurchaseOrders } = this.props;
 
@@ -165,7 +164,7 @@ class Grid extends React.Component {
             {statuses}
         </Select>
         <DatePicker format='LL' key='3' style={{ marginRight: '5px', width: '170px' }} onChange={this.onDateChange} />
-        <Input key='4' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder='Search by PO Name' style={{ width: '200px' }} />
+        <Input key='4' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder='Search by PO Name/OrderId' style={{ width: '200px' }} />
       </div>
     );
   }
@@ -424,6 +423,21 @@ class Grid extends React.Component {
           </div>;
         }
         return <div>N/A</div>;
+      }
+    },{
+      headerName: "Order Id",
+      field: "order_id",
+      width: 130,
+      editable: true,
+      filter: false,
+      cellRendererFramework: (params) => {
+        let { value } = params;
+
+        return (
+          <div>
+            {value ? value : 'N/A'}
+          </div>
+        );
       }
     }
   ];

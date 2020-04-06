@@ -55,7 +55,41 @@ class Grid extends React.Component {
     }
     return value;
   }
+  pendingPoUpdate = (params) => {
+    const { updatePendingPoIndices } = this.props;
+    let { newValue, oldValue , colDef } = params;
+    let { field } = colDef;
+    const { id } = params.data;
+    const pending_po_index = {
+    }
+    pending_po_index[field] = newValue;
+    let isValueChanged = false;
+    if (newValue) {
+      if(field == "po_name" || field == "order_id" || field == "tracking_number" || field == "invoice_number"){
+        newValue = newValue;
+        oldValue = oldValue;
+          params.data[field]= newValue;
+          isValueChanged = true;
+          updatePendingPoIndices({
+            id,
+            updateObj: pending_po_index
+          });
+      }
+      newValue = parseInt(newValue, 10);
+      oldValue = parseInt(oldValue, 10);
 
+      if (newValue >= 0 && newValue !== oldValue) {
+        params.data[field]= newValue;
+        isValueChanged = true;
+        updatePendingPoIndices({
+          id,
+          updateObj: pending_po_index
+        });
+      }
+    }
+
+    return isValueChanged;
+  }
   handleDownloadPurchaseOrderPDF = (purchaseOrder) => {
     const { getBase64Image } = this.props;
 
@@ -113,6 +147,8 @@ class Grid extends React.Component {
       headerName: 'PO',
       field: 'po_name',
       width: 210,
+      editable: true,
+      filter: false,
       cellRendererFramework: ({ value, data }) => {
         const { id } = data;
 
@@ -122,9 +158,11 @@ class Grid extends React.Component {
         return (
           <div>
             <a target="_blank" href={href}> {value} </a>
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
           </div>
         );
-      }
+      },
+      valueSetter: this.pendingPoUpdate
     }, {
       headerName: 'Created',
       field: 'created_at',
@@ -218,6 +256,23 @@ class Grid extends React.Component {
         return 'N/A';
       }
     },{
+      headerName: "Paid Quantity",
+      field: "paid_quantity",
+      width: 130,
+      editable: true,
+      filter: false,
+      cellRendererFramework: (params) => {
+        let { value } = params;
+
+        return (
+          <div>
+            {value ? value : 'N/A'}
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+          </div>
+        );
+      },
+      valueSetter: this.pendingPoUpdate
+    },{
       headerName: 'Total Shipped Qty',
       field: 'total_shipped_pack',
       width: 140,
@@ -247,6 +302,57 @@ class Grid extends React.Component {
       field: 'confiremd_e_cost',
       width: 158,
       cellRenderer: ({ value }) => this.formatAmount(value)
+    },{
+      headerName: "Order Id",
+      field: "order_id",
+      width: 130,
+      editable: true,
+      filter: false,
+      cellRendererFramework: (params) => {
+        let { value } = params;
+
+        return (
+          <div>
+            {value ? value : 'N/A'}
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+          </div>
+        );
+      },
+      valueSetter: this.pendingPoUpdate
+    },{
+      headerName: "Tracking No",
+      field: "tracking_number",
+      width: 130,
+      editable: true,
+      filter: false,
+      cellRendererFramework: (params) => {
+        let { value } = params;
+
+        return (
+          <div>
+            {value ? value : 'N/A'}
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+          </div>
+        );
+      },
+      valueSetter: this.pendingPoUpdate
+    },{
+      headerName: "Invoice No",
+      field: "invoice_number",
+      width: 130,
+      editable: true,
+      filter: false,
+      cellRendererFramework: (params) => {
+        let { value } = params;
+
+        return (
+          <div>
+            {value ? value : 'N/A'}
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+          </div>
+        );
+      },
+      valueSetter: this.pendingPoUpdate
     },{
       headerName: 'Actions',
       width: 90,
@@ -378,7 +484,7 @@ class Grid extends React.Component {
               onChange={this.selectVendorFilter}>
               {vendorNamesList && vendorNamesList}
             </Select>,
-            <Input key='3' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder='Search by PO Name/Customer' style={{ width: 260 }} />
+            <Input key='3' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder='Search by PO Name/Customer/OrderId' style={{ width: 260 }} />
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
