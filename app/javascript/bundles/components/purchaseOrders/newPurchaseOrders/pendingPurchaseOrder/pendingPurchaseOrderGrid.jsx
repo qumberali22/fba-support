@@ -439,7 +439,10 @@ class Grid extends React.Component {
               <Button
                 size='small'
                 icon='car'
-                onClick={() => this.setState({ isPendingItemsDrawerOpen: true })}
+                onClick={() => this.setState({
+                  isPendingItemsDrawerOpen: true,
+                  pendingPoItem: data
+                })}
               />
             </Tooltip>
           </div>

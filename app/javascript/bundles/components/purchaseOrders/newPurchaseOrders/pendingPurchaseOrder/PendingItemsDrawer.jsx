@@ -1,41 +1,51 @@
 import React, { Component } from 'react'
 import { Drawer, Spin, Tooltip, Button, Icon, Popconfirm } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
+import { round } from 'lodash';
 
 export default class AddToShipmentModal extends Component {
   columnDefinitions = [
     {
-      headerName: 'Seller SKU',
-      field: 'seller_sku',
-      width: 130,
-      sortable: true,
-      cellRenderer: ({ value }) => value || 'N/A'
-    }, {
-      headerName: 'FNSKU',
-      field: 'fnsku',
-      width: 130,
-      sortable: true,
-      cellRenderer: ({ value }) => value || 'N/A'
-    }, {
-      headerName: 'ASIN',
-      field: 'asin',
-      width: 130,
-      sortable: true,
-      cellRendererFramework: ({ value }) =>
-        value
-          ? <a href={`https://www.amazon.com/gp/product/${value}`} target="_blank">{value}</a>
-          : <div>N/A</div>
-    }, {
-      headerName: 'Bundles Shipped',
-      field: 'quantity_shipped',
-      width: 150,
-      sortable: true
-    }, {
-      headerName: 'Date Expiry',
-      field: 'expired_date',
-      width: 150,
-      cellRenderer: ({ value }) => value || 'N/A'
-    }, {
+      headerName: 'Total Units Buy',
+      field: 'totalUnitBuy',
+      width: 100
+    },
+    {
+      headerName: 'Item NO',
+      field: 'vendorItemId',
+      width: 100
+    },
+    {
+      headerName: 'Product Name',
+      field: 'title',
+      width: 150
+    },
+    {
+      headerName: 'Unit Cost',
+      field: 'cost',
+      width: 100
+    },
+    {
+      headerName: 'SubTotal',
+      field: 'subTotal',
+      width: 100
+    },
+    {
+      headerName: 'Case UPC',
+      field: 'caseUpc',
+      width: 100
+    },
+    {
+      headerName: 'Total Case Buy',
+      field: 'totalCaseBuy',
+      width: 130
+    },
+    {
+      headerName: 'Item UPC',
+      field: 'upc',
+      width: 100
+    },
+    {
       headerName: 'Actions',
       pinned: 'right',
       width: 90,
@@ -94,8 +104,33 @@ export default class AddToShipmentModal extends Component {
     sortable: false
   }
 
+  formatAmount = (amount) => {
+    let value = 'N/A';
+    if (amount || amount === 0) {
+      value = round(amount, 2).toFixed(2);
+      value = `$${value}`;
+    }
+    return value;
+  }
+
   render() {
-    const { fetching, isPendingItemsDrawerOpen, inboundShipmentItems = [], onClose } = this.props;
+    const { fetching, isPendingItemsDrawerOpen, pendingPoItem, onClose } = this.props;
+    const { pending_pos } = pendingPoItem || {};
+
+    let tableData = pending_pos && pending_pos.map(({order_quantity, case_quantity, vendoritem_id, vendoritem, cost, id}) => {
+      const { vendortitle, upc } = vendoritem || {};
+      return {
+        key: id,
+        cost: this.formatAmount(cost),
+        vendorItemId: vendoritem_id,
+        totalUnitBuy: order_quantity,
+        title: vendortitle || 'N/A',
+        caseUpc: 'N/A',
+        subTotal: this.formatAmount(Number(cost) * Number(order_quantity)),
+        totalCaseBuy: (order_quantity / (case_quantity || 1)),
+        upc: upc || 'N/A'
+      };
+    });
     return (
       <Drawer
         width={850}
@@ -116,7 +151,7 @@ export default class AddToShipmentModal extends Component {
                 deltaRowDataMode={false}
                 animateRows={true}
                 columnDefs={this.columnDefinitions}
-                rowData={inboundShipmentItems}
+                rowData={tableData}
                 rowHeight={30}
                 getRowNodeId={({ id }) => id}
                 pagination={false}
