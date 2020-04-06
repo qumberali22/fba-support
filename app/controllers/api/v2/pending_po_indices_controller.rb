@@ -83,7 +83,8 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       :tracking_number,
       :invoice_number,
       :invoice_file,
-      :order_id
+      :order_id,
+      :paid_quantity
     )
   end
 
