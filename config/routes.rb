@@ -473,6 +473,7 @@ Rails.application.routes.draw do
           delete :delete_strategy
 
           get :list_products
+          get :list_price_history
         end
 
         member do

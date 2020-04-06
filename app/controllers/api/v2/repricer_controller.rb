@@ -184,6 +184,35 @@ class Api::V2::RepricerController < ActionController::API
     end
   end
 
+  def list_price_history
+    request_url = request.original_fullpath
+    query_params = request_url.split('/list_price_history')[1]
+
+    url = action_url + "list_price_history/" + query_params
+
+    begin
+      response = HTTParty.get(url)
+
+      if response['error']
+        render json: {
+          success: false,
+          error: response['error']
+        }
+      else
+        render json: {
+          success: true,
+          price_history_list: response['priceHistoryList'],
+          total_records: response['total']
+        }
+      end
+    rescue => e
+      render json: {
+        success: false,
+        error: e.to_s
+      }
+    end
+  end
+
   private
 
   def request_url
