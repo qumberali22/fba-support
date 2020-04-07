@@ -76,17 +76,17 @@ export const updatePendingPoIndices = ({ id, updateObj }) => (dispatch) => {
   }).then(({ data }) => {
     const { success } = data;
     if (success) {
-      return dispatch({ type: 'UPDATE_PENDING_PO_INDICES_ORDER_ID_SUCCESS' });
+      return dispatch({ type: 'UPDATE_PENDING_PO_INDICES_SUCCESS' });
     }
-    return dispatch({ type: 'UPDATE_PENDING_PO_INDICES_ORDER_ID_FAILED' });
+    return dispatch({ type: 'UPDATE_PENDING_PO_INDICES_FAILED' });
   }).catch((error) => {
     notification.error({
-      message: 'UPDATE ORDERID FAILED',
+      message: 'UPDATE PENDING PO FAILED',
       description: error.message,
       top: 65
     });
 
-    return dispatch({ type: 'UPDATE_PENDING_PO_INDICES_ORDER_ID_FAILED' });
+    return dispatch({ type: 'UPDATE_PENDING_PO_INDICES_FAILED' });
   });
 };
 
