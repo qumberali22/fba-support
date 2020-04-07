@@ -543,12 +543,19 @@ const generatePurchaseOrderPDF = ({
   });
 
   const shipToList = formatAddress(shipTo);
-  shipToList.push(`PO Code: ${poCode}`);
 
   y = 185;
+  let t = 0;
   shipToList.forEach((line) => {
+    if (t == 1) {
+      pdfDoc.setTextColor(255,0,0);
+      pdfDoc.text(`PO Code: ${poCode}`, 290, y, { maxWidth: 200 });
+      pdfDoc.setTextColor(0,0,0);
+      y = y + 12;
+    }
     pdfDoc.text(line, 290, y, { maxWidth: 200 });
     y = y + 12;
+    t += 1;
   });
 
   const columns = [
@@ -600,7 +607,7 @@ const generatePurchaseOrderPDF = ({
       totalCaseBuy: { cellWidth: 70 },
       itemUpc: { cellWidth: 90 }
     },
-    startY: 240,
+    startY: 250,
     styles: {
       overflow: 'linebreak',
       fontSize: 12,
