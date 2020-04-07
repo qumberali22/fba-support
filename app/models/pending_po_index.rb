@@ -142,7 +142,7 @@ class PendingPoIndex < ApplicationRecord
   end
 
   def generate_customer_code
-    possibilities = [('a'..'z'), (1..9)].map(&:to_a).flatten
+    possibilities = [('A'..'Z'), (1..9)].map(&:to_a).flatten
     random_str = (0...4).map { possibilities[rand(possibilities.length)] }.join
     code = "#{vendor.id.to_s.rjust(4, '0')}-#{random_str}"
     self.customer_code = code
