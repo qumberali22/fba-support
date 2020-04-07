@@ -17,6 +17,7 @@
 #  updated_at               :datetime         not null
 #  inbound_shipment_item_id :integer
 #  single                   :integer          default(0)
+#  include_prep_fee         :boolean          default(TRUE)
 #
 
 # Read about fixtures at http://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html

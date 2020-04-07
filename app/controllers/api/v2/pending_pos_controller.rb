@@ -171,6 +171,112 @@ class Api::V2::PendingPosController < ActionController::API
     render json: response
   end
 
+  def create_ship_plan
+    pending_po = PendingPo.find_by(id: params[:id])
+    pending_po_index = pending_po.pending_po_index
+    warehouse_address = pending_po_index.vendor_address.warehouse_address
+
+    pending_po.inbound_shipplan_items.joins(:inbound_shipplan).pluck(:inbound_shipplan_id).each do |plan_id|
+      ship_plan = InboundShipplan.find_by(id: plan_id)
+      ship_plan.destroy unless ship_plan.nil?
+    end
+
+    sku = pending_po.vendoritem.seller_sku
+
+    ((render json: {status: false, message: 'Seller SKU information is not existed.'}, status: 422 );return) if sku.nil?
+
+    ((render json: {status: false, message: "Can't create plan because Sku status is not ok, and it is#{sku.sku_status}!"}, status: 422);return) unless sku.sku_status == "OK"
+
+    user = sku.user
+    ((render json: {status: false, message: 'Customer\'s API KEY is not valid.'}, status: 422);return) if user.nil? || user.mws_key_valid == false
+
+    update_prepinstructions(sku.id) if sku.needed_refresh_prep
+
+    sku.reload
+    ((render json: {status: false, message: "Selected SKU is not valid on Marketplaces"}, status: 422);return) if sku.is_invalid? || sku.prepinstruction.nil?
+
+    inbound_shipment_plan_request_items = []
+
+    prep_details = []
+    sku.prepinstruction. split(',').each do |prep|
+      prep_detail = {
+        prep_instruction: prep,
+        prep_owner: "SELLER"
+      }
+      prep_details << prep_detail
+    end
+    inbound_shipment_plan_request_item = {
+      seller_sku: sku.sku,
+      quantity: 1,
+      prep_details_list: prep_details, #need to check
+    }
+    inbound_shipment_plan_request_item[:quantity_in_case] = 1
+    inbound_shipment_plan_request_items << inbound_shipment_plan_request_item
+
+    ((render json: {status: false, message: "Selected SKU is not valid to create Shipplan"}, status: 422);return) if inbound_shipment_plan_request_items.count == 0
+
+    opts = {
+      ship_to_country_code: "US",
+      label_prep_preference: "SELLER_LABEL"
+    }
+    client = MWS.fulfillment_inbound_shipment(marketplace: user.mws_market_place_id,
+      merchant_id: user.seller_id,
+      aws_access_key_id: $mws_developer_id,
+      auth_token: user.mws_access_token,
+      aws_secret_access_key: $mws_developer_secret)
+    begin
+      result = client.create_inbound_shipment_plan(warehouse_address, inbound_shipment_plan_request_items,opts).parse
+    rescue Exception => error
+      render json: {status: false, message: error.message}, status: 422
+      return
+    end
+    unless result["InboundShipmentPlans"]["member"].nil?
+      members = Array.wrap result["InboundShipmentPlans"]["member"]
+      members.each do |shipment|
+        destination_fulfillment_center_id = shipment["DestinationFulfillmentCenterId"]
+        shipplan_id = shipment["ShipmentId"]
+        ship_address = shipment["ShipToAddress"]
+        shipplan = user.inbound_shipplans.create(
+          shipplan_id: shipplan_id,
+          shipment_name: "#{user.first_name[0..2]}_#{Time.now.strftime("%m_%d_%Y")}_#{destination_fulfillment_center_id}",
+          postal_code: warehouse_address[:postal_code],
+          name: warehouse_address[:name],
+          city: warehouse_address[:city],
+          country_code: warehouse_address[:country_code],
+          state_or_province_code: warehouse_address[:state_or_province_code],
+          address_line1: warehouse_address[:address_line1],
+          address_line2: warehouse_address[:address_line2],
+          are_cases_required: false,
+          destination_fulfillment_center_id:  destination_fulfillment_center_id,
+          ship_to_city: ship_address["City"],
+          ship_to_postal_code: ship_address["PostalCode"],
+          ship_to_name: ship_address["Name"],
+          ship_to_address1: ship_address["AddressLine1"],
+          ship_to_address2: ship_address["AddressLine2"],
+          ship_to_state: ship_address["StateOrProvinceCode"],
+          label_prep_type: "SELLER_LABEL")
+
+        next if shipplan.nil?
+        items = Array.wrap (shipment["Items"])
+        items.each do |item|
+          fnsku = item["member"]["FulfillmentNetworkSKU"]
+          seller_sku = item["member"]["SellerSKU"]
+          quantity = item["member"]["Quantity"].to_i
+          inbound_shipplan_item = {inbound_shipplan_id: shipplan.id, ship_qty: quantity}
+          plan_item = pending_po.inbound_shipplan_items.create(inbound_shipplan_item)
+          sku = SellerSku.find_by sku: seller_sku
+          unless sku.nil?
+            sku.fnsku = fnsku
+            sku.inbound_destination = destination_fulfillment_center_id
+            sku.save
+          end
+        end
+      end
+    end
+
+    render json: {status: true, message: 'Shipment plan created successfully.'}, status: 200
+  end
+
   private
 
   def user_vendoritems

@@ -131,8 +131,13 @@
                <li class="<%= 'active' if controller?('react/purchase_orders') && action?('new_purchase_order') %>">
                   <%= link_to 'New PO', react_po_list_path %>
                </li>
+               <!--
                <li class="<%= 'active' if controller?('react/purchase_orders') && action?('pending_po_indices') %>">
                   <%= link_to 'My Orders', react_pending_po_indices_path %>
+               </li>
+               -->
+               <li class="<%#= 'active' if controller?('pending_po_indices') && action?('index') %>">
+                  <%= link_to 'My Orders', pending_po_indices_path %>
                </li>
                <% if current_user.admin? %>
                   <li class="<%= 'active' if controller?('pending_pos') && action?('index') %>">

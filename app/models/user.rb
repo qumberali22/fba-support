@@ -454,4 +454,8 @@ class User < ApplicationRecord
       puts e
     end
   end
+
+  def has_affiliate?(affiliate_user)
+    affiliates.find_by(id: affiliate_user.id).present?
+  end
 end

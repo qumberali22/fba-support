@@ -4,7 +4,7 @@ class FinancialStatsGenerator < ApplicationService
   attr_accessor :user, :start_date, :end_date, :exclude_cost
 
   FINANCIALS_STATS_SQL = <<-SQL.squish
-    COUNT(financials_data.total_orders) AS total_orders_count,
+    SUM(financials_data.total_orders) AS total_orders_count,
     SUM(financials_data.total_quantity) AS total_quantity_sum, SUM(financials_data.total_income) AS total_income_sum,
     SUM(financials_data.total_amazon_fee) AS total_amazon_fee_sum, SUM(financials_data.total_taxes) AS total_taxes_sum,
     SUM(financials_data.total_promotions) AS total_promotions_sum, SUM(financials_data.total_other_finances) AS total_other_finances_sum,
@@ -15,7 +15,7 @@ class FinancialStatsGenerator < ApplicationService
   SQL
 
   FINANCIALS_STATS_FOR_INVOICES_SQL = <<-SQL.squish
-    COUNT(financials_data.total_orders) AS total_orders_count,
+    SUM(financials_data.total_orders) AS total_orders_count,
     SUM(financials_data.total_quantity) AS total_quantity_sum, SUM(financials_data.total_income) AS total_income_sum,
     SUM(financials_data.total_amazon_fee) AS total_amazon_fee_sum, SUM(financials_data.total_taxes) AS total_taxes_sum,
     SUM(financials_data.total_promotions) AS total_promotions_sum, SUM(financials_data.total_other_finances) AS total_other_finances_sum,

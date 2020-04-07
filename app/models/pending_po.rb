@@ -3,7 +3,7 @@
 # Table name: pending_pos
 #
 #  id                           :integer          not null, primary key
-#  order_quantity               :integer          default(0)
+#  order_quantity               :integer
 #  received_quantity            :integer          default(0)
 #  pending_po_index_id          :integer
 #  vendoritem_id                :integer
@@ -23,8 +23,8 @@
 #  status                       :integer          default("")
 #  location_item_id             :integer
 #  hold_for_pictures            :boolean          default(FALSE)
-#  bundle_quantity              :integer          default(1)
-#  case_quantity                :integer          default(1)
+#  bundle_quantity              :integer
+#  case_quantity                :integer
 #
 # Indexes
 #
@@ -40,6 +40,7 @@ class PendingPo < ApplicationRecord
   belongs_to  :vendoritem
   belongs_to  :customer_invoice
   belongs_to  :location_item, optional: true
+  has_many    :inbound_shipplan_items
 
   # changed to through pending_po
   # belongs_to  :invoice
@@ -70,6 +71,11 @@ class PendingPo < ApplicationRecord
   }
 
   after_save :update_related_seller_sku
+  after_update :bundle_quantity_changed_notification, if: :bundle_quantity_changed?
+
+  def bundle_quantity_changed_notification
+    UserMailer.bundle_quantity_changed(bundle_quantity_was, self, vendoritem).deliver_now
+  end
 
   def update_related_seller_sku
     vendoritem.update_seller_sku  if vendoritem
@@ -144,41 +150,66 @@ class PendingPo < ApplicationRecord
     fee_per_label("Box")
   end
 
+  def bundle_cost
+    bundle_quantity * cost
+  end
 
-  def as_json(*)
+  def as_json(options={ all_info: false })
     super.except("created_at", "updated_at", "status_date").tap do |hash|
-      # hash["vendoritem"] = vendoritem
-      # hash["order_cost"] = order_cost
       hash["remained"] = remained
       hash["created_at"] = created_at.strftime("%B %d, %Y")
-      # hash["labeling_fee"] = fee_per_label("Labeling")
-      # hash["bubble_fee"] = fee_per_label("Bundle")
-      # hash["polybag_fee"] = fee_per_label("Polybug")
-      # hash["bundle_fee"] = fee_per_label("Bundle")
-      # hash["box_fee"] = fee_per_label("Box")
-      # hash["item_id"] =  vendoritem.id
-      # hash["missing"] = missing
-      # hash["shipped_packs"] = shipped_packs
-      # hash["confirmed_cost"] = confirmed_cost
-      # hash["confiremd_pack_qty"] = confiremd_pack_qty
-
-      #for OutboundStage Page
       hash["datatype"] = "pending_po_item"
       hash["stage_status"] = ""
       hash["shipment_id"] = ""
-      #fro all po
-      # hash["invoice_id"] = invoices&.last&.id
-      # hash["invoice_names"] = invoice_names
-      # hash["invoice_date"] = invoices&.last&.created_at&.strftime("%B %-d, %Y")
-      # hash["invoice"] = invoices&.last
-
-      # hash["invoice_item"] = invoice_items&.last
-
-
-      # hash["status_date"] = status == "Backorder" || status == "Confirmed"? status_date&.strftime("%B %d, %Y") : ""
-      # hash["customer_invoice"] = customer_invoice
       hash["pending_po_index"] = pending_po_index
-      hash["missing"] = missing
+      next unless options[:all_info]
+      hash["sku"] = vendoritem.sellersku
+      hash["vendortitle"] = vendoritem.title
+      hash["asin"] = vendoritem.vendorasin.asin
+      hash["vendor_sku"] = vendoritem.vendorsku
+      hash["upc"] = vendoritem.upc
+      hash["pack_count"] = vendoritem.packcount
+      hash["pack_cost"] = vendoritem.packcost
+      hash["sales_rank"] = vendoritem.vendorasin.salesrank
+      hash["profit"] = vendoritem.profit #not final
+      hash["margin"] = vendoritem.margin #not_final
+      hash["buy_box_price"] = vendoritem.vendorasin.buyboxprice
+      hash["fba_fee"] = vendoritem.vendorasin.fbafee
+      hash["commission_pct"] = vendoritem.vendorasin.commissionpct
+      hash["commissiion_fee"] = vendoritem.vendorasin.commissiionfee
+      hash["total_offers"] = vendoritem.vendorasin.totaloffers
+      hash["fba_offers"] = vendoritem.vendorasin.fbaoffers
+      hash["fbm_offers"] = vendoritem.vendorasin.fbmoffers
+      hash["item_id"] = vendoritem_id
+      #extra fields
+      hash["storage_fee"] = vendoritem.vendorasin.storagefee
+      hash["variable_closing_fee"] = vendoritem.vendorasin.variableclosingfee
+      hash["package_quantity"] = vendoritem.vendorasin.packagequantity
+      hash["prep_fee_estimate"] = vendoritem.prep_fee
+      hash["sku_status"] = vendoritem.try(:seller_sku).try(:sku_status)
+      hash["vendor"] = vendoritem.vendor.name
+      hash["sales_per_month"] = vendoritem.vendorasin.salespermonth
+      hash["vendorasin_id"] = vendoritem.vendorasin_id
+      hash["product_groups_id"] = vendoritem.vendorasin.product_groups_id
+      hash["order_cost"] = order_cost
+      hash["order_quantity"] = order_quantity
+      hash["cost"] = vendoritem.cost
+      hash["bundle_cost"] = bundle_cost
+      hash["bundle_margin"] = bundle_margin
+      hash["bundle_profit"] = bundle_profit
+    end
+  end
+
+
+  def bundle_profit
+    (vendoritem.vendorasin.try(:buyboxprice).to_f - vendoritem.cost.to_f * bundle_quantity.to_i - vendoritem.vendorasin.try(:fbafee).to_f - vendoritem.prep_fee - vendoritem.vendorasin.try(:commissiionfee).to_f - vendoritem.current_storage_fee).to_f.round(2)
+  end
+
+  def bundle_margin
+    if vendoritem.vendorasin.nil? || vendoritem.vendorasin.buyboxprice.nil? || vendoritem.cost.nil? || vendoritem.vendorasin.fbafee.nil?
+      return 0
+    else
+      return (bundle_profit / vendoritem.cost / bundle_quantity * 100).to_f.round(2)
     end
   end
 

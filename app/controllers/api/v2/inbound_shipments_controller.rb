@@ -369,15 +369,82 @@ class Api::V2::InboundShipmentsController < ActionController::API
     end
   end
 
+  def create_from_ppo_plan
+    pending_po = PendingPo.find(params[:pending_po_id])
+
+    ((render json: {success: false, message: "Doesn't exist any plan item!"}, status: 422);return) if pending_po.inbound_shipplan_items.count == 0
+    ((render json: {success: false, message: 'Pending Po has multiple items!'}, status: 422);return) if pending_po.inbound_shipplan_items.count > 1
+
+    plan_item = pending_po.inbound_shipplan_items.first
+    ship_qty = (pending_po.order_quantity/pending_po.bundle_quantity).to_i
+
+    plan_item.update(ship_qty: ship_qty)
+    plan_item.reload
+
+    result = createshipment(plan_item.inbound_shipplan, true)
+    @shipment.update(pending_po_index_id: pending_po.pending_po_index.id)
+
+    if result.present? && result[:code] == 422
+      render json: {success: false, message: 'This operation may partially not successful!', pending_po: pending_po}, status: 422
+    else
+      render json: {success: true, message: 'Shipment successfully created.', pending_po: pending_po}, status: 200
+    end
+  end
+
+  def add_item_into_shipment_by_ppo
+    ((render json: {success: false, message: 'Missing stage id!'}, status: 422);return) if params[:pending_po_id].blank?
+
+    shipment_id = params[:shipment_id]
+    pending_po = PendingPo.find(params[:pending_po_id])
+    if pending_po.nil?
+      render json: {status: false, message: 'Pending Po is not valid.'}, status: 422
+      return
+    end
+    inbound_shipment = InboundShipment.find(shipment_id)
+
+    if inbound_shipment.nil?
+      render json: {status: false, message: 'Shipment is not valid'}, status: 422
+      return
+    end
+
+    seller_sku = pending_po.vendoritem.seller_sku
+    sku = seller_sku.sku
+
+    ((render json: {status: false, message: "Can't add to existing because Sku status is not ok, and it is #{seller_sku.sku_status}!"}, status: 422);return) unless seller_sku.sku_status == "OK"
+
+    same_product = inbound_shipment.inbound_shipment_items.where(seller_sku:  sku).first
+    if same_product
+      new_qty = (pending_po.order_quantity/pending_po.bundle_quantity).to_i
+      shipping_quantity = same_product.quantity_shipped + new_qty
+      result = updateshipment(inbound_shipment.id, params[:pending_po_id], 0, true)
+    else
+      result = {status:  true}
+      new_qty = (pending_po.order_quantity/pending_po.bundle_quantity).to_i
+      shipping_quantity = new_qty
+    end
+
+    if result[:status]
+      result = updateshipment(inbound_shipment.id, params[:pending_po_id], shipping_quantity, true)
+      if result[:status]
+        inbound_shipment_item = inbound_shipment.inbound_shipment_items.where(seller_sku:  sku).first_or_create
+        inbound_shipment_item.quantity_shipped += new_qty
+        inbound_shipment_item.pending_po_id = pending_po.id
+        inbound_shipment_item.save
+
+        render json: {status: true, message: 'Operations successfully done.', pending_po: pending_po}, status: 200
+      else
+        render json: {status: false, message: 'Failed to add the quantity of shipment item.'}, status: 422
+      end
+    else
+      render json: {status: false, message: result[:msg]}, status: 422
+    end
+  end
+
   private
   #shipment_id => inbound_shipment, stage_id => outbound_shipment, qty => shipped_qty
-  def updateshipment(shipment_id, stage_id, qty)
-    work_order = OutboundShipment.find(stage_id)
+  def updateshipment(shipment_id, stage_id, qty, by_ppo = false)
+    work_order = by_ppo ? PendingPo.find(stage_id) : OutboundShipment.find(stage_id)
     shipment = InboundShipment.find(shipment_id)
-
-    # if shipment.shipment_id != work_order.shipment_id && qty == 0
-    #   return false
-    # end
 
     adderss = {
       name: shipment.name,
@@ -423,7 +490,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
       :quantity_shipped => qty,
       :prep_details_list => prep_details
     }
-    inbound_shipment_item[:quantity_in_case] = work_order.case_qty if shipment.are_cases_required
+    inbound_shipment_item[:quantity_in_case] = work_order.case_qty if (by_ppo == false) && (shipment.are_cases_required)
     inbound_shipment_items << inbound_shipment_item
     begin
       if Rails.env.production?
@@ -467,7 +534,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     return {status: true, msg: ''}
   end
 
-  def createshipment(ship_plan)
+  def createshipment(ship_plan, by_ppo = false)
     adderss = {
       name: ship_plan.name,
       address_line1: ship_plan.address_line1,
@@ -496,7 +563,16 @@ class Api::V2::InboundShipmentsController < ActionController::API
     inbound_shipment_items = []
     ship_plan.inbound_shipplan_items.each do |item|
       prep_details = []
-      item.outbound_shipment.vendoritem.seller_sku.prepinstruction.split(',').each do |prep|
+      if by_ppo
+        prepinstruction = item.pending_po.vendoritem.seller_sku.prepinstruction
+        seller_sku = item.pending_po.vendoritem.sellersku
+        case_qty = 1
+      else
+        prepinstruction = item.outbound_shipment.vendoritem.seller_sku.prepinstruction
+        seller_sku = item.outbound_shipment.vendoritem.sellersku
+        case_qty = item.outbound_shipment.case_qty
+      end
+      prepinstruction.split(',').each do |prep|
         if prep.blank?
           next
         end
@@ -507,11 +583,11 @@ class Api::V2::InboundShipmentsController < ActionController::API
         prep_details << prep_detail
       end
       inbound_shipment_item = {
-        seller_sku: item.outbound_shipment.vendoritem.sellersku,
+        seller_sku: seller_sku,
         quantity_shipped: item.ship_qty,
         prep_details_list: prep_details
       }
-      inbound_shipment_item[:quantity_in_case] = item.outbound_shipment.case_qty if ship_plan.are_cases_required
+      inbound_shipment_item[:quantity_in_case] = case_qty if ship_plan.are_cases_required
       inbound_shipment_items << inbound_shipment_item
     end
     begin
@@ -527,7 +603,12 @@ class Api::V2::InboundShipmentsController < ActionController::API
         location = ShipmentLocation.latest_available_location
         location.update(inbound_shipment_id: @shipment.id) if location.present?
         ship_plan.inbound_shipplan_items.each do |item|
-          item_sku = item.try(:outbound_shipment).try(:vendoritem).try(:seller_sku).try(:sku)
+          if by_ppo
+            item_sku = item.try(:pending_po).try(:vendoritem).try(:seller_sku).try(:sku)
+          else
+            item_sku = item.try(:outbound_shipment).try(:vendoritem).try(:seller_sku).try(:sku)
+          end
+
           if item_sku.blank?
             next
           end
@@ -549,7 +630,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
           #   work_order.save
           # end
         end
-        @shipment.update(inbound_shipment_params)
+        @shipment.update(inbound_shipment_params) unless by_ppo
         ship_plan.destroy
       end
     rescue Exception => error
@@ -557,7 +638,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
       return {status: false, message: parse_exception_message(error), code: 422}
     end
-    @shipment.generate_transport_content
+    @shipment.generate_transport_content unless by_ppo
   end
 
   def parse_exception_message(error)

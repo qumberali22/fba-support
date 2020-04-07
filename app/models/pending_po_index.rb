@@ -20,6 +20,7 @@
 class PendingPoIndex < ApplicationRecord
   belongs_to  :vendor
   has_many    :pending_pos, dependent: :delete_all
+  has_many    :inbound_shipments
   has_many    :customer_invoices, dependent: :delete_all
   after_create :set_po_index
   belongs_to :company_address, class_name: "Address", foreign_key: "company_address_id"
@@ -57,6 +58,7 @@ class PendingPoIndex < ApplicationRecord
       hash[:sku_count] = sku_count
       hash[:missing_quantity] = missing_quantity
       hash[:created_at] = created_at.strftime("%B %d, %Y")
+      hash[:inbound_shipments] = inbound_shipments
       # hash[:pending_po] = pending_pos
       # hash[:invoices] = invoices
     end
