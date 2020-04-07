@@ -238,6 +238,31 @@ export const getStrategiesForDropdown = () => (dispatch, getState) => {
   });
 };
 
+export const getPriceHistories = () => (dispatch, getState) => {
+  const { pageSize, pageNumber } = getState().History.pagination;
+  const { filters, sortOptions } = getState().History;
+  dispatch({ type: 'GET_PRICE_HISTORY_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/repricer/list_price_history',
+    params: {
+      page: (pageNumber || 1),
+      per_page: (pageSize || 25),
+      userId: USER_ID
+    }
+  }).then(({ data }) => {
+    console.log({ data });
+    return dispatch({ type: 'GET_PRICE_HISTORY_SUCCESS', payload: data });
+  }).catch((error) => {
+    notification.error({
+      message: 'Get Strategies',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'GET_PRICE_HISTORY_FAILED' });
+  });
+};
 
 export const loadHashToAddStrategyForm = (hash) => (dispatch) => {
   dispatch({ type: 'LOAD_HASH_TO_FORM', payload: { hashToLoad: hash } });
@@ -269,6 +294,14 @@ export const setProductsPageNumber = (pageNumber) => (dispatch) => {
 
 export const setProductsPageSize = (pageSize) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_PRODUCTS', payload: { pageSize, pageNumber: 1 } });
+};
+
+export const setHistoryPageNumber = (pageNumber) => (dispatch) => {
+  dispatch({ type: 'SET_HISTORY_PAGINATION', payload: { pageNumber } });
+};
+
+export const setHistoryPageSize = (pageSize) => (dispatch) => {
+  dispatch({ type: 'SET_HISTORY_PAGINATION', payload: { pageSize, pageNumber: 1 } });
 };
 
 

@@ -622,9 +622,11 @@ Rails.application.routes.draw do
   get '/react/profit_calculation_manager/dashboard' => 'react/profit_calculation_managers#dashboard'
   get '/react/profit_calculation_manager/invoices' => 'react/profit_calculation_managers#invoices'
 
-  get '/react/reprice/strategy' => 'react/reprice#repricing_strategy_listing'
+  get '/react/reprice/strategy/new-strategy' => 'react/reprice#repricing_strategy_listing'
   get '/react/reprice/strategy/listing' => 'react/reprice#repricing_strategy_listing'
-  get '/react/reprice/strategy/products' => 'react/reprice#repricing_products_listing'
+  get '/react/reprice/products' => 'react/reprice#repricing_products_listing'
+  get '/react/reprice/price-history' => 'react/reprice#repricing_price_history'
+  get '/react/reprice/settings' => 'react/reprice#repricing_settings'
 
   namespace :react do
     resources :seller_skus do

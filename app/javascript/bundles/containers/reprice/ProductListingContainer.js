@@ -1,8 +1,8 @@
 import { connect } from 'react-redux';
 
-import Products from '../../components/reprice/Products.jsx';
+import ProductsListing from '../../components/reprice/ProductsListing.jsx';
 import * as actions from '../../actions/reprice';
 
-const mapStateToProps = ({ Strategies, Products, current_user: currentUser }) => ({ Strategies, Products, currentUser });
+const mapStateToProps = ({ Strategies, Products, currentUser }) => ({ Strategies, Products, currentUser });
 
-export default connect(mapStateToProps, actions, null, { forwardRef: true })(Products);
+export default connect(mapStateToProps, actions, null, { forwardRef: true })(ProductsListing);

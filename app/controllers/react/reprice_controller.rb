@@ -6,4 +6,10 @@ class React::RepriceController < ApplicationController
 
   def repricing_products_listing
   end
+
+  def repricing_price_history
+  end
+
+  def repricing_settings
+  end
 end
