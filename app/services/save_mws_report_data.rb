@@ -19,7 +19,7 @@ class SaveMwsReportData < BaseService
     rescue Exception => e
       error_details = [e.message, e.backtrace.join("\n")].join("\n")
       puts error_details
-      error_mail(error_details)
+      error_mail(error_details, @current_user)
     end
   end
 
