@@ -36,8 +36,10 @@ class PendingPoIndex < ApplicationRecord
   belongs_to :vendor_address, class_name: "Address", foreign_key: "vendor_address_id"
   enum pending_status: ["","Sent", "Confirmed", "Payment", "Inbound", "Invoice","Rep Payout", "Completed","All"]
   before_save :verify_addresses
-  after_save :generate_customer_code, unless: :customer_code
+  before_save :generate_customer_code, unless: :customer_code
   mount_uploader :invoice_file, AttachmentUploader
+
+  validates :customer_code, uniqueness: true, allow_blank: true
 
   scope :per_status, ->(status) {
     if status == "" || status == nil
@@ -140,7 +142,9 @@ class PendingPoIndex < ApplicationRecord
   end
 
   def generate_customer_code
-    code = "#{vendor.id.to_s.rjust(4, '0')}-#{po_name}"
-    update_columns(customer_code: code)
+    possibilities = [('a'..'z'), (1..9)].map(&:to_a).flatten
+    random_str = (0...4).map { possibilities[rand(possibilities.length)] }.join
+    code = "#{vendor.id.to_s.rjust(4, '0')}-#{random_str}"
+    self.customer_code = code
   end
 end
