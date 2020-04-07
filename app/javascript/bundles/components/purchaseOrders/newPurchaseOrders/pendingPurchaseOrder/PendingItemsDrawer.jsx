@@ -1,12 +1,13 @@
 import React, { Component } from 'react'
-import { Drawer, Spin, Tooltip, Button, Icon, Popconfirm } from 'antd';
+import { Drawer, Spin, Tooltip, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
 
 import CreateShipmentModel from './createShipment/CreateShipmentModel';
 export default class AddToShipmentModal extends Component {
   state = {
-    isShipmentModalOpen: false
+    isShipmentModalOpen: false,
+    selectedPOItem: {}
   }
 
   columnDefinitions = [
@@ -61,7 +62,7 @@ export default class AddToShipmentModal extends Component {
             <Tooltip title='Create Shipment'>
               <Button
                 icon='car'
-                onClick={() => this.handleCreatePlan({ id })}
+                onClick={() => this.handleCreatePlan({ data })}
                 style={{
                   width: 35,
                   marginRight: 5
@@ -98,14 +99,22 @@ export default class AddToShipmentModal extends Component {
     }
   ];
 
-  handleCreatePlan = ({ id }) => {
+  handleCreatePlan = ({ data }) => {
     const { getShipplan } = this.props;
+    const { id } = data || {};
 
-    getShipplan({ poId: id })
-      .then(({ plan }) => {
-        if (!plan) return;
-        this.setState({ isShipmentModalOpen: true });
+    getShipplan({ poId: id }).then(({ newPendingPo }) => {
+      if (!newPendingPo) return;
+
+      this.setState({
+        isShipmentModalOpen: true,
+        selectedPOItem: data
       });
+    });
+  }
+
+  handleCloseCreateModal = () => {
+    this.setState({ isShipmentModalOpen: false });
   }
 
   gridReady = (params) => {
@@ -130,8 +139,9 @@ export default class AddToShipmentModal extends Component {
   }
 
   render() {
-    const { fetching, isPendingItemsDrawerOpen, pendingPoItem, onClose } = this.props;
+    const { createBulkShipment, isPendingItemsDrawerOpen, pendingPoItem, onClose } = this.props;
     const { pending_pos } = pendingPoItem || {};
+    const { fetching } = createBulkShipment || {};
 
     let tableData = pending_pos && pending_pos.map(({order_quantity, case_quantity, vendoritem_id, vendoritem, cost, id}) => {
       const { vendortitle, upc } = vendoritem || {};
@@ -184,6 +194,7 @@ export default class AddToShipmentModal extends Component {
         <CreateShipmentModel
           {...this.props}
           {...this.state}
+          onClose={this.handleCloseCreateModal}
         />
       </div>
     );

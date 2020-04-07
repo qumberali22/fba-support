@@ -13,7 +13,7 @@ const initialState = {
   },
   createBulkShipment: {
     fetching: false,
-    plan: {}
+    newPendingPo: {}
   }
 };
 
@@ -77,6 +77,7 @@ const pendingPurchaseOrders = (state = initialState, action) => {
         }
       };
     }
+    case 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_REQUEST':
     case 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_REQUEST': {
       return {
         ...state,
@@ -86,6 +87,8 @@ const pendingPurchaseOrders = (state = initialState, action) => {
         }
       }
     }
+    case 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_FAILED':
+    case 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_SUCCESS':
     case 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_FAILED':
     case 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_SUCCESS': {
       return {

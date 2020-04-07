@@ -1,7 +1,6 @@
 import React, { Component, Fragment } from 'react'
-import { Form, Select, InputNumber, Switch, Typography, Button, Input, Divider, Row, Col } from 'antd';
+import { Form, Select, Switch, Typography, Input } from 'antd';
 
-const { Group } = Input;
 const { Text, Title } = Typography;
 const { Option } = Select;
 
@@ -11,11 +10,6 @@ const formItemLayout = {
   layout: "horizontal",
   colon: false,
   hideRequiredMark: true
-};
-
-const ContactformItemLayout = {
-  labelCol: { span: 6 },
-  wrapperCol: { span: 14 }
 };
 
 const formItemConfig = {

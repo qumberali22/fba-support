@@ -9,75 +9,36 @@ export default class CreateShipmentModel extends Component {
     transportContent: {}
   };
 
-  // submitCreatePlan = () => {
-  //   const { createPlan, isCasePack, selectedWorkOrder } = this.props;
+  submitCreatePlan = () => {
+    const { createShipmentForPO, selectedPOItem, onClose } = this.props;
+    const { id } = selectedPOItem || {};
+    const { validateFieldsAndScroll } = this.TransportForm;
 
-  //   const { case_qty: caseQty, id } = selectedWorkOrder || {};
-  //   const { validateFieldsAndScroll } = this.currentForm;
+    validateFieldsAndScroll((err, values) => {
+      if (!err) {
+        const { shippingMethod, isDeliveredByAmazon = false, carrier, name, email, phone, fax } = values;
 
-  //   validateFieldsAndScroll((err, values) => {
-  //     if (!err) {
-  //       const { warehouse, looseQty, isSingle, boxQty, shippingMethod, isDeliveredByAmazon = false, carrier, name, email, phone, fax } = values;
-  //       let qty = isSingle ? 1 : (looseQty || boxQty);
+        const transportContent = {
+          delivery_by_amazon: isDeliveredByAmazon,
+          shipment_type: shippingMethod,
+          carrier,
+          name,
+          email,
+          fax,
+          phone
+        };
 
-  //       if (isCasePack) {
-  //         qty = caseQty * qty;
-  //       }
-
-  //       const transportContent = {
-  //         delivery_by_amazon: isDeliveredByAmazon,
-  //         shipment_type: shippingMethod,
-  //         carrier,
-  //         name,
-  //         email,
-  //         fax,
-  //         phone
-  //       };
-
-  //       this.setState({ transportContent });
-
-  //       createPlan({
-  //         stageId: id,
-  //         qty,
-  //         warehouseId: warehouse,
-  //         isCasePack
-  //       });
-  //     }
-  //   });
-  // }
-
-  // handleClose = () => {
-  //   const { handleAddToNewShipmentModelClose, resetPlans, setChoosePlanFalse, setCreatePlanFalse } = this.props;
-  //   const { resetFields } = this.currentForm || {};
-
-  //   handleAddToNewShipmentModelClose();
-  //   resetPlans();
-  //   setChoosePlanFalse();
-  //   setCreatePlanFalse();
-  //   this.setState({ current: CREATE_PLAN });
-  //   if (resetFields) resetFields();
-  // }
-
-  // footer = () => {
-  //   return (
-  //     <div>
-  //       <Button
-  //         type="primary">
-  //         {nextBtnText}
-  //         <Icon type="right" />
-  //       </Button>
-  //       <div style={{ float: "left" }}>
-  //         <Button
-  //           onClick={this.handleClose}>
-  //           Close
-  //         </Button>
-  //       </div>
-  //     </div>
-  //   );
-  // }
+        createShipmentForPO({ poId: id, transportContent }).then(({ isShipmentCreated }) => {
+          if (!isShipmentCreated) return;
+          onClose();
+        });
+      }
+    });
+  }
 
   render() {
-    const { isShipmentModalOpen } = this.props;
+    const { isShipmentModalOpen, onClose, createBulkShipment } = this.props;
+    const { fetching } = createBulkShipment || {};
   
     return (
       <Modal
@@ -85,13 +46,13 @@ export default class CreateShipmentModel extends Component {
         title="Create New Shipment"
         visible={isShipmentModalOpen}
         destroyOnClose={true}
+        onOk={this.submitCreatePlan}
         closable={false}
-        onCancel={this.handleClose}>
+        confirmLoading={fetching}
+        onCancel={onClose}>
         <div>
-          <div>
-            <PlanListing/>
-            <TransportForm/>
-          </div>
+          <PlanListing {...this.props} />
+          <TransportForm {...this.props} ref={(ref) => this.TransportForm = ref} />
         </div>
       </Modal>
     );
