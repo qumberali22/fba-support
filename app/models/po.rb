@@ -32,11 +32,11 @@ class Po < ApplicationRecord
   end
 
   def order_cost
-    order_quantity * vendoritem.cost
+    [order_quantity.to_i, 1].max * vendoritem.cost
   end
 
   def order_profit
-    order_quantity * vendoritem.profit
+    [order_quantity.to_i, 1].max * vendoritem.profit
   end
 
   # def as_json(*)

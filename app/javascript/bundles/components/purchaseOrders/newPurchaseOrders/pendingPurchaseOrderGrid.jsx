@@ -166,7 +166,7 @@ class Grid extends React.Component {
         <DatePicker format='LL' key='3' style={{ marginRight: '5px', width: '170px' }} onChange={this.onDateChange} />
         <Input
           suffix={
-            <Tooltip title="PO Name/Customer Code/OrderID">
+            <Tooltip title="PO Name/Customer Code/PO Code/OrderID">
               <Icon type="question-circle" />
             </Tooltip>
           }
@@ -356,7 +356,7 @@ class Grid extends React.Component {
     {
       headerName: 'Vendor',
       field: 'vendor.name',
-      width: 220,
+      width: 170,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -373,6 +373,16 @@ class Grid extends React.Component {
           return <div>
             <Button size='small' style={{ fontSize: '13px' }} onClick={() => this.handleDrawerForPos(data)} type='link'>{po_name}</Button>
           </div>;
+        }
+        return 'N/A';
+      }
+    }, {
+      headerName: 'Customer Code - PO Code',
+      field: 'customer_code',
+      width: 170,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
         }
         return 'N/A';
       }

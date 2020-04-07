@@ -647,7 +647,7 @@ class Grid extends React.Component {
               disabled={fetching}
               ref={(ref) => this.searchBox = ref}
               suffix={
-                <Tooltip title="UPC/ASIN/SKU/Product Name/PO Name">
+                <Tooltip title="UPC/ASIN/SKU/Product Name">
                   <Icon type="question-circle" />
                 </Tooltip>
               }

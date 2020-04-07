@@ -165,6 +165,16 @@ class Grid extends React.Component {
       },
       valueSetter: this.pendingPoUpdate
     }, {
+      headerName: 'Customer Code - PO Code',
+      field: 'customer_code',
+      width: 170,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    }, {
       headerName: 'Created',
       field: 'created_at',
       width: 150,
@@ -227,72 +237,75 @@ class Grid extends React.Component {
         return <div>N/A</div>;
       }
     }, {
-      headerName: 'ORDERS Qty',
-      field: 'order_qty',
-      width: 120,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
+      headerName: 'Quantity',
+      children: [{
+        headerName: 'Ordered',
+        field: 'order_qty',
+        width: 90,
+        cellRenderer: ({ value }) => {
+          if (value || value >= 0){
+            return value;
+          }
+          return 'N/A';
         }
-        return 'N/A';
-      }
-    }, {
-      headerName: 'CONFIRMED Qty',
-      field: 'confirmed_qty',
-      width: 135  ,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
+      }, {
+        headerName: 'Confirmed',
+        field: 'confirmed_qty',
+        width: 100  ,
+        cellRenderer: ({ value }) => {
+          if (value || value >= 0){
+            return value;
+          }
+          return 'N/A';
         }
-        return 'N/A';
-      }
-    }, {
-      headerName: 'Received Qty',
-      field: 'received_quantity',
-      width: 115,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
+      }, {
+        headerName: 'Received',
+        field: 'received_quantity',
+        width: 100,
+        cellRenderer: ({ value }) => {
+          if (value || value >= 0){
+            return value;
+          }
+          return 'N/A';
         }
-        return 'N/A';
-      }
-    },{
-      headerName: "Paid Quantity",
-      field: "paid_quantity",
-      width: 130,
-      editable: true,
-      filter: false,
-      cellRendererFramework: (params) => {
-        let { value } = params;
-
-        return (
-          <div>
-            {value ? value : 'N/A'}
-            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-          </div>
-        );
-      },
-      valueSetter: this.pendingPoUpdate
-    },{
-      headerName: 'Total Shipped Qty',
-      field: 'total_shipped_pack',
-      width: 140,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
+      }, {
+        headerName: "Paid",
+        field: "paid_quantity",
+        width: 90,
+        editable: true,
+        filter: false,
+        cellRendererFramework: (params) => {
+          let { value } = params;
+  
+          return (
+            <div>
+              {value ? value : 'N/A'}
+              <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+            </div>
+          );
+        },
+        valueSetter: this.pendingPoUpdate
+      }, {
+        headerName: 'Shipped',
+        field: 'total_shipped_pack',
+        width: 90,
+        cellRenderer: ({ value }) => {
+          if (value || value >= 0){
+            return value;
+          }
+          return 'N/A';
         }
-        return 'N/A';
-      }
-    },{
-      headerName: 'Missing Qty',
-      field: 'missing_quantity',
-      width: 110,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
+      }, {
+        headerName: 'Missing',
+        field: 'missing_quantity',
+        width: 90,
+        cellRenderer: ({ value }) => {
+          if (value || value >= 0){
+            return value;
+          }
+          return 'N/A';
         }
-        return 'N/A';
-      }
+      }]
     },{
       headerName: 'ORDERS E.COST',
       field: 'order_e_cost',
@@ -304,7 +317,7 @@ class Grid extends React.Component {
       width: 158,
       cellRenderer: ({ value }) => this.formatAmount(value)
     },{
-      headerName: "Order Id",
+      headerName: "Order ID",
       field: "order_id",
       width: 130,
       editable: true,
@@ -321,7 +334,7 @@ class Grid extends React.Component {
       },
       valueSetter: this.pendingPoUpdate
     },{
-      headerName: "Tracking No",
+      headerName: "Tracking #",
       field: "tracking_number",
       width: 130,
       editable: true,
@@ -338,7 +351,7 @@ class Grid extends React.Component {
       },
       valueSetter: this.pendingPoUpdate
     },{
-      headerName: "Invoice No",
+      headerName: "Invoice #",
       field: "invoice_number",
       width: 130,
       editable: true,
@@ -487,7 +500,7 @@ class Grid extends React.Component {
             </Select>,
             <Input
               suffix={
-                <Tooltip title="PO Name/Customer Code/Order ID">
+                <Tooltip title="PO Name/Customer Code/PO Code/Order ID">
                   <Icon type="question-circle" />
                 </Tooltip>
               }

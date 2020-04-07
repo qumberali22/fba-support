@@ -487,13 +487,16 @@ const generatePurchaseOrderPDF = ({
     customer_code
   } = orderInformation;
   const pdfDoc = new JsPDF('p', 'pt', 'letter');
-  const maxY = 765;
+  const maxY = 750;
 
-  pdfDoc.setDrawColor(0);
-  pdfDoc.setFillColor(69, 194, 233);
+  pdfDoc.setFontSize(10);
+  pdfDoc.setFontStyle('bold');
+  pdfDoc.setTextColor(255,0,0);
+  pdfDoc.text([`PLEASE REFERENCE CUSTOMER PO ON INVOICE AND PACKING SLIP : ${customer_code}`], 50, 40);
 
+  pdfDoc.setTextColor(0,0,0);
   pdfDoc.setFillColor(245, 245, 245);
-  pdfDoc.rect(25, 50, 561, 100, 'F');
+  pdfDoc.rect(25, 50, 561, 90, 'F');
 
   if (imageUrl) {
     pdfDoc.addImage(imageUrl, 'PNG', 33, 67, 35, 25);
@@ -509,21 +512,16 @@ const generatePurchaseOrderPDF = ({
   pdfDoc.text(companyName, 75, 80);
   pdfDoc.text('PURCHASE ORDER', 450, 75);
 
+  const [customerCode, poCode] = customer_code.split('-');
   pdfDoc.setFontSize(9);
   pdfDoc.setFontStyle('normal');
-  pdfDoc.text(`CUSTOMER CODE-PO NAME: ${customer_code}`, 75, 90);
+  pdfDoc.text(`CUSTOMER CODE: ${customerCode}`, 75, 90);
+  pdfDoc.text(`PO CODE: ${poCode}`, 75, 100);
 
   const createdAt = date;
   pdfDoc.setFontSize(10);
   pdfDoc.setFontStyle('normal');
   pdfDoc.text([createdAt], 450, 90);
-
-  const note1 = `1) PLEASE REFERENCE CUSTOMER PO ON INVOICE AND PACKING SLIP : ${customer_code}`;
-  const note2 = '2) PLEASE PRINT AND PLACE A COPY OF THIS PO WITH THE PACKING SLIP';
-
-  pdfDoc.setFontSize(9);
-  pdfDoc.setFontStyle('normal');
-  pdfDoc.text(['NOTES: ', note1, note2], 50, 120);
 
   pdfDoc.line(25, 175, 280, 175);
   pdfDoc.line(290, 175, 585, 175);
@@ -674,6 +672,11 @@ const generatePurchaseOrderPDF = ({
   pdfDoc.text(formatValue(grandTotal), 525, tableHeight + 20);
 
   pdfDoc.line(400, (tableHeight + 30), maxY, (tableHeight + 30));
+
+  pdfDoc.setFontSize(10);
+  pdfDoc.setFontStyle('bold');
+  pdfDoc.line(25, 730, 550, 730);
+  pdfDoc.text(['PLEASE PRINT AND PLACE A COPY OF THIS PO WITH THE PACKING SLIP'], 50, 750);
 
   return pdfDoc;
 };

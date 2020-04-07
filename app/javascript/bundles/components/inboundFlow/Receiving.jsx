@@ -99,6 +99,11 @@ class Grid extends React.Component {
       width: 110,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
+      headerName: 'Customer Code-PO Code',
+      field: 'pending_po.pending_po_index.customer_code',
+      width: 170,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
       headerName: 'Date Created',
       field: 'created_at',
       width: 130,
@@ -489,7 +494,7 @@ class Grid extends React.Component {
             </Select>,
             <Input
               suffix={
-                <Tooltip title="UPC/ASIN/SKU/Product Name/PO Name">
+                <Tooltip title="UPC/ASIN/SKU/Product Name/PO Name/Customer Code/PO Code">
                   <Icon type="question-circle" />
                 </Tooltip>
               }
