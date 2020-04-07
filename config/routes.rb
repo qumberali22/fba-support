@@ -402,6 +402,7 @@ Rails.application.routes.draw do
           post :recreate_sku
           post  :receive
           post :complete
+          post :create_ship_plan
         end
       end
 
@@ -414,6 +415,8 @@ Rails.application.routes.draw do
           post :add_item_into_shipment
           get :users
           get :locations
+          post :create_from_ppo_plan
+          post :add_item_into_shipment_by_ppo
         end
         member do
           get :reset_transport_plan

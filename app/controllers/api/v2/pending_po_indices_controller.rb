@@ -1,6 +1,6 @@
 class Api::V2::PendingPoIndicesController < ActionController::API
   impersonates :user
-  
+
   def index
     # params[:filters_hash] = "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"ily\"}, {\"field\": \"created_at\",\"operator\": \"=\",\"value\": \"1-31-2020\"}] }"
     params[:filters_hash] = JSON.parse(params[:filters_hash])

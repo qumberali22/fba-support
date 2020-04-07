@@ -37,6 +37,7 @@
 #  attachment                        :string(255)
 #  tranport_content_tmp              :text(65535)
 #  sid_label_count                   :integer          default(0)
+#  pending_po_index_id               :integer
 #
 # Indexes
 #
@@ -52,6 +53,7 @@ class InboundShipment < ApplicationRecord
   FINAL_SHIPMENT_STATUS = ["SHIPPED", "IN_TRANSIT", "DELIVERED", "CHECKED_IN", "RECEIVING"]
 
   belongs_to  :user
+  belongs_to  :pending_po_index
   has_many    :inbound_shipment_items
   has_many    :outbound_shipments, through: :inbound_shipment_items
 
