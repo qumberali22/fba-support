@@ -186,24 +186,25 @@ export const getShipplan = ({ poId }) => (dispatch) => {
     });
 };
 
-export const createShipmentForPO = ({ poId }) => (dispatch) => {
+export const createShipmentForPO = ({ poId, transportContent }) => (dispatch) => {
   dispatch({ type: 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
 
   return axios({
     method: 'POST',
     url: `/api/v2/inbound_shipments/create_from_ppo_plan`,
     data: {
-      pending_po_id: poId
+      pending_po_id: poId,
+      tranport_content_tmp: transportContent
     }
   })
-    .then(({ data }) => {
+    .then(() => {
       dispatch({
         type: 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_SUCCESS',
       });
 
       notification.success({
         message: 'CREATE BULK SHIPMENT',
-        description: 'Shipment has benn created successfully',
+        description: 'Shipment has been created successfully',
         top: 65
       });
 

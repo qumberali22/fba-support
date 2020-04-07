@@ -28,7 +28,7 @@ export default class CreateShipmentModel extends Component {
           phone
         };
 
-        createShipmentForPO({ poId: id }).then(({ isShipmentCreated }) => {
+        createShipmentForPO({ poId: id, transportContent }).then(({ isShipmentCreated }) => {
           if (!isShipmentCreated) return;
           onClose();
         });
