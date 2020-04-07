@@ -296,11 +296,11 @@ class Grid extends React.Component {
         cost: this.formatAmount(cost),
         vendorItemId: vendoritem_id,
         totalUnitBuy: order_quantity,
-        title: vendoritem.vendortitle,
+        title: vendoritem && vendoritem.vendortitle || 'N/A',
         caseUpc: 'N/A',
         subTotal: this.formatAmount(Number(cost) * Number(order_quantity)),
         totalCaseBuy: (order_quantity / (case_quantity || 1)),
-        upc: vendoritem.upc || 'N/A'
+        upc: vendoritem && vendoritem.upc || 'N/A'
       };
     });
     return (

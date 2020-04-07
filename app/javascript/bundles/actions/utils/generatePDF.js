@@ -492,7 +492,7 @@ const generatePurchaseOrderPDF = ({
   pdfDoc.setFontSize(10);
   pdfDoc.setFontStyle('bold');
   pdfDoc.setTextColor(255,0,0);
-  pdfDoc.text([`PLEASE REFERENCE CUSTOMER PO ON INVOICE AND PACKING SLIP : ${customer_code}`], 50, 40);
+  pdfDoc.text([`PLEASE REFERENCE CUSTOMER PO ON INVOICE AND PACKING SLIP : ${customer_code || 'N/A'}`], 50, 40);
 
   pdfDoc.setTextColor(0,0,0);
   pdfDoc.setFillColor(245, 245, 245);
@@ -512,7 +512,10 @@ const generatePurchaseOrderPDF = ({
   pdfDoc.text(companyName, 75, 80);
   pdfDoc.text('PURCHASE ORDER', 450, 75);
 
-  const [customerCode, poCode] = customer_code.split('-');
+  let [customerCode, poCode] = (customer_code || '').split('-');
+  if (customerCode === '') customerCode = 'N/A';
+  poCode = poCode || 'N/A';
+
   pdfDoc.setFontSize(9);
   pdfDoc.setFontStyle('normal');
   pdfDoc.text(`CUSTOMER CODE: ${customerCode}`, 75, 90);
@@ -642,8 +645,8 @@ const generatePurchaseOrderPDF = ({
   let subTotalValue = 0;
   let grandTotal = 0;
   orderLineItems.forEach(({ vendoritem, order_quantity }) => {
-    const { cost } = vendoritem;
-    const subTotal = (Number(cost) * order_quantity);
+    const { cost } = vendoritem || {};
+    const subTotal = (Number(cost || 0) * order_quantity);
     subTotalValue += subTotal;
   });
   grandTotal = subTotalValue;
