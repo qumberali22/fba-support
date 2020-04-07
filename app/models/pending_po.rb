@@ -41,6 +41,7 @@ class PendingPo < ApplicationRecord
   belongs_to  :customer_invoice
   belongs_to  :location_item, optional: true
   has_many    :inbound_shipplan_items
+  has_many    :inbound_shipment_items
 
   # changed to through pending_po
   # belongs_to  :invoice
@@ -162,6 +163,7 @@ class PendingPo < ApplicationRecord
       hash["stage_status"] = ""
       hash["shipment_id"] = ""
       hash["pending_po_index"] = pending_po_index
+      hash["inbound_shipment_items"] = inbound_shipment_items
       next unless options[:all_info]
       hash["sku"] = vendoritem.sellersku
       hash["vendortitle"] = vendoritem.title
