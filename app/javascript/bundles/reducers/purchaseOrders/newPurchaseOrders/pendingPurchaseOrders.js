@@ -10,6 +10,10 @@ const initialState = {
   pagination: {
     pageNumber: 1,
     pageSize: 25
+  },
+  createBulkShipment: {
+    fetching: false,
+    plan: {}
   }
 };
 
@@ -72,6 +76,26 @@ const pendingPurchaseOrders = (state = initialState, action) => {
           ...action.payload
         }
       };
+    }
+    case 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_REQUEST': {
+      return {
+        ...state,
+        createBulkShipment: {
+          ...state.createBulkShipment,
+          fetching: true
+        }
+      }
+    }
+    case 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_FAILED':
+    case 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_SUCCESS': {
+      return {
+        ...state,
+        createBulkShipment: {
+          ...state.createBulkShipment,
+          fetching: false,
+          ...action.payload
+        }
+      }
     }
     case 'GET_PENDING_PURCHASE_ORDERS_FAILED':
     default:

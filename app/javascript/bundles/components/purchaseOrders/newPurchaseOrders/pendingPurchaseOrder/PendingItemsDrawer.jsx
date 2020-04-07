@@ -3,7 +3,12 @@ import { Drawer, Spin, Tooltip, Button, Icon, Popconfirm } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
 
+import CreateShipmentModel from './createShipment/CreateShipmentModel';
 export default class AddToShipmentModal extends Component {
+  state = {
+    isShipmentModalOpen: false
+  }
+
   columnDefinitions = [
     {
       headerName: 'Total Units Buy',
@@ -48,48 +53,59 @@ export default class AddToShipmentModal extends Component {
     {
       headerName: 'Actions',
       pinned: 'right',
-      width: 90,
+      width: 140,
       cellRendererFramework: ({ data }) => {
         const { id } = data || {};
         return (
           <div>
-            <Popconfirm
-              placement="left"
-              title="Do you want to remove this item from Shipment?"
-              okText='Remove'
-              onConfirm={() => this.handleRemoveItem({ id })}
-              okButtonProps={{
-                type: 'danger',
-                style: {
-                  backgroundColor: '#f5222d',
-                  color: '#fff'
-                }
-              }}
-            >
-              <Tooltip title='Remove'>
-                <Button
-                  type='danger'
-                  style={{
-                    width: 35,
-                    marginRight: 5
-                  }}
-                  size='small'>
-                  <Icon type='delete' />
-                </Button>
-              </Tooltip>
-            </Popconfirm>
+            <Tooltip title='Create Shipment'>
+              <Button
+                icon='car'
+                onClick={() => this.handleCreatePlan({ id })}
+                style={{
+                  width: 35,
+                  marginRight: 5
+                }}
+                size='small'>
+              </Button>
+            </Tooltip>
+
+            <Tooltip title='Update Shipment'>
+              <Button
+                style={{
+                  width: 35,
+                  marginRight: 5
+                }}
+                size='small'
+                icon='edit'
+              />
+            </Tooltip>
+
+            <Tooltip title='Delete'>
+              <Button
+                type='danger'
+                style={{
+                  width: 35,
+                  marginRight: 5
+                }}
+                icon='delete'
+                size='small'
+              />
+            </Tooltip>
           </div>
         );
       }
     }
   ];
 
-  handleRemoveItem = ({ id }) => {
-    const { removeItemFromShiment, getShipmentItems, selectedShipmentId } = this.props;
+  handleCreatePlan = ({ id }) => {
+    const { getShipplan } = this.props;
 
-    removeItemFromShiment({ id })
-      .then(() =>
-        getShipmentItems({ id: selectedShipmentId }));
+    getShipplan({ poId: id })
+      .then(({ plan }) => {
+        if (!plan) return;
+        this.setState({ isShipmentModalOpen: true });
+      });
   }
 
   gridReady = (params) => {
@@ -120,7 +136,7 @@ export default class AddToShipmentModal extends Component {
     let tableData = pending_pos && pending_pos.map(({order_quantity, case_quantity, vendoritem_id, vendoritem, cost, id}) => {
       const { vendortitle, upc } = vendoritem || {};
       return {
-        key: id,
+        id,
         cost: this.formatAmount(cost),
         vendorItemId: vendoritem_id,
         totalUnitBuy: order_quantity,
@@ -132,38 +148,44 @@ export default class AddToShipmentModal extends Component {
       };
     });
     return (
-      <Drawer
-        width={850}
-        title='Pending PO Items'
-        visible={isPendingItemsDrawerOpen}
-        onClose={onClose}
-        style={{
-          marginTop: '55px',
-        }}
-      > 
-        <div>
-          <Spin tip='Loading...' spinning={fetching}>
-            <div className='ag-theme-balham' style={{ height: 'calc(100vh - 158px' }}>
-              <AgGridReact
-                reactNext={true}
-                onGridReady={this.gridReady}
-                rowSelection='multiple'
-                deltaRowDataMode={false}
-                animateRows={true}
-                columnDefs={this.columnDefinitions}
-                rowData={tableData}
-                rowHeight={30}
-                getRowNodeId={({ id }) => id}
-                pagination={false}
-                suppressRowClickSelection={true}
-                suppressPaginationPanel={true}
-                suppressScrollOnNewData={true}
-                defaultColDef={this.defaultColDef}
-              />
-            </div>
-          </Spin>
-        </div>
-      </Drawer>
+      <div>
+        <Drawer
+          width={850}
+          title='Pending PO Items'
+          visible={isPendingItemsDrawerOpen}
+          onClose={onClose}
+          style={{
+            marginTop: '55px',
+          }}>
+          <div>
+            <Spin tip='Loading...' spinning={fetching}>
+              <div className='ag-theme-balham' style={{ height: 'calc(100vh - 158px' }}>
+                <AgGridReact
+                  reactNext={true}
+                  onGridReady={this.gridReady}
+                  rowSelection='multiple'
+                  deltaRowDataMode={false}
+                  animateRows={true}
+                  columnDefs={this.columnDefinitions}
+                  rowData={tableData}
+                  rowHeight={30}
+                  getRowNodeId={({ id }) => id}
+                  pagination={false}
+                  suppressRowClickSelection={true}
+                  suppressPaginationPanel={true}
+                  suppressScrollOnNewData={true}
+                  defaultColDef={this.defaultColDef}
+                />
+              </div>
+            </Spin>
+          </div>
+        </Drawer>
+
+        <CreateShipmentModel
+          {...this.props}
+          {...this.state}
+        />
+      </div>
     );
   }
 }
