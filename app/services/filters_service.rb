@@ -160,7 +160,7 @@ class FiltersService
 
     total_sellable_quantity =  inventories.sum(&:quantity_for_restocking)
     total_inbound_quantity =  inventories.sum(:inbound_quantity)
-    total_inventory_cost = inventories.sum("cost * pack_count")
+    total_inventory_cost = inventories.sum("seller_skus.cost * seller_skus.pack_count")
 
     return {
       sales_data: {
