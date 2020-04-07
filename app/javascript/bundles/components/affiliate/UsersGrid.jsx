@@ -193,7 +193,7 @@ class Grid extends React.Component {
       }
     }, {
       headerName: 'Actions',
-      width: 100,
+      width: 120,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
@@ -202,15 +202,24 @@ class Grid extends React.Component {
 
         return (
           <div>
-              <Tooltip title='Go to Profit Calculation Manager'>
+            <Tooltip title="Impersonate">
+              <a rel="nofollow" data-method="post" href={`/users/${id}/impersonate`}>
                 <Button
                   style={{width:40, marginRight:5}}
-                  size='small'
-                  onClick={() => this.goToCalculationManager(affiliate_manager_id, id)}
-                  >
-                  <Icon type="arrow-right" />
+                  size='small'>
+                  <Icon type='user' />
                 </Button>
-              </Tooltip>
+              </a>
+            </Tooltip>
+            <Tooltip title='Go to Profit Calculation Manager'>
+              <Button
+                style={{width:40, marginRight:5}}
+                size='small'
+                onClick={() => this.goToCalculationManager(affiliate_manager_id, id)}
+                >
+                <Icon type="arrow-right" />
+              </Button>
+            </Tooltip>
           </div>
         );
       }

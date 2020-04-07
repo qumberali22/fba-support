@@ -49,7 +49,7 @@
           <% end %>
          <!-- END lock screen-->
       </ul>
-      <% if true_user.is_owner? and !(current_user.is_owner?) %>
+      <% if true_user != current_user %>
         <%= link_to "Stop Impersonating #{current_user.full_name} - #{current_user.email}", stop_impersonating_users_path, method: :post, class: "btn btn-warning btn-sm impersonate-btn" %>
       <% end %>
       <!-- END Left navbar-->

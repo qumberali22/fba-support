@@ -356,7 +356,7 @@ Rails.application.routes.draw do
           get :generate_csv_for_affiliates
         end
       end
-      resources :pending_po_indices, only: [:index] do
+      resources :pending_po_indices, only: [:index, :show] do
         collection do
           get :vendors
         end
