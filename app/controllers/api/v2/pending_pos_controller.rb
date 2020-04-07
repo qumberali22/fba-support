@@ -174,11 +174,12 @@ class Api::V2::PendingPosController < ActionController::API
   def create_ship_plan
     pending_po = PendingPo.find_by(id: params[:id])
     pending_po_index = pending_po.pending_po_index
-    if params[:warehouse_id].present?
-      address = Address.find(params[:warehouse_id])
-    else
-      address = pending_po_index.vendor_address.warehouse_address
-    end
+    # if params[:warehouse_id].present?
+    #   address = Address.find(params[:warehouse_id])
+    # else
+    #   address = pending_po_index.vendor_address
+    # end
+    address = pending_po_index.vendor_address
 
     ((render json: {status: false, message: 'Vendor address not provided!'}, status: 404 );return) if address.blank?
     warehouse_address = address.warehouse_address
