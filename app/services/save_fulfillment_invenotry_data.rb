@@ -16,7 +16,7 @@ class SaveFulfillmentInvenotryData < BaseService
       puts "Fulfillment of #{fulfillment_type} is fetched succesfully.Total records in table."
     rescue Exception => e
       error_details = [e.message, e.backtrace.join("\n")].join("\n")
-      error_mail(error_details)
+      error_mail(error_details, @current_user)
       puts error_details
     end
   end

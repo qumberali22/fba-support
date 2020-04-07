@@ -31,7 +31,7 @@ class SaveFinancialDataService < BaseService
       duration = Time.at(duration).utc.strftime("%H:%M:%S")
     rescue Exception => e
       error_details = [e.message, e.backtrace.join("\n")].join("\n")
-      error_mail(error_details)
+      error_mail(error_details, @user)
       puts error_details
     end
   end
