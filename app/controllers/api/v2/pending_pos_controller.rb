@@ -282,7 +282,7 @@ class Api::V2::PendingPosController < ActionController::API
       end
     end
 
-    render json: {status: true, message: 'Shipment plan created successfully.'}, status: 200
+    render json: {status: true, message: 'Shipment plan created successfully.', pending_po: pending_po}, status: 200
   end
 
   private

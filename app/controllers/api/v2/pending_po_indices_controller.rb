@@ -29,7 +29,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     ppos = ppo_index.pending_pos.joins(vendoritem: :seller_sku).where(query)
     total_records = ppos.count
     ppos = ppos.page(params[:page_num] || 1).per(params[:per_page] || 10)
-    render json: {success: true, pending_po_index: ppo_index, pendin_pos: ppos.as_json({ all_info: true }), total_records: total_records}
+    render json: {success: true, pending_po_index: ppo_index, pending_pos: ppos.as_json({ all_info: true }), total_records: total_records}
   end
 
   def vendors
