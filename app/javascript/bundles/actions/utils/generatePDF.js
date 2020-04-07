@@ -543,6 +543,7 @@ const generatePurchaseOrderPDF = ({
   });
 
   const shipToList = formatAddress(shipTo);
+  shipToList.push(`PO Code: ${poCode}`);
 
   y = 185;
   shipToList.forEach((line) => {
