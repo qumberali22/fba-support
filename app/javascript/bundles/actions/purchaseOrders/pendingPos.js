@@ -30,7 +30,30 @@ export const getPendingPoDetails = (poId) => (dispatch, getState) => {
       return dispatch({ type: 'GET_PENDING_PO_FAILED' });
     });
   };
-
+  export const updatePendingPo = ({ id, updateObj }) => (dispatch) => {
+    dispatch({ type: 'UPDATE_PENDING_PO_REQUEST' });
+    return axios({
+      method: 'put',
+      url: `/api/v2/pending_pos/${id}`,
+      params: {
+        id,
+        pending_po: JSON.stringify({ ...updateObj })
+      }
+    }).then(({ data }) => {
+      const { success } = data;
+      if (success) {
+        return dispatch({ type: 'UPDATE_PENDING_PO_SUCCESS' });
+      }
+      return dispatch({ type: 'UPDATE_PENDING_PO_FAILED' });
+    }).catch((error) => {
+      notification.error({
+        message: 'UPDATE PENDING PO FAILED',
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'UPDATE_PENDING_PO_FAILED' });
+    });
+  };
   export const setKeywordFilter = (keyword) => (dispatch, getState) => {
     const { filters } = getState().pendingPos;
     const filterIndex = findIndex(filters, { field: 'keyword' });

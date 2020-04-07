@@ -57,7 +57,27 @@ class Grid extends React.Component {
     }
     return value;
   }
-
+  pendingPoUpdate = (params) => {
+    const { updatePendingPo } = this.props;
+    let { newValue, oldValue , colDef } = params;
+    let { field } = colDef;
+    const { id } = params.data;
+    const pending_po_index = {
+    }
+    pending_po_index[field] = newValue;
+    let isValueChanged = false;
+        newValue = parseInt(newValue, 10);
+        oldValue = parseInt(oldValue, 10);
+        if (newValue >= 0 && newValue !== oldValue) {
+          params.data[field]= newValue;
+          isValueChanged = true;
+          updatePendingPo({
+            id,
+            updateObj: pending_po_index
+          });
+    }
+    return isValueChanged;
+  }
 
   columnDefinitions = [
     {
@@ -125,32 +145,50 @@ class Grid extends React.Component {
       headerName: 'Order Quantity',
       field: 'order_quantity',
       width: 100,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
-        }
-        return 'N/A';
-      }
+      editable: true,
+      cellRendererFramework: (params) => {
+        let { value } = params;
+
+        return (
+          <div>
+            {value ? value : 0}
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+          </div>
+        );
+      },
+      valueSetter: this.pendingPoUpdate
     }, {
       headerName: 'Recieved Quantity',
       field: 'received_quantity',
       width: 120,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
-        }
-        return 'N/A';
-      }
+      editable: true,
+      cellRendererFramework: (params) => {
+        let { value } = params;
+
+        return (
+          <div>
+            {value ? value : 0}
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+          </div>
+        );
+      },
+      valueSetter: this.pendingPoUpdate
     }, {
       headerName: 'Confirmed Quantity',
       field: 'confirmed_qty',
-      width: 135  ,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
-        }
-        return 'N/A';
-      }
+      width: 135,
+      editable: true,
+      cellRendererFramework: (params) => {
+        let { value } = params;
+
+        return (
+          <div>
+            {value ? value : 0}
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+          </div>
+        );
+      },
+      valueSetter: this.pendingPoUpdate
     }, {
       headerName: 'Order Cost',
       field: 'pending_po_index.order_e_cost',
