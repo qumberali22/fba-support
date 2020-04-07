@@ -3,9 +3,10 @@ import React from 'react';
 import moment from 'moment';
 import { round } from 'lodash';
 import { AgGridReact } from 'ag-grid-react';
-import { Drawer, Tag, Table, Input, Spin, Pagination, Button, Select, notification, DatePicker, Divider, Upload, message, Icon, Col, Row } from 'antd';
-import pendingPoStatus from '../../../constants/poStatuses';
-import { downloadPurchaseOrderPDF } from '../../../actions/utils/generatePDF';
+import { Drawer, Tag, Table, Input, Spin, Pagination, Button, Select, notification, DatePicker, Divider, Upload, message, Icon, Col, Row, Tooltip } from 'antd';
+import pendingPoStatus from '../../../../constants/poStatuses';
+import { downloadPurchaseOrderPDF } from '../../../../actions/utils/generatePDF';
+import PendingItemsDrawer from './PendingItemsDrawer';
 
 const { Option } = Select;
 
@@ -46,7 +47,8 @@ class Grid extends React.Component {
 
   state = {
     pendingPoItem: {},
-    showDrawerForPos: false
+    showDrawerForPos: false,
+    isPendingItemsDrawerOpen: false
   }
 
   formatAmount = (amount) => {
@@ -283,16 +285,17 @@ class Grid extends React.Component {
     const { showDrawerForPos, pendingPoItem } = this.state;
     const { po_name: poName, pending_pos: pendingPos } = pendingPoItem;
     let tableData = pendingPos && pendingPos.map(({order_quantity, case_quantity, vendoritem_id, vendoritem, cost, id}) => {
+      const { vendortitle, upc } = vendoritem || {};
       return {
         key: id,
         cost: this.formatAmount(cost),
         vendorItemId: vendoritem_id,
         totalUnitBuy: order_quantity,
-        title: vendoritem.vendortitle,
+        title: vendortitle || 'N/A',
         caseUpc: 'N/A',
         subTotal: this.formatAmount(Number(cost) * Number(order_quantity)),
         totalCaseBuy: (order_quantity / (case_quantity || 1)),
-        upc: vendoritem.upc || 'N/A'
+        upc: upc || 'N/A'
       };
     });
     return (
@@ -425,8 +428,32 @@ class Grid extends React.Component {
         }
         return <div>N/A</div>;
       }
+    }, {
+      headerName: 'Actions',
+      width: 85,
+      pinned: 'right',
+      cellRendererFramework: ({ data }) => {
+        return (
+          <div>
+            <Tooltip title="Create Bulk Shipment">
+              <Button
+                size='small'
+                icon='car'
+                onClick={() => this.setState({
+                  isPendingItemsDrawerOpen: true,
+                  pendingPoItem: data
+                })}
+              />
+            </Tooltip>
+          </div>
+        )
+      }
     }
   ];
+
+  handleClosePOItemsDrawer = () => {
+    this.setState({ isPendingItemsDrawerOpen: false });
+  }
 
   refreshGrid = () => {
     const { getPendingPurchaseOrders } = this.props;
@@ -494,6 +521,11 @@ class Grid extends React.Component {
         <div style={{ height: '100%', paddingLeft: '20px', paddingRight: '20px' }}>
           {this.renderGridContentForPendingPO()}
         </div>
+        <PendingItemsDrawer
+          {...this.props}
+          {...this.state}
+          onClose={this.handleClosePOItemsDrawer}
+        />
       </div>
     );
   }
