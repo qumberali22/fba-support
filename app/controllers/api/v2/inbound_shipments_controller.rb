@@ -630,7 +630,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
           #   work_order.save
           # end
         end
-        @shipment.update(inbound_shipment_params) unless by_ppo
+        @shipment.update(inbound_shipment_params)
         ship_plan.destroy
       end
     rescue Exception => error
@@ -638,7 +638,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
       return {status: false, message: parse_exception_message(error), code: 422}
     end
-    @shipment.generate_transport_content unless by_ppo
+    @shipment.generate_transport_content
   end
 
   def parse_exception_message(error)
