@@ -1,4 +1,5 @@
 import axios from 'axios';
+import React from 'react';
 import { isEmpty, findIndex } from 'lodash';
 import { notification } from 'antd';
 
@@ -652,11 +653,19 @@ export const GetFBALabel = ({ stageId }) => (dispatch) => {
         reader.onload = () => {
           let { result } = reader || {};
           result = JSON.parse(result);
-          const { message } = result || {};
+          const { message, link } = result || {};
 
           notification.error({
             message: 'GET FBA LABEL',
-            description: message || error.message,
+            description: (
+              <div>
+                {message || error.message}
+                {
+                  link
+                  && <a href={`${window.location.origin}${link}`} target='_blank'> Click Here</a>
+                }
+              </div>
+            ),
             top: 65
           });
         };

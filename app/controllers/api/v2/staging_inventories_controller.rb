@@ -1,5 +1,6 @@
 class Api::V2::StagingInventoriesController < ActionController::API
   before_action :authenticate_user!
+  impersonates :user
 
   def index
     params[:filters_hash] = JSON.parse(params[:filters_hash])

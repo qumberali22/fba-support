@@ -24,7 +24,7 @@ class MwsBaseService
   end
 
   def mws_options(report, historic)
-    weekly_reports = ['_GET_FBA_ESTIMATED_FBA_FEES_TXT_DATA_', '_GET_FBA_FULFILLMENT_REMOVAL_ORDER_DETAIL_DATA_']
+    weekly_reports = ['_GET_FBA_ESTIMATED_FBA_FEES_TXT_DATA_', '_GET_FBA_FULFILLMENT_REMOVAL_ORDER_DETAIL_DATA_', '_GET_FBA_FULFILLMENT_REMOVAL_SHIPMENT_DETAIL_DATA_']
     hourly_reports = ["list_financial_events", "list_inventory_supply"]
 
     if historic

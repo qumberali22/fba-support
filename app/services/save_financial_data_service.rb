@@ -1,4 +1,4 @@
-class SaveFinancialDataService
+class SaveFinancialDataService < BaseService
   # include CommonFunctions
 
   def initialize(user)
@@ -31,6 +31,7 @@ class SaveFinancialDataService
       duration = Time.at(duration).utc.strftime("%H:%M:%S")
     rescue Exception => e
       error_details = [e.message, e.backtrace.join("\n")].join("\n")
+      error_mail(error_details)
       puts error_details
     end
   end

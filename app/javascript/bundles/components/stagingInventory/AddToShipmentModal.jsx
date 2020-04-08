@@ -20,12 +20,6 @@ export default class AddToShipmentModal extends Component {
   }
   columnDefinitions = [
     {
-      headerName: 'User',
-      field: 'user_name',
-      width: 150,
-      sortable: true,
-      cellRenderer: ({ value }) => value || 'N/A'
-    }, {
       headerName: 'Shipment',
       field: 'shipment_id',
       width: 120,
@@ -113,8 +107,10 @@ export default class AddToShipmentModal extends Component {
   }
 
   render() {
-    const { addToShipment, closeAddToShipmentModal, setKeywordFilterForWorkingShipment } = this.props;
+    const { addToShipment, closeAddToShipmentModal, setKeywordFilterForWorkingShipment, selectedWorkOrder } = this.props;
     const { isModalOpenAddToShipment, shipments, total, fetching } = addToShipment;
+    const { vendoritem } = selectedWorkOrder || {};
+    const { full_name } = vendoritem || {};
     return (
       <Modal
         width='60%'
@@ -124,12 +120,16 @@ export default class AddToShipmentModal extends Component {
         onCancel={() => {
           closeAddToShipmentModal();
           setKeywordFilterForWorkingShipment({});
-        }}
-      >
+        }}>
         <div>
           <PageHeader
             style={{ height: '54px' }}
             title='Add to Shipment'
+            subTitle={
+              <span style={{ fontSize: '13px', color: 'gray' }}>
+                <Icon type='user' /> {full_name}
+              </span>
+            }
             extra={[
               <Input
                 key='2'

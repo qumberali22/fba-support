@@ -165,18 +165,8 @@ class Grid extends React.Component {
       width: 100,
       sortable: true
     }, {
-      headerName: 'Confirmed Qty',
-      field: 'pending_po.confirmed_qty',
-      width: 100,
-      sortable: true
-    }, {
       headerName: 'Damage',
       field: 'pending_po.damaged_qty',
-      width: 100,
-      sortable: true
-    }, {
-      headerName: 'MisPack',
-      field: 'pending_po.mispick_qty',
       width: 100,
       sortable: true
     }, {

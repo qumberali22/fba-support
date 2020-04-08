@@ -61,15 +61,26 @@ export const validateOrderItemsForConfirmation = (purchaseOrderItemIds) => (disp
   }).then(({ data }) => {
     const { success, message, po_items: poItems } = data;
     if (success) {
-      notification.success({
-        top: 65,
-        message: 'VALIDATE SELECTED ITEMS FOR ORDER CONFIRMATION',
-        description: 'Successfully validated the selected po items!'
-      });
+      if (message) {
+        notification.warning({
+          top: 65,
+          duration: 0,
+          message: 'VALIDATE SELECTED ITEMS FOR ORDER CONFIRMATION',
+          description: message
+        });
+      } else {
+        notification.success({
+          top: 65,
+          message: 'VALIDATE SELECTED ITEMS FOR ORDER CONFIRMATION',
+          description: 'Successfully validated the selected po items!'
+        });
+      }
+
       return dispatch({ type: 'VALIDATE_SELECTED_ITEMS_FOR_ORDER_CONFIRMATION_SUCCESS', payload: { validatedOrders: poItems, success } });
     }
     notification.warning({
       top: 65,
+      duration: 0,
       message: 'VALIDATE SELECTED ITEMS FOR ORDER CONFIRMATION',
       description: message
     });

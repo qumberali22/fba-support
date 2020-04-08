@@ -16,6 +16,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   include ::SellerSkusHelper
   before_action :authenticate_user!
   before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order, :destroy, :print_fba_labels, :remove_from_belt]
+  impersonates :user
 
   def list_work_order
     per_page   = params[:per_page] || 10
@@ -287,7 +288,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
     transport_content = shipment.latest_transport_plan
 
-    ((render json: {success: true, message: "Related shipment doesn't belongs to any tanport."}, status: 404);return) if transport_content.blank?
+    ((render json: {success: true, message: "Related shipment doesn't have any Transport Plan Information (Shipment Type, Is Par-terned and Carrier Name) attached to it, You can attach using following page!", link: "/inbound_shipments/#{shipment.id}"}, status: 404);return) if transport_content.blank?
 
     ((render json: {success: true, message: "This operation is only available on production!"}, status: 422);return) unless Rails.env.production?
 
