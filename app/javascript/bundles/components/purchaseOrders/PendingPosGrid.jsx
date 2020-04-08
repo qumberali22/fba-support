@@ -59,9 +59,10 @@ class Grid extends React.Component {
   }
   pendingPoUpdate = (params) => {
     const { updatePendingPo } = this.props;
-    let { newValue, oldValue , colDef } = params;
+    let { newValue, oldValue , colDef, node } = params;
     let { field } = colDef;
     const { id } = params.data;
+
     const pending_po_index = {
     }
     pending_po_index[field] = newValue;
@@ -74,6 +75,13 @@ class Grid extends React.Component {
           updatePendingPo({
             id,
             updateObj: pending_po_index
+          }).then(({ payload }) => {
+            if (payload) {
+              node.data = payload.pending_po;
+              this.gridApi.redrawRows({
+                rowNodes: [node]
+              });
+            }
           });
     }
     return isValueChanged;

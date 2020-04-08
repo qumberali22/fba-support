@@ -18,6 +18,12 @@ class Api::V2::PendingPosController < ActionController::API
   def update
     pending_po = PendingPo.find(params[:id])
     pending_po.update(pending_po_params)
+    render json: {success: true, pending_po: pending_po.as_json({ all_info: true })}
+  end
+
+  def update_bundle_quantity
+    pending_po = PendingPo.find(params[:id])
+    pending_po.update(pending_po_params)
     render json: {success: true, pending_po: pending_po_json(pending_po)}
   end
 

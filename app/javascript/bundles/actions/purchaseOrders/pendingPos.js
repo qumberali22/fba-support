@@ -40,9 +40,10 @@ export const getPendingPoDetails = (poId) => (dispatch, getState) => {
         pending_po: JSON.stringify({ ...updateObj })
       }
     }).then(({ data }) => {
-      const { success } = data;
+      const { success, pending_po } = data;
+
       if (success) {
-        return dispatch({ type: 'UPDATE_PENDING_PO_SUCCESS' });
+        return dispatch({ type: 'UPDATE_PENDING_PO_SUCCESS', payload: { pending_po } });
       }
       return dispatch({ type: 'UPDATE_PENDING_PO_FAILED' });
     }).catch((error) => {

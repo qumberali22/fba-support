@@ -181,6 +181,8 @@ class PendingPo < ApplicationRecord
       hash["cost"] = cost
       hash["bundle_quantity"] = bundle_quantity
       hash["bundle_cost"] = bundle_cost
+      hash["order_cost"] = order_cost
+      hash["confirmed_cost"] = confirmed_cost
       #extra fields
       hash["storage_fee"] = vendoritem.vendorasin.storagefee
       hash["variable_closing_fee"] = vendoritem.vendorasin.variableclosingfee
@@ -191,7 +193,6 @@ class PendingPo < ApplicationRecord
       hash["sales_per_month"] = vendoritem.vendorasin.salespermonth
       hash["vendorasin_id"] = vendoritem.vendorasin_id
       hash["product_groups_id"] = vendoritem.vendorasin.product_groups_id
-      hash["order_cost"] = order_cost
       hash["order_quantity"] = order_quantity
       hash["bundle_margin"] = bundle_margin
       hash["bundle_profit"] = bundle_profit

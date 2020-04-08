@@ -403,6 +403,7 @@ Rails.application.routes.draw do
           post :recreate_sku
           post  :receive
           post :complete
+          put :update_bundle_quantity
         end
       end
 
