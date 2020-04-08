@@ -863,7 +863,7 @@ class Grid extends React.Component {
                         padding: '30px'
                       }}
                       style={{
-                        width: '50%',
+                        width: '35%',
                         // boxShadow: '0px -1px 1px',
                         margin: '5px',
                         borderRadius: '10px'
@@ -880,7 +880,7 @@ class Grid extends React.Component {
                         padding: '0px 10px'
                       }}
                       style={{
-                        width: '50%',
+                        width: '65%',
                         // boxShadow: '0px -1px 1px red',
                         margin: '5px',
                         borderRadius: '10px',
@@ -996,7 +996,7 @@ class Grid extends React.Component {
                         padding: '30px'
                       }}
                       style={{
-                        width: '50%',
+                        width: '35%',
                         // boxShadow: '0px -1px 1px red',
                         margin: '5px',
                         borderRadius: '10px'
@@ -1025,7 +1025,7 @@ class Grid extends React.Component {
                           padding: '0px 10px'
                         }}
                         style={{
-                          width: '50%',
+                          width: '65%',
                           // boxShadow: '0px -1px 1px red',
                           margin: '5px',
                           borderRadius: '10px'
@@ -1142,7 +1142,7 @@ class Grid extends React.Component {
                         padding: '30px'
                       }}
                       style={{
-                        width: '50%',
+                        width: '35%',
                         // boxShadow: '0px -1px 1px red',
                         margin: '5px',
                         borderRadius: '10px'
@@ -1171,7 +1171,7 @@ class Grid extends React.Component {
                           padding: '0px 10px'
                         }}
                         style={{
-                          width: '50%',
+                          width: '65%',
                           // boxShadow: '0px -1px 1px red',
                           margin: '5px',
                           borderRadius: '10px'
@@ -1288,7 +1288,7 @@ class Grid extends React.Component {
                         padding: '30px'
                       }}
                       style={{
-                        width: '50%',
+                        width: '35%',
                         // boxShadow: '0px -1px 1px red',
                         margin: '5px',
                         borderRadius: '10px'
@@ -1317,7 +1317,7 @@ class Grid extends React.Component {
                           padding: '0px 10px'
                         }}
                         style={{
-                          width: '50%',
+                          width: '65%',
                           // boxShadow: '0px -1px 1px red',
                           margin: '5px',
                           borderRadius: '10px'
