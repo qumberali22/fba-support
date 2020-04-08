@@ -327,8 +327,6 @@ class PriceHistory extends React.Component {
   }
 
   componentDidMount() {
-    console.log({hash});
-
     this.props.getPriceHistories();
   }
 

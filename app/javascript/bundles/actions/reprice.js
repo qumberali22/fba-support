@@ -252,7 +252,6 @@ export const getPriceHistories = () => (dispatch, getState) => {
       user_id: USER_ID
     }
   }).then(({ data }) => {
-    console.log({ data });
     return dispatch({ type: 'GET_PRICE_HISTORY_SUCCESS', payload: data });
   }).catch((error) => {
     notification.error({
