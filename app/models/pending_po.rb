@@ -273,4 +273,8 @@ class PendingPo < ApplicationRecord
       staging_inventory.save
     end
   end
+
+  def ppo_box_qty
+    order_quantity.to_i/case_quantity.to_i
+  end
 end
