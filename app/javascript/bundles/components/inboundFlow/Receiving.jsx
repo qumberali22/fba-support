@@ -31,11 +31,9 @@ const { Option } = Select;
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getReceivings, getUsers, getCompanies } = this.props;
-    getReceivings().then(() => {
-      getUsers();
-      getCompanies();
-    });
+    const { getUsers, getCompanies } = this.props;
+    getUsers();
+    getCompanies();
   }
 
   componentWillReceiveProps(nextProps) {
@@ -112,9 +110,9 @@ class Grid extends React.Component {
       cellRenderer: ({ value, data }) => {
         const { pending_po } = data || {};
         const { vendoritem } = pending_po || {};
-        const { seller_sku } = vendoritem || {};
+        const { seller_sku, vendortitle } = vendoritem || {};
         const { item_name } = seller_sku || {};
-        return item_name || value;
+        return item_name || value || vendortitle;
       }
     }, {
       headerName: 'ASIN',
@@ -130,6 +128,12 @@ class Grid extends React.Component {
     }, {
       headerName: 'Vendor SKU',
       field: 'pending_po.vendoritem.vendorsku',
+      width: 150,
+      sortable: true,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Seller SKU',
+      field: 'pending_po.vendoritem.seller_sku.sku',
       width: 150,
       sortable: true,
       cellRenderer: ({ value }) => value || 'N/A'
@@ -161,18 +165,8 @@ class Grid extends React.Component {
       width: 100,
       sortable: true
     }, {
-      headerName: 'Confirmed Qty',
-      field: 'pending_po.confirmed_qty',
-      width: 100,
-      sortable: true
-    }, {
       headerName: 'Damage',
       field: 'pending_po.damaged_qty',
-      width: 100,
-      sortable: true
-    }, {
-      headerName: 'MisPack',
-      field: 'pending_po.mispick_qty',
       width: 100,
       sortable: true
     }, {
@@ -450,18 +444,13 @@ class Grid extends React.Component {
 
     const CompanyOptions = companies.map(({ id, name }) => <Option key={id}>{name}</Option>)
 
-    let usersList = [];
-    if (users && users.length) {
-      usersList = users.map(({ id, full_name }) => {
-        let user_name;
-        if (full_name) {
-          user_name = full_name.trim();
-        } else {
-          user_name = 'N/A';
-        }
-        return <Option key={id}>{user_name ? user_name : 'N/A'}</Option>;
-      });
-    }
+    const usersList = users.map(({ id, full_name, email }) => (
+      <Option key={id} value={id} label={full_name}>
+        <div>{full_name}</div>
+        <div style={{ fontSize: '13px' }}>{email}</div>
+      </Option>
+    ));
+
     return (
       <div id='mainDivForCustomerInvoices' style={{ height: '100%' }}>
         <PageHeader
@@ -484,8 +473,12 @@ class Grid extends React.Component {
               maxTagTextLength={10}
               showSearch
               allowClear
-              optionFilterProp='children'
-              style={{ width: '200px', marginRight: 10 }}
+              optionFilterProp="label"
+              style={{
+                width: '200px',
+                marginRight: 10,
+                height: '30px'
+              }}
               placeholder='Search by Users'
               onChange={this.selectUserFilter}>
               {usersList && usersList}

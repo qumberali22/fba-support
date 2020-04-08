@@ -12,7 +12,7 @@ const formatValue = (value) => {
 
 const PREP_FEE_LIST = {
   polybagging: 0.46,
-  taping: 0.24,
+  taping: 0.22,
   bundle: 0.46,
   bubblewrapping: 0.80,
   labeling: 0.22
@@ -28,34 +28,31 @@ const getMappedInvoiceItems = ({ invoiceItems, chargeList }) => {
       quantity_in_case: quantityInCase,
       cost: costPrice,
       pack_quantity: packQuantity,
+      include_prep_fee: includePrepFee
     } = invoiceItem;
-
     let { upc, vendor_sku: vendorSku } = invoiceItem;
 
     let packString = '';
-
-    let prepInstructions = [];
-    if (!isEmpty(invoiceItem.prep_instructions)) {
-      prepInstructions = invoiceItem.prep_instructions.split(',');
-    }
-
-    prepInstructions.forEach((key) => {
-      key = key.replace(/\s+/g, '').toLowerCase();
-
-      if (quantityInCase >= 2 && key === 'polybagging') {
-      } else {
-        const value = ((packQuantity || 0) * (PREP_FEE_LIST[key] || 0));
-        prepTotal += value;
-
-        packString += `${upperFirst(key)}: ${formatValue(value)}\n`;
+    if (includePrepFee) {
+      let prepInstructions = [];
+      if (!isEmpty(invoiceItem.prep_instructions)) {
+        prepInstructions = invoiceItem.prep_instructions.split(',');
       }
-    });
 
-    if (quantityInCase >= 2) {
-      const packFee = ((packQuantity || 0) * 0.46);
-      packString += `Pack: ${formatValue(packFee)}`;
-
-      prepTotal += packFee;
+      prepInstructions.forEach((key) => {
+        key = key.replace(/\s+/g, '').toLowerCase();
+        if (quantityInCase >= 2 && key === 'polybagging') { }
+        else {
+          const value = ((packQuantity || 0) * (PREP_FEE_LIST[key] || 0));
+          prepTotal += value;
+          packString += `${upperFirst(key)}: ${formatValue(value)}\n`;
+        }
+      });
+      if (quantityInCase >= 2) {
+        const packFee = ((packQuantity || 0) * 0.46);
+        packString += `Pack: ${formatValue(packFee)}`;
+        prepTotal += packFee;
+      }
     }
 
     upc = upc || '--';

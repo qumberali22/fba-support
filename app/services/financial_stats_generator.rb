@@ -4,7 +4,7 @@ class FinancialStatsGenerator < ApplicationService
   attr_accessor :user, :start_date, :end_date, :exclude_cost
 
   FINANCIALS_STATS_SQL = <<-SQL.squish
-    COUNT(financials_data.total_orders) AS total_orders_count,
+    SUM(financials_data.total_orders) AS total_orders_count,
     SUM(financials_data.total_quantity) AS total_quantity_sum, SUM(financials_data.total_income) AS total_income_sum,
     SUM(financials_data.total_amazon_fee) AS total_amazon_fee_sum, SUM(financials_data.total_taxes) AS total_taxes_sum,
     SUM(financials_data.total_promotions) AS total_promotions_sum, SUM(financials_data.total_other_finances) AS total_other_finances_sum,
@@ -15,7 +15,7 @@ class FinancialStatsGenerator < ApplicationService
   SQL
 
   FINANCIALS_STATS_FOR_INVOICES_SQL = <<-SQL.squish
-    COUNT(financials_data.total_orders) AS total_orders_count,
+    SUM(financials_data.total_orders) AS total_orders_count,
     SUM(financials_data.total_quantity) AS total_quantity_sum, SUM(financials_data.total_income) AS total_income_sum,
     SUM(financials_data.total_amazon_fee) AS total_amazon_fee_sum, SUM(financials_data.total_taxes) AS total_taxes_sum,
     SUM(financials_data.total_promotions) AS total_promotions_sum, SUM(financials_data.total_other_finances) AS total_other_finances_sum,
@@ -23,12 +23,13 @@ class FinancialStatsGenerator < ApplicationService
     SUM(financials_data.total_quantity * (seller_skus.pack_count * seller_skus.cost)) AS total_sale_cost_price
   SQL
 
-  def initialize(user:, start_date:, end_date:, exclude_without_cost: false, for_invoices: false)
+  def initialize(user:, start_date:, end_date:, exclude_without_cost: false, for_invoices: false, seller_sku_ids: [])
     @user       = user
     @start_date = start_date
     @end_date   = end_date
     @exclude_without_cost = exclude_without_cost
     @for_invoices = for_invoices
+    @seller_sku_ids = seller_sku_ids
   end
 
   def call
@@ -41,8 +42,17 @@ class FinancialStatsGenerator < ApplicationService
 
   def stats
     financial_data = user.financials_data.where(FiltersService.purchase_date_query_string_for_financials(start_date, end_date))
-    financials_with_skus = financial_data.left_outer_joins(:seller_sku).where(seller_skus: {skip_from_calculation: @exclude_without_cost})
-    prep_fee = financials_with_skus.map{|f_data| f_data.seller_sku.prep_fee.to_f * f_data.total_quantity}.sum
+    if @seller_sku_ids.present?
+      financials_with_skus = financial_data.left_outer_joins(:seller_sku).where(seller_skus: {id: @seller_sku_ids, skip_from_calculation: @exclude_without_cost})
+    else
+      financials_with_skus = financial_data.left_outer_joins(:seller_sku).where(seller_skus: {skip_from_calculation: @exclude_without_cost})
+    end
+    old_date = financials_with_skus.order("purchase_date DESC").last&.purchase_date || Time.now
+    prep_fee = 0
+    financials_with_skus.group(:sku).select("financials_data.id, financials_data.sku, SUM(total_quantity) as amz_quantity").each do |f_data|
+      work_orders_quantity = OutboundShipment.where.not(shipment_id: nil).joins(vendoritem: :seller_sku).where("seller_skus.sku = ? AND outbound_shipments.created_at > ?", f_data[:sku], old_date - 1.month).sum(:case_qty)
+      prep_fee += SellerSku.find_by(sku: f_data[:sku]).prep_fee.to_f * (f_data[:amz_quantity] >= work_orders_quantity ? work_orders_quantity : f_data[:amz_quantity])
+    end
 
     if @for_invoices
       aggregate_data_hash_for_invoices(financials_with_skus.select(FINANCIALS_STATS_FOR_INVOICES_SQL).first, prep_fee)

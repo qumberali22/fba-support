@@ -1,4 +1,4 @@
-class SaveFinancialDataService
+class SaveFinancialDataService < BaseService
   # include CommonFunctions
 
   def initialize(user)
@@ -31,6 +31,7 @@ class SaveFinancialDataService
       duration = Time.at(duration).utc.strftime("%H:%M:%S")
     rescue Exception => e
       error_details = [e.message, e.backtrace.join("\n")].join("\n")
+      error_mail(error_details, @user)
       puts error_details
     end
   end
@@ -248,14 +249,9 @@ class SaveFinancialDataService
     coupon_payment_events = coupon_payment_events.is_a?(Array) ? coupon_payment_events : [coupon_payment_events]
     coupon_payment_events.each do |coupon_payment_event|
       format_fields(coupon_payment_event, coupon_payment_event["TotalAmount"], 'TotalAmount')
-
-      fee_component_values(coupon_payment_event, coupon_payment_event) if coupon_payment_event.present?
-      charge_component_values(coupon_payment_event, coupon_payment_event) if coupon_payment_event.present?
-
-      coupon_payment_event = coupon_payment_event.transform_keys { |key| key.to_s.underscore }
-      record = CouponPaymentEventList.where(posted_date: coupon_payment_event["posted_date"], payment_event_id: coupon_payment_event["payment_event_id"]).first_or_create
-
-      record.update(coupon_payment_event)
+      extra_params = {transaction_type: 'CouponPaymentEventList'}
+      charge_component_values(coupon_payment_event, finances_list, extra_params) if coupon_payment_event['ChargeComponent'].present?
+      fee_component_values(coupon_payment_event, finances_list, extra_params) if coupon_payment_event['FeeComponent'].present?
     end
   end
 

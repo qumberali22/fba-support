@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200326103348) do
+ActiveRecord::Schema.define(version: 20200330081057) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
     t.string   "addressable_type"
@@ -697,6 +697,8 @@ ActiveRecord::Schema.define(version: 20200326103348) do
     t.string   "on_create_box_status"
     t.integer  "label_index"
     t.integer  "ppo_bundle_quantity",                 default: 1
+    t.integer  "removed_from_belt",                   default: 0
+    t.string   "removal_label_status"
     t.index ["inbound_shipment_item_id"], name: "index_outbound_shipments_on_inbound_shipment_item_id", using: :btree
     t.index ["pending_po_id"], name: "index_outbound_shipments_on_pending_po_id", using: :btree
     t.index ["vendoritem_id"], name: "index_outbound_shipments_on_vendoritem_id", using: :btree
@@ -1068,6 +1070,15 @@ ActiveRecord::Schema.define(version: 20200326103348) do
     t.float    "warehouse_charges",     limit: 24
     t.datetime "approval_date"
     t.string   "stripe_charge_id"
+  end
+
+  create_table "shipment_locations", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
+    t.string   "name"
+    t.integer  "location_number"
+    t.integer  "inbound_shipment_id"
+    t.datetime "created_at",          null: false
+    t.datetime "updated_at",          null: false
+    t.index ["inbound_shipment_id"], name: "index_shipment_locations_on_inbound_shipment_id", using: :btree
   end
 
   create_table "skynet_id_types", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|

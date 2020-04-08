@@ -3,7 +3,7 @@ import { PageHeader, List, Input } from 'antd';
 
 const data = [
   {header:'Polybag', value:'0.46'},
-  {header:'Taping', value:'0.24'},
+  {header:'Taping', value:'0.22'},
   {header:'Bundle', value:'0.46'},
   {header:'Bubble Wrap', value:'0.80'},
   {header:'Labelling', value:'0.22'},

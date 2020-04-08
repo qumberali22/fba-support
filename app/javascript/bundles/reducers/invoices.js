@@ -24,6 +24,8 @@ const invoices = (state = initialState, action) => {
     case 'UPDATE_INVOICE_DATA_REQUEST':
     case 'UPDATE_INVOICE_ITEMS_COST_INCLUDED_REQUEST':
     case 'UPDATE_INVOICE_ITEM_PACK_QUANTITY_REQUEST':
+    case 'UPDATE_INVOICE_ITEM_PACK_COUNT_REQUEST':
+    case 'UPDATE_PREP_FEE_REMOVE_REQUEST':
     case 'UPDATE_INVOICE_ITEM_COST_REQUEST': {
       return {
         ...state,
@@ -76,6 +78,37 @@ const invoices = (state = initialState, action) => {
         invoiceItems[index].single = single;
       }
 
+      return {
+        ...state,
+        fetching: false,
+        pendingChanges: true,
+        invoiceItems
+      };
+    }
+    case 'UPDATE_INVOICE_ITEM_PACK_COUNT_SUCCESS': {
+      const { invoiceItems } = state;
+      const { packCount, id, single } = action.payload;
+
+      const index = findIndex(invoiceItems, { id });
+      if (index >= 0) {
+        invoiceItems[index].quantity_in_case = packCount;
+        invoiceItems[index].single = single;
+      }
+      return {
+        ...state,
+        fetching: false,
+        pendingChanges: true,
+        invoiceItems
+      };
+    }
+    case 'UPDATE_PREP_FEE_REMOVE_SUCCESS': {
+      const { invoiceItems } = state;
+      const { IncludePrepFee, id } = action.payload;
+
+      const index = findIndex(invoiceItems, { id });
+      if (index >= 0) {
+        invoiceItems[index].include_prep_fee = IncludePrepFee;
+      }
       return {
         ...state,
         fetching: false,
