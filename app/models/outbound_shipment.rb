@@ -30,6 +30,8 @@
 #  on_create_box_status     :string(255)
 #  label_index              :integer
 #  ppo_bundle_quantity      :integer          default(1)
+#  removed_from_belt        :integer          default(0)
+#  removal_label_status     :string(255)
 #
 # Indexes
 #
@@ -105,7 +107,7 @@ class OutboundShipment < ApplicationRecord
 
     def sync_back_workable_quantity
       if workable_type == 'PendingPo'
-        workable.received_quantity -= (workable_quantity * ppo_bundle_quantity.to_i)
+        workable.received_quantity -= (received_quantity * ppo_bundle_quantity.to_i)
         workable.save
       end
     end
@@ -114,7 +116,7 @@ class OutboundShipment < ApplicationRecord
     end
 
     def as_json(*)
-        super.except("created_at", "updated_at").tap do |hash|
+        super.except("updated_at").tap do |hash|
             # hash["pending_po"] = pending_po
             # hash["pending_po_index"] = pending_po.pending_po_index
             # hash["vendoritem"] = pending_po.vendoritem
@@ -210,10 +212,10 @@ class OutboundShipment < ApplicationRecord
         sellable_quantity = workable.sellable_quantity
         staging_quantity = workable.staging_quantity
         if stage_status_changed?
-          shipment_quantity = in_shipment_quantity.to_i > staging_quantity ? staging_quantity : in_shipment_quantity
+          shipment_quantity = (in_shipment_quantity * ppo_bundle_quantity).to_i > staging_quantity ? staging_quantity : (in_shipment_quantity * ppo_bundle_quantity)
         elsif in_shipment_quantity_changed? && (in_shipment_quantity_was < in_shipment_quantity)
           changed_qty = (in_shipment_quantity_was - in_shipment_quantity).abs
-          shipment_quantity = changed_qty.to_i > staging_quantity ? staging_quantity : changed_qty
+          shipment_quantity = (changed_qty.to_i * ppo_bundle_quantity) > staging_quantity ? staging_quantity : (changed_qty.to_i * ppo_bundle_quantity)
         end
         workable.update(sellable_quantity: (sellable_quantity - shipment_quantity), staging_quantity: (staging_quantity - shipment_quantity) )
       end
@@ -244,12 +246,12 @@ class OutboundShipment < ApplicationRecord
 
   def sync_quantities_on_create_shipment(shipment, is_item, wo_detail, shipments_count)
     if loose_box
-      new_wo = is_item.outbound_shipments.create(box_qty: is_item.quantity_shipped, show_case_qty: 1, workable_id: workable_id, workable_type: workable_type, vendoritem_id: vendoritem_id, work_order_detail_id: wo_detail.id, in_shipment_quantity: is_item.quantity_shipped, loose_box: loose_box, by_new_flow: true, shipment_id: is_item.inbound_shipment.shipment_id, on_create_box_status: on_create_box_status)
+      new_wo = is_item.outbound_shipments.create(box_qty: is_item.quantity_shipped, show_case_qty: 1, workable_id: workable_id, workable_type: workable_type, vendoritem_id: vendoritem_id, work_order_detail_id: wo_detail.id, in_shipment_quantity: is_item.quantity_shipped, loose_box: loose_box, by_new_flow: true, shipment_id: is_item.inbound_shipment.shipment_id, on_create_box_status: on_create_box_status, ppo_bundle_quantity: ppo_bundle_quantity)
       per_uniq_cost = cost/working_quantity
       new_wo.update(working_quantity: is_item.quantity_shipped, cost: is_item.quantity_shipped * per_uniq_cost)
     else
       new_box_qty = is_item.quantity_shipped/case_qty
-      new_wo = is_item.outbound_shipments.create(box_qty: new_box_qty, case_qty: case_qty, show_case_qty: case_qty, workable_id: workable_id, workable_type: workable_type, vendoritem_id: vendoritem_id, work_order_detail_id: wo_detail.id, in_shipment_quantity: is_item.quantity_shipped, loose_box: loose_box, by_new_flow: true, shipment_id: is_item.inbound_shipment.shipment_id, on_create_box_status: on_create_box_status)
+      new_wo = is_item.outbound_shipments.create(box_qty: new_box_qty, case_qty: case_qty, show_case_qty: case_qty, workable_id: workable_id, workable_type: workable_type, vendoritem_id: vendoritem_id, work_order_detail_id: wo_detail.id, in_shipment_quantity: is_item.quantity_shipped, loose_box: loose_box, by_new_flow: true, shipment_id: is_item.inbound_shipment.shipment_id, on_create_box_status: on_create_box_status, ppo_bundle_quantity: ppo_bundle_quantity)
       per_uniq_cost = cost/(box_qty * case_qty)
       new_wo.update(cost: (box_qty * case_qty) * per_uniq_cost)
     end
@@ -293,6 +295,17 @@ class OutboundShipment < ApplicationRecord
 
   def parse_frieght_date date_str
     Date.strptime(date_str, '%m/%d/%Y') rescue nil
+  end
+
+  def self.mix_2d_removal_update(work_orders)
+    work_orders.each do |work_order|
+      wo = OutboundShipment.find(work_order[:id])
+      new_qty = wo.removed_from_belt + work_order[:quantity].to_i
+      wo.removed_from_belt = new_qty unless wo.removal_label_status = "HIDDEN"
+      wo.removal_label_status = "HIDDEN" if new_qty >= wo.working_quantity
+      wo.save
+    end
+    OutboundShipment.where(id: work_orders.pluck(:id))
   end
 
     # def as_json(options={})

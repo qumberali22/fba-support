@@ -1,4 +1,5 @@
 import axios from 'axios';
+import React from 'react';
 import { isEmpty, findIndex } from 'lodash';
 import { notification } from 'antd';
 
@@ -563,9 +564,13 @@ export const deleteWorkOrder = ({ id }) => (dispatch) => {
       dispatch({ type: 'DELETE_WORKORDER_SUCCESS' });
     })
     .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
       notification.error({
         message: 'DELETE WORK ORDER',
-        description: error.message,
+        description: message || error.message,
         top: 65
       });
       return dispatch({ type: 'DELETE_WORKORDER_FAILED' });
@@ -648,11 +653,19 @@ export const GetFBALabel = ({ stageId }) => (dispatch) => {
         reader.onload = () => {
           let { result } = reader || {};
           result = JSON.parse(result);
-          const { message } = result || {};
+          const { message, link } = result || {};
 
           notification.error({
             message: 'GET FBA LABEL',
-            description: message || error.message,
+            description: (
+              <div>
+                {message || error.message}
+                {
+                  link
+                  && <a href={`${window.location.origin}${link}`} target='_blank'> Click Here</a>
+                }
+              </div>
+            ),
             top: 65
           });
         };
@@ -665,5 +678,53 @@ export const GetFBALabel = ({ stageId }) => (dispatch) => {
         });
       }
       return dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_FAILED' });
+    });
+};
+
+export const setGatedFilter = ({ isGated }) => (dispatch, getState) => {
+  const { filters } = getState().stagingInventory;
+  const filterIndex = findIndex(filters, { field: 'gated' });
+  if (filterIndex === -1) {
+    if (isGated) {
+      filters.push({
+        field: 'gated',
+        operator: '=',
+        value: isGated
+      });
+    }
+  } else if (isGated) {
+    filters[filterIndex].value = isGated;
+  } else if (!isGated) {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
+};
+
+export const removeFromBelt = ({ id }) => (dispatch) => {
+  dispatch({ type: 'REMOVE_WORKORDER_FROM_BELT_REQUEST' });
+  return axios({
+    method: 'PUT',
+    url: `/api/v2/outbound_shipments/${id}/remove_from_belt`
+  })
+    .then(() => {
+      notification.success({
+        message: 'REMOVE FROM BELT',
+        description: 'Work Order has been removed from belt successfully',
+        top: 65
+      });
+
+      dispatch({ type: 'REMOVE_WORKORDER_FROM_BELT_SUCCESS' });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'REMOVE FROM BELT',
+        description: message || error.message,
+        top: 65
+      });
+      return dispatch({ type: 'REMOVE_WORKORDER_FROM_BELT_FAILED' });
     });
 };

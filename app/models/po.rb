@@ -3,15 +3,15 @@
 # Table name: pos
 #
 #  id               :integer          not null, primary key
-#  order_quantity   :integer          default(1)
+#  order_quantity   :integer
 #  vendoritem_id    :integer
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
 #  received_qty     :integer          default(0)
 #  po_status_id     :integer          default(0)
 #  location_item_id :integer
-#  bundle_quantity  :integer          default(1)
-#  case_quantity    :integer          default(1)
+#  bundle_quantity  :integer
+#  case_quantity    :integer
 #
 # Indexes
 #
@@ -32,11 +32,11 @@ class Po < ApplicationRecord
   end
 
   def order_cost
-    order_quantity * vendoritem.cost
+    order_quantity.to_i * vendoritem.cost
   end
 
   def order_profit
-    order_quantity * vendoritem.profit
+    order_quantity.to_i * vendoritem.profit
   end
 
   # def as_json(*)
@@ -102,14 +102,14 @@ class Po < ApplicationRecord
   end
 
   def bundle_cost
-    bundle_quantity * vendoritem.cost
+    bundle_quantity.to_i * vendoritem.cost
   end
 
   def bundle_margin
     if vendoritem.vendorasin.nil? || vendoritem.vendorasin.buyboxprice.nil? || vendoritem.cost.nil? || vendoritem.vendorasin.fbafee.nil?
       return 0
     else
-      return (bundle_profit / vendoritem.cost / bundle_quantity * 100).to_f.round(2)
+      return (bundle_profit / vendoritem.cost / bundle_quantity.to_i * 100).to_f.round(2)
     end
   end
 
@@ -136,7 +136,7 @@ class Po < ApplicationRecord
         if vendoritem.seller_sku.prepinstruction.downcase.include? "Taping".downcase
           fee += 0.22
         end
-        if bundle_quantity > 1
+        if bundle_quantity.to_i > 1
           fee += 0.46
         end
       end

@@ -29,7 +29,7 @@
 #
 
 class Address < ApplicationRecord
-  belongs_to :addressable, polymorphic: true
+  belongs_to :addressable, polymorphic: true, optional: true
   validates :address_line_1, :city, :state_or_province, presence: true
   validates_uniqueness_of :title, :address_line_1, scope: [:addressable_type, :addressable_id]
   validates_uniqueness_of :title, scope: [:addressable_type, :addressable_id]
@@ -68,7 +68,7 @@ class Address < ApplicationRecord
       }
     else
       {
-        name: "FBA.support Prep & Pack",
+        name: "Sales.support Prep & Pack",
         address_line1: "36-16 29th street",
         address_line2: "",
         city: "Long Island City",

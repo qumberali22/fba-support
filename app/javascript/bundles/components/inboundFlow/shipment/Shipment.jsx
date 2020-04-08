@@ -5,9 +5,12 @@ import { Spin, Tooltip, Tag, Typography, Popconfirm, Pagination, Icon, PageHeade
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
 
-import * as actions from '../../actions/inboundFlow/shipment';
+import * as actions from '../../../actions/inboundFlow/shipment';
+import { getStagingInventory } from '../../../actions/stagingInventory';
 import ViewItemsDrawer from './ViewItemsDrawer';
 import Mix2DModel from './Mix2DLabelModal';
+import LocationModal from './LocationModal';
+import ChooseLocationModal from './ChooseLocationModal';
 
 const { Option } = Select;
 
@@ -20,25 +23,10 @@ class Grid extends React.Component {
   }
 
   state = {
-    selectedRow: {}
-  }
-
-  formatAmount = (amount) => {
-    let value = 'N/A';
-    if (amount || amount === 0) {
-      value = round(amount, 2).toFixed(2);
-      value = `$${value}`;
-    }
-    return value;
-  }
-
-  formatPercent = (amount) => {
-    let value = 'N/A';
-    if (amount || amount === 0) {
-      value = round(amount, 2).toFixed(2);
-      value = `${value}%`;
-    }
-    return value;
+    selectedRow: {},
+    isLocationModalOpen: false,
+    isChooseLocationModalOpen: false,
+    selectedInboundShipmentId: ''
   }
 
   columnDefinitions = [{
@@ -73,9 +61,26 @@ class Grid extends React.Component {
     width: 120,
     cellRendererFramework: ({ value }) => <a target='_blank' href={`https://www.google.com/search?q=${value}`}>{value}</a>,
   }, {
+    headerName: 'Location',
+    width: 120,
+    cellRenderer: ({ data }) => {
+      const { locations } = data || {};
+      if (!locations || !locations.length) {
+        return 'N/A';
+      }
+
+      let location = ''
+      locations.forEach(({ location_number }, index) => {
+        location += location_number;
+        if (index !== locations.length - 1) location += ', ';
+      });
+
+      return location
+    }
+  }, {
     headerName: 'Actions',
     pinned: 'right',
-    width: 140,
+    width: 170,
     cellRendererFramework: ({ data }) => {
       const { id, shipment_id: shipmentId, are_cases_required } = data;
       return (
@@ -83,7 +88,7 @@ class Grid extends React.Component {
           <Tooltip title='View Items'>
             <Button
               style={{ width: 35, marginRight: 5 }}
-              onClick={() => this.handleOpenDrawer({ id })}
+              onClick={() => this.handleOpenDrawer({ id, data })}
               size='small'>
               <Icon type='unordered-list' />
             </Button>
@@ -106,8 +111,19 @@ class Grid extends React.Component {
               style={{ width: 35, marginRight: 5 }}
               disabled={are_cases_required}
               size='small'
-              onClick={() => this.handleMix2DLabel({ shipmentId })}>
+              onClick={() => this.handleMix2DLabel({ shipmentId, data })}>
               <Icon type='barcode' />
+            </Button>
+          </Tooltip>
+
+          <Tooltip
+            title='Attach Location'
+            placement='topRight'>
+            <Button
+              style={{ width: 35, marginRight: 5 }}
+              size='small'
+              onClick={() => this.handleAttachLocation({ id })}>
+              <Icon type='tags-o' />
             </Button>
           </Tooltip>
         </div>
@@ -116,23 +132,44 @@ class Grid extends React.Component {
   }
   ];
 
-  handleMix2DLabel  = ({ shipmentId }) => {
+  handleAttachLocation = ({ id }) => {
+    const { showLocations } = this.props;
+
+    this.setState({
+      isChooseLocationModalOpen: true,
+      selectedInboundShipmentId: id
+    });
+    
+    showLocations({ availableLocationsOnly: true });
+  }
+
+  handleCloseChooseShipmwntModal = () => {
+    this.setState({ isChooseLocationModalOpen: false });
+  }
+
+  handleMix2DLabel  = ({ shipmentId, data }) => {
     const { getLooseItemsByShipment, openMix2DModal, setShipmentFilterForMix2DLabel } = this.props;
     setShipmentFilterForMix2DLabel({ shipmentId });
     getLooseItemsByShipment();
     openMix2DModal();
+    this.setState({ selectedRow: data });
   }
 
-  handleOpenDrawer = ({ id }) => {
+  handleOpenDrawer = ({ id, data }) => {
     const { getShipmentItems, openShipmentDrawer, setShipmentSelectedId } = this.props;
     
     getShipmentItems({ id });
     setShipmentSelectedId({ id });
     openShipmentDrawer();
+    this.setState({ selectedRow: data })
   }
 
   handleDrawerClose = () => {
     this.setState({ isDrawerOpen: false });
+  }
+
+  handleLocationModalClose = () => {
+    this.setState({ isLocationModalOpen: false });
   }
 
   onPageSizeChange = (current, pageSize) => {
@@ -216,6 +253,13 @@ class Grid extends React.Component {
     });
   }
 
+  handleOpenLocstionOpen = () => {
+    const { showLocations } = this.props;
+
+    this.setState({ isLocationModalOpen: true });
+    showLocations({ availableLocationsOnly: false });
+  }
+
   render() {
     const { users = [], pagination, total, shipments, fetching, filters = [] } = this.props;
     const filterIndex = findIndex(filters, { field: 'user_id' });
@@ -225,7 +269,13 @@ class Grid extends React.Component {
     const { value: keyword } = filters[keywordIndex] || {};
     this.searchBox && (this.searchBox.state.value = keyword);
 
-    const usersOptions = users.map(({ id, full_name }) => <Option value={id}>{full_name}</Option>);
+    const usersOptions = users.map(({ id, full_name, email }) => (
+      <Option key={id} value={id} label={full_name}>
+        <div>{full_name}</div>
+        <div style={{ fontSize: '13px' }}>{email}</div>
+      </Option>
+    ));
+
     return (
       <div id='mainDivForCustomerInvoices' style={{ height: '100%' }}>
         <PageHeader
@@ -238,8 +288,12 @@ class Grid extends React.Component {
               maxTagTextLength={10}
               showSearch
               allowClear
-              optionFilterProp='children'
-              style={{ width: '150px', marginRight: 10 }}
+              optionFilterProp='label'
+              style={{
+                width: '150px',
+                marginRight: 10,
+                height: '30px'
+              }}
               placeholder='Search by Users'
               onChange={this.selectUserFilter}>
               {usersOptions}
@@ -253,7 +307,17 @@ class Grid extends React.Component {
               }}
               placeholder="Shipment ID"
               style={{ width: '150px' }}
-            />
+            />,
+            <Tooltip
+              title='Show Locations'
+              placement='topRight'>
+              <Button
+                type='primary'
+                icon='inbox'
+                style={{ marginRight: '-10px' }}
+                onClick={() => this.handleOpenLocstionOpen()}
+              />
+            </Tooltip>
           ]}>
         </PageHeader>
         <Spin tip='Loading...' spinning={fetching}>
@@ -317,7 +381,19 @@ class Grid extends React.Component {
           handleDrawerClose={this.handleDrawerClose}
         />
 
-        <Mix2DModel/>
+        <Mix2DModel {...this.state}/>
+
+        <LocationModal
+          { ...this.props}
+          { ...this.state}
+          onClose={this.handleLocationModalClose}
+        />
+
+        <ChooseLocationModal
+          { ...this.props}
+          { ...this.state}
+          onClose={this.handleCloseChooseShipmwntModal}
+        />
       </div>
     );
   }
@@ -327,7 +403,12 @@ const mapStateToProps = ({ shipment }) => ({
   ...shipment
 });
 
-export default connect(mapStateToProps, actions)(Grid);
+const mapActionsToProps = {
+  ...actions,
+  getStagingInventory
+}
+
+export default connect(mapStateToProps, mapActionsToProps)(Grid);
 
 
 

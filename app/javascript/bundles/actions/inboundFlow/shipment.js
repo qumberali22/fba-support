@@ -1,4 +1,5 @@
 import axios from 'axios';
+import React from 'react';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { findIndex, isEmpty } from 'lodash';
 import { notification } from 'antd';
@@ -409,6 +410,67 @@ export const setShipmentSelectedId = ({ id }) => (dispatch) => {
   dispatch({ type: 'SET_SELECTED_SHIPMENT_ID_FOR_SHIPMENT', payload: { selectedShipmentId: id } });
 };
 
+export const attachLocation = ({ id, locationId }) => (dispatch) => {
+  dispatch({ type: 'ATTACH_LOCATION_FOR_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'post',
+    url: `/api/v2/inbound_shipments/${id}/add_location`,
+    data: {
+      shipment_location_id: locationId
+    }
+  })
+    .then(() => {
+      notification.success({
+        message: 'SHIPMENT LOCATION',
+        description: 'Location has been attached successfully',
+        top: 65
+      });
+
+      dispatch({ type: 'ATTACH_LOCATION_FOR_SHIPMENT_SUCCESS' });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'SHIPMENT LOCATION',
+        description: message || error.message,
+        top: 65
+      });
+      return dispatch({ type: 'ATTACH_LOCATION_FOR_SHIPMENT_FAILED' });
+    });
+};
+
+export const markAsShipped = ({ id }) => (dispatch) => {
+  dispatch({ type: 'MARK_AS_SHIPPED_FOR_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'put',
+    url: `/api/v2/inbound_shipments/${id}/release_locations`
+  })
+    .then(() => {
+      notification.success({
+        message: 'SHIPMENT LOCATION',
+        description: 'Shipment has been marked as shipped successfully',
+        top: 65
+      });
+
+      dispatch({ type: 'MARK_AS_SHIPPED_FOR_SHIPMENT_SUCCESS' });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'SHIPMENT LOCATION',
+        description: message || error.message,
+        top: 65
+      });
+      return dispatch({ type: 'MARK_AS_SHIPPED_FOR_SHIPMENT_FAILED' });
+    });
+};
+
 export const GetFBALabel = ({ inboundShipmentId }) => (dispatch) => {
   dispatch({ type: 'GET_FBA_LABEL_FOR_SHIPMENT_REQUEST' });
   return axios({
@@ -440,11 +502,19 @@ export const GetFBALabel = ({ inboundShipmentId }) => (dispatch) => {
         reader.onload = () => {
           let { result } = reader || {};
           result = JSON.parse(result);
-          const { message } = result || {};
+          const { message, link } = result || {};
 
           notification.error({
             message: 'GET FBA LABEL',
-            description: message || error.message,
+            description: (
+              <div>
+                {message || error.message}
+                {
+                  link
+                  && <a href={`${window.location.origin}${link}`} target='_blank' > Click Here</a>
+                }
+              </div>
+            ),
             top: 65
           });
         };
@@ -457,5 +527,35 @@ export const GetFBALabel = ({ inboundShipmentId }) => (dispatch) => {
         });
       }
       return dispatch({ type: 'GET_FBA_LABEL_FOR_SHIPMENT_FAILED' });
+    });
+};
+
+export const showLocations = ({ availableLocationsOnly }) => (dispatch) => {
+  dispatch({ type: 'SHOW_ALL_LOCATIONS_FOR_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'get',
+    url: '/api/v2/inbound_shipments/locations',
+    params: {
+      available_locations_only: availableLocationsOnly
+    }
+  })
+    .then(({ data }) => {
+      const { locations } = data || {};
+      dispatch({
+        type: 'SHOW_ALL_LOCATIONS_FOR_SHIPMENT_SUCCESS',
+        payload: { locations }
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'SHIPMENT LOCATION',
+        description: message || error.message,
+        top: 65
+      });
+      return dispatch({ type: 'SHOW_ALL_LOCATIONS_FOR_SHIPMENT_FAILED' });
     });
 };

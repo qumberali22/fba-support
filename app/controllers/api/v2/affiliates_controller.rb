@@ -1,5 +1,7 @@
 class Api::V2::AffiliatesController < ActionController::API
   before_action :authenticate_user!
+  impersonates :user
+  
   def index
     user = User.find(params[:affiliate_manager_id]) if params[:affiliate_manager_id] && current_user.is_owner?
     @users = if user.present?

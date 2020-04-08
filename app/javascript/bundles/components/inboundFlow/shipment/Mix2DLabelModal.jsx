@@ -4,8 +4,9 @@ import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
 import { debounce } from 'lodash';
 
-import mix2DLabel from '../../actions/utils/mix2DLablePdf';
-import * as actions from '../../actions/inboundFlow/shipment';
+import mix2DLabel from '../../../actions/utils/mix2DLablePdf';
+import * as actions from '../../../actions/inboundFlow/shipment';
+import { setSelectedValuesForAddToShipment } from '../../../actions/stagingInventory';
 
 const initialState = {
   boxesToBeUpdated: [],
@@ -138,11 +139,12 @@ class Mix2DLabelModal extends Component {
   }, 1000)
 
   handleClose = () => {
-    const { closeMix2DModal, setKeywordFilterForMix2DLabel } = this.props;
+    const { closeMix2DModal, setKeywordFilterForMix2DLabel, setSelectedValuesForAddToShipment } = this.props;
 
     this.setState({ selectedRows: [], boxesToBeUpdated: [] });
     closeMix2DModal();
     setKeywordFilterForMix2DLabel({});
+    setSelectedValuesForAddToShipment({ selectedWorkOrder: null });
   }
 
   handleGetMix2D = () => {
@@ -258,21 +260,30 @@ class Mix2DLabelModal extends Component {
   }
 
   render() {
-    const { isMix2DModalOpen, mix2DLabel } = this.props;
+    const { isMix2DModalOpen, mix2DLabel, stagingInventory, selectedRow } = this.props;
     const { looseItems, fetching } = mix2DLabel || {};
     const { selectedRows } = this.state;
+    const { selectedWorkOrder } = stagingInventory || {};
+    const { vendoritem } = selectedWorkOrder || {};
+
+    const { user } = selectedRow || {};
+    const { full_name } = vendoritem || user || {};
     return (
       <Modal
         width='70%'
         visible={isMix2DModalOpen}
         footer={null}
         onCancel={this.handleClose}
-        destroyOnClose={true}
-      >
+        destroyOnClose={true}>
         <div>
           <PageHeader
             style={{ height: '54px' }}
             title='Mix 2D Label'
+            subTitle={
+              <span style={{ fontSize: '13px', color: 'gray' }}>
+                <Icon type='user' /> {full_name}
+              </span>
+            }
             extra={[
               <Input
                 key='1'
@@ -322,8 +333,14 @@ class Mix2DLabelModal extends Component {
   }
 }
 
-const mapStateToProps = ({ shipment }) => ({
-  ...shipment
+const mapStateToProps = ({ shipment, stagingInventory }) => ({
+  ...shipment,
+  stagingInventory
 });
 
-export default connect(mapStateToProps, actions)(Mix2DLabelModal);
+const mapActionsToProps = {
+  ...actions,
+  setSelectedValuesForAddToShipment
+}
+
+export default connect(mapStateToProps, mapActionsToProps)(Mix2DLabelModal);

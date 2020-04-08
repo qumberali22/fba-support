@@ -31,7 +31,7 @@ class InvoiceGenerationService
         vendor_sku: item_hash[:vendor_sku],
         upc: item_hash[:upc],
         quantity_in_case: item_hash[:quantity_in_case],
-        pack_quantity: item_hash[:quantity].to_i,
+        pack_quantity: (invoice_item.pack_quantity.zero? ? item_hash[:quantity].to_i : invoice_item.pack_quantity),
         single: item_hash[:quantity].to_i * item_hash[:quantity_in_case].to_i,
         cost: item_hash[:cost_price].to_f,
         total_price: item_hash[:total_price],

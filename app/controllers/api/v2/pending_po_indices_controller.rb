@@ -1,4 +1,6 @@
 class Api::V2::PendingPoIndicesController < ActionController::API
+  impersonates :user
+  
   def index
     # params[:filters_hash] = "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"ily\"}, {\"field\": \"created_at\",\"operator\": \"=\",\"value\": \"1-31-2020\"}] }"
     params[:filters_hash] = JSON.parse(params[:filters_hash])
@@ -30,7 +32,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     csv_is = CSV.generate do |csv|
       csv << ["Product Name", "Vendor SKU", "UPC", "Total Case Buy", "Total Unit Buy", "Unit Cost", "Subtotal"]
       pending_po_index.pending_pos.each do |pending_po|
-        csv << [pending_po.vendoritem.title, pending_po.vendoritem.vendorsku, pending_po.vendoritem.upc,  pending_po.order_quantity / pending_po.case_quantity, pending_po.order_quantity, pending_po.cost, (pending_po.order_quantity * pending_po.cost )]
+        csv << [pending_po.vendoritem.title, pending_po.vendoritem.vendorsku, pending_po.vendoritem.upc,  pending_po.order_quantity / [pending_po.case_quantity.to_i, 1].max, pending_po.order_quantity, pending_po.cost, (pending_po.order_quantity * pending_po.cost )]
       end
     end
 

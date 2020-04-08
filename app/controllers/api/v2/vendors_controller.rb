@@ -1,5 +1,7 @@
 class Api::V2::VendorsController < ActionController::API
-  before_action :authenticate_user! unless Rails.env.development?
+  before_action :authenticate_user!
+  impersonates :user
+
   def index
     @vendors = if current_user.admin?
                  Vendor.all

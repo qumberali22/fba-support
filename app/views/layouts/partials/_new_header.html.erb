@@ -22,6 +22,9 @@
           <li>
             <%= link_to "CONTACT", contact_us_pages_path %>
           </li>
+          <li>
+            <%= link_to "TERMS", terms_pages_path %>
+          </li>
           <% if current_user %>
             <li class="signin-btn hidden-xs">
               <%= button_to "DASHBOARD", react_catalog_jobs_path, method: :get, class: "outline-btn" %>
