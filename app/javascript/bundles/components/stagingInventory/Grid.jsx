@@ -161,7 +161,7 @@ class Grid extends React.Component {
       
             return location
           }
-        },{
+        }, {
           headerName: 'Bundle Quantity',
           field: 'ppo_bundle_quantity',
           width: 150,
@@ -684,7 +684,7 @@ class Grid extends React.Component {
               disabled={fetching}
               ref={(ref) => this.searchBox = ref}
               suffix={
-                <Tooltip key='1' title="UPC/ASIN/SKU/Product Name/PO Name">
+                <Tooltip key='1' title="UPC/ASIN/SKU/Product Name/PO Name/FNSKU">
                   <Icon type="question-circle" />
                 </Tooltip>
               }

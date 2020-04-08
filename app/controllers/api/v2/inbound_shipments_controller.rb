@@ -68,7 +68,9 @@ class Api::V2::InboundShipmentsController < ActionController::API
         ship_qty: shipment.ship_qty,
         user_name: user.full_name,
         status: shipment.shipment_status,
-        created_at: shipment.created_at.strftime("%B %d, %Y")
+        created_at: shipment.created_at.strftime("%B %d, %Y"),
+        tranport_content_tmp: shipment.tranport_content_tmp.presence || shipment.latest_transport_plan,
+        locations: shipment.shipment_locations
       }
       data[:operation] = 'add'
       if selected_status == "SHIPMENT"
