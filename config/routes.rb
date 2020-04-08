@@ -362,6 +362,7 @@ Rails.application.routes.draw do
         end
         member do
           post :send_email
+          post :upload_invoice_file
         end
       end
 
