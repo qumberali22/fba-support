@@ -4,6 +4,7 @@ import { BrowserRouter, Switch,  Route } from 'react-router-dom'
 
 import configureStore from '../store/purchaseOrdersStore';
 import PendingPoIndicesContainer from '../containers/purchaseOrders/PendingPoIndicesContainer';
+import PendingPosContainer from '../containers/purchaseOrders/PendingPosContainer';
 import NewPurchaseOrderContainer from '../containers/purchaseOrders/NewPurchaseOrderContainer';
 import PurchaseOrderDetailsContainer from '../containers/purchaseOrders/newPurchaseOrderContainers/purchaseOrderDetailsContainer';
 
@@ -21,6 +22,7 @@ const PurchaseOrdersApp = (props) => (
     <BrowserRouter>
       <Switch>
         <ContainerRoute exact path="/react/pending_po_indices" component={PendingPoIndicesContainer} />
+        <ContainerRoute path="/react/pending_po_indices/:id" component={PendingPosContainer} />
         <ContainerRoute exact path="/react/po/list" component={NewPurchaseOrderContainer} />
         <ContainerRoute exact path="/react/pos/:id" component={PurchaseOrderDetailsContainer} />
       </Switch>

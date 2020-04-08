@@ -289,8 +289,8 @@ export const setUpdatePackcount = ({ id, packcount }) => (dispatch, getState) =>
   dispatch({ type: 'UPDATE_PACK_COUNT_FOR_RECEIVING_REQUEST' });
 
   return axios({
-    method: 'patch',
-    url: `/api/v2/pending_pos/${id}`,
+    method: 'put',
+    url: `/api/v2/pending_pos/${id}/update_bundle_quantity`,
     data: {
       pending_po: JSON.stringify({
         bundle_quantity: packcount

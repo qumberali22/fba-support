@@ -4,6 +4,7 @@ import { uploadPurchaseOrder, currentUser } from './newPurchaseOrders/uploadPurc
 import simplePurchaseOrders from './newPurchaseOrders/simplePurchaseOrders';
 import pendingPurchaseOrders from './newPurchaseOrders/pendingPurchaseOrders';
 import purchaseOrderDetails from './newPurchaseOrders/purchaseOrderDetails';
+import pendingPos from './newPurchaseOrders/pendingPos';
 
 export default combineReducers({
   pendingPoIndices,
@@ -11,5 +12,6 @@ export default combineReducers({
   currentUser,
   simplePurchaseOrders,
   pendingPurchaseOrders,
-  purchaseOrderDetails
+  purchaseOrderDetails,
+  pendingPos
 });
