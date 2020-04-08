@@ -239,6 +239,7 @@ class Products extends React.Component {
         width: 110,
         filter: false,
         sortable: true,
+        hide: true,
         pinned:'right',
         editable: true,
         valueSetter: this.costPriceSetter,
