@@ -191,12 +191,12 @@ class Grid extends React.Component {
       valueSetter: this.pendingPoUpdate
     }, {
       headerName: 'Order Cost',
-      field: 'pending_po_index.order_e_cost',
+      field: 'order_cost',
       width: 140,
       cellRenderer: ({ value }) => this.formatAmount(value)
     },{
       headerName: 'Confirmed Cost',
-      field: 'pending_po_index.confiremd_e_cost',
+      field: 'confirmed_cost',
       width: 140,
       cellRenderer: ({ value }) => this.formatAmount(value)
     },{
@@ -204,9 +204,16 @@ class Grid extends React.Component {
       field: 'cost',
       width: 110,
       cellRenderer: ({ value }) => this.formatAmount(value)
-    },{
-      headerName: 'Packcount',
-      field: 'pack_count',
+    },
+    {
+      headerName: 'Bundle Quantity',
+      field: 'bundle_quantity',
+      width: 158,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    },
+    {
+      headerName: 'Bundle Cost',
+      field: 'bundle_cost',
       width: 158,
       cellRenderer: ({ value }) => {
         if (value || value >= 0){
@@ -214,12 +221,6 @@ class Grid extends React.Component {
         }
         return 'N/A';
       }
-    },
-    {
-      headerName: 'PackCost',
-      field: 'pack_cost',
-      width: 158,
-      cellRenderer: ({ value }) => this.formatAmount(value)
     },
     {
       headerName: 'Status',

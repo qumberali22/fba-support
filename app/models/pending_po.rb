@@ -167,8 +167,6 @@ class PendingPo < ApplicationRecord
       hash["asin"] = vendoritem.vendorasin.asin
       hash["vendor_sku"] = vendoritem.vendorsku
       hash["upc"] = vendoritem.upc
-      hash["pack_count"] = vendoritem.packcount
-      hash["pack_cost"] = vendoritem.packcost
       hash["sales_rank"] = vendoritem.vendorasin.salesrank
       hash["profit"] = vendoritem.profit #not final
       hash["margin"] = vendoritem.margin #not_final
@@ -180,6 +178,9 @@ class PendingPo < ApplicationRecord
       hash["fba_offers"] = vendoritem.vendorasin.fbaoffers
       hash["fbm_offers"] = vendoritem.vendorasin.fbmoffers
       hash["item_id"] = vendoritem_id
+      hash["cost"] = cost
+      hash["bundle_quantity"] = bundle_quantity
+      hash["bundle_cost"] = bundle_cost
       #extra fields
       hash["storage_fee"] = vendoritem.vendorasin.storagefee
       hash["variable_closing_fee"] = vendoritem.vendorasin.variableclosingfee
@@ -192,8 +193,6 @@ class PendingPo < ApplicationRecord
       hash["product_groups_id"] = vendoritem.vendorasin.product_groups_id
       hash["order_cost"] = order_cost
       hash["order_quantity"] = order_quantity
-      hash["cost"] = vendoritem.cost
-      hash["bundle_cost"] = bundle_cost
       hash["bundle_margin"] = bundle_margin
       hash["bundle_profit"] = bundle_profit
     end
