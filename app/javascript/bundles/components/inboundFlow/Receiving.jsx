@@ -90,7 +90,7 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
       headerName: 'Missing',
-      field: 'missing',
+      field: 'pending_po.missing',
       width: 85,
       sortable: true,
     }, {
