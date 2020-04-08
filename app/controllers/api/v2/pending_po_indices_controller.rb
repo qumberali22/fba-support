@@ -83,6 +83,23 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     }
   end
 
+  def upload_invoice_file
+    @pending_po_index = PendingPoIndex.find_by(id: params[:id])
+    @pending_po_index.update(invoice_file: params[:invoice_file])
+    if @pending_po_index.save
+      response = {
+        success: true,
+        pending_po_index: @pending_po_index
+      }
+    else
+      response = {
+        success: false,
+        message: @pending_po_index.errors.full_messages
+      }
+    end
+    render json: response
+  end
+
   private
 
   def pending_po_indices_params
@@ -91,7 +108,6 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       :po_name,
       :tracking_number,
       :invoice_number,
-      :invoice_file,
       :order_id,
       :paid_quantity
     )
