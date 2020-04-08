@@ -177,6 +177,6 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   def purchase_order_params
     params[:purchase_order] = JSON.parse(params[:purchase_order])
-    params.require(:purchase_order).permit(:bundle_quantity)
+    params.require(:purchase_order).permit(:bundle_quantity, :order_quantity)
   end
 end

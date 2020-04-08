@@ -374,6 +374,7 @@ Rails.application.routes.draw do
           get :list_bagger
           get :users
           post :print_mix_2d_barcode
+          put :update_remove_mix_2d_label_data
         end
         member do
           get :get_bagger
@@ -385,6 +386,7 @@ Rails.application.routes.draw do
           get :get_2d_label
           get :print_fba_labels
           get :reset_work_order
+          put :remove_from_belt
         end
       end
       resources :pending_pos do

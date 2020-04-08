@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200318080916) do
+ActiveRecord::Schema.define(version: 20200330081057) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
     t.string   "addressable_type"
@@ -697,6 +697,8 @@ ActiveRecord::Schema.define(version: 20200318080916) do
     t.string   "on_create_box_status"
     t.integer  "label_index"
     t.integer  "ppo_bundle_quantity",                 default: 1
+    t.integer  "removed_from_belt",                   default: 0
+    t.string   "removal_label_status"
     t.index ["inbound_shipment_item_id"], name: "index_outbound_shipments_on_inbound_shipment_item_id", using: :btree
     t.index ["pending_po_id"], name: "index_outbound_shipments_on_pending_po_id", using: :btree
     t.index ["vendoritem_id"], name: "index_outbound_shipments_on_vendoritem_id", using: :btree
@@ -751,7 +753,7 @@ ActiveRecord::Schema.define(version: 20200318080916) do
   end
 
   create_table "pending_pos", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
-    t.integer  "order_quantity",                                         default: 0
+    t.integer  "order_quantity"
     t.integer  "received_quantity",                                      default: 0
     t.integer  "pending_po_index_id"
     t.integer  "vendoritem_id"
@@ -771,8 +773,8 @@ ActiveRecord::Schema.define(version: 20200318080916) do
     t.integer  "status",                                                 default: 0
     t.integer  "location_item_id"
     t.boolean  "hold_for_pictures",                                      default: false
-    t.integer  "bundle_quantity",                                        default: 1
-    t.integer  "case_quantity",                                          default: 1
+    t.integer  "bundle_quantity"
+    t.integer  "case_quantity"
     t.index ["customer_invoice_id"], name: "index_pending_pos_on_customer_invoice_id", using: :btree
     t.index ["invoice_id"], name: "index_pending_pos_on_invoice_id", using: :btree
     t.index ["location_item_id"], name: "index_pending_pos_on_location_item_id", using: :btree
@@ -785,15 +787,15 @@ ActiveRecord::Schema.define(version: 20200318080916) do
   end
 
   create_table "pos", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
-    t.integer  "order_quantity",   default: 1
+    t.integer  "order_quantity"
     t.integer  "vendoritem_id"
     t.datetime "created_at",                   null: false
     t.datetime "updated_at",                   null: false
     t.integer  "received_qty",     default: 0
     t.integer  "po_status_id",     default: 0
     t.integer  "location_item_id"
-    t.integer  "bundle_quantity",  default: 1
-    t.integer  "case_quantity",    default: 1
+    t.integer  "bundle_quantity"
+    t.integer  "case_quantity"
     t.index ["location_item_id"], name: "index_pos_on_location_item_id", using: :btree
     t.index ["po_status_id"], name: "index_pos_on_po_status_id", using: :btree
     t.index ["vendoritem_id"], name: "index_pos_on_vendoritem_id", using: :btree

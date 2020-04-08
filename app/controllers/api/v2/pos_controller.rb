@@ -55,8 +55,8 @@ class Api::V2::PosController < ActionController::API
     new_ids.each do |id|
       po = Po.where(vendoritem_id: id).first_or_create
       po.order_quantity = buy_qty_data[id].to_i unless buy_qty_data[id].blank?
-      po.bundle_quantity = [bundle_quantity_data[id].to_i, 1].max
-      po.case_quantity = [case_quantity_data[id].to_i, 1].max
+      po.bundle_quantity = bundle_quantity_data[id].to_i
+      po.case_quantity = case_quantity_data[id].to_i if case_quantity_data[id]
       po.save
     end
     return {result: true, vendor_id: vendor_id, msg: 'Successfully created vendoritems and pos.'}

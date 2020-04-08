@@ -81,7 +81,7 @@ class PendingPo < ApplicationRecord
   end
 
   def order_cost
-    order_quantity * cost
+    order_quantity.to_i * cost
   end
 
   def shipped_packs
@@ -102,7 +102,7 @@ class PendingPo < ApplicationRecord
   end
 
   def remained
-    order_quantity - received_quantity
+    order_quantity.to_i - received_quantity
   end
 
   def fee_per_label(box_label)
@@ -225,10 +225,10 @@ class PendingPo < ApplicationRecord
   end
 
   def missing
-    if received_quantity > order_quantity
+    if received_quantity > order_quantity.to_i
       0
     else
-      received_quantity - order_quantity
+      received_quantity - order_quantity.to_i
     end
   end
 
