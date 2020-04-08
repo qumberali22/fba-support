@@ -1,5 +1,5 @@
 import React from 'react';
-import { notification, Icon, PageHeader, Popover, Select, Col, Input, Spin, Button, Pagination, Card } from 'antd';
+import { notification, Icon, PageHeader, Tooltip, Select, Input, Spin, Button, Pagination, Card } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round, find } from 'lodash';
 
@@ -339,7 +339,7 @@ class Products extends React.Component {
           );
         } else {
           return (
-            <Popover placement="top" content='Please attach Min, Max and Strategy to Enable Repricer.'>
+            <Tooltip placement="left" title='Please attach Min, Max and Strategy to Enable Repricer.'>
               <Select
                 key='1'
                 disabled={true}
@@ -349,7 +349,7 @@ class Products extends React.Component {
               >
                 <Option value='false'>Disabled</Option>
               </Select>
-            </Popover>
+            </Tooltip>
           );
         }
       }
@@ -443,10 +443,6 @@ class Products extends React.Component {
             sideBar={sideBar}
             singleClickEdit={true}
             onSelectionChanged={this.handleSelectionChange}
-            // onPaginationChanged={this.handlePaginationChange}
-            // defaultColDef={this.defaultColDef}
-            // onSortChanged={this.onSortChange}
-            // onFilterChanged={this.onFilterChange}
           />
         </div>
         <div>
