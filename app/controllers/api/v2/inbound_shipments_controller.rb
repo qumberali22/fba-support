@@ -384,6 +384,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     result = createshipment(plan_item.inbound_shipplan, true)
     @shipment.update(pending_po_index_id: pending_po.pending_po_index.id)
 
+    pending_po.reload
     if result.present? && result[:code] == 422
       render json: {success: false, message: 'This operation may partially not successful!', pending_po: pending_po}, status: 422
     else
@@ -618,7 +619,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
           shipment_item.quantity_in_case = item.case_qty
           shipment_item.quantity_received = 0
           shipment_item.expired_date = item.try(:outbound_shipment).try(:expired_date)
-          shipment_item.pending_po_id = item&.outbound_shipment&.pending_po_id
+          shipment_item.pending_po_id = by_ppo ? item.try(:pending_po).try(:id) : item&.outbound_shipment&.pending_po_id
           shipment_item.save
 
           # work_order = item.outbound_shipment
@@ -638,7 +639,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
       return {status: false, message: parse_exception_message(error), code: 422}
     end
-    @shipment.generate_transport_content
+    @shipment.generate_transport_content(by_ppo)
   end
 
   def parse_exception_message(error)
