@@ -161,7 +161,7 @@ class Grid extends React.Component {
       
             return location
           }
-        },{
+        }, {
           headerName: 'Bundle Quantity',
           field: 'ppo_bundle_quantity',
           width: 150,
