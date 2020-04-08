@@ -3,7 +3,7 @@
 # Table name: pending_pos
 #
 #  id                           :integer          not null, primary key
-#  order_quantity               :integer          default(0)
+#  order_quantity               :integer
 #  received_quantity            :integer          default(0)
 #  pending_po_index_id          :integer
 #  vendoritem_id                :integer
@@ -23,8 +23,8 @@
 #  status                       :integer          default("")
 #  location_item_id             :integer
 #  hold_for_pictures            :boolean          default(FALSE)
-#  bundle_quantity              :integer          default(1)
-#  case_quantity                :integer          default(1)
+#  bundle_quantity              :integer
+#  case_quantity                :integer
 #
 # Indexes
 #
