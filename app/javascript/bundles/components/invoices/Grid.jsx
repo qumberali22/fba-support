@@ -30,13 +30,13 @@ class Grid extends React.Component {
       const { invoice, invoiceItems, chargeList } = nextProps;
 
       if (invoice.id) {
-        const [pdfDoc, previewPDF] = getCustomerInvoicePDF({
+        const [pdfDoc, previewPDF, balanceDue] = getCustomerInvoicePDF({
           invoice,
           invoiceItems,
           chargeList
         });
 
-        this.setState({ previewPDF });
+        this.setState({ previewPDF, balanceDue });
         this.pdfDoc = pdfDoc;
 
         if (this.chargeGridApi) {
@@ -507,14 +507,14 @@ class Grid extends React.Component {
   }
 
   showApproveConfirm = () => {
-    const { previewPDF } = this.state;
+    const { previewPDF, balanceDue } = this.state;
     const { approveInvoice } = this.props;
     confirm({
       okText: 'Yes',
       cancelText: 'No',
       title: 'Are you sure you want to approve this invoice?',
       onOk() {
-        approveInvoice(previewPDF, moment().format('LL'));
+        approveInvoice(previewPDF, moment().format('LL'), balanceDue);
       },
       onCancel() {
       },
