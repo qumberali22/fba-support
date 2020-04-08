@@ -18,7 +18,7 @@ class ManageRequestedInvoicesService
           invoice.set_paid_date charge.status == "succeeded"
         end
       rescue => e
-        
+
       end
       sleep(1)
     end
@@ -31,13 +31,15 @@ class ManageRequestedInvoicesService
     payment_sources = invoice.user.all_sources.select{|source| source.id != current_charge.source.id && source.object != "bank_account"}
     payment_sources.each do |payment_source|
       user = invoice.user
-      amount = invoice.total
+      sub_total = invoice.grand_total
+      surcharge = (sub_total * 3.5 * 0.01)
+      amount = (sub_total + surcharge).round(2)
       begin
         charge = Stripe::Charge.create( customer: user.stripe_id,
                                         source: payment_source.id,
                                         amount: (amount * 100).to_i,
                                         currency: "usd",
-                                        description: "Removal Invoice Payment #{invoice.id} #{invoice.name}",
+                                        description: "#{invoice.model_name.human.titleize} Payment #{invoice.id} #{invoice.name}",
                                         metadata: {
                                           type: invoice.class.name,
                                           id: invoice.id,
@@ -51,6 +53,7 @@ class ManageRequestedInvoicesService
                          default_source_bank: charge.source.object == "bank_account",
                          source_last_four: charge.source.last4)
           invoice_successful = true
+          break
         else
           next
         end
