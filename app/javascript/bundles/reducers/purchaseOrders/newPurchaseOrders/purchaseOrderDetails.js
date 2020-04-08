@@ -18,7 +18,7 @@ const initialState = {
   sortOptions: {},
   pagination: {
     pageNumber: 1,
-    pageSize: 25
+    pageSize: 100
   }
 };
 
