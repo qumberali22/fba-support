@@ -16,6 +16,7 @@
 #  payment_requested_at :datetime
 #  default_source_bank  :boolean          default(FALSE)
 #  source_last_four     :string(255)
+#  chargeable_total     :float(24)
 #
 # Indexes
 #
@@ -72,10 +73,8 @@ class RemovalInvoice < ApplicationRecord
   end
 
   def total
-    sub_total = removal_box_invoices.sum("box_amount + units_amount")
-    surcharge = user.surcharge_according_to_total sub_total
-
-    (sub_total + surcharge).round(2)
+    surcharge = user.surcharge_according_to_total grand_total
+    (grand_total + surcharge).round(2)
   end
 
   def approved?
@@ -93,6 +92,10 @@ class RemovalInvoice < ApplicationRecord
   def set_paid_date valid_charge
     update(paid_at: (valid_charge ? Time.now : nil),
            payment_requested_at: (valid_charge ? payment_requested_at : nil))
+  end
+
+  def grand_total
+    removal_box_invoices.sum("box_amount + units_amount")
   end
 
 end

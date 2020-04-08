@@ -1,5 +1,6 @@
 class Api::V2::UsersController < ActionController::API
   before_action :authenticate_user!
+  impersonates :user
 
   def index
     if current_user.admin?

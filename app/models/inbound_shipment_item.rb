@@ -32,7 +32,7 @@ class InboundShipmentItem < ApplicationRecord
 
   def prep_fee_summary
     prep_fee_summary = ""
-    sku = vendoritem&.seller_sku
+    sku = item_sku
     unless sku&.prepinstruction.nil?
       if sku&.prepinstruction.downcase.include? "Labeling".downcase
         prep_fee_summary = prep_fee_summary + "Labeling $#{number_to_currency(0.22 * quantity_shipped)}, "
@@ -59,7 +59,7 @@ class InboundShipmentItem < ApplicationRecord
 
   def prep_fee_total
     prep_fee_total = 0
-    sku = vendoritem&.seller_sku
+    sku = item_sku
 
     unless sku&.prepinstruction.nil?
       if sku&.prepinstruction.downcase.include? "Labeling".downcase
@@ -119,23 +119,36 @@ class InboundShipmentItem < ApplicationRecord
     super.except("created_at", "updated_at", "outbound_shipment_id").tap do |hash|
       hash[:inbound_shipment] = inbound_shipment
       hash[:quantity] = quantity_shipped
-      hash[:quantity_in_case] = (quantity_in_case.zero? ? 1 : quantity_in_case)
+      hash[:quantity_in_case] = (quantity_in_case.zero? ? quantity_from_item : quantity_in_case)
       hash[:pack_count] = pack_count == 0 ? 1 : pack_count
+      hash[:prep_instruction] = item_sku&.prepinstruction
+      hash[:title] = vendoritem&.vendorasin&.name || item_sku&.item_name
+      hash[:cost_price] = cost_price
+      hash[:asin] = vendoritem&.vendorasin&.asin || item_sku&.vendorasin&.asin
+      hash[:fnsku] = item_sku&.fnsku
       next if vendoritem.nil?
-      hash[:title] = vendoritem&.title
+
       hash[:vendor_sku] = vendoritem&.vendorsku
       hash[:upc] = vendoritem&.upc
-      hash[:cost_price] = cost
-      hash[:total_price] = hash[:cost_price].to_f * quantity_shipped.to_f * vendoritem.try(:packcount)
-      hash[:prep_instruction] = vendoritem.try(:seller_sku).try(:prepinstruction)
-      hash[:fnsku] = vendoritem.try(:seller_sku).try(:fnsku)
-      hash[:asin] = vendoritem&.vendorasin&.asin
+      hash[:total_price] = cost_price.to_f * quantity_shipped.to_f * vendoritem.try(:packcount)
       hash[:pack_count] = vendoritem.packcount
     end
   end
 
+  def cost_price
+    cost.zero? ? item_sku&.cost : cost
+  end
+
   def quantity_for_invoice
     quantity_shipped * pending_po.try(:vendoritem).try(:packcount).to_i
+  end
+
+  def quantity_from_item
+    vendoritem.present? ? vendoritem.packcount : 1
+  end
+
+  def item_sku
+    inbound_shipment.user.seller_skus.find_by(sku: seller_sku)
   end
 
   private

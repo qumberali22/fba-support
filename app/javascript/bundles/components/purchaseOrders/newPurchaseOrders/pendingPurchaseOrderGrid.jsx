@@ -90,7 +90,7 @@ class Grid extends React.Component {
         </p>
         <p style={{ textAlign: 'center', marginTop: '-12px'}}>
           Now your products can be processed within Inbound Page by
-          FBA.support warehouse or your own warehouse.
+          sales.support warehouse or your own warehouse.
         </p>
         <Divider style={{ marginTop: '-12px', border: '1px solid' }}/>
       </div>
@@ -183,7 +183,7 @@ class Grid extends React.Component {
 
   tableColumns = [
     {
-      title: 'Total Unit Buy',
+      title: 'Total Units Buy',
       dataIndex: 'totalUnitBuy',
       key: 'totalUnitBuy',
     },
@@ -229,7 +229,7 @@ class Grid extends React.Component {
     const { pending_pos, po_name, vendor, ship_from, ship_to, company } = pendingPoItem;
     const { name, addressline1, addressline2 } = vendor || {};
     const { name: companyName, logo } = company || {};
-    const { url: logoUrl } = logo || {}; 
+    const { url: logoUrl } = logo || {};
 
     let base64Image = null;
 
@@ -256,7 +256,7 @@ class Grid extends React.Component {
       if (logoUrl) {
         getBase64Image().then(({payload}) => {
           ({ base64Image } = payload);
-  
+
           sendToDownloadPOPDF();
         }).catch((error) => {
           notification.error({
@@ -282,7 +282,7 @@ class Grid extends React.Component {
     const { fetching } = this.props;
     const { showDrawerForPos, pendingPoItem } = this.state;
     const { po_name: poName, pending_pos: pendingPos } = pendingPoItem;
-    let tableData = pendingPos && pendingPos.map(({order_quantity, vendoritem_id, vendoritem, cost, id}) => {
+    let tableData = pendingPos && pendingPos.map(({order_quantity, case_quantity, vendoritem_id, vendoritem, cost, id}) => {
       return {
         key: id,
         cost: this.formatAmount(cost),
@@ -291,7 +291,7 @@ class Grid extends React.Component {
         title: vendoritem.vendortitle,
         caseUpc: 'N/A',
         subTotal: this.formatAmount(Number(cost) * Number(order_quantity)),
-        totalCaseBuy: order_quantity,
+        totalCaseBuy: (order_quantity / (case_quantity || 1)),
         upc: vendoritem.upc || 'N/A'
       };
     });
@@ -315,7 +315,7 @@ class Grid extends React.Component {
                   bordered
                   size='small'
                   dataSource={tableData}
-                  columns={this.tableColumns} 
+                  columns={this.tableColumns}
                 />
               </div>
             </div>
@@ -410,13 +410,13 @@ class Grid extends React.Component {
       cellRendererFramework: ({ value }) => {
         if (value) {
           return <div>
-            <Tag 
+            <Tag
               color={
-                value === 'Completed' ? '#23C220' : 
-                value === 'Rep Payout' ? '#EA9604' : 
-                value === 'Invoice' ? '#3033F7' : 
-                value === 'Inbound' ? '#E53838' : 
-                value === 'Payment' ? '#9A34EA' : 
+                value === 'Completed' ? '#23C220' :
+                value === 'Rep Payout' ? '#EA9604' :
+                value === 'Invoice' ? '#3033F7' :
+                value === 'Inbound' ? '#E53838' :
+                value === 'Payment' ? '#9A34EA' :
                 value === 'Confirmed' ? '#EF62DE' :
                 '#40A2FF'}>
                 {value}
@@ -493,7 +493,7 @@ class Grid extends React.Component {
       <div id='mainDivForPendingPurchaseOrder' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <div style={{ height: '100%', paddingLeft: '20px', paddingRight: '20px' }}>
           {this.renderGridContentForPendingPO()}
-        </div> 
+        </div>
       </div>
     );
   }

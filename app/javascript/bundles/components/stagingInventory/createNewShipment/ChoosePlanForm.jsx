@@ -1,5 +1,5 @@
 import React from 'react'
-import { Table } from 'antd';
+import { Table, Icon, Tooltip } from 'antd';
 
 const columns = [
   {
@@ -15,12 +15,22 @@ const columns = [
         props: {}
       }
     }
+  },
+  {
+    title: 'Estimated Location',
+    dataIndex: 'expected_location.location_number',
+    render: (text) => {
+      return {
+        children: text || <Tooltip title='All the available shipment locations are occupied. So we will create shipment without a location'><Icon type='close-circle'/> </Tooltip>,
+        props: {}
+      }
+    }
   }
 ];
 
 const looseBoxCol = [
   {
-    title: 'Bundle(s) Quantity',
+    title: 'No. Of Bundle(s)',
     dataIndex: 'ship_qty',
   }
 ]

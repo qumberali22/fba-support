@@ -12,7 +12,7 @@ const formatValue = (value) => {
 
 const PREP_FEE_LIST = {
   polybagging: 0.46,
-  taping: 0.24,
+  taping: 0.22,
   bundle: 0.46,
   bubblewrapping: 0.80,
   labeling: 0.22
@@ -28,34 +28,31 @@ const getMappedInvoiceItems = ({ invoiceItems, chargeList }) => {
       quantity_in_case: quantityInCase,
       cost: costPrice,
       pack_quantity: packQuantity,
+      include_prep_fee: includePrepFee
     } = invoiceItem;
-
     let { upc, vendor_sku: vendorSku } = invoiceItem;
 
     let packString = '';
-
-    let prepInstructions = [];
-    if (!isEmpty(invoiceItem.prep_instructions)) {
-      prepInstructions = invoiceItem.prep_instructions.split(',');
-    }
-
-    prepInstructions.forEach((key) => {
-      key = key.replace(/\s+/g, '').toLowerCase();
-
-      if (quantityInCase >= 2 && key === 'polybagging') {
-      } else {
-        const value = ((packQuantity || 0) * (PREP_FEE_LIST[key] || 0));
-        prepTotal += value;
-
-        packString += `${upperFirst(key)}: ${formatValue(value)}\n`;
+    if (includePrepFee) {
+      let prepInstructions = [];
+      if (!isEmpty(invoiceItem.prep_instructions)) {
+        prepInstructions = invoiceItem.prep_instructions.split(',');
       }
-    });
 
-    if (quantityInCase >= 2) {
-      const packFee = ((packQuantity || 0) * 0.46);
-      packString += `Pack: ${formatValue(packFee)}`;
-
-      prepTotal += packFee;
+      prepInstructions.forEach((key) => {
+        key = key.replace(/\s+/g, '').toLowerCase();
+        if (quantityInCase >= 2 && key === 'polybagging') { }
+        else {
+          const value = ((packQuantity || 0) * (PREP_FEE_LIST[key] || 0));
+          prepTotal += value;
+          packString += `${upperFirst(key)}: ${formatValue(value)}\n`;
+        }
+      });
+      if (quantityInCase >= 2) {
+        const packFee = ((packQuantity || 0) * 0.46);
+        packString += `Pack: ${formatValue(packFee)}`;
+        prepTotal += packFee;
+      }
     }
 
     upc = upc || '--';
@@ -293,7 +290,7 @@ const generatePDF = ({
 
   pdfDoc.line(400, (tableHeight + 30), maxY, (tableHeight + 30));
 
-  return pdfDoc;
+  return {pdfDoc: pdfDoc, balanceDue: balanceDue};
 };
 
 const generateRemovalInvoicePDF = (invoice) => {
@@ -580,19 +577,21 @@ const generatePurchaseOrderPDF = ({
     { title: 'Product Name', dataKey: 'productName' },
     { title: 'Vendor SKU', dataKey: 'vendorsku' },
     { title: 'UPC', dataKey: 'itemUpc' },
+    { title: 'Total Units Buy', dataKey: 'totalUnitBuy' },
     { title: 'Total Case Buy', dataKey: 'totalCaseBuy' },
-    { title: 'Total Unit Buy', dataKey: 'totalUnitBuy' },
     { title: 'Unit Cost', dataKey: 'unitsCost' },
     { title: 'Subtotal', dataKey: 'subTotal' }
   ];
 
-  const mappedPoList = orderLineItems.map(({ vendoritem, order_quantity, id }) => {
+  const mappedPoList = orderLineItems.map(({ vendoritem, order_quantity, id, case_quantity, cost }) => {
     const {
       vendortitle,
-      cost,
       upc,
       vendorsku
     } = vendoritem || {};
+
+    cost = cost || vendoritem.cost;
+
     return {
       totalUnitBuy: order_quantity,
       itemNo: id,
@@ -601,7 +600,7 @@ const generatePurchaseOrderPDF = ({
       unitsCost: formatValue(Number(cost)),
       subTotal: formatValue((order_quantity * Number(cost))),
       caseUpc: '',
-      totalCaseBuy: order_quantity,
+      totalCaseBuy: (order_quantity / (case_quantity || 1)),
       itemUpc: upc
     };
   });
@@ -701,7 +700,7 @@ const generatePurchaseOrderPDF = ({
 };
 
 export const downloadCustomerInvoice = ({ invoice, invoiceItems, chargeList }) => {
-  const pdfDoc = generatePDF({ invoice, invoiceItems, chargeList });
+  const { pdfDoc } = generatePDF({ invoice, invoiceItems, chargeList });
   pdfDoc.save(`${invoice.name || 'INVOICE'}.pdf`);
 };
 
@@ -749,9 +748,9 @@ export const calculateTotalAmount = ({ invoice, invoiceItems, chargeList }) => {
 };
 
 export const getCustomerInvoicePDF = ({ invoice, invoiceItems, chargeList }) => {
-  const pdfDoc = generatePDF({ invoice, invoiceItems, chargeList });
+  const { pdfDoc, balanceDue } = generatePDF({ invoice, invoiceItems, chargeList });
   const previewPDF = pdfDoc.output('datauristring');
-  return [pdfDoc, previewPDF];
+  return [pdfDoc, previewPDF, balanceDue];
 };
 
 export const getRemovalInvoicePDF = (invoice) => {

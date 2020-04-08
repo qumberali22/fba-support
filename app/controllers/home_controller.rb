@@ -1,13 +1,13 @@
 class HomeController < ApplicationController
 	layout "home"
 	def index
-		# UserMailer.send_signin_notification('kam@fba.support').deliver_now
+		# UserMailer.send_signin_notification('kam@sales.support').deliver_now
 		@message = Message.new
 		if current_user && current_user.subscription_id != nil && current_user.subscription_id != ""
 			redirect_to '/skynets/new'
 		end
 	end
-	
+
 	def userlist
 		@users = User.all
 	end

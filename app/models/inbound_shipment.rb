@@ -58,6 +58,7 @@ class InboundShipment < ApplicationRecord
   has_many  :transport_contents
   has_one   :ship_cus_invoice
   has_one   :shipment_invoice
+  has_many  :shipment_locations
   accepts_nested_attributes_for :ship_cus_invoice
 
   mount_uploader :attachment, AttachmentUploader
@@ -101,7 +102,8 @@ class InboundShipment < ApplicationRecord
         status: shipment_status,
         transport_plan: latest_transport_plan,
         created_at: created_at.strftime("%B %d, %Y"),
-        tranport_content_tmp: tranport_content_tmp.presence || latest_transport_plan
+        tranport_content_tmp: tranport_content_tmp.presence || latest_transport_plan,
+        locations: shipment_locations
       }
   end
 
@@ -253,7 +255,7 @@ class InboundShipment < ApplicationRecord
 
   def generate_transport_content
     ActiveRecord::Base.transaction do
-      tranport_content_params[:pro_number] = dummy_pro_number if (tranport_content_tmp[:delivery_by_amazon] == false) && (tranport_content_tmp[:shipment_type] == "LTL")
+      tranport_content_tmp[:pro_number] = dummy_pro_number if (tranport_content_tmp[:delivery_by_amazon] == false) && (tranport_content_tmp[:shipment_type] == "LTL")
       transport_content = transport_contents.create(tranport_content_tmp)
       transport_content.update!(frieght_read_date: (parse_frieght_date transport_content.frieght_read_date), box_count: shipment_label_box_count() )
       transport_content.reload
@@ -261,7 +263,7 @@ class InboundShipment < ApplicationRecord
         transport_content.generate_transport_content_on_amazon()
         return {status: true, message: "Transport Content and Shipemnt created successfully!"}
       rescue Exception => e
-        return {status: false, message: "Shipment created successfully! but for transport content. #{e.message}"}
+        return {status: true, message: "Shipment created successfully! but for transport content. #{e.message}"}
       end
     end
   end

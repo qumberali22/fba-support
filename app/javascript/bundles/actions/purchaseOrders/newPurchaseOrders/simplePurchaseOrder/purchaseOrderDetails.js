@@ -61,15 +61,26 @@ export const validateOrderItemsForConfirmation = (purchaseOrderItemIds) => (disp
   }).then(({ data }) => {
     const { success, message, po_items: poItems } = data;
     if (success) {
-      notification.success({
-        top: 65,
-        message: 'VALIDATE SELECTED ITEMS FOR ORDER CONFIRMATION',
-        description: 'Successfully validated the selected po items!'
-      });
+      if (message) {
+        notification.warning({
+          top: 65,
+          duration: 0,
+          message: 'VALIDATE SELECTED ITEMS FOR ORDER CONFIRMATION',
+          description: message
+        });
+      } else {
+        notification.success({
+          top: 65,
+          message: 'VALIDATE SELECTED ITEMS FOR ORDER CONFIRMATION',
+          description: 'Successfully validated the selected po items!'
+        });
+      }
+
       return dispatch({ type: 'VALIDATE_SELECTED_ITEMS_FOR_ORDER_CONFIRMATION_SUCCESS', payload: { validatedOrders: poItems, success } });
     }
     notification.warning({
       top: 65,
+      duration: 0,
       message: 'VALIDATE SELECTED ITEMS FOR ORDER CONFIRMATION',
       description: message
     });
@@ -277,6 +288,49 @@ export const updatePurchaseOrder = (
     params
   }).then(({ data }) => {
     const { success, purchase_order: updatedPurchaseOrder } = data;
+    if (success) {
+      notification.success({
+        message: 'UPDATE PURCHASE ORDER ITEM',
+        description: 'PO items updated successfully',
+        top: 65
+      });
+      return dispatch({ type: 'UPDATE_PURCHASE_ORDER_ITEM_SUCCESS', payload: { updatedPurchaseOrder } });
+    }
+    notification.error({
+      message: 'UPDATE PURCHASE ORDER ITEM',
+      description: 'PO items could not be updated successfully',
+      top: 65
+    });
+    return dispatch({ type: 'UPDATE_PURCHASE_ORDER_ITEM_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'UPDATE PURCHASE ORDER ITEM',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'UPDATE_PURCHASE_ORDER_ITEM_FAILED' });
+  });
+};
+
+export const updatePOItem = ({
+  purchaseOrderItemId,
+  columnName,
+  updatedValue
+}) => (dispatch) => {
+  dispatch({ type: 'UPDATE_PURCHASE_ORDER_ITEM_REQUEST' });
+  const purchase_order = {
+    [columnName]: updatedValue
+  };
+
+  return axios({
+    method: 'patch',
+    url: `/api/v2/purchase_orders/${purchaseOrderItemId}`,
+    params: {
+      purchase_order
+    }
+  }).then(({ data }) => {
+    const { success, po: updatedPurchaseOrder } = data;
     if (success) {
       notification.success({
         message: 'UPDATE PURCHASE ORDER ITEM',

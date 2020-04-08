@@ -9,13 +9,15 @@ const InputGroup = Input.Group;
 const { confirm } = Modal;
 
 const formatValue = (value) => {
+  value = parseInt(value);
   value = (value || 0);
   return `$${value.toFixed(2)}`;
 }
 
 class Grid extends React.Component {
   state = {
-    showChargeModal: false
+    showChargeModal: false,
+    prepChecked: false
   }
 
   componentDidMount() {
@@ -28,13 +30,13 @@ class Grid extends React.Component {
       const { invoice, invoiceItems, chargeList } = nextProps;
 
       if (invoice.id) {
-        const [pdfDoc, previewPDF] = getCustomerInvoicePDF({
+        const [pdfDoc, previewPDF, balanceDue] = getCustomerInvoicePDF({
           invoice,
           invoiceItems,
           chargeList
         });
 
-        this.setState({ previewPDF });
+        this.setState({ previewPDF, balanceDue });
         this.pdfDoc = pdfDoc;
 
         if (this.chargeGridApi) {
@@ -67,7 +69,6 @@ class Grid extends React.Component {
 
     return isValueChanged;
   }
-
   chargePriceSetter = (params) => {
     const { updateCharge } = this.props;
     let { newValue, oldValue } = params;
@@ -125,7 +126,6 @@ class Grid extends React.Component {
       if (newValue >= 0 && newValue !== oldValue) {
         params.data.pack_quantity = newValue;
         isValueChanged = true;
-
         updatePackQuantityOfInvoiceItem({
           id,
           packQuantity: newValue,
@@ -135,6 +135,42 @@ class Grid extends React.Component {
     }
 
     return isValueChanged;
+  }
+  packCountSetter = (params) => {
+    const { updatePackCountOfInvoiceItem } = this.props;
+    let { newValue, oldValue } = params;
+    const { id, pack_quantity } = params.data;
+
+    let isValueChanged = false;
+    if (newValue) {
+      newValue = parseInt(newValue, 10);
+      oldValue = parseInt(oldValue, 10);
+
+      if (newValue >= 0 && newValue !== oldValue) {
+        params.data.quantity_in_case= newValue;
+        isValueChanged = true;
+        updatePackCountOfInvoiceItem({
+          id,
+          packCount: newValue,
+          single: (parseInt(pack_quantity) * newValue)
+        });
+      }
+    }
+
+    return isValueChanged;
+  }
+
+  handlePrepFee = (prep) => {
+    const { updateIncludePrepFee } = this.props;
+    const { e, data } = prep;
+    const { id } = data; 
+    const { target } = e;
+    const { checked } = target;
+    
+    updateIncludePrepFee({
+      id,
+      IncludePrepFee: !checked 
+    })
   }
 
   handleInvoiceUpdate = () => {
@@ -181,6 +217,24 @@ class Grid extends React.Component {
       valueSetter: this.packQuantitySetter
     },
     {
+      headerName: "PC",
+      field: "quantity_in_case",
+      width: 130,
+      editable: true,
+      filter: false,
+      cellRendererFramework: (params) => {
+        let { value } = params;
+
+        return (
+          <div>
+            {value}
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+          </div>
+        );
+      },
+      valueSetter: this.packCountSetter
+    },
+    {
       headerName: "Cost",
       field: "cost",
       width: 100,
@@ -188,7 +242,9 @@ class Grid extends React.Component {
       filter: false,
       cellRendererFramework: (params) => {
         let { value } = params;
-        value = (value || 0).toFixed(2);
+        if (value && value >= 0) {
+          value = parseFloat(value)
+        }
 
         return (
           <div>
@@ -215,6 +271,25 @@ class Grid extends React.Component {
         if (index !== -1) {
           params.node.setSelected(true);
         }
+      }
+    },
+    {
+      headerName: "Remove Prep Fee",
+      width: 140,
+      filter: false,
+      pinned: 'right',
+      cellRendererFramework: (params) => {
+        const { data } = params;
+        const { include_prep_fee } = data;
+        return (
+          <div>
+            <Checkbox
+            defaultChecked={!include_prep_fee}
+            onChange={(e) => this.handlePrepFee({ e, data })}
+          >
+          </Checkbox>
+          </div>
+        );
       }
     }
   ];
@@ -432,14 +507,14 @@ class Grid extends React.Component {
   }
 
   showApproveConfirm = () => {
-    const { previewPDF } = this.state;
+    const { previewPDF, balanceDue } = this.state;
     const { approveInvoice } = this.props;
     confirm({
       okText: 'Yes',
       cancelText: 'No',
       title: 'Are you sure you want to approve this invoice?',
       onOk() {
-        approveInvoice(previewPDF, moment().format('LL'));
+        approveInvoice(previewPDF, moment().format('LL'), balanceDue);
       },
       onCancel() {
       },
@@ -763,3 +838,4 @@ class Grid extends React.Component {
 }
 
 export default Grid;
+

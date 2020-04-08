@@ -1,5 +1,6 @@
 class Api::V2::InboundShipmentsController < ActionController::API
   before_action :authenticate_user!
+  impersonates :user
   # before_action :check_environment, only: [:add_item_into_shipment, :update_shipment_item, :create_from_plan]
 
   def index
@@ -158,7 +159,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     work_order.inbound_shipplan_items.each do |plan_item|
       next if work_order.nil? || plan_item.inbound_shipplan.nil?
 
-      result = createshipment(InboundShipplan.find(plan_item.inbound_shipplan))
+      result = createshipment(plan_item.inbound_shipplan)
       result[:shipment] = @shipment
       shipments << result
     end
@@ -293,8 +294,9 @@ class Api::V2::InboundShipmentsController < ActionController::API
     shipment = InboundShipment.find(params[:id])
     transport_content = shipment.latest_transport_plan
 
-    ((render json: {success: true, message: "Related shipment doesn't belongs to any tanport."}, status: 404);return) if transport_content.blank?
+    ((render json: {success: true, message: "Related shipment doesn't have any Transport Plan Information (Shipment Type, Is Par-terned and Carrier Name) attached to it, You can attach using following page!", link: "/inbound_shipments/#{shipment.id}"}, status: 404);return) if transport_content.blank?
 
+    ((render json: {success: true, message: "This operation is only available on production!"}, status: 422);return) unless Rails.env.production?
     start_and_end_indexes = shipment.setup_sid_label_count
     transport_content.update(box_count: shipment.shipment_label_box_count() )
     begin
@@ -323,6 +325,47 @@ class Api::V2::InboundShipmentsController < ActionController::API
       end
     rescue => e
       render json: {success: false, message: e.to_s}, status: 422
+    end
+  end
+
+  def locations
+    if params[:available_locations_only] == "true"
+      locations = ShipmentLocation.where(inbound_shipment_id: nil)
+    else
+      locations = ShipmentLocation.all
+    end
+    render json: {locations: locations}, status: 200
+  end
+
+  def add_location
+    shipment = InboundShipment.find_by_id(params[:id])
+    ((render json: {success: false, message: 'Shipment Not Found!'}, status: 404);return) if shipment.blank?
+    ((render json: {success: false, message: 'Only working shipment can be assign to a location!'}, status: 422);return) unless shipment.shipment_status == 'WORKING'
+    location = ShipmentLocation.find_by_id(params[:shipment_location_id])
+    ((render json: {success: false, message: 'Shipment Location Not Found!'}, status: 404);return) if location.blank?
+    ((render json: {success: false, message: 'Already assigned to other shipment!'}, status: 422);return) if location.inbound_shipment_id.present?
+
+    if location.present?
+      location.update(inbound_shipment_id: shipment.id)
+      render json: {shipment: shipment, message: "Location assigned successfully!"}, status: 200
+    else
+      render json: {success: false, message: "Location not available!"}, status: 422
+    end
+  end
+
+  def release_locations
+    shipment = InboundShipment.find_by_id(params[:id])
+    ((render json: {success: false, message: 'Shipment Not Found!'}, status: 404);return) if shipment.blank?
+    transport_plan = shipment.latest_transport_plan
+    ((render json: {success: false, message: 'Shipment is not shipable!'}, status: 422);return) if transport_plan.blank? || !(transport_plan.shipable?)
+    response = TransportContentService.new(nil, shipment.shipment_id).mark_as_shipped
+    if response[:success]
+      shipment.generate_invoice
+      shipment.generate_shipment_invoice
+      shipment.shipment_locations.update(inbound_shipment_id: nil)
+      render json: {success: true, message: "Shipment mark as SHIPPED and Locations have been released!"}, status: 200
+    else
+      render json: {success: false, message: response[:error].to_s}, status: 422
     end
   end
 
@@ -481,6 +524,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
       unless shipment_id.blank?
         @shipment = user.inbound_shipments.find_or_create_by(shipment_id: shipment_id)
         @shipment.copy_from_plan(ship_plan)
+        location = ShipmentLocation.latest_available_location
+        location.update(inbound_shipment_id: @shipment.id) if location.present?
         ship_plan.inbound_shipplan_items.each do |item|
           item_sku = item.try(:outbound_shipment).try(:vendoritem).try(:seller_sku).try(:sku)
           if item_sku.blank?
@@ -509,9 +554,18 @@ class Api::V2::InboundShipmentsController < ActionController::API
       end
     rescue Exception => error
       UserMailer.shipment_fail_on_2d_barcode(user).deliver_now if error.message.include? "2D_BARCODE"
-      return {status: false, message: error.message, code: 422}
+
+      return {status: false, message: parse_exception_message(error), code: 422}
     end
     @shipment.generate_transport_content
+  end
+
+  def parse_exception_message(error)
+    if error.message.include? "2D_BARCODE"
+      "It seems like you haven't enrolled in FBA 2D Barcode program."
+    else
+      error.message
+    end
   end
 
   def check_environment

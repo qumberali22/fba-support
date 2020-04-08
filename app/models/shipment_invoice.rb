@@ -28,6 +28,7 @@
 #  payment_requested_at  :datetime
 #  default_source_bank   :boolean          default(FALSE)
 #  source_last_four      :string(255)
+#  chargeable_total      :float(24)
 #
 
 class ShipmentInvoice < ApplicationRecord
@@ -105,14 +106,13 @@ class ShipmentInvoice < ApplicationRecord
   end
 
   def total
-    grand_total = sub_total.round(2) + prep_total + shipping_handling_fee.to_f - discount.to_f + (prep_total * tax_rate.to_f * 0.01)
     surcharge = user.surcharge_according_to_total grand_total
     (grand_total + surcharge).round(2)
   end
 
   def prep_total
     return 0 if inbound_shipment.blank? || shipment_invoice_items.blank?
-    shipment_invoice_items.map(&:prep_fee_total).sum.round(2) + preparation_charges.sum("units * unit_price")
+    shipment_invoice_items.where(include_prep_fee: true).map(&:prep_fee_total).sum.round(2) + preparation_charges.sum("units * unit_price")
   end
 
   def sub_total
@@ -135,8 +135,13 @@ class ShipmentInvoice < ApplicationRecord
     update(paid_date: Time.now, stripe_charge_id: charge_id)
   end
 
+
   def set_paid_date valid_charge
     update(paid_date: (valid_charge ? Time.now : nil),
            payment_requested_at: (valid_charge ? payment_requested_at : nil))
+  end
+
+  def grand_total
+    (sub_total.round(2) + prep_total + shipping_handling_fee.to_f - discount.to_f + (prep_total * tax_rate.to_f * 0.01)).round(2)
   end
 end

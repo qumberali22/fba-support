@@ -9,9 +9,11 @@ class ApplicationController < ActionController::Base
   before_action :configure_permitted_parameters, if: :devise_controller?
   before_action :check_mws_keys
 
+  impersonates :user
+
   def check_mws_keys
     return unless current_user
-    if current_user.admin? || current_user.is_affiliate_manager
+    if current_user.admin? || current_user.is_affiliate_manager || (true_user && true_user.is_owner?)
       # DO NOTHING
     elsif !(current_user.valid_subscription)
       redirect_to react_payments_path, flash: { alert: "Seems like your subscription has expired! Please add valid payment details to re-subscribe and use our features!"}

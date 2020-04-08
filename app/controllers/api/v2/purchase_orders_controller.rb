@@ -1,13 +1,19 @@
 class Api::V2::PurchaseOrdersController < ActionController::API
   before_action :authenticate_user!
   include ::SellerSkusHelper
+  impersonates :user
 
   def index
 
   end
 
+  def update
+    po = Po.find(params[:id])
+    po.update(purchase_order_params)
+    render json: {success: true, po: po.as_json}
+  end
+
   def vendors_with_pos
-    # params[:filters_hash] = "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"ids\"}, {\"field\": \"id\",\"operator\": \"=\",\"value\": 226}] }"
     vendors = current_user.vendors.joins(pos: :vendoritem).uniq
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash], "vendors")
@@ -16,14 +22,12 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     {
       vendors: vendors.page(params[:page] || 1).per(params[:per] || 10).as_json(
         methods: [:po_order_costs, :po_order_skus, :po_order_qty, :po_order_profit],
-        # include: [{pos: {include: {vendoritem: {include: [:vendorasin, :seller_sku, vendor: {include: :warehouse_vendor}]}}}}]
       ),
       total_records: vendors.count
     }
   end
 
   def by_vendor
-    # params[:filters_hash] = "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"B07PB35J\"}] }"
     @vendor = Vendor.find_by(id: params[:id])
     pos = Po.joins(vendoritem: :vendorasin).where("vendoritems.vendor_id =?", @vendor.id).joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
     params[:filters_hash] = JSON.parse(params[:filters_hash])
@@ -112,8 +116,12 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     end
     vendoritem_ids = po_items.pluck(:vendoritem_id)
     result = create_skus_from_vendor(vendoritem_ids)
-    error_sku_create = "Seller SKU is not created."
-    error_sku_create = result[:error_message] unless result[:error_message].blank?
+    error_sku_create = nil
+
+    if result[:error_message].present? and !(result[:error_message].include?("Please select the valid items"))
+      error_sku_create = "Seller SKU is not created."
+      error_sku_create += result[:error_message]
+    end
 
     po_items = po_items.joins(:vendoritem).where("vendoritems.seller_sku_id is not null")
     if po_items.count == 0
@@ -134,7 +142,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
         errored_shipment_items << po_item
       end
     end
-    render json: {success: true, vendor_id: vendor_id, po_items: po_items}
+    render json: {success: true, vendor_id: vendor_id, po_items: po_items, message: error_sku_create}
   end
 
   def skip_gated
@@ -149,7 +157,9 @@ class Api::V2::PurchaseOrdersController < ActionController::API
         .create([{vendoritem_id: po_item.vendoritem_id,
           order_quantity: po_item.order_quantity,
           cost: po_item.vendoritem.cost, hold_for_pictures: hold_for_pictures,
-          location_item_id: po_item.location_item_id}])
+          location_item_id: po_item.location_item_id, bundle_quantity: po_item.bundle_quantity,
+          case_quantity: po_item.case_quantity
+        }])
       po_item.destroy
     end
     render json: {
@@ -167,6 +177,6 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   def purchase_order_params
     params[:purchase_order] = JSON.parse(params[:purchase_order])
-    params.require(:purchase_order).permit(:order_quantity)
+    params.require(:purchase_order).permit(:bundle_quantity)
   end
 end

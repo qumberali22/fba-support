@@ -1,6 +1,6 @@
 import axios from 'axios';
 import ReactOnRails from 'react-on-rails';
-import { findIndex, find, isEmpty } from 'lodash';
+import { findIndex, find, isEmpty, round } from 'lodash';
 import { notification } from 'antd';
 import { downloadCustomerInvoice, getCustomerInvoicePDF, calculateTotalAmount } from './utils/generatePDF';
 
@@ -201,18 +201,20 @@ export const downloadInvoice = (invoiceId) => (dispatch, getState) => {
 
 export const approveInvoice = (invoiceId, approval_date) => (dispatch, getState) => {
   dispatch({ type: 'APPROVE_INVOICE_REQUEST' });
-
   return axios({
     method: 'get',
     url: `/api/v2/invoices/${invoiceId}`
   }).then(({ data }) => {
     const { shipment_invoice, shipment_invoice_items } = data;
 
-    const [doc, previewPDF] = getCustomerInvoicePDF({
+    let [doc, previewPDF, balanceDue] = getCustomerInvoicePDF({
       invoice: shipment_invoice,
       invoiceItems: shipment_invoice_items,
       chargeList: shipment_invoice.preparation_charges || []
     });
+
+    balanceDue = ((balanceDue) / (1 + (3.5 * 0.01)));
+    balanceDue = round(balanceDue, 2);
 
     const byteString = atob(previewPDF.split(',')[1]);
     const ab = new ArrayBuffer(byteString.length);
@@ -228,13 +230,12 @@ export const approveInvoice = (invoiceId, approval_date) => (dispatch, getState)
 
     const dataG = new FormData();
     dataG.append('file', blob);
-
     return axios({
       method: 'post',
       headers: {
         'Content-Type': 'multipart/form-data'
       },
-      url: `/api/v2/invoices/${invoiceId}/approve?approval_date=${approval_date}`,
+      url: `/api/v2/invoices/${invoiceId}/approve?approval_date=${approval_date}&chargeable_total=${balanceDue}`,
       data: dataG
     }).then(({ data }) => {
       if (data.error) {
@@ -358,6 +359,9 @@ export const clearChargingAmount = () => (dispatch, getState) => {
 export const confirmPayment = ({ invoiceId, amount, userId }) => (dispatch, getState) => {
   dispatch({ type: 'CONFIRM_PAYMENT_REQUEST' });
 
+  amount = ((amount) / (1 + (3.5 * 0.01)));
+  amount = round(amount, 2);
+
   return axios({
     method: 'post',
     url: '/api/v2/charges/create_charge',
@@ -368,7 +372,7 @@ export const confirmPayment = ({ invoiceId, amount, userId }) => (dispatch, getS
       id: userId,
       invoice_id: invoiceId,
       invoice_type: 'ShipmentInvoice',
-      amount
+      chargeable_total: amount
     }
   }).then(({ data }) => {
     const { success, message, charge } = data;

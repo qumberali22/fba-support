@@ -12,7 +12,11 @@ const initialState = {
     pageSize: 25
   },
   users: [],
-  companies: []
+  companies: [],
+  updatePackcount: {
+    fetching: false,
+    newPackcountReceived: {}
+  }
 };
 
 const inboundFlow = (state = initialState, action) => {
@@ -153,6 +157,39 @@ const inboundFlow = (state = initialState, action) => {
         ...state,
         fetching: false
       };
+    }
+    case 'UPDATE_PACK_COUNT_FOR_RECEIVING_REQUEST': {
+      return {
+        ...state,
+        updatePackcount: {
+          ...state.updatePackcount,
+          fetching: true
+        }
+      }
+    }
+    case 'UPDATE_PACK_COUNT_FOR_RECEIVING_SUCCESS': {
+      return {
+        ...state,
+        ...action.payload
+      }
+    }
+    case 'UPDATE_PACK_COUNT_FOR_RECEIVING_FAILED': {
+      return {
+        ...state,
+        updatePackcount: {
+          ...state.updatePackcount,
+          fetching: false
+        }
+      }
+    }
+    case 'SET_IS_UPDATED_PACKCOUNT_FALSE': {
+      return {
+        ...state,
+        updatePackcount: {
+          ...state.updatePackcount,
+          newPackcountReceived: {}
+        }
+      }
     }
     default:
       return state;

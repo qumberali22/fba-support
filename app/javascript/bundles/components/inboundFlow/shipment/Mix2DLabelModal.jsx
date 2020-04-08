@@ -4,8 +4,8 @@ import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
 import { debounce } from 'lodash';
 
-import mix2DLabel from '../../actions/utils/mix2DLablePdf';
-import * as actions from '../../actions/inboundFlow/shipment';
+import mix2DLabel from '../../../actions/utils/mix2DLablePdf';
+import * as actions from '../../../actions/inboundFlow/shipment';
 
 const initialState = {
   boxesToBeUpdated: [],
@@ -59,7 +59,7 @@ class Mix2DLabelModal extends Component {
       sortable: true,
     }, {
       headerName: 'Pack Count',
-      field: 'vendoritem.packcount',
+      field: 'ppo_bundle_quantity',
       width: 120,
       sortable: true,
       cellRenderer: ({ value }) => value || 'N/A'

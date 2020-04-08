@@ -93,7 +93,7 @@ class Grid extends React.Component {
       const { data, colDef, node } = params;
       const { field } = colDef;
       const { id } = data;
-      
+
       nodeToBeUpdated = node;
       const { updateInvoice } = this.props;
       updateInvoice(id,field,newUpdatedDate);
@@ -493,7 +493,7 @@ class Grid extends React.Component {
     const { users, pagination, total_records, invoices, fetching, totalBalanceToCharge } = customerInvoices;
     const { invoiceStatus, selectedRow, openModalForAmountCharge } = this.state;
     const { data } = selectedRow;
-    const { inbound_shipment } = data || {}; 
+    const { inbound_shipment } = data || {};
     const { user } = inbound_shipment || {};
     const { full_name, email } = user || {};
 
@@ -602,6 +602,3 @@ class Grid extends React.Component {
 }
 
 export default Grid;
-
-
-

@@ -1,5 +1,6 @@
 class Api::V2::RemovalInvoicesController < ActionController::API
   before_action :authenticate_user!
+  impersonates :user
 
   def index
     @removal_invoices = RemovalInvoice.all
@@ -15,7 +16,10 @@ class Api::V2::RemovalInvoicesController < ActionController::API
 
   def approve
     @removal_invoice = RemovalInvoice.find_by(id: params[:id])
-    @removal_invoice.update(approval_date: params[:approval_date])
+    @removal_invoice.update(approval_date: params[:approval_date], chargeable_total: params[:chargeable_total])
+    if @removal_invoice.grand_total != params[:chargeable_total].to_f.round(2)
+      UserMailer.notify_total_mismatch(@removal_invoice, params[:chargeable_total].to_f).deliver_now
+    end
     render json: {
       removal_invoice: @removal_invoice
     }

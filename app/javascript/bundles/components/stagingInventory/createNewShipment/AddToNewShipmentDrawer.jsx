@@ -29,7 +29,8 @@ const stepTypes = {
 
 export default class AddToNewShipmentDrawer extends Component {
   state = {
-    current: 0
+    current: 0,
+    transportContent: {}
   };
 
   componentWillReceiveProps(nextProps) {
@@ -78,12 +79,13 @@ export default class AddToNewShipmentDrawer extends Component {
           phone
         };
 
+        this.setState({ transportContent });
+
         createPlan({
           stageId: id,
           qty,
           warehouseId: warehouse,
-          isCasePack,
-          transportContent
+          isCasePack
         });
       }
     });
@@ -91,10 +93,12 @@ export default class AddToNewShipmentDrawer extends Component {
 
   submitCreateShipment = () => {
     const { choosePlan, selectedWorkOrder, isCasePack } = this.props;
+    const { transportContent } = this.state;
     const { id } = selectedWorkOrder || {};
     choosePlan({
       stageId: id,
-      isCasePack
+      isCasePack,
+      transportContent
     });
   }
 
@@ -167,12 +171,14 @@ export default class AddToNewShipmentDrawer extends Component {
       <div
         style={{
           position: 'absolute',
-          width: '100%',
-          bottom: '68px',
-          paddingRight: '48px'
+          width: 'calc(100% - 47px)',
+          bottom: '55px',
+          right: '26px',
+          backgroundColor: '#fff',
+          paddingBottom: '10px'
         }}
       >
-        <Divider/>
+        <Divider style={{ margin: '10px 0px' }}/>
         <Button.Group style={{ float: 'right' }}>
           <Button
             disabled={current <= 0 || current === UPDATE_QUANTITY}
@@ -220,7 +226,10 @@ export default class AddToNewShipmentDrawer extends Component {
           <Steps current={current}>
             {stepsOptions}
           </Steps>
-          <div style={{ marginTop: '30px '}}>
+          <div style={{
+            marginTop: '30px',
+            paddingBottom: '138px'
+          }}>
             <CurrentStep
               {...this.props}
               ref={form => this.currentForm = form}

@@ -1,4 +1,5 @@
 import axios from 'axios';
+import React from 'react';
 import { isEmpty, findIndex } from 'lodash';
 import { notification } from 'antd';
 
@@ -265,8 +266,7 @@ export const createPlan = ({
   stageId,
   qty,
   warehouseId,
-  isCasePack,
-  transportContent
+  isCasePack
 }) => (dispatch) => {
   dispatch({ type: 'CREATE_PLAN_FOR_NEW_SHIPMENT_REQUEST' });
   return axios({
@@ -275,8 +275,7 @@ export const createPlan = ({
     data: {
       warehouse_id: warehouseId,
       quantity: qty,
-      are_cases_required: isCasePack,
-      tranport_content_tmp: transportContent
+      are_cases_required: isCasePack
     }
   })
     .then(() => {
@@ -335,14 +334,15 @@ export const getShipmentPlans = ({ stageId }) => (dispatch) => {
       dispatch({ type: 'GET_PLAN_FOR_NEW_SHIPMENT_FAILED' }));
 };
 
-export const choosePlan = ({ stageId, isCasePack }) => (dispatch) => {
+export const choosePlan = ({ stageId, isCasePack, transportContent }) => (dispatch) => {
   dispatch({ type: 'CHOOSE_PLAN_FOR_NEW_SHIPMENT_REQUEST' });
   return axios({
     method: 'post',
     url: '/api/v2/inbound_shipments/create_from_plan',
     data: {
       stage_id: stageId,
-      are_cases_required: isCasePack
+      are_cases_required: isCasePack,
+      tranport_content_tmp: transportContent
     }
   })
     .then(({ data }) => {
@@ -564,9 +564,13 @@ export const deleteWorkOrder = ({ id }) => (dispatch) => {
       dispatch({ type: 'DELETE_WORKORDER_SUCCESS' });
     })
     .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
       notification.error({
         message: 'DELETE WORK ORDER',
-        description: error.message,
+        description: message || error.message,
         top: 65
       });
       return dispatch({ type: 'DELETE_WORKORDER_FAILED' });
@@ -649,11 +653,19 @@ export const GetFBALabel = ({ stageId }) => (dispatch) => {
         reader.onload = () => {
           let { result } = reader || {};
           result = JSON.parse(result);
-          const { message } = result || {};
+          const { message, link } = result || {};
 
           notification.error({
             message: 'GET FBA LABEL',
-            description: message || error.message,
+            description: (
+              <div>
+                {message || error.message}
+                {
+                  link
+                  && <a href={`${window.location.origin}${link}`} target='_blank'> Click Here</a>
+                }
+              </div>
+            ),
             top: 65
           });
         };
@@ -667,4 +679,23 @@ export const GetFBALabel = ({ stageId }) => (dispatch) => {
       }
       return dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_FAILED' });
     });
+};
+
+export const setGatedFilter = ({ isGated }) => (dispatch, getState) => {
+  const { filters } = getState().stagingInventory;
+  const filterIndex = findIndex(filters, { field: 'gated' });
+  if (filterIndex === -1) {
+    if (isGated) {
+      filters.push({
+        field: 'gated',
+        operator: '=',
+        value: isGated
+      });
+    }
+  } else if (isGated) {
+    filters[filterIndex].value = isGated;
+  } else if (!isGated) {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
 };

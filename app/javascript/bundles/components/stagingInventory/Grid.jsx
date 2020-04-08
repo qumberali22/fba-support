@@ -1,6 +1,6 @@
 import React from 'react';
 import { round, findIndex } from 'lodash';
-import { Spin, Pagination, Tag, PageHeader, Switch, Input, Row, Col, Select, Button, Tooltip, Icon, Popconfirm } from 'antd';
+import { Spin, Pagination, Tag, PageHeader, Checkbox, Input, Row, Col, Select, Button, Tooltip, Icon, Popconfirm } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
 
@@ -67,9 +67,9 @@ class Grid extends React.Component {
           width: 270,
           cellRenderer: ({ data, value }) => {
             const { vendoritem } = data || {};
-            const { vendorasin } = vendoritem || {};
+            const { vendorasin, vendortitle } = vendoritem || {};
             const { small_image, name } = vendorasin || {};
-            return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${name || value}`;
+            return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${name || value || vendortitle}`;
           }
         }, {
           headerName: 'ASIN',
@@ -129,23 +129,38 @@ class Grid extends React.Component {
           sortable: true,
           cellRendererFramework: ({ value }) => value ? <Tag color='red'>{value}</Tag> : 'N/A'
         }, {
-          headerName: 'Pack Count',
-          field: 'shipment_id',
-          width: 100,
-          sortable: true,
+          headerName: 'Location',
+          width: 120,
           cellRenderer: ({ data }) => {
-            const { vendoritem } = data || {};
-            const { packcount } = vendoritem || {};
-            return packcount || 1;
+            const { inbound_shipment_item } = data || {};
+            const { inbound_shipment } = inbound_shipment_item || {};
+            const { locations } = inbound_shipment || {};
+            if (!locations || !locations.length) {
+              return 'N/A';
+            }
+      
+            let location = ''
+            locations.forEach(({ location_number }, index) => {
+              location += location_number;
+              if (index !== locations.length - 1) location += ', ';
+            });
+      
+            return location
           }
+        },{
+          headerName: 'Bundle Quantity',
+          field: 'ppo_bundle_quantity',
+          width: 150,
+          sortable: true,
+          cellRenderer: ({ value }) => value || 'N/A'
         }
       ]
     }, {
       headerName: 'Received',
       children: [
         {
-          headerName: 'Bundles Quantity',
-          width: 130,
+          headerName: 'No. Of Bundles',
+          width: 140,
           sortable: true,
           cellRenderer: ({ data }) => {
             const { received_quantity, loose_box } = data || {};
@@ -173,9 +188,8 @@ class Grid extends React.Component {
           width: 90,
           sortable: true,
           cellRenderer: ({ data }) => {
-            const { vendoritem, received_quantity } = data || {};
-            const { packcount } = vendoritem || {};
-            return received_quantity * (packcount || 1);
+            const { received_quantity, ppo_bundle_quantity } = data || {};
+            return received_quantity * (ppo_bundle_quantity || 1);
           }
         }
       ]
@@ -299,7 +313,7 @@ class Grid extends React.Component {
           case_qty,
           work_order_detail
         } = data;
-        const { seller_sku, full_name: userName, packcount } = vendoritem || {};
+        const { seller_sku, full_name: userName } = vendoritem || {};
         const { fnsku } = seller_sku || {};
         const hasDetails = work_order_detail != null;
 
@@ -337,7 +351,6 @@ class Grid extends React.Component {
                   boxQty: box_qty,
                   qtyInBox: case_qty,
                   userName,
-                  packcount,
                   id
                 })}
                 style={{ width: 35, marginRight: 5 }}
@@ -357,10 +370,10 @@ class Grid extends React.Component {
             </Tooltip>
 
             <Popconfirm
-              disabled={shipmentId}
               placement="left"
-              title="Are you sure to delete this Work Order?"
-              onConfirm={() => shipmentId ? null : this.handleDeleteWorkOrder({ id })}
+              disabled={!shipmentId}
+              title="This product is already added to a shipment. Are you sure you want to remove it from the shipment?"
+              onConfirm={() => this.handleDeleteWorkOrder({ id })}
               okText='Delete'
               okButtonProps={{
                 type: 'danger',
@@ -372,15 +385,15 @@ class Grid extends React.Component {
             >
               <Tooltip title='Delete'>
                 <Button
-                  disabled={shipmentId}
                   type='danger'
                   style={{
                     width: 35,
                     marginRight: 5
                   }}
-                  size='small'>
-                  <Icon type='delete' />
-                </Button>
+                  icon='delete'
+                  size='small'
+                  onClick={() => shipmentId ? null : this.handleDeleteWorkOrder({ id })}
+                />
               </Tooltip>
             </Popconfirm>
           </div>
@@ -544,6 +557,14 @@ class Grid extends React.Component {
     getStagingInventory();
   }
 
+  handleGatedFilter = ({ target: { checked }}) => {
+    const { setGatedFilter, setPageNumber, getStagingInventory } = this.props;
+
+    setGatedFilter({ isGated: checked ? checked : null });
+    setPageNumber(1);
+    getStagingInventory();
+  }
+
   render() {
     const { pagination, total, workOrders, fetching, users = [], filters } = this.props;
     const { pageNumber, pageSize } = pagination || {};
@@ -567,7 +588,13 @@ class Grid extends React.Component {
       subTitle = <Tag closable onClose={this.removePoFilter}>{`${po_name} | ${fnsku}`}</Tag>;
     }
 
-    const usersOptions = users.map(({ full_name, id }) => <Option key={id} value={id}>{full_name}</Option>);
+    const usersOptions = users.map(({ id, full_name, email }) => (
+      <Option key={id} value={id} label={full_name}>
+        <div>{full_name}</div>
+        <div style={{ fontSize: '13px' }}>{email}</div>
+      </Option>
+    ));
+
     return (
       <div id='mainDivForStagingInventoriesApp' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -575,6 +602,11 @@ class Grid extends React.Component {
           title='Work Order'
           subTitle={subTitle}
           extra={[
+            <Checkbox
+              onChange={this.handleGatedFilter}
+              key={6}>
+              Only Gated
+            </Checkbox>,
             <Select
               key='1'
               disabled={fetching}
@@ -602,10 +634,10 @@ class Grid extends React.Component {
               value={value}
               disabled={fetching}
               key='3'
-              optionFilterProp='children'
+              optionFilterProp='lebel'
               showSearch
               allowClear
-              style={{ width: '200px' }}
+              style={{ width: '200px', height: '30px' }}
               placeholder='Select User'
               onChange={this.selectUser}>
               {usersOptions}

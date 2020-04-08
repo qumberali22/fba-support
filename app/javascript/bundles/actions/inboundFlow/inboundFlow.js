@@ -43,11 +43,21 @@ export const getUsers = () => (dispatch) => {
 };
 
 export const getReceivings = () => (dispatch, getState) => {
-  dispatch({ type: 'GET_RECEIVING_REQUEST' });
-
   const { filters, pagination } = getState().inboundFlow;
   const { pageNumber, pageSize } = pagination;
 
+  const isRequiredFilterExist = filters.some(({ field }) => (field === 'user_id' || field === 'company_id'));
+  if (!isRequiredFilterExist) {
+    return dispatch({
+      type: 'GET_RECEIVING_SUCCESS',
+      payload: {
+        total: 0,
+        receiving: []
+      }
+    });
+  }
+
+  dispatch({ type: 'GET_RECEIVING_REQUEST' });
   return axios({
     method: 'get',
     url: '/api/v2/pending_pos/list_pending',
@@ -274,3 +284,60 @@ export const setCompanyFilter = (companyId) => (dispatch, getState) => {
 
   dispatch({ type: 'SET_FILTERS_RECEIVING', payload: { filters } });
 };
+
+export const setUpdatePackcount = ({ id, packcount }) => (dispatch, getState) => {
+  dispatch({ type: 'UPDATE_PACK_COUNT_FOR_RECEIVING_REQUEST' });
+
+  return axios({
+    method: 'patch',
+    url: `/api/v2/pending_pos/${id}`,
+    data: {
+      pending_po: JSON.stringify({
+        bundle_quantity: packcount
+      })
+    }
+  })
+    .then(({ data }) => {
+      const { pending_po: pendingPoRoot } = data || {};
+      const { pending_po: pendingPo } = pendingPoRoot || {};
+
+      const { receiving, updatePackcount } = getState().inboundFlow;
+      const index = findIndex(receiving, ({ pending_po: po }) => po.id === pendingPo.id);
+      receiving[index] = pendingPoRoot;
+
+      dispatch({
+        type: 'UPDATE_PACK_COUNT_FOR_RECEIVING_SUCCESS',
+        payload: {
+          receiving,
+          updatePackcount: {
+            ...updatePackcount,
+            fetching: false,
+            newPackcountReceived: pendingPoRoot
+          }
+        }
+      });
+
+      notification.success({
+        message: 'UPDATE PACK COUNT',
+        description: 'Pack count has benn updated successfully',
+        top: 65
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'UPDATE PACK COUNT',
+        description: message || error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'UPDATE_PACK_COUNT_FOR_RECEIVING_FAILED' });
+    });
+};
+
+export const setIsUpdatedPackcountToFalse = () => (dispatch) => {
+  dispatch({ type: 'SET_IS_UPDATED_PACKCOUNT_FALSE' });
+}

@@ -1,5 +1,6 @@
 class Api::V2::TransportPlansController < ActionController::API
   before_action :authenticate_user!
+  impersonates :user
 
   def index
     @inbound_shipments = InboundShipment.joins(:user).includes(:transport_contents).uniq

@@ -1,5 +1,6 @@
 class Api::V2::ChargesController < ActionController::API
   before_action :authenticate_user!
+  impersonates :user
 
   def index
 
@@ -168,7 +169,9 @@ class Api::V2::ChargesController < ActionController::API
         render json: response
         return
       end
-
+      if invoice_object.chargeable_total.present? && (invoice_object.grand_total != invoice_object.chargeable_total.to_f.round(2))
+        UserMailer.notify_total_mismatch(invoice_object, invoice_object.chargeable_total.to_f).deliver_now
+      end
       charge = Stripe::Charge.create(customer: user.stripe_id,
         amount: (invoice_object.total * 100).to_i,
         currency: "usd",

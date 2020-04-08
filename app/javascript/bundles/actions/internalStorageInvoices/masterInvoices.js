@@ -1,6 +1,6 @@
 import axios from 'axios';
 import ReactOnRails from 'react-on-rails';
-import { findIndex, isEmpty } from 'lodash';
+import { findIndex, isEmpty, round } from 'lodash';
 import { notification } from 'antd';
 
 export const getUsers = () => (dispatch) => {
@@ -200,6 +200,9 @@ export const clearUpdatedRow = () => (dispatch) => {
 export const confirmPayment = ({ invoiceId, amount, userId }) => (dispatch) => {
   dispatch({ type: 'CONFIRM_PAYMENT_FOR_STORAGE_INVOICES_REQUEST' });
 
+  amount = ((amount) / (1 + (3.5 * 0.01)));
+  amount = round(amount, 2);
+
   return axios({
     method: 'post',
     url: '/api/v2/charges/create_charge',
@@ -210,7 +213,7 @@ export const confirmPayment = ({ invoiceId, amount, userId }) => (dispatch) => {
       id: userId,
       invoice_id: invoiceId,
       invoice_type: 'StorageInvoice',
-      amount
+      chargeable_total: amount
     }
   }).then(({ data }) => {
     const { success, message, charge } = data;
