@@ -671,7 +671,7 @@ class Grid extends React.Component {
               value={value}
               disabled={fetching}
               key='3'
-              optionFilterProp='lebel'
+              optionFilterProp='label'
               showSearch
               allowClear
               style={{ width: '200px', height: '30px' }}
