@@ -249,7 +249,7 @@ export const getPriceHistories = () => (dispatch, getState) => {
     params: {
       page: (pageNumber || 1),
       per_page: (pageSize || 25),
-      userId: USER_ID
+      user_id: USER_ID
     }
   }).then(({ data }) => {
     console.log({ data });
