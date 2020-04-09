@@ -12,6 +12,7 @@
 #  location_item_id :integer
 #  bundle_quantity  :integer
 #  case_quantity    :integer
+#  sku_status       :string(255)
 #
 # Indexes
 #
