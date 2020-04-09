@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { notification } from 'antd';
 
-const USER_ID = process.env.USER_ID;
+const USER_ID = (process.env.USER_ID || '5e6651ad4388368051bd9e91');
 
 export const getStrategies = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().Strategies.pagination;
