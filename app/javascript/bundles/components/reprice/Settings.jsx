@@ -1,50 +1,23 @@
 import React from 'react';
-import { Tooltip, Icon, PageHeader, Modal, Row, Col, Drawer, Spin, Button, Pagination, Card } from 'antd';
-import { AgGridReact } from 'ag-grid-react';
-
-import 'ag-grid-community/dist/styles/ag-grid.css';
-import 'ag-grid-community/dist/styles/ag-theme-balham.css';
+import { Tooltip, Icon, PageHeader, Modal, Select, Col, Radio, Spin, Button, Pagination, Card } from 'antd';
 
 const { confirm } = Modal;
-const sideBar = {
-  toolPanels: [{
-    id: 'columns',
-    labelDefault: 'Columns',
-    labelKey: 'columns',
-    iconKey: 'columns',
-    toolPanel: 'agColumnsToolPanel',
-    toolPanelParams: {
-      suppressPivots: true,
-      suppressPivotMode: true,
-      suppressValues: true
-    }
-  }, {
-    id: 'filters',
-    labelDefault: 'Filters',
-    labelKey: 'filters',
-    iconKey: 'filter',
-    toolPanel: 'agFiltersToolPanel'
-  }],
-  defaultToolPanel: false
-};
 
 class Settings extends React.Component {
   state = {
-    isDrawerVisible: false
+    isRepricerEnable: true,
+    isRepricerLive: true
   }
 
   componentDidMount() {
 
   }
  
-  handleDeleteStrategy = (data) => {
-    // e.preventDefault();
-    const { name, _id } = data;
-
+  handleDeleteStrategy = () => {
     const instance = this;
     confirm({
       title: 'Delete Strategy',
-      content: `Do you really want to Delete Strategy "${name}"?`,
+      content: `Do you really want to Delete Strategy '${name}'?`,
       okText: 'Yes',
       cancelText: 'No',
       onOk() {
@@ -55,13 +28,8 @@ class Settings extends React.Component {
     });
   }
 
-  clearLocalState = () => {
-    this.setState({
-      isDrawerVisible: false
-    });
-  }
-
   render() {
+    const { isRepricerEnable, isRepricerLive } = this.state;
     // const {  } = this.props;
     return (
       <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -70,7 +38,95 @@ class Settings extends React.Component {
           title='Reprice -> Settings'
         />
         <div className='ag-theme-balham' style={{ height: 'calc(100% - 90px)', padding: '10px', marginBottom: '10px' }}>
-          Settings
+        <Card
+          style={{
+            boxShadow: `${isRepricerEnable ? 'deepSkyBlue' : 'grey'} -4px -1px 1px`,
+            borderRadius: '10px'
+          }}
+        >
+          <Radio.Group
+            onChange={() => this.setState({ isRepricerEnable: !isRepricerEnable })}
+            defaultValue={isRepricerEnable ? 'enable' : 'disable'}
+          >
+            <Radio.Button value='enable' style={isRepricerEnable ? { backgroundColor: 'deepskyblue', color: 'white' } : { color: 'deepskyblue', borderColor: 'deepskyblue' }}>
+              Enable
+            </Radio.Button>
+            <Radio.Button value='disable' style={isRepricerEnable ? { color: 'grey', borderColor: 'grey' } : { backgroundColor: 'grey', color: 'white' }}>
+              Disable
+            </Radio.Button>
+          </Radio.Group>
+
+          {isRepricerEnable ?
+            <div style={{ paddingTop: '30px' }}>
+              <h3 style={{ color: 'deepskyblue' }} >Repricer is Enabled</h3>
+              <h6>Repricer will Reprice your Products.</h6>
+            </div>
+            :
+            <div style={{ paddingTop: '30px' }}>
+              <h3 style={{ color: 'grey' }} >Repricer is Disabled</h3>
+              <h6>Repricer will not Reprice your Products.</h6>
+            </div>
+          }
+        </Card>
+
+
+
+          {/* <Select defaultValue='2' style={{ width: '70px'}}>
+            <Select.Option value='1'>1</Select.Option>
+            <Select.Option value='2'>2</Select.Option>
+            <Select.Option value='3'>3</Select.Option>
+            <Select.Option value='4'>4</Select.Option>
+            <Select.Option value='5'>5</Select.Option>
+            <Select.Option value='6'>6</Select.Option>
+            <Select.Option value='7'>7</Select.Option>
+            <Select.Option value='8'>8</Select.Option>
+            <Select.Option value='9'>9</Select.Option>
+            <Select.Option value='10'>10</Select.Option>
+            <Select.Option value='11'>11</Select.Option>
+            <Select.Option value='12'>12</Select.Option>
+          </Select>
+
+          <Radio.Group defaultValue='am'>
+            <Radio value='am'>AM</Radio>
+            <Radio value='pm'>PM</Radio>
+          </Radio.Group> */}
+
+
+
+          <Card
+            style={{
+              marginTop: '15px',
+              boxShadow: `${isRepricerLive ? 'deepSkyBlue' : 'grey'} -4px -1px 1px`,
+              borderRadius: '10px'
+            }}
+          >
+            <Radio.Group
+              onChange={() => this.setState({ isRepricerLive: !isRepricerLive })}
+              defaultValue={isRepricerLive ? 'live' : 'test'}
+            >
+              <Radio.Button value='live' style={isRepricerLive ? { backgroundColor: 'deepskyblue', color: 'white' } : { color: 'deepskyblue', borderColor: 'deepskyblue'  }}>
+                Live
+              </Radio.Button>
+              <Radio.Button value='test' style={isRepricerLive ? { color: 'grey', borderColor: 'grey' } : { backgroundColor: 'grey', color: 'white' }}>
+                Test
+              </Radio.Button>
+            </Radio.Group>
+
+            {isRepricerLive ?
+              <div style={{ paddingTop: '30px' }}>
+                <h3 style={{ color: 'deepskyblue' }} >Repricing is in LIVE MODE</h3>
+                <h6>Prices will directly update on Amazon When a competitor changes their prices. Click here to see all the price changes.</h6>
+              </div>
+              :
+              <div style={{ paddingTop: '30px' }}>
+                <h3 style={{ color: 'grey' }} >Repricing is in TEST MODE.</h3>
+                <h6>You can see update prices on Suggestions page and confirm to update on Amazon. Click here to see all the price suggestions.</h6>
+              </div>
+            }
+          </Card>
+
+
+
         </div>
       </div>
     )
