@@ -12,11 +12,11 @@
 #  company_address_id :integer
 #  vendor_address_id  :integer
 #  tracking_number    :string(255)
-#  paid_quantity      :integer          default(0)
 #  invoice_number     :string(255)
 #  invoice_file       :string(255)
 #  customer_code      :string(255)
 #  order_id           :string(255)
+#  po_code            :string(255)
 #
 # Indexes
 #
@@ -52,7 +52,7 @@ class PendingPoIndex < ApplicationRecord
 
   def set_po_index
     self.po_index = (PendingPoIndex.where(:vendor_id => vendor_id).maximum('po_index') || 9999) + 1
-    self.po_name = "#{vendor.name}_#{po_index}"
+    self.po_name = "#{customer_code}_#{po_code}"
     self.save
   end
 
@@ -148,8 +148,13 @@ class PendingPoIndex < ApplicationRecord
 
   def generate_customer_code
     possibilities = [('A'..'Z'), (1..9)].map(&:to_a).flatten
-    random_str = (0...4).map { possibilities[rand(possibilities.length)] }.join
-    code = "#{vendor.id.to_s.rjust(4, '0')}-#{random_str}"
-    self.customer_code = code
+    random_str = (0...6).map { possibilities[rand(possibilities.length)] }.join
+
+    self.customer_code = generate_po_code
+    self.po_code = random_str
+  end
+
+  def generate_po_code
+    vendor.id.to_s.rjust(4, '0')
   end
 end
