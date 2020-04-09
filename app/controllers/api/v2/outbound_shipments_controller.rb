@@ -398,6 +398,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   def destroy
     if @work_order.shipment_id.present?
       shipment = InboundShipment.find_by_shipment_id(@work_order.shipment_id)
+      ((render json: {status: false, message: 'You can remove item from working shipment only!'}, status: 422);return) unless shipment.shipment_status == "WORKING"
       in_shipment_quantity = @work_order.in_shipment_quantity
       shipment_item = @work_order.inbound_shipment_item
       new_qty = shipment_item.quantity_shipped - in_shipment_quantity.to_i
