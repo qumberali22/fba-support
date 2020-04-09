@@ -95,11 +95,15 @@ class Grid extends React.Component {
       sortable: true,
     }, {
       headerName: 'PO#',
-      field: 'pending_po.pending_po_index.po_name',
+      field: 'pending_po.pending_po_index.po_code',
       width: 110,
-      cellRenderer: ({ value }) => value || 'N/A'
+      cellRenderer: ({ value, data }) => {
+        const po_name = pending_po.pending_po_index.po_name;
+
+        return (value || po_name || 'N/A');
+      }
     }, {
-      headerName: 'Customer Code-PO Code',
+      headerName: 'Customer Code',
       field: 'pending_po.pending_po_index.customer_code',
       width: 170,
       cellRenderer: ({ value }) => value || 'N/A'

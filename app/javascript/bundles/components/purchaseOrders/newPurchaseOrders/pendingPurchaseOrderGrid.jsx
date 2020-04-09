@@ -230,7 +230,7 @@ class Grid extends React.Component {
   ];
 
   handleDownloadPDF = (pendingPoItem) => {
-    const { pending_pos, po_name, customer_code, vendor, ship_from, ship_to, company } = pendingPoItem;
+    const { pending_pos, po_name, customer_code, po_code, vendor, ship_from, ship_to, company } = pendingPoItem;
     const { name, addressline1, addressline2 } = vendor || {};
     const { name: companyName, logo } = company || {};
     const { url: logoUrl } = logo || {};
@@ -241,6 +241,7 @@ class Grid extends React.Component {
       const orderInformation = {
         name: po_name,
         customer_code,
+        po_code,
         vendor: name,
         date: moment().format('LL'),
         shipFrom: ship_from,
@@ -300,14 +301,15 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
-      headerName: 'PO Name',
-      field: 'po_name',
-      width: 200,
+      headerName: 'PO #',
+      field: 'po_code',
+      width: 210,
+      filter: false,
       cellRendererFramework: ({ value, data }) => {
-        const { id } = data;
+        const { id, po_name } = data;
 
         const href = `/react/pending_po_indices/${id}`;
-        value = value || 'N/A';
+        value = (value || po_name || 'N/A');
 
         return (
           <div>

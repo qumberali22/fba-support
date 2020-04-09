@@ -140,7 +140,7 @@ class Grid extends React.Component {
   handleDownloadPurchaseOrderPDF = (purchaseOrder) => {
     const { getBase64Image } = this.props;
 
-    const { pending_pos, po_name, vendor, ship_from, ship_to, company, customer_code } = purchaseOrder;
+    const { pending_pos, po_name, vendor, ship_from, ship_to, company, customer_code, po_code } = purchaseOrder;
     const { name } = vendor || {};
     const { name: companyName, logo } = company || {};
     const { url: logoUrl } = logo || {}; 
@@ -150,6 +150,7 @@ class Grid extends React.Component {
       const orderInformation = {
         name: po_name,
         customer_code,
+        po_code,
         vendor: name,
         date: moment().format('LL'),
         shipFrom: ship_from,
@@ -193,14 +194,14 @@ class Grid extends React.Component {
   columnDefinitions = [
     {
       headerName: 'PO #',
-      field: 'po_name',
+      field: 'po_code',
       width: 210,
       filter: false,
       cellRendererFramework: ({ value, data }) => {
-        const { id } = data;
+        const { id, po_name } = data;
 
         const href = `/react/pending_po_indices/${id}`;
-        value = value || 'N/A';
+        value = (value || po_name || 'N/A');
 
         return (
           <div>
@@ -370,7 +371,7 @@ class Grid extends React.Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data } = params;
-        const { invoice_file } = data;
+        const { invoice_file, received_quantity } = data;
         const { fileList } = this.state;
         const disableUploadInvoicePdf = () => {
           if(!invoice_file.url){
@@ -401,11 +402,22 @@ class Grid extends React.Component {
             )
           }
         }
-        return (
-          <div>
+
+        const showDeleteButton = () => {
+          if (received_quantity > 0) {
+            return (
+              <Tooltip title="You cannot remove as some quantity is already received.">
+                <Button disabled style={{ width: 35, marginRight: '5px' }} size="small">
+                  <Icon type="delete" />
+                </Button>
+              </Tooltip>
+            )
+          }
+
+          return (
             <Popconfirm
               placement="left"
-              title="Do you want to delete this po?"
+              title="Are you sure you want to remove this Pending Po?"
               onConfirm={() => this.handleDeletePoIndices(data)}
               okText="Yes"
               cancelText="No"
@@ -416,6 +428,12 @@ class Grid extends React.Component {
                 </Button>
               </Tooltip>
             </Popconfirm>
+          );
+        };
+
+        return (
+          <div>
+            {showDeleteButton()}
             <Tooltip placement="left" title="Download Purchase Order PDF">
               <Button
                 style={{ width: 35, marginRight: '5px' }}
@@ -428,7 +446,6 @@ class Grid extends React.Component {
               </Button>
             </Tooltip>
             {disableUploadInvoicePdf()}
-            
           </div>
         );
       }
