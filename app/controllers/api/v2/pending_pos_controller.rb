@@ -269,8 +269,8 @@ class Api::V2::PendingPosController < ActionController::API
           fnsku = item["member"]["FulfillmentNetworkSKU"]
           seller_sku = item["member"]["SellerSKU"]
           quantity = item["member"]["Quantity"].to_i
-          inbound_shipplan_item = {inbound_shipplan_id: shipplan.id, ship_qty: quantity}
-          plan_item = pending_po.inbound_shipplan_items.create(inbound_shipplan_item)
+          inbound_shipplan_item = {inbound_shipplan_id: shipplan.id, ship_qty: quantity, pending_po_id: pending_po.id}
+          plan_item = InboundShipplanItem.create(inbound_shipplan_item)
           sku = SellerSku.find_by sku: seller_sku
           unless sku.nil?
             sku.fnsku = fnsku
