@@ -177,7 +177,7 @@ class Grid extends React.Component {
 
   generateHashForBackend = (values) => {
     const hashForBackend = {
-      userId: process.env.USER_ID,
+      userId: (process.env.USER_ID || '5e6651ad4388368051bd9e91'),
       companyId: this.props.currentUser.company_id,
       name: values.strategyName,
       competitionType: values.competitionType,

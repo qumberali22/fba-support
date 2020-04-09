@@ -161,7 +161,7 @@ class Grid extends React.Component {
       
             return location
           }
-        },{
+        }, {
           headerName: 'Bundle Quantity',
           field: 'ppo_bundle_quantity',
           width: 150,
@@ -671,7 +671,7 @@ class Grid extends React.Component {
               value={value}
               disabled={fetching}
               key='3'
-              optionFilterProp='lebel'
+              optionFilterProp='label'
               showSearch
               allowClear
               style={{ width: '200px', height: '30px' }}
@@ -684,7 +684,7 @@ class Grid extends React.Component {
               disabled={fetching}
               ref={(ref) => this.searchBox = ref}
               suffix={
-                <Tooltip key='1' title="UPC/ASIN/SKU/Product Name/PO Name">
+                <Tooltip key='1' title="UPC/ASIN/SKU/Product Name/FNSKU">
                   <Icon type="question-circle" />
                 </Tooltip>
               }

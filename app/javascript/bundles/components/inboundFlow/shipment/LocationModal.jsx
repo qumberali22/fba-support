@@ -2,6 +2,8 @@ import React, { Component } from 'react'
 import { Modal, PageHeader, Spin, Button, Tooltip } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
+import moment from 'moment';
+
 class LocationModal extends Component {
   columnDefinitions = [
     {
@@ -33,6 +35,20 @@ class LocationModal extends Component {
       field: 'items_count',
       width: 120,
       sortable: true
+    }, {
+      headerName: 'User',
+      field: 'user.full_name',
+      width: 120,
+      sortable: true,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Assigned At',
+      width: 120,
+      sortable: true,
+      cellRenderer: ({ data }) => {
+        const { shipment_id, created_at } = data || {};
+        return shipment_id ? moment(created_at).format('LL') : 'N/A'
+      }
     }, {
       headerName: 'Actions',
       pinned: 'right',
