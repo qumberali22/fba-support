@@ -136,7 +136,6 @@ class SellerSku < ApplicationRecord
   after_update :update_vendoritems_pos_and_pending_pos, if: :pack_count_changed?
 
   def update_vendoritems_pos_and_pending_pos
-    binding.pry
     vendoritems.update_all(packcount: pack_count)
     Po.where(vendoritem_id: vendoritems.pluck(:id)).update_all(bundle_quantity: pack_count)
     PendingPo.where(vendoritem_id: vendoritems.pluck(:id)).update_all(bundle_quantity: pack_count)
