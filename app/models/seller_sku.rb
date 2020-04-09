@@ -133,6 +133,15 @@ class SellerSku < ApplicationRecord
   scope :skip_for_profit, -> { where(skip_from_calculation: true) }
 
   after_save :update_filterable_data
+  after_update :update_vendoritems_pos_and_pending_pos, if: :pack_count_changed?
+
+  def update_vendoritems_pos_and_pending_pos
+    binding.pry
+    vendoritems.update_all(packcount: pack_count)
+    Po.where(vendoritem_id: vendoritems.pluck(:id)).update_all(bundle_quantity: pack_count)
+    PendingPo.where(vendoritem_id: vendoritems.pluck(:id)).update_all(bundle_quantity: pack_count)
+  end
+
   # has_and_belongs_to_many :vendoritems, association_foreign_key: 'vendorasin_id', join_table: 'vendorasins'
   # has_many    :vendoritems, -> { joins(:vendors).where('vendors.user_id = ?', 2 )}, through: :vendorasin
 
