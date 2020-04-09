@@ -1,10 +1,7 @@
 import React from 'react';
-import { notification, Icon, PageHeader, Tooltip, Select, Input, Spin, Button, Pagination, Card } from 'antd';
+import { Icon, PageHeader, Tooltip, Select, Input, Spin, Pagination } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round, find } from 'lodash';
-
-import 'ag-grid-community/dist/styles/ag-grid.css';
-import 'ag-grid-community/dist/styles/ag-theme-balham.css';
 
 const { Option } = Select;
 let rowNodeToBeRemembered;
@@ -37,7 +34,6 @@ class Products extends React.Component {
   componentDidMount() {
     this.props.getStrategiesForDropdown();
     this.props.getProducts();
-    // setTimeout(function(){ this.props.getProducts(); }.bind(this), 2000);
   }
 
   costPriceSetter = (params) => {
@@ -415,36 +411,36 @@ class Products extends React.Component {
   render() {
     const { pagination, fetching, products, totalProducts, strategies } = this.props.Products;
     return (
-      <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+      <div id="mainDivForRepriceModule" style={{ height: 'calc(100% - 15px)', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
           title='Repricer -> Products'
           extra={[
-            <Input key='filter' style={{ borderRadius: '10px'}} placeholder='Search Products' />,
-            // <Button key='save' onClick={() => this.props.history.push('/react/reprice/strategy')}>Save</Button>,
-            // <Button key='cancel' onClick={() => this.props.history.push('/react/reprice/strategy')}>Cancel</Button>
+            <Input key='filter' style={{ borderRadius: '10px'}} placeholder='Search Products' />
           ]}
         />
-        <div className='ag-theme-balham' style={{ height: 'calc(100% - 90px)', padding: '10px', marginBottom: '10px' }}>
-          <AgGridReact
-            reactNext={true}
-            onGridReady={this.gridReady}
-            rowSelection='multiple'
-            deltaRowDataMode={false}
-            animateRows={true}
-            columnDefs={this.columnDefinitions}
-            rowData={products}
-            rowHeight={30}
-            getRowNodeId={({ _id }) => _id}
-            pagination={false}
-            suppressRowClickSelection={true}
-            suppressPaginationPanel={true}
-            suppressScrollOnNewData={true}
-            sideBar={sideBar}
-            singleClickEdit={true}
-            onSelectionChanged={this.handleSelectionChange}
-          />
-        </div>
+        <Spin tip='Loading...' spinning={fetching}>
+          <div className='ag-theme-balham' style={{ height: '100%', padding: '10px', marginBottom: '10px' }}>
+            <AgGridReact
+              reactNext={true}
+              onGridReady={this.gridReady}
+              rowSelection='multiple'
+              deltaRowDataMode={false}
+              animateRows={true}
+              columnDefs={this.columnDefinitions}
+              rowData={products}
+              rowHeight={30}
+              getRowNodeId={({ _id }) => _id}
+              pagination={false}
+              suppressRowClickSelection={true}
+              suppressPaginationPanel={true}
+              suppressScrollOnNewData={true}
+              sideBar={sideBar}
+              singleClickEdit={true}
+              onSelectionChanged={this.handleSelectionChange}
+            />
+          </div>
+        </Spin>
         <div>
           <Pagination
             style={{ float: 'right' }}

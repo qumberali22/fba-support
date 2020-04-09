@@ -1,9 +1,6 @@
 import React from 'react';
-import { Tooltip, Icon, PageHeader, Modal, Row, Col, Drawer, Spin, Button, Pagination, Card } from 'antd';
+import { Tooltip, PageHeader, Modal, Drawer, Spin, Button, Pagination, Card } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-
-import 'ag-grid-community/dist/styles/ag-grid.css';
-import 'ag-grid-community/dist/styles/ag-theme-balham.css';
 
 const { confirm } = Modal;
 const sideBar = {
@@ -37,6 +34,11 @@ class Listing extends React.Component {
     this.props.getStrategies();
   }
   
+  gridReady = (params) => {
+    this.gridApi = params.api;
+    this.columnApi = params.columnApi;
+  }
+
   columnDefinitions = [
     {
       headerName: '',
@@ -301,7 +303,7 @@ class Listing extends React.Component {
   render() {
     const { pagination, fetching, strategies, totalStartegies } = this.props.Strategies;
     return (
-      <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+      <div id='mainDivForRepriceModule' style={{ height: 'calc(100% - 15px)', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
           title='Strategies'
@@ -309,32 +311,26 @@ class Listing extends React.Component {
             <Button key='update' onClick={() => this.props.history.push('/react/reprice/strategy/new-strategy')}>Add New Strategy</Button>,
           ]}
         />
-        {/* <Spin tip='Loading...' spinning={true}> */}
-        <div className='ag-theme-balham' style={{ height: 'calc(100% - 90px)', padding: '10px', marginBottom: '10px' }}>
-          <AgGridReact
-            reactNext={true}
-            // onGridReady={this.gridReady}
-            rowSelection='multiple'
-            deltaRowDataMode={false}
-            animateRows={true}
-            columnDefs={this.columnDefinitions}
-            // rowData={this.rowData}
-            rowData={strategies}
-            rowHeight={30}
-            getRowNodeId={({ id }) => id}
-            pagination={false}
-            suppressRowClickSelection={true}
-            suppressPaginationPanel={true}
-            suppressScrollOnNewData={true}
-            sideBar={sideBar}
-            // onPaginationChanged={this.handlePaginationChange}
-            // onSelectionChanged={this.handleSelectionChange}
-            // defaultColDef={this.defaultColDef}
-            // onSortChanged={this.onSortChange}
-            // onFilterChanged={this.onFilterChange}
-          />
-        </div>
-        {/* </Spin> */}
+          <Spin tip='Loading...' spinning={fetching}>
+            <div className='ag-theme-balham' style={{ height: '100%', padding: '10px', marginBottom: '10px' }}>
+              <AgGridReact
+                reactNext={true}
+                onGridReady={this.gridReady}
+                rowSelection='multiple'
+                deltaRowDataMode={false}
+                animateRows={true}
+                columnDefs={this.columnDefinitions}
+                rowData={strategies}
+                rowHeight={30}
+                getRowNodeId={({ id }) => id}
+                pagination={false}
+                suppressRowClickSelection={true}
+                suppressPaginationPanel={true}
+                suppressScrollOnNewData={true}
+                sideBar={sideBar}
+              />
+            </div>
+          </Spin>
         <div>
           <Pagination
             style={{ float: 'right' }}

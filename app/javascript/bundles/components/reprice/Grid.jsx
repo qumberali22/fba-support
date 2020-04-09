@@ -1,6 +1,5 @@
-import PropTypes from 'prop-types';
 import React from 'react';
-import { Tooltip, Icon, PageHeader, Input, Row, Col, Select, Switch, Button, Form, Divider, Card } from 'antd';
+import { Tooltip, Icon, PageHeader, Input, Select, Switch, Button, Form, Divider, Card } from 'antd';
 
 const { Option } = Select;
 
