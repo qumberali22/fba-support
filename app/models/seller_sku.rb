@@ -479,7 +479,7 @@ class SellerSku < ApplicationRecord
     if vendorasin.nil? || vendorasin.buyboxprice.nil? || cost.nil? || vendorasin.fbafee.nil?
       return 0
     else
-      return (sale_price_profit / pack_cost / pack_count * 100).to_f.round(2)
+      return (sale_price_profit / pack_cost * 100).to_f.round(2)
     end
   end
 
