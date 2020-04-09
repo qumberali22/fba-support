@@ -76,15 +76,27 @@ class Api::V2::PendingPoIndicesController < ActionController::API
 
   def destroy
     @pending_po_index = PendingPoIndex.find_by(id: params[:id])
-    @pending_po_index.destroy
-    render json: {
-      success: true,
-      pending_po_index: @pending_po_index
-    }
+    if @pending_po_index.pending_pos.where.not(received_quantity: 0).present?
+      render json: {
+        success: false,
+        pending_po_index: @pending_po_index,
+        message: "You cannot delete this PendingPO because some quantity is already received!",
+      }
+    else
+      @pending_po_index.destroy
+      render json: {
+        success: true,
+        pending_po_index: @pending_po_index
+      }
+    end
   end
 
   def upload_invoice_file
     @pending_po_index = PendingPoIndex.find_by(id: params[:id])
+    if params[:invoice_file].try(:original_filename) == 'blob'
+      params[:invoice_file].original_filename << '.pdf'
+    end
+
     @pending_po_index.update(invoice_file: params[:invoice_file])
     if @pending_po_index.save
       response = {
