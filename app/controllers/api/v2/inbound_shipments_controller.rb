@@ -372,8 +372,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
   def create_from_ppo_plan
     pending_po = PendingPo.find(params[:pending_po_id])
 
-    ((render json: {success: false, message: "Doesn't exist any plan item!"}, status: 422);return) if pending_po.inbound_shipplan_items.count == 0
-    ((render json: {success: false, message: 'Pending Po has multiple items!'}, status: 422);return) if pending_po.inbound_shipplan_items.count > 1
+    ((render json: {success: false, message: "Doesn't exist any plan item!"}, status: 422);return) if (pending_po.inbound_shipplan_items.count == 0)
+    ((render json: {success: false, message: 'Pending Po has multiple items!'}, status: 422);return) if (pending_po.inbound_shipplan_items.count > 1) || (pending_po.inbound_shipment_items.count > 1)
 
     plan_item = pending_po.inbound_shipplan_items.first
     ship_qty = (pending_po.order_quantity/pending_po.bundle_quantity).to_i
@@ -438,6 +438,47 @@ class Api::V2::InboundShipmentsController < ActionController::API
       end
     else
       render json: {status: false, message: result[:msg]}, status: 422
+    end
+  end
+
+  def print_bulk_items_fba_labels
+    shipment = InboundShipment.find_by_id(params[:id)
+
+    ((render json: {success: true, message: "Shipment not present!"}, status: 404);return) if shipment.nil?
+
+    transport_content = shipment.latest_transport_plan
+
+    ((render json: {success: true, message: "Related shipment doesn't have any Transport Plan Information (Shipment Type, Is Par-terned and Carrier Name) attached to it, You can attach using following page!", link: "/inbound_shipments/#{shipment.id}"}, status: 404);return) if transport_content.blank?
+
+    ((render json: {success: true, message: "This operation is only available on production!"}, status: 422);return) unless Rails.env.production?
+
+    transport_content.update(box_count: shipment.shipment_label_box_count_by_ppo() )
+    begin
+      transport_content.generate_transport_content_on_amazon()
+      response = transport_content.generate_label_request()
+      if response[:success]
+        decoded_string = Base64.decode64(response[:base64_pdf])
+        zip_file = File.open("Output.zip", "wb") do |f|
+          f.write(decoded_string)
+        end
+
+        Zip::File.open("Output.zip") do |zipfile|
+          zipfile.each do |file|
+            File.open('public/bulk_box_labels.pdf', 'wb') do |f|
+              f << file.get_input_stream.read
+            end
+            send_file(
+              "public/bulk_box_labels.pdf",
+              file_name: "bulk_box_labels.pdf",
+              type: "application/pdf"
+            )
+          end
+        end
+      else
+        render json: {success: false, message: response[:error].to_s}, status: 422
+      end
+    rescue => e
+      render json: {success: false, message: e.to_s}, status: 422
     end
   end
 
