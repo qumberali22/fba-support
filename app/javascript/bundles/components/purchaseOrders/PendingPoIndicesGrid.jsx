@@ -78,7 +78,7 @@ class Grid extends React.Component {
     const { uploadVendorInvoiceFile } = this.props;
     const { node } = params;
     this.getBase64(file).then((base64Pdf) => {
-      uploadVendorInvoiceFile(base64Pdf, id).then(({payload}) => {
+      uploadVendorInvoiceFile(base64Pdf, id, file.name).then(({payload}) => {
         if (payload) {
         const { payloads } = payload;
         const { data } = payloads;
@@ -278,14 +278,11 @@ class Grid extends React.Component {
         width: 90,
         editable: true,
         filter: false,
-        cellRendererFramework: (params) => {
-          let { value } = params;
-  
-          return (
-            <div>
-              {value ? value : 'N/A'}
-            </div>
-          );
+        cellRenderer: ({ value }) => {
+          if (value || value >= 0){
+            return value;
+          }
+          return 'N/A';
         }
       }, {
         headerName: 'Shipped',
@@ -355,16 +352,20 @@ class Grid extends React.Component {
       cellRendererFramework: (params) => {
         let { value } = params;
 
-        return (
-          <div>
-            <a href={value} target="_blank">{value}</a>
-          </div>
-        );
+        if (value) {
+          return (
+            <div>
+              <a href={value} target="_blank">{value}</a>
+            </div>
+          );
+        }
+
+        return (<div>N/A</div>);
       },
       valueSetter: this.pendingPoUpdate
     },{
       headerName: 'Actions',
-      width: 130,
+      width: 140,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
@@ -417,7 +418,7 @@ class Grid extends React.Component {
             </Popconfirm>
             <Tooltip placement="left" title="Download Purchase Order PDF">
               <Button
-                style={{ width: 35 }}
+                style={{ width: 35, marginRight: '5px' }}
                 size="small"
                 onClick={() => {
                   this.handleDownloadPurchaseOrderPDF(data);
@@ -541,7 +542,7 @@ class Grid extends React.Component {
             </Select>,
             <Input
               suffix={
-                <Tooltip title="PO Name/Customer Code/PO Code/Order ID">
+                <Tooltip title="PO Name/Customer Code/PO Code/Order ID/Tracking #">
                   <Icon type="question-circle" />
                 </Tooltip>
               }

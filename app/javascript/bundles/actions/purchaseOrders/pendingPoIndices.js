@@ -88,7 +88,7 @@ export const getVendors = () => (dispatch) => {
     return dispatch({ type: 'GET_VENDORS_FOR_PENDING_PO_INDICES_FAILED' });
   });
 };
-export const uploadVendorInvoiceFile = (base64Pdf, id) => (dispatch) => {
+export const uploadVendorInvoiceFile = (base64Pdf, id, fileName) => (dispatch) => {
   dispatch({ type: 'UPLOAD_VENDORS_INVOICES_REQUEST' });
   const byteString = atob(base64Pdf.split(',')[1]);
   const ab = new ArrayBuffer(byteString.length);
@@ -100,7 +100,7 @@ export const uploadVendorInvoiceFile = (base64Pdf, id) => (dispatch) => {
     type: 'application/pdf'
   });
   const data = new FormData();
-  data.append('invoice_file', blob);
+  data.append('invoice_file', blob, fileName);
 
   return axios({
     method: 'post',
