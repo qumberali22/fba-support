@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { findIndex } from 'lodash';
-import { notification } from 'antd';
+import { notification, message } from 'antd';
 
 export const getBase64Image = (imageUrl) => (dispatch) => {
   dispatch({ type: 'GET_BASE_64_IMAGE_FOR_PENDING_PO_INDICES_REQUEST' });
@@ -40,7 +40,35 @@ export const getPendingPoIndices = () => (dispatch, getState) => {
     return dispatch({ type: 'GET_PENDING_PO_INDICES_FAILED' });
   });
 };
+export const deletePendingPoIndices = (id) => (dispatch) => {
+  dispatch({ type: 'DELETE_PENDING_PO_INDICES_REQUEST' });
 
+  return axios({
+    method: 'delete',
+    url: `/api/v2/pending_po_indices/${id}`
+  })
+    .then(({ data }) => {
+      notification.success({
+        message: 'DELETE PENDING PO INDICES',
+        description: 'pending po indices deleted successfully',
+        top: 65
+      });
+
+      dispatch({
+        type: 'DELETE PENDING PO INDICES',
+        payload: data
+      });
+    })
+    .catch((error) => {
+      notification.error({
+        message: 'DELETE PENDING PO INDICES',
+        description: error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'DELETE PENDING PO INDICES' });
+    });
+};
 export const getVendors = () => (dispatch) => {
   dispatch({ type: 'GET_VENDORS_FOR_PENDING_PO_INDICES_REQUEST' });
 
@@ -58,6 +86,43 @@ export const getVendors = () => (dispatch) => {
     });
 
     return dispatch({ type: 'GET_VENDORS_FOR_PENDING_PO_INDICES_FAILED' });
+  });
+};
+export const uploadVendorInvoiceFile = (base64Pdf, id) => (dispatch) => {
+  dispatch({ type: 'UPLOAD_VENDORS_INVOICES_REQUEST' });
+  const byteString = atob(base64Pdf.split(',')[1]);
+  const ab = new ArrayBuffer(byteString.length);
+  const ia = new Uint8Array(ab);
+  for (let i = 0; i < byteString.length; i += 1) {
+    ia[i] = byteString.charCodeAt(i);
+  }
+  const blob = new Blob([ia], {
+    type: 'application/pdf'
+  });
+  const data = new FormData();
+  data.append('invoice_file', blob);
+
+  return axios({
+    method: 'post',
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    },
+    url: `/api/v2/pending_po_indices/${id}/upload_invoice_file`,
+    data
+  }).then((payloads) => {
+    message.config({ top: 60 });
+    message.success('file uploaded successfully.');
+    return dispatch({ type: 'UPLOAD_VENDORS_INVOICES_SUCCESS', payload: { payloads } });
+  }).catch((error) => {
+    message.config({ top: 60 });
+    message.success('file uploaded successfully.');
+    notification.error({
+      message: 'UPLOAD VENDORS INVOICES',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'UPLOAD_VENDORS_INVOICES_FAILED' });
   });
 };
 

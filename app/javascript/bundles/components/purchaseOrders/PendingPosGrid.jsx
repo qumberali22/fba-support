@@ -149,86 +149,113 @@ class Grid extends React.Component {
         }
         return 'N/A';
       }
-    }, {
-      headerName: 'Order Quantity',
-      field: 'order_quantity',
-      width: 100,
-      editable: true,
-      cellRendererFramework: (params) => {
-        let { value } = params;
-
-        return (
-          <div>
-            {value ? value : 0}
-            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-          </div>
-        );
-      },
-      valueSetter: this.pendingPoUpdate
-    }, {
-      headerName: 'Recieved Quantity',
-      field: 'received_quantity',
-      width: 120,
-      editable: true,
-      cellRendererFramework: (params) => {
-        let { value } = params;
-
-        return (
-          <div>
-            {value ? value : 0}
-            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-          </div>
-        );
-      },
-      valueSetter: this.pendingPoUpdate
-    }, {
-      headerName: 'Confirmed Quantity',
-      field: 'confirmed_qty',
-      width: 135,
-      editable: true,
-      cellRendererFramework: (params) => {
-        let { value } = params;
-
-        return (
-          <div>
-            {value ? value : 0}
-            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-          </div>
-        );
-      },
-      valueSetter: this.pendingPoUpdate
-    }, {
-      headerName: 'Order Cost',
-      field: 'order_cost',
-      width: 140,
-      cellRenderer: ({ value }) => this.formatAmount(value)
     },{
-      headerName: 'Confirmed Cost',
-      field: 'confirmed_cost',
-      width: 140,
-      cellRenderer: ({ value }) => this.formatAmount(value)
-    },{
-      headerName: 'COST',
-      field: 'cost',
-      width: 110,
-      cellRenderer: ({ value }) => this.formatAmount(value)
-    },
-    {
-      headerName: 'Bundle Quantity',
-      field: 'bundle_quantity',
-      width: 158,
-      cellRenderer: ({ value }) => this.formatAmount(value)
-    },
-    {
-      headerName: 'Bundle Cost',
-      field: 'bundle_cost',
-      width: 158,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
-        }
-        return 'N/A';
+      headerName: 'Quantity',
+      children: [{
+        headerName: 'Order',
+        field: 'order_quantity',
+        width: 100,
+        editable: true,
+        cellRendererFramework: (params) => {
+          let { value } = params;
+  
+          return (
+            <div>
+              {value ? value : 0}
+              <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+            </div>
+          );
+        },
+        valueSetter: this.pendingPoUpdate
+      }, {
+        headerName: 'Recieved',
+        field: 'received_quantity',
+        width: 100,
+        editable: true,
+        cellRendererFramework: (params) => {
+          let { value } = params;
+  
+          return (
+            <div>
+              {value ? value : 0}
+              <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+            </div>
+          );
+        },
+        valueSetter: this.pendingPoUpdate
+      }, {
+        headerName: 'Confirmed',
+        field: 'confirmed_qty',
+        width: 100,
+        editable: true,
+        cellRendererFramework: (params) => {
+          let { value } = params;
+  
+          return (
+            <div>
+              {value ? value : 0}
+              <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+            </div>
+          );
+        },
+        valueSetter: this.pendingPoUpdate
+      },{
+        headerName: "Paid",
+        field: "paid_qty",
+        width: 100,
+        editable: true,
+        filter: false,
+        cellRendererFramework: (params) => {
+          let { value } = params;
+  
+          return (
+            <div>
+              {value ? value : 'N/A'}
+              <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+            </div>
+          );
+        },
+        valueSetter: this.pendingPoUpdate
+      },
+      {
+        headerName: 'Bundle',
+        field: 'bundle_quantity',
+        width: 100,
+        cellRenderer: ({ value }) => this.formatAmount(value)
       }
+    ]
+    }, 
+    {
+      headerName: 'Cost',
+      children: [
+        {
+          headerName: 'Order',
+          field: 'order_cost',
+          width: 100,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        },{
+          headerName: 'Confirmed',
+          field: 'confirmed_cost',
+          width: 100,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        },{
+          headerName: 'Unit',
+          field: 'cost',
+          width: 100,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        },
+        {
+          headerName: 'Bundle',
+          field: 'bundle_cost',
+          width: 100,
+          cellRenderer: ({ value }) => {
+            if (value || value >= 0){
+              return value;
+            }
+            return 'N/A';
+          }
+        }
+      ]
     },
     {
       headerName: 'Status',
