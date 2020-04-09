@@ -4,11 +4,11 @@ import { Descriptions } from 'antd';
 
 const PlanListing = ({ createBulkShipment }) => {
   const { newPendingPo } = createBulkShipment || {};
-  const { inbound_shipplan_items } = newPendingPo || {};
+  const { inbound_shipplan_item } = newPendingPo || {};
 
   let descriptionItems;
-  if (inbound_shipplan_items && inbound_shipplan_items.length) {
-    const { plan_shipment_id, ship_qty, destination_fulfillment_center_id } = inbound_shipplan_items[0] || {};
+  if (inbound_shipplan_item) {
+    const { plan_shipment_id, ship_qty, destination_fulfillment_center_id } = inbound_shipplan_item;
     
     descriptionItems = [
       { title: 'Shipment ID', value: plan_shipment_id },
