@@ -394,8 +394,11 @@ module SellerSkusHelper
                           error_type = records[3].to_s
                           error_msg = records[4].to_s
                           if error_type == "Error"
-                              error_message = "#{error_message}#{sku}: #{error_msg}\n"
-                              puts "sku_feed#{error_message}"
+                            error_asin_id = creating_list.select{|item| item[:sku_title] == sku}.first[:asin_id]
+                            item = Vendoritem.where(id: ids).find_by(vendorasin_id: error_asin_id)
+                            item.po.update(sku_status: error_msg) if item && item.po
+                            error_message = "#{error_message}#{sku}: #{error_msg}\n"
+                            puts "sku_feed#{error_message}"
                           end
                           error_list << sku
                       end
