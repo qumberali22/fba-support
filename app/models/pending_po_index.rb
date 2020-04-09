@@ -65,6 +65,7 @@ class PendingPoIndex < ApplicationRecord
       hash[:order_qty] = order_qty
       hash[:order_e_cost] = order_e_cost
       hash[:confirmed_qty] = confirmed_qty
+      hash[:paid_qty] = paid_qty
       hash[:confiremd_e_cost] = confiremd_e_cost
       hash[:received_quantity] = received_quantity
       hash[:total_shipped_pack] = total_shipped_pack
@@ -86,6 +87,10 @@ class PendingPoIndex < ApplicationRecord
 
   def confirmed_qty
     pending_pos.sum(:confirmed_qty)
+  end
+
+  def paid_qty
+    pending_pos.sum(:paid_qty)
   end
 
   def confiremd_e_cost
