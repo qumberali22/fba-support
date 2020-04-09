@@ -1,8 +1,7 @@
 class Api::V2::PendingPoIndicesController < ActionController::API
   impersonates :user
-  
+
   def index
-    # params[:filters_hash] = "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"ily\"}, {\"field\": \"created_at\",\"operator\": \"=\",\"value\": \"1-31-2020\"}] }"
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash], "pending_po_indices")
     pending_po_indices =  if current_user.admin?
@@ -18,6 +17,18 @@ class Api::V2::PendingPoIndicesController < ActionController::API
                           .as_json(methods: [:order_qty, :order_e_cost, :confirmed_qty, :confiremd_e_cost, :received_quantity, :total_shipped_pack, :sku_count, :missing_quantity],
                           include: [{pending_pos: {include: :vendoritem}}, {vendor: {include: [:warehouse_vendor, user: {methods: :full_name}]}}])
     }
+  end
+
+  def show
+    # params[:filters_hash] = "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"UARDIA\"}] }"
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    query = FiltersService.generate_query(params[:filters_hash], "pending_pos")
+    ppo_index = PendingPoIndex.find_by(id: params[:id])
+    ((render json: {success: false, message: "Invalid Pending Po Index."}, status: 404);return) unless ppo_index
+    ppos = ppo_index.pending_pos.joins(vendoritem: :seller_sku).where(query)
+    total_records = ppos.count
+    ppos = ppos.page(params[:page_num] || 1).per(params[:per_page] || 10)
+    render json: {success: true, pending_po_index: ppo_index, pendin_pos: ppos.as_json({ all_info: true }), total_records: total_records}
   end
 
   def vendors
@@ -43,6 +54,63 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     end
     UserMailer.order_received_notification(user, csv_is, file_name).deliver_now
     render json: {success: true, message: "Email notification sent successfully."}
+  end
+
+  def update
+    @pending_po_index = PendingPoIndex.find_by(id: params[:id])
+    @pending_po_index.update(pending_po_indices_params)
+    if @pending_po_index.save
+      response = {
+        success: true,
+        pending_po_index: @pending_po_index.as_json(methods: [:order_qty, :order_e_cost, :confirmed_qty, :confiremd_e_cost, :received_quantity, :total_shipped_pack, :sku_count, :missing_quantity],
+        include: [{pending_pos: {include: :vendoritem}}, {vendor: {include: [:warehouse_vendor, user: {methods: :full_name}]}}])
+      }
+    else
+      response = {
+        success: false,
+        message: @pending_po_index.errors.full_messages
+      }
+    end
+    render json: response
+  end
+
+  def destroy
+    @pending_po_index = PendingPoIndex.find_by(id: params[:id])
+    @pending_po_index.destroy
+    render json: {
+      success: true,
+      pending_po_index: @pending_po_index
+    }
+  end
+
+  def upload_invoice_file
+    @pending_po_index = PendingPoIndex.find_by(id: params[:id])
+    @pending_po_index.update(invoice_file: params[:invoice_file])
+    if @pending_po_index.save
+      response = {
+        success: true,
+        pending_po_index: @pending_po_index
+      }
+    else
+      response = {
+        success: false,
+        message: @pending_po_index.errors.full_messages
+      }
+    end
+    render json: response
+  end
+
+  private
+
+  def pending_po_indices_params
+    params[:pending_po_index] = (JSON.parse(params[:pending_po_index]) rescue params[:pending_po_index])
+    params.require(:pending_po_index).permit(
+      :po_name,
+      :tracking_number,
+      :invoice_number,
+      :order_id,
+      :paid_quantity
+    )
   end
 
 end

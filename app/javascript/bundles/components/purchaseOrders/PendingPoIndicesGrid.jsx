@@ -55,11 +55,45 @@ class Grid extends React.Component {
     }
     return value;
   }
+  pendingPoUpdate = (params) => {
+    const { updatePendingPoIndices } = this.props;
+    let { newValue, oldValue , colDef } = params;
+    let { field } = colDef;
+    const { id } = params.data;
+    const pending_po_index = {
+    }
+    pending_po_index[field] = newValue;
+    let isValueChanged = false;
+    if (newValue) {
+      if(field == "po_name" || field == "order_id" || field == "tracking_number" || field == "invoice_number"){
+        newValue = newValue;
+        oldValue = oldValue;
+          params.data[field]= newValue;
+          isValueChanged = true;
+          updatePendingPoIndices({
+            id,
+            updateObj: pending_po_index
+          });
+      }
+      newValue = parseInt(newValue, 10);
+      oldValue = parseInt(oldValue, 10);
 
+      if (newValue >= 0 && newValue !== oldValue) {
+        params.data[field]= newValue;
+        isValueChanged = true;
+        updatePendingPoIndices({
+          id,
+          updateObj: pending_po_index
+        });
+      }
+    }
+
+    return isValueChanged;
+  }
   handleDownloadPurchaseOrderPDF = (purchaseOrder) => {
     const { getBase64Image } = this.props;
 
-    const { pending_pos, po_name, vendor, ship_from, ship_to, company } = purchaseOrder;
+    const { pending_pos, po_name, vendor, ship_from, ship_to, company, customer_code } = purchaseOrder;
     const { name } = vendor || {};
     const { name: companyName, logo } = company || {};
     const { url: logoUrl } = logo || {}; 
@@ -68,6 +102,7 @@ class Grid extends React.Component {
     const sendToDownloadPOPDF = () => {
       const orderInformation = {
         name: po_name,
+        customer_code,
         vendor: name,
         date: moment().format('LL'),
         shipFrom: ship_from,
@@ -113,6 +148,26 @@ class Grid extends React.Component {
       headerName: 'PO',
       field: 'po_name',
       width: 210,
+      editable: true,
+      filter: false,
+      cellRendererFramework: ({ value, data }) => {
+        const { id } = data;
+
+        const href = `/react/pending_po_indices/${id}`;
+        value = value || 'N/A';
+
+        return (
+          <div>
+            <a target="_blank" href={href}> {value} </a>
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+          </div>
+        );
+      },
+      valueSetter: this.pendingPoUpdate
+    }, {
+      headerName: 'Customer Code - PO Code',
+      field: 'customer_code',
+      width: 170,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -182,55 +237,75 @@ class Grid extends React.Component {
         return <div>N/A</div>;
       }
     }, {
-      headerName: 'ORDERS Qty',
-      field: 'order_qty',
-      width: 120,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
+      headerName: 'Quantity',
+      children: [{
+        headerName: 'Ordered',
+        field: 'order_qty',
+        width: 90,
+        cellRenderer: ({ value }) => {
+          if (value || value >= 0){
+            return value;
+          }
+          return 'N/A';
         }
-        return 'N/A';
-      }
-    }, {
-      headerName: 'CONFIRMED Qty',
-      field: 'confirmed_qty',
-      width: 135  ,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
+      }, {
+        headerName: 'Confirmed',
+        field: 'confirmed_qty',
+        width: 100  ,
+        cellRenderer: ({ value }) => {
+          if (value || value >= 0){
+            return value;
+          }
+          return 'N/A';
         }
-        return 'N/A';
-      }
-    }, {
-      headerName: 'Received Qty',
-      field: 'received_quantity',
-      width: 115,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
+      }, {
+        headerName: 'Received',
+        field: 'received_quantity',
+        width: 100,
+        cellRenderer: ({ value }) => {
+          if (value || value >= 0){
+            return value;
+          }
+          return 'N/A';
         }
-        return 'N/A';
-      }
-    },{
-      headerName: 'Total Shipped Qty',
-      field: 'total_shipped_pack',
-      width: 140,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
+      }, {
+        headerName: "Paid",
+        field: "paid_quantity",
+        width: 90,
+        editable: true,
+        filter: false,
+        cellRendererFramework: (params) => {
+          let { value } = params;
+  
+          return (
+            <div>
+              {value ? value : 'N/A'}
+              <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+            </div>
+          );
+        },
+        valueSetter: this.pendingPoUpdate
+      }, {
+        headerName: 'Shipped',
+        field: 'total_shipped_pack',
+        width: 90,
+        cellRenderer: ({ value }) => {
+          if (value || value >= 0){
+            return value;
+          }
+          return 'N/A';
         }
-        return 'N/A';
-      }
-    },{
-      headerName: 'Missing Qty',
-      field: 'missing_quantity',
-      width: 110,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
+      }, {
+        headerName: 'Missing',
+        field: 'missing_quantity',
+        width: 90,
+        cellRenderer: ({ value }) => {
+          if (value || value >= 0){
+            return value;
+          }
+          return 'N/A';
         }
-        return 'N/A';
-      }
+      }]
     },{
       headerName: 'ORDERS E.COST',
       field: 'order_e_cost',
@@ -241,6 +316,57 @@ class Grid extends React.Component {
       field: 'confiremd_e_cost',
       width: 158,
       cellRenderer: ({ value }) => this.formatAmount(value)
+    },{
+      headerName: "Order ID",
+      field: "order_id",
+      width: 130,
+      editable: true,
+      filter: false,
+      cellRendererFramework: (params) => {
+        let { value } = params;
+
+        return (
+          <div>
+            {value ? value : 'N/A'}
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+          </div>
+        );
+      },
+      valueSetter: this.pendingPoUpdate
+    },{
+      headerName: "Tracking #",
+      field: "tracking_number",
+      width: 130,
+      editable: true,
+      filter: false,
+      cellRendererFramework: (params) => {
+        let { value } = params;
+
+        return (
+          <div>
+            {value ? value : 'N/A'}
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+          </div>
+        );
+      },
+      valueSetter: this.pendingPoUpdate
+    },{
+      headerName: "Invoice #",
+      field: "invoice_number",
+      width: 130,
+      editable: true,
+      filter: false,
+      cellRendererFramework: (params) => {
+        let { value } = params;
+
+        return (
+          <div>
+            {value ? value : 'N/A'}
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+          </div>
+        );
+      },
+      valueSetter: this.pendingPoUpdate
     },{
       headerName: 'Actions',
       width: 90,
@@ -372,7 +498,16 @@ class Grid extends React.Component {
               onChange={this.selectVendorFilter}>
               {vendorNamesList && vendorNamesList}
             </Select>,
-            <Input key='3' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder='Search by PO Name/Customer' style={{ width: 260 }} />
+            <Input
+              suffix={
+                <Tooltip title="PO Name/Customer Code/PO Code/Order ID">
+                  <Icon type="question-circle" />
+                </Tooltip>
+              }
+              key='3'
+              onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }}
+              placeholder='Search ...'
+              style={{ width: 250 }} />
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>

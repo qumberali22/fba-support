@@ -11,10 +11,20 @@
 #  pending_status     :integer          default("")
 #  company_address_id :integer
 #  vendor_address_id  :integer
+#  tracking_number    :string(255)
+#  paid_quantity      :integer          default(0)
+#  invoice_number     :string(255)
+#  invoice_file       :string(255)
+#  customer_code      :string(255)
+#  order_id           :string(255)
 #
 # Indexes
 #
-#  index_pending_po_indices_on_vendor_id  (vendor_id)
+#  index_pending_po_indices_on_customer_code    (customer_code)
+#  index_pending_po_indices_on_invoice_number   (invoice_number)
+#  index_pending_po_indices_on_order_id         (order_id)
+#  index_pending_po_indices_on_tracking_number  (tracking_number)
+#  index_pending_po_indices_on_vendor_id        (vendor_id)
 #
 
 class PendingPoIndex < ApplicationRecord
@@ -26,6 +36,10 @@ class PendingPoIndex < ApplicationRecord
   belongs_to :vendor_address, class_name: "Address", foreign_key: "vendor_address_id"
   enum pending_status: ["","Sent", "Confirmed", "Payment", "Inbound", "Invoice","Rep Payout", "Completed","All"]
   before_save :verify_addresses
+  before_save :generate_customer_code, unless: :customer_code
+  mount_uploader :invoice_file, AttachmentUploader
+
+  validates :customer_code, uniqueness: true, allow_blank: true
 
   scope :per_status, ->(status) {
     if status == "" || status == nil
@@ -125,5 +139,12 @@ class PendingPoIndex < ApplicationRecord
       errors.add(:vendor_address, 'Invalid Vendor Address!')
       throw(:abort)
     end
+  end
+
+  def generate_customer_code
+    possibilities = [('A'..'Z'), (1..9)].map(&:to_a).flatten
+    random_str = (0...4).map { possibilities[rand(possibilities.length)] }.join
+    code = "#{vendor.id.to_s.rjust(4, '0')}-#{random_str}"
+    self.customer_code = code
   end
 end

@@ -3,7 +3,7 @@ import React from 'react';
 import moment from 'moment';
 import { round } from 'lodash';
 import { AgGridReact } from 'ag-grid-react';
-import { Drawer, Tag, Table, Input, Spin, Pagination, Button, Select, notification, DatePicker, Divider, Upload, message, Icon, Col, Row } from 'antd';
+import { Tooltip, Drawer, Tag, Table, Input, Spin, Pagination, Button, Select, notification, DatePicker, Divider, Upload, message, Icon, Col, Row } from 'antd';
 import pendingPoStatus from '../../../constants/poStatuses';
 import { downloadPurchaseOrderPDF } from '../../../actions/utils/generatePDF';
 
@@ -45,8 +45,6 @@ class Grid extends React.Component {
   }
 
   state = {
-    pendingPoItem: {},
-    showDrawerForPos: false
   }
 
   formatAmount = (amount) => {
@@ -66,7 +64,6 @@ class Grid extends React.Component {
     }
     return value;
   }
-
   onPageSizeChange = (current, pageSize) => {
     const { setPageNumber, setPageSize, getPendingPurchaseOrders } = this.props;
 
@@ -165,7 +162,15 @@ class Grid extends React.Component {
             {statuses}
         </Select>
         <DatePicker format='LL' key='3' style={{ marginRight: '5px', width: '170px' }} onChange={this.onDateChange} />
-        <Input key='4' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder='Search by PO Name' style={{ width: '200px' }} />
+        <Input
+          suffix={
+            <Tooltip title="PO Name/Customer Code/PO Code/OrderID">
+              <Icon type="question-circle" />
+            </Tooltip>
+          }
+          key='4'
+          onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }}
+          placeholder='Search ...' style={{ width: '250px' }} />
       </div>
     );
   }
@@ -176,7 +181,7 @@ class Grid extends React.Component {
         {this.displayHeaderInfoForPendingPO()}
         {this.displayFiltersForPendingPO()}
         {this.displayGridForPendingPO()}
-        {this.displayDrawerForPos()}
+        {/* {this.displayDrawerForPos()} */}
       </div>
     );
   }
@@ -224,9 +229,8 @@ class Grid extends React.Component {
     }
   ];
 
-  handleDownloadPDF = () => {
-    const { pendingPoItem } = this.state;
-    const { pending_pos, po_name, vendor, ship_from, ship_to, company } = pendingPoItem;
+  handleDownloadPDF = (pendingPoItem) => {
+    const { pending_pos, po_name, customer_code, vendor, ship_from, ship_to, company } = pendingPoItem;
     const { name, addressline1, addressline2 } = vendor || {};
     const { name: companyName, logo } = company || {};
     const { url: logoUrl } = logo || {};
@@ -236,6 +240,7 @@ class Grid extends React.Component {
     const sendToDownloadPOPDF = () => {
       const orderInformation = {
         name: po_name,
+        customer_code,
         vendor: name,
         date: moment().format('LL'),
         shipFrom: ship_from,
@@ -277,78 +282,17 @@ class Grid extends React.Component {
     }
   }
 
-
-  displayDrawerForPos = () => {
-    const { fetching } = this.props;
-    const { showDrawerForPos, pendingPoItem } = this.state;
-    const { po_name: poName, pending_pos: pendingPos } = pendingPoItem;
-    let tableData = pendingPos && pendingPos.map(({order_quantity, case_quantity, vendoritem_id, vendoritem, cost, id}) => {
-      return {
-        key: id,
-        cost: this.formatAmount(cost),
-        vendorItemId: vendoritem_id,
-        totalUnitBuy: order_quantity,
-        title: vendoritem.vendortitle,
-        caseUpc: 'N/A',
-        subTotal: this.formatAmount(Number(cost) * Number(order_quantity)),
-        totalCaseBuy: (order_quantity / (case_quantity || 1)),
-        upc: vendoritem.upc || 'N/A'
-      };
-    });
-    return (
-      <div>
-        <Drawer
-          title={`Pending PO Items for ${poName}`}
-          width='75%'
-          style={{marginTop:'55px'}}
-          closable={true}
-          onClose={this.clearLocalState}
-          maskClosable={false}
-          destroyOnClose={true}
-          visible={showDrawerForPos}>
-            <div style={{height: '100%'}}>
-              <Button onClick={this.handleDownloadPDF} loading={fetching} type='primary' style={{marginBottom: '10px'}} icon='file-pdf'>Download Order PDF</Button>
-              <div style={{height:'80%', overflowY: 'auto'}}>
-                <Table
-                  style={{border: '2px solid'}}
-                  pagination={false}
-                  bordered
-                  size='small'
-                  dataSource={tableData}
-                  columns={this.tableColumns}
-                />
-              </div>
-            </div>
-        </Drawer>
-      </div>
-    );
-  }
-
   gridReady = (params) => {
     window.grid = params;
     this.gridApi = params.api;
     this.columnApi = params.columnApi;
   }
 
-  handleDrawerForPos = (data) => {
-    this.setState({
-      showDrawerForPos: true,
-      pendingPoItem: data
-    });
-  }
-
-  clearLocalState = () => {
-    this.setState({
-      pendingPoItem: {},
-      showDrawerForPos: false
-    });
-  }
-
   columnDefinitions = [
     {
       headerName: 'Vendor',
       field: 'vendor.name',
-      width: 220,
+      width: 170,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -359,12 +303,25 @@ class Grid extends React.Component {
       headerName: 'PO Name',
       field: 'po_name',
       width: 200,
-      cellRendererFramework: ({ data }) => {
-        const { po_name } = data;
-        if (po_name) {
-          return <div>
-            <Button size='small' style={{ fontSize: '13px' }} onClick={() => this.handleDrawerForPos(data)} type='link'>{po_name}</Button>
-          </div>;
+      cellRendererFramework: ({ value, data }) => {
+        const { id } = data;
+
+        const href = `/react/pending_po_indices/${id}`;
+        value = value || 'N/A';
+
+        return (
+          <div>
+            <a target="_blank" href={href}> {value} </a>
+          </div>
+        );
+      },
+    }, {
+      headerName: 'Customer Code - PO Code',
+      field: 'customer_code',
+      width: 170,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
         }
         return 'N/A';
       }
@@ -424,6 +381,42 @@ class Grid extends React.Component {
           </div>;
         }
         return <div>N/A</div>;
+      }
+    },{
+      headerName: "Order ID",
+      field: "order_id",
+      width: 130,
+      editable: true,
+      filter: false,
+      cellRendererFramework: (params) => {
+        let { value } = params;
+
+        return (
+          <div>
+            {value ? value : 'N/A'}
+          </div>
+        );
+      }
+    }, {
+      headerName: 'Actions',
+      width: 90,
+      sortable: false,
+      pinned: 'right',
+      cellRendererFramework: (params) => {
+        const { data } = params;
+        return (
+          <div style={{textAlign:'center'}}>
+            <Tooltip placement='left' title='Download Purchase Order PDF'>
+              <Button
+                style={{ width:35,marginRight:5 }}
+                size='small'
+                onClick={() => this.handleDownloadPDF(data)}
+                >
+                <Icon type='download' />
+              </Button>
+            </Tooltip>
+          </div>
+        );
       }
     }
   ];
