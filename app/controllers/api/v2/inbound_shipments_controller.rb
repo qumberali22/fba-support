@@ -372,10 +372,10 @@ class Api::V2::InboundShipmentsController < ActionController::API
   def create_from_ppo_plan
     pending_po = PendingPo.find(params[:pending_po_id])
 
-    ((render json: {success: false, message: "Doesn't exist any plan item!"}, status: 422);return) if (pending_po.inbound_shipplan_items.count == 0)
-    ((render json: {success: false, message: 'Pending Po has multiple items!'}, status: 422);return) if (pending_po.inbound_shipplan_items.count > 1) || (pending_po.inbound_shipment_items.count > 1)
+    ((render json: {success: false, message: "Doesn't exist any plan item!"}, status: 422);return) if pending_po.inbound_shipplan_item.blank?
+    ((render json: {success: false, message: 'Pending Po has multiple items!'}, status: 422);return) if (InboundShipplanItem.where(pending_po_id: pending_po.id).count > 1) || (InboundShipmentItem.where(pending_po_id: pending_po.id).count > 1)
 
-    plan_item = pending_po.inbound_shipplan_items.first
+    plan_item = pending_po.inbound_shipplan_item
     ship_qty = (pending_po.order_quantity/pending_po.bundle_quantity).to_i
 
     plan_item.update(ship_qty: ship_qty)
@@ -442,7 +442,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
   end
 
   def print_bulk_items_fba_labels
-    shipment = InboundShipment.find_by_id(params[:id)
+    shipment = InboundShipment.find_by_id(params[:id])
 
     ((render json: {success: true, message: "Shipment not present!"}, status: 404);return) if shipment.nil?
 

@@ -184,10 +184,9 @@ class Api::V2::PendingPosController < ActionController::API
     ((render json: {status: false, message: 'Vendor address not provided!'}, status: 404 );return) if address.blank?
     warehouse_address = address.warehouse_address
 
-    pending_po.inbound_shipplan_items.joins(:inbound_shipplan).pluck(:inbound_shipplan_id).each do |plan_id|
-      ship_plan = InboundShipplan.find_by(id: plan_id)
-      ship_plan.destroy unless ship_plan.nil?
-    end
+    plan_id = pending_po.inbound_shipplan_item&.inbound_shipplan_id
+    ship_plan = InboundShipplan.find_by(id: plan_id)
+    ship_plan.destroy unless ship_plan.nil?
 
     sku = pending_po.vendoritem.seller_sku
 

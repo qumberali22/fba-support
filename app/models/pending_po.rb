@@ -163,8 +163,8 @@ class PendingPo < ApplicationRecord
       hash["stage_status"] = ""
       hash["shipment_id"] = ""
       hash["pending_po_index"] = pending_po_index
-      hash["inbound_shipment_items"] = inbound_shipment_items
-      hash["inbound_shipplan_items"] = inbound_shipplan_items
+      hash["inbound_shipment_item"] = inbound_shipment_item
+      hash["inbound_shipplan_item"] = inbound_shipplan_item
       next unless options[:all_info]
       hash["sku"] = vendoritem.sellersku
       hash["vendortitle"] = vendoritem.title
