@@ -1,5 +1,5 @@
 import React from 'react';
-import { Tooltip, List, PageHeader, Avatar, Row, Col, Drawer, Divider, Button, Pagination, Card, Statistic } from 'antd';
+import { Tooltip, List, PageHeader, Avatar, Row, Col, Drawer, Divider, Button, Pagination, Card, Statistic, Spin } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
 import moment from 'moment';
@@ -630,32 +630,34 @@ class PriceHistory extends React.Component {
   }
 
   render() {
-    const { pagination, priceHistories, totalHistories } = this.props.History;
+    const { fetching, pagination, priceHistories, totalHistories } = this.props.History;
     return (
-      <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+      <div id="mainDivForRepriceModule" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
 
         <PageHeader
           style={{ height: '54px' }}
           title='Reprice -> PriceHistory'
         />
-        <div className='ag-theme-balham' style={{ height: 'calc(100% - 90px)', padding: '10px', marginBottom: '10px' }}>
-          <AgGridReact
-            reactNext={true}
-            onGridReady={this.gridReady}
-            rowSelection='multiple'
-            deltaRowDataMode={false}
-            animateRows={true}
-            columnDefs={this.columnDefinitions}
-            rowData={priceHistories}
-            rowHeight={30}
-            getRowNodeId={({ id }) => id}
-            pagination={false}
-            suppressRowClickSelection={true}
-            suppressPaginationPanel={true}
-            suppressScrollOnNewData={true}
-            sideBar={sideBar}
-          />
-        </div>
+        <Spin tip='Loading...' spinning={fetching}>
+          <div className='ag-theme-balham' style={{ height: '100%', padding: '10px', marginBottom: '10px' }}>
+            <AgGridReact
+              reactNext={true}
+              onGridReady={this.gridReady}
+              rowSelection='multiple'
+              deltaRowDataMode={false}
+              animateRows={true}
+              columnDefs={this.columnDefinitions}
+              rowData={priceHistories}
+              rowHeight={30}
+              getRowNodeId={({ id }) => id}
+              pagination={false}
+              suppressRowClickSelection={true}
+              suppressPaginationPanel={true}
+              suppressScrollOnNewData={true}
+              sideBar={sideBar}
+            />
+          </div>
+        </Spin>
         <div>
           <Pagination
             style={{ float: 'right' }}
