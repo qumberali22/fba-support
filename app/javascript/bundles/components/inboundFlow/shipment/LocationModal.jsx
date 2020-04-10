@@ -1,8 +1,8 @@
 import React, { Component } from 'react'
-import { Modal, PageHeader, Spin, Button, Tooltip, Input } from 'antd';
+import { Modal, PageHeader, Spin, Button, Tooltip, Input, Select } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-
 import moment from 'moment';
+const { Option } = Select;
 
 class LocationModal extends Component {
   columnDefinitions = [
@@ -111,21 +111,58 @@ class LocationModal extends Component {
     showLocations({});
   }, 500)
 
+  selectUserFilter = (userId) => {
+    const { setUserFilterForShipmentLocations, showLocations } = this.props;
+
+    setUserFilterForShipmentLocations(Number(userId));
+    showLocations({});
+  }
+
+  handleClose = () => {
+    const { onClose, setKeywordFilterForShipmentLocations, setUserFilterForShipmentLocations } = this.props;
+    setKeywordFilterForShipmentLocations({});
+    setUserFilterForShipmentLocations();
+    onClose();
+  }
+
   render() {
-    const { isLocationModalOpen, onClose, shipmentLocataions } = this.props;
+    const { isLocationModalOpen, shipmentLocataions, users } = this.props;
     const { fetching, locations } = shipmentLocataions || {};
+
+    const usersOptions = users.map(({ id, full_name, email }) => (
+      <Option key={id} value={id} label={full_name}>
+        <div>{full_name}</div>
+        <div style={{ fontSize: '13px' }}>{email}</div>
+      </Option>
+    ));
+
     return (
       <Modal
         width='70%'
         visible={isLocationModalOpen}
         footer={null}
-        onCancel={onClose}
+        onCancel={this.handleClose}
         destroyOnClose={true}>
         <div>
         <PageHeader
             style={{ height: '54px' }}
             title='Shipment Locations'
             extra={[
+              <Select
+                key='1'
+                maxTagTextLength={10}
+                showSearch
+                allowClear
+                optionFilterProp='label'
+                style={{
+                  width: '200px',
+                  marginRight: 10,
+                  height: '30px'
+                }}
+                placeholder='Search by Users'
+                onChange={this.selectUserFilter}>
+                {usersOptions}
+              </Select>,
               <Input
                 key='2'
                 onChange={(e) => {
