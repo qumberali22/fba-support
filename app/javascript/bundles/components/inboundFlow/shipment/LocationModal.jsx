@@ -1,8 +1,8 @@
 import React, { Component } from 'react'
-import { Modal, PageHeader, Spin, Button, Tooltip } from 'antd';
+import { Modal, PageHeader, Spin, Button, Input, Select, Tooltip, Popconfirm } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-
 import moment from 'moment';
+const { Option } = Select;
 
 class LocationModal extends Component {
   columnDefinitions = [
@@ -52,15 +52,16 @@ class LocationModal extends Component {
     }, {
       headerName: 'Actions',
       pinned: 'right',
-      width: 85,
+      width: 100,
       sortable: false,
       cellRendererFramework: ({ data }) => {
-        const { markAsShipped, showLocations } = this.props;
-        const { inbound_shipment_id } = data || {};
+        const { markAsShipped, showLocations, removeFromLocations } = this.props;
+        const { inbound_shipment_id, shipment_id } = data || {};
         return (
           <div>
             <Tooltip title='Mark as Shipped'>
               <Button
+                disabled={!shipment_id}
                 icon='check'
                 onClick={() => {
                   markAsShipped({ id: inbound_shipment_id })
@@ -70,6 +71,33 @@ class LocationModal extends Component {
                 size='small'>
               </Button>
             </Tooltip>
+
+            <Popconfirm
+              disabled={!shipment_id}
+              placement="left"
+              title="Do you want to remove Shipment from location?"
+              okText='Remove'
+              onConfirm={() => {
+                removeFromLocations({ id: inbound_shipment_id })
+                  .then(() => showLocations({ availableLocationsOnly: false }))
+              }}
+              okButtonProps={{
+                type: 'danger',
+                style: {
+                  backgroundColor: '#f5222d',
+                  color: '#fff'
+                }
+              }}>
+              <Tooltip title='Remove'>
+                <Button
+                  icon='delete'
+                  type='danger'
+                  disabled={!shipment_id}
+                  style={{ width: 35, marginRight: 5 }}
+                  size='small'>
+                </Button>
+              </Tooltip>
+            </Popconfirm>
           </div>
         );
       }
@@ -91,18 +119,76 @@ class LocationModal extends Component {
     sortable: false
   }
 
+  setKeywordFilter = _.debounce(({ target: { value } }) => {
+    const { setKeywordFilterForShipmentLocations, showLocations } = this.props;
+
+    setKeywordFilterForShipmentLocations({ keyword: value });
+    showLocations({});
+  }, 500)
+
+  selectUserFilter = (userId) => {
+    const { setUserFilterForShipmentLocations, showLocations } = this.props;
+
+    setUserFilterForShipmentLocations(Number(userId));
+    showLocations({});
+  }
+
+  handleClose = () => {
+    const { onClose, setKeywordFilterForShipmentLocations, setUserFilterForShipmentLocations } = this.props;
+    setKeywordFilterForShipmentLocations({});
+    setUserFilterForShipmentLocations();
+    onClose();
+  }
+
   render() {
-    const { isLocationModalOpen, onClose, shipmentLocataions } = this.props;
+    const { isLocationModalOpen, shipmentLocataions, users } = this.props;
     const { fetching, locations } = shipmentLocataions || {};
+
+    const usersOptions = users.map(({ id, full_name, email }) => (
+      <Option key={id} value={id} label={full_name}>
+        <div>{full_name}</div>
+        <div style={{ fontSize: '13px' }}>{email}</div>
+      </Option>
+    ));
+
     return (
       <Modal
         width='70%'
         visible={isLocationModalOpen}
-        title='Shipment Locations'
         footer={null}
-        onCancel={onClose}
+        onCancel={this.handleClose}
         destroyOnClose={true}>
         <div>
+          <PageHeader
+            style={{ height: '54px' }}
+            title='Shipment Locations'
+            extra={[
+              <Select
+                key='1'
+                maxTagTextLength={10}
+                showSearch
+                allowClear
+                optionFilterProp='label'
+                style={{
+                  width: '200px',
+                  marginRight: 10,
+                  height: '30px'
+                }}
+                placeholder='Search by Users'
+                onChange={this.selectUserFilter}>
+                {usersOptions}
+              </Select>,
+              <Input
+                key='2'
+                onChange={(e) => {
+                  e.persist();
+                  this.setKeywordFilter(e);
+                }}
+                placeholder="Search by Shipment ID"
+                style={{ width: '200px' }}
+              />
+            ]}
+          />
           <Spin tip='Loading...' spinning={fetching}>
             <div className='ag-theme-balham' style={{ height: 'calc(70vh - 54px)', padding: '10px' }}>
               <AgGridReact

@@ -332,11 +332,12 @@ class Api::V2::InboundShipmentsController < ActionController::API
   end
 
   def locations
-    if params[:available_locations_only] == "true"
-      locations = ShipmentLocation.where(inbound_shipment_id: nil)
-    else
-      locations = ShipmentLocation.all
-    end
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    query = map_filters(params[:filters_hash])
+    locations = ShipmentLocation.left_outer_joins(inbound_shipment: :user).where("shipment_locations.location_number LIKE '%#{@search}%' OR inbound_shipments.destination_fulfillment_center_id LIKE '%#{@search}%' OR inbound_shipments.shipment_id LIKE '%#{@search}%'")
+    locations = locations.where(inbound_shipment_id: nil) if params[:available_locations_only] == "true"
+    locations = locations.where(users: { id: @user_id }) if @user_id.present?
+
     render json: {locations: locations}, status: 200
   end
 
@@ -359,6 +360,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
   def release_locations
     shipment = InboundShipment.find_by_id(params[:id])
     ((render json: {success: false, message: 'Shipment Not Found!'}, status: 404);return) if shipment.blank?
+
     transport_plan = shipment.latest_transport_plan
     ((render json: {success: false, message: 'Shipment is not shipable!'}, status: 422);return) if transport_plan.blank? || !(transport_plan.shipable?)
     response = TransportContentService.new(nil, shipment.shipment_id).mark_as_shipped
@@ -370,6 +372,14 @@ class Api::V2::InboundShipmentsController < ActionController::API
     else
       render json: {success: false, message: response[:error].to_s}, status: 422
     end
+  end
+
+  def un_assign_locations
+    shipment = InboundShipment.find_by_id(params[:id])
+    ((render json: {success: false, message: 'Shipment Not Found!'}, status: 404);return) if shipment.blank?
+
+    shipment.shipment_locations.update(inbound_shipment_id: nil)
+    render json: {success: true, message: "Locations have been released!"}, status: 200
   end
 
   private
