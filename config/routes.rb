@@ -356,12 +356,13 @@ Rails.application.routes.draw do
           get :generate_csv_for_affiliates
         end
       end
-      resources :pending_po_indices, only: [:index] do
+      resources :pending_po_indices, only: [:index, :show, :update, :destroy] do
         collection do
           get :vendors
         end
         member do
           post :send_email
+          post :upload_invoice_file
         end
       end
 
@@ -404,6 +405,7 @@ Rails.application.routes.draw do
           post :recreate_sku
           post  :receive
           post :complete
+          put :update_bundle_quantity
         end
       end
 
@@ -614,6 +616,7 @@ Rails.application.routes.draw do
   get '/react/transport_plans' => 'react/shipments#index'
 
   get '/react/pending_po_indices' => 'react/purchase_orders#pending_po_indices'
+  get '/react/pending_po_indices/:id' => 'react/purchase_orders#pending_pos'
   get '/react/po/list' => 'react/purchase_orders#new_purchase_order'
   get '/react/pos/:id' => 'react/purchase_orders#purchase_order_detail'
   get '/react/profit_calculation_manager/dashboard' => 'react/profit_calculation_managers#dashboard'

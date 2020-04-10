@@ -184,7 +184,7 @@ class Api::V2::SellerSkusController < ApplicationController
     @inventories = @inventories.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10)
     render json: {
                  total: total_records,
-                 items: @inventories.as_json(days_of_sale: @days_of_sale)
+                 items: @inventories.as_json({days_of_sale: @days_of_sale})
     }
   end
 

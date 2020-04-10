@@ -12,6 +12,7 @@
 #  location_item_id :integer
 #  bundle_quantity  :integer
 #  case_quantity    :integer
+#  sku_status       :string(255)
 #
 # Indexes
 #
@@ -32,11 +33,11 @@ class Po < ApplicationRecord
   end
 
   def order_cost
-    order_quantity.to_i * vendoritem.cost
+    [order_quantity.to_i, 1].max * vendoritem.cost
   end
 
   def order_profit
-    order_quantity.to_i * vendoritem.profit
+    [order_quantity.to_i, 1].max * vendoritem.profit
   end
 
   # def as_json(*)
@@ -84,7 +85,7 @@ class Po < ApplicationRecord
       order_cost: order_cost,
       received_qty: received_qty,
       sku: vendoritem.try(:seller_sku).try(:sku),
-      sku_status: vendoritem.try(:seller_sku).try(:sku_status),
+      sku_status: formatted_sku_status,
       vendorasin_id: vendoritem.vendorasin_id,
       location_item_id: location_item_id,
       prep_fee_estimate: vendoritem.prep_fee
@@ -152,5 +153,10 @@ class Po < ApplicationRecord
     else
       where("#{field} #{op} #{value}")
     end
+  end
+
+  def formatted_sku_status
+    seller_sku_status = vendoritem.try(:seller_sku).try(:sku_status)
+    seller_sku_status.present? ? seller_sku_status : sku_status
   end
 end

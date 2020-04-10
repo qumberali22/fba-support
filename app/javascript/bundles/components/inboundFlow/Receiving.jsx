@@ -90,13 +90,23 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
       headerName: 'Missing',
-      field: 'missing',
+      field: 'pending_po.missing',
       width: 85,
       sortable: true,
     }, {
       headerName: 'PO#',
       field: 'pending_po.pending_po_index.po_name',
       width: 110,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Customer Code-PO Code',
+      field: 'pending_po.pending_po_index.customer_code',
+      width: 170,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Order ID',
+      field: 'pending_po.pending_po_index.order_id',
+      width: 170,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
       headerName: 'Date Created',
@@ -485,7 +495,7 @@ class Grid extends React.Component {
             </Select>,
             <Input
               suffix={
-                <Tooltip title="UPC/ASIN/SKU/Product Name/PO Name">
+                <Tooltip title="UPC/ASIN/SKU/Product Name/PO Name/Customer Code/PO Code/Order ID">
                   <Icon type="question-circle" />
                 </Tooltip>
               }
