@@ -588,14 +588,16 @@ export const removeFromLocations = ({ id }) => (dispatch) => {
   dispatch({ type: 'REMOVE_FROM_LOCATIONS_FOR_SHIPMENT_REQUEST' });
   return axios({
     method: 'PUT',
-    url: '/api/v2/inbound_shipments/locations'
+    url: `/api/v2/inbound_shipments/${id}/un_assign_locations`
   })
-    .then(({ data }) => {
-      const { locations } = data || {};
-      dispatch({
-        type: 'REMOVE_FROM_LOCATIONS_FOR_SHIPMENT_SUCCESS',
-        payload: { locations }
+    .then(() => {
+      notification.success({
+        message: 'REMOVE FROM LOCATION',
+        description: 'Shipment has been removed from location',
+        top: 65
       });
+
+      dispatch({ type: 'REMOVE_FROM_LOCATIONS_FOR_SHIPMENT_SUCCESS' });
     })
     .catch((error) => {
       const { response } = error || {};

@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { Modal, PageHeader, Spin, Button, Tooltip, Input, Select } from 'antd';
+import { Modal, PageHeader, Spin, Button, Input, Select, Tooltip, Popconfirm } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import moment from 'moment';
 const { Option } = Select;
@@ -56,11 +56,12 @@ class LocationModal extends Component {
       sortable: false,
       cellRendererFramework: ({ data }) => {
         const { markAsShipped, showLocations, removeFromLocations } = this.props;
-        const { inbound_shipment_id, id } = data || {};
+        const { inbound_shipment_id, shipment_id } = data || {};
         return (
           <div>
             <Tooltip title='Mark as Shipped'>
               <Button
+                disabled={!shipment_id}
                 icon='check'
                 onClick={() => {
                   markAsShipped({ id: inbound_shipment_id })
@@ -71,18 +72,32 @@ class LocationModal extends Component {
               </Button>
             </Tooltip>
 
-            <Tooltip title='Remove'>
-              <Button
-                icon='delete'
-                type='danger'
-                onClick={() => {
-                  removeFromLocations({ id })
-                    .then(() => showLocations({ availableLocationsOnly: false }))
-                }}
-                style={{ width: 35, marginRight: 5 }}
-                size='small'>
-              </Button>
-            </Tooltip>
+            <Popconfirm
+              disabled={!shipment_id}
+              placement="left"
+              title="Do you want to remove Shipment from location?"
+              okText='Remove'
+              onConfirm={() => {
+                removeFromLocations({ id: inbound_shipment_id })
+                  .then(() => showLocations({ availableLocationsOnly: false }))
+              }}
+              okButtonProps={{
+                type: 'danger',
+                style: {
+                  backgroundColor: '#f5222d',
+                  color: '#fff'
+                }
+              }}>
+              <Tooltip title='Remove'>
+                <Button
+                  icon='delete'
+                  type='danger'
+                  disabled={!shipment_id}
+                  style={{ width: 35, marginRight: 5 }}
+                  size='small'>
+                </Button>
+              </Tooltip>
+            </Popconfirm>
           </div>
         );
       }
@@ -104,7 +119,7 @@ class LocationModal extends Component {
     sortable: false
   }
 
-  setKeywordFilter = _.debounce(({ target: { value }}) => {
+  setKeywordFilter = _.debounce(({ target: { value } }) => {
     const { setKeywordFilterForShipmentLocations, showLocations } = this.props;
 
     setKeywordFilterForShipmentLocations({ keyword: value });
@@ -144,7 +159,7 @@ class LocationModal extends Component {
         onCancel={this.handleClose}
         destroyOnClose={true}>
         <div>
-        <PageHeader
+          <PageHeader
             style={{ height: '54px' }}
             title='Shipment Locations'
             extra={[
