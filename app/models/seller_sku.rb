@@ -261,13 +261,13 @@ class SellerSku < ApplicationRecord
 
     return 0.0 unless VALID_DAYS.include? days
 
-    velocity = send("last#{days}daysales").to_f / (days - (days - item_available_in_inventory_for(days)))
-    @sales_velocity_for_hash[days] = velocity.nan? || velocity.infinite? ? 0.0 : velocity
+    velocity = quantity_sold_between(Time.now - days.day, Time.now) / (days - (days - item_available_in_inventory_for(days)))
+    @sales_velocity_for_hash[days] = velocity.to_f.nan? || velocity.infinite? ? 0.0 : velocity
   end
 
   def formatted_sales_velocity(days = 30)
     current_sales_velocity = sales_velocity_for days
-    current_sales_velocity.nan? || current_sales_velocity.infinite? ? 0 : current_sales_velocity
+    current_sales_velocity.to_f.nan? || current_sales_velocity.infinite? ? 0 : current_sales_velocity
   end
 
   def re_order_quantity_for(days = 30)
@@ -283,7 +283,7 @@ class SellerSku < ApplicationRecord
 
   def re_order_amount(days = 30)
     re_order_amount = re_order_quantity_for days
-    re_order_amount.nan? || re_order_amount.infinite? ? 0 : re_order_amount.to_i
+    re_order_amount.to_f.nan? || re_order_amount.infinite? ? 0 : re_order_amount.to_i
   end
 
   def estimated_profit_for(days = 30)
@@ -316,7 +316,7 @@ class SellerSku < ApplicationRecord
 
   def stock_days_remaining(days = 30)
     sdr = (quantity_for_restocking / sales_velocity_for(days))
-    sdr.nan? || sdr.infinite? ? 0 : sdr.to_i
+    sdr.to_f.nan? || sdr.infinite? ? 0 : sdr.to_i
   end
 
   def formatted_condition
