@@ -155,6 +155,6 @@ class PendingPoIndex < ApplicationRecord
   end
 
   def generate_po_code
-    vendor.id.to_s.rjust(4, '0')
+    vendor.user.id.to_s.rjust(4, '0')
   end
 end
