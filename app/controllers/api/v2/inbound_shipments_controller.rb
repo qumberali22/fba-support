@@ -378,17 +378,19 @@ class Api::V2::InboundShipmentsController < ActionController::API
     plan_item = pending_po.inbound_shipplan_item
     ship_qty = (pending_po.order_quantity/pending_po.bundle_quantity).to_i
 
-    plan_item.update(ship_qty: ship_qty)
-    plan_item.reload
-
     result = createshipment(plan_item.inbound_shipplan, true)
-    @shipment.update(pending_po_index_id: pending_po.pending_po_index.id)
-
-    pending_po.reload
     if result.present? && result[:code] == 422
+      pending_po.reload
       render json: {success: false, message: 'This operation may partially not successful!', pending_po: pending_po}, status: 422
     else
-      render json: {success: true, message: 'Shipment successfully created.', pending_po: pending_po}, status: 200
+      @shipment.update(pending_po_index_id: pending_po.pending_po_index.id)
+      result = updateshipment(@shipment.id, params[:pending_po_id], ship_qty, true)
+      pending_po.reload
+      if result[:status]
+        render json: {success: true, message: 'Shipment successfully created.', pending_po: pending_po}, status: 200
+      else
+        render json: {success: false, message: result[:msg], pending_po: pending_po}, status: 422
+      end
     end
   end
 
@@ -482,7 +484,81 @@ class Api::V2::InboundShipmentsController < ActionController::API
     end
   end
 
+  def add_items_into_shipment_by_ppoi
+    pending_po_index = PendingPoIndex.find_by_id(params[:pending_po_index_id])
+    ((render json: {status: false, message: 'Pending Po is not valid.'}, status: 422);return) if pending_po_index.nil?
+
+    inbound_shipment = InboundShipment.find_by_id(params[:id])
+    ((render json: {status: false, message: 'Shipment is not valid'}, status: 422);return) if inbound_shipment.nil?
+
+    invalid_items = []
+    inbound_shipment_items = []
+    pending_pos = []
+
+    pending_po_index.pending_pos.each do |pending_po|
+      next if pending_po.inbound_shipment_item.present?
+
+      seller_sku = pending_po.vendoritem.seller_sku
+      sku = seller_sku.sku
+
+      prep_details = []
+      prep_instructions = pending_po.vendoritem.seller_sku.prepinstruction
+      if prep_instructions.present?
+        prep_instructions.split(',').each do |prep|
+          prep_detail = {
+            prep_instruction: prep,
+            prep_owner: "SELLER"
+          }
+          prep_details << prep_detail
+        end
+      end
+      same_product = inbound_shipment.inbound_shipment_items.where(seller_sku:  sku).first
+
+      if same_product
+        new_qty = (pending_po.order_quantity/pending_po.bundle_quantity).to_i
+        shipping_quantity = same_product.quantity_shipped + new_qty
+      else
+        new_qty = (pending_po.order_quantity/pending_po.bundle_quantity).to_i
+        shipping_quantity = new_qty
+      end
+      inbound_shipment_item = {
+        seller_sku: pending_po.vendoritem.sellersku,
+        quantity_shipped: shipping_quantity,
+        prep_details_list: prep_details
+      }
+      pending_pos << { seller_sku: pending_po.vendoritem.sellersku, pending_po_id: pending_po.id}
+      inbound_shipment_items << inbound_shipment_item
+    end
+
+    while true
+      break if inbound_shipment_items.count == 0
+      result = update_bulk_items_in_shipment(inbound_shipment.id, inbound_shipment_items)
+      break if result[:status]
+
+      sku = extract_string(result[:msg], "sku=", ",")
+      reason = extract_string(result[:msg], "reason=", "]").delete(")")
+
+      inbound_shipment_items.delete_if { |h| h[:seller_sku] == sku }
+      pending_po = pending_pos.find {|ppo| ppo[:seller_sku] == item[:seller_sku] }
+      invalid_items << {seller_sku: sku, reason: reason, pending_po_id: pending_po[:pending_po_id]}
+    end
+
+    inbound_shipment_items.each do |item|
+      pending_po = pending_pos.find {|ppo| ppo[:seller_sku] == item[:seller_sku] }
+      inbound_shipment_item = inbound_shipment.inbound_shipment_items.where(seller_sku:  item[:seller_sku]).first_or_create
+      inbound_shipment_item.quantity_shipped += item[:quantity_shipped]
+      inbound_shipment_item.pending_po_id = pending_po[:pending_po_id]
+      inbound_shipment_item.save
+    end
+    render json: {status: true, message: 'Operation Completed.', pending_po_index: pending_po_index, invalid_items: invalid_items}, status: 200
+  end
+
   private
+
+  def extract_string(string, start_f, end_t)
+    string[/#{start_f}(.*?)#{end_t}/m, 1]
+  end
+
   #shipment_id => inbound_shipment, stage_id => outbound_shipment, qty => shipped_qty
   def updateshipment(shipment_id, stage_id, qty, by_ppo = false)
     work_order = by_ppo ? PendingPo.find(stage_id) : OutboundShipment.find(stage_id)
@@ -681,6 +757,49 @@ class Api::V2::InboundShipmentsController < ActionController::API
       return {status: false, message: parse_exception_message(error), code: 422}
     end
     @shipment.generate_transport_content(by_ppo)
+  end
+
+  def update_bulk_items_in_shipment(shipment_id, inbound_shipment_items)
+    shipment = InboundShipment.find(shipment_id)
+
+    adderss = {
+      name: shipment.name,
+      address_line1: shipment.address_line1,
+      address_line2: shipment.address_line2,
+      city: shipment.city,
+      state_or_province_code: shipment.state_or_province_code,
+      postal_code: shipment.postal_code,
+      country_code: shipment.country_code
+    }
+    inbound_shipment_header = {
+      shipment_name: shipment.shipment_name,
+      ship_from_address: adderss,
+      destination_fulfillment_center_id: shipment.destination_fulfillment_center_id,
+      label_prep_preference: "SELLER_LABEL",
+      are_cases_required: shipment.are_cases_required,
+      shipment_status: "WORKING",
+      intended_box_contents_source: "2D_BARCODE",
+    }
+
+    user = shipment.user
+
+    client = MWS.fulfillment_inbound_shipment(marketplace: user.mws_market_place_id,
+      merchant_id: user.seller_id,
+      aws_access_key_id: $mws_developer_id,
+      auth_token: user.mws_access_token,
+      aws_secret_access_key: $mws_developer_secret)
+
+    begin
+      if Rails.env.production?
+        result = client.update_inbound_shipment(shipment.shipment_id, inbound_shipment_header, inbound_shipment_items).parse
+        puts "updateshipment_result #{result}"
+      end
+    rescue Exception => error
+      puts "updateshipment_error #{error.message}"
+      puts inbound_shipment_items
+      return {status: false, msg: error.message}
+    end
+    return {status: true, msg: ''}
   end
 
   def parse_exception_message(error)

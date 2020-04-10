@@ -431,6 +431,7 @@ Rails.application.routes.draw do
           post :add_location
           put :release_locations
           get :print_bulk_items_fba_labels
+          post :add_items_into_shipment_by_ppoi
         end
       end
       resources :inbound_shipplans, only: [:index]
