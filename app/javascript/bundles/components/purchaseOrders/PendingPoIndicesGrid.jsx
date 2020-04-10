@@ -393,7 +393,7 @@ class Grid extends React.Component {
           else{
             return(
             <Upload disabled>
-              <Tooltip title="Upload Vendor Invoice">
+              <Tooltip title="You already uploaded the invoice.">
                 <Button style={{ width: 35, marginRight: '5px' }} size="small" disabled>
                 <Icon type='upload' /> 
                 </Button>
@@ -434,7 +434,7 @@ class Grid extends React.Component {
         return (
           <div>
             {showDeleteButton()}
-            <Tooltip placement="left" title="Download Purchase Order PDF">
+            <Tooltip placement="left" title="Download PO Invoice">
               <Button
                 style={{ width: 35, marginRight: '5px' }}
                 size="small"
@@ -559,7 +559,7 @@ class Grid extends React.Component {
             </Select>,
             <Input
               suffix={
-                <Tooltip title="PO Name/Customer Code/PO Code/Order ID/Tracking #">
+                <Tooltip title="PO Code/Tracking #">
                   <Icon type="question-circle" />
                 </Tooltip>
               }

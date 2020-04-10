@@ -164,7 +164,7 @@ class Grid extends React.Component {
         <DatePicker format='LL' key='3' style={{ marginRight: '5px', width: '170px' }} onChange={this.onDateChange} />
         <Input
           suffix={
-            <Tooltip title="PO Name/Customer Code/PO Code/OrderID">
+            <Tooltip title="PO Code/Tracking #">
               <Icon type="question-circle" />
             </Tooltip>
           }
@@ -318,9 +318,9 @@ class Grid extends React.Component {
         );
       },
     }, {
-      headerName: 'Customer Code - PO Code',
+      headerName: 'Customer Code',
       field: 'customer_code',
-      width: 170,
+      width: 150,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -384,20 +384,15 @@ class Grid extends React.Component {
         }
         return <div>N/A</div>;
       }
-    },{
-      headerName: "Order ID",
-      field: "order_id",
-      width: 130,
-      editable: true,
-      filter: false,
-      cellRendererFramework: (params) => {
-        let { value } = params;
-
-        return (
-          <div>
-            {value ? value : 'N/A'}
-          </div>
-        );
+    }, {
+      headerName: 'Tracking #',
+      field: 'tracking_number',
+      width: 120,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
       }
     }, {
       headerName: 'Actions',
