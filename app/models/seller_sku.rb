@@ -261,7 +261,7 @@ class SellerSku < ApplicationRecord
 
     return 0.0 if (days - (days - item_available_in_inventory_for(days))) == 0
 
-    velocity = quantity_sold_between(Time.now - days.day, Time.now) / (days - (days - item_available_in_inventory_for(days)))
+    velocity = quantity_sold_between(Time.now - days.day, Time.now).to_f / (days - (days - item_available_in_inventory_for(days)))
     @sales_velocity_for_hash[days] = velocity.to_f.nan? || velocity.infinite? ? 0.0 : velocity
   end
 
