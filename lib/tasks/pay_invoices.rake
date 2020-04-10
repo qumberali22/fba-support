@@ -74,7 +74,7 @@ namespace :pay_invoices do
     shipped_prep_fee = ShipmentInvoice.where(created_at: start_date.beginning_of_day..end_date.end_of_day).map(&:prep_total).sum.round(2)
 
     shipped_items = InboundShipmentItem.where('inbound_shipment_items.created_at > ? AND inbound_shipment_items.created_at < ?', start_date.beginning_of_day, end_date.end_of_day).joins(:outbound_shipments)
-    shipped_quantity_in_units = shipped_items.map{|item| item.quantity_shipped * [item.outbound_shipments.last&.vendoritem&.packcount.to_i, 1].max }.sum
+    shipped_quantity_in_units = shipped_items.map{|item| item.quantity_shipped * [item.outbound_shipments.last.bundle_quantity, 1].max }.sum
     shipped_quantity_in_packs = shipped_items.sum(:quantity_shipped)
 
     received_units_csv = received_work_order_csv(start_date, end_date)
@@ -101,7 +101,7 @@ namespace :pay_invoices do
         csv << [User.find(uid).full_name, "", "", "", "", ""]
         wos = OutboundShipment.where('outbound_shipments.created_at > ? AND outbound_shipments.created_at < ?', start_date.beginning_of_day, end_date.end_of_day).joins(vendoritem: :vendor).where('vendors.user_id=?', uid)
         wos.each do |wo|
-          csv << ["", wo.received_quantity, wo.vendoritem.packcount, wo.cost, wo.vendoritem.vendor.name, wo.vendoritem.sellersku]
+          csv << ["", wo.received_quantity, wo.bundle_quantity, wo.cost, wo.vendoritem.vendor.name, wo.vendoritem.sellersku]
         end
       end
     end
@@ -115,7 +115,7 @@ namespace :pay_invoices do
       csv << ["Quantity Shipped", "Pack Count/Bundle Quantity", "Cost", "Title", "Seller Sku"]
       shipped_items.each do |item|
         title = item.vendoritem&.vendorasin&.name || item.item_sku&.item_name
-        csv << [item.quantity_shipped, [item.vendoritem&.packcount.to_i, 1].max, item.item_cost, title, item.seller_sku]
+        csv << [item.quantity_shipped, [item.outbound_shipments.last.bundle_quantity, 1].max, item.item_cost, title, item.seller_sku]
       end
     end
     shipped_units_csv
