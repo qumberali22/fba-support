@@ -2,7 +2,7 @@ const initialState = {
   fetching: false,
   pricehistories: [],
   strategies: [],
-  filters: [],
+  filters: {},
   sortOptions: {},
   selectedItems: [],
   pagination: {
@@ -44,6 +44,14 @@ const PriceHistory = (state = initialState, action) => {
         }
       };
     }
+    case 'SET_KEYWORD_FILTER_FOR_PRICE_HISTORY': {
+      const { key } = action.payload;
+      return {
+        ...state,
+        filters: key ? { keyword: { value: key } } : {}
+      };
+    }
+
     default:
       return state;
   }

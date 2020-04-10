@@ -14,7 +14,9 @@ export const getStrategies = () => (dispatch, getState) => {
     params: {
       page: (pageNumber || 1),
       per_page: (pageSize || 25),
-      user_id: USER_ID
+      user_id: USER_ID,
+      filters: (filters || {}),
+      sortOptions: (sortOptions || {})
     }
   }).then(({ data }) => {
     return dispatch({ type: 'GET_STRATEGIES_SUCCESS', payload: data });
@@ -131,14 +133,18 @@ export const getProducts = () => (dispatch, getState) => {
       user_id: USER_ID,
       page: (pageNumber || 1),
       per_page: (pageSize || 25),
-      filters: (filters || []),
+      filters: (filters || {}),
       sortOptions: (sortOptions || {})
     }
-  // }).then(({ data }) => dispatch({ type: 'GET_PRODUCTS_SUCCESS', payload: data }))
   }).then(({ data }) => {
     if (data.success) {
       dispatch({ type: 'GET_PRODUCTS_SUCCESS', payload: { totalProducts: data.total_records, products: data.products } });
     } else {
+      notification.error({
+        message: 'Get Products',
+        description: data.error,
+        top: 65
+      });
       return dispatch({ type: 'GET_PRODUCTS_FAILED' });
     }
     return data.success;
@@ -249,7 +255,9 @@ export const getPriceHistories = () => (dispatch, getState) => {
     params: {
       page: (pageNumber || 1),
       per_page: (pageSize || 25),
-      user_id: USER_ID
+      user_id: USER_ID,
+      filters: (filters || {}),
+      sortOptions: (sortOptions || {})
     }
   }).then(({ data }) => {
     return dispatch({ type: 'GET_PRICE_HISTORY_SUCCESS', payload: data });
@@ -310,4 +318,16 @@ export const setGridFilters = (gridfilters) => (dispatch) => {
 
 export const setSortOptions = (sortOptions) => (dispatch) => {
   dispatch({ type: 'SET_SORT_OPTIONS_SALES', payload: { sortOptions } });
+};
+
+export const setProductsKeywordFilter = (key) => (dispatch) => {
+  dispatch({ type: 'SET_KEYWORD_FILTER_FOR_PRODUCTS', payload: { key } });
+};
+
+export const setPriceHistoryKeywordFilter = (key) => (dispatch) => {
+  dispatch({ type: 'SET_KEYWORD_FILTER_FOR_PRICE_HISTORY', payload: { key } });
+};
+
+export const setStrategyKeywordFilter = (key) => (dispatch) => {
+  dispatch({ type: 'SET_KEYWORD_FILTER_FOR_STRATEGIES', payload: { key } });
 };

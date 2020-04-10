@@ -1,5 +1,5 @@
 import React from 'react';
-import { Tooltip, List, PageHeader, Avatar, Row, Col, Drawer, Divider, Button, Pagination, Card, Statistic, Spin } from 'antd';
+import { Input, Tooltip, List, PageHeader, Avatar, Row, Col, Drawer, Divider, Button, Pagination, Card, Statistic, Spin } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
 import moment from 'moment';
@@ -338,6 +338,11 @@ class PriceHistory extends React.Component {
     });
   }
 
+  handleKeywordFilterChange = (key) => {
+    this.props.setPriceHistoryKeywordFilter(key);
+    this.props.getPriceHistories();
+  }
+
   render() {
     const { fetching, pagination, priceHistories, totalHistories } = this.props.History;
     return (
@@ -346,6 +351,9 @@ class PriceHistory extends React.Component {
         <PageHeader
           style={{ height: '54px' }}
           title='Reprice -> PriceHistory'
+          extra={[
+            <Input key='filter' style={{ borderRadius: '10px'}} placeholder='Search Price History' onChange={(e) => this.handleKeywordFilterChange(e.target.value) }/>
+          ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
           <div className='ag-theme-balham' style={{ height: '100%', padding: '10px', marginBottom: '10px' }}>

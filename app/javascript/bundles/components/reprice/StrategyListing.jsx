@@ -1,5 +1,5 @@
 import React from 'react';
-import { Tooltip, PageHeader, Modal, Drawer, Spin, Button, Pagination, Card } from 'antd';
+import { Input, Tooltip, PageHeader, Modal, Drawer, Spin, Button, Pagination, Card } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 const { confirm } = Modal;
@@ -300,6 +300,11 @@ class Listing extends React.Component {
     this.props.getStrategies();
   }
 
+  handleKeywordFilterChange = (key) => {
+    this.props.setStrategyKeywordFilter(key);
+    this.props.getStrategies();
+  }
+
   render() {
     const { pagination, fetching, strategies, totalStartegies } = this.props.Strategies;
     return (
@@ -308,7 +313,8 @@ class Listing extends React.Component {
           style={{ height: '54px' }}
           title='Strategies'
           extra={[
-            <Button key='update' onClick={() => this.props.history.push('/react/reprice/strategy/new-strategy')}>Add New Strategy</Button>,
+            <Input key='filter' style={{ borderRadius: '10px'}} placeholder='Search Strategy' onChange={(e) => this.handleKeywordFilterChange(e.target.value) }/>,
+            <Button key='update' onClick={() => this.props.history.push('/react/reprice/strategy/new-strategy')}>Add New Strategy</Button>
           ]}
         />
           <Spin tip='Loading...' spinning={fetching}>

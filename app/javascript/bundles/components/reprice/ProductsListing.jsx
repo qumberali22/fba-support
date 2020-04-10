@@ -408,6 +408,11 @@ class Products extends React.Component {
     }
   }
 
+  handleKeywordFilterChange = (key) => {
+    this.props.setProductsKeywordFilter(key);
+    this.props.getProducts();
+  }
+
   render() {
     const { pagination, fetching, products, totalProducts, strategies } = this.props.Products;
     return (
@@ -416,7 +421,7 @@ class Products extends React.Component {
           style={{ height: '54px' }}
           title='Repricer -> Products'
           extra={[
-            <Input key='filter' style={{ borderRadius: '10px'}} placeholder='Search Products' />
+            <Input key='filter' style={{ borderRadius: '10px'}} placeholder='Search Products' onChange={(e) => this.handleKeywordFilterChange(e.target.value) }/>
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>

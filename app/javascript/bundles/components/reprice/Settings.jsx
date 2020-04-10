@@ -37,7 +37,7 @@ class Settings extends React.Component {
           style={{ height: '54px' }}
           title='Reprice -> Settings'
         />
-        <div className='ag-theme-balham' style={{ height: 'calc(100% - 90px)', padding: '10px', marginBottom: '10px' }}>
+        <div className='ag-theme-balham' style={{ height: '100%', padding: '10px', marginBottom: '10px' }}>
         <Card
           style={{
             boxShadow: `${isRepricerEnable ? 'deepSkyBlue' : 'grey'} -4px -1px 1px`,

@@ -3,7 +3,7 @@ const initialState = {
   isViewing: false,
   isEditing: false,
   strategies: [],
-  filters: [],
+  filters: {},
   hashToLoad: {},
   sortOptions: {},
   selectedItems: [],
@@ -140,6 +140,13 @@ export const Strategies = (state = initialState, action) => {
       return {
         ...state,
         fetching: false
+      };
+    }
+    case 'SET_KEYWORD_FILTER_FOR_STRATEGIES': {
+      const { key } = action.payload;
+      return {
+        ...state,
+        filters: key ? { keyword: { value: key } } : {}
       };
     }
 

@@ -2,7 +2,7 @@ const initialState = {
   fetching: false,
   products: [],
   strategies: [],
-  filters: [],
+  filters: {},
   sortOptions: {},
   selectedItems: [],
   pagination: {
@@ -21,7 +21,8 @@ const Products = (state = initialState, action) => {
       };
     }
     case 'GET_PRODUCTS_SUCCESS': {
-      let { totalProducts, products } = action.payload;
+      const { totalProducts } = action.payload;
+      let { products } = action.payload;
       products = products.map((pro) => {
         const proDup = pro;
         if (!pro.reprice) {
@@ -100,6 +101,13 @@ const Products = (state = initialState, action) => {
       return {
         ...state,
         fetching: false
+      };
+    }
+    case 'SET_KEYWORD_FILTER_FOR_PRODUCTS': {
+      const { key } = action.payload;
+      return {
+        ...state,
+        filters: key ? { keyword: { value: key } } : {}
       };
     }
 
