@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { Modal, PageHeader, Spin, Button, Tooltip } from 'antd';
+import { Modal, PageHeader, Spin, Button, Tooltip, Input } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 import moment from 'moment';
@@ -52,11 +52,11 @@ class LocationModal extends Component {
     }, {
       headerName: 'Actions',
       pinned: 'right',
-      width: 85,
+      width: 100,
       sortable: false,
       cellRendererFramework: ({ data }) => {
-        const { markAsShipped, showLocations } = this.props;
-        const { inbound_shipment_id } = data || {};
+        const { markAsShipped, showLocations, removeFromLocations } = this.props;
+        const { inbound_shipment_id, id } = data || {};
         return (
           <div>
             <Tooltip title='Mark as Shipped'>
@@ -64,6 +64,19 @@ class LocationModal extends Component {
                 icon='check'
                 onClick={() => {
                   markAsShipped({ id: inbound_shipment_id })
+                    .then(() => showLocations({ availableLocationsOnly: false }))
+                }}
+                style={{ width: 35, marginRight: 5 }}
+                size='small'>
+              </Button>
+            </Tooltip>
+
+            <Tooltip title='Remove'>
+              <Button
+                icon='delete'
+                type='danger'
+                onClick={() => {
+                  removeFromLocations({ id })
                     .then(() => showLocations({ availableLocationsOnly: false }))
                 }}
                 style={{ width: 35, marginRight: 5 }}
@@ -91,6 +104,13 @@ class LocationModal extends Component {
     sortable: false
   }
 
+  setKeywordFilter = _.debounce(({ target: { value }}) => {
+    const { setKeywordFilterForShipmentLocations, showLocations } = this.props;
+
+    setKeywordFilterForShipmentLocations({ keyword: value });
+    showLocations({});
+  }, 500)
+
   render() {
     const { isLocationModalOpen, onClose, shipmentLocataions } = this.props;
     const { fetching, locations } = shipmentLocataions || {};
@@ -98,11 +118,25 @@ class LocationModal extends Component {
       <Modal
         width='70%'
         visible={isLocationModalOpen}
-        title='Shipment Locations'
         footer={null}
         onCancel={onClose}
         destroyOnClose={true}>
         <div>
+        <PageHeader
+            style={{ height: '54px' }}
+            title='Shipment Locations'
+            extra={[
+              <Input
+                key='2'
+                onChange={(e) => {
+                  e.persist();
+                  this.setKeywordFilter(e);
+                }}
+                placeholder="Search by Shipment ID"
+                style={{ width: '200px' }}
+              />
+            ]}
+          />
           <Spin tip='Loading...' spinning={fetching}>
             <div className='ag-theme-balham' style={{ height: 'calc(70vh - 54px)', padding: '10px' }}>
               <AgGridReact

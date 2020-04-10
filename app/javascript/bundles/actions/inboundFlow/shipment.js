@@ -509,10 +509,7 @@ export const GetFBALabel = ({ inboundShipmentId }) => (dispatch) => {
             description: (
               <div>
                 {message || error.message}
-                {
-                  link
-                  && <a href={`${window.location.origin}${link}`} target='_blank' > Click Here</a>
-                }
+                {link && <a href={`${window.location.origin}${link}`} target='_blank' > Click Here</a>}
               </div>
             ),
             top: 65
@@ -557,5 +554,54 @@ export const showLocations = ({ availableLocationsOnly }) => (dispatch) => {
         top: 65
       });
       return dispatch({ type: 'SHOW_ALL_LOCATIONS_FOR_SHIPMENT_FAILED' });
+    });
+};
+
+export const setKeywordFilterForShipmentLocations = ({ keyword }) => (dispatch, getState) => {
+  const { shipmentLocataions } = getState().shipment;
+  const { filters } = shipmentLocataions || {};
+
+  const filterIndex = findIndex(filters, { field: 'keyword' });
+  if (filterIndex === -1) {
+    if (keyword) {
+      filters.push({
+        field: 'keyword',
+        operator: 'contains',
+        value: keyword
+      });
+    }
+  } else if (keyword) {
+    filters[filterIndex].value = keyword;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTER_FOR_SHIPMENT_LOCATIONS', payload: { filters } });
+};
+
+export const removeFromLocations = ({ id }) => (dispatch) => {
+  dispatch({ type: 'REMOVE_FROM_LOCATIONS_FOR_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'PUT',
+    url: '/api/v2/inbound_shipments/locations'
+  })
+    .then(({ data }) => {
+      const { locations } = data || {};
+      dispatch({
+        type: 'REMOVE_FROM_LOCATIONS_FOR_SHIPMENT_SUCCESS',
+        payload: { locations }
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'SHIPMENT LOCATION',
+        description: message || error.message,
+        top: 65
+      });
+      return dispatch({ type: 'REMOVE_FROM_LOCATIONS_FOR_SHIPMENT_FAILED' });
     });
 };
