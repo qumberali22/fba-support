@@ -277,7 +277,6 @@ class Grid extends React.Component {
         headerName: "Paid",
         field: "paid_qty",
         width: 90,
-        editable: true,
         filter: false,
         cellRenderer: ({ value }) => {
           if (value || value >= 0){

@@ -492,7 +492,7 @@ const generatePurchaseOrderPDF = ({
   } = orderInformation;
 
   customer_code = customer_code || 'N/A';
-  po_code = po_code || 'N/A';
+  po_code = po_code || name || 'N/A';
 
   const pdfDoc = new JsPDF('p', 'pt', 'letter');
   const maxY = 750;
