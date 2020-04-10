@@ -481,6 +481,7 @@ class Grid extends React.Component {
   refreshGrid = () => {
     const { getPendingPoIndices } = this.props;
     getPendingPoIndices();
+    getVendors();
   }
 
   defaultColDef = {
