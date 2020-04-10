@@ -259,7 +259,7 @@ class SellerSku < ApplicationRecord
     @sales_velocity_for_hash ||= {}
     return @sales_velocity_for_hash[days] if @sales_velocity_for_hash[days].present?
 
-    return 0.0 if !(VALID_DAYS.include? days) || (days - (days - item_available_in_inventory_for(days))) == 0
+    return 0.0 if (days - (days - item_available_in_inventory_for(days))) == 0
 
     velocity = quantity_sold_between(Time.now - days.day, Time.now) / (days - (days - item_available_in_inventory_for(days)))
     @sales_velocity_for_hash[days] = velocity.to_f.nan? || velocity.infinite? ? 0.0 : velocity
@@ -276,7 +276,7 @@ class SellerSku < ApplicationRecord
 
   def item_available_in_inventory_for(days = 30)
     @item_available_in_inventory_for_hash ||= {}
-    return @item_available_in_inventory_for_hash[days] if @item_available_in_inventory_for_hash[days].present?
+    return @item_available_in_inventory_for_hash[days] if !(@item_available_in_inventory_for_hash[days]).to_i.zero?
 
     @item_available_in_inventory_for_hash[days] = inventory_histories.with_stock.within_days(days).order('DATE(created_at)').group('DATE(created_at)').count.count
   end
