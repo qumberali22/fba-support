@@ -559,7 +559,7 @@ class Grid extends React.Component {
             </Select>,
             <Input
               suffix={
-                <Tooltip title="PO Code/Tracking #">
+                <Tooltip title="PO #/Tracking #">
                   <Icon type="question-circle" />
                 </Tooltip>
               }

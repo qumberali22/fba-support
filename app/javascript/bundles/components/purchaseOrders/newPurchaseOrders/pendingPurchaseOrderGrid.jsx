@@ -164,7 +164,7 @@ class Grid extends React.Component {
         <DatePicker format='LL' key='3' style={{ marginRight: '5px', width: '170px' }} onChange={this.onDateChange} />
         <Input
           suffix={
-            <Tooltip title="PO Code/Tracking #">
+            <Tooltip title="PO #/Tracking #">
               <Icon type="question-circle" />
             </Tooltip>
           }

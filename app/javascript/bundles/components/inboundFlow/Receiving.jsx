@@ -98,7 +98,7 @@ class Grid extends React.Component {
       field: 'pending_po.pending_po_index.po_code',
       width: 110,
       cellRenderer: ({ value, data }) => {
-        const po_name = pending_po.pending_po_index.po_name;
+        const po_name = data.pending_po.pending_po_index.po_name;
 
         return (value || po_name || 'N/A');
       }
@@ -499,7 +499,7 @@ class Grid extends React.Component {
             </Select>,
             <Input
               suffix={
-                <Tooltip title="UPC/ASIN/SKU/Product Name/Customer Code/PO Code/Order ID">
+                <Tooltip title="UPC/ASIN/SKU/Product Name/Customer Code/PO #/Order ID">
                   <Icon type="question-circle" />
                 </Tooltip>
               }
