@@ -78,11 +78,10 @@ class Grid extends React.Component {
     const { uploadVendorInvoiceFile } = this.props;
     const { node } = params;
     this.getBase64(file).then((base64Pdf) => {
-      uploadVendorInvoiceFile(base64Pdf, id, file.name).then(({payload}) => {
+      uploadVendorInvoiceFile(base64Pdf, id, file.name).then(({ payload }) => {
+
         if (payload) {
-        const { payloads } = payload;
-        const { data } = payloads;
-        const {pending_po_index} = data;
+        const { pending_po_index } = payload;
           node.data = pending_po_index;
           this.gridApi.redrawRows({
             rowNodes: [node]

@@ -109,15 +109,29 @@ export const uploadVendorInvoiceFile = (base64Pdf, id, fileName) => (dispatch) =
     },
     url: `/api/v2/pending_po_indices/${id}/upload_invoice_file`,
     data
-  }).then((payloads) => {
-    message.config({ top: 60 });
-    message.success('file uploaded successfully.');
-    return dispatch({ type: 'UPLOAD_VENDORS_INVOICES_SUCCESS', payload: { payloads } });
-  }).catch((error) => {
-    message.config({ top: 60 });
-    message.success('file uploaded successfully.');
+  }).then(({ data }) => {
+    const { success, pending_po_index } = data;
+
+    if (success) {
+      notification.success({
+        message: 'UPLOAD VENDORS INVOIC',
+        description: 'Invoice uploaded successfully',
+        top: 65
+      });
+
+      return dispatch({ type: 'UPLOAD_VENDORS_INVOICES_SUCCESS', payload: { pending_po_index } });
+    }
+
     notification.error({
-      message: 'UPLOAD VENDORS INVOICES',
+      message: 'UPLOAD VENDORS INVOICE',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'UPLOAD_VENDORS_INVOICES_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'UPLOAD VENDORS INVOICE',
       description: error.message,
       top: 65
     });
