@@ -4,6 +4,7 @@ import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
 
 import CreateShipmentModel from './createShipment/CreateShipmentModel';
+import PendingItems from './PendingItems';
 export default class AddToShipmentModal extends Component {
   state = {
     isShipmentModalOpen: false,
@@ -170,26 +171,7 @@ export default class AddToShipmentModal extends Component {
             marginTop: '55px',
           }}>
           <div>
-            <Spin tip='Loading...' spinning={fetching}>
-              <div className='ag-theme-balham' style={{ height: 'calc(100vh - 158px' }}>
-                <AgGridReact
-                  reactNext={true}
-                  onGridReady={this.gridReady}
-                  rowSelection='multiple'
-                  deltaRowDataMode={false}
-                  animateRows={true}
-                  columnDefs={this.columnDefinitions}
-                  rowData={tableData}
-                  rowHeight={30}
-                  getRowNodeId={({ id }) => id}
-                  pagination={false}
-                  suppressRowClickSelection={true}
-                  suppressPaginationPanel={true}
-                  suppressScrollOnNewData={true}
-                  defaultColDef={this.defaultColDef}
-                />
-              </div>
-            </Spin>
+            <PendingItems {...this.props}/>
           </div>
         </Drawer>
 

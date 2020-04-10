@@ -6,7 +6,7 @@ import { AgGridReact } from 'ag-grid-react';
 import { Drawer, Tag, Table, Input, Spin, Pagination, Button, Select, notification, DatePicker, Divider, Upload, message, Icon, Col, Row, Tooltip } from 'antd';
 import pendingPoStatus from '../../../../constants/poStatuses';
 import { downloadPurchaseOrderPDF } from '../../../../actions/utils/generatePDF';
-import PendingItemsDrawer from './PendingItemsDrawer';
+import PendingItemsDrawer from './pendingPOitems/PendingItemsDrawer';
 
 const { Option } = Select;
 

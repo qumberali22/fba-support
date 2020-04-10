@@ -198,6 +198,7 @@ export const createShipmentForPO = ({ poId, transportContent }) => (dispatch, ge
     }
   })
     .then(({ data }) => {
+      debugger
       const { pending_po } = data || {};
 
       const { purchaseOrders = [] } = getState().pendingPurchaseOrders;
@@ -205,17 +206,19 @@ export const createShipmentForPO = ({ poId, transportContent }) => (dispatch, ge
       const poItemIndex = findIndex(purchaseOrders[POindex].pending_pos, ({ id: itemId }) => itemId === poId);
 
       purchaseOrders[POindex].pending_pos[poItemIndex] = pending_po;
+
       dispatch({
         type: 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_SUCCESS',
+        payload: { purchaseOrders }
       });
 
       notification.success({
         message: 'CREATE BULK SHIPMENT',
-        description: 'Shipment has been created successfully',
+        description: 'Shipment has been created successfully.',
         top: 65
       });
 
-      return { isShipmentCreated: true };
+      return { isShipmentCreated: true, pendingPo: pending_po };
     })
     .catch((error) => {
       const { response } = error || {};
