@@ -44,7 +44,7 @@ class Api::V2::PendingPosController < ActionController::API
 
       result = recreate_skus_from_vendor(pending_po.vendoritem_id, true)
       puts result
-      if (result[:status] == 200 && result[:error_message].blank?) || (result[:error_message].include? 'seller account is not approved to offer seller-fulfilled')
+      if (result[:status] == 200 && result[:error_message].blank?) || (result[:error_message].to_s.include? 'seller account is not approved to offer seller-fulfilled')
         pending_po.reload
         seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
         if seller_sku.needed_refresh_prep
@@ -58,9 +58,10 @@ class Api::V2::PendingPosController < ActionController::API
         end
         puts "END FNSKU__"
       end
-      if result[:error_message].present?
+      if (result[:error_message].present?) && !(result[:error_message].to_s.include? 'seller account is not approved to offer seller-fulfilled')
         render json: result, status: 422
       else
+        result[:message] = "Recreated Successfully. Warning: #{result[:error_message]}" if (result[:error_message].to_s.include? 'seller account is not approved to offer seller-fulfilled')
         render json: result, status: 200
       end
     else
