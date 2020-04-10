@@ -32,8 +32,13 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   end
 
   def vendors
-    vendors = current_user.vendors
-    render json: { vendors: vendors, total_records: vendors.count }, status: 200
+    vendors = if current_user.admin?
+                Vendor.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name")
+              else
+                current_user.vendors.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name")
+              end
+
+    render json: { vendors: vendors.as_json({all_fields: false}), total_records: vendors.count }, status: 200
   end
 
   def send_email
