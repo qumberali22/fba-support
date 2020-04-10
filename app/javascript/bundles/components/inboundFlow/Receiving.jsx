@@ -499,7 +499,7 @@ class Grid extends React.Component {
             </Select>,
             <Input
               suffix={
-                <Tooltip title="UPC/ASIN/SKU/Product Name/PO Name/Customer Code/PO Code/Order ID">
+                <Tooltip title="UPC/ASIN/SKU/Product Name/Customer Code/PO Code/Order ID">
                   <Icon type="question-circle" />
                 </Tooltip>
               }

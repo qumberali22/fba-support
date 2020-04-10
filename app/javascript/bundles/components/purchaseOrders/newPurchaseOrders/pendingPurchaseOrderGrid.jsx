@@ -318,16 +318,6 @@ class Grid extends React.Component {
         );
       },
     }, {
-      headerName: 'Customer Code',
-      field: 'customer_code',
-      width: 150,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
-    }, {
       headerName: 'Date',
       field: 'created_at',
       width: 160,
