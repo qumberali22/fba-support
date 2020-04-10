@@ -315,6 +315,8 @@ class SellerSku < ApplicationRecord
   end
 
   def stock_days_remaining(days = 30)
+    return 0 if sales_velocity_for(days) == 0
+
     sdr = (quantity_for_restocking / sales_velocity_for(days))
     sdr.to_f.nan? || sdr.infinite? ? 0 : sdr.to_i
   end
