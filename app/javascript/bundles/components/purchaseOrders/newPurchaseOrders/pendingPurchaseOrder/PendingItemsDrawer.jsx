@@ -56,11 +56,12 @@ export default class AddToShipmentModal extends Component {
       pinned: 'right',
       width: 140,
       cellRendererFramework: ({ data }) => {
-        const { id } = data || {};
+        const { id, inboundShipmentItem } = data || {};
         return (
           <div>
             <Tooltip title='Create Shipment'>
               <Button
+                disabled={inboundShipmentItem}
                 icon='car'
                 onClick={() => this.handleCreatePlan({ data })}
                 style={{
@@ -143,7 +144,7 @@ export default class AddToShipmentModal extends Component {
     const { pending_pos } = pendingPoItem || {};
     const { fetching } = createBulkShipment || {};
 
-    let tableData = pending_pos && pending_pos.map(({order_quantity, case_quantity, vendoritem_id, vendoritem, cost, id}) => {
+    let tableData = pending_pos && pending_pos.map(({order_quantity, case_quantity, vendoritem_id, vendoritem, cost, id, inbound_shipment_item}) => {
       const { vendortitle, upc } = vendoritem || {};
       return {
         id,
@@ -154,7 +155,8 @@ export default class AddToShipmentModal extends Component {
         caseUpc: 'N/A',
         subTotal: this.formatAmount(Number(cost) * Number(order_quantity)),
         totalCaseBuy: (order_quantity / (case_quantity || 1)),
-        upc: upc || 'N/A'
+        upc: upc || 'N/A',
+        inboundShipmentItem: inbound_shipment_item
       };
     });
     return (

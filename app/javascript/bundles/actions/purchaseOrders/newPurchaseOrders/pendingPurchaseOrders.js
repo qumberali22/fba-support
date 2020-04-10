@@ -186,7 +186,7 @@ export const getShipplan = ({ poId }) => (dispatch) => {
     });
 };
 
-export const createShipmentForPO = ({ poId, transportContent }) => (dispatch) => {
+export const createShipmentForPO = ({ poId, transportContent }) => (dispatch, getState) => {
   dispatch({ type: 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
 
   return axios({
@@ -199,6 +199,12 @@ export const createShipmentForPO = ({ poId, transportContent }) => (dispatch) =>
   })
     .then(({ data }) => {
       const { pending_po } = data || {};
+
+      const { purchaseOrders = [] } = getState().pendingPurchaseOrders;
+      const POindex = findIndex(purchaseOrders, ({ pending_pos: oldPo }) => oldPo.some(({ id: oldId }) => oldId === poId));
+      const poItemIndex = findIndex(purchaseOrders[POindex].pending_pos, ({ id: itemId }) => itemId === poId);
+
+      purchaseOrders[POindex].pending_pos[poItemIndex] = pending_po;
       dispatch({
         type: 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_SUCCESS',
       });
