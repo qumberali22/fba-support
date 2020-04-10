@@ -527,13 +527,18 @@ export const GetFBALabel = ({ inboundShipmentId }) => (dispatch) => {
     });
 };
 
-export const showLocations = ({ availableLocationsOnly }) => (dispatch) => {
+export const showLocations = ({ availableLocationsOnly }) => (dispatch, getState) => {
+  const { shipmentLocataions } = getState().shipment;
+  const { filters } = shipmentLocataions || {};
   dispatch({ type: 'SHOW_ALL_LOCATIONS_FOR_SHIPMENT_REQUEST' });
   return axios({
     method: 'get',
     url: '/api/v2/inbound_shipments/locations',
     params: {
-      available_locations_only: availableLocationsOnly
+      available_locations_only: availableLocationsOnly,
+      filters_hash: {
+        filters
+      }
     }
   })
     .then(({ data }) => {
@@ -604,4 +609,26 @@ export const removeFromLocations = ({ id }) => (dispatch) => {
       });
       return dispatch({ type: 'REMOVE_FROM_LOCATIONS_FOR_SHIPMENT_FAILED' });
     });
+};
+
+export const setUserFilterForShipmentLocations = (userId) => (dispatch, getState) => {
+  const { shipmentLocataions } = getState().shipment;
+  const { filters } = shipmentLocataions || {};
+
+  const filterIndex = findIndex(filters, { field: 'user_id' });
+  if (filterIndex === -1) {
+    if (userId) {
+      filters.push({
+        field: 'user_id',
+        operator: 'contains',
+        value: userId
+      });
+    }
+  } else if (userId) {
+    filters[filterIndex].value = userId;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTER_FOR_SHIPMENT_LOCATIONS', payload: { filters } });
 };
