@@ -291,11 +291,15 @@ class SellerSku < ApplicationRecord
   end
 
   def break_even
-    cost.to_f + vendorasin.try(:fbafee).to_f
+    pack_cost.to_f + gross_fba_fee
   end
 
   def net
-    price.to_f - cost.to_f - vendorasin.try(:fbafee).to_f
+    price.to_f - pack_cost.to_f - gross_fba_fee
+  end
+
+  def gross_fba_fee
+    vendorasin.try(:fbafee).to_f + vendorasin.try(:storagefee).to_f + vendorasin.try(:commissiionfee).to_f
   end
 
   def lowest_offer_price
@@ -323,9 +327,9 @@ class SellerSku < ApplicationRecord
 
   def sale_price_profit(start_date = nil, end_date = nil)
     if start_date.present? && end_date.present?
-      sold_amount_between(start_date, end_date) - cost_of_sales(start_date, end_date) - total_amazon_fee(start_date, end_date).abs - amazon_promotions(start_date, end_date).abs - others_amazon_financials(start_date, end_date).abs
+      sold_amount_between(start_date, end_date) - pack_cost_of_sales(start_date, end_date) - total_amazon_fee(start_date, end_date).abs - amazon_promotions(start_date, end_date).abs - others_amazon_financials(start_date, end_date).abs
     else
-      price - cost - total_fba_fee
+      price - pack_cost - gross_fba_fee
     end
   end
 
@@ -338,7 +342,7 @@ class SellerSku < ApplicationRecord
   end
 
   def buy_box_profit
-    vendorasin.try(:buyboxprice).to_f - cost - total_fba_fee
+    vendorasin.try(:buyboxprice).to_f - pack_cost - gross_fba_fee
   end
 
   def quantity_for_restocking
@@ -425,7 +429,7 @@ class SellerSku < ApplicationRecord
   end
 
   def self.sold_items_cost
-    sum('mws_order_items.quantity * cost')
+    sum('mws_order_items.quantity * cost * pack_count')
   end
 
   def cost_of_sales(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
@@ -475,7 +479,7 @@ class SellerSku < ApplicationRecord
     if vendorasin.nil? || vendorasin.buyboxprice.nil? || cost.nil? || vendorasin.fbafee.nil?
       return 0
     else
-      return (sale_price_profit / cost / pack_count * 100).to_f.round(2)
+      return (sale_price_profit / pack_cost * 100).to_f.round(2)
     end
   end
 
@@ -559,11 +563,11 @@ class SellerSku < ApplicationRecord
       'pack_sale_price_profit' => pack_sale_price_profit.to_f,
       'fulfillable_quantity' => quantity_for_restocking,
       'sold_units' => quantity_sold_between(start_date, end_date),
-      'cost_of_sales' => cost_of_sales(start_date, end_date),
+      'cost_of_sales' => pack_cost_of_sales(start_date, end_date),
       'sold_amount_for_sales' => sold_amount_between(start_date, end_date),
       'total_cost' => (items_sold_between_value || items_sold_between(start_date, end_date).sum('quantity')) * cost,
       'percentage_profit' => (sale_price_profit(start_date, end_date) / sold_amount_between(start_date, end_date)) * 100,
-      'return_on_investment' => (sale_price_profit(start_date, end_date) / cost_of_sales(start_date, end_date)) * 100,
+      'return_on_investment' => (sale_price_profit(start_date, end_date) / pack_cost_of_sales(start_date, end_date)) * 100,
       'total_fees' => total_amazon_fee(start_date, end_date),
       'others' => others_amazon_financials(start_date, end_date),
       'promotions' => amazon_promotions(start_date, end_date),

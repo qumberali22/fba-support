@@ -46,23 +46,17 @@ class Api::V2::PendingPosController < ActionController::API
   def recreate_sku
     pending_po = PendingPo.find(params[:id])
     seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
-    result = {
-      :status => 200,
-      :error_message => "",
-      :msg => "OK"
-    }
-    if (Rails.env.production? || Rails.env.staging?) && seller_sku.present?
+
+    if seller_sku.present?
       puts "START _DELETE__"
-      result = remove_sku_from_vendor(pending_po.vendoritem_id)
+      result = remove_sku_from_vendor(pending_po.vendoritem_id, false)
       ((render json: {success: false, message: result[:error_message]}, status: 422);return) if result[:status] == false
 
-      seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
-      ((render json: {status: false, error_message: 'Item was not removed from Amazon.'}, status: 422);return) unless seller_sku.nil?
-
       puts "START CREATE__"
-      result = create_skus_from_vendor(pending_po.vendoritem_id, true)
+
+      result = recreate_skus_from_vendor(pending_po.vendoritem_id, true)
       puts result
-      if result[:status] == 200
+      if (result[:status] == 200 && result[:error_message].blank?) || (result[:error_message].include? 'seller account is not approved to offer seller-fulfilled')
         pending_po.reload
         seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
         if seller_sku.needed_refresh_prep
@@ -76,8 +70,14 @@ class Api::V2::PendingPosController < ActionController::API
         end
         puts "END FNSKU__"
       end
+      if result[:error_message].present?
+        render json: result, status: 422
+      else
+        render json: result, status: 200
+      end
+    else
+      render json: { :success => false, :error_message => "Doesn't associate to any sku!", :msg => "Doesn't associate to any sku!" }, status: 422
     end
-    render json: result, status: result[:status]
   end
 
   def receive
