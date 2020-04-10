@@ -12,11 +12,11 @@
 #  company_address_id :integer
 #  vendor_address_id  :integer
 #  tracking_number    :string(255)
-#  paid_quantity      :integer          default(0)
 #  invoice_number     :string(255)
 #  invoice_file       :string(255)
 #  customer_code      :string(255)
 #  order_id           :string(255)
+#  po_code            :string(255)
 #
 # Indexes
 #
