@@ -12,8 +12,7 @@ const PlanListing = ({ createBulkShipment }) => {
     
     descriptionItems = [
       { title: 'Shipment ID', value: plan_shipment_id },
-      { title: 'Destination', value: <a target='_blank' href={`https://www.google.com/search?q=${destination_fulfillment_center_id}`}>{destination_fulfillment_center_id}</a> },
-      // { title: 'No. Of Bundle(s)', value: ship_qty },
+      { title: 'Destination', value: <a target='_blank' href={`https://www.google.com/search?q=${destination_fulfillment_center_id}`}>{destination_fulfillment_center_id}</a> }
     ]
       .map(({ title, value }, key) =>
         <Descriptions.Item key={key} label={title}>{value}</Descriptions.Item>);

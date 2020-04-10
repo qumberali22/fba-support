@@ -197,7 +197,8 @@ export const createShipmentForPO = ({ poId, transportContent }) => (dispatch) =>
       tranport_content_tmp: transportContent
     }
   })
-    .then(() => {
+    .then(({ data }) => {
+      const { pending_po } = data || {};
       dispatch({
         type: 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_SUCCESS',
       });
