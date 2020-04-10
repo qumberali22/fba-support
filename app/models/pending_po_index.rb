@@ -38,8 +38,6 @@ class PendingPoIndex < ApplicationRecord
   before_save :generate_customer_code, unless: :customer_code
   mount_uploader :invoice_file, AttachmentUploader
 
-  validates :customer_code, uniqueness: true, allow_blank: true
-
   scope :per_status, ->(status) {
     if status == "" || status == nil
       where(:pending_status => 0).or(where(:pending_status => nil))
