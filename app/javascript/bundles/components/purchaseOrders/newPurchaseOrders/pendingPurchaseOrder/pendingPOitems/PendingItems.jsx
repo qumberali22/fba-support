@@ -1,9 +1,8 @@
 import React, { Component } from 'react'
-import { Drawer, Spin, Tooltip, Button } from 'antd';
+import { PageHeader, Spin, Tooltip, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
 
-import CreateShipmentModel from './createShipment/CreateShipmentModel';
 export default class AddToShipmentModal extends Component {
   state = {
     isShipmentModalOpen: false,
@@ -13,55 +12,65 @@ export default class AddToShipmentModal extends Component {
   columnDefinitions = [
     {
       headerName: 'Total Units Buy',
-      field: 'totalUnitBuy',
+      field: 'order_quantity',
       width: 100
     },
     {
       headerName: 'Item NO',
-      field: 'vendorItemId',
+      field: 'vendoritem_id',
       width: 100
     },
     {
       headerName: 'Product Name',
-      field: 'title',
+      field: 'vendoritem.vendortitle',
       width: 150
+    },
+    {
+      headerName: 'ASIN',
+      field: 'vendoritem.asin',
+      width: 110,
+      cellRendererFramework: ({ value }) =>
+        <a href={`https://www.amazon.com/gp/product/${value}`} target="_blank">{value}</a>
     },
     {
       headerName: 'Unit Cost',
       field: 'cost',
-      width: 100
+      width: 100,
+      cellRenderer: ({ value }) => this.formatAmount(value)
     },
     {
       headerName: 'SubTotal',
-      field: 'subTotal',
-      width: 100
+      width: 100,
+      cellRenderer: ({ data }) => {
+        const { cost, order_quantity } = data || {};
+        return this.formatAmount(Number(cost) * Number(order_quantity))
+      }
     },
     {
-      headerName: 'Case UPC',
-      field: 'caseUpc',
-      width: 100
+      headerName: 'UPC',
+      field: 'vendoritem.upc',
+      width: 120,
+      cellRenderer: ({ value }) => value || 'N/A'
     },
     {
       headerName: 'Total Case Buy',
-      field: 'totalCaseBuy',
-      width: 130
-    },
-    {
-      headerName: 'Item UPC',
-      field: 'upc',
-      width: 100
+      width: 130,
+      cellRenderer: ({ data }) => {
+        const { order_quantity, case_quantity } = data || {};
+        return order_quantity / (case_quantity || 1);
+      }
     },
     {
       headerName: 'Actions',
       pinned: 'right',
       width: 140,
       cellRendererFramework: ({ data }) => {
-        const { id, inboundShipmentItem } = data || {};
+        const { id, inbound_shipment_item } = data || {};
         return (
           <div>
             <Tooltip title='Create Shipment'>
               <Button
-                disabled={inboundShipmentItem}
+                disabled={inbound_shipment_item}
                 icon='car'
                 onClick={() => this.handleCreatePlan({ data })}
                 style={{
@@ -101,16 +110,12 @@ export default class AddToShipmentModal extends Component {
   ];
 
   handleCreatePlan = ({ data }) => {
-    const { getShipplan } = this.props;
+    const { getShipplan, onOpenShipmentModal } = this.props;
     const { id } = data || {};
 
     getShipplan({ poId: id }).then(({ newPendingPo }) => {
       if (!newPendingPo) return;
-
-      this.setState({
-        isShipmentModalOpen: true,
-        selectedPOItem: data
-      });
+      onOpenShipmentModal({ selectedPOItem: data });
     });
   }
 
@@ -140,29 +145,15 @@ export default class AddToShipmentModal extends Component {
   }
 
   render() {
-    const { createBulkShipment, isPendingItemsDrawerOpen, pendingPoItem, onClose } = this.props;
+    const { createBulkShipment, pendingPoItem } = this.props;
     const { pending_pos } = pendingPoItem || {};
     const { fetching } = createBulkShipment || {};
 
-    let tableData = pending_pos && pending_pos.map(({ order_quantity, case_quantity, vendoritem_id, vendoritem, cost, id, inbound_shipment_item }) => {
-      const { vendortitle, upc } = vendoritem || {};
-      return {
-        id,
-        cost: this.formatAmount(cost),
-        vendorItemId: vendoritem_id,
-        totalUnitBuy: order_quantity,
-        title: vendortitle || 'N/A',
-        caseUpc: 'N/A',
-        subTotal: this.formatAmount(Number(cost) * Number(order_quantity)),
-        totalCaseBuy: (order_quantity / (case_quantity || 1)),
-        upc: upc || 'N/A',
-        inboundShipmentItem: inbound_shipment_item
-      };
-    });
     return (
-      <div>
-        <Spin tip='Loading...' spinning={fetching}>
-          <div className='ag-theme-balham' style={{ height: 'calc(100vh - 158px' }}>
+      <div style={{ height: '100%' }}>
+        <PageHeader title="Pending PO Items"/>
+        <Spin tip='Loading...' spinning={fetching} style={{ height: '100px' }}>
+          <div className='ag-theme-balham' style={{ height: 'calc(100% - 60px)' }}>
             <AgGridReact
               reactNext={true}
               onGridReady={this.gridReady}
@@ -170,7 +161,7 @@ export default class AddToShipmentModal extends Component {
               deltaRowDataMode={false}
               animateRows={true}
               columnDefs={this.columnDefinitions}
-              rowData={tableData}
+              rowData={pending_pos}
               rowHeight={30}
               getRowNodeId={({ id }) => id}
               pagination={false}
