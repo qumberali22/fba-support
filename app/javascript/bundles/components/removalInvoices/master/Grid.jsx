@@ -86,7 +86,7 @@ class Grid extends React.Component {
     let value = 'N/A';
     if (amount || amount === 0) {
       value = round(amount, 2).toFixed(2);
-      value = `${value}`;
+      value = `$${value}`;
     }
     return value;
   }
@@ -113,12 +113,12 @@ class Grid extends React.Component {
     const totalAmount = (totalBoxAmount + totalUnitsAmount);
 
     let balanceDue = totalAmount;
-    if (!current_default_source_bank) {
+    if (current_default_source_bank === false) {
       const creditCardSurcharge = (totalAmount * 3.5 * 0.01);
       balanceDue = totalAmount + creditCardSurcharge;
     }
 
-    return this.formatAmountForBalance(balanceDue);
+    return balanceDue;
   }
 
   columnDefinitions = [
@@ -458,12 +458,13 @@ class Grid extends React.Component {
     const { totalBalanceToCharge, selectedRow } = this.state;
   
     const { data } = selectedRow;
-    const { id, user_id } = data || {};
+    const { id, user_id, current_default_source_bank } = data || {};
 
     confirmPayment({
       amount: totalBalanceToCharge,
       userId: user_id,
-      invoiceId: id
+      invoiceId: id,
+      current_default_source_bank
     }).then(() => {
       this.closeModalForChargeAmount();
       getRemovalInvoices();
@@ -493,7 +494,7 @@ class Grid extends React.Component {
               <p> <strong> User: </strong> {user_name || 'N/A'}</p>	
               {/* <p> <strong> Email: </strong> {email || 'N/A'}</p> */}
               <Divider />
-              <p> <strong> Amount to be Charged: </strong> ${totalBalanceToCharge}</p>
+              <p> <strong> Amount to be Charged: </strong> {this.formatAmountForBalance(totalBalanceToCharge)}</p>
             </div>
         </Modal>
       </div>
