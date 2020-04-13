@@ -169,6 +169,17 @@ class Api::V2::ChargesController < ActionController::API
         render json: response
         return
       end
+
+      if invoice_object.payment_requested_at.present?
+        response = {
+          success: false,
+          message: "Invoice has already been requested! It may take upto 5 business days for payment to confirm!",
+          invoice: invoice_object
+        }
+        render json: response
+        return
+      end
+
       if invoice_object.chargeable_total.present? && (invoice_object.grand_total != invoice_object.chargeable_total.to_f.round(2))
         UserMailer.notify_total_mismatch(invoice_object, invoice_object.chargeable_total.to_f).deliver_now
       end
