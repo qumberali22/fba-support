@@ -16,6 +16,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     end
 
     inbound_shipments = inbound_shipments.left_outer_joins(outbound_shipments: {vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]}).distinct.where('inbound_shipments.destination_fulfillment_center_id LIKE :search OR inbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{@search}%")
+    inbound_shipments = inbound_shipments.where(user_id: @user_id) if @user_id.present?
 
     total = inbound_shipments.count
     inbound_shipments = inbound_shipments.page(page_num.to_i).per(per_page.to_i)
@@ -53,6 +54,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
     inbound_shipments = user.inbound_shipments.where("shipment_status = 'WORKING'").where(are_cases_required: @are_cases_required)
     inbound_shipments = inbound_shipments.left_outer_joins(outbound_shipments: {vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]}).distinct.where('inbound_shipments.destination_fulfillment_center_id LIKE :search OR inbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{@search}%")
+
+    inbound_shipments = inbound_shipments.where(user_id: @user_id) if @user_id.present?
     total = inbound_shipments.count
     inbound_shipments = inbound_shipments.page(page_num.to_i).per(per_page.to_i)
     filtered_data = []
