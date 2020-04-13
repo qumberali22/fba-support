@@ -197,11 +197,15 @@ export const clearUpdatedRow = () => (dispatch) => {
   dispatch({ type: 'CLEAR_UPDATED_ROW_FOR_STORAGE_INVOICE' });
 };
 
-export const confirmPayment = ({ invoiceId, amount, userId }) => (dispatch) => {
+export const confirmPayment = ({ invoiceId, amount, userId, current_default_source_bank }) => (dispatch) => {
   dispatch({ type: 'CONFIRM_PAYMENT_FOR_STORAGE_INVOICES_REQUEST' });
 
-  amount = ((amount) / (1 + (3.5 * 0.01)));
-  amount = round(amount, 2);
+  if (current_default_source_bank === false) {
+    amount = ((amount) / (1 + (3.5 * 0.01)));
+    amount = round(amount, 2);
+  } else {
+    amount = round(amount, 2);
+  }
 
   return axios({
     method: 'post',
