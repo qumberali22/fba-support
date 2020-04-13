@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200410110142) do
+ActiveRecord::Schema.define(version: 20200413110629) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
     t.string   "addressable_type"
@@ -802,14 +802,15 @@ ActiveRecord::Schema.define(version: 20200410110142) do
   create_table "pos", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.integer  "order_quantity"
     t.integer  "vendoritem_id"
-    t.datetime "created_at",                   null: false
-    t.datetime "updated_at",                   null: false
-    t.integer  "received_qty",     default: 0
-    t.integer  "po_status_id",     default: 0
+    t.datetime "created_at",                          null: false
+    t.datetime "updated_at",                          null: false
+    t.integer  "received_qty",        default: 0
+    t.integer  "po_status_id",        default: 0
     t.integer  "location_item_id"
     t.integer  "bundle_quantity"
     t.integer  "case_quantity"
     t.string   "sku_status"
+    t.boolean  "automatic_generated", default: false
     t.index ["location_item_id"], name: "index_pos_on_location_item_id", using: :btree
     t.index ["po_status_id"], name: "index_pos_on_po_status_id", using: :btree
     t.index ["vendoritem_id"], name: "index_pos_on_vendoritem_id", using: :btree
