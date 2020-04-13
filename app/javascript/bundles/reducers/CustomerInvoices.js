@@ -6,6 +6,7 @@ const initialState = {
   total_records: 0,
   filters: [],
   totalBalanceToCharge: -1,
+  current_default_source_bank: null,
   sortOptions: {},
   pagination: {
     pageNumber: 1,
@@ -128,7 +129,8 @@ const customerInvoices = (state = initialState, action) => {
     case 'CLEAR_CHARGING_AMOUNT': {
       return {
         ...state,
-        totalBalanceToCharge: -1
+        totalBalanceToCharge: -1,
+        current_default_source_bank: null
       };
     }
     default:

@@ -281,7 +281,7 @@ export const updateInvoiceObj = (field, value) => (dispatch, getState) => {
   });
 }
 
-export const approveInvoice = (base64Pdf, approval_date, balanceDue) => (dispatch, getState) => {
+export const approveInvoice = (base64Pdf, approval_date, balanceDue, current_default_source_bank) => (dispatch, getState) => {
   dispatch({ type: 'APPROVE_INVOICE_REQUEST' });
 
   const { invoiceId } = getState().invoices;
@@ -301,8 +301,12 @@ export const approveInvoice = (base64Pdf, approval_date, balanceDue) => (dispatc
   const data = new FormData();
   data.append('file', blob);
 
-  balanceDue = ((balanceDue) / (1 + (3.5 * 0.01)));
-  balanceDue = round(balanceDue, 2);
+  if (current_default_source_bank === false) {
+    balanceDue = ((balanceDue) / (1 + (3.5 * 0.01)));
+    balanceDue = round(balanceDue, 2);
+  } else {
+    balanceDue = round(balanceDue, 2);
+  }
 
   return axios({
     method: 'post',

@@ -461,7 +461,7 @@ class Grid extends React.Component {
 
   confirmChargePayment = () => {
     const { customerInvoices, confirmPayment, getCustomerInvoices } = this.props;
-    const { totalBalanceToCharge } = customerInvoices;
+    const { totalBalanceToCharge, current_default_source_bank } = customerInvoices;
     const { selectedRow } = this.state;
 
     const { data } = selectedRow;
@@ -471,7 +471,8 @@ class Grid extends React.Component {
     confirmPayment({
       amount: totalBalanceToCharge,
       userId: user.id,
-      invoiceId: id
+      invoiceId: id,
+      current_default_source_bank
     }).then(() => {
       this.closeModalForChargeAmount();
       getCustomerInvoices();

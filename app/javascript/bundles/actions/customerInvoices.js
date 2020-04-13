@@ -213,8 +213,12 @@ export const approveInvoice = (invoiceId, approval_date) => (dispatch, getState)
       chargeList: shipment_invoice.preparation_charges || []
     });
 
-    balanceDue = ((balanceDue) / (1 + (3.5 * 0.01)));
-    balanceDue = round(balanceDue, 2);
+    if (shipment_invoice.current_default_source_bank === false) {
+      balanceDue = ((balanceDue) / (1 + (3.5 * 0.01)));
+      balanceDue = round(balanceDue, 2);
+    } else {
+      balanceDue = round(balanceDue, 2);
+    }
 
     const byteString = atob(previewPDF.split(',')[1]);
     const ab = new ArrayBuffer(byteString.length);
@@ -315,6 +319,7 @@ export const calculateTotalBalance = (invoiceId) => (dispatch, getState) => {
 
     if (status === 200){
       const { shipment_invoice, shipment_invoice_items } = data;
+      const { current_default_source_bank } = shipment_invoice;
 
       const totalBalanceToCharge = calculateTotalAmount({
         invoice: shipment_invoice,
@@ -323,7 +328,10 @@ export const calculateTotalBalance = (invoiceId) => (dispatch, getState) => {
       });
 
       if (totalBalanceToCharge || totalBalanceToCharge >= 0) {
-        return dispatch({ type: 'CALCULATE_TOTAL_BALANCE_SUCCESS', payload: { totalBalanceToCharge } });
+        return dispatch({ type: 'CALCULATE_TOTAL_BALANCE_SUCCESS', payload: {
+          totalBalanceToCharge,
+          current_default_source_bank
+        } });
       } else {
         notification.warning({
           message: 'Create Charge',
@@ -356,11 +364,15 @@ export const clearChargingAmount = () => (dispatch, getState) => {
   dispatch({ type: 'CLEAR_CHARGING_AMOUNT' });
 }
 
-export const confirmPayment = ({ invoiceId, amount, userId }) => (dispatch, getState) => {
+export const confirmPayment = ({ invoiceId, amount, userId, current_default_source_bank }) => (dispatch, getState) => {
   dispatch({ type: 'CONFIRM_PAYMENT_REQUEST' });
 
-  amount = ((amount) / (1 + (3.5 * 0.01)));
-  amount = round(amount, 2);
+  if (current_default_source_bank === false) {
+    amount = ((amount) / (1 + (3.5 * 0.01)));
+    amount = round(amount, 2);
+  } else {
+    amount = round(amount, 2);
+  }
 
   return axios({
     method: 'post',
