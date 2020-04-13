@@ -259,15 +259,15 @@ class SellerSku < ApplicationRecord
     @sales_velocity_for_hash ||= {}
     return @sales_velocity_for_hash[days] if @sales_velocity_for_hash[days].present?
 
-    return 0.0 unless VALID_DAYS.include? days
+    return 0.0 if (days - (days - item_available_in_inventory_for(days))) == 0
 
-    velocity = send("last#{days}daysales").to_f / (days - (days - item_available_in_inventory_for(days)))
-    @sales_velocity_for_hash[days] = velocity.nan? || velocity.infinite? ? 0.0 : velocity
+    velocity = quantity_sold_between(Time.now - days.day, Time.now).to_f / (days - (days - item_available_in_inventory_for(days)))
+    @sales_velocity_for_hash[days] = velocity.to_f.nan? || velocity.infinite? ? 0.0 : velocity
   end
 
   def formatted_sales_velocity(days = 30)
     current_sales_velocity = sales_velocity_for days
-    current_sales_velocity.nan? || current_sales_velocity.infinite? ? 0 : current_sales_velocity
+    current_sales_velocity.to_f.nan? || current_sales_velocity.infinite? ? 0 : current_sales_velocity
   end
 
   def re_order_quantity_for(days = 30)
@@ -276,14 +276,14 @@ class SellerSku < ApplicationRecord
 
   def item_available_in_inventory_for(days = 30)
     @item_available_in_inventory_for_hash ||= {}
-    return @item_available_in_inventory_for_hash[days] if @item_available_in_inventory_for_hash[days].present?
+    return @item_available_in_inventory_for_hash[days] if !(@item_available_in_inventory_for_hash[days]).to_i.zero?
 
     @item_available_in_inventory_for_hash[days] = inventory_histories.with_stock.within_days(days).order('DATE(created_at)').group('DATE(created_at)').count.count
   end
 
   def re_order_amount(days = 30)
     re_order_amount = re_order_quantity_for days
-    re_order_amount.nan? || re_order_amount.infinite? ? 0 : re_order_amount.to_i
+    re_order_amount.to_f.nan? || re_order_amount.infinite? ? 0 : re_order_amount.to_i
   end
 
   def estimated_profit_for(days = 30)
@@ -291,11 +291,15 @@ class SellerSku < ApplicationRecord
   end
 
   def break_even
-    cost.to_f + vendorasin.try(:fbafee).to_f
+    pack_cost.to_f + gross_fba_fee
   end
 
   def net
-    price.to_f - cost.to_f - vendorasin.try(:fbafee).to_f
+    price.to_f - pack_cost.to_f - gross_fba_fee
+  end
+
+  def gross_fba_fee
+    vendorasin.try(:fbafee).to_f + vendorasin.try(:storagefee).to_f + vendorasin.try(:commissiionfee).to_f
   end
 
   def lowest_offer_price
@@ -311,8 +315,10 @@ class SellerSku < ApplicationRecord
   end
 
   def stock_days_remaining(days = 30)
+    return 0 if sales_velocity_for(days) == 0
+
     sdr = (quantity_for_restocking / sales_velocity_for(days))
-    sdr.nan? || sdr.infinite? ? 0 : sdr.to_i
+    sdr.to_f.nan? || sdr.infinite? ? 0 : sdr.to_i
   end
 
   def formatted_condition
@@ -323,9 +329,9 @@ class SellerSku < ApplicationRecord
 
   def sale_price_profit(start_date = nil, end_date = nil)
     if start_date.present? && end_date.present?
-      sold_amount_between(start_date, end_date) - cost_of_sales(start_date, end_date) - total_amazon_fee(start_date, end_date).abs - amazon_promotions(start_date, end_date).abs - others_amazon_financials(start_date, end_date).abs
+      sold_amount_between(start_date, end_date) - pack_cost_of_sales(start_date, end_date) - total_amazon_fee(start_date, end_date).abs - amazon_promotions(start_date, end_date).abs - others_amazon_financials(start_date, end_date).abs
     else
-      price - cost - total_fba_fee
+      price - pack_cost - gross_fba_fee
     end
   end
 
@@ -338,7 +344,7 @@ class SellerSku < ApplicationRecord
   end
 
   def buy_box_profit
-    vendorasin.try(:buyboxprice).to_f - cost - total_fba_fee
+    vendorasin.try(:buyboxprice).to_f - pack_cost - gross_fba_fee
   end
 
   def quantity_for_restocking
@@ -425,7 +431,7 @@ class SellerSku < ApplicationRecord
   end
 
   def self.sold_items_cost
-    sum('mws_order_items.quantity * cost')
+    sum('mws_order_items.quantity * cost * pack_count')
   end
 
   def cost_of_sales(start_date = (DateTime.now - 1.month), end_date = DateTime.now)
@@ -475,7 +481,7 @@ class SellerSku < ApplicationRecord
     if vendorasin.nil? || vendorasin.buyboxprice.nil? || cost.nil? || vendorasin.fbafee.nil?
       return 0
     else
-      return (sale_price_profit / cost / pack_count * 100).to_f.round(2)
+      return (sale_price_profit / pack_cost * 100).to_f.round(2)
     end
   end
 
@@ -559,15 +565,21 @@ class SellerSku < ApplicationRecord
       'pack_sale_price_profit' => pack_sale_price_profit.to_f,
       'fulfillable_quantity' => quantity_for_restocking,
       'sold_units' => quantity_sold_between(start_date, end_date),
-      'cost_of_sales' => cost_of_sales(start_date, end_date),
+      'cost_of_sales' => pack_cost_of_sales(start_date, end_date),
       'sold_amount_for_sales' => sold_amount_between(start_date, end_date),
       'total_cost' => (items_sold_between_value || items_sold_between(start_date, end_date).sum('quantity')) * cost,
       'percentage_profit' => (sale_price_profit(start_date, end_date) / sold_amount_between(start_date, end_date)) * 100,
-      'return_on_investment' => (sale_price_profit(start_date, end_date) / cost_of_sales(start_date, end_date)) * 100,
+      'return_on_investment' => (sale_price_profit(start_date, end_date) / pack_cost_of_sales(start_date, end_date)) * 100,
       'total_fees' => total_amazon_fee(start_date, end_date),
       'others' => others_amazon_financials(start_date, end_date),
       'promotions' => amazon_promotions(start_date, end_date),
-      'bundle_cost' => pack_cost
+      'bundle_cost' => pack_cost,
+      "last1daysales" => quantity_sold_between(Time.now - 1.day, Time.now),
+      "last7daysales" => quantity_sold_between(Time.now - 7.days, Time.now),
+      "last30daysales" => quantity_sold_between(Time.now - 30.days, Time.now),
+      "last60daysales" => quantity_sold_between(Time.now - 60.days, Time.now),
+      "last90daysales" => quantity_sold_between(Time.now - 90.days, Time.now),
+      "last360daysales" => quantity_sold_between(Time.now - 360.days, Time.now),
     )
   end
 

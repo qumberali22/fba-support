@@ -69,22 +69,28 @@ namespace :pay_invoices do
   def send_stats_to_admin(invoices_hash)
     success_charge = invoices_hash.select{|h| h[:status] == true}
     failed_charge = invoices_hash.select{|h| h[:status] == false}
-    units_processed = units_processed_stats(Date.current, Date.current)
-    UserMailer.shipment_invoices_charge_stats(success_charge, failed_charge, ShipmentInvoice.where(approval_date: nil), units_processed).deliver_now
+    units_processed, received_units_csv, shipped_units_csv = units_processed_stats(Date.current, Date.current)
+    UserMailer.shipment_invoices_charge_stats(success_charge, failed_charge, ShipmentInvoice.where(approval_date: nil), units_processed, received_units_csv, shipped_units_csv).deliver_now
   end
 
   def units_processed_stats(start_date = Date.current, end_date = Date.current)
     work_orders = OutboundShipment.where('outbound_shipments.created_at > ? AND outbound_shipments.created_at < ?', start_date.beginning_of_day, end_date.end_of_day).joins(:vendoritem)
     received_quantity_in_units = work_orders.map(&:received_quantity_in_units).sum
     received_quantity_in_packs = work_orders.map(&:received_quantity).sum
+
     received_prep_fee = work_orders.sum{|w_o| w_o.vendoritem.seller_sku.prep_fee * w_o.received_quantity}.round(2)
     charged_prep_fee = ShipmentInvoice.where(paid_date: start_date.beginning_of_day..end_date.end_of_day).map(&:prep_total).sum.round(2)
     approved_prep_fee = ShipmentInvoice.where(approval_date: start_date.beginning_of_day..end_date.end_of_day).map(&:prep_total).sum.round(2)
     shipped_prep_fee = ShipmentInvoice.where(created_at: start_date.beginning_of_day..end_date.end_of_day).map(&:prep_total).sum.round(2)
+
     shipped_items = InboundShipmentItem.where('inbound_shipment_items.created_at > ? AND inbound_shipment_items.created_at < ?', start_date.beginning_of_day, end_date.end_of_day).joins(:outbound_shipments)
-    shipped_quantity_in_units = shipped_items.map{|item| item.quantity_shipped * [item.outbound_shipments.last&.vendoritem&.packcount.to_i, 1].max }.sum
+    shipped_quantity_in_units = shipped_items.map{|item| item.quantity_shipped * [item.outbound_shipments.last.bundle_quantity, 1].max }.sum
     shipped_quantity_in_packs = shipped_items.sum(:quantity_shipped)
-    {
+
+    received_units_csv = received_work_order_csv(start_date, end_date)
+    shipped_units_csv = shipped_items_csv(start_date, end_date)
+
+    [{
       received_quantity_in_units: received_quantity_in_units,
       received_quantity_in_packs: received_quantity_in_packs,
       shipped_quantity_in_units: shipped_quantity_in_units,
@@ -93,7 +99,36 @@ namespace :pay_invoices do
       approved_prep_fee: approved_prep_fee,
       shipped_prep_fee: shipped_prep_fee,
       received_prep_fee: received_prep_fee,
-    }
+    }, received_units_csv, shipped_units_csv]
+  end
+
+  def received_work_order_csv(start_date = Date.current, end_date = Date.current)
+    users_ids = OutboundShipment.where('outbound_shipments.created_at > ? AND outbound_shipments.created_at < ?', start_date.beginning_of_day, end_date.end_of_day).joins(vendoritem: :vendor).group('vendors.user_id').distinct.pluck('vendors.user_id')
+    file_name = "units-processed-at-#{start_date.strftime("%B %d, %Y")}"
+    received_units_csv = CSV.generate do |csv|
+      csv << ["Vendor Owner", "Quantity Received", "Pack Count/Bundle Quantity", "Cost", "Vendor", "Seller Sku"]
+      users_ids.each do |uid|
+        csv << [User.find(uid).full_name, "", "", "", "", ""]
+        wos = OutboundShipment.where('outbound_shipments.created_at > ? AND outbound_shipments.created_at < ?', start_date.beginning_of_day, end_date.end_of_day).joins(vendoritem: :vendor).where('vendors.user_id=?', uid)
+        wos.each do |wo|
+          csv << ["", wo.received_quantity, wo.bundle_quantity, wo.cost, wo.vendoritem.vendor.name, wo.vendoritem.sellersku]
+        end
+      end
+    end
+    received_units_csv
+  end
+
+  def shipped_items_csv(start_date = Date.current, end_date = Date.current)
+    shipped_items = InboundShipmentItem.where('inbound_shipment_items.created_at > ? AND inbound_shipment_items.created_at < ?', start_date.beginning_of_day, end_date.end_of_day).joins(:outbound_shipments)
+    file_name = "units-shipped-at-#{start_date.strftime("%B %d, %Y")}"
+    shipped_units_csv = CSV.generate do |csv|
+      csv << ["Quantity Shipped", "Pack Count/Bundle Quantity", "Cost", "Title", "Seller Sku"]
+      shipped_items.each do |item|
+        title = item.vendoritem&.vendorasin&.name || item.item_sku&.item_name
+        csv << [item.quantity_shipped, [item.outbound_shipments.last.bundle_quantity, 1].max, item.item_cost, title, item.seller_sku]
+      end
+    end
+    shipped_units_csv
   end
 
 end

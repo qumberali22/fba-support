@@ -90,13 +90,27 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
       headerName: 'Missing',
-      field: 'missing',
+      field: 'pending_po.missing',
       width: 85,
       sortable: true,
     }, {
       headerName: 'PO#',
-      field: 'pending_po.pending_po_index.po_name',
+      field: 'pending_po.pending_po_index.po_code',
       width: 110,
+      cellRenderer: ({ value, data }) => {
+        const po_name = data.pending_po.pending_po_index.po_name;
+
+        return (value || po_name || 'N/A');
+      }
+    }, {
+      headerName: 'Customer Code',
+      field: 'pending_po.pending_po_index.customer_code',
+      width: 170,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Order ID',
+      field: 'pending_po.pending_po_index.order_id',
+      width: 170,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
       headerName: 'Date Created',
@@ -132,6 +146,12 @@ class Grid extends React.Component {
       sortable: true,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
+      headerName: 'Seller SKU',
+      field: 'pending_po.vendoritem.seller_sku.sku',
+      width: 150,
+      sortable: true,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
       headerName: 'SKU Status',
       field: 'pending_po.vendoritem.seller_sku.sku_status',
       width: 100,
@@ -159,18 +179,8 @@ class Grid extends React.Component {
       width: 100,
       sortable: true
     }, {
-      headerName: 'Confirmed Qty',
-      field: 'pending_po.confirmed_qty',
-      width: 100,
-      sortable: true
-    }, {
       headerName: 'Damage',
       field: 'pending_po.damaged_qty',
-      width: 100,
-      sortable: true
-    }, {
-      headerName: 'MisPack',
-      field: 'pending_po.mispick_qty',
       width: 100,
       sortable: true
     }, {
@@ -489,7 +499,7 @@ class Grid extends React.Component {
             </Select>,
             <Input
               suffix={
-                <Tooltip title="UPC/ASIN/SKU/Product Name/PO Name">
+                <Tooltip title="UPC/ASIN/SKU/Product Name/Customer Code/PO #/Order ID">
                   <Icon type="question-circle" />
                 </Tooltip>
               }

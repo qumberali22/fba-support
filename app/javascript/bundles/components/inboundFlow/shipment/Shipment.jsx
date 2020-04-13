@@ -6,6 +6,7 @@ import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
 
 import * as actions from '../../../actions/inboundFlow/shipment';
+import { getStagingInventory } from '../../../actions/stagingInventory';
 import ViewItemsDrawer from './ViewItemsDrawer';
 import Mix2DModel from './Mix2DLabelModal';
 import LocationModal from './LocationModal';
@@ -87,7 +88,7 @@ class Grid extends React.Component {
           <Tooltip title='View Items'>
             <Button
               style={{ width: 35, marginRight: 5 }}
-              onClick={() => this.handleOpenDrawer({ id })}
+              onClick={() => this.handleOpenDrawer({ id, data })}
               size='small'>
               <Icon type='unordered-list' />
             </Button>
@@ -110,7 +111,7 @@ class Grid extends React.Component {
               style={{ width: 35, marginRight: 5 }}
               disabled={are_cases_required}
               size='small'
-              onClick={() => this.handleMix2DLabel({ shipmentId })}>
+              onClick={() => this.handleMix2DLabel({ shipmentId, data })}>
               <Icon type='barcode' />
             </Button>
           </Tooltip>
@@ -146,19 +147,21 @@ class Grid extends React.Component {
     this.setState({ isChooseLocationModalOpen: false });
   }
 
-  handleMix2DLabel  = ({ shipmentId }) => {
+  handleMix2DLabel  = ({ shipmentId, data }) => {
     const { getLooseItemsByShipment, openMix2DModal, setShipmentFilterForMix2DLabel } = this.props;
     setShipmentFilterForMix2DLabel({ shipmentId });
     getLooseItemsByShipment();
     openMix2DModal();
+    this.setState({ selectedRow: data });
   }
 
-  handleOpenDrawer = ({ id }) => {
+  handleOpenDrawer = ({ id, data }) => {
     const { getShipmentItems, openShipmentDrawer, setShipmentSelectedId } = this.props;
     
     getShipmentItems({ id });
     setShipmentSelectedId({ id });
     openShipmentDrawer();
+    this.setState({ selectedRow: data })
   }
 
   handleDrawerClose = () => {
@@ -378,7 +381,7 @@ class Grid extends React.Component {
           handleDrawerClose={this.handleDrawerClose}
         />
 
-        <Mix2DModel/>
+        <Mix2DModel {...this.state}/>
 
         <LocationModal
           { ...this.props}
@@ -400,7 +403,12 @@ const mapStateToProps = ({ shipment }) => ({
   ...shipment
 });
 
-export default connect(mapStateToProps, actions)(Grid);
+const mapActionsToProps = {
+  ...actions,
+  getStagingInventory
+}
+
+export default connect(mapStateToProps, mapActionsToProps)(Grid);
 
 
 

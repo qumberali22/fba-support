@@ -158,11 +158,13 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Invoice Payment Failed!")
   end
 
-  def shipment_invoices_charge_stats(success_charged, failed_charged, unapproved, units_processed)
+  def shipment_invoices_charge_stats(success_charged, failed_charged, unapproved, units_processed, received_csv, shipped_csv)
     @success_charged = success_charged
     @failed_charged = failed_charged
     @unapproved = unapproved
     @units_processed = units_processed
+    attachments["received-#{Date.current.to_s}.csv"] = {mime_type: 'text/csv', content: received_csv}
+    attachments["shipped-#{Date.current.to_s}.csv"] = {mime_type: 'text/csv', content: shipped_csv}
     mail(to: "steven@sales.support", cc: ["sina@sales.support", "mike@sales.support"], from: "info@sales.support", subject: "Invoice Payment Stats For #{Date.current.to_s}")
   end
 
@@ -224,10 +226,18 @@ class UserMailer < ApplicationMailer
     mail(to: manager.email, from: "info@fba.support", subject: "Affiliate Stats For #{Date.current.to_s}")
   end
 
-	def notify_total_mismatch(invoice, chargeable_total)
-		@invoice = invoice
-		@chargeable_total = chargeable_total
-		mail(to: ["usama.nasir@qbatch.com", "waqas.awan@qbatch.com"], from: "info@fba.support", subject: "Total Mismatch notification")
-	end
+  def notify_total_mismatch(invoice, chargeable_total)
+    @invoice = invoice
+    @chargeable_total = chargeable_total
+    mail(to: ["usama.nasir@qbatch.com", "waqas.awan@qbatch.com"], from: "info@fba.support", subject: "Total Mismatch notification")
+  end
+
+  def bundle_quantity_changed(old_bundle_quantity, pending_po, vendoritem)
+    @vendoritem = vendoritem
+    @pending_po = pending_po
+    @old_bundle_quantity = old_bundle_quantity
+    attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
+    mail(to: "steven@sales.support", cc: "sina@sales.support", from: "info@sales.support", subject: "Your bundle quantity has changed ! ")
+  end
 
 end

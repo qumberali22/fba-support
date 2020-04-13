@@ -16,10 +16,21 @@ class Api::V2::PendingPosController < ActionController::API
   end
 
   def update
-    # params[:pending_po] = "{\"bundle_quantity\":9}"
+    pending_po = PendingPo.find(params[:id])
+    pending_po.update(pending_po_params)
+    render json: {success: true, pending_po: pending_po.as_json({ all_info: true })}
+  end
+
+  def update_bundle_quantity
     pending_po = PendingPo.find(params[:id])
     pending_po.update(pending_po_params)
     render json: {success: true, pending_po: pending_po_json(pending_po)}
+  end
+
+  def destroy
+    pending_po = PendingPo.find(params[:id])
+    pending_po.destroy
+    render json: ({success: true, pending_po: pending_po}), status: 200
   end
 
   def companies
@@ -35,23 +46,17 @@ class Api::V2::PendingPosController < ActionController::API
   def recreate_sku
     pending_po = PendingPo.find(params[:id])
     seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
-    result = {
-      :status => 200,
-      :error_message => "",
-      :msg => "OK"
-    }
-    if (Rails.env.production? || Rails.env.staging?) && seller_sku.present?
+
+    if seller_sku.present?
       puts "START _DELETE__"
-      result = remove_sku_from_vendor(pending_po.vendoritem_id)
+      result = remove_sku_from_vendor(pending_po.vendoritem_id, false)
       ((render json: {success: false, message: result[:error_message]}, status: 422);return) if result[:status] == false
 
-      seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
-      ((render json: {status: false, error_message: 'Item was not removed from Amazon.'}, status: 422);return) unless seller_sku.nil?
-
       puts "START CREATE__"
-      result = create_skus_from_vendor(pending_po.vendoritem_id, true)
+
+      result = recreate_skus_from_vendor(pending_po.vendoritem_id, true)
       puts result
-      if result[:status] == 200
+      if (result[:status] == 200 && result[:error_message].blank?) || (result[:error_message].to_s.include? 'seller account is not approved to offer seller-fulfilled')
         pending_po.reload
         seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
         if seller_sku.needed_refresh_prep
@@ -65,8 +70,15 @@ class Api::V2::PendingPosController < ActionController::API
         end
         puts "END FNSKU__"
       end
+      if (result[:error_message].present?) && !(result[:error_message].to_s.include? 'seller account is not approved to offer seller-fulfilled')
+        render json: result, status: 422
+      else
+        result[:message] = "Recreated Successfully. Warning: #{result[:error_message]}" if (result[:error_message].to_s.include? 'seller account is not approved to offer seller-fulfilled')
+        render json: result, status: 200
+      end
+    else
+      render json: { :success => false, :error_message => "Doesn't associate to any sku!", :msg => "Doesn't associate to any sku!" }, status: 422
     end
-    render json: result, status: result[:status]
   end
 
   def receive
@@ -185,7 +197,7 @@ class Api::V2::PendingPosController < ActionController::API
     pending_pos = user_pending_pos.joins(:pending_po_index, vendoritem: [{ seller_sku: :user }, :vendorasin, :vendor])
                                   .where(
                                     'vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search OR '\
-                                    'vendoritems.vendorsku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR seller_skus.sku LIKE :search OR  seller_skus.fnsku LIKE :search OR lower(seller_skus.item_name) LIKE lower(:search) OR pending_po_indices.po_name LIKE :search OR lower(vendors.name) LIKE lower(:search)',
+                                    'vendoritems.vendorsku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR seller_skus.sku LIKE :search OR  seller_skus.fnsku LIKE :search OR lower(seller_skus.item_name) LIKE lower(:search) OR pending_po_indices.po_name LIKE :search OR lower(vendors.name) LIKE lower(:search) OR lower(pending_po_indices.customer_code) LIKE lower(:search) OR lower(pending_po_indices.order_id) LIKE lower(:search) OR lower(pending_po_indices.po_code) LIKE lower(:search)',
                                     search: "%#{search}%"
                                   ).includes({ vendoritem: [{ vendorasin: :asin_sellers }, { seller_sku: { user: :company } }, :vendor] },
                                     :pending_po_index)
@@ -230,7 +242,7 @@ class Api::V2::PendingPosController < ActionController::API
 
   def pending_po_params
     params[:pending_po] = JSON.parse(params[:pending_po])
-    params.require(:pending_po).permit(:bundle_quantity)
+    params.require(:pending_po).permit(:bundle_quantity, :order_quantity, :received_quantity, :confirmed_qty, :paid_qty)
   end
 
 end

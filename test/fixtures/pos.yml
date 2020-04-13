@@ -11,7 +11,8 @@
 #  po_status_id     :integer          default(0)
 #  location_item_id :integer
 #  bundle_quantity  :integer
-#  case_quantity    :integer          default(1)
+#  case_quantity    :integer
+#  sku_status       :string(255)
 #
 # Indexes
 #

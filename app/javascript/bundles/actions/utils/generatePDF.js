@@ -512,16 +512,28 @@ const generatePurchaseOrderPDF = ({
     shipFrom,
     shipTo,
     imageUrl,
-    companyName
+    companyName,
   } = orderInformation;
+
+  let {
+    customer_code,
+    po_code
+  } = orderInformation;
+
+  customer_code = customer_code || 'N/A';
+  po_code = po_code || name || 'N/A';
+
   const pdfDoc = new JsPDF('p', 'pt', 'letter');
-  const maxY = 765;
+  const maxY = 750;
 
-  pdfDoc.setDrawColor(0);
-  pdfDoc.setFillColor(69, 194, 233);
+  pdfDoc.setFontSize(10);
+  pdfDoc.setFontStyle('bold');
+  pdfDoc.setTextColor(255,0,0);
+  pdfDoc.text([`PLEASE REFERENCE CUSTOMER PO ON INVOICE AND PACKING SLIP : ${po_code}`], 50, 40);
 
+  pdfDoc.setTextColor(0,0,0);
   pdfDoc.setFillColor(245, 245, 245);
-  pdfDoc.rect(25, 40, 561, 100, 'F');
+  pdfDoc.rect(25, 50, 561, 90, 'F');
 
   if (imageUrl) {
     pdfDoc.addImage(imageUrl, 'PNG', 33, 67, 35, 25);
@@ -537,9 +549,10 @@ const generatePurchaseOrderPDF = ({
   pdfDoc.text(companyName, 75, 80);
   pdfDoc.text('PURCHASE ORDER', 450, 75);
 
-  pdfDoc.setFontSize(10);
+  pdfDoc.setFontSize(9);
   pdfDoc.setFontStyle('normal');
-  pdfDoc.text(`PO NAME: ${name}`, 75, 90);
+  pdfDoc.text(`CUSTOMER CODE: ${customer_code}`, 75, 90);
+  pdfDoc.text(`PO #: ${po_code}`, 75, 100);
 
   const createdAt = date;
   pdfDoc.setFontSize(10);
@@ -568,9 +581,17 @@ const generatePurchaseOrderPDF = ({
   const shipToList = formatAddress(shipTo);
 
   y = 185;
+  let t = 0;
   shipToList.forEach((line) => {
+    if (t == 1) {
+      pdfDoc.setTextColor(255,0,0);
+      pdfDoc.text(`PO #: ${po_code}`, 290, y, { maxWidth: 200 });
+      pdfDoc.setTextColor(0,0,0);
+      y = y + 12;
+    }
     pdfDoc.text(line, 290, y, { maxWidth: 200 });
     y = y + 12;
+    t += 1;
   });
 
   const columns = [
@@ -622,7 +643,7 @@ const generatePurchaseOrderPDF = ({
       totalCaseBuy: { cellWidth: 70 },
       itemUpc: { cellWidth: 90 }
     },
-    startY: 240,
+    startY: 250,
     styles: {
       overflow: 'linebreak',
       fontSize: 12,
@@ -657,8 +678,8 @@ const generatePurchaseOrderPDF = ({
   let subTotalValue = 0;
   let grandTotal = 0;
   orderLineItems.forEach(({ vendoritem, order_quantity }) => {
-    const { cost } = vendoritem;
-    const subTotal = (Number(cost) * order_quantity);
+    const { cost } = vendoritem || {};
+    const subTotal = (Number(cost || 0) * order_quantity);
     subTotalValue += subTotal;
   });
   grandTotal = subTotalValue;
@@ -695,6 +716,11 @@ const generatePurchaseOrderPDF = ({
   pdfDoc.text(formatValue(grandTotal), 525, tableHeight + 20);
 
   pdfDoc.line(400, (tableHeight + 30), maxY, (tableHeight + 30));
+
+  pdfDoc.setFontSize(10);
+  pdfDoc.setFontStyle('bold');
+  pdfDoc.line(25, 730, 550, 730);
+  pdfDoc.text(['PLEASE PRINT AND PLACE A COPY OF THIS PO WITH THE PACKING SLIP'], 50, 750);
 
   return pdfDoc;
 };

@@ -122,7 +122,7 @@ class InboundShipmentItem < ApplicationRecord
       hash[:quantity_in_case] = (quantity_in_case.zero? ? quantity_from_item : quantity_in_case)
       hash[:pack_count] = pack_count == 0 ? 1 : pack_count
       hash[:prep_instruction] = item_sku&.prepinstruction
-      hash[:title] = vendoritem&.vendorasin&.name || item_sku&.item_name
+      hash[:title] = title
       hash[:cost_price] = cost_price
       hash[:asin] = vendoritem&.vendorasin&.asin || item_sku&.vendorasin&.asin
       hash[:fnsku] = item_sku&.fnsku
@@ -133,6 +133,10 @@ class InboundShipmentItem < ApplicationRecord
       hash[:total_price] = cost_price.to_f * quantity_shipped.to_f * vendoritem.try(:packcount)
       hash[:pack_count] = vendoritem.packcount
     end
+  end
+
+  def title
+    vendoritem&.vendorasin&.name || item_sku&.item_name
   end
 
   def cost_price

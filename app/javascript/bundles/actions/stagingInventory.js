@@ -699,3 +699,32 @@ export const setGatedFilter = ({ isGated }) => (dispatch, getState) => {
   }
   dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
 };
+
+export const removeFromBelt = ({ id }) => (dispatch) => {
+  dispatch({ type: 'REMOVE_WORKORDER_FROM_BELT_REQUEST' });
+  return axios({
+    method: 'PUT',
+    url: `/api/v2/outbound_shipments/${id}/remove_from_belt`
+  })
+    .then(() => {
+      notification.success({
+        message: 'REMOVE FROM BELT',
+        description: 'Work Order has been removed from belt successfully',
+        top: 65
+      });
+
+      dispatch({ type: 'REMOVE_WORKORDER_FROM_BELT_SUCCESS' });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'REMOVE FROM BELT',
+        description: message || error.message,
+        top: 65
+      });
+      return dispatch({ type: 'REMOVE_WORKORDER_FROM_BELT_FAILED' });
+    });
+};

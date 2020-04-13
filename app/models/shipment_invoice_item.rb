@@ -32,7 +32,7 @@ class ShipmentInvoiceItem < ApplicationRecord
       shipment_item_json = inbound_shipment_item.as_json
       hash[:prep_instructions] = shipment_item_json[:prep_instruction]
       hash[:title] = shipment_item_json[:title]
-      hash[:cost] = shipment_item_json[:cost_price]
+      hash[:cost] = cost
       hash[:upc] = shipment_item_json[:upc]
     end
   end
