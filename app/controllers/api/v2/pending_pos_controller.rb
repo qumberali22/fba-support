@@ -15,6 +15,18 @@ class Api::V2::PendingPosController < ActionController::API
     render json: pending_pos_json(search: @search.to_s, user_id: @user_id, company_id: @company_id,page: page_num, per_page: per_page), status: 200
   end
 
+  def index
+    # params[:filters_hash] = "{\"filters\":[{\"field\": \"status\",\"operator\": \"=\",\"value\": 1}] }"
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    query = FiltersService.generate_query(params[:filters_hash], "pending_pos")
+    per_page   = params[:per_page] || 10
+    page_num   = params[:page_num] || 1
+    pending_pos = PendingPo.joins(:pending_po_index, vendoritem: :seller_sku).where(query)
+    total_records = pending_pos.count
+
+    render json: {success: true, pending_pos: pending_pos.page(params[:page] || 1).per(params[:per] || 10).as_json({ all_info: true })}
+  end
+
   def update
     pending_po = PendingPo.find(params[:id])
     pending_po.update(pending_po_params)
