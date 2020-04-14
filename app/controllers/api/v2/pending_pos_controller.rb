@@ -24,7 +24,7 @@ class Api::V2::PendingPosController < ActionController::API
     pending_pos = PendingPo.joins(:pending_po_index, vendoritem: :seller_sku).where(query)
     total_records = pending_pos.count
 
-    render json: {success: true, pending_pos: pending_pos.page(params[:page] || 1).per(params[:per] || 10).as_json({ all_info: true })}
+    render json: {success: true, total_records: total_records, pending_pos: pending_pos.page(params[:page] || 1).per(params[:per] || 10).as_json({ all_info: true })}
   end
 
   def update
