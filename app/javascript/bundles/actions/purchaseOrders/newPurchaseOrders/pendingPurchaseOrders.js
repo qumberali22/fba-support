@@ -198,7 +198,6 @@ export const createShipmentForPO = ({ poId, transportContent }) => (dispatch, ge
     }
   })
     .then(({ data }) => {
-      debugger
       const { pending_po } = data || {};
 
       const { purchaseOrders = [] } = getState().pendingPurchaseOrders;
@@ -227,6 +226,44 @@ export const createShipmentForPO = ({ poId, transportContent }) => (dispatch, ge
 
       notification.error({
         message: 'CREATE BULK SHIPMENT',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_FAILED' });
+      
+      return { error };
+    });
+};
+
+export const addRemainingToShipment = ({ poIndexId, shipmentId }) => (dispatch) => {
+  dispatch({ type: 'ADD_REMAINING_PO_TO_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `/api/v2/inbound_shipments/${shipmentId}/add_items_into_shipment_by_ppoi`,
+    data  : {
+      "pending_po_index_id": poIndexId
+    }
+  })
+    .then(() => {
+      dispatch({
+        type: 'ADD_REMAINING_PO_TO_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_SUCCESS'
+      });
+
+      notification.success({
+        message: 'ADD REMAINING PO TO SHIPMENT',
+        description: 'Shipment has been created successfully.',
+        top: 65
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'ADD REMAINING PO TO SHIPMENT',
         description: message || error.message,
         top: 65
       });

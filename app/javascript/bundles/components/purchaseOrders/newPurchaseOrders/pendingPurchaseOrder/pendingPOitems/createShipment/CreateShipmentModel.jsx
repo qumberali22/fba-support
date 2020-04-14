@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { Divider, Button, Icon, Modal } from 'antd';
+import { Modal } from 'antd';
 
 import PlanListing from './PlanListing';
 import TransportForm from './TransportForm'
@@ -10,8 +10,9 @@ export default class CreateShipmentModel extends Component {
   };
 
   submitCreatePlan = () => {
-    const { createShipmentForPO, selectedPOItem, onClose } = this.props;
-    const { id } = selectedPOItem || {};
+    const { createShipmentForPO, selectedNode, onCreateShipment } = this.props;
+    const { data } = selectedNode || {};
+    const { id } = data || {};
     const { validateFieldsAndScroll } = this.TransportForm;
 
     validateFieldsAndScroll((err, values) => {
@@ -28,9 +29,9 @@ export default class CreateShipmentModel extends Component {
           phone
         };
 
-        createShipmentForPO({ poId: id, transportContent }).then(({ isShipmentCreated }) => {
+        createShipmentForPO({ poId: id, transportContent }).then(({ isShipmentCreated, pendingPo }) => {
           if (!isShipmentCreated) return;
-          onClose();
+          onCreateShipment({ pendingPo });
         });
       }
     });
