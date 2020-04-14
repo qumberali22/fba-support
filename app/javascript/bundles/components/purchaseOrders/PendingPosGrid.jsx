@@ -91,7 +91,7 @@ class Grid extends React.Component {
     {
       headerName: 'ID',
       field: 'id',
-      width: 100,
+      width: 50,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -130,9 +130,19 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
+      headerName: 'Status',
+      field: 'status',
+      width: 100,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return 'Active';
+        }
+        return 'Inactive';
+      }
+    }, {
       headerName: 'VendorSKU',
       field: 'vendor_sku',
-      width: 160,
+      width: 130,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -149,12 +159,12 @@ class Grid extends React.Component {
         }
         return 'N/A';
       }
-    },{
+    }, {
       headerName: 'Quantity',
       children: [{
         headerName: 'Order',
         field: 'order_quantity',
-        width: 100,
+        width: 120,
         editable: true,
         cellRendererFramework: (params) => {
           let { value } = params;
@@ -171,119 +181,53 @@ class Grid extends React.Component {
         headerName: 'Recieved',
         field: 'received_quantity',
         width: 100,
-        editable: true,
-        cellRendererFramework: (params) => {
-          let { value } = params;
-  
-          return (
-            <div>
-              {value ? value : 0}
-              <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-            </div>
-          );
-        },
-        valueSetter: this.pendingPoUpdate
+        cellRenderer: ({ value }) => (value || 0)
       }, {
-        headerName: 'Confirmed',
-        field: 'confirmed_qty',
-        width: 100,
-        editable: true,
-        cellRendererFramework: (params) => {
-          let { value } = params;
-  
-          return (
-            <div>
-              {value ? value : 0}
-              <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-            </div>
-          );
-        },
-        valueSetter: this.pendingPoUpdate
-      },{
-        headerName: "Paid",
-        field: "paid_qty",
-        width: 100,
-        editable: true,
-        filter: false,
-        cellRendererFramework: (params) => {
-          let { value } = params;
-  
-          return (
-            <div>
-              {value ? value : 'N/A'}
-              <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-            </div>
-          );
-        },
-        valueSetter: this.pendingPoUpdate
-      },
-      {
         headerName: 'Bundle',
         field: 'bundle_quantity',
         width: 100,
-        cellRenderer: ({ value }) => this.formatAmount(value)
-      }
-    ]
-    }, 
-    {
+        cellRenderer: ({ value }) => (value || 0)
+      }]
+    }, {
       headerName: 'Cost',
-      children: [
-        {
-          headerName: 'Order',
-          field: 'order_cost',
-          width: 100,
-          cellRenderer: ({ value }) => this.formatAmount(value)
-        },{
-          headerName: 'Confirmed',
-          field: 'confirmed_cost',
-          width: 100,
-          cellRenderer: ({ value }) => this.formatAmount(value)
-        },{
-          headerName: 'Unit',
-          field: 'cost',
-          width: 100,
-          cellRenderer: ({ value }) => this.formatAmount(value)
-        },
-        {
-          headerName: 'Bundle',
-          field: 'bundle_cost',
-          width: 100,
-          cellRenderer: ({ value }) => {
-            if (value || value >= 0){
-              return value;
-            }
-            return 'N/A';
-          }
-        }
-      ]
-    },
-    {
-      headerName: 'Status',
-      field: 'status',
-      width: 158,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return 'Active';
-        }
-        return 'Inactive';
-      }
+      children: [{
+        headerName: 'Unit',
+        field: 'cost',
+        width: 100,
+        cellRenderer: ({ value }) => this.formatAmount(value)
+      }, {
+        headerName: 'Order',
+        field: 'order_cost',
+        width: 100,
+        cellRenderer: ({ value }) => this.formatAmount(value)
+      }, {
+        headerName: 'Confirmed',
+        field: 'confirmed_cost',
+        width: 100,
+        cellRenderer: ({ value }) => this.formatAmount(value)
+      }, {
+        headerName: 'Bundle',
+        field: 'bundle_cost',
+        width: 100,
+        cellRenderer: ({ value }) => this.formatAmount(value)
+      }]
     },
     {
       headerName: 'Date',
       field: 'created_at',
-      width: 158,
+      width: 130,
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
     },
     {
       headerName: 'BBP',
       field: 'buy_box_price',
-      width: 158,
+      width: 110,
       cellRenderer: ({ value }) => this.formatAmount(value)
     },
     {
       headerName: 'SalesRank',
       field: 'sales_rank',
-      width: 158,
+      width: 120,
       cellRenderer: ({ value }) => {
         if (value || value >= 0){
           return value;
@@ -294,37 +238,37 @@ class Grid extends React.Component {
     {
       headerName: 'Profit',
       field: 'profit',
-      width: 158,
+      width: 110,
       cellRenderer: ({ value }) => this.formatAmount(value)
     },
     {
       headerName: 'Margin',
       field: 'margin',
-      width: 158,
+      width: 110,
       cellRenderer: ({ value }) => this.formatAmount(value)
     },
     {
       headerName: 'FBAfee',
       field: 'fba_fee',
-      width: 158,
+      width: 110,
       cellRenderer: ({ value }) => this.formatAmount(value)
     },
     {
       headerName: 'ComPCT',
       field: 'commission_pct',
-      width: 158,
+      width: 110,
       cellRenderer: ({ value }) => this.formatAmount(value)
     },
     {
       headerName: 'ComFee',
       field: 'commissiion_fee',
-      width: 158,
+      width: 110,
       cellRenderer: ({ value }) => this.formatAmount(value)
     },
     {
       headerName: 'OFFER',
       field: 'total_offers',
-      width: 158,
+      width: 100,
       cellRenderer: ({ value }) => {
         if (value || value >= 0){
           return value;
@@ -335,7 +279,7 @@ class Grid extends React.Component {
     {
       headerName: 'FBA',
       field: 'fba_offers',
-      width: 158,
+      width: 100,
       cellRenderer: ({ value }) => {
         if (value || value >= 0){
           return value;
@@ -346,7 +290,7 @@ class Grid extends React.Component {
     {
       headerName: 'FBM',
       field: 'fbm_offers',
-      width: 158,
+      width: 100,
       cellRenderer: ({ value }) => {
         if (value || value >= 0){
           return value;
@@ -355,9 +299,9 @@ class Grid extends React.Component {
       }
     },
     {
-      headerName: 'ITEMId',
+      headerName: 'ITEM ID',
       field: 'item_id',
-      width: 158,
+      width: 120,
       cellRenderer: ({ value }) => {
         if (value || value >= 0){
           return value;
