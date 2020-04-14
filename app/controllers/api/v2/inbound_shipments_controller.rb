@@ -550,7 +550,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
       inbound_shipment_item.pending_po_id = pending_po[:pending_po_id]
       inbound_shipment_item.save
     end
-    render json: {status: true, message: 'Operation Completed.', pending_po_index: pending_po_index, invalid_items: invalid_items}, status: 200
+    render json: {status: true, message: 'Operation Completed.', pending_po_index: pending_po_index.as_json(include_pending_po: true), invalid_items: invalid_items}, status: 200
   end
 
   private
