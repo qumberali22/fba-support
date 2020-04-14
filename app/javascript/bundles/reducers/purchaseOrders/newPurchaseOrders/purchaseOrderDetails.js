@@ -1,6 +1,7 @@
 
 const initialState = {
   fetching: false,
+  restockLoading: false,
   purchaseOrders: [],
   total_records: 0,
   validatedOrders: [],
@@ -14,6 +15,14 @@ const initialState = {
   vendorName: '',
   company: {},
   vendors: [],
+  restockObj: {
+    sku: null,
+    sold_units: null,
+    days_of_sale: null,
+    sales_velocity: null,
+    reorder_quantity: null,
+    fulfillable_quantity: null
+  },
   filters: [],
   sortOptions: {},
   pagination: {
@@ -94,6 +103,34 @@ const purchaseOrderDetails = (state = initialState, action) => {
       return {
         ...state,
         fetchingForDrawer: false
+      };
+    }
+    case 'GET_RESTOCK_STATISTIC_FAILED':
+    case 'GET_RESTOCK_STATISTIC_REQUEST': {
+      return {
+        ...state,
+        restockLoading: true
+      };
+    }
+    case 'GET_RESTOCK_STATISTIC_SUCCESS': {
+      return {
+        ...state,
+        restockLoading: false,
+        restockObj: action.payload
+      };
+    }
+    case 'CLEAR_RESTOCK_OBJ': {
+      return {
+        ...state,
+        restockLoading: false,
+        restockObj: {
+          sku: null,
+          sold_units: null,
+          days_of_sale: null,
+          sales_velocity: null,
+          reorder_quantity: null,
+          fulfillable_quantity: null
+        }
       };
     }
     case 'PURCHASE_ORDER_CONFRIM_EMAIL_REQUEST':

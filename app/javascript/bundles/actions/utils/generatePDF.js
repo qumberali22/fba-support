@@ -484,15 +484,23 @@ const generatePurchaseOrderPDF = ({
     shipTo,
     imageUrl,
     companyName,
-    customer_code
   } = orderInformation;
+
+  let {
+    customer_code,
+    po_code
+  } = orderInformation;
+
+  customer_code = customer_code || 'N/A';
+  po_code = po_code || name || 'N/A';
+
   const pdfDoc = new JsPDF('p', 'pt', 'letter');
   const maxY = 750;
 
   pdfDoc.setFontSize(10);
   pdfDoc.setFontStyle('bold');
   pdfDoc.setTextColor(255,0,0);
-  pdfDoc.text([`PLEASE REFERENCE CUSTOMER PO ON INVOICE AND PACKING SLIP : ${customer_code || 'N/A'}`], 50, 40);
+  pdfDoc.text([`PLEASE REFERENCE CUSTOMER PO ON INVOICE AND PACKING SLIP : ${po_code}`], 50, 40);
 
   pdfDoc.setTextColor(0,0,0);
   pdfDoc.setFillColor(245, 245, 245);
@@ -512,14 +520,10 @@ const generatePurchaseOrderPDF = ({
   pdfDoc.text(companyName, 75, 80);
   pdfDoc.text('PURCHASE ORDER', 450, 75);
 
-  let [customerCode, poCode] = (customer_code || '').split('-');
-  if (customerCode === '') customerCode = 'N/A';
-  poCode = poCode || 'N/A';
-
   pdfDoc.setFontSize(9);
   pdfDoc.setFontStyle('normal');
-  pdfDoc.text(`CUSTOMER CODE: ${customerCode}`, 75, 90);
-  pdfDoc.text(`PO CODE: ${poCode}`, 75, 100);
+  pdfDoc.text(`CUSTOMER CODE: ${customer_code}`, 75, 90);
+  pdfDoc.text(`PO #: ${po_code}`, 75, 100);
 
   const createdAt = date;
   pdfDoc.setFontSize(10);
@@ -552,7 +556,7 @@ const generatePurchaseOrderPDF = ({
   shipToList.forEach((line) => {
     if (t == 1) {
       pdfDoc.setTextColor(255,0,0);
-      pdfDoc.text(`PO Code: ${poCode}`, 290, y, { maxWidth: 200 });
+      pdfDoc.text(`PO #: ${po_code}`, 290, y, { maxWidth: 200 });
       pdfDoc.setTextColor(0,0,0);
       y = y + 12;
     }
