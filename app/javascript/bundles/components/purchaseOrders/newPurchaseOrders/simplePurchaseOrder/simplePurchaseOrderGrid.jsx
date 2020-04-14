@@ -192,6 +192,7 @@ class Grid extends React.Component {
   refreshGrid = () => {
     const { getSimplePurchaseOrders } = this.props;
     getSimplePurchaseOrders();
+    getVendors();
   }
 
   onPageSizeChange = (current, pageSize) => {

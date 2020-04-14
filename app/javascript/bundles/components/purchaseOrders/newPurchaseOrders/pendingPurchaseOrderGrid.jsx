@@ -164,7 +164,7 @@ class Grid extends React.Component {
         <DatePicker format='LL' key='3' style={{ marginRight: '5px', width: '170px' }} onChange={this.onDateChange} />
         <Input
           suffix={
-            <Tooltip title="PO Name/Customer Code/PO Code/OrderID">
+            <Tooltip title="PO #/Tracking #">
               <Icon type="question-circle" />
             </Tooltip>
           }
@@ -230,7 +230,7 @@ class Grid extends React.Component {
   ];
 
   handleDownloadPDF = (pendingPoItem) => {
-    const { pending_pos, po_name, customer_code, vendor, ship_from, ship_to, company } = pendingPoItem;
+    const { pending_pos, po_name, customer_code, po_code, vendor, ship_from, ship_to, company } = pendingPoItem;
     const { name, addressline1, addressline2 } = vendor || {};
     const { name: companyName, logo } = company || {};
     const { url: logoUrl } = logo || {};
@@ -241,6 +241,7 @@ class Grid extends React.Component {
       const orderInformation = {
         name: po_name,
         customer_code,
+        po_code,
         vendor: name,
         date: moment().format('LL'),
         shipFrom: ship_from,
@@ -300,14 +301,15 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
-      headerName: 'PO Name',
-      field: 'po_name',
-      width: 200,
+      headerName: 'PO #',
+      field: 'po_code',
+      width: 210,
+      filter: false,
       cellRendererFramework: ({ value, data }) => {
-        const { id } = data;
+        const { id, po_name } = data;
 
         const href = `/react/pending_po_indices/${id}`;
-        value = value || 'N/A';
+        value = (value || po_name || 'N/A');
 
         return (
           <div>
@@ -315,16 +317,6 @@ class Grid extends React.Component {
           </div>
         );
       },
-    }, {
-      headerName: 'Customer Code - PO Code',
-      field: 'customer_code',
-      width: 170,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
     }, {
       headerName: 'Date',
       field: 'created_at',
@@ -382,20 +374,15 @@ class Grid extends React.Component {
         }
         return <div>N/A</div>;
       }
-    },{
-      headerName: "Order ID",
-      field: "order_id",
-      width: 130,
-      editable: true,
-      filter: false,
-      cellRendererFramework: (params) => {
-        let { value } = params;
-
-        return (
-          <div>
-            {value ? value : 'N/A'}
-          </div>
-        );
+    }, {
+      headerName: 'Tracking #',
+      field: 'tracking_number',
+      width: 120,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
       }
     }, {
       headerName: 'Actions',
@@ -424,6 +411,7 @@ class Grid extends React.Component {
   refreshGrid = () => {
     const { getPendingPurchaseOrders } = this.props;
     getPendingPurchaseOrders();
+    getVendors();
   }
 
   displayGridForPendingPO = () => {

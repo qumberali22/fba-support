@@ -478,6 +478,7 @@ Rails.application.routes.draw do
       resources :pos, only: [:create] do
         collection do
           get :presiged_url
+          get :vendors
         end
       end
     end
