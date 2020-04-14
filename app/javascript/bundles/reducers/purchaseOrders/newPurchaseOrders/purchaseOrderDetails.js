@@ -21,7 +21,8 @@ const initialState = {
     days_of_sale: null,
     sales_velocity: null,
     reorder_quantity: null,
-    fulfillable_quantity: null
+    fulfillable_quantity: null,
+    already_ordered_amount: null
   },
   filters: [],
   sortOptions: {},
@@ -129,7 +130,8 @@ const purchaseOrderDetails = (state = initialState, action) => {
           days_of_sale: null,
           sales_velocity: null,
           reorder_quantity: null,
-          fulfillable_quantity: null
+          fulfillable_quantity: null,
+          already_ordered_amount: null
         }
       };
     }

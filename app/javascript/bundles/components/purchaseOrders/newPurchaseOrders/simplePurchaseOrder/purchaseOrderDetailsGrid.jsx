@@ -123,6 +123,7 @@ class Grid extends React.Component {
       if (this.props.purchaseOrders && this.props.purchaseOrders.length > 0) {
         if (nodeToBeUpdated && this.props.updatedPurchaseOrder && (!(isEmpty(this.props.updatedPurchaseOrder)))) {
           nodeToBeUpdated.data = this.props.updatedPurchaseOrder;
+
           this.gridApi.redrawRows({
             rowNodes: [nodeToBeUpdated]
           });
@@ -169,7 +170,7 @@ class Grid extends React.Component {
 
   updateOrderQuantity = (params) => {
     const { updatePOItem, clearSelectedItems } = this.props;
-    let { newValue, oldValue } = params;
+    let { newValue, oldValue, node } = params;
     const { id, case_quantity } = params.data;
 
     let isValueChanged = false;
@@ -184,6 +185,7 @@ class Grid extends React.Component {
         } else {
           params.data.order_quantity = newValue;
           isValueChanged = true;
+          nodeToBeUpdated = node;
 
           updatePOItem({
             purchaseOrderItemId: id,
@@ -1258,7 +1260,8 @@ class Grid extends React.Component {
       days_of_sale,
       sales_velocity,
       reorder_quantity,
-      fulfillable_quantity
+      fulfillable_quantity,
+      already_ordered_amount
     } = restockObj || {};
 
     const title = `Suggested Order Quanity Details -> ${sku}`;
@@ -1276,13 +1279,14 @@ class Grid extends React.Component {
           >
           <div>
             <p>Available Units on Amazon: {fulfillable_quantity}</p>
+            <p>Already Ordered Units: {already_ordered_amount}</p>
 
             <p>Units Sold in Last 30 Days: {sold_units} </p>
             <p>Days in which product was available for sale: {days_of_sale}</p>
             <p>Sale Velocity (Average Per Day Sale): {sales_velocity}</p>
 
-            <p>Suggested Order Quantity = Sale Velocity * 30 - Available Units</p>
-            <p>Suggested Order Quantity: {sales_velocity} * 30 - {fulfillable_quantity} = {reorder_quantity} </p>
+            <p>Suggested Order Quantity = Sale Velocity * 30 - Available Units - Already Ordered</p>
+            <p>Suggested Order Quantity: {sales_velocity} * 30 - {fulfillable_quantity} - {already_ordered_amount} = {reorder_quantity} </p>
           </div>
         </Modal>
       </div>

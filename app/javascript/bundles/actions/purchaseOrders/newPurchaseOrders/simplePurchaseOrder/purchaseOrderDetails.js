@@ -35,10 +35,10 @@ export const getRestockSatistic = (seller_sku_id) => (dispatch, getState) => {
     method: 'get',
     url: `/api/v2/seller_skus/${seller_sku_id}`
   }).then(({ data }) => {
-    const { sku, sold_units, days_of_sale, sales_velocity, reorder_quantity, fulfillable_quantity } = data.seller_sku;
+    const { sku, sold_units, days_of_sale, sales_velocity_for, reorder_quantity, fulfillable_quantity, already_ordered_amount } = data.seller_sku;
 
     const payload = {
-      sku, sold_units, days_of_sale, sales_velocity, reorder_quantity, fulfillable_quantity
+      sku, sold_units, days_of_sale, sales_velocity: sales_velocity_for, reorder_quantity, fulfillable_quantity, already_ordered_amount
     };
 
     return dispatch({ type: 'GET_RESTOCK_STATISTIC_SUCCESS', payload });
