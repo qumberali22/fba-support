@@ -42,6 +42,8 @@ class ShipmentInvoice < ApplicationRecord
   accepts_nested_attributes_for :shipment_invoice_items
   accepts_nested_attributes_for :preparation_charges, allow_destroy: true
 
+  scope :requested, -> { where.not(payment_requested_at: nil).where(paid_date: nil) }
+
   after_create :generate_preparation_charges
   after_save :set_invoice_reference
 
@@ -63,6 +65,14 @@ class ShipmentInvoice < ApplicationRecord
       hash["shipment_invoice_items"] = shipment_invoice_items if include_shipment_items
       hash["ship_cost"] = shipment_invoice_items.where(include_cost: true).map{|item| item.single * item.cost.to_f}.sum
     end
+  end
+
+  def current_default_source_bank
+    (user.default_source_bank? == default_source_bank) ? default_source_bank : user.default_source_bank?
+  end
+
+  def account_last_four
+    source_last_four.presence || user.default_source.try(:last4)
   end
 
   def generate_preparation_charges
@@ -96,8 +106,7 @@ class ShipmentInvoice < ApplicationRecord
   end
 
   def total
-    grand_total = sub_total.round(2) + prep_total + shipping_handling_fee.to_f - discount.to_f + (prep_total * tax_rate.to_f * 0.01)
-    surcharge = (grand_total * 3.5 * 0.01)
+    surcharge = user.surcharge_according_to_total grand_total
     (grand_total + surcharge).round(2)
   end
 
@@ -124,5 +133,15 @@ class ShipmentInvoice < ApplicationRecord
 
   def set_charge charge_id
     update(paid_date: Time.now, stripe_charge_id: charge_id)
+  end
+
+
+  def set_paid_date valid_charge
+    update(paid_date: (valid_charge ? Time.now : nil),
+           payment_requested_at: (valid_charge ? payment_requested_at : nil))
+  end
+
+  def grand_total
+    (sub_total.round(2) + prep_total + shipping_handling_fee.to_f - discount.to_f + (prep_total * tax_rate.to_f * 0.01)).round(2)
   end
 end

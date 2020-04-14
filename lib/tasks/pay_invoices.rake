@@ -2,15 +2,15 @@ namespace :pay_invoices do
 
   desc "Charge approved shipment invoices"
     task shipment_invoices: :environment do
-    users = User.joins(inbound_shipments: :shipment_invoice).where('shipment_invoices.paid_date IS NULL AND shipment_invoices.approval_date < ?', Date.current - 5.days).distinct
+    users = User.joins(inbound_shipments: :shipment_invoice).where('shipment_invoices.paid_date IS NULL AND shipment_invoices.payment_requested_at IS NULL AND shipment_invoices.approval_date < ?', Date.current - 5.days).distinct
     invoices_hash = []
     users.each do |user|
-      invoices = ShipmentInvoice.where('paid_date IS NULL AND approval_date < ?', Date.current - 5.days).joins(:inbound_shipment).where('inbound_shipments.user_id = ?', user.id)
+      invoices = ShipmentInvoice.where('paid_date IS NULL AND payment_requested_at IS NULL AND approval_date < ?', Date.current - 5.days).joins(:inbound_shipment).where('inbound_shipments.user_id = ?', user.id)
       unless user.stripe_id.present?
         invoices_hash += no_credit_cart_notification(invoices, user)
         next
       end
-      success_paid, failed_paid = [], []
+      success_paid, failed_paid, requested_invoices = [], [], []
       invoices.each do |invoice|
         amount = invoice.total
         (invoice.update(paid_date: Time.current);next) if amount < 0.5
@@ -26,10 +26,20 @@ namespace :pay_invoices do
                                            total: invoice.total,
                                            name: invoice.name
                                          })
-          next unless (charge && charge.status == "succeeded")
-          invoice.update(paid_date: Time.current, stripe_charge_id: charge.id)
-          success_paid << {amount: amount, shipment_id:  invoice.inbound_shipment.shipment_id, invoice_name: invoice.name}
-          invoices_hash << { status: true, message: "Charged successfully.", amount: amount.round(2), shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user}
+          if charge.status == "succeeded"
+            invoice.update(paid_date: Time.current, stripe_charge_id: charge.id,
+                           default_source_bank: charge.source.object == "bank_account", source_last_four: charge.source.last4)
+            success_paid << {amount: amount, shipment_id:  invoice.inbound_shipment.shipment_id, invoice_name: invoice.name}
+            invoices_hash << { status: true, message: "Charged successfully.", amount: amount.round(2), shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user}
+          elsif charge.status == "pending"
+            invoice.update(payment_requested_at: Time.current, stripe_charge_id: charge.id,
+                           default_source_bank: charge.source.object == "bank_account", source_last_four: charge.source.last4)
+            requested_invoices << {amount: amount, shipment_id:  invoice.inbound_shipment.shipment_id, invoice_name: invoice.name}
+            invoices_hash << { status: true, message: "Invoice Charged requsted.", amount: amount.round(2), shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user}
+          else
+            invoices_hash << { status: false, message: "Payment Failed.", amount: amount.round(2), shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user }
+            failed_paid << {amount: amount, shipment_id:  invoice.inbound_shipment.shipment_id, invoice_name: invoice.name}
+          end
         rescue => e
           invoices_hash << { status: false, message: "Payment Failed. Reason: #{e.message}", amount: amount.round(2), shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user }
           failed_paid << {amount: amount, shipment_id:  invoice.inbound_shipment.shipment_id, invoice_name: invoice.name}

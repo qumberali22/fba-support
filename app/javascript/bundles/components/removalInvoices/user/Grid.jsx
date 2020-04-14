@@ -146,7 +146,7 @@ class Grid extends React.Component {
                 size='small'
                 onClick={() => {
                   if (id){
-                    this.handleDownloadInvoice(name, user_name, created_at, removal_box_invoices);
+                    this.handleDownloadInvoice(data);
                   } else {
                     notification.error({
                       message: 'PREVIEW INVOICE',
@@ -163,12 +163,7 @@ class Grid extends React.Component {
         }
       
         const previewPDF = () => {
-          const [pdfDoc, previewPDF] = getRemovalInvoicePDF({
-            invoiceName: name,
-            userName: user_name,
-            createdAt: created_at,
-            removalBoxInvoices: removal_box_invoices
-          });
+          const [pdfDoc, previewPDF] = getRemovalInvoicePDF(data);
     
           this.setState({ previewPDF });
           this.pdfDoc = pdfDoc;
@@ -210,13 +205,8 @@ class Grid extends React.Component {
     }
   ];
 
-  handleDownloadInvoice = (name, user_name, created_at, removal_box_invoices) => {
-    downloadRemovalInvoice({
-      invoiceName: name,
-      userName: user_name,
-      createdAt: created_at,
-      removalBoxInvoices: removal_box_invoices
-    });
+  handleDownloadInvoice = (invoice) => {
+    downloadRemovalInvoice(invoice);
   }
 
   onPageSizeChange = (current, pageSize) => {

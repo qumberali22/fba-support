@@ -296,6 +296,13 @@ Rails.application.routes.draw do
         end
       end
 
+      resources :plaid do
+        collection do
+          post :generate_access_token
+          post :generate_bank_account
+        end
+      end
+
       post '/location_items/:id/relist' => 'locations#relist'
       post '/location_items/:id/add_to_po' => 'locations#add_to_po'
       post '/location_items/:id/generate_work_order' => 'locations#generate_work_order'

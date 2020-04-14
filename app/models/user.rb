@@ -109,6 +109,7 @@ class User < ApplicationRecord
   has_many :subscription_invoices
   has_many :affiliate_invoices
   has_many :invoice_references
+  has_many :shipment_invoices, through: :inbound_shipments
 
   has_many  :report_logs
   validates :email, presence: true, uniqueness: true
@@ -444,6 +445,10 @@ class User < ApplicationRecord
     "#{directory_path}/#{full_name.first(25)} - bqool.csv"
   end
 
+  def current_subscription
+    SubscriptionPlansManagementService.new(self).get_subscription
+  end
+
   def cancel_subscription
     begin
       if stripe_subscription_id.present?
@@ -453,6 +458,38 @@ class User < ApplicationRecord
     rescue => e
       puts e
     end
+  end
+
+  def surcharge_according_to_total sub_total
+    begin
+      surcharge = (sub_total * 3.5 * 0.01)
+      surcharge =  default_source_bank? ? 0 : surcharge
+    rescue => e
+    end
+    surcharge
+  end
+
+  def all_sources
+    begin
+      customer_object = Stripe::Customer.retrieve(stripe_id)
+      customer_object.sources.data
+    rescue => e
+      []
+    end
+  end
+
+  def default_source
+    begin
+      customer_object = Stripe::Customer.retrieve(stripe_id)
+      default_source_id = customer_object.default_source
+      default_source = all_sources.select{|source| source.id == default_source_id }.first
+    rescue => e
+      nil
+    end
+  end
+
+  def default_source_bank?
+    default_source.present? && default_source.object == "bank_account"
   end
 
   def has_affiliate?(affiliate_user)
