@@ -39,6 +39,7 @@ class Api::V2::PosController < ActionController::API
       case_quantity_data[vendoritem_id] = v['caseQuantity']
     end
     response = send_vendoritem_to_po(vendoritem_ids, sku_data, buy_qty_data, bundle_quantity_data, case_quantity_data)
+    AutoGeneratePos.perform_async(vendors_json[0]["vendorId"])
     render json: {status: response[:result], message: response[:msg] }
   end
 

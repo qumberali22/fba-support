@@ -29,6 +29,26 @@ export const getPurchaseOrderDetails = (vendorId) => (dispatch, getState) => {
   });
 };
 
+export const getRestockSatistic = (seller_sku_id) => (dispatch, getState) => {
+  dispatch({ type: 'GET_RESTOCK_STATISTIC_REQUEST' });
+  return axios({
+    method: 'get',
+    url: `/api/v2/seller_skus/${seller_sku_id}`
+  }).then(({ data }) => {
+    const { sku, sold_units, days_of_sale, sales_velocity, reorder_quantity, fulfillable_quantity } = data.seller_sku;
+
+    const payload = {
+      sku, sold_units, days_of_sale, sales_velocity, reorder_quantity, fulfillable_quantity
+    };
+
+    return dispatch({ type: 'GET_RESTOCK_STATISTIC_SUCCESS', payload });
+  }).catch(() => dispatch({ type: 'GET_RESTOCK_STATISTIC_FAILED' }));
+}
+
+export const clearRestockObj = () => (dispatch) => {
+  dispatch({ type: 'CLEAR_RESTOCK_OBJ' });
+};
+
 export const getBase64Image = (imageUrl) => (dispatch) => {
   dispatch({ type: 'GET_BASE_64_IMAGE_REQUEST' });
   return axios({
