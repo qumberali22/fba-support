@@ -4,8 +4,8 @@ import { notification } from 'antd';
 
 
 export const getPendingPos = () => (dispatch, getState) => {
-    const { pageSize, pageNumber } = getState().pendingPos.pagination;
-    const { filters, sortOptions } = getState().pendingPos;
+    const { pageSize, pageNumber } = getState().allOrders.pagination;
+    const { filters, sortOptions } = getState().allOrders;
     dispatch({ type: 'GET_PENDING_POS_DETAILS_REQUEST' });
   
     return axios({
@@ -55,7 +55,7 @@ export const updatePendingPos = ({ id, updateObj }) => (dispatch) => {
     });
   };
   export const setPosStatusFilter = (status) => (dispatch, getState) => {
-    const { filters } = getState().pendingPos;
+    const { filters } = getState().allOrders;
     const filterIndex = findIndex(filters, { field: 'status' });
     if (filterIndex === -1) {
       if (status || status === 0) {
@@ -74,7 +74,7 @@ export const updatePendingPos = ({ id, updateObj }) => (dispatch) => {
     dispatch({ type: 'SET_FILTERS_PENDING_POS_DETAILS', payload: { filters } });
   };
   export const setKeywordFilter = (keyword) => (dispatch, getState) => {
-    const { filters } = getState().pendingPos;
+    const { filters } = getState().allOrders;
     const filterIndex = findIndex(filters, { field: 'keyword' });
     if (filterIndex === -1) {
       if (keyword) {
