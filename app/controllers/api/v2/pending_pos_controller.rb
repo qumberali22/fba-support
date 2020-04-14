@@ -209,7 +209,7 @@ class Api::V2::PendingPosController < ActionController::API
     pending_pos = user_pending_pos.joins(:pending_po_index, vendoritem: [{ seller_sku: :user }, :vendorasin, :vendor])
                                   .where(
                                     'vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search OR '\
-                                    'vendoritems.vendorsku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR seller_skus.sku LIKE :search OR  seller_skus.fnsku LIKE :search OR lower(seller_skus.item_name) LIKE lower(:search) OR pending_po_indices.po_name LIKE :search OR lower(vendors.name) LIKE lower(:search) OR lower(pending_po_indices.customer_code) LIKE lower(:search) OR lower(pending_po_indices.order_id) LIKE lower(:search)',
+                                    'vendoritems.vendorsku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR seller_skus.sku LIKE :search OR  seller_skus.fnsku LIKE :search OR lower(seller_skus.item_name) LIKE lower(:search) OR pending_po_indices.po_name LIKE :search OR lower(vendors.name) LIKE lower(:search) OR lower(pending_po_indices.customer_code) LIKE lower(:search) OR lower(pending_po_indices.order_id) LIKE lower(:search) OR lower(pending_po_indices.po_code) LIKE lower(:search)',
                                     search: "%#{search}%"
                                   ).includes({ vendoritem: [{ vendorasin: :asin_sellers }, { seller_sku: { user: :company } }, :vendor] },
                                     :pending_po_index)
@@ -254,7 +254,7 @@ class Api::V2::PendingPosController < ActionController::API
 
   def pending_po_params
     params[:pending_po] = JSON.parse(params[:pending_po])
-    params.require(:pending_po).permit(:bundle_quantity, :order_quantity, :received_quantity, :confirmed_qty, :cost, :status )
+    params.require(:pending_po).permit(:bundle_quantity, :order_quantity, :received_quantity, :confirmed_qty, :paid_qty, :cost, :status)
   end
 
 end

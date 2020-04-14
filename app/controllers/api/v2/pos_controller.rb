@@ -1,7 +1,7 @@
 class Api::V2::PosController < ActionController::API
   before_action :authenticate_user!
   impersonates :user
-  
+
   include VendoritemsHelper
 
   def presiged_url
@@ -40,6 +40,16 @@ class Api::V2::PosController < ActionController::API
     end
     response = send_vendoritem_to_po(vendoritem_ids, sku_data, buy_qty_data, bundle_quantity_data, case_quantity_data)
     render json: {status: response[:result], message: response[:msg] }
+  end
+
+  def vendors
+    vendors = if current_user.admin?
+                Vendor.joins(:pos).distinct.select("vendors.id, vendors.name")
+              else
+                current_user.vendors.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name")
+              end
+
+    render json: { vendors: vendors.as_json({all_fields: false}), total_records: vendors.count }, status: 200
   end
 
   private

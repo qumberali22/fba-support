@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="39" height="39" viewBox="0 0 39 39">
+  <defs>
+    <rect id="supplier-icon-b" width="27" height="27" x="0" y="0" rx="13.5"/>
+    <filter id="supplier-icon-a" width="174.1%" height="174.1%" x="-37%" y="-29.6%" filterUnits="objectBoundingBox">
+      <feOffset dy="2" in="SourceAlpha" result="shadowOffsetOuter1"/>
+      <feGaussianBlur in="shadowOffsetOuter1" result="shadowBlurOuter1" stdDeviation="3"/>
+      <feColorMatrix in="shadowBlurOuter1" values="0 0 0 0 0.749866616   0 0 0 0 0.938428705   0 0 0 0 1  0 0 0 1 0"/>
+    </filter>
+  </defs>
+  <g fill="none" transform="translate(6 4)">
+    <use fill="#000" filter="url(#supplier-icon-a)" xlink:href="#supplier-icon-b"/>
+    <use fill="#39CCFC" xlink:href="#supplier-icon-b"/>
+    <g fill="#FFF" transform="translate(9 8)">
+      <path d="M4.41594 5.86879C5.75013 5.86879 6.83181 4.55503 6.83181 2.93441 6.83181 1.31376 6.47668 0 4.41594 0 2.3552 0 2 1.31376 2 2.93441 2 4.55503 3.08168 5.86879 4.41594 5.86879zM4.00048 10.3494C4.00006 10.2505 3.99965 10.3215 4.00048 10.3494L4.00048 10.3494z"/>
+      <path d="M4,10.4264 C4.0013,10.3994 4.00044,10.2387 4,10.4264 L4,10.4264 Z"/>
+      <path d="M9.12093,10.2308 C9.07618,7.40765 8.70747,6.60321 5.886,6.09399 C5.886,6.09399 5.48883,6.60009 4.56312,6.60009 C3.63741,6.60009 3.24017,6.09399 3.24017,6.09399 C0.449485,6.59765 0.0583543,7.39017 0.0069257,10.1391 C0.00270856,10.3636 0.000754286,10.3754 0,10.3493 C0.000171429,10.3981 0.000377066,10.4884 0.000377066,10.6459 C0.000377066,10.6459 0.672102,12.0001 4.56312,12.0001 C8.45407,12.0001 9.12586,10.6459 9.12586,10.6459 C9.12586,10.5447 9.12593,10.4744 9.12603,10.4265 C9.12528,10.4426 9.12377,10.4114 9.12093,10.2308 Z"/>
+    </g>
+  </g>
+</svg>

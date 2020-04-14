@@ -641,11 +641,11 @@ class Grid extends React.Component {
           extra={[
             <Checkbox
               onChange={this.handleGatedFilter}
-              key='5'>
+              key='1'>
               Only Gated
             </Checkbox>,
             <Select
-              key='1'
+              key='2'
               disabled={fetching}
               allowClear
               placeholder="Select Box Type"
@@ -659,7 +659,7 @@ class Grid extends React.Component {
               <Option key='true'>Loose Box</Option>
             </Select>,
             <Select
-              key='2'
+              key='3'
               disabled={fetching}
               allowClear
               style={{ width: '200px' }}
@@ -670,7 +670,7 @@ class Grid extends React.Component {
             <Select
               value={value}
               disabled={fetching}
-              key='3'
+              key='4'
               optionFilterProp='label'
               showSearch
               allowClear
@@ -680,11 +680,11 @@ class Grid extends React.Component {
               {usersOptions}
             </Select>,
             <Input
-              key='4'
+              key='5'
               disabled={fetching}
               ref={(ref) => this.searchBox = ref}
               suffix={
-                <Tooltip key='1' title="UPC/ASIN/SKU/Product Name/FNSKU">
+                <Tooltip key='1' title="UPC/ASIN/SKU/Product Name/PO Name/FNSKU/Shipment ID">
                   <Icon type="question-circle" />
                 </Tooltip>
               }
