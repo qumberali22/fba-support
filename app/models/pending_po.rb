@@ -160,7 +160,7 @@ class PendingPo < ApplicationRecord
       hash["datatype"] = "pending_po_item"
       hash["stage_status"] = ""
       hash["shipment_id"] = ""
-      hash["pending_po_index"] = pending_po_index unless options[:all_info]
+      hash["pending_po_index"] = pending_po_index
       next unless options[:all_info]
       hash["sku"] = vendoritem.sellersku
       hash["vendortitle"] = vendoritem.title
@@ -184,6 +184,7 @@ class PendingPo < ApplicationRecord
       hash["order_cost"] = order_cost
       hash["confirmed_cost"] = confirmed_cost
       hash["confiremd_pack_qty"] = confiremd_pack_qty
+      hash["missing"] = missing
       hash["storage_fee"] = vendoritem.vendorasin&.storagefee
       hash["variable_closing_fee"] = vendoritem.vendorasin&.variableclosingfee
       hash["lebeling_fee"] = labeling_fee
