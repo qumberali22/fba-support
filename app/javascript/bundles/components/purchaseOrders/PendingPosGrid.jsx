@@ -183,11 +183,6 @@ class Grid extends React.Component {
         width: 100,
         cellRenderer: ({ value }) => (value || 0)
       }, {
-        headerName: 'Confirmed',
-        field: 'confirmed_qty',
-        width: 100,
-        cellRenderer: ({ value }) => (value || 0)
-      }, {
         headerName: 'Bundle',
         field: 'bundle_quantity',
         width: 100,
