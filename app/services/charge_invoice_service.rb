@@ -110,7 +110,6 @@ class ChargeInvoiceService
   end
 
   def notify_user(user, success_charge, failed_charge, requested_charge, type)
-    UserMailer.invoice_charged_success(user, success_charge, type).deliver_now unless success_charge.blank?
     UserMailer.send_invalid_card_notification(user).deliver_now unless failed_charge.blank?
   end
 
