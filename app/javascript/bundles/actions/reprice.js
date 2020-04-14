@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { notification } from 'antd';
+import { findIndex } from 'lodash';
 
 const USER_ID = (process.env.USER_ID || '5e6651ad4388368051bd9e91');
 
@@ -133,7 +134,7 @@ export const getProducts = () => (dispatch, getState) => {
       user_id: USER_ID,
       page: (pageNumber || 1),
       per_page: (pageSize || 25),
-      filters: (filters || {}),
+      filters: JSON.stringify(filters),
       sortOptions: (sortOptions || {})
     }
   }).then(({ data }) => {
@@ -320,8 +321,55 @@ export const setSortOptions = (sortOptions) => (dispatch) => {
   dispatch({ type: 'SET_SORT_OPTIONS_SALES', payload: { sortOptions } });
 };
 
-export const setProductsKeywordFilter = (key) => (dispatch) => {
-  dispatch({ type: 'SET_KEYWORD_FILTER_FOR_PRODUCTS', payload: { key } });
+export const setProductsKeywordFilter = (key) => (dispatch, getState) => {
+  const { filters } = getState().Products;
+  const filterIndex = findIndex(filters, { field: 'keyword' });
+  if (filterIndex === -1 && key) {
+    filters.push({
+      field: 'keyword',
+      operator: 'contains',
+      value: key
+    });
+  } else if (key) {
+    filters[filterIndex].value = key;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_KEYWORD_FILTER_FOR_PRODUCTS', payload: { filters } });
+};
+
+export const setStrategyFilter = (key) => (dispatch, getState) => {
+  const { filters } = getState().Products;
+  const filterIndex = findIndex(filters, { field: 'strategy' });
+  if (filterIndex === -1 && key) {
+    filters.push({
+      field: 'strategy',
+      operator: '=',
+      value: key
+    });
+  } else if (key) {
+    filters[filterIndex].value = key;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_KEYWORD_FILTER_FOR_PRODUCTS', payload: { filters } });
+};
+
+export const setRepriceFilter = (key) => (dispatch, getState) => {
+  const { filters } = getState().Products;
+  const filterIndex = findIndex(filters, { field: 'reprice' });
+  if (filterIndex === -1 && key) {
+    filters.push({
+      field: 'reprice',
+      operator: '=',
+      value: key
+    });
+  } else if (key) {
+    filters[filterIndex].value = key;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_KEYWORD_FILTER_FOR_PRODUCTS', payload: { filters } });
 };
 
 export const setPriceHistoryKeywordFilter = (key) => (dispatch) => {

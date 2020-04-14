@@ -175,7 +175,6 @@ class Products extends React.Component {
       headerName: 'Title',
       field: 'title',
       width: 250,
-      filter: false,
       sortable: false,
       cellRenderer: ({ data, value }) => {
         const { imageUrl } = data;
@@ -286,7 +285,12 @@ class Products extends React.Component {
       headerName: 'Strategy',
       field: 'reprice.strategyId',
       width: 170,
-      filter: false,
+      filter: true,
+      filterParams: {
+        // values: this.props.Products.strategiesNames,
+        cellHeight: 20,
+        newRowsAction: 'keep'
+      },
       sortable: false,
       pinned:'right',
       cellRendererFramework: (params) => {
@@ -307,12 +311,16 @@ class Products extends React.Component {
       headerName: 'Reprice',
       field: 'reprice.active',
       width: 150,
-      filter: false,
+      filter: true,
+      filterParams: {
+        cellHeight: 20,
+        newRowsAction: 'keep'
+      },
       sortable: false,
       pinned:'right',
       cellRendererFramework: (params) => {
         const { reprice } = params.data;
-        if(reprice && reprice.minimumSellPrice && reprice.maximumSellPrice && reprice.strategyId) {
+        if(reprice && reprice.minimumSellPrice && reprice.maximumSellPrice && reprice.strategyId && reprice.strategyId !== 'N/A') {
           return (
             <Select
               key='1'
@@ -413,6 +421,16 @@ class Products extends React.Component {
     this.props.getProducts();
   }
 
+  handleStrategyFilter = (key) => {
+    this.props.setStrategyFilter(key);
+    this.props.getProducts();
+  }
+
+  handleRepriceFilter = (key) => {
+    this.props.setRepriceFilter(key);
+    this.props.getProducts();
+  }
+
   render() {
     const { pagination, fetching, products, totalProducts, strategies } = this.props.Products;
     return (
@@ -421,7 +439,31 @@ class Products extends React.Component {
           style={{ height: '54px' }}
           title='Repricer -> Products'
           extra={[
-            <Input key='filter' style={{ borderRadius: '10px'}} placeholder='Search Products' onChange={(e) => this.handleKeywordFilterChange(e.target.value) }/>
+            <Select
+              key='strategy'
+              style={{ width: '300px' }}
+              placeholder='Select Strategy'
+              bordered={false}
+              onChange={(value) => this.handleStrategyFilter(value)}
+            >
+              {this.getOptions()}
+            </Select>,
+            <Select
+              key='reprice'
+              style={{ width: '300px', padding: '0px 8px' }}
+              placeholder='Repricer Filter'
+              bordered={false}
+              onChange={(value) => this.handleRepriceFilter(value)}
+            >
+              <Option value='true'>Enabled</Option>
+              <Option value='false'>Disabled</Option>
+            </Select>,
+            <Input
+              key='filter'
+              style={{ borderRadius: '8px'}}
+              placeholder='Search Products'
+              onChange={(e) => this.handleKeywordFilterChange(e.target.value) }
+            />
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>

@@ -2,8 +2,9 @@ const initialState = {
   fetching: false,
   products: [],
   strategies: [],
-  filters: {},
-  sortOptions: {},
+  strategiesNames: [],
+  filters: [],
+  sortOptions: [],
   selectedItems: [],
   pagination: {
     pageNumber: 1,
@@ -91,10 +92,12 @@ const Products = (state = initialState, action) => {
     }
     case 'GET_STRATEGIES_FOR_DROPDOWN_SUCCESS': {
       const { strategies } = action.payload;
+      const strategiesNames = strategies.map((strg) => strg.name);
       return {
         ...state,
         fetching: false,
-        strategies
+        strategies,
+        strategiesNames
       };
     }
     case 'GET_STRATEGIES_FOR_DROPDOWN_FAILED': {
@@ -104,10 +107,10 @@ const Products = (state = initialState, action) => {
       };
     }
     case 'SET_KEYWORD_FILTER_FOR_PRODUCTS': {
-      const { key } = action.payload;
+      const { filters } = action.payload;
       return {
         ...state,
-        filters: key ? { keyword: { value: key } } : {}
+        filters
       };
     }
 
