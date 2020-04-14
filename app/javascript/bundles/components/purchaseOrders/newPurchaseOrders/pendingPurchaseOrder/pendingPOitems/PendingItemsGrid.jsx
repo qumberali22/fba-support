@@ -10,7 +10,8 @@ export default class AddToShipmentModal extends Component {
   state = {
     isShipmentModalOpen: false,
     selectedNode: {},
-    isModalOpenAddToShipment: false
+    isModalOpenAddToShipment: false,
+    addingMultipleItemsIntoShipment: false
   }
 
   columnDefinitions = [
@@ -128,9 +129,9 @@ export default class AddToShipmentModal extends Component {
       if (!newPendingPo) return;
 
       if (inbound_shipments && inbound_shipments.length) {
-        return this.setState({ isModalOpenAddToShipment: true, selectedNode: node });
+        return this.setState({ isModalOpenAddToShipment: true, selectedNode: node, addingMultipleItemsIntoShipment: false });
       }
-      this.setState({ isShipmentModalOpen: true, selectedNode: node });
+      this.setState({ isShipmentModalOpen: true, selectedNode: node, addingMultipleItemsIntoShipment: false });
     });
   }
 
@@ -139,7 +140,12 @@ export default class AddToShipmentModal extends Component {
   }
 
   handleOpenCreateShipmentModal = () => {
-    this.setState({ isShipmentModalOpen: true });
+    debugger
+    this.setState({
+      isShipmentModalOpen: true
+    },
+      () => this.setState({ isModalOpenAddToShipment: false })
+    );
   }
 
   handleCloseAddToShipmentModal = () => {
@@ -154,6 +160,32 @@ export default class AddToShipmentModal extends Component {
     
     this.gridApi.redrawRows({
       rowNodes: [selectedNode]
+    });
+  }
+
+  handleOnAddAsingleIntoExistingShipment = ({ pendingPo }) => {
+    this.setState({ isModalOpenAddToShipment: false });
+
+    const { selectedNode } = this.state;
+    selectedNode.data = pendingPo;
+    
+    this.gridApi.redrawRows({
+      rowNodes: [selectedNode]
+    });
+  }
+
+  handleOnAddMultipleIntoExistingShipment = ({ pending_pos }) => {
+    this.setState({ isModalOpenAddToShipment: false });
+
+    pending_pos.forEach((pendingPo) => {
+      debugger
+      const { id } = pendingPo;
+      const node = this.gridApi.getRowNode(id);
+      node.data = pendingPo;
+
+      this.gridApi.redrawRows({
+        rowNodes: [node]
+      });
     });
   }
 
@@ -190,7 +222,7 @@ export default class AddToShipmentModal extends Component {
             <Button
               key="1"
               type='primary'
-              onClick={() => this.setState({ isModalOpenAddToShipment: true })}
+              onClick={() => this.setState({ isModalOpenAddToShipment: true, addingMultipleItemsIntoShipment: true })}
               style={{ marginRight: '-25px' }}>
               Add Remaining PO to Shipment
             </Button>
@@ -229,6 +261,8 @@ export default class AddToShipmentModal extends Component {
           {...this.state}
           onClose={this.handleCloseAddToShipmentModal}
           openCreateShipmnetModal={this.handleOpenCreateShipmentModal}
+          onAddIntoSignle={this.handleOnAddAsingleIntoExistingShipment}
+          onAddIntoMultiple={this.handleOnAddMultipleIntoExistingShipment}
         />
       </div>
     );

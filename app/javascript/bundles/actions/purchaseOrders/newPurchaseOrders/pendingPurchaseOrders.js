@@ -186,7 +186,7 @@ export const getShipplan = ({ poId }) => (dispatch) => {
     });
 };
 
-export const createShipmentForPO = ({ poId, transportContent }) => (dispatch, getState) => {
+export const createShipmentForPO = ({ poId, transportContent, poIndexId }) => (dispatch, getState) => {
   dispatch({ type: 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
 
   return axios({
@@ -198,10 +198,11 @@ export const createShipmentForPO = ({ poId, transportContent }) => (dispatch, ge
     }
   })
     .then(({ data }) => {
+      debugger
       const { pending_po } = data || {};
 
       const { purchaseOrders = [] } = getState().pendingPurchaseOrders;
-      const POindex = findIndex(purchaseOrders, ({ pending_pos: oldPo }) => oldPo.some(({ id: oldId }) => oldId === poId));
+      const POindex = findIndex(purchaseOrders, ({ id: indexId }) => indexId === poIndexId);
       const poItemIndex = findIndex(purchaseOrders[POindex].pending_pos, ({ id: itemId }) => itemId === poId);
 
       purchaseOrders[POindex].pending_pos[poItemIndex] = pending_po;
@@ -236,7 +237,7 @@ export const createShipmentForPO = ({ poId, transportContent }) => (dispatch, ge
     });
 };
 
-export const addRemainingToShipment = ({ poIndexId, shipmentId }) => (dispatch) => {
+export const addRemainingToShipment = ({ poIndexId, shipmentId }) => (dispatch, getState) => {
   dispatch({ type: 'ADD_REMAINING_PO_TO_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
 
   return axios({
@@ -246,16 +247,25 @@ export const addRemainingToShipment = ({ poIndexId, shipmentId }) => (dispatch) 
       "pending_po_index_id": poIndexId
     }
   })
-    .then(() => {
-      dispatch({
-        type: 'ADD_REMAINING_PO_TO_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_SUCCESS'
-      });
+    .then(({ data }) => {
+      debugger
+      const { pending_po_index } = data || {};
+      const { pending_pos } =  pending_po_index || {};
+
+      dispatch({ type: 'ADD_REMAINING_PO_TO_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_SUCCESS' });
+
+      const { purchaseOrders = [] } = getState().pendingPurchaseOrders;
+      const POindex = findIndex(purchaseOrders, ({ id }) => id === poIndexId);
+
+      purchaseOrders[POindex].pending_pos = pending_pos;
 
       notification.success({
         message: 'ADD REMAINING PO TO SHIPMENT',
         description: 'Shipment has been created successfully.',
         top: 65
       });
+
+      return { pending_pos };
     })
     .catch((error) => {
       const { response } = error || {};
@@ -268,7 +278,57 @@ export const addRemainingToShipment = ({ poIndexId, shipmentId }) => (dispatch) 
         top: 65
       });
 
-      dispatch({ type: 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_FAILED' });
+      dispatch({ type: 'ADD_REMAINING_PO_TO_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_FAILED' });
+      
+      return { error };
+    });
+};
+
+export const addToExistingShipment = ({ poItemId, shipmentId, poIndexId }) => (dispatch, getState) => {
+  dispatch({ type: 'ADD_INTO_EXISTING_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `/api/v2/inbound_shipments/add_item_into_shipment_by_ppo`,
+    data: {
+      pending_po_id: poItemId,
+      shipment_id: shipmentId
+    }
+  })
+    .then(({ data }) => {
+      const { pending_po } = data || {};
+
+      const { purchaseOrders = [] } = getState().pendingPurchaseOrders;
+      const POindex = findIndex(purchaseOrders, ({ id: indexId }) => indexId === poIndexId);
+      const poItemIndex = findIndex(purchaseOrders[POindex].pending_pos, ({ id: itemId }) => itemId === poItemId);
+
+      purchaseOrders[POindex].pending_pos[poItemIndex] = pending_po;
+
+      dispatch({
+        type: 'ADD_INTO_EXISTING_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_SUCCESS',
+        payload: { purchaseOrders }
+      });
+
+      notification.success({
+        message: 'ADD INTO EXISTING SHIPMENT',
+        description: 'Item has been added successfully into existing Shipment.',
+        top: 65
+      });
+
+      return { pendingPo: pending_po };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'ADD INTO EXISTING SHIPMENT',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'ADD_INTO_EXISTING_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_FAILED' });
       
       return { error };
     });

@@ -10,7 +10,9 @@ export default class CreateShipmentModel extends Component {
   };
 
   submitCreatePlan = () => {
-    const { createShipmentForPO, selectedNode, onCreateShipment } = this.props;
+    const { createShipmentForPO, selectedNode, onCreateShipment, pendingPoItem } = this.props;
+    const { id: poIndexId } = pendingPoItem || {};
+  
     const { data } = selectedNode || {};
     const { id } = data || {};
     const { validateFieldsAndScroll } = this.TransportForm;
@@ -29,7 +31,7 @@ export default class CreateShipmentModel extends Component {
           phone
         };
 
-        createShipmentForPO({ poId: id, transportContent }).then(({ isShipmentCreated, pendingPo }) => {
+        createShipmentForPO({ poId: id, transportContent, poIndexId }).then(({ isShipmentCreated, pendingPo }) => {
           if (!isShipmentCreated) return;
           onCreateShipment({ pendingPo });
         });

@@ -14,6 +14,9 @@ const initialState = {
   createBulkShipment: {
     fetching: false,
     newPendingPo: {}
+  },
+  addIntoExistingShipment: {
+    fetching: false
   }
 };
 
@@ -105,6 +108,29 @@ const pendingPurchaseOrders = (state = initialState, action) => {
         ...action.payload,
         createBulkShipment: {
           ...state.createBulkShipment,
+          fetching: false
+        }
+      }
+    }
+    case 'ADD_REMAINING_PO_TO_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_REQUEST':
+    case 'ADD_INTO_EXISTING_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_REQUEST': {
+      return {
+        ...state,
+        addIntoExistingShipment: {
+          ...state.addIntoExistingShipment,
+          fetching: true
+        }
+      }
+    }
+    case 'ADD_REMAINING_PO_TO_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_FAILED':
+    case 'ADD_REMAINING_PO_TO_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_SUCCESS':
+    case 'ADD_INTO_EXISTING_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_FAILED':
+    case 'ADD_INTO_EXISTING_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_SUCCESS': {
+      return {
+        ...state,
+        ...action.payload,
+        addIntoExistingShipment: {
+          ...state.addIntoExistingShipment,
           fetching: false
         }
       }

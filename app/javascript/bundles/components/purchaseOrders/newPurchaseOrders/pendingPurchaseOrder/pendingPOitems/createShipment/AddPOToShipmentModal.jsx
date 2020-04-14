@@ -43,6 +43,7 @@ export default class AddToShipmentModal extends Component {
       width: 90,
       cellRendererFramework: ({ data }) => {
         const { id } = data || {};
+        const { addingMultipleItemsIntoShipment } = this.props;
         return (
           <div>
             <Tooltip title='Add to Shipment'>
@@ -58,17 +59,42 @@ export default class AddToShipmentModal extends Component {
       }
     }
   ];
+
   handleAddToExistingShipment = ({ id }) => {
-    const { pendingPoItem, addRemainingToShipment } = this.props;
+    const { addingMultipleItemsIntoShipment } = this.props;
+    addingMultipleItemsIntoShipment
+      ? this.handleAddMultipleIntoExistingShipment({ id })
+      : this.handleAddSingleIntoExistingShipment({ id })
+  }
+
+  handleAddSingleIntoExistingShipment = ({ id }) => {
+    const { selectedNode, addToExistingShipment, onAddIntoSignle, pendingPoItem } = this.props;
+    const { id: poIndexId } = pendingPoItem || {};
+    const { data } = selectedNode || {};
+    const { id: poItemId } = data || {};
+
+    addToExistingShipment({ poItemId, shipmentId: id, poIndexId })
+      .then(({ pendingPo }) => {
+        if (!pendingPo) return;
+        
+        onAddIntoSignle({ pendingPo });
+      });
+  }
+
+  handleAddMultipleIntoExistingShipment = ({ id }) => {
+    const { pendingPoItem, addRemainingToShipment, onAddIntoMultiple } = this.props;
     const { id: poIndexId } = pendingPoItem || {};
 
-    addRemainingToShipment({ poIndexId, shipmentId: id });
+    addRemainingToShipment({ poIndexId, shipmentId: id })
+      .then(({ pending_pos }) => {
+        if (!pending_pos || !pending_pos.length) return;
+        onAddIntoMultiple({ pending_pos });
+      });
   }
 
   handleCreateNewShipment = () => {
-    const { openCreateShipmnetModal, onClose} = this.props;
-
-    onClose();
+    debugger
+    const { openCreateShipmnetModal } = this.props;
     openCreateShipmnetModal();
   }
 
@@ -93,8 +119,9 @@ export default class AddToShipmentModal extends Component {
   }
 
   render() {
-    const { onClose, pendingPoItem, isModalOpenAddToShipment } = this.props;
+    const { onClose, pendingPoItem, isModalOpenAddToShipment, addIntoExistingShipment } = this.props;
     const { inbound_shipments = [] } = pendingPoItem || {};
+    const { fetching } = addIntoExistingShipment || {};
     return (
       <Modal
         width='60%'
@@ -125,7 +152,7 @@ export default class AddToShipmentModal extends Component {
               </Button>
             ]}
           />
-          <Spin tip='Loading...' spinning={false}>
+          <Spin tip='Loading...' spinning={fetching}>
             <div className='ag-theme-balham' style={{ height: 'calc(70vh - 54px)', padding: '10px' }}>
               <AgGridReact
                 reactNext={true}
