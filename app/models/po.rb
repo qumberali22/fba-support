@@ -93,7 +93,7 @@ class Po < ApplicationRecord
       suggested_order_quantity: [vendoritem.seller_sku&.re_order_quantity.to_i, 0].max,
       automatic_generated: automatic_generated,
       not_received: missing_quantity,
-      seller_sku_id: vendoritem.try(:seller_sku).try(:id),,
+      seller_sku_id: vendoritem.try(:seller_sku).try(:id)
     }
   end
 
