@@ -123,6 +123,7 @@ class Grid extends React.Component {
       if (this.props.purchaseOrders && this.props.purchaseOrders.length > 0) {
         if (nodeToBeUpdated && this.props.updatedPurchaseOrder && (!(isEmpty(this.props.updatedPurchaseOrder)))) {
           nodeToBeUpdated.data = this.props.updatedPurchaseOrder;
+
           this.gridApi.redrawRows({
             rowNodes: [nodeToBeUpdated]
           });
@@ -169,7 +170,7 @@ class Grid extends React.Component {
 
   updateOrderQuantity = (params) => {
     const { updatePOItem, clearSelectedItems } = this.props;
-    let { newValue, oldValue } = params;
+    let { newValue, oldValue, node } = params;
     const { id, case_quantity } = params.data;
 
     let isValueChanged = false;
@@ -184,6 +185,7 @@ class Grid extends React.Component {
         } else {
           params.data.order_quantity = newValue;
           isValueChanged = true;
+          nodeToBeUpdated = node;
 
           updatePOItem({
             purchaseOrderItemId: id,
