@@ -155,16 +155,17 @@ class PendingPo < ApplicationRecord
     bundle_quantity * cost
   end
 
-  def as_json(options={ all_info: false })
+  def as_json(options={all_info: false })
     super.except("created_at", "updated_at", "status_date").tap do |hash|
       hash["remained"] = remained
       hash["created_at"] = created_at.strftime("%B %d, %Y")
       hash["datatype"] = "pending_po_item"
       hash["stage_status"] = ""
       hash["shipment_id"] = ""
-      hash["pending_po_index"] = pending_po_index
+      hash["pending_po_index"] = pending_po_index unless options[:all_info]
       hash["inbound_shipment_item"] = inbound_shipment_item
       hash["inbound_shipplan_item"] = inbound_shipplan_item
+      hash["vendoritem"] = vendoritem if options[:all_info]
       next unless options[:all_info]
       hash["sku"] = vendoritem.sellersku
       hash["vendortitle"] = vendoritem.title

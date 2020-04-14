@@ -43,7 +43,7 @@ class PendingPoIndex < ApplicationRecord
     self.save
   end
 
-  def as_json(*)
+  def as_json(opt = {})
     super.except("created_at","updated_at").tap do |hash|
       hash[:vendor] = vendor
       hash[:company] = company_address.try(:addressable)
@@ -59,7 +59,7 @@ class PendingPoIndex < ApplicationRecord
       hash[:missing_quantity] = missing_quantity
       hash[:created_at] = created_at.strftime("%B %d, %Y")
       hash[:inbound_shipments] = inbound_shipments
-      # hash[:pending_po] = pending_pos
+      hash[:pending_pos] = pending_pos.as_json({all_info: true}) if opt[:include_pending_po]
       # hash[:invoices] = invoices
     end
   end
