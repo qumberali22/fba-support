@@ -52,7 +52,7 @@ class LocationModal extends Component {
     }, {
       headerName: 'Actions',
       pinned: 'right',
-      width: 100,
+      width: 140,
       sortable: false,
       cellRendererFramework: ({ data }) => {
         const { markAsShipped, showLocations, removeFromLocations } = this.props;
@@ -98,6 +98,18 @@ class LocationModal extends Component {
                 </Button>
               </Tooltip>
             </Popconfirm>
+
+            <Tooltip title='Transport Plan'>
+            <Button
+              style={{ width: 35, marginRight: 5 }}
+              icon='link'
+              onClick={() => {
+                const { origin } = window.location;
+                window.open(`${origin}/inbound_shipments/${inbound_shipment_id}`)
+              }}
+              size='small'
+            />
+          </Tooltip>
           </div>
         );
       }
