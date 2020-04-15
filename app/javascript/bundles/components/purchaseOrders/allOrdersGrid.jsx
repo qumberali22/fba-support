@@ -178,6 +178,16 @@ class allOrdersGrid extends React.Component {
         return 'N/A';
       }
     }, {
+      headerName: 'Status',
+      field: 'status',
+      width: 135,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return 'Active';
+        }
+        return 'Inactive';
+      }
+    }, {
       headerName: 'Created',
       field: 'created_at',
       width: 150,
@@ -198,34 +208,19 @@ class allOrdersGrid extends React.Component {
         return 'N/A';
       }
     }, {
-      headerName: 'COST',
-      field: 'cost',
-      width: 100,
-      editable: true,
-      cellRendererFramework: (params) => {
-        let { value } = params;
-
-        return (
-          <div>
-            {value ? value : 0}
-            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-          </div>
-        );
-      },
-      valueSetter: this.pendingPosUpdate
-    }, {
-      headerName: 'E.Cost',
-      field: 'order_cost',
-      width: 100,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
-        }
-        return 'N/A';
-      }
-    }, {
       headerName: 'Quantity',
       children: [
+        {
+          headerName: 'Ordered',
+          field: 'order_quantity',
+          width: 100,
+          cellRenderer: ({ value }) => {
+            if (value || value >= 0){
+              return value;
+            }
+            return 'N/A';
+          }
+        },
         {
           headerName: 'Confirmed',
           field: 'confirmed_qty',
@@ -242,17 +237,6 @@ class allOrdersGrid extends React.Component {
             );
           },
           valueSetter: this.pendingPosUpdate
-        },
-        {
-          headerName: 'Ordered',
-          field: 'order_quantity',
-          width: 100,
-          cellRenderer: ({ value }) => {
-            if (value || value >= 0){
-              return value;
-            }
-            return 'N/A';
-          }
         },
         {
           headerName: 'Received',
@@ -292,7 +276,38 @@ class allOrdersGrid extends React.Component {
           valueSetter: this.pendingPosUpdate
         }
       ]
-    },{
+    }, {
+      headerName: 'Cost',
+      children: [
+        {
+          headerName: 'Unit',
+          field: 'cost',
+          width: 100,
+          editable: true,
+          cellRendererFramework: (params) => {
+            let { value } = params;
+
+            return (
+              <div>
+                {value ? value : 0}
+                <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+              </div>
+            );
+          },
+          valueSetter: this.pendingPosUpdate
+        },
+        {
+          headerName: 'Order',
+          field: 'order_cost',
+          width: 100,
+          cellRenderer: ({ value }) => {
+            if (value || value >= 0){
+              return value;
+            }
+            return 'N/A';
+          }
+        }]
+    }, {
       headerName: 'Shipped Packs',
       field: 'shipped_packs',
       width: 110,
@@ -301,17 +316,6 @@ class allOrdersGrid extends React.Component {
           return value;
         }
         return 'N/A';
-      }
-    },
-    {
-      headerName: 'Status',
-      field: 'status',
-      width: 135,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return 'Active';
-        }
-        return 'Inactive';
       }
     },
     {
@@ -394,7 +398,7 @@ class allOrdersGrid extends React.Component {
       }
     },
     {
-      headerName: 'date invoiced',
+      headerName: 'Date invoiced',
       field: 'date_invoiced',
       width: 120,
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
@@ -738,7 +742,7 @@ class allOrdersGrid extends React.Component {
         </Modal>
         <div style={{ marginTop: "5px", marginBottom: "3px", height: "33px" }}>
           <Row gutter={24}>
-            <Col span={12}>
+            {/* <Col span={12}>
               <Descriptions>
                 <Descriptions.Item label="Total Quantity without Invoice:">
                   2331
@@ -747,8 +751,8 @@ class allOrdersGrid extends React.Component {
                   2132
                 </Descriptions.Item>
               </Descriptions>
-            </Col>
-            <Col span={11}>
+            </Col> */}
+            <Col span={22}>
               <Pagination
                 style={{ float: "right" }}
                 current={pagination.pageNumber}
