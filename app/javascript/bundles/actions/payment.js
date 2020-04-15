@@ -48,6 +48,41 @@ export const createUserSubscription = ({ token }) => (dispatch) => {
   });
 };
 
+export const addBankAccount = (public_token, account_id) => (dispatch) => {
+  dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: '/api/v2/plaid/generate_access_token',
+    headers: {
+      'X-CSRF-Token': ReactOnRails.authenticityToken()
+    },
+    data: {
+      public_token,
+      account_id
+    }
+  }).then(({ data }) => {
+    const { success, response } = data;
+    if (success) {
+      return dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_SUCCESS', payload: { success, response } });
+    }
+    notification.error({
+      message: 'Add Account',
+      description: response,
+      top: 65
+    });
+    return dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_FAILED', success });
+  }).catch((error) => {
+    notification.error({
+      message: 'Add Account',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_FAILED' });
+  });
+};
+
 export const initializeLoading = () => (dispatch) => {
   dispatch({ type: 'INITIALIZE_LOADING_FOR_TOKEN_GENERATION' });
 };
@@ -139,8 +174,8 @@ export const updateCustomersDefaultCard = (card_id) => (dispatch) => {
       const { default_source } = customer;
 
       notification.success({
-        message: 'UPDATE CUSTOMER DEFAULT CARD',
-        description: 'Default card successfully updated !',
+        message: 'UPDATE CUSTOMER DEFAULT Payment Source',
+        description: 'Default Payment Source successfully updated !',
         top: 65
       });
 
@@ -391,20 +426,7 @@ export const downloadShipmentInvoice = (invoice) => (dispatch) => {
 };
 
 export const downloadRemovalInvoices = (invoice) => (dispatch) => {
-  const {
-    name: invoiceName,
-    user_name: userName,
-    created_at: createdAt,
-    removal_box_invoices: removalBoxInvoices
-  } = invoice;
-
-  downloadRemovalInvoice({
-    invoiceName,
-    userName,
-    createdAt,
-    removalBoxInvoices
-  });
-
+  downloadRemovalInvoice(invoice);
   dispatch({ type: 'DOWNLOAD_REMOVAL_INVOICE' });
 };
 

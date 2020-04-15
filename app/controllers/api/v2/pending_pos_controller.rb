@@ -41,7 +41,9 @@ class Api::V2::PendingPosController < ActionController::API
 
   def destroy
     pending_po = PendingPo.find(params[:id])
+    pending_po_index = pending_po.pending_po_index
     pending_po.destroy
+    pending_po_index.destroy unless pending_po_index.pending_pos.exists?
     render json: ({success: true, pending_po: pending_po}), status: 200
   end
 

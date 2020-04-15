@@ -86,7 +86,7 @@ class Grid extends React.Component {
     let value = 'N/A';
     if (amount || amount === 0) {
       value = round(amount, 2).toFixed(2);
-      value = `${value}`;
+      value = `$${value}`;
     }
     return value;
   }
@@ -100,19 +100,25 @@ class Grid extends React.Component {
     return value;
   }
 
-  calculateTotalInvoiceBalance = (removal_box_invoices) => {
+  calculateTotalInvoiceBalance = (invoice) => {
+    const { current_default_source_bank, removal_box_invoices } = invoice;
     let totalUnitsAmount = 0;
     let totalBoxAmount = 0;
+    
     removal_box_invoices.map(({ units_amount, box_amount}) => {
       totalUnitsAmount = totalUnitsAmount + units_amount;
       totalBoxAmount = totalBoxAmount + box_amount;
     });
 
     const totalAmount = (totalBoxAmount + totalUnitsAmount);
-    const creditCardSurcharge = (totalAmount * 3.5 * 0.01);
-    const balanceDue = totalAmount + creditCardSurcharge;
 
-    return this.formatAmountForBalance(balanceDue);
+    let balanceDue = totalAmount;
+    if (current_default_source_bank === false) {
+      const creditCardSurcharge = (totalAmount * 3.5 * 0.01);
+      balanceDue = totalAmount + creditCardSurcharge;
+    }
+
+    return balanceDue;
   }
 
   columnDefinitions = [
@@ -183,7 +189,7 @@ class Grid extends React.Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data, node } = params;
-        const { id, status, paid_at, removal_box_invoices, name, user_name, created_at } = data;
+        const { id, status, paid_at, removal_box_invoices, name, user_name, created_at, payment_requested_at } = data;
         
         const showDownloadInvoiceButton = () => {
           return (
@@ -193,7 +199,7 @@ class Grid extends React.Component {
                 size='small'
                 onClick={() => {
                   if (id){
-                    this.handleDownloadInvoice(name, user_name, created_at, removal_box_invoices);
+                    this.handleDownloadInvoice(data);
                   } else {
                     notification.error({
                       message: 'PREVIEW INVOICE',
@@ -210,12 +216,7 @@ class Grid extends React.Component {
         }
       
         const previewPDF = () => {
-          const [pdfDoc, previewPDF] = getRemovalInvoicePDF({
-            invoiceName: name,
-            userName: user_name,
-            createdAt: created_at,
-            removalBoxInvoices: removal_box_invoices
-          });
+          const [pdfDoc, previewPDF] = getRemovalInvoicePDF(data);
     
           this.setState({ previewPDF });
           this.pdfDoc = pdfDoc;
@@ -249,38 +250,51 @@ class Grid extends React.Component {
 
         const showChargeAmountButton = () => {
           if (status === 'Closed' && (!paid_at)) {
-            return (
-              <Tooltip title='Charge Amount'>
-                <Button
-                  size='small'
-                  onClick={() => {
-                    if (id){
-                      const totalAmount = this.calculateTotalInvoiceBalance(removal_box_invoices);
-                      if (totalAmount !== -1){
-                        this.setState({
-                          openModalForAmountCharge: true,
-                          selectedRow: node,
-                          totalBalanceToCharge: totalAmount
-                        });
+            if( payment_requested_at ){
+              return (
+                <Tooltip title='You already requested charge for this invoice.'>
+                  <Button
+                    size='small'
+                    disabled>
+                    <Icon type='dollar' />
+                  </Button>
+                </Tooltip>
+              );
+            }
+            else{
+              return (
+                <Tooltip title='Charge Amount'>
+                  <Button
+                    size='small'
+                    onClick={() => {
+                      if (id){
+                        const totalAmount = this.calculateTotalInvoiceBalance(data);
+                        if (totalAmount !== -1){
+                          this.setState({
+                            openModalForAmountCharge: true,
+                            selectedRow: node,
+                            totalBalanceToCharge: totalAmount
+                          });
+                        } else {
+                          notification.error({
+                            message: 'CHARGE INVOICE',
+                            description: `Unable to calculate balance for invoiceID ${id} !`,
+                            top: 60
+                          });
+                        }
                       } else {
-                        notification.error({
+                        notification.warning({
                           message: 'CHARGE INVOICE',
-                          description: `Unable to calculate balance for invoiceID ${id} !`,
+                          description: 'InvoiceID does not exist !',
                           top: 60
                         });
                       }
-                    } else {
-                      notification.warning({
-                        message: 'CHARGE INVOICE',
-                        description: 'InvoiceID does not exist !',
-                        top: 60
-                      });
-                    }
-                  }}>
-                  <Icon type='dollar' />
-                </Button>
-              </Tooltip>
-            );
+                    }}>
+                    <Icon type='dollar' />
+                  </Button>
+                </Tooltip>
+              );
+            }
           }
           return null;
         }
@@ -296,13 +310,8 @@ class Grid extends React.Component {
     }
   ];
 
-  handleDownloadInvoice = (name, user_name, created_at, removal_box_invoices) => {
-    downloadRemovalInvoice({
-      invoiceName: name,
-      userName: user_name,
-      createdAt: created_at,
-      removalBoxInvoices: removal_box_invoices
-    });
+  handleDownloadInvoice = (invoice) => {
+    downloadRemovalInvoice(invoice);
   }
 
   onPageSizeChange = (current, pageSize) => {
@@ -449,12 +458,13 @@ class Grid extends React.Component {
     const { totalBalanceToCharge, selectedRow } = this.state;
   
     const { data } = selectedRow;
-    const { id, user_id } = data || {};
+    const { id, user_id, current_default_source_bank } = data || {};
 
     confirmPayment({
       amount: totalBalanceToCharge,
       userId: user_id,
-      invoiceId: id
+      invoiceId: id,
+      current_default_source_bank
     }).then(() => {
       this.closeModalForChargeAmount();
       getRemovalInvoices();
@@ -484,7 +494,7 @@ class Grid extends React.Component {
               <p> <strong> User: </strong> {user_name || 'N/A'}</p>	
               {/* <p> <strong> Email: </strong> {email || 'N/A'}</p> */}
               <Divider />
-              <p> <strong> Amount to be Charged: </strong> ${totalBalanceToCharge}</p>
+              <p> <strong> Amount to be Charged: </strong> {this.formatAmountForBalance(totalBalanceToCharge)}</p>
             </div>
         </Modal>
       </div>

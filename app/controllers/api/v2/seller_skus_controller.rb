@@ -5,6 +5,14 @@ class Api::V2::SellerSkusController < ApplicationController
     set_inventories current_user
   end
 
+  def show
+    seller_sku = current_user.seller_skus.find_by(id: params[:id])
+    render json: {
+      seller_sku: seller_sku.as_json,
+      success: true
+    }
+  end
+
   def update
     seller_sku = current_user.seller_skus.find_by(id: params[:id])
     if seller_sku.present?
@@ -129,6 +137,7 @@ class Api::V2::SellerSkusController < ApplicationController
       render json: { status: 401, error: 'You are not authorized to perform this action' }
     end
   end
+
 
   private
 

@@ -149,4 +149,5 @@ gem 'toastr-rails'
 
 gem 'sidekiq-limit_fetch'
 
+gem 'plaid'
 gem 'pretender'

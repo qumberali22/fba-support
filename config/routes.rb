@@ -275,6 +275,7 @@ Rails.application.routes.draw do
         collection do
           post :add_vendor
           delete :remove_account
+          get :all_users
         end
       end
       resources :charges do
@@ -293,6 +294,13 @@ Rails.application.routes.draw do
       resources :companies do
         collection do
           get :my_company
+        end
+      end
+
+      resources :plaid do
+        collection do
+          post :generate_access_token
+          post :generate_bank_account
         end
       end
 
