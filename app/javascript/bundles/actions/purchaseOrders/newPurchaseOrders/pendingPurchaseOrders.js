@@ -186,7 +186,7 @@ export const getShipplan = ({ poId }) => (dispatch) => {
     });
 };
 
-export const createShipmentForPO = ({ poId, transportContent, poIndexId }) => (dispatch, getState) => {
+export const createShipmentForPO = ({ poId, transportContent }) => (dispatch) => {
   dispatch({ type: 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
 
   return axios({
@@ -197,20 +197,8 @@ export const createShipmentForPO = ({ poId, transportContent, poIndexId }) => (d
       tranport_content_tmp: transportContent
     }
   })
-    .then(({ data }) => {
-      debugger
-      const { pending_po } = data || {};
-
-      const { purchaseOrders = [] } = getState().pendingPurchaseOrders;
-      const POindex = findIndex(purchaseOrders, ({ id: indexId }) => indexId === poIndexId);
-      const poItemIndex = findIndex(purchaseOrders[POindex].pending_pos, ({ id: itemId }) => itemId === poId);
-
-      purchaseOrders[POindex].pending_pos[poItemIndex] = pending_po;
-
-      dispatch({
-        type: 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_SUCCESS',
-        payload: { purchaseOrders }
-      });
+    .then(() => {
+      dispatch({ type: 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_SUCCESS' });
 
       notification.success({
         message: 'CREATE BULK SHIPMENT',
@@ -218,7 +206,7 @@ export const createShipmentForPO = ({ poId, transportContent, poIndexId }) => (d
         top: 65
       });
 
-      return { isShipmentCreated: true, pendingPo: pending_po };
+      return { isShipmentCreated: true  };
     })
     .catch((error) => {
       const { response } = error || {};
@@ -232,12 +220,11 @@ export const createShipmentForPO = ({ poId, transportContent, poIndexId }) => (d
       });
 
       dispatch({ type: 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_FAILED' });
-      
       return { error };
     });
 };
 
-export const addRemainingToShipment = ({ poIndexId, shipmentId }) => (dispatch, getState) => {
+export const addRemainingToShipment = ({ poIndexId, shipmentId }) => (dispatch) => {
   dispatch({ type: 'ADD_REMAINING_PO_TO_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
 
   return axios({
@@ -247,25 +234,15 @@ export const addRemainingToShipment = ({ poIndexId, shipmentId }) => (dispatch, 
       "pending_po_index_id": poIndexId
     }
   })
-    .then(({ data }) => {
-      debugger
-      const { pending_po_index } = data || {};
-      const { pending_pos } =  pending_po_index || {};
-
-      dispatch({ type: 'ADD_REMAINING_PO_TO_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_SUCCESS' });
-
-      const { purchaseOrders = [] } = getState().pendingPurchaseOrders;
-      const POindex = findIndex(purchaseOrders, ({ id }) => id === poIndexId);
-
-      purchaseOrders[POindex].pending_pos = pending_pos;
+    .then(() => {
 
       notification.success({
         message: 'ADD REMAINING PO TO SHIPMENT',
-        description: 'Shipment has been created successfully.',
+        description: 'Items has been added successfully into existing Shipmen',
         top: 65
       });
 
-      return { pending_pos };
+      return { isAddedIntoShipment: true };
     })
     .catch((error) => {
       const { response } = error || {};
@@ -284,7 +261,7 @@ export const addRemainingToShipment = ({ poIndexId, shipmentId }) => (dispatch, 
     });
 };
 
-export const addToExistingShipment = ({ poItemId, shipmentId, poIndexId }) => (dispatch, getState) => {
+export const addToExistingShipment = ({ poItemId, shipmentId }) => (dispatch) => {
   dispatch({ type: 'ADD_INTO_EXISTING_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
 
   return axios({
@@ -295,18 +272,9 @@ export const addToExistingShipment = ({ poItemId, shipmentId, poIndexId }) => (d
       shipment_id: shipmentId
     }
   })
-    .then(({ data }) => {
-      const { pending_po } = data || {};
-
-      const { purchaseOrders = [] } = getState().pendingPurchaseOrders;
-      const POindex = findIndex(purchaseOrders, ({ id: indexId }) => indexId === poIndexId);
-      const poItemIndex = findIndex(purchaseOrders[POindex].pending_pos, ({ id: itemId }) => itemId === poItemId);
-
-      purchaseOrders[POindex].pending_pos[poItemIndex] = pending_po;
-
+    .then(() => {
       dispatch({
-        type: 'ADD_INTO_EXISTING_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_SUCCESS',
-        payload: { purchaseOrders }
+        type: 'ADD_INTO_EXISTING_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_SUCCESS'
       });
 
       notification.success({
@@ -315,7 +283,7 @@ export const addToExistingShipment = ({ poItemId, shipmentId, poIndexId }) => (d
         top: 65
       });
 
-      return { pendingPo: pending_po };
+      return { isAddedIntoShipment: true };
     })
     .catch((error) => {
       const { response } = error || {};
@@ -329,6 +297,50 @@ export const addToExistingShipment = ({ poItemId, shipmentId, poIndexId }) => (d
       });
 
       dispatch({ type: 'ADD_INTO_EXISTING_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_FAILED' });
+      
+      return { error };
+    });
+};
+
+export const getPoIndex = ({ poIndexId }) => (dispatch) => {
+  dispatch({ type: 'GET_PO_INDEX_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
+
+  return axios({
+    method: 'GET',
+    url: `/api/v2/pending_po_indices/${poIndexId}`,
+    params: {
+      filters_hash: {
+        filters: []
+      }
+    }
+  })
+    .then(({ data }) => {
+      const { pending_po_index, pending_pos } = data || {};
+      dispatch({
+        type: 'GET_PO_INDEX_FOR_PENDING_PURCHASE_ORDERS_SUCCESS',
+        payload: {
+          pendingPos: pending_pos,
+          pendingPoIndex: pending_po_index
+        }
+      });
+      
+      return {
+        pendingPos: pending_pos,
+        pendingPoIndex: pending_po_index
+      };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'ADD INTO EXISTING SHIPMENT',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'GET_PO_INDEX_FOR_PENDING_PURCHASE_ORDERS_FAILED' });
       
       return { error };
     });

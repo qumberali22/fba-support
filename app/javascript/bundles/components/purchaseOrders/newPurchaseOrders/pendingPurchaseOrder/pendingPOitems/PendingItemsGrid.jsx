@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { PageHeader, Spin, Tooltip, Button } from 'antd';
+import { PageHeader, Spin, Tooltip, Button, Tag } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
 
@@ -16,6 +16,121 @@ export default class AddToShipmentModal extends Component {
 
   columnDefinitions = [
     {
+      headerName: 'Product',
+      children: [
+        {
+          headerName: 'PO#',
+          field: 'workable.pending_po_index.po_name',
+          width: 120,
+          cellRenderer: ({ value }) => value || 'N/A'
+        }, {
+          headerName: 'Title',
+          field: 'vendoritem.seller_sku.item_name',
+          width: 270,
+          cellRenderer: ({ data, value }) => {
+            const { vendoritem } = data || {};
+            const { vendorasin, vendortitle } = vendoritem || {};
+            const { small_image, name } = vendorasin || {};
+            return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${name || value || vendortitle}`;
+          }
+        }, {
+          headerName: 'ASIN',
+          field: 'vendoritem.asin',
+          width: 110,
+          cellRendererFramework: ({ value }) =>
+            <a href={`https://www.amazon.com/gp/product/${value}`} target="_blank">{value}</a>
+        }, {
+          headerName: 'Vendor',
+          field: 'vendoritem.vendor',
+          width: 90,
+          cellRenderer: ({ value }) => value || 'N/A'
+        }, {
+          headerName: 'Vendor SKU',
+          field: 'vendoritem.vendorsku',
+          width: 120,
+          sortable: true,
+          cellRenderer: ({ value }) => value || 'N/A'
+        }, {
+          headerName: 'FNSKU',
+          field: 'vendoritem.seller_sku.fnsku',
+          width: 110,
+          sortable: true
+        }, {
+          headerName: 'SKU Status',
+          field: 'vendoritem.seller_sku.sku_status',
+          width: 110,
+          sortable: true,
+          cellRenderer: ({ value }) => value || 'N/A'
+        }, {
+          headerName: 'Seller SKU',
+          field: 'vendoritem.seller_sku.sku',
+          width: 110,
+          sortable: true,
+          cellRenderer: ({ value }) => value || 'N/A'
+        }
+      ]
+    }, {
+      headerName: 'Shipment',
+      children: [
+        {
+          headerName: 'ID',
+          field: 'inbound_shipment_item.inbound_shipment.shipment_id',
+          width: 120,
+          sortable: true,
+          cellRenderer: ({ value }) => value || 'N/A'
+        }, {
+          headerName: 'Name',
+          field: 'inbound_shipment_item.inbound_shipment.shipment_name',
+          width: 150,
+          sortable: true,
+          cellRenderer: ({ value }) => value || 'N/A'
+        }, {
+          headerName: 'Dest',
+          field: 'inbound_shipment_item.inbound_shipment.destination_fulfillment_center_id',
+          width: 80,
+          sortable: true,
+          cellRendererFramework: ({ value }) =>
+            value
+              ? <a target='_blank' href={`https://www.google.com/search?q=${value}`}>{value}</a>
+              : <div>N/A</div>
+        }, {
+          headerName: 'Status',
+          field: 'inbound_shipment_item.inbound_shipment.status',
+          width: 90,
+          sortable: true,
+          cellRendererFramework: ({ value }) =>
+            value
+              ? <Tag color='red'>{value}</Tag>
+              : <div>N/A</div>
+        }, {
+          headerName: 'Location',
+          width: 120,
+          cellRenderer: ({ data }) => {
+            const { inbound_shipment_item } = data || {};
+            const { inbound_shipment } = inbound_shipment_item || {};
+            const { locations } = inbound_shipment || {};
+            if (!locations || !locations.length) {
+              return 'N/A';
+            }
+
+            let location = ''
+            locations.forEach(({ location_number }, index) => {
+              location += location_number;
+              if (index !== locations.length - 1) location += ', ';
+            });
+
+            return location
+          }
+        }, {
+          headerName: 'Bundle Quantity',
+          field: 'ppo_bundle_quantity',
+          width: 150,
+          sortable: true,
+          cellRenderer: ({ value }) => value || 'N/A'
+        }
+      ]
+    },
+    {
       headerName: 'Total Units Buy',
       field: 'order_quantity',
       width: 100
@@ -24,21 +139,6 @@ export default class AddToShipmentModal extends Component {
       headerName: 'Item NO',
       field: 'vendoritem_id',
       width: 100
-    },
-    {
-      headerName: 'Product Name',
-      field: 'vendoritem.vendortitle',
-      width: 150,
-      ellRenderer: ({ value }) => value || 'N/A'
-    },
-    {
-      headerName: 'ASIN',
-      field: 'vendoritem.asin',
-      width: 110,
-      cellRendererFramework: ({ value }) =>
-        value
-          ? <a href={`https://www.amazon.com/gp/product/${value}`} target="_blank">{value}</a>
-          : <div>N/A</div>
     },
     {
       headerName: 'Unit Cost',
@@ -71,7 +171,7 @@ export default class AddToShipmentModal extends Component {
     {
       headerName: 'Actions',
       pinned: 'right',
-      width: 140,
+      width: 100,
       cellRendererFramework: ({ node }) => {
         const { data } = node;
         const { inbound_shipment_item } = data || {};
@@ -88,17 +188,6 @@ export default class AddToShipmentModal extends Component {
                 }}
                 size='small'>
               </Button>
-            </Tooltip>
-
-            <Tooltip title='Update Shipment'>
-              <Button
-                style={{
-                  width: 35,
-                  marginRight: 5
-                }}
-                size='small'
-                icon='edit'
-              />
             </Tooltip>
 
             <Tooltip title='Delete'>
@@ -119,8 +208,9 @@ export default class AddToShipmentModal extends Component {
   ];
 
   handleCreatePlan = ({ node }) => {
-    const { getShipplan, pendingPoItem } = this.props;
-    const { inbound_shipments } = pendingPoItem || {};
+    const { getShipplan, poItems } = this.props;
+    const { pendingPoIndex } = poItems || {};
+    const { inbound_shipments } = pendingPoIndex || {};
 
     const { data } = node;
     const { id } = data || {};
@@ -140,53 +230,14 @@ export default class AddToShipmentModal extends Component {
   }
 
   handleOpenCreateShipmentModal = () => {
-    debugger
     this.setState({
-      isShipmentModalOpen: true
-    },
-      () => this.setState({ isModalOpenAddToShipment: false })
-    );
+      isShipmentModalOpen: true,
+      isModalOpenAddToShipment: false
+    });
   }
 
   handleCloseAddToShipmentModal = () => {
     this.setState({ isModalOpenAddToShipment: false });
-  }
-
-  handleOnCreateShipment = ({ pendingPo }) => {
-    this.setState({ isShipmentModalOpen: false });
-
-    const { selectedNode } = this.state;
-    selectedNode.data = pendingPo;
-    
-    this.gridApi.redrawRows({
-      rowNodes: [selectedNode]
-    });
-  }
-
-  handleOnAddAsingleIntoExistingShipment = ({ pendingPo }) => {
-    this.setState({ isModalOpenAddToShipment: false });
-
-    const { selectedNode } = this.state;
-    selectedNode.data = pendingPo;
-    
-    this.gridApi.redrawRows({
-      rowNodes: [selectedNode]
-    });
-  }
-
-  handleOnAddMultipleIntoExistingShipment = ({ pending_pos }) => {
-    this.setState({ isModalOpenAddToShipment: false });
-
-    pending_pos.forEach((pendingPo) => {
-      debugger
-      const { id } = pendingPo;
-      const node = this.gridApi.getRowNode(id);
-      node.data = pendingPo;
-
-      this.gridApi.redrawRows({
-        rowNodes: [node]
-      });
-    });
   }
 
   gridReady = (params) => {
@@ -210,9 +261,8 @@ export default class AddToShipmentModal extends Component {
   }
 
   render() {
-    const { createBulkShipment, pendingPoItem } = this.props;
-    const { pending_pos } = pendingPoItem || {};
-    const { fetching } = createBulkShipment || {};
+    const { poItems } = this.props;
+    const { pendingPos, fetching } = poItems || {};
 
     return (
       <div style={{ height: '100%' }}>
@@ -224,7 +274,7 @@ export default class AddToShipmentModal extends Component {
               type='primary'
               onClick={() => this.setState({ isModalOpenAddToShipment: true, addingMultipleItemsIntoShipment: true })}
               style={{ marginRight: '-25px' }}>
-              Add Remaining PO to Shipment
+              Add All remaining items to Shipment
             </Button>
           ]}
         />
@@ -237,7 +287,7 @@ export default class AddToShipmentModal extends Component {
               deltaRowDataMode={false}
               animateRows={true}
               columnDefs={this.columnDefinitions}
-              rowData={pending_pos}
+              rowData={pendingPos}
               rowHeight={30}
               getRowNodeId={({ id }) => id}
               pagination={false}
@@ -253,7 +303,6 @@ export default class AddToShipmentModal extends Component {
           {...this.props}
           {...this.state}
           onClose={this.handleCloseCreateShipmentModal}
-          onCreateShipment={this.handleOnCreateShipment}
         />
 
         <AddPOToShipmentModal
@@ -261,8 +310,6 @@ export default class AddToShipmentModal extends Component {
           {...this.state}
           onClose={this.handleCloseAddToShipmentModal}
           openCreateShipmnetModal={this.handleOpenCreateShipmentModal}
-          onAddIntoSignle={this.handleOnAddAsingleIntoExistingShipment}
-          onAddIntoMultiple={this.handleOnAddMultipleIntoExistingShipment}
         />
       </div>
     );

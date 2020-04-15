@@ -10,8 +10,9 @@ export default class CreateShipmentModel extends Component {
   };
 
   submitCreatePlan = () => {
-    const { createShipmentForPO, selectedNode, onCreateShipment, pendingPoItem } = this.props;
-    const { id: poIndexId } = pendingPoItem || {};
+    const { createShipmentForPO, selectedNode, poItems, getPoIndex, onClose } = this.props;
+    const { pendingPoIndex } = poItems || {}
+    const { id: poIndexId } = pendingPoIndex || {};
   
     const { data } = selectedNode || {};
     const { id } = data || {};
@@ -31,10 +32,12 @@ export default class CreateShipmentModel extends Component {
           phone
         };
 
-        createShipmentForPO({ poId: id, transportContent, poIndexId }).then(({ isShipmentCreated, pendingPo }) => {
-          if (!isShipmentCreated) return;
-          onCreateShipment({ pendingPo });
-        });
+        createShipmentForPO({ poId: id, transportContent })
+          .then(({ isShipmentCreated }) => {
+            if (!isShipmentCreated) return;
+            onClose();
+            getPoIndex({ poIndexId });
+          });
       }
     });
   }

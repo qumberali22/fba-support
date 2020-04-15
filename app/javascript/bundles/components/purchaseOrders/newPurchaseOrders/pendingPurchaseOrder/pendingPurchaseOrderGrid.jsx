@@ -433,16 +433,14 @@ class Grid extends React.Component {
       width: 85,
       pinned: 'right',
       cellRendererFramework: ({ data }) => {
+        const { id } = data || {};
         return (
           <div>
             <Tooltip title="Create Bulk Shipment">
               <Button
                 size='small'
                 icon='car'
-                onClick={() => this.setState({
-                  isPendingItemsDrawerOpen: true,
-                  pendingPoItem: data
-                })}
+                onClick={() => this.handleOpenPOItemsDrawer({ id })}
               />
             </Tooltip>
           </div>
@@ -450,6 +448,13 @@ class Grid extends React.Component {
       }
     }
   ];
+
+  handleOpenPOItemsDrawer = ({ id }) => {
+    const { getPoIndex } = this.props;
+
+    this.setState({ isPendingItemsDrawerOpen: true });
+    getPoIndex({ poIndexId: id });
+  }
 
   handleClosePOItemsDrawer = () => {
     this.setState({ isPendingItemsDrawerOpen: false });

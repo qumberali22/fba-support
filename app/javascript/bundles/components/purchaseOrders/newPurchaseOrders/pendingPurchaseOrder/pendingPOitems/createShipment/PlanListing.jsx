@@ -2,8 +2,8 @@ import React from 'react'
 import { Descriptions } from 'antd';
 
 
-const PlanListing = ({ createBulkShipment }) => {
-  const { newPendingPo } = createBulkShipment || {};
+const PlanListing = ({ poItems }) => {
+  const { newPendingPo } = poItems || {};
   const { inbound_shipplan_item } = newPendingPo || {};
 
   let descriptionItems;

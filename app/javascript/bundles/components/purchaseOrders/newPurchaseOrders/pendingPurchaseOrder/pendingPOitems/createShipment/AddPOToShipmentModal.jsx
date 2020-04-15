@@ -68,32 +68,38 @@ export default class AddToShipmentModal extends Component {
   }
 
   handleAddSingleIntoExistingShipment = ({ id }) => {
-    const { selectedNode, addToExistingShipment, onAddIntoSignle, pendingPoItem } = this.props;
-    const { id: poIndexId } = pendingPoItem || {};
+    const { selectedNode, addToExistingShipment, onClose, poItems, getPoIndex } = this.props;
+
+    const { pendingPoIndex } = poItems || {};
+    const { id: poIndexId } = pendingPoIndex || {};
+  
     const { data } = selectedNode || {};
     const { id: poItemId } = data || {};
 
-    addToExistingShipment({ poItemId, shipmentId: id, poIndexId })
-      .then(({ pendingPo }) => {
-        if (!pendingPo) return;
-        
-        onAddIntoSignle({ pendingPo });
+    addToExistingShipment({ poItemId, shipmentId: id })
+      .then(({ isAddedIntoShipment }) => {
+        if (!isAddedIntoShipment) return;
+
+        onClose();
+        getPoIndex({ poIndexId });
       });
   }
 
   handleAddMultipleIntoExistingShipment = ({ id }) => {
-    const { pendingPoItem, addRemainingToShipment, onAddIntoMultiple } = this.props;
-    const { id: poIndexId } = pendingPoItem || {};
+    const { poItems, addRemainingToShipment, onClose, getPoIndex } = this.props;
+    const { pendingPoIndex } = poItems || {};
+    const { id: poIndexId } = pendingPoIndex || {};
 
     addRemainingToShipment({ poIndexId, shipmentId: id })
-      .then(({ pending_pos }) => {
-        if (!pending_pos || !pending_pos.length) return;
-        onAddIntoMultiple({ pending_pos });
+      .then(({ isAddedIntoShipment }) => {
+        if (!isAddedIntoShipment) return;
+
+        onClose();
+        getPoIndex({ poIndexId });
       });
   }
 
   handleCreateNewShipment = () => {
-    debugger
     const { openCreateShipmnetModal } = this.props;
     openCreateShipmnetModal();
   }
@@ -119,8 +125,10 @@ export default class AddToShipmentModal extends Component {
   }
 
   render() {
-    const { onClose, pendingPoItem, isModalOpenAddToShipment, addIntoExistingShipment } = this.props;
-    const { inbound_shipments = [] } = pendingPoItem || {};
+    const { onClose, isModalOpenAddToShipment, addIntoExistingShipment, addingMultipleItemsIntoShipment, poItems } = this.props;
+    const { pendingPoIndex } = poItems || {};
+    const { inbound_shipments } = pendingPoIndex || {};
+
     const { fetching } = addIntoExistingShipment || {};
     return (
       <Modal
@@ -145,6 +153,7 @@ export default class AddToShipmentModal extends Component {
               />,
               <Button
                 key={1}
+                hidden={addingMultipleItemsIntoShipment}
                 onClick={this.handleCreateNewShipment}
                 type="primary">
                 <Icon type="plus" />

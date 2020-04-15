@@ -11,9 +11,14 @@ const initialState = {
     pageNumber: 1,
     pageSize: 25
   },
-  createBulkShipment: {
-    fetching: false,
+  poItems: {
+    fetching: true,
+    pendingPos: [],
+    pendingPoIndex: {},
     newPendingPo: {}
+  },
+  createBulkShipment: {
+    fetching: false
   },
   addIntoExistingShipment: {
     fetching: false
@@ -80,8 +85,7 @@ const pendingPurchaseOrders = (state = initialState, action) => {
         }
       };
     }
-    case 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_REQUEST':
-    case 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_REQUEST': {
+    case 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_REQUEST': {
       return {
         ...state,
         createBulkShipment: {
@@ -91,21 +95,9 @@ const pendingPurchaseOrders = (state = initialState, action) => {
       }
     }
     case 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_FAILED':
-    case 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_FAILED':
-    case 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_SUCCESS': {
-      return {
-        ...state,
-        createBulkShipment: {
-          ...state.createBulkShipment,
-          fetching: false,
-          ...action.payload
-        }
-      }
-    }
     case 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_SUCCESS': {
       return {
         ...state,
-        ...action.payload,
         createBulkShipment: {
           ...state.createBulkShipment,
           fetching: false
@@ -128,10 +120,32 @@ const pendingPurchaseOrders = (state = initialState, action) => {
     case 'ADD_INTO_EXISTING_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_SUCCESS': {
       return {
         ...state,
-        ...action.payload,
         addIntoExistingShipment: {
           ...state.addIntoExistingShipment,
           fetching: false
+        }
+      }
+    }
+    case 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_REQUEST':
+    case 'GET_PO_INDEX_FOR_PENDING_PURCHASE_ORDERS_REQUEST': {
+      return {
+        ...state,
+        poItems: {
+          ...state.poItems,
+          fetching: true
+        }
+      }
+    }
+    case 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_FAILED':
+    case 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_SUCCESS':
+    case 'GET_PO_INDEX_FOR_PENDING_PURCHASE_ORDERS_FAILED':
+    case 'GET_PO_INDEX_FOR_PENDING_PURCHASE_ORDERS_SUCCESS': {
+      return {
+        ...state,
+        poItems: {
+          ...state.poItems,
+          fetching: false,
+          ...action.payload
         }
       }
     }
