@@ -161,7 +161,6 @@ class Api::V2::RepricerController < ActionController::API
 
   def update_product
     url = action_url  + "products/" + params[:id]
-    puts url + '*************************' + params[:product]
     begin
       response = HTTParty.patch(url, body: params[:product])
 
@@ -185,10 +184,9 @@ class Api::V2::RepricerController < ActionController::API
   end
 
   def update_product_with_sellersku
-    url = action_url  + "productsWithSellerSku/" + params[:id]
-    puts url + '========================' + params[:product]
+    url = action_url  + "update-single-product-with-sellersku/" + params[:id]
     begin
-      response = HTTParty.patch(url, body: params[:product])
+      response = HTTParty.patch(url, body: params[:product].to_json)
 
       if response['error']
         render json: {
