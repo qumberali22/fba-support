@@ -16,12 +16,12 @@ class Api::V2::PendingPosController < ActionController::API
   end
 
   def index
-    # params[:filters_hash] = "{\"filters\":[{\"field\": \"status\",\"operator\": \"=\",\"value\": 1}] }"
+    # params[:filters_hash] = "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"order\"}, {\"field\": \"status\",\"operator\": \"=\",\"value\": 1}, {\"field\": \"user_id\",\"operator\": \"=\",\"value\": 8}, {\"field\": \"user_id\",\"operator\": \"=\",\"value\": 8}] }"
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash], "pending_pos")
     per_page   = params[:per] || 10
     page_num   = params[:page] || 1
-    pending_pos = PendingPo.joins(:pending_po_index, vendoritem: :seller_sku).where(query)
+    pending_pos = PendingPo.joins(:pending_po_index, vendoritem: [:seller_sku, :vendor]).where(query)
     total_records = pending_pos.count
 
     render json: {success: true, total_records: total_records, pending_pos: pending_pos.page(page_num).per(per_page).as_json({ all_info: true })}

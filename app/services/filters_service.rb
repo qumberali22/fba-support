@@ -274,12 +274,18 @@ class FiltersService
   end
 
   def self.like_query_for_pending_pos(column, value, type)
-    "lower(vendoritems.vendortitle) LIKE '%#{value}%' OR (lower(vendoritems.asin) LIKE '%#{value}%' OR lower(vendoritems.upc) LIKE '%#{value}%' OR lower(vendoritems.pre_defined_sku) LIKE '%#{value}%' OR lower(seller_skus.sku) LIKE '%#{value}%' OR seller_skus.fnsku LIKE '%#{value}%' OR lower(seller_skus.item_name) LIKE '%#{value}%')"
+    "lower(vendoritems.vendortitle) LIKE '%#{value}%' OR (lower(vendoritems.asin) LIKE '%#{value}%' OR lower(vendoritems.upc) LIKE '%#{value}%' OR lower(vendoritems.pre_defined_sku) LIKE '%#{value}%' OR lower(seller_skus.sku) LIKE '%#{value}%' OR seller_skus.fnsku LIKE '%#{value}%' OR lower(seller_skus.item_name) LIKE '%#{value}%') OR lower(pending_pos.order_id) LIKE '%#{value}%'"
   end
 
   def self.equal_query(column, value, type)
     if column == 'created_at'
       "( Date(#{type}.#{column}) = '#{Date.strptime(value, "%m-%d-%Y")}')"
+    elsif type == 'pending_pos' && ['user_id', 'vendor_id'].include?(column)
+      if column == 'vendor_id'
+        "( vendors.id = '#{value}')"
+      else
+        "( vendors.user_id = '#{value}')"
+      end
     else
     "( #{type}.#{column} = '#{value}')"
     end
