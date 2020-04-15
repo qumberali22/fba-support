@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, Form, Modal, notification, Tag, Switch, Descriptions, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker } from 'antd';
+import { Spin, Tooltip, Form, Modal, Popconfirm, notification, Tag, Switch, Descriptions, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { downloadPurchaseOrderPDF } from '../../actions/utils/generatePDF';
 import pendingPosStatus from '../../constants/posStatuses';
@@ -40,9 +40,10 @@ class allOrdersGrid extends React.Component {
     };
   }
   componentDidMount() {
-    const { getPendingPos, getVendors } = this.props;
+    const { getPendingPos, getVendors, getUsers } = this.props;
     getPendingPos();
-    // getVendors();
+    getVendors();
+    getUsers();
   }
   formatAmount = (amount) => {
     let value = 'N/A';
@@ -71,25 +72,46 @@ class allOrdersGrid extends React.Component {
     pending_pos_index[field] = newValue;
     let isValueChanged = false;
     if (newValue) {
-      newValue = parseInt(newValue, 10);
-      oldValue = parseInt(oldValue, 10);
-
-      if (newValue >= 0 && newValue !== oldValue) {
-        params.data[field]= newValue;
-        isValueChanged = true;
-        updatePendingPos({
-          id,
-          updateObj: pending_pos_index
-        }).then((payloads)=>{
-          if (payloads) {
-            const { payload } = payloads;
-            node.data = payload.pending_po;
-            this.gridApi.redrawRows({
-              rowNodes: [node]
-            });
-          }
-        });
+      if(field == "order_id"){
+        newValue = newValue;
+        oldValue = oldValue;
+          params.data[field]= newValue;
+          isValueChanged = true;
+          updatePendingPos({
+            id,
+            updateObj: pending_pos_index
+          }).then((payloads)=>{
+            if (payloads) {
+              const { payload } = payloads;
+              node.data = payload.pending_po;
+              this.gridApi.redrawRows({
+                rowNodes: [node]
+              });
+            }
+          });
       }
+      else{
+        newValue = parseInt(newValue, 10);
+        oldValue = parseInt(oldValue, 10);
+  
+        if (newValue >= 0 && newValue !== oldValue) {
+          params.data[field]= newValue;
+          isValueChanged = true;
+          updatePendingPos({
+            id,
+            updateObj: pending_pos_index
+          }).then((payloads)=>{
+            if (payloads) {
+              const { payload } = payloads;
+              node.data = payload.pending_po;
+              this.gridApi.redrawRows({
+                rowNodes: [node]
+              });
+            }
+          });
+        }
+      }
+      
     }
 
     return isValueChanged;
@@ -116,7 +138,7 @@ class allOrdersGrid extends React.Component {
         return (value || po_name || 'N/A');
       }
     }, {
-      headerName: 'Name',
+      headerName: 'Product Name',
       field: 'vendortitle',
       width: 160,
       cellRenderer: ({ value }) => {
@@ -387,6 +409,51 @@ class allOrdersGrid extends React.Component {
         }
         return 'N/A';
       }
+    }, {
+      headerName: 'Order Id',
+      field: 'order_id',
+      width: 100,
+      editable: true,
+      cellRendererFramework: (params) => {
+        let { value } = params;
+
+        return (
+          <div>
+            {value ? value : 'N/A'}
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+          </div>
+        );
+      },
+      valueSetter: this.pendingPosUpdate
+    }, {
+      headerName: 'Actions',
+      width: 85,
+      sortable: false,
+      pinned: 'right',
+      cellRendererFramework: ({
+        data: {
+          id
+        }
+      }) => (
+        <div style={{ textAlign: 'center' }}>
+          <Popconfirm
+            placement="left"
+            title="Do you want to delete this pending po?"
+            onConfirm={() => this.handleDeletePO(id)}
+            okText="Yes"
+            cancelText="No"
+          >
+            <Tooltip title='Delete Pending Po'>
+              <Button
+                style={{ width: 35, marginRight: 5 }}
+                size='small'
+              >
+                <Icon type='delete' />
+              </Button>
+            </Tooltip>
+          </Popconfirm>
+        </div>
+      )
     }
   ];
 
@@ -411,6 +478,13 @@ class allOrdersGrid extends React.Component {
     setPageNumber(1);
     setPageSize(pageSize);
     getPendingPos();
+  }
+
+  handleDeletePO = (id) => {
+    const { deletePendingPO, getPendingPos } = this.props;
+    deletePendingPO(id).then(() => {
+      getPendingPos();
+    });
   }
 
   onPageChange = (pageNumber) => {
@@ -472,9 +546,15 @@ class allOrdersGrid extends React.Component {
     setPageNumber(1);
     getPendingPos();
   }
+  selectUserFilter = (userId) => {
+    const { setUserNameFilter, setPageNumber, getPendingPos } = this.props;
+    setUserNameFilter(Number(userId));
+    setPageNumber(1);
+    getPendingPos();
+  }
 
   render() {
-    const { pagination, vendors, total_records, pendingPos, orders, fetching } = this.props;
+    const { pagination, vendors, total_records, pendingPos, users, fetching } = this.props;
     // const { orders, fetching, total_records, pagination } = allOrders;
     const { getFieldDecorator } = this.props.form;
     let vendorNamesList = [];
@@ -484,6 +564,17 @@ class allOrdersGrid extends React.Component {
     if (vendors && vendors.length) {
       vendorNamesList = vendors.map(({id, name}) => {
         return <Option key={id}>{name}</Option>;
+      });
+    }
+    let usersList = [];
+    if (users && users.length) {
+      usersList = users.map(({id, full_name}) => {
+        let user_name;
+        if (full_name && full_name !== " "){
+          let user_name;
+          user_name = full_name.trim();
+          return <Option key={id} value={id} label={user_name}> <div>{user_name}</div> </Option>
+        } 
       });
     }
     return (
@@ -506,13 +597,35 @@ class allOrdersGrid extends React.Component {
             >
               {statuses}
             </Select>,
+            <Select
+              key="2"
+              allowClear
+              showSearch
+              optionFilterProp="children"
+              style={{ width: "220px", marginRight: 5 }}
+              placeholder="Search by Vendors"
+              onChange={this.selectVendorFilter}
+            >
+              {vendorNamesList && vendorNamesList}
+            </Select>,
+            <Select
+            key="3"
+            allowClear
+            showSearch
+            optionFilterProp="children"
+            style={{ width: "220px", marginRight: 5 }}
+            placeholder="Search by User"
+            onChange={this.selectUserFilter}
+          >
+            {usersList && usersList}
+          </Select>,
             <Input
               suffix={
-                <Tooltip title="Pos Name/Customer Code/Pos Code">
+                <Tooltip title="Product Name/Seller Sku/ASIN/PO #/Order ID">
                   <Icon type="question-circle" />
                 </Tooltip>
               }
-              key="3"
+              key="4"
               onChange={(e) => {
                 e.persist();
                 this.onKeywordFilterChange(e);
@@ -549,78 +662,80 @@ class allOrdersGrid extends React.Component {
           </div>
         </Spin>
         <Modal
-            visible={this.state.isModalVisible}
-            style={{ width: "55%" }}
-            bodyStyle={{ backgroundColor: "rgb(240, 242, 245)" }}
-            width="25%"
-            maskClosable={false}
-            footer={null}
-            destroyOnClose={true}
-            onCancel={this.cancelVendorInvoiceUpdate}
-          >
-            <div style={{ textAlign: "center" }}>
+          visible={this.state.isModalVisible}
+          style={{ width: "55%" }}
+          bodyStyle={{ backgroundColor: "rgb(240, 242, 245)" }}
+          width="25%"
+          maskClosable={false}
+          footer={null}
+          destroyOnClose={true}
+          onCancel={this.cancelVendorInvoiceUpdate}
+        >
+          <div style={{ textAlign: "center" }}>
             <Form layout="vertical">
-            <Row gutter={24}>
-              <Col span={24}>
-                <Form.Item label="Name">
-                  {getFieldDecorator("name", {
-                    initialValue:
-                    this.state.selectedVendorInvoice != null ? this.state.selectedVendorInvoice.title : null,
-                    rules: [
-                      {
-                        required: true,
-                        max: 180,
-                        type: "string",
-                        message: "Enter a valid address name"
-                      }
-                    ]
-                  })(<Input />)}
-                </Form.Item>
-              </Col>
-            </Row>
-            <Row gutter={24}>
-              <Col>
-                <Form.Item label="Quantity">
-                  {getFieldDecorator("quantity", {
-                    initialValue:
-                    this.state.selectedVendorInvoice!= null
-                        ? this.state.selectedVendorInvoice.address_line_1
-                        : null,
-                    rules: [
-                      {
-                        required: true,
-                        max: 180,
-                        type: "string",
-                        message: "Enter a valid quantity"
-                      }
-                    ]
-                  })(<Input type="number" />)}
-                </Form.Item>
-              </Col>
-            </Row>
-            <Row gutter={24}>
-              <Col>
-                <Form.Item label="Cost">
-                  {getFieldDecorator("cost", {
-                    initialValue:
-                    this.state.selectedVendorInvoice!= null
-                        ? this.state.selectedVendorInvoice.address_line_1
-                        : null,
-                    rules: [
-                      {
-                        required: true,
-                        max: 180,
-                        type: "string",
-                        message: "Enter a valid cost"
-                      }
-                    ]
-                  })(<Input type="number" />)}
-                </Form.Item>
-              </Col>
-            </Row>
+              <Row gutter={24}>
+                <Col span={24}>
+                  <Form.Item label="Name">
+                    {getFieldDecorator("name", {
+                      initialValue:
+                        this.state.selectedVendorInvoice != null
+                          ? this.state.selectedVendorInvoice.title
+                          : null,
+                      rules: [
+                        {
+                          required: true,
+                          max: 180,
+                          type: "string",
+                          message: "Enter a valid address name",
+                        },
+                      ],
+                    })(<Input />)}
+                  </Form.Item>
+                </Col>
+              </Row>
+              <Row gutter={24}>
+                <Col>
+                  <Form.Item label="Quantity">
+                    {getFieldDecorator("quantity", {
+                      initialValue:
+                        this.state.selectedVendorInvoice != null
+                          ? this.state.selectedVendorInvoice.address_line_1
+                          : null,
+                      rules: [
+                        {
+                          required: true,
+                          max: 180,
+                          type: "string",
+                          message: "Enter a valid quantity",
+                        },
+                      ],
+                    })(<Input type="number" />)}
+                  </Form.Item>
+                </Col>
+              </Row>
+              <Row gutter={24}>
+                <Col>
+                  <Form.Item label="Cost">
+                    {getFieldDecorator("cost", {
+                      initialValue:
+                        this.state.selectedVendorInvoice != null
+                          ? this.state.selectedVendorInvoice.address_line_1
+                          : null,
+                      rules: [
+                        {
+                          required: true,
+                          max: 180,
+                          type: "string",
+                          message: "Enter a valid cost",
+                        },
+                      ],
+                    })(<Input type="number" />)}
+                  </Form.Item>
+                </Col>
+              </Row>
             </Form>
-            </div>
-          </Modal>
+          </div>
+        </Modal>
         <div style={{ marginTop: "5px", marginBottom: "3px", height: "33px" }}>
           <Row gutter={24}>
             <Col span={12}>
