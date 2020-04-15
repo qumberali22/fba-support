@@ -196,7 +196,6 @@ class Api::V2::RepricerController < ActionController::API
       else
         render json: {
           success: true,
-          product: response['product']
         }
       end
     rescue => e
