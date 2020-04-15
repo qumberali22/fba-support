@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { PageHeader, Spin, Tooltip, Button, Tag } from 'antd';
+import { PageHeader, Spin, Tooltip, Button, Tag, Popover } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
 
@@ -27,11 +27,30 @@ export default class AddToShipmentModal extends Component {
           headerName: 'Title',
           field: 'vendoritem.seller_sku.item_name',
           width: 270,
-          cellRenderer: ({ data, value }) => {
+          cellRendererFramework: ({ data, value }) => {
             const { vendoritem } = data || {};
             const { vendorasin, vendortitle } = vendoritem || {};
             const { small_image, name } = vendorasin || {};
-            return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${name || value || vendortitle}`;
+            return (
+              <div>
+                <Popover
+                  content={<img src={small_image ? small_image : '/assets/no-image.png'} />}
+                  trigger='hover'
+                  placement='left'>
+                  <img
+                    style={{
+                      marginRight: '10px',
+                      width: '30px',
+                      height: '30px'
+                    }}
+                    src={small_image ? small_image : '/assets/no-image.png'}
+                  />
+                </Popover>
+                <Tooltip title={name || value || vendortitle} placement='left'>
+                  {name || value || vendortitle}
+                </Tooltip>
+              </div>
+            );
           }
         }, {
           headerName: 'ASIN',
@@ -261,8 +280,9 @@ export default class AddToShipmentModal extends Component {
   }
 
   render() {
-    const { poItems } = this.props;
-    const { pendingPos, fetching } = poItems || {};
+    const { poItems, sendLabels } = this.props;
+    const { pendingPos, fetching, pendingPoIndex, fetchingLabels } = poItems || {};
+    const { inbound_shipments, id } = pendingPoIndex || {};
 
     return (
       <div style={{ height: '100%' }}>
@@ -270,7 +290,16 @@ export default class AddToShipmentModal extends Component {
           title="Pending PO Items"
           extra={[
             <Button
+              loading={fetchingLabels}
+              disabled={!inbound_shipments || !inbound_shipments.length}
               key="1"
+              onClick={() => sendLabels({ poIndexId: id })}
+              type='primary'>
+              Send Labels
+            </Button>,
+            <Button
+              key="2"
+              disabled={!inbound_shipments || !inbound_shipments.length}
               type='primary'
               onClick={() => this.setState({ isModalOpenAddToShipment: true, addingMultipleItemsIntoShipment: true })}
               style={{ marginRight: '-25px' }}>

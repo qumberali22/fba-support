@@ -345,3 +345,42 @@ export const getPoIndex = ({ poIndexId }) => (dispatch) => {
       return { error };
     });
 };
+
+export const sendLabels = ({ poIndexId }) => (dispatch) => {
+  dispatch({ type: 'SELND_SHIPMENT_LABELS_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `/api/v2/pending_po_indices/${poIndexId}/generate_labels_for_shipments`
+  })
+    .then(({ data }) => {
+      const { pending_po_index, pending_pos } = data || {};
+      dispatch({
+        type: 'SELND_SHIPMENT_LABELS_FOR_PENDING_PURCHASE_ORDERS_SUCCESS',
+        payload: {
+          pendingPos: pending_pos,
+          pendingPoIndex: pending_po_index
+        }
+      });
+      
+      return {
+        pendingPos: pending_pos,
+        pendingPoIndex: pending_po_index
+      };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'ADD INTO EXISTING SHIPMENT',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'SELND_SHIPMENT_LABELS_FOR_PENDING_PURCHASE_ORDERS_FAILED' });
+      
+      return { error };
+    });
+};

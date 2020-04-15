@@ -15,7 +15,8 @@ const initialState = {
     fetching: true,
     pendingPos: [],
     pendingPoIndex: {},
-    newPendingPo: {}
+    newPendingPo: {},
+    fetchingLabels: false
   },
   createBulkShipment: {
     fetching: false
@@ -148,6 +149,25 @@ const pendingPurchaseOrders = (state = initialState, action) => {
           ...action.payload
         }
       }
+    }
+    case 'SELND_SHIPMENT_LABELS_FOR_PENDING_PURCHASE_ORDERS_REQUEST': {
+      return {
+        ...state,
+        poItems: {
+          ...state.poItems,
+          fetchingLabels: true
+        }
+      };
+    }
+    case 'SELND_SHIPMENT_LABELS_FOR_PENDING_PURCHASE_ORDERS_FAILED':
+    case 'SELND_SHIPMENT_LABELS_FOR_PENDING_PURCHASE_ORDERS_SUCCESS': {
+      return {
+        ...state,
+        poItems: {
+          ...state.poItems,
+          fetchingLabels: false
+        }
+      };
     }
     case 'GET_PENDING_PURCHASE_ORDERS_FAILED':
     default:
