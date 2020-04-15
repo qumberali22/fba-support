@@ -362,6 +362,7 @@ Rails.application.routes.draw do
         end
         member do
           post :send_email
+          post :generate_labels_for_shipments
         end
       end
 
