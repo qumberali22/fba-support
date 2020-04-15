@@ -135,7 +135,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
         inbound_shipment_item.save
 
         work_order.shipment_id = inbound_shipment.shipment_id
-        work_order.inbound_shipment_item_id = inbound_shipment_item.id if work_order.inbound_shipment_item_id.blank?
+        work_order.inbound_shipment_item_id = inbound_shipment_item.id if work_order.inbound_shipment_item.blank?
         work_order.stage_status = "SHIPMENT"
         work_order.in_shipment_quantity += work_order.workable_quantity
         work_order.save
@@ -146,7 +146,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
         end
         render json: {status: true, message: 'Operations successfully done.', work_order: work_order}, status: 200
       else
-        render json: {status: false, message: 'Failed to add the quantity of shipment item.'}, status: 422
+        render json: {status: false, message: result[:msg] }, status: 422
       end
     else
       render json: {status: false, message: result[:msg]}, status: 422
@@ -289,7 +289,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     result = updateshipment(inbound_shipment.id, work_orders.first.id, 0)
     if result[:status]
       inbound_shipment_item.destroy
-      work_orders.update_all(shipment_id: "", stage_status: "RECEIVED", in_shipment_quantity: 0, work_order_detail_id: nil)
+      work_orders.update_all(shipment_id: "", stage_status: "RECEIVED", in_shipment_quantity: 0, work_order_detail_id: nil, inbound_shipment_item_id: nil)
       render json: {status: true, message: "Shipment Item destroyed successfully!"}, status: 200
     else
       render json: {status: false, message: result[:msg]}, status: 422
