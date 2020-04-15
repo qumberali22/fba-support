@@ -494,6 +494,7 @@ Rails.application.routes.draw do
         member do
           patch :update_strategy
           patch :update_product
+          patch :update_product_with_sellersku
           delete :delete_strategy
         end
       end
