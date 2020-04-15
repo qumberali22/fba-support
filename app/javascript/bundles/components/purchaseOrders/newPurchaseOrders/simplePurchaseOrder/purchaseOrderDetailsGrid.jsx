@@ -1280,14 +1280,13 @@ class Grid extends React.Component {
             <Spin tip='Loading...' spinning={restockLoading}>
               <div>
                 <p>Available Units on Amazon: {fulfillable_quantity}</p>
-                <p>Already Ordered Units: {already_ordered_amount}</p>
 
                 <p>Units Sold in Last 30 Days: {sold_units} </p>
                 <p>Days in which product was available for sale: {days_of_sale}</p>
                 <p>Sale Velocity (Average Per Day Sale): {sales_velocity}</p>
 
-                <p>Suggested Order Quantity = Sale Velocity * 30 - Available Units - Already Ordered</p>
-                <p>Suggested Order Quantity: {sales_velocity} * 30 - {fulfillable_quantity} - {already_ordered_amount} = {reorder_quantity} </p>
+                <p>Suggested Order Quantity = Sale Velocity * 30 - Available Units</p>
+                <p>Suggested Order Quantity: {sales_velocity} * 30 - {fulfillable_quantity} = {reorder_quantity} </p>
               </div>
             </Spin>
         </Modal>
