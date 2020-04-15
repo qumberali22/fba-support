@@ -121,7 +121,7 @@ class allOrdersGrid extends React.Component {
     {
       headerName: 'Customer',
       field: 'customer',
-      width: 120,
+      width: 130,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -131,7 +131,7 @@ class allOrdersGrid extends React.Component {
     }, {
       headerName: 'PO #',
       field: 'pending_po_index.po_code',
-      width: 130,
+      width: 150,
       cellRenderer: ({ value, data }) => {
         const { po_name } = data.pending_po_index;
 
@@ -284,7 +284,7 @@ class allOrdersGrid extends React.Component {
 
             return (
               <div>
-                {value ? value : 0}
+                {(value && (value > 0)) ? value : 'N/A'}
                 <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
               </div>
             );
