@@ -97,9 +97,38 @@ class allOrdersGrid extends React.Component {
 
   columnDefinitions = [
     {
-      headerName: 'Seller Sku',
+      headerName: 'Customer',
+      field: 'customer',
+      width: 120,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    }, {
+      headerName: 'PO #',
+      field: 'pending_po_index.po_code',
+      width: 130,
+      cellRenderer: ({ value, data }) => {
+        const { po_name } = data.pending_po_index;
+
+        return (value || po_name || 'N/A');
+      }
+    }, {
+      headerName: 'Name',
+      field: 'vendortitle',
+      width: 160,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    }, {
+      headerName: 'Seller SKU',
       field: 'sku',
-      width: 158,
+      width: 120,
       cellRenderer: ({ value }) => {
         if (value || value >= 0){
           return value;
@@ -116,44 +145,12 @@ class allOrdersGrid extends React.Component {
         }
         return 'N/A';
       }
-    }, {
-      headerName: 'Name',
-      field: 'vendortitle',
-      width: 160,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
     },{
-      headerName: 'Vendor Sku',
+      headerName: 'Vendor SKU',
       field: 'vendor_sku',
-      width: 158,
+      width: 120,
       cellRenderer: ({ value }) => {
         if (value || value >= 0){
-          return value;
-        }
-        return 'N/A';
-      }
-    },
-    {
-      headerName: 'Customer',
-      field: 'customer',
-      width: 100,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
-    },
-    {
-      headerName: 'PO',
-      field: 'pending_po_index.po_code',
-      width: 300,
-      cellRenderer: ({ value }) => {
-        if (value) {
           return value;
         }
         return 'N/A';
@@ -178,22 +175,6 @@ class allOrdersGrid extends React.Component {
         }
         return 'N/A';
       }
-    }, {
-      headerName: 'Pack Count',
-      field: 'bundle_quantity',
-      width: 120,
-      editable: true,
-      cellRendererFramework: (params) => {
-        let { value } = params;
-
-        return (
-          <div>
-            {value ? value : 0}
-            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-          </div>
-        );
-      },
-      valueSetter: this.pendingPosUpdate
     }, {
       headerName: 'COST',
       field: 'cost',
@@ -230,7 +211,7 @@ class allOrdersGrid extends React.Component {
           editable: true,
           cellRendererFramework: (params) => {
             let { value } = params;
-    
+
             return (
               <div>
                 {value ? value : 0}
@@ -271,6 +252,22 @@ class allOrdersGrid extends React.Component {
             }
             return 'N/A';
           }
+        }, {
+          headerName: 'Bundle',
+          field: 'bundle_quantity',
+          width: 100,
+          editable: true,
+          cellRendererFramework: (params) => {
+            let { value } = params;
+
+            return (
+              <div>
+                {value ? value : 0}
+                <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+              </div>
+            );
+          },
+          valueSetter: this.pendingPosUpdate
         }
       ]
     },{
@@ -364,20 +361,9 @@ class allOrdersGrid extends React.Component {
       ]
     },
     {
-      headerName: 'Invoice',
-      field: 'invoice',
-      width: 100,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
-        }
-        return 'N/A';
-      }
-    },
-    {
       headerName: 'Vendor Invoice',
       field: 'pending_po_index.invoice_file.url',
-      width: 100,
+      width: 130,
       cellRenderer: ({ value }) => {
         if (value) {
           <a href={value} target="_blank"></a>
@@ -389,12 +375,7 @@ class allOrdersGrid extends React.Component {
       headerName: 'date invoiced',
       field: 'date_invoiced',
       width: 120,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
-        }
-        return 'N/A';
-      }
+      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
     },
     {
       headerName: 'Remaining',
