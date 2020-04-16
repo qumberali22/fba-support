@@ -23,12 +23,13 @@ class FinancialStatsGenerator < ApplicationService
     SUM(financials_data.total_quantity * (seller_skus.pack_count * seller_skus.cost)) AS total_sale_cost_price
   SQL
 
-  def initialize(user:, start_date:, end_date:, exclude_without_cost: false, for_invoices: false)
+  def initialize(user:, start_date:, end_date:, exclude_without_cost: false, for_invoices: false, seller_sku_ids: [])
     @user       = user
     @start_date = start_date
     @end_date   = end_date
     @exclude_without_cost = exclude_without_cost
     @for_invoices = for_invoices
+    @seller_sku_ids = seller_sku_ids
   end
 
   def call
@@ -41,7 +42,11 @@ class FinancialStatsGenerator < ApplicationService
 
   def stats
     financial_data = user.financials_data.where(FiltersService.purchase_date_query_string_for_financials(start_date, end_date))
-    financials_with_skus = financial_data.left_outer_joins(:seller_sku).where(seller_skus: {skip_from_calculation: @exclude_without_cost})
+    if @seller_sku_ids.present?
+      financials_with_skus = financial_data.left_outer_joins(:seller_sku).where(seller_skus: {id: @seller_sku_ids, skip_from_calculation: @exclude_without_cost})
+    else
+      financials_with_skus = financial_data.left_outer_joins(:seller_sku).where(seller_skus: {skip_from_calculation: @exclude_without_cost})
+    end
     old_date = financials_with_skus.order("purchase_date DESC").last&.purchase_date || Time.now
     prep_fee = 0
     financials_with_skus.group(:sku).select("financials_data.id, financials_data.sku, SUM(total_quantity) as amz_quantity").each do |f_data|

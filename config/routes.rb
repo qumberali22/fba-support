@@ -296,6 +296,13 @@ Rails.application.routes.draw do
         end
       end
 
+      resources :plaid do
+        collection do
+          post :generate_access_token
+          post :generate_bank_account
+        end
+      end
+
       post '/location_items/:id/relist' => 'locations#relist'
       post '/location_items/:id/add_to_po' => 'locations#add_to_po'
       post '/location_items/:id/generate_work_order' => 'locations#generate_work_order'
@@ -356,7 +363,7 @@ Rails.application.routes.draw do
           get :generate_csv_for_affiliates
         end
       end
-      resources :pending_po_indices, only: [:index, :show] do
+      resources :pending_po_indices, only: [:index, :show, :update, :destroy] do
         collection do
           get :vendors
         end
@@ -364,6 +371,7 @@ Rails.application.routes.draw do
           post :send_email
           post :generate_labels_for_shipments
           get :check_labels_status
+          post :upload_invoice_file
         end
       end
 
@@ -375,6 +383,7 @@ Rails.application.routes.draw do
           get :list_bagger
           get :users
           post :print_mix_2d_barcode
+          put :update_remove_mix_2d_label_data
         end
         member do
           get :get_bagger
@@ -386,6 +395,7 @@ Rails.application.routes.draw do
           get :get_2d_label
           get :print_fba_labels
           get :reset_work_order
+          put :remove_from_belt
         end
       end
       resources :pending_pos do
@@ -405,6 +415,7 @@ Rails.application.routes.draw do
           post  :receive
           post :complete
           post :create_ship_plan
+          put :update_bundle_quantity
         end
       end
 
@@ -434,6 +445,7 @@ Rails.application.routes.draw do
           put :release_locations
           get :print_bulk_items_fba_labels
           post :add_items_into_shipment_by_ppoi
+          put :un_assign_locations
         end
       end
       resources :inbound_shipplans, only: [:index]
@@ -480,6 +492,7 @@ Rails.application.routes.draw do
       resources :pos, only: [:create] do
         collection do
           get :presiged_url
+          get :vendors
         end
       end
     end
@@ -618,6 +631,7 @@ Rails.application.routes.draw do
   get '/react/transport_plans' => 'react/shipments#index'
 
   get '/react/pending_po_indices' => 'react/purchase_orders#pending_po_indices'
+  get '/react/pending_po_indices/:id' => 'react/purchase_orders#pending_pos'
   get '/react/po/list' => 'react/purchase_orders#new_purchase_order'
   get '/react/pos/:id' => 'react/purchase_orders#purchase_order_detail'
   get '/react/profit_calculation_manager/dashboard' => 'react/profit_calculation_managers#dashboard'

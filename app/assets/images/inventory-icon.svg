@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="39" height="39" viewBox="0 0 39 39">
+  <defs>
+    <rect id="inventory-icon-b" width="27" height="27" x="0" y="0" rx="13.5"/>
+    <filter id="inventory-icon-a" width="174.1%" height="174.1%" x="-37%" y="-29.6%" filterUnits="objectBoundingBox">
+      <feOffset dy="2" in="SourceAlpha" result="shadowOffsetOuter1"/>
+      <feGaussianBlur in="shadowOffsetOuter1" result="shadowBlurOuter1" stdDeviation="3"/>
+      <feColorMatrix in="shadowBlurOuter1" values="0 0 0 0 0.994460521   0 0 0 0 0.673170732   0 0 0 0 1  0 0 0 1 0"/>
+    </filter>
+  </defs>
+  <g fill="none" transform="translate(6 4)">
+    <use fill="#000" filter="url(#inventory-icon-a)" xlink:href="#inventory-icon-b"/>
+    <use fill="#DA66DC" xlink:href="#inventory-icon-b"/>
+    <g fill="#FFF" transform="translate(7 7)">
+      <polygon points="5.454 6.602 6.036 6.939 6.036 13 .79 9.971 .79 3.91"/>
+      <polygon points="4.504 1.168 6.522 0 11.913 3.112 9.893 4.28"/>
+      <polygon points="1.133 3.112 3.458 1.788 8.846 4.9 8.539 5.059 6.522 6.225 4.515 5.068"/>
+      <polygon points="9.254 7.128 10.219 6.632 10.219 5.089 12.21 3.943 12.21 9.96 7.002 12.967 7.002 6.95 9.254 5.653"/>
+    </g>
+  </g>
+</svg>

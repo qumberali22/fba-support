@@ -14,8 +14,7 @@ export const getPendingPurchaseOrders = () => (dispatch, getState) => {
       page_num: (pageNumber || 1),
       per_page: (pageSize || 25),
       filters_hash: {
-        filters: (filters || []),
-        sortOptions: (sortOptions || {})
+        filters: (filters || [])
       }
     }
   }).then(({ data }) => dispatch({ type: 'GET_PENDING_PURCHASE_ORDERS_SUCCESS', payload: data })).catch((error) => {

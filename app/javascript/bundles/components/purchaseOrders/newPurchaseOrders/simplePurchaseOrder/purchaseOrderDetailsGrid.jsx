@@ -1,5 +1,5 @@
 import React from "react";
-import { Drawer, Spin, Row, Col, PageHeader, Pagination, Icon, Input, Table, Tag, Button, Modal, Checkbox, Select, Tooltip, notification } from 'antd';
+import { Popover, Drawer, Spin, Row, Col, PageHeader, Pagination, Icon, Input, Table, Tag, Button, Modal, Checkbox, Select, Tooltip, notification } from 'antd';
 import { AgGridReact } from "ag-grid-react";
 import { isEmpty, round, find } from 'lodash';
 import { downloadPurchaseOrderPDF, getPOPDF } from '../../../../actions/utils/generatePDF';
@@ -16,6 +16,7 @@ const formatValue = (value) => {
 
 const defaultColDef = {
   singleClickEdit: true,
+  restockModalVisible: false,
   resizable: true,
   sortable: false
 }
@@ -122,6 +123,7 @@ class Grid extends React.Component {
       if (this.props.purchaseOrders && this.props.purchaseOrders.length > 0) {
         if (nodeToBeUpdated && this.props.updatedPurchaseOrder && (!(isEmpty(this.props.updatedPurchaseOrder)))) {
           nodeToBeUpdated.data = this.props.updatedPurchaseOrder;
+
           this.gridApi.redrawRows({
             rowNodes: [nodeToBeUpdated]
           });
@@ -141,9 +143,11 @@ class Grid extends React.Component {
         if (cost >= 0){
           const { data, node } = params;
           const { id } = data;
-          const { updatePurchaseOrder } = this.props;
+          const { updatePurchaseOrder, clearSelectedItems } = this.props;
           nodeToBeUpdated = node;
           updatePurchaseOrder(id, 'vendor_item', 'cost', params.newValue);
+          clearSelectedItems();
+          this.gridApi.deselectAll();
           return true;
         } else {
           notification.warning({
@@ -164,6 +168,52 @@ class Grid extends React.Component {
     return false;
   }
 
+  updateOrderQuantity = (params) => {
+    const { updatePOItem, clearSelectedItems } = this.props;
+    let { newValue, oldValue, node } = params;
+    const { id, case_quantity } = params.data;
+
+    let isValueChanged = false;
+    let error = null;
+    if (newValue) {
+      newValue = parseInt(newValue, 10);
+      oldValue = parseInt(oldValue, 10);
+
+      if (newValue > 0 && newValue !== oldValue) {
+        if (case_quantity && ((newValue % case_quantity) !== 0)) {
+          error = 'Order Quantity must be divisible by Case Quantity!';
+        } else {
+          params.data.order_quantity = newValue;
+          isValueChanged = true;
+          nodeToBeUpdated = node;
+
+          updatePOItem({
+            purchaseOrderItemId: id,
+            columnName: 'order_quantity',
+            updatedValue: params.newValue
+          });
+
+          clearSelectedItems();
+          this.gridApi.deselectAll();
+        }
+      } else {
+        error = 'Please enter a Valid Order Quantity!';
+      }
+    } else {
+      error = 'Please enter a Valid Order Quantity!';
+    }
+
+    if (error) {
+      notification.error({
+        message: error,
+        duration: 5,
+        top: 60
+      });
+    }
+
+    return isValueChanged;
+  }
+
   updateBundleQuantity = (params) => {
     if (params.newValue !== params.oldValue) {
       if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
@@ -171,7 +221,7 @@ class Grid extends React.Component {
         if (packCount > 0){
           const { data, node } = params;
           const { id } = data;
-          const { updatePOItem } = this.props;
+          const { updatePOItem, clearSelectedItems } = this.props;
           nodeToBeUpdated = node;
 
           updatePOItem({
@@ -179,6 +229,9 @@ class Grid extends React.Component {
             columnName: 'bundle_quantity',
             updatedValue: params.newValue
           });
+
+          clearSelectedItems();
+          this.gridApi.deselectAll();
 
           return true;
         } else {
@@ -221,7 +274,7 @@ class Grid extends React.Component {
     {
       headerName: 'ID',
       field: 'id',
-      width: 100,
+      width: 90,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -231,7 +284,7 @@ class Grid extends React.Component {
     }, {
       headerName: 'Created At',
       field: 'created_at',
-      width: 150,
+      width: 130,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -241,7 +294,7 @@ class Grid extends React.Component {
     }, {
       headerName: 'Name',
       field: 'vendortitle',
-      width: 300,
+      width: 220,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -251,7 +304,7 @@ class Grid extends React.Component {
     }, {
       headerName: 'SKU',
       field: 'sku',
-      width: 180,
+      width: 150,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -261,7 +314,7 @@ class Grid extends React.Component {
     }, {
       headerName: 'SKU Status',
       field: 'sku_status',
-      width: 110,
+      width: 150,
       cellRendererFramework: ({ value }) => {
         if (value && value === 'OK') {
           return (
@@ -293,7 +346,7 @@ class Grid extends React.Component {
     }, {
       headerName: 'VendorSKU',
       field: 'vendorsku',
-      width: 180,
+      width: 130,
       cellRenderer: ({ value }) => {
         if (value){
           return value;
@@ -303,88 +356,161 @@ class Grid extends React.Component {
     }, {
       headerName: 'UPC',
       field: 'upc',
-      width: 135  ,
+      width: 130,
       cellRenderer: ({ value }) => {
-        if (value){
+        if (value) {
           return value;
         }
         return 'N/A';
       }
     }, {
+      headerName: 'Auto Generated',
+      field: 'automatic_generated',
+      width: 130,
+      cellRendererFramework: ({ value }) => {
+        if (value) {
+          return (
+            <div>
+              <Tag color='teal'>Yes</Tag>
+            </div>
+          );
+        }
+
+        return <div>No</div>;
+      }
+    }, {
+      headerName: 'Quantity',
+      children: [{
+        headerName: 'Order (Singles)',
+        field: 'order_quantity',
+        width: 130,
+        editable: true,
+        valueSetter: this.updateOrderQuantity,
+        cellRendererFramework: ({ value }) => {
+          if (!value || value < 0) {
+            value = 'N/A';
+          }
+          return (
+            <div>
+              {value}
+              <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+            </div>
+          );
+        }
+      }, {
+        headerName: 'Suggested Order',
+        field: 'suggested_order_quantity',
+        width: 140,
+        cellRendererFramework: ({ value, data }) => {
+          const { getRestockSatistic } = this.props;
+          const { seller_sku_id } = data;
+
+          const handleClick = () => {
+            this.setState({
+              restockModalVisible: true
+            });
+
+            getRestockSatistic(seller_sku_id);
+          }
+
+          if (seller_sku_id) {
+            return (
+              <div>
+                {value}
+                <Icon
+                  type="info-circle"
+                  style={{ float: 'right', fontSize: '16px', marginTop: '5px' }}
+                  onClick={handleClick}
+                />
+              </div>
+            );
+          }
+
+          return (
+            <div>
+                {value}
+                <Tooltip title="No SKU attached to it yet.">
+                  <Icon
+                    type="info-circle"
+                    style={{ float: 'right', fontSize: '16px', marginTop: '5px' }}
+                  />
+                </Tooltip>
+              </div>
+          );
+        }
+      }, {
+        headerName: 'Not Received',
+        field: 'not_received',
+        width: 130
+      }, {
+        headerName: 'Case',
+        field: 'case_quantity',
+        width: 100,
+        cellRenderer: ({ value }) => {
+          if (value && value > 0){
+            return value;
+          }
+          return 'N/A';
+        }
+      }, {
+        headerName: 'Bundle',
+        field: 'bundle_quantity',
+        width: 100,
+        editable: true,
+        valueSetter: this.updateBundleQuantity,
+        cellRendererFramework: ({value}) => {
+          return (
+            <div>
+              {value && value >= 0 ? value : 'N/A'}
+              <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+            </div>
+          );
+        }
+      }]
+    },{
+      headerName: 'Cost',
+      children: [{
+        headerName: 'Unit',
+        field: 'cost',
+        width: 110,
+        editable: true,
+        valueSetter: this.updateCost,
+        cellRendererFramework: (params) => {
+          let { value } = params;
+          if (value && value >= 0) {
+            value = this.formatAmount(value);
+          } else {
+            value = 'N/A';
+          }
+
+          return (
+            <div>
+              {value}
+              <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+            </div>
+          );
+        }
+      }, {
+        headerName: 'Order',
+        field: 'order_cost',
+        width: 100,
+        cellRenderer: ({ value }) => this.formatAmount(value)
+      }, {
+        headerName: 'Bundle',
+        field: 'bundle_cost',
+        width: 100,
+        cellRenderer: ({ value }) => this.formatAmount(value)
+      }]
+    }, {
       headerName: 'Prep Estimate',
       field: 'prep_fee_estimate',
       width: 120,
       cellRenderer: ({ value }) => {
-        if (value || value >= 0){
+        if (value && value >= 0){
           return value;
         }
         return 'N/A';
       }
-    },{
-      headerName: 'Order Quantity',
-      field: 'order_quantity',
-      width: 140,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
-        }
-        return 'N/A';
-      }
-    },{
-      headerName: 'Case Quantity',
-      field: 'case_quantity',
-      width: 140,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
-        }
-        return 'N/A';
-      }
-    },{
-      headerName: 'Order Cost',
-      field: 'order_cost',
-      width: 140,
-      cellRenderer: ({ value }) => this.formatAmount(value)
-    },{
-      headerName: 'Cost',
-      field: 'cost',
-      width: 130,
-      editable: true,
-      valueSetter: this.updateCost,
-      cellRendererFramework: (params) => {
-        let { value } = params;
-        if (value || value >= 0) {
-          value = this.formatAmount(value);
-        } else {
-          value = 'N/A';
-        }
-
-        return (
-          <div>
-            {value}
-            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-          </div>
-        );
-      }
-    },{
-      headerName: 'Bundle Quantity',
-      field: 'bundle_quantity',
-      width: 130,
-      editable: true,
-      valueSetter: this.updateBundleQuantity,
-      cellRendererFramework: ({value}) => {
-        return (
-          <div>
-            {value || value >= 0 ? value : 'N/A'}
-            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-          </div>
-        );
-      }
-    },{
-      headerName: 'Bundle Cost',
-      field: 'bundle_cost',
-      width: 130,
-      cellRenderer: ({ value }) => this.formatAmount(value)
     },{
       headerName: 'BBP',
       field: 'buyboxprice',
@@ -556,7 +682,7 @@ class Grid extends React.Component {
     const { pendingPoIndex, clearValidatedOrderItems, clearPendingPoIndex, company, getBase64Image } = this.props;
     const { name: companyName, logo } = company || {};
     const { url: logoUrl } = logo || {}; 
-    const { po_name, vendor, ship_from, ship_to } = pendingPoIndex || {};
+    const { po_name, vendor, customer_code, po_code, ship_from, ship_to } = pendingPoIndex || {};
     const { validatedOrders } = this.props;
     let mappedList = [];
 
@@ -568,6 +694,8 @@ class Grid extends React.Component {
       const orderInformation = {
         name: po_name,
         vendor: name,
+        customer_code,
+        po_code,
         date: moment().format('LL'),
         shipFrom: ship_from,
         shipTo: ship_to,
@@ -622,7 +750,7 @@ class Grid extends React.Component {
     const { pendingPoIndex, sendPurchaseOrderConfirmEmail, company, getBase64Image } = this.props;
     const { name: companyName, logo } = company || {};
     const { url: logoUrl } = logo || {};
-    const { po_name, vendor, ship_from, ship_to, id: pendingPoIndexId } = pendingPoIndex || {};
+    const { po_name, vendor, ship_from, ship_to, id: pendingPoIndexId, customer_code, po_code } = pendingPoIndex || {};
     const { validatedOrders } = this.props;
     let mappedList = [];
 
@@ -634,6 +762,8 @@ class Grid extends React.Component {
       const orderInformation = {
         name: po_name,
         vendor: name,
+        customer_code,
+        po_code,
         date: moment().format('LL'),
         shipFrom: ship_from,
         shipTo: ship_to,
@@ -1085,6 +1215,86 @@ class Grid extends React.Component {
     }
   }
 
+  handleSelectedConfirm = () => {
+    const { validateOrderItemsForConfirmation, clearSelectedItems, selectedItems } = this.props;
+    const isInvalid = selectedItems.filter(({ poItem }) => (!poItem.order_quantity || poItem.order_quantity <= 0));
+
+    if (isInvalid.length) {
+      notification.error({
+        message: 'Please add valid Order Quantity for selcted rows.',
+        duration: 5,
+        top: 60
+      });
+
+      return;
+    }
+
+    this.setState({isDrawerVisibleForConfirmation: true});
+    const poIds = selectedItems.map(({poItem}) => poItem.id);
+    validateOrderItemsForConfirmation(poIds).then(({payload}) => {
+      const { success } = payload;
+      if (!success){
+        this.clearLocalState();
+        clearSelectedItems();
+      }
+    });
+  }
+
+  clearRestockState = () => {
+    const { clearRestockObj } = this.props;
+
+    this.setState({
+      restockModalVisible: false
+    });
+
+    clearRestockObj();
+  }
+
+  renderModalForRelist = () => {
+    const { restockModalVisible } = this.state;
+    const { restockObj, restockLoading } = this.props;
+
+    const {
+      sku,
+      sold_units,
+      days_of_sale,
+      sales_velocity,
+      reorder_quantity,
+      fulfillable_quantity,
+      already_ordered_amount
+    } = restockObj || {};
+
+    const title = `Suggested Order Quanity Details -> ${sku}`;
+
+    return (
+      <div>
+        <Modal
+          title={title}
+          visible={restockModalVisible}
+          closable={false}
+          destroyOnClose={true}
+          maskClosable={false}
+          onOk={() => this.clearRestockState()}
+          cancelButtonProps={{ style: { display: 'none' } }}
+          >
+            <Spin tip='Loading...' spinning={restockLoading}>
+              <div>
+                <p>Available Units on Amazon: {fulfillable_quantity}</p>
+                <p>Already Ordered Units: {already_ordered_amount}</p>
+
+                <p>Units Sold in Last 30 Days: {sold_units} </p>
+                <p>Days in which product was available for sale: {days_of_sale}</p>
+                <p>Sale Velocity (Average Per Day Sale): {sales_velocity}</p>
+
+                <p>Suggested Order Quantity = Sale Velocity * 30 - Available Units - Already Ordered</p>
+                <p>Suggested Order Quantity: {sales_velocity} * 30 - {fulfillable_quantity} - {already_ordered_amount} = {reorder_quantity} </p>
+              </div>
+            </Spin>
+        </Modal>
+      </div>
+    );
+  }
+
   render() {
     const { selectedItems, clearSelectedItems } = this.props;
     const { purchaseOrders, pagination, total_records, fetching, vendorName } = this.props;
@@ -1101,18 +1311,7 @@ class Grid extends React.Component {
               type='primary' 
               disabled={!(selectedItems.length)} 
               style={{ marginRight: 10 }} 
-              onClick={() => {
-                this.setState({isDrawerVisibleForConfirmation: true});
-                const { validateOrderItemsForConfirmation } = this.props;
-                const poIds = selectedItems.map(({poItem}) => poItem.id);
-                validateOrderItemsForConfirmation(poIds).then(({payload}) => {
-                  const { success } = payload;
-                  if (!success){
-                    this.clearLocalState();
-                    clearSelectedItems();
-                  }
-                });
-              }} 
+              onClick={() => this.handleSelectedConfirm()}
               icon='login'>
               Confirm
             </Button>,
@@ -1168,6 +1367,7 @@ class Grid extends React.Component {
           </Row>
         </div>
         {this.renderDrawerForOrderConfirmation()}
+        {this.renderModalForRelist()}
       </div>
     );
   }

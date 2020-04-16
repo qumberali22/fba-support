@@ -83,7 +83,7 @@ class PendingPo < ApplicationRecord
   end
 
   def order_cost
-    order_quantity * cost
+    order_quantity.to_i * cost
   end
 
   def shipped_packs
@@ -104,7 +104,7 @@ class PendingPo < ApplicationRecord
   end
 
   def remained
-    order_quantity - received_quantity
+    order_quantity.to_i - received_quantity
   end
 
   def fee_per_label(box_label)
@@ -152,7 +152,7 @@ class PendingPo < ApplicationRecord
   end
 
   def bundle_cost
-    bundle_quantity * cost
+    [bundle_quantity.to_i, 1].max * cost
   end
 
   def as_json(options={all_info: false })
@@ -172,8 +172,6 @@ class PendingPo < ApplicationRecord
       hash["asin"] = vendoritem.vendorasin.asin
       hash["vendor_sku"] = vendoritem.vendorsku
       hash["upc"] = vendoritem.upc
-      hash["pack_count"] = vendoritem.packcount
-      hash["pack_cost"] = vendoritem.packcost
       hash["sales_rank"] = vendoritem.vendorasin.salesrank
       hash["profit"] = vendoritem.profit #not final
       hash["margin"] = vendoritem.margin #not_final
@@ -185,6 +183,11 @@ class PendingPo < ApplicationRecord
       hash["fba_offers"] = vendoritem.vendorasin.fbaoffers
       hash["fbm_offers"] = vendoritem.vendorasin.fbmoffers
       hash["item_id"] = vendoritem_id
+      hash["cost"] = cost
+      hash["bundle_quantity"] = bundle_quantity
+      hash["bundle_cost"] = bundle_cost
+      hash["order_cost"] = order_cost
+      hash["confirmed_cost"] = confirmed_cost
       #extra fields
       hash["storage_fee"] = vendoritem.vendorasin.storagefee
       hash["variable_closing_fee"] = vendoritem.vendorasin.variableclosingfee
@@ -195,10 +198,7 @@ class PendingPo < ApplicationRecord
       hash["sales_per_month"] = vendoritem.vendorasin.salespermonth
       hash["vendorasin_id"] = vendoritem.vendorasin_id
       hash["product_groups_id"] = vendoritem.vendorasin.product_groups_id
-      hash["order_cost"] = order_cost
       hash["order_quantity"] = order_quantity
-      hash["cost"] = vendoritem.cost
-      hash["bundle_cost"] = bundle_cost
       hash["bundle_margin"] = bundle_margin
       hash["bundle_profit"] = bundle_profit
     end
@@ -213,7 +213,7 @@ class PendingPo < ApplicationRecord
     if vendoritem.vendorasin.nil? || vendoritem.vendorasin.buyboxprice.nil? || vendoritem.cost.nil? || vendoritem.vendorasin.fbafee.nil?
       return 0
     else
-      return (bundle_profit / vendoritem.cost / bundle_quantity * 100).to_f.round(2)
+      return (bundle_profit / vendoritem.cost / [bundle_quantity.to_i, 1].max * 100).to_f.round(2)
     end
   end
 
@@ -230,10 +230,10 @@ class PendingPo < ApplicationRecord
   end
 
   def missing
-    if received_quantity > order_quantity
+    if received_quantity > order_quantity.to_i
       0
     else
-      received_quantity - order_quantity
+      received_quantity - order_quantity.to_i
     end
   end
 

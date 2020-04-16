@@ -73,12 +73,16 @@ class OutboundShipment < ApplicationRecord
       end
     end
 
+    def bundle_quantity
+      ppo_bundle_quantity
+    end
+
     def received_quantity
       loose_box ? working_quantity : box_qty * case_qty
     end
 
     def received_quantity_in_units
-      received_quantity * vendoritem.packcount
+      received_quantity * bundle_quantity
     end
 
     def workable_quantity
@@ -116,7 +120,7 @@ class OutboundShipment < ApplicationRecord
     end
 
     def as_json(*)
-        super.except("created_at", "updated_at").tap do |hash|
+        super.except("updated_at").tap do |hash|
             # hash["pending_po"] = pending_po
             # hash["pending_po_index"] = pending_po.pending_po_index
             # hash["vendoritem"] = pending_po.vendoritem
@@ -295,6 +299,17 @@ class OutboundShipment < ApplicationRecord
 
   def parse_frieght_date date_str
     Date.strptime(date_str, '%m/%d/%Y') rescue nil
+  end
+
+  def self.mix_2d_removal_update(work_orders)
+    work_orders.each do |work_order|
+      wo = OutboundShipment.find(work_order[:id])
+      new_qty = wo.removed_from_belt + work_order[:quantity].to_i
+      wo.removed_from_belt = new_qty unless wo.removal_label_status = "HIDDEN"
+      wo.removal_label_status = "HIDDEN" if new_qty >= wo.working_quantity
+      wo.save
+    end
+    OutboundShipment.where(id: work_orders.pluck(:id))
   end
 
     # def as_json(options={})

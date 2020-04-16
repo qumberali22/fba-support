@@ -207,16 +207,30 @@ export default class AddToNewShipmentDrawer extends Component {
   }
 
   render() {
-    const { isAddToNewShipmentDrawerOpen } = this.props;
+    const { isAddToNewShipmentDrawerOpen, selectedWorkOrder } = this.props;
     const { current } = this.state;
     const stepsOptions = steps.map(({ title }, index) => <Step key={index} title={title} />);
     const CurrentStep = steps[current].content
+    const { vendoritem } = selectedWorkOrder || {};
+    const { full_name } = vendoritem || {};
 
     return (
       <Drawer
         width='70%'
-        title="Create New Shipment"
-        style={{ marginTop: '55px' }}
+        title={
+          <div>
+            <span>Create New Shipment</span>
+            <span style={{
+                fontSize: '13px',
+                color: 'gray',
+                marginLeft: '7px',
+                fontWeight: 'normal'
+              }}>
+              <Icon type='user' /> {full_name}
+            </span>
+          </div>
+        }
+        style={{ marginTop: '54px' }}
         visible={isAddToNewShipmentDrawerOpen}
         destroyOnClose={true}
         closable={false}

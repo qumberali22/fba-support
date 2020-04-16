@@ -5,6 +5,14 @@ class Api::V2::SellerSkusController < ApplicationController
     set_inventories current_user
   end
 
+  def show
+    seller_sku = current_user.seller_skus.find_by(id: params[:id])
+    render json: {
+      seller_sku: seller_sku.as_json,
+      success: true
+    }
+  end
+
   def update
     seller_sku = current_user.seller_skus.find_by(id: params[:id])
     if seller_sku.present?
@@ -26,7 +34,7 @@ class Api::V2::SellerSkusController < ApplicationController
     filter_records
     sort_records
 
-    data_hash = FiltersService.make_aggregate_records_hash(@inventories)
+    data_hash = FiltersService.make_aggregate_records_hash(@inventories, current_user)
     render json: data_hash
   end
 
@@ -105,7 +113,7 @@ class Api::V2::SellerSkusController < ApplicationController
   def for_profit_calculation
     if (current_user.admin? || current_user.is_affiliate_manager)
       user = User.find_by(id: params[:user_id])
-      set_inventories user
+      set_inventories user, true
     else
       render json: { success: false, message: "You are not allowed to do this action"}, status: 401
     end
@@ -129,6 +137,7 @@ class Api::V2::SellerSkusController < ApplicationController
       render json: { status: 401, error: 'You are not authorized to perform this action' }
     end
   end
+
 
   private
 
@@ -170,8 +179,13 @@ class Api::V2::SellerSkusController < ApplicationController
     params.require(:seller_sku).permit(:cost, :min_price, :max_price, :pack_count)
   end
 
-  def set_inventories user
-    @inventories = user.seller_skus.valid.joins(:vendorasin)
+  def set_inventories user, for_profit_calculation=false
+    if for_profit_calculation
+      @inventories = user.seller_skus.joins(:vendorasin)
+    else
+      @inventories = user.seller_skus.valid.joins(:vendorasin)
+    end
+
     filter_records
     sort_records
 
@@ -179,7 +193,7 @@ class Api::V2::SellerSkusController < ApplicationController
     @inventories = @inventories.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10)
     render json: {
                  total: total_records,
-                 items: @inventories.as_json(days_of_sale: @days_of_sale)
+                 items: @inventories.as_json({days_of_sale: @days_of_sale})
     }
   end
 

@@ -16,6 +16,7 @@
           <td><%= index + 1 %></td>
           <td><%= h[:user].full_name %></td>
           <td><%= h[:user].email %></td>
+          <% puts h[:invoice_name] %>
           <td><%= h[:month] + '-' + h[:year] %></td>
           <td><%= h[:invoice_name]%></td>
           <td>$<%= h[:amount] %></td>

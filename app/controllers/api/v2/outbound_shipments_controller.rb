@@ -15,7 +15,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
   include ::SellerSkusHelper
   before_action :authenticate_user!
-  before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order, :destroy, :print_fba_labels]
+  before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order, :destroy, :print_fba_labels, :remove_from_belt]
   impersonates :user
 
   def list_work_order
@@ -398,6 +398,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   def destroy
     if @work_order.shipment_id.present?
       shipment = InboundShipment.find_by_shipment_id(@work_order.shipment_id)
+      ((render json: {status: false, message: 'You can remove item from working shipment only!'}, status: 422);return) unless shipment.shipment_status == "WORKING"
       in_shipment_quantity = @work_order.in_shipment_quantity
       shipment_item = @work_order.inbound_shipment_item
       new_qty = shipment_item.quantity_shipped - in_shipment_quantity.to_i
@@ -416,6 +417,17 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     render json: {success: true, message: "Deleted Successfully!"}, status: 200
   end
 
+  def remove_from_belt
+    @work_order.update(removal_label_status: "HIDDEN")
+    render json: {success: true, message: "Updated Successfully!", work_order: @work_order}, status: 200
+  end
+
+  def update_remove_mix_2d_label_data
+    work_orders = params[:work_orders].to_a
+    work_orders = OutboundShipment.mix_2d_removal_update(work_orders)
+    render json: {success: true, message: "Updated Successfully!", work_orders: work_orders}, status: 200
+  end
+
   private
     # Use callbacks to share common setup or constraints between actions.
   def set_outbound_shipment
@@ -423,7 +435,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def work_orders_json(search:, page:, per_page:, user_id: nil)
-    work_orders = user_work_orders.where(by_new_flow: true).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]).where('seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{search}%")
+    work_orders = user_work_orders.where(by_new_flow: true).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]).where('outbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{search}%")
     work_orders = work_orders.where(users: { id: user_id }) if user_id.present?
     work_orders = work_orders.where(loose_box: @loose_box) if @loose_box.present?
     work_orders = work_orders.where(shipment_id: @shipment_id) if @shipment_id.present?
@@ -449,7 +461,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def user_work_orders
-    current_user.admin? ? OutboundShipment.all : current_user.work_orders
+    current_user.admin? ? OutboundShipment.where(removal_label_status: nil) : current_user.work_orders.where(removal_label_status: nil)
   end
 
   def user_vendoritems

@@ -93,7 +93,7 @@ class Grid extends React.Component {
       const { data, colDef, node } = params;
       const { field } = colDef;
       const { id } = data;
-      
+
       nodeToBeUpdated = node;
       const { updateInvoice } = this.props;
       updateInvoice(id,field,newUpdatedDate);
@@ -282,7 +282,7 @@ class Grid extends React.Component {
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data, node } = params;
-        const { approval_date, paid_date, inbound_shipment } = data;
+        const { approval_date, paid_date, inbound_shipment, payment_requested_at } = data;
         const { user } = inbound_shipment;
         const { id } = data;
 
@@ -299,7 +299,7 @@ class Grid extends React.Component {
               </Tooltip>
             )
           }
-          if (!paid_date){
+          if (!paid_date && !payment_requested_at){
             return (
               <Tooltip title='Unapprove Invoice'>
                 <Button
@@ -333,16 +333,30 @@ class Grid extends React.Component {
 
         const showChargeAmountButton = () => {
           if (approval_date && (!paid_date)) {
-            return (
-              <Tooltip title='Charge Amount'>
-                <Button
-                  style={{ width:35 }}
-                  size='small'
-                  onClick={() => this.calculateTotalBalance(node)}>
-                  <Icon type='dollar' />
-                </Button>
-              </Tooltip>
-            );
+            if(payment_requested_at){
+              return (
+                <Tooltip title='You already requested charge for this invoice.'>
+                  <Button
+                    style={{ width:35 }}
+                    size='small'
+                    disabled>
+                    <Icon type='dollar' />
+                  </Button>
+                </Tooltip>
+              );
+            }
+            else{
+              return (
+                <Tooltip title='Charge Amount'>
+                  <Button
+                    style={{ width:35 }}
+                    size='small'
+                    onClick={() => this.calculateTotalBalance(node)}>
+                    <Icon type='dollar'/>
+                  </Button>
+                </Tooltip>
+              );
+            }
           }
           return null;
         }
@@ -447,7 +461,7 @@ class Grid extends React.Component {
 
   confirmChargePayment = () => {
     const { customerInvoices, confirmPayment, getCustomerInvoices } = this.props;
-    const { totalBalanceToCharge } = customerInvoices;
+    const { totalBalanceToCharge, current_default_source_bank } = customerInvoices;
     const { selectedRow } = this.state;
 
     const { data } = selectedRow;
@@ -457,7 +471,8 @@ class Grid extends React.Component {
     confirmPayment({
       amount: totalBalanceToCharge,
       userId: user.id,
-      invoiceId: id
+      invoiceId: id,
+      current_default_source_bank
     }).then(() => {
       this.closeModalForChargeAmount();
       getCustomerInvoices();
@@ -479,7 +494,7 @@ class Grid extends React.Component {
     const { users, pagination, total_records, invoices, fetching, totalBalanceToCharge } = customerInvoices;
     const { invoiceStatus, selectedRow, openModalForAmountCharge } = this.state;
     const { data } = selectedRow;
-    const { inbound_shipment } = data || {}; 
+    const { inbound_shipment } = data || {};
     const { user } = inbound_shipment || {};
     const { full_name, email } = user || {};
 
@@ -588,6 +603,3 @@ class Grid extends React.Component {
 }
 
 export default Grid;
-
-
-

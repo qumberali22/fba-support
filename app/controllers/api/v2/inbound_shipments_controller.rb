@@ -16,6 +16,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     end
 
     inbound_shipments = inbound_shipments.left_outer_joins(outbound_shipments: {vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]}).distinct.where('inbound_shipments.destination_fulfillment_center_id LIKE :search OR inbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{@search}%")
+    inbound_shipments = inbound_shipments.where(user_id: @user_id) if @user_id.present?
 
     total = inbound_shipments.count
     inbound_shipments = inbound_shipments.page(page_num.to_i).per(per_page.to_i)
@@ -53,6 +54,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
     inbound_shipments = user.inbound_shipments.where("shipment_status = 'WORKING'").where(are_cases_required: @are_cases_required)
     inbound_shipments = inbound_shipments.left_outer_joins(outbound_shipments: {vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]}).distinct.where('inbound_shipments.destination_fulfillment_center_id LIKE :search OR inbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{@search}%")
+
+    inbound_shipments = inbound_shipments.where(user_id: @user_id) if @user_id.present?
     total = inbound_shipments.count
     inbound_shipments = inbound_shipments.page(page_num.to_i).per(per_page.to_i)
     filtered_data = []
@@ -68,7 +71,9 @@ class Api::V2::InboundShipmentsController < ActionController::API
         ship_qty: shipment.ship_qty,
         user_name: user.full_name,
         status: shipment.shipment_status,
-        created_at: shipment.created_at.strftime("%B %d, %Y")
+        created_at: shipment.created_at.strftime("%B %d, %Y"),
+        tranport_content_tmp: shipment.tranport_content_tmp.presence || shipment.latest_transport_plan,
+        locations: shipment.shipment_locations
       }
       data[:operation] = 'add'
       if selected_status == "SHIPMENT"
@@ -130,7 +135,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
         inbound_shipment_item.save
 
         work_order.shipment_id = inbound_shipment.shipment_id
-        work_order.inbound_shipment_item_id = inbound_shipment_item.id if work_order.inbound_shipment_item_id.blank?
+        work_order.inbound_shipment_item_id = inbound_shipment_item.id if work_order.inbound_shipment_item.blank?
         work_order.stage_status = "SHIPMENT"
         work_order.in_shipment_quantity += work_order.workable_quantity
         work_order.save
@@ -141,7 +146,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
         end
         render json: {status: true, message: 'Operations successfully done.', work_order: work_order}, status: 200
       else
-        render json: {status: false, message: 'Failed to add the quantity of shipment item.'}, status: 422
+        render json: {status: false, message: result[:msg] }, status: 422
       end
     else
       render json: {status: false, message: result[:msg]}, status: 422
@@ -275,6 +280,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     inbound_shipment = inbound_shipment_item.inbound_shipment
     work_orders = inbound_shipment_item.outbound_shipments
 
+    ((render json: {status: false, message: 'You can remove item from working shipment only!'}, status: 422);return) unless inbound_shipment.shipment_status == "WORKING"
     ((render json: {status: false, message: 'Related Stage Item is not present!.'}, status: 404);return) if work_orders.first.blank?
 
     ((render json: {status: false, message: 'Shipment Item Not Found!'}, status: 404);return) if inbound_shipment_item.nil?
@@ -283,7 +289,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     result = updateshipment(inbound_shipment.id, work_orders.first.id, 0)
     if result[:status]
       inbound_shipment_item.destroy
-      work_orders.update_all(shipment_id: "", stage_status: "RECEIVED", in_shipment_quantity: 0, work_order_detail_id: nil)
+      work_orders.update_all(shipment_id: "", stage_status: "RECEIVED", in_shipment_quantity: 0, work_order_detail_id: nil, inbound_shipment_item_id: nil)
       render json: {status: true, message: "Shipment Item destroyed successfully!"}, status: 200
     else
       render json: {status: false, message: result[:msg]}, status: 422
@@ -329,11 +335,12 @@ class Api::V2::InboundShipmentsController < ActionController::API
   end
 
   def locations
-    if params[:available_locations_only] == "true"
-      locations = ShipmentLocation.where(inbound_shipment_id: nil)
-    else
-      locations = ShipmentLocation.all
-    end
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    query = map_filters(params[:filters_hash])
+    locations = ShipmentLocation.left_outer_joins(inbound_shipment: :user).where("shipment_locations.location_number LIKE '%#{@search}%' OR inbound_shipments.destination_fulfillment_center_id LIKE '%#{@search}%' OR inbound_shipments.shipment_id LIKE '%#{@search}%'")
+    locations = locations.where(inbound_shipment_id: nil) if params[:available_locations_only] == "true"
+    locations = locations.where(users: { id: @user_id }) if @user_id.present?
+
     render json: {locations: locations}, status: 200
   end
 
@@ -356,6 +363,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
   def release_locations
     shipment = InboundShipment.find_by_id(params[:id])
     ((render json: {success: false, message: 'Shipment Not Found!'}, status: 404);return) if shipment.blank?
+
     transport_plan = shipment.latest_transport_plan
     ((render json: {success: false, message: 'Shipment is not shipable!'}, status: 422);return) if transport_plan.blank? || !(transport_plan.shipable?)
     response = TransportContentService.new(nil, shipment.shipment_id).mark_as_shipped
@@ -551,6 +559,14 @@ class Api::V2::InboundShipmentsController < ActionController::API
       inbound_shipment_item.save
     end
     render json: {status: true, message: 'Operation Completed.', pending_po_index: pending_po_index.as_json(include_pending_po: true), invalid_items: invalid_items}, status: 200
+  end
+  
+  def un_assign_locations
+    shipment = InboundShipment.find_by_id(params[:id])
+    ((render json: {success: false, message: 'Shipment Not Found!'}, status: 404);return) if shipment.blank?
+
+    shipment.shipment_locations.update(inbound_shipment_id: nil)
+    render json: {success: true, message: "Locations have been released!"}, status: 200
   end
 
   private
