@@ -27,7 +27,7 @@ class GenerateFbaLabels
 
   def print_fba_labels(shipment, dir)
     transport_content = shipment.latest_transport_plan
-
+    return if transport_content.nil?
     transport_content.generate_transport_content_on_amazon()
     response = transport_content.generate_label_request()
     if response[:success]
