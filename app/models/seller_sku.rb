@@ -510,6 +510,12 @@ class SellerSku < ApplicationRecord
     fee
   end
 
+  def sku_status
+    current_status = super
+    gating_code = current_status.gsub("This operation may be partially successful, Please check the status", "").split("with reason").last
+    return "ITEM GATED" if gating_code.blank?
+  end
+
   private
 
   def memorize_financial_events_stats(financial_events_stats, start_date:, end_date:)
@@ -580,6 +586,7 @@ class SellerSku < ApplicationRecord
       "last60daysales" => quantity_sold_between(Time.now - 60.days, Time.now),
       "last90daysales" => quantity_sold_between(Time.now - 90.days, Time.now),
       "last360daysales" => quantity_sold_between(Time.now - 360.days, Time.now),
+      "sku_status" => sku_status
     )
   end
 
