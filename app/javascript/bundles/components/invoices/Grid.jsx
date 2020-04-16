@@ -261,7 +261,7 @@ class Grid extends React.Component {
       pinned: 'right',
       filter: false,
       checkboxSelection: true,
-      headerCheckboxSelection: true,
+      // headerCheckboxSelection: true,
       cellRenderer: (params) => {
         const { vendor_sku } = params.data;
         const { invoiceItems } = this.props;
