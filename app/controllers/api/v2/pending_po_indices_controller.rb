@@ -60,7 +60,11 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   def generate_labels_for_shipments
     @pending_po_index = PendingPoIndex.find_by_id(params[:id])
     ((render json: {success: false, message: "Pending Po Index is not valid."}, status: 404);return) if @pending_po_index.nil?
-    process_labels()
+    begin
+      process_labels()
+    rescue => e
+      @pending_po_index.update(labels_status: e.message)
+    end
     render json: {success: true, message: "Labels are in progress!"}, status: 200
   end
 
@@ -70,14 +74,14 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       next if pending_po.case_quantity <= 1
       data_by_shipments << {shipment_id: pending_po.inbound_shipment_item&.inbound_shipment&.shipment_id, asin: pending_po.vendoritem&.vendorasin&.asin, quantity_to_be_boxed: pending_po.order_quantity/pending_po.bundle_quantity, box_count: pending_po.order_quantity/pending_po.case_quantity}
     end
-
+    @user = @pending_po_index.vendor.user
     fba_labels_raw_data = []
     data_by_shipments.group_by { |d| d[:shipment_id] }.each do |shipment_id, raw_data|
       @label_data = ""
       @asin_info = []
       @quantity = 0
       @box_count = 0
-
+      @shipment_id = shipment_id
       raw_data.group_by { |d| d[:asin] }.each do |asin, pending_pos|
         next if asin.blank?
         quantity_by_asin = pending_pos.map { |pending_po| pending_po[:quantity_to_be_boxed].to_i }.sum
@@ -90,7 +94,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       end
 
       pdf = WickedPdf.new.pdf_from_string(
-        render_to_string(:template => 'outbound_shipments/2d_label_v1.html.erb', :layout => 'layouts/pdf_email.html.erb'),
+        render_to_string(:template => 'outbound_shipments/2d_label_for_bulk.html.erb', :layout => 'layouts/pdf_email.html.erb'),
         page_size: 'Letter',
         :page_height => 60,
         :page_width => 60,
@@ -107,7 +111,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       fba_labels_raw_data << {shipment_id: shipment_id, dir: dir}
     end
     @pending_po_index.update(labels_status: "In Progress")
-    GenerateFbaLabels.perform_async(@pending_po_index.id, Rails.root.join('public', 'pdfs', @pending_po_index.po_name), fba_labels_raw_data, @pending_po_index.vendor.user.id)
+    GenerateFbaLabels.perform_async(@pending_po_index.id, Rails.root.join('public', 'pdfs', @pending_po_index.po_name), fba_labels_raw_data, @user.id)
   end
 
 end

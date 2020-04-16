@@ -9,14 +9,18 @@ class GenerateFbaLabels
 
   def perform(pending_poi_id, po_folder_path, fba_labels_raw_data, user_id)
     pending_poi = PendingPoIndex.find(pending_poi_id)
-    user = User.find(user_id)
-    fba_labels_raw_data.each do |shipment_fba_label|
-      shipment = InboundShipment.find_by_shipment_id(shipment_fba_label["shipment_id"])
-      print_fba_labels(shipment, shipment_fba_label["dir"])
+    begin
+      user = User.find(user_id)
+      fba_labels_raw_data.each do |shipment_fba_label|
+        shipment = InboundShipment.find_by_shipment_id(shipment_fba_label["shipment_id"])
+        print_fba_labels(shipment, shipment_fba_label["dir"])
+      end
+      zip_filepath = generate_zip_file(pending_poi.po_name, po_folder_path)
+      UserMailer.shipment_labels_notification(user, zip_filepath).deliver_now
+      pending_poi.update(labels_status: "Completed")
+    rescue => e
+      pending_poi.update(labels_status: e.message)
     end
-    zip_filepath = generate_zip_file(pending_poi.po_name, po_folder_path)
-    UserMailer.shipment_labels_notification(user, zip_filepath).deliver_now
-    pending_poi.update(labels_status: "Completed")
   end
 
   def generate_zip_file(po_name, po_folder_path)

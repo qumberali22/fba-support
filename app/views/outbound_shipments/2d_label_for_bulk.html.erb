@@ -1,0 +1,48 @@
+<% @box_count.times do |index| %>
+  <div class="content_page alwaysbreak">
+    <div class="text-center" >
+      <div class="fnsku"">
+        <strong style="font-size: 20px;">Box Contents</strong>
+      </div>
+      <div class="fnsku">
+        <strong>Units: <%= @quantity %></strong>
+      </div>
+      <div class="fnsku">
+        <strong><%= @user.full_name %></strong>
+      </div>
+      <% if @customer_name.present? %>
+      <div class="labeling">
+        <%= @customer_name %>
+      </div>
+      <% end %>
+    </div>
+
+    <div class="barcode" >
+      <img src="https://barcode.tec-it.com/barcode.ashx?data=<%= @label_data %>&code=PDF417&dpi=96&dataseparator=">
+    </div>
+    <div class="text-center" >
+      <div class="fnsku">
+        <strong><%= @shipment_id %></strong>
+      </div>
+    </div>
+
+    <div class="fnsku">
+      <% @asin_info.each do |asin_info| %>
+      <div style="margin: 5px 5px 5px 5px;">
+        <div style="width: 50%; float: left; text-align: left; font-size: 10px;">
+          <%= asin_info[:asin] %>: <%= asin_info[:quantity] %>
+        </div>
+      </div>
+      <% end %>
+    </div>
+    <br/>
+    <br/>
+    <br/>
+    <div class="text-center">
+      <div class="fnsku text">
+        <strong style="font-size: 10px;">Thank you for shipping with Sales.Support</strong>
+      </div>
+    </div>
+  </div>
+
+<% end %>
