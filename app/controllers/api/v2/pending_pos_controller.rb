@@ -287,6 +287,7 @@ class Api::V2::PendingPosController < ActionController::API
   def destroy
     @pending_po = PendingPo.find_by_id(params[:id])
     ((render json: {success: false, message: "Pending Po is not valid."}, status: 404);return) if @pending_po.nil?
+    ((render json: {success: false, message: "Can't remove this Pending Po,it is attached to a shipment."}, status: 422);return) if @pending_po.inbound_shipment_item.present?
     sku_status = @pending_po.vendoritem.seller_sku.sku_status
     ((render json: {success: false, message: "Cannot remove a valid product!"}, status: 422);return) if sku_status == "OK"
     @pending_po.destroy
