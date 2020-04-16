@@ -150,7 +150,7 @@ const pendingPurchaseOrders = (state = initialState, action) => {
         }
       }
     }
-    case 'SELND_SHIPMENT_LABELS_FOR_PENDING_PURCHASE_ORDERS_REQUEST': {
+    case 'SEND_SHIPMENT_LABELS_FOR_PENDING_PURCHASE_ORDERS_REQUEST': {
       return {
         ...state,
         poItems: {
@@ -159,8 +159,8 @@ const pendingPurchaseOrders = (state = initialState, action) => {
         }
       };
     }
-    case 'SELND_SHIPMENT_LABELS_FOR_PENDING_PURCHASE_ORDERS_FAILED':
-    case 'SELND_SHIPMENT_LABELS_FOR_PENDING_PURCHASE_ORDERS_SUCCESS': {
+    case 'SEND_SHIPMENT_LABELS_FOR_PENDING_PURCHASE_ORDERS_FAILED':
+    case 'SEND_SHIPMENT_LABELS_FOR_PENDING_PURCHASE_ORDERS_SUCCESS': {
       return {
         ...state,
         poItems: {
