@@ -306,7 +306,7 @@ class allOrdersGrid extends React.Component {
             }
             return 'N/A';
           }
-        }]
+      }]
     }, {
       headerName: 'Shipped Packs',
       field: 'shipped_packs',
@@ -317,14 +317,12 @@ class allOrdersGrid extends React.Component {
         }
         return 'N/A';
       }
-    },
-    {
+    }, {
       headerName: 'Date',
       field: 'created_at',
       width: 158,
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
-    },
-    {
+    }, {
       headerName: 'Prep Fee',
       children: [
         {
@@ -338,72 +336,67 @@ class allOrdersGrid extends React.Component {
             return 'N/A';
           }
         },
-            
-    {
-      headerName: 'Bubble',
-      field: 'bubble_fee',
-      width: 90,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
-        }
-        return 'N/A';
-      }
-    },
+        {
+          headerName: 'Bubble',
+          field: 'bubble_fee',
+          width: 90,
+          cellRenderer: ({ value }) => {
+            if (value || value >= 0){
+              return value;
+            }
+            return 'N/A';
+          }
+        },
 
-    {
-      headerName: 'Polybag',
-      field: 'polybag_fee',
-      width: 90,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
-        }
-        return 'N/A';
-      }
-    },
-    {
-      headerName: 'Bundle',
-      field: 'bundle_fee',
-      width: 90,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
-        }
-        return 'N/A';
-      }
-    },
-    {
-      headerName: 'Box',
-      field: 'box_fee',
-      width: 90,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
-        }
-        return 'N/A';
-      }
-    }
-      ]
-    },
-    {
+        {
+          headerName: 'Polybag',
+          field: 'polybag_fee',
+          width: 90,
+          cellRenderer: ({ value }) => {
+            if (value || value >= 0){
+              return value;
+            }
+            return 'N/A';
+          }
+        },
+        {
+          headerName: 'Bundle',
+          field: 'bundle_fee',
+          width: 90,
+          cellRenderer: ({ value }) => {
+            if (value || value >= 0){
+              return value;
+            }
+            return 'N/A';
+          }
+        },
+        {
+          headerName: 'Box',
+          field: 'box_fee',
+          width: 90,
+          cellRenderer: ({ value }) => {
+            if (value || value >= 0){
+              return value;
+            }
+            return 'N/A';
+          }
+        }]
+    }, {
       headerName: 'Vendor Invoice',
       field: 'pending_po_index.invoice_file.url',
       width: 130,
       cellRenderer: ({ value }) => {
         if (value) {
-          <a href={value} target="_blank"></a>
+          return <a href={value} target="_blank"> {value} </a>;
         }
         return 'N/A';
       }
-    },
-    {
+    }, {
       headerName: 'Date invoiced',
       field: 'date_invoiced',
       width: 120,
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
-    },
-    {
+    }, {
       headerName: 'Remaining',
       field: 'remained',
       width: 100,
