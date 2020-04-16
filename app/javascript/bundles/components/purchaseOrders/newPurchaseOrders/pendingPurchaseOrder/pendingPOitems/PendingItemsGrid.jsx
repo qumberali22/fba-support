@@ -46,7 +46,9 @@ export default class AddToShipmentModal extends Component {
                     src={small_image ? small_image : '/assets/no-image.png'}
                   />
                 </Popover>
-                <Tooltip title={name || value || vendortitle} placement='left'>
+                <Tooltip
+                  title={name || value || vendortitle}
+                  placement='left'>
                   {name || value || vendortitle}
                 </Tooltip>
               </div>
@@ -140,14 +142,36 @@ export default class AddToShipmentModal extends Component {
 
             return location
           }
-        }, {
-          headerName: 'Bundle Quantity',
-          field: 'ppo_bundle_quantity',
-          width: 150,
-          sortable: true,
-          cellRenderer: ({ value }) => value || 'N/A'
         }
       ]
+    },
+    {
+      headerName: 'Bundle Quantity',
+      width: 150,
+      sortable: true,
+      cellRenderer: ({ data }) => {
+        const { bundle_quantity, order_quantity } = data || {};
+        return (order_quantity || 1) / (bundle_quantity || 1)
+      }
+    },
+    {
+      headerName: 'No. of Boxes',
+      width: 130,
+      sortable: true,
+      cellRenderer: ({ data }) => {
+        case_quantity/bundle_quantity
+        const { case_quantity, bundle_quantity } = data || {};
+        return (bundle_quantity || 1) / (case_quantity || 1)
+      }
+    },
+    {
+      headerName: 'In a Box',
+      width: 100,
+      sortable: true,
+      cellRenderer: ({ data }) => {
+        const { case_quantity, order_quantity } = data || {};
+        return (order_quantity || 1) / (case_quantity || 1)
+      }
     },
     {
       headerName: 'Total Units Buy',
@@ -280,25 +304,39 @@ export default class AddToShipmentModal extends Component {
   }
 
   render() {
-    const { poItems, sendLabels } = this.props;
+    const { poItems, sendLabels, getPoIndex } = this.props;
     const { pendingPos, fetching, pendingPoIndex, fetchingLabels } = poItems || {};
-    const { inbound_shipments, id } = pendingPoIndex || {};
+    const { inbound_shipments, id, labels_status } = pendingPoIndex || {};
 
     return (
       <div style={{ height: '100%' }}>
         <PageHeader
           title="Pending PO Items"
           extra={[
+            <Tag
+              key='1'
+              style={{ marginRight: '0px' }}>
+              Labels Status: <b>{labels_status || 'N/A'}</b>
+            </Tag>,
+            <Button
+              key="2"
+              shape='circle-outline'
+              icon={ fetching ? 'loading' : 'sync' }
+              size='small'
+              onClick={() => getPoIndex({ poIndexId: id })}
+            />,
             <Button
               loading={fetchingLabels}
               disabled={!inbound_shipments || !inbound_shipments.length}
-              key="1"
+              key="3"
+              size='small'
               onClick={() => sendLabels({ poIndexId: id })}
               type='primary'>
               Send Labels
             </Button>,
             <Button
-              key="2"
+              key="4"
+              size='small'
               disabled={!inbound_shipments || !inbound_shipments.length}
               type='primary'
               onClick={() => this.setState({ isModalOpenAddToShipment: true, addingMultipleItemsIntoShipment: true })}
@@ -307,7 +345,7 @@ export default class AddToShipmentModal extends Component {
             </Button>
           ]}
         />
-        <Spin tip='Loading...' spinning={fetching} style={{ height: '100px' }}>
+        <Spin tip='Loading...' spinning={fetching} style={{ height: '100%' }}>
           <div className='ag-theme-balham' style={{ height: 'calc(100% - 60px)' }}>
             <AgGridReact
               reactNext={true}
