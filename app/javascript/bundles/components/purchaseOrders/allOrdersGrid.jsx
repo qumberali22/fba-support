@@ -436,28 +436,45 @@ class allOrdersGrid extends React.Component {
       pinned: 'right',
       cellRendererFramework: ({
         data: {
-          id
+          id, received_quantity
         }
-      }) => (
-        <div style={{ textAlign: 'center' }}>
-          <Popconfirm
-            placement="left"
-            title="Do you want to delete this pending po?"
-            onConfirm={() => this.handleDeletePO(id)}
-            okText="Yes"
-            cancelText="No"
-          >
-            <Tooltip title='Delete Pending Po'>
-              <Button
-                style={{ width: 35, marginRight: 5 }}
-                size='small'
-              >
-                <Icon type='delete' />
+      }) => {
+        const showDeleteButton = () => {
+          if(received_quantity > 0){
+            return (
+              
+              <Tooltip title="You cannot delete as some quantity has already been recieved">
+              <Button style={{ width: 35, marginRight: 5 }} size="small" disabled>
+                <Icon type="delete" />
               </Button>
             </Tooltip>
-          </Popconfirm>
-        </div>
-      )
+            );
+          }
+          else {
+            return(
+              <Popconfirm
+                placement="left"
+                title="Do you want to delete this pending po?"
+                onConfirm={() => this.handleDeletePO(id)}
+                okText="Yes"
+                cancelText="No"
+              >
+                <Tooltip title="Delete Pending Po">
+                  <Button style={{ width: 35, marginRight: 5 }} size="small">
+                    <Icon type="delete" />
+                  </Button>
+                </Tooltip>
+              </Popconfirm>
+            );
+          }
+        }
+        return (
+          <div style={{ textAlign: "center" }}>
+            {showDeleteButton()}
+          </div>
+        );
+      }
+     
     }
   ];
 
