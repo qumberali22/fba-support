@@ -489,22 +489,22 @@ class SellerSku < ApplicationRecord
     fee = 0.0
     unless prepinstruction.nil?
       if prepinstruction.downcase.include? "Labeling".downcase
-        fee += 0.22
+        fee += LABELING_CHARGES
       end
       if prepinstruction.downcase.include? "Bubble".downcase
-        fee += 0.80
+        fee += BUBBLE_CHARGES
       end
       if prepinstruction.downcase.include? "Polybag".downcase
-        fee += 0.46
+        fee += POLYBAG_CHARGES
       end
       if prepinstruction.downcase.include? "Box".downcase
-        fee += 1.5
+        fee += BOX_CHARGES
       end
       if prepinstruction.downcase.include? "Taping".downcase
-        fee += 0.22
+        fee += TAPING_CHARGES
       end
       if pack_count > 1
-        fee += 0.46
+        fee += QUANTITY_IN_CASE_CHARGES
       end
     end
     fee
