@@ -35,12 +35,15 @@ class Api::V2::PendingPosController < ActionController::API
 
   def update_bundle_quantity
     pending_po = PendingPo.find(params[:id])
+    old_quantity = pending_po.bundle_quantity
     pending_po.update(pending_po_params)
+    pending_po.bundle_quantity_changed_notification(old_quantity) if old_quantity != pending_po.bundle_quantity
     render json: {success: true, pending_po: pending_po_json(pending_po)}
   end
 
   def destroy
     pending_po = PendingPo.find(params[:id])
+    ((render json: {success: false, message: "You cannot delete this pending po as some quantity already received against it."}, status: 422);return) if pending_po.received_quantity > 0
     pending_po_index = pending_po.pending_po_index
     pending_po.destroy
     pending_po_index.destroy unless pending_po_index.pending_pos.exists?
