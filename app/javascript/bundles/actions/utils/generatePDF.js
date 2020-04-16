@@ -18,7 +18,7 @@ const PREP_FEE_LIST = {
   labeling: 0.22
 };
 
-const getMappedInvoiceItems = ({ invoiceItems, chargeList }) => {
+const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
   let prepTotal = 0;
   let subTotal = 0;
   const mappedData = invoiceItems.map((invoiceItem) => {
@@ -43,7 +43,14 @@ const getMappedInvoiceItems = ({ invoiceItems, chargeList }) => {
         key = key.replace(/\s+/g, '').toLowerCase();
         if (quantityInCase >= 2 && key === 'polybagging') { }
         else {
-          const value = ((packQuantity || 0) * (PREP_FEE_LIST[key] || 0));
+          let value = ((packQuantity || 0) * (PREP_FEE_LIST[key] || 0));
+
+          const feeChangeDate = moment("2020-04-15").endOf('day');
+
+          if (key === 'labeling' && moment(invoice.created_at).isAfter(feeChangeDate)) {
+            value = ((packQuantity || 0) * (0.34));
+          }
+
           prepTotal += value;
           packString += `${upperFirst(key)}: ${formatValue(value)}\n`;
         }
