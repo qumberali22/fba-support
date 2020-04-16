@@ -489,6 +489,7 @@ Rails.application.routes.draw do
 
           get :list_products
           get :list_price_history
+          post :bulk_update_products
         end
 
         member do

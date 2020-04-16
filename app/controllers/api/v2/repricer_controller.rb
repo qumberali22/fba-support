@@ -206,6 +206,29 @@ class Api::V2::RepricerController < ActionController::API
     end
   end
 
+  def bulk_update_products
+    url = action_url  + "bulk-update-products"
+    begin
+      response = HTTParty.post(url, body: params[:bulk].to_json)
+
+      if response['error']
+        render json: {
+          success: false,
+          error: response['error']
+        }
+      else
+        render json: {
+          success: true
+        }
+      end
+    rescue => e
+      render json: {
+        success: false,
+        error: e.to_s
+      }
+    end
+  end
+
   def list_price_history
     request_url = request.original_fullpath
     query_params = request_url.split('/list_price_history')[1]
