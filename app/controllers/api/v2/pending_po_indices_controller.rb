@@ -122,6 +122,8 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     end
     @pending_po_index.update(labels_status: "In Progress")
     GenerateFbaLabels.perform_async(@pending_po_index.id, Rails.root.join('public', 'pdfs', @pending_po_index.po_name), fba_labels_raw_data, @user.id)
+  end
+
   def update
     @pending_po_index = PendingPoIndex.find_by(id: params[:id])
     @pending_po_index.update(pending_po_indices_params)
