@@ -10,6 +10,7 @@ const initialState = {
   invoice: {
   },
   invoiceItems: [],
+  toUpdateInvoiceItemIdList: [],
   chargeList: []
 };
 
@@ -53,8 +54,12 @@ const invoices = (state = initialState, action) => {
       };
     }
     case 'UPDATE_INVOICE_ITEM_COST_SUCCESS': {
-      const { invoiceItems } = state;
+      const { invoiceItems, toUpdateInvoiceItemIdList } = state;
       const { costPrice, id } = action.payload;
+
+      if (toUpdateInvoiceItemIdList.indexOf(id) === -1) {
+        toUpdateInvoiceItemIdList.push(id);
+      }
 
       const index = findIndex(invoiceItems, { id });
       if (index >= 0) {
@@ -65,12 +70,17 @@ const invoices = (state = initialState, action) => {
         ...state,
         pendingChanges: true,
         fetching: false,
-        invoiceItems
+        invoiceItems,
+        toUpdateInvoiceItemIdList
       };
     }
     case 'UPDATE_INVOICE_ITEM_PACK_QUANTITY_SUCCESS': {
-      const { invoiceItems } = state;
+      const { invoiceItems, toUpdateInvoiceItemIdList } = state;
       const { packQuantity, id, single } = action.payload;
+
+      if (toUpdateInvoiceItemIdList.indexOf(id) === -1) {
+        toUpdateInvoiceItemIdList.push(id);
+      }
 
       const index = findIndex(invoiceItems, { id });
       if (index >= 0) {
@@ -82,12 +92,17 @@ const invoices = (state = initialState, action) => {
         ...state,
         fetching: false,
         pendingChanges: true,
-        invoiceItems
+        invoiceItems,
+        toUpdateInvoiceItemIdList
       };
     }
     case 'UPDATE_INVOICE_ITEM_PACK_COUNT_SUCCESS': {
-      const { invoiceItems } = state;
+      const { invoiceItems, toUpdateInvoiceItemIdList } = state;
       const { packCount, id, single } = action.payload;
+
+      if (toUpdateInvoiceItemIdList.indexOf(id) === -1) {
+        toUpdateInvoiceItemIdList.push(id);
+      }
 
       const index = findIndex(invoiceItems, { id });
       if (index >= 0) {
@@ -98,12 +113,17 @@ const invoices = (state = initialState, action) => {
         ...state,
         fetching: false,
         pendingChanges: true,
-        invoiceItems
+        invoiceItems,
+        toUpdateInvoiceItemIdList
       };
     }
     case 'UPDATE_PREP_FEE_REMOVE_SUCCESS': {
-      const { invoiceItems } = state;
+      const { invoiceItems, toUpdateInvoiceItemIdList } = state;
       const { IncludePrepFee, id } = action.payload;
+
+      if (toUpdateInvoiceItemIdList.indexOf(id) === -1) {
+        toUpdateInvoiceItemIdList.push(id);
+      }
 
       const index = findIndex(invoiceItems, { id });
       if (index >= 0) {
@@ -113,11 +133,12 @@ const invoices = (state = initialState, action) => {
         ...state,
         fetching: false,
         pendingChanges: true,
-        invoiceItems
+        invoiceItems,
+        toUpdateInvoiceItemIdList
       };
     }
     case 'UPDATE_INVOICE_ITEMS_COST_INCLUDED_SUCCESS': {
-      let { invoiceItems } = state;
+      let { invoiceItems, toUpdateInvoiceItemIdList } = state;
       const { invoiceItemIdList } = action.payload;
 
       let pendingChanges = false;
@@ -127,12 +148,20 @@ const invoices = (state = initialState, action) => {
         if (invoiceItemIdList.includes(id)) {
           if (invoiceItem.include_cost === true) {
             pendingChanges = true;
+
+            if (toUpdateInvoiceItemIdList.indexOf(id) === -1) {
+              toUpdateInvoiceItemIdList.push(id);
+            }
           }
 
           invoiceItem.include_cost = false;
         } else {
           if (invoiceItem.include_cost === false) {
             pendingChanges = true;
+
+            if (toUpdateInvoiceItemIdList.indexOf(id) === -1) {
+              toUpdateInvoiceItemIdList.push(id);
+            }
           }
 
           invoiceItem.include_cost = true;
@@ -145,7 +174,8 @@ const invoices = (state = initialState, action) => {
         ...state,
         fetching: false,
         pendingChanges,
-        invoiceItems
+        invoiceItems,
+        toUpdateInvoiceItemIdList
       };
     }
     case 'UPDATE_CHARGE': {
@@ -195,7 +225,8 @@ const invoices = (state = initialState, action) => {
       return {
         ...state,
         pendingChanges: false,
-        fetching: false
+        fetching: false,
+        toUpdateInvoiceItemIdList: []
       };
     }
     case 'UPDATE_INVOICE_LOCAL_SUCCESS': {
