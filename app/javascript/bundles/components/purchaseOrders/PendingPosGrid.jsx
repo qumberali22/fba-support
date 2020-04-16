@@ -201,11 +201,6 @@ class Grid extends React.Component {
         width: 100,
         cellRenderer: ({ value }) => this.formatAmount(value)
       }, {
-        headerName: 'Confirmed',
-        field: 'confirmed_cost',
-        width: 100,
-        cellRenderer: ({ value }) => this.formatAmount(value)
-      }, {
         headerName: 'Bundle',
         field: 'bundle_cost',
         width: 100,
