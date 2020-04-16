@@ -378,3 +378,73 @@ export const sendLabels = ({ poIndexId }) => (dispatch) => {
       return { error };
     });
 };
+
+export const getLabelStatus = ({ poIndexId }) => (dispatch) => {
+  dispatch({ type: 'GET_LABEL_STATUS_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
+
+  return axios({
+    method: 'GET',
+    url: `/api/v2/pending_po_indices/${poIndexId}/check_labels_status`
+  })
+    .then(({ data }) => {
+      const { pending_po_index } = data || {};
+      const { labels_status: labelsStatus } = pending_po_index || {};
+      dispatch({
+        type: 'GET_LABEL_STATUS_FOR_PENDING_PURCHASE_ORDERS_SUCCESS',
+        payload: { labelsStatus }
+      });
+    
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'ADD INTO EXISTING SHIPMENT',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'GET_LABEL_STATUS_FOR_PENDING_PURCHASE_ORDERS_FAILED' });
+      
+      return { error };
+    });
+};
+
+export const deleteGatedPo = ({ poId }) => (dispatch) => {
+  dispatch({ type: 'DELETE_GATED_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
+
+  return axios({
+    method: 'DELETE',
+    url: `/api/v2/pending_pos/${poId}`
+  })
+    .then(() => {
+      dispatch({
+        type: 'DELETE_GATED_FOR_PENDING_PURCHASE_ORDERS_SUCCESS',
+      });
+
+      notification.success({
+        message: 'DELETE GATED ITEM',
+        description: 'Gated item has been deleted successfully',
+        top: 65
+      });
+
+      return { isDeleted: true }
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'DELETE GATED ITEM',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'DELETE_GATED_FOR_PENDING_PURCHASE_ORDERS_FAILED' });
+      
+      return { error };
+    });
+};

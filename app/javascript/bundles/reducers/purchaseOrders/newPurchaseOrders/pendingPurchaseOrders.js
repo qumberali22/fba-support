@@ -16,7 +16,9 @@ const initialState = {
     pendingPos: [],
     pendingPoIndex: {},
     newPendingPo: {},
-    fetchingLabels: false
+    fetchingLabels: false,
+    fetchingStatus: false,
+    labelsStatus: ''
   },
   createBulkShipment: {
     fetching: false
@@ -127,6 +129,7 @@ const pendingPurchaseOrders = (state = initialState, action) => {
         }
       }
     }
+    case 'DELETE_GATED_FOR_PENDING_PURCHASE_ORDERS_REQUEST':
     case 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_REQUEST':
     case 'GET_PO_INDEX_FOR_PENDING_PURCHASE_ORDERS_REQUEST': {
       return {
@@ -137,6 +140,8 @@ const pendingPurchaseOrders = (state = initialState, action) => {
         }
       }
     }
+    case 'DELETE_GATED_FOR_PENDING_PURCHASE_ORDERS_FAILED':
+    case 'DELETE_GATED_FOR_PENDING_PURCHASE_ORDERS_SUCCESS':
     case 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_FAILED':
     case 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_SUCCESS':
     case 'GET_PO_INDEX_FOR_PENDING_PURCHASE_ORDERS_FAILED':
@@ -168,6 +173,26 @@ const pendingPurchaseOrders = (state = initialState, action) => {
           fetchingLabels: false
         }
       };
+    }
+    case 'GET_LABEL_STATUS_FOR_PENDING_PURCHASE_ORDERS_REQUEST': {
+      return {
+        ...state,
+        poItems: {
+          ...state.poItems,
+          fetchingStatus: true
+        }
+      }
+    }
+    case 'GET_LABEL_STATUS_FOR_PENDING_PURCHASE_ORDERS_SUCCESS':
+    case 'GET_LABEL_STATUS_FOR_PENDING_PURCHASE_ORDERS_FAILED': {
+      return {
+        ...state,
+        poItems: {
+          ...state.poItems,
+          fetchingStatus: false,
+          ...action.payload
+        }
+      }
     }
     case 'GET_PENDING_PURCHASE_ORDERS_FAILED':
     default:

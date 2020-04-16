@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { PageHeader, Spin, Tooltip, Button, Tag, Popover } from 'antd';
+import { PageHeader, Spin, Tooltip, Button, Tag, Popover, Popconfirm } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
 
@@ -217,7 +217,10 @@ export default class AddToShipmentModal extends Component {
       width: 100,
       cellRendererFramework: ({ node }) => {
         const { data } = node;
-        const { inbound_shipment_item } = data || {};
+        const { inbound_shipment_item, id } = data || {};
+        const { deleteGatedPo, getPoIndex, poItems } = this.props;
+        const { pendingPoIndex } = poItems || {};
+        const { id: poIndexId } = pendingPoIndex || {};
         return (
           <div>
             <Tooltip title='Create Shipment'>
@@ -233,17 +236,36 @@ export default class AddToShipmentModal extends Component {
               </Button>
             </Tooltip>
 
-            <Tooltip title='Delete'>
-              <Button
-                type='danger'
-                style={{
-                  width: 35,
-                  marginRight: 5
-                }}
-                icon='delete'
-                size='small'
-              />
-            </Tooltip>
+            <Popconfirm
+              placement="left"
+              title="Do you want to Delete this Item?"
+              onConfirm={() => {
+                deleteGatedPo({ poId: id})
+                  .then(({ isDeleted }) => {
+                    if (!isDeleted) return;
+                    getPoIndex({ poIndexId })
+                  })
+              }}
+              okText='Delete'
+              okButtonProps={{
+                type: 'danger',
+                style: {
+                  backgroundColor: '#f5222d',
+                  color: '#fff'
+                }
+              }}>
+              <Tooltip title='Delete'>
+                <Button
+                  type='danger'
+                  style={{
+                    width: 35,
+                    marginRight: 5
+                  }}
+                  icon='delete'
+                  size='small'
+                />
+              </Tooltip>
+            </Popconfirm>
           </div>
         );
       }
@@ -304,9 +326,9 @@ export default class AddToShipmentModal extends Component {
   }
 
   render() {
-    const { poItems, sendLabels, getPoIndex } = this.props;
-    const { pendingPos, fetching, pendingPoIndex, fetchingLabels } = poItems || {};
-    const { inbound_shipments, id, labels_status } = pendingPoIndex || {};
+    const { poItems, sendLabels, getLabelStatus } = this.props;
+    const { pendingPos, fetching, pendingPoIndex, fetchingLabels, fetchingStatus, labelsStatus } = poItems || {};
+    const { inbound_shipments, id } = pendingPoIndex || {};
 
     return (
       <div style={{ height: '100%' }}>
@@ -316,14 +338,18 @@ export default class AddToShipmentModal extends Component {
             <Tag
               key='1'
               style={{ marginRight: '0px' }}>
-              Labels Status: <b>{labels_status || 'N/A'}</b>
+              <div style={{ maxWidth: '260px', textOverflow: 'ellipsis' }}>
+                Labels Status:
+                <b>{labelsStatus || 'N/A'}</b>
+              </div>
             </Tag>,
             <Button
               key="2"
+              disabled={!inbound_shipments || !inbound_shipments.length}
               shape='circle-outline'
-              icon={ fetching ? 'loading' : 'sync' }
+              icon={ fetchingStatus ? 'loading' : 'sync' }
               size='small'
-              onClick={() => getPoIndex({ poIndexId: id })}
+              onClick={() => getLabelStatus({ poIndexId: id })}
             />,
             <Button
               loading={fetchingLabels}

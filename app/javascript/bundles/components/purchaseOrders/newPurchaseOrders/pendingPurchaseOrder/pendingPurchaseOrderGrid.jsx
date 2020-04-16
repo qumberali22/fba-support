@@ -450,10 +450,11 @@ class Grid extends React.Component {
   ];
 
   handleOpenPOItemsDrawer = ({ id }) => {
-    const { getPoIndex } = this.props;
+    const { getPoIndex, getLabelStatus } = this.props;
 
     this.setState({ isPendingItemsDrawerOpen: true });
     getPoIndex({ poIndexId: id });
+    getLabelStatus({ poIndexId: id });
   }
 
   handleClosePOItemsDrawer = () => {
