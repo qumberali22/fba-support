@@ -319,6 +319,7 @@ export default class AddToShipmentModal extends Component {
               Labels Status: <b>{labels_status || 'N/A'}</b>
             </Tag>,
             <Button
+              key="2"
               shape='circle-outline'
               icon={ fetching ? 'loading' : 'sync' }
               size='small'
@@ -327,14 +328,14 @@ export default class AddToShipmentModal extends Component {
             <Button
               loading={fetchingLabels}
               disabled={!inbound_shipments || !inbound_shipments.length}
-              key="2"
+              key="3"
               size='small'
               onClick={() => sendLabels({ poIndexId: id })}
               type='primary'>
               Send Labels
             </Button>,
             <Button
-              key="3"
+              key="4"
               size='small'
               disabled={!inbound_shipments || !inbound_shipments.length}
               type='primary'
