@@ -53,6 +53,7 @@ class ChooseLocationModal extends Component {
             <Select
               allowClear
               showSearch
+              notFoundContent='All shipment locations have been occupied'
               placeholder='Select location'
               onChange={this.setLocationId}
               style={{ width: '100%' }}>
