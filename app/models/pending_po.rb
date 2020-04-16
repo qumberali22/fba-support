@@ -40,8 +40,8 @@ class PendingPo < ApplicationRecord
   belongs_to  :vendoritem
   belongs_to  :customer_invoice
   belongs_to  :location_item, optional: true
-  has_one     :inbound_shipplan_item
-  has_one     :inbound_shipment_item
+  has_one     :inbound_shipplan_item, dependent: :destroy
+  has_one     :inbound_shipment_item, dependent: :destroy
 
   # changed to through pending_po
   # belongs_to  :invoice

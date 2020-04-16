@@ -363,6 +363,7 @@ Rails.application.routes.draw do
         member do
           post :send_email
           post :generate_labels_for_shipments
+          get :check_labels_status
         end
       end
 

@@ -284,6 +284,15 @@ class Api::V2::PendingPosController < ActionController::API
     render json: {status: true, message: 'Shipment plan created successfully.', pending_po: pending_po}, status: 200
   end
 
+  def destroy
+    @pending_po = PendingPo.find_by_id(params[:id])
+    ((render json: {success: false, message: "Pending Po is not valid."}, status: 404);return) if @pending_po.nil?
+    sku_status = @pending_po.vendoritem.seller_sku.sku_status
+    ((render json: {success: false, message: "Cannot remove a valid product!"}, status: 422);return) if sku_status == "OK"
+    @pending_po.destroy
+    render json: {success: true, message: 'Deleted successfully.'}, status: 200
+  end
+
   private
 
   def user_vendoritems
