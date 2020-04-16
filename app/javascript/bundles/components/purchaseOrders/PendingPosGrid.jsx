@@ -91,7 +91,7 @@ class Grid extends React.Component {
     {
       headerName: 'ID',
       field: 'id',
-      width: 50,
+      width: 70,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
