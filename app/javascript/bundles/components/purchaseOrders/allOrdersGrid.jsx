@@ -280,9 +280,11 @@ class allOrdersGrid extends React.Component {
           cellRendererFramework: (params) => {
             let { value } = params;
 
+            value = this.formatAmount(value);
+
             return (
               <div>
-                {value ? value : 0}
+                {value}
                 <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
               </div>
             );
@@ -294,12 +296,18 @@ class allOrdersGrid extends React.Component {
           field: 'order_cost',
           width: 100,
           cellRenderer: ({ value }) => {
-            if (value || value >= 0){
-              return value;
-            }
-            return 'N/A';
+            return this.formatAmount(value);
           }
-      }]
+        },
+        {
+          headerName: 'Confirmed',
+          field: 'confirmed_cost',
+          width: 100,
+          cellRenderer: ({ value }) => {
+            return this.formatAmount(value);
+          }
+        }
+      ]
     }, {
       headerName: 'Shipped Packs',
       field: 'shipped_packs',
