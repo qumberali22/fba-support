@@ -49,6 +49,7 @@ class FinancialStatsGenerator < ApplicationService
     end
     old_date = financials_with_skus.order("purchase_date DESC").last&.purchase_date || Time.now
     prep_fee = 0
+    #needs to look carefully
     financials_with_skus.group(:sku).select("financials_data.id, financials_data.sku, SUM(total_quantity) as amz_quantity").each do |f_data|
       work_orders_quantity = OutboundShipment.where.not(shipment_id: nil).joins(vendoritem: :seller_sku).where("seller_skus.sku = ? AND outbound_shipments.created_at > ?", f_data[:sku], old_date - 1.month).sum(:case_qty)
       prep_fee += SellerSku.find_by(sku: f_data[:sku]).prep_fee.to_f * (f_data[:amz_quantity] >= work_orders_quantity ? work_orders_quantity : f_data[:amz_quantity])

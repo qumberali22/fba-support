@@ -22,6 +22,12 @@ class FetchDateWiseFinancialStats
       query = FiltersService.purchase_date_query_string_for_financials(start_date, end_date)
       users_financials_data = FinancialsDatum.where(user_id: users_ids).left_outer_joins(:seller_sku).where(seller_skus: {skip_from_calculation: false, status: %w[Active Inactive]}).where(query)
       prep_fee = 0
+      old_date = users_financials_data.order("purchase_date DESC").last&.purchase_date || Time.now
+      users_financials_data.group(:sku).select("financials_data.id, financials_data.sku, SUM(total_quantity) as amz_quantity").each do |f_data|
+        work_orders_quantity = OutboundShipment.where.not(shipment_id: nil).joins(vendoritem: :seller_sku).where("seller_skus.sku = ? AND outbound_shipments.created_at > ?", f_data[:sku], old_date - 1.month).sum(:case_qty)
+        prep_fee += SellerSku.find_by(sku: f_data[:sku]).prep_fee.to_f * (f_data[:amz_quantity] >= work_orders_quantity ? work_orders_quantity : f_data[:amz_quantity])
+      end
+
       stats << {date: i.days.ago.to_date.strftime('%Q').to_i, data: aggregate_data_hash(users_financials_data.select(FINANCIALS_STATS_FOR_INVOICES_SQL).first, prep_fee)}
     end
     avg_units_sold = stats.sum{|stat| stat[:data][:total_units_sold]}.to_f/users_ids.count
