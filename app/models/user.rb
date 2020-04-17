@@ -122,6 +122,8 @@ class User < ApplicationRecord
   has_many :file_uploads
 
   scope :affiliate_managers, -> {where(is_affiliate_manager: true)}
+  scope :active_users, -> {where(active: true)}
+  scope :in_active_users, -> {where(active: false)}
 
   after_save :validate_mws_credentials
   after_destroy :cancel_subscription

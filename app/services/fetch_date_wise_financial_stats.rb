@@ -1,0 +1,45 @@
+class FetchDateWiseFinancialStats
+
+  FINANCIALS_STATS_FOR_INVOICES_SQL = <<-SQL.squish
+    SUM(financials_data.total_orders) AS total_orders_count,
+    SUM(financials_data.total_quantity) AS total_quantity_sum, SUM(financials_data.total_income) AS total_income_sum,
+    SUM(financials_data.total_amazon_fee) AS total_amazon_fee_sum, SUM(financials_data.total_taxes) AS total_taxes_sum,
+    SUM(financials_data.total_promotions) AS total_promotions_sum, SUM(financials_data.total_other_finances) AS total_other_finances_sum,
+    SUM(financials_data.total_amazon_fee + financials_data.total_taxes + financials_data.total_promotions + financials_data.total_other_finances) AS total_fee_sum,
+    SUM(financials_data.total_quantity * (seller_skus.pack_count * seller_skus.cost)) AS total_sale_cost_price
+  SQL
+
+  def initialize(days=30)
+    @days = days.to_i
+  end
+
+  def last_n_days_stats(users_ids)
+    return unless users_ids.present?
+    stats = []
+    (1..@days).reverse_each do |i|
+      start_date = i.days.ago.beginning_of_day
+      end_date = i.days.ago.end_of_day
+      query = FiltersService.purchase_date_query_string_for_financials(start_date, end_date)
+      users_financials_data = FinancialsDatum.where(user_id: users_ids).left_outer_joins(:seller_sku).where(seller_skus: {skip_from_calculation: false, status: %w[Active Inactive]}).where(query)
+      prep_fee = 0
+      stats << {date: i.days.ago.to_date, data: aggregate_data_hash(users_financials_data.select(FINANCIALS_STATS_FOR_INVOICES_SQL).first, prep_fee)}
+    end
+    stats
+  end
+
+  def aggregate_data_hash(financials_with_sku_stats, prep_fee)
+    total_net_profit = financials_with_sku_stats&.total_income_sum.to_f - financials_with_sku_stats&.total_fee_sum.to_f.abs
+    total_net_profit = (total_net_profit - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2)
+    {
+      total_units_sold: financials_with_sku_stats&.total_quantity_sum.to_i,
+      total_sale_amount: financials_with_sku_stats&.total_income_sum.to_f,
+      total_sale_cost_price: financials_with_sku_stats&.total_sale_cost_price.to_f,
+      total_amazon_fee: financials_with_sku_stats&.total_amazon_fee_sum.to_f,
+      total_promotions: financials_with_sku_stats&.total_promotions_sum.to_f,
+      prep_fee: prep_fee,
+      total_other_finances: financials_with_sku_stats&.total_other_finances_sum.to_f,
+      total_gross_profit: (financials_with_sku_stats&.total_income_sum.to_f - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2),
+      total_net_profit: total_net_profit
+    }
+  end
+end
