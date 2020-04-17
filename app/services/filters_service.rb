@@ -274,7 +274,7 @@ class FiltersService
   end
 
   def self.like_query_for_pending_pos(column, value, type)
-    "lower(vendoritems.vendortitle) LIKE '%#{value}%' OR (lower(vendoritems.asin) LIKE '%#{value}%' OR lower(vendoritems.upc) LIKE '%#{value}%' OR lower(vendoritems.pre_defined_sku) LIKE '%#{value}%' OR lower(seller_skus.sku) LIKE '%#{value}%' OR seller_skus.fnsku LIKE '%#{value}%' OR lower(seller_skus.item_name) LIKE '%#{value}%') OR lower(pending_pos.order_id) LIKE '%#{value}%' OR lower(pending_po_indices.po_name) LIKE '%#{value}%' OR lower(pending_po_indices.po_code) LIKE '%#{value}%'"
+    "lower(vendoritems.vendortitle) LIKE '%#{value}%' OR (lower(vendoritems.asin) LIKE '%#{value}%' OR lower(vendoritems.upc) LIKE '%#{value}%' OR lower(vendoritems.pre_defined_sku) LIKE '%#{value}%' OR lower(seller_skus.sku) LIKE '%#{value}%' OR seller_skus.fnsku LIKE '%#{value}%' OR lower(seller_skus.item_name) LIKE '%#{value}%') OR lower(pending_pos.order_id) LIKE '%#{value}%' OR lower(pending_po_indices.po_name) LIKE '%#{value}%' OR lower(pending_po_indices.tracking_number) LIKE '%#{value}%' OR lower(pending_po_indices.po_code) LIKE '%#{value}%'"
   end
 
   def self.equal_query(column, value, type)

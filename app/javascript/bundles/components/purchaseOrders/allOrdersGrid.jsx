@@ -313,8 +313,28 @@ class allOrdersGrid extends React.Component {
     }, {
       headerName: 'Date',
       field: 'created_at',
-      width: 158,
+      width: 120,
       cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
+    }, {
+      headerName: 'Tracking #',
+      field: 'pending_po_index.tracking_number',
+      width: 130,
+      cellRenderer: ({ value }) => (value || 'N/A')
+    }, {
+      headerName: 'Invoice #',
+      field: 'pending_po_index.invoice_number',
+      width: 130,
+      cellRenderer: ({ value }) => (value || 'N/A')
+    }, {
+      headerName: 'Vendor Invoice',
+      field: 'pending_po_index.invoice_file.url',
+      width: 150,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return `<a href=${value} target="_blank"> ${value} </a>`;
+        }
+        return 'N/A';
+      }
     }, {
       headerName: 'Prep Fee',
       children: [
@@ -374,16 +394,6 @@ class allOrdersGrid extends React.Component {
             return 'N/A';
           }
         }]
-    }, {
-      headerName: 'Vendor Invoice',
-      field: 'pending_po_index.invoice_file.url',
-      width: 130,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return `<a href=${value} target="_blank"> ${value} </a>`;
-        }
-        return 'N/A';
-      }
     }, {
       headerName: 'Date invoiced',
       field: 'date_invoiced',
@@ -614,7 +624,7 @@ class allOrdersGrid extends React.Component {
             </Select>,
             <Input
               suffix={
-                <Tooltip title="Product Name/Seller Sku/ASIN/PO #/Order ID">
+                <Tooltip title="Product Name/Seller Sku/ASIN/PO #/Order ID/Tracking #">
                   <Icon type="question-circle" />
                 </Tooltip>
               }
