@@ -22,7 +22,7 @@ class FetchDateWiseFinancialStats
       query = FiltersService.purchase_date_query_string_for_financials(start_date, end_date)
       users_financials_data = FinancialsDatum.where(user_id: users_ids).left_outer_joins(:seller_sku).where(seller_skus: {skip_from_calculation: false, status: %w[Active Inactive]}).where(query)
       prep_fee = 0
-      stats << {date: i.days.ago.to_date, data: aggregate_data_hash(users_financials_data.select(FINANCIALS_STATS_FOR_INVOICES_SQL).first, prep_fee)}
+      stats << {date: i.days.ago.to_date.strftime('%Q').to_i, data: aggregate_data_hash(users_financials_data.select(FINANCIALS_STATS_FOR_INVOICES_SQL).first, prep_fee)}
     end
     avg_units_sold = stats.sum{|stat| stat[:data][:total_units_sold]}.to_f/users_ids.count
     avg_profit = stats.sum{|stat| stat[:data][:sales_price_profit]}.to_f/users_ids.count
