@@ -84,12 +84,12 @@ export const updateIncludePrepFee = ({ id, IncludePrepFee }) => (dispatch, getSt
   return dispatch({ type: 'UPDATE_PREP_FEE_REMOVE_SUCCESS', payload });
 };
 
-export const updateCostIncludedOfInvoiceItems = ({ invoiceItemIdList }) => (dispatch, getState) => {
-  dispatch({ type: 'UPDATE_INVOICE_ITEMS_COST_INCLUDED_REQUEST' });
+export const updateCostIncludedOfInvoiceItem = ({ id, includeCost }) => (dispatch, getState) => {
+  dispatch({ type: 'UPDATE_INVOICE_ITEM_COST_INCLUDED_REQUEST' });
 
-  const payload = { invoiceItemIdList };
+  const payload = { id, includeCost };
 
-  return dispatch({ type: 'UPDATE_INVOICE_ITEMS_COST_INCLUDED_SUCCESS', payload });
+  return dispatch({ type: 'UPDATE_INVOICE_ITEM_COST_INCLUDED_SUCCESS', payload });
 }
 
 export const updateCharge = (charge) => (dispatch, getState) => {
