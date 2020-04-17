@@ -50,10 +50,10 @@ class ShipmentInvoice < ApplicationRecord
   DEFAULT_PREPARATION_CHARGES = {
     "Warehouse Charges" => 2,
     "Sold as Set Count" => 0.18,
-    "Mix 2D Labels" => 0.22,
+    "Mix 2D Labels" => 0.34,
     "Pallets" => 15,
-    "Pallete Labels" => 0.18,
-    "Box Labels" => 0.22
+    "Pallete Labels" => 0.34,
+    "Box Labels" => 0.34
   }
 
   def as_json(attrs = {})
