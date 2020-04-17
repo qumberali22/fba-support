@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200413110629) do
+ActiveRecord::Schema.define(version: 20200414165232) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
     t.string   "addressable_type"
@@ -292,9 +292,6 @@ ActiveRecord::Schema.define(version: 20200413110629) do
     t.datetime "updated_at",                                      null: false
     t.string   "reconcile_status",            default: "pending"
     t.integer  "user_id"
-    t.index ["amazon_order_id"], name: "index_financial_events_on_amazon_order_id", using: :btree
-    t.index ["amount_type"], name: "index_financial_events_on_amount_type", using: :btree
-    t.index ["posted_date"], name: "index_financial_events_on_posted_date", using: :btree
     t.index ["seller_sku_id"], name: "index_financial_events_on_seller_sku_id", using: :btree
     t.index ["user_id"], name: "index_financial_events_on_user_id", using: :btree
   end
@@ -760,10 +757,8 @@ ActiveRecord::Schema.define(version: 20200413110629) do
     t.string   "invoice_number"
     t.string   "invoice_file"
     t.string   "customer_code"
-    t.string   "order_id"
     t.string   "po_code"
     t.index ["invoice_number"], name: "index_pending_po_indices_on_invoice_number", using: :btree
-    t.index ["order_id"], name: "index_pending_po_indices_on_order_id", using: :btree
     t.index ["tracking_number"], name: "index_pending_po_indices_on_tracking_number", using: :btree
     t.index ["vendor_id"], name: "index_pending_po_indices_on_vendor_id", using: :btree
   end
@@ -791,9 +786,11 @@ ActiveRecord::Schema.define(version: 20200413110629) do
     t.boolean  "hold_for_pictures",                                      default: false
     t.integer  "bundle_quantity"
     t.integer  "case_quantity"
+    t.string   "order_id"
     t.index ["customer_invoice_id"], name: "index_pending_pos_on_customer_invoice_id", using: :btree
     t.index ["invoice_id"], name: "index_pending_pos_on_invoice_id", using: :btree
     t.index ["location_item_id"], name: "index_pending_pos_on_location_item_id", using: :btree
+    t.index ["order_id"], name: "index_pending_pos_on_order_id", using: :btree
     t.index ["pending_po_index_id"], name: "index_pending_pos_on_pending_po_index_id", using: :btree
     t.index ["vendoritem_id"], name: "index_pending_pos_on_vendoritem_id", using: :btree
   end
