@@ -1,10 +1,8 @@
-import PropTypes from 'prop-types';
 import React from 'react';
 import { round } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, Form, Modal, Popconfirm, notification, Tag, Switch, Descriptions, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker } from 'antd';
+import { Spin, Tooltip, Popconfirm, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
-import { downloadPurchaseOrderPDF } from '../../actions/utils/generatePDF';
 import pendingPosStatus from '../../constants/posStatuses';
 
 const { Option } = Select;
@@ -32,19 +30,13 @@ const sideBar = {
 };
 
 class allOrdersGrid extends React.Component {
-  constructor() {
-    super();
-    this.state = {
-      selectedVendorInvoice: null,
-      isModalVisible: false
-    };
-  }
   componentDidMount() {
     const { getPendingPos, getVendors, getUsers } = this.props;
     getPendingPos();
     getVendors();
     getUsers();
   }
+
   formatAmount = (amount) => {
     let value = 'N/A';
     if (amount || amount === 0) {
@@ -62,6 +54,7 @@ class allOrdersGrid extends React.Component {
     }
     return value;
   }
+
   pendingPosUpdate = (params) => {
     const { updatePendingPos } = this.props;
     let { newValue, oldValue , colDef, node } = params;
@@ -387,7 +380,7 @@ class allOrdersGrid extends React.Component {
       width: 130,
       cellRenderer: ({ value }) => {
         if (value) {
-          return <a href={value} target="_blank"> {value} </a>;
+          return `<a href=${value} target="_blank"> ${value} </a>`;
         }
         return 'N/A';
       }
@@ -471,21 +464,6 @@ class allOrdersGrid extends React.Component {
     }
   ];
 
-  handleVendorInvoiceClick = () => {
-    this.setState({
-      isModalVisible: true
-    });
-  }
-  closeAddressModal = () => {
-    this.setState({
-      isModalVisible: false,
-      selectedVendorInvoice: null
-    });
-  };
-  cancelVendorInvoiceUpdate = () => {
-    this.closeAddressModal();
-    this.props.form.resetFields();
-  };
   onPageSizeChange = (current, pageSize) => {
     const { setPageNumber, setPageSize, getPendingPos } = this.props;
 
@@ -545,7 +523,7 @@ class allOrdersGrid extends React.Component {
     setKeywordFilter(keyword);
     setPageNumber(1);
     getPendingPos();
-  }, 500)
+  }, 1000)
 
   selectPosStatus = (status) => {
     const { setPosStatusFilter, setPageNumber, getPendingPos } = this.props;
@@ -569,17 +547,17 @@ class allOrdersGrid extends React.Component {
 
   render() {
     const { pagination, vendors, total_records, pendingPos, users, fetching } = this.props;
-    // const { orders, fetching, total_records, pagination } = allOrders;
-    const { getFieldDecorator } = this.props.form;
     let vendorNamesList = [];
     const statuses = pendingPosStatus.map(({ key, value }) => {
       return <Option key={key}>{value}</Option>;
     });
+
     if (vendors && vendors.length) {
       vendorNamesList = vendors.map(({id, name}) => {
         return <Option key={id}>{name}</Option>;
       });
     }
+
     let usersList = [];
     if (users && users.length) {
       usersList = users.map(({id, full_name}) => {
@@ -591,6 +569,7 @@ class allOrdersGrid extends React.Component {
         } 
       });
     }
+
     return (
       <div
         id="mainDivForPendingPos"
@@ -623,16 +602,16 @@ class allOrdersGrid extends React.Component {
               {vendorNamesList && vendorNamesList}
             </Select>,
             <Select
-            key="3"
-            allowClear
-            showSearch
-            optionFilterProp="children"
-            style={{ width: "220px", marginRight: 5 }}
-            placeholder="Search by User"
-            onChange={this.selectUserFilter}
-          >
-            {usersList && usersList}
-          </Select>,
+              key="3"
+              allowClear
+              showSearch
+              optionFilterProp="children"
+              style={{ width: "220px", marginRight: 5 }}
+              placeholder="Search by User"
+              onChange={this.selectUserFilter}
+            >
+              {usersList && usersList}
+            </Select>,
             <Input
               suffix={
                 <Tooltip title="Product Name/Seller Sku/ASIN/PO #/Order ID">
@@ -675,93 +654,8 @@ class allOrdersGrid extends React.Component {
             />
           </div>
         </Spin>
-        <Modal
-          visible={this.state.isModalVisible}
-          style={{ width: "55%" }}
-          bodyStyle={{ backgroundColor: "rgb(240, 242, 245)" }}
-          width="25%"
-          maskClosable={false}
-          footer={null}
-          destroyOnClose={true}
-          onCancel={this.cancelVendorInvoiceUpdate}
-        >
-          <div style={{ textAlign: "center" }}>
-            <Form layout="vertical">
-              <Row gutter={24}>
-                <Col span={24}>
-                  <Form.Item label="Name">
-                    {getFieldDecorator("name", {
-                      initialValue:
-                        this.state.selectedVendorInvoice != null
-                          ? this.state.selectedVendorInvoice.title
-                          : null,
-                      rules: [
-                        {
-                          required: true,
-                          max: 180,
-                          type: "string",
-                          message: "Enter a valid address name",
-                        },
-                      ],
-                    })(<Input />)}
-                  </Form.Item>
-                </Col>
-              </Row>
-              <Row gutter={24}>
-                <Col>
-                  <Form.Item label="Quantity">
-                    {getFieldDecorator("quantity", {
-                      initialValue:
-                        this.state.selectedVendorInvoice != null
-                          ? this.state.selectedVendorInvoice.address_line_1
-                          : null,
-                      rules: [
-                        {
-                          required: true,
-                          max: 180,
-                          type: "string",
-                          message: "Enter a valid quantity",
-                        },
-                      ],
-                    })(<Input type="number" />)}
-                  </Form.Item>
-                </Col>
-              </Row>
-              <Row gutter={24}>
-                <Col>
-                  <Form.Item label="Cost">
-                    {getFieldDecorator("cost", {
-                      initialValue:
-                        this.state.selectedVendorInvoice != null
-                          ? this.state.selectedVendorInvoice.address_line_1
-                          : null,
-                      rules: [
-                        {
-                          required: true,
-                          max: 180,
-                          type: "string",
-                          message: "Enter a valid cost",
-                        },
-                      ],
-                    })(<Input type="number" />)}
-                  </Form.Item>
-                </Col>
-              </Row>
-            </Form>
-          </div>
-        </Modal>
         <div style={{ marginTop: "5px", marginBottom: "3px", height: "33px" }}>
           <Row gutter={24}>
-            {/* <Col span={12}>
-              <Descriptions>
-                <Descriptions.Item label="Total Quantity without Invoice:">
-                  2331
-                </Descriptions.Item>
-                <Descriptions.Item label="Total Cost without Invoice:">
-                  2132
-                </Descriptions.Item>
-              </Descriptions>
-            </Col> */}
             <Col span={22}>
               <Pagination
                 style={{ float: "right" }}
@@ -794,8 +688,7 @@ class allOrdersGrid extends React.Component {
     );
   }
 }
-const Grid = Form.create({ name: "grid_orders_form" })(allOrdersGrid);
-export default Grid;
+export default allOrdersGrid;
 
 
 
