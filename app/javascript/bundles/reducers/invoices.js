@@ -10,6 +10,7 @@ const initialState = {
   invoice: {
   },
   invoiceItems: [],
+  toUpdateInvoiceItemIdList: [],
   chargeList: []
 };
 
@@ -22,7 +23,7 @@ const invoices = (state = initialState, action) => {
     case 'GET_INVOICE_REQUEST':
     case 'UPDATE_CHARGE_REQUEST':
     case 'UPDATE_INVOICE_DATA_REQUEST':
-    case 'UPDATE_INVOICE_ITEMS_COST_INCLUDED_REQUEST':
+    case 'UPDATE_INVOICE_ITEM_COST_INCLUDED_REQUEST':
     case 'UPDATE_INVOICE_ITEM_PACK_QUANTITY_REQUEST':
     case 'UPDATE_INVOICE_ITEM_PACK_COUNT_REQUEST':
     case 'UPDATE_PREP_FEE_REMOVE_REQUEST':
@@ -53,8 +54,12 @@ const invoices = (state = initialState, action) => {
       };
     }
     case 'UPDATE_INVOICE_ITEM_COST_SUCCESS': {
-      const { invoiceItems } = state;
+      const { invoiceItems, toUpdateInvoiceItemIdList } = state;
       const { costPrice, id } = action.payload;
+
+      if (toUpdateInvoiceItemIdList.indexOf(id) === -1) {
+        toUpdateInvoiceItemIdList.push(id);
+      }
 
       const index = findIndex(invoiceItems, { id });
       if (index >= 0) {
@@ -65,12 +70,17 @@ const invoices = (state = initialState, action) => {
         ...state,
         pendingChanges: true,
         fetching: false,
-        invoiceItems
+        invoiceItems,
+        toUpdateInvoiceItemIdList
       };
     }
     case 'UPDATE_INVOICE_ITEM_PACK_QUANTITY_SUCCESS': {
-      const { invoiceItems } = state;
+      const { invoiceItems, toUpdateInvoiceItemIdList } = state;
       const { packQuantity, id, single } = action.payload;
+
+      if (toUpdateInvoiceItemIdList.indexOf(id) === -1) {
+        toUpdateInvoiceItemIdList.push(id);
+      }
 
       const index = findIndex(invoiceItems, { id });
       if (index >= 0) {
@@ -82,12 +92,17 @@ const invoices = (state = initialState, action) => {
         ...state,
         fetching: false,
         pendingChanges: true,
-        invoiceItems
+        invoiceItems,
+        toUpdateInvoiceItemIdList
       };
     }
     case 'UPDATE_INVOICE_ITEM_PACK_COUNT_SUCCESS': {
-      const { invoiceItems } = state;
+      const { invoiceItems, toUpdateInvoiceItemIdList } = state;
       const { packCount, id, single } = action.payload;
+
+      if (toUpdateInvoiceItemIdList.indexOf(id) === -1) {
+        toUpdateInvoiceItemIdList.push(id);
+      }
 
       const index = findIndex(invoiceItems, { id });
       if (index >= 0) {
@@ -98,12 +113,17 @@ const invoices = (state = initialState, action) => {
         ...state,
         fetching: false,
         pendingChanges: true,
-        invoiceItems
+        invoiceItems,
+        toUpdateInvoiceItemIdList
       };
     }
     case 'UPDATE_PREP_FEE_REMOVE_SUCCESS': {
-      const { invoiceItems } = state;
+      const { invoiceItems, toUpdateInvoiceItemIdList } = state;
       const { IncludePrepFee, id } = action.payload;
+
+      if (toUpdateInvoiceItemIdList.indexOf(id) === -1) {
+        toUpdateInvoiceItemIdList.push(id);
+      }
 
       const index = findIndex(invoiceItems, { id });
       if (index >= 0) {
@@ -113,39 +133,29 @@ const invoices = (state = initialState, action) => {
         ...state,
         fetching: false,
         pendingChanges: true,
-        invoiceItems
+        invoiceItems,
+        toUpdateInvoiceItemIdList
       };
     }
-    case 'UPDATE_INVOICE_ITEMS_COST_INCLUDED_SUCCESS': {
-      let { invoiceItems } = state;
-      const { invoiceItemIdList } = action.payload;
+    case 'UPDATE_INVOICE_ITEM_COST_INCLUDED_SUCCESS': {
+      let { invoiceItems, toUpdateInvoiceItemIdList } = state;
+      const { id, includeCost } = action.payload;
 
-      let pendingChanges = false;
-      invoiceItems = invoiceItems.map((invoiceItem) => {
-        const { id } = invoiceItem;
+      if (toUpdateInvoiceItemIdList.indexOf(id) === -1) {
+        toUpdateInvoiceItemIdList.push(id);
+      }
 
-        if (invoiceItemIdList.includes(id)) {
-          if (invoiceItem.include_cost === true) {
-            pendingChanges = true;
-          }
-
-          invoiceItem.include_cost = false;
-        } else {
-          if (invoiceItem.include_cost === false) {
-            pendingChanges = true;
-          }
-
-          invoiceItem.include_cost = true;
-        }
-
-        return invoiceItem;
-      });
+      const index = findIndex(invoiceItems, { id });
+      if (index >= 0) {
+        invoiceItems[index].include_cost = includeCost;
+      }
 
       return {
         ...state,
         fetching: false,
-        pendingChanges,
-        invoiceItems
+        pendingChanges: true,
+        invoiceItems,
+        toUpdateInvoiceItemIdList
       };
     }
     case 'UPDATE_CHARGE': {
@@ -195,7 +205,8 @@ const invoices = (state = initialState, action) => {
       return {
         ...state,
         pendingChanges: false,
-        fetching: false
+        fetching: false,
+        toUpdateInvoiceItemIdList: []
       };
     }
     case 'UPDATE_INVOICE_LOCAL_SUCCESS': {
