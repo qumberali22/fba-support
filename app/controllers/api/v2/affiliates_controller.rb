@@ -124,9 +124,8 @@ class Api::V2::AffiliatesController < ActionController::API
     affiliates = manager.affiliates
     active_users = affiliates.active_users
     inactive_users = affiliates.in_active_users
-    total_sales = FetchDateWiseFinancialStats.new(30).last_n_days_stats(active_users.pluck(:id))
-    average_stats_per_user = []
-    render json: {success: true, total_count: affiliates.count, active_count: active_users.count, inactive_count: inactive_users.count, total_sales: total_sales}
+    sales_data = FetchDateWiseFinancialStats.new(30).last_n_days_stats(active_users.pluck(:id))
+    render json: {success: true, total_count: affiliates.count, active_count: active_users.count, inactive_count: inactive_users.count, sales_data: sales_data[:stats], avg_units_sold: sales_data[:avg_units_sold], avg_profit: sales_data[:avg_profit]}
   end
 
   private

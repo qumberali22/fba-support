@@ -24,12 +24,15 @@ class FetchDateWiseFinancialStats
       prep_fee = 0
       stats << {date: i.days.ago.to_date, data: aggregate_data_hash(users_financials_data.select(FINANCIALS_STATS_FOR_INVOICES_SQL).first, prep_fee)}
     end
-    stats
+    avg_units_sold = stats.sum{|stat| stat[:data][:total_units_sold]}.to_f/users_ids.count
+    avg_profit = stats.sum{|stat| stat[:data][:sales_price_profit]}.to_f/users_ids.count
+    {stats: stats, avg_units_sold: avg_units_sold, avg_profit: avg_profit}
   end
 
   def aggregate_data_hash(financials_with_sku_stats, prep_fee)
     total_net_profit = financials_with_sku_stats&.total_income_sum.to_f - financials_with_sku_stats&.total_fee_sum.to_f.abs
     total_net_profit = (total_net_profit - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2)
+    sales_price_profit = financials_with_sku_stats&.total_income_sum.to_f - financials_with_sku_stats&.total_sale_cost_price.to_f - financials_with_sku_stats&.total_amazon_fee_sum.to_f - financials_with_sku_stats&.total_promotions_sum.to_f - prep_fee
     {
       total_units_sold: financials_with_sku_stats&.total_quantity_sum.to_i,
       total_sale_amount: financials_with_sku_stats&.total_income_sum.to_f,
@@ -39,7 +42,8 @@ class FetchDateWiseFinancialStats
       prep_fee: prep_fee,
       total_other_finances: financials_with_sku_stats&.total_other_finances_sum.to_f,
       total_gross_profit: (financials_with_sku_stats&.total_income_sum.to_f - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2),
-      total_net_profit: total_net_profit
+      total_net_profit: total_net_profit,
+      sales_price_profit: sales_price_profit
     }
   end
 end
