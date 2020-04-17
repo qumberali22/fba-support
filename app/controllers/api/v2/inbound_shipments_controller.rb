@@ -277,13 +277,12 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
   def removeitem
     inbound_shipment_item = InboundShipmentItem.find_by_id(params[:id])
+    ((render json: {status: false, message: 'Shipment Item Not Found!'}, status: 404);return) if inbound_shipment_item.nil?
     inbound_shipment = inbound_shipment_item.inbound_shipment
     work_orders = inbound_shipment_item.outbound_shipments
 
     ((render json: {status: false, message: 'You can remove item from working shipment only!'}, status: 422);return) unless inbound_shipment.shipment_status == "WORKING"
     ((render json: {status: false, message: 'Related Stage Item is not present!.'}, status: 404);return) if work_orders.first.blank?
-
-    ((render json: {status: false, message: 'Shipment Item Not Found!'}, status: 404);return) if inbound_shipment_item.nil?
     ((render json: {status: false, message: 'Shipment is not valid!'}, status: 422);return) if inbound_shipment.nil?
 
     result = updateshipment(inbound_shipment.id, work_orders.first.id, 0)
