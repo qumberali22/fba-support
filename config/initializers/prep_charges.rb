@@ -1,4 +1,4 @@
-LABELING_CHARGES = (Time.now > "15 April 2020".to_date) ? 0.34 : 0.22
+LABELING_CHARGES = (Time.now > "20 April 2020".to_date.end_of_day) ? 0.34 : 0.22
 BUBBLE_CHARGES = 0.80
 POLYBAG_CHARGES = 0.46
 BOX_CHARGES = 1.5
