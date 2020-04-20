@@ -9,7 +9,7 @@ export default (props) => {
 
   return (
     <Drawer
-      width={950}
+      width={'80%'}
       visible={isPendingItemsDrawerOpen}
       onClose={onClose}
       style={{ marginTop: '50px' }}>

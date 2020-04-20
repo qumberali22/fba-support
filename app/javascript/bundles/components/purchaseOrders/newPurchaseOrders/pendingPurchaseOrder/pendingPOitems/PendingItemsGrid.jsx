@@ -20,9 +20,13 @@ export default class AddToShipmentModal extends Component {
       children: [
         {
           headerName: 'PO#',
-          field: 'workable.pending_po_index.po_name',
+          field: 'pending_po_index.po_code',
           width: 120,
-          cellRenderer: ({ value }) => value || 'N/A'
+          cellRenderer: ({ data, value }) => {
+            const { po_name } = ((data && data.pendingPoIndex) || {});
+
+            return (value || po_name || 'N/A');
+          }
         }, {
           headerName: 'Title',
           field: 'vendoritem.seller_sku.item_name',
@@ -123,45 +127,41 @@ export default class AddToShipmentModal extends Component {
             value
               ? <Tag color='red'>{value}</Tag>
               : <div>N/A</div>
-        }, {
-          headerName: 'Location',
-          width: 120,
-          cellRenderer: ({ data }) => {
-            const { inbound_shipment_item } = data || {};
-            const { inbound_shipment } = inbound_shipment_item || {};
-            const { locations } = inbound_shipment || {};
-            if (!locations || !locations.length) {
-              return 'N/A';
-            }
-
-            let location = ''
-            locations.forEach(({ location_number }, index) => {
-              location += location_number;
-              if (index !== locations.length - 1) location += ', ';
-            });
-
-            return location
-          }
         }
       ]
     },
     {
-      headerName: 'Bundle Quantity',
-      width: 150,
-      sortable: true,
-      cellRenderer: ({ data }) => {
-        const { bundle_quantity, order_quantity } = data || {};
-        return (order_quantity || 1) / (bundle_quantity || 1)
-      }
+      headerName: 'Quantity',
+      children: [{
+        headerName: 'Order',
+        width: 100,
+        field: 'order_quantity',
+        cellRenderer: ({ value }) => (value || 'N/A')
+      }, {
+        headerName: 'Case',
+        width: 100,
+        field: 'case_quantity',
+        cellRenderer: ({ value }) => (value || 'N/A')
+      }, {
+        headerName: 'Bundle',
+        width: 100,
+        sortable: true,
+        field: 'bundle_quantity',
+        cellRenderer: ({ value }) => (value || 'N/A')
+      }]
     },
     {
       headerName: 'No. of Boxes',
       width: 130,
       sortable: true,
       cellRenderer: ({ data }) => {
-        case_quantity/bundle_quantity
-        const { case_quantity, bundle_quantity } = data || {};
-        return (bundle_quantity || 1) / (case_quantity || 1)
+        const { case_quantity, order_quantity } = data || {};
+
+        if (case_quantity) {
+          return (order_quantity || 1) / (case_quantity || 1)
+        }
+
+        return 'N/A';
       }
     },
     {
@@ -169,12 +169,17 @@ export default class AddToShipmentModal extends Component {
       width: 100,
       sortable: true,
       cellRenderer: ({ data }) => {
-        const { case_quantity, order_quantity } = data || {};
-        return (order_quantity || 1) / (case_quantity || 1)
+        const { case_quantity, bundle_quantity } = data || {};
+
+        if (case_quantity) {
+          return (case_quantity || 1) / (bundle_quantity || 1)
+        }
+
+        return 'N/A';
       }
     },
     {
-      headerName: 'Total Units Buy',
+      headerName: 'Total Units',
       field: 'order_quantity',
       width: 100
     },
@@ -202,14 +207,6 @@ export default class AddToShipmentModal extends Component {
       field: 'vendoritem.upc',
       width: 120,
       cellRenderer: ({ value }) => value || 'N/A'
-    },
-    {
-      headerName: 'Total Case Buy',
-      width: 130,
-      cellRenderer: ({ data }) => {
-        const { order_quantity, case_quantity } = data || {};
-        return order_quantity / (case_quantity || 1);
-      }
     },
     {
       headerName: 'Actions',
