@@ -204,6 +204,23 @@ class allOrdersGrid extends React.Component {
       headerName: 'Quantity',
       children: [
         {
+          headerName: 'Bundle',
+          field: 'bundle_quantity',
+          width: 100,
+          editable: true,
+          cellRendererFramework: (params) => {
+            let { value } = params;
+
+            return (
+              <div>
+                {(value && (value > 0)) ? value : 'N/A'}
+                <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+              </div>
+            );
+          },
+          valueSetter: this.pendingPosUpdate
+        },
+        {
           headerName: 'Ordered',
           field: 'order_quantity',
           width: 100,
@@ -213,23 +230,6 @@ class allOrdersGrid extends React.Component {
             }
             return 'N/A';
           }
-        },
-        {
-          headerName: 'Confirmed',
-          field: 'confirmed_qty',
-          width: 110,
-          editable: true,
-          cellRendererFramework: (params) => {
-            let { value } = params;
-
-            return (
-              <div>
-                {value ? value : 0}
-                <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-              </div>
-            );
-          },
-          valueSetter: this.pendingPosUpdate
         },
         {
           headerName: 'Received',
@@ -252,16 +252,16 @@ class allOrdersGrid extends React.Component {
             return 'N/A';
           }
         }, {
-          headerName: 'Bundle',
-          field: 'bundle_quantity',
-          width: 100,
+          headerName: 'Confirmed',
+          field: 'confirmed_qty',
+          width: 110,
           editable: true,
           cellRendererFramework: (params) => {
             let { value } = params;
 
             return (
               <div>
-                {(value && (value > 0)) ? value : 'N/A'}
+                {value ? value : 0}
                 <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
               </div>
             );
@@ -269,6 +269,22 @@ class allOrdersGrid extends React.Component {
           valueSetter: this.pendingPosUpdate
         }
       ]
+    }, {
+      headerName: 'Order Id',
+      field: 'order_id',
+      width: 100,
+      editable: true,
+      cellRendererFramework: (params) => {
+        let { value } = params;
+
+        return (
+          <div>
+            {value ? value : 'N/A'}
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+          </div>
+        );
+      },
+      valueSetter: this.pendingPosUpdate
     }, {
       headerName: 'Cost',
       children: [
@@ -417,22 +433,6 @@ class allOrdersGrid extends React.Component {
         }
         return 'N/A';
       }
-    }, {
-      headerName: 'Order Id',
-      field: 'order_id',
-      width: 100,
-      editable: true,
-      cellRendererFramework: (params) => {
-        let { value } = params;
-
-        return (
-          <div>
-            {value ? value : 'N/A'}
-            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-          </div>
-        );
-      },
-      valueSetter: this.pendingPosUpdate
     }, {
       headerName: 'Actions',
       width: 85,
