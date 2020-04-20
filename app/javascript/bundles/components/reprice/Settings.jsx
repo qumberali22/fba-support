@@ -5,12 +5,11 @@ const { confirm } = Modal;
 
 class Settings extends React.Component {
   state = {
-    isRepricerEnable: true,
     isRepricerLive: true
   }
 
   componentDidMount() {
-
+    this.props.getRepricerStatus(this.props.currentUser._id);
   }
  
   handleDeleteStrategy = () => {
@@ -28,11 +27,20 @@ class Settings extends React.Component {
     });
   }
 
+  handleRepricerStatusChange = (value) => {
+    if (value === 'disable') {
+      this.props.disableRepricer(this.props.currentUser._id);
+    } else if (value === 'enable') {
+      this.props.enableRepricer(this.props.currentUser);
+    }
+  }
+
   render() {
-    const { isRepricerEnable, isRepricerLive } = this.state;
-    // const {  } = this.props;
+    const { isRepricerLive } = this.state;
+    const { repricerEnabled } = this.props.Setting;
+
     return (
-      <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+      <div id='mainDivForRepriceModule' style={{ height: 'calc(100% - 43px)', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
           title='Reprice -> Settings'
@@ -40,23 +48,23 @@ class Settings extends React.Component {
         <div className='ag-theme-balham' style={{ height: '100%', padding: '10px', marginBottom: '10px' }}>
         <Card
           style={{
-            boxShadow: `${isRepricerEnable ? 'deepSkyBlue' : 'grey'} -4px -1px 1px`,
+            boxShadow: `${repricerEnabled ? 'deepSkyBlue' : 'grey'} -4px -1px 1px`,
             borderRadius: '10px'
           }}
         >
           <Radio.Group
-            onChange={() => this.setState({ isRepricerEnable: !isRepricerEnable })}
-            defaultValue={isRepricerEnable ? 'enable' : 'disable'}
+            onChange={(e) => this.handleRepricerStatusChange(e.target.value)}
+            value={repricerEnabled ? 'enable' : 'disable'}
           >
-            <Radio.Button value='enable' style={isRepricerEnable ? { backgroundColor: 'deepskyblue', color: 'white' } : { color: 'deepskyblue', borderColor: 'deepskyblue' }}>
+            <Radio.Button value='enable' style={repricerEnabled ? { backgroundColor: 'deepskyblue', color: 'white' } : { color: 'deepskyblue', borderColor: 'deepskyblue' }}>
               Enable
             </Radio.Button>
-            <Radio.Button value='disable' style={isRepricerEnable ? { color: 'grey', borderColor: 'grey' } : { backgroundColor: 'grey', color: 'white' }}>
+            <Radio.Button value='disable' style={repricerEnabled ? { color: 'grey', borderColor: 'grey' } : { backgroundColor: 'grey', color: 'white' }}>
               Disable
             </Radio.Button>
           </Radio.Group>
 
-          {isRepricerEnable ?
+          {repricerEnabled ?
             <div style={{ paddingTop: '30px' }}>
               <h3 style={{ color: 'deepskyblue' }} >Repricer is Enabled</h3>
               <h6>Repricer will Reprice your Products.</h6>
@@ -102,7 +110,7 @@ class Settings extends React.Component {
           >
             <Radio.Group
               onChange={() => this.setState({ isRepricerLive: !isRepricerLive })}
-              defaultValue={isRepricerLive ? 'live' : 'test'}
+              value={isRepricerLive ? 'live' : 'test'}
             >
               <Radio.Button value='live' style={isRepricerLive ? { backgroundColor: 'deepskyblue', color: 'white' } : { color: 'deepskyblue', borderColor: 'deepskyblue'  }}>
                 Live

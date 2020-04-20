@@ -272,6 +272,86 @@ export const getPriceHistories = () => (dispatch, getState) => {
   });
 };
 
+export const getRepricerStatus = (id) => (dispatch) => {
+  dispatch({ type: 'GET_REPRICER_STATUS_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/repricer/get_repricer_status',
+    params: {
+      _id: id
+    }
+  }).then(({ data }) => {
+    return dispatch({ type: 'GET_REPRICER_STATUS_SUCCESS', payload: data.user });
+  }).catch((error) => {
+    notification.error({
+      message: 'Get Repricer Status',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'GET_REPRICER_STATUS_FAILED' });
+  });
+};
+
+export const enableRepricer = (user) => (dispatch) => {
+  dispatch({ type: 'ENABLE_REPRICER_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: '/api/v2/repricer/subscribe_repricer',
+    params: {
+      user
+    }
+  }).then(({ data }) => {
+    if (data.success) {
+      dispatch({ type: 'ENABLE_REPRICER_SUCCESS' });
+    } else {
+      return dispatch({ type: 'ENABLE_REPRICER_FAILED' });
+    }
+    notification.success({
+      message: 'Enable Repricer',
+      description: 'Repricer has been Enabled Successfully.',
+      top: 65
+    });
+    return data.success;
+  }).catch((error) => {
+    notification.error({
+      message: 'Enable Repricer',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'ENABLE_REPRICER_FAILED' });
+  });
+};
+
+export const disableRepricer = (id) => (dispatch) => {
+  dispatch({ type: 'DISABLE_REPRICER_REQUEST' });
+  return axios({
+    method: 'delete',
+    url: `/api/v2/repricer/${id}/unsubscribe_repricer`
+  }).then(({ data }) => {
+    if (data.success) {
+      dispatch({ type: 'DISABLE_REPRICER_SUCCESS' });
+    } else {
+      return dispatch({ type: 'DISABLE_REPRICER_FAILED' });
+    }
+    notification.success({
+      message: 'Disable Repricer',
+      description: 'Repricer has been Disabled Successfully.',
+      top: 65
+    });
+    return data.success;
+  }).catch((error) => {
+    notification.error({
+      message: 'Disable Repricer',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'DISABLE_REPRICER_FAILED' });
+  });
+};
+
 export const loadHashToAddStrategyForm = (hash) => (dispatch) => {
   dispatch({ type: 'LOAD_HASH_TO_FORM', payload: { hashToLoad: hash } });
 };

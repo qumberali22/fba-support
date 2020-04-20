@@ -489,7 +489,9 @@ Rails.application.routes.draw do
 
           get :list_products
           get :list_price_history
+          get :get_repricer_status
           post :bulk_update_products
+          post :subscribe_repricer
         end
 
         member do
@@ -497,6 +499,7 @@ Rails.application.routes.draw do
           patch :update_product
           patch :update_product_with_sellersku
           delete :delete_strategy
+          delete :unsubscribe_repricer
         end
       end
     end
