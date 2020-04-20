@@ -11,6 +11,7 @@ import { getReceivings } from '../../actions/inboundFlow/inboundFlow';
 import AddToShipmentModal from './AddToShipmentModal';
 import AddToNewShipmentDrawer from './createNewShipment/AddToNewShipmentDrawer';
 import mix2DLabel from '../../actions/utils/mix2DLablePdf';
+import UploadPictureDrawer from './UploadPictureDrawer';
 
 const { Option } = Select;
 
@@ -23,7 +24,8 @@ class Grid extends React.Component {
 
   state = {
     isAddToNewShipmentDrawerOpen: false,
-    isBoxContentModelOpen: false
+    isBoxContentModelOpen: false,
+    isUploadPuctureDrawerOpen: false
   }
 
   formatAmount = (amount) => {
@@ -352,8 +354,7 @@ class Grid extends React.Component {
                   backgroundColor: '#f5222d',
                   color: '#fff'
                 }
-              }}
-            >
+              }}>
               <Tooltip title='Delete'>
                 <Button
                   type='danger'
@@ -394,8 +395,7 @@ class Grid extends React.Component {
                 backgroundColor: '#f5222d',
                 color: '#fff'
               }
-            }}
-          >
+            }}>
             <Tooltip title='Remove from Belt'>
               <Button
                 disabled={!shipment_id}
@@ -409,6 +409,33 @@ class Grid extends React.Component {
               />
             </Tooltip>
           </Popconfirm>
+        )
+      }
+    }, {
+      colId: 'gatedActions',
+      headerName: 'Actions',
+      pinned: 'right',
+      width: 85,
+      cellRendererFramework: ({ data }) => {
+        const { removeFromBelt, getStagingInventory } = this.props;
+        const { id, inbound_shipment_item } = data;
+
+        const { inbound_shipment } = inbound_shipment_item || {};
+        const { shipment_id } = inbound_shipment || {};
+        return (
+          <div>
+            <Tooltip title='Upload Pictures'>
+              <Button
+                style={{
+                  width: 35,
+                  marginRight: 5
+                }}
+                icon='upload'
+                size='small'
+                onClick={() => this.setState({ isUploadPuctureDrawerOpen: true })}
+              />
+            </Tooltip>
+          </div>
         )
       }
     }
@@ -580,12 +607,24 @@ class Grid extends React.Component {
     setGatedFilter({ isGated: checked ? checked : null });
     setPageNumber(1);
     getStagingInventory();
+    this.handleOnChangeGated(checked);
   }
 
   handleOnChangeMode = (isBeltMode = false) => {
     [
       { id: 'beltModeActions', value: isBeltMode },
-      { id: 'workorderModeActions', value: !isBeltMode }
+      { id: 'workorderModeActions', value: !isBeltMode },
+      { id: 'gatedActions', value: true }
+    ]
+      .forEach(({ id, value }) =>
+        this.columnApi.setColumnVisible(id, value));
+  }
+
+  handleOnChangeGated = (isGated = false) => {
+    [
+      { id: 'beltModeActions', value: false },
+      { id: 'workorderModeActions', value: !isGated },
+      { id: 'gatedActions', value: isGated }
     ]
       .forEach(({ id, value }) =>
         this.columnApi.setColumnVisible(id, value));
@@ -761,6 +800,10 @@ class Grid extends React.Component {
           {...this.state}
           {...this.props}
           handleAddToNewShipmentModelClose={this.handleAddToNewShipmentModelClose}
+        />
+        <UploadPictureDrawer
+          {...this.props}
+          {...this.state}
         />
       </div>
     );
