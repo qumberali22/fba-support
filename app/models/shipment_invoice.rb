@@ -146,6 +146,6 @@ class ShipmentInvoice < ApplicationRecord
   end
 
   def labeling_charges
-    (created_at > "15 April 2020".to_date) ? 0.34 : 0.22
+    (created_at > "20 April 2020".to_date.end_of_day) ? 0.34 : 0.22
   end
 end
