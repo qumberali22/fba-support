@@ -50,10 +50,10 @@ class ShipmentInvoice < ApplicationRecord
   DEFAULT_PREPARATION_CHARGES = {
     "Warehouse Charges" => 2,
     "Sold as Set Count" => 0.18,
-    "Mix 2D Labels" => 0.22,
+    "Mix 2D Labels" => 0.34,
     "Pallets" => 15,
-    "Pallete Labels" => 0.18,
-    "Box Labels" => 0.22
+    "Pallete Labels" => 0.34,
+    "Box Labels" => 0.34
   }
 
   def as_json(attrs = {})
@@ -143,5 +143,9 @@ class ShipmentInvoice < ApplicationRecord
 
   def grand_total
     (sub_total.round(2) + prep_total + shipping_handling_fee.to_f - discount.to_f + (prep_total * tax_rate.to_f * 0.01)).round(2)
+  end
+
+  def labeling_charges
+    (created_at > "15 April 2020".to_date) ? 0.34 : 0.22
   end
 end

@@ -48,7 +48,7 @@ class ShipmentInvoiceItem < ApplicationRecord
 
     unless sku&.prepinstruction.nil?
       if sku.prepinstruction.downcase.include?("Labeling".downcase)
-        prep_fee_total += LABELING_CHARGES * pack_quantity
+        prep_fee_total += shipment_invoice.labeling_charges * pack_quantity
       end
       if sku.prepinstruction.downcase.include?("Bubble".downcase)
         prep_fee_total += BUBBLE_CHARGES * pack_quantity
