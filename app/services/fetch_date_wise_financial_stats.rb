@@ -14,7 +14,7 @@ class FetchDateWiseFinancialStats
   end
 
   def last_n_days_stats(users_ids)
-    return unless users_ids.present?
+    return {stats: nil, avg_units_sold: 0, avg_profit: 0} unless users_ids.present?
     stats = []
     (1..@days).reverse_each do |i|
       start_date = i.days.ago.beginning_of_day
