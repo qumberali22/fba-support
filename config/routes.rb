@@ -375,7 +375,7 @@ Rails.application.routes.draw do
       end
 
       resources :combined_invoices
-      resources :outbound_shipments, only: [:index, :destroy] do
+      resources :outbound_shipments, only: [:index, :destroy, :update] do
         collection do
           get :list_work_order
           get :get_box_information
@@ -383,6 +383,7 @@ Rails.application.routes.draw do
           get :users
           post :print_mix_2d_barcode
           put :update_remove_mix_2d_label_data
+          post :presigned_urls
         end
         member do
           get :get_bagger

@@ -18,6 +18,25 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order, :destroy, :print_fba_labels, :remove_from_belt]
   impersonates :user
 
+  def update
+    work_order = OutboundShipment.find_by_id(params[:id])
+    ((render json: {success: false, message: "Work order id is not valid."}, status: 404);return) if work_order.nil?
+
+    if work_order.update(outbound_shipment_params)
+      render json: {success: true, message: 'Updated Successfully!'}, status: 200
+    else
+      render json: {success: false, message: work_order.errors.full_messages}, status: 422
+    end
+  end
+
+  def presigned_urls
+    params[:file_list] = JSON.parse(params[:file_list])
+    ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if params[:file_list].blank?
+    render json: {
+      urls: FbaRemovalShipment.generate_presigned_urls(current_user, params, "gated_item_images")
+    }
+  end
+
   def list_work_order
     per_page   = params[:per_page] || 10
     page_num   = params[:page_num] || 1
@@ -429,7 +448,19 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   private
-    # Use callbacks to share common setup or constraints between actions.
+
+  def outbound_shipment_params
+    params[:outbound_shipment] = JSON.parse(params[:outbound_shipment])
+    params.require(:outbound_shipment).permit(
+      images_attributes: [
+        :id,
+        :name,
+        :url,
+        :_destroy
+      ]
+    )
+  end
+
   def set_outbound_shipment
     @work_order = OutboundShipment.find(params[:id])
   end

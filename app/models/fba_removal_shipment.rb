@@ -70,7 +70,7 @@ class FbaRemovalShipment < ApplicationRecord
     end
   end
 
-  def self.generate_presigned_urls(current_user, params)
+  def self.generate_presigned_urls(current_user, params, images_for = "fba_removal_images")
     Aws.config[:s3] = {
       region: 'us-west-1',
       credentials: Aws::Credentials.new(
@@ -83,7 +83,7 @@ class FbaRemovalShipment < ApplicationRecord
 
     file_list = params[:file_list]
     file_list.each do |file|
-      key = "fba_removal_images/#{current_user.full_name.to_s.strip.gsub(' ', '_')}/#{file[:file_name]}"
+      key = "#{images_for}/#{current_user.full_name.to_s.strip.gsub(' ', '_')}/#{file[:file_name]}"
       amz_params = {
         bucket: ENV["AWS_BUCKET_FOR_FILE_UPLOAD"],
         key: key,
