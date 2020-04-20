@@ -45,7 +45,7 @@ const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
         else {
           let value = ((packQuantity || 0) * (PREP_FEE_LIST[key] || 0));
 
-          const feeChangeDate = moment("2020-04-15").endOf('day');
+          const feeChangeDate = moment("2020-04-20").endOf('day');
 
           if (key === 'labeling' && moment(invoice.created_at).isAfter(feeChangeDate)) {
             value = ((packQuantity || 0) * (0.34));
