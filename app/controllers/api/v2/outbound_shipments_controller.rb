@@ -202,6 +202,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
           unless sku.nil?
             sku.fnsku = fnsku
             sku.inbound_destination = destination_fulfillment_center_id
+            sku.sku_status = "OK"
             sku.save
           end
         end
