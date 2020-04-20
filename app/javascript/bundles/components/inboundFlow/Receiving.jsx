@@ -95,17 +95,21 @@ class Grid extends React.Component {
       sortable: true,
     }, {
       headerName: 'PO#',
-      field: 'pending_po.pending_po_index.po_name',
+      field: 'pending_po.pending_po_index.po_code',
       width: 110,
-      cellRenderer: ({ value }) => value || 'N/A'
+      cellRenderer: ({ value, data }) => {
+        const po_name = data.pending_po.pending_po_index.po_name;
+
+        return (value || po_name || 'N/A');
+      }
     }, {
-      headerName: 'Customer Code-PO Code',
+      headerName: 'Customer Code',
       field: 'pending_po.pending_po_index.customer_code',
       width: 170,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
       headerName: 'Order ID',
-      field: 'pending_po.pending_po_index.order_id',
+      field: 'pending_po.order_id',
       width: 170,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
@@ -495,7 +499,7 @@ class Grid extends React.Component {
             </Select>,
             <Input
               suffix={
-                <Tooltip title="UPC/ASIN/SKU/Product Name/PO Name/Customer Code/PO Code/Order ID">
+                <Tooltip title="UPC/ASIN/SKU/Product Name/Customer Code/PO #/Order ID">
                   <Icon type="question-circle" />
                 </Tooltip>
               }

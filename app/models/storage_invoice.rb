@@ -25,9 +25,11 @@
 
 class StorageInvoice < ApplicationRecord
   belongs_to :user
-  validates_uniqueness_of :user_id, scope:  [:year, :month], message: "aleready have this month invoice."
+  validates_uniqueness_of :user_id, scope:  [:year, :month], message: "already have this month invoice."
   has_many :storage_invoice_line_items
   has_many :locations, through: :storage_invoice_line_items
+
+  scope :requested, -> { where.not(payment_requested_at: nil).where(paid_at: nil) }
 
   before_create :set_attributes
 
@@ -51,9 +53,8 @@ class StorageInvoice < ApplicationRecord
   end
 
   def total
-    sub_total = storage_invoice_line_items.map(&:location_id).uniq.count * 35
-    surcharge = (sub_total * 3.5 * 0.01)
-    (sub_total + surcharge).round(2)
+    surcharge = user.surcharge_according_to_total grand_total
+    (grand_total + surcharge).round(2)
   end
 
   def as_json(option={})
@@ -61,10 +62,29 @@ class StorageInvoice < ApplicationRecord
       hash[:locations] = locations
       hash[:user_name] = user.full_name
       hash[:location_names] = locations.map(&:name)
+      hash[:current_default_source_bank] = current_default_source_bank
+      hash[:account_last_four] = user.default_source.try(:last4)
     end
+  end
+
+  def current_default_source_bank
+    (user.default_source_bank? == default_source_bank) ? default_source_bank : user.default_source_bank?
+  end
+
+  def account_last_four
+    source_last_four.presence || user.default_source.try(:last4)
   end
 
   def set_charge charge_id
     update(paid_at: Time.now, stripe_charge_id: charge_id)
+  end
+
+  def set_paid_date valid_charge
+    update(paid_at: (valid_charge ? Time.now : nil),
+           payment_requested_at: (valid_charge ? payment_requested_at : nil))
+  end
+
+  def grand_total
+    storage_invoice_line_items.map(&:location_id).uniq.count * 35
   end
 end

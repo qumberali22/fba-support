@@ -141,22 +141,30 @@ class UserMailer < ApplicationMailer
     @user = user
     @invoices_data = invoices_data
     attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
-    mail(to: @user.email, from: "info@sales.support", subject: "Invoice Payment Success!")
+    mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Invoice Payment Success!")
   end
 
+  def invoice_requested(user, invoices_data)
+    @user = user
+    @invoices_data = invoices_data
+    attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
+    mail(to: get_to_address(@user.email), from: "info@fba.support", subject: "Invoice Payment Requested!")
+  end
 
   def shipment_invoice_failed(user, message, shipment_id)
     @user = user
     @message = message
     @shipment_id = shipment_id
-    mail(to: @user.email, from: "info@sales.support", subject: "Invoice Payment Failed!")
+    mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Invoice Payment Failed!")
   end
 
-  def shipment_invoices_charge_stats(success_charged, failed_charged, unapproved, units_processed)
+  def shipment_invoices_charge_stats(success_charged, failed_charged, unapproved, units_processed, received_csv, shipped_csv)
     @success_charged = success_charged
     @failed_charged = failed_charged
     @unapproved = unapproved
     @units_processed = units_processed
+    attachments["received-#{Date.current.to_s}.csv"] = {mime_type: 'text/csv', content: received_csv}
+    attachments["shipped-#{Date.current.to_s}.csv"] = {mime_type: 'text/csv', content: shipped_csv}
     mail(to: "steven@sales.support", cc: ["sina@sales.support", "mike@sales.support"], from: "info@sales.support", subject: "Invoice Payment Stats For #{Date.current.to_s}")
   end
 
@@ -164,7 +172,11 @@ class UserMailer < ApplicationMailer
     attachments["#{invoice_name}.pdf"] = File.read(Rails.root + "public/invoices/#{invoice_name}.pdf")
     @user = user
     @shipment_invoice = shipment_invoice
-    mail(to: user.email,  from: "info@sales.support", subject: "Shipment Invoice Approved")
+    mail(to: get_to_address(user.email),  from: "info@fba.support", subject: "Shipment Invoice Approved")
+  end
+
+  def get_to_address(emails)
+    Rails.env == 'staging' ? ['asad.ur.rehman@qbatch.com', 'nayab.tahir@qbatch.com', 'usama.nasir@qbatch.com', 'qumber.ali@qbatch.com'] : emails
   end
 
   def invoice_closed(user, invoice, invoice_type)
@@ -212,6 +224,12 @@ class UserMailer < ApplicationMailer
     @manager = manager
     @affiliates_data = affiliates_data
     mail(to: manager.email, from: "info@fba.support", subject: "Affiliate Stats For #{Date.current.to_s}")
+  end
+
+  def notify_total_mismatch(invoice, chargeable_total)
+    @invoice = invoice
+    @chargeable_total = chargeable_total
+    mail(to: ["usama.nasir@qbatch.com", "waqas.awan@qbatch.com"], from: "info@fba.support", subject: "Total Mismatch notification")
   end
 
   def bundle_quantity_changed(old_bundle_quantity, pending_po, vendoritem)

@@ -2,16 +2,18 @@
 #
 # Table name: pos
 #
-#  id               :integer          not null, primary key
-#  order_quantity   :integer
-#  vendoritem_id    :integer
-#  created_at       :datetime         not null
-#  updated_at       :datetime         not null
-#  received_qty     :integer          default(0)
-#  po_status_id     :integer          default(0)
-#  location_item_id :integer
-#  bundle_quantity  :integer
-#  case_quantity    :integer
+#  id                  :integer          not null, primary key
+#  order_quantity      :integer
+#  vendoritem_id       :integer
+#  created_at          :datetime         not null
+#  updated_at          :datetime         not null
+#  received_qty        :integer          default(0)
+#  po_status_id        :integer          default(0)
+#  location_item_id    :integer
+#  bundle_quantity     :integer
+#  case_quantity       :integer
+#  sku_status          :string(255)
+#  automatic_generated :boolean          default(FALSE)
 #
 # Indexes
 #
@@ -84,13 +86,21 @@ class Po < ApplicationRecord
       order_cost: order_cost,
       received_qty: received_qty,
       sku: vendoritem.try(:seller_sku).try(:sku),
-      sku_status: vendoritem.try(:seller_sku).try(:sku_status),
+      sku_status: formatted_sku_status,
       vendorasin_id: vendoritem.vendorasin_id,
       location_item_id: location_item_id,
-      prep_fee_estimate: vendoritem.prep_fee
+      prep_fee_estimate: vendoritem.prep_fee,
+      suggested_order_quantity: [vendoritem.seller_sku&.re_order_quantity.to_i, 0].max,
+      automatic_generated: automatic_generated,
+      not_received: missing_quantity,
+      seller_sku_id: vendoritem.try(:seller_sku).try(:id)
     }
   end
 
+
+  def missing_quantity
+    vendoritem.pending_pos.sum{|ppo| ppo.missing}
+  end
 
   def self.profit(op, value)
     if op == '='
@@ -122,22 +132,22 @@ class Po < ApplicationRecord
     unless vendoritem.seller_sku.nil?
       unless vendoritem.seller_sku.prepinstruction.nil?
         if vendoritem.seller_sku.prepinstruction.downcase.include? "Labeling".downcase
-          fee += 0.22
+          fee += LABELING_CHARGES
         end
         if vendoritem.seller_sku.prepinstruction.downcase.include? "Bubble".downcase
-          fee += 0.80
+          fee += BUBBLE_CHARGES
         end
         if vendoritem.seller_sku.prepinstruction.downcase.include? "Polybag".downcase
-          fee += 0.46
+          fee += POLYBAG_CHARGES
         end
         if vendoritem.seller_sku.prepinstruction.downcase.include? "Box".downcase
-          fee += 1.5
+          fee += BOX_CHARGES
         end
         if vendoritem.seller_sku.prepinstruction.downcase.include? "Taping".downcase
-          fee += 0.22
+          fee += TAPING_CHARGES
         end
         if bundle_quantity.to_i > 1
-          fee += 0.46
+          fee += QUANTITY_IN_CASE_CHARGES
         end
       end
     end
@@ -152,5 +162,10 @@ class Po < ApplicationRecord
     else
       where("#{field} #{op} #{value}")
     end
+  end
+
+  def formatted_sku_status
+    seller_sku_status = vendoritem.try(:seller_sku).try(:sku_status)
+    seller_sku_status.present? ? seller_sku_status : sku_status
   end
 end

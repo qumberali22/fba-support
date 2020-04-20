@@ -18,7 +18,7 @@ const PREP_FEE_LIST = {
   labeling: 0.22
 };
 
-const getMappedInvoiceItems = ({ invoiceItems, chargeList }) => {
+const getMappedInvoiceItems = ({ invoice, invoiceItems, chargeList }) => {
   let prepTotal = 0;
   let subTotal = 0;
   const mappedData = invoiceItems.map((invoiceItem) => {
@@ -43,7 +43,14 @@ const getMappedInvoiceItems = ({ invoiceItems, chargeList }) => {
         key = key.replace(/\s+/g, '').toLowerCase();
         if (quantityInCase >= 2 && key === 'polybagging') { }
         else {
-          const value = ((packQuantity || 0) * (PREP_FEE_LIST[key] || 0));
+          let value = ((packQuantity || 0) * (PREP_FEE_LIST[key] || 0));
+
+          const feeChangeDate = moment("2020-04-20").endOf('day');
+
+          if (key === 'labeling' && moment(invoice.created_at).isAfter(feeChangeDate)) {
+            value = ((packQuantity || 0) * (0.34));
+          }
+
           prepTotal += value;
           packString += `${upperFirst(key)}: ${formatValue(value)}\n`;
         }
@@ -210,18 +217,17 @@ const generatePDF = ({
   tableHeight += 20;
   pdfDoc.setFontSize(12);
 
-  const aggregateColumnList = [
-    'SUBTOTAL', 'DISCOUNT', 'SUBTOTAL LESS DISCOUNT', 'PREP TOTAL', 'TAX RATE', 'TOTAL TAX', 'SHIPPING/HANDLING', 'TOTAL', 'CREDIT CARD SURCHARGE (3.5%)'
-  ];
-  
-
   let subTotalLessDiscount = (subTotal - (invoice.discount || 0));
   let totalTax = ((invoice.tax_rate || 0) * prepTotal * 0.01);
   let totalAmount = (subTotalLessDiscount + prepTotal + totalTax
     + (invoice.shipping_handling_fee || 0));
 
   let creditCardSurcharge = (totalAmount * 3.5 * 0.01);
-  const balanceDue = totalAmount + creditCardSurcharge;
+
+  let balanceDue = totalAmount;
+  if (!invoice.current_default_source_bank) {
+    balanceDue = totalAmount + creditCardSurcharge;
+  }
 
   subTotal = formatValue(subTotal);
   const discount = formatValue(invoice.discount);
@@ -241,13 +247,26 @@ const generatePDF = ({
     taxRate,
     totalTax,
     shippingHandlingFee,
-    totalAmount,
-    creditCardSurcharge
+    totalAmount
   ];
+
+  const aggregateColumnList = [
+    'SUBTOTAL', 'DISCOUNT', 'SUBTOTAL LESS DISCOUNT', 'PREP TOTAL', 'TAX RATE', 'TOTAL TAX', 'SHIPPING/HANDLING', 'TOTAL'
+  ];
+
+  if (!invoice.current_default_source_bank) {
+    aggregateColumnList.push('CREDIT CARD SURCHARGE (3.5%)');
+    aggregateValueList.push(creditCardSurcharge);
+  };
 
   pdfDoc.setFontSize(13);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.text('Remarks / Payment Instructions: Credit Card', 25, tableHeight);
+
+  if (invoice.current_default_source_bank) {
+    pdfDoc.text(`Remarks / Payment Instructions: ACH Withdrawal Acct# ${invoice.account_last_four}`, 25, tableHeight);
+  } else {
+    pdfDoc.text('Remarks / Payment Instructions: Credit Card', 25, tableHeight);
+  }
 
   pdfDoc.setFontSize(12);
   pdfDoc.setFontStyle('normal');
@@ -278,15 +297,19 @@ const generatePDF = ({
 
   pdfDoc.line(400, (tableHeight + 30), maxY, (tableHeight + 30));
 
-  return pdfDoc;
+  return {pdfDoc: pdfDoc, balanceDue: balanceDue};
 };
 
-const generateRemovalInvoicePDF = ({
-  invoiceName,
-  userName,
-  createdAt,
-  removalBoxInvoices
-}) => {
+const generateRemovalInvoicePDF = (invoice) => {
+  const {
+    name: invoiceName,
+    user_name: userName,
+    createdAt,
+    removal_box_invoices: removalBoxInvoices,
+    current_default_source_bank,
+    account_last_four
+  } = invoice;
+
   const pdfDoc = new JsPDF('p', 'pt', 'letter');
   const maxY = 765;
 
@@ -395,29 +418,42 @@ const generateRemovalInvoicePDF = ({
   tableHeight += 20;
   pdfDoc.setFontSize(12);
 
-  const aggregateColumnList = [
-    'TOTAL BOX AMOUNT', 'TOTAL UNITS AMOUNT', 'TOTAL', 'CREDIT CARD SURCHARGE (3.5%)'
-  ];
-
   let totalAmount = (totalBoxAmount + totalUnitsAmount);
   let creditCardSurcharge = (totalAmount * 3.5 * 0.01);
-  const balanceDue = totalAmount + creditCardSurcharge;
+
+  let balanceDue = totalAmount;
+  if (!current_default_source_bank) {
+    balanceDue = totalAmount + creditCardSurcharge;
+  }
 
   totalBoxAmount = formatValue(totalBoxAmount);
   totalUnitsAmount = formatValue(totalUnitsAmount);
   totalAmount = formatValue(totalAmount);
   creditCardSurcharge = formatValue(creditCardSurcharge);
 
+  const aggregateColumnList = [
+    'TOTAL BOX AMOUNT', 'TOTAL UNITS AMOUNT', 'TOTAL'
+  ];
+
   const aggregateValueList = [
     totalBoxAmount,
     totalUnitsAmount,
-    totalAmount,
-    creditCardSurcharge
+    totalAmount
   ];
+
+  if (!current_default_source_bank) {
+    aggregateColumnList.push('CREDIT CARD SURCHARGE (3.5%)');
+    aggregateValueList.push(creditCardSurcharge);
+  };
 
   pdfDoc.setFontSize(13);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.text('Remarks / Payment Instructions: Credit Card', 25, tableHeight);
+
+  if (invoice.current_default_source_bank) {
+    pdfDoc.text(`Remarks / Payment Instructions: ACH Withdrawal Acct# ${account_last_four}`, 25, tableHeight);
+  } else {
+    pdfDoc.text('Remarks / Payment Instructions: Credit Card', 25, tableHeight);
+  }
 
   pdfDoc.setFontSize(12);
   pdfDoc.setFontStyle('normal');
@@ -484,15 +520,23 @@ const generatePurchaseOrderPDF = ({
     shipTo,
     imageUrl,
     companyName,
-    customer_code
   } = orderInformation;
+
+  let {
+    customer_code,
+    po_code
+  } = orderInformation;
+
+  customer_code = customer_code || 'N/A';
+  po_code = po_code || name || 'N/A';
+
   const pdfDoc = new JsPDF('p', 'pt', 'letter');
   const maxY = 750;
 
   pdfDoc.setFontSize(10);
   pdfDoc.setFontStyle('bold');
   pdfDoc.setTextColor(255,0,0);
-  pdfDoc.text([`PLEASE REFERENCE CUSTOMER PO ON INVOICE AND PACKING SLIP : ${customer_code || 'N/A'}`], 50, 40);
+  pdfDoc.text([`PLEASE REFERENCE CUSTOMER PO ON INVOICE AND PACKING SLIP : ${po_code}`], 50, 40);
 
   pdfDoc.setTextColor(0,0,0);
   pdfDoc.setFillColor(245, 245, 245);
@@ -512,14 +556,10 @@ const generatePurchaseOrderPDF = ({
   pdfDoc.text(companyName, 75, 80);
   pdfDoc.text('PURCHASE ORDER', 450, 75);
 
-  let [customerCode, poCode] = (customer_code || '').split('-');
-  if (customerCode === '') customerCode = 'N/A';
-  poCode = poCode || 'N/A';
-
   pdfDoc.setFontSize(9);
   pdfDoc.setFontStyle('normal');
-  pdfDoc.text(`CUSTOMER CODE: ${customerCode}`, 75, 90);
-  pdfDoc.text(`PO CODE: ${poCode}`, 75, 100);
+  pdfDoc.text(`CUSTOMER CODE: ${customer_code}`, 75, 90);
+  pdfDoc.text(`PO #: ${po_code}`, 75, 100);
 
   const createdAt = date;
   pdfDoc.setFontSize(10);
@@ -552,7 +592,7 @@ const generatePurchaseOrderPDF = ({
   shipToList.forEach((line) => {
     if (t == 1) {
       pdfDoc.setTextColor(255,0,0);
-      pdfDoc.text(`PO Code: ${poCode}`, 290, y, { maxWidth: 200 });
+      pdfDoc.text(`PO #: ${po_code}`, 290, y, { maxWidth: 200 });
       pdfDoc.setTextColor(0,0,0);
       y = y + 12;
     }
@@ -693,7 +733,7 @@ const generatePurchaseOrderPDF = ({
 };
 
 export const downloadCustomerInvoice = ({ invoice, invoiceItems, chargeList }) => {
-  const pdfDoc = generatePDF({ invoice, invoiceItems, chargeList });
+  const { pdfDoc } = generatePDF({ invoice, invoiceItems, chargeList });
   pdfDoc.save(`${invoice.name || 'INVOICE'}.pdf`);
 };
 
@@ -702,40 +742,21 @@ export const downloadPurchaseOrderPDF = ({ orderInformation, orderLineItems }) =
   pdfDoc.save(`${orderInformation.name || 'PURCHASE ORDER'}.pdf`);
 };
 
+export const downloadRemovalInvoice = (invoice) => {
+  const pdfDoc = generateRemovalInvoicePDF(invoice);
+  pdfDoc.save(`${invoice.name || 'INVOICE'}.pdf`);
+}
+
 export const getPOPDF = ({ orderInformation, orderLineItems }) => {
   let pdfDoc = generatePurchaseOrderPDF({ orderInformation, orderLineItems });
   pdfDoc = pdfDoc.output('datauristring');
   return pdfDoc;
 }
 
-export const downloadRemovalInvoice = ({
-  invoiceName,
-  userName,
-  createdAt,
-  removalBoxInvoices
-}) => {
-  const pdfDoc = generateRemovalInvoicePDF({
-    invoiceName,
-    userName,
-    createdAt,
-    removalBoxInvoices
-  });
-  pdfDoc.save(`${invoiceName || 'INVOICE'}.pdf`);
-};
 
-export const downloadStorageInvoice = ({
-  locations,
-  userName,
-  createdAt,
-  invoiceName
-}) => {
-  const pdfDoc = generateStorageInvoicePDF({
-    locations,
-    userName,
-    createdAt,
-    invoiceName
-  });
-  pdfDoc.save(`${invoiceName || 'INVOICE'}.pdf`);
+export const downloadStorageInvoice = (invoice) => {
+  const pdfDoc = generateStorageInvoicePDF(invoice);
+  pdfDoc.save(`${invoice.name || 'INVOICE'}.pdf`);
 };
 
 export const calculateTotalAmount = ({ invoice, invoiceItems, chargeList }) => {
@@ -750,40 +771,37 @@ export const calculateTotalAmount = ({ invoice, invoiceItems, chargeList }) => {
   const totalAmount = (subTotalLessDiscount + prepTotal + totalTax
     + (invoice.shipping_handling_fee || 0));
 
-  const creditCardSurcharge = (totalAmount * 3.5 * 0.01);
-  const balanceDue = totalAmount + creditCardSurcharge;
+  let balanceDue = totalAmount;
+  if (!invoice.current_default_source_bank) {
+    const creditCardSurcharge = (totalAmount * 3.5 * 0.01);
+    balanceDue = totalAmount + creditCardSurcharge;
+  }
 
   return formatValue(balanceDue);
 };
 
 export const getCustomerInvoicePDF = ({ invoice, invoiceItems, chargeList }) => {
-  const pdfDoc = generatePDF({ invoice, invoiceItems, chargeList });
+  const { pdfDoc, balanceDue } = generatePDF({ invoice, invoiceItems, chargeList });
+  const previewPDF = pdfDoc.output('datauristring');
+  return [pdfDoc, previewPDF, balanceDue];
+};
+
+export const getRemovalInvoicePDF = (invoice) => {
+  const pdfDoc = generateRemovalInvoicePDF(invoice);
   const previewPDF = pdfDoc.output('datauristring');
   return [pdfDoc, previewPDF];
 };
 
-export const getRemovalInvoicePDF = ({
-  invoiceName,
-  userName,
-  createdAt,
-  removalBoxInvoices
-}) => {
-  const pdfDoc = generateRemovalInvoicePDF({
-    invoiceName,
-    userName,
-    createdAt,
-    removalBoxInvoices
-  });
-  const previewPDF = pdfDoc.output('datauristring');
-  return [pdfDoc, previewPDF];
-};
+const generateStorageInvoicePDF = (invoice) => {
+  const {
+    name: invoiceName,
+    current_default_source_bank,
+    account_last_four,
+    locations,
+    user_name: userName,
+    createdAt
+  } = invoice;
 
-const generateStorageInvoicePDF = ({
-  locations,
-  userName,
-  createdAt,
-  invoiceName
-}) => {
   const pdfDoc = new JsPDF('p', 'pt', 'letter');
   const maxY = 765;
 
@@ -828,7 +846,11 @@ const generateStorageInvoicePDF = ({
 
   let totalAmount = ((locations && locations.length) || 0) * 35;
   let creditCardSurcharge = (totalAmount * 3.5 * 0.01);
-  const balanceDue = totalAmount + creditCardSurcharge;
+
+  let balanceDue = totalAmount;
+  if (!current_default_source_bank) {
+    balanceDue = totalAmount + creditCardSurcharge;
+  }
 
   totalAmount = formatValue(totalAmount);
   creditCardSurcharge = formatValue(creditCardSurcharge);
@@ -879,16 +901,26 @@ const generateStorageInvoicePDF = ({
   pdfDoc.setFontSize(12);
 
   const aggregateColumnList = [
-    'TOTAL COST', 'CREDIT CARD SURCHARGE (3.5%)'
+    'TOTAL COST'
   ];
+
   const aggregateValueList = [
-    totalAmount,
-    creditCardSurcharge
+    totalAmount
   ];
+
+  if (!current_default_source_bank) {
+    aggregateColumnList.push('CREDIT CARD SURCHARGE (3.5%)');
+    aggregateValueList.push(creditCardSurcharge);
+  };
 
   pdfDoc.setFontSize(13);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.text('Remarks / Payment Instructions: Credit Card', 25, tableHeight);
+
+  if (current_default_source_bank) {
+    pdfDoc.text(`Remarks / Payment Instructions: ACH Withdrawal Acct# ${account_last_four}`, 25, tableHeight);
+  } else {
+    pdfDoc.text('Remarks / Payment Instructions: Credit Card', 25, tableHeight);
+  }
 
   pdfDoc.setFontSize(12);
   pdfDoc.setFontStyle('normal');
@@ -921,18 +953,8 @@ const generateStorageInvoicePDF = ({
   return pdfDoc;
 };
 
-export const getStorageInvoicePDF = ({
-  invoiceName,
-  userName,
-  createdAt,
-  locations
-}) => {
-  const pdfDoc = generateStorageInvoicePDF({
-    invoiceName,
-    userName,
-    createdAt,
-    locations
-  });
+export const getStorageInvoicePDF = (invoice) => {
+  const pdfDoc = generateStorageInvoicePDF(invoice);
   const previewPDF = pdfDoc.output('datauristring');
   return [pdfDoc, previewPDF];
 };
@@ -1046,7 +1068,7 @@ const generateSubscriptionInvoicePDF = ({
 
   pdfDoc.setFontSize(13);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.text('Remarks / Payment Instructions: Credit Card', 25, tableHeight);
+  pdfDoc.text('Remarks / Payment Instructions: Credit Card / Bank Account', 25, tableHeight);
 
   pdfDoc.setFontSize(12);
   pdfDoc.setFontStyle('normal');

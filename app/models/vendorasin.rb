@@ -245,22 +245,22 @@ class Vendorasin < ApplicationRecord
     fee = 0.0
     unless prep_instructions.nil?
       if prep_instructions.downcase.include? "Labeling".downcase
-        fee += 0.22
+        fee += LABELING_CHARGES
       end
       if prep_instructions.downcase.include? "Bubble".downcase
-        fee += 0.80
+        fee += BUBBLE_CHARGES
       end
       if prep_instructions.downcase.include? "Polybag".downcase
-        fee += 0.46
+        fee += POLYBAG_CHARGES
       end
       if prep_instructions.downcase.include? "Box".downcase
-        fee += 1.5
+        fee += BOX_CHARGES
       end
       if prep_instructions.downcase.include? "Taping".downcase
-        fee += 0.22
+        fee += TAPING_CHARGES
       end
       if packagequantity > 1
-        fee += 0.46
+        fee += QUANTITY_IN_CASE_CHARGES
       end
     end
     fee

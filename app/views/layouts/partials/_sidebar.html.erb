@@ -142,6 +142,11 @@
                      <%= link_to 'All Orders', pending_pos_path %>
                   </li>
                <% end %>
+               <% if current_user.admin? %>
+                  <li class="<%= 'active' if controller?('react/all_orders') && action?('index') %>">
+                     <%= link_to 'All Orders [Beta]', react_all_orders_path %>
+                  </li>
+               <% end %>
             </ul>
          </li>
 

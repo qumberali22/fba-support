@@ -8446,3 +8446,534 @@ footer .question span a:hover {
 }
 
 /*# sourceMappingURL=stylesheet.css.map */
+
+/*----------  White Header  ----------*/
+.business-amazon {
+  display: grid;
+  min-height: 100%;
+  align-items: center;
+}
+.business-amazon .right-content {
+  width: 46%;
+  float: left;
+  display: grid;
+  justify-content: center;
+  grid-template-columns: 1fr;
+  place-content: center;
+}
+.business-amazon .right-content .title {
+  font-size: 28px;
+  line-height: 38px;
+  color: white;
+  padding: 20px 0px;
+  font-size: 600;
+}
+.business-amazon .right-content .info {
+  font-size: 18px;
+  color: white;
+  line-height: 25px;
+  padding-bottom: 20px;
+}
+.business-amazon .right-content .btn-wrapper button {
+  background: #4E70E8;
+  box-shadow: 0px 0px 1px rgba(0, 0, 0, 0.04), 0px 2px 6px rgba(78, 112, 232, 0.12), 0px 16px 24px rgba(78, 112, 232, 0.2);
+  border-radius: 4px;
+  font-weight: 600;
+  padding: 0.885vw 3.542vw;
+  min-width: 15.625vw;
+  font-size: 0.938vw;
+  line-height: 1.302vw;
+  text-transform: uppercase;
+  color: white;
+  border: 0;
+  -webkit-transition: 0.5s;
+  -moz-transition: 0.5s;
+  transition: 0.5s;
+}
+.business-amazon .right-content .btn-wrapper button:hover, .business-amazon .right-content .btn-wrapper button:focus {
+  opacity: 0.9;
+}
+
+.esential-tools {
+  position: relative;
+  padding-bottom: 6.5%;
+  float: left;
+  width: 100%;
+}
+.esential-tools .esential-amazon {
+  position: absolute;
+  right: 0;
+  top: -210px;
+}
+.esential-tools .esential-amazon .screen1 {
+  float: left;
+  position: relative;
+  top: 92px;
+}
+.esential-tools .esential-amazon .screen2 {
+  float: left;
+}
+.esential-tools .essential-text {
+  width: calc(50% - 3%);
+  float: left;
+  padding-top: 25px;
+}
+
+/*----------  Right section  ----------*/
+.right-section, .left-section {
+  float: left;
+  width: 100%;
+}
+.right-section h2, .left-section h2 {
+  margin-top: 0px;
+}
+.right-section .heading-icon, .left-section .heading-icon {
+  position: relative;
+  left: -5px;
+  bottom: -5px;
+}
+.right-section .text-section, .left-section .text-section {
+  display: flex;
+  flex-direction: column;
+  min-height: 32vw;
+  justify-content: center;
+}
+.right-section .text-section .support-text, .left-section .text-section .support-text {
+  width: calc(65% - 2%);
+}
+.right-section .section-outer, .left-section .section-outer {
+  position: relative;
+  padding-top: 0%;
+}
+.right-section .section-outer .support-screen, .left-section .section-outer .support-screen {
+  width: 38vw;
+  position: relative;
+}
+.right-section .section-outer .support-screen img, .left-section .section-outer .support-screen img {
+  width: 100%;
+}
+.right-section .section-outer .support-screen.f-right, .left-section .section-outer .support-screen.f-right {
+  float: right;
+}
+.right-section .section-outer .support-screen.f-left, .left-section .section-outer .support-screen.f-left {
+  float: left;
+}
+
+/*----------  Right section End  ----------*/
+/*----------  Left Section  ----------*/
+.left-section .text-section {
+  justify-content: center;
+  align-items: flex-end;
+}
+.left-section .section-outer .support-screen {
+  left: 0px;
+}
+
+/*----------  Left Section End  ----------*/
+.pro-sold-section {
+  float: left;
+  width: 100%;
+  background: linear-gradient(119.68deg, #39CAF9 42.88%, #8BE3FF 76.39%);
+  padding: 2.865vw 0vw 3.438vw 0vw;
+  margin-top: 12vw;
+}
+.pro-sold-section .sold-btn {
+  background: #F6BE2D;
+  border-radius: 444px;
+  font-weight: 600;
+  font-size: 0.833vw;
+  line-height: 22px;
+  text-transform: uppercase;
+  color: #FFFFFF;
+  padding: 0.365vw 1.2vw;
+  display: inline-block;
+  -webkit-transition: 0.5s;
+  -moz-transition: 0.5s;
+  transition: 0.5s;
+}
+.pro-sold-section .sold-btn:hover {
+  opacity: 0.9;
+}
+.pro-sold-section .amazon-section {
+  display: grid;
+  grid-template-columns: 1fr 16.563vw;
+  grid-gap: 7.813vw;
+  padding-top: 0.26vw;
+}
+.pro-sold-section .amazon-section .kick-amazon {
+  font-style: normal;
+  font-weight: 600;
+  font-size: 32px;
+  line-height: 44px;
+  color: #FFFFFF;
+}
+.pro-sold-section .amazon-section .try a {
+  background: #4E70E8;
+  box-shadow: 0px 0px 1px rgba(0, 0, 0, 0.04), 0px 2px 6px rgba(78, 112, 232, 0.12), 0px 16px 24px rgba(78, 112, 232, 0.2);
+  border-radius: 4px;
+  font-weight: 600;
+  padding: 0.885vw 3.542vw;
+  min-width: 15.625vw;
+  font-size: 0.938vw;
+  line-height: 1.302vw;
+  text-transform: uppercase;
+  color: white;
+  border: 0;
+  -webkit-transition: 0.5s;
+  -moz-transition: 0.5s;
+  transition: 0.5s;
+  display: block;
+  text-align: center;
+}
+.pro-sold-section .amazon-section .try a:hover, .pro-sold-section .amazon-section .try a:focus {
+  opacity: 0.9;
+}
+
+footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  font-style: normal;
+  font-weight: 300;
+  font-size: 14px;
+  line-height: 19px;
+  color: #99A0A3;
+  padding: 30px 0px;
+}
+footer .footer-link {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+footer .footer-link a {
+  color: #99A0A3;
+}
+footer .footer-link a:hover {
+  color: #4E70E8;
+}
+footer .footer-link .contact-link {
+  text-decoration: underline;
+  margin-left: 20px;
+}
+
+@media only screen and (max-width: 1366px) {
+  .white-sticky .navbar-brand {
+    margin-left: 15px;
+  }
+
+  .blue-back .amazon-screens, .blue-back .esential-amazon, .esential-tools .amazon-screens, .esential-tools .esential-amazon {
+    zoom: 0.8;
+  }
+
+  .blue-back {
+    height: 560px;
+  }
+  .blue-back .custom-container {
+    height: calc(100% - 20px);
+  }
+
+  .esential-tools .esential-amazon {
+    position: absolute;
+    right: 0;
+    top: -120px;
+  }
+  .esential-tools .essential-text {
+    width: calc(50vw - 3%);
+  }
+
+  .business-amazon .right-content .btn-wrapper button {
+    font-size: 16px;
+    min-width: 0;
+    padding: 18px 20px;
+  }
+
+  .pro-sold-section {
+    padding: calc(2.865vw * 1.6) calc(3.438vw * 1.6);
+    margin-top: 6vw;
+  }
+  .pro-sold-section .sold-btn {
+    font-size: calc(0.833vw * 1.6);
+    padding: calc(0.365vw * 1.6) calc(1.3vw * 1.6);
+  }
+  .pro-sold-section .amazon-section {
+    grid-template-columns: 1fr 20.563vw;
+  }
+  .pro-sold-section .amazon-section .kick-amazon {
+    font-size: calc(1.667vw * 1.4);
+    line-height: calc(2.292vw * 1.6);
+  }
+  .pro-sold-section .amazon-section .try a {
+    font-size: calc(0.938vw * 1.4);
+    padding: calc(0.88vw * 1.6) calc(3.542vw * 1.6);
+  }
+
+  .right-section .text-section .support-text, .left-section .text-section .support-text {
+    width: calc(100% - 5%);
+  }
+}
+@media only screen and (max-width: 1192px) {
+  .blue-back .amazon-screens, .blue-back .esential-amazon, .esential-tools .amazon-screens, .esential-tools .esential-amazon {
+    zoom: 0.7;
+  }
+
+  .blue-back {
+    height: 480px;
+  }
+  .blue-back .custom-container {
+    height: calc(100% - 20px);
+  }
+  .blue-back .amazon-screens {
+    position: relative;
+    right: 0;
+    top: 57px;
+    float: right;
+  }
+
+  .esential-tools .esential-amazon {
+    position: relative;
+    right: 0;
+    top: -120px;
+    float: right;
+  }
+
+  .business-amazon {
+    width: auto;
+    display: flex;
+    padding-right: 30px;
+  }
+  .business-amazon .right-content {
+    width: 100%;
+  }
+
+  .business-section {
+    display: flex;
+  }
+
+  .right-section, .left-section {
+    padding-bottom: 40px;
+    border-bottom: 1px solid #f5f5f5;
+    margin-bottom: 40px;
+  }
+}
+@media only screen and (max-width: 992px) {
+  .white-sticky .navbar-brand .logo {
+    width: 155px;
+    background-size: 155px;
+  }
+
+  .white-sticky .navbar-default.scrolled .navbar-brand .logo {
+    width: 155px;
+    background-size: 155px;
+  }
+
+  .blue-back .amazon-screens, .blue-back .esential-amazon, .esential-tools .amazon-screens, .esential-tools .esential-amazon {
+    zoom: 0.6;
+  }
+
+  .blue-back {
+    height: 420px;
+  }
+  .blue-back .amazon-screens {
+    position: relative;
+    right: 0;
+    top: 57px;
+    float: right;
+  }
+
+  .esential-tools .esential-amazon {
+    position: relative;
+    right: 0;
+    top: -40px;
+    float: right;
+  }
+  .esential-tools .essential-text {
+    padding-right: 20px;
+    width: 100%;
+  }
+
+  .business-amazon {
+    width: auto;
+    display: flex;
+    padding-right: 30px;
+  }
+  .business-amazon .right-content {
+    width: 100%;
+  }
+  .business-amazon .right-content .title {
+    font-size: 24px;
+  }
+  .business-amazon .right-content .info {
+    font-size: 16px;
+  }
+
+  .business-section {
+    display: flex;
+  }
+
+  .ready-amazon .tile-grid .amazon-title {
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  .pro-sold-section .amazon-section {
+    grid-template-columns: 1fr 30%;
+  }
+  .pro-sold-section .amazon-section .kick-amazon {
+    font-size: calc(1.667vw * 1.6);
+    line-height: calc(2.292vw * 1.6);
+  }
+  .pro-sold-section .amazon-section .try a {
+    font-size: calc(0.938vw * 1.6);
+    padding: calc(0.88vw * 2) calc(3.542vw * 2);
+  }
+}
+@media only screen and (max-width: 767px) {
+  h2 {
+    font-size: 20px;
+  }
+
+  body.transparent-header .white-sticky .navbar-default {
+    background: white;
+  }
+  body.transparent-header .white-sticky .navbar-default ul.navbar-nav li a {
+    color: #444D50;
+  }
+  body.transparent-header .white-sticky .navbar-default .navbar-brand {
+    margin-left: 0px;
+  }
+  body.transparent-header .white-sticky .navbar-default .navbar-brand .logo {
+    background: url("./images/logo-scroll.svg") no-repeat;
+    background-size: 160px;
+  }
+  body.transparent-header .white-sticky .navbar-default.scrolled .navbar-brand .logo {
+    background: url("./images/logo-scroll.svg") no-repeat;
+    background-size: 160px;
+  }
+
+  .navbar-toggle {
+    margin-top: 17px;
+  }
+
+  .white-sticky .navbar-default {
+    background: white;
+  }
+  .white-sticky .navbar-default ul.navbar-nav {
+    height: auto;
+    grid-auto-flow: unset;
+    padding: 0px 20px;
+    justify-content: left;
+    margin: 0px;
+    grid-gap: 20px;
+    grid-template-columns: 1fr;
+  }
+  .white-sticky .navbar-default ul.navbar-nav li a {
+    color: #444D50;
+  }
+  .white-sticky .navbar-brand .logo {
+    background: url("./images/logo-scroll.svg") no-repeat;
+    width: 155px;
+    background-size: 155px;
+  }
+
+  .blue-back:after {
+    -webkit-clip-path: polygon(0 0, 100% 0, 100% 86%, 0% 100%);
+    clip-path: polygon(0 0, 100% 0, 100% 86%, 0% 100%);
+  }
+
+  .navbar-default .navbar-toggle .icon-bar {
+    background: white;
+  }
+
+  .navbar-default .navbar-toggle,
+.navbar-default .navbar-toggle:hover, .navbar-default .navbar-toggle:focus {
+    background-color: #39CCFC;
+    border-color: #39CCFC;
+  }
+
+  .pro-sold-section {
+    padding: 40px 20px;
+  }
+  .pro-sold-section .sold-btn {
+    font-size: 12px;
+    padding: 5px 20px;
+  }
+  .pro-sold-section .amazon-section .kick-amazon {
+    font-size: 24px;
+    line-height: 36px;
+  }
+  .pro-sold-section .amazon-section .try a {
+    font-size: 14px;
+    padding: 16px 20px;
+  }
+
+  .right-section, .left-section {
+    padding-bottom: 30px;
+    margin-bottom: 30px;
+  }
+  .right-section .text-section, .left-section .text-section {
+    min-height: 0px;
+  }
+  .right-section .text-section .support-text, .left-section .text-section .support-text {
+    width: 100%;
+  }
+
+  .pro-sold-section {
+    margin-top: 40px;
+  }
+
+  .esential-tools .essential-text {
+    padding: 0px;
+  }
+}
+@media only screen and (max-width: 640px) {
+  h2 {
+    font-size: 18px;
+  }
+
+  .mt-20 {
+    margin-top: 20px;
+  }
+
+  .right-section .heading-icon, .left-section .heading-icon {
+    bottom: 0px;
+  }
+  .right-section .heading-wrapper, .left-section .heading-wrapper {
+    display: flex;
+    align-items: center;
+  }
+
+  .pro-sold-section .amazon-section {
+    grid-template-columns: 1fr;
+    grid-gap: inherit;
+  }
+  .pro-sold-section .amazon-section .kick-amazon {
+    padding: 20px 0px;
+    text-align: center;
+    font-size: 18px;
+    line-height: 28px;
+  }
+  .pro-sold-section .sold-btn {
+    justify-content: center;
+    margin: 0 auto;
+    align-items: center;
+    display: flex;
+    max-width: 230px;
+  }
+  .pro-sold-section .try a {
+    font-size: 14px;
+    padding: 16px 20px;
+    max-width: 300px;
+    margin: 0 auto;
+  }
+
+  footer {
+    padding: 20px 0px;
+    grid-template-columns: 1fr;
+    text-align: center;
+    gap: 8px;
+  }
+  footer .footer-link {
+    justify-content: center;
+  }
+}
+
+/*# sourceMappingURL=stylesheet.css.map */

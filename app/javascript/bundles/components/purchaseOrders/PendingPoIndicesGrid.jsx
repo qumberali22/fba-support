@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, notification, Tag, Switch, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker } from 'antd';
+import { Spin, Tooltip, notification, Tag, Popconfirm, Switch, Upload, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { downloadPurchaseOrderPDF } from '../../actions/utils/generatePDF';
 import pendingPoStatus from '../../constants/poStatuses';
@@ -37,6 +37,9 @@ class Grid extends React.Component {
     getPendingPoIndices();
     getVendors();
   }
+  state = {
+    fileList: []
+  }
 
   formatAmount = (amount) => {
     let value = 'N/A';
@@ -55,9 +58,46 @@ class Grid extends React.Component {
     }
     return value;
   }
+  uploadFileProps = {
+    name: 'file',
+    accept: '.pdf',
+    action: 'https://www.mocky.io/v2/5cc8019d300000980a055e76',
+    headers: {
+      authorization: 'authorization-text',
+    }
+  };
+  getBase64 = file => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = error => reject(error);
+    });
+  }
+  getImageAsBase64 = (file , id, params) => {
+    const { uploadVendorInvoiceFile } = this.props;
+    const { node } = params;
+    this.getBase64(file).then((base64Pdf) => {
+      uploadVendorInvoiceFile(base64Pdf, id, file.name).then(({ payload }) => {
+
+        if (payload) {
+        const { pending_po_index } = payload;
+          node.data = pending_po_index;
+          this.gridApi.redrawRows({
+            rowNodes: [node]
+          });
+        }
+      });
+    });
+  };
+  uploadFile = (uploadedFile, id, params) =>{
+    const { fileList, file } = uploadedFile;
+    this.setState({ fileList, uploading:true });
+    this.getImageAsBase64(file , id, params);
+  }
   pendingPoUpdate = (params) => {
     const { updatePendingPoIndices } = this.props;
-    let { newValue, oldValue , colDef } = params;
+    let { newValue, oldValue , colDef, node } = params;
     let { field } = colDef;
     const { id } = params.data;
     const pending_po_index = {
@@ -90,10 +130,16 @@ class Grid extends React.Component {
 
     return isValueChanged;
   }
+  handleDeletePoIndices = (data) => {
+    const { deletePendingPoIndices, getPendingPoIndices } = this.props;
+    const { id } = data;
+    deletePendingPoIndices(id)
+      .then(() => getPendingPoIndices());
+  }
   handleDownloadPurchaseOrderPDF = (purchaseOrder) => {
     const { getBase64Image } = this.props;
 
-    const { pending_pos, po_name, vendor, ship_from, ship_to, company, customer_code } = purchaseOrder;
+    const { pending_pos, po_name, vendor, ship_from, ship_to, company, customer_code, po_code } = purchaseOrder;
     const { name } = vendor || {};
     const { name: companyName, logo } = company || {};
     const { url: logoUrl } = logo || {}; 
@@ -103,6 +149,7 @@ class Grid extends React.Component {
       const orderInformation = {
         name: po_name,
         customer_code,
+        po_code,
         vendor: name,
         date: moment().format('LL'),
         shipFrom: ship_from,
@@ -145,35 +192,22 @@ class Grid extends React.Component {
 
   columnDefinitions = [
     {
-      headerName: 'PO',
-      field: 'po_name',
+      headerName: 'PO #',
+      field: 'po_code',
       width: 210,
-      editable: true,
       filter: false,
       cellRendererFramework: ({ value, data }) => {
-        const { id } = data;
+        const { id, po_name } = data;
 
         const href = `/react/pending_po_indices/${id}`;
-        value = value || 'N/A';
+        value = (value || po_name || 'N/A');
 
         return (
           <div>
             <a target="_blank" href={href}> {value} </a>
-            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
           </div>
         );
       },
-      valueSetter: this.pendingPoUpdate
-    }, {
-      headerName: 'Customer Code - PO Code',
-      field: 'customer_code',
-      width: 170,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
     }, {
       headerName: 'Created',
       field: 'created_at',
@@ -185,29 +219,9 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
-      headerName: 'Customer',
-      field: 'vendor.user.full_name',
-      width: 160,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
-    }, {
       headerName: 'Vendor',
       field: 'vendor.name',
       width: 160,
-      cellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
-    }, {
-      headerName: 'SUPPLIER',
-      field: 'vendor.warehouse_vendor.name',
-      width: 120,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -248,17 +262,7 @@ class Grid extends React.Component {
           }
           return 'N/A';
         }
-      }, {
-        headerName: 'Confirmed',
-        field: 'confirmed_qty',
-        width: 100  ,
-        cellRenderer: ({ value }) => {
-          if (value || value >= 0){
-            return value;
-          }
-          return 'N/A';
-        }
-      }, {
+      },, {
         headerName: 'Received',
         field: 'received_quantity',
         width: 100,
@@ -270,21 +274,15 @@ class Grid extends React.Component {
         }
       }, {
         headerName: "Paid",
-        field: "paid_quantity",
+        field: "paid_qty",
         width: 90,
-        editable: true,
         filter: false,
-        cellRendererFramework: (params) => {
-          let { value } = params;
-  
-          return (
-            <div>
-              {value ? value : 'N/A'}
-              <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-            </div>
-          );
-        },
-        valueSetter: this.pendingPoUpdate
+        cellRenderer: ({ value }) => {
+          if (value || value >= 0){
+            return value;
+          }
+          return 'N/A';
+        }
       }, {
         headerName: 'Shipped',
         field: 'total_shipped_pack',
@@ -311,28 +309,6 @@ class Grid extends React.Component {
       field: 'order_e_cost',
       width: 140,
       cellRenderer: ({ value }) => this.formatAmount(value)
-    },{
-      headerName: 'CONFIRMED E.COST',
-      field: 'confiremd_e_cost',
-      width: 158,
-      cellRenderer: ({ value }) => this.formatAmount(value)
-    },{
-      headerName: "Order ID",
-      field: "order_id",
-      width: 130,
-      editable: true,
-      filter: false,
-      cellRendererFramework: (params) => {
-        let { value } = params;
-
-        return (
-          <div>
-            {value ? value : 'N/A'}
-            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-          </div>
-        );
-      },
-      valueSetter: this.pendingPoUpdate
     },{
       headerName: "Tracking #",
       field: "tracking_number",
@@ -368,25 +344,106 @@ class Grid extends React.Component {
       },
       valueSetter: this.pendingPoUpdate
     },{
+      headerName: "Invoice Link",
+      field: "invoice_file.url",
+      width: 420,
+      filter: false,
+      cellRendererFramework: (params) => {
+        let { value } = params;
+
+        if (value) {
+          return (
+            <div>
+              <a href={value} target="_blank">{value}</a>
+            </div>
+          );
+        }
+
+        return (<div>N/A</div>);
+      },
+      valueSetter: this.pendingPoUpdate
+    },{
       headerName: 'Actions',
-      width: 90,
+      width: 140,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data } = params;
+        const { invoice_file, received_quantity } = data;
+        const { fileList } = this.state;
+        const disableUploadInvoicePdf = () => {
+          if(!invoice_file.url){
+            return(
+              <Upload
+            fileList={fileList}
+            onChange={(file) => this.uploadFile(file , data.id, params)}
+            beforeUpload={() => {return false}}
+            {...this.uploadFileProps}
+            >
+              <Tooltip title="Upload Vendor Invoice">
+                <Button style={{ width: 35, marginRight: '5px' }} size="small">
+                <Icon type='upload' /> 
+                </Button>
+              </Tooltip>
+            </Upload>
+            )
+          }
+          else{
+            return(
+            <Upload disabled>
+              <Tooltip title="You already uploaded the invoice.">
+                <Button style={{ width: 35, marginRight: '5px' }} size="small" disabled>
+                <Icon type='upload' /> 
+                </Button>
+              </Tooltip>
+            </Upload>
+            )
+          }
+        }
+
+        const showDeleteButton = () => {
+          if (received_quantity > 0) {
+            return (
+              <Tooltip title="You cannot remove as some quantity is already received.">
+                <Button disabled style={{ width: 35, marginRight: '5px' }} size="small">
+                  <Icon type="delete" />
+                </Button>
+              </Tooltip>
+            )
+          }
+
+          return (
+            <Popconfirm
+              placement="left"
+              title="Are you sure you want to remove this Pending Po?"
+              onConfirm={() => this.handleDeletePoIndices(data)}
+              okText="Yes"
+              cancelText="No"
+            >
+              <Tooltip title="Delete po">
+                <Button style={{ width: 35, marginRight: '5px' }} size="small">
+                  <Icon type="delete" />
+                </Button>
+              </Tooltip>
+            </Popconfirm>
+          );
+        };
+
         return (
-          <div style={{textAlign:'center'}}>
-            <Tooltip placement='left' title='Download Purchase Order PDF'>
+          <div>
+            {showDeleteButton()}
+            <Tooltip placement="left" title="Download PO Invoice">
               <Button
-                style={{ width:35,marginRight:5 }}
-                size='small'
+                style={{ width: 35, marginRight: '5px' }}
+                size="small"
                 onClick={() => {
                   this.handleDownloadPurchaseOrderPDF(data);
                 }}
-                >
-                <Icon type='download' />
+              >
+                <Icon type="download" />
               </Button>
             </Tooltip>
+            {disableUploadInvoicePdf()}
           </div>
         );
       }
@@ -424,6 +481,7 @@ class Grid extends React.Component {
   refreshGrid = () => {
     const { getPendingPoIndices } = this.props;
     getPendingPoIndices();
+    getVendors();
   }
 
   defaultColDef = {
@@ -500,7 +558,7 @@ class Grid extends React.Component {
             </Select>,
             <Input
               suffix={
-                <Tooltip title="PO Name/Customer Code/PO Code/Order ID">
+                <Tooltip title="PO #/Tracking #">
                   <Icon type="question-circle" />
                 </Tooltip>
               }

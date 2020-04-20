@@ -140,29 +140,38 @@ class PendingPosController < ApplicationController
 		pending_po_id = params[:pending_po_id]
 		pending_po = PendingPo.find(pending_po_id)
 		seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
-		unless seller_sku.nil?
-			render json: {'status' => false, 'error_message'=>'Item was not removed from Amazon.'}
-			return
-		end
-		puts "START CREATE__"
-		result = create_skus_from_vendor(pending_po.vendoritem_id, true)
-		puts result
-		if result[:status] == 200
-			pending_po.reload
-			seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
-			if seller_sku.needed_refresh_prep
-				update_prepinstructions(seller_sku.id)
-				seller_sku.reload
-			end
-			puts "START FNSKU__"
-			if seller_sku.fnsku.blank?
-				r = update_shipplaninformation(seller_sku.id)
-				puts r
-			end
-			puts "END FNSKU__"
-		end
 
-		render json: result
+    if seller_sku.present?
+      puts "START _DELETE__"
+      result = remove_sku_from_vendor(pending_po.vendoritem_id, false)
+      ((render json: {success: false, message: result[:error_message]}, status: 422);return) if result[:status] == false
+
+      puts "START CREATE__"
+      result = recreate_skus_from_vendor(pending_po.vendoritem_id, true)
+      puts result
+      if (result[:status] == 200 && result[:error_message].blank?) || (result[:error_message].to_s.include? 'seller account is not approved to offer seller-fulfilled')
+        pending_po.reload
+        seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
+        if seller_sku.needed_refresh_prep
+          update_prepinstructions(seller_sku.id)
+          seller_sku.reload
+        end
+        puts "START FNSKU__"
+        if seller_sku.fnsku.blank?
+          r = update_shipplaninformation(seller_sku.id)
+          puts r
+        end
+        puts "END FNSKU__"
+      end
+      if (result[:error_message].present?) && !(result[:error_message].to_s.include? 'seller account is not approved to offer seller-fulfilled')
+        render json: result, status: 422
+      else
+        result[:message] = "Recreated Successfully. Warning: #{result[:error_message]}" if (result[:error_message].to_s.include? 'seller account is not approved to offer seller-fulfilled')
+        render json: result, status: 200
+      end
+    else
+      render json: { :status => 422, :error_message => "Doesn't associate to any sku!", :msg => "Doesn't associate to any sku!" }, status: 422
+    end
 	end
 
   def receive

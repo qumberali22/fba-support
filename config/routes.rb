@@ -275,6 +275,7 @@ Rails.application.routes.draw do
         collection do
           post :add_vendor
           delete :remove_account
+          get :all_users
         end
       end
       resources :charges do
@@ -293,6 +294,13 @@ Rails.application.routes.draw do
       resources :companies do
         collection do
           get :my_company
+        end
+      end
+
+      resources :plaid do
+        collection do
+          post :generate_access_token
+          post :generate_bank_account
         end
       end
 
@@ -431,6 +439,7 @@ Rails.application.routes.draw do
           get :print_mix_fba_labels
           post :add_location
           put :release_locations
+          put :un_assign_locations
         end
       end
       resources :inbound_shipplans, only: [:index]
@@ -477,6 +486,7 @@ Rails.application.routes.draw do
       resources :pos, only: [:create] do
         collection do
           get :presiged_url
+          get :vendors
         end
       end
 
@@ -637,6 +647,7 @@ Rails.application.routes.draw do
   get '/react/pending_po_indices' => 'react/purchase_orders#pending_po_indices'
   get '/react/pending_po_indices/:id' => 'react/purchase_orders#pending_pos'
   get '/react/po/list' => 'react/purchase_orders#new_purchase_order'
+  get '/react/all_orders' => 'react/all_orders#index'
   get '/react/pos/:id' => 'react/purchase_orders#purchase_order_detail'
   get '/react/profit_calculation_manager/dashboard' => 'react/profit_calculation_managers#dashboard'
   get '/react/profit_calculation_manager/invoices' => 'react/profit_calculation_managers#invoices'

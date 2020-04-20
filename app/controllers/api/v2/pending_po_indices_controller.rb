@@ -25,15 +25,20 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     query = FiltersService.generate_query(params[:filters_hash], "pending_pos")
     ppo_index = PendingPoIndex.find_by(id: params[:id])
     ((render json: {success: false, message: "Invalid Pending Po Index."}, status: 404);return) unless ppo_index
-    ppos = ppo_index.pending_pos.joins(vendoritem: :seller_sku).where(query)
+    ppos = ppo_index.pending_pos.joins(:pending_po_index, vendoritem: :seller_sku).where(query)
     total_records = ppos.count
-    ppos = ppos.page(params[:page_num] || 1).per(params[:per_page] || 10)
+    ppos = ppos.page(params[:page] || 1).per(params[:per] || 10)
     render json: {success: true, pending_po_index: ppo_index, pendin_pos: ppos.as_json({ all_info: true }), total_records: total_records}
   end
 
   def vendors
-    vendors = current_user.vendors
-    render json: { vendors: vendors, total_records: vendors.count }, status: 200
+    vendors = if current_user.admin?
+                Vendor.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name")
+              else
+                current_user.vendors.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name")
+              end
+
+    render json: { vendors: vendors.as_json({all_fields: false}), total_records: vendors.count }, status: 200
   end
 
   def send_email
@@ -76,20 +81,33 @@ class Api::V2::PendingPoIndicesController < ActionController::API
 
   def destroy
     @pending_po_index = PendingPoIndex.find_by(id: params[:id])
-    @pending_po_index.destroy
-    render json: {
-      success: true,
-      pending_po_index: @pending_po_index
-    }
+    if @pending_po_index.pending_pos.where.not(received_quantity: 0).present?
+      render json: {
+        success: false,
+        pending_po_index: @pending_po_index,
+        message: "You cannot delete this PendingPO because some quantity is already received!",
+      }
+    else
+      @pending_po_index.destroy
+      render json: {
+        success: true,
+        pending_po_index: @pending_po_index
+      }
+    end
   end
 
   def upload_invoice_file
     @pending_po_index = PendingPoIndex.find_by(id: params[:id])
+    if params[:invoice_file].try(:original_filename) == 'blob'
+      params[:invoice_file].original_filename << '.pdf'
+    end
+
     @pending_po_index.update(invoice_file: params[:invoice_file])
     if @pending_po_index.save
       response = {
         success: true,
-        pending_po_index: @pending_po_index
+        pending_po_index: @pending_po_index.as_json(methods: [:order_qty, :order_e_cost, :confirmed_qty, :confiremd_e_cost, :received_quantity, :total_shipped_pack, :sku_count, :missing_quantity],
+                          include: [{pending_pos: {include: :vendoritem}}, {vendor: {include: [:warehouse_vendor, user: {methods: :full_name}]}}])
       }
     else
       response = {
@@ -108,8 +126,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       :po_name,
       :tracking_number,
       :invoice_number,
-      :order_id,
-      :paid_quantity
+      :order_id
     )
   end
 

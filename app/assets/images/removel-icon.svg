@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="39" height="39" viewBox="0 0 39 39">
+  <defs>
+    <rect id="removel-icon-b" width="27" height="27" x="0" y="0" rx="13.5"/>
+    <filter id="removel-icon-a" width="174.1%" height="174.1%" x="-37%" y="-29.6%" filterUnits="objectBoundingBox">
+      <feOffset dy="2" in="SourceAlpha" result="shadowOffsetOuter1"/>
+      <feGaussianBlur in="shadowOffsetOuter1" result="shadowBlurOuter1" stdDeviation="3"/>
+      <feColorMatrix in="shadowBlurOuter1" values="0 0 0 0 1   0 0 0 0 0.772696705   0 0 0 0 0.561147104  0 0 0 1 0"/>
+    </filter>
+  </defs>
+  <g fill="none" transform="translate(6 4)">
+    <use fill="#000" filter="url(#removel-icon-a)" xlink:href="#removel-icon-b"/>
+    <use fill="#FC9739" xlink:href="#removel-icon-b"/>
+    <path fill="#FFF" d="M13.7003,9.48875222 C13.5801,9.48875222 13.4699,9.42 13.4227,9.3071 C13.3881,9.2253 12.5221,7.28291 9.28453,6.89822 C8.61014,6.81635 7.80245,6.77437 6.82156,6.76702 L6.82156,9.188 C6.82156,9.2998 6.76121,9.4011 6.66202,9.4546 C6.56335,9.506 6.44527,9.4987 6.35343,9.4373 L0.133303,5.2503 C0.0493327,5.19414 0,5.09968 0,5.00049 C0,4.90025 0.0493327,4.80893 0.133303,4.75015 L6.35605,0.56264 C6.44789,0.49914 6.56493,0.49494 6.66464,0.54742 C6.76436,0.60095 6.82366,0.70224 6.82366,0.81088 L6.82366,3.06391 C8.17664,3.24025 14,4.28674 14,9.1906 C14,9.3328 13.8998,9.4572 13.7591,9.4856 C13.7397,9.48875222 13.7192,9.48875222 13.7003,9.48875222 Z" transform="translate(7 8)"/>
+  </g>
+</svg>

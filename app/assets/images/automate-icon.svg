@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="39" height="39" viewBox="0 0 39 39">
+  <defs>
+    <rect id="automate-icon-b" width="27" height="27" x="0" y="0" rx="13.5"/>
+    <filter id="automate-icon-a" width="174.1%" height="174.1%" x="-37%" y="-29.6%" filterUnits="objectBoundingBox">
+      <feOffset dy="2" in="SourceAlpha" result="shadowOffsetOuter1"/>
+      <feGaussianBlur in="shadowOffsetOuter1" result="shadowBlurOuter1" stdDeviation="3"/>
+      <feColorMatrix in="shadowBlurOuter1" values="0 0 0 0 0.489176829   0 0 0 0 0.874258912   0 0 0 0 1  0 0 0 1 0"/>
+    </filter>
+  </defs>
+  <g fill="none" transform="translate(6 4)">
+    <use fill="#000" filter="url(#automate-icon-a)" xlink:href="#automate-icon-b"/>
+    <use fill="#39CCFC" xlink:href="#automate-icon-b"/>
+    <path fill="#FFF" d="M12.9338,0.532601 C12.8759,0.481845 12.7936,0.470069 12.7238,0.502442 L0.112434,6.36204 C0.0445383,6.3936 0.000816305,6.46134 -1.14440935e-05,6.53619 C-0.000815981,6.61104 0.041468,6.67972 0.108703,6.71271 L3.6777,8.46423 C3.74314,8.49637 3.82118,8.48911 3.87963,8.44542 L7.34968,5.85187 L4.62555,8.65397 C4.58669,8.69396 4.56687,8.74872 4.57114,8.80429 L4.84237,12.3366 C4.8484,12.4149 4.90086,12.4818 4.97544,12.5063 C4.99538,12.5128 5.01586,12.516 5.03611,12.516 C5.09165,12.516 5.14567,12.4922 5.18325,12.4487 L7.07755,10.2536 L9.4193,11.3725 C9.47014,11.3968 9.52898,11.3978 9.58063,11.3753 C9.63228,11.3528 9.67161,11.309 9.68848,11.2553 L12.9911,0.736909 C13.0141,0.663456 12.9916,0.583357 12.9338,0.532601 Z" transform="translate(7 7)"/>
+  </g>
+</svg>
