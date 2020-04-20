@@ -1,8 +1,8 @@
-class AutoGeneratePos
+class AutoGeneratePosWorker
   include Sidekiq::Worker
   include Sidekiq::Status::Worker
 
-  sidekiq_options :retry => false, :backtrace => true, :queue => :critical
+  sidekiq_options retry: false, backtrace: true, queue: :critical
 
   def perform(vendor_id)
     vendor = Vendor.find_by(id: vendor_id)
