@@ -1,0 +1,26 @@
+import React from 'react'
+import { Descriptions } from 'antd';
+
+
+const PlanListing = ({ poItems }) => {
+  const { newPendingPo } = poItems || {};
+  const { inbound_shipplan_item } = newPendingPo || {};
+
+  let descriptionItems;
+  if (inbound_shipplan_item) {
+    const { plan_shipment_id, ship_qty, destination_fulfillment_center_id } = inbound_shipplan_item;
+    
+    descriptionItems = [
+      { title: 'Shipment ID', value: plan_shipment_id },
+      { title: 'Destination', value: <a target='_blank' href={`https://www.google.com/search?q=${destination_fulfillment_center_id}`}>{destination_fulfillment_center_id}</a> }
+    ]
+      .map(({ title, value }, key) =>
+        <Descriptions.Item key={key} label={title}>{value}</Descriptions.Item>);
+  }
+
+  return (
+    <Descriptions>{descriptionItems || 'N/A'}</Descriptions>
+  )
+};
+
+export default PlanListing;

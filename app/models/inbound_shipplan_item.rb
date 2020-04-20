@@ -10,6 +10,7 @@
 #  ship_qty             :integer          default(0), not null
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null
+#  pending_po_id        :integer
 #
 # Indexes
 #
@@ -20,12 +21,15 @@
 class InboundShipplanItem < ApplicationRecord
     belongs_to :inbound_shipplan
     belongs_to :outbound_shipment
+    belongs_to :pending_po
 
     def as_json(options={})
     {
       id: id,
       plan_id: inbound_shipplan.id,
-      plan_shipment_id: inbound_shipplan.shipplan_id
+      plan_shipment_id: inbound_shipplan.shipplan_id,
+      ship_qty: ship_qty,
+      destination_fulfillment_center_id: inbound_shipplan.destination_fulfillment_center_id
     }
     end
 end

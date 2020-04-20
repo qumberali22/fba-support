@@ -15,13 +15,12 @@
 #  invoice_number     :string(255)
 #  invoice_file       :string(255)
 #  customer_code      :string(255)
-#  order_id           :string(255)
 #  po_code            :string(255)
+#  labels_status      :string(255)
 #
 # Indexes
 #
 #  index_pending_po_indices_on_invoice_number   (invoice_number)
-#  index_pending_po_indices_on_order_id         (order_id)
 #  index_pending_po_indices_on_tracking_number  (tracking_number)
 #  index_pending_po_indices_on_vendor_id        (vendor_id)
 #
@@ -29,6 +28,7 @@
 class PendingPoIndex < ApplicationRecord
   belongs_to  :vendor
   has_many    :pending_pos, dependent: :delete_all
+  has_many    :inbound_shipments
   has_many    :customer_invoices, dependent: :delete_all
   after_create :set_po_index
   belongs_to :company_address, class_name: "Address", foreign_key: "company_address_id"
@@ -53,7 +53,7 @@ class PendingPoIndex < ApplicationRecord
     self.save
   end
 
-  def as_json(*)
+  def as_json(opt = {})
     super.except("created_at","updated_at").tap do |hash|
       hash[:vendor] = vendor
       hash[:company] = company_address.try(:addressable)
@@ -69,7 +69,8 @@ class PendingPoIndex < ApplicationRecord
       hash[:sku_count] = sku_count
       hash[:missing_quantity] = missing_quantity
       hash[:created_at] = created_at.strftime("%B %d, %Y")
-      # hash[:pending_po] = pending_pos
+      hash[:inbound_shipments] = inbound_shipments
+      hash[:pending_pos] = pending_pos.as_json({all_info: true}) if opt[:include_pending_po]
       # hash[:invoices] = invoices
     end
   end

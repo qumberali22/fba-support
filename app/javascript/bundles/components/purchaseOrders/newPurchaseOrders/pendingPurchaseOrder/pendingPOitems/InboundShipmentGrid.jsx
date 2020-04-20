@@ -1,0 +1,82 @@
+import React, { Component } from 'react'
+import { PageHeader, Tag, Spin } from 'antd';
+import { AgGridReact } from 'ag-grid-react';
+
+export default class InboundShipmentGrid extends Component {
+
+  columnDefinitions = [
+    {
+      headerName: 'Shipment ID',
+      field: 'shipment_id',
+      width: 150
+    },
+    {
+      headerName: 'Shipment Name',
+      field: 'shipment_name',
+      width: 180
+    },
+    {
+      headerName: 'Dest.',
+      field: 'destination_fulfillment_center_id',
+      width: 80,
+      cellRendererFramework: ({ value }) =>
+        value
+          ? <a target='_blank' href={`https://www.google.com/search?q=${value}`}>{value}</a>
+          : <div>N/A</div>
+    },
+    {
+      headerName: 'Status',
+      field: 'status',
+      width: 100,
+      cellRendererFramework: ({ value }) =>
+        value
+          ? <Tag color='red'>{value}</Tag>
+          : <div>N/A</div>
+    }
+  ];
+
+
+  gridReady = (params) => {
+    window.grid = params;
+    this.gridApi = params.api;
+    this.columnApi = params.columnApi;
+  }
+
+  defaultColDef = {
+    singleClickEdit: true,
+    resizable: true,
+    sortable: false
+  }
+
+  render() {
+    const { poItems } = this.props;
+    const { pendingPoIndex, fetching } = poItems || {};
+    const { inbound_shipments } = pendingPoIndex || {};
+
+    return (
+      <div style={{ height: '100%' }}>
+        <PageHeader title="Shipments" />
+        <Spin tip='Loading...' spinning={fetching}>
+          <div className='ag-theme-balham' style={{ height: '100%' }}>
+            <AgGridReact
+              reactNext={true}
+              onGridReady={this.gridReady}
+              rowSelection='multiple'
+              deltaRowDataMode={false}
+              animateRows={true}
+              columnDefs={this.columnDefinitions}
+              rowData={inbound_shipments}
+              rowHeight={30}
+              getRowNodeId={({ id }) => id}
+              pagination={false}
+              suppressRowClickSelection={true}
+              suppressPaginationPanel={true}
+              suppressScrollOnNewData={true}
+              defaultColDef={this.defaultColDef}
+            />
+          </div>
+        </Spin>
+      </div>
+    );
+  }
+}

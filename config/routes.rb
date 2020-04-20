@@ -275,6 +275,7 @@ Rails.application.routes.draw do
         collection do
           post :add_vendor
           delete :remove_account
+          get :all_users
         end
       end
       resources :charges do
@@ -369,6 +370,8 @@ Rails.application.routes.draw do
         end
         member do
           post :send_email
+          post :generate_labels_for_shipments
+          get :check_labels_status
           post :upload_invoice_file
         end
       end
@@ -412,6 +415,7 @@ Rails.application.routes.draw do
           post :recreate_sku
           post  :receive
           post :complete
+          post :create_ship_plan
           put :update_bundle_quantity
         end
       end
@@ -425,6 +429,8 @@ Rails.application.routes.draw do
           post :add_item_into_shipment
           get :users
           get :locations
+          post :create_from_ppo_plan
+          post :add_item_into_shipment_by_ppo
         end
         member do
           get :reset_transport_plan
@@ -438,6 +444,8 @@ Rails.application.routes.draw do
           get :print_mix_fba_labels
           post :add_location
           put :release_locations
+          get :print_bulk_items_fba_labels
+          post :add_items_into_shipment_by_ppoi
           put :un_assign_locations
         end
       end
@@ -626,6 +634,7 @@ Rails.application.routes.draw do
   get '/react/pending_po_indices' => 'react/purchase_orders#pending_po_indices'
   get '/react/pending_po_indices/:id' => 'react/purchase_orders#pending_pos'
   get '/react/po/list' => 'react/purchase_orders#new_purchase_order'
+  get '/react/all_orders' => 'react/all_orders#index'
   get '/react/pos/:id' => 'react/purchase_orders#purchase_order_detail'
   get '/react/profit_calculation_manager/dashboard' => 'react/profit_calculation_managers#dashboard'
   get '/react/profit_calculation_manager/invoices' => 'react/profit_calculation_managers#invoices'

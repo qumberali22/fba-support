@@ -17,6 +17,7 @@
 #  customer_code      :string(255)
 #  order_id           :string(255)
 #  po_code            :string(255)
+#  labels_status      :string(255)
 #
 # Indexes
 #

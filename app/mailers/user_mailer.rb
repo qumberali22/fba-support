@@ -218,6 +218,12 @@ class UserMailer < ApplicationMailer
     attachments["#{file_name}.csv"] = {mime_type: 'text/csv', content: csv}
     attachments["#{file_name}.pdf"] = File.read(Rails.root + "public/po_received/#{file_name}.pdf")
     mail(to: user.email, from: "noreply@sales.support", subject: "Purchase Order confirmed!")
+	end
+
+  def shipment_labels_notification(user, file_path)
+    @user = user
+	attachments["shipment-labels.zip"] = File.read(file_path)
+    mail(to: get_to_address(@user.email), from: "noreply@sales.support", subject: "Shipment Labels")
   end
 
   def affiliates_stats_for_manager(manager, affiliates_data)

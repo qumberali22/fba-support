@@ -255,6 +255,16 @@ class Grid extends React.Component {
         break;
       }
 
+      if (bundleQuantity && buyQuantity && !(buyQuantity % bundleQuantity === 0)) {
+        error = 'Buy Quantity(Singles) must be divisible by Bundle Quantity (If both provided)';
+        break;
+      }
+
+      if (caseQuantity && bundleQuantity && !(buyQuantity % bundleQuantity === 0)) {
+        error = 'Buy Quantity(Singles) must be divisible by Bundle Quantity (If both provided)';
+        break;
+      }
+
       if (!bundleQuantity) {
         error = 'Please provide a Valid Bundle Quantity for each record!';
         break;

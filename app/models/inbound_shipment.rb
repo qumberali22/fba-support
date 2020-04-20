@@ -37,6 +37,7 @@
 #  attachment                        :string(255)
 #  tranport_content_tmp              :text(65535)
 #  sid_label_count                   :integer          default(0)
+#  pending_po_index_id               :integer
 #
 # Indexes
 #
@@ -52,8 +53,10 @@ class InboundShipment < ApplicationRecord
   FINAL_SHIPMENT_STATUS = ["SHIPPED", "IN_TRANSIT", "DELIVERED", "CHECKED_IN", "RECEIVING"]
 
   belongs_to  :user
+  belongs_to  :pending_po_index
   has_many    :inbound_shipment_items
   has_many    :outbound_shipments, through: :inbound_shipment_items
+  has_many    :pending_pos, through: :inbound_shipment_items
 
   has_many  :transport_contents
   has_one   :ship_cus_invoice
@@ -253,11 +256,11 @@ class InboundShipment < ApplicationRecord
     [-1, -1]
   end
 
-  def generate_transport_content
+  def generate_transport_content(by_ppo = false)
     ActiveRecord::Base.transaction do
       tranport_content_tmp[:pro_number] = dummy_pro_number if (tranport_content_tmp[:delivery_by_amazon] == false) && (tranport_content_tmp[:shipment_type] == "LTL")
       transport_content = transport_contents.create(tranport_content_tmp)
-      transport_content.update!(frieght_read_date: (parse_frieght_date transport_content.frieght_read_date), box_count: shipment_label_box_count() )
+      transport_content.update!(frieght_read_date: (parse_frieght_date transport_content.frieght_read_date), box_count: by_ppo ? shipment_label_box_count_by_ppo() : shipment_label_box_count() )
       transport_content.reload
       begin
         transport_content.generate_transport_content_on_amazon()
@@ -270,6 +273,10 @@ class InboundShipment < ApplicationRecord
 
   def shipment_label_box_count
     outbound_shipments.where.not(label_index: nil).sum(:box_qty) + sid_label_count
+  end
+
+  def shipment_label_box_count_by_ppo
+    pending_pos.map(&:ppo_box_qty).sum
   end
 
   def dummy_pro_number
