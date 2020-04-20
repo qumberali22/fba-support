@@ -25,12 +25,14 @@
 #  hold_for_pictures            :boolean          default(FALSE)
 #  bundle_quantity              :integer
 #  case_quantity                :integer
+#  order_id                     :string(255)
 #
 # Indexes
 #
 #  index_pending_pos_on_customer_invoice_id  (customer_invoice_id)
 #  index_pending_pos_on_invoice_id           (invoice_id)
 #  index_pending_pos_on_location_item_id     (location_item_id)
+#  index_pending_pos_on_order_id             (order_id)
 #  index_pending_pos_on_pending_po_index_id  (pending_po_index_id)
 #  index_pending_pos_on_vendoritem_id        (vendoritem_id)
 #
@@ -72,10 +74,9 @@ class PendingPo < ApplicationRecord
   }
 
   after_save :update_related_seller_sku
-  after_update :bundle_quantity_changed_notification, if: :bundle_quantity_changed?
 
-  def bundle_quantity_changed_notification
-    UserMailer.bundle_quantity_changed(bundle_quantity_was, self, vendoritem).deliver_now
+  def bundle_quantity_changed_notification(old_bundle_quantity)
+    UserMailer.bundle_quantity_changed(old_bundle_quantity, self, vendoritem).deliver_now
   end
 
   def update_related_seller_sku
@@ -169,36 +170,44 @@ class PendingPo < ApplicationRecord
       next unless options[:all_info]
       hash["sku"] = vendoritem.sellersku
       hash["vendortitle"] = vendoritem.title
-      hash["asin"] = vendoritem.vendorasin.asin
+      hash["asin"] = vendoritem&.vendorasin&.asin
       hash["vendor_sku"] = vendoritem.vendorsku
       hash["upc"] = vendoritem.upc
-      hash["sales_rank"] = vendoritem.vendorasin.salesrank
+      hash["sales_rank"] = vendoritem.vendorasin&.salesrank
       hash["profit"] = vendoritem.profit #not final
       hash["margin"] = vendoritem.margin #not_final
-      hash["buy_box_price"] = vendoritem.vendorasin.buyboxprice
-      hash["fba_fee"] = vendoritem.vendorasin.fbafee
-      hash["commission_pct"] = vendoritem.vendorasin.commissionpct
-      hash["commissiion_fee"] = vendoritem.vendorasin.commissiionfee
-      hash["total_offers"] = vendoritem.vendorasin.totaloffers
-      hash["fba_offers"] = vendoritem.vendorasin.fbaoffers
-      hash["fbm_offers"] = vendoritem.vendorasin.fbmoffers
+      hash["buy_box_price"] = vendoritem.vendorasin&.buyboxprice
+      hash["fba_fee"] = vendoritem.vendorasin&.fbafee
+      hash["commission_pct"] = vendoritem.vendorasin&.commissionpct
+      hash["commissiion_fee"] = vendoritem.vendorasin&.commissiionfee
+      hash["total_offers"] = vendoritem.vendorasin&.totaloffers
+      hash["fba_offers"] = vendoritem.vendorasin&.fbaoffers
+      hash["fbm_offers"] = vendoritem.vendorasin&.fbmoffers
       hash["item_id"] = vendoritem_id
       hash["cost"] = cost
       hash["bundle_quantity"] = bundle_quantity
       hash["bundle_cost"] = bundle_cost
       hash["order_cost"] = order_cost
       hash["confirmed_cost"] = confirmed_cost
-      #extra fields
-      hash["storage_fee"] = vendoritem.vendorasin.storagefee
-      hash["variable_closing_fee"] = vendoritem.vendorasin.variableclosingfee
-      hash["package_quantity"] = vendoritem.vendorasin.packagequantity
+      hash["confiremd_pack_qty"] = confiremd_pack_qty
+      hash["missing"] = missing
+      hash["storage_fee"] = vendoritem.vendorasin&.storagefee
+      hash["variable_closing_fee"] = vendoritem.vendorasin&.variableclosingfee
+      hash["lebeling_fee"] = labeling_fee
+      hash["bubble_fee"] = bubble_fee
+      hash["polybag_fee"] = polybag_fee
+      hash["bundle_fee"] = bundle_fee
+      hash["box_fee"] = box_fee
+      hash["package_quantity"] = vendoritem.vendorasin&.packagequantity
       hash["prep_fee_estimate"] = vendoritem.prep_fee
       hash["sku_status"] = vendoritem.try(:seller_sku).try(:sku_status)
       hash["vendor"] = vendoritem.vendor.name
-      hash["sales_per_month"] = vendoritem.vendorasin.salespermonth
+      hash["customer"] = vendoritem.vendor.user.full_name
+      hash["sales_per_month"] = vendoritem.vendorasin&.salespermonth
       hash["vendorasin_id"] = vendoritem.vendorasin_id
-      hash["product_groups_id"] = vendoritem.vendorasin.product_groups_id
+      hash["product_groups_id"] = vendoritem.vendorasin&.product_groups_id
       hash["order_quantity"] = order_quantity
+      hash["shipped_packs"] = shipped_packs
       hash["bundle_margin"] = bundle_margin
       hash["bundle_profit"] = bundle_profit
     end
