@@ -91,7 +91,7 @@ class Grid extends React.Component {
     {
       headerName: 'ID',
       field: 'id',
-      width: 50,
+      width: 70,
       cellRenderer: ({ value }) => {
         if (value) {
           return value;
@@ -198,11 +198,6 @@ class Grid extends React.Component {
       }, {
         headerName: 'Order',
         field: 'order_cost',
-        width: 100,
-        cellRenderer: ({ value }) => this.formatAmount(value)
-      }, {
-        headerName: 'Confirmed',
-        field: 'confirmed_cost',
         width: 100,
         cellRenderer: ({ value }) => this.formatAmount(value)
       }, {
