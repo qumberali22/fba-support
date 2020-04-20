@@ -14,8 +14,10 @@ class FetchDateWiseFinancialStats
   end
 
   def last_n_days_stats(users_ids)
-    return {stats: nil, avg_units_sold: 0, avg_profit: 0} unless users_ids.present?
-    stats = []
+    users_ids=[]
+    return {stats: {profit_data: [], units_sold_data: [], sales_amount_data: []}, avg_units_sold: 0, avg_profit: 0} unless users_ids.present?
+    stats = {}
+    profit_data, units_sold_data, sales_amount_data = [], [], []
     (1..@days).reverse_each do |i|
       start_date = i.days.ago.beginning_of_day
       end_date = i.days.ago.end_of_day
@@ -27,11 +29,19 @@ class FetchDateWiseFinancialStats
         work_orders_quantity = OutboundShipment.where.not(shipment_id: nil).joins(vendoritem: :seller_sku).where("seller_skus.sku = ? AND outbound_shipments.created_at > ?", f_data[:sku], old_date - 1.month).sum(:case_qty)
         prep_fee += SellerSku.find_by(sku: f_data[:sku]).prep_fee.to_f * (f_data[:amz_quantity] >= work_orders_quantity ? work_orders_quantity : f_data[:amz_quantity])
       end
-
-      stats << {date: i.days.ago.to_date.strftime('%Q').to_i, data: aggregate_data_hash(users_financials_data.select(FINANCIALS_STATS_FOR_INVOICES_SQL).first, prep_fee)}
+      date = i.days.ago.to_date.strftime('%Q').to_i
+      aggregate_data = aggregate_data_hash(users_financials_data.select(FINANCIALS_STATS_FOR_INVOICES_SQL).first, prep_fee)
+      profit_data << [date, aggregate_data[:sales_price_profit]]
+      units_sold_data << [date, aggregate_data[:total_units_sold]]
+      sales_amount_data << [date, aggregate_data[:total_sale_amount]]
     end
-    avg_units_sold = stats.sum{|stat| stat[:data][:total_units_sold]}.to_f/users_ids.count
-    avg_profit = stats.sum{|stat| stat[:data][:sales_price_profit]}.to_f/users_ids.count
+
+    stats[:profit_data] = profit_data
+    stats[:units_sold_data] = units_sold_data
+    stats[:sales_amount_data] = sales_amount_data
+
+    avg_units_sold = units_sold_data.transpose.map {|x| x.reduce(:+)}[1]/users_ids.count
+    avg_profit = profit_data.transpose.map {|x| x.reduce(:+)}[1]/users_ids.count
     {stats: stats, avg_units_sold: avg_units_sold, avg_profit: avg_profit}
   end
 
@@ -45,7 +55,6 @@ class FetchDateWiseFinancialStats
       total_sale_cost_price: financials_with_sku_stats&.total_sale_cost_price.to_f,
       total_amazon_fee: financials_with_sku_stats&.total_amazon_fee_sum.to_f,
       total_promotions: financials_with_sku_stats&.total_promotions_sum.to_f,
-      prep_fee: prep_fee,
       total_other_finances: financials_with_sku_stats&.total_other_finances_sum.to_f,
       total_gross_profit: (financials_with_sku_stats&.total_income_sum.to_f - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2),
       total_net_profit: total_net_profit,
