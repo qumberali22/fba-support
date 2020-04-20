@@ -196,7 +196,29 @@ class Api::V2::RepricerController < ActionController::API
       else
         render json: {
           success: true,
-          product: response['product']
+        }
+      end
+    rescue => e
+      render json: {
+        success: false,
+        error: e.to_s
+      }
+    end
+  end
+
+  def bulk_update_products
+    url = action_url  + "bulk-update-products"
+    begin
+      response = HTTParty.post(url, body: params[:bulk].to_json)
+
+      if response['error']
+        render json: {
+          success: false,
+          error: response['error']
+        }
+      else
+        render json: {
+          success: true
         }
       end
     rescue => e
