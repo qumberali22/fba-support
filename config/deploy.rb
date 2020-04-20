@@ -22,7 +22,7 @@ set :deploy_to, "/home/ubuntu/apps/fba_support"
 
 
 # Default value for linked_dirs is []
-set :linked_dirs, fetch(:linked_dirs, []).push('log', 'output_files', 'node_modules', 'public/reports', 'tmp/pids', 'tmp/cache', 'tmp/sockets', 'vendor/bundle', 'tmp/files', 'public/images', 'public/packs', 'public/skynets', 'public/temp', 'public/template')
+set :linked_dirs, fetch(:linked_dirs, []).push('log', 'output_files', 'node_modules', 'public/reports', 'tmp/pids', 'tmp/cache', 'tmp/sockets', 'vendor/bundle', 'tmp/files', 'public/images', 'public/packs', 'public/skynets', 'public/temp', 'public/template', 'public/uploads/pending_po_index')
 
 set :sidekiq_processes, 3
 set :sidekiq_options_per_process, ["--queue default", "--queue low --queue mws --queue default", "--queue critical --queue file_uploads --queue finalize_files"]

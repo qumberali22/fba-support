@@ -109,7 +109,7 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
       headerName: 'Order ID',
-      field: 'pending_po.pending_po_index.order_id',
+      field: 'pending_po.order_id',
       width: 170,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {

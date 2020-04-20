@@ -84,12 +84,12 @@ export const updateIncludePrepFee = ({ id, IncludePrepFee }) => (dispatch, getSt
   return dispatch({ type: 'UPDATE_PREP_FEE_REMOVE_SUCCESS', payload });
 };
 
-export const updateCostIncludedOfInvoiceItems = ({ invoiceItemIdList }) => (dispatch, getState) => {
-  dispatch({ type: 'UPDATE_INVOICE_ITEMS_COST_INCLUDED_REQUEST' });
+export const updateCostIncludedOfInvoiceItem = ({ id, includeCost }) => (dispatch, getState) => {
+  dispatch({ type: 'UPDATE_INVOICE_ITEM_COST_INCLUDED_REQUEST' });
 
-  const payload = { invoiceItemIdList };
+  const payload = { id, includeCost };
 
-  return dispatch({ type: 'UPDATE_INVOICE_ITEMS_COST_INCLUDED_SUCCESS', payload });
+  return dispatch({ type: 'UPDATE_INVOICE_ITEM_COST_INCLUDED_SUCCESS', payload });
 }
 
 export const updateCharge = (charge) => (dispatch, getState) => {
@@ -110,7 +110,9 @@ export const removeCharge = (charge_type) => (dispatch, getState) => {
 export const updateInvoice = () => (dispatch, getState) => {
   dispatch({ type: 'UPDATE_INVOICE_REQUEST' });
   
-  const { invoiceId, invoice, invoiceItems, chargeList } = getState().invoices;
+  const { invoiceId, invoice, chargeList, toUpdateInvoiceItemIdList } = getState().invoices;
+  let { invoiceItems } = getState().invoices;
+
   const preparation_charges_attributes = invoice.preparation_charges.map((charge) => {
     const index = findIndex(chargeList, { id: charge.id });
 
@@ -127,6 +129,8 @@ export const updateInvoice = () => (dispatch, getState) => {
   chargeList.filter(({ id }) => (!id)).forEach((charge) => {
     preparation_charges_attributes.push(charge);
   });
+
+  invoiceItems = invoiceItems.filter(({ id }) => (toUpdateInvoiceItemIdList.includes(id)));
 
   const shipment_invoice_items_attributes = invoiceItems.map(({ id, include_cost, pack_quantity, quantity_in_case, include_prep_fee, cost }) => {
     return {
