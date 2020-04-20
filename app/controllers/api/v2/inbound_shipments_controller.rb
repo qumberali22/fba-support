@@ -385,6 +385,9 @@ class Api::V2::InboundShipmentsController < ActionController::API
     plan_item = pending_po.inbound_shipplan_item
     ship_qty = (pending_po.order_quantity/pending_po.bundle_quantity).to_i
 
+    seller_sku = pending_po.vendoritem.seller_sku
+    sku = seller_sku.sku
+
     result = createshipment(plan_item.inbound_shipplan, true)
     if result.present? && result[:code] == 422
       pending_po.reload
@@ -394,6 +397,9 @@ class Api::V2::InboundShipmentsController < ActionController::API
       result = updateshipment(@shipment.id, params[:pending_po_id], ship_qty, true)
       pending_po.reload
       if result[:status]
+        inbound_shipment_item = @shipment.inbound_shipment_items.where(seller_sku:  sku).first_or_create
+        inbound_shipment_item.quantity_shipped = ship_qty
+        inbound_shipment_item.save
         render json: {success: true, message: 'Shipment successfully created.', pending_po: pending_po}, status: 200
       else
         render json: {success: false, message: result[:msg], pending_po: pending_po}, status: 422
@@ -507,6 +513,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
       seller_sku = pending_po.vendoritem.seller_sku
       sku = seller_sku.sku
+      ((invalid_items << {seller_sku: sku, reason: "Status not OK! #{seller_sku.sku_status}", pending_po_id: pending_po[:pending_po_id]});next) if (Rails.env.development? || Rails.env.staging?) && seller_sku.sku_status != "OK"
 
       prep_details = []
       prep_instructions = pending_po.vendoritem.seller_sku.prepinstruction
@@ -557,9 +564,11 @@ class Api::V2::InboundShipmentsController < ActionController::API
       inbound_shipment_item.pending_po_id = pending_po[:pending_po_id]
       inbound_shipment_item.save
     end
-    render json: {status: true, message: 'Operation Completed.', pending_po_index: pending_po_index.as_json(include_pending_po: true), invalid_items: invalid_items}, status: 200
+
+    message, status = invalid_items.count > 0 ? ["This operation may be partially successful, Please check the reason from invalid items list", 422] : ["Operation Completed.", 200]
+    render json: {status: true, message: message, pending_po_index: pending_po_index.as_json(include_pending_po: true), invalid_items: invalid_items}, status: status
   end
-  
+
   def un_assign_locations
     shipment = InboundShipment.find_by_id(params[:id])
     ((render json: {success: false, message: 'Shipment Not Found!'}, status: 404);return) if shipment.blank?
