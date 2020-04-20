@@ -49,10 +49,10 @@ class Vendoritem < ApplicationRecord
   accepts_nested_attributes_for :vendorasin, reject_if: proc { |attributes| attributes['name'].blank? }
   validates :packcount, numericality: { greater_than: 0 }
 
-  after_update :update_pos_and_pending_pos, if: -> { packcount_changed? || cost_changed? }
+  after_update :update_pos_and_pending_pos, if: :packcount_changed?
 
   def update_pos_and_pending_pos
-    pending_pos.update_all(bundle_quantity: packcount, cost: cost)
+    pending_pos.update_all(bundle_quantity: packcount) if packcount_changed?
     po.update_column(:bundle_quantity, packcount) if po.present? && packcount_changed?
   end
 
