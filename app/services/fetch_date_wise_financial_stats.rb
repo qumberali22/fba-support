@@ -14,7 +14,6 @@ class FetchDateWiseFinancialStats
   end
 
   def last_n_days_stats(users_ids)
-    users_ids=[]
     return {stats: {profit_data: [], units_sold_data: [], sales_amount_data: []}, avg_units_sold: 0, avg_profit: 0} unless users_ids.present?
     stats = {}
     profit_data, units_sold_data, sales_amount_data = [], [], []
