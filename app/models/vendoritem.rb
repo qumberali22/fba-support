@@ -49,6 +49,11 @@ class Vendoritem < ApplicationRecord
   validates :packcount, numericality: { greater_than: 0 }
 
   after_update :update_pos_and_pending_pos, if: :packcount_changed?
+  after_update :update_ssku_cost, if: :cost_changed?
+
+  def update_ssku_cost
+    seller_sku.update(cost: cost)
+  end
 
   def update_pos_and_pending_pos
     pending_pos.update_all(bundle_quantity: packcount) if packcount_changed?
