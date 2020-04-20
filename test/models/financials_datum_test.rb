@@ -17,8 +17,8 @@
 #  total_sale_price_profit :float(24)        default(0.0)
 #  total_buy_box_profit    :float(24)        default(0.0)
 #  total_income            :float(24)        default(0.0)
-#  total_taxes             :float(24)
-#  total_promotions        :float(24)
+#  total_taxes             :float(24)        default(0.0)
+#  total_promotions        :float(24)        default(0.0)
 #  user_id                 :integer
 #  seller_sku_id           :integer
 #  total_quantity          :integer

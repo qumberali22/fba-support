@@ -33,7 +33,7 @@ export const getVendors = () => (dispatch) => {
 
   return axios({
     method: 'get',
-    url: '/api/v2/pending_po_indices/vendors'
+    url: '/api/v2/pos/vendors'
   }).then(({ data }) => {
     const { vendors } = data;
     return dispatch({ type: 'GET_VENDORS_FOR_SIMPLE_PURCHASE_ORDERS_SUCCESS', payload: vendors });

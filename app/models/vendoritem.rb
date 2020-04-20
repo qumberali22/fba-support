@@ -26,7 +26,6 @@
 # Indexes
 #
 #  index_vendoritems_on_asin_and_upc                 (asin,upc)
-#  index_vendoritems_on_case_quantity                (case_quantity)
 #  index_vendoritems_on_seller_sku_id                (seller_sku_id)
 #  index_vendoritems_on_vendor_id                    (vendor_id)
 #  index_vendoritems_on_vendorasin_id                (vendorasin_id)
@@ -198,22 +197,22 @@ class Vendoritem < ApplicationRecord
     unless seller_sku.nil?
       unless seller_sku.prepinstruction.nil?
         if seller_sku.prepinstruction.downcase.include? "Labeling".downcase
-          fee += 0.22
+          fee += LABELING_CHARGES
         end
         if seller_sku.prepinstruction.downcase.include? "Bubble".downcase
-          fee += 0.80
+          fee += BUBBLE_CHARGES
         end
         if seller_sku.prepinstruction.downcase.include? "Polybag".downcase
-          fee += 0.46
+          fee += POLYBAG_CHARGES
         end
         if seller_sku.prepinstruction.downcase.include? "Box".downcase
-          fee += 1.5
+          fee += BOX_CHARGES
         end
         if seller_sku.prepinstruction.downcase.include? "Taping".downcase
-          fee += 0.22
+          fee += TAPING_CHARGES
         end
         if [packcount.to_i, 1].max  > 1
-          fee += 0.46
+          fee += QUANTITY_IN_CASE_CHARGES
         end
       end
     end

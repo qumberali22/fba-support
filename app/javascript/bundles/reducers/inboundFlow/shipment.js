@@ -22,7 +22,8 @@ const initialState = {
   isMix2DModalOpen: false,
   shipmentLocataions: {
     fetching: false,
-    locations: []
+    locations: [],
+    filters: []
   }
 };
 
@@ -341,6 +342,7 @@ const inboundFlow = (state = initialState, action) => {
         }
       };
     }
+    case 'REMOVE_FROM_LOCATIONS_FOR_SHIPMENT_REQUEST':
     case 'SHOW_ALL_LOCATIONS_FOR_SHIPMENT_REQUEST': {
       return {
         ...state,
@@ -350,6 +352,7 @@ const inboundFlow = (state = initialState, action) => {
         }
       }
     }
+    case 'REMOVE_FROM_LOCATIONS_FOR_SHIPMENT_SUCCESS':
     case 'SHOW_ALL_LOCATIONS_FOR_SHIPMENT_SUCCESS': {
       return {
         ...state,
@@ -360,12 +363,22 @@ const inboundFlow = (state = initialState, action) => {
         }
       }
     }
+    case 'REMOVE_FROM_LOCATIONS_FOR_SHIPMENT_FAILED':
     case 'SHOW_ALL_LOCATIONS_FOR_SHIPMENT_FAILED': {
       return {
         ...state,
         shipmentLocataions: {
           ...state.shipmentLocataions,
           fetching: false
+        }
+      }
+    }
+    case 'SET_FILTER_FOR_SHIPMENT_LOCATIONS': {
+      return {
+        ...state,
+        shipmentLocataions: {
+          ...state.shipmentLocataions,
+          ...action.payload
         }
       }
     }

@@ -131,6 +131,9 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     vendor_id = po_items.first.vendoritem.vendor_id
 
     errored_shipment_items = []
+    sku_ids = po_items.map{|item| item&.vendoritem&.seller_sku&.id}.reject(&:blank?)
+    update_prepinstructions(sku_ids)
+    
     po_items.each do |po_item|
       next if po_item.vendoritem.nil? || po_item.vendoritem.seller_sku.nil?
 
@@ -177,6 +180,6 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   def purchase_order_params
     params[:purchase_order] = JSON.parse(params[:purchase_order])
-    params.require(:purchase_order).permit(:bundle_quantity)
+    params.require(:purchase_order).permit(:bundle_quantity, :order_quantity)
   end
 end

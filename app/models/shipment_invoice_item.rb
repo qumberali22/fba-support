@@ -48,23 +48,23 @@ class ShipmentInvoiceItem < ApplicationRecord
 
     unless sku&.prepinstruction.nil?
       if sku.prepinstruction.downcase.include?("Labeling".downcase)
-        prep_fee_total += 0.22 * pack_quantity
+        prep_fee_total += shipment_invoice.labeling_charges * pack_quantity
       end
       if sku.prepinstruction.downcase.include?("Bubble".downcase)
-        prep_fee_total += 0.80 * pack_quantity
+        prep_fee_total += BUBBLE_CHARGES * pack_quantity
       end
       if sku.prepinstruction.downcase.include?("Polybag".downcase) && quantity_in_case.to_i <= 1
-        prep_fee_total += 0.46 * pack_quantity
+        prep_fee_total += POLYBAG_CHARGES * pack_quantity
       end
       if sku.prepinstruction.downcase.include?("Box".downcase)
-        prep_fee_total += 1.5 * pack_quantity
+        prep_fee_total += BOX_CHARGES * pack_quantity
       end
       if sku.prepinstruction.downcase.include?("Taping".downcase)
-        prep_fee_total += 0.22 * pack_quantity
+        prep_fee_total += TAPING_CHARGES * pack_quantity
       end
     end
     if quantity_in_case.to_i > 1
-      prep_fee_total += 0.46 * pack_quantity
+      prep_fee_total += QUANTITY_IN_CASE_CHARGES * pack_quantity
     end
     prep_fee_total
   end

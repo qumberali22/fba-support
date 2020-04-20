@@ -5,6 +5,14 @@ class Api::V2::SellerSkusController < ApplicationController
     set_inventories current_user
   end
 
+  def show
+    seller_sku = current_user.seller_skus.find_by(id: params[:id])
+    render json: {
+      seller_sku: seller_sku.as_json,
+      success: true
+    }
+  end
+
   def update
     seller_sku = current_user.seller_skus.find_by(id: params[:id])
     if seller_sku.present?
@@ -26,7 +34,7 @@ class Api::V2::SellerSkusController < ApplicationController
     filter_records
     sort_records
 
-    data_hash = FiltersService.make_aggregate_records_hash(@inventories)
+    data_hash = FiltersService.make_aggregate_records_hash(@inventories, current_user)
     render json: data_hash
   end
 
@@ -130,6 +138,7 @@ class Api::V2::SellerSkusController < ApplicationController
     end
   end
 
+
   private
 
   def sort_records
@@ -184,7 +193,7 @@ class Api::V2::SellerSkusController < ApplicationController
     @inventories = @inventories.page(params[:filters_hash][:pageNumber] || 1).per(params[:filters_hash][:limit] || 10)
     render json: {
                  total: total_records,
-                 items: @inventories.as_json(days_of_sale: @days_of_sale)
+                 items: @inventories.as_json({days_of_sale: @days_of_sale})
     }
   end
 

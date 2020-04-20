@@ -243,6 +243,18 @@
         <% end %>
       <% elsif @transport_plan.truck_and_not_partnered? %>
         <h4 class="text-center"><span><strong>Pro Number:</strong> <%= @transport_plan.pro_number %></span></h4>
+        <div class="add-extra-charges-section">
+          <div class="col-md-1">
+            <span><strong>Pro Number</strong></span>
+          </div>
+          <div class="col-md-4">
+            <%= f.text_field :pro_number, class: "form-control", value: @transport_plan.pro_number %>
+          </div>
+          <div class="col-md-2">
+            <%= f.submit "Update Pro Number", class: "btn btn-success"%>
+          </div>
+        </div>
+
       <% end %>
       <div class="clear20"></div>
       <%= f.submit "Save", class: "btn btn-lg btn-success hidden submit-button" if @transport_plan.status != "CONFIRMED" && !(@inbound_shipment.cancelled?) %>

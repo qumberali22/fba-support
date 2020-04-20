@@ -11,10 +11,17 @@
 #  pending_status     :integer          default("")
 #  company_address_id :integer
 #  vendor_address_id  :integer
+#  tracking_number    :string(255)
+#  invoice_number     :string(255)
+#  invoice_file       :string(255)
+#  customer_code      :string(255)
+#  po_code            :string(255)
 #
 # Indexes
 #
-#  index_pending_po_indices_on_vendor_id  (vendor_id)
+#  index_pending_po_indices_on_invoice_number   (invoice_number)
+#  index_pending_po_indices_on_tracking_number  (tracking_number)
+#  index_pending_po_indices_on_vendor_id        (vendor_id)
 #
 
 class PendingPoIndex < ApplicationRecord
@@ -26,6 +33,8 @@ class PendingPoIndex < ApplicationRecord
   belongs_to :vendor_address, class_name: "Address", foreign_key: "vendor_address_id"
   enum pending_status: ["","Sent", "Confirmed", "Payment", "Inbound", "Invoice","Rep Payout", "Completed","All"]
   before_save :verify_addresses
+  before_save :generate_customer_code, unless: :customer_code
+  mount_uploader :invoice_file, AttachmentUploader
 
   scope :per_status, ->(status) {
     if status == "" || status == nil
@@ -38,7 +47,7 @@ class PendingPoIndex < ApplicationRecord
 
   def set_po_index
     self.po_index = (PendingPoIndex.where(:vendor_id => vendor_id).maximum('po_index') || 9999) + 1
-    self.po_name = "#{vendor.name}_#{po_index}"
+    self.po_name = "#{customer_code}_#{po_code}"
     self.save
   end
 
@@ -51,6 +60,7 @@ class PendingPoIndex < ApplicationRecord
       hash[:order_qty] = order_qty
       hash[:order_e_cost] = order_e_cost
       hash[:confirmed_qty] = confirmed_qty
+      hash[:paid_qty] = paid_qty
       hash[:confiremd_e_cost] = confiremd_e_cost
       hash[:received_quantity] = received_quantity
       hash[:total_shipped_pack] = total_shipped_pack
@@ -72,6 +82,10 @@ class PendingPoIndex < ApplicationRecord
 
   def confirmed_qty
     pending_pos.sum(:confirmed_qty)
+  end
+
+  def paid_qty
+    pending_pos.sum(:paid_qty)
   end
 
   def confiremd_e_cost
@@ -125,5 +139,17 @@ class PendingPoIndex < ApplicationRecord
       errors.add(:vendor_address, 'Invalid Vendor Address!')
       throw(:abort)
     end
+  end
+
+  def generate_customer_code
+    possibilities = [('A'..'Z'), (1..9)].map(&:to_a).flatten
+    random_str = (0...6).map { possibilities[rand(possibilities.length)] }.join
+
+    self.customer_code = generate_po_code
+    self.po_code = random_str
+  end
+
+  def generate_po_code
+    vendor.user.id.to_s.rjust(4, '0')
   end
 end

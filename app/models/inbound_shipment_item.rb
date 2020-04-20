@@ -35,22 +35,22 @@ class InboundShipmentItem < ApplicationRecord
     sku = item_sku
     unless sku&.prepinstruction.nil?
       if sku&.prepinstruction.downcase.include? "Labeling".downcase
-        prep_fee_summary = prep_fee_summary + "Labeling $#{number_to_currency(0.22 * quantity_shipped)}, "
+        prep_fee_summary = prep_fee_summary + "Labeling $#{number_to_currency(LABELING_CHARGES * quantity_shipped)}, "
       end
       if sku&.prepinstruction.downcase.include? "Bubble".downcase
-        prep_fee_summary = prep_fee_summary + "Bubble $#{number_to_currency(0.80 * quantity_shipped)}, "
+        prep_fee_summary = prep_fee_summary + "Bubble $#{number_to_currency(BUBBLE_CHARGES * quantity_shipped)}, "
       end
       if sku&.prepinstruction.downcase.include? "Polybag".downcase
-        prep_fee_summary = prep_fee_summary + "Polybag $#{number_to_currency(0.46 * quantity_shipped)}, "
+        prep_fee_summary = prep_fee_summary + "Polybag $#{number_to_currency(POLYBAG_CHARGES * quantity_shipped)}, "
       end
       if sku&.prepinstruction.downcase.include? "Box".downcase
-        prep_fee_summary = prep_fee_summary + "Box $#{number_to_currency(1.5 * quantity_shipped)}, "
+        prep_fee_summary = prep_fee_summary + "Box $#{number_to_currency(BOX_CHARGES * quantity_shipped)}, "
       end
       if sku&.prepinstruction.downcase.include? "Taping".downcase
-        prep_fee_summary = prep_fee_summary + "Taping $#{number_to_currency(0.22 * quantity_shipped)}, "
+        prep_fee_summary = prep_fee_summary + "Taping $#{number_to_currency(TAPING_CHARGES * quantity_shipped)}, "
       end
       if bundle_quantity > 1
-        prep_fee_summary = prep_fee_summary + "Pack $#{number_to_currency(0.46 * quantity_shipped)}, "
+        prep_fee_summary = prep_fee_summary + "Pack $#{number_to_currency(QUANTITY_IN_CASE_CHARGES * quantity_shipped)}, "
       end
     end
 
@@ -63,23 +63,23 @@ class InboundShipmentItem < ApplicationRecord
 
     unless sku&.prepinstruction.nil?
       if sku&.prepinstruction.downcase.include? "Labeling".downcase
-        prep_fee_total += 0.22 * quantity_shipped
+        prep_fee_total += LABELING_CHARGES * quantity_shipped
       end
       if sku&.prepinstruction.downcase.include? "Bubble".downcase
-        prep_fee_total += 0.80 * quantity_shipped
+        prep_fee_total += BUBBLE_CHARGES * quantity_shipped
       end
       if (sku&.prepinstruction.downcase.include? "Polybag".downcase) && (quantity_in_case.to_i <= 1)
-        prep_fee_total += 0.46 * quantity_shipped
+        prep_fee_total += POLYBAG_CHARGES * quantity_shipped
       end
       if sku&.prepinstruction.downcase.include? "Box".downcase
-        prep_fee_total += 1.5 * quantity_shipped
+        prep_fee_total += BOX_CHARGES * quantity_shipped
       end
       if sku&.prepinstruction.downcase.include? "Taping".downcase
-        prep_fee_total += 0.22 * quantity_shipped
+        prep_fee_total += TAPING_CHARGES * quantity_shipped
       end
     end
     if bundle_quantity > 1
-      prep_fee_total += 0.46 * quantity_shipped
+      prep_fee_total += QUANTITY_IN_CASE_CHARGES * quantity_shipped
     end
     prep_fee_total
   end
@@ -131,7 +131,7 @@ class InboundShipmentItem < ApplicationRecord
       hash[:quantity_in_case] = (quantity_in_case.zero? ? quantity_from_item : quantity_in_case)
       hash[:pack_count] = pack_count == 0 ? 1 : pack_count
       hash[:prep_instruction] = item_sku&.prepinstruction
-      hash[:title] = vendoritem&.vendorasin&.name || item_sku&.item_name
+      hash[:title] = title
       hash[:cost_price] = cost_price
       hash[:asin] = vendoritem&.vendorasin&.asin || item_sku&.vendorasin&.asin
       hash[:fnsku] = item_sku&.fnsku
@@ -146,6 +146,10 @@ class InboundShipmentItem < ApplicationRecord
       hash[:asin] = vendoritem&.vendorasin&.asin
       hash[:pack_count] = bundle_quantity
     end
+  end
+
+  def title
+    vendoritem&.vendorasin&.name || item_sku&.item_name
   end
 
   def cost_price

@@ -3,7 +3,7 @@
 # Table name: pos
 #
 #  id               :integer          not null, primary key
-#  order_quantity   :integer          default(1)
+#  order_quantity   :integer
 #  vendoritem_id    :integer
 #  created_at       :datetime         not null
 #  updated_at       :datetime         not null
@@ -11,7 +11,8 @@
 #  po_status_id     :integer          default(0)
 #  location_item_id :integer
 #  bundle_quantity  :integer
-#  case_quantity    :integer          default(1)
+#  case_quantity    :integer
+#  sku_status       :string(255)
 #
 # Indexes
 #

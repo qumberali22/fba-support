@@ -217,15 +217,26 @@ class Grid extends React.Component {
   createUploadedFileJSON = (fileData, mappedList, identityType, vendorId) => {
     const uploadedFileData = [];
     const invalidItems = [];
-    fileData.map((row) => {
+    let error = null;
+
+    for (let j = 0; j < fileData.length; j += 1) {
+      const row = fileData[j];
+      if (error) break;
+
       const formattedObject = {};
       let invalidValue = {};
-      Object.keys(row).forEach((rowKeys) => {
+      const allKeys = Object.keys(row);
+      for (let i = 0; i < allKeys.length; i += 1) {
+        const rowKeys = allKeys[i];
+
+        if (error) break;
+
         const objectWithKeyFound = mappedList.find((obj) => {
           if (obj.fileColumn === rowKeys){
             return obj;
           }
         });
+
         if (objectWithKeyFound && objectWithKeyFound.actualKey) {
           let { parsedValue, invalidItem } = this.parseFileData(objectWithKeyFound.actualKey, row[rowKeys], identityType);
           if (!(isEmpty(invalidItem))){
@@ -235,7 +246,25 @@ class Grid extends React.Component {
             formattedObject[objectWithKeyFound.actualKey] = parsedValue;
           }
         }
-      });
+      };
+
+      const { caseQuantity, buyQuantity, bundleQuantity, unitCost } = formattedObject;
+
+      if (caseQuantity && buyQuantity && !(buyQuantity % caseQuantity === 0)) {
+        error = 'Buy Quantity(Singles) must be divisible by Case Quantity (If both provided)';
+        break;
+      }
+
+      if (!bundleQuantity) {
+        error = 'Please provide a Valid Bundle Quantity for each record!';
+        break;
+      }
+
+      if (!unitCost) {
+        error = 'Please provide a Valid Unit Cost for each record!';
+        break;
+      }
+
       if ((isEmpty(invalidValue)) && (!isEmpty(formattedObject))){
         uploadedFileData.push({
           identityType,
@@ -243,7 +272,10 @@ class Grid extends React.Component {
           ...formattedObject
         });
       }
-    });
+    };
+
+    if (error) return { error };
+
     return { uploadedFileData, invalidItems };
   }
 
@@ -267,22 +299,16 @@ class Grid extends React.Component {
       invalidItem.identityType = identityType;
       invalidItem.reason = 'UPC must always be a 12-digit bar code';
     }
-    else if (actualKey === 'maxPrice' && typeof(value) === 'string'){
-      parsedValue = value.includes('$') ? Number(value.replace(/[$]/g, "")) : Number(value);
+    else if (['minPrice', 'maxPrice', 'unitCost'].includes(actualKey) && typeof(value) === 'string'){
+      parsedValue = value.replace(/[$]/g, "");
+      parsedValue = trim(parsedValue);
+      parsedValue = (/^[.0-9]*$/.test(parsedValue) ? (Number(parsedValue) || null) : null);
     } 
-    else if (actualKey === 'minPrice' && typeof(value) === 'string'){
-      parsedValue = value.includes('$') ? Number(value.replace(/[$]/g, "")) : Number(value);
+    else if (['buyQuantity', 'caseQuantity', 'bundleQuantity'].includes(actualKey) && typeof(value) === 'string'){
+      parsedValue = trim(parsedValue);
+      parsedValue = (/^\d+$/.test(parsedValue) ? (Number(parsedValue) || null) : null);
     }
-    else if (actualKey === 'unitCost' && typeof(value) === 'string'){
-      parsedValue = value.includes('$') ? Number(value.replace(/[$]/g, "")) : Number(value);
-    }
-    else if (actualKey === 'buyQuantity' && typeof(value) === 'string'){
-      parsedValue = Number(value);
-    } else if (actualKey === 'caseQuantity' && typeof(value) === 'string'){
-      parsedValue = Number(value);
-    } else if (actualKey === 'bundleQuantity' && typeof(value) === 'string'){
-      parsedValue = Number(value);
-    }
+
     return { parsedValue, invalidItem };
   }
 
@@ -302,9 +328,17 @@ class Grid extends React.Component {
         const mappedList = this.convertFormValuesIntoArray(values);
         const { fileData } = this.state;
         const { identityType, vendorId } = values;
-        const { uploadedFileData, invalidItems } = this.createUploadedFileJSON(fileData, mappedList, identityType, Number(vendorId));
-        const { uploadFileOnS3, saveFileName } = this.props;
-        const fileName = this.constructFileName();
+        const { error, uploadedFileData, invalidItems } = this.createUploadedFileJSON(fileData, mappedList, identityType, Number(vendorId));
+
+        if (error) {
+          notification.error({
+            message: 'Upload File',
+            description: error,
+            top: 65
+          });
+
+          return;
+        }
 
         if (invalidItems && invalidItems.length){
           this.setState({

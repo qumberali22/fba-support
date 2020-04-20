@@ -31,7 +31,7 @@ class SaveFinancialDataService < BaseService
       duration = Time.at(duration).utc.strftime("%H:%M:%S")
     rescue Exception => e
       error_details = [e.message, e.backtrace.join("\n")].join("\n")
-      error_mail(error_details)
+      error_mail(error_details, @user)
       puts error_details
     end
   end
@@ -249,14 +249,9 @@ class SaveFinancialDataService < BaseService
     coupon_payment_events = coupon_payment_events.is_a?(Array) ? coupon_payment_events : [coupon_payment_events]
     coupon_payment_events.each do |coupon_payment_event|
       format_fields(coupon_payment_event, coupon_payment_event["TotalAmount"], 'TotalAmount')
-
-      fee_component_values(coupon_payment_event, coupon_payment_event) if coupon_payment_event.present?
-      charge_component_values(coupon_payment_event, coupon_payment_event) if coupon_payment_event.present?
-
-      coupon_payment_event = coupon_payment_event.transform_keys { |key| key.to_s.underscore }
-      record = CouponPaymentEventList.where(posted_date: coupon_payment_event["posted_date"], payment_event_id: coupon_payment_event["payment_event_id"]).first_or_create
-
-      record.update(coupon_payment_event)
+      extra_params = {transaction_type: 'CouponPaymentEventList'}
+      charge_component_values(coupon_payment_event, finances_list, extra_params) if coupon_payment_event['ChargeComponent'].present?
+      fee_component_values(coupon_payment_event, finances_list, extra_params) if coupon_payment_event['FeeComponent'].present?
     end
   end
 
@@ -296,7 +291,9 @@ class SaveFinancialDataService < BaseService
     shipment_events.each do |shipment_event|
       shipment_item_list = shipment_event["ShipmentItemList"]
       shipment_fee_list = shipment_event["ShipmentFeeList"]
-      fee_component_values(shipment_event, shipment_fee_list) if shipment_fee_list.present?
+
+      extra_params = {transaction_type: 'ShipmentEventList', amazon_order_id: shipment_event['AmazonOrderId']}
+      fee_component_values(shipment_fee_list, finances_list, extra_params) if shipment_fee_list.present?
       shipment_items = shipment_item_list["ShipmentItem"]
       shipment_items = shipment_items.is_a?(Array) ? shipment_items : [shipment_items]
       shipment_items.each do |shipment_item|
@@ -369,7 +366,7 @@ class SaveFinancialDataService < BaseService
     end
   end
 
- def fee_component_values(map_fee, finances_list, extra_params)
+  def fee_component_values(map_fee, finances_list, extra_params)
     fee_components = map_fee["FeeComponent"]
     fee_components = fee_components.is_a?(Array) ? fee_components : [fee_components]
 
