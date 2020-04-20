@@ -137,6 +137,10 @@ when 'production'
     rake "pay_invoices:storage_and_removal_invoices", :environment => :production
   end
 
+  every 1.day, at: '06:00 am' do
+    runner "SchedulePoAutoGenerationService.new.schedule_jobs", :environment => :production
+  end
+
 when 'staging'
 
   every 6.hours do
