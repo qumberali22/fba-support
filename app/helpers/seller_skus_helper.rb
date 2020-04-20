@@ -671,23 +671,25 @@ module SellerSkusHelper
           end
 
           sku_offer_list = []
+          skus_for_asin_prep = []
           list.each do |item|
             seller_sku = item["SellerSKU"]
             if item["ErrorReason"] == "DoesNotExist"
-              skus = user.seller_skus.where(sku: item["SellerSKU"])
-              SavePrepInstructionsByAsinService.new(skus, user).get_instructions
+              skus_for_asin_prep << item["SellerSKU"]
               issue_sku = user.seller_skus.find_by(sku: seller_sku)
               sku_offer_list << issue_sku.id unless issue_sku.nil?
             else
               user.seller_skus.where(sku: seller_sku).update_all(is_invalid: true)
             end
           end
+          SavePrepInstructionsByAsinService.new(user.seller_skus.where(sku: skus_for_asin_prep), user).get_instructions
+
 
           if sku_offer_list.count > 0 && first_time_try
             result = set_offer_of_sku(sku_offer_list)
             puts "request_offer_#{sku_offer_list}"
             if result[:status]
-              result = update_prepinstructions(sku_offer_list, false)
+              SavePrepInstructionsByAsinService.new(user.seller_skus.where(id: sku_offer_list), user).get_instructions
             end
           end
         end

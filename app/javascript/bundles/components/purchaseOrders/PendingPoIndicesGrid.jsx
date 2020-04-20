@@ -97,7 +97,7 @@ class Grid extends React.Component {
   }
   pendingPoUpdate = (params) => {
     const { updatePendingPoIndices } = this.props;
-    let { newValue, oldValue , colDef } = params;
+    let { newValue, oldValue , colDef, node } = params;
     let { field } = colDef;
     const { id } = params.data;
     const pending_po_index = {

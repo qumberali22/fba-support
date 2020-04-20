@@ -291,7 +291,9 @@ class SaveFinancialDataService < BaseService
     shipment_events.each do |shipment_event|
       shipment_item_list = shipment_event["ShipmentItemList"]
       shipment_fee_list = shipment_event["ShipmentFeeList"]
-      fee_component_values(shipment_event, shipment_fee_list) if shipment_fee_list.present?
+
+      extra_params = {transaction_type: 'ShipmentEventList', amazon_order_id: shipment_event['AmazonOrderId']}
+      fee_component_values(shipment_fee_list, finances_list, extra_params) if shipment_fee_list.present?
       shipment_items = shipment_item_list["ShipmentItem"]
       shipment_items = shipment_items.is_a?(Array) ? shipment_items : [shipment_items]
       shipment_items.each do |shipment_item|
@@ -364,7 +366,7 @@ class SaveFinancialDataService < BaseService
     end
   end
 
- def fee_component_values(map_fee, finances_list, extra_params)
+  def fee_component_values(map_fee, finances_list, extra_params)
     fee_components = map_fee["FeeComponent"]
     fee_components = fee_components.is_a?(Array) ? fee_components : [fee_components]
 
