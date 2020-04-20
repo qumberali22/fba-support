@@ -80,8 +80,7 @@ class PendingPo < ApplicationRecord
 
   def update_vendoritem_and_ssku
     return unless vendoritem
-    vendoritem.update(packcount: bundle_quantity) if bundle_quantity_changed?
-    vendoritem.update(cost: cost) if cost_changed?
+    vendoritem.update(packcount: bundle_quantity, cost: cost) if bundle_quantity_changed? || cost_changed?
     vendoritem.update_seller_sku
   end
 
