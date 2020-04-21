@@ -171,6 +171,6 @@ class Po < ApplicationRecord
   end
 
   def seller_sku_json
-    vendoritem.try(:seller_sku).try(:as_json)
+    vendoritem&.seller_sku&.as_json({days_of_sale: 90})
   end
 end
