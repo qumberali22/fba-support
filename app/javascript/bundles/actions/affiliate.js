@@ -99,7 +99,7 @@ export const getAffiliateGraphData = (id) => (dispatch) => {
   }).then(({ data }) => {
     const {
       success,
-      error,
+      message,
       total_count,
       active_count,
       inactive_count,
@@ -120,7 +120,7 @@ export const getAffiliateGraphData = (id) => (dispatch) => {
     }
     notification.error({
       message: 'GET GRAPH DATA',
-      description: error,
+      description: message,
       top: 65
     });
     return dispatch({ type: 'GET_AFFILIATES_GRAPH_DATA_FAILED', success });
