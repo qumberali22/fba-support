@@ -372,9 +372,13 @@ class Api::V2::InboundShipmentsController < ActionController::API
     ((render json: {success: false, message: 'Shipment is not shipable!'}, status: 422);return) if transport_plan.blank? || !(transport_plan.shipable?)
     response = TransportContentService.new(nil, shipment.shipment_id).mark_as_shipped
     if response[:success]
+      user = shipment.user
+      sku_count = shipment.inbound_shipment_items.count
+      total_units = shipment.inbound_shipment_items.sum(:quantity_shipped)
       shipment.generate_invoice
       shipment.generate_shipment_invoice
       shipment.shipment_locations.update(inbound_shipment_id: nil)
+      UserMailer.shipment_mark_as_shipped_notification(user, sku_count, total_units).deliver_now
       render json: {success: true, message: "Shipment mark as SHIPPED and Locations have been released!"}, status: 200
     else
       render json: {success: false, message: response[:error].to_s}, status: 422
@@ -546,7 +550,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
         @shipment.copy_from_plan(ship_plan)
         location = ShipmentLocation.latest_available_location
         locations_count = ShipmentLocation.count
-        location = location.present? location : ShipmentLocation.where(location_number: (locations_count+1)).first_or_create
+        location = (location.present?) ? location : ShipmentLocation.where(location_number: (locations_count+1)).first_or_create
         location.update(inbound_shipment_id: @shipment.id)
         ship_plan.inbound_shipplan_items.each do |item|
           item_sku = item.try(:outbound_shipment).try(:vendoritem).try(:seller_sku).try(:sku)
