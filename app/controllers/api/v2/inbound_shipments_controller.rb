@@ -288,7 +288,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     result = updateshipment(inbound_shipment.id, work_orders.first.id, 0)
     if result[:status]
       inbound_shipment_item.destroy
-      work_orders.update_all(shipment_id: "", stage_status: "RECEIVED", in_shipment_quantity: 0, work_order_detail_id: nil, inbound_shipment_item_id: nil)
+      work_orders.update_all(shipment_id: "", stage_status: "RECEIVED", in_shipment_quantity: 0, work_order_detail_id: nil, inbound_shipment_item_id: nil, removal_label_status: nil)
       render json: {status: true, message: "Shipment Item destroyed successfully!"}, status: 200
     else
       render json: {status: false, message: result[:msg]}, status: 422
@@ -357,6 +357,11 @@ class Api::V2::InboundShipmentsController < ActionController::API
     else
       render json: {success: false, message: "Location not available!"}, status: 422
     end
+  end
+
+  def generate_location
+    ShipmentLocation.where(location_number: (ShipmentLocation.count+1)).first_or_create
+    render json: {success: shipment, message: "Location created successfully!"}, status: 200
   end
 
   def release_locations
@@ -540,7 +545,9 @@ class Api::V2::InboundShipmentsController < ActionController::API
         @shipment = user.inbound_shipments.find_or_create_by(shipment_id: shipment_id)
         @shipment.copy_from_plan(ship_plan)
         location = ShipmentLocation.latest_available_location
-        location.update(inbound_shipment_id: @shipment.id) if location.present?
+        locations_count = ShipmentLocation.count
+        location = location.present? location : ShipmentLocation.where(location_number: (locations_count+1)).first_or_create
+        location.update(inbound_shipment_id: @shipment.id)
         ship_plan.inbound_shipplan_items.each do |item|
           item_sku = item.try(:outbound_shipment).try(:vendoritem).try(:seller_sku).try(:sku)
           if item_sku.blank?
