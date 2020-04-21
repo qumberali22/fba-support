@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { findIndex } from 'lodash';
+import { findIndex, round } from 'lodash';
 import { notification } from 'antd';
 
 export const getUsers = () => (dispatch, getState) => {
@@ -113,7 +113,7 @@ export const getAffiliateGraphData = (id) => (dispatch) => {
       active_count,
       inactive_count,
       avg_units_sold,
-      avg_profit
+      avg_profit: (avg_profit ? `$${round(avg_profit, 2).toFixed(2)}` : '$0.00')
     };
     if (success) {
       return dispatch({ type: 'GET_AFFILIATES_GRAPH_DATA_SUCCESS', payload: { affiliateStatsObj, sales_data } });
@@ -121,7 +121,7 @@ export const getAffiliateGraphData = (id) => (dispatch) => {
     notification.error({
       message: 'GET GRAPH DATA',
       description: message,
-      top: 65
+        top: 65
     });
     return dispatch({ type: 'GET_AFFILIATES_GRAPH_DATA_FAILED', success });
   }).catch((error) => {

@@ -304,9 +304,46 @@ class Grid extends React.Component {
       const { sales_data } = affiliate;
       
       const {profit_data, sales_amount_data, units_sold_data} = sales_data;
+
       this.setState({
         chartOptions: {
           title: "Affiliate Graph",
+          tooltip: {
+            shared: true,
+            split:false,
+            valueDecimals: 2,
+            useHTML: true,
+            formatter: function () {
+              const formats = {
+                hour: '%A, %b %e, %H:%M',
+                day: '%A, %b %e, %Y',
+                week: 'Week from %A, %b %e, %Y',
+                month: '%B %Y',
+                year: '%Y'
+              };
+
+              let formatedString = '';
+              $.each(this.points, (index, point) => {
+                const seriesName = point.series.name;
+                const seriesType = point.series.type;
+                const value = point.y;
+                if (seriesType === 'line') {
+                  formatedString = `${formatedString} ${seriesName}: <b> ${value} </b> <br/>`;
+                } else {
+                  formatedString = `${formatedString} ${seriesName}: <b> $${value.toFixed(2)} </b> <br/>`;
+                }
+              });
+
+              const unit = $('input[name=frequency]:checked').val();
+              const dateString = `<br/> <hr/> <b> ${Highcharts.dateFormat(formats[unit], this.x)} </b>`;
+
+              return `${formatedString}  ${dateString}`;
+            },
+            borderColor: 'black',
+            borderRadius: 10,
+            borderWidth: 3,
+            crosshairs: [true]
+          },
           xAxis: {
             type: "datetime",
             dateTimeLabelFormats: { day: "%e" },
@@ -318,27 +355,41 @@ class Grid extends React.Component {
               },
             },
           },
+          yAxis: [{
+            className: 'highcharts-color-0',
+            title: {
+              text: 'Amount($)'
+            },
+            opposite: false
+          }, {
+            className: 'highcharts-color-1',
+            opposite: true,
+            title: {
+              text: 'Quantity'
+            }
+          }],
           series: [
             {
-              data: [profit_data],
+              data: profit_data,
               type: "column",
               stack: "sale",
               name: "Total Profit",
               color: "#1679C1"
             },
             {
-              data: [sales_amount_data],
+              data: sales_amount_data,
               type: "column",
               stack: "sale",
               name: "Total Sales",
               color: "#CF191A"
             },
             {
-              data: [units_sold_data],
+              data: units_sold_data,
               type: "line",
               stack: "sale",
               name: "Units Sold",
-              color: "#1679C1"
+              color: "#1679C1",
+              yAxis: 1
             },
           ],
         },
@@ -402,7 +453,7 @@ class Grid extends React.Component {
     const { users, pagination, total_records, fetching, userGridDateRange, fetchingForGraphData, affiliateStatsObj } = affiliate;
     const {  total_count, active_count, inactive_count, avg_units_sold, avg_profit } = affiliateStatsObj
     const { startDate, endDate } = userGridDateRange;
-    const data = [{key:"Active Users:", value:active_count, color:"blue"}, {key:"InActive Users:", value:inactive_count, color:"grey"}, {key:"Total Users:", value:total_count, color:"red"}, {key:"Average Units Sold:", value:avg_units_sold, color:"green"}, {key:"Average Profit:", value:avg_profit, color:"pink"}];
+    const data = [{key:"Active Users:", value:active_count, color:"blue"}, {key:"InActive Users:", value:inactive_count, color:"grey"}, {key:"Total Users:", value:total_count, color:"red"}, {key:"Average Units Sold Per Active User:", value:avg_units_sold, color:"green"}, {key:"Average Profit Per Active User:", value:avg_profit, color:"pink"}];
     return (
       <div
         id="mainDivForAffiliate"
