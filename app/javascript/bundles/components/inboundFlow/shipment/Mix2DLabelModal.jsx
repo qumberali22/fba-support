@@ -49,7 +49,7 @@ class Mix2DLabelModal extends Component {
       sortable: false,
     }, {
       headerName: 'Shipment ID',
-      field: 'shipment_id',
+      field: 'inbound_shipment_item.inbound_shipment.shipment_id',
       width: 150,
       sortable: true,
       cellRenderer: ({ value }) => value || 'N/A'
@@ -155,22 +155,24 @@ class Mix2DLabelModal extends Component {
     let shipmentId;
     let userName;
     let inboundShipmentId;
+    let shipmentName;
 
     if (selectedRows && selectedRows.length) {
       selectedRows.forEach(({
         id: stageId,
         boxable_quantity: boxableQuantity,
-        shipment_id,
         vendoritem,
-        inbound_shipment_item
+        inbound_shipment_item,
       }) => {
         const { asin, seller_sku, full_name } = vendoritem || {};
-        const { inbound_shipment_id } = inbound_shipment_item || {};
+        const { inbound_shipment_id, inbound_shipment } = inbound_shipment_item || {};
+        const { shipment_id, shipment_name } = inbound_shipment || {};
         const { fnsku } = seller_sku || {};
 
         shipmentId = shipment_id;
         userName = full_name;
         inboundShipmentId = inbound_shipment_id;
+        shipmentName = shipment_name;
 
         const { quantity_to_be_boxed } = boxesToBeUpdated.find(({ id }) => id === stageId) || {};
         const qty = quantity_to_be_boxed || boxableQuantity;
@@ -188,7 +190,7 @@ class Mix2DLabelModal extends Component {
       });
 
       Promise.all([
-        new Promise((resolve) => resolve(mix2DLabel({ shipmentId, items, userName }))),
+        new Promise((resolve) => resolve(mix2DLabel({ shipmentId, items, userName, shipmentName }))),
         GetFBALabel({ inboundShipmentId }),
         updateQtyMix2D({
           boxCount: numberOfBox,
@@ -213,34 +215,6 @@ class Mix2DLabelModal extends Component {
       searchLooseItems({ shipmentId, fnsku: value });
     }
   }, 500)
-
-  handleMix2DLabel = () => {
-    const { selectedRows, boxesToBeUpdated } = this.state;
-    const items = []
-    let shipmentId;
-    let userName;
-
-    if (selectedRows && selectedRows.length) {
-      selectedRows.forEach(({
-        id: stageId,
-        boxable_quantity: boxableQuantity,
-        shipment_id,
-        vendoritem
-      }) => {
-        const { asin, seller_sku, full_name, packcount } = vendoritem || {};
-        const { fnsku } = seller_sku || {};
-        shipmentId = shipment_id;
-        userName = full_name;
-
-        const { quantity_to_be_boxed } = boxesToBeUpdated.find(({ id }) => id === stageId) || {};
-
-        const qty = quantity_to_be_boxed || boxableQuantity;
-        items.push({ fnsku, qty });
-      });
-
-      mix2DLabel({ shipmentId, items, userName });
-    }
-  }
 
   gridReady = (params) => {
     window.grid = params;

@@ -24,16 +24,16 @@ const formItemConfig = {
 };
 
 const myOwnDeliveryCarrier = [
-  'DHL_EXPRESS_USA_INC',
-  'FEDERAL_EXPRESS_CORP',
-  'UNITED_STATES_POSTAL_SERVICE',
-  'UNITED_PARCEL_SERVICE_INC',
-  'OTHER'
+  { key: 'DHL_EXPRESS_USA_INC', label: 'DHL' },
+  { key: 'FEDERAL_EXPRESS_CORP', label: 'FedeX' },
+  { key: 'UNITED_STATES_POSTAL_SERVICE', label: 'USPS' },
+  { key: 'UNITED_PARCEL_SERVICE_INC', label: 'UPS' },
+  { key: 'OTHER', label: 'OTHER' }
 ];
 
 const amazonDeliveryCarrier = [
-  'DHL_STANDARD',
-  'UNITED_PARCEL_SERVICE_INC'
+  { key: 'DHL_EXPRESS_USA_INC', label: 'DHL' },
+  { key: 'UNITED_PARCEL_SERVICE_INC', label: 'UPS' }
 ]
 
 class CreatePlan extends Component {
@@ -121,7 +121,7 @@ class CreatePlan extends Component {
   }
 
   deliveredByMyOwnLTLFormItems = (getFieldDecorator) => {
-    const carrierOptions = myOwnDeliveryCarrier.map((carrier) => <Option key={carrier}>{carrier}</Option>)
+    const carrierOptions = myOwnDeliveryCarrier.map(({ key, label }) => <Option key={key}>{label}</Option>)
     return (
       <Form.Item label='Non Partnered LTL Parcel' {...formItemConfig}>
         {getFieldDecorator('carrier',
@@ -142,7 +142,7 @@ class CreatePlan extends Component {
   }
 
   deliveredByAmazonSPFormItems = (getFieldDecorator) => {
-    const carrierOptions = amazonDeliveryCarrier.map((carrier) => <Option key={carrier}>{carrier}</Option>)
+    const carrierOptions = amazonDeliveryCarrier.map(({ key, label }) => <Option key={key}>{label}</Option>)
     return (
       <Form.Item label='Partnered Small Parcel' {...formItemConfig}>
         {getFieldDecorator('carrier',
@@ -346,8 +346,8 @@ class CreatePlan extends Component {
                   allowClear
                   style={{ minWidth: '200px', width: '100%' }}
                   placeholder='Select shipping method'>
-                  <Option key="SP">SMALL PARCEL DELIVERY (I AM SHIPPING INDIVIDUAL BOXES)</Option>
-                  <Option key="LTL">LESS THAN TRUCKLOAD (I AM SHIPPING PALLETS)</Option>
+                  <Option key="SP">SP</Option>
+                  <Option key="LTL">LTL</Option>
                 </Select>
               )}
           </Form.Item>

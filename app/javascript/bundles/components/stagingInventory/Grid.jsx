@@ -282,12 +282,13 @@ class Grid extends React.Component {
           work_order_detail,
           inbound_shipment_item
         } = data;
-        const { seller_sku, full_name: userName } = vendoritem || {};
+        const { seller_sku, full_name: userName, vendorasin, vendortitle } = vendoritem || {};
         const { fnsku } = seller_sku || {};
         const hasDetails = work_order_detail != null;
+        const { small_image, name } = vendorasin || {};
 
         const { inbound_shipment } = inbound_shipment_item || {};
-        const { shipment_id: shipmentId } = inbound_shipment || {};
+        const { shipment_id: shipmentId, shipment_name } = inbound_shipment || {};
 
         return (
           <div>
@@ -322,7 +323,9 @@ class Grid extends React.Component {
                   boxQty: box_qty,
                   qtyInBox: case_qty,
                   userName,
-                  id
+                  id,
+                  shipmentName: shipment_name,
+                  title: name || value || vendortitle
                 })}
                 style={{ width: 35, marginRight: 5 }}
                 size='small'>
@@ -380,12 +383,26 @@ class Grid extends React.Component {
         const { id, inbound_shipment_item } = data;
 
         const { inbound_shipment } = inbound_shipment_item || {};
-        const { shipment_id } = inbound_shipment || {};
+        const { shipment_id, locations } = inbound_shipment || {};
+
+        let location = ''
+        if (locations && locations.length) {
+          locations.forEach(({ location_number }, index) => {
+            location += location_number;
+            if (index !== locations.length - 1) location += ', ';
+          });
+        }
+
         return (
           <Popconfirm
             placement="left"
             disabled={!shipment_id}
-            title="Are you sure to remove from Belt?"
+            title={
+              <div>
+                Do you want to remove from Belt and place to the location(s) #
+                <Tag color="red" style={{ marginLeft: '5px' }}><b>{location}</b></Tag>
+              </div>
+            }
             onConfirm={() => removeFromBelt({ id }).then(() => getStagingInventory())}
             okText='Remove from Belt'
             okButtonProps={{
@@ -433,14 +450,14 @@ class Grid extends React.Component {
     setSelectedValuesForAddToShipment({ selectedWorkOrder: data });
   }
 
-  handleBoxCententLabel = ({ shipmentId, fnsku, boxQty, qtyInBox, userName, id }) => {
+  handleBoxCententLabel = ({ shipmentId, fnsku, boxQty, qtyInBox, userName, id, shipmentName, title }) => {
     const { GetFBALabel } = this.props;
     const items = [
       { fnsku, qty: qtyInBox }
     ];
     
     GetFBALabel({ stageId: id });
-    mix2DLabel({ shipmentId, items, userName, numberOfBox: boxQty });
+    mix2DLabel({ shipmentId, items, userName, numberOfBox: boxQty, shipmentName, title, is2D: true });
   }
 
   handleModalOpen = ({ id, isCasePack = false, hasDetails = false }) => {
@@ -553,10 +570,41 @@ class Grid extends React.Component {
   setKeywordFilter = _.debounce(({ target: { value: keyword } }) => {
     const { setKeywordFilter, setPageNumber, getStagingInventory } = this.props;
 
+    if (/AMZN,PO:(\w{12}),((FNSKU:(\w{10}),QTY:\d,*))+/.test(keyword)) {
+      return this.handleSetScanFilter({ encodedString: keyword });
+    }
+
     setKeywordFilter({ keyword });
     setPageNumber(1);
     getStagingInventory();
   }, 500)
+
+  handleSetScanFilter = ({ encodedString }) => {
+    const { getStagingInventory, setKeywordFilter } = this.props;
+  
+    const shipmentId = encodedString
+      .replace(/,((FNSKU:(\w{10}),QTY:\d,*))+/, '')
+      .split(':')[1];
+
+    const FNSKUs = encodedString
+      .replace(/AMZN,PO:(\w{12}),/, '')
+      .split(/,QTY:\d,*/)
+      .map((fnsku) => fnsku.split(':')[1])
+      .filter((fnsku) => fnsku);
+
+    const scanFilters = [{
+      field: 'shipment_id',
+      operator: '=',
+      value: shipmentId
+    }, {
+      field: 'fnsku',
+      operator: 'InList',
+      value: FNSKUs
+    }];
+
+    getStagingInventory(scanFilters);
+    setKeywordFilter({ keyword: encodedString });
+  }
 
   setLooseBoxFilter = (isLooseBox) => {
     const { setBoxFilter, getStagingInventory, setPageNumber } = this.props;
@@ -692,7 +740,7 @@ class Grid extends React.Component {
                 e.persist();
                 this.setKeywordFilter(e);
               }}
-              placeholder="Search"
+              placeholder="Search/Scan 2D/Mix2D"
               style={{ width: '200px', marginLeft: '5px' }}
             />
           ]}

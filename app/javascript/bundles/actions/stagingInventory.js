@@ -3,7 +3,7 @@ import React from 'react';
 import { isEmpty, findIndex } from 'lodash';
 import { notification } from 'antd';
 
-export const getStagingInventory = () => (dispatch, getState) => {
+export const getStagingInventory = (scanFilter = []) => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().stagingInventory.pagination;
   const { filters, sortOptions } = getState().stagingInventory;
   dispatch({ type: 'GET_STAGING_INVENTORY_REQUEST' });
@@ -14,7 +14,7 @@ export const getStagingInventory = () => (dispatch, getState) => {
       page_num: (pageNumber || 1),
       per_page: (pageSize || 25),
       filters_hash: {
-        filters: (filters || []),
+        filters: [...filters, ...scanFilter],
         sortOptions: (sortOptions || {})
       }
     }
