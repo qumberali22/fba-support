@@ -262,7 +262,9 @@ class User < ApplicationRecord
         hash[:total_sales] = sales_data[:total_sale_amount]
         hash[:total_cost_of_inventory] = sales_data[:total_sale_cost_price]
         hash[:prep_fee] = sales_data[:prep_fee]
+        hash[:beta_prep_fee] = sales_data[:beta_prep_fee]
         hash[:sale_price_profit] = sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] - sales_data[:total_amazon_fee].to_f.abs - sales_data[:total_promotions].to_f.abs - sales_data[:others_amazon_financials].to_f.abs - sales_data[:prep_fee]
+        hash[:beta_sale_price_profit] = sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] - sales_data[:total_amazon_fee].to_f.abs - sales_data[:total_promotions].to_f.abs - sales_data[:others_amazon_financials].to_f.abs - sales_data[:beta_prep_fee]
         hash[:profit_without_missing_cost] = sales_data_without_cost[:total_sale_amount] - sales_data_without_cost[:total_sale_cost_price] - sales_data_without_cost[:total_amazon_fee].to_f.abs - sales_data_without_cost[:total_promotions].to_f.abs - sales_data_without_cost[:others_amazon_financials].to_f.abs - sales_data_without_cost[:prep_fee]
       end
     end

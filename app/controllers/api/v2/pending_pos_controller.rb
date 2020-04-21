@@ -15,6 +15,18 @@ class Api::V2::PendingPosController < ActionController::API
     render json: pending_pos_json(search: @search.to_s, user_id: @user_id, company_id: @company_id,page: page_num, per_page: per_page), status: 200
   end
 
+  def index
+    # params[:filters_hash] = "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"order\"}, {\"field\": \"status\",\"operator\": \"=\",\"value\": 1}, {\"field\": \"user_id\",\"operator\": \"=\",\"value\": 8}, {\"field\": \"user_id\",\"operator\": \"=\",\"value\": 8}] }"
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    query = FiltersService.generate_query(params[:filters_hash], "pending_pos")
+    per_page   = params[:per] || 10
+    page_num   = params[:page] || 1
+    pending_pos = PendingPo.joins(:pending_po_index, vendoritem: [:seller_sku, :vendor]).where(query)
+    total_records = pending_pos.count
+
+    render json: {success: true, total_records: total_records, pending_pos: pending_pos.page(page_num).per(per_page).as_json({ all_info: true })}
+  end
+
   def update
     pending_po = PendingPo.find(params[:id])
     pending_po.update(pending_po_params)
@@ -23,13 +35,18 @@ class Api::V2::PendingPosController < ActionController::API
 
   def update_bundle_quantity
     pending_po = PendingPo.find(params[:id])
+    old_quantity = pending_po.bundle_quantity
     pending_po.update(pending_po_params)
+    pending_po.bundle_quantity_changed_notification(old_quantity) if old_quantity != pending_po.bundle_quantity
     render json: {success: true, pending_po: pending_po_json(pending_po)}
   end
 
   def destroy
     pending_po = PendingPo.find(params[:id])
+    ((render json: {success: false, message: "You cannot delete this pending po as some quantity already received against it."}, status: 422);return) if pending_po.received_quantity > 0
+    pending_po_index = pending_po.pending_po_index
     pending_po.destroy
+    pending_po_index.destroy unless pending_po_index.pending_pos.exists?
     render json: ({success: true, pending_po: pending_po}), status: 200
   end
 
@@ -197,7 +214,7 @@ class Api::V2::PendingPosController < ActionController::API
     pending_pos = user_pending_pos.joins(:pending_po_index, vendoritem: [{ seller_sku: :user }, :vendorasin, :vendor])
                                   .where(
                                     'vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search OR '\
-                                    'vendoritems.vendorsku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR seller_skus.sku LIKE :search OR  seller_skus.fnsku LIKE :search OR lower(seller_skus.item_name) LIKE lower(:search) OR pending_po_indices.po_name LIKE :search OR lower(vendors.name) LIKE lower(:search) OR lower(pending_po_indices.customer_code) LIKE lower(:search) OR lower(pending_po_indices.order_id) LIKE lower(:search) OR lower(pending_po_indices.po_code) LIKE lower(:search)',
+                                    'vendoritems.vendorsku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR seller_skus.sku LIKE :search OR  seller_skus.fnsku LIKE :search OR lower(seller_skus.item_name) LIKE lower(:search) OR pending_po_indices.po_name LIKE :search OR lower(vendors.name) LIKE lower(:search) OR lower(pending_po_indices.customer_code) LIKE lower(:search) OR lower(order_id) LIKE lower(:search) OR lower(pending_po_indices.po_code) LIKE lower(:search)',
                                     search: "%#{search}%"
                                   ).includes({ vendoritem: [{ vendorasin: :asin_sellers }, { seller_sku: { user: :company } }, :vendor] },
                                     :pending_po_index)
@@ -242,7 +259,7 @@ class Api::V2::PendingPosController < ActionController::API
 
   def pending_po_params
     params[:pending_po] = JSON.parse(params[:pending_po])
-    params.require(:pending_po).permit(:bundle_quantity, :order_quantity, :received_quantity, :confirmed_qty, :paid_qty)
+    params.require(:pending_po).permit(:bundle_quantity, :order_quantity, :received_quantity, :confirmed_qty, :paid_qty, :cost, :status, :order_id)
   end
 
 end

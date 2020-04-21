@@ -158,6 +158,13 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => {
         return '$' + round(value, 2).toFixed(2);
       }
+    // }, {
+    //   headerName: 'Prep Fee [Beta]',
+    //   field: 'beta_prep_fee',
+    //   width: 180,
+    //   cellRenderer: ({ value }) => {
+    //     return '$' + round(value, 2).toFixed(2);
+    //   }
     }, {
       headerName: 'Total Profit Amount',
       field: 'sale_price_profit',
@@ -165,6 +172,13 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => {
         return '$' + round(value, 2).toFixed(2);
       }
+    // }, {
+    //   headerName: 'Total Profit Amount [Beta]',
+    //   field: 'beta_sale_price_profit',
+    //   width: 180,
+    //   cellRenderer: ({ value }) => {
+    //     return '$' + round(value, 2).toFixed(2);
+    //   }
     }, {
       headerName: 'Profit for Skipped SKUs',
       field: 'profit_without_missing_cost',
@@ -342,7 +356,14 @@ class Grid extends React.Component {
 
     const managerOptions = affiliate_managers.map(({ id, name, email }) => {
       name = ((name === '' || name === ' ') ? null : name);
-      return (<Option key={id} value={id}>{name || email}</Option>);
+
+      let label = email;
+      if (name) label = `${name}${email}`;
+
+      return (<Option label={label} key={id} value={id}>
+        <div>{name}</div>
+        <div style={{ fontSize: '13px' }}>{email}</div>
+      </Option>);
     });
 
     if (isOwner) {
@@ -351,6 +372,7 @@ class Grid extends React.Component {
           <Select
             key='affiliate_manager'
             showSearch
+            optionFilterProp="label"
             style={{ width: '200px', marginRight: 10 }}
             placeholder='Select Affiliate Manager'
             onChange={this.onAffiliateManagerChange}
