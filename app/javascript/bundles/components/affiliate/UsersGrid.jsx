@@ -1,8 +1,10 @@
 import React from 'react';
 import { round } from 'lodash';
 import moment from 'moment';
-import { Spin, DatePicker, Modal, Layout, Menu, Icon, Tooltip, Pagination, PageHeader, Input, Row, Col, Tag, Select, Button, notification } from 'antd';
+import { Spin, List, Badge, DatePicker, Modal, Card, Statistic, Drawer, Layout, Menu, Icon, Tooltip, Pagination, PageHeader, Input, Row, Col, Tag, Select, Button, notification } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
+import Highcharts from 'highcharts/highstock'
+import HighchartsReact from 'highcharts-react-official'
 
 const { Option } = Select;
 const { RangePicker } = DatePicker;
@@ -33,8 +35,7 @@ let nodeToBeUpdated;
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getUsers, setAffiliateManagerId, currentUser } = this.props;
-
+    const { getUsers, setAffiliateManagerId, currentUser, getAffiliateGraphData } = this.props;
     if (currentUser.isOwner) {
       getUsers().then(({ payload }) => {
         const { affiliate_managers } = payload;
@@ -281,9 +282,55 @@ class Grid extends React.Component {
   }, 500);
 
   onAffiliateManagerChange = (affiliate_manager_id) => {
-    const { getUsers, setAffiliateManagerId } = this.props;
+    const { getUsers, setAffiliateManagerId, getAffiliateGraphData } = this.props;
     setAffiliateManagerId(affiliate_manager_id);
     getUsers();
+    getAffiliateGraphData(affiliate_manager_id).then(() => {
+      const { affiliate } = this.props;
+      const { sales_data } = affiliate;
+      
+      const {profit_data, sales_amount_data, units_sold_data} = sales_data;
+      this.setState({
+        chartOptions: {
+          title: "Total sales/Total Profit and Average Sales/Profit",
+          xAxis: {
+            type: "datetime",
+            dateTimeLabelFormats: { day: "%e" },
+            events: {
+              setExtremes: (e) => {
+                $.each(this.series, (index, obj) => {
+                  obj.options.dataGrouping.units = [["day", [1]]];
+                });
+              },
+            },
+          },
+          series: [
+            {
+              data: [profit_data],
+              type: "column",
+              stack: "sale",
+              name: "Total sales/Total Profit",
+              color: "#1679C1"
+            },
+            {
+              data: [sales_amount_data],
+              type: "column",
+              stack: "sale",
+              name: "Average Sales/Profit",
+              color: "#CF191A"
+            },
+            {
+              data: [units_sold_data],
+              type: "line",
+              stack: "sale",
+              name: "Units Sold",
+              color: "#1679C1"
+            },
+          ],
+        },
+      });
+    });
+
   }
 
   showAffiliateManagerDropdown = () => {
@@ -317,7 +364,6 @@ class Grid extends React.Component {
 
     return null;
   }
-
   handleDateChange = (date, dateString) => {
     const { setUserDateRangeFilter, getUsers, setPageNumber } = this.props;
 
@@ -330,75 +376,133 @@ class Grid extends React.Component {
 
   render() {
     const { affiliate, currentUser } = this.props;
-    const { users, pagination, total_records, fetching, userGridDateRange } = affiliate;
+    const { chartOptions } = this.state;
+    const { users, pagination, total_records, fetching, userGridDateRange, fetchingForGraphData, total_count, active_count, inactive_count, avg_units_sold, avg_profit } = affiliate;
     const { startDate, endDate } = userGridDateRange;
-
+    const data = [{key:"Active Users:", value:active_count, color:"blue"}, {key:"InActive Users:", value:inactive_count, color:"grey"}, {key:"Total Users:", value:total_count, color:"red"}, {key:"Average Units Sold:", value:avg_units_sold, color:"green"}, {key:"Average Profit:", value:avg_profit, color:"pink"}];
     return (
-      <div id='mainDivForAffiliate' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+      <div
+        id="mainDivForAffiliate"
+        style={{ height: "100%", marginLeft: "-20px", marginRight: "-20px" }}
+      >
         <PageHeader
-            style={{ height: '54px' }}
-            title='Affiliate / Users'
+          style={{ height: "54px" }}
+          title="Affiliate / Users"
+          extra={[this.showAffiliateManagerDropdown()]}
+        />
+        <div style={{ height: "calc(100% - 54px)" }}>
+          <Row style={{ height: "30%", borderTop: "2px solid" }}>
+            <Spin tip="Loading..." spinning={fetchingForGraphData}>
+            <Col span={5} style={{height:'100%'}}>
+                <List
+                  size='small'
+                  bordered
+                  style={{height:'230px'}}
+                  dataSource={data}
+                  renderItem={item =>
+                    <List.Item>
+                      <List.Item.Meta
+                        title={item.key}
+                      />
+                      <div style={{marginRight:'200px'}}><b>{item.value}</b></div>
+                    </List.Item>
+                }
+                />
+              </Col>
+              <Col id="containerForGraph" span={19} style={{ height: "250px" }}>
+                <HighchartsReact
+                  highcharts={Highcharts}
+                  options={chartOptions}
+                />
+              </Col>
+            </Spin>
+          </Row>
+          <PageHeader
+            style={{ height: "54px" }}
+            title=""
             extra={[
-              this.showAffiliateManagerDropdown(),
-              <Input key='2' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder='Search User by name/email' style={{ width: 200, marginRight: '5px' }} />,
-              <Tooltip key="3" title='Select Date Range:'>
+              <Input
+                key="2"
+                onChange={(e) => {
+                  e.persist();
+                  this.setKeywordFilter(e);
+                }}
+                placeholder="Search User by name/email"
+                style={{ width: 200, marginRight: "5px" }}
+              />,
+              <Tooltip key="3" title="Select Date Range:">
                 <RangePicker
                   defaultValue={[startDate, endDate]}
-                  format={'MM/DD/YYYY'}
+                  format={"MM/DD/YYYY"}
                   allowClear={false}
                   onChange={this.handleDateChange}
                 />
               </Tooltip>
             ]}
           />
-          <Spin tip='Loading...' spinning={fetching}>
-            <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
-              <AgGridReact
-                reactNext={true}
-                onGridReady={this.gridReady}
-                rowSelection='multiple'
-                deltaRowDataMode={false}
-                animateRows={true}
-                columnDefs={this.columnDefinitions}
-                rowData={users}
-                rowHeight={30}
-                getRowNodeId={({ id }) => id}
-                pagination={false}
-                suppressRowClickSelection={true}
-                suppressPaginationPanel={true}
-                suppressScrollOnNewData={true}
-                sideBar={sideBar}
-                onSelectionChanged={this.selectUsersRow}
-                defaultColDef={this.defaultColDef}
-                onSortChanged={this.onSortChange}
-                onFilterChanged={this.onFilterChange}
-                getRowClass={this.rowClassRules}
-              />
-            </div>
-          </Spin>
-          <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
+          <Row style={{ height: "70%", borderTop: "2px solid" }}>
+            <Spin tip="Loading..." spinning={fetching}>
+              <div
+                className="ag-theme-balham"
+                style={{ height: "100%", padding: "10px" }}
+              >
+                <AgGridReact
+                  reactNext={true}
+                  onGridReady={this.gridReady}
+                  rowSelection="multiple"
+                  deltaRowDataMode={false}
+                  animateRows={true}
+                  columnDefs={this.columnDefinitions}
+                  rowData={users}
+                  rowHeight={30}
+                  getRowNodeId={({ id }) => id}
+                  pagination={false}
+                  suppressRowClickSelection={true}
+                  suppressPaginationPanel={true}
+                  suppressScrollOnNewData={true}
+                  sideBar={sideBar}
+                  onSelectionChanged={this.selectUsersRow}
+                  defaultColDef={this.defaultColDef}
+                  onSortChanged={this.onSortChange}
+                  onFilterChanged={this.onFilterChange}
+                  getRowClass={this.rowClassRules}
+                />
+              </div>
+            </Spin>
+            <div
+            style={{ marginTop: "5px", height: "20px" }}
+          >
             <Row gutter={24}>
               <Col span={22}>
                 <Pagination
-                  style={{ float: 'right' }}
+                  style={{ float: "right" }}
                   current={pagination.pageNumber}
                   defaultPageSize={pagination.pageSize}
-                  pageSizeOptions={['25', '50', '100']}
+                  pageSizeOptions={["25", "50", "100"]}
                   showSizeChanger
                   onShowSizeChange={this.onPageSizeChange}
                   showQuickJumper
                   total={total_records}
                   onChange={this.onPageChange}
-                  showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+                  showTotal={(total, range) =>
+                    `${range[0]}-${range[1]} of ${total} items`
+                  }
                 />
               </Col>
               <Col span={1}>
                 <div>
-                  <Button onClick={this.refreshGrid} key='2' type='primary' icon='reload'></Button>
+                  <Button
+                    onClick={this.refreshGrid}
+                    key="2"
+                    type="primary"
+                    icon="reload"
+                  ></Button>
                 </div>
               </Col>
             </Row>
           </div>
+          </Row>
+        </div>
       </div>
     );
   }

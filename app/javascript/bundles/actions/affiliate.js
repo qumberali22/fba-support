@@ -88,7 +88,35 @@ export const setPageSize = (pageSize) => (dispatch) => {
 
 export const setAffiliateManagerId = (affiliate_manager_id) => (dispatch) => {
   dispatch({ type: 'SET_AFFILIATE_ID', payload: { affiliate_manager_id } });
-}
+};
+
+export const getAffiliateGraphData = (id) => (dispatch) => {
+  dispatch({ type: 'GET_AFFILIATES_GRAPH_DATA_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/affiliates/${id}/affiliate_manager_graph_data`
+  }).then(({ data }) => {
+    const { status, message } = data;
+    if (status === 404) {
+      notification.error({
+        message: 'GET GRAPH DATA',
+        description: message,
+        top: 65
+      });
+      return dispatch({ type: 'GET_AFFILIATES_GRAPH_DATA_FAILED' });
+    }
+
+    return dispatch({ type: 'GET_AFFILIATES_GRAPH_DATA_SUCCESS', payload: data });
+  }).catch((error) => {
+    notification.error({
+      message: 'GET GRAPH DATA',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'GET_AFFILIATES_GRAPH_DATA_FAILED' });
+  });
+};
 
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   const { filters } = getState().affiliate;
