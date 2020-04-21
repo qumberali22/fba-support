@@ -722,6 +722,7 @@ class Grid extends React.Component {
             columnDefs={this.columnDefinitions}
             rowData={invoiceItems}
             rowHeight={30}
+            enableCellTextSelection={true}
             getRowNodeId={({ id }) => (id)}
             pagination={false}
             suppressRowClickSelection={true}
@@ -744,6 +745,7 @@ class Grid extends React.Component {
             columnDefs={this.chargeListColumnDefinitions}
             rowData={chargeList}
             rowHeight={30}
+            enableCellTextSelection={true}
             getRowNodeId={({ charge_type }) => (charge_type)}
             pagination={false}
             suppressRowClickSelection={true}

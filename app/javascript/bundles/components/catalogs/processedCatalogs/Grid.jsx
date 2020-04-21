@@ -729,6 +729,7 @@ class Grid extends React.Component {
               columnDefs={columnDefinitions}
               rowData={vendor_items}
               rowHeight={30}
+              enableCellTextSelection={true}
               getRowNodeId={({ id }) => id}
               pagination={false}
               suppressRowClickSelection={true}

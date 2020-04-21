@@ -332,6 +332,7 @@ class Grid extends React.Component {
               columnDefs={this.columnDefinitions}
               rowData={shipments}
               rowHeight={30}
+              enableCellTextSelection={true}
               // getRowNodeId={({ pending_po: { id } }) => id}
               pagination={false}
               suppressRowClickSelection={true}

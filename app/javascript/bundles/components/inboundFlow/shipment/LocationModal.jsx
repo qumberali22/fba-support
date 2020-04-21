@@ -213,6 +213,7 @@ class LocationModal extends Component {
                 animateRows={true}
                 columnDefs={this.columnDefinitions}
                 rowHeight={30}
+                enableCellTextSelection={true}
                 getRowNodeId={({ id }) => id}
                 pagination={false}
                 suppressRowClickSelection={true}

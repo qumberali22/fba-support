@@ -405,6 +405,7 @@ class UpdateVendorForm extends React.Component {
                         columnDefs={this.columnDefinitions}
                         rowData={this.state.addressList}
                         rowHeight={30}
+                        enableCellTextSelection={true}
                         getRowNodeId={({ title }) => title}
                         pagination={false}
                         suppressRowClickSelection={true}

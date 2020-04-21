@@ -557,6 +557,7 @@ class Grid extends React.Component {
               columnDefs={this.columnDefinitions}
               rowData={removal_invoices}
               rowHeight={30}
+              enableCellTextSelection={true}
               getRowNodeId={({ id }) => id}
               pagination={false}
               suppressRowClickSelection={true}
