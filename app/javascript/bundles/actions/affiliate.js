@@ -97,17 +97,33 @@ export const getAffiliateGraphData = (id) => (dispatch) => {
     method: 'get',
     url: `/api/v2/affiliates/${id}/affiliate_manager_graph_data`
   }).then(({ data }) => {
-    const { status, message } = data;
-    if (status === 404) {
-      notification.error({
-        message: 'GET GRAPH DATA',
-        description: message,
-        top: 65
-      });
-      return dispatch({ type: 'GET_AFFILIATES_GRAPH_DATA_FAILED' });
-    }
+    const {
+      success,
+      error,
+      total_count,
+      active_count,
+      inactive_count,
+      avg_units_sold,
+      avg_profit,
+      sales_data,
+    } = data;
 
-    return dispatch({ type: 'GET_AFFILIATES_GRAPH_DATA_SUCCESS', payload: data });
+    const affiliateStatsObj = {
+      total_count,
+      active_count,
+      inactive_count,
+      avg_units_sold,
+      avg_profit
+    };
+    if (success) {
+      return dispatch({ type: 'GET_AFFILIATES_GRAPH_DATA_SUCCESS', payload: { affiliateStatsObj, sales_data } });
+    }
+    notification.error({
+      message: 'GET GRAPH DATA',
+      description: error,
+      top: 65
+    });
+    return dispatch({ type: 'GET_AFFILIATES_GRAPH_DATA_FAILED', success });
   }).catch((error) => {
     notification.error({
       message: 'GET GRAPH DATA',

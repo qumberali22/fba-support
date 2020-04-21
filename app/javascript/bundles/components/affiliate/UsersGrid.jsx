@@ -377,7 +377,8 @@ class Grid extends React.Component {
   render() {
     const { affiliate, currentUser } = this.props;
     const { chartOptions } = this.state;
-    const { users, pagination, total_records, fetching, userGridDateRange, fetchingForGraphData, total_count, active_count, inactive_count, avg_units_sold, avg_profit } = affiliate;
+    const { users, pagination, total_records, fetching, userGridDateRange, fetchingForGraphData, affiliateStatsObj } = affiliate;
+    const {  total_count, active_count, inactive_count, avg_units_sold, avg_profit } = affiliateStatsObj
     const { startDate, endDate } = userGridDateRange;
     const data = [{key:"Active Users:", value:active_count, color:"blue"}, {key:"InActive Users:", value:inactive_count, color:"grey"}, {key:"Total Users:", value:total_count, color:"red"}, {key:"Average Units Sold:", value:avg_units_sold, color:"green"}, {key:"Average Profit:", value:avg_profit, color:"pink"}];
     return (

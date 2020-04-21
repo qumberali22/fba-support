@@ -5,11 +5,6 @@ const initialState = {
   fetching: false,
   affiliate_manager_id: null,
   fetchingForGraphData: false,
-  total_count: null,
-  active_count: null,
-  inactive_count: null,
-  avg_units_sold: null,
-  avg_profit: null,
   sales_data: [],
   total_records: 0,
   filters: [],
@@ -52,6 +47,13 @@ const initialState = {
     startDate: moment().subtract(30, "days").startOf("day"),
     endDate: moment(),
   },
+  affiliateStatsObj: {
+    total_count: null,
+    active_count: null,
+    inactive_count: null,
+    avg_units_sold: null,
+    avg_profit: null
+  }
 };
 
 const affiliate = (state = initialState, action) => {
