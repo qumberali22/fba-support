@@ -90,7 +90,7 @@ class Po < ApplicationRecord
       vendorasin_id: vendoritem.vendorasin_id,
       location_item_id: location_item_id,
       prep_fee_estimate: vendoritem.prep_fee,
-      suggested_order_quantity: [vendoritem.seller_sku&.re_order_quantity.to_i, 0].max,
+      suggested_order_quantity: [vendoritem.seller_sku&.re_order_quantity(90).to_i, 0].max,
       automatic_generated: automatic_generated,
       not_received: missing_quantity,
       seller_sku_id: vendoritem.try(:seller_sku).try(:id),
