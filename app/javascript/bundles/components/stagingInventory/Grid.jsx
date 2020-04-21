@@ -570,7 +570,7 @@ class Grid extends React.Component {
   setKeywordFilter = _.debounce(({ target: { value: keyword } }) => {
     const { setKeywordFilter, setPageNumber, getStagingInventory } = this.props;
 
-    if (/AMZN,PO:(\w{12}),((FNSKU:(\w{10}),QTY:\d,*))+/.test(keyword)) {
+    if (/AMZN,PO:(\w{12}),((FNSKU:(\w{10}),QTY:\d+,*))+/.test(keyword)) {
       return this.handleSetScanFilter({ encodedString: keyword });
     }
 
@@ -583,7 +583,7 @@ class Grid extends React.Component {
     const { getStagingInventory, setKeywordFilter } = this.props;
   
     const shipmentId = encodedString
-      .replace(/,((FNSKU:(\w{10}),QTY:\d,*))+/, '')
+      .replace(/,((FNSKU:(\w{10}),QTY:\d+,*))+/, '')
       .split(':')[1];
 
     const FNSKUs = encodedString
