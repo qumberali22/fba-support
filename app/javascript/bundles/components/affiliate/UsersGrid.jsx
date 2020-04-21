@@ -157,13 +157,13 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => {
         return '$' + round(value, 2).toFixed(2);
       }
-    }, {
-      headerName: 'Prep Fee [Beta]',
-      field: 'beta_prep_fee',
-      width: 180,
-      cellRenderer: ({ value }) => {
-        return '$' + round(value, 2).toFixed(2);
-      }
+    // }, {
+    //   headerName: 'Prep Fee [Beta]',
+    //   field: 'beta_prep_fee',
+    //   width: 180,
+    //   cellRenderer: ({ value }) => {
+    //     return '$' + round(value, 2).toFixed(2);
+    //   }
     }, {
       headerName: 'Total Profit Amount',
       field: 'sale_price_profit',
@@ -171,13 +171,13 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => {
         return '$' + round(value, 2).toFixed(2);
       }
-    }, {
-      headerName: 'Total Profit Amount [Beta]',
-      field: 'beta_sale_price_profit',
-      width: 180,
-      cellRenderer: ({ value }) => {
-        return '$' + round(value, 2).toFixed(2);
-      }
+    // }, {
+    //   headerName: 'Total Profit Amount [Beta]',
+    //   field: 'beta_sale_price_profit',
+    //   width: 180,
+    //   cellRenderer: ({ value }) => {
+    //     return '$' + round(value, 2).toFixed(2);
+    //   }
     }, {
       headerName: 'Profit for Skipped SKUs',
       field: 'profit_without_missing_cost',
