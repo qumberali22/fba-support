@@ -93,7 +93,8 @@ class Po < ApplicationRecord
       suggested_order_quantity: [vendoritem.seller_sku&.re_order_quantity.to_i, 0].max,
       automatic_generated: automatic_generated,
       not_received: missing_quantity,
-      seller_sku_id: vendoritem.try(:seller_sku).try(:id)
+      seller_sku_id: vendoritem.try(:seller_sku).try(:id),
+      seller_sku: seller_sku_json
     }
   end
 
@@ -167,5 +168,9 @@ class Po < ApplicationRecord
   def formatted_sku_status
     seller_sku_status = vendoritem.try(:seller_sku).try(:sku_status)
     seller_sku_status.present? ? seller_sku_status : sku_status
+  end
+
+  def seller_sku_json
+    vendoritem.try(:seller_sku).try(:as_json)
   end
 end
