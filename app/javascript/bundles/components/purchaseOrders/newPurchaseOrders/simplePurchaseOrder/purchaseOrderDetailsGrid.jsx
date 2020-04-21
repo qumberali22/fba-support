@@ -386,19 +386,19 @@ class Grid extends React.Component {
       }, {
         headerName: 'In Stock Days',
         field: 'seller_sku.days_of_sale',
-        width: 140
+        width: 130
       }, {
         headerName: 'Available Units',
-        field: 'sellersku.fulfillable_quantity',
-        width: 140
+        field: 'seller_sku.fulfillable_quantity',
+        width: 130
       }, {
         headerName: 'Sale Velocity',
         field: 'seller_sku.sales_velocity_for',
-        width: 140
+        width: 130
       }, {
         headerName: 'Suggested Order',
         field: 'seller_sku.reorder_quantity',
-        width: 150,
+        width: 140,
         editable: true
       }]
     }, {
