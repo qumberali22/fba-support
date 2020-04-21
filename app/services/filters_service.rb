@@ -89,7 +89,7 @@ class FiltersService
                         "vendorasins.fbaoffers"
                       elsif key == "fbmoffers"
                         "vendorasins.fbmoffers"
-                      elsif key == "salesrank"
+                      elsif key.include?("salesrank")
                         "vendorasins.salesrank"
                       elsif key == "margin"
                         "(vendorasins.buyboxprice - cost * packcount - vendorasins.fbafee) / cost * 100"
