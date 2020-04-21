@@ -309,7 +309,14 @@ class Grid extends React.Component {
 
     const managerOptions = affiliate_managers.map(({ id, name, email }) => {
       name = ((name === '' || name === ' ') ? null : name);
-      return (<Option key={id} value={id}>{name || email}</Option>);
+
+      let label = email;
+      if (name) label = `${name}${email}`;
+
+      return (<Option label={label} key={id} value={id}>
+        <div>{name}</div>
+        <div style={{ fontSize: '13px' }}>{email}</div>
+      </Option>);
     });
 
     if (isOwner) {
@@ -318,6 +325,7 @@ class Grid extends React.Component {
           <Select
             key='affiliate_manager'
             showSearch
+            optionFilterProp="label"
             style={{ width: '200px', marginRight: 10 }}
             placeholder='Select Affiliate Manager'
             onChange={this.onAffiliateManagerChange}

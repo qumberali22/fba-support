@@ -243,13 +243,22 @@ class Grid extends React.Component {
 
     const managerOptions = affiliate_managers.map(({ id, name, email }) => {
       name = ((name === '' || name === ' ') ? null : name);
-      return (<Option key={id} value={id}>{name || email}</Option>);
+
+      let label = email;
+      if (name) label = `${name}${email}`;
+
+      return (<Option label={label} key={id} value={id}>
+        <div>{name}</div>
+        <div style={{ fontSize: '13px' }}>{email}</div>
+      </Option>);
     });
 
     if (isOwner) {
       return (
         <Tooltip key="1" title='Select Affiliate Manager:'>
           <Select
+            showSearch
+            optionFilterProp="label"
             loading={fetchingUsers}
             key='affiliate_manager'
             style={{ width: '200px', marginRight: 5 }}
@@ -346,7 +355,14 @@ class Grid extends React.Component {
     const { pagination, totalInvoices, invoices, fetching, users, selectedUser, fetchingUsers, affiliate_manager_id } = affiliateInvoices;
     const userOptions = users && users.map(({ id, name, email }) => {
       name = ((name === '' || name === ' ') ? null : name);
-      return (<Option key={id} value={id}>{name || email}</Option>);
+
+      let label = email;
+      if (name) label = `${name}${email}`;
+
+      return (<Option label={label} key={id} value={id}>
+        <div>{name}</div>
+        <div style={{ fontSize: '13px' }}>{email}</div>
+      </Option>);
     });
     return (
       <div id='mainDivForProfitCalculationManagerInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -361,8 +377,8 @@ class Grid extends React.Component {
                 loading={fetchingUsers}
                 placeholder="Select a User"
                 showSearch
+                optionFilterProp="label"
                 allowClear={true}
-                optionFilterProp='children'
                 style={{ width: '200px', marginRight: 5 }}
                 defaultActiveFirstOption={false}
                 onChange={this.onUserDropDownChange}
