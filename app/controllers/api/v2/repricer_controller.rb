@@ -209,7 +209,7 @@ class Api::V2::RepricerController < ActionController::API
   def bulk_update_products
     url = action_url  + "products/bulk-update"
     begin
-      response = HTTParty.post(url, body: params[:bulk].to_json)
+      response = HTTParty.post(url, body: params[:bulk])
 
       if response['error']
         render json: {
