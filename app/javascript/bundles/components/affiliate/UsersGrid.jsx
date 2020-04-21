@@ -292,7 +292,7 @@ class Grid extends React.Component {
       const {profit_data, sales_amount_data, units_sold_data} = sales_data;
       this.setState({
         chartOptions: {
-          title: "Total sales/Total Profit and Average Sales/Profit",
+          title: "Affiliate Graph",
           xAxis: {
             type: "datetime",
             dateTimeLabelFormats: { day: "%e" },
@@ -309,14 +309,14 @@ class Grid extends React.Component {
               data: [profit_data],
               type: "column",
               stack: "sale",
-              name: "Total sales/Total Profit",
+              name: "Total Sales",
               color: "#1679C1"
             },
             {
               data: [sales_amount_data],
               type: "column",
               stack: "sale",
-              name: "Average Sales/Profit",
+              name: "Total Profit",
               color: "#CF191A"
             },
             {
@@ -391,25 +391,25 @@ class Grid extends React.Component {
           extra={[this.showAffiliateManagerDropdown()]}
         />
         <div style={{ height: "calc(100% - 54px)" }}>
-          <Row style={{ height: "30%", borderTop: "2px solid" }}>
+          <Row style={{ height: "35%", borderTop: "2px solid" }}>
             <Spin tip="Loading..." spinning={fetchingForGraphData}>
-            <Col span={5} style={{height:'100%'}}>
+            <Col span={7} style={{height:'100%'}}>
                 <List
                   size='small'
                   bordered
-                  style={{height:'230px'}}
+                  style={{height:'100%', overflowY: 'auto'}}
                   dataSource={data}
                   renderItem={item =>
                     <List.Item>
                       <List.Item.Meta
                         title={item.key}
                       />
-                      <div style={{marginRight:'200px'}}><b>{item.value}</b></div>
+                      <div style={{textAlign:'right'}}><b>{item.value}</b></div>
                     </List.Item>
                 }
                 />
               </Col>
-              <Col id="containerForGraph" span={19} style={{ height: "250px" }}>
+              <Col id="containerForGraph" span={17} style={{ height: "100%" }}>
                 <HighchartsReact
                   highcharts={Highcharts}
                   options={chartOptions}
@@ -417,34 +417,34 @@ class Grid extends React.Component {
               </Col>
             </Spin>
           </Row>
-          <PageHeader
-            style={{ height: "54px" }}
-            title=""
-            extra={[
-              <Input
-                key="2"
-                onChange={(e) => {
-                  e.persist();
-                  this.setKeywordFilter(e);
-                }}
-                placeholder="Search User by name/email"
-                style={{ width: 200, marginRight: "5px" }}
-              />,
-              <Tooltip key="3" title="Select Date Range:">
-                <RangePicker
-                  defaultValue={[startDate, endDate]}
-                  format={"MM/DD/YYYY"}
-                  allowClear={false}
-                  onChange={this.handleDateChange}
-                />
-              </Tooltip>
-            ]}
-          />
-          <Row style={{ height: "70%", borderTop: "2px solid" }}>
+          <Row id='rowDivForUserGrid' style={{ height: "65%", borderTop: "2px solid" }}>
+            <PageHeader
+              style={{ height: "54px" }}
+              title=""
+              extra={[
+                <Input
+                  key="2"
+                  onChange={(e) => {
+                    e.persist();
+                    this.setKeywordFilter(e);
+                  }}
+                  placeholder="Search User by name/email"
+                  style={{ width: 200, marginRight: "5px" }}
+                />,
+                <Tooltip key="3" title="Select Date Range:">
+                  <RangePicker
+                    defaultValue={[startDate, endDate]}
+                    format={"MM/DD/YYYY"}
+                    allowClear={false}
+                    onChange={this.handleDateChange}
+                  />
+                </Tooltip>
+              ]}
+            />
             <Spin tip="Loading..." spinning={fetching}>
               <div
                 className="ag-theme-balham"
-                style={{ height: "100%", padding: "10px" }}
+                style={{ height: "calc(100%)", padding: "10px" }}
               >
                 <AgGridReact
                   reactNext={true}
