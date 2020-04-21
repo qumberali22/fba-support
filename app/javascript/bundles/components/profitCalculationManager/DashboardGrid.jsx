@@ -290,7 +290,14 @@ class Grid extends React.Component {
 
     const managerOptions = affiliate_managers.map(({ id, name, email }) => {
       name = ((name === '' || name === ' ') ? null : name);
-      return (<Option key={id} value={id}>{name || email}</Option>);
+
+      let label = email;
+      if (name) label = `${name}${email}`;
+
+      return (<Option label={label} key={id} value={id}>
+        <div>{name}</div>
+        <div style={{ fontSize: '13px' }}>{email}</div>
+      </Option>);
     });
 
     if (isOwner) {
@@ -300,6 +307,7 @@ class Grid extends React.Component {
             loading={fetchingUsers}
             key='affiliate_manager'
             showSearch
+            optionFilterProp="label"
             style={{ width: '200px', marginRight: 10 }}
             placeholder='Select Affiliate Manager'
             onChange={this.onAffiliateManagerChange}
@@ -409,7 +417,14 @@ class Grid extends React.Component {
     const { pagination, total_records, skus, fetching, users, selectedUser, fetchingUsers, selectedItems }  = this.props;;
     const userOptions = users && users.map(({ id, name, email }) => {
       name = ((name === '' || name === ' ') ? null : name);
-      return (<Option key={id} value={id}>{name || email}</Option>);
+
+      let label = email;
+      if (name) label = `${name}${email}`;
+
+      return (<Option label={label} key={id} value={id}>
+        <div>{name}</div>
+        <div style={{ fontSize: '13px' }}>{email}</div>
+      </Option>);
     });
     return (
       <div id='mainDivForProfitCalculationManagersModule' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -422,6 +437,8 @@ class Grid extends React.Component {
             this.showAffiliateManagerDropdown(),
             <Tooltip key={4} title='Select User:'>
               <Select
+                showSearch
+                optionFilterProp="label"
                 loading={fetchingUsers}
                 placeholder="Select a User"
                 style={{ width: '200px', marginRight: 5 }}
