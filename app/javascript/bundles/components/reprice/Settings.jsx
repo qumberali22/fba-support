@@ -5,7 +5,7 @@ const { confirm } = Modal;
 
 class Settings extends React.Component {
   state = {
-    isRepricerLive: true
+    isRepricerLive: false
   }
 
   componentDidMount() {

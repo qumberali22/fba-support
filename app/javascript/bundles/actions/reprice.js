@@ -282,13 +282,13 @@ export const getRepricerStatus = (id) => (dispatch) => {
       _id: id
     }
   }).then(({ data }) => {
-    return dispatch({ type: 'GET_REPRICER_STATUS_SUCCESS', payload: data.user });
+    const { success, user } = data;
+    if (success) {
+      return dispatch({ type: 'GET_REPRICER_STATUS_SUCCESS', payload: user });
+    }
+
+    return dispatch({ type: 'GET_REPRICER_STATUS_FAILED' });
   }).catch((error) => {
-    notification.error({
-      message: 'Get Repricer Status',
-      description: error.message,
-      top: 65
-    });
     return dispatch({ type: 'GET_REPRICER_STATUS_FAILED' });
   });
 };
@@ -303,17 +303,25 @@ export const enableRepricer = (user) => (dispatch) => {
       user
     }
   }).then(({ data }) => {
-    if (data.success) {
-      dispatch({ type: 'ENABLE_REPRICER_SUCCESS' });
-    } else {
-      return dispatch({ type: 'ENABLE_REPRICER_FAILED' });
+    const { success } = data;
+    if (success) {
+      notification.success({
+        message: 'Enable Repricer',
+        description: 'Repricer has been Enabled Successfully.',
+        top: 65
+      });
+
+      return dispatch({ type: 'ENABLE_REPRICER_SUCCESS' });
     }
-    notification.success({
+
+    const { error } = data;
+    notification.error({
       message: 'Enable Repricer',
-      description: 'Repricer has been Enabled Successfully.',
+      description: error,
       top: 65
     });
-    return data.success;
+
+    return dispatch({ type: 'ENABLE_REPRICER_FAILED' });
   }).catch((error) => {
     notification.error({
       message: 'Enable Repricer',
