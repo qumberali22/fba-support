@@ -323,14 +323,14 @@ class Grid extends React.Component {
               data: [profit_data],
               type: "column",
               stack: "sale",
-              name: "Total Sales",
+              name: "Total Profit",
               color: "#1679C1"
             },
             {
               data: [sales_amount_data],
               type: "column",
               stack: "sale",
-              name: "Total Profit",
+              name: "Total Sales",
               color: "#CF191A"
             },
             {
