@@ -409,7 +409,7 @@ class Grid extends React.Component {
   ];
 
   refreshGrid = () => {
-    const { getPendingPurchaseOrders } = this.props;
+    const { getVendors, getPendingPurchaseOrders } = this.props;
     getPendingPurchaseOrders();
     getVendors();
   }
