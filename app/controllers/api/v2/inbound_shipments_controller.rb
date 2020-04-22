@@ -361,12 +361,17 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
   def generate_location
     ShipmentLocation.where(location_number: (ShipmentLocation.count+1)).first_or_create
-    render json: {success: shipment, message: "Location created successfully!"}, status: 200
+    render json: {success: true, message: "Location created successfully!"}, status: 200
   end
 
   def release_locations
     shipment = InboundShipment.find_by_id(params[:id])
     ((render json: {success: false, message: 'Shipment Not Found!'}, status: 404);return) if shipment.blank?
+
+    if ["CLOSED", "DELETED", "SHIPPED", "DELIVERED", "CANCELLED"].include? shipment.shipment_status
+      shipment.shipment_locations.update(inbound_shipment_id: nil)
+      ((render json: {success: true, message: "Shipment mark as SHIPPED and Locations have been released!"}, status: 200);return)
+    end
 
     transport_plan = shipment.latest_transport_plan
     ((render json: {success: false, message: 'Shipment is not shipable!'}, status: 422);return) if transport_plan.blank? || !(transport_plan.shipable?)
