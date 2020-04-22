@@ -403,7 +403,7 @@ class Grid extends React.Component {
                 <Tag color="red" style={{ marginLeft: '5px' }}><b>{location}</b></Tag>
               </div>
             }
-            onConfirm={() => removeFromBelt({ id }).then(() => getStagingInventory())}
+            onConfirm={() => removeFromBelt({ id, location }).then(() => getStagingInventory())}
             okText='Remove from Belt'
             okButtonProps={{
               type: 'danger',

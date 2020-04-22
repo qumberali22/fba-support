@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { Tag } from 'antd';
 import React from 'react';
 import { isEmpty, findIndex } from 'lodash';
 import { notification } from 'antd';
@@ -700,7 +701,7 @@ export const setGatedFilter = ({ isGated }) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
 };
 
-export const removeFromBelt = ({ id }) => (dispatch) => {
+export const removeFromBelt = ({ id, location }) => (dispatch) => {
   dispatch({ type: 'REMOVE_WORKORDER_FROM_BELT_REQUEST' });
   return axios({
     method: 'PUT',
@@ -709,8 +710,18 @@ export const removeFromBelt = ({ id }) => (dispatch) => {
     .then(() => {
       notification.success({
         message: 'REMOVE FROM BELT',
-        description: 'Work Order has been removed from belt successfully',
-        top: 65
+        description: (
+          <div>
+            Please Place This Box in Location
+            {
+              location
+                ? <Tag color="red" style={{ marginLeft: '5px' }}><b>{location}</b></Tag>
+                : ' N/A'
+            }
+          </div>
+        ),
+        top: 65,
+        duration: 0
       });
 
       dispatch({ type: 'REMOVE_WORKORDER_FROM_BELT_SUCCESS' });
