@@ -25,7 +25,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     query = FiltersService.generate_query(params[:filters_hash], "pending_pos")
     ppo_index = PendingPoIndex.find_by(id: params[:id])
     ((render json: {success: false, message: "Invalid Pending Po Index."}, status: 404);return) unless ppo_index
-    ppos = ppo_index.pending_pos.joins(vendoritem: :seller_sku).where(query)
+    ppos = ppo_index.pending_pos.joins(:pending_po_index, vendoritem: :seller_sku).where(query)
     total_records = ppos.count
     ppos = ppos.page(params[:page] || 1).per(params[:per] || 10)
     render json: {success: true, pending_po_index: ppo_index, pendin_pos: ppos.as_json({ all_info: true }), total_records: total_records}

@@ -132,22 +132,22 @@ class Po < ApplicationRecord
     unless vendoritem.seller_sku.nil?
       unless vendoritem.seller_sku.prepinstruction.nil?
         if vendoritem.seller_sku.prepinstruction.downcase.include? "Labeling".downcase
-          fee += 0.22
+          fee += LABELING_CHARGES
         end
         if vendoritem.seller_sku.prepinstruction.downcase.include? "Bubble".downcase
-          fee += 0.80
+          fee += BUBBLE_CHARGES
         end
         if vendoritem.seller_sku.prepinstruction.downcase.include? "Polybag".downcase
-          fee += 0.46
+          fee += POLYBAG_CHARGES
         end
         if vendoritem.seller_sku.prepinstruction.downcase.include? "Box".downcase
-          fee += 1.5
+          fee += BOX_CHARGES
         end
         if vendoritem.seller_sku.prepinstruction.downcase.include? "Taping".downcase
-          fee += 0.22
+          fee += TAPING_CHARGES
         end
         if bundle_quantity.to_i > 1
-          fee += 0.46
+          fee += QUANTITY_IN_CASE_CHARGES
         end
       end
     end

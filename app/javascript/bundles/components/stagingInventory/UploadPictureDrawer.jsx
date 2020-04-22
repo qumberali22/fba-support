@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { Drawer, Upload, Icon, Progress, Divider } from 'antd';
+import { Drawer, Upload, Icon, Progress, Divider, Carousel } from 'antd';
 
 const { Dragger } = Upload;
 export default class AddToNewShipmentDrawer extends Component {
@@ -28,7 +28,9 @@ export default class AddToNewShipmentDrawer extends Component {
         closable={false}
         onCancel={this.handleClose}>
         <div>
-          <Dragger>
+          <Dragger
+            action='/api/v2/outbound_shipments/presigned_urls'
+            onChange={(e) => console.log('.......', e)}>
             <>
               <p className="ant-upload-drag-icon">
                 <Icon type="inbox" />
@@ -38,7 +40,25 @@ export default class AddToNewShipmentDrawer extends Component {
             </>
           </Dragger>
           <Progress />
-          <Divider/>
+          <Divider />
+          <Carousel>
+            {
+              [
+                'https://picsum.photos/700/400',
+                'https://picsum.photos/700/400',
+                'https://picsum.photos/700/400',
+                'https://picsum.photos/700/400',
+                'https://picsum.photos/700/400',
+                'https://picsum.photos/700/400'
+              ]
+                .map((image, i) => (
+                  <img
+                    src={image}
+                    style={{ height: '200px'}}
+                  />
+                ))
+            }
+          </Carousel>
         </div>
       </Drawer>
     );

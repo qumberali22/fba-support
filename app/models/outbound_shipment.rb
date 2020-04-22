@@ -50,6 +50,8 @@ class OutboundShipment < ApplicationRecord
     belongs_to :work_order_detail
     has_many   :outbound_shipmemt_packages
     has_many   :packages, through: :outbound_shipmemt_packages
+    has_many :images
+    accepts_nested_attributes_for :images, allow_destroy: true
 
     after_update :update_storage
 
