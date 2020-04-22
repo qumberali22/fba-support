@@ -157,12 +157,17 @@ class LocationModal extends Component {
     const { isLocationModalOpen, shipmentLocataions, users } = this.props;
     const { fetching, locations } = shipmentLocataions || {};
 
-    const usersOptions = users.map(({ id, full_name, email }) => (
-      <Option key={id} value={id} label={full_name}>
-        <div>{full_name}</div>
-        <div style={{ fontSize: '13px' }}>{email}</div>
-      </Option>
-    ));
+    const usersOptions = users.map(({ id, full_name, email }) => {
+      full_name = full_name === "" || full_name === " " ? null : full_name;
+      let label = email;
+      if (full_name) label = `${full_name}${email}`;
+      return (
+        <Option key={id} value={id} label={label}>
+          <div>{full_name}</div>
+          <div style={{ fontSize: "13px" }}>{email}</div>
+        </Option>
+      );
+    });
 
     return (
       <Modal
