@@ -524,6 +524,7 @@ class Grid extends React.Component {
               columnDefs={this.columnDefinitions}
               rowData={receiving}
               rowHeight={30}
+              enableCellTextSelection={true}
               onRowSelected={this.handleRowSelected}
               getRowNodeId={({ pending_po: { id } }) => id}
               pagination={false}

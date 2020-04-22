@@ -445,6 +445,7 @@ class CompanyGrid extends React.Component {
             columnDefs={this.columnDefinitions}
             rowData={this.state.addresses_attributes}
             rowHeight={30}
+            enableCellTextSelection={true}
             getRowNodeId={({ id }) => id}
             pagination={false}
             suppressRowClickSelection={true}

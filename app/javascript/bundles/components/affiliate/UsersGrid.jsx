@@ -529,6 +529,7 @@ class Grid extends React.Component {
                   columnDefs={this.columnDefinitions}
                   rowData={users}
                   rowHeight={30}
+                  enableCellTextSelection={true}
                   getRowNodeId={({ id }) => id}
                   pagination={false}
                   suppressRowClickSelection={true}
@@ -543,7 +544,7 @@ class Grid extends React.Component {
                 />
               </div>
             </Spin>
-            <div
+          <div
             style={{ marginTop: "5px", height: "20px" }}
           >
             <Row gutter={24}>
