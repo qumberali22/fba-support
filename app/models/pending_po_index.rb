@@ -48,7 +48,7 @@ class PendingPoIndex < ApplicationRecord
   end
 
   def invoice_attached_notification
-    UserMailer.invoice_attached_notification(vendor.user, self).deliver_now unless invoice_file.blank?
+    UserMailer.invoice_attached_notification(vendor.user, self).deliver_later(wait: 1.minute) unless invoice_file.blank?
   end
 
   scope :per_status, ->(status) {
