@@ -1,5 +1,3 @@
 <p>Hi <%= @user.full_name  %>!</p>
 <p>This email is to inform you that invoice has been attached to your PO: <b><%= @pending_po_index.po_name %>.</b></p>
-<p>Invoice File: <a href="<%= Rails.root.join(@pending_po_index.invoice_file.url) %>">Link</a></p>
-<%= Rails.root.join(@pending_po_index.invoice_file.url).inspect %>
-<%= Rails.root.inspect %>
+<p>Invoice File: <a href="https://fba.support<%= (@pending_po_index.invoice_file.url) %>">Link</a></p>
