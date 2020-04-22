@@ -362,6 +362,7 @@ Rails.application.routes.draw do
         member do
           get :by_user
           get :generate_csv_for_affiliates
+          get :affiliate_manager_graph_data
         end
       end
       resources :pending_po_indices, only: [:index, :show, :update, :destroy] do
