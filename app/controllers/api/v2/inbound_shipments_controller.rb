@@ -559,7 +559,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     end
     render json: {status: true, message: 'Operation Completed.', pending_po_index: pending_po_index.as_json(include_pending_po: true), invalid_items: invalid_items}, status: 200
   end
-  
+
   def un_assign_locations
     shipment = InboundShipment.find_by_id(params[:id])
     ((render json: {success: false, message: 'Shipment Not Found!'}, status: 404);return) if shipment.blank?
