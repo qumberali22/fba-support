@@ -1,7 +1,8 @@
 import React, { Component } from 'react'
-import { Modal, PageHeader, Spin, Button, Tooltip, Select } from 'antd';
+import { Modal, Spin, Button, Select, Input } from 'antd';
 
 const { Option } = Select;
+const { Group } = Input;
 class ChooseLocationModal extends Component {
   state = {
     locationId: ''
@@ -33,11 +34,11 @@ class ChooseLocationModal extends Component {
   }
 
   render() {
-    const { isChooseLocationModalOpen, onClose, shipmentLocataions } = this.props;
+    const { isChooseLocationModalOpen, shipmentLocataions, AddNewShipmentLocation, showLocations } = this.props;
     const { fetching, locations = [] } = shipmentLocataions || {};
     const { locationId } = this.state;
 
-    const locationOption = locations.map(({ id, location_number}) => <Option key={id}>{location_number}</Option>);
+    const locationOption = locations.map(({ id, location_number }) => <Option key={id}>{location_number}</Option>);
     return (
       <Modal
         visible={isChooseLocationModalOpen}
@@ -50,14 +51,21 @@ class ChooseLocationModal extends Component {
         destroyOnClose={true}>
         <div>
           <Spin tip='Loading...' spinning={fetching}>
-            <Select
-              allowClear
-              showSearch
-              placeholder='Select location'
-              onChange={this.setLocationId}
-              style={{ width: '100%' }}>
-              {locationOption}
-            </Select>
+            <Group compact>
+              <Select
+                allowClear
+                showSearch
+                placeholder='Select location'
+                onChange={this.setLocationId}
+                style={{ width: 'calc(100% - 32px)' }}>
+                {locationOption}
+              </Select>
+              <Button
+                type='primary'
+                icon='plus'
+                onClick={() => AddNewShipmentLocation().then(() => showLocations({ availableLocationsOnly: true }))}
+              />
+            </Group>
           </Spin>
         </div>
       </Modal>
