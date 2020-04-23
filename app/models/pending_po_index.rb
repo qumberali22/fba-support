@@ -16,6 +16,7 @@
 #  invoice_file       :string(255)
 #  customer_code      :string(255)
 #  po_code            :string(255)
+#  labels_status      :string(255)
 #
 # Indexes
 #
@@ -35,6 +36,20 @@ class PendingPoIndex < ApplicationRecord
   before_save :verify_addresses
   before_save :generate_customer_code, unless: :customer_code
   mount_uploader :invoice_file, AttachmentUploader
+
+  after_update :tracking_attached_notification, if: :tracking_number_changed?
+  after_update :invoice_attached_notification, if: :invoice_file_changed?
+
+  def tracking_attached_notification
+    return if tracking_number.blank?
+    # return UserMailer.tracking_number_notification(vendor, self, "Tracking Number has been removed").deliver_now if tracking_number.blank?
+    return UserMailer.tracking_number_notification(vendor.user, self, "tracking number has been attached to ").deliver_now if tracking_number_was.blank?
+    return UserMailer.tracking_number_notification(vendor.user, self, "tracking number has been changed for").deliver_now
+  end
+
+  def invoice_attached_notification
+    UserMailer.invoice_attached_notification(vendor.user, self).deliver_later(wait: 1.minute) unless invoice_file.blank?
+  end
 
   scope :per_status, ->(status) {
     if status == "" || status == nil

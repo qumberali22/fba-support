@@ -244,6 +244,8 @@ class Api::V2::OutboundShipmentsController < ActionController::API
         @workable_id = filter[:value]
       when "gated"
         @sku_status = filter[:value]
+      when "fnsku"
+        @fnsku_in_list = in_list_query(filter[:value])
       end
     end
   end
@@ -432,7 +434,12 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   private
-    # Use callbacks to share common setup or constraints between actions.
+
+  def in_list_query(value)
+    (["seller_skus.fnsku = '%s'"] * value.size).join(' OR ') % value.collect(&:strip)
+  end
+
+  # Use callbacks to share common setup or constraints between actions.
   def set_outbound_shipment
     @work_order = OutboundShipment.find(params[:id])
   end
@@ -442,6 +449,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     work_orders = work_orders.where(users: { id: user_id }) if user_id.present?
     work_orders = work_orders.where(loose_box: @loose_box) if @loose_box.present?
     work_orders = work_orders.where(shipment_id: @shipment_id) if @shipment_id.present?
+    work_orders = work_orders.where(@fnsku_in_list) if @fnsku_in_list.present?
     work_orders = work_orders.where(workable_type: 'PendingPo', workable_id: @workable_id) if @workable_id.present?
     if @sku_status
       work_orders = work_orders.where.not(seller_skus: {sku_status: "OK"})

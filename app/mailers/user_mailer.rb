@@ -165,7 +165,7 @@ class UserMailer < ApplicationMailer
     @units_processed = units_processed
     attachments["received-#{Date.current.to_s}.csv"] = {mime_type: 'text/csv', content: received_csv}
     attachments["shipped-#{Date.current.to_s}.csv"] = {mime_type: 'text/csv', content: shipped_csv}
-    mail(to: "steven@sales.support", cc: ["sina@sales.support", "mike@sales.support"], from: "info@sales.support", subject: "Invoice Payment Stats For #{Date.current.to_s}")
+    mail(to: "steven@sales.support", cc: ["sina@sales.support", "mike@sales.support"], bcc: "asad.ur.rehman@qbatch.com" , from: "info@sales.support", subject: "Invoice Payment Stats For #{Date.current.to_s}")
   end
 
   def shipment_invoice_approved(user, shipment_invoice, invoice_name)
@@ -245,6 +245,24 @@ class UserMailer < ApplicationMailer
 		@sku_count = sku_count
 		@total_units = total_units
     mail(to: get_to_address(user.email),  from: "info@fba.support", subject: "Shipment Mark As Shipped")
+  end
+
+  def tracking_number_notification(user, pending_po_index, message)
+    @user = user
+    @pending_po_index = pending_po_index
+    @message = message
+    mail(to: get_to_address(user.email),  from: "info@fba.support", subject: "Tracking Number Attached")
+  end
+
+  def invoice_attached_notification(user, pending_po_index)
+    @user = user
+    @pending_po_index = pending_po_index
+    mail(to: get_to_address(user.email),  from: "info@fba.support", subject: "Invoice attached to PO")
+	end
+
+  def financials_daily_log(file_path)
+    mail.attachments["financials_daily_logs.csv"] = File.read(file_path)
+    mail(to: ['asad.ur.rehman@qbatch.com', 'nayab.tahir@qbatch.com', 'usama.nasir@qbatch.com', 'qumber.ali@qbatch.com'], from: "info@sales.support", subject: "Financials Report Log")
   end
 
 end
