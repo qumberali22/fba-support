@@ -32,6 +32,7 @@ class PendingPoIndex < ApplicationRecord
   after_create :set_po_index
   belongs_to :company_address, class_name: "Address", foreign_key: "company_address_id"
   belongs_to :vendor_address, class_name: "Address", foreign_key: "vendor_address_id"
+  belongs_to :warehouse
   enum pending_status: ["","Sent", "Confirmed", "Payment", "Inbound", "Invoice","Rep Payout", "Completed","All"]
   before_save :verify_addresses
   before_save :generate_customer_code, unless: :customer_code
@@ -82,6 +83,7 @@ class PendingPoIndex < ApplicationRecord
       hash[:sku_count] = sku_count
       hash[:missing_quantity] = missing_quantity
       hash[:created_at] = created_at.strftime("%B %d, %Y")
+      hash[:warehouse] = warehouse
       # hash[:pending_po] = pending_pos
       # hash[:invoices] = invoices
     end

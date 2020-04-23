@@ -15,6 +15,7 @@
 
 class Warehouse < ApplicationRecord
   has_many :users
+  has_many :pending_po_indices
 
   validates_uniqueness_of :name
 end

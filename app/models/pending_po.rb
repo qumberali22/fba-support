@@ -278,4 +278,8 @@ class PendingPo < ApplicationRecord
       staging_inventory.save
     end
   end
+
+  def warehouse
+    pending_po_index.warehouse
+  end
 end
