@@ -32,6 +32,7 @@
 #  ppo_bundle_quantity      :integer          default(1)
 #  removed_from_belt        :integer          default(0)
 #  removal_label_status     :string(255)
+#  user_id                  :integer
 #
 # Indexes
 #

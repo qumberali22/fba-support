@@ -16,7 +16,6 @@
 #  invoice_file       :string(255)
 #  customer_code      :string(255)
 #  po_code            :string(255)
-#  labels_status      :string(255)
 #
 # Indexes
 #
