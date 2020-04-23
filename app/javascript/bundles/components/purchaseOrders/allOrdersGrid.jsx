@@ -1,11 +1,12 @@
 import React from 'react';
 import { round } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, Popconfirm, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
+import { Spin, Tooltip, DatePicker, Popconfirm, Pagination, Range, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import pendingPosStatus from '../../constants/posStatuses';
 
 const { Option } = Select;
+const { RangePicker } = DatePicker;
 
 const sideBar = {
   toolPanels: [{
@@ -562,7 +563,15 @@ class allOrdersGrid extends React.Component {
     setPageNumber(1);
     getPendingPos();
   }
+  handleDateChange = (date, dateString) => {
+    const { setPosDateRangeFilter, getPendingPos, setPageNumber } = this.props;
 
+    let [startDate, endDate] = date;
+
+    setPosDateRangeFilter(startDate, endDate);
+    setPageNumber(1);
+    getPendingPos();
+  };
   render() {
     const { pagination, vendors, total_records, pendingPos, users, fetching } = this.props;
     let vendorNamesList = [];
@@ -642,8 +651,15 @@ class allOrdersGrid extends React.Component {
                 this.onKeywordFilterChange(e);
               }}
               placeholder="Search ..."
-              style={{ width: 250 }}
+              style={{ width: 250, marginRight: 5 }}
             />,
+            <Tooltip key="5" title="Select Date Range:">
+              <RangePicker
+                format={"MM/DD/YYYY"}
+                allowClear={true}
+                onChange={this.handleDateChange}
+              />
+            </Tooltip>
           ]}
         />
         <Spin tip="Loading..." spinning={fetching}>
