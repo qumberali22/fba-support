@@ -23,7 +23,8 @@ class Grid extends React.Component {
 
   state = {
     isAddToNewShipmentDrawerOpen: false,
-    isBoxContentModelOpen: false
+    isBoxContentModelOpen: false,
+    isBeltMode: false
   }
 
   formatAmount = (amount) => {
@@ -282,12 +283,13 @@ class Grid extends React.Component {
           work_order_detail,
           inbound_shipment_item
         } = data;
-        const { seller_sku, full_name: userName } = vendoritem || {};
+        const { seller_sku, full_name: userName, vendorasin, vendortitle } = vendoritem || {};
         const { fnsku } = seller_sku || {};
         const hasDetails = work_order_detail != null;
+        const { small_image, name } = vendorasin || {};
 
         const { inbound_shipment } = inbound_shipment_item || {};
-        const { shipment_id: shipmentId } = inbound_shipment || {};
+        const { shipment_id: shipmentId, shipment_name } = inbound_shipment || {};
 
         return (
           <div>
@@ -322,7 +324,9 @@ class Grid extends React.Component {
                   boxQty: box_qty,
                   qtyInBox: case_qty,
                   userName,
-                  id
+                  id,
+                  shipmentName: shipment_name,
+                  title: name || value || vendortitle
                 })}
                 style={{ width: 35, marginRight: 5 }}
                 size='small'>
@@ -380,13 +384,27 @@ class Grid extends React.Component {
         const { id, inbound_shipment_item } = data;
 
         const { inbound_shipment } = inbound_shipment_item || {};
-        const { shipment_id } = inbound_shipment || {};
+        const { shipment_id, locations } = inbound_shipment || {};
+
+        let location = ''
+        if (locations && locations.length) {
+          locations.forEach(({ location_number }, index) => {
+            location += location_number;
+            if (index !== locations.length - 1) location += ', ';
+          });
+        }
+
         return (
           <Popconfirm
             placement="left"
             disabled={!shipment_id}
-            title="Are you sure to remove from Belt?"
-            onConfirm={() => removeFromBelt({ id }).then(() => getStagingInventory())}
+            title={
+              <div>
+                Do you want to remove from Belt and place to the location(s) #
+                <Tag color="red" style={{ marginLeft: '5px' }}><b>{location}</b></Tag>
+              </div>
+            }
+            onConfirm={() => removeFromBelt({ id, location }).then(() => getStagingInventory())}
             okText='Remove from Belt'
             okButtonProps={{
               type: 'danger',
@@ -433,14 +451,14 @@ class Grid extends React.Component {
     setSelectedValuesForAddToShipment({ selectedWorkOrder: data });
   }
 
-  handleBoxCententLabel = ({ shipmentId, fnsku, boxQty, qtyInBox, userName, id }) => {
+  handleBoxCententLabel = ({ shipmentId, fnsku, boxQty, qtyInBox, userName, id, shipmentName, title }) => {
     const { GetFBALabel } = this.props;
     const items = [
       { fnsku, qty: qtyInBox }
     ];
     
     GetFBALabel({ stageId: id });
-    mix2DLabel({ shipmentId, items, userName, numberOfBox: boxQty });
+    mix2DLabel({ shipmentId, items, userName, numberOfBox: boxQty, shipmentName, title, is2D: true });
   }
 
   handleModalOpen = ({ id, isCasePack = false, hasDetails = false }) => {
@@ -551,12 +569,42 @@ class Grid extends React.Component {
   }
 
   setKeywordFilter = _.debounce(({ target: { value: keyword } }) => {
-    const { setKeywordFilter, setPageNumber, getStagingInventory } = this.props;
+    const { setKeywordFilter, setPageNumber, getStagingInventory, setScanFilter } = this.props;
+
+    if (/AMZN,PO:(\w{12}),((FNSKU:(\w{10}),QTY:\d+,*))+/.test(keyword)) {
+      return this.handleSetScanFilter({ encodedString: keyword });
+    }
 
     setKeywordFilter({ keyword });
+    setScanFilter({});
     setPageNumber(1);
     getStagingInventory();
   }, 500)
+
+  handleSetScanFilter = ({ encodedString }) => {
+    const { getStagingInventory, setScanFilter, setKeywordFilter } = this.props;
+  
+    this.handleOnChangeMode(true);
+    const shipmentId = encodedString
+      .replace(/,((FNSKU:(\w{10}),QTY:\d+,*))+/, '')
+      .split(':')[1];
+
+    const fnskus = encodedString
+      .replace(/AMZN,PO:(\w{12}),/, '')
+      .split(/,QTY:\d,*/)
+      .map((fnsku) => fnsku.split(':')[1])
+      .filter((fnsku) => fnsku);
+
+    setScanFilter({ shipmentId, fnskus });
+    setKeywordFilter({});
+    getStagingInventory();
+  }
+
+  handleRemoveScanFilter = () => {
+    const { setScanFilter, getStagingInventory } = this.props;
+    setScanFilter({});
+    getStagingInventory();
+  }
 
   setLooseBoxFilter = (isLooseBox) => {
     const { setBoxFilter, getStagingInventory, setPageNumber } = this.props;
@@ -583,16 +631,28 @@ class Grid extends React.Component {
   }
 
   handleOnChangeMode = (isBeltMode = false) => {
+    const { setScanFilter, getStagingInventory, filters } = this.props;
     [
       { id: 'beltModeActions', value: isBeltMode },
       { id: 'workorderModeActions', value: !isBeltMode }
     ]
       .forEach(({ id, value }) =>
         this.columnApi.setColumnVisible(id, value));
+
+    this.setState({ isBeltMode });
+
+    if (!isBeltMode) {
+      const isScanFilterApplied = filters.some(({ field }) => field === 'shipment_id');
+      if (isScanFilterApplied) {
+        setScanFilter({});
+        getStagingInventory();
+      }
+    }
   }
 
   render() {
     const { pagination, total, workOrders, fetching, users = [], filters } = this.props;
+    const { isBeltMode } = this.state;
     const { pageNumber, pageSize } = pagination || {};
     const userFilterIndex = findIndex(filters, { field: 'user_id' });
     const { value } = filters[userFilterIndex] || {};
@@ -614,6 +674,12 @@ class Grid extends React.Component {
       subTitle = <Tag closable onClose={this.removePoFilter}>{`${po_name} | ${fnsku}`}</Tag>;
     }
 
+    const isScanFilterApplied = filters.some(({ field }) => field === 'shipment_id');
+    let scanFilterTag;
+    if (isScanFilterApplied) {
+      scanFilterTag = <Tag key={6} color="#87d068" closable onClose={this.handleRemoveScanFilter}>2D Scan Filter Applied</Tag>
+    }
+
     const usersOptions = users.map(({ id, full_name, email }) => {
       full_name = full_name === "" || full_name === " " ? null : full_name;
       let label = email;
@@ -625,6 +691,92 @@ class Grid extends React.Component {
         </Option>
       );
     });
+
+    const filtersContent = [
+      {
+        isVisble: !isBeltMode,
+        content: (
+          <Checkbox
+            onChange={this.handleGatedFilter}
+            key='1'>
+            Only Gated
+          </Checkbox>
+        )
+      },
+      {
+        isVisble: !isBeltMode,
+        content: (
+          <Select
+            key='2'
+            disabled={fetching}
+            allowClear
+            placeholder="Select Box Type"
+            onChange={this.setLooseBoxFilter}
+            style={{
+              marginLeft: '5px',
+              width: '150px'
+            }}>
+            <Option key='false'>Complete Box</Option>
+            <Option key='true'>Loose Box</Option>
+          </Select>
+        )
+      },
+      {
+        isVisble: !isBeltMode,
+        content: (
+          <Select
+            key='3'
+            disabled={fetching}
+            allowClear
+            style={{ width: '200px' }}
+            placeholder='Select stageable type'
+            onChange={this.selectStageableType}>
+            <Option value='PendingPo'>Pending PO</Option>
+          </Select>
+        )
+      },
+      {
+        isVisble: isBeltMode,
+        content: scanFilterTag
+      },
+      {
+        isVisble: true,
+        content: (
+          <Select
+            value={value}
+            disabled={fetching}
+            key='4'
+            optionFilterProp='label'
+            showSearch
+            allowClear
+            style={{ width: '200px', height: '30px' }}
+            placeholder='Select User'
+            onChange={this.selectUser}>
+            {usersOptions}
+          </Select>
+        )
+      },
+      {
+        isVisble: true,
+        content: (
+          <Input
+            key='5'
+            ref={(ref) => this.searchBox = ref}
+            suffix={
+              <Tooltip key='1' title="UPC/ASIN/SKU/Product Name/PO Name/FNSKU/Shipment ID">
+                <Icon type="question-circle" />
+              </Tooltip>
+            }
+            onChange={(e) => {
+              e.persist();
+              this.setKeywordFilter(e);
+            }}
+            placeholder="Search/Scan 2D/Mix2D"
+            style={{ width: '200px', marginLeft: '5px' }}
+          />
+        )
+      },
+    ]
 
     return (
       <div id='mainDivForStagingInventoriesApp' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -638,69 +790,13 @@ class Grid extends React.Component {
                 checkedChildren='Complete Work Order'
                 unCheckedChildren='Work Order Mode'
                 size='small'
+                checked={isBeltMode}
                 onChange={this.handleOnChangeMode}
               />
             </div>
           }
           subTitle={subTitle}
-          extra={[
-            <Checkbox
-              onChange={this.handleGatedFilter}
-              key='1'>
-              Only Gated
-            </Checkbox>,
-            <Select
-              key='2'
-              disabled={fetching}
-              allowClear
-              placeholder="Select Box Type"
-              onChange={this.setLooseBoxFilter}
-              style={{
-                marginLeft: '5px',
-                width: '150px'
-              }}
-            >
-              <Option key='false'>Complete Box</Option>
-              <Option key='true'>Loose Box</Option>
-            </Select>,
-            <Select
-              key='3'
-              disabled={fetching}
-              allowClear
-              style={{ width: '200px' }}
-              placeholder='Select stageable type'
-              onChange={this.selectStageableType}>
-              <Option value='PendingPo'>Pending PO</Option>
-            </Select>,
-            <Select
-              value={value}
-              disabled={fetching}
-              key='4'
-              optionFilterProp='label'
-              showSearch
-              allowClear
-              style={{ width: '200px', height: '30px' }}
-              placeholder='Select User'
-              onChange={this.selectUser}>
-              {usersOptions}
-            </Select>,
-            <Input
-              key='5'
-              disabled={fetching}
-              ref={(ref) => this.searchBox = ref}
-              suffix={
-                <Tooltip key='1' title="UPC/ASIN/SKU/Product Name/PO Name/FNSKU/Shipment ID">
-                  <Icon type="question-circle" />
-                </Tooltip>
-              }
-              onChange={(e) => {
-                e.persist();
-                this.setKeywordFilter(e);
-              }}
-              placeholder="Search"
-              style={{ width: '200px', marginLeft: '5px' }}
-            />
-          ]}
+          extra={filtersContent.map(({ content, isVisble }) => isVisble && content)}
         />
         <Spin tip='Loading...' spinning={fetching}>
           <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
