@@ -23,7 +23,8 @@ class Grid extends React.Component {
 
   state = {
     isAddToNewShipmentDrawerOpen: false,
-    isBoxContentModelOpen: false
+    isBoxContentModelOpen: false,
+    isBeltMode: false
   }
 
   formatAmount = (amount) => {
@@ -568,42 +569,39 @@ class Grid extends React.Component {
   }
 
   setKeywordFilter = _.debounce(({ target: { value: keyword } }) => {
-    const { setKeywordFilter, setPageNumber, getStagingInventory } = this.props;
+    const { setKeywordFilter, setPageNumber, getStagingInventory, setScanFilter } = this.props;
 
     if (/AMZN,PO:(\w{12}),((FNSKU:(\w{10}),QTY:\d+,*))+/.test(keyword)) {
       return this.handleSetScanFilter({ encodedString: keyword });
     }
 
     setKeywordFilter({ keyword });
+    setScanFilter({});
     setPageNumber(1);
     getStagingInventory();
   }, 500)
 
   handleSetScanFilter = ({ encodedString }) => {
-    const { getStagingInventory, setKeywordFilter } = this.props;
+    const { getStagingInventory, setScanFilter } = this.props;
   
     const shipmentId = encodedString
       .replace(/,((FNSKU:(\w{10}),QTY:\d+,*))+/, '')
       .split(':')[1];
 
-    const FNSKUs = encodedString
+    const fnskus = encodedString
       .replace(/AMZN,PO:(\w{12}),/, '')
       .split(/,QTY:\d,*/)
       .map((fnsku) => fnsku.split(':')[1])
       .filter((fnsku) => fnsku);
 
-    const scanFilters = [{
-      field: 'shipment_id',
-      operator: '=',
-      value: shipmentId
-    }, {
-      field: 'fnsku',
-      operator: 'InList',
-      value: FNSKUs
-    }];
+    setScanFilter({ shipmentId, fnskus })
+    getStagingInventory();
+  }
 
-    getStagingInventory(scanFilters);
-    setKeywordFilter({ keyword: encodedString });
+  handleRemoveScanFilter = () => {
+    const { setScanFilter, getStagingInventory } = this.props;
+    setScanFilter({});
+    getStagingInventory();
   }
 
   setLooseBoxFilter = (isLooseBox) => {
@@ -637,10 +635,13 @@ class Grid extends React.Component {
     ]
       .forEach(({ id, value }) =>
         this.columnApi.setColumnVisible(id, value));
+
+    this.setState({ isBeltMode });
   }
 
   render() {
     const { pagination, total, workOrders, fetching, users = [], filters } = this.props;
+    const { isBeltMode } = this.state;
     const { pageNumber, pageSize } = pagination || {};
     const userFilterIndex = findIndex(filters, { field: 'user_id' });
     const { value } = filters[userFilterIndex] || {};
@@ -662,12 +663,104 @@ class Grid extends React.Component {
       subTitle = <Tag closable onClose={this.removePoFilter}>{`${po_name} | ${fnsku}`}</Tag>;
     }
 
+    const isScanFilterApplied = filters.some(({ field }) => field === 'shipment_id');
+    let scanFilterTag;
+    if (isScanFilterApplied) {
+      scanFilterTag = <Tag key={6} color="#87d068" closable onClose={this.handleRemoveScanFilter}>2D Scan Filter Applied</Tag>
+    }
+
     const usersOptions = users.map(({ id, full_name, email }) => (
       <Option key={id} value={id} label={full_name}>
         <div>{full_name}</div>
         <div style={{ fontSize: '13px' }}>{email}</div>
       </Option>
     ));
+
+    const filtersContent = [
+      {
+        isVisble: !isBeltMode,
+        content: (
+          <Checkbox
+            onChange={this.handleGatedFilter}
+            key='1'>
+            Only Gated
+          </Checkbox>
+        )
+      },
+      {
+        isVisble: !isBeltMode,
+        content: (
+          <Select
+            key='2'
+            disabled={fetching}
+            allowClear
+            placeholder="Select Box Type"
+            onChange={this.setLooseBoxFilter}
+            style={{
+              marginLeft: '5px',
+              width: '150px'
+            }}>
+            <Option key='false'>Complete Box</Option>
+            <Option key='true'>Loose Box</Option>
+          </Select>
+        )
+      },
+      {
+        isVisble: !isBeltMode,
+        content: (
+          <Select
+            key='3'
+            disabled={fetching}
+            allowClear
+            style={{ width: '200px' }}
+            placeholder='Select stageable type'
+            onChange={this.selectStageableType}>
+            <Option value='PendingPo'>Pending PO</Option>
+          </Select>
+        )
+      },
+      {
+        isVisble: isBeltMode,
+        content: scanFilterTag
+      },
+      {
+        isVisble: true,
+        content: (
+          <Select
+            value={value}
+            disabled={fetching}
+            key='4'
+            optionFilterProp='label'
+            showSearch
+            allowClear
+            style={{ width: '200px', height: '30px' }}
+            placeholder='Select User'
+            onChange={this.selectUser}>
+            {usersOptions}
+          </Select>
+        )
+      },
+      {
+        isVisble: true,
+        content: (
+          <Input
+            key='5'
+            ref={(ref) => this.searchBox = ref}
+            suffix={
+              <Tooltip key='1' title="UPC/ASIN/SKU/Product Name/PO Name/FNSKU/Shipment ID">
+                <Icon type="question-circle" />
+              </Tooltip>
+            }
+            onChange={(e) => {
+              e.persist();
+              this.setKeywordFilter(e);
+            }}
+            placeholder="Search/Scan 2D/Mix2D"
+            style={{ width: '200px', marginLeft: '5px' }}
+          />
+        )
+      },
+    ]
 
     return (
       <div id='mainDivForStagingInventoriesApp' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -686,64 +779,7 @@ class Grid extends React.Component {
             </div>
           }
           subTitle={subTitle}
-          extra={[
-            <Checkbox
-              onChange={this.handleGatedFilter}
-              key='1'>
-              Only Gated
-            </Checkbox>,
-            <Select
-              key='2'
-              disabled={fetching}
-              allowClear
-              placeholder="Select Box Type"
-              onChange={this.setLooseBoxFilter}
-              style={{
-                marginLeft: '5px',
-                width: '150px'
-              }}
-            >
-              <Option key='false'>Complete Box</Option>
-              <Option key='true'>Loose Box</Option>
-            </Select>,
-            <Select
-              key='3'
-              disabled={fetching}
-              allowClear
-              style={{ width: '200px' }}
-              placeholder='Select stageable type'
-              onChange={this.selectStageableType}>
-              <Option value='PendingPo'>Pending PO</Option>
-            </Select>,
-            <Select
-              value={value}
-              disabled={fetching}
-              key='4'
-              optionFilterProp='label'
-              showSearch
-              allowClear
-              style={{ width: '200px', height: '30px' }}
-              placeholder='Select User'
-              onChange={this.selectUser}>
-              {usersOptions}
-            </Select>,
-            <Input
-              key='5'
-              disabled={fetching}
-              ref={(ref) => this.searchBox = ref}
-              suffix={
-                <Tooltip key='1' title="UPC/ASIN/SKU/Product Name/PO Name/FNSKU/Shipment ID">
-                  <Icon type="question-circle" />
-                </Tooltip>
-              }
-              onChange={(e) => {
-                e.persist();
-                this.setKeywordFilter(e);
-              }}
-              placeholder="Search/Scan 2D/Mix2D"
-              style={{ width: '200px', marginLeft: '5px' }}
-            />
-          ]}
+          extra={filtersContent.map(({ content, isVisble }) => isVisble && content)}
         />
         <Spin tip='Loading...' spinning={fetching}>
           <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>

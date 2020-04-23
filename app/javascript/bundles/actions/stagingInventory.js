@@ -4,7 +4,7 @@ import React from 'react';
 import { isEmpty, findIndex } from 'lodash';
 import { notification } from 'antd';
 
-export const getStagingInventory = (scanFilter = []) => (dispatch, getState) => {
+export const getStagingInventory = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().stagingInventory.pagination;
   const { filters, sortOptions } = getState().stagingInventory;
   dispatch({ type: 'GET_STAGING_INVENTORY_REQUEST' });
@@ -15,7 +15,7 @@ export const getStagingInventory = (scanFilter = []) => (dispatch, getState) => 
       page_num: (pageNumber || 1),
       per_page: (pageSize || 25),
       filters_hash: {
-        filters: [...filters, ...scanFilter],
+        filters: filters || [],
         sortOptions: (sortOptions || {})
       }
     }
@@ -738,4 +738,38 @@ export const removeFromBelt = ({ id, location }) => (dispatch) => {
       });
       return dispatch({ type: 'REMOVE_WORKORDER_FROM_BELT_FAILED' });
     });
+};
+
+export const setScanFilter = ({ shipmentId, fnskus }) => (dispatch, getState) => {
+  const { filters } = getState().stagingInventory;
+  let filterIndex = findIndex(filters, { field: 'shipment_id' });
+  if (filterIndex === -1) {
+    if (shipmentId) {
+      filters.push({
+        field: 'shipment_id',
+        operator: '=',
+        value: shipmentId
+      });
+    }
+  } else if (shipmentId) {
+    filters[filterIndex].value = shipmentId;
+  } else if (!shipmentId) {
+    filters.splice(filterIndex, 1);
+  }
+
+  filterIndex = findIndex(filters, { field: 'fnsku' });
+  if (filterIndex === -1) {
+    if (fnskus && fnskus.length) {
+      filters.push({
+        field: 'fnsku',
+        operator: 'InList',
+        value: fnskus
+      });
+    }
+  } else if (fnskus && fnskus.length) {
+    filters[filterIndex].value = fnskus;
+  } else if (!fnskus || !fnskus.length) {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
 };
