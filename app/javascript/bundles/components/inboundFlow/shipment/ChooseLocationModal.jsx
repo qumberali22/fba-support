@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { Modal, Spin, Button, Select, Input } from 'antd';
+import { Modal, Spin, Button, Select, Input, Tag } from 'antd';
 
 const { Option } = Select;
 const { Group } = Input;
@@ -9,13 +9,11 @@ class ChooseLocationModal extends Component {
   }
 
   handleAttachLocation = () => {
-    const { selectedInboundShipmentId, attachLocation, getShipments } = this.props;
+    const { selectedRow, attachLocation, getShipments } = this.props;
     const { locationId } = this.state;
+    const { id } = selectedRow || {};
 
-    attachLocation({
-      id: selectedInboundShipmentId,
-      locationId
-    })
+    attachLocation({ id, locationId })
       .then(() => {
         this.handleClose();
         getShipments();
@@ -34,15 +32,24 @@ class ChooseLocationModal extends Component {
   }
 
   render() {
-    const { isChooseLocationModalOpen, shipmentLocataions, AddNewShipmentLocation, showLocations } = this.props;
+    const { isChooseLocationModalOpen, shipmentLocataions, AddNewShipmentLocation, showLocations, selectedRow } = this.props;
     const { fetching, locations = [] } = shipmentLocataions || {};
     const { locationId } = this.state;
+
+    const { shipment_id, shipment_name, locations: attachedLocation } = selectedRow || {};
 
     const locationOption = locations.map(({ id, location_number }) => <Option key={id}>{location_number}</Option>);
     return (
       <Modal
         visible={isChooseLocationModalOpen}
-        title='Choose a Location'
+        title={
+          <div>
+            <span>Choose a Location</span>
+            <span style={{ fontSize: '13px', color: 'gray', marginLeft: '7px', fontWeight: 'normal' }}>
+              {shipment_id} | {shipment_name}
+            </span>
+          </div>
+        }
         onCancel={this.handleClose}
         onOk={this.handleAttachLocation}
         okButtonProps={{
@@ -50,6 +57,7 @@ class ChooseLocationModal extends Component {
         }}
         destroyOnClose={true}>
         <div>
+          {(attachedLocation && attachedLocation.length > 0) && <Tag color='red' style={{ marginBottom: '10px'}}>Location already attached</Tag>}
           <Spin tip='Loading...' spinning={fetching}>
             <Group compact>
               <Select

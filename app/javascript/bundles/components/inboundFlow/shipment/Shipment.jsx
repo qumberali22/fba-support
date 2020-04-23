@@ -122,7 +122,7 @@ class Grid extends React.Component {
             <Button
               style={{ width: 35, marginRight: 5 }}
               size='small'
-              onClick={() => this.handleAttachLocation({ id })}>
+              onClick={() => this.handleAttachLocation({ data })}>
               <Icon type='tags-o' />
             </Button>
           </Tooltip>
@@ -132,12 +132,12 @@ class Grid extends React.Component {
   }
   ];
 
-  handleAttachLocation = ({ id }) => {
+  handleAttachLocation = ({ data }) => {
     const { showLocations } = this.props;
 
     this.setState({
       isChooseLocationModalOpen: true,
-      selectedInboundShipmentId: id
+      selectedRow: data
     });
     
     showLocations({ availableLocationsOnly: true });

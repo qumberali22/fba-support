@@ -88,8 +88,8 @@ class LocationModal extends Component {
             <Popconfirm
               disabled={!shipment_id}
               placement="left"
-              title="Do you want to remove Shipment from location?"
-              okText='Remove'
+              title="Do you want to release a location ?"
+              okText='Release'
               onConfirm={() => {
                 removeFromLocations({ id: inbound_shipment_id })
                   .then(() => showLocations({ availableLocationsOnly: false }))
