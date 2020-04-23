@@ -478,7 +478,37 @@ class Grid extends React.Component {
       getCustomerInvoices();
     });
   }
-
+  showShipmentUsersDropdown = () => {
+    const { customerInvoices } = this.props;
+    const { users } = customerInvoices;
+    let usersList = [];
+    if (users && users.length) {
+      usersList = users.map(({id, full_name, email}) => {
+        let user_name;
+        if (full_name){
+          user_name = full_name.trim();
+        } else {
+          user_name = 'N/A';
+        }
+        let label = email;
+        if (user_name) label = `${user_name}${email}`;
+        return <Option label={label} key={id}>{user_name ? user_name : 'N/A'}<div style={{ fontSize: '13px' }}>{email}</div></Option>;
+      });
+    }
+    return (
+      <Select
+      key='3'
+      maxTagTextLength={10}
+      showSearch
+      allowClear
+      optionFilterProp="label" 
+      style={{ width: '200px', marginRight: 10 }}
+      placeholder='Search by Users'
+      onChange={this.selectUserFilter}>
+      {usersList && usersList}
+    </Select>
+    );
+  }
   closeModalForChargeAmount = () => {
     this.setState({
       openModalForAmountCharge: false,
@@ -488,28 +518,14 @@ class Grid extends React.Component {
     const { clearChargingAmount } = this.props;
     clearChargingAmount();
   }
-
   render() {
     const { customerInvoices } = this.props;
-    const { users, pagination, total_records, invoices, fetching, totalBalanceToCharge } = customerInvoices;
+    const { pagination, total_records, invoices, fetching, totalBalanceToCharge } = customerInvoices;
     const { invoiceStatus, selectedRow, openModalForAmountCharge } = this.state;
     const { data } = selectedRow;
     const { inbound_shipment } = data || {};
     const { user } = inbound_shipment || {};
     const { full_name, email } = user || {};
-
-    let usersList = [];
-    if (users && users.length) {
-      usersList = users.map(({id, full_name}) => {
-        let user_name;
-        if (full_name){
-          user_name = full_name.trim();
-        } else {
-          user_name = 'N/A';
-        }
-        return <Option key={id}>{user_name ? user_name : 'N/A'}</Option>;
-      });
-    }
     return (
       <div id='mainDivForCustomerInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -518,17 +534,7 @@ class Grid extends React.Component {
           extra={[
             <Text key='1' strong style={{marginRight:10}}>{invoiceStatus}</Text>,
             <Switch key='2' style={{marginRight:5}} onChange={this.toggleInvoiceStatus}/>,
-            <Select
-                key='3'
-                maxTagTextLength={10}
-                showSearch
-                allowClear
-                optionFilterProp='children'
-                style={{ width: '200px', marginRight: 10 }}
-                placeholder='Search by Users'
-                onChange={this.selectUserFilter}>
-                {usersList && usersList}
-            </Select>,
+            this.showShipmentUsersDropdown(),
             <Input key='4' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by Invoice/ShipmentID/Shipment Name" style={{ width: 330 }} />,
           ]}
         />

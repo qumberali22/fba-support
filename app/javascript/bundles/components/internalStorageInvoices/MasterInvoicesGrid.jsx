@@ -504,16 +504,19 @@ class Grid extends React.Component {
     const { pageNumber, pageSize } = pagination || {};
     let usersList = [];
     if (users && users.length) {
-      usersList = users.map(({id, full_name}) => {
-        let user_name;
-        if (full_name){
-          user_name = full_name.trim();
-        } else {
-          user_name = 'N/A';
-        }
-        return <Option key={id}>{user_name ? user_name : 'N/A'}</Option>;
+      usersList = users.map(({ id, full_name, email }) => {
+        full_name = ((full_name === '' || full_name === ' ') ? null : full_name);
+        let label = email;
+        if (full_name) label = `${full_name}${email}`;
+        return (
+          <Option key={id} value={id} label={label}>
+            <div>{full_name}</div>
+            <div style={{ fontSize: "13px" }}>{email}</div>
+          </Option>
+        );
       });
     }
+    
 
     return (
       <div id='mainDivForMasterStorageInvoices' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -535,7 +538,7 @@ class Grid extends React.Component {
               maxTagTextLength={10}
               showSearch
               allowClear
-              optionFilterProp='children'
+              optionFilterProp='label'
               style={{ width: '200px', marginRight: 5 }}
               placeholder='Search by Users'
               onChange={this.selectUserFilter}>

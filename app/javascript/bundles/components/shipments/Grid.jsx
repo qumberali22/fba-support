@@ -289,12 +289,17 @@ class Grid extends React.Component {
   render() {
     const { users = [], pagination, total, inboundShipments, fetching, statuses = [], is_admin: isAdmin } = this.props;
     const { isEnabled } = this.state;
-    const usersList = users.map(({ id, full_name, email }) => (
-      <Option key={id} value={id} label={full_name}>
-        <div>{full_name}</div>
-        <div style={{ fontSize: '13px' }}>{email}</div>
-      </Option>
-    ));
+    const usersList = users.map(({ id, full_name, email }) => {
+      full_name = ((full_name === '' || full_name === ' ') ? null : full_name);
+      let label = email;
+      if (full_name) label = `${full_name}${email}`;
+      return (
+        <Option key={id} value={id} label={label}>
+          <div>{full_name}</div>
+          <div style={{ fontSize: "13px" }}>{email}</div>
+        </Option>
+      );
+    });
     const statusOptions = statuses.map((status, index) => <Option key={index} value={status}>{status}</Option>);
 
     const extras = [

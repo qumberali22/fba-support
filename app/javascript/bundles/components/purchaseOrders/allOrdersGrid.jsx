@@ -623,7 +623,7 @@ class allOrdersGrid extends React.Component {
               key="3"
               allowClear
               showSearch
-              optionFilterProp="children"
+              optionFilterProp="label" 
               style={{ width: "220px", marginRight: 5 }}
               placeholder="Search by User"
               onChange={this.selectUserFilter}

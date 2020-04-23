@@ -411,10 +411,12 @@ class Grid extends React.Component {
       let label = email;
       if (name) label = `${name}${email}`;
 
-      return (<Option label={label} key={id} value={id}>
-        <div>{name}</div>
-        <div style={{ fontSize: '13px' }}>{email}</div>
-      </Option>);
+      return (
+        <Option label={label} key={id} value={id}>
+          <div>{name}</div>
+          <div style={{ fontSize: "13px" }}>{email}</div>
+        </Option>
+      );
     });
 
     if (isOwner) {
