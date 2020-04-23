@@ -38,7 +38,7 @@ class Po < ApplicationRecord
   end
 
   def order_profit
-    [order_quantity.to_i, 1].max * vendoritem.profit
+    ([order_quantity.to_i, 1].max / vendoritem.packcount) * vendoritem.profit
   end
 
   # def as_json(*)
