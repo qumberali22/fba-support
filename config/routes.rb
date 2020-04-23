@@ -490,6 +490,11 @@ Rails.application.routes.draw do
           get :vendors
         end
       end
+      resources :warehouses do
+        member do
+          post :add_user_to_warehouse
+        end
+      end
     end
   end
 

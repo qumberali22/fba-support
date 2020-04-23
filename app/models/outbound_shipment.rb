@@ -32,7 +32,7 @@
 #  ppo_bundle_quantity      :integer          default(1)
 #  removed_from_belt        :integer          default(0)
 #  removal_label_status     :string(255)
-#  user_id                  :integer
+#  receiver_id              :integer
 #
 # Indexes
 #
@@ -51,6 +51,7 @@ class OutboundShipment < ApplicationRecord
     belongs_to :work_order_detail
     has_many   :outbound_shipmemt_packages
     has_many   :packages, through: :outbound_shipmemt_packages
+    belongs_to :receiver, class_name: "User", foreign_key: "receiver_id"
 
     after_update :update_storage
 
@@ -144,7 +145,8 @@ class OutboundShipment < ApplicationRecord
             # hash["item_id"] =  pending_po.vendoritem.id
             hash["inbound_shipment_item"] =  inbound_shipment_item
             hash["work_order_detail"] =  work_order_detail
-
+            hash["received_by"] = receiver
+            hash["warehouse"] = receiver&.warehouse
         end
     end
 

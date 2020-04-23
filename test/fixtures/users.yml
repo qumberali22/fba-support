@@ -59,6 +59,7 @@
 #  coupon_code                      :string(255)
 #  bqool_file_path                  :string(255)
 #  warehouse_id                     :integer
+#  warehouse_manager_id             :integer
 #
 # Indexes
 #
