@@ -312,4 +312,42 @@ class FiltersService
     order_string
   end
 
+  def self.get_order_string( sort_options, model_name=nil)
+    if model_name == 'pending_pos'
+      sort_string_for_pending_pos(sort_options)
+    else
+      ""
+    end
+  end
+
+  def sort_string_for_pending_pos sort_options
+    order_string = ""
+    sortOptions.each do |key, value|
+      if key == "created_at"
+        order_string += "pending_pos.created_at"
+      elsif key == "bundle_quantity"
+        order_string += "pending_pos.bundle_quantity"
+      elsif key == "order_quantity"
+        order_string += "pending_pos.order_quantity"
+      elsif key == "received_quantity"
+        order_string += "pending_pos.received_quantity"
+      elsif key == "paid_qty"
+        order_string += "pending_pos.paid_qty"
+      elsif key == "confirmed_qty"
+        order_string += "pending_pos.confirmed_qty"
+      elsif key == "cost"
+        order_string += "pending_pos.cost"
+      elsif key == "order_cost"
+        order_string += "(pending_pos.cost * pending_pos.order_quantity)"
+      elsif key == "confirmed_cost"
+        order_string += "(pending_pos.cost * pending_pos.confirmed_qty)"
+      elsif key == "shipped_packs"
+        order_string += "(pending_pos.received_quantity / vendoritem.packcount)"
+      else
+        order_string += "#{key}"
+      end
+      order_string = "#{order_string} #{value.upcase} "
+    end
+  end
+
 end
