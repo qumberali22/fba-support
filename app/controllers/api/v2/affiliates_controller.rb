@@ -1,7 +1,7 @@
 class Api::V2::AffiliatesController < ActionController::API
   before_action :authenticate_user!
   impersonates :user
-  
+
   def index
     user = User.find(params[:affiliate_manager_id]) if params[:affiliate_manager_id] && current_user.is_owner?
     @users = if user.present?
@@ -23,7 +23,7 @@ class Api::V2::AffiliatesController < ActionController::API
     }
   end
 
-    def all_users_of_affiliate
+  def all_users_of_affiliate
     user = User.find(params[:affiliate_manager_id]) if params[:affiliate_manager_id] && current_user.is_owner?
     @users = if user.present?
                user.affiliates
@@ -116,6 +116,16 @@ class Api::V2::AffiliatesController < ActionController::API
   def affiliate_managers
     ((render json: { success: false ,message: 'Sorry you don\'t have access to perform this operation' }, status: 422);return) unless current_user.is_owner?
     render json: {success: true, affiliate_managers: User.affiliate_managers.as_json({affiliates: true}), message: 'Successfully fetched affiliate managers.'}
+  end
+
+  def affiliate_manager_graph_data
+    manager = User.affiliate_managers.find_by(id: params[:id])
+    ((render json: { success: false ,message: 'No such affiliate manager.' }, status: 422);return) unless manager.present?
+    affiliates = manager.affiliates
+    active_users = affiliates.active_users
+    inactive_users = affiliates.in_active_users
+    sales_data = FetchDateWiseFinancialStats.new(30).last_n_days_stats(active_users.pluck(:id))
+    render json: {success: true, total_count: affiliates.count, active_count: active_users.count, inactive_count: inactive_users.count, sales_data: sales_data[:stats], avg_units_sold: sales_data[:avg_units_sold], avg_profit: sales_data[:avg_profit]}
   end
 
   private

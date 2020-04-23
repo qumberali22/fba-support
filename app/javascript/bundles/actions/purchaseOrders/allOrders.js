@@ -28,7 +28,40 @@ export const getPendingPos = () => (dispatch, getState) => {
     return dispatch({ type: 'GET_PENDING_POS_DETAILS_FAILED' });
   });
 };
+export const setPosDateRangeFilter = (startDate, endDate) => (dispatch, getState) => {
+  const { filters } = getState().allOrders;
+  const startIndex = findIndex(filters, { field: 'created_at', operator: '>' });
+  const endIndex = findIndex(filters, { field: 'created_at', operator: '<' });
+  if (!startDate && !endDate) {
+    filters.splice(startIndex, 1);
+    const index = findIndex(filters, { field: 'created_at', operator: '<' });
+    filters.splice(index, 1);
 
+    return dispatch({ type: 'SET_FILTERS_PENDING_POS_DETAILS', payload: { filters } });
+  }
+  const startdate = startDate.format('YYYY-MM-DD 00:00:00');
+  const enddate = endDate.format('YYYY-MM-DD 23:59:59');
+  if (startIndex === -1) {
+    if (startDate) {
+      filters.push({
+        field: 'created_at',
+        operator: '>',
+        value: startdate
+      });
+    }
+    if (endDate) {
+      filters.push({
+        field: 'created_at',
+        operator: '<',
+        value: enddate
+      });
+    }
+  } else if (startDate && endDate) {
+    filters[startIndex].value = startdate;
+    filters[endIndex].value = enddate;
+  }
+  dispatch({ type: 'SET_FILTERS_PENDING_POS_DETAILS', payload: { filters } });
+};
 export const getVendors = () => (dispatch) => {
   dispatch({ type: 'GET_VENDORS_FOR_PENDING_POS_REQUEST' });
 

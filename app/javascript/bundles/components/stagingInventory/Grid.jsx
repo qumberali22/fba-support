@@ -680,12 +680,17 @@ class Grid extends React.Component {
       scanFilterTag = <Tag key={6} color="#87d068" closable onClose={this.handleRemoveScanFilter}>2D Scan Filter Applied</Tag>
     }
 
-    const usersOptions = users.map(({ id, full_name, email }) => (
-      <Option key={id} value={id} label={full_name}>
-        <div>{full_name}</div>
-        <div style={{ fontSize: '13px' }}>{email}</div>
-      </Option>
-    ));
+    const usersOptions = users.map(({ id, full_name, email }) => {
+      full_name = full_name === "" || full_name === " " ? null : full_name;
+      let label = email;
+      if (full_name) label = `${full_name}${email}`;
+      return (
+        <Option key={id} value={id} label={label}>
+          <div>{full_name}</div>
+          <div style={{ fontSize: "13px" }}>{email}</div>
+        </Option>
+      );
+    });
 
     const filtersContent = [
       {
@@ -804,6 +809,7 @@ class Grid extends React.Component {
               columnDefs={this.columnDefinitions}
               rowData={workOrders}
               rowHeight={30}
+              enableCellTextSelection={true}
               getRowNodeId={({ id }) => id}
               pagination={false}
               suppressRowClickSelection={true}

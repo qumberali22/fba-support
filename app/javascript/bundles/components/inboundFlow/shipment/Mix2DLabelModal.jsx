@@ -291,6 +291,7 @@ class Mix2DLabelModal extends Component {
                 rowData={looseItems}
                 columnDefs={this.columnDefinitions}
                 rowHeight={30}
+                enableCellTextSelection={true}
                 getRowNodeId={({ id }) => id}
                 pagination={false}
                 suppressRowClickSelection={true}
