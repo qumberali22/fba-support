@@ -622,7 +622,7 @@ class allOrdersGrid extends React.Component {
               allowClear
               showSearch
               optionFilterProp="children"
-              style={{ width: "220px", marginRight: 5 }}
+              style={{ width: "200px", marginRight: 5 }}
               placeholder="Search by Vendors"
               onChange={this.selectVendorFilter}
             >
@@ -633,7 +633,7 @@ class allOrdersGrid extends React.Component {
               allowClear
               showSearch
               optionFilterProp="label" 
-              style={{ width: "220px", marginRight: 5 }}
+              style={{ width: "200px", marginRight: 5 }}
               placeholder="Search by User"
               onChange={this.selectUserFilter}
             >
@@ -651,12 +651,13 @@ class allOrdersGrid extends React.Component {
                 this.onKeywordFilterChange(e);
               }}
               placeholder="Search ..."
-              style={{ width: 250, marginRight: 5 }}
+              style={{ width: 200, marginRight: 5 }}
             />,
             <Tooltip key="5" title="Select Date Range:">
               <RangePicker
                 format={"MM/DD/YYYY"}
                 allowClear={true}
+                style={{ width: 250, marginRight: 5 }}
                 onChange={this.handleDateChange}
               />
             </Tooltip>
