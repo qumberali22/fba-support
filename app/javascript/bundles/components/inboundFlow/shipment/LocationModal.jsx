@@ -25,6 +25,15 @@ class LocationModal extends Component {
       sortable: true,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
+      headerName: 'Processing Remaining',
+      field: 'processing_remaining',
+      width: 120,
+      sortable: true,
+      cellRenderer: ({ data }) => {
+        const { shipment_id, processing_remaining } = data || {};
+        return shipment_id ? processing_remaining : 'N/A'
+      }
+    }, {
       headerName: 'Destination',
       field: 'shipment_destination',
       width: 120,
@@ -33,8 +42,12 @@ class LocationModal extends Component {
     }, {
       headerName: `SKU's`,
       field: 'items_count',
-      width: 120,
-      sortable: true
+      width: 85,
+      sortable: true,
+      cellRenderer: ({ data }) => {
+        const { shipment_id, items_count } = data || {};
+        return shipment_id ? items_count : 'N/A'
+      }
     }, {
       headerName: 'User',
       field: 'user.full_name',
@@ -75,8 +88,8 @@ class LocationModal extends Component {
             <Popconfirm
               disabled={!shipment_id}
               placement="left"
-              title="Do you want to remove Shipment from location?"
-              okText='Remove'
+              title="Do you want to release a location ?"
+              okText='Release'
               onConfirm={() => {
                 removeFromLocations({ id: inbound_shipment_id })
                   .then(() => showLocations({ availableLocationsOnly: false }))
@@ -218,6 +231,16 @@ class LocationModal extends Component {
                 animateRows={true}
                 columnDefs={this.columnDefinitions}
                 rowHeight={30}
+                getRowStyle={({ data }) => {
+                  const { processing_remaining, shipment_id } = data || {};
+                  if (processing_remaining === 0 && shipment_id) {
+                    return {
+                      background: '#2BAE66FF',
+                      border: '#2BAE66FF 1px solid',
+                      color: '#fff'
+                    }
+                  }
+                }}
                 enableCellTextSelection={true}
                 getRowNodeId={({ id }) => id}
                 pagination={false}

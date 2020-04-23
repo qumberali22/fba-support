@@ -238,6 +238,13 @@ class UserMailer < ApplicationMailer
     @old_bundle_quantity = old_bundle_quantity
     attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
     mail(to: "steven@sales.support", cc: "sina@sales.support", from: "info@sales.support", subject: "Your bundle quantity has changed ! ")
+	end
+
+  def shipment_mark_as_shipped_notification(user, sku_count, total_units)
+    @user = user
+		@sku_count = sku_count
+		@total_units = total_units
+    mail(to: get_to_address(user.email),  from: "info@fba.support", subject: "Shipment Mark As Shipped")
   end
 
   def tracking_number_notification(user, pending_po_index, message)
