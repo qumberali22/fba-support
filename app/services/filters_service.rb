@@ -343,6 +343,8 @@ class FiltersService
         order_string += "(pending_pos.cost * pending_pos.confirmed_qty)"
       elsif key == "shipped_packs"
         order_string += "(pending_pos.received_quantity / vendoritem.packcount)"
+      elsif key == "remained"
+        order_string += "(pending_pos.order_quantity - pending_pos.received_quantity)"
       else
         order_string += "#{key}"
       end
