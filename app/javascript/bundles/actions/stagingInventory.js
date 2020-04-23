@@ -728,3 +728,39 @@ export const removeFromBelt = ({ id }) => (dispatch) => {
       return dispatch({ type: 'REMOVE_WORKORDER_FROM_BELT_FAILED' });
     });
 };
+
+export const uploadGatedImages = ({ file }) => (dispatch) => {
+  const { name, type } = file;
+
+  dispatch({ type: 'UPLOAD_GATED_IMAGE_FROM_BELT_REQUEST' });
+  return axios({
+    method: 'POST',
+    url: `/api/v2/outbound_shipments/presigned_urls`,
+    data: {
+      file_list: JSON.stringify([
+        {
+          file_name: name,
+          content_type: type
+        }
+      ])
+    }
+  })
+    .then(({ data }) => {
+      const { urls } = data || {};
+
+
+      dispatch({ type: 'UPLOAD_GATED_IMAGE_FROM_BELT_SUCCESS' });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'REMOVE FROM BELT',
+        description: message || error.message,
+        top: 65
+      });
+      return dispatch({ type: 'UPLOAD_GATED_IMAGE_FROM_BELT_FAILED' });
+    });
+};

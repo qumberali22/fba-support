@@ -5,7 +5,7 @@ const { Dragger } = Upload;
 export default class AddToNewShipmentDrawer extends Component {
 
   render() {
-    const { isUploadPuctureDrawerOpen, selectedWorkOrder } = this.props;
+    const { isUploadPuctureDrawerOpen, selectedWorkOrder, uploadGatedImages } = this.props;
 
     return (
       <Drawer
@@ -29,8 +29,11 @@ export default class AddToNewShipmentDrawer extends Component {
         onCancel={this.handleClose}>
         <div>
           <Dragger
+            multiple={true}
             action='/api/v2/outbound_shipments/presigned_urls'
-            onChange={(e) => console.log('.......', e)}>
+            beforeUpload={(e, f) => console.log('Before Uploading', e, f)}
+            onChange={(e) => console.log('on change', e)}
+            customRequest={uploadGatedImages}>
             <>
               <p className="ant-upload-drag-icon">
                 <Icon type="inbox" />
@@ -53,6 +56,7 @@ export default class AddToNewShipmentDrawer extends Component {
               ]
                 .map((image, i) => (
                   <img
+                    key={i}
                     src={image}
                     style={{ height: '200px'}}
                   />
