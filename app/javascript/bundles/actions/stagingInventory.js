@@ -729,7 +729,9 @@ export const removeFromBelt = ({ id }) => (dispatch) => {
     });
 };
 
-export const uploadGatedImages = ({ file }) => (dispatch) => {
+export const uploadGatedImages = (option) => (dispatch) => {
+  console.log('.............', option);
+  const { file } = option ;
   const { name, type } = file;
 
   dispatch({ type: 'UPLOAD_GATED_IMAGE_FROM_BELT_REQUEST' });
@@ -747,8 +749,40 @@ export const uploadGatedImages = ({ file }) => (dispatch) => {
   })
     .then(({ data }) => {
       const { urls } = data || {};
+      if (!urls || !urls.length) {
+        // TODO: hnadle failiure
+      }
 
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsArrayBuffer(file);
+        reader.onload = () => {
+          const { file_name, url } = urls[0];
+          let buffer = reader.result;
+          const options = {
+            headers: {
+              'Content-Type': type
+            }
+          };
+          axios.put(url, buffer, options);
+        };
+      })
+      // const { file_name, url } = urls[0];
+      // const dataTobeSent = { file_name, file };
+      // const formData = new FormData();
 
+      // Object.keys(dataTobeSent).forEach(key => 
+      //   formData.append(key, dataTobeSent[key]));
+
+      // return axios({
+      //   url: url,
+      //   method: 'put',
+      //   data: formData,
+      //   headers: {
+      //     'Content-Type': 'multipart/form-data'
+      //   }
+      // })
+      //   .then(({ data }) => console.log('...............', data))
       dispatch({ type: 'UPLOAD_GATED_IMAGE_FROM_BELT_SUCCESS' });
     })
     .catch((error) => {
