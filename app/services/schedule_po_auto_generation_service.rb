@@ -1,6 +1,6 @@
 class SchedulePoAutoGenerationService
   def initialize()
-    @vendors = Vendor.joins(pos: {vendoritem: :seller_sku})
+    @vendors = Vendor.joins(vendoritems: :seller_sku)
   end
 
   def schedule_jobs()
