@@ -14,7 +14,8 @@ import {
   getShipmentsForWorkOrder,
   setCasePackFilter,
   setUserFilterForWorkOrderFromReceiving,
-  setKeywordFilter as setKeywordFilterWorkorder
+  setKeywordFilter as setKeywordFilterWorkorder,
+  setScanFilter
 } from '../../actions/stagingInventory';
 
 import {
@@ -386,13 +387,14 @@ class Grid extends React.Component {
   }
 
   setKeywordFilter = _.debounce(({ target: { value }}) => {
-    const { setKeywordFilter, setPageNumber, getReceivings, setKeywordFilterWorkorder, getStagingInventory, setWorkOrderPage, setKeywordFilterShipment, getShipments, setPageForShipment } = this.props;
+    const { setKeywordFilter, setPageNumber, getReceivings, setKeywordFilterWorkorder, getStagingInventory, setWorkOrderPage, setKeywordFilterShipment, getShipments, setPageForShipment, setScanFilter } = this.props;
     const keyword = value;
 
     setKeywordFilter(keyword);
     setPageNumber(1);
     getReceivings();
 
+    setScanFilter({});
     setKeywordFilterWorkorder({ keyword });
     setWorkOrderPage(1);
     getStagingInventory();
@@ -598,7 +600,8 @@ const mapActionsToProps = {
   setUserFilterForWorkOrderFromReceiving,
   setPageForShipment,
   setKeywordFilterWorkorder,
-  setKeywordFilterShipment
+  setKeywordFilterShipment,
+  setScanFilter
 }
 
 export default connect(mapStateToProps, mapActionsToProps)(Grid);

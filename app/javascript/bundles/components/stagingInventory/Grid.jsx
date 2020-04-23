@@ -582,8 +582,9 @@ class Grid extends React.Component {
   }, 500)
 
   handleSetScanFilter = ({ encodedString }) => {
-    const { getStagingInventory, setScanFilter } = this.props;
+    const { getStagingInventory, setScanFilter, setKeywordFilter } = this.props;
   
+    this.handleOnChangeMode(true);
     const shipmentId = encodedString
       .replace(/,((FNSKU:(\w{10}),QTY:\d+,*))+/, '')
       .split(':')[1];
@@ -594,7 +595,8 @@ class Grid extends React.Component {
       .map((fnsku) => fnsku.split(':')[1])
       .filter((fnsku) => fnsku);
 
-    setScanFilter({ shipmentId, fnskus })
+    setScanFilter({ shipmentId, fnskus });
+    setKeywordFilter({});
     getStagingInventory();
   }
 
@@ -629,6 +631,7 @@ class Grid extends React.Component {
   }
 
   handleOnChangeMode = (isBeltMode = false) => {
+    const { setScanFilter, getStagingInventory, filters } = this.props;
     [
       { id: 'beltModeActions', value: isBeltMode },
       { id: 'workorderModeActions', value: !isBeltMode }
@@ -637,6 +640,14 @@ class Grid extends React.Component {
         this.columnApi.setColumnVisible(id, value));
 
     this.setState({ isBeltMode });
+
+    if (!isBeltMode) {
+      const isScanFilterApplied = filters.some(({ field }) => field === 'shipment_id');
+      if (isScanFilterApplied) {
+        setScanFilter({});
+        getStagingInventory();
+      }
+    }
   }
 
   render() {
@@ -774,6 +785,7 @@ class Grid extends React.Component {
                 checkedChildren='Complete Work Order'
                 unCheckedChildren='Work Order Mode'
                 size='small'
+                checked={isBeltMode}
                 onChange={this.handleOnChangeMode}
               />
             </div>
