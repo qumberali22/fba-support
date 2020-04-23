@@ -32,4 +32,9 @@ class ReportLog < ApplicationRecord
   def self.latest_financial_log
     where(report_type: "FinancialEvent").order(last_ran_at: :asc).last
   end
+
+  def self.financial_logs_for_last
+    where(report_type: "FinancialEvent").where("created_at >= ? AND created_at < ?", (Date.today - 1.day).to_time, Date.today.to_time)
+  end
+
 end

@@ -251,6 +251,11 @@ class UserMailer < ApplicationMailer
     @user = user
     @pending_po_index = pending_po_index
     mail(to: get_to_address(user.email),  from: "info@fba.support", subject: "Invoice attached to PO")
+	end
+
+  def financials_daily_log(file_path)
+    mail.attachments["financials_daily_logs.csv"] = File.read(file_path)
+    mail(to: ['asad.ur.rehman@qbatch.com', 'nayab.tahir@qbatch.com', 'usama.nasir@qbatch.com', 'qumber.ali@qbatch.com'], from: "info@sales.support", subject: "Financials Report Log")
   end
 
 end
