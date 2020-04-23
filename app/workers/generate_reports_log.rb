@@ -16,7 +16,7 @@ class GenerateReportsLog
       users = User.where(mws_key_valid: true).each do |user|
         logs = user.report_logs.financial_logs_for_last
         logs.each do |log|
-          generate_csv(csv, user, log.last_ran_at, log.created_at)
+          csv << [Date.today.to_s, user.email, user.full_name, log.last_ran_at, log.created_at]
         end
         csv << ["", "", "", "", ""]
       end
@@ -24,9 +24,6 @@ class GenerateReportsLog
     UserMailer.financials_daily_log(file_path).deliver_now
   end
 
-  def generate_csv(csv, user, last_ran_at, created_at)
-    csv << [Date.today.to_s, user.email, user.full_name, last_ran_at, created_at]
-  end
 
 end
 
