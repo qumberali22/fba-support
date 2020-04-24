@@ -73,7 +73,7 @@ class PendingPo < ApplicationRecord
   }
 
   after_save :update_vendoritem_and_ssku
-  after_save :update_shipment_invoice_items, if: -> { bundle_quantity_changed? || cost_changed? }
+  # after_save :update_shipment_invoice_items, if: -> { bundle_quantity_changed? || cost_changed? }
 
   def bundle_quantity_changed_notification(old_bundle_quantity)
     UserMailer.bundle_quantity_changed(old_bundle_quantity, self, vendoritem).deliver_now
