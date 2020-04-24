@@ -1,8 +1,75 @@
 import React, { Component } from 'react'
 import { Drawer, Upload, Icon, Progress, Divider, Carousel } from 'antd';
+import axios from 'axios';
 
 const { Dragger } = Upload;
 export default class AddToNewShipmentDrawer extends Component {
+
+  handleUploadImages = ({ file, onError, onProgress, onSuccess }) => {
+    const { name, type } = file;
+  
+    Promise.all([
+      this.getPresignedURL({ name, type }),
+      this.handleFileObjectToBuffer({ file })
+    ])
+      .then(([{ presignedUrl }, buffer ]) => {
+        const { url } = presignedUrl || {};
+
+        this.uploadToS3({
+          url,
+          buffer,
+          type,
+          onProgress,
+          onError,
+          onSuccess
+        });
+      })
+      .catch((error) => onError(error));
+  }
+
+  handleFileObjectToBuffer = ({ file }) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsArrayBuffer(file);
+      reader.onload = () => resolve (reader.result);
+      reader.onerror = (error) => reject(error);
+    });
+  }
+
+  uploadToS3 = ({ url, buffer, type, onProgress, onSuccess, onError }) => {
+    return axios({
+      method: 'PUT',
+      url,
+      data: buffer,
+      headers: { 'Content-Type': type },
+      onUploadProgress: ({ loaded, total }) => onProgress({ percent: (loaded / total) * 100 })
+    })
+      .then(() => onSuccess(url.split(/[?#]/)[0]))
+      .catch((error) => onError(error));
+  };
+
+  getPresignedURL = ({ name, type }) => {
+    return axios({
+      method: 'POST',
+      url: `/api/v2/outbound_shipments/presigned_urls`,
+      data: {
+        file_list: JSON.stringify([
+          {
+            file_name: name,
+            content_type: type
+          }
+        ])
+      }
+    })
+      .then(({ data }) => {
+        const { urls } = data || {};
+  
+        if (!urls || !urls.length) {
+          throw new Error('Presigned URL not found');
+        }
+        return { presignedUrl: urls[0] };
+      });
+  };
 
   render() {
     const { isUploadPuctureDrawerOpen, selectedWorkOrder, uploadGatedImages } = this.props;
@@ -30,10 +97,10 @@ export default class AddToNewShipmentDrawer extends Component {
         <div>
           <Dragger
             multiple={true}
-            action='/api/v2/outbound_shipments/presigned_urls'
+            accept='image/*'
             beforeUpload={(e, f) => console.log('Before Uploading', e, f)}
             onChange={(e) => console.log('on change', e)}
-            customRequest={uploadGatedImages}>
+            customRequest={this.handleUploadImages}>
             <>
               <p className="ant-upload-drag-icon">
                 <Icon type="inbox" />
@@ -42,7 +109,6 @@ export default class AddToNewShipmentDrawer extends Component {
               <p className="ant-upload-hint">Support for a single or bulk upload. Strictly prohibit from uploading company data or other band files</p>
             </>
           </Dragger>
-          <Progress />
           <Divider />
           <Carousel>
             {
