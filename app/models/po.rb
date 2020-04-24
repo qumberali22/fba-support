@@ -30,7 +30,7 @@ class Po < ApplicationRecord
   after_save :update_related_seller_sku
 
   def update_related_seller_sku
-    vendoritem.update_seller_sku if vendoritem
+    vendoritem.update_seller_sku if vendoritem and !(automatic_generated)
   end
 
   def order_cost
