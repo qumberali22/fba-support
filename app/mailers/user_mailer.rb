@@ -148,7 +148,7 @@ class UserMailer < ApplicationMailer
     @user = user
     @invoices_data = invoices_data
     attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
-    mail(to: get_to_address(@user.email), from: "info@fba.support", subject: "Invoice Payment Requested!")
+    mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Invoice Payment Requested!")
   end
 
   def shipment_invoice_failed(user, message, shipment_id)
@@ -172,7 +172,7 @@ class UserMailer < ApplicationMailer
     attachments["#{invoice_name}.pdf"] = File.read(Rails.root + "public/invoices/#{invoice_name}.pdf")
     @user = user
     @shipment_invoice = shipment_invoice
-    mail(to: get_to_address(user.email),  from: "info@fba.support", subject: "Shipment Invoice Approved")
+    mail(to: get_to_address(user.email),  from: "info@sales.support", subject: "Shipment Invoice Approved")
   end
 
   def get_to_address(emails)
@@ -223,13 +223,13 @@ class UserMailer < ApplicationMailer
   def affiliates_stats_for_manager(manager, affiliates_data)
     @manager = manager
     @affiliates_data = affiliates_data
-    mail(to: manager.email, from: "info@fba.support", subject: "Affiliate Stats For #{Date.current.to_s}")
+    mail(to: manager.email, from: "info@sales.support", subject: "Affiliate Stats For #{Date.current.to_s}")
   end
 
   def notify_total_mismatch(invoice, chargeable_total)
     @invoice = invoice
     @chargeable_total = chargeable_total
-    mail(to: ["usama.nasir@qbatch.com", "waqas.awan@qbatch.com"], from: "info@fba.support", subject: "Total Mismatch notification")
+    mail(to: ["usama.nasir@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Total Mismatch notification")
   end
 
   def bundle_quantity_changed(old_bundle_quantity, pending_po, vendoritem)
@@ -244,20 +244,20 @@ class UserMailer < ApplicationMailer
     @user = user
 		@sku_count = sku_count
 		@total_units = total_units
-    mail(to: get_to_address(user.email),  from: "info@fba.support", subject: "Shipment Mark As Shipped")
+    mail(to: get_to_address(user.email),  from: "info@sales.support", subject: "Shipment Mark As Shipped")
   end
 
   def tracking_number_notification(user, pending_po_index, message)
     @user = user
     @pending_po_index = pending_po_index
     @message = message
-    mail(to: get_to_address(user.email),  from: "info@fba.support", subject: "Tracking Number Attached")
+    mail(to: get_to_address(user.email),  from: "info@sales.support", subject: "Tracking Number Attached")
   end
 
   def invoice_attached_notification(user, pending_po_index)
     @user = user
     @pending_po_index = pending_po_index
-    mail(to: get_to_address(user.email),  from: "info@fba.support", subject: "Invoice attached to PO")
+    mail(to: get_to_address(user.email),  from: "info@sales.support", subject: "Invoice attached to PO")
 	end
 
   def financials_daily_log(file_path)
