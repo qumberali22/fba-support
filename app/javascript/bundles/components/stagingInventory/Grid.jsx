@@ -582,7 +582,7 @@ class Grid extends React.Component {
   }, 500)
 
   handleSetScanFilter = ({ encodedString }) => {
-    const { getStagingInventory, setScanFilter, setKeywordFilter } = this.props;
+    const { getStagingInventory, setScanFilter, setKeywordFilter, setPageNumber } = this.props;
   
     this.handleOnChangeMode(true);
     const shipmentId = encodedString
@@ -595,6 +595,7 @@ class Grid extends React.Component {
       .map((fnsku) => fnsku.split(':')[1])
       .filter((fnsku) => fnsku);
 
+    setPageNumber(1);
     setScanFilter({ shipmentId, fnskus });
     setKeywordFilter({});
     getStagingInventory();
