@@ -22,10 +22,12 @@
 #  item_description :text(16777215)
 #  case_quantity    :integer
 #  inbound_fee      :float(24)
+#  catalog_cost     :float(24)        default(0.0)
 #
 # Indexes
 #
 #  index_vendoritems_on_asin_and_upc                 (asin,upc)
+#  index_vendoritems_on_case_quantity                (case_quantity)
 #  index_vendoritems_on_seller_sku_id                (seller_sku_id)
 #  index_vendoritems_on_vendor_id                    (vendor_id)
 #  index_vendoritems_on_vendorasin_id                (vendorasin_id)

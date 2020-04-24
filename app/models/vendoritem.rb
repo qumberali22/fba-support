@@ -22,6 +22,7 @@
 #  item_description :text(16777215)
 #  case_quantity    :integer
 #  inbound_fee      :float(24)
+#  catalog_cost     :float(24)        default(0.0)
 #
 # Indexes
 #

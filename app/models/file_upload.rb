@@ -128,7 +128,7 @@ class FileUpload < ApplicationRecord
   end
 
   def generate_vendor_items
-    columns = [:vendorasin_id, :asin, :cost, :vendortitle, :upc,
+    columns = [:vendorasin_id, :asin, :catalog_cost, :vendortitle, :upc,
                 :vendorsku, :vendor_id, :item_description, :inbound_fee]
     processed_entries = entries.processed.load
     if processed_entries.count == 0
@@ -150,7 +150,7 @@ class FileUpload < ApplicationRecord
             data_arr << {
               vendorasin_id: vendor_asin.id,
               asin:          vendor_asin.asin,
-              cost:          entry.cost.to_f,
+              catalog_cost:  entry.cost.to_f,
               vendortitle:   vendor_asin.name,
               upc:           vendor_asin.upc,
               case_quantity: entry.pack_count || 1,
@@ -168,7 +168,7 @@ class FileUpload < ApplicationRecord
         puts arr_item.count
         Vendoritem.import(columns,
                           arr_item,
-                          on_duplicate_key_update: [:asin, :cost, :vendortitle,
+                          on_duplicate_key_update: [:asin, :catalog_cost, :vendortitle,
                                                     :upc, :vendorsku,
                                                     :item_description, :inbound_fee])
         puts "TIME END IMPORTING #{Time.now} #{id}"
