@@ -129,7 +129,7 @@ class FileUpload < ApplicationRecord
 
   def generate_vendor_items
     columns = [:vendorasin_id, :asin, :cost, :vendortitle, :upc,
-               :packcount, :vendorsku, :vendor_id, :item_description, :inbound_fee]
+                :vendorsku, :vendor_id, :item_description, :inbound_fee]
     processed_entries = entries.processed.load
     if processed_entries.count == 0
       update(status: "errored", error_message: "No Valid Entries found")
@@ -154,7 +154,6 @@ class FileUpload < ApplicationRecord
               vendortitle:   vendor_asin.name,
               upc:           vendor_asin.upc,
               case_quantity: entry.pack_count || 1,
-              packcount:     vendor_asin.pack_count_for_vendor_item,
               vendorsku:     entry.vendor_sku,
               vendor_id:     vendor.id,
               item_description: entry.item_description,
@@ -170,7 +169,7 @@ class FileUpload < ApplicationRecord
         Vendoritem.import(columns,
                           arr_item,
                           on_duplicate_key_update: [:asin, :cost, :vendortitle,
-                                                    :upc, :packcount, :vendorsku,
+                                                    :upc, :vendorsku,
                                                     :item_description, :inbound_fee])
         puts "TIME END IMPORTING #{Time.now} #{id}"
       end
