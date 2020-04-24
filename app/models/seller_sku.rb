@@ -310,6 +310,10 @@ class SellerSku < ApplicationRecord
     re_order_amount(days)# - already_ordered_amount
   end
 
+  def re_order_quantity_for_po(days = 30)
+    re_order_amount(days) - already_ordered_amount
+  end
+
   def excess_units(days = 30)
     re_order_quantity(days) < 0 ? -re_order_quantity(days) : 0
   end
