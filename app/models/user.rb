@@ -232,11 +232,15 @@ class User < ApplicationRecord
 
   def admin?
     return false if role.blank?
-    role.name == Role::WAREHOUSE_MANAGER or role.name == "Manager" or role.name == "Warehouse"
+    role.name == Role::WAREHOUSE_MANAGER or role.name == "Manager" or role.name == "Warehouse" or role.name == "Worker"
   end
 
   def manager?
-    role.name.include?("Manager") or role.name.include?("Warehouse")
+    role.name.include?("Manager") or role.name.include?("Warehouse")  or role.name.include?("Worker")
+  end
+
+  def worker?
+    role.name.include?("Worker")
   end
 
   def affiliate?

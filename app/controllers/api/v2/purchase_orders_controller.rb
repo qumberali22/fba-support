@@ -133,7 +133,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     errored_shipment_items = []
     sku_ids = po_items.map{|item| item&.vendoritem&.seller_sku&.id}.reject(&:blank?)
     update_prepinstructions(sku_ids)
-    
+
     po_items.each do |po_item|
       next if po_item.vendoritem.nil? || po_item.vendoritem.seller_sku.nil?
 
@@ -151,7 +151,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   def skip_gated
     params[:purchase_orders] = JSON.parse(params[:purchase_orders])
     pending_po_index = Vendor.find_by(id: params[:vendor_id]).pending_po_indices.create
-    pending_po_index.update(company_address_id: params[:ship_to_address_id], vendor_address_id: params[:ship_from_address_id])
+    pending_po_index.update(company_address_id: params[:ship_to_address_id], vendor_address_id: params[:ship_from_address_id], warehouse_id: params[:warehouse_id])
     purchase_order_ids = params[:purchase_orders].map{|po| po[:id]}
     po_items = Po.where(id: purchase_order_ids)
     po_items.each do |po_item|

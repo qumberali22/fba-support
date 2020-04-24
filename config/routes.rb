@@ -493,6 +493,7 @@ Rails.application.routes.draw do
       resources :warehouses do
         member do
           post :add_user_to_warehouse
+          get :users
         end
       end
     end

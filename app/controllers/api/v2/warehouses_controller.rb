@@ -1,5 +1,5 @@
 class Api::V2::WarehousesController < ActionController::API
-  # before_action :authenticate_user!
+  before_action :authenticate_user! unless Rails.env.development?
   impersonates :user
 
   def index
@@ -78,6 +78,14 @@ class Api::V2::WarehousesController < ActionController::API
       code = 401
     end
     render json: response, status: code
+  end
+
+  def users
+    @warehouse = Warehouse.find_by(id: params[:id])
+    render json: {
+      success: true,
+      users: @warehouse.users
+    }
   end
 
   private
