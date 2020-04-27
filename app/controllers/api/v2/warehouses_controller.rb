@@ -1,5 +1,7 @@
 class Api::V2::WarehousesController < ActionController::API
   before_action :authenticate_user! unless Rails.env.development?
+  before_action :check_warehouse, only: [:add_user_to_warehouse, :users]
+  before_action :set_warehouse, only: [:add_user_to_warehouse, :users]
   impersonates :user
 
   def index
@@ -81,7 +83,6 @@ class Api::V2::WarehousesController < ActionController::API
   end
 
   def users
-    @warehouse = Warehouse.find_by(id: params[:id])
     render json: {
       success: true,
       users: @warehouse.users
@@ -105,4 +106,20 @@ class Api::V2::WarehousesController < ActionController::API
   def user_params
     params.require(:user).permit(:email, :password, :first_name, :last_name, :warehouse_id)
   end
+
+  def check_warehouse
+    if current_user.warehouse.blank?
+      response = {
+        success: false,
+        message: "Please create a warehouse first!"
+      }
+      render json: response, code: 401
+      return
+    end
+  end
+
+  def set_warehouse
+    @warehouse = current_user.warehouse
+  end
+
 end

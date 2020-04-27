@@ -491,7 +491,7 @@ Rails.application.routes.draw do
         end
       end
       resources :warehouses do
-        member do
+        collection do
           post :add_user_to_warehouse
           get :users
         end
