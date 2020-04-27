@@ -12,13 +12,14 @@ class GenerateReportsLog
     FileUtils::mkdir_p 'public/reports_log/csvs'
     file_path = Rails.root.join("public/reports_log/csvs","#{month}_#{year}_financials.csv")
     csv = CSV.open(file_path, "w") do |csv|
-      csv << ["Date", "Email", "Name", "Last Run At", "Created At"]
+      csv << ["Date", "Email", "Name", "Last Run At", "Created At", "Total Import Count"]
       users = User.where(mws_key_valid: true).each do |user|
         logs = user.report_logs.financial_logs_for_last
+        count = logs.count
         logs.each do |log|
-          csv << [Date.today.to_s, user.email, user.full_name, log.last_ran_at, log.created_at]
+          csv << [Date.today.to_s, user.email, user.full_name, log.last_ran_at, log.created_at, count]
         end
-        csv << ["", "", "", "", ""]
+        csv << ["", "", "", "", "", ""]
       end
     end
     UserMailer.financials_daily_log(file_path).deliver_now
