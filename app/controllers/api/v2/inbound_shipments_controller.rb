@@ -421,12 +421,12 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
     same_product = inbound_shipment.inbound_shipment_items.where(seller_sku:  sku).first
     if same_product
-      new_qty = (pending_po.quantity_available_for_shipment/pending_po.bundle_quantity).to_i
+      new_qty = pending_po.quantity_available_for_shipment
       shipping_quantity = same_product.quantity_shipped + new_qty
       result = updateshipment(inbound_shipment.id, params[:pending_po_id], 0, true)
     else
       result = {status:  true}
-      new_qty = (pending_po.quantity_available_for_shipment/pending_po.bundle_quantity).to_i
+      new_qty = pending_po.quantity_available_for_shipment
       shipping_quantity = new_qty
     end
 
@@ -520,10 +520,10 @@ class Api::V2::InboundShipmentsController < ActionController::API
       same_product = inbound_shipment.inbound_shipment_items.where(seller_sku:  sku).first
 
       if same_product
-        new_qty = (pending_po.quantity_available_for_shipment/pending_po.bundle_quantity).to_i
+        new_qty = pending_po.quantity_available_for_shipment
         shipping_quantity = same_product.quantity_shipped + new_qty
       else
-        new_qty = (pending_po.quantity_available_for_shipment/pending_po.bundle_quantity).to_i
+        new_qty = pending_po.quantity_available_for_shipment
         shipping_quantity = new_qty
       end
       inbound_shipment_item = {

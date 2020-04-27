@@ -110,7 +110,7 @@ class PendingPo < ApplicationRecord
   end
 
   def quantity_available_for_shipment
-    order_quantity.to_i - in_shipment_quantity
+    (order_quantity/bundle_quantity).to_i - in_shipment_quantity
   end
 
   def fee_per_label(box_label)
