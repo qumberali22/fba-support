@@ -149,7 +149,7 @@ when 'production'
     runner "ChargeFailedInvoicesWorker.perform_async", :environment => :production
   end
 
-  every 1.day, at: '10:00 am' do
+  every 1.day, at: '11:00 am' do
     runner "SkipSellerSkusFromCalculation.perform_async", :environment => :production
   end
 
