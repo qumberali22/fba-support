@@ -278,7 +278,7 @@ module SellerSkusHelper
       :error_message => "",
       :msg => "OK"
     }
-    vendoritems = Vendoritem.where(id: ids).left_outer_joins(:seller_sku).where("seller_skus.id is null")
+    vendoritems = Vendoritem.where(id: ids).left_outer_joins(:seller_sku).where("seller_skus.id is null OR seller_skus.status = 'Archived'")
     if vendoritems.count  == 0
       result[:status] = 200
       result[:error_message] = "Please select the valid items."
@@ -309,7 +309,7 @@ module SellerSkusHelper
       sku_title = vendoritem.pre_defined_sku unless vendoritem.pre_defined_sku.blank?
 
       sku_title = "#{sku_title}_#{[*('a'..'z'),*('0'..'9')].shuffle[0,3].join}" if recreate
-      sku = user.seller_skus.find_by(:vendorasin_id => vendoritem.vendorasin.id)
+      sku = user.seller_skus.valid.find_by(:vendorasin_id => vendoritem.vendorasin.id)
       unless sku.nil?
         vendoritem.update(seller_sku_id: sku.id)
         next
