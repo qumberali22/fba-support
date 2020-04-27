@@ -305,22 +305,26 @@ module SellerSkusHelper
     sku_titles = []
 
     vendoritems.each do |vendoritem|
-      sku_title = "#{user.first_name[0..2]}_#{vendoritem.vendorsku}"
-      sku_title = vendoritem.pre_defined_sku unless vendoritem.pre_defined_sku.blank?
+      if vendoritem.seller_sku.present?
+        sku_title = vendoritem.seller_sku.sku
+      else
+        sku_title = "#{user.first_name[0..2]}_#{vendoritem.vendorsku}"
+        sku_title = vendoritem.pre_defined_sku unless vendoritem.pre_defined_sku.blank?
 
-      sku_title = "#{sku_title}_#{[*('a'..'z'),*('0'..'9')].shuffle[0,3].join}" if recreate
-      sku = user.seller_skus.valid.find_by(:vendorasin_id => vendoritem.vendorasin.id)
-      unless sku.nil?
-        vendoritem.update(seller_sku_id: sku.id)
-        next
-      end
-      count = SellerSku.where('sku like ? or sku = ?', "#{sku_title}-%","#{sku_title}").count + sku_titles.count(sku_title)
-      sku_titles << sku_title
+        sku_title = "#{sku_title}_#{[*('a'..'z'),*('0'..'9')].shuffle[0,3].join}" if recreate
+        sku = user.seller_skus.valid.find_by(:vendorasin_id => vendoritem.vendorasin.id)
+        unless sku.nil?
+          vendoritem.update(seller_sku_id: sku.id)
+          next
+        end
+        count = SellerSku.where('sku like ? or sku = ?', "#{sku_title}-%","#{sku_title}").count + sku_titles.count(sku_title)
+        sku_titles << sku_title
 
-      if count > 0
-        sku_title = "#{sku_title}-#{count}"
-        unless SellerSku.find_by(sku: sku_title).nil?
-          sku_title = "#{sku_title}-#{[*('a'..'z'),*('0'..'9')].shuffle[0,4].join}"
+        if count > 0
+          sku_title = "#{sku_title}-#{count}"
+          unless SellerSku.find_by(sku: sku_title).nil?
+            sku_title = "#{sku_title}-#{[*('a'..'z'),*('0'..'9')].shuffle[0,4].join}"
+          end
         end
       end
 
@@ -397,8 +401,7 @@ module SellerSkusHelper
                             error_asin_id = creating_list.select{|item| item[:sku_title] == sku}.first[:asin_id]
                             item = Vendoritem.where(id: ids).find_by(vendorasin_id: error_asin_id)
                             item.po.update(sku_status: error_msg) if item && item.po
-                            current_sku = user.seller_skus.find_by(sku: sku)
-                            current_sku.update(sku_status: error_msg) if current_sku
+                            item.seller_sku.update(sku_status: error_msg) if item.seller_sku.present?
                             error_message = "#{error_message}#{sku}: #{error_msg}\n"
                             puts "sku_feed#{error_message}"
                           end
