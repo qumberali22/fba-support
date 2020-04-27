@@ -109,6 +109,10 @@ class PendingPo < ApplicationRecord
     order_quantity.to_i - received_quantity
   end
 
+  def quantity_available_for_shipment
+    order_quantity.to_i - in_shipment_quantity
+  end
+
   def fee_per_label(box_label)
     if vendoritem.seller_sku.nil?
       return ''
@@ -160,6 +164,7 @@ class PendingPo < ApplicationRecord
   def as_json(options={all_info: false })
     super.except("created_at", "updated_at", "status_date").tap do |hash|
       hash["remained"] = remained
+      hash["quantity_available_for_shipment"] = quantity_available_for_shipment
       hash["created_at"] = created_at.strftime("%B %d, %Y")
       hash["datatype"] = "pending_po_item"
       hash["stage_status"] = ""
