@@ -133,11 +133,6 @@ class SellerSku < ApplicationRecord
   scope :skip_for_profit, -> { where(skip_from_calculation: true) }
 
   after_save :update_filterable_data
-  after_update :update_affiliate_invoices, if: :cost_changed?
-
-  def update_affiliate_invoices
-    sales_data = FinancialStatsGenerator.call(user: user, start_date: 1.month.ago.beginning_of_month, end_date: 1.month.ago.end_of_month, for_invoices: true)
-  end
   # has_and_belongs_to_many :vendoritems, association_foreign_key: 'vendorasin_id', join_table: 'vendorasins'
   # has_many    :vendoritems, -> { joins(:vendors).where('vendors.user_id = ?', 2 )}, through: :vendorasin
 
