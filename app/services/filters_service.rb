@@ -213,6 +213,8 @@ class FiltersService
     filters_hash[:filters].each do |filter|
       if filter[:operator] && filter[:operator] == '='
         search_query +=  " AND " + equal_query(filter[:field], filter[:value], type)
+      elsif filter[:operator] && ([">", "<"].include?filter[:operator])
+        search_query +=  " AND " + range_query(filter[:field], filter[:value], type, filter[:operator])
       else
         if type == "storage_invoices" || type == "affiliate_invoices"
           search_query +=  " AND " + like_query_for_invoices(filter[:field], filter[:value], type)
@@ -350,6 +352,11 @@ class FiltersService
       end
       order_string = "#{order_string} #{value.upcase} "
     end
+  end
+
+  def self.range_query(column, value, type, operator)
+    value = "'#{value}'" if ["created_at", "updated_at"].include?(column)
+    "( #{type}.#{column} #{operator} #{value})"
   end
 
 end

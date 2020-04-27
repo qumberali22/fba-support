@@ -427,6 +427,7 @@ Rails.application.routes.draw do
           post :add_item_into_shipment
           get :users
           get :locations
+          post :generate_location
         end
         member do
           get :reset_transport_plan
