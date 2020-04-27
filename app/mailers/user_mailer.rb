@@ -265,4 +265,10 @@ class UserMailer < ApplicationMailer
     mail(to: ['asad.ur.rehman@qbatch.com', 'nayab.tahir@qbatch.com', 'usama.nasir@qbatch.com', 'qumber.ali@qbatch.com'], from: "info@sales.support", subject: "Financials Report Log")
   end
 
+  def high_packcount_skus_notification(skus_csv)
+    attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
+    attachments["high-packcount-skus-for-#{Date.current}.csv"] = {mime_type: 'text/csv', content: skus_csv}
+    mail(to: get_to_address("sina@sales.support"), cc: get_to_address("steven@sales.support"), from: "info@sales.support", subject: "Skus with High Pack Count for #{Date.current}")
+  end
+
 end
