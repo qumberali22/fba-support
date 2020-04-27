@@ -417,8 +417,8 @@ class Grid extends React.Component {
       pinned: 'right',
       width: 85,
       cellRendererFramework: ({ data }) => {
-        const { removeFromBelt, getStagingInventory } = this.props;
-        const { id, inbound_shipment_item } = data;
+        const { setSelectedValuesForAddToShipment } = this.props;
+        const { inbound_shipment_item } = data;
 
         const { inbound_shipment } = inbound_shipment_item || {};
         const { shipment_id } = inbound_shipment || {};
@@ -432,7 +432,10 @@ class Grid extends React.Component {
                 }}
                 icon='upload'
                 size='small'
-                onClick={() => this.setState({ isUploadPuctureDrawerOpen: true })}
+                onClick={() => {
+                  this.setState({ isUploadPuctureDrawerOpen: true });
+                  setSelectedValuesForAddToShipment({ selectedWorkOrder: data })
+                }}
               />
             </Tooltip>
           </div>
@@ -440,6 +443,10 @@ class Grid extends React.Component {
       }
     }
   ];
+
+  handleOnCloseUploadDrawer = () => {
+    this.setState({ isUploadPuctureDrawerOpen: false });
+  }
 
   handleDeleteWorkOrder = ({ id }) => {
     const { deleteWorkOrder, getStagingInventory, getReceivings } = this.props;
@@ -614,7 +621,7 @@ class Grid extends React.Component {
     [
       { id: 'beltModeActions', value: isBeltMode },
       { id: 'workorderModeActions', value: !isBeltMode },
-      { id: 'gatedActions', value: true }
+      { id: 'gatedActions', value: false }
     ]
       .forEach(({ id, value }) =>
         this.columnApi.setColumnVisible(id, value));
@@ -804,6 +811,7 @@ class Grid extends React.Component {
         <UploadPictureDrawer
           {...this.props}
           {...this.state}
+          onClose={this.handleOnCloseUploadDrawer}
         />
       </div>
     );

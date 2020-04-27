@@ -30,5 +30,14 @@
     #mainDivForStagingInventoriesApp .ant-spin-nested-loading{
         height: calc(100% - 54px - 23px);
     }
+
+    #wrapper_dragger .ant-upload-list{
+        height: 50%;
+        overflow: auto;
+    }
+
+    #wrapper_dragger .ant-upload-drag{
+        height: 50%
+    }
 </style>
 <%= react_component("InboundFlowApp", prerender: false, id: "InboundFlowApp-parent-component") %>

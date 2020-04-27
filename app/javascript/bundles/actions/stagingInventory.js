@@ -729,3 +729,36 @@ export const removeFromBelt = ({ id }) => (dispatch) => {
     });
 };
 
+export const submitGatedPitcure = ({ id, imageUrls }) => (dispatch) => {
+  dispatch({ type: 'UPLOAD_IMAGE_FOR_GATED_ITEMS_REQUEST' });
+  return axios({
+    method: 'PUT',
+    url: `/api/v2/outbound_shipments/${id}`,
+    data: {
+      outbound_shipment: JSON.stringify({
+        images_attributes: imageUrls
+      })
+    }
+  })
+    .then(() => {
+      notification.success({
+        message: 'REMOVE FROM BELT',
+        description: 'Work Order has been removed from belt successfully',
+        top: 65
+      });
+
+      dispatch({ type: 'UPLOAD_IMAGE_FOR_GATED_ITEMS_SUCCESS' });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'REMOVE FROM BELT',
+        description: message || error.message,
+        top: 65
+      });
+      return dispatch({ type: 'UPLOAD_IMAGE_FOR_GATED_ITEMS_FAILED' });
+    });
+};
