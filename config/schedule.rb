@@ -150,7 +150,7 @@ when 'production'
   end
 
   every 1.day, at: '11:00 am' do
-    runner "SkipSellerSkusFromCalculation.perform_async", :environment => :production
+    runner "SkipSellerSkusFromCalculationWorker.perform_async", :environment => :production
   end
 
 when 'staging'

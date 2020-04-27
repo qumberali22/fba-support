@@ -1,4 +1,4 @@
-class SkipSellerSkusFromCalculation
+class SkipSellerSkusFromCalculationWorker
   include Sidekiq::Worker
   include Sidekiq::Status::Worker
 
