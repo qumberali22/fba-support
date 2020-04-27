@@ -263,7 +263,7 @@ class InboundShipment < ApplicationRecord
       transport_content.update!(frieght_read_date: (parse_frieght_date transport_content.frieght_read_date), box_count: by_ppo ? shipment_label_box_count_by_ppo() : shipment_label_box_count() )
       transport_content.reload
       begin
-        transport_content.generate_transport_content_on_amazon()
+        transport_content.generate_transport_content_on_amazon() if by_ppo && Rails.env.production?
         return {status: true, message: "Transport Content and Shipemnt created successfully!"}
       rescue Exception => e
         return {status: true, message: "Shipment created successfully! but for transport content. #{e.message}"}
