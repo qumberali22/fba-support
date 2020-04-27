@@ -397,6 +397,8 @@ module SellerSkusHelper
                             error_asin_id = creating_list.select{|item| item[:sku_title] == sku}.first[:asin_id]
                             item = Vendoritem.where(id: ids).find_by(vendorasin_id: error_asin_id)
                             item.po.update(sku_status: error_msg) if item && item.po
+                            current_sku = user.seller_skus.find_by(sku: sku)
+                            current_sku.update(sku_status: error_msg) if current_sku
                             error_message = "#{error_message}#{sku}: #{error_msg}\n"
                             puts "sku_feed#{error_message}"
                           end
