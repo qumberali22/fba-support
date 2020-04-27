@@ -83,9 +83,14 @@ class Api::V2::WarehousesController < ActionController::API
   end
 
   def users
+    @users = @warehouse.users
+    filter_records
+    sort_records
+
     render json: {
       success: true,
-      users: @warehouse.users
+      users: @users.page(params[:page]).per(params[:per]),
+      total_records: @users.count
     }
   end
 
@@ -120,6 +125,40 @@ class Api::V2::WarehousesController < ActionController::API
 
   def set_warehouse
     @warehouse = current_user.warehouse
+  end
+
+  def filter_records
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    filters = params[:filters_hash][:filters] || [];
+    return if filters.count <= 0
+    
+    format_filters
+    user_filter_string = "lower(email) LIKE :search_term OR lower(first_name) LIKE :search_term OR lower(last_name) LIKE :search_term"
+    filters.each do |filter|
+      @users = @users.where(user_filter_string, search_term: "%#{filter[:value].downcase}%") if (filter[:field] == "keyword" and filter[:value].present?)
+    end
+  end
+
+
+  def format_filters
+    params[:filters_hash][:filters].each do |filter|
+      if filter[:field] == "status" or filter[:field] == "condition"
+        next unless filter[:value].present?
+        filter[:value] = [filter[:value]] if !(filter[:value].kind_of?(Array))#converting single string search to array to make search uniform with IN Operator for queries
+        filter[:value] = filter[:value].select{|val| val.present? }
+      end
+    end
+  end
+
+  def sort_records
+    sortOptions = params[:filters_hash][:sortOptions] || {};
+    return if sortOptions.length <= 0
+
+    order_string = FiltersService.get_order_string_for_invoies sortOptions
+
+    if order_string != ''
+      @users = @users.order(order_string)
+    end
   end
 
 end
