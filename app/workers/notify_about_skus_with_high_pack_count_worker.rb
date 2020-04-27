@@ -1,4 +1,4 @@
-class NotifyAboutSkusWithHighPackCount
+class NotifyAboutSkusWithHighPackCountWorker
   include Sidekiq::Worker
   include Sidekiq::Status::Worker
 
