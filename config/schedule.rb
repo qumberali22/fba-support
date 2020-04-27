@@ -149,6 +149,10 @@ when 'production'
     runner "ChargeFailedInvoicesWorker.perform_async", :environment => :production
   end
 
+  every 1.day, at: '10:00 am' do
+    runner "SkipSellerSkusFromCalculation.perform_async", :environment => :production
+  end
+
 when 'staging'
 
   every 6.hours do
