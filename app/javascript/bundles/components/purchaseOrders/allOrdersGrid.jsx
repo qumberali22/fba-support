@@ -184,6 +184,7 @@ class allOrdersGrid extends React.Component {
     }, {
       headerName: 'Created',
       field: 'created_at',
+      sortable: true,
       width: 150,
       cellRenderer: ({ value }) => {
         if (value) {
@@ -207,6 +208,7 @@ class allOrdersGrid extends React.Component {
         {
           headerName: 'Bundle',
           field: 'bundle_quantity',
+          sortable: true,
           width: 100,
           editable: true,
           cellRendererFramework: (params) => {
@@ -224,6 +226,7 @@ class allOrdersGrid extends React.Component {
         {
           headerName: 'Ordered',
           field: 'order_quantity',
+          sortable: true,
           width: 100,
           cellRenderer: ({ value }) => {
             if (value || value >= 0){
@@ -235,6 +238,7 @@ class allOrdersGrid extends React.Component {
         {
           headerName: 'Received',
           field: 'received_quantity',
+          sortable: true,
           width: 100,
           cellRenderer: ({ value }) => {
             if (value || value >= 0){
@@ -245,6 +249,7 @@ class allOrdersGrid extends React.Component {
         },{
           headerName: 'Paid',
           field: 'paid_qty',
+          sortable: true,
           width: 100,
           cellRenderer: ({ value }) => {
             if (value || value >= 0){
@@ -255,6 +260,7 @@ class allOrdersGrid extends React.Component {
         }, {
           headerName: 'Confirmed',
           field: 'confirmed_qty',
+          sortable: true,
           width: 110,
           editable: true,
           cellRendererFramework: (params) => {
@@ -292,6 +298,7 @@ class allOrdersGrid extends React.Component {
         {
           headerName: 'Unit',
           field: 'cost',
+          sortable: true,
           width: 100,
           editable: true,
           cellRendererFramework: (params) => {
@@ -311,6 +318,7 @@ class allOrdersGrid extends React.Component {
         {
           headerName: 'Order',
           field: 'order_cost',
+          sortable: true,
           width: 100,
           cellRenderer: ({ value }) => {
             return this.formatAmount(value);
@@ -319,6 +327,7 @@ class allOrdersGrid extends React.Component {
         {
           headerName: 'Confirmed',
           field: 'confirmed_cost',
+          sortable: true,
           width: 100,
           cellRenderer: ({ value }) => {
             return this.formatAmount(value);
@@ -328,6 +337,7 @@ class allOrdersGrid extends React.Component {
     }, {
       headerName: 'Shipped Packs',
       field: 'shipped_packs',
+      sortable: true,
       width: 110,
       cellRenderer: ({ value }) => {
         if (value || value >= 0){
@@ -427,6 +437,7 @@ class allOrdersGrid extends React.Component {
     }, {
       headerName: 'Remaining',
       field: 'remained',
+      sortable: true,
       width: 100,
       cellRenderer: ({ value }) => {
         if (value || value >= 0){
