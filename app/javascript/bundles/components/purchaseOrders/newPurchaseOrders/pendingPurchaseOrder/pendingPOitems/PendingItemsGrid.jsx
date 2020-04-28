@@ -3,12 +3,12 @@ import { PageHeader, Spin, Tooltip, Button, Tag, Popover, Popconfirm } from 'ant
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
 
-import CreateShipmentModel from './createShipment/CreateShipmentModel';
+import CreateShipmentModel from './createNewShipment/CreateNewShipmentModal';
 import AddPOToShipmentModal from './createShipment/AddPOToShipmentModal';
 
 export default class AddToShipmentModal extends Component {
   state = {
-    isShipmentModalOpen: false,
+    isCreateShipmentModalOpen: false,
     selectedNode: {},
     isModalOpenAddToShipment: false,
     addingMultipleItemsIntoShipment: false
@@ -283,17 +283,17 @@ export default class AddToShipmentModal extends Component {
       if (inbound_shipments && inbound_shipments.length) {
         return this.setState({ isModalOpenAddToShipment: true, selectedNode: node, addingMultipleItemsIntoShipment: false });
       }
-      this.setState({ isShipmentModalOpen: true, selectedNode: node, addingMultipleItemsIntoShipment: false });
+      this.setState({ isCreateShipmentModalOpen: true, selectedNode: node, addingMultipleItemsIntoShipment: false });
     });
   }
 
   handleCloseCreateShipmentModal = () => {
-    this.setState({ isShipmentModalOpen: false });
+    this.setState({ isCreateShipmentModalOpen: false });
   }
 
   handleOpenCreateShipmentModal = () => {
     this.setState({
-      isShipmentModalOpen: true,
+      isCreateShipmentModalOpen: true,
       isModalOpenAddToShipment: false
     });
   }
