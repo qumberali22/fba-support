@@ -145,6 +145,7 @@ class OutboundShipment < ApplicationRecord
             # hash["item_id"] =  pending_po.vendoritem.id
             hash["inbound_shipment_item"] =  inbound_shipment_item
             hash["work_order_detail"] =  work_order_detail
+            hash["images"] = images
 
         end
     end
