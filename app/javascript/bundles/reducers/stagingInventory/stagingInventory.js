@@ -453,6 +453,7 @@ const stagingInventory = (state = initialState, action) => {
         fetching: false
       };
     }
+    case 'CHECK_SKU_FOR_GATED_ITEMS_REQUEST':
     case 'UPLOAD_IMAGE_FOR_GATED_ITEMS_REQUEST': {
       return {
         ...state,
@@ -462,6 +463,8 @@ const stagingInventory = (state = initialState, action) => {
         }
       }
     }
+    case 'CHECK_SKU_FOR_GATED_ITEMS_FAILED':
+    case 'CHECK_SKU_FOR_GATED_ITEMS_SUCCESS':
     case 'UPLOAD_IMAGE_FOR_GATED_ITEMS_FAILED':
     case 'UPLOAD_IMAGE_FOR_GATED_ITEMS_SUCCESS': {
       return {
