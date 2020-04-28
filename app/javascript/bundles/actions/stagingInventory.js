@@ -729,27 +729,25 @@ export const removeFromBelt = ({ id }) => (dispatch) => {
     });
 };
 
-export const uploadGatedImages = ({ file }) => (dispatch) => {
-  const { name, type } = file;
-
-  dispatch({ type: 'UPLOAD_GATED_IMAGE_FROM_BELT_REQUEST' });
+export const submitGatedPitcure = ({ id, imageUrls }) => (dispatch) => {
+  dispatch({ type: 'UPLOAD_IMAGE_FOR_GATED_ITEMS_REQUEST' });
   return axios({
-    method: 'POST',
-    url: `/api/v2/outbound_shipments/presigned_urls`,
+    method: 'PUT',
+    url: `/api/v2/outbound_shipments/${id}`,
     data: {
-      file_list: JSON.stringify([
-        {
-          file_name: name,
-          content_type: type
-        }
-      ])
+      outbound_shipment: JSON.stringify({
+        images_attributes: imageUrls
+      })
     }
   })
-    .then(({ data }) => {
-      const { urls } = data || {};
+    .then(() => {
+      notification.success({
+        message: 'REMOVE FROM BELT',
+        description: 'Work Order has been removed from belt successfully',
+        top: 65
+      });
 
-
-      dispatch({ type: 'UPLOAD_GATED_IMAGE_FROM_BELT_SUCCESS' });
+      dispatch({ type: 'UPLOAD_IMAGE_FOR_GATED_ITEMS_SUCCESS' });
     })
     .catch((error) => {
       const { response } = error || {};
@@ -761,6 +759,6 @@ export const uploadGatedImages = ({ file }) => (dispatch) => {
         description: message || error.message,
         top: 65
       });
-      return dispatch({ type: 'UPLOAD_GATED_IMAGE_FROM_BELT_FAILED' });
+      return dispatch({ type: 'UPLOAD_IMAGE_FOR_GATED_ITEMS_FAILED' });
     });
 };
