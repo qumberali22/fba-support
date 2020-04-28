@@ -82,7 +82,8 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     locations = ShipmentLocation.where(inbound_shipment_id: nil)
 
     shipplans.each_with_index do |plan, index|
-      plan.expected_location = locations[index]
+      locations_count = ShipmentLocation.count
+      plan.expected_location = (locations[index].present?) ? locations[index] : ShipmentLocation.where(location_number: (locations_count+1)).first_or_create
     end
 
     ((render json: {success: false, message: 'Shipplan is not created.'}, status: 422);return) if shipplans.count == 0
@@ -229,6 +230,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   def map_filters(filters_hash)
     return if filters_hash.blank? || filters_hash[:filters].blank?
     filters_hash[:filters].each do |filter|
+
       case filter[:field]
       when "keyword"
         @search = filter[:value]
@@ -420,6 +422,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def remove_from_belt
+    ((render json: {success: true, message: "Work Order is not valid!"}, status: 422);return) if @work_order.shipment_id.blank?
     @work_order.update(removal_label_status: "HIDDEN")
     render json: {success: true, message: "Updated Successfully!", work_order: @work_order}, status: 200
   end

@@ -15,7 +15,7 @@ class AutoGeneratePosWorker
       next if (vendoritem.nil? || vendoritem.po.present?)
 
       po = Po.find_or_create_by(vendoritem_id: vendoritem.id)
-      po.update(bundle_quantity: vendoritem.packcount, case_quantity: vendoritem.case_quantity, automatic_generated: true, order_quantity: sku.re_order_quantity_for(30))
+      po.update(bundle_quantity: vendoritem.packcount, case_quantity: vendoritem.case_quantity, automatic_generated: true, order_quantity: sku.re_order_quantity_for_po(30))
     end
   end
 end
