@@ -151,12 +151,18 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTERS_PENDING_PURCHASE_ORDERS', payload: { filters } });
 };
 
-export const getShipplan = ({ poId }) => (dispatch) => {
+export const getShipplan = ({
+  id,
+  qty
+}) => (dispatch) => {
   dispatch({ type: 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
 
   return axios({
     method: 'POST',
-    url: `/api/v2/pending_pos/${poId}/create_ship_plan`
+    url: `/api/v2/pending_pos/${id}/create_ship_plan`,
+    data: {
+      quantity: qty
+    }
   })
     .then(({ data }) => {
       const { pending_po: newPendingPo } = data || {};
