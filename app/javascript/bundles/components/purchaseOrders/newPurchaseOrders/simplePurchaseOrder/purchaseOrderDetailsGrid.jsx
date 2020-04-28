@@ -50,7 +50,7 @@ class Grid extends React.Component {
     const formattedQueryString = queryString.split('/');
     const vendorId = Number(formattedQueryString[3]);
 
-    const { getPurchaseOrderDetails } = this.props;
+    const { getPurchaseOrderDetails, getWarehouses } = this.props;
     getPurchaseOrderDetails(vendorId).then(({payload}) => {
       const { vendor_addresses, company_addresses } = payload;
       if (vendor_addresses && vendor_addresses.length){
@@ -66,6 +66,7 @@ class Grid extends React.Component {
         });
       }
     });
+    getWarehouses();
   }
 
   componentWillUnmount(){
@@ -800,8 +801,8 @@ class Grid extends React.Component {
 
   handleConfirm = () => {
     const { defaultCompanyAddress, defaultVendorAddress, allowGatedProductList, holdForPictureIdList } = this.state;
-    const { createPurchaseOrder, getPurchaseOrderDetails, clearValidatedOrderItems, vendorId, validatedOrders } = this.props;
-
+    const { createPurchaseOrder, getPurchaseOrderDetails, clearValidatedOrderItems, vendorId, validatedOrders, warehouse } = this.props;
+    const { id } = warehouse;
     let purchaseOrderItems = [];
     if (allowGatedProductList && allowGatedProductList.length) {
       purchaseOrderItems = validatedOrders.filter(( { id, sku_status }) => (id !== allowGatedProductList.includes(id) || sku_status === 'OK'));
@@ -814,7 +815,7 @@ class Grid extends React.Component {
       return { id, hold_for_pictures };
     });
 
-    createPurchaseOrder(purchaseOrderItems, defaultCompanyAddress, defaultVendorAddress, vendorId).then(({payload}) => {
+    createPurchaseOrder(purchaseOrderItems, defaultCompanyAddress, defaultVendorAddress, vendorId, id).then(({payload}) => {
       const { success } = payload;
       if (success) {
         this.setState({

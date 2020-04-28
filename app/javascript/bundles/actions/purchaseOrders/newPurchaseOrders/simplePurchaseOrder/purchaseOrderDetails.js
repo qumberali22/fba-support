@@ -225,7 +225,8 @@ export const createPurchaseOrder = (
   purchaseOrderItemIds,
   defaultCompanyAddress,
   defaultVendorAddress,
-  vendorId
+  vendorId,
+  id
 ) => (dispatch) => {
   dispatch({ type: 'SEND_UNGATED_ORDER_ITEMS_REQUEST' });
 
@@ -236,7 +237,8 @@ export const createPurchaseOrder = (
       purchase_orders: JSON.stringify(purchaseOrderItemIds),
       ship_to_address_id: defaultCompanyAddress,
       ship_from_address_id: defaultVendorAddress,
-      vendor_id: vendorId
+      vendor_id: vendorId,
+      warehouse_id: id
     }
   }).then(({ data }) => {
     const { success, pending_po_index: pendingPoIndex } = data;
@@ -426,6 +428,34 @@ export const getCompanyAddresses = (companyId) => (dispatch) => {
     });
 
     return dispatch({ type: 'GET_COMPANY_ADDRESSES_FAILED' });
+  });
+};
+
+export const getWarehouses = () => (dispatch) => {
+  dispatch({ type: 'GET_WAREHOUSES_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/warehouses'
+  }).then(({ data }) => {
+    const { success, warehouse } = data;
+    if (success) {
+      return dispatch({ type: 'GET_WAREHOUSES_SUCCESS', payload: warehouse });
+    }
+    notification.warning({
+      message: 'GET WAREHOUSES',
+      description: 'Error in fetching Get Warehouses',
+      top: 65
+    });
+    return dispatch({ type: 'GET_WAREHOUSES_FAILED' });
+  }).catch((error) => {
+    notification.error({
+      message: 'GET WAREHOUSES',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'GET_WAREHOUSES_FAILED' });
   });
 };
 

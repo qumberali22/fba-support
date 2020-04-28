@@ -5,6 +5,7 @@ const initialState = {
   total_records: 0,
   validatedOrders: [],
   selectedItems: [],
+  warehouse: [],
   fetchingForDrawer: false,
   companyAddresses: [],
   vendorAddresses: [],
@@ -147,6 +148,12 @@ const purchaseOrderDetails = (state = initialState, action) => {
         ...state,
         fetching: false,
         updatedPurchaseOrder
+      };
+    }
+    case 'GET_WAREHOUSES_SUCCESS': {
+      return {
+        ...state,
+        warehouse: [...action.payload]
       };
     }
     case 'GET_PURCHASE_ORDER_DETAILS_SUCCESS': {
