@@ -224,7 +224,7 @@ export default class AddToShipmentModal extends Component {
               <Button
                 disabled={inbound_shipment_item}
                 icon='car'
-                onClick={() => this.handleCreatePlan({ node })}
+                onClick={() => this.setState({ isModalOpenAddToShipment: true, selectedNode: node })}
                 style={{
                   width: 35,
                   marginRight: 5

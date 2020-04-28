@@ -2,7 +2,7 @@ import React, { Component } from 'react'
 import { Divider, Steps, Button, Icon, Modal } from 'antd';
 const { Step } = Steps;
 
-import CreatePlanForm from './createPlan/CreatePlanForm';
+import CreatePlanForm from './CreatePlanForm';
 import ChoosePlanForm from './ChoosePlanForm';
 import UpdateQuantityForm from './UpdateQuantityForm';
 
@@ -55,19 +55,16 @@ export default class CreateNewShipmentModal extends Component {
   // }
 
   submitCreatePlan = () => {
-    const { createPlan, isCasePack, selectedWorkOrder } = this.props;
+    const { createPlan, selectedNode } = this.props;
 
-    const { case_qty: caseQty, id } = selectedWorkOrder || {};
+    const { data } = selectedNode;
+    const { id } = data || {};
     const { validateFieldsAndScroll } = this.currentForm;
 
     validateFieldsAndScroll((err, values) => {
       if (!err) {
-        const { warehouse, looseQty, isSingle, boxQty, shippingMethod, isDeliveredByAmazon = false, carrier, name, email, phone, fax } = values;
-        let qty = isSingle ? 1 : (looseQty || boxQty);
-
-        if (isCasePack) {
-          qty = caseQty * qty;
-        }
+        const { looseQty, isSingle, shippingMethod, isDeliveredByAmazon = false, carrier, name, email, phone, fax } = values;
+        let qty = isSingle ? 1 : looseQty;
 
         const transportContent = {
           delivery_by_amazon: isDeliveredByAmazon,
@@ -81,12 +78,7 @@ export default class CreateNewShipmentModal extends Component {
 
         this.setState({ transportContent });
 
-        createPlan({
-          stageId: id,
-          qty,
-          warehouseId: warehouse,
-          isCasePack
-        });
+        createPlan({ id, qty });
       }
     });
   }
@@ -139,7 +131,7 @@ export default class CreateNewShipmentModal extends Component {
   handleBack = () => {
     let { current } = this.state;
     const { resetPlans } = this.props;
-    
+
     resetPlans();
     this.setState({ current: --current });
   }
@@ -168,25 +160,27 @@ export default class CreateNewShipmentModal extends Component {
     }
 
     return (
-      <div>
-        <Button.Group>
-          <Button
-            disabled={current <= 0 || current === UPDATE_QUANTITY}
-            onClick={this.handleBack}
-            type="primary"
-            icon='left'>
-            Back
+      <div style={{ height: '32px' }}>
+        <div style={{ float: 'right' }}>
+          <Button.Group>
+            <Button
+              disabled={current <= 0 || current === UPDATE_QUANTITY}
+              onClick={this.handleBack}
+              type="primary"
+              icon='left'>
+              Back
           </Button>
-          <Button
-            type="primary"
-            loading={loading}
-            hidden={current === UPDATE_QUANTITY}
-            onClick={this.handleNext}>
-            {nextBtnText}
-            <Icon type="right" />
-          </Button>
-        </Button.Group>
-        <div>
+            <Button
+              type="primary"
+              loading={loading}
+              hidden={current === UPDATE_QUANTITY}
+              onClick={this.handleNext}>
+              {nextBtnText}
+              <Icon type="right" />
+            </Button>
+          </Button.Group>
+        </div>
+        <div style={{ float: 'left' }}>
           <Button
             onClick={this.handleClose}>
             Close
@@ -197,12 +191,10 @@ export default class CreateNewShipmentModal extends Component {
   }
 
   render() {
-    const { isCreateShipmentModalOpen, selectedWorkOrder } = this.props;
+    const { isCreateShipmentModalOpen } = this.props;
     const { current } = this.state;
     const stepsOptions = steps.map(({ title }, index) => <Step key={index} title={title} />);
     const CurrentStep = steps[current].content
-    const { vendoritem } = selectedWorkOrder || {};
-    const { full_name } = vendoritem || {};
 
     return (
       <Modal
@@ -214,12 +206,8 @@ export default class CreateNewShipmentModal extends Component {
         closable={false}
         onCancel={this.handleClose}>
         <div>
-          <Steps current={current}>
-            {stepsOptions}
-          </Steps>
-          <div style={{
-            marginTop: '30px'
-          }}>
+          <Steps current={current}>{stepsOptions}</Steps>
+          <div style={{ marginTop: '30px' }}>
             <CurrentStep
               {...this.props}
               ref={form => this.currentForm = form}
