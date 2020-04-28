@@ -383,7 +383,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
       shipment.generate_invoice
       shipment.generate_shipment_invoice
       shipment.shipment_locations.update(inbound_shipment_id: nil)
-      UserMailer.shipment_mark_as_shipped_notification(user, sku_count, total_units).deliver_now
+      UserMailer.shipment_mark_as_shipped_notification(user, sku_count, total_units, shipment.shipment_id).deliver_now
       render json: {success: true, message: "Shipment mark as SHIPPED and Locations have been released!"}, status: 200
     else
       render json: {success: false, message: response[:error].to_s}, status: 422

@@ -240,10 +240,11 @@ class UserMailer < ApplicationMailer
     mail(to: "steven@sales.support", cc: "sina@sales.support", from: "info@sales.support", subject: "Your bundle quantity has changed ! ")
 	end
 
-  def shipment_mark_as_shipped_notification(user, sku_count, total_units)
+  def shipment_mark_as_shipped_notification(user, sku_count, total_units, shipment_id)
     @user = user
 		@sku_count = sku_count
 		@total_units = total_units
+		@shipment_id = shipment_id
     mail(to: get_to_address(user.email),  from: "info@sales.support", subject: "Shipment Mark As Shipped")
   end
 
