@@ -15,7 +15,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
   include ::SellerSkusHelper
   before_action :authenticate_user!
-  before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order, :destroy, :print_fba_labels, :remove_from_belt]
+  before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order, :destroy, :print_fba_labels, :remove_from_belt, :check_sku]
   impersonates :user
 
   def update
@@ -445,6 +445,13 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     work_orders = params[:work_orders].to_a
     work_orders = OutboundShipment.mix_2d_removal_update(work_orders)
     render json: {success: true, message: "Updated Successfully!", work_orders: work_orders}, status: 200
+  end
+
+  def check_sku
+    seller_sku = @work_order.vendoritem.seller_sku
+    user = @work_order.vendoritem.seller_sku.user
+    GenerateTestShipmentPlanService.new(user, seller_sku, 1).generate_shipment_plan
+    render json: {success: true, message: "Sku Status refreshed Successfully!", work_order: @work_order.reload}, status: 200
   end
 
   private

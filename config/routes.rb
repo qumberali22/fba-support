@@ -396,6 +396,7 @@ Rails.application.routes.draw do
           get :print_fba_labels
           get :reset_work_order
           put :remove_from_belt
+          get :check_sku
         end
       end
       resources :pending_pos do
