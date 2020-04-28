@@ -314,7 +314,7 @@ class FiltersService
     order_string
   end
 
-  def self.get_order_string( sort_options, model_name=nil)
+  def self.get_order_string_new( sort_options, model_name=nil)
     if model_name == 'pending_pos'
       sort_string_for_pending_pos(sort_options)
     else
@@ -322,9 +322,10 @@ class FiltersService
     end
   end
 
-  def sort_string_for_pending_pos sort_options
+  def self.sort_string_for_pending_pos sort_options
     order_string = ""
-    sortOptions.each do |key, value|
+    index = 0
+    sort_options.each do |key, value|
       if key == "created_at"
         order_string += "pending_pos.created_at"
       elsif key == "bundle_quantity"
@@ -350,8 +351,11 @@ class FiltersService
       else
         order_string += "#{key}"
       end
-      order_string = "#{order_string} #{value.upcase} "
+      index = index + 1
+      order_string = " #{order_string} #{value.upcase}"
+      order_string += ", " if index < sort_options.count
     end
+    order_string
   end
 
   def self.range_query(column, value, type, operator)
