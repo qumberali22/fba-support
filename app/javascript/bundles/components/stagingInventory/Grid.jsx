@@ -415,13 +415,12 @@ class Grid extends React.Component {
       colId: 'gatedActions',
       headerName: 'Actions',
       pinned: 'right',
-      width: 85,
-      cellRendererFramework: ({ data }) => {
+      width: 100,
+      cellRendererFramework: ({ node }) => {
         const { setSelectedValuesForAddToShipment } = this.props;
-        const { inbound_shipment_item } = data;
 
-        const { inbound_shipment } = inbound_shipment_item || {};
-        const { shipment_id } = inbound_shipment || {};
+        const { data } = node;
+        const { isCheckSKULoading } = data;
         return (
           <div>
             <Tooltip title='Upload Pictures'>
@@ -434,8 +433,20 @@ class Grid extends React.Component {
                 size='small'
                 onClick={() => {
                   this.setState({ isUploadPuctureDrawerOpen: true });
-                  setSelectedValuesForAddToShipment({ selectedWorkOrder: data })
+                  setSelectedValuesForAddToShipment({ selectedWorkOrder: data });
                 }}
+              />
+            </Tooltip>
+
+            <Tooltip title={isCheckSKULoading ? 'Checking...' : 'ReCheck SKU'}>
+              <Button
+                style={{
+                  width: 35,
+                  marginRight: 5
+                }}
+                icon={isCheckSKULoading ? 'loading' : 'sync'}
+                size='small'
+                onClick={() => this.handleCheckSku({ node })}
               />
             </Tooltip>
           </div>
@@ -443,6 +454,24 @@ class Grid extends React.Component {
       }
     }
   ];
+
+  handleCheckSku = ({ node }) => {
+    const { data } = node;
+    const { id } = data || {};
+
+    const { checkSKU } = this.props;
+
+    node.data.isCheckSKULoading = true;
+    this.gridApi.redrawRows({ rowNodes: [node]});
+    checkSKU({ id }).then(({ workOrder }) => {
+      if (workOrder) {
+        node.data = workOrder;
+      }
+
+      node.data.isCheckSKULoading = false;
+      this.gridApi.redrawRows({ rowNodes: [node]});
+    });
+  }
 
   handleOnCloseUploadDrawer = () => {
     this.setState({ isUploadPuctureDrawerOpen: false });
