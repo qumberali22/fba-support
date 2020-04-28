@@ -5,6 +5,6 @@ class NotifyAboutSkusWithHighPackCountWorker
   sidekiq_options retry: false, backtrace: true, queue: :default
 
   def perform
-    HighPackcountSkusNotificationService.new.send_notification
+    SkusNotificationService.new.high_pack_count_skus_notification
   end
 end

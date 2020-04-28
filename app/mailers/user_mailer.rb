@@ -272,4 +272,10 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address("sina@sales.support"), cc: get_to_address("steven@sales.support"), from: "info@sales.support", subject: "Skus with High Pack Count for #{Date.current}")
   end
 
+  def missing_cost_skus_notification(skus_csv)
+    attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
+    attachments["skus-with-missing_cost-for-#{Date.current}.csv"] = {mime_type: 'text/csv', content: skus_csv}
+    mail(to: get_to_address("sina@sales.support"), cc: get_to_address("steven@sales.support"), from: "info@sales.support", subject: "Skus with Missing Cost for #{Date.current}")
+  end
+
 end
