@@ -81,7 +81,7 @@ class Vendoritem < ApplicationRecord
   end
 
   def title
-    title = vendortitle || vendorasin.name
+    title = vendortitle || vendorasin.name || seller_sku&.title
     unless title.nil?
       title
     else
