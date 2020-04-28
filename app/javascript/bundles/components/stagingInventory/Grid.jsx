@@ -420,7 +420,7 @@ class Grid extends React.Component {
         const { setSelectedValuesForAddToShipment } = this.props;
 
         const { data } = node;
-        const { isCheckSKULoading } = data;
+        const { isCheckSKULoading, images } = data;
         return (
           <div>
             <Tooltip title='Upload Pictures'>
@@ -433,6 +433,7 @@ class Grid extends React.Component {
                 size='small'
                 onClick={() => {
                   this.setState({ isUploadPuctureDrawerOpen: true });
+                  this.UploadPictureDrawer.setState({ urls: images });
                   setSelectedValuesForAddToShipment({ selectedWorkOrder: data });
                 }}
               />
@@ -840,6 +841,7 @@ class Grid extends React.Component {
         <UploadPictureDrawer
           {...this.props}
           {...this.state}
+          ref={(ref) => this.UploadPictureDrawer = ref}
           onClose={this.handleOnCloseUploadDrawer}
         />
       </div>

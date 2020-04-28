@@ -88,7 +88,7 @@ export default class AddToNewShipmentDrawer extends Component {
   }
 
   handleOnSubmit = () => {
-    const { submitGatedPitcure, selectedWorkOrder } = this.props;
+    const { submitGatedPitcure, selectedWorkOrder, getStagingInventory } = this.props;
     const { id } = selectedWorkOrder || {};
     let { urls } = this.state;
     urls = urls.filter(({ url, name }) => url && name );
@@ -97,6 +97,7 @@ export default class AddToNewShipmentDrawer extends Component {
       imageUrls: urls,
       id
     })
+      .then(() => getStagingInventory());
   }
 
   render() {
@@ -158,12 +159,13 @@ export default class AddToNewShipmentDrawer extends Component {
                 })
               }
             </Carousel>
+            {(!urls || !urls.length) && <Avatar shape="square" icon="file-jpg" style={{ width: '100%' }} size={200} />}
           </div>
           <div style={{ height: '10%'}}>
             <Button
               type='primary'
               loading={fetching}
-              disabled={!urls || !urls.length || !urls.some((image) => image && image.url && image.name )}
+              disabled={!fileList || !fileList.length}
               onClick={this.handleOnSubmit}
               style={{ marginTop: '20px' }}>
               Submit

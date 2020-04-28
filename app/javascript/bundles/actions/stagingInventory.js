@@ -742,8 +742,8 @@ export const submitGatedPitcure = ({ id, imageUrls }) => (dispatch) => {
   })
     .then(() => {
       notification.success({
-        message: 'REMOVE FROM BELT',
-        description: 'Work Order has been removed from belt successfully',
+        message: 'UPLOAD PICTURES',
+        description: 'Pictures have been uploaded succeessfully.',
         top: 65
       });
 
@@ -755,7 +755,7 @@ export const submitGatedPitcure = ({ id, imageUrls }) => (dispatch) => {
       const { message } = data || {};
 
       notification.error({
-        message: 'REMOVE FROM BELT',
+        message: 'UPLOAD PICTURES',
         description: message || error.message,
         top: 65
       });
