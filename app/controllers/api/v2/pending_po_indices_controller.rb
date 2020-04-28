@@ -15,7 +15,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       total_records: total_records,
       pending_po_indices: pending_po_indices.page(params[:page_num] || 1).per(params[:per_page] || 10)
                           .as_json(methods: [:order_qty, :order_e_cost, :confirmed_qty, :confiremd_e_cost, :received_quantity, :total_shipped_pack, :sku_count, :missing_quantity],
-                          include: [{pending_pos: {include: [:vendoritem, :inbound_shipment_item, :inbound_shipplan_item]}}, {vendor: {include: [:warehouse_vendor, user: {methods: :full_name}]}}])
+                          include: [{pending_pos: {include: [:vendoritem, :inbound_shipment_items, :inbound_shipplan_items]}}, {vendor: {include: [:warehouse_vendor, user: {methods: :full_name}]}}])
     }
   end
 
@@ -85,6 +85,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       data_by_shipments << {shipment_id: pending_po.inbound_shipment_item&.inbound_shipment&.shipment_id, asin: pending_po.vendoritem&.vendorasin&.asin, quantity_to_be_boxed: pending_po.order_quantity/pending_po.bundle_quantity, box_count: pending_po.order_quantity/pending_po.case_quantity}
     end
     @user = @pending_po_index.vendor.user
+    po_name = @pending_po_index.po_code || @pending_po_index.po_name
     fba_labels_raw_data = []
     data_by_shipments.group_by { |d| d[:shipment_id] }.each do |shipment_id, raw_data|
       @label_data = ""
@@ -115,13 +116,13 @@ class Api::V2::PendingPoIndicesController < ActionController::API
             right:0
           },
       )
-      dir = Rails.root.join('public', 'pdfs', @pending_po_index.po_name, shipment_id)
+      dir = Rails.root.join('public', 'pdfs', po_name, shipment_id)
       FileUtils.mkdir_p(dir)
       File.open("#{dir}/2d-labels.pdf", 'wb') {|f| f.write pdf }
       fba_labels_raw_data << {shipment_id: shipment_id, dir: dir}
     end
     @pending_po_index.update(labels_status: "In Progress")
-    GenerateFbaLabels.perform_async(@pending_po_index.id, Rails.root.join('public', 'pdfs', @pending_po_index.po_name), fba_labels_raw_data, @user.id)
+    GenerateFbaLabels.perform_async(@pending_po_index.id, Rails.root.join('public', 'pdfs', po_name), fba_labels_raw_data, @user.id)
   end
 
   def update

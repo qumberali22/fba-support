@@ -9,18 +9,43 @@ class GenerateFbaLabels
 
   def perform(pending_poi_id, po_folder_path, fba_labels_raw_data, user_id)
     pending_poi = PendingPoIndex.find(pending_poi_id)
+    po_name = pending_poi.po_code || pending_poi.po_name
     begin
       user = User.find(user_id)
       fba_labels_raw_data.each do |shipment_fba_label|
         shipment = InboundShipment.find_by_shipment_id(shipment_fba_label["shipment_id"])
         print_fba_labels(shipment, shipment_fba_label["dir"])
       end
-      zip_filepath = generate_zip_file(pending_poi.po_name, po_folder_path)
+      pending_poi.pending_pos.each do |pending_po|
+        fnsku = pending_po.vendoritem&.seller_sku&.fnsku
+        next if pending_po.case_quantity <= 1 || fnsku.blank?
+        print_product_label(pending_po, po_folder_path, fnsku, user)
+      end
+
+      zip_filepath = generate_zip_file(po_name, po_folder_path)
       UserMailer.shipment_labels_notification(user, zip_filepath).deliver_now
       pending_poi.update(labels_status: "Completed")
     rescue => e
       pending_poi.update(labels_status: e.message)
     end
+  end
+
+  def print_product_label(pending_po, po_folder_path, fnsku, user)
+    pdf = WickedPdf.new.pdf_from_string(
+      ActionController::Base.new.render_to_string(:template => 'outbound_shipments/fnsku_label.html.erb', :layout => 'layouts/pdf_email.html.erb', locals: {pending_po: pending_po, user: user}),
+      :page_height => 15,
+      :page_width => 15,
+      :margin => {
+        top: 1,
+          bottom:0,
+          left:0,
+          right:0
+        },
+    )
+
+    dir = Rails.root.join(po_folder_path, "products_label")
+    FileUtils.mkdir_p(dir)
+    File.open("#{dir}/#{fnsku}.pdf", 'wb') {|f| f.write pdf }
   end
 
   def generate_zip_file(po_name, po_folder_path)

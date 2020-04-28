@@ -378,32 +378,23 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
   def create_from_ppo_plan
     pending_po = PendingPo.find(params[:pending_po_id])
+    ((render json: {success: false, message: "Doesn't exist any plan item!"}, status: 422);return) if pending_po.inbound_shipplan_items.blank?
 
-    ((render json: {success: false, message: "Doesn't exist any plan item!"}, status: 422);return) if pending_po.inbound_shipplan_item.blank?
-    ((render json: {success: false, message: 'Pending Po has multiple items!'}, status: 422);return) if (InboundShipplanItem.where(pending_po_id: pending_po.id).count > 1) || (InboundShipmentItem.where(pending_po_id: pending_po.id).count > 1)
+    shipments = []
+    pending_po.inbound_shipplan_items.each do |plan_item|
+      next if pending_po.nil? || plan_item.inbound_shipplan.nil?
+      result = createshipment(plan_item.inbound_shipplan, true)
+      result[:shipment] = @shipment
+      shipments << result
+    end
+    pending_po.reload
+    pending_po.in_shipment_quantity = pending_po.inbound_shipment_items.sum(:quantity_shipped)
+    pending_po.save
 
-    plan_item = pending_po.inbound_shipplan_item
-    ship_qty = (pending_po.order_quantity/pending_po.bundle_quantity).to_i
-
-    seller_sku = pending_po.vendoritem.seller_sku
-    sku = seller_sku.sku
-
-    result = createshipment(plan_item.inbound_shipplan, true)
-    if result.present? && result[:code] == 422
-      pending_po.reload
-      render json: {success: false, message: 'This operation may partially not successful!', pending_po: pending_po}, status: 422
+    if (shipments.pluck(:code).include? 422)
+      render json: {success: false, message: 'This operation may partially not successful!', pending_pos: shipments}, status: 422
     else
-      @shipment.update(pending_po_index_id: pending_po.pending_po_index.id)
-      result = updateshipment(@shipment.id, params[:pending_po_id], ship_qty, true)
-      pending_po.reload
-      if result[:status]
-        inbound_shipment_item = @shipment.inbound_shipment_items.where(seller_sku:  sku).first_or_create
-        inbound_shipment_item.quantity_shipped = ship_qty
-        inbound_shipment_item.save
-        render json: {success: true, message: 'Shipment successfully created.', pending_po: pending_po}, status: 200
-      else
-        render json: {success: false, message: result[:msg], pending_po: pending_po}, status: 422
-      end
+      render json: {success: true, message: 'Shippment successfully created.', pending_pos: shipments}, status: 200
     end
   end
 
@@ -430,12 +421,12 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
     same_product = inbound_shipment.inbound_shipment_items.where(seller_sku:  sku).first
     if same_product
-      new_qty = (pending_po.order_quantity/pending_po.bundle_quantity).to_i
+      new_qty = pending_po.quantity_available_for_shipment
       shipping_quantity = same_product.quantity_shipped + new_qty
       result = updateshipment(inbound_shipment.id, params[:pending_po_id], 0, true)
     else
       result = {status:  true}
-      new_qty = (pending_po.order_quantity/pending_po.bundle_quantity).to_i
+      new_qty = pending_po.quantity_available_for_shipment
       shipping_quantity = new_qty
     end
 
@@ -529,10 +520,10 @@ class Api::V2::InboundShipmentsController < ActionController::API
       same_product = inbound_shipment.inbound_shipment_items.where(seller_sku:  sku).first
 
       if same_product
-        new_qty = (pending_po.order_quantity/pending_po.bundle_quantity).to_i
+        new_qty = pending_po.quantity_available_for_shipment
         shipping_quantity = same_product.quantity_shipped + new_qty
       else
-        new_qty = (pending_po.order_quantity/pending_po.bundle_quantity).to_i
+        new_qty = pending_po.quantity_available_for_shipment
         shipping_quantity = new_qty
       end
       inbound_shipment_item = {

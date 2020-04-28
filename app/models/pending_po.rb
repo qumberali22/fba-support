@@ -26,6 +26,7 @@
 #  bundle_quantity              :integer
 #  case_quantity                :integer
 #  order_id                     :string(255)
+#  in_shipment_quantity         :integer          default(0)
 #
 # Indexes
 #
@@ -42,8 +43,8 @@ class PendingPo < ApplicationRecord
   belongs_to  :vendoritem
   belongs_to  :customer_invoice
   belongs_to  :location_item, optional: true
-  has_one     :inbound_shipplan_item, dependent: :destroy
-  has_one     :inbound_shipment_item, dependent: :destroy
+  has_many    :inbound_shipment_items, dependent: :destroy
+  has_many    :inbound_shipplan_items, dependent: :destroy
 
   # changed to through pending_po
   # belongs_to  :invoice
@@ -108,6 +109,10 @@ class PendingPo < ApplicationRecord
     order_quantity.to_i - received_quantity
   end
 
+  def quantity_available_for_shipment
+    (order_quantity/bundle_quantity).to_i - in_shipment_quantity
+  end
+
   def fee_per_label(box_label)
     if vendoritem.seller_sku.nil?
       return ''
@@ -159,13 +164,14 @@ class PendingPo < ApplicationRecord
   def as_json(options={all_info: false })
     super.except("created_at", "updated_at", "status_date").tap do |hash|
       hash["remained"] = remained
+      hash["quantity_available_for_shipment"] = quantity_available_for_shipment
       hash["created_at"] = created_at.strftime("%B %d, %Y")
       hash["datatype"] = "pending_po_item"
       hash["stage_status"] = ""
       hash["shipment_id"] = ""
       hash["pending_po_index"] = pending_po_index unless options[:all_info]
-      hash["inbound_shipment_item"] = inbound_shipment_item
-      hash["inbound_shipplan_item"] = inbound_shipplan_item
+      hash["inbound_shipment_items"] = inbound_shipment_items
+      hash["inbound_shipplan_items"] = inbound_shipplan_items
       hash["vendoritem"] = vendoritem if options[:all_info]
       next unless options[:all_info]
       hash["sku"] = vendoritem.sellersku

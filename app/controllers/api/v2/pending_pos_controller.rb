@@ -202,19 +202,20 @@ class Api::V2::PendingPosController < ActionController::API
 
   def create_ship_plan
     pending_po = PendingPo.find_by(id: params[:id])
+    ((render json: {status: false, message: 'Missing Parameters!'}, status: 422 );return) if params[:quantity].nil?
+    qty = params[:quantity].to_i
     pending_po_index = pending_po.pending_po_index
-    # if params[:warehouse_id].present?
-    #   address = Address.find(params[:warehouse_id])
-    # else
-    #   address = pending_po_index.vendor_address
-    # end
+
     address = pending_po_index.vendor_address
 
     ((render json: {status: false, message: 'Vendor address not provided!'}, status: 404 );return) if address.blank?
     warehouse_address = address.warehouse_address
 
-    ship_plan = pending_po.inbound_shipplan_item&.inbound_shipplan
-    ship_plan.destroy unless ship_plan.nil?
+    pending_po.inbound_shipplan_items.joins(:inbound_shipplan).pluck(:inbound_shipplan_id).each do |plan_id|
+      ship_plan = InboundShipplan.find_by(id: plan_id)
+      ship_plan.destroy unless ship_plan.nil?
+    end
+
     pending_po.reload
 
     sku = pending_po.vendoritem.seller_sku
@@ -243,7 +244,7 @@ class Api::V2::PendingPosController < ActionController::API
     end
     inbound_shipment_plan_request_item = {
       seller_sku: sku.sku,
-      quantity: 1,
+      quantity: qty,
       prep_details_list: prep_details, #need to check
     }
     inbound_shipment_plan_request_item[:quantity_in_case] = 1
