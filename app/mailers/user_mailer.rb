@@ -223,7 +223,7 @@ class UserMailer < ApplicationMailer
   def affiliates_stats_for_manager(manager, affiliates_data)
     @manager = manager
     @affiliates_data = affiliates_data
-    mail(to: get_to_address(manager.email), bcc: get_to_address("steven@sales.support"), from: "info@sales.support", subject: "Affiliate Stats For #{Date.current.to_s}")
+    mail(to: get_to_address(manager.email), bcc: get_to_address("steven@sales.support"), from: "info@sales.support", subject: "Affiliate Stats For #{Date.yesterday.to_s}")
   end
 
   def notify_total_mismatch(invoice, chargeable_total)
