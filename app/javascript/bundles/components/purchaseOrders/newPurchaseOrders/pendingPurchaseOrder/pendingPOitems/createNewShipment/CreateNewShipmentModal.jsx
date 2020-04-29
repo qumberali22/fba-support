@@ -140,9 +140,6 @@ export default class CreateNewShipmentModal extends Component {
 
   handleBack = () => {
     let { current } = this.state;
-    const { resetPlans } = this.props;
-
-    resetPlans();
     this.setState({ current: --current });
   }
 
