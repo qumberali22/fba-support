@@ -27,6 +27,7 @@ class Api::V2::WarehousesController < ActionController::API
   def create
     @warehouse = Warehouse.new(warehouse_params)
     if @warehouse.save
+      @warehouse.update(warehouse_id: current_user.id)
       response = {
         success: true,
         warehouse: @warehouse
@@ -45,12 +46,19 @@ class Api::V2::WarehousesController < ActionController::API
   def update
     @warehouse = Warehouse.find_by(id: params[:id])
     if @warehouse.update(warehouse_params)
+      response = {
+        success: true,
+        warehouse: @warhouse
+      }
+      code = 200
     else
+      response = {
+        success: false,
+        message: @warehouse.errors.full_messages
+      }
+      code = 401
     end
-    render json: {
-      success: true,
-      warehouse: @warhouse
-    }
+    render json: (response), code: code
   end
 
   def destroy
