@@ -58,7 +58,7 @@ class Api::V2::WarehousesController < ActionController::API
       }
       code = 401
     end
-    render json: (response), code: code
+    render json: (response), status: code
   end
 
   def destroy
