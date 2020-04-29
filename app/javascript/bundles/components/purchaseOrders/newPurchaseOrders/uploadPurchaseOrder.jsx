@@ -260,7 +260,7 @@ class Grid extends React.Component {
         break;
       }
 
-      if (caseQuantity && bundleQuantity && !(buyQuantity % bundleQuantity === 0)) {
+      if (caseQuantity && bundleQuantity && !(caseQuantity % bundleQuantity === 0)) {
         error = 'Buy Quantity(Singles) must be divisible by Bundle Quantity (If both provided)';
         break;
       }
