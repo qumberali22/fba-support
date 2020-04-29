@@ -500,11 +500,13 @@ class Api::V2::InboundShipmentsController < ActionController::API
     pending_pos = []
 
     pending_po_index.pending_pos.each do |pending_po|
-      next if pending_po.inbound_shipment_item.present?
+      next if pending_po.inbound_shipment_items.where(inbound_shipment_id: inbound_shipment.id).present?
 
       seller_sku = pending_po.vendoritem.seller_sku
       sku = seller_sku.sku
       ((invalid_items << {seller_sku: sku, reason: "Status not OK! #{seller_sku.sku_status}", pending_po_id: pending_po[:pending_po_id]});next) if (Rails.env.development? || Rails.env.staging?) && seller_sku.sku_status != "OK"
+
+      same_product = inbound_shipment.inbound_shipment_items.where(seller_sku:  sku).first
 
       prep_details = []
       prep_instructions = pending_po.vendoritem.seller_sku.prepinstruction
@@ -516,27 +518,32 @@ class Api::V2::InboundShipmentsController < ActionController::API
           }
           prep_details << prep_detail
         end
-      end
-      same_product = inbound_shipment.inbound_shipment_items.where(seller_sku:  sku).first
+        if same_product
+          new_qty = pending_po.quantity_available_for_shipment
+          shipping_quantity = same_product.quantity_shipped + new_qty
+        else
+          new_qty = pending_po.quantity_available_for_shipment
+          shipping_quantity = new_qty
+        end
 
-      if same_product
-        new_qty = pending_po.quantity_available_for_shipment
-        shipping_quantity = same_product.quantity_shipped + new_qty
+        inbound_shipment_item = {
+          seller_sku: pending_po.vendoritem.sellersku,
+          quantity_shipped: shipping_quantity,
+          prep_details_list: prep_details
+        }
+        pending_pos << { seller_sku: pending_po.vendoritem.sellersku, pending_po_id: pending_po.id}
+        inbound_shipment_items << inbound_shipment_item
       else
-        new_qty = pending_po.quantity_available_for_shipment
-        shipping_quantity = new_qty
+        invalid_items << {seller_sku: sku, reason: "Prep Instructions are not present!", pending_po_id: pending_po[:pending_po_id]}
       end
-      inbound_shipment_item = {
-        seller_sku: pending_po.vendoritem.sellersku,
-        quantity_shipped: shipping_quantity,
-        prep_details_list: prep_details
-      }
-      pending_pos << { seller_sku: pending_po.vendoritem.sellersku, pending_po_id: pending_po.id}
-      inbound_shipment_items << inbound_shipment_item
-    end
 
+    end
+    items_count = inbound_shipment_items.count
+    iteration = 0
     while true
       break if inbound_shipment_items.count == 0
+      ((render json: {status: false, message: 'Unhandled response occurred!'}, status: 422);return) if iteration > items_count
+
       result = update_bulk_items_in_shipment(inbound_shipment.id, inbound_shipment_items)
       break if result[:status]
 
@@ -544,8 +551,9 @@ class Api::V2::InboundShipmentsController < ActionController::API
       reason = extract_string(result[:msg], "reason=", "]").delete(")")
 
       inbound_shipment_items.delete_if { |h| h[:seller_sku] == sku }
-      pending_po = pending_pos.find {|ppo| ppo[:seller_sku] == item[:seller_sku] }
+      pending_po = pending_pos.find {|ppo| ppo[:seller_sku] == sku }
       invalid_items << {seller_sku: sku, reason: reason, pending_po_id: pending_po[:pending_po_id]}
+      iteration += 1
     end
 
     inbound_shipment_items.each do |item|
