@@ -203,8 +203,13 @@ export const createShipmentForPO = ({ poId, transportContent }) => (dispatch) =>
       tranport_content_tmp: transportContent
     }
   })
-    .then(() => {
-      dispatch({ type: 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_SUCCESS' });
+    .then(({ data }) => {
+      const { pending_po: pendingPo } = data || {};
+
+      dispatch({
+        type: 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_SUCCESS',
+        payload: { pendingPo }
+      });
 
       notification.success({
         message: 'CREATE BULK SHIPMENT',
@@ -212,7 +217,7 @@ export const createShipmentForPO = ({ poId, transportContent }) => (dispatch) =>
         top: 65
       });
 
-      return { isShipmentCreated: true  };
+      return { pendingPo };
     })
     .catch((error) => {
       const { response } = error || {};
@@ -313,7 +318,7 @@ export const getPoIndex = ({ poIndexId }) => (dispatch) => {
 
   return axios({
     method: 'GET',
-    url: `/api/v2/pending_po_indices/${poIndexId}`,
+    url: `/api/v2/pending_po_indices/${poIndexId}/get_ppoi`,
     params: {
       filters_hash: {
         filters: []

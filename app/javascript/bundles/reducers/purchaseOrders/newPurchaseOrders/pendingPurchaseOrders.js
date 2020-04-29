@@ -22,7 +22,8 @@ const initialState = {
   },
   createBulkShipment: {
     fetching: false,
-    shipplan: []
+    shipplan: [],
+    pendingPo: {}
   },
   addIntoExistingShipment: {
     fetching: false

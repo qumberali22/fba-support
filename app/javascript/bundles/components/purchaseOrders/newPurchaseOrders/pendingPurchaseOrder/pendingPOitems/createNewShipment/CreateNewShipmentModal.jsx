@@ -77,8 +77,8 @@ export default class CreateNewShipmentModal extends Component {
       poId: id,
       transportContent
     })
-     .then(({ isShipmentCreated }) => {
-       if (!isShipmentCreated) return;
+     .then(({ pendingPo }) => {
+       if (!pendingPo) return;
        this.setState({ current: UPDATE_QUANTITY });
      });
   }
