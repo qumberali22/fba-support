@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { Divider, Steps, Button, Icon, Modal } from 'antd';
+import { Steps, Button, Icon, Modal } from 'antd';
 const { Step } = Steps;
 
 import CreatePlanForm from './CreatePlanForm';
@@ -55,7 +55,8 @@ export default class CreateNewShipmentModal extends Component {
   // }
 
   submitCreatePlan = () => {
-    const { createPlan, selectedNode } = this.props;
+    const { getShipplan, selectedNode } = this.props;
+    const { CREATE_SHIPMENT } = stepTypes;
 
     const { data } = selectedNode;
     const { id } = data || {};
@@ -78,20 +79,29 @@ export default class CreateNewShipmentModal extends Component {
 
         this.setState({ transportContent });
 
-        createPlan({ id, qty });
+        getShipplan({ id, qty }).then(({ shipplan }) => {
+          if (!shipplan) return;
+          this.setState({ current: CREATE_SHIPMENT });
+        });
       }
     });
   }
 
   submitCreateShipment = () => {
-    const { choosePlan, selectedWorkOrder, isCasePack } = this.props;
+    const { createShipmentForPO, selectedNode } = this.props;
+    const { data } = selectedNode || {};
+    const { id } = data || {};
     const { transportContent } = this.state;
-    const { id } = selectedWorkOrder || {};
-    choosePlan({
-      stageId: id,
-      isCasePack,
+    const { UPDATE_QUANTITY } = stepTypes;
+
+    createShipmentForPO({
+      poId: id,
       transportContent
-    });
+    })
+     .then(({ isShipmentCreated }) => {
+       if (!isShipmentCreated) return;
+       this.setState({ current: UPDATE_QUANTITY });
+     });
   }
 
   handleNext = (e) => {
@@ -130,15 +140,12 @@ export default class CreateNewShipmentModal extends Component {
 
   handleBack = () => {
     let { current } = this.state;
-    const { resetPlans } = this.props;
-
-    resetPlans();
     this.setState({ current: --current });
   }
 
   footer = () => {
-    const { createNewShipment, fetching: rootFetching } = this.props;
-    const { fetching } = createNewShipment || {};
+    const { createBulkShipment, fetching: rootFetching } = this.props;
+    const { fetching } = createBulkShipment || {};
     const { current } = this.state;
     const { CREATE_SHIPMENT, CREATE_PLAN, UPDATE_QUANTITY } = stepTypes;
 

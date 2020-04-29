@@ -21,7 +21,8 @@ const initialState = {
     labelsStatus: ''
   },
   createBulkShipment: {
-    fetching: false
+    fetching: false,
+    shipplan: []
   },
   addIntoExistingShipment: {
     fetching: false
@@ -88,6 +89,7 @@ const pendingPurchaseOrders = (state = initialState, action) => {
         }
       };
     }
+    case 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_REQUEST':
     case 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_REQUEST': {
       return {
         ...state,
@@ -97,13 +99,16 @@ const pendingPurchaseOrders = (state = initialState, action) => {
         }
       }
     }
+    case 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_FAILED':
+    case 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_SUCCESS':
     case 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_FAILED':
     case 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_SUCCESS': {
       return {
         ...state,
         createBulkShipment: {
           ...state.createBulkShipment,
-          fetching: false
+          fetching: false,
+          ...action.payload
         }
       }
     }
@@ -130,7 +135,6 @@ const pendingPurchaseOrders = (state = initialState, action) => {
       }
     }
     case 'DELETE_GATED_FOR_PENDING_PURCHASE_ORDERS_REQUEST':
-    case 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_REQUEST':
     case 'GET_PO_INDEX_FOR_PENDING_PURCHASE_ORDERS_REQUEST': {
       return {
         ...state,
@@ -142,8 +146,6 @@ const pendingPurchaseOrders = (state = initialState, action) => {
     }
     case 'DELETE_GATED_FOR_PENDING_PURCHASE_ORDERS_FAILED':
     case 'DELETE_GATED_FOR_PENDING_PURCHASE_ORDERS_SUCCESS':
-    case 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_FAILED':
-    case 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_SUCCESS':
     case 'GET_PO_INDEX_FOR_PENDING_PURCHASE_ORDERS_FAILED':
     case 'GET_PO_INDEX_FOR_PENDING_PURCHASE_ORDERS_SUCCESS': {
       return {

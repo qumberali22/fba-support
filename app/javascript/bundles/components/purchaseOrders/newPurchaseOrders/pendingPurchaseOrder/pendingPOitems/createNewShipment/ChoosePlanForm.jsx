@@ -4,7 +4,7 @@ import { Table, Icon, Tooltip } from 'antd';
 const columns = [
   {
     title: 'Shipment Id',
-    dataIndex: 'shipplan_id'
+    dataIndex: 'plan_shipment_id'
   },
   {
     title: 'Destination',
@@ -16,70 +16,29 @@ const columns = [
       }
     }
   },
-  {
-    title: 'Estimated Location',
-    dataIndex: 'expected_location.location_number',
-    render: (text) => {
-      return {
-        children: text || <Tooltip title='All the available shipment locations are occupied. So we will create shipment without a location'><Icon type='close-circle'/> </Tooltip>,
-        props: {}
-      }
-    }
-  }
-];
-
-const looseBoxCol = [
+  // {
+  //   title: 'Estimated Location',
+  //   dataIndex: 'expected_location.location_number',
+  //   render: (text) => {
+  //     return {
+  //       children: text || <Tooltip title='All the available shipment locations are occupied. So we will create shipment without a location'><Icon type='close-circle'/> </Tooltip>,
+  //       props: {}
+  //     }
+  //   }
+  // },
   {
     title: 'No. Of Bundle(s)',
     dataIndex: 'ship_qty',
   }
-]
+];
 
-const completeBoxCols = (caseQty) => ([
-  {
-    title: 'Number of Box',
-    dataIndex: 'ship_qty',
-    render: (text) => {
-      return {
-        children: text / caseQty,
-        props: {}
-      }
-    }
-  },
-  {
-    title: 'Bundle(s) in a Box',
-    render: () => {
-      return {
-        children: caseQty,
-        props: {}
-      }
-    }
-  }
-]);
-
-const ChoosePlanForm = ({ createNewShipment, isCasePack, selectedWorkOrder }) => {
-  const { plans = [] } = createNewShipment || {};
-
-  const { case_qty: caseQty } = selectedWorkOrder || {};
-  
-  let computedCols = [];
-
-  if (isCasePack) {
-    computedCols = [
-      ...columns,
-      ...completeBoxCols(caseQty)
-    ]
-  } else {
-    computedCols = [
-      ...columns, 
-      ...looseBoxCol
-    ]
-  }
+const ChoosePlanForm = ({ createBulkShipment }) => {
+  const { shipplan = [] } = createBulkShipment || {};
 
   return (
     <Table
-      columns={computedCols}
-      dataSource={plans}
+      columns={columns}
+      dataSource={shipplan}
       rowKey='id'
       size='small'
       pagination={false}
