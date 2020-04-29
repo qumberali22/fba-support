@@ -576,6 +576,35 @@ class Api::V2::InboundShipmentsController < ActionController::API
     render json: {success: true, message: "Locations have been released!"}, status: 200
   end
 
+  def update_shipment_item_by_ppo
+    ((render json: {success: true, message: 'Missing Parameters!'}, status: 200);return) if [params[:shipment_item_id], params[:quantity], params[:pending_po_id]].any?(&:blank?)
+
+    shipment_item = InboundShipmentItem.find(params[:shipment_item_id])
+    ((render json: {success: false, message: 'Quantity must be greater than the previous quantity!'}, status: 422); return) if (shipment_item.quantity_shipped > params[:quantity].to_i)
+
+    shipment = shipment_item.inbound_shipment
+    pending_po = PendingPo.find(params[:pending_po_id])
+    sku = pending_po.vendoritem.seller_sku.sku
+    quantity = params[:quantity].to_i
+
+    ((render json: {success: false, message: 'Shippment not present against this plan!'}, status: 422); return) if shipment.blank?
+
+    # ((render json: {success: false, message: 'Quantity cannot be more then received quantity!'}, status: 401); return) if quantity > pending_po.received_quantity
+    result = updateshipment(shipment.id, params[:pending_po_id], 0, true)
+    if result[:status]
+      result = updateshipment(shipment.id, params[:pending_po_id], quantity, true)
+      if result[:status]
+        pending_po.in_shipment_quantity += (quantity - shipment_item.quantity_shipped)
+        pending_po.save
+        render json: {success: true, message: 'Shippment successfully updated.', pending_po: pending_po}, status: 200
+      else
+        render json: {success: false, message: 'Failed to update the quantity of shipment item.'}, status: 422
+      end
+    else
+      render json: {success: false, message: 'Failed to update the quantity of shipment item.'}, status: 422
+    end
+  end
+
   private
 
   def extract_string(string, start_f, end_t)

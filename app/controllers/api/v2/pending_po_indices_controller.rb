@@ -34,8 +34,8 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   def get_ppoi
     ppo_index = PendingPoIndex.find_by(id: params[:id])
     ((render json: {success: false, message: "Invalid Pending Po Index."}, status: 404);return) unless ppo_index
-    ((render json: {success: false, message: "The bundle quantity of some the items are not valid, it is not divisble to ordered quantity!"}, status: 422);return) if ppo_index.ppos.map(&:bundles).sum > 0
-    render json: {success: true, pending_po_index: ppo_index, pending_pos: ppo_index.ppos.as_json({ all_info: true })}, status: 200
+    ((render json: {success: false, message: "The bundle quantity of some the items are not valid, it is not divisble to ordered quantity!"}, status: 422);return) if ppo_index.pending_pos.map(&:bundles).sum > 0
+    render json: {success: true, pending_po_index: ppo_index, pending_pos: ppo_index.pending_pos.as_json({ all_info: true })}, status: 200
   end
 
   def vendors

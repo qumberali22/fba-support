@@ -426,6 +426,7 @@ Rails.application.routes.draw do
         collection do
           post :create_from_plan
           put :update_shipment_item
+          put :update_shipment_item_by_ppo
           get :working_shipments
           post :add_item_into_shipment
           get :users
