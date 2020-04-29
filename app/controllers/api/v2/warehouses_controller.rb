@@ -5,7 +5,7 @@ class Api::V2::WarehousesController < ActionController::API
   impersonates :user
 
   def index
-    @warehouses = Warehouse.all
+    @warehouses = Warehouse.owner_warehouses.or(Warehouse.where(id: current_user&.warehouse&.id))
     render json: {
       success: true,
       warehouse: @warehouses
@@ -131,7 +131,7 @@ class Api::V2::WarehousesController < ActionController::API
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     filters = params[:filters_hash][:filters] || [];
     return if filters.count <= 0
-    
+
     format_filters
     user_filter_string = "lower(email) LIKE :search_term OR lower(first_name) LIKE :search_term OR lower(last_name) LIKE :search_term"
     filters.each do |filter|

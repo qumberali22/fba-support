@@ -249,6 +249,7 @@ class User < ApplicationRecord
   def as_json(options={for_drop_down: false})
     super.except("updated_at").tap do |hash|
       hash[:full_name] = full_name
+      hash[:warehouse] = warehouse
       unless options[:for_drop_down]
         hash[:role] = role
         hash[:is_admin] = admin?

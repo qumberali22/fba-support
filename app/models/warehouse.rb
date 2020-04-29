@@ -18,6 +18,7 @@
 class Warehouse < ApplicationRecord
   belongs_to :user
   has_many :pending_po_indices
+  scope :owner_warehouses, -> {where(owner_warehouse: true)}
 
-  validates_uniqueness_of :name
+  validates_uniqueness_of :name, :address_line_1
 end
