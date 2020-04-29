@@ -211,7 +211,7 @@ class Grid extends React.Component {
       >
         <PageHeader
           style={{ height: "54px" }}
-          title="Workers"
+          title="Users"
           extra={[
             <Tooltip key="3" title="Add a new worker">
               <Button
@@ -220,7 +220,7 @@ class Grid extends React.Component {
                 icon="user-add"
                 type="primary"
               >
-                Worker
+                User
               </Button>
             </Tooltip>,
             <Input

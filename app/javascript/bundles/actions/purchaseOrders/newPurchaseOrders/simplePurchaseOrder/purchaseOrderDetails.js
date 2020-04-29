@@ -223,22 +223,19 @@ export const sendPurchaseOrderConfirmEmail = (pendingPoIndexId, purchaseOrderPDF
 
 export const createPurchaseOrder = (
   purchaseOrderItemIds,
-  defaultCompanyAddress,
+  defaultWarehouse,
   defaultVendorAddress,
-  vendorId,
-  id
+  vendorId
 ) => (dispatch) => {
   dispatch({ type: 'SEND_UNGATED_ORDER_ITEMS_REQUEST' });
-
   return axios({
     method: 'post',
     url: '/api/v2/purchase_orders/skip_gated',
     params: {
       purchase_orders: JSON.stringify(purchaseOrderItemIds),
-      ship_to_address_id: defaultCompanyAddress,
+      warehouse_id: defaultWarehouse,
       ship_from_address_id: defaultVendorAddress,
-      vendor_id: vendorId,
-      warehouse_id: id
+      vendor_id: vendorId
     }
   }).then(({ data }) => {
     const { success, pending_po_index: pendingPoIndex } = data;
