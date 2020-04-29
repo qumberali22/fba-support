@@ -107,12 +107,13 @@ class Api::V2::WarehousesController < ActionController::API
   def warehouse_params
     params.require(:warehouse).permit(
       :id,
-      :name,
+      :title,
       :address_line_1,
       :address_line_2,
       :city,
-      :state,
-      :postal_code
+      :state_or_province,
+      :postal_code,
+      :country
     )
   end
 

@@ -3,7 +3,6 @@
 # Table name: warehouses
 #
 #  id                :integer          not null, primary key
-#  name              :string(255)
 #  address_line_1    :string(255)
 #  address_line_2    :string(255)
 #  city              :string(255)
@@ -13,6 +12,8 @@
 #  zipcode           :string(255)
 #  state_or_province :string(255)
 #  owner_warehouse   :boolean          default(FALSE)
+#  title             :string(255)
+#  country           :string(255)
 #
 
 class Warehouse < ApplicationRecord
@@ -20,5 +21,5 @@ class Warehouse < ApplicationRecord
   has_many :pending_po_indices
   scope :owner_warehouses, -> {where(owner_warehouse: true)}
 
-  validates_uniqueness_of :name, :address_line_1
+  validates_uniqueness_of :title, :address_line_1
 end

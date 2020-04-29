@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200429084748) do
+ActiveRecord::Schema.define(version: 20200429093350) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
     t.string   "addressable_type"
@@ -1526,7 +1526,6 @@ ActiveRecord::Schema.define(version: 20200429084748) do
   end
 
   create_table "warehouses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
-    t.string   "name"
     t.string   "address_line_1"
     t.string   "address_line_2"
     t.string   "city"
@@ -1536,6 +1535,8 @@ ActiveRecord::Schema.define(version: 20200429084748) do
     t.string   "zipcode"
     t.string   "state_or_province"
     t.boolean  "owner_warehouse",   default: false
+    t.string   "title"
+    t.string   "country"
   end
 
   create_table "work_order_details", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
