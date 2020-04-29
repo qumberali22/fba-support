@@ -33,27 +33,6 @@ export default class CreateNewShipmentModal extends Component {
     transportContent: {}
   };
 
-  // componentWillReceiveProps(nextProps) {
-  //   const { setCreatePlanFalse, setChoosePlanFalse, getShipmentPlans, selectedWorkOrder, getStagingInventory, getShipments } = this.props;
-  //   const { createNewShipment } = nextProps;
-  //   const { createPlan, choosePlan } = createNewShipment || {};
-  //   const { CREATE_SHIPMENT, UPDATE_QUANTITY, CREATE_PLAN } = stepTypes;
-  //   const { id } = selectedWorkOrder || {};
-
-  //   if (createPlan) {
-  //     setCreatePlanFalse();
-  //     getShipmentPlans({ stageId: id })
-  //       .then(() => this.setState({ current: CREATE_SHIPMENT }));
-  //   }
-
-  //   if (choosePlan) {
-  //     setChoosePlanFalse();
-  //     getStagingInventory()
-  //       .then(() => this.setState({ current: UPDATE_QUANTITY }));
-  //     getShipments();
-  //   }
-  // }
-
   submitCreatePlan = () => {
     const { getShipplan, selectedNode } = this.props;
     const { CREATE_SHIPMENT } = stepTypes;
