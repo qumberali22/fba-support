@@ -538,9 +538,12 @@ class Api::V2::InboundShipmentsController < ActionController::API
       end
 
     end
-
+    items_count = inbound_shipment_items.count
+    iteration = 0
     while true
       break if inbound_shipment_items.count == 0
+      ((render json: {status: false, message: 'Unhandled response occurred!'}, status: 422);return) if iteration > items_count
+
       result = update_bulk_items_in_shipment(inbound_shipment.id, inbound_shipment_items)
       break if result[:status]
 
@@ -550,6 +553,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
       inbound_shipment_items.delete_if { |h| h[:seller_sku] == sku }
       pending_po = pending_pos.find {|ppo| ppo[:seller_sku] == sku }
       invalid_items << {seller_sku: sku, reason: reason, pending_po_id: pending_po[:pending_po_id]}
+      iteration += 1
     end
 
     inbound_shipment_items.each do |item|
