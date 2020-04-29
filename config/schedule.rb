@@ -125,7 +125,7 @@ when 'production'
     rake "pay_invoices:shipment_invoices", :environment => :production
   end
 
-  every 1.day, at: '10:00 pm' do
+  every 1.day, at: '10:00 am' do
     rake "reports:affiliates_stats_to_manager", :environment => :production
   end
 
