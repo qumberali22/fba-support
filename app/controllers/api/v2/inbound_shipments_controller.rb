@@ -392,9 +392,9 @@ class Api::V2::InboundShipmentsController < ActionController::API
     pending_po.save
 
     if (shipments.pluck(:code).include? 422)
-      render json: {success: false, message: 'This operation may partially not successful!', pending_pos: shipments}, status: 422
+      render json: {success: false, message: 'This operation may partially not successful!', pending_po: pending_po}, status: 422
     else
-      render json: {success: true, message: 'Shippment successfully created.', pending_pos: shipments}, status: 200
+      render json: {success: true, message: 'Shippment successfully created.', pending_po: pending_po}, status: 200
     end
   end
 

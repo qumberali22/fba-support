@@ -170,7 +170,7 @@ class PendingPo < ApplicationRecord
       hash["stage_status"] = ""
       hash["shipment_id"] = ""
       hash["pending_po_index"] = pending_po_index unless options[:all_info]
-      hash["inbound_shipment_items"] = inbound_shipment_items
+      hash["inbound_shipment_items"] = inbound_shipment_items.as_json
       hash["inbound_shipplan_items"] = inbound_shipplan_items
       hash["vendoritem"] = vendoritem if options[:all_info]
       next unless options[:all_info]
@@ -292,5 +292,9 @@ class PendingPo < ApplicationRecord
 
   def ppo_box_qty
     order_quantity.to_i/case_quantity.to_i
+  end
+
+  def bundles
+    order_quantity.to_i%bundle_quantity.to_i
   end
 end

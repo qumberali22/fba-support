@@ -373,6 +373,7 @@ Rails.application.routes.draw do
           post :generate_labels_for_shipments
           get :check_labels_status
           post :upload_invoice_file
+          get :get_ppoi
         end
       end
 

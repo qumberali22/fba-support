@@ -31,6 +31,13 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     render json: {success: true, pending_po_index: ppo_index, pending_pos: ppos.as_json({ all_info: true }), total_records: total_records}
   end
 
+  def get_ppoi
+    ppo_index = PendingPoIndex.find_by(id: params[:id])
+    ((render json: {success: false, message: "Invalid Pending Po Index."}, status: 404);return) unless ppo_index
+    ((render json: {success: false, message: "The bundle quantity of some the items are not valid, it is not divisble to ordered quantity!"}, status: 422);return) if ppo_index.ppos.map(&:bundles).sum > 0
+    render json: {success: true, pending_po_index: ppo_index, pending_pos: ppo_index.ppos.as_json({ all_info: true })}, status: 200
+  end
+
   def vendors
     vendors = if current_user.admin?
                 Vendor.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name")
