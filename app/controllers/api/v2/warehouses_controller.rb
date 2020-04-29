@@ -27,7 +27,7 @@ class Api::V2::WarehousesController < ActionController::API
   def create
     @warehouse = Warehouse.new(warehouse_params)
     if @warehouse.save
-      @warehouse.update(warehouse_id: current_user.id)
+      @warehouse.update(user_id: current_user.id)
       response = {
         success: true,
         warehouse: @warehouse
@@ -112,7 +112,7 @@ class Api::V2::WarehousesController < ActionController::API
       :address_line_2,
       :city,
       :state_or_province,
-      :postal_code,
+      :zipcode,
       :country
     )
   end
