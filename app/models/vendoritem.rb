@@ -82,11 +82,7 @@ class Vendoritem < ApplicationRecord
 
   def title
     title = vendortitle || vendorasin.name || seller_sku&.item_name
-    unless title.nil?
-      title
-    else
-      "Missing Name"
-    end
+    title.presence || "Missing Name"
   end
 
   def as_json(options={})
