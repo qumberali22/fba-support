@@ -165,14 +165,15 @@ export const getShipplan = ({
     }
   })
     .then(({ data }) => {
-      const { pending_po: newPendingPo } = data || {};
+      const { pending_po } = data || {};
+      const { inbound_shipplan_items } = pending_po || {};
 
       dispatch({
         type: 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_SUCCESS',
-        payload: { newPendingPo }
+        payload: { shipplan: inbound_shipplan_items }
       });
 
-      return { newPendingPo };
+      return { shipplan: inbound_shipplan_items };
     })
     .catch((error) => {
       const { response } = error || {};
