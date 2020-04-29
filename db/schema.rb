@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200423151920) do
+ActiveRecord::Schema.define(version: 20200429084748) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
     t.string   "addressable_type"
@@ -1339,7 +1339,6 @@ ActiveRecord::Schema.define(version: 20200423151920) do
     t.boolean  "valid_subscription",                          default: true
     t.string   "coupon_code"
     t.string   "bqool_file_path"
-    t.integer  "warehouse_id"
     t.integer  "warehouse_manager_id"
     t.index ["affiliate_manager_id"], name: "index_users_on_affiliate_manager_id", using: :btree
     t.index ["company_id"], name: "index_users_on_company_id", using: :btree
@@ -1531,10 +1530,12 @@ ActiveRecord::Schema.define(version: 20200423151920) do
     t.string   "address_line_1"
     t.string   "address_line_2"
     t.string   "city"
-    t.string   "state"
-    t.string   "postal_code"
-    t.datetime "created_at",     null: false
-    t.datetime "updated_at",     null: false
+    t.datetime "created_at",                        null: false
+    t.datetime "updated_at",                        null: false
+    t.integer  "user_id"
+    t.string   "zipcode"
+    t.string   "state_or_province"
+    t.boolean  "owner_warehouse",   default: false
   end
 
   create_table "work_order_details", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
