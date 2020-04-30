@@ -295,6 +295,15 @@ class PendingPo < ApplicationRecord
   end
 
   def bundles
-    order_quantity.to_i%bundle_quantity.to_i
+    (order_quantity && bundle_quantity) ? (order_quantity.to_i%bundle_quantity.to_i) : 0
   end
+
+  def boxes
+    (order_quantity && case_quantity) ? (order_quantity.to_i%case_quantity.to_i) : 0
+  end
+
+  def packs
+    (case_quantity && bundle_quantity && case_quantity > 1) ?  (case_quantity.to_i%bundle_quantity.to_i) : 0
+  end
+
 end
