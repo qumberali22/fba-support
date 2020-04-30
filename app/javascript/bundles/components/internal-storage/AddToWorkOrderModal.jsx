@@ -22,9 +22,7 @@ const formItemStyle = {
 
 class AddToWorkOrderModal extends Component {
   state = {
-    isLooseQty: true,
-    noOfStecker: 1,
-    packcount: ''
+    isLooseQty: true
   }
 
   handleAddToWorkOrder = (e) => {
@@ -74,44 +72,6 @@ class AddToWorkOrderModal extends Component {
     } else {
       callback();
     }
-  }
-
-  handleOnChangePack = _.debounce(({ target: { value }}, id) => {
-    const { setUpdatePackcount } = this.props;
-
-    if (!/^\d+$/.test(value)) {
-      return notification.error({
-        message: 'PACK COUNT',
-        description: 'Invalid pack count',
-        top: 65
-      });
-    };
-    setUpdatePackcount({ id, packcount: Number(value) });
-  }, 1000);
-
-  modalTitle = () => {
-    const { isLooseQty } = this.state;
-    return (
-      <div>
-        <span>Add to Work Order</span>
-        <span
-          style={{
-            marginLeft: '20px',
-            fontSize: '12px'
-          }}>
-        </span>
-        <Switch
-          checkedChildren="Loose Box"
-          unCheckedChildren='Complete Box'
-          onChange={(isLooseQty) => this.setState({ isLooseQty })}
-          checked={isLooseQty}
-          style={{
-            marginLeft: '5px',
-            width: '113px'
-          }}
-        />
-      </div>
-    );
   }
 
   fixQtyFormItems = (getFieldDecorator, packcount) => (
@@ -245,7 +205,7 @@ class AddToWorkOrderModal extends Component {
     
     return (
       <Modal
-        title={this.modalTitle()}
+        title='Add to Work Order'
         visible={isAddToWorkOrderOpen}
         footer={this.footerContent()}
         onCancel={this.handleClose}
@@ -266,20 +226,7 @@ class AddToWorkOrderModal extends Component {
               />
             </a>
             <div style={{ textAlign: 'center' }}>
-              <Group compact>
-                <Input
-                  size='small'
-                  style={{ width: '150px' }}
-                  onChange={(e) => {
-                    e.persist();
-                    this.handleOnChangePack(e, id);
-                  }}
-                  ref={(ref) => this.packcountBox = ref}
-                  defaultValue={packcount}
-                  addonBefore='Pack of'
-                  addonAfter={<Icon type='edit'/>}
-                />
-              </Group>
+              Pack of {packcount}
             </div>
           </div>
           <div

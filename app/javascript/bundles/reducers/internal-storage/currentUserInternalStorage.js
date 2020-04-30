@@ -9,6 +9,10 @@ const initialState = {
   pagination: {
     pageNumber: 1,
     pageSize: 25
+  },
+  addToWorkOrder: {
+    fetching: false,
+    locationItem: {}
   }
 };
 
@@ -16,7 +20,9 @@ export const currentUserInternalStorage = (state = initialState, action) => {
   switch (action.type) {
     case 'GET_CURRENT_USER_LOCATIONS_REQUEST':
     case 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_REQUEST':
+    case 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_REQUEST':
     case 'ADD_LOCATION_ITEM_FOR_PO_END_USER_REQUEST':
+    case 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_REQUEST':
     case 'GET_STORAGE_LOCATIONS_FOR_CURRENT_USER_REQUEST': {
       return {
         ...state,
@@ -31,6 +37,7 @@ export const currentUserInternalStorage = (state = initialState, action) => {
       };
     }
     case 'GET_CURRENT_USER_LOCATIONS_FAILED':
+    case 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_FAILED':
     case 'ADD_LOCATION_ITEM_FOR_PO_END_USER_FAILED':
     case 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_SUCCESS':
     case 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_FAILED':
@@ -75,6 +82,45 @@ export const currentUserInternalStorage = (state = initialState, action) => {
         ...state,
         locations: action.payload,
         fetching: false
+      };
+    }
+    case 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_REQUEST': {
+      return {
+        ...state,
+        addToWorkOrder: {
+          ...state.addToWorkOrder,
+          fetching: true
+        }
+      };
+    }
+    case 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_SUCCESS': {
+      return {
+        ...state,
+        ...action.payload
+      };
+    }
+    case 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_FAILED': {
+      return {
+        ...state,
+        addToWorkOrder: {
+          ...state.addToWorkOrder,
+          fetching: false
+        }
+      };
+    }
+    case 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_FAILED':
+    case 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_SUCCESS': {
+      return {
+        ...state,
+        ...action.payload,
+        fetching: false
+      };
+    }
+    case 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+        updatedLocationItem: action.payload
       };
     }
     default:

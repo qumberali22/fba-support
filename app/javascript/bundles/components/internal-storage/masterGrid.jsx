@@ -2,7 +2,6 @@ import React from "react";
 import { Tooltip, Spin, Row, Col, Tag, Select, PageHeader, Input, Icon, Pagination, Button, Modal, notification } from 'antd';
 import { AgGridReact } from "ag-grid-react";
 import { isEmpty } from 'lodash';
-import AddToWorkOrderModal from './AddToWorkOrderModal';
 
 const { confirm } = Modal;
 const { Option } = Select;
@@ -345,12 +344,12 @@ class Grid extends React.Component {
     {
       headerName: 'Actions',
       field: 'actions',
-      width: 210,
+      width: 90,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data, node } = params;
-        const { location, user, stored_item, relist_status, sellable_quantity, staging_quantity } = data || {};
+        const { location, user, stored_item, sellable_quantity, staging_quantity } = data || {};
         const { id: locationId } = location || {};;
         const { id: userId } = user || {};;
         const { id: storedItemId } = stored_item || {};
@@ -368,32 +367,7 @@ class Grid extends React.Component {
             </Tooltip>
           );
         }
-        const showRelistButton = (status, data) => {
-          if (['Completed', 'Pending', 'Error'].includes(status)) {
-            return (
-              <Tooltip key="approve" title='You can relabel only once !'>
-                <Button
-                  style={{marginRight:5}} disabled size='small' icon='retweet'>
-                  Relabel
-                </Button>
-              </Tooltip>
-            );
-          }
-      
-          return (
-            <Button
-              style={{marginRight:5}}
-              size='small'
-              onClick={() => {
-                nodeToBeUpdated = node;
-                this.showModalForReList(data)
-              }}
-              icon='retweet'>
-              Relabel
-            </Button>
-          );
-      
-        }
+
         const showAddToPoButton = () => {
           return (
             <Tooltip title='Add to PO'>
@@ -414,38 +388,15 @@ class Grid extends React.Component {
           );
         }
 
-        const AddToWorkOrderButton = () => (
-          <Tooltip title='Add to Work Order'>
-            <Button
-              style={{ marginLeft: 5 }}
-              size='small'
-              icon='inbox'
-              onClick={() => {
-                nodeToBeUpdated = node;
-                this.setState({
-                  isAddToWorkOrderOpen: true,
-                  selectedRow: data
-                });
-              }}>
-            </Button>
-          </Tooltip>
-        );
-
         return (
           <div style={{textAlign:'center'}}>
-            {showRelistButton(relist_status, data)}
             {showAddToPoButton()}
             {showRemoveButton()}
-            <AddToWorkOrderButton/>
           </div>
         );
       }
     }
   ];
-
-  handleCloseAddToWorkOrder = () => {
-    this.setState({ isAddToWorkOrderOpen: false });
-  }
 
   showModalForReList = (selectedRow) => {
     this.setState({
@@ -466,52 +417,6 @@ class Grid extends React.Component {
     }
   }
 
-  lookupListing = (e) => {
-    const { lookupExistingListing } = this.props;
-    const asin = e.target.value;
-
-    if (asin && asin.length === 10) {
-      lookupExistingListing(asin).then(() => {
-        this.setState({ isAsinVefired: true });
-        this.setState({ asin });
-      });
-    } else {
-      this.setState({ isAsinVefired: false });
-      this.setState({ asin: '' });
-    }
-  }
-
-  modelContent = (seller_sku) => {
-    const { isAsinVefired } = this.state;
-    const { relist_sku, fetching } = this.props;
-
-    const showSKUField = () => {
-      if (isAsinVefired) {
-        if (relist_sku) {
-          return (<Input key='existingSKU' disabled value={relist_sku} addonBefore='Existing SKU'></Input>)
-        }
-
-        return (<Input key='newSKU' addonBefore='New SKU' onChange={(e) => this.setState({ sku: e.target.value })}></Input>)
-      }
-
-      return (<div> Please enter valid ASIN !</div>);
-    }
-
-    return (
-      <div>
-        <Spin tip='Loading...' spinning={fetching}>
-          <p>
-            Use this form if you want to relabel the <b>{seller_sku ? seller_sku : 'N/A'}</b> with a different ASIN.
-          </p>
-          <Input addonBefore='New ASIN' style={{marginBottom:10}} onChange={this.lookupListing}></Input>
-          <div style={{textAlign: 'center'}}>
-            {showSKUField()}
-          </div>
-        </Spin>
-      </div>
-    );
-  }
-
   clearLocalState = () => {
     this.setState({
       isModalForPoVisible: false,
@@ -521,58 +426,6 @@ class Grid extends React.Component {
       sku: '',
       isAsinVefired: false
     });
-  }
-
-  saveForRelisting = () => {
-    const { saveReListing, relist_sku } = this.props;
-    const { selectedRow, asin, sku } = this.state;
-    const { id } = selectedRow || {};
-    if ((!sku) && relist_sku && relist_sku.length) {
-      saveReListing(id, asin, relist_sku).then(() => {
-        this.clearLocalState();
-      }).catch(() => {
-        this.clearLocalState();
-      });
-    } else {
-      saveReListing(id, asin, sku).then(() => {
-        this.clearLocalState();
-      }).catch(() => {
-        this.clearLocalState();
-      });
-    }
-  }
-
-  renderModalForRelist = () => {
-    const { isModalForReListVisible, isAsinVefired, selectedRow } = this.state;
-    const { stored_item } = selectedRow || {};
-    const { asin } = stored_item || {};
-    const { fetching } = this.props;
-    return (
-      <div>
-        <Modal
-          title='SHIPBACK -> RELABEL PRODUCT'
-          visible={isModalForReListVisible}
-          closable={false}
-          destroyOnClose={true}
-          maskClosable={false}
-          footer={[
-            <Button key='cancel' onClick={this.clearLocalState} style={{ marginRight: '5px' }}>
-              CANCEL
-            </Button>,
-            isAsinVefired ? 
-              <Button key='quantity' style={{ marginRight: '5px' }} loading={fetching} onClick={() => this.saveForRelisting()}>
-                {fetching ? 'RELABELING' : 'RELABEL'}
-              </Button>
-              : 
-              <Button key='disabled' style={{ marginRight: '5px' }} disabled>
-                RELABEL
-              </Button>
-          ]}
-          >
-            {this.modelContent(asin)}
-        </Modal>
-      </div>
-    );
   }
 
   renderModalForPO = () => {
@@ -598,15 +451,6 @@ class Grid extends React.Component {
         </Modal>
       </div>
     );
-  }
-
-  onAddToWorkOrder = ({ locationItem }) => {
-    if (nodeToBeUpdated) {
-      nodeToBeUpdated.data = locationItem;
-      this.gridApi.redrawRows({
-        rowNodes: [nodeToBeUpdated]
-      });
-    }
   }
 
   onPageSizeChange = (current, pageSize) => {
@@ -778,15 +622,7 @@ class Grid extends React.Component {
             </Col>
           </Row>
         </div>
-        {this.renderModalForRelist()}
         {this.renderModalForPO()}
-
-        <AddToWorkOrderModal
-          {...this.state}
-          {...this.props}
-          onClose={this.handleCloseAddToWorkOrder}
-          onAddToWorkOrder={this.onAddToWorkOrder}
-        />
       </div>
     );
   }

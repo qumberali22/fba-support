@@ -141,3 +141,136 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   }
   dispatch({ type: 'SET_FILTERS_CURRENT_USER_LOCATIONS', payload: { filters } });
 };
+
+export const submitAddToWorkOrder = ({
+  id,
+  isLooseQty,
+  looseQty,
+  boxQty,
+  boxInQty,
+  bundleQuantity
+}) => (dispatch, getState) => {
+  dispatch({ type: 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `/api/v2/location_items/${id}/generate_work_order`,
+    data: {
+      quantity: looseQty,
+      bundle_quantity: bundleQuantity,
+      box_qty: boxQty,
+      case_qty: boxInQty,
+      loose_box: isLooseQty
+    }
+  })
+    .then(({ data }) => {
+      const { location_item } = data || {};
+
+      const { currentUserInternalStorage } = getState();
+      const { locationsItems = [], addToWorkOrder } = currentUserInternalStorage || {};
+      const index = findIndex(locationsItems, ({ id: locationId }) => locationId === id);
+      locationsItems[index] = location_item;
+
+      dispatch({
+        type: 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_SUCCESS',
+        payload: {
+          ...currentUserInternalStorage,
+          locationsItems,
+          addToWorkOrder: {
+            ...addToWorkOrder,
+            fetching: false,
+            locationItem: location_item
+          }
+        }
+      });
+
+      return { locationItem: location_item };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'ADD TO WORK ORDER FOR',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'ADD_TO_WORK_ORDER_FOR_LOCATIONS_FAILED' });
+    });
+};
+
+export const lookupExistingListing = (asin) => (dispatch) => {
+  dispatch({ type: 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/fba_removal_shipments/check_valid_asin',
+    params: {
+      asin
+    }
+  }).then(({ data }) => {
+    const { found } = data;
+
+    if (found) {
+      const { sku } = data.item;
+
+      notification.success({
+        message: 'RE LABEL',
+        description: 'We found an existing listing against this ASIN !',
+        top: 65
+      });
+
+      return dispatch({ type: 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_SUCCESS', payload: { relist_sku: sku } });
+    }
+
+    return dispatch({ type: 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_FAILED', payload: { relist_sku: '' } });
+  }).catch(() => dispatch({ type: 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_FAILED', payload: { relist_sku: '' } }));
+};
+
+export const saveReListing = (id, newAsin, newSku, quantity) => (dispatch) => {
+  dispatch({ type: 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_REQUEST' });
+  return axios({
+    method: 'post',
+    url: `/api/v2/location_items/${id}/relist`,
+    params: {
+      new_asin: newAsin,
+      new_sku: newSku
+    }
+  }).then(({ data }) => {
+    const { message, success, location_item: updatedLocationItem } = data;
+
+    if (success) {
+      notification.success({
+        message: 'RE LISTING',
+        description: message,
+        top: 65
+      });
+      return dispatch({ type: 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_SUCCESS', payload: updatedLocationItem });
+    }
+    notification.warning({
+      message: 'RE LISTING',
+      description: message,
+      top: 65
+    });
+    return dispatch({ type: 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_FAILED' });
+  }).catch((error) => {
+    let errorMessage = error.message || '';
+    if (error.response && error.response.data && error.response.data.message) {
+      errorMessage = error.response.data.message || '';
+    }
+
+    errorMessage = errorMessage.replace('ATVPDKIKX0DER', 'US');
+    errorMessage = errorMessage.replace('A2EUQ1WTGCTBG2', 'Canada');
+    errorMessage = errorMessage.replace('A1AM78C64UM0Y8', 'Mexico');
+
+    notification.error({
+      message: 'RELISTING',
+      description: errorMessage,
+      top: 65
+    });
+
+    return dispatch({ type: 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_FAILED' });
+  });
+};
