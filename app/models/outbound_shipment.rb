@@ -50,6 +50,7 @@ class OutboundShipment < ApplicationRecord
     has_many   :packages, through: :outbound_shipmemt_packages
 
     after_update :update_storage
+    after_destroy :re_sync_quantity
 
     scope :search_fnsku, ->(fnsku) {joins(:pending_po).joins("INNER JOIN vendoritems on pending_pos.vendoritem_id = vendoritems.id").joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('seller_skus.fnsku LIKE ?', "%#{fnsku}%")}
 
@@ -293,6 +294,15 @@ class OutboundShipment < ApplicationRecord
 
   def parse_frieght_date date_str
     Date.strptime(date_str, '%m/%d/%Y') rescue nil
+  end
+
+  def re_sync_quantity
+    if workable_type == "LocationItem"
+      returned_quantity = received_quantity * ppo_bundle_quantity
+      workable.sellable_quantity = (workable.sellable_quantity + returned_quantity) if (stage_status == "SHIPMENT")
+      workable.staging_quantity = workable.staging_quantity - returned_quantity
+      workable.save
+    end
   end
 
     # def as_json(options={})
