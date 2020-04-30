@@ -36,8 +36,6 @@ class ProcessStrandedReportService
     rescue Exception => error
       puts error
     end
-
-
   end
 
 end
