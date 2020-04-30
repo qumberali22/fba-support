@@ -122,10 +122,10 @@ class Api::V2::AffiliatesController < ActionController::API
     manager = User.affiliate_managers.find_by(id: params[:id])
     ((render json: { success: false ,message: 'No such affiliate manager.' }, status: 422);return) unless manager.present?
     affiliates = manager.affiliates
-    valid_users = affiliates.valid_users
-    invalid_users = affiliates.invalid_users
-    sales_data = FetchDateWiseFinancialStats.new(30).last_n_days_stats(valid_users.pluck(:id))
-    render json: {success: true, total_count: affiliates.count, active_count: valid_users.count, inactive_count: invalid_users.count, sales_data: sales_data[:stats], avg_units_sold: sales_data[:avg_units_sold], avg_profit: sales_data[:avg_profit]}
+    valid_affiliates = affiliates.valid_users
+    invalid_affiliates = affiliates.invalid_users
+    sales_data = FetchDateWiseFinancialStats.new(30).last_n_days_stats(valid_affiliates.pluck(:id))
+    render json: {success: true, total_count: affiliates.count, active_count: valid_affiliates.count, inactive_count: invalid_affiliates.count, sales_data: sales_data[:stats], avg_units_sold: sales_data[:avg_units_sold], avg_profit: sales_data[:avg_profit]}
   end
 
   private
