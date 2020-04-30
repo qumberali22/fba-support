@@ -74,7 +74,7 @@ class Api::V2::WarehousesController < ActionController::API
     user = User.new(user_params)
     if user.save
       role = Role.find_or_create_by(name: "Worker")
-      user.update(role_id: role.id, warehouse_manager_id: current_user.id)
+      user.update(role_id: role.id, warehouse_manager_id: current_user.id, warehouse_id: current_user&.warehouse&.id)
       response = {
         success: true,
         user: user
@@ -91,7 +91,7 @@ class Api::V2::WarehousesController < ActionController::API
   end
 
   def users
-    @users = @warehouse.users
+    @users = @warehouse.workers
     filter_records
     sort_records
 

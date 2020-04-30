@@ -59,6 +59,7 @@
 #  coupon_code                      :string(255)
 #  bqool_file_path                  :string(255)
 #  warehouse_manager_id             :integer
+#  warehouse_id                     :integer
 #
 # Indexes
 #
@@ -112,6 +113,7 @@ class User < ApplicationRecord
   has_many :invoice_references
   has_many :shipment_invoices, through: :inbound_shipments
   has_one :warehouse
+  belongs_to :works_for, class_name: "Warehouse", foreign_key: "warehouse_id"
   has_many :received_work_orders, class_name: "OutboundShipment", foreign_key: "receiver_id"
 
   has_many :workers, class_name: "User", foreign_key: "warehouse_manager_id"

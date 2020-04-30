@@ -19,6 +19,7 @@
 class Warehouse < ApplicationRecord
   belongs_to :user
   has_many :pending_po_indices
+  has_many :workers, class_name: "User", foreign_key: "warehouse_id"
   scope :owner_warehouses, -> {where(owner_warehouse: true)}
 
   validates_uniqueness_of :title, :address_line_1

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200429093350) do
+ActiveRecord::Schema.define(version: 20200430074318) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
     t.string   "addressable_type"
@@ -1340,6 +1340,7 @@ ActiveRecord::Schema.define(version: 20200429093350) do
     t.string   "coupon_code"
     t.string   "bqool_file_path"
     t.integer  "warehouse_manager_id"
+    t.integer  "warehouse_id"
     t.index ["affiliate_manager_id"], name: "index_users_on_affiliate_manager_id", using: :btree
     t.index ["company_id"], name: "index_users_on_company_id", using: :btree
     t.index ["email"], name: "index_users_on_email", unique: true, using: :btree
