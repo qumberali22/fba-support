@@ -105,6 +105,7 @@ class Api::V2::WarehousesController < ActionController::API
   private
 
   def warehouse_params
+    params[:warehouse] = JSON.parse(params[:warehouse]);
     params.require(:warehouse).permit(
       :id,
       :title,

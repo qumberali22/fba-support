@@ -230,7 +230,7 @@ class Grid extends React.Component {
   ];
 
   handleDownloadPDF = (pendingPoItem) => {
-    const { pending_pos, po_name, customer_code, po_code, vendor, ship_from, ship_to, company } = pendingPoItem;
+    const { pending_pos, po_name, customer_code, po_code, vendor, ship_from, ship_to, warehouse, company } = pendingPoItem;
     const { name, addressline1, addressline2 } = vendor || {};
     const { name: companyName, logo } = company || {};
     const { url: logoUrl } = logo || {};
@@ -245,7 +245,7 @@ class Grid extends React.Component {
         vendor: name,
         date: moment().format('LL'),
         shipFrom: ship_from,
-        shipTo: ship_to,
+        shipTo: (warehouse || ship_to),
         companyName: companyName || 'N/A',
         imageUrl: base64Image
       };
