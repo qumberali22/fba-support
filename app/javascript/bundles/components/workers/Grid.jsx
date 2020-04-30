@@ -213,7 +213,7 @@ class Grid extends React.Component {
           style={{ height: "54px" }}
           title="Users"
           extra={[
-            <Tooltip key="3" title="Add a new worker">
+            <Tooltip key="3" title="Add a new user">
               <Button
                 style={{ marginRight: 5 }}
                 onClick={() => this.setState({ isModalForWorkersOpen: true })}

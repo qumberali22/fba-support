@@ -4,6 +4,7 @@ import { AgGridReact } from "ag-grid-react";
 import { isEmpty, round, find } from 'lodash';
 import { downloadPurchaseOrderPDF, getPOPDF } from '../../../../actions/utils/generatePDF';
 import VendorAddressForm from '../simplePurchaseOrder/addressFormComponents/vendorAddressForm';
+import CompanyAddressForm from '../simplePurchaseOrder/addressFormComponents/companyAddressForm';
 
 const { confirm } = Modal;
 const { Option } = Select;
@@ -658,7 +659,7 @@ class Grid extends React.Component {
     const { pendingPoIndex, clearValidatedOrderItems, clearPendingPoIndex, company, getBase64Image } = this.props;
     const { name: companyName, logo } = company || {};
     const { url: logoUrl } = logo || {}; 
-    const { po_name, vendor, customer_code, po_code, ship_from, ship_to } = pendingPoIndex || {};
+    const { po_name, vendor, customer_code, po_code, ship_from, ship_to, warehouse } = pendingPoIndex || {};
     const { validatedOrders } = this.props;
     let mappedList = [];
 
@@ -674,7 +675,7 @@ class Grid extends React.Component {
         po_code,
         date: moment().format('LL'),
         shipFrom: ship_from,
-        shipTo: ship_to,
+        shipTo: (warehouse || ship_to),
         companyName,
         imageUrl: base64Image
       };
@@ -726,7 +727,7 @@ class Grid extends React.Component {
     const { pendingPoIndex, sendPurchaseOrderConfirmEmail, company, getBase64Image } = this.props;
     const { name: companyName, logo } = company || {};
     const { url: logoUrl } = logo || {};
-    const { po_name, vendor, ship_from, ship_to, id: pendingPoIndexId, customer_code, po_code } = pendingPoIndex || {};
+    const { po_name, vendor, ship_from, ship_to, warehouse, id: pendingPoIndexId, customer_code, po_code } = pendingPoIndex || {};
     const { validatedOrders } = this.props;
     let mappedList = [];
 
@@ -742,7 +743,7 @@ class Grid extends React.Component {
         po_code,
         date: moment().format('LL'),
         shipFrom: ship_from,
-        shipTo: ship_to,
+        shipTo: (warehouse || ship_to),
         companyName,
         imageUrl: base64Image
       };
@@ -946,6 +947,21 @@ class Grid extends React.Component {
     }
   ];
 
+  showAddWarehouseOption = () => {
+    const { warehouse } = this.props;
+
+    const exist = find(warehouse, { owner_warehouse: false });
+    if (!exist) {
+      return (
+        <Tooltip title='Create your Own Warehouse'>
+          <Button onClick={() => this.setState({isModalForCompanyAddressVisible: true})} style={{ marginLeft: 5 }} type='primary' icon='plus'></Button>
+        </Tooltip>
+      );
+    }
+
+    return null;
+  };
+
   renderDrawerForOrderConfirmation = () => {
     const { isDrawerVisibleForConfirmation, showDownloadPDFButton, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, defaultVendorAddress, defaultWarehouse } = this.state;
     const { warehouse, vendorAddresses, fetchingForDrawer, validatedOrders, getPurchaseOrderDetails, vendorId, clearValidatedOrderItems, clearPendingPoIndex, clearSelectedItems, pendingPoIndex } = this.props;
@@ -962,8 +978,11 @@ class Grid extends React.Component {
     let warehouseList = [];
     let vendorAddressList = [];
     if (warehouse && warehouse.length) {
-      warehouseList = warehouse.map(({id, name}) => {
-        return <Option key={id} value={id}>{name}</Option>;
+      warehouseList = warehouse.map(({ id, title, owner_warehouse }) => {
+        if (owner_warehouse) {
+          return <Option key={id} value={id}>{title}(Sales.Support)</Option>;
+        }
+        return <Option key={id} value={id}>{title}(Own)</Option>;
       });
     }
     if (vendorAddresses && vendorAddresses.length) {
@@ -1016,7 +1035,7 @@ class Grid extends React.Component {
                           </Tooltip>
                         </Col>
                         <Col span={12}>
-                          <h5>Ship To:</h5>
+                          <h5>Ship To Warehouse:</h5>
                           <Select
                             value={(defaultWarehouse === -1) ? '' : defaultWarehouse}
                             optionFilterProp='children'
@@ -1025,6 +1044,7 @@ class Grid extends React.Component {
                             onChange={this.selectWarehouse}>
                             {warehouseList}
                           </Select>
+                          {this.showAddWarehouseOption()}
                         </Col>
                       </Row>
                     </div>
@@ -1088,6 +1108,12 @@ class Grid extends React.Component {
               closeModalForVendorAddress={this.closeModalForVendorAddress}
               isModalForVendorAddressVisible={isModalForVendorAddressVisible}
               {...this.props} 
+            />
+            <CompanyAddressForm
+              selectWarehouse={this.selectWarehouse}
+              closeModalForCompanyAddress={this.closeModalForCompanyAddress}
+              isModalForCompanyAddressVisible={isModalForCompanyAddressVisible}
+              {...this.props}
             />
       </div>
     );

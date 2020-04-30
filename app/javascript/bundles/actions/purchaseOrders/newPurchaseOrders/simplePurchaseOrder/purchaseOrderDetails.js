@@ -239,6 +239,7 @@ export const createPurchaseOrder = (
     }
   }).then(({ data }) => {
     const { success, pending_po_index: pendingPoIndex } = data;
+
     if (success) {
       notification.success({
         message: 'CREATE PURCHASE ORDER',
@@ -484,7 +485,7 @@ export const getVendorAddresses = (vendorId) => (dispatch) => {
   });
 };
 
-export const saveCompanyAddress = ({
+export const createWarehouse = ({
   companyId,
   title,
   city,
@@ -494,8 +495,8 @@ export const saveCompanyAddress = ({
   stateProvince,
   country
 }) => (dispatch) => {
-  dispatch({ type: 'SAVE_COMPANY_ADDRESSES_REQUEST' });
-  const address = {
+  dispatch({ type: 'CREATE_WAREHOUSE_REQUEST' });
+  const warehouse = {
     title,
     address_line_1: addressOne,
     address_line_2: addressTwo,
@@ -506,35 +507,36 @@ export const saveCompanyAddress = ({
   };
   return axios({
     method: 'post',
-    url: '/api/v2/addresses/create_company_address',
+    url: '/api/v2/warehouses',
     params: {
-      id: companyId,
-      address
+      warehouse
     }
   }).then(({ data }) => {
-    const { status, messages, message } = data;
-    if (status === 200) {
+    const { success, message } = data;
+
+    if (success) {
       notification.success({
-        message: 'SAVE COMPANY ADDRESSES',
-        description: message,
+        message: 'Create Warehouse',
+        description: 'Warehouse created successfully !',
         top: 65
       });
-      return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_SUCCESS' });
+      return dispatch({ type: 'CREATE_WAREHOUSE_SUCCESS' });
     }
-    notification.warning({
-      message: 'SAVE COMPANY ADDRESSES',
-      description: messages.toString(),
+
+    notification.error({
+      message: 'Create Warehouse',
+      description: message,
       top: 65
     });
-    return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_FAILED' });
+    return dispatch({ type: 'CREATE_WAREHOUSE_FAILED' });
   }).catch((error) => {
     notification.error({
-      message: 'SAVE COMPANY ADDRESSES',
+      message: 'Create Warehouse',
       description: error.message,
       top: 65
     });
 
-    return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_FAILED' });
+    return dispatch({ type: 'CREATE_WAREHOUSE_FAILED' });
   });
 };
 

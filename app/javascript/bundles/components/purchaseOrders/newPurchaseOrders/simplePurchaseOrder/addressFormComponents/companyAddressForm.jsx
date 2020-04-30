@@ -2,23 +2,25 @@ import React from "react";
 import { Drawer, Spin, Row, Col, PageHeader, Pagination, Icon, Input, Divider, Tag, Button, Modal, Form, Select, Tooltip } from 'antd';
 import states from '../../../../../constants/states';
 
+import { find } from 'lodash';
+
 const { Option } = Select;
 
 class Grid extends React.Component {
   handleSubmitForCompanyAddress = (e) => {
     e.preventDefault();
-    const { form, selectCompanyAddress, saveCompanyAddress, getCompanyAddresses, company } = this.props;
-    const { id: companyId } = company;
+    const { form, selectWarehouse, createWarehouse, getWarehouses } = this.props;
     form.validateFieldsAndScroll((err, values) => {
       const { closeModalForCompanyAddress } = this.props;
       if (!err) {
        const { title, city, addressTwo, addressOne, zipcode, stateProvince, country } = values;
-       saveCompanyAddress({ companyId, title, city, addressTwo, addressOne, zipcode, stateProvince, country }).then(() => {
-        getCompanyAddresses(companyId).then(({payload: addresses}) => {
-          if (addresses && addresses.length){
-            const { id } = addresses.find(({default_address}) => default_address);
+       createWarehouse({ title, city, addressTwo, addressOne, zipcode, stateProvince, country }).then(() => {
+        getWarehouses().then(({ payload: warehouse }) => {
+
+          if (warehouse && warehouse.length){
+            const { id } = find(warehouse, { owner_warehouse: false })
             closeModalForCompanyAddress();
-            selectCompanyAddress(id);
+            selectWarehouse(id);
           } else {
             closeModalForCompanyAddress();
           }
@@ -175,7 +177,7 @@ class Grid extends React.Component {
     return (
       <div>
         <Modal
-        title='Create a New Company Address'
+        title='Create Own Warehouse'
         visible={isModalForCompanyAddressVisible}
         maskClosable={false}
         footer={null}
