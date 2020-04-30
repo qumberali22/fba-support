@@ -25,6 +25,10 @@ when 'production'
     rake "reports:run_real_time", :environment => :production
   end
 
+  every 30.minutes do
+    rake "reports:process_stranded_reports", :environment => :production
+  end
+
   every 1.day, at: "01:00 am" do
     rake "reports:run_daily", :environment => :production
   end

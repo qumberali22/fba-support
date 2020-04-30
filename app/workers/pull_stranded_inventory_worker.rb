@@ -13,9 +13,7 @@ class PullStrandedInventoryWorker
       vendor_ids =  Vendor.where(user_id: user.id).pluck(:id)
       stranded_skus = []
       report = user.mws_report_requests.readable_listed.where(report_type: '_GET_STRANDED_INVENTORY_UI_DATA_').last
-      if report.nil?
-        next
-      end
+      next if report.nil?
 
       begin
         puts "Repport ID: #{report.id}"
