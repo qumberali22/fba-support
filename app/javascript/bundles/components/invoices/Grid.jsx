@@ -173,6 +173,17 @@ class Grid extends React.Component {
     })
   }
 
+  handleIncudeCost = ({ e, data }) => {
+    const { updateCostIncludedOfInvoiceItem } = this.props;
+    const { id } = data;
+    const { checked } = e.target;
+
+    updateCostIncludedOfInvoiceItem({
+      id,
+      includeCost: !checked
+    });
+  }
+
   handleInvoiceUpdate = () => {
     const { updateInvoice } = this.props;
     updateInvoice();
@@ -260,17 +271,18 @@ class Grid extends React.Component {
       width: 120,
       pinned: 'right',
       filter: false,
-      checkboxSelection: true,
-      headerCheckboxSelection: true,
-      cellRenderer: (params) => {
-        const { vendor_sku } = params.data;
-        const { invoiceItems } = this.props;
-
-        const index = findIndex(invoiceItems, { vendor_sku, include_cost: false });
-
-        if (index !== -1) {
-          params.node.setSelected(true);
-        }
+      cellRendererFramework: (params) => {
+        const { data } = params;
+        const { include_cost } = data;
+        return (
+          <div>
+            <Checkbox
+            defaultChecked={!include_cost}
+            onChange={(e) => this.handleIncudeCost({ e, data })}
+          >
+          </Checkbox>
+          </div>
+        );
       }
     },
     {
@@ -399,13 +411,6 @@ class Grid extends React.Component {
     resizable: true,
     filter: true
   };
-
-  handleSelectionChange = (params) => {
-    const { updateCostIncludedOfInvoiceItems, invoiceItems } = this.props;
-    const invoiceItemIdList = params.api.getSelectedNodes().map(({ data }) => data.id);
-
-    updateCostIncludedOfInvoiceItems({ invoiceItemIdList });
-  }
 
   onInvoiceNameChange = (event) => {
     const { updateInvoiceData } =  this.props;
@@ -717,13 +722,13 @@ class Grid extends React.Component {
             columnDefs={this.columnDefinitions}
             rowData={invoiceItems}
             rowHeight={30}
+            enableCellTextSelection={true}
             getRowNodeId={({ id }) => (id)}
             pagination={false}
             suppressRowClickSelection={true}
             suppressPaginationPanel={true}
             suppressScrollOnNewData={true}
             defaultColDef={this.defaultColDef}
-            onSelectionChanged={this.handleSelectionChange}
           />
         </div>
 
@@ -740,6 +745,7 @@ class Grid extends React.Component {
             columnDefs={this.chargeListColumnDefinitions}
             rowData={chargeList}
             rowHeight={30}
+            enableCellTextSelection={true}
             getRowNodeId={({ charge_type }) => (charge_type)}
             pagination={false}
             suppressRowClickSelection={true}

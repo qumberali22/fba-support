@@ -307,6 +307,10 @@ class SellerSku < ApplicationRecord
   end
 
   def re_order_quantity(days = 30)
+    re_order_amount(days)# - already_ordered_amount
+  end
+
+  def re_order_quantity_for_po(days = 30)
     re_order_amount(days) - already_ordered_amount
   end
 
@@ -489,25 +493,51 @@ class SellerSku < ApplicationRecord
     fee = 0.0
     unless prepinstruction.nil?
       if prepinstruction.downcase.include? "Labeling".downcase
-        fee += 0.22
+        fee += LABELING_CHARGES
       end
       if prepinstruction.downcase.include? "Bubble".downcase
-        fee += 0.80
+        fee += BUBBLE_CHARGES
       end
       if prepinstruction.downcase.include? "Polybag".downcase
-        fee += 0.46
+        fee += POLYBAG_CHARGES
       end
       if prepinstruction.downcase.include? "Box".downcase
-        fee += 1.5
+        fee += BOX_CHARGES
       end
       if prepinstruction.downcase.include? "Taping".downcase
-        fee += 0.22
+        fee += TAPING_CHARGES
       end
       if pack_count > 1
-        fee += 0.46
+        fee += QUANTITY_IN_CASE_CHARGES
       end
     end
     fee
+  end
+
+  def sku_status
+    current_status = super
+    gating_code = current_status.gsub("This operation may be partially successful, Please check the status. ", "").split("with reason").last
+    gating_code = "ITEM GATED" if gating_code.blank?
+    if gating_code.include?("GL_EXCLUDED_FROM_FULFILLMENT")
+      gating_code = "Amazon Blocked SKU because ASIN is not medical, household, or high demand "
+    elsif gating_code.include?("STRANDED")
+      gating_code = "Item is Stranded"
+    elsif gating_code.include?("NOT_IN_PRODUCT_CATALOG")
+      gating_code = "AMAZON.com information and API not in sync, please try again later!"
+    elsif gating_code.include?("ITEM_EXCLUDED_FROM_COMMINGLING_FOR_EXISTING_MAP")
+      gating_code = "Item not eligible for Stickerless Commingled Inventory"
+    elsif gating_code.include?("ITEM_WITH_NO_VALID_FC")
+      gating_code = "Item has no eligible Fulfillment Center as it is hazmat (hazardous material) so you cannot send it to FBA."
+    elsif gating_code.include?("NO_EXTERNAL_IDENTIFIER_FOR_EXISTING_MAP")
+      gating_code = "Product is missing the UPC on Seller Central."
+    elsif gating_code.include?("UNKNOWN_SKU")
+      gating_code = "This SKU is currently not in your FBA Catalog. Please try confirming again!"
+    elsif gating_code.include?("OVER_ASIN_GUIDANCE")
+      gating_code = "You are already at the maximum inventory allowed for this product, due to capacity or other restrictions.!"
+    elsif gating_code.include?("EXTERNAL_ID_MAPS_MULTIPLE_IAIDS_FOR_EXISTING_MAP")
+      gating_code = "The item has a new FNSKU and can longer be posted under the existing one."
+    end
+    gating_code
   end
 
   private
@@ -567,7 +597,7 @@ class SellerSku < ApplicationRecord
       'sold_units' => quantity_sold_between(start_date, end_date),
       'cost_of_sales' => pack_cost_of_sales(start_date, end_date),
       'sold_amount_for_sales' => sold_amount_between(start_date, end_date),
-      'total_cost' => (items_sold_between_value || items_sold_between(start_date, end_date).sum('quantity')) * cost,
+      'total_cost' => (items_sold_between_value || items_sold_between(start_date, end_date).sum('quantity')) * pack_cost,
       'percentage_profit' => (sale_price_profit(start_date, end_date) / sold_amount_between(start_date, end_date)) * 100,
       'return_on_investment' => (sale_price_profit(start_date, end_date) / pack_cost_of_sales(start_date, end_date)) * 100,
       'total_fees' => total_amazon_fee(start_date, end_date),
@@ -580,6 +610,7 @@ class SellerSku < ApplicationRecord
       "last60daysales" => quantity_sold_between(Time.now - 60.days, Time.now),
       "last90daysales" => quantity_sold_between(Time.now - 90.days, Time.now),
       "last360daysales" => quantity_sold_between(Time.now - 360.days, Time.now),
+      "sku_status" => sku_status
     )
   end
 

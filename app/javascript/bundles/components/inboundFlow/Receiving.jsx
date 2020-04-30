@@ -14,7 +14,8 @@ import {
   getShipmentsForWorkOrder,
   setCasePackFilter,
   setUserFilterForWorkOrderFromReceiving,
-  setKeywordFilter as setKeywordFilterWorkorder
+  setKeywordFilter as setKeywordFilterWorkorder,
+  setScanFilter
 } from '../../actions/stagingInventory';
 
 import {
@@ -109,7 +110,7 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
       headerName: 'Order ID',
-      field: 'pending_po.pending_po_index.order_id',
+      field: 'pending_po.order_id',
       width: 170,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
@@ -386,13 +387,14 @@ class Grid extends React.Component {
   }
 
   setKeywordFilter = _.debounce(({ target: { value }}) => {
-    const { setKeywordFilter, setPageNumber, getReceivings, setKeywordFilterWorkorder, getStagingInventory, setWorkOrderPage, setKeywordFilterShipment, getShipments, setPageForShipment } = this.props;
+    const { setKeywordFilter, setPageNumber, getReceivings, setKeywordFilterWorkorder, getStagingInventory, setWorkOrderPage, setKeywordFilterShipment, getShipments, setPageForShipment, setScanFilter } = this.props;
     const keyword = value;
 
     setKeywordFilter(keyword);
     setPageNumber(1);
     getReceivings();
 
+    setScanFilter({});
     setKeywordFilterWorkorder({ keyword });
     setWorkOrderPage(1);
     getStagingInventory();
@@ -458,12 +460,17 @@ class Grid extends React.Component {
 
     const CompanyOptions = companies.map(({ id, name }) => <Option key={id}>{name}</Option>)
 
-    const usersList = users.map(({ id, full_name, email }) => (
-      <Option key={id} value={id} label={full_name}>
-        <div>{full_name}</div>
-        <div style={{ fontSize: '13px' }}>{email}</div>
-      </Option>
-    ));
+    const usersList = users.map(({ id, full_name, email }) => {
+      full_name = ((full_name === '' || full_name === ' ') ? null : full_name);
+      let label = email;
+      if (full_name) label = `${full_name}${email}`;
+      return (
+        <Option key={id} value={id} label={label}>
+          <div>{full_name}</div>
+          <div style={{ fontSize: "13px" }}>{email}</div>
+        </Option>
+      );
+    });
 
     return (
       <div id='mainDivForCustomerInvoices' style={{ height: '100%' }}>
@@ -524,6 +531,7 @@ class Grid extends React.Component {
               columnDefs={this.columnDefinitions}
               rowData={receiving}
               rowHeight={30}
+              enableCellTextSelection={true}
               onRowSelected={this.handleRowSelected}
               getRowNodeId={({ pending_po: { id } }) => id}
               pagination={false}
@@ -598,7 +606,8 @@ const mapActionsToProps = {
   setUserFilterForWorkOrderFromReceiving,
   setPageForShipment,
   setKeywordFilterWorkorder,
-  setKeywordFilterShipment
+  setKeywordFilterShipment,
+  setScanFilter
 }
 
 export default connect(mapStateToProps, mapActionsToProps)(Grid);

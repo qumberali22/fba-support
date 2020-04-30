@@ -288,7 +288,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     result = updateshipment(inbound_shipment.id, work_orders.first.id, 0)
     if result[:status]
       inbound_shipment_item.destroy
-      work_orders.update_all(shipment_id: "", stage_status: "RECEIVED", in_shipment_quantity: 0, work_order_detail_id: nil, inbound_shipment_item_id: nil)
+      work_orders.update_all(shipment_id: "", stage_status: "RECEIVED", in_shipment_quantity: 0, work_order_detail_id: nil, inbound_shipment_item_id: nil, removal_label_status: nil)
       render json: {status: true, message: "Shipment Item destroyed successfully!"}, status: 200
     else
       render json: {status: false, message: result[:msg]}, status: 422
@@ -359,17 +359,31 @@ class Api::V2::InboundShipmentsController < ActionController::API
     end
   end
 
+  def generate_location
+    ShipmentLocation.where(location_number: (ShipmentLocation.count+1)).first_or_create
+    render json: {success: true, message: "Location created successfully!"}, status: 200
+  end
+
   def release_locations
     shipment = InboundShipment.find_by_id(params[:id])
     ((render json: {success: false, message: 'Shipment Not Found!'}, status: 404);return) if shipment.blank?
+
+    if ["CLOSED", "DELETED", "SHIPPED", "DELIVERED", "CANCELLED"].include? shipment.shipment_status
+      shipment.shipment_locations.update(inbound_shipment_id: nil)
+      ((render json: {success: true, message: "Shipment mark as SHIPPED and Locations have been released!"}, status: 200);return)
+    end
 
     transport_plan = shipment.latest_transport_plan
     ((render json: {success: false, message: 'Shipment is not shipable!'}, status: 422);return) if transport_plan.blank? || !(transport_plan.shipable?)
     response = TransportContentService.new(nil, shipment.shipment_id).mark_as_shipped
     if response[:success]
+      user = shipment.user
+      sku_count = shipment.inbound_shipment_items.count
+      total_units = shipment.inbound_shipment_items.sum(:quantity_shipped)
       shipment.generate_invoice
       shipment.generate_shipment_invoice
       shipment.shipment_locations.update(inbound_shipment_id: nil)
+      UserMailer.shipment_mark_as_shipped_notification(user, sku_count, total_units, shipment.shipment_id).deliver_now
       render json: {success: true, message: "Shipment mark as SHIPPED and Locations have been released!"}, status: 200
     else
       render json: {success: false, message: response[:error].to_s}, status: 422
@@ -540,7 +554,9 @@ class Api::V2::InboundShipmentsController < ActionController::API
         @shipment = user.inbound_shipments.find_or_create_by(shipment_id: shipment_id)
         @shipment.copy_from_plan(ship_plan)
         location = ShipmentLocation.latest_available_location
-        location.update(inbound_shipment_id: @shipment.id) if location.present?
+        locations_count = ShipmentLocation.count
+        location = (location.present?) ? location : ShipmentLocation.where(location_number: (locations_count+1)).first_or_create
+        location.update(inbound_shipment_id: @shipment.id)
         ship_plan.inbound_shipplan_items.each do |item|
           item_sku = item.try(:outbound_shipment).try(:vendoritem).try(:seller_sku).try(:sku)
           if item_sku.blank?

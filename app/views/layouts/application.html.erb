@@ -86,6 +86,9 @@
     <% if controller?("react/purchase_orders") %>
       <%= javascript_pack_tag 'purchase-orders-bundle' %>
     <% end %>
+    <% if controller?("react/all_orders") %>
+      <%= javascript_pack_tag 'all-orders-bundle' %>
+    <% end %>
     <% if controller?("react/internal_storages") %>
       <%= javascript_pack_tag 'internal-storage-bundle' %>
     <% end %>

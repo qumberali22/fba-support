@@ -48,14 +48,20 @@ class FinancialStatsGenerator < ApplicationService
       financials_with_skus = financial_data.left_outer_joins(:seller_sku).where(seller_skus: {skip_from_calculation: @exclude_without_cost})
     end
     old_date = financials_with_skus.order("purchase_date DESC").last&.purchase_date || Time.now
-    prep_fee = 0
+    prep_fee, beta_prep_fee = 0, 0
+
     financials_with_skus.group(:sku).select("financials_data.id, financials_data.sku, SUM(total_quantity) as amz_quantity").each do |f_data|
       work_orders_quantity = OutboundShipment.where.not(shipment_id: nil).joins(vendoritem: :seller_sku).where("seller_skus.sku = ? AND outbound_shipments.created_at > ?", f_data[:sku], old_date - 1.month).sum(:case_qty)
       prep_fee += SellerSku.find_by(sku: f_data[:sku]).prep_fee.to_f * (f_data[:amz_quantity] >= work_orders_quantity ? work_orders_quantity : f_data[:amz_quantity])
     end
 
+    financials_with_skus.group(:sku).select("financials_data.id, financials_data.sku, SUM(total_quantity) as amz_quantity").each do |f_data|
+      work_orders_quantity = OutboundShipment.where.not(shipment_id: nil).joins(vendoritem: :seller_sku).where("seller_skus.sku = ?", f_data[:sku]).sum(:case_qty)
+      beta_prep_fee += SellerSku.find_by(sku: f_data[:sku]).prep_fee.to_f * (f_data[:amz_quantity] >= work_orders_quantity ? work_orders_quantity : f_data[:amz_quantity])
+    end
+
     if @for_invoices
-      aggregate_data_hash_for_invoices(financials_with_skus.select(FINANCIALS_STATS_FOR_INVOICES_SQL).first, prep_fee)
+      aggregate_data_hash_for_invoices(financials_with_skus.select(FINANCIALS_STATS_FOR_INVOICES_SQL).first, prep_fee, beta_prep_fee)
     else
       aggregate_data_hash(
         financials_stats: financial_data.select(FINANCIALS_STATS_SQL).first,
@@ -64,7 +70,7 @@ class FinancialStatsGenerator < ApplicationService
     end
   end
 
-  def aggregate_data_hash_for_invoices(financials_with_sku_stats, prep_fee)
+  def aggregate_data_hash_for_invoices(financials_with_sku_stats, prep_fee, beta_prep_fee)
     total_net_profit = financials_with_sku_stats&.total_income_sum.to_f - financials_with_sku_stats&.total_fee_sum.to_f.abs
     total_net_profit = (total_net_profit - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2)
     {
@@ -74,6 +80,7 @@ class FinancialStatsGenerator < ApplicationService
       total_amazon_fee: financials_with_sku_stats&.total_amazon_fee_sum.to_f,
       total_promotions: financials_with_sku_stats&.total_promotions_sum.to_f,
       prep_fee: prep_fee,
+      beta_prep_fee: beta_prep_fee,
       total_other_finances: financials_with_sku_stats&.total_other_finances_sum.to_f,
       total_gross_profit: (financials_with_sku_stats&.total_income_sum.to_f - financials_with_sku_stats&.total_sale_cost_price.to_f).round(2),
       total_net_profit: total_net_profit
