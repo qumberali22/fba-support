@@ -378,12 +378,13 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
   def create_from_ppo_plan
     pending_po = PendingPo.find(params[:pending_po_id])
+    pending_po_index_id = pending_po.pending_po_index.id
     ((render json: {success: false, message: "Doesn't exist any plan item!"}, status: 422);return) if pending_po.inbound_shipplan_items.blank?
 
     shipments = []
     pending_po.inbound_shipplan_items.each do |plan_item|
       next if pending_po.nil? || plan_item.inbound_shipplan.nil?
-      result = createshipment(plan_item.inbound_shipplan, true)
+      result = createshipment(plan_item.inbound_shipplan, true, pending_po_index_id)
       result[:shipment] = @shipment
       shipments << result
     end
@@ -704,7 +705,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     return {status: true, msg: ''}
   end
 
-  def createshipment(ship_plan, by_ppo = false)
+  def createshipment(ship_plan, by_ppo = false, pending_po_index_id = nil)
     adderss = {
       name: ship_plan.name,
       address_line1: ship_plan.address_line1,
@@ -769,6 +770,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
       shipment_id = shipment_id.presence || ship_plan.shipplan_id
       unless shipment_id.blank?
         @shipment = user.inbound_shipments.find_or_create_by(shipment_id: shipment_id)
+        @shipment.update(pending_po_index_id: pending_po_index_id) if pending_po_index_id
         @shipment.copy_from_plan(ship_plan)
         location = ShipmentLocation.latest_available_location
         location.update(inbound_shipment_id: @shipment.id) if location.present?
