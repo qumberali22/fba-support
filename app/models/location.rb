@@ -29,6 +29,69 @@ class Location < ApplicationRecord
     true
   end
 
+  def insert_items(items, vendor_id)
+    lh = location_histories.find_by(user_id: user_id)
+    lh.update(end_time: nil) if lh.present? && location_items.sum(:quantity) < 1
+    items.to_a.each do |item|
+      item[:storeditem_id] = get_storeditem_id(item, vendor_id)
+      return "Missing Parameters!" if [item[:storeditem_id]].any?(&:blank?)
+      add_location_item(item)
+    end
+    'Items Added/Updated successfully!'
+  end
+
+  def add_location_item(item)
+    location_item = location_items.where(user_id: user_id, storeditem_id: item[:storeditem_id]).first_or_create
+    location_item.update(item_status: item[:item_status])
+    location_item.update(sellable_quantity: item[:sellable_quantity].to_i) if item[:sellable_quantity].present?
+    location_item.update(unsellable_quantity: item[:unsellable_quantity].to_i) if item[:unsellable_quantity].present?
+    location_item
+  end
+
+  def get_storeditem_id(item, vendor_id)
+    case item[:item_status]
+    when 'PackCount','General','Gated'
+      item[:item_ref].to_i
+    when 'Excessive'
+      item_by_ref(item, vendor_id)
+    end
+  end
+
+  def item_by_ref(item, vendor_id)
+    if item[:item_ref].length == 10
+      vendorasin = Vendorasin.find_or_create_by(asin: item[:item_ref])
+      ReListSkuWorker.new.fill_vendorasin([vendorasin.id])
+      Vendor.find(vendor_id).vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
+    elsif item[:item_ref].length == 12
+      vendorasin = Vendorasin.where(upc: item[:item_ref]).first
+      if vendorasin.present?
+        vendoritem = Vendor.find(vendor_id).vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
+      else
+        parse_product_data(item[:item_ref])
+      end
+      ReListSkuWorker.new.fill_vendorasin([vendorasin.id])
+    else
+
+    end
+  end
+
+
+    def parse_product_data upc
+      matching_products = client.get_matching_product_for_id('UPC', upc).parse
+
+      asins = [product_data["Products"]["Product"]].flatten
+      asins.each do |asin_data|
+        asin = asin_data["Identifiers"]["MarketplaceASIN"]["ASIN"]
+      end
+  end
+
+  def fill_vendorasin(vendorasin_ids)
+    refresh_bbp_by_asin(vendorasin_ids)
+    refresh_fee_by_asin(vendorasin_ids)
+    refresh_asin_product_adv(vendorasin_ids)
+    refres_estimated_sales(vendorasin_ids)
+  end
+
   def add_items(items)
     lh = location_histories.find_by(user_id: user_id)
     lh.update(end_time: nil) if lh.present? && location_items.sum(:quantity) < 1
