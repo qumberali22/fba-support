@@ -308,7 +308,7 @@ export const setUpdatePackcount = ({ id, packcount }) => (dispatch, getState) =>
 
       notification.success({
         message: 'UPDATE PACK COUNT',
-        description: 'Pack count has benn updated successfully',
+        description: 'Pack count has been updated successfully',
         top: 65
       });
     })
