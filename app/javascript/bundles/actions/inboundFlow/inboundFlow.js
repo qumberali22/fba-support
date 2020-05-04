@@ -46,17 +46,6 @@ export const getReceivings = () => (dispatch, getState) => {
   const { filters, pagination } = getState().inboundFlow;
   const { pageNumber, pageSize } = pagination;
 
-  const isRequiredFilterExist = filters.some(({ field }) => (field === 'user_id' || field === 'company_id'));
-  if (!isRequiredFilterExist) {
-    return dispatch({
-      type: 'GET_RECEIVING_SUCCESS',
-      payload: {
-        total: 0,
-        receiving: []
-      }
-    });
-  }
-
   dispatch({ type: 'GET_RECEIVING_REQUEST' });
   return axios({
     method: 'get',

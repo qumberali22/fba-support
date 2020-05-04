@@ -32,9 +32,11 @@ const { Option } = Select;
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getUsers, getCompanies } = this.props;
-    getUsers();
-    getCompanies();
+    const { getUsers, getCompanies, getReceivings } = this.props;
+    getReceivings().then(() => {
+      getUsers();
+      getCompanies();
+    });
   }
 
   componentWillReceiveProps(nextProps) {
