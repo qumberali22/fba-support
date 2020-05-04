@@ -460,21 +460,23 @@ export const deleteGatedPo = ({ poId }) => (dispatch) => {
     });
 };
 
-export const updateShipmentQty = ({ poId, shipmntId, qty }) => (dispatch) => {
+export const updateShipmentQty = ({ poId, shipmentId, qty }) => (dispatch) => {
   dispatch({ type: 'UPDATE_SHIPMENT_QTY_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
 
   return axios({
-    method: 'POST',
+    method: 'PUT',
     url: `/api/v2/inbound_shipments/update_shipment_item_by_ppo`,
     data: {
-      shipment_item_id: shipmntId,
+      shipment_item_id: shipmentId,
       pending_po_id: poId,
       quantity: qty
     }
   })
-    .then(() => {
+    .then(({ data }) => {
+      const { pending_po: pendingPo } = data || {};
       dispatch({
         type: 'UPDATE_SHIPMENT_QTY_FOR_PENDING_PURCHASE_ORDERS_SUCCESS',
+        payload: { pendingPo }
       });
 
       notification.success({
@@ -483,7 +485,7 @@ export const updateShipmentQty = ({ poId, shipmntId, qty }) => (dispatch) => {
         top: 65
       });
 
-      return { isDeleted: true }
+      return { pendingPo }
     })
     .catch((error) => {
       const { response } = error || {};

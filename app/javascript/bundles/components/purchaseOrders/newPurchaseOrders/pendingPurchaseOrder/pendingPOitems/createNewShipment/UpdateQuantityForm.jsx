@@ -33,19 +33,18 @@ class UpdateQuantity extends Component {
       headerName: 'Bundle(s)',
       width: 100,
       cellRendererFramework: ({ data }) => {
-        const { inbound_shipment_id, id } = data || {};
+        const { id, quantity_shipped } = data || {};
 
-        const max = working + inShipped;
+        const max = working + quantity_shipped;
         let refvalue = null;
         return (
           <Input
             size='small'
-            defaultValue={inShipped}
+            defaultValue={quantity_shipped}
             ref={(ref) => refvalue = ref}
             onPressEnter={({ target: { value }}) => this.handleUpdateQty({
               value,
-              id,
-              shipmentId: inbound_shipment_id,
+              shipmentId: id,
               max
             })}
             style={{
@@ -62,8 +61,7 @@ class UpdateQuantity extends Component {
                   icon='edit'
                   onClick={() => this.handleUpdateQty({
                     value: refvalue.state.value,
-                    stageId: id,
-                    shipmentId: inbound_shipment_id,
+                    shipmentId: id,
                     max
                   })}
                 />
@@ -75,8 +73,11 @@ class UpdateQuantity extends Component {
     }
   ];
 
-  handleUpdateQty = ({ value, shipmentId, id, max }) => {
-    const { updateShipmentQty } = this.props;
+  handleUpdateQty = ({ value, shipmentId, max }) => {
+    const { updateShipmentQty, createBulkShipment } = this.props;
+    const { pendingPo } = createBulkShipment || {};
+    const { id } =  pendingPo || {};
+
     const isValid = value && !isNaN(value);
 
     if (!isValid) {
@@ -114,7 +115,7 @@ class UpdateQuantity extends Component {
 
   render() {
     const { createBulkShipment } = this.props;
-    const { pendingPo } = createBulkShipment || {};
+    const { pendingPo, fetching} = createBulkShipment || {};
     const { inbound_shipment_items, quantity_available_for_shipment, in_shipment_quantity, bundle_quantity, order_quantity } = pendingPo || {};
     
 
@@ -131,7 +132,7 @@ class UpdateQuantity extends Component {
     return (
       <Fragment>
         <Descriptions>{descriptionItems}</Descriptions>
-        <Spin spinning={false} tip="Loading...">
+        <Spin spinning={fetching} tip="Loading...">
           <div className='ag-theme-balham' style={{ height: 'calc(100vh - 356px)'}}>
             <AgGridReact
               reactNext={true}
