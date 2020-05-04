@@ -16,17 +16,21 @@ const initialState = {
     pageSize: 25,
     filters: [],
     sortOptions: {}
-  }
+  },
+  coupon_code: null
 };
 
 const payment = (state = initialState, action) => {
   switch (action.type) {
+    case 'ADD_COUPON_REQUEST':
     case 'INITIALIZE_LOADING_FOR_TOKEN_GENERATION': {
       return {
         ...state,
         loading: true
       };
     }
+    case 'ADD_COUPON_SUCCESS':
+    case 'ADD_COUPON_FAILED':
     case 'TERMINATE_LOADING_FOR_TOKEN_GENERATION': {
       return {
         ...state,
@@ -79,12 +83,13 @@ const payment = (state = initialState, action) => {
       };
     }
     case 'GET_CUSTOMER_CARDS_SUCCESS': {
-      const { cards, default_card } = action.payload;
+      const { cards, default_card, coupon_code } = action.payload;
       return {
         ...state,
         loading: false,
         cards,
-        default_card
+        default_card,
+        coupon_code
       };
     }
     case 'GET_CUSTOMER_CARDS_FAILED': {
@@ -106,6 +111,29 @@ const payment = (state = initialState, action) => {
       };
     }
     case 'CREATE_USER_SUBSCRIPTION_FOR_PAYMENT_FAILED': {
+      return {
+        ...state,
+        loading: false
+      };
+    }
+    case 'ADD_USER_ACCOUNT_FOR_PAYMENT_REQUEST': {
+      return {
+        ...state,
+        loading: true
+      };
+    }
+    case 'ADD_USER_ACCOUNT_FOR_PAYMENT_SUCCESS': {
+      const { success, response } = action.payload;
+      const { cards } = state;
+      cards.push(response);
+      return {
+        ...state,
+        cards,
+        success,
+        loading: false
+      };
+    }
+    case 'ADD_USER_ACCOUNT_FOR_PAYMENT_FAILED': {
       return {
         ...state,
         loading: false
@@ -228,6 +256,24 @@ const payment = (state = initialState, action) => {
           ...state.invoice,
           loading: false
         }
+      };
+    }
+    case 'DELETE_ACCOUNT_REQUEST': {
+      return {
+        ...state,
+        loading: true
+      };
+    }
+    case 'DELETE_ACCOUNT_SUCCESS': {
+      return {
+        ...state,
+        loading: false
+      };
+    }
+    case 'DELETE_ACCOUNT_FAILED': {
+      return {
+        ...state,
+        loading: false
       };
     }
     default:

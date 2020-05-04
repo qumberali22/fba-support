@@ -1,17 +1,27 @@
 class Api::V2::PurchaseOrdersController < ActionController::API
   before_action :authenticate_user!
+  include ::SellerSkusHelper
+  impersonates :user
 
   def index
 
   end
 
+  def update
+    po = Po.find(params[:id])
+    po.update(purchase_order_params)
+    render json: {success: true, po: po.as_json}
+  end
+
   def vendors_with_pos
-    vendors = current_user.vendors.where(id: current_user.pos.joins(:vendoritem).pluck("vendoritems.vendor_id").uniq)
+    vendors = current_user.vendors.joins(pos: :vendoritem).uniq
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    query = FiltersService.generate_query(params[:filters_hash], "vendors")
+    vendors = vendors.where(query)
     render json:
     {
       vendors: vendors.page(params[:page] || 1).per(params[:per] || 10).as_json(
         methods: [:po_order_costs, :po_order_skus, :po_order_qty, :po_order_profit],
-        include: [{pos: {include: {vendoritem: {include: [:vendorasin, :seller_sku, vendor: {include: :warehouse_vendor}]}}}}]
       ),
       total_records: vendors.count
     }
@@ -20,12 +30,156 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   def by_vendor
     @vendor = Vendor.find_by(id: params[:id])
     pos = Po.joins(vendoritem: :vendorasin).where("vendoritems.vendor_id =?", @vendor.id).joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
+    params[:filters_hash] = JSON.parse(params[:filters_hash])
+    query = FiltersService.generate_query(params[:filters_hash], "pos")
+    pos = pos.where(query)
     render json: {
       purchase_orders: pos.page(params[:page] || 1).per(params[:per] || 10).includes(vendoritem: [:seller_sku,:vendor, :vendorasin]),
       company_addresses: @vendor.user.try(:company).try(:addresses),
       vendor_addresses: @vendor.addresses,
       vendor: @vendor.as_json,
+      company: @vendor.user.company,
       total_records: pos.count
     }
+  end
+
+  def edit_item
+    purchase_order = Po.find_by(id: params[:id])
+    if purchase_order.vendoritem.nil?
+      render json: {
+        success: false,
+        message: "Item not found!"
+      }
+      return
+    else
+      vendor_item = purchase_order.vendoritem
+      if vendor_item.update(vendor_item_params)
+        response = {
+          success: true,
+          message: "Item Updated",
+          purchase_order: purchase_order
+        }
+      else
+        response = {
+          success: false,
+          message: vendoritem.errors.full_messages
+        }
+      end
+      render json: response
+    end
+  end
+
+  def multi_delete
+    purchase_orders = Po.where(id: params[:purchase_order_ids])
+    purchase_orders.destroy_all
+    render json: {
+      success: true
+    }
+  end
+
+  def refresh
+    purchase_orders = Po.where(id: params[:purchase_order_ids])
+    vendorasin_ids = purchase_orders.map{|po| po.try(:vendoritem).try(:vendorasin).try(:id) }.reject(&:blank?)
+    base_worker = BaseWorker.new
+    begin
+      base_worker.refresh_bbp_by_asin(vendorasin_ids)
+      base_worker.refresh_fee_by_asin(vendorasin_ids)
+      base_worker.refresh_asin_product_adv(vendorasin_ids)
+      base_worker.refres_estimated_sales(vendorasin_ids)
+    rescue Exception => error
+      message = if error.to_s.downcase.include?("valid marketplace")
+                  "Please click on settings and authorize your marketplace to begin."
+                elsif error.to_s.downcase.include?("throttled")
+                  "Too many requests for this account, please try in 3-4 minutes!"
+                else
+                  error.to_s
+                end
+      render json: {success: false, message: message}
+      return
+    end
+
+    render json: {success: true, purchase_orders: purchase_orders}
+  end
+
+  def check_purchase_order
+    po_items = Po.where(id: params[:purchase_order_ids])
+    if po_items.count == 0
+      render json: {
+        success: false, message: 'Selected items are invalid'
+      }
+      return
+    end
+    user = po_items.first.vendoritem.vendor.user
+    unless user.mws_key_valid
+      render json: {success: false, message: 'User does not have valid MWS keys!'}
+      return
+    end
+    vendoritem_ids = po_items.pluck(:vendoritem_id)
+    result = create_skus_from_vendor(vendoritem_ids)
+    error_sku_create = nil
+
+    if result[:error_message].present? and !(result[:error_message].include?("Please select the valid items"))
+      error_sku_create = "Seller SKU is not created."
+      error_sku_create += result[:error_message]
+    end
+
+    po_items = po_items.joins(:vendoritem).where("vendoritems.seller_sku_id is not null")
+    if po_items.count == 0
+      render json: {success: false, message: error_sku_create}
+      return
+    end
+    vendor_id = po_items.first.vendoritem.vendor_id
+
+    errored_shipment_items = []
+    sku_ids = po_items.map{|item| item&.vendoritem&.seller_sku&.id}.reject(&:blank?)
+    update_prepinstructions(sku_ids)
+    
+    po_items.each do |po_item|
+      next if po_item.vendoritem.nil? || po_item.vendoritem.seller_sku.nil?
+
+      user = po_item.vendoritem.vendor.user
+      sku = po_item.vendoritem.seller_sku
+
+      final_sku = GenerateTestShipmentPlanService.new(user, sku, po_item.order_quantity).generate_shipment_plan
+      if final_sku.try(:sku_status) != "OK"
+        errored_shipment_items << po_item
+      end
+    end
+    render json: {success: true, vendor_id: vendor_id, po_items: po_items, message: error_sku_create}
+  end
+
+  def skip_gated
+    params[:purchase_orders] = JSON.parse(params[:purchase_orders])
+    pending_po_index = Vendor.find_by(id: params[:vendor_id]).pending_po_indices.create
+    pending_po_index.update(company_address_id: params[:ship_to_address_id], vendor_address_id: params[:ship_from_address_id])
+    purchase_order_ids = params[:purchase_orders].map{|po| po[:id]}
+    po_items = Po.where(id: purchase_order_ids)
+    po_items.each do |po_item|
+      hold_for_pictures = params[:purchase_orders].detect{|f| f[:id] == po_item.id }[:hold_for_pictures]
+      pending_po_index.pending_pos
+        .create([{vendoritem_id: po_item.vendoritem_id,
+          order_quantity: po_item.order_quantity,
+          cost: po_item.vendoritem.cost, hold_for_pictures: hold_for_pictures,
+          location_item_id: po_item.location_item_id, bundle_quantity: po_item.bundle_quantity,
+          case_quantity: po_item.case_quantity
+        }])
+      po_item.destroy
+    end
+    render json: {
+      success: true,
+      pending_po_index: pending_po_index
+    }
+  end
+
+  private
+
+  def vendor_item_params
+    params[:vendor_item] = JSON.parse(params[:vendor_item])
+    params.require(:vendor_item).permit(:cost, :packcount)
+  end
+
+  def purchase_order_params
+    params[:purchase_order] = JSON.parse(params[:purchase_order])
+    params.require(:purchase_order).permit(:bundle_quantity, :order_quantity)
   end
 end

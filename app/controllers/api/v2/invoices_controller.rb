@@ -1,6 +1,7 @@
 class Api::V2::InvoicesController < ActionController::API
   before_action :authenticate_user!
   before_action :generate_invoices_folder, only: :email_invoice
+  impersonates :user
 
   def index
     @invoices = ShipmentInvoice.all
@@ -22,7 +23,9 @@ class Api::V2::InvoicesController < ActionController::API
     @shipment_invoice_items = @shipment_invoice.shipment_invoice_items
     render json: {
       status: 200,
-      shipment_invoice: @shipment_invoice.as_json,
+      shipment_invoice: @shipment_invoice.as_json(
+        methods: [:current_default_source_bank, :account_last_four]
+      ),
       shipment_invoice_items: @shipment_invoice_items.as_json
     }
   end
@@ -124,6 +127,35 @@ class Api::V2::InvoicesController < ActionController::API
     }
   end
 
+  def approve
+    @shipment_invoice = ShipmentInvoice.find_by(id: params[:id])
+    @shipment_invoice.update(approval_date: params[:approval_date], chargeable_total: params[:chargeable_total])
+    if @shipment_invoice.approval_date.present?
+      directory_name = "public/invoices"
+      Dir.mkdir(directory_name) unless File.exists?(directory_name)
+
+      base64_file = params[:file].tempfile.open.read
+      invoice_name = "#{@shipment_invoice.name} #{@shipment_invoice.shipment_id}"
+      File.open(Rails.root.join('public', 'invoices', "#{invoice_name}.pdf"), 'wb') do |file|
+        file.write(base64_file)
+      end
+      UserMailer.shipment_invoice_approved(@shipment_invoice.inbound_shipment.user, @shipment_invoice, invoice_name).deliver_now
+      if @shipment_invoice.grand_total != params[:chargeable_total].to_f.round(2)
+        UserMailer.notify_total_mismatch(@shipment_invoice, params[:chargeable_total].to_f).deliver_now
+      end
+    else
+      # UserMailer.shipment_invoice_disapproved(@shipment_invoice.inbound_shipment.user, @shipment_invoice, invoice_name).deliver_now
+    end
+
+    render json: {
+      success: true,
+      shipment_invoice: @shipment_invoice.as_json(
+        methods: [:current_default_source_bank, :account_last_four]
+      ),
+      shipment_invoice_items: @shipment_invoice.shipment_invoice_items.as_json
+    }, status: 200
+  end
+
   private
 
   def format_filters
@@ -179,7 +211,8 @@ class Api::V2::InvoicesController < ActionController::API
                                         :cost,
                                         :total_price,
                                         :include_cost,
-                                        :pack_quantity],
+                                        :pack_quantity,
+                                        :include_prep_fee],
      preparation_charges_attributes: [
                                       :id,
                                       :charge_type,

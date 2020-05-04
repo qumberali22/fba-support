@@ -43,6 +43,7 @@ class Vendoritem < ApplicationRecord
   has_many  :location_items, foreign_key: "storeditem_id"
   has_many  :locations, through: :location_items
   has_many  :staging_inventories
+  has_many  :work_orders, class_name: 'OutboundShipment'
 
   accepts_nested_attributes_for :vendorasin, reject_if: proc { |attributes| attributes['name'].blank? }
   validates :packcount, numericality: { greater_than: 0 }
@@ -80,12 +81,8 @@ class Vendoritem < ApplicationRecord
   end
 
   def title
-    title = vendortitle || vendorasin.name
-    unless title.nil?
-      title
-    else
-      "Missing Name"
-    end
+    title = vendortitle || vendorasin.name || seller_sku&.item_name
+    title.presence || "Missing Name"
   end
 
   def as_json(options={})
@@ -123,6 +120,7 @@ class Vendoritem < ApplicationRecord
 
       vendorasin: vendorasin,
       seller_sku: seller_sku,
+      vendor_obj: vendor,
       full_name: try(:vendor).try(:user).try(:full_name),
       brand: try(:vendorasin).try(:brand),
       product_category: try(:vendorasin).try(:product_category),
@@ -188,22 +186,22 @@ class Vendoritem < ApplicationRecord
     unless seller_sku.nil?
       unless seller_sku.prepinstruction.nil?
         if seller_sku.prepinstruction.downcase.include? "Labeling".downcase
-          fee += 0.22
+          fee += LABELING_CHARGES
         end
         if seller_sku.prepinstruction.downcase.include? "Bubble".downcase
-          fee += 0.80
+          fee += BUBBLE_CHARGES
         end
         if seller_sku.prepinstruction.downcase.include? "Polybag".downcase
-          fee += 0.46
+          fee += POLYBAG_CHARGES
         end
         if seller_sku.prepinstruction.downcase.include? "Box".downcase
-          fee += 1.5
+          fee += BOX_CHARGES
         end
         if seller_sku.prepinstruction.downcase.include? "Taping".downcase
-          fee += 0.22
+          fee += TAPING_CHARGES
         end
         if packcount > 1
-          fee += 0.46
+          fee += QUANTITY_IN_CASE_CHARGES
         end
       end
     end

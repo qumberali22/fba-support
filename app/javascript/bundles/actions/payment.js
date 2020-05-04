@@ -48,6 +48,41 @@ export const createUserSubscription = ({ token }) => (dispatch) => {
   });
 };
 
+export const addBankAccount = (public_token, account_id) => (dispatch) => {
+  dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: '/api/v2/plaid/generate_access_token',
+    headers: {
+      'X-CSRF-Token': ReactOnRails.authenticityToken()
+    },
+    data: {
+      public_token,
+      account_id
+    }
+  }).then(({ data }) => {
+    const { success, response } = data;
+    if (success) {
+      return dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_SUCCESS', payload: { success, response } });
+    }
+    notification.error({
+      message: 'Add Account',
+      description: response,
+      top: 65
+    });
+    return dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_FAILED', success });
+  }).catch((error) => {
+    notification.error({
+      message: 'Add Account',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'ADD_USER_ACCOUNT_FOR_PAYMENT_FAILED' });
+  });
+};
+
 export const initializeLoading = () => (dispatch) => {
   dispatch({ type: 'INITIALIZE_LOADING_FOR_TOKEN_GENERATION' });
 };
@@ -97,10 +132,10 @@ export const getCardsForUser = (id) => (dispatch) => {
     method: 'get',
     url: `/api/v2/charges/${id}/by_user`
   }).then(({ data }) => {
-    const { cards, customer, success } = data;
+    const { cards, customer, coupon_code, success } = data;
     if (success) {
       const { default_source } = customer;
-      return dispatch({ type: 'GET_CUSTOMER_CARDS_SUCCESS', payload: { cards: cards.data, default_card: default_source } });
+      return dispatch({ type: 'GET_CUSTOMER_CARDS_SUCCESS', payload: { cards: cards.data, coupon_code, default_card: default_source } });
     }
     notification.warning({
       message: 'GET CUSTOMER CARDS',
@@ -139,8 +174,8 @@ export const updateCustomersDefaultCard = (card_id) => (dispatch) => {
       const { default_source } = customer;
 
       notification.success({
-        message: 'UPDATE CUSTOMER DEFAULT CARD',
-        description: 'Default card successfully updated !',
+        message: 'UPDATE CUSTOMER DEFAULT Payment Source',
+        description: 'Default Payment Source successfully updated !',
         top: 65
       });
 
@@ -326,26 +361,6 @@ export const setPaidFilter = (isPaid) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTERS_PAYMENT_INVOICES', payload: { filters } });
 };
 
-export const setApprovedFilter = (isApproved) => (dispatch, getState) => {
-  const { filters } = getState().payment.invoice;
-  const filterIndex = findIndex(filters, { field: 'approved' });
-  if (filterIndex === -1) {
-    if (isApproved) {
-      filters.push({
-        field: 'approved',
-        operator: 'equal',
-        value: isApproved
-      });
-    }
-  } else if (isApproved) {
-    filters[filterIndex].value = isApproved;
-  } else if (!isApproved) {
-    filters.splice(filterIndex, 1);
-  }
-
-  dispatch({ type: 'SET_FILTERS_PAYMENT_INVOICES', payload: { filters } });
-};
-
 export const setSortOptions = (sortOptions) => (dispatch) => {
   dispatch({ type: 'SET_SORT_OPTIONS_PAYMENT_INVOICES', payload: { sortOptions } });
 };
@@ -411,19 +426,83 @@ export const downloadShipmentInvoice = (invoice) => (dispatch) => {
 };
 
 export const downloadRemovalInvoices = (invoice) => (dispatch) => {
-  const {
-    name: invoiceName,
-    user_name: userName,
-    created_at: createdAt,
-    removal_box_invoices: removalBoxInvoices
-  } = invoice;
-
-  downloadRemovalInvoice({
-    invoiceName,
-    userName,
-    createdAt,
-    removalBoxInvoices
-  });
-
+  downloadRemovalInvoice(invoice);
   dispatch({ type: 'DOWNLOAD_REMOVAL_INVOICE' });
+};
+
+export const verifyAndAddCoupon = (coupon) => (dispatch) => {
+  dispatch({ type: 'ADD_COUPON_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: '/stripe/check_valid_coupon_for_user',
+    headers: {
+      'X-CSRF-Token': ReactOnRails.authenticityToken()
+    },
+    params: {
+      coupon_code: coupon
+    }
+  }).then(({ data }) => {
+    const { success, error } = data;
+    if (success) {
+      notification.success({
+        message: 'Add Coupon Code',
+        description: 'Completed successfully!',
+        top: 65
+      });
+      return dispatch({ type: 'ADD_COUPON_SUCCESS', success });
+    }
+    notification.error({
+      message: 'Add Coupon Code',
+      description: error,
+      top: 65
+    });
+    return dispatch({ type: 'ADD_COUPON_FAILED', success });
+  }).catch((error) => {
+    let errorMessage = error.message || '';
+    if (error.response && error.response.data && error.response.data.message) {
+      errorMessage = error.response.data.message || '';
+    }
+
+    notification.error({
+      message: 'Add Coupon Code',
+      description: errorMessage,
+      top: 65
+    });
+
+    return dispatch({ type: 'ADD_COUPON_FAILED' });
+  });
+};
+
+export const deleteAcount = () => (dispatch) => {
+  dispatch({ type: 'DELETE_ACCOUNT_REQUEST' });
+
+  return axios({
+    method: 'DELETE',
+    url: '/api/v2/users/remove_account'
+  })
+    .then(() => {
+      const { origin } = window.location;
+      window.location = origin;
+
+      notification.success({
+        message: 'DELETE ACCOUNT',
+        description: 'Completed successfully!',
+        top: 65
+      });
+      dispatch({ type: 'DELETE_ACCOUNT_SUCCESS' });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'DELETE ACCOUNT',
+        description: error.message || message,
+        top: 65
+      });
+
+      return dispatch({ type: 'DELETE_ACCOUNT_FAILED' });
+    });
 };

@@ -4,12 +4,14 @@ import moment from 'moment';
 const initialState = {
   fetching: false,
   affiliate_manager_id: null,
+  fetchingForGraphData: false,
+  sales_data: [],
   total_records: 0,
   filters: [],
   sortOptions: {},
   pagination: {
     pageNumber: 1,
-    pageSize: 25
+    pageSize: 25,
   },
   users: [],
   saleStats: {
@@ -22,11 +24,11 @@ const initialState = {
     total_promotions: 0,
     total_other_finances: 0,
     total_gross_profit: 0,
-    total_net_profit: 0
+    total_net_profit: 0,
   },
   dateRange: {
-    startDate: moment().startOf('month'),
-    endDate: moment().endOf('month')
+    startDate: moment().startOf("month"),
+    endDate: moment().endOf("month"),
   },
   inventoryStats: {
     inventory_count: 0,
@@ -34,12 +36,23 @@ const initialState = {
     total_sellable_quantity: 0,
     total_sellable_cost: 0,
     fba_inventory_count: 0,
-    fbm_inventory_count: 0
+    fbm_inventory_count: 0,
   },
   selectedUser: null,
   poStats: {
     total_pending_pos: 0,
-    received_pending_pos: 0
+    received_pending_pos: 0,
+  },
+  userGridDateRange: {
+    startDate: moment().subtract(30, "days").startOf("day"),
+    endDate: moment(),
+  },
+  affiliateStatsObj: {
+    total_count: null,
+    active_count: null,
+    inactive_count: null,
+    avg_units_sold: null,
+    avg_profit: null
   }
 };
 
@@ -53,10 +66,12 @@ const affiliate = (state = initialState, action) => {
     }
     case 'SET_FILTERS_ADMIN':
     case 'SET_AFFILIATE_ID':
-    case 'GET_USERS_FOR_ADMIN_DASHBOARD_SUCCESS': {
+    case 'GET_USERS_FOR_ADMIN_DASHBOARD_SUCCESS':
+    case 'GET_AFFILIATES_GRAPH_DATA_SUCCESS': {
       return {
         ...state,
         ...action.payload,
+        fetchingForGraphData: false,
         fetching: false
       };
     }
@@ -73,6 +88,12 @@ const affiliate = (state = initialState, action) => {
           ...state.pagination,
           ...action.payload
         }
+      };
+    }
+    case 'GET_AFFILIATES_GRAPH_DATA_REQUEST': {
+      return {
+        ...state,
+        fetchingForGraphData: true
       };
     }
     case 'SET_SORT_OPTIONS_ADMIN_USERS': {
@@ -152,10 +173,18 @@ const affiliate = (state = initialState, action) => {
         fetching: true
       };
     }
-    case 'GET_PO_STATS_SUCCESS':{
+    case 'GET_PO_STATS_SUCCESS': {
       return {
         ...state,
         poStats: {
+          ...action.payload
+        }
+      };
+    }
+    case 'SET_USERS_DATE_RANGE_FILTER': {
+      return {
+        ...state,
+        userGridDateRange: {
           ...action.payload
         }
       };

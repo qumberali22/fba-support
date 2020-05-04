@@ -3,7 +3,7 @@
 # Table name: pending_pos
 #
 #  id                           :integer          not null, primary key
-#  order_quantity               :integer          default(0)
+#  order_quantity               :integer
 #  received_quantity            :integer          default(0)
 #  pending_po_index_id          :integer
 #  vendoritem_id                :integer
@@ -22,12 +22,17 @@
 #  status_date                  :datetime
 #  status                       :integer          default("")
 #  location_item_id             :integer
+#  hold_for_pictures            :boolean          default(FALSE)
+#  bundle_quantity              :integer
+#  case_quantity                :integer
+#  order_id                     :string(255)
 #
 # Indexes
 #
 #  index_pending_pos_on_customer_invoice_id  (customer_invoice_id)
 #  index_pending_pos_on_invoice_id           (invoice_id)
 #  index_pending_pos_on_location_item_id     (location_item_id)
+#  index_pending_pos_on_order_id             (order_id)
 #  index_pending_pos_on_pending_po_index_id  (pending_po_index_id)
 #  index_pending_pos_on_vendoritem_id        (vendoritem_id)
 #
@@ -46,6 +51,7 @@ class PendingPo < ApplicationRecord
 
   has_many  :outbound_shipments, dependent: :destroy
   has_one :staging_inventory, as: :stageable
+  has_many  :work_orders, as: :workable, class_name: 'OutboundShipment'
 
   enum status: ['', "Backorder", "Mismatch", "Confirmed", "Discontinued", "Completed", "All", "Cancelled"]
   # belongs_to  :seller_sku
@@ -67,15 +73,20 @@ class PendingPo < ApplicationRecord
 
   after_save :update_related_seller_sku
 
+  def bundle_quantity_changed_notification(old_bundle_quantity)
+    UserMailer.bundle_quantity_changed(old_bundle_quantity, self, vendoritem).deliver_now
+  end
+
   def update_related_seller_sku
     vendoritem.update_seller_sku  if vendoritem
   end
 
   def order_cost
-    order_quantity * cost
+    order_quantity.to_i * cost
   end
 
   def shipped_packs
+    return 0 if vendoritem.blank?
     (received_quantity / vendoritem.packcount).to_i
   end
 
@@ -92,7 +103,7 @@ class PendingPo < ApplicationRecord
   end
 
   def remained
-    order_quantity - received_quantity
+    order_quantity.to_i - received_quantity
   end
 
   def fee_per_label(box_label)
@@ -102,15 +113,15 @@ class PendingPo < ApplicationRecord
     if vendoritem.seller_sku.is_type_of_prep(box_label) == "Yes"
       case box_label
       when "Labeling"
-        (shipped_packs * 0.18).round(2)
+        (shipped_packs * LABELING_CHARGES).round(2)
       when "Bubble"
-        (shipped_packs * 0.18).round(2)
+        (shipped_packs * BUBBLE_CHARGES).round(2)
       when "Polybag"
-        (shipped_packs * 0.18).round(2)
+        (shipped_packs * POLYBAG_CHARGES).round(2)
       when "Bundle"
         (shipped_packs * 0.79).round(2)
       when "Box"
-        1.5
+        BOX_CHARGES
       else
         0
       end
@@ -139,40 +150,74 @@ class PendingPo < ApplicationRecord
     fee_per_label("Box")
   end
 
+  def bundle_cost
+    [bundle_quantity.to_i, 1].max * cost
+  end
 
-  def as_json(*)
+  def as_json(options={ all_info: false })
     super.except("created_at", "updated_at", "status_date").tap do |hash|
-      # hash["vendoritem"] = vendoritem
-      # hash["order_cost"] = order_cost
       hash["remained"] = remained
       hash["created_at"] = created_at.strftime("%B %d, %Y")
-      # hash["labeling_fee"] = fee_per_label("Labeling")
-      # hash["bubble_fee"] = fee_per_label("Bundle")
-      # hash["polybag_fee"] = fee_per_label("Polybug")
-      # hash["bundle_fee"] = fee_per_label("Bundle")
-      # hash["box_fee"] = fee_per_label("Box")
-      # hash["item_id"] =  vendoritem.id
-      # hash["missing"] = missing
-      # hash["shipped_packs"] = shipped_packs
-      # hash["confirmed_cost"] = confirmed_cost
-      # hash["confiremd_pack_qty"] = confiremd_pack_qty
-
-      #for OutboundStage Page
       hash["datatype"] = "pending_po_item"
       hash["stage_status"] = ""
       hash["shipment_id"] = ""
-      #fro all po
-      # hash["invoice_id"] = invoices&.last&.id
-      # hash["invoice_names"] = invoice_names
-      # hash["invoice_date"] = invoices&.last&.created_at&.strftime("%B %-d, %Y")
-      # hash["invoice"] = invoices&.last
+      hash["pending_po_index"] = pending_po_index
+      next unless options[:all_info]
+      hash["sku"] = vendoritem.sellersku
+      hash["vendortitle"] = vendoritem.title
+      hash["asin"] = vendoritem&.vendorasin&.asin
+      hash["vendor_sku"] = vendoritem.vendorsku
+      hash["upc"] = vendoritem.upc
+      hash["sales_rank"] = vendoritem.vendorasin&.salesrank
+      hash["profit"] = vendoritem.profit #not final
+      hash["margin"] = vendoritem.margin #not_final
+      hash["buy_box_price"] = vendoritem.vendorasin&.buyboxprice
+      hash["fba_fee"] = vendoritem.vendorasin&.fbafee
+      hash["commission_pct"] = vendoritem.vendorasin&.commissionpct
+      hash["commissiion_fee"] = vendoritem.vendorasin&.commissiionfee
+      hash["total_offers"] = vendoritem.vendorasin&.totaloffers
+      hash["fba_offers"] = vendoritem.vendorasin&.fbaoffers
+      hash["fbm_offers"] = vendoritem.vendorasin&.fbmoffers
+      hash["item_id"] = vendoritem_id
+      hash["cost"] = cost
+      hash["bundle_quantity"] = bundle_quantity
+      hash["bundle_cost"] = bundle_cost
+      hash["order_cost"] = order_cost
+      hash["confirmed_cost"] = confirmed_cost
+      hash["confiremd_pack_qty"] = confiremd_pack_qty
+      hash["missing"] = missing
+      hash["storage_fee"] = vendoritem.vendorasin&.storagefee
+      hash["variable_closing_fee"] = vendoritem.vendorasin&.variableclosingfee
+      hash["lebeling_fee"] = labeling_fee
+      hash["bubble_fee"] = bubble_fee
+      hash["polybag_fee"] = polybag_fee
+      hash["bundle_fee"] = bundle_fee
+      hash["box_fee"] = box_fee
+      hash["package_quantity"] = vendoritem.vendorasin&.packagequantity
+      hash["prep_fee_estimate"] = vendoritem.prep_fee
+      hash["sku_status"] = vendoritem.try(:seller_sku).try(:sku_status)
+      hash["vendor"] = vendoritem.vendor.name
+      hash["customer"] = vendoritem.vendor.user.full_name
+      hash["sales_per_month"] = vendoritem.vendorasin&.salespermonth
+      hash["vendorasin_id"] = vendoritem.vendorasin_id
+      hash["product_groups_id"] = vendoritem.vendorasin&.product_groups_id
+      hash["order_quantity"] = order_quantity
+      hash["shipped_packs"] = shipped_packs
+      hash["bundle_margin"] = bundle_margin
+      hash["bundle_profit"] = bundle_profit
+    end
+  end
 
-      # hash["invoice_item"] = invoice_items&.last
 
+  def bundle_profit
+    (vendoritem.vendorasin.try(:buyboxprice).to_f - vendoritem.cost.to_f * bundle_quantity.to_i - vendoritem.vendorasin.try(:fbafee).to_f - vendoritem.prep_fee - vendoritem.vendorasin.try(:commissiionfee).to_f - vendoritem.current_storage_fee).to_f.round(2)
+  end
 
-      # hash["status_date"] = status == "Backorder" || status == "Confirmed"? status_date&.strftime("%B %d, %Y") : ""
-      # hash["customer_invoice"] = customer_invoice
-      # hash["pending_po_index"] = pending_po_index.po_name
+  def bundle_margin
+    if vendoritem.vendorasin.nil? || vendoritem.vendorasin.buyboxprice.nil? || vendoritem.cost.nil? || vendoritem.vendorasin.fbafee.nil?
+      return 0
+    else
+      return (bundle_profit / vendoritem.cost / [bundle_quantity.to_i, 1].max * 100).to_f.round(2)
     end
   end
 
@@ -189,10 +234,10 @@ class PendingPo < ApplicationRecord
   end
 
   def missing
-    if received_quantity > order_quantity
+    if received_quantity > order_quantity.to_i
       0
     else
-      received_quantity - order_quantity
+      received_quantity - order_quantity.to_i
     end
   end
 

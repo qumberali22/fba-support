@@ -15,12 +15,12 @@ class GenerateTestShipmentPlanService
       return "Keys not valid!"
     end
 
-    if @seller_sku.needed_refresh_prep
-      begin
-        update_prepinstructions(@seller_sku.id)
-      rescue => e
-      end
-    end
+    # if @seller_sku.needed_refresh_prep
+    #   begin
+    #     update_prepinstructions(@seller_sku.id)
+    #   rescue => e
+    #   end
+    # end
 
     @seller_sku.reload
 

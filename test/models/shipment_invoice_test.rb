@@ -24,6 +24,11 @@
 #  shipment_name         :string(255)
 #  warehouse_charges     :float(24)
 #  approval_date         :datetime
+#  stripe_charge_id      :string(255)
+#  payment_requested_at  :datetime
+#  default_source_bank   :boolean          default(FALSE)
+#  source_last_four      :string(255)
+#  chargeable_total      :float(24)
 #
 
 require 'test_helper'

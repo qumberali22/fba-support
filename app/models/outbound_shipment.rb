@@ -2,37 +2,57 @@
 #
 # Table name: outbound_shipments
 #
-#  id               :integer          not null, primary key
-#  box_qty          :integer          default(1)
-#  show_case_qty    :integer          default(0)
-#  case_qty         :integer          default(1)
-#  expired_date     :date
-#  received_date    :date
-#  case             :boolean          default(TRUE)
-#  created_at       :datetime         not null
-#  updated_at       :datetime         not null
-#  pending_po_id    :integer
-#  bagger           :boolean          default(FALSE), not null
-#  stage_status     :string(255)      default("RECEIVED")
-#  shipment_id      :string(255)
-#  boxed_quantity   :integer          default(0)
-#  workable_type    :string(255)
-#  workable_id      :integer
-#  working_quantity :integer          default(0)
-#  working_status   :string(255)
-#  vendoritem_id    :integer
-#  loose_box        :boolean          default(FALSE)
+#  id                       :integer          not null, primary key
+#  box_qty                  :integer          default(1)
+#  show_case_qty            :integer          default(0)
+#  case_qty                 :integer          default(1)
+#  expired_date             :date
+#  received_date            :date
+#  case                     :boolean          default(TRUE)
+#  created_at               :datetime         not null
+#  updated_at               :datetime         not null
+#  pending_po_id            :integer
+#  bagger                   :boolean          default(FALSE), not null
+#  stage_status             :string(255)      default("RECEIVED")
+#  shipment_id              :string(255)
+#  boxed_quantity           :integer          default(0)
+#  workable_type            :string(255)
+#  workable_id              :integer
+#  working_quantity         :integer          default(0)
+#  working_status           :string(255)
+#  vendoritem_id            :integer
+#  loose_box                :boolean          default(FALSE)
+#  cost                     :float(24)
+#  inbound_shipment_item_id :integer
+#  in_shipment_quantity     :integer          default(0)
+#  work_order_detail_id     :integer
+#  by_new_flow              :boolean          default(FALSE)
+#  on_create_box_status     :string(255)
+#  label_index              :integer
+#  ppo_bundle_quantity      :integer          default(1)
+#  removed_from_belt        :integer          default(0)
+#  removal_label_status     :string(255)
 #
 # Indexes
 #
+#  index_outbound_shipments_on_inbound_shipment_item_id       (inbound_shipment_item_id)
 #  index_outbound_shipments_on_pending_po_id                  (pending_po_id)
 #  index_outbound_shipments_on_vendoritem_id                  (vendoritem_id)
 #  index_outbound_shipments_on_workable_type_and_workable_id  (workable_type,workable_id)
 #
 
 class OutboundShipment < ApplicationRecord
-    belongs_to  :pending_po
-    has_many    :inbound_shipplan_items, dependent: :delete_all
+    belongs_to :workable, polymorphic: true
+    belongs_to :pending_po
+    belongs_to :vendoritem
+    has_many   :inbound_shipplan_items, dependent: :delete_all
+    belongs_to :inbound_shipment_item
+    belongs_to :work_order_detail
+    has_many   :outbound_shipmemt_packages
+    has_many   :packages, through: :outbound_shipmemt_packages
+
+    after_update :update_storage
+
     scope :search_fnsku, ->(fnsku) {joins(:pending_po).joins("INNER JOIN vendoritems on pending_pos.vendoritem_id = vendoritems.id").joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('seller_skus.fnsku LIKE ?', "%#{fnsku}%")}
 
     scope :search_shipment_sku, ->(shipment_id, sku) {joins(:pending_po).joins("INNER JOIN vendoritems on pending_pos.vendoritem_id = vendoritems.id").joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('seller_skus.sku = ? AND outbound_shipments.shipment_id = ?', sku, shipment_id)}
@@ -41,20 +61,40 @@ class OutboundShipment < ApplicationRecord
 
     scope :search_exact_fnsku, ->(fnsku) {joins(:pending_po).joins("INNER JOIN vendoritems on pending_pos.vendoritem_id = vendoritems.id").joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('seller_skus.fnsku = :fnsku OR seller_skus.sku = :fnsku', fnsku: "#{fnsku}")}
 
+    scope :wo_search_exact_fnsku, ->(fnsku) {joins(:pending_po).joins("INNER JOIN vendoritems on pending_pos.vendoritem_id = vendoritems.id").joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('seller_skus.fnsku = :fnsku OR seller_skus.sku = :fnsku', fnsku: "#{fnsku}")}
+
+    scope :wo_search_bagger, ->(search) {joins(:vendoritem).joins("INNER JOIN seller_skus on vendoritems.seller_sku_id = seller_skus.id").where('outbound_shipments.bagger = 1').where('seller_skus.fnsku LIKE ? or seller_skus.sku = ? ', "%#{search}%", "%#{search}%")}
+
     def shipplan_creatable
-        if stage_status == "SHIPMENT"
-            false
-        else
-            true
-        end
+      if stage_status == "SHIPMENT"
+        false
+      else
+        true
+      end
+    end
+
+    def bundle_quantity
+      ppo_bundle_quantity
     end
 
     def received_quantity
-        box_qty * case_qty
+      loose_box ? working_quantity : box_qty * case_qty
+    end
+
+    def received_quantity_in_units
+      received_quantity * bundle_quantity
+    end
+
+    def workable_quantity
+      if work_order_detail
+        work_order_detail.received_quantity - work_order_detail.in_shipment_quantity
+      else
+        received_quantity - in_shipment_quantity
+      end
     end
 
     def received_quantity_pack
-        (box_qty * case_qty / pending_po.vendoritem.packcount).to_i
+      (received_quantity / (vendoritem.present? ? vendoritem : pending_po.vendoritem).packcount).to_i
     end
 
     def update_pending_po_receive(changed_qty)
@@ -62,8 +102,25 @@ class OutboundShipment < ApplicationRecord
         self.pending_po.save
     end
 
+    def wo_update_pending_po_receive(changed_qty)
+      if workable_type == 'PendingPo'
+        workable.received_quantity = workable.received_quantity + (changed_qty * self.case_qty / vendoritem.packcount).to_i
+        workable.save
+      end
+    end
+
+    def sync_back_workable_quantity
+      if workable_type == 'PendingPo'
+        workable.received_quantity -= (received_quantity * ppo_bundle_quantity.to_i)
+        workable.save
+      end
+    end
+
+    def update_staging_receive(changed_qty)
+    end
+
     def as_json(*)
-        super.except("created_at", "updated_at").tap do |hash|
+        super.except("updated_at").tap do |hash|
             # hash["pending_po"] = pending_po
             # hash["pending_po_index"] = pending_po.pending_po_index
             # hash["vendoritem"] = pending_po.vendoritem
@@ -74,12 +131,19 @@ class OutboundShipment < ApplicationRecord
             # hash["confirmed_qty"] = pending_po.confirmed_qty
             # hash["order_quantity"] = pending_po.order_quantity
 
-            hash["vendoritem"] = pending_po.vendoritem
+            hash["vendoritem"] = vendoritem.present? ? vendoritem : pending_po.vendoritem
+            hash["workable"] = workable
             hash["shipped_packs"] = received_quantity_pack
             hash["received_quantity"] = received_quantity
+            hash["workable_quantity"] = workable_quantity
+            hash["in_shipment_quantity"] = in_shipment_quantity
+            hash["boxable_quantity"] = boxable_quantity
 
             hash["datatype"] =  'stage_item'
             # hash["item_id"] =  pending_po.vendoritem.id
+            hash["inbound_shipment_item"] =  inbound_shipment_item
+            hash["work_order_detail"] =  work_order_detail
+
         end
     end
 
@@ -114,9 +178,140 @@ class OutboundShipment < ApplicationRecord
       data_array
     end
 
+    def self.wo_pending_box_info search_term
+      fnskus = OutboundShipment.make_fnsku_array search_term
+      data_array = []
+      fnskus.each do |fnsku|
+        shipments = JSON.parse(OutboundShipment.all.wo_search_exact_fnsku(fnsku).to_json)
+        next if shipments.count == 0
+        shipments.each do |shipment|
+            outbound_shipment = OutboundShipment.find_by(id: shipment["id"])
+            next if outbound_shipment.shipment_id.nil?
+            # next if (data_array.select{|elem| elem[:asin] == shipment["vendoritem"]["asin"] }) != []
+            data_array << {
+                          id: shipment["id"],
+                          shipment_id: shipment["shipment_id"].presence || "No Shipment Assosiated!",
+                          asin: shipment["vendoritem"]["asin"],
+                          box_qty: outbound_shipment.box_qty,
+                          case_qty: outbound_shipment.case_qty,
+                          boxable_quantity: outbound_shipment.boxable_quantity,
+                          received_quantity: shipment["received_quantity"],
+                          packed_quantity: shipment["vendoritem"]["packcount"],
+                          case_quantity: shipment["shipped_packs"],
+                          vendor: shipment["vendoritem"]["vendor"],
+                          vendoritem: shipment["vendoritem"]}
+        end
+      end
+      data_array
+    end
+
     def self.make_fnsku_array fnskus
         formatted_fnsku = fnskus.gsub(/\s+/, "").split(",")
     end
+
+  def update_storage
+    if (stage_status == "SHIPMENT") && (stage_status_changed? || in_shipment_quantity_changed?)
+      if workable_type == "LocationItem"
+        shipment_quantity = 0
+        sellable_quantity = workable.sellable_quantity
+        staging_quantity = workable.staging_quantity
+        if stage_status_changed?
+          shipment_quantity = (in_shipment_quantity * ppo_bundle_quantity).to_i > staging_quantity ? staging_quantity : (in_shipment_quantity * ppo_bundle_quantity)
+        elsif in_shipment_quantity_changed? && (in_shipment_quantity_was < in_shipment_quantity)
+          changed_qty = (in_shipment_quantity_was - in_shipment_quantity).abs
+          shipment_quantity = (changed_qty.to_i * ppo_bundle_quantity) > staging_quantity ? staging_quantity : (changed_qty.to_i * ppo_bundle_quantity)
+        end
+        workable.update(sellable_quantity: (sellable_quantity - shipment_quantity), staging_quantity: (staging_quantity - shipment_quantity) )
+      end
+      update_columns(working_status: 'Completed')
+    end
+  end
+
+  def sync_quantities_on_update_shipment_item(shipment_item, quantity)
+    increased_quantity = (in_shipment_quantity - quantity).abs
+    shipment_item.quantity_shipped += increased_quantity
+    shipment_item.save
+
+    if loose_box
+      per_uniq_cost = cost/working_quantity
+      update(working_quantity: (working_quantity + increased_quantity), cost: ((working_quantity + increased_quantity) * per_uniq_cost))
+    else
+      per_uniq_cost = cost/(box_qty * case_qty)
+      update(box_qty: (box_qty + (increased_quantity/case_qty)))
+      update(cost: (working_quantity * per_uniq_cost))
+    end
+    update_box_status(OutboundShipment.find_by_id(work_order_detail.original_work_order_ref), quantity)
+
+    self.in_shipment_quantity += increased_quantity
+    save
+
+    work_order_detail.update(in_shipment_quantity: (work_order_detail.in_shipment_quantity + increased_quantity))
+  end
+
+  def sync_quantities_on_create_shipment(shipment, is_item, wo_detail, shipments_count)
+    if loose_box
+      new_wo = is_item.outbound_shipments.create(box_qty: is_item.quantity_shipped, show_case_qty: 1, workable_id: workable_id, workable_type: workable_type, vendoritem_id: vendoritem_id, work_order_detail_id: wo_detail.id, in_shipment_quantity: is_item.quantity_shipped, loose_box: loose_box, by_new_flow: true, shipment_id: is_item.inbound_shipment.shipment_id, on_create_box_status: on_create_box_status, ppo_bundle_quantity: ppo_bundle_quantity)
+      per_uniq_cost = cost/working_quantity
+      new_wo.update(working_quantity: is_item.quantity_shipped, cost: is_item.quantity_shipped * per_uniq_cost)
+    else
+      new_box_qty = is_item.quantity_shipped/case_qty
+      new_wo = is_item.outbound_shipments.create(box_qty: new_box_qty, case_qty: case_qty, show_case_qty: case_qty, workable_id: workable_id, workable_type: workable_type, vendoritem_id: vendoritem_id, work_order_detail_id: wo_detail.id, in_shipment_quantity: is_item.quantity_shipped, loose_box: loose_box, by_new_flow: true, shipment_id: is_item.inbound_shipment.shipment_id, on_create_box_status: on_create_box_status, ppo_bundle_quantity: ppo_bundle_quantity)
+      per_uniq_cost = cost/(box_qty * case_qty)
+      new_wo.update(cost: (box_qty * case_qty) * per_uniq_cost)
+    end
+    new_wo.update(stage_status: "SHIPMENT")
+    shipment[:work_order] = new_wo
+
+    wo_detail.in_shipment_quantity += is_item.quantity_shipped
+    wo_detail.save
+
+    new_wo.update_box_status(self, is_item.quantity_shipped) if (shipments_count == 1) && is_item.quantity_shipped == received_quantity
+    loose_box ? self.working_quantity -= is_item.quantity_shipped : self.box_qty -= new_box_qty
+    save
+  end
+
+  def update_box_status(original_work_order, updated_quantity)
+    work_orders = OutboundShipment.where.not(shipment_id: nil).where(work_order_detail_id: self.work_order_detail.id)
+    if on_create_box_status == "Complete" && loose_box && (work_orders.count == 1) && ((in_shipment_quantity + workable_quantity) == updated_quantity)
+      per_uniq_cost = cost/(box_qty * case_qty)
+      work_orders.last.update(loose_box: false, box_qty: original_work_order.box_qty, case_qty: original_work_order.case_qty, cost: (per_uniq_cost * (original_work_order.box_qty * original_work_order.case_qty)))
+    end
+  end
+
+  def setup_label_index(shipment)
+    work_orders_with_index = shipment.outbound_shipments.where.not(label_index: nil).order("label_index asc")
+    start_and_end_indexes = []
+    if work_orders_with_index.present?
+      last_work_order = work_orders_with_index.last
+      if label_index.present?
+        start_and_end_indexes = [label_index, (label_index+box_qty)-1]
+      else
+        start_index = (work_orders_with_index.sum(:box_qty) + shipment.sid_label_count)
+        update(label_index: start_index+1)
+        start_and_end_indexes = [start_index + 1, start_index + box_qty]
+      end
+    else
+      update(label_index: 1)
+      start_and_end_indexes = [1, box_qty]
+    end
+    start_and_end_indexes
+  end
+
+  def parse_frieght_date date_str
+    Date.strptime(date_str, '%m/%d/%Y') rescue nil
+  end
+
+  def self.mix_2d_removal_update(work_orders)
+    work_orders.each do |work_order|
+      wo = OutboundShipment.find(work_order[:id])
+      new_qty = wo.removed_from_belt + work_order[:quantity].to_i
+      wo.removed_from_belt = new_qty unless wo.removal_label_status = "HIDDEN"
+      wo.removal_label_status = "HIDDEN" if new_qty >= wo.working_quantity
+      wo.save
+    end
+    OutboundShipment.where(id: work_orders.pluck(:id))
+  end
+
     # def as_json(options={})
     # {
     #     id: id,

@@ -4,15 +4,15 @@ class CompetitivePriceParseService < BaseService
     @search_key_semaphore = Mutex.new
     @search_user_semaphore = Mutex.new
     @data_set_semaphore = Mutex.new
-    @file = FileUpload.processable.joins(:entries).where(entries: {service_status: "1"}).where("progress <> 100").order("competitive_last_processed_at asc").distinct.first
+    @file = FileUpload.processable.joins(:entries).where(entries: {service_status: 1}).where("progress <> 100").order("competitive_last_processed_at asc").distinct.first
 
     return unless @file
-    @entries = @file.entries.where(service_status: "1").limit(records_limit)
+    @entries = @file.entries.where(service_status: 1).limit(records_limit)
 
     @users = User.where(mws_key_valid: true).to_a
     @_cached_records = @entries.reject_nil_asins.to_a
     @user_count = @users.count
-    @thread_size = @_cached_records.count < @user_count ? @_cached_records.count : @user_count
+    @thread_size = @_cached_records.count < @user_count ? @_cached_records.count : current_pool_limit
     @data_set = []
     @cur_user_index = 0
   end
@@ -24,9 +24,9 @@ class CompetitivePriceParseService < BaseService
       @threads << Thread.new { do_scrap() }
     end
     @threads.each { |t| t.join }
-    @entries.update_all(service_status: '2')
-    @file.update(competitive_last_processed_at: Time.now)
     SaveDataSetForEntriesService.new({"FetchCompetitivePricingDataService" => @data_set.flatten}).map_data
+    update_entries_in_batches(@entries.ids, 2)
+    @file.update(competitive_last_processed_at: Time.now)
   rescue => ex
     puts ex.message
     puts ex.backtrace.join("\n")

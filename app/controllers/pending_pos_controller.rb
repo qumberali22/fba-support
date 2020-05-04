@@ -29,6 +29,24 @@ class PendingPosController < ApplicationController
 		@warehouse_vendor = params[:warehouse_vendor] || ""
   end
 
+  def list_pending
+    search, title, user_id = [params[:upc], params[:title].to_s, params[:user_id]]
+
+    pending_pos = current_user.admin? ? PendingPo.all : current_user.pending_pos
+    if (search.present?) || (title.present?) || (user_id.present?)
+      pending_pos = pending_pos.joins(:pending_po_index, {vendoritem: [{seller_sku: :user}, :vendorasin]}).where('vendoritems.asin LIKE ? OR vendoritems.upc LIKE ? OR vendoritems.vendorsku like ? OR  seller_skus.sku LIKE ?', "%#{search}%", "%#{search}%", "%#{search}%",  "%#{search}%").where('vendoritems.vendortitle LIKE :title OR (vendoritems.vendortitle IS NULL AND vendorasins.name LIKE :title)', title: "%#{title}%").includes({vendoritem: [:vendorasin, {seller_sku: :user}, :vendor]}, :pending_po_index)
+      pending_pos = pending_pos.where(users: { id: user_id }) if current_user.admin? && user_id.present?
+    end
+    pending_pos = pending_pos.page(params[:page] || 1).per(params[:per_page] || 10)
+    render json: {
+      aaData: pending_pos.as_json(
+        root: true,
+        methods: [:status_date_string, :order_cost, :remained, :missing, :shipped_packs, :confirmed_cost, :confiremd_pack_qty, :labeling_fee, :bubble_fee, :polybag_fee, :bundle_fee, :box_fee],
+        include: [{vendoritem: {methods: [:title], include: [:vendor, :vendorasin, seller_sku: {include: {user: {methods: :full_name}}}]}}, :pending_po_index]
+      ),
+    }
+  end
+
   # GET /pending_pos/1
   # GET /pending_pos/1.json
   def show
@@ -122,29 +140,38 @@ class PendingPosController < ApplicationController
 		pending_po_id = params[:pending_po_id]
 		pending_po = PendingPo.find(pending_po_id)
 		seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
-		unless seller_sku.nil?
-			render json: {'status' => false, 'error_message'=>'Item was not removed from Amazon.'}
-			return
-		end
-		puts "START CREATE__"
-		result = create_skus_from_vendor(pending_po.vendoritem_id, true)
-		puts result
-		if result[:status] == 200
-			pending_po.reload
-			seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
-			if seller_sku.needed_refresh_prep
-				update_prepinstructions(seller_sku.id)
-				seller_sku.reload
-			end
-			puts "START FNSKU__"
-			if seller_sku.fnsku.blank?
-				r = update_shipplaninformation(seller_sku.id)
-				puts r
-			end
-			puts "END FNSKU__"
-		end
 
-		render json: result
+    if seller_sku.present?
+      puts "START _DELETE__"
+      result = remove_sku_from_vendor(pending_po.vendoritem_id, false)
+      ((render json: {success: false, message: result[:error_message]}, status: 422);return) if result[:status] == false
+
+      puts "START CREATE__"
+      result = recreate_skus_from_vendor(pending_po.vendoritem_id, true)
+      puts result
+      if (result[:status] == 200 && result[:error_message].blank?) || (result[:error_message].to_s.include? 'seller account is not approved to offer seller-fulfilled')
+        pending_po.reload
+        seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
+        if seller_sku.needed_refresh_prep
+          update_prepinstructions(seller_sku.id)
+          seller_sku.reload
+        end
+        puts "START FNSKU__"
+        if seller_sku.fnsku.blank?
+          r = update_shipplaninformation(seller_sku.id)
+          puts r
+        end
+        puts "END FNSKU__"
+      end
+      if (result[:error_message].present?) && !(result[:error_message].to_s.include? 'seller account is not approved to offer seller-fulfilled')
+        render json: result, status: 422
+      else
+        result[:message] = "Recreated Successfully. Warning: #{result[:error_message]}" if (result[:error_message].to_s.include? 'seller account is not approved to offer seller-fulfilled')
+        render json: result, status: 200
+      end
+    else
+      render json: { :status => 422, :error_message => "Doesn't associate to any sku!", :msg => "Doesn't associate to any sku!" }, status: 422
+    end
 	end
 
   def receive
@@ -180,14 +207,14 @@ class PendingPosController < ApplicationController
 			end
 			pending_po.received_quantity = pending_po.received_quantity + box_qty * case_qty
       pending_po.update_staging_inventory(box_qty, case_qty)
-
+      ppo_bundle_quantity = (pending_po.bundle_quantity.to_i < 1) ? 1 : pending_po.bundle_quantity.to_i
 			if pending_po.save
 				if box_qty > 0 && case_qty > 0
 					begin
 						expired_date =  Date.strptime(exp_date, "%m/%d/%Y").to_s
-						pending_po.outbound_shipments.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, expired_date: expired_date}])
+						pending_po.outbound_shipments.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, expired_date: expired_date, cost: ((box_qty * case_qty) * pending_po.cost), vendoritem_id: pending_po.vendoritem_id, ppo_bundle_quantity: ppo_bundle_quantity}])
 					rescue ArgumentError
-						pending_po.outbound_shipments.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty}])
+						pending_po.outbound_shipments.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, cost: ((box_qty * case_qty) * pending_po.cost), vendoritem_id: pending_po.vendoritem_id, ppo_bundle_quantity: ppo_bundle_quantity}])
           end
         elsif box_qty * case_qty < 0
           last_out_bound = pending_po.outbound_shipments.last

@@ -1,6 +1,6 @@
 import axios from 'axios';
 import ReactOnRails from 'react-on-rails';
-import { findIndex, isEmpty } from 'lodash';
+import { findIndex, isEmpty, round } from 'lodash';
 import { notification } from 'antd';
 
 export const getUsers = () => (dispatch) => {
@@ -197,8 +197,15 @@ export const clearUpdatedRow = () => (dispatch) => {
   dispatch({ type: 'CLEAR_UPDATED_ROW_FOR_STORAGE_INVOICE' });
 };
 
-export const confirmPayment = (amount, userId) => (dispatch) => {
+export const confirmPayment = ({ invoiceId, amount, userId, current_default_source_bank }) => (dispatch) => {
   dispatch({ type: 'CONFIRM_PAYMENT_FOR_STORAGE_INVOICES_REQUEST' });
+
+  if (current_default_source_bank === false) {
+    amount = ((amount) / (1 + (3.5 * 0.01)));
+    amount = round(amount, 2);
+  } else {
+    amount = round(amount, 2);
+  }
 
   return axios({
     method: 'post',
@@ -207,22 +214,30 @@ export const confirmPayment = (amount, userId) => (dispatch) => {
       'X-CSRF-Token': ReactOnRails.authenticityToken()
     },
     params: {
-      amount,
-      id: userId
+      id: userId,
+      invoice_id: invoiceId,
+      invoice_type: 'StorageInvoice',
+      chargeable_total: amount
     }
   }).then(({ data }) => {
-    const { success, error } = data;
+    const { success, message, charge } = data;
     if (success) {
+      let notiMessage = 'Payment successful !';
+      if (charge.status === 'pending') {
+        notiMessage = 'Payment requested successfully !!';
+      }
+
       notification.success({
-        message: 'CONFIRM PAYMENT',
-        description: 'payment successful!',
+        message: 'Charge Invoice',
+        description: notiMessage,
         top: 65
       });
       return dispatch({ type: 'CONFIRM_PAYMENT_FOR_STORAGE_INVOICES_SUCCESS', success });
     }
+
     notification.warning({
-      message: 'CONFIRM PAYMENT',
-      description: error,
+      message: 'Charge Invoice',
+      description: message,
       top: 65
     });
 
@@ -230,19 +245,22 @@ export const confirmPayment = (amount, userId) => (dispatch) => {
   }).catch((error) => {
     const { response } = error || {};
     const { data } = response || {};
+
     if (!(isEmpty(data)) && (data.message)) {
       notification.error({
-        message: 'CONFIRM PAYMENT',
+        message: 'Charge Invoice',
         description: data.message,
         top: 65
       });
-      return dispatch({ type: 'CONFIRM_PAYMENT_FOR_STORAGE_INVOICES_FAILED' });
+      return dispatch({ type: 'CONFIRM_PAYMENT_FOR_STORAGE_INVOICES_FAILED', success: false });
     }
+
     notification.error({
-      message: 'CONFIRM PAYMENT',
+      message: 'Charge Invoice',
       description: error.message,
       top: 65
     });
-    return dispatch({ type: 'CONFIRM_PAYMENT_FOR_STORAGE_INVOICES_FAILED' });
+
+    return dispatch({ type: 'CONFIRM_PAYMENT_FOR_STORAGE_INVOICES_FAILED', success: false });
   });
 };

@@ -215,22 +215,21 @@ class Vendorasin < ApplicationRecord
                 elsif size_tier_by_item != "N/A"
                   size_tier_by_item
                 end
-    return 2.48 if size_tier.nil?
-    case size_tier
-    when "Small Standard"
-      2.41
-    when "Large Standard"
-      3.28
-    when "Small Oversize"
+    return 2.63 if size_tier.nil?
+    if size_tier.include?("Small Standard")
+      2.50
+    elsif size_tier.include?("Large Standard")
+      3.48
+    elsif size_tier.include?("Small Oversize")
       8.26
-    when "Mediumn Oversize"
-      9.79
-    when "Large Oversize"
+    elsif size_tier.include?("Mediumn Oversize")
+      11.37
+    elsif size_tier.include?("Large Oversize")
       75.78
-    when "Special Oversize"
+    elsif size_tier.include?("Special Oversize")
       137.32
     else
-      2.48
+      2.63
     end
   end
 
@@ -246,22 +245,22 @@ class Vendorasin < ApplicationRecord
     fee = 0.0
     unless prep_instructions.nil?
       if prep_instructions.downcase.include? "Labeling".downcase
-        fee += 0.22
+        fee += LABELING_CHARGES
       end
       if prep_instructions.downcase.include? "Bubble".downcase
-        fee += 0.80
+        fee += BUBBLE_CHARGES
       end
       if prep_instructions.downcase.include? "Polybag".downcase
-        fee += 0.46
+        fee += POLYBAG_CHARGES
       end
       if prep_instructions.downcase.include? "Box".downcase
-        fee += 1.5
+        fee += BOX_CHARGES
       end
       if prep_instructions.downcase.include? "Taping".downcase
-        fee += 0.22
+        fee += TAPING_CHARGES
       end
       if packagequantity > 1
-        fee += 0.46
+        fee += QUANTITY_IN_CASE_CHARGES
       end
     end
     fee

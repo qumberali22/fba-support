@@ -21,10 +21,6 @@ when 'production'
     runner "PullAsinSellerWorker.perform_async()", :environment => :production
   end
 
-  every 1.day, at: '0:00 am' do
-    runner "User.send_notification", :environment => :production
-  end
-
   every 4.hours do
     rake "reports:run_real_time", :environment => :production
   end
@@ -77,9 +73,9 @@ when 'production'
     runner "InventoryHealthWorker.perform_async()", :environment => :production
   end
 
-  every 1.day, at: '12:00 am' do
-    rake "remove:old_logs", :environment => :production
-  end
+  # every 1.day, at: '12:00 am' do
+  #   rake "remove:old_logs", :environment => :production
+  # end
 
   every 30.minutes do
     runner "SyncSellerSkusForAllUsers.new.perform()", :environment => :production
@@ -87,6 +83,10 @@ when 'production'
 
   every "5 */1 * * *" do
     runner "GenerateFinancialDataWorker.new.perform()", :environment => :production
+  end
+
+  every 1.day, at: '01:15 am' do
+    runner "GenerateReportsLog.new.perform()", :environment => :production
   end
 
   every 1.hour do
@@ -119,6 +119,42 @@ when 'production'
 
   every 1.month, at: '12:00 am' do
     rake "generate_invoices:storage_invoices", :environment => :production
+  end
+
+  every 1.day, at: '11:00 pm' do
+    rake "pay_invoices:shipment_invoices", :environment => :production
+  end
+
+  every 1.day, at: '10:00 am' do
+    rake "reports:affiliates_stats_to_manager", :environment => :production
+  end
+
+  every 1.month, at: '12:00 am' do
+    rake "generate_invoices:affiliate_invoices[1]", :environment => :production
+  end
+
+  every 6.hour do
+    runner "MissingSkuFeeService.new.schedule_workers", :environment => :production
+  end
+
+  every '0 0 5 * *' do
+    rake "pay_invoices:storage_and_removal_invoices", :environment => :production
+  end
+
+  every 1.day, at: '05:00 am' do
+    runner "SchedulePoAutoGenerationService.new.schedule_jobs", :environment => :production
+  end
+
+  every 1.day, at: '09:00 am' do
+    runner "ChargeFailedInvoicesWorker.perform_async", :environment => :production
+  end
+
+  every 1.day, at: '11:00 am' do
+    runner "NotifyAboutSkusWithMissingCostWorker.perform_async", :environment => :production
+  end
+
+  every 1.day, at: '10:00 am' do
+    runner "NotifyAboutSkusWithHighPackCountWorker.perform_async", :environment => :production
   end
 
 when 'staging'

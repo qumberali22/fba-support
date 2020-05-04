@@ -1,0 +1,98 @@
+class AffiliateInvoiceService
+  TOTAL_AMOUNT_FINANCIAL_EVENTS = FinancialEvent::TOTAL_AMOUNT_FINANCIAL_EVENTS.map { |s| "'#{s}'" }.join(', ').freeze
+  OTHERS_FINANCIAL_EVENTS = FinancialEvent::OTHERS_FINANCIAL_EVENTS.map { |s| "'#{s}'" }.join(', ').freeze
+  FINANCIALS_EVENTS_STATS_SQL = <<-SQL.squish
+    financial_events.seller_sku_id AS seller_sku_id, amazon_order_id AS amazon_order_id,
+    SUM(IF(financial_events.amount_type = 'Principal', financial_events.quantity, 0)) AS principal_quantity_sum,
+    SUM(IF(financial_events.amount_type = 'Principal', financial_events.amount, 0)) AS principal_amount_sum,
+    SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.amount_type IN (#{TOTAL_AMOUNT_FINANCIAL_EVENTS}), financial_events.amount, 0)) AS amazon_fee_sum,
+    SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.amount_type NOT IN (#{OTHERS_FINANCIAL_EVENTS}), financial_events.amount, 0)) AS amazon_financials_sum,
+    SUM(IF(financial_events.amazon_order_id IS NOT NULL AND financial_events.amount_type = 'PromotionMetaDataDefinitionValue', financial_events.amount, 0)) AS amazon_promotions_sum
+  SQL
+  INVENTORY_HISTORY_STATS_SQL = <<-SQL.squish
+    inventory_histories.seller_sku_id AS seller_sku_id,
+    COUNT(DISTINCT IF(inventory_histories.created_at BETWEEN '#{(Time.now - 1.days).to_s(:db)}' AND '#{Time.now.to_s(:db)}', DATE(inventory_histories.created_at), null)) AS count_for_1_day,
+    COUNT(DISTINCT IF(inventory_histories.created_at BETWEEN '#{(Time.now - 7.days).to_s(:db)}' AND '#{Time.now.to_s(:db)}', DATE(inventory_histories.created_at), null)) AS count_for_7_days,
+    COUNT(DISTINCT IF(inventory_histories.created_at BETWEEN '#{(Time.now - 30.days).to_s(:db)}' AND '#{Time.now.to_s(:db)}', DATE(inventory_histories.created_at), null)) AS count_for_30_days,
+    COUNT(DISTINCT IF(inventory_histories.created_at BETWEEN '#{(Time.now - 60.days).to_s(:db)}' AND '#{Time.now.to_s(:db)}', DATE(inventory_histories.created_at), null)) AS count_for_60_days
+  SQL
+
+  def create_pdf(month, year, affiliate, sales_data, invoice)
+    s3_pdf_object = nil
+    view = ActionView::Base.new('app/views', {},  ActionController::Base.new)
+    FileUtils::mkdir_p "public/affiliate_data/pdfs" unless File.directory?('public/affiliate_data/pdfs')
+    pdf = WickedPdf.new.pdf_from_string(
+      view.render(template: 'invoices/affiliate_invoice.html.erb', page_size: 'Letter',dpi: 'dpi', locals: {affiliate: affiliate, sales_data: sales_data, invoice: invoice})
+      )
+    save_path = Rails.root.join('public/affiliate_data/pdfs',"#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.pdf")
+    File.open(save_path, 'wb') do |file|
+      file << pdf
+      s3_pdf_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.pdf", body: open(file, 'rb'), acl: 'public-read'})
+    end
+    s3_pdf_object
+  end
+
+  def create_csv(date, month, year, affiliate)
+    start_date = date.beginning_of_month
+    end_date = date.end_of_month
+    s3_csv_object = nil
+    FileUtils::mkdir_p 'public/affiliate_data/csvs' unless File.directory?('public/affiliate_data/csvs')
+    save_path = Rails.root.join("public/affiliate_data/csvs","#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.csv")
+    csv = CSV.open(save_path, "w") do |csv|
+      csv << ["Order Id", "Sales Units", "Sales Amount", "Pack Cost", "Amazon Finalcials Total", "Amazon Promotions Total", "Amazon Fee Total", "Prep Fee","Profit", "30\% profit"]
+      user_skus = skus_data(affiliate, start_date, end_date)
+      user_skus.each do |skue|
+        csv << [skue[:sku], '', '', '', '', '', '', '', '']
+        skue[:orders].each do |order|
+          csv << [order[:amazon_order_id], order[:sales_units], order[:sales_amount], order[:total_pack_cost], order[:amazon_finalcials_total], order[:amazon_promotions_total], order[:amazon_fee_total], order[:prep_fee], order[:sales_price_profit], order[:sales_price_profit].to_f * 0.3]
+        end
+      end
+    end
+    s3_csv_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.csv", body: open(save_path, 'rb'), acl: 'public-read'})
+    s3_csv_object
+  end
+
+  def upload_zip(month, year, manager)
+    affiliate_path = Rails.root.to_s + "/public/affiliate_data"
+    unless (Dir[affiliate_path + "/pdfs/*" ].empty? && Dir[affiliate_path + "/csvs/*" ].empty?)
+      affiliate_archive = "#{month}_#{year}_manager_#{manager.id}.zip"
+      `rm "#{affiliate_archive}"`
+      `cd "#{affiliate_path}"; zip -r "#{affiliate_archive}" .`
+
+      s3_pdfs_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_manager_#{manager.id}_pdfs.zip", body: open(affiliate_path + '/' + affiliate_archive, 'rb'), acl: 'public-read'})
+      `rm -fr public/affiliate_data`
+    end
+  end
+
+  def skus_data(affiliate, start_date, end_date)
+    query = FiltersService.purchase_date_query_string_for_events(start_date, end_date)
+    affiliate_skus = affiliate.seller_skus.where(skip_from_calculation: false).includes(:inventory_histories, user: :role, vendorasin: :asin_sellers, recent_vendor: [:warehouse_vendor, user: :role], vendoritems: :vendor).joins(:financial_events).where("financial_events.amazon_order_id IS NOT NULL").where(query).uniq
+    skus = []
+    affiliate_skus.each do |seller_sku|
+      sku_data = {sku: seller_sku.sku, orders: []}
+      financial_events = seller_sku.financial_events.with_orders.where(query).order("posted_date DESC")
+      work_orders_quantity = OutboundShipment.where.not(shipment_id: nil).joins(vendoritem: :seller_sku).where("seller_skus.sku = ? AND outbound_shipments.created_at > ?", seller_sku.sku, financial_events.last.posted_date - 1.month).sum(:case_qty)
+      # next unless work_orders_quantity > 0
+      financial_events.group(:amazon_order_id).select(FINANCIALS_EVENTS_STATS_SQL).each do |e|
+        total_pack_cost = (seller_sku.pack_cost * e[:principal_quantity_sum].to_i)
+        prep_fee, work_orders_quantity = order_prep_fee(e[:principal_quantity_sum].to_i, work_orders_quantity, seller_sku.prep_fee)
+        sales_price_profit = (e[:principal_amount_sum].to_f - total_pack_cost - e[:amazon_fee_sum].to_f.abs -  e[:amazon_promotions_sum].to_f.abs - e[:amazon_financials_sum].to_f.abs - prep_fee)
+        sku_data[:orders] << {amazon_order_id: e[:amazon_order_id], sales_units: e[:principal_quantity_sum].to_i, sales_amount: e[:principal_amount_sum].to_f.round(2), total_pack_cost: total_pack_cost.to_f.round(2), sales_price_profit: sales_price_profit.to_f.round(2), amazon_finalcials_total: e[:amazon_financials_sum].to_f.abs.round(2), amazon_promotions_total: e[:amazon_promotions_sum].to_f.abs.round(2), amazon_fee_total: e[:amazon_fee_sum].to_f.abs.round(2), prep_fee: prep_fee, work_orders_quantity: work_orders_quantity}
+      end
+      skus << sku_data
+    end
+    skus
+  end
+
+  def order_prep_fee(amz_order_quantity, work_orders_quantity, sku_prep_fee)
+    order_prep_fee = 0
+    if work_orders_quantity >= amz_order_quantity
+      order_prep_fee = amz_order_quantity * sku_prep_fee
+    elsif work_orders_quantity > 0 && amz_order_quantity > 0
+      order_prep_fee = work_orders_quantity * sku_prep_fee
+    end
+    work_orders_quantity -= amz_order_quantity
+    [order_prep_fee, work_orders_quantity]
+  end
+
+end

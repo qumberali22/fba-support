@@ -1,0 +1,343 @@
+import axios from 'axios';
+// eslint-disable-next-line import/no-extraneous-dependencies
+import { findIndex } from 'lodash';
+import { notification } from 'antd';
+
+export const setUserFilter = (userId) => (dispatch, getState) => {
+  const { filters } = getState().inboundFlow;
+  const filterIndex = findIndex(filters, { field: 'user_id' });
+  if (filterIndex === -1) {
+    if (userId) {
+      filters.push({
+        field: 'user_id',
+        operator: 'in',
+        value: userId
+      });
+    }
+  } else if (userId) {
+    filters[filterIndex].value = userId;
+  } else if (!userId) {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTERS_RECEIVING', payload: { filters } });
+};
+
+export const getUsers = () => (dispatch) => {
+  dispatch({ type: 'GET_USERS_FOR_RECEIVING_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/pending_pos/users'
+  })
+    .then(({ data }) => dispatch({ type: 'GET_USERS_FOR_RECEIVING_SUCCESS', payload: data }))
+    .catch((error) => {
+      notification.error({
+        message: 'GET USERS FOR RECEIVING',
+        description: error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'GET_USERS_FOR_RECEIVING_FAILED' });
+    });
+};
+
+export const getReceivings = () => (dispatch, getState) => {
+  const { filters, pagination } = getState().inboundFlow;
+  const { pageNumber, pageSize } = pagination;
+
+  const isRequiredFilterExist = filters.some(({ field }) => (field === 'user_id' || field === 'company_id'));
+  if (!isRequiredFilterExist) {
+    return dispatch({
+      type: 'GET_RECEIVING_SUCCESS',
+      payload: {
+        total: 0,
+        receiving: []
+      }
+    });
+  }
+
+  dispatch({ type: 'GET_RECEIVING_REQUEST' });
+  return axios({
+    method: 'get',
+    url: '/api/v2/pending_pos/list_pending',
+    params: {
+      per_page: pageSize,
+      page_num: pageNumber,
+      filters_hash: {
+        filters
+      }
+    }
+  })
+    .then(({ data }) => {
+      const { total_records: total, pending_pos: receiving } = data;
+      dispatch({
+        type: 'GET_RECEIVING_SUCCESS',
+        payload: {
+          total,
+          receiving
+        }
+      });
+    })
+    .catch((error) => {
+      notification.error({
+        message: 'GET RECEIVING',
+        description: error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'GET_RECEIVING_FAILED' });
+    });
+};
+
+export const setPageNumber = (pageNumber) => (dispatch) => {
+  dispatch({ type: 'SET_PAGINATION_RECEIVING', payload: { pageNumber } });
+};
+
+export const setPageSize = (pageSize) => (dispatch) => {
+  dispatch({ type: 'SET_PAGINATION_RECEIVING', payload: { pageSize } });
+};
+
+export const setKeywordFilter = (keyword) => (dispatch, getState) => {
+  const { filters } = getState().inboundFlow;
+
+  const filterIndex = findIndex(filters, { field: 'keyword' });
+  if (filterIndex === -1) {
+    if (keyword) {
+      filters.push({
+        field: 'keyword',
+        operator: 'contains',
+        value: keyword
+      });
+    }
+  } else if (keyword) {
+    filters[filterIndex].value = keyword;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTERS_RECEIVING', payload: { filters } });
+};
+
+export const setSortOptions = (sortOptions) => (dispatch) => {
+  dispatch({ type: 'SET_SORT_OPTIONS_RECEIVING', payload: { sortOptions } });
+};
+
+export const submitReceiving = ({
+  boxQty,
+  boxInQty,
+  expiry,
+  looseQty,
+  isLooseQty,
+  id,
+  isReceivedForShipment
+}) => (dispatch, getState) => {
+  dispatch({ type: 'SUBMIT_RECEINING_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: `/api/v2/pending_pos/${id}/receive`,
+    data: {
+      box_qty: boxQty,
+      case_qty: boxInQty,
+      exp_date: expiry,
+      loose_box: isLooseQty,
+      working_qty: looseQty
+    }
+  })
+    .then(({ data }) => {
+      const { pending_po: pendingPoRoot, work_order: newWorkOrder } = data || {};
+      const { pending_po: pendingPo } = pendingPoRoot || {};
+
+      const { receiving } = getState().inboundFlow;
+      const index = findIndex(receiving, ({ pending_po: po }) => po.id === pendingPo.id);
+      receiving[index] = pendingPoRoot;
+      dispatch({
+        type: 'SUBMIT_RECEINING_SUCCESS',
+        payload: {
+          receiving,
+          newReceived: pendingPoRoot,
+          newWorkOrder,
+          isReceivedForShipment
+        }
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+
+      if (data) {
+        notification.error({
+          message: 'SUBMIT RECEIVING',
+          description: data.msg,
+          top: 65
+        });
+
+        return dispatch({ type: 'SUBMIT_RECEIVING_FAILED' });
+      }
+
+      notification.error({
+        message: 'SUBMIT RECEIVING',
+        description: error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'SUBMIT_RECEINING_FAILED' });
+    });
+};
+
+export const complete = ({ id }) => (dispatch) => {
+  dispatch({ type: 'MARK_AS_COMPLETE_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: `/api/v2/pending_pos/${id}/complete`
+  })
+    .then(() => {
+      notification.success({
+        message: 'MARKED AS COMPLETE',
+        description: 'Item is marked as completed successfully',
+        top: 65
+      });
+
+      dispatch({ type: 'MARK_AS_COMPLETE_SUCCESS' });
+    })
+    .catch((error) => {
+      notification.error({
+        message: 'SUBMIT RECEINING',
+        description: error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'MARK_AS_COMPLETE_FAILED' });
+    });
+};
+
+export const recreateSku = ({ id }) => (dispatch) => {
+  dispatch({ type: 'RECREATE_SKU_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: `/api/v2/pending_pos/${id}/recreate_sku`
+  })
+    .then(() => {
+      notification.success({
+        message: 'RE-CREATE SKU',
+        description: 'SKU has been re-created successfully',
+        top: 65
+      });
+
+      dispatch({ type: 'RECREATE_SKU_SUCCESS' });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'RE-CREATE SKU',
+        description: message || error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'RECREATE_SKU_FAILED' });
+    });
+};
+
+export const clearNewReceived = () => (dispatch) => dispatch({ type: 'CLEAR_NEW_RECEIVED' });
+
+export const getCompanies = () => (dispatch) => {
+  dispatch({ type: 'GET_COMPANIES_FOR_RECEIVING_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/pending_pos/companies'
+  })
+    .then(({ data }) => dispatch({ type: 'GET_COMPANIES_FOR_RECEIVING_SUCCESS', payload: data }))
+    .catch((error) => {
+      notification.error({
+        message: 'GET COMPANIES FOR RECEIVING',
+        description: error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'GET_COMPANIES_FOR_RECEIVING_FAILED' });
+    });
+};
+
+export const setCompanyFilter = (companyId) => (dispatch, getState) => {
+  const { filters } = getState().inboundFlow;
+  const filterIndex = findIndex(filters, { field: 'company_id' });
+  if (filterIndex === -1) {
+    if (companyId) {
+      filters.push({
+        field: 'company_id',
+        operator: 'in',
+        value: companyId
+      });
+    }
+  } else if (companyId) {
+    filters[filterIndex].value = companyId;
+  } else if (!companyId) {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTERS_RECEIVING', payload: { filters } });
+};
+
+export const setUpdatePackcount = ({ id, packcount }) => (dispatch, getState) => {
+  dispatch({ type: 'UPDATE_PACK_COUNT_FOR_RECEIVING_REQUEST' });
+
+  return axios({
+    method: 'put',
+    url: `/api/v2/pending_pos/${id}/update_bundle_quantity`,
+    data: {
+      pending_po: JSON.stringify({
+        bundle_quantity: packcount
+      })
+    }
+  })
+    .then(({ data }) => {
+      const { pending_po: pendingPoRoot } = data || {};
+      const { pending_po: pendingPo } = pendingPoRoot || {};
+
+      const { receiving, updatePackcount } = getState().inboundFlow;
+      const index = findIndex(receiving, ({ pending_po: po }) => po.id === pendingPo.id);
+      receiving[index] = pendingPoRoot;
+
+      dispatch({
+        type: 'UPDATE_PACK_COUNT_FOR_RECEIVING_SUCCESS',
+        payload: {
+          receiving,
+          updatePackcount: {
+            ...updatePackcount,
+            fetching: false,
+            newPackcountReceived: pendingPoRoot
+          }
+        }
+      });
+
+      notification.success({
+        message: 'UPDATE PACK COUNT',
+        description: 'Pack count has benn updated successfully',
+        top: 65
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'UPDATE PACK COUNT',
+        description: message || error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'UPDATE_PACK_COUNT_FOR_RECEIVING_FAILED' });
+    });
+};
+
+export const setIsUpdatedPackcountToFalse = () => (dispatch) => {
+  dispatch({ type: 'SET_IS_UPDATED_PACKCOUNT_FALSE' });
+}

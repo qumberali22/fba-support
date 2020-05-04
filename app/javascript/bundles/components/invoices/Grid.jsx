@@ -9,13 +9,15 @@ const InputGroup = Input.Group;
 const { confirm } = Modal;
 
 const formatValue = (value) => {
+  value = parseInt(value);
   value = (value || 0);
   return `$${value.toFixed(2)}`;
 }
 
 class Grid extends React.Component {
   state = {
-    showChargeModal: false
+    showChargeModal: false,
+    prepChecked: false
   }
 
   componentDidMount() {
@@ -28,13 +30,13 @@ class Grid extends React.Component {
       const { invoice, invoiceItems, chargeList } = nextProps;
 
       if (invoice.id) {
-        const [pdfDoc, previewPDF] = getCustomerInvoicePDF({
+        const [pdfDoc, previewPDF, balanceDue] = getCustomerInvoicePDF({
           invoice,
           invoiceItems,
           chargeList
         });
 
-        this.setState({ previewPDF });
+        this.setState({ previewPDF, balanceDue });
         this.pdfDoc = pdfDoc;
 
         if (this.chargeGridApi) {
@@ -67,7 +69,6 @@ class Grid extends React.Component {
 
     return isValueChanged;
   }
-
   chargePriceSetter = (params) => {
     const { updateCharge } = this.props;
     let { newValue, oldValue } = params;
@@ -115,7 +116,7 @@ class Grid extends React.Component {
   packQuantitySetter = (params) => {
     const { updatePackQuantityOfInvoiceItem } = this.props;
     let { newValue, oldValue } = params;
-    const { id } = params.data;
+    const { id, quantity_in_case } = params.data;
 
     let isValueChanged = false;
     if (newValue) {
@@ -125,15 +126,62 @@ class Grid extends React.Component {
       if (newValue >= 0 && newValue !== oldValue) {
         params.data.pack_quantity = newValue;
         isValueChanged = true;
-
         updatePackQuantityOfInvoiceItem({
           id,
-          packQuantity: newValue
+          packQuantity: newValue,
+          single: (parseInt(quantity_in_case) * newValue)
         });
       }
     }
 
     return isValueChanged;
+  }
+  packCountSetter = (params) => {
+    const { updatePackCountOfInvoiceItem } = this.props;
+    let { newValue, oldValue } = params;
+    const { id, pack_quantity } = params.data;
+
+    let isValueChanged = false;
+    if (newValue) {
+      newValue = parseInt(newValue, 10);
+      oldValue = parseInt(oldValue, 10);
+
+      if (newValue >= 0 && newValue !== oldValue) {
+        params.data.quantity_in_case= newValue;
+        isValueChanged = true;
+        updatePackCountOfInvoiceItem({
+          id,
+          packCount: newValue,
+          single: (parseInt(pack_quantity) * newValue)
+        });
+      }
+    }
+
+    return isValueChanged;
+  }
+
+  handlePrepFee = (prep) => {
+    const { updateIncludePrepFee } = this.props;
+    const { e, data } = prep;
+    const { id } = data; 
+    const { target } = e;
+    const { checked } = target;
+    
+    updateIncludePrepFee({
+      id,
+      IncludePrepFee: !checked 
+    })
+  }
+
+  handleIncudeCost = ({ e, data }) => {
+    const { updateCostIncludedOfInvoiceItem } = this.props;
+    const { id } = data;
+    const { checked } = e.target;
+
+    updateCostIncludedOfInvoiceItem({
+      id,
+      includeCost: !checked
+    });
   }
 
   handleInvoiceUpdate = () => {
@@ -162,9 +210,9 @@ class Grid extends React.Component {
       }
     },
     {
-      headerName: "Pack Quantity",
+      headerName: "Shipped Packs",
       field: "pack_quantity",
-      width: 100,
+      width: 130,
       editable: true,
       filter: false,
       cellRendererFramework: (params) => {
@@ -180,6 +228,24 @@ class Grid extends React.Component {
       valueSetter: this.packQuantitySetter
     },
     {
+      headerName: "PC",
+      field: "quantity_in_case",
+      width: 130,
+      editable: true,
+      filter: false,
+      cellRendererFramework: (params) => {
+        let { value } = params;
+
+        return (
+          <div>
+            {value}
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+          </div>
+        );
+      },
+      valueSetter: this.packCountSetter
+    },
+    {
       headerName: "Cost",
       field: "cost",
       width: 100,
@@ -187,7 +253,9 @@ class Grid extends React.Component {
       filter: false,
       cellRendererFramework: (params) => {
         let { value } = params;
-        value = (value || 0).toFixed(2);
+        if (value && value >= 0) {
+          value = parseFloat(value)
+        }
 
         return (
           <div>
@@ -203,17 +271,37 @@ class Grid extends React.Component {
       width: 120,
       pinned: 'right',
       filter: false,
-      checkboxSelection: true,
-      headerCheckboxSelection: true,
-      cellRenderer: (params) => {
-        const { vendor_sku } = params.data;
-        const { invoiceItems } = this.props;
-
-        const index = findIndex(invoiceItems, { vendor_sku, include_cost: false });
-
-        if (index !== -1) {
-          params.node.setSelected(true);
-        }
+      cellRendererFramework: (params) => {
+        const { data } = params;
+        const { include_cost } = data;
+        return (
+          <div>
+            <Checkbox
+            defaultChecked={!include_cost}
+            onChange={(e) => this.handleIncudeCost({ e, data })}
+          >
+          </Checkbox>
+          </div>
+        );
+      }
+    },
+    {
+      headerName: "Remove Prep Fee",
+      width: 140,
+      filter: false,
+      pinned: 'right',
+      cellRendererFramework: (params) => {
+        const { data } = params;
+        const { include_prep_fee } = data;
+        return (
+          <div>
+            <Checkbox
+            defaultChecked={!include_prep_fee}
+            onChange={(e) => this.handlePrepFee({ e, data })}
+          >
+          </Checkbox>
+          </div>
+        );
       }
     }
   ];
@@ -324,13 +412,6 @@ class Grid extends React.Component {
     filter: true
   };
 
-  handleSelectionChange = (params) => {
-    const { updateCostIncludedOfInvoiceItems, invoiceItems } = this.props;
-    const invoiceItemIdList = params.api.getSelectedNodes().map(({ data }) => data.id);
-
-    updateCostIncludedOfInvoiceItems({ invoiceItemIdList });
-  }
-
   onInvoiceNameChange = (event) => {
     const { updateInvoiceData } =  this.props;
     const name = event.target.value;
@@ -431,13 +512,19 @@ class Grid extends React.Component {
   }
 
   showApproveConfirm = () => {
-    const { updateInvoiceObj, getInvoice } = this.props;
+    const { previewPDF, balanceDue } = this.state;
+    const { approveInvoice, invoice } = this.props;
     confirm({
       okText: 'Yes',
       cancelText: 'No',
       title: 'Are you sure you want to approve this invoice?',
       onOk() {
-        updateInvoiceObj('approval_date', moment().format('LL'));
+        approveInvoice(
+          previewPDF,
+          moment().format('LL'),
+          balanceDue,
+          invoice.current_default_source_bank
+        );
       },
       onCancel() {
       },
@@ -445,13 +532,13 @@ class Grid extends React.Component {
   }
 
   showUnApproveConfirm = () => {
-    const { updateInvoiceObj, getInvoice } = this.props;
+    const { unapproveInvoice } = this.props;
     confirm({
       okText: 'Yes',
       cancelText: 'No',
       title: 'Are you sure you want to unapprove this invoice?',
       onOk() {
-        updateInvoiceObj('approval_date', null);
+        unapproveInvoice();
       },
       onCancel() {
       },
@@ -615,7 +702,7 @@ class Grid extends React.Component {
             <Tooltip key="charge" title='Add New Charge'>
               <Button key="chargeButton" onClick={this.showModal}>
                 <Icon type="plus-circle" />
-                Charge
+                Custom Charge
               </Button>
             </Tooltip>,
             this.showSaveChangesButton()
@@ -635,13 +722,13 @@ class Grid extends React.Component {
             columnDefs={this.columnDefinitions}
             rowData={invoiceItems}
             rowHeight={30}
+            enableCellTextSelection={true}
             getRowNodeId={({ id }) => (id)}
             pagination={false}
             suppressRowClickSelection={true}
             suppressPaginationPanel={true}
             suppressScrollOnNewData={true}
             defaultColDef={this.defaultColDef}
-            onSelectionChanged={this.handleSelectionChange}
           />
         </div>
 
@@ -658,6 +745,7 @@ class Grid extends React.Component {
             columnDefs={this.chargeListColumnDefinitions}
             rowData={chargeList}
             rowHeight={30}
+            enableCellTextSelection={true}
             getRowNodeId={({ charge_type }) => (charge_type)}
             pagination={false}
             suppressRowClickSelection={true}
@@ -761,3 +849,4 @@ class Grid extends React.Component {
 }
 
 export default Grid;
+

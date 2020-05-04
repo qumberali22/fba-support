@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, find, isEmpty } from 'lodash';
 import moment from 'moment';
-import { notification, Spin, Badge, Pagination, Skeleton, Modal, Icon, Typography, PageHeader, InputNumber, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker } from 'antd';
+import { Tooltip, Spin, Badge, Pagination, Skeleton, Modal, Icon, Typography, PageHeader, InputNumber, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker } from 'antd';
 import ReactOnRails from 'react-on-rails';
 import axios from 'axios';
 import Highcharts from 'highcharts/highstock'
@@ -903,15 +903,16 @@ class Grid extends React.Component {
               //   onChange={this.selectVendorFilter}>
               //   {vendorNamesList && vendorNamesList}
               // </Select>,
-              <span> <strong> Filter Sales By: </strong> </span>,
-              <Select key='7' defaultValue={selectedPeriod} style={{ width: 110, marginRight: 10 }} onChange={this.selectPeriod}>
-                <Option key='8' value="daily">Daily</Option>
-                <Option key='9' value="weekly">Weekly</Option>
-                <Option key='10' value="monthly">Monthly</Option>
-                <Option key='11' value="quarterly">Quarterly</Option>
-                <Option key='12' value="yearly">Yearly</Option>
-                <Option key='13' value="custom">Custom</Option>
-              </Select>,
+              <Tooltip key="filterSalesBy" title='Filter Sales By:'>
+                <Select key='7' defaultValue={selectedPeriod} style={{ width: 110, marginRight: 10 }} onChange={this.selectPeriod}>
+                  <Option key='8' value="daily">Daily</Option>
+                  <Option key='9' value="weekly">Weekly</Option>
+                  <Option key='10' value="monthly">Monthly</Option>
+                  <Option key='11' value="quarterly">Quarterly</Option>
+                  <Option key='12' value="yearly">Yearly</Option>
+                  <Option key='13' value="custom">Custom</Option>
+                </Select>
+              </Tooltip>,
               (selectedPeriod === 'daily' || selectedPeriod === 'weekly') && <DatePicker value={selectedPeriod === 'daily' ? dailyValue : (selectedPeriod === 'weekly' && weeklyValue)} allowClear={false} style={{ width: 130, marginRight: 5 }} key='14' onChange={this.setDailyOrWeeklyPeriod}/>,
               (selectedPeriod === 'monthly') &&
               <MonthPicker
@@ -965,13 +966,14 @@ class Grid extends React.Component {
                   <RangePicker allowClear={false} onChange={this.setCustomPeriod} style={{ width: 240, marginRight: 5 }}/>
                 </div>
               ),
-              <span> <strong> Group Graph By: </strong> </span>,
-              <Select key='2' value={groupPeriod} style={{ width: 100 }} onChange={this.selectGroupPeriod}>
-                <Option key='3' value='day'>Daily</Option>
-                <Option key='4' value='week'>Weekly</Option>
-                <Option key='5' value='month'>Monthly</Option>
-                <Option key='6' value='year'>Yearly</Option>
-              </Select>
+              <Tooltip key="groupGraph" title='Group Graph By::'>
+                <Select key='2' value={groupPeriod} style={{ width: 100 }} onChange={this.selectGroupPeriod}>
+                  <Option key='3' value='day'>Daily</Option>
+                  <Option key='4' value='week'>Weekly</Option>
+                  <Option key='5' value='month'>Monthly</Option>
+                  <Option key='6' value='year'>Yearly</Option>
+                </Select>
+              </Tooltip>
           ]}
         />
         <div style={{height:'calc(100% - 54px)'}}>
@@ -1016,6 +1018,7 @@ class Grid extends React.Component {
                     columnDefs={this.columnDefinitions}
                     rowData={products}
                     rowHeight={30}
+                    enableCellTextSelection={true}
                     getRowNodeId={({ id }) => id}
                     pagination={false}
                     suppressRowClickSelection={true}

@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { findIndex } from 'lodash';
+import { findIndex, round } from 'lodash';
 import { notification } from 'antd';
 
 const mapPayload = ({ shipment_invoice, shipment_invoice_items }) => {
@@ -53,7 +53,6 @@ export const getInvoice = () => (dispatch, getState) => {
   });
 };
 
-
 export const updateCostPriceOfInvoiceItem = ({ id, costPrice }) => (dispatch, getState) => {
   dispatch({ type: 'UPDATE_INVOICE_ITEM_COST_REQUEST' });
 
@@ -62,20 +61,35 @@ export const updateCostPriceOfInvoiceItem = ({ id, costPrice }) => (dispatch, ge
   return dispatch({ type: 'UPDATE_INVOICE_ITEM_COST_SUCCESS', payload });
 };
 
-export const updatePackQuantityOfInvoiceItem = ({ id, packQuantity }) => (dispatch, getState) => {
+export const updatePackQuantityOfInvoiceItem = ({ id, packQuantity, single }) => (dispatch, getState) => {
   dispatch({ type: 'UPDATE_INVOICE_ITEM_PACK_QUANTITY_REQUEST' });
 
-  const payload = { id, packQuantity };
+  const payload = { id, packQuantity, single };
 
   return dispatch({ type: 'UPDATE_INVOICE_ITEM_PACK_QUANTITY_SUCCESS', payload });
 };
+export const updatePackCountOfInvoiceItem = ({ id, packCount, single }) => (dispatch, getState) => {
+  dispatch({ type: 'UPDATE_INVOICE_ITEM_PACK_COUNT_REQUEST' });
 
-export const updateCostIncludedOfInvoiceItems = ({ invoiceItemIdList }) => (dispatch, getState) => {
-  dispatch({ type: 'UPDATE_INVOICE_ITEMS_COST_INCLUDED_REQUEST' });
+  const payload = { id, packCount, single };
 
-  const payload = { invoiceItemIdList };
+  return dispatch({ type: 'UPDATE_INVOICE_ITEM_PACK_COUNT_SUCCESS', payload });
+};
 
-  return dispatch({ type: 'UPDATE_INVOICE_ITEMS_COST_INCLUDED_SUCCESS', payload });
+export const updateIncludePrepFee = ({ id, IncludePrepFee }) => (dispatch, getState) => {
+  dispatch({ type: 'UPDATE_PREP_FEE_REMOVE_REQUEST' });
+
+  const payload = { id, IncludePrepFee };
+
+  return dispatch({ type: 'UPDATE_PREP_FEE_REMOVE_SUCCESS', payload });
+};
+
+export const updateCostIncludedOfInvoiceItem = ({ id, includeCost }) => (dispatch, getState) => {
+  dispatch({ type: 'UPDATE_INVOICE_ITEM_COST_INCLUDED_REQUEST' });
+
+  const payload = { id, includeCost };
+
+  return dispatch({ type: 'UPDATE_INVOICE_ITEM_COST_INCLUDED_SUCCESS', payload });
 }
 
 export const updateCharge = (charge) => (dispatch, getState) => {
@@ -95,8 +109,9 @@ export const removeCharge = (charge_type) => (dispatch, getState) => {
 
 export const updateInvoice = () => (dispatch, getState) => {
   dispatch({ type: 'UPDATE_INVOICE_REQUEST' });
-
-  const { invoiceId, invoice, invoiceItems, chargeList } = getState().invoices;
+  
+  const { invoiceId, invoice, chargeList, toUpdateInvoiceItemIdList } = getState().invoices;
+  let { invoiceItems } = getState().invoices;
 
   const preparation_charges_attributes = invoice.preparation_charges.map((charge) => {
     const index = findIndex(chargeList, { id: charge.id });
@@ -115,11 +130,15 @@ export const updateInvoice = () => (dispatch, getState) => {
     preparation_charges_attributes.push(charge);
   });
 
-  const shipment_invoice_items_attributes = invoiceItems.map(({ id, include_cost, pack_quantity, cost }) => {
+  invoiceItems = invoiceItems.filter(({ id }) => (toUpdateInvoiceItemIdList.includes(id)));
+
+  const shipment_invoice_items_attributes = invoiceItems.map(({ id, include_cost, pack_quantity, quantity_in_case, include_prep_fee, cost }) => {
     return {
       id,
       include_cost,
       pack_quantity,
+      quantity_in_case,
+      include_prep_fee,
       cost
     }
   });
@@ -263,5 +282,103 @@ export const updateInvoiceObj = (field, value) => (dispatch, getState) => {
     });
 
     return dispatch({ type: 'UPDATE_INVOICE_FAILED' });
+  });
+}
+
+export const approveInvoice = (base64Pdf, approval_date, balanceDue, current_default_source_bank) => (dispatch, getState) => {
+  dispatch({ type: 'APPROVE_INVOICE_REQUEST' });
+
+  const { invoiceId } = getState().invoices;
+
+  const byteString = atob(base64Pdf.split(',')[1]);
+  const ab = new ArrayBuffer(byteString.length);
+  const ia = new Uint8Array(ab);
+
+  for (let i = 0; i < byteString.length; i += 1) {
+    ia[i] = byteString.charCodeAt(i);
+  }
+
+  const blob = new Blob([ia], {
+    type: 'application/pdf'
+  });
+
+  const data = new FormData();
+  data.append('file', blob);
+
+  if (current_default_source_bank === false) {
+    balanceDue = ((balanceDue) / (1 + (3.5 * 0.01)));
+    balanceDue = round(balanceDue, 2);
+  } else {
+    balanceDue = round(balanceDue, 2);
+  }
+
+  return axios({
+    method: 'post',
+    headers: {
+      'Content-Type': 'multipart/form-data'
+    },
+    url: `/api/v2/invoices/${invoiceId}/approve?approval_date=${approval_date}&chargeable_total=${balanceDue}`,
+    data
+  }).then(({ data }) => {
+    if (data.error) {
+      notification['error']({
+        placement: 'bottomRight',
+        message: (approval_date ? 'Approve Invoice' : 'UnApprove Invoice'),
+        description: data.error,
+        top: 65
+      });
+
+      return dispatch({ type: 'APPROVE_INVOICE_FAILED' });
+    }
+
+    const { shipment_invoice, shipment_invoice_items } = data;
+
+    const payload = mapPayload({ shipment_invoice, shipment_invoice_items });
+    return dispatch({ type: 'GET_INVOICE_SUCCESS', payload });
+  }).catch((error) => {
+    notification['error']({
+      placement: 'bottomRight',
+      message: (approval_date ? 'Approve Invoice' : 'UnApprove Invoice'),
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'APPROVE_INVOICE_FAILED' });
+  });
+}
+
+export const unapproveInvoice = () => (dispatch, getState) => {
+  dispatch({ type: 'UNAPPROVE_INVOICE_REQUEST' });
+
+  const { invoiceId } = getState().invoices;
+
+  return axios({
+    method: 'post',
+    url: `/api/v2/invoices/${invoiceId}/approve?approval_date=null`,
+  }).then(({ data }) => {
+    if (data.error) {
+      notification['error']({
+        placement: 'bottomRight',
+        message: 'Un Approve Invoice',
+        description: data.error,
+        top: 65
+      });
+
+      return dispatch({ type: 'UNAPPROVE_INVOICE_FAILED' });
+    }
+
+    const { shipment_invoice, shipment_invoice_items } = data;
+
+    const payload = mapPayload({ shipment_invoice, shipment_invoice_items });
+    return dispatch({ type: 'GET_INVOICE_SUCCESS', payload });
+  }).catch((error) => {
+    notification['error']({
+      placement: 'bottomRight',
+      message: 'Un Approve Invoice',
+      description: error.message,
+      top: 65
+    });
+
+    return dispatch({ type: 'UNAPPROVE_INVOICE_FAILED' });
   });
 }

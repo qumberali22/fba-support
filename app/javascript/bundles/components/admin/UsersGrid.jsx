@@ -43,7 +43,7 @@ class Grid extends React.Component {
     affiliateEmail: '',
     affiliateFirstName: '',
     affiliateLastName: '',
-    affiliateText: 'Show Affiliates',
+    affiliateText: 'Show Affiliate Managers',
     collapsed: false,
     isModalForAffiliatesOpen: false,
     selectedUserIdList: []
@@ -125,9 +125,9 @@ class Grid extends React.Component {
       headerName: 'Affiliate',
       children: [
         {
-          headerName: 'Is Affiliate',
+          headerName: 'Is Affiliate Manager',
           field: 'is_affiliate_manager',
-          width: 90,
+          width: 140,
           cellRendererFramework: ({ value }) => {
             if (value){
               return (
@@ -198,16 +198,31 @@ class Grid extends React.Component {
       }
     }, {
       headerName: 'Actions',
-      width: 90,
+      width: 120,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { data } = params;
         const { is_affiliate_manager, id } = data;
 
+        const renderImpersonate = () => {
+          return (
+            <Tooltip title="Impersonate">
+              <a rel="nofollow" data-method="post" href={`/users/${id}/impersonate`}>
+                <Button
+                  style={{width:40, marginRight:5}}
+                  size='small'>
+                  <Icon type='user' />
+                </Button>
+              </a>
+            </Tooltip>
+          )
+        }
+
         if (is_affiliate_manager) {
           return (
             <div>
+                {renderImpersonate()}
                 <Tooltip title='Generate Affliate Link'>
                   <Button
                     style={{width:40, marginRight:5}}
@@ -221,7 +236,7 @@ class Grid extends React.Component {
           );
         }
 
-        return null;
+        return renderImpersonate();
       }
     }
   ];
@@ -345,7 +360,7 @@ class Grid extends React.Component {
       setShowAffiliateFilter(true);
       getUsers();
     } else {
-      this.setState({ affiliateText: 'Show Affiliates' });
+      this.setState({ affiliateText: 'Show Affiliate Managers' });
       setShowAffiliateFilter(false);
       getUsers();
     }
@@ -376,8 +391,8 @@ class Grid extends React.Component {
       return (
         <Select
           key='6'
-          style={{ width: '200px', marginRight: 10 }}
-          placeholder='Attach Users To Affiliate'
+          style={{ width: '250px', marginRight: 10 }}
+          placeholder='Attach Users To Affiliate Manager'
           value={undefined}
           onChange={this.handleAttachToAffiliate}>
             {
@@ -390,10 +405,10 @@ class Grid extends React.Component {
     }
 
     return (
-      <Tooltip key='6' title="Please first select users which you want to attach to affiliate">
+      <Tooltip key='6' title="Please first select users which you want to attach to affiliate manager">
         <Select
-          style={{ width: '200px', marginRight: 10 }}
-          placeholder='Attach Users To Affiliate'
+          style={{ width: '250px', marginRight: 10 }}
+          placeholder='Attach Users To Affiliate Manager'
           value={undefined}
           disabled={true}>
             {
@@ -455,13 +470,13 @@ class Grid extends React.Component {
                   this.showAttachToAffiliateSelect(),
                     <Text key='1' strong style={{marginRight:10}}>{affiliateText}</Text>,
                   <Switch key='2' style={{marginRight:5}} onChange={this.toggleAffiliate}/>,
-                  <Tooltip key='3' title="Add a new affiliate user">
+                  <Tooltip key='3' title="Add a new affiliate Manager">
                     <Button
                       style={{marginRight: 5}}
                       onClick={() => this.setState({ isModalForAffiliatesOpen: true })}
                       icon='user-add'
                       type='primary'>
-                        Affiliate User
+                        Affiliate Manager
                     </Button>
                   </Tooltip>,
                   <Select
@@ -495,6 +510,7 @@ class Grid extends React.Component {
                     columnDefs={this.columnDefinitions}
                     rowData={users}
                     rowHeight={30}
+                    enableCellTextSelection={true}
                     getRowNodeId={({ id }) => id}
                     pagination={false}
                     suppressRowClickSelection={true}
@@ -534,14 +550,14 @@ class Grid extends React.Component {
               </div>
               <Modal
                 width='50%'
-                title='Add an Affiliate User'
+                title='Add an Affiliate Manager'
                 visible={isModalForAffiliatesOpen}
                 closable={false}
                 destroyOnClose={true}
                 maskClosable={false}
                 onOk={this.addAffiliate}
                 okText={fetching ? 'Adding' : 'ADD'}
-                okButtonProps={fetching ? {loading} : (affiliateEmail && (affiliateFirstName || affiliateLastName) && (/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(affiliateEmail))) ? {disabled: false} : {disabled: true}}
+                okButtonProps={fetching ? 'loading' : (affiliateEmail && (affiliateFirstName || affiliateLastName) && (/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(affiliateEmail))) ? {disabled: false} : {disabled: true}}
                 onCancel={this.clearLocalState}
                 cancelText='Close'>
                   <div style={{textAlign: 'center'}}>

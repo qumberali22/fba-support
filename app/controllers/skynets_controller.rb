@@ -19,7 +19,7 @@ class SkynetsController < ApplicationController
 
   def new
     redirect_to react_catalog_jobs_path
-    return 
+    return
     @vendor_id = params[:vendor]
 
     if @vendor_id.nil? || @vendor_id.empty?
@@ -343,7 +343,7 @@ class SkynetsController < ApplicationController
             redirect_to new_skynet_path
 
             @email = current_user.email
-            @message = "Succesfully uploaded #{params[:file_name]} to FBA.SUPPORT!"
+            @message = "Succesfully uploaded #{params[:file_name]} to SALES.SUPPORT!"
             UserMailer.welcome_email(@email, @message).deliver_later
 
             return

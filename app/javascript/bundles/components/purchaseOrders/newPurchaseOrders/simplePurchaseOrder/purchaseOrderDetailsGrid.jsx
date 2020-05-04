@@ -1,0 +1,1303 @@
+import React from "react";
+import { Popover, Drawer, Spin, Row, Col, PageHeader, Pagination, Icon, Input, Table, Tag, Button, Modal, Checkbox, Select, Tooltip, notification } from 'antd';
+import { AgGridReact } from "ag-grid-react";
+import { isEmpty, round, find } from 'lodash';
+import { downloadPurchaseOrderPDF, getPOPDF } from '../../../../actions/utils/generatePDF';
+import CompanyAddressForm from '../simplePurchaseOrder/addressFormComponents/companyAddressForm';
+import VendorAddressForm from '../simplePurchaseOrder/addressFormComponents/vendorAddressForm';
+
+const { confirm } = Modal;
+const { Option } = Select;
+
+const formatValue = (value) => {
+  value = (value || 0);
+  return `$${value.toFixed(2)}`;
+}
+
+const defaultColDef = {
+  singleClickEdit: true,
+  resizable: true,
+  sortable: false
+}
+
+const sideBar = {
+  toolPanels: [{
+    id: 'columns',
+    labelDefault: 'Columns',
+    labelKey: 'columns',
+    iconKey: 'columns',
+    toolPanel: 'agColumnsToolPanel',
+    toolPanelParams: {
+      suppressPivots: true,
+      suppressPivotMode: true,
+      suppressValues: true
+    }
+  }, {
+    id: 'filters',
+    labelDefault: 'Filters',
+    labelKey: 'filters',
+    iconKey: 'filter',
+    toolPanel: 'agFiltersToolPanel'
+  }],
+  defaultToolPanel: false
+};
+
+let nodeToBeUpdated;
+
+class Grid extends React.Component {
+  componentDidMount(){
+    const queryString = location.pathname;
+    const formattedQueryString = queryString.split('/');
+    const vendorId = Number(formattedQueryString[3]);
+
+    const { getPurchaseOrderDetails } = this.props;
+    getPurchaseOrderDetails(vendorId).then(({payload}) => {
+      const { vendor_addresses, company_addresses } = payload;
+      if (vendor_addresses && vendor_addresses.length){
+        const { id } = vendor_addresses.find(({ default_address }) => default_address);
+        this.setState({
+          defaultVendorAddress: id
+        });
+      }
+      if (company_addresses && company_addresses.length){
+        const { id } = company_addresses.find(({ default_address }) => default_address);
+        this.setState({
+          defaultCompanyAddress: id
+        });
+      }
+    });
+  }
+
+  componentWillUnmount(){
+    const { clearReducerState } = this.props;
+    clearReducerState();
+  }
+
+  state = {
+    pagination: {},
+    allowGatedProductList: [],
+    holdForPictureIdList: [],
+    showDownloadPDFButton: false,
+    showIgnoreGatedButton: false,
+    isModalForVendorAddressVisible: false,
+    isDrawerVisibleForConfirmation: false,
+    defaultVendorAddress: -1,
+    defaultCompanyAddress: -1,
+    isModalForCompanyAddressVisible: false
+  }
+
+  formatAmount = (amount) => {
+    let value = 'N/A';
+    if (amount || amount === 0) {
+      value = round(amount, 2).toFixed(2);
+      value = `$${value}`;
+    }
+    return value;
+  }
+
+  formatPercent = (amount) => {
+    let value = 'N/A';
+    if (amount || amount === 0) {
+      value = round(amount, 2).toFixed(2);
+      value = `${value}%`;
+    }
+    return value;
+  }
+
+  showDeleteConfirm = () => {
+    const deleteSelectedItems = this.handleDelete;
+    confirm({
+      title: 'Are you sure you want to delete the selected PO items?',
+      okText: 'Yes',
+      okType: 'danger',
+      cancelText: 'No',
+      onOk() {
+        deleteSelectedItems();
+      }
+    });
+  }
+
+  componentDidUpdate(prevProps) {
+    if (!this.props.fetchiing && this.gridApi) {
+      if (this.props.purchaseOrders && this.props.purchaseOrders.length > 0) {
+        if (nodeToBeUpdated && this.props.updatedPurchaseOrder && (!(isEmpty(this.props.updatedPurchaseOrder)))) {
+          nodeToBeUpdated.data = this.props.updatedPurchaseOrder;
+
+          this.gridApi.redrawRows({
+            rowNodes: [nodeToBeUpdated]
+          });
+
+          nodeToBeUpdated = undefined;
+          const { clearUpdatedRow } = this.props;
+          clearUpdatedRow();
+        }
+      }
+    }
+  }
+
+  updateCost = (params) => {
+    if (params.newValue !== params.oldValue) {
+      if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
+        const cost = Number(params.newValue);
+        if (cost >= 0){
+          const { data, node } = params;
+          const { id } = data;
+          const { updatePurchaseOrder, clearSelectedItems } = this.props;
+          nodeToBeUpdated = node;
+          updatePurchaseOrder(id, 'vendor_item', 'cost', params.newValue);
+          clearSelectedItems();
+          this.gridApi.deselectAll();
+          return true;
+        } else {
+          notification.warning({
+            message: 'Please enter a valid cost!',
+            duration: 3,
+            top: 60
+          });
+          return false;
+        }
+      } else {
+          notification.warning({
+            message: 'Please enter a valid cost!',
+            duration: 3,
+            top: 60
+          });
+        }
+      }
+    return false;
+  }
+
+  updateOrderQuantity = (params) => {
+    const { updatePOItem, clearSelectedItems } = this.props;
+    let { newValue, oldValue, node } = params;
+    const { id, case_quantity } = params.data;
+
+    let isValueChanged = false;
+    let error = null;
+    if (newValue) {
+      newValue = parseInt(newValue, 10);
+      oldValue = parseInt(oldValue, 10);
+
+      if (newValue > 0 && newValue !== oldValue) {
+        if (case_quantity && ((newValue % case_quantity) !== 0)) {
+          error = 'Order Quantity must be divisible by Case Quantity!';
+        } else {
+          params.data.order_quantity = newValue;
+          isValueChanged = true;
+          nodeToBeUpdated = node;
+
+          updatePOItem({
+            purchaseOrderItemId: id,
+            columnName: 'order_quantity',
+            updatedValue: params.newValue
+          });
+
+          clearSelectedItems();
+          this.gridApi.deselectAll();
+        }
+      } else {
+        error = 'Please enter a Valid Order Quantity!';
+      }
+    } else {
+      error = 'Please enter a Valid Order Quantity!';
+    }
+
+    if (error) {
+      notification.error({
+        message: error,
+        duration: 5,
+        top: 60
+      });
+    }
+
+    return isValueChanged;
+  }
+
+  updateBundleQuantity = (params) => {
+    if (params.newValue !== params.oldValue) {
+      if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
+        const packCount = Number(params.newValue);
+        if (packCount > 0){
+          const { data, node } = params;
+          const { id } = data;
+          const { updatePOItem, clearSelectedItems } = this.props;
+          nodeToBeUpdated = node;
+
+          updatePOItem({
+            purchaseOrderItemId: id,
+            columnName: 'bundle_quantity',
+            updatedValue: params.newValue
+          });
+
+          clearSelectedItems();
+          this.gridApi.deselectAll();
+
+          return true;
+        } else {
+          notification.warning({
+            message: 'Please enter a valid pack!',
+            duration: 3,
+            top: 60
+          });
+          return false;
+        }
+      } else {
+        notification.warning({
+          message: 'Please enter a valid pack count!',
+          duration: 3,
+          top: 60
+        });
+      }
+    }
+    return false;
+  }
+
+  columnDefinitions = [
+    {
+      headerName: '',
+      field: '',
+      menuTabs: [],
+      pinned: true,
+      width: 40,
+      checkboxSelection: true,
+      headerCheckboxSelection: true,
+      sortable: false,
+      cellRenderer: ({data, node}) => {
+        const { selectedItems } = this.props;
+        const { poItem } = selectedItems.find(({poItem}) => poItem.id === data.id) || {};
+        if (poItem && poItem.id){
+          node.setSelected(true, false, true);
+        }
+      }
+    },
+    {
+      headerName: 'ID',
+      field: 'id',
+      width: 90,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    }, {
+      headerName: 'Created At',
+      field: 'created_at',
+      width: 130,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    }, {
+      headerName: 'Name',
+      field: 'vendortitle',
+      width: 220,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    }, {
+      headerName: 'SKU',
+      field: 'sku',
+      width: 150,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    }, {
+      headerName: 'SKU Status',
+      field: 'sku_status',
+      width: 150,
+      cellRendererFramework: ({ value }) => {
+        if (value && value === 'OK') {
+          return (
+            <div>
+              <Tag color='#23C220'>{value}</Tag>
+            </div>
+          );
+        } else if (value && value !== 'OK'){
+          return (
+            <div>
+              <Tooltip placement="leftBottom" title={value}>
+                <Tag color='#FF4848'>{value}</Tag>
+              </Tooltip>
+            </div>
+          );
+        }
+        return <div>N/A</div>;
+      }
+    }, {
+      headerName: 'ASIN',
+      field: 'asin',
+      width: 120,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return `<a target="_blank" href='https://sellercentral.amazon.com/productsearch?q=${value}'>${value}</a>`;
+        }
+        return 'N/A';
+      }
+    }, {
+      headerName: 'VendorSKU',
+      field: 'vendorsku',
+      width: 130,
+      cellRenderer: ({ value }) => {
+        if (value){
+          return value;
+        }
+        return 'N/A';
+      }
+    }, {
+      headerName: 'UPC',
+      field: 'upc',
+      width: 130,
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return value;
+        }
+        return 'N/A';
+      }
+    }, {
+      headerName: 'Auto Generated',
+      field: 'automatic_generated',
+      width: 130,
+      cellRendererFramework: ({ value }) => {
+        if (value) {
+          return (
+            <div>
+              <Tag color='teal'>Yes</Tag>
+            </div>
+          );
+        }
+
+        return <div>No</div>;
+      }
+    }, {
+      headerName: 'Restock',
+      children: [{
+        headerName: 'Unit Sold(90 Days)',
+        field: 'seller_sku.sold_units',
+        width: 140
+      }, {
+        headerName: 'In Stock Days',
+        field: 'seller_sku.days_of_sale',
+        width: 130
+      }, {
+        headerName: 'Available Units',
+        field: 'seller_sku.fulfillable_quantity',
+        width: 130
+      }, {
+        headerName: 'Sale Velocity',
+        field: 'seller_sku.sales_velocity_for',
+        width: 130
+      }, {
+        headerName: 'Suggested Order',
+        field: 'seller_sku.reorder_quantity',
+        width: 140,
+        editable: true
+      }]
+    }, {
+      headerName: 'Quantity',
+      children: [{
+        headerName: 'Order (Singles)',
+        field: 'order_quantity',
+        width: 130,
+        editable: true,
+        valueSetter: this.updateOrderQuantity,
+        cellRendererFramework: ({ value }) => {
+          if (!value || value < 0) {
+            value = 'N/A';
+          }
+          return (
+            <div>
+              {value}
+              <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+            </div>
+          );
+        }
+      }, {
+        headerName: 'Not Received',
+        field: 'not_received',
+        width: 130
+      }, {
+        headerName: 'Case',
+        field: 'case_quantity',
+        width: 100,
+        cellRenderer: ({ value }) => {
+          if (value && value > 0){
+            return value;
+          }
+          return 'N/A';
+        }
+      }, {
+        headerName: 'Bundle',
+        field: 'bundle_quantity',
+        width: 100,
+        editable: true,
+        valueSetter: this.updateBundleQuantity,
+        cellRendererFramework: ({value}) => {
+          return (
+            <div>
+              {value && value >= 0 ? value : 'N/A'}
+              <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+            </div>
+          );
+        }
+      }]
+    },{
+      headerName: 'Cost',
+      children: [{
+        headerName: 'Unit',
+        field: 'cost',
+        width: 110,
+        editable: true,
+        valueSetter: this.updateCost,
+        cellRendererFramework: (params) => {
+          let { value } = params;
+          if (value && value >= 0) {
+            value = this.formatAmount(value);
+          } else {
+            value = 'N/A';
+          }
+
+          return (
+            <div>
+              {value}
+              <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+            </div>
+          );
+        }
+      }, {
+        headerName: 'Order',
+        field: 'order_cost',
+        width: 100,
+        cellRenderer: ({ value }) => this.formatAmount(value)
+      }, {
+        headerName: 'Bundle',
+        field: 'bundle_cost',
+        width: 100,
+        cellRenderer: ({ value }) => this.formatAmount(value)
+      }]
+    }, {
+      headerName: 'Prep Estimate',
+      field: 'prep_fee_estimate',
+      width: 120,
+      cellRenderer: ({ value }) => {
+        if (value && value >= 0){
+          return value;
+        }
+        return 'N/A';
+      }
+    },{
+      headerName: 'BBP',
+      field: 'buyboxprice',
+      width: 130,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    },{
+      headerName: 'Profit',
+      field: 'bundle_profit',
+      width: 130,
+      cellStyle: ({value}) => (!value || value.length === 0) ? {'text-align': 'center'} : (value < 0)  ? {'background-color': 'red', color: 'white', 'text-align': 'center'} : {'background-color': '#54FF48', 'text-align': 'center', color: 'black'},
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    },{
+      headerName: 'SalesRank',
+      field: 'salesrank',
+      width: 130,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },{
+      headerName: 'Margin',
+      field: 'bundle_margin',
+      width: 130,
+      cellRenderer: ({ value }) => this.formatPercent(value)
+    },{
+      headerName: 'FBAfee',
+      field: 'fbafee',
+      width: 130,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    },{
+      headerName: 'ComPCT',
+      field: 'commissionpct',
+      width: 130,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },{
+      headerName: 'ComFee',
+      field: 'commissiionfee',
+      width: 130,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    },{
+      headerName: 'EST',
+      field: 'salespermonth',
+      width: 130,
+      cellRenderer: ({ value }) => this.formatAmount(value)
+    },{
+      headerName: 'Offer',
+      field: 'totaloffers',
+      width: 130,
+      cellRenderer: ({ value }) =>  (value >= 0) ? value : 'N/A'
+    },{
+      headerName: 'FBM',
+      field: 'fbmoffers',
+      width: 130,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    },{
+      headerName: 'ItemID',
+      field: 'item_id',
+      width: 130,
+      cellRenderer: ({ value }) => value ? value : 'N/A'
+    }
+  ];
+
+  refreshGrid = () => {
+    const { vendorId, getPurchaseOrderDetails } = this.props;
+    getPurchaseOrderDetails(vendorId);
+  }
+
+  onPageSizeChange = (current, pageSize) => {
+    const { setPageNumber, setPageSize, getPurchaseOrderDetails, vendorId } = this.props;
+
+    setPageNumber(1);
+    setPageSize(pageSize);
+    getPurchaseOrderDetails(vendorId);
+  }
+
+  onPageChange = (pageNumber) => {
+    const { getPurchaseOrderDetails,setPageNumber, vendorId } = this.props;
+    setPageNumber(pageNumber);
+    getPurchaseOrderDetails(vendorId);
+  }
+
+  onSortChange = (params) => {
+    const { setSortOptions, getPurchaseOrderDetails, vendorId } = this.props;
+    const sort = params.api.getSortModel();
+    let sortOptions = {};
+    if (sort.length > 0) {
+      sort.forEach(({ colId, sort }) => {
+        sortOptions[colId] = sort
+      });
+    }
+
+    setSortOptions(sortOptions);
+    getPurchaseOrderDetails(vendorId);
+  }
+
+  setKeywordFilter = _.debounce(function (event) {
+    const { setKeywordFilter, setPageNumber, getPurchaseOrderDetails, vendorId } = this.props;
+    const keyword = event.target.value;
+
+    setKeywordFilter(keyword);
+    setPageNumber(1);
+    getPurchaseOrderDetails(vendorId);
+  }, 500)
+
+  handleSelectionChange = () => {
+    const { pagination, setSelectedItems } = this.props;
+    if (this.gridApi && this.state.pagination && pagination.pageNumber === this.state.pagination.pageNumber) {
+      let { selectedItems } = this.props;
+      selectedItems = selectedItems.filter(item => item.pageNo !== pagination.pageNumber);
+
+      const selectedItemsThisPage = this.gridApi.getSelectedNodes().map(({ data }) => {
+        return {
+          pageNo: pagination.pageNumber,
+          poItem: {
+            ...data
+          }
+        };
+      });
+      selectedItems = selectedItems.concat(selectedItemsThisPage);
+
+      if (selectedItemsThisPage.length === 0) {
+        selectedItems = selectedItems.filter(item => item.pageNo !== pagination.pageNumber);
+      }
+      setSelectedItems(selectedItems);
+    }
+  };
+  handlePaginationChange = () => {
+    const { pagination } = this.props;
+    this.setState({
+      pagination
+    });
+  };
+
+  gridReady = (params) => {
+    window.grid = params;
+    this.gridApi = params.api;
+    this.columnApi = params.columnApi;
+  }
+
+  clearLocalState = () => {
+    this.setState({
+      allowGatedProductList: [],
+      holdForPictureIdList: [],
+      showDownloadPDFButton: false,
+      showIgnoreGatedButton: false,
+      isDrawerVisibleForConfirmation: false
+    });
+    this.gridApi.deselectAll();
+  }
+
+  mapListForDownloading = (selectedRows) => {
+    const mappedList = selectedRows.map(({id, vendortitle, cost, order_quantity, case_quantity, upc, vendorsku}) => {
+      const vendoritem = {
+        vendortitle,
+        vendorsku,
+        cost,
+        upc
+      };
+      return {
+        vendoritem,
+        vendorsku,
+        order_quantity,
+        case_quantity,
+        id
+      };
+    });
+    return mappedList;
+  }
+
+  handleDownloadPDF = () => {
+    const { allowGatedProductList } = this.state;
+    const { pendingPoIndex, clearValidatedOrderItems, clearPendingPoIndex, company, getBase64Image } = this.props;
+    const { name: companyName, logo } = company || {};
+    const { url: logoUrl } = logo || {}; 
+    const { po_name, vendor, customer_code, po_code, ship_from, ship_to } = pendingPoIndex || {};
+    const { validatedOrders } = this.props;
+    let mappedList = [];
+
+    let base64Image = null;
+
+    const sendToDownloadPOPDF = () => {
+      const { name } = vendor;
+
+      const orderInformation = {
+        name: po_name,
+        vendor: name,
+        customer_code,
+        po_code,
+        date: moment().format('LL'),
+        shipFrom: ship_from,
+        shipTo: ship_to,
+        companyName,
+        imageUrl: base64Image
+      };
+
+      let purchaseOrderItems = [];
+      if (allowGatedProductList && allowGatedProductList.length) {
+        purchaseOrderItems = validatedOrders.filter(( { id, sku_status }) => id !== allowGatedProductList.includes(id) || sku_status === 'OK' );
+      } else {
+        purchaseOrderItems = validatedOrders.filter(({ sku_status }) => (sku_status === 'OK'));
+      }
+      mappedList = this.mapListForDownloading(purchaseOrderItems);
+
+      downloadPurchaseOrderPDF({
+        orderInformation,
+        orderLineItems: mappedList
+      });
+      const { getPurchaseOrderDetails, vendorId } = this.props;
+      getPurchaseOrderDetails(vendorId).then(() => {
+        this.clearLocalState();
+        clearValidatedOrderItems();
+        clearPendingPoIndex();
+      });
+    }
+
+    if (logoUrl) {
+      getBase64Image(logoUrl).then(({payload}) => {
+        ({ base64Image } = payload);
+  
+        sendToDownloadPOPDF();
+      }).catch((error) => {
+        getPurchaseOrderDetails(vendorId).then(() => {
+          this.clearLocalState();
+          clearValidatedOrderItems();
+          clearPendingPoIndex();
+        });
+        notification.error({
+          top: 65,
+          message: 'CONVERT COMPANY IMAGE FOR PDF',
+          description: error.message
+        });
+      });
+    } else {
+      sendToDownloadPOPDF();
+    }
+  }
+
+  sendPurchaseOrderEmailPDF = () => {
+    const { allowGatedProductList } = this.state;
+    const { pendingPoIndex, sendPurchaseOrderConfirmEmail, company, getBase64Image } = this.props;
+    const { name: companyName, logo } = company || {};
+    const { url: logoUrl } = logo || {};
+    const { po_name, vendor, ship_from, ship_to, id: pendingPoIndexId, customer_code, po_code } = pendingPoIndex || {};
+    const { validatedOrders } = this.props;
+    let mappedList = [];
+
+    let base64Image = null;
+
+    const sendToDownloadPOPDF = () => {
+      const { name } = vendor;
+
+      const orderInformation = {
+        name: po_name,
+        vendor: name,
+        customer_code,
+        po_code,
+        date: moment().format('LL'),
+        shipFrom: ship_from,
+        shipTo: ship_to,
+        companyName,
+        imageUrl: base64Image
+      };
+
+      let purchaseOrderItems = [];
+      if (allowGatedProductList && allowGatedProductList.length) {
+        purchaseOrderItems = validatedOrders.filter(( { id, sku_status }) => id !== allowGatedProductList.includes(id) || sku_status === 'OK' );
+      } else {
+        purchaseOrderItems = validatedOrders.filter(({ sku_status }) => (sku_status === 'OK'));
+      }
+      mappedList = this.mapListForDownloading(purchaseOrderItems);
+
+      const purchaseOrderPdf = getPOPDF({
+        orderInformation,
+        orderLineItems: mappedList
+      });
+
+      sendPurchaseOrderConfirmEmail(pendingPoIndexId, purchaseOrderPdf);
+    }
+
+    if (logoUrl) {
+      getBase64Image(logoUrl).then(({payload}) => {
+        ({ base64Image } = payload);
+
+        sendToDownloadPOPDF();
+      }).catch((error) => {
+        notification.error({
+          top: 65,
+          message: 'CONVERT COMPANY IMAGE FOR PDF',
+          description: error.message
+        });
+      });
+    } else {
+      sendToDownloadPOPDF();
+    }
+  }
+
+  closeModalForCompanyAddress = () => {
+    this.setState({
+      isModalForCompanyAddressVisible: false
+    });
+  }
+
+  closeModalForVendorAddress = () => {
+    this.setState({
+      isModalForVendorAddressVisible: false
+    });
+  }
+
+  handleConfirm = () => {
+    const { defaultCompanyAddress, defaultVendorAddress, allowGatedProductList, holdForPictureIdList } = this.state;
+    const { createPurchaseOrder, getPurchaseOrderDetails, clearValidatedOrderItems, vendorId, validatedOrders } = this.props;
+
+    let purchaseOrderItems = [];
+    if (allowGatedProductList && allowGatedProductList.length) {
+      purchaseOrderItems = validatedOrders.filter(( { id, sku_status }) => (id !== allowGatedProductList.includes(id) || sku_status === 'OK'));
+    } else {
+      purchaseOrderItems = validatedOrders.filter(({ sku_status }) => (sku_status === 'OK'));
+    }
+
+    purchaseOrderItems = purchaseOrderItems.map(({ id }) => {
+      const hold_for_pictures = holdForPictureIdList.includes(id)
+      return { id, hold_for_pictures };
+    });
+
+    createPurchaseOrder(purchaseOrderItems, defaultCompanyAddress, defaultVendorAddress, vendorId).then(({payload}) => {
+      const { success } = payload;
+      if (success) {
+        this.setState({
+          showDownloadPDFButton: true
+        });
+
+        this.sendPurchaseOrderEmailPDF();
+      } else {
+        getPurchaseOrderDetails(vendorId).then(() => {
+          this.clearLocalState();
+          clearValidatedOrderItems();
+        });
+      }
+    }).catch(() => {
+      getPurchaseOrderDetails(vendorId).then(() => {
+        this.clearLocalState();
+        clearValidatedOrderItems();
+      });
+    });
+  }
+
+  selectVendorAddress = (vendorAddressId) => {
+    this.setState({
+      defaultVendorAddress: vendorAddressId
+    });
+  }
+
+  selectCompanyAddress = (companyAddressId) => {
+    this.setState({
+      defaultCompanyAddress: companyAddressId
+    });
+  }
+
+  createIgnoredItemIdsList = (itemId) => {
+    let { allowGatedProductList } = this.state;
+
+    const alreadyPresentId = allowGatedProductList.find((id) => id === itemId);
+    if (alreadyPresentId) {
+      allowGatedProductList = allowGatedProductList.filter((id) => id !== itemId);
+    } else {
+      allowGatedProductList.push(itemId);
+    }
+
+    this.setState({
+      allowGatedProductList
+    });
+  }
+
+  updateHoldForPictureIdList = (itemId) => {
+    let { holdForPictureIdList } = this.state;
+
+    const alreadyPresentId = holdForPictureIdList.find((id) => id === itemId);
+    if (alreadyPresentId) {
+      holdForPictureIdList = holdForPictureIdList.filter((id) => id !== itemId);
+    } else {
+      holdForPictureIdList.push(itemId);
+    }
+
+    this.setState({
+      holdForPictureIdList
+    });
+  }
+
+  tableColumns = [
+    {
+      title: 'ASIN',
+      dataIndex: 'asin',
+      key: 'asin',
+    },
+    {
+      title: 'Name',
+      dataIndex: 'name',
+      key: 'name',
+      width: '15%'
+    },
+    {
+      title: 'Status',
+      dataIndex: 'status',
+      key: 'status',
+      width: '25%',
+      render: text => text ? (text === 'OK' ? <p style={{color: '#0AA600'}}>{text}</p> : <p style={{color: 'red'}}>{text}</p>) : 'N/A'
+    },
+    {
+      title: 'Add Gated to PO',
+      key: 'action',
+      width: '7%',
+      render: ({key, status}) => <div style={{textAlign: 'center'}}><Checkbox disabled={this.state.showDownloadPDFButton ? true : (status === 'OK') || (!status)} onChange={() => this.createIgnoredItemIdsList(key)} /></div>
+    },
+    {
+      title: 'Hold for Pictures',
+      key: 'hold_for_pictures',
+      width: '6%',
+      render: ({ key, status }) => {
+        const { allowGatedProductList, showDownloadPDFButton } = this.state;
+
+        let disabled = false;
+        let tooltip = '';
+        if (showDownloadPDFButton || status === 'OK' || !status) {
+          disabled = true;
+          tooltip = 'Product is not gated.'
+        }
+
+        if (status && status !== 'OK' && !allowGatedProductList.includes(key)) {
+          disabled = true;
+          tooltip = 'Please first select add gated to PO.'
+        }
+
+        if (disabled) {
+          return (
+            <div style={{textAlign: 'center'}}>
+              <Tooltip title={tooltip}>
+                <Checkbox disabled={true} />
+              </Tooltip>
+            </div>
+          );
+        }
+
+        return (
+          <div style={{textAlign: 'center'}}>
+            <Checkbox
+              onChange={() => this.updateHoldForPictureIdList(key)}
+            />
+          </div>
+        );
+      }
+    },
+    {
+      title: 'Order Quantity',
+      dataIndex: 'quantity',
+      key: 'quantity',
+    },
+    {
+      title: 'Order Cost',
+      dataIndex: 'cost',
+      key: 'cost',
+    }
+  ];
+
+  renderDrawerForOrderConfirmation = () => {
+    const { isDrawerVisibleForConfirmation, showDownloadPDFButton, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, defaultVendorAddress, defaultCompanyAddress } = this.state;
+    const { companyAddresses, vendorAddresses, fetchingForDrawer, validatedOrders, getPurchaseOrderDetails, vendorId, clearValidatedOrderItems, clearPendingPoIndex, clearSelectedItems, pendingPoIndex } = this.props;
+    const tableData = validatedOrders && validatedOrders.map(({asin, vendortitle, order_quantity, order_cost, id, sku_status}) => {
+      return {
+        key: id,
+        asin,
+        name: (vendortitle && vendortitle.length) ? ((vendortitle.length > 30) ? `${vendortitle.substring(0,30)} ...` : vendortitle) : 'N/A',
+        quantity: order_quantity,
+        cost: this.formatAmount(order_cost),
+        status: sku_status
+      };
+    });
+    let companyAddressList = [];
+    let vendorAddressList = [];
+    if (companyAddresses && companyAddresses.length) {
+      companyAddressList = companyAddresses.map(({id, title, default_address}) => {
+        return <Option key={id} value={id}>{default_address ? `${title} (DEFAULT)` : title}</Option>;
+      });
+    }
+    if (vendorAddresses && vendorAddresses.length) {
+      vendorAddressList = vendorAddresses.map(({id, title, default_address}) => {
+        return <Option key={id} value={id}>{default_address ? `${title} (DEFAULT)` : title}</Option>;
+      });
+    }
+    return (
+      <div>
+        <Drawer
+          title='Purchase Order Summary'
+          width='75%'
+          style={{marginTop:'55px'}}
+          closable={fetchingForDrawer ? false : true}
+          onClose={() => {
+            if (validatedOrders && validatedOrders.length){
+              getPurchaseOrderDetails(vendorId).then(() => {
+                this.clearLocalState();
+                clearValidatedOrderItems();
+                clearSelectedItems();
+                (!isEmpty(pendingPoIndex)) && clearPendingPoIndex();
+              });
+            } else {
+              this.clearLocalState();
+              clearValidatedOrderItems();
+              clearSelectedItems();
+            }
+          }}
+          maskClosable={false}
+          destroyOnClose={true}
+          visible={isDrawerVisibleForConfirmation}>
+            <div id='divForDrawer' style={{height:'100%'}}>
+              <Spin tip='Loading...' spinning={fetchingForDrawer}>
+                <div style={{height: 'calc(100% - 90px)'}}>
+                  <div style={{ textAlign: 'center', height: '100%' }}>
+                    <div style={{ height: 'calc(100% - 80% - 5px)', overflowY: 'auto' }}>
+                      <Row>
+                        <Col span={12}>
+                          <h5>Vendor Ship From:</h5>
+                          <Select
+                            value={(defaultVendorAddress === -1) ? '' : defaultVendorAddress}
+                            optionFilterProp='children'
+                            showSearch
+                            style={{ width: '80%' }}
+                            onChange={this.selectVendorAddress}>
+                            {vendorAddressList}
+                          </Select>
+                          <Tooltip title='Add a new Vendor Address'>
+                            <Button onClick={() => this.setState({isModalForVendorAddressVisible: true})} style={{ marginLeft: 5 }} type='primary' icon='plus'></Button>
+                          </Tooltip>
+                        </Col>
+                        <Col span={12}>
+                          <h5>Ship To:</h5>
+                          <Select
+                            value={(defaultCompanyAddress === -1) ? '' : defaultCompanyAddress}
+                            optionFilterProp='children'
+                            showSearch
+                            style={{ width: '80%' }}
+                            onChange={this.selectCompanyAddress}>
+                            {companyAddressList}
+                          </Select>
+                          <Tooltip title='Add a new Company Address'>
+                            <Button onClick={() => this.setState({isModalForCompanyAddressVisible: true})} style={{ marginLeft: 5 }} type='primary' icon='plus'></Button>
+                          </Tooltip>
+                        </Col>
+                      </Row>
+                    </div>
+                    <div style={{ marginTop: '5px', height: '80%', overflowY: 'auto' }}>
+                      <Table
+                        style={{border: '2px solid'}}
+                        pagination={false}
+                        bordered
+                        size='small'
+                        dataSource={tableData}
+                        columns={this.tableColumns} 
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div
+                  style={{
+                    height: '90px',
+                    position: 'absolute',
+                    bottom: 0,
+                    width: '100%',
+                    borderTop: '1px solid #e8e8e8',
+                    padding: '10px 16px',
+                    textAlign: 'right',
+                    left: 0,
+                    background: '#fff',
+                    borderRadius: '0 0 4px 4px',
+                  }}>
+                  {showDownloadPDFButton &&
+                    <Button
+                      icon='file-pdf'
+                      onClick={this.handleDownloadPDF}
+                      style={{marginRight: '10px'}}>
+                      Download Order PDF
+                    </Button> 
+                  }
+                  {showDownloadPDFButton &&
+                    <Button
+                      type='primary'
+                      onClick={() => {
+                        const { getPurchaseOrderDetails, vendorId, clearPendingPoIndex, clearValidatedOrderItems } = this.props;
+                        getPurchaseOrderDetails(vendorId).then(() => {
+                          this.clearLocalState();
+                          clearValidatedOrderItems();
+                          clearPendingPoIndex();
+                        });
+                      }}
+                      style={{marginRight: '10px'}}>
+                      Close without downloading PDF
+                    </Button> 
+                  }
+                  {(!showDownloadPDFButton) && 
+                    this.showConfirmButton()
+                  }
+                </div>
+              </Spin>
+            </div>
+            </Drawer>
+            <CompanyAddressForm
+              selectCompanyAddress={this.selectCompanyAddress}
+              closeModalForCompanyAddress={this.closeModalForCompanyAddress}
+              isModalForCompanyAddressVisible={isModalForCompanyAddressVisible}
+              {...this.props} 
+            />
+            <VendorAddressForm
+              selectVendorAddress={this.selectVendorAddress}
+              closeModalForVendorAddress={this.closeModalForVendorAddress}
+              isModalForVendorAddressVisible={isModalForVendorAddressVisible}
+              {...this.props} 
+            />
+      </div>
+    );
+  }
+
+  showConfirmButton = () => {
+    const { defaultCompanyAddress, defaultVendorAddress, fetching, allowGatedProductList } = this.state;
+    const { validatedOrders } = this.props;
+
+    let validator = false;
+    if (validatedOrders.length) {
+      const count = validatedOrders.filter(({ sku_status }) => (sku_status === 'OK')).length;
+
+      if (count === 0 && allowGatedProductList.length === 0) validator = true;
+    }
+
+    return (
+      <div>
+        {
+          (!(defaultCompanyAddress >= 0 && defaultVendorAddress >= 0)) ? 
+            <Tooltip placement='leftTop' title='Please specify both shipFrom and shipTo addresses !'>
+              <Button
+              style={{marginRight:'20px'}}
+              type='primary'
+              disabled>
+                Confirm
+              </Button>
+            </Tooltip>
+            : (validator) ?
+            <Tooltip placement="leftTop" title='You cannot confirm as all the products are gated. Please select Add gated to PO if you want.'>
+              <Button
+              style={{marginRight:'20px'}}
+              type='primary'
+              disabled>
+                Confirm
+              </Button>
+            </Tooltip> :
+            <Button
+              style={{marginRight:'20px'}}
+              type='primary'
+              loading={fetching}
+              onClick={this.handleConfirm}>
+              {fetching ? 'Confirming': 'Confirm'}
+            </Button>
+        }
+      </div>
+    );
+  }
+
+  handleRefresh = () => {
+    const { selectedItems, clearSelectedItems } = this.props;
+    const purchaseOrderItemIds = selectedItems.map(({poItem}) => poItem.id);
+    if (purchaseOrderItemIds && purchaseOrderItemIds.length){
+      const { refreshPurchaseOrderItems, getPurchaseOrderDetails, vendorId } = this.props;
+      refreshPurchaseOrderItems(purchaseOrderItemIds).then(() => {
+        getPurchaseOrderDetails(vendorId).then(() => {
+          this.clearLocalState();
+          clearSelectedItems();
+        });
+      });
+    } else {
+      notification.warning({
+        top: 65,
+        message: 'REFRESH PO ITEMS',
+        description: 'PO items does not exist'
+      });
+      this.clearLocalState();
+      clearSelectedItems();
+    }
+  }
+
+  handleDelete = () => {
+    const { selectedItems, clearSelectedItems } = this.props;
+    const purchaseOrderItemIds = selectedItems.map(({poItem}) => poItem.id);
+    if (purchaseOrderItemIds && purchaseOrderItemIds.length){
+      const { deletePurchaseOrderItems, getPurchaseOrderDetails, vendorId } = this.props;
+      deletePurchaseOrderItems(purchaseOrderItemIds).then(() => {
+        getPurchaseOrderDetails(vendorId).then(() => {
+          this.clearLocalState();
+          clearSelectedItems();
+        });
+      });
+    } else {
+      notification.warning({
+        top: 65,
+        message: 'DELETE PO ITEMS',
+        description: 'PO items does not exist'
+      });
+      this.clearLocalState();
+      clearSelectedItems();
+    }
+  }
+
+  handleSelectedConfirm = () => {
+    const { validateOrderItemsForConfirmation, clearSelectedItems, selectedItems } = this.props;
+    const isInvalid = selectedItems.filter(({ poItem }) => (!poItem.order_quantity || poItem.order_quantity <= 0));
+
+    if (isInvalid.length) {
+      notification.error({
+        message: 'Please add valid Order Quantity for selcted rows.',
+        duration: 5,
+        top: 60
+      });
+
+      return;
+    }
+
+    this.setState({isDrawerVisibleForConfirmation: true});
+    const poIds = selectedItems.map(({poItem}) => poItem.id);
+    validateOrderItemsForConfirmation(poIds).then(({payload}) => {
+      const { success } = payload;
+      if (!success){
+        this.clearLocalState();
+        clearSelectedItems();
+      }
+    });
+  }
+
+  render() {
+    const { selectedItems, clearSelectedItems } = this.props;
+    const { purchaseOrders, pagination, total_records, fetching, vendorName } = this.props;
+    return (
+      <div id="mainDivForPurchaseOrderDetails" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+        <PageHeader
+          style={{ height: '54px' }}
+          title={vendorName}
+          extra={[
+            <Button key='1' type='danger' icon='delete' onClick={this.showDeleteConfirm} disabled={!(selectedItems.length)}>Delete</Button>,
+            <Button key='2' type='primary' disabled={!(selectedItems.length)} onClick={this.handleRefresh} icon='reload'>Refresh</Button>,
+            <Button 
+              key='4' 
+              type='primary' 
+              disabled={!(selectedItems.length)} 
+              style={{ marginRight: 10 }} 
+              onClick={() => this.handleSelectedConfirm()}
+              icon='login'>
+              Confirm
+            </Button>,
+            <Input key='5' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by ASIN/UPC/Vendor title" style={{ width: 240 }} />,
+          ]}
+        />
+        <Spin tip='Loading...' spinning={fetching}>
+          <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
+            <AgGridReact
+              reactNext={true}
+              onGridReady={this.gridReady}
+              rowSelection='multiple'
+              deltaRowDataMode={false}
+              animateRows={true}
+              columnDefs={this.columnDefinitions}
+              rowData={purchaseOrders}
+              rowHeight={30}
+              enableCellTextSelection={true}
+              getRowNodeId={({ id }) => id}
+              pagination={false}
+              suppressRowClickSelection={true}
+              suppressPaginationPanel={true}
+              suppressScrollOnNewData={true}
+              sideBar={sideBar}
+              onPaginationChanged={this.handlePaginationChange}
+              onSelectionChanged={this.handleSelectionChange}
+              defaultColDef={defaultColDef}
+              onSortChanged={this.onSortChange}
+              onFilterChanged={this.onFilterChange}
+            />
+          </div>
+        </Spin>
+        <div style={{ marginTop: '5px', marginBottom: '3px', height: '23px' }}>
+          <Row gutter={24}>
+            <Col span={22}>
+              <Pagination
+                style={{ float: 'right' }}
+                current={pagination.pageNumber}
+                defaultPageSize={pagination.pageSize}
+                pageSizeOptions={['25', '50', '100']}
+                showSizeChanger
+                onShowSizeChange={this.onPageSizeChange}
+                showQuickJumper
+                total={total_records}
+                onChange={this.onPageChange}
+                showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
+              />
+            </Col>
+            <Col span={1}>
+              <div>
+                <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+              </div>
+            </Col>
+          </Row>
+        </div>
+        {this.renderDrawerForOrderConfirmation()}
+      </div>
+    );
+  }
+}
+
+export default Grid;

@@ -76,7 +76,7 @@ export const fetchVendorNames = () => (dispatch, getState) => {
 
 export const updateProductInformation = (sellerSkuId, productInformation) => (dispatch, getState) => {
   dispatch({ type: 'UPDATE_PRODUCT_INFO_REQUEST' });
-  let {cost, min_price, max_price } = productInformation;
+  let { cost, min_price, max_price, pack_count } = productInformation;
 
   axios({
     method: 'put',
@@ -88,7 +88,8 @@ export const updateProductInformation = (sellerSkuId, productInformation) => (di
       seller_sku: {
         cost: Number(cost),
         min_price: Number(min_price),
-        max_price: Number(max_price)
+        max_price: Number(max_price),
+        pack_count: Number(pack_count)
       }
     }
   }).then(({ data }) => {
@@ -249,4 +250,20 @@ export const setGridFilters = (gridfilters) => (dispatch, getState) => {
 
 export const setSortOptions = (sortOptions) => (dispatch) => {
   dispatch({ type: 'SET_SORT_OPTIONS_PRODUCTS', payload: { sortOptions } });
+}
+
+export const setMissingCostFilter = (missingCost) => (dispatch, getState) => {
+  const { filters } = getState().products;
+  const filterIndex = findIndex(filters, { field: 'missing_cost' });
+  if (filterIndex !== -1) {
+    if (!missingCost) {
+      filters.splice(filterIndex, 1);
+    } else {
+      filters[filterIndex].value = missingCost;
+    }
+  } else if (missingCost) {
+    filters.push({ field: 'missing_cost', value: missingCost });
+  }
+
+  dispatch({ type: 'SET_FILTERS_PRODUCTS', payload: { filters } });
 }

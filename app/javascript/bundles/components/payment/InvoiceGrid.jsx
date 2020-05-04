@@ -57,19 +57,25 @@ class Grid extends React.Component {
       field: 'amount_due',
       width: 100,
       sortable: true,
-      cellRenderer: ({ value }) => `$${value}`
+      cellRenderer: ({ value }) => value ? `$${round(value, 2).toFixed(2)}` : 'N/A'
     }, {
       headerName: 'Amount Paid',
       field: 'amount_paid',
       width: 100,
       sortable: true,
-      cellRenderer: ({ value }) => `$${value}`
+      cellRenderer: ({ value }) => {
+        if (value) {
+          return `$${round(value, 2).toFixed(2)}`;
+        }
+
+        return 'N/A';
+      }
     }, {
       headerName: 'Tax',
       field: 'tax',
       width: 100,
       sortable: true,
-      cellRenderer: ({ value }) => value ? `$${round(value).toFixed(2)}` : 'N/A'
+      cellRenderer: ({ value }) => value ? `$${round(value, 2).toFixed(2)}` : 'N/A'
     }, {
       headerName: 'Invoice Type',
       field: 'invoiceable_type',
@@ -158,7 +164,6 @@ class Grid extends React.Component {
   }
 
   onSortChange = (params) => {
-    console.log(params);
     const { setSortOptions, getPaymentInvoices } = this.props;
     const sort = params.api.getSortModel();
     let sortOptions = {};
@@ -175,12 +180,6 @@ class Grid extends React.Component {
   handleIsPaid = ({ target: { checked }}) => {
     const { setPaidFilter, getPaymentInvoices } = this.props;
     setPaidFilter(checked);
-    getPaymentInvoices();
-  }
-
-  handleIsApproved = ({ target: { checked }}) => {
-    const { setApprovedFilter, getPaymentInvoices } = this.props;
-    setApprovedFilter(checked);
     getPaymentInvoices();
   }
 
@@ -225,13 +224,6 @@ class Grid extends React.Component {
           title='All Invoices'
           extra={[
             <Checkbox
-              key="1"
-              style={{ marginRight: '10px' }}
-              onChange={this.handleIsApproved}
-            >
-              Approved
-            </Checkbox>,
-            <Checkbox
               key="2"
               style={{ marginRight: '10px' }}
               onChange={this.handleIsPaid}
@@ -271,6 +263,7 @@ class Grid extends React.Component {
               columnDefs={this.columnDefinitions}
               rowData={invoices}
               rowHeight={30}
+              enableCellTextSelection={true}
               getRowNodeId={({ id }) => id}
               pagination={false}
               onSortChanged={this.onSortChange}

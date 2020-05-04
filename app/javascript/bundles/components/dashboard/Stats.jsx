@@ -19,10 +19,10 @@ const { RangePicker } = DatePicker;
 
 class Stats extends React.Component {
   componentDidMount() {
-    const { getUsers, getSaleStats, getInventoryStats, getPoStats, currentUser } = this.props;
+    const { getUsersForFilter, getSaleStats, getInventoryStats, getPoStats, currentUser } = this.props;
 
     if (currentUser.isOwner) {
-      getUsers().then(({ payload }) => {
+      getUsersForFilter().then(({ payload }) => {
         const { affiliate_managers } = payload;
         if (affiliate_managers.length) {
           const affiliate_manager_id = affiliate_managers[0].id
@@ -30,7 +30,7 @@ class Stats extends React.Component {
         }
       });
     } else {
-      getUsers().then(({ payload }) => {
+      getUsersForFilter().then(({ payload }) => {
         const { users } = payload;
         if (users.length) {
           const user_id = users[0].id;
@@ -61,9 +61,9 @@ class Stats extends React.Component {
   }
 
   onAffiliateManagerChange = (affiliate_manager_id) => {
-    const { getUsers, setAffiliateManagerId, setSelectedUser, getSaleStats, getInventoryStats, getPoStats } = this.props;
+    const { getUsersForFilter, setAffiliateManagerId, setSelectedUser, getSaleStats, getInventoryStats, getPoStats } = this.props;
     setAffiliateManagerId(affiliate_manager_id);
-    getUsers().then(({ payload }) => {
+    getUsersForFilter().then(({ payload }) => {
       const { users } = payload;
       if (users.length) {
         const user_id = users[0].id;
@@ -83,7 +83,14 @@ class Stats extends React.Component {
 
     const managerOptions = affiliate_managers.map(({ id, name, email }) => {
       name = ((name === '' || name === ' ') ? null : name);
-      return (<Option key={id} value={id}>{name || email}</Option>);
+
+      let label = email;
+      if (name) label = `${name}${email}`;
+
+      return (<Option label={label} key={id} value={id}>
+        <div>{name}</div>
+        <div style={{ fontSize: '13px' }}>{email}</div>
+      </Option>);
     });
 
     if (isOwner) {
@@ -92,6 +99,7 @@ class Stats extends React.Component {
           <Select
             key='affiliate_manager'
             showSearch
+            optionFilterProp="label"
             style={{ width: '200px', marginRight: 10 }}
             placeholder='Select Affiliate Manager'
             onChange={this.onAffiliateManagerChange}
@@ -147,7 +155,14 @@ class Stats extends React.Component {
 
     const userOptions = users.map(({ id, name, email }) => {
       name = ((name === '' || name === ' ') ? null : name);
-      return (<Option key={id} value={id}>{name || email}</Option>);
+
+      let label = email;
+      if (name) label = `${name}${email}`;
+
+      return (<Option label={label} key={id} value={id}>
+        <div>{name}</div>
+        <div style={{ fontSize: '13px' }}>{email}</div>
+      </Option>);
     });
 
     return (
@@ -160,6 +175,8 @@ class Stats extends React.Component {
                   this.showAffiliateManagerDropdown(),
                   <Tooltip key={1} title='Select User:'>
                     <Select
+                      showSearch
+                      optionFilterProp="label"
                       placeholder="Select a User"
                       style={{ width: '200px' }}
                       defaultActiveFirstOption={true}

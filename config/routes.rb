@@ -44,6 +44,7 @@ Rails.application.routes.draw do
       post :update_invoice_charges
       post :upload_bill_of_lading
       delete :delete_from_amazon
+      post :generate_shipment_invoice
     end
   end
   resources :mws_orders
@@ -85,6 +86,7 @@ Rails.application.routes.draw do
   resources :pos
   resources :pending_pos do
     collection do
+      get :list_pending
       post :complete
       post  :receive
       get :recreate_sku
@@ -189,6 +191,8 @@ Rails.application.routes.draw do
           get :vendors
           post :sync
           get :inventories_stats
+          post :skip_from_calculation
+          get :for_profit_calculation
         end
         member do
           get :get_vendor_items
@@ -209,6 +213,7 @@ Rails.application.routes.draw do
         member do
           post :relist
           post :add_to_po
+          post :generate_work_order
         end
       end
 
@@ -263,11 +268,14 @@ Rails.application.routes.draw do
         member do
           post :manage_prep_fee
           post :email_invoice
+          post :approve
         end
       end
       resources :users do
         collection do
           post :add_vendor
+          delete :remove_account
+          get :all_users
         end
       end
       resources :charges do
@@ -283,10 +291,23 @@ Rails.application.routes.draw do
           post :create_charge
         end
       end
+      resources :companies do
+        collection do
+          get :my_company
+        end
+      end
+
+      resources :plaid do
+        collection do
+          post :generate_access_token
+          post :generate_bank_account
+        end
+      end
 
       post '/location_items/:id/relist' => 'locations#relist'
       post '/location_items/:id/add_to_po' => 'locations#add_to_po'
       put '/location_items/:id/update_storeditem_quantity' => 'locations#update_storeditem_quantity'
+      post '/location_items/:id/generate_work_order' => 'locations#generate_work_order'
       resources :locations, only: [:index, :create, :update] do
         collection do
           get :stored_items_by_user
@@ -311,6 +332,14 @@ Rails.application.routes.draw do
           get :users
         end
       end
+
+      resources :affiliate_invoices do
+        collection do
+          get :user_invoices
+          get :users
+        end
+      end
+
       resources :staging_inventories, only: [:index]
 
       resources :removal_invoices do
@@ -330,13 +359,95 @@ Rails.application.routes.draw do
           post :remove_affiliates
           get :users_to_be_affiliated
           get :affiliate_managers
+          get :all_users_of_affiliate
         end
         member do
           get :by_user
           get :generate_csv_for_affiliates
+          get :affiliate_manager_graph_data
         end
       end
+      resources :pending_po_indices, only: [:index, :show, :update, :destroy] do
+        collection do
+          get :vendors
+        end
+        member do
+          post :send_email
+          post :upload_invoice_file
+        end
+      end
+
       resources :combined_invoices
+      resources :outbound_shipments, only: [:index, :destroy] do
+        collection do
+          get :list_work_order
+          get :get_box_information
+          get :list_bagger
+          get :users
+          post :print_mix_2d_barcode
+          put :update_remove_mix_2d_label_data
+        end
+        member do
+          get :get_bagger
+          get :get_previous_address
+          get :get_ship_plan_from_stage
+          post :send_bagger
+          post :create_ship_plan
+          get :sku_exist_in_shipments
+          get :get_2d_label
+          get :print_fba_labels
+          get :reset_work_order
+          put :remove_from_belt
+        end
+      end
+      resources :pending_pos do
+        collection do
+          get :list_pending
+          get :check_sku
+          get :list_options
+          get :list_all_po
+          get :users
+          get :companies
+          post  :updateitem
+          post  :cancel
+        end
+
+        member do
+          post :recreate_sku
+          post  :receive
+          post :complete
+          put :update_bundle_quantity
+        end
+      end
+
+      delete '/inbound_shipment_items/:id' => 'inbound_shipments#removeitem'
+      resources :inbound_shipments do
+        collection do
+          post :create_from_plan
+          put :update_shipment_item
+          get :working_shipments
+          post :add_item_into_shipment
+          get :users
+          get :locations
+          post :generate_location
+        end
+        member do
+          get :reset_transport_plan
+          get :sync_transport_plan
+          get :void_transport_plan
+          get :mark_as_shipped
+          get :send_invoice
+          post :add_invoice
+          post :update_invoice_charges
+          get :inbound_shipment_items
+          get :print_mix_fba_labels
+          post :add_location
+          put :release_locations
+          put :un_assign_locations
+        end
+      end
+      resources :inbound_shipplans, only: [:index]
+
       resources :transport_plans do
         collection do
           get :shipment_statuses
@@ -350,11 +461,12 @@ Rails.application.routes.draw do
         collection do
           post :create_company_address
           post :create_vendor_address
-          get :company_addresses
+          post :assign_company
         end
         member do
           get :vendor_addresses
           post :set_default
+          get :company_addresses
         end
       end
       resources :vendors do
@@ -365,9 +477,20 @@ Rails.application.routes.draw do
       resources :purchase_orders do
         collection do
           get :vendors_with_pos
+          post :check_purchase_order
+          post :refresh
+          delete :multi_delete
+          post :skip_gated
         end
         member do
           get :by_vendor
+          post :edit_item
+        end
+      end
+      resources :pos, only: [:create] do
+        collection do
+          get :presiged_url
+          get :vendors
         end
       end
     end
@@ -465,6 +588,7 @@ Rails.application.routes.draw do
   resources :pages, path: "" do
     collection do
       get :contact_us
+      get :terms
       post :send_contact_information
       get :card_information
     end
@@ -499,9 +623,18 @@ Rails.application.routes.draw do
   get '/react/master-storage-invoices' => 'react/storage_invoices#index'
   get '/react/storage-invoices' => 'react/storage_invoices#end_user'
   get '/react/staging-inventories' => 'react/staging_inventories#index'
+  get '/react/inbound_flow/combine' => 'react/inbound_flow#combine'
 
   # get '/react/payments/card_information' => 'react/payments#card_information'
   get '/react/transport_plans' => 'react/shipments#index'
+
+  get '/react/pending_po_indices' => 'react/purchase_orders#pending_po_indices'
+  get '/react/pending_po_indices/:id' => 'react/purchase_orders#pending_pos'
+  get '/react/po/list' => 'react/purchase_orders#new_purchase_order'
+  get '/react/all_orders' => 'react/all_orders#index'
+  get '/react/pos/:id' => 'react/purchase_orders#purchase_order_detail'
+  get '/react/profit_calculation_manager/dashboard' => 'react/profit_calculation_managers#dashboard'
+  get '/react/profit_calculation_manager/invoices' => 'react/profit_calculation_managers#invoices'
 
   namespace :react do
     resources :seller_skus do
@@ -511,6 +644,7 @@ Rails.application.routes.draw do
     end
 
     resources :products
+    resources :companies
     resources :sales
     resources :fba_removal_shipments
     resources :catalogs
@@ -528,6 +662,7 @@ Rails.application.routes.draw do
     resources :affiliate
     resources :test
     resources :subscription_invoices
+    resources :inbound_flow
     resources :vendors
   end
 
@@ -541,7 +676,14 @@ Rails.application.routes.draw do
       get :invoices
       get :invoice_by_id
       get :retry_invoice
+      get :check_valid_coupon
+      post :check_valid_coupon_for_user
     end
+  end
+
+  resources :users, only: [:index] do
+    post :impersonate, on: :member
+    post :stop_impersonating, on: :collection
   end
 
 end

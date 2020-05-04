@@ -3,7 +3,7 @@
 # Table name: pending_pos
 #
 #  id                           :integer          not null, primary key
-#  order_quantity               :integer          default(0)
+#  order_quantity               :integer
 #  received_quantity            :integer          default(0)
 #  pending_po_index_id          :integer
 #  vendoritem_id                :integer
@@ -22,12 +22,17 @@
 #  status_date                  :datetime
 #  status                       :integer          default("")
 #  location_item_id             :integer
+#  hold_for_pictures            :boolean          default(FALSE)
+#  bundle_quantity              :integer
+#  case_quantity                :integer
+#  order_id                     :string(255)
 #
 # Indexes
 #
 #  index_pending_pos_on_customer_invoice_id  (customer_invoice_id)
 #  index_pending_pos_on_invoice_id           (invoice_id)
 #  index_pending_pos_on_location_item_id     (location_item_id)
+#  index_pending_pos_on_order_id             (order_id)
 #  index_pending_pos_on_pending_po_index_id  (pending_po_index_id)
 #  index_pending_pos_on_vendoritem_id        (vendoritem_id)
 #

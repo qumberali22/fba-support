@@ -11,10 +11,18 @@
 #  pending_status     :integer          default("")
 #  company_address_id :integer
 #  vendor_address_id  :integer
+#  tracking_number    :string(255)
+#  invoice_number     :string(255)
+#  invoice_file       :string(255)
+#  customer_code      :string(255)
+#  po_code            :string(255)
+#  labels_status      :string(255)
 #
 # Indexes
 #
-#  index_pending_po_indices_on_vendor_id  (vendor_id)
+#  index_pending_po_indices_on_invoice_number   (invoice_number)
+#  index_pending_po_indices_on_tracking_number  (tracking_number)
+#  index_pending_po_indices_on_vendor_id        (vendor_id)
 #
 
 class PendingPoIndex < ApplicationRecord
@@ -26,6 +34,22 @@ class PendingPoIndex < ApplicationRecord
   belongs_to :vendor_address, class_name: "Address", foreign_key: "vendor_address_id"
   enum pending_status: ["","Sent", "Confirmed", "Payment", "Inbound", "Invoice","Rep Payout", "Completed","All"]
   before_save :verify_addresses
+  before_save :generate_customer_code, unless: :customer_code
+  mount_uploader :invoice_file, AttachmentUploader
+
+  after_update :tracking_attached_notification, if: :tracking_number_changed?
+  after_update :invoice_attached_notification, if: :invoice_file_changed?
+
+  def tracking_attached_notification
+    return if tracking_number.blank?
+    # return UserMailer.tracking_number_notification(vendor, self, "Tracking Number has been removed").deliver_now if tracking_number.blank?
+    return UserMailer.tracking_number_notification(vendor.user, self, "tracking number has been attached to ").deliver_now if tracking_number_was.blank?
+    return UserMailer.tracking_number_notification(vendor.user, self, "tracking number has been changed for").deliver_now
+  end
+
+  def invoice_attached_notification
+    UserMailer.invoice_attached_notification(vendor.user, self).deliver_later(wait: 1.minute) unless invoice_file.blank?
+  end
 
   scope :per_status, ->(status) {
     if status == "" || status == nil
@@ -38,22 +62,27 @@ class PendingPoIndex < ApplicationRecord
 
   def set_po_index
     self.po_index = (PendingPoIndex.where(:vendor_id => vendor_id).maximum('po_index') || 9999) + 1
-    self.po_name = "#{vendor.name}_#{po_index}"
+    self.po_name = "#{customer_code}_#{po_code}"
     self.save
   end
 
   def as_json(*)
     super.except("created_at","updated_at").tap do |hash|
-      # hash[:vendor] = vendor
-      # hash[:order_qty] = order_qty
-      # hash[:order_e_cost] = order_e_cost
-      # hash[:confirmed_qty] = confirmed_qty
-      # hash[:confiremd_e_cost] = confiremd_e_cost
-      # hash[:received_quantity] = received_quantity
-      # hash[:total_shipped_pack] = total_shipped_pack
-      # hash[:sku_count] = sku_count
-      # hash[:missing_quantity] = missing_quantity
+      hash[:vendor] = vendor
+      hash[:company] = company_address.try(:addressable)
+      hash[:ship_from] = vendor_address
+      hash[:ship_to] = company_address
+      hash[:order_qty] = order_qty
+      hash[:order_e_cost] = order_e_cost
+      hash[:confirmed_qty] = confirmed_qty
+      hash[:paid_qty] = paid_qty
+      hash[:confiremd_e_cost] = confiremd_e_cost
+      hash[:received_quantity] = received_quantity
+      hash[:total_shipped_pack] = total_shipped_pack
+      hash[:sku_count] = sku_count
+      hash[:missing_quantity] = missing_quantity
       hash[:created_at] = created_at.strftime("%B %d, %Y")
+      # hash[:pending_po] = pending_pos
       # hash[:invoices] = invoices
     end
   end
@@ -68,6 +97,10 @@ class PendingPoIndex < ApplicationRecord
 
   def confirmed_qty
     pending_pos.sum(:confirmed_qty)
+  end
+
+  def paid_qty
+    pending_pos.sum(:paid_qty)
   end
 
   def confiremd_e_cost
@@ -121,5 +154,17 @@ class PendingPoIndex < ApplicationRecord
       errors.add(:vendor_address, 'Invalid Vendor Address!')
       throw(:abort)
     end
+  end
+
+  def generate_customer_code
+    possibilities = [('A'..'Z'), (1..9)].map(&:to_a).flatten
+    random_str = (0...6).map { possibilities[rand(possibilities.length)] }.join
+
+    self.customer_code = generate_po_code
+    self.po_code = random_str
+  end
+
+  def generate_po_code
+    vendor.user.id.to_s.rjust(4, '0')
   end
 end

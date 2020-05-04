@@ -4,6 +4,8 @@ production:
   :concurrency: 50
 :queues:
   - critical
+  - file_uploads
+  - finalize_files
   - default
   - low
   - mws

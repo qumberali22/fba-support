@@ -1,6 +1,6 @@
 class UserMailer < ApplicationMailer
-	default from: 'info@fba.support'
-	ADMIN_EMAIL = "steven@fba.support"
+	default from: 'info@sales.support'
+	ADMIN_EMAIL = "steven@sales.support"
 
 	def welcome_email(email, message)
 		@email = email
@@ -36,7 +36,7 @@ class UserMailer < ApplicationMailer
 
 	def contact_me(message)
 		@body = message.body
-		mail to: ADMIN_EMAIL, from: message.email, 'Reply-to': message.email, subject: "FBA.Support question from " + message.name
+		mail to: ADMIN_EMAIL, from: message.email, 'Reply-to': message.email, subject: "Sales.Support question from " + message.name
 	end
 
 
@@ -44,16 +44,16 @@ class UserMailer < ApplicationMailer
 	def send_skynetnotification(user, skynet)
 		@url = skynet.outputfileurl
 		@status = skynet.skynet_status.name
-		@message = "FBA.Support file processing is done."
-		# mail to: user.email, from:  "kam@fba.support", 'Reply-to': ADMIN_EMAIL, subject: "FBA.Support file processing is done."
+		@message = "Sales.Support file processing is done."
+		# mail to: user.email, from:  "kam@sales.support", 'Reply-to': ADMIN_EMAIL, subject: "Sales.Support file processing is done."
 		mail(to: user.email, subject: @message)
 	end
 
 	def send_signin_notification(email)
 		attachments.inline['logo.png'] = File.read(Rails.root.join('app/assets/images/back/logo.png'))
 		@url = "https://calendly.com/fba-steve"
-		@message = "FBA.Support"
-		# mail to: email, from:  "Steven Rozen<#{ADMIN_EMAIL}>", 'Reply-to': ADMIN_EMAIL, subject: "FBA.Support"
+		@message = "Sales.Support"
+		# mail to: email, from:  "Steven Rozen<#{ADMIN_EMAIL}>", 'Reply-to': ADMIN_EMAIL, subject: "Sales.Support"
 		mail(to: email, subject: @message)
 	end
 
@@ -66,7 +66,7 @@ class UserMailer < ApplicationMailer
 
 	def send_invoice(email, pdf)
 		attachments.inline['Invoice.pdf'] = pdf
-		@message = "Invoice is sent from FBA.Support"
+		@message = "Invoice is sent from Sales.Support"
 		mail(to: email, subject: @message)
 	end
 
@@ -79,62 +79,203 @@ class UserMailer < ApplicationMailer
 	def send_shipment_invoice(user, shipment_invoice_name)
 		attachments["#{shipment_invoice_name}.pdf"] = File.read(Rails.root + "public/invoices/#{shipment_invoice_name}.pdf")
 		@user = user
-		mail(to: @user.email, from: "info@fba.support", subject: "Shipment Invoice for #{@user.full_name}")
+		mail(to: @user.email, from: "info@sales.support", subject: "Shipment Invoice for #{@user.full_name}")
 	end
 
 	def send_invalid_card_notification(user)
 	  @user = user
-	  mail(to: @user.email, from: "info@fba.support", subject: "Please Update your Card Details!")
+	  mail(to: @user.email, from: "info@sales.support", subject: "Please Update your Card Details!")
 	end
 
 	def send_contact_information(contact_information)
 	  @contact_information = contact_information
-	  mail to: ADMIN_EMAIL, from: "info@fba.support", 'Reply-to': contact_information.email, subject: "FBA.Support question from #{contact_information.name}"
+	  mail to: ADMIN_EMAIL, from: "info@sales.support", 'Reply-to': contact_information.email, subject: "Sales.Support question from #{contact_information.name}"
 	end
 
 	def password_reset_for_affiliate user
     @user = user
 	  @token = @user.send(:set_reset_password_token)
-	  mail(to: @user.email, from: "info@fba.support", subject: "Welcome to Affiliate Program!")
+	  mail(to: @user.email, from: "info@sales.support", subject: "Welcome to Affiliate Program!")
 	end
 
 	def trial_ending_soon(user)
 	  @user = user
-	  mail(to: @user.email, from: "info@fba.support", subject: "Your trial is ending!")
+	  mail(to: @user.email, from: "info@sales.support", subject: "Your trial is ending!")
 	end
 
 	def subscription_ended(user)
 	  @user = user
-	  mail(to: @user.email, from: "info@fba.support", subject: "Subscription Ended!")
+	  mail(to: @user.email, from: "info@sales.support", subject: "Subscription Ended!")
 	end
 
 	def trial_period_start(user)
 	  @user = user
-	  mail(to: @user.email, from: "info@fba.support", subject: "Trial Period Starting!")
+	  mail(to: @user.email, from: "info@sales.support", subject: "Trial Period Starting!")
 	end
 
 	def payment_success_for_subscription(user, invoice_from, invoice_to)
 		@user = user
 		@invoice_from = invoice_from
 		@invoice_to = invoice_to
-		mail(to: @user.email, from: "info@fba.support", subject: "Subscription Payment Success!")
+		mail(to: @user.email, from: "info@sales.support", subject: "Subscription Payment Success!")
 	end
 
 	def payment_failure_for_subscription(user, invoice_from, invoice_to)
 		@user = user
 		@invoice_from = invoice_from
 		@invoice_to = invoice_to
-		mail(to: @user.email, from: "info@fba.support", subject: "Subscription Payment Failed!")
+		mail(to: @user.email, from: "info@sales.support", subject: "Subscription Payment Failed!")
 	end
 
 	def payment_action_required(user)
 	  @user = user
-	  mail(to: @user.email, from: "info@fba.support", subject: "Payment Action Required!")
+	  mail(to: @user.email, from: "info@sales.support", subject: "Payment Action Required!")
 	end
 
 	def subscription_updated(user)
 	  @user = user
-	  mail(to: @user.email, from: "info@fba.support", subject: "Subscription Updated!")
+	  mail(to: @user.email, from: "info@sales.support", subject: "Subscription Updated!")
 	end
+
+  def invoice_charged(user, invoices_data)
+    @user = user
+    @invoices_data = invoices_data
+    attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
+    mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Invoice Payment Success!")
+  end
+
+  def invoice_requested(user, invoices_data)
+    @user = user
+    @invoices_data = invoices_data
+    attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
+    mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Invoice Payment Requested!")
+  end
+
+  def shipment_invoice_failed(user, message, shipment_id)
+    @user = user
+    @message = message
+    @shipment_id = shipment_id
+    mail(to: get_to_address(@user.email), from: "info@sales.support", subject: "Invoice Payment Failed!")
+  end
+
+  def shipment_invoices_charge_stats(success_charged, failed_charged, unapproved, units_processed, received_csv, shipped_csv)
+    @success_charged = success_charged
+    @failed_charged = failed_charged
+    @unapproved = unapproved
+    @units_processed = units_processed
+    attachments["received-#{Date.current.to_s}.csv"] = {mime_type: 'text/csv', content: received_csv}
+    attachments["shipped-#{Date.current.to_s}.csv"] = {mime_type: 'text/csv', content: shipped_csv}
+    mail(to: "steven@sales.support", cc: ["sina@sales.support", "mike@sales.support"], bcc: "asad.ur.rehman@qbatch.com" , from: "info@sales.support", subject: "Invoice Payment Stats For #{Date.current.to_s}")
+  end
+
+  def shipment_invoice_approved(user, shipment_invoice, invoice_name)
+    attachments["#{invoice_name}.pdf"] = File.read(Rails.root + "public/invoices/#{invoice_name}.pdf")
+    @user = user
+    @shipment_invoice = shipment_invoice
+    mail(to: get_to_address(user.email),  from: "info@sales.support", subject: "Shipment Invoice Approved")
+  end
+
+  def get_to_address(emails)
+    Rails.env == 'staging' ? ['asad.ur.rehman@qbatch.com', 'nayab.tahir@qbatch.com', 'usama.nasir@qbatch.com', 'qumber.ali@qbatch.com'] : emails
+  end
+
+  def invoice_closed(user, invoice, invoice_type)
+    @invoice_type = invoice_type.titleize
+    @invoice = invoice
+    attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
+    mail(to: user.email,  from: "info@sales.support", subject: "#{@invoice_type} Approved")
+  end
+
+  def invoice_payment_failed(user, message)
+    @user = user
+    @message = message
+    mail(to: @user.email, from: "info@sales.support", subject: "Invoice Payment Failed!")
+  end
+
+  def invoice_charged_success(user, invoices_data, invoice_type)
+    @user = user
+    @invoices_data = invoices_data
+    @invoice_type = invoice_type
+    attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
+    mail(to: @user.email, from: "info@sales.support", subject: "Invoice Payment Success!")
+  end
+
+  def shipment_fail_on_2d_barcode(user)
+    @user = user
+    attachments.inline["2d-barcode-info.png"] = File.read("#{Rails.root}/app/assets/images/step-3.png")
+    mail(to: @user.email, from: "info@sales.support", subject: "Enrolle 2D Barcode")
+  end
+
+  def invoices_charge_stats(success_charged, failed_charged, invoice_type)
+    @success_charged = success_charged
+    @failed_charged = failed_charged
+    @invoice_type = invoice_type
+    mail(to: "steven@sales.support", cc: ["sina@sales.support", "mike@sales.support"], from: "info@sales.support", subject: "#{invoice_type} Invoices Payment Stats ")
+  end
+
+  def order_received_notification(user, csv, file_name)
+    @user = user
+    attachments["#{file_name}.csv"] = {mime_type: 'text/csv', content: csv}
+    attachments["#{file_name}.pdf"] = File.read(Rails.root + "public/po_received/#{file_name}.pdf")
+    mail(to: user.email, from: "noreply@sales.support", subject: "Purchase Order confirmed!")
+  end
+
+  def affiliates_stats_for_manager(manager, affiliates_data)
+    @manager = manager
+    @affiliates_data = affiliates_data
+    mail(to: get_to_address(manager.email), bcc: get_to_address("steven@sales.support"), from: "info@sales.support", subject: "Affiliate Stats For #{Date.yesterday.to_s}")
+  end
+
+  def notify_total_mismatch(invoice, chargeable_total)
+    @invoice = invoice
+    @chargeable_total = chargeable_total
+    mail(to: ["usama.nasir@qbatch.com", "waqas.awan@qbatch.com"], from: "info@sales.support", subject: "Total Mismatch notification")
+  end
+
+  def bundle_quantity_changed(old_bundle_quantity, pending_po, vendoritem)
+    @vendoritem = vendoritem
+    @pending_po = pending_po
+    @old_bundle_quantity = old_bundle_quantity
+    attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
+    mail(to: "steven@sales.support", cc: "sina@sales.support", from: "info@sales.support", subject: "Your bundle quantity has changed ! ")
+	end
+
+  def shipment_mark_as_shipped_notification(user, sku_count, total_units, shipment_id)
+    @user = user
+		@sku_count = sku_count
+		@total_units = total_units
+		@shipment_id = shipment_id
+    mail(to: get_to_address(user.email),  from: "info@sales.support", subject: "Shipment Mark As Shipped")
+  end
+
+  def tracking_number_notification(user, pending_po_index, message)
+    @user = user
+    @pending_po_index = pending_po_index
+    @message = message
+    mail(to: get_to_address(user.email),  from: "info@sales.support", subject: "Tracking Number Attached")
+  end
+
+  def invoice_attached_notification(user, pending_po_index)
+    @user = user
+    @pending_po_index = pending_po_index
+    mail(to: get_to_address(user.email),  from: "info@sales.support", subject: "Invoice attached to PO")
+	end
+
+  def financials_daily_log(file_path)
+    mail.attachments["financials_daily_logs.csv"] = File.read(file_path)
+    mail(to: ['asad.ur.rehman@qbatch.com', 'nayab.tahir@qbatch.com', 'usama.nasir@qbatch.com', 'qumber.ali@qbatch.com'], from: "info@sales.support", subject: "Financials Report Log")
+  end
+
+  def high_packcount_skus_notification(skus_csv)
+    attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
+    attachments["high-packcount-skus-for-#{Date.current}.csv"] = {mime_type: 'text/csv', content: skus_csv}
+    mail(to: get_to_address("sina@sales.support"), cc: get_to_address("steven@sales.support"), from: "info@sales.support", subject: "Skus with High Pack Count for #{Date.current}")
+  end
+
+  def missing_cost_skus_notification(skus_csv)
+    attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
+    attachments["skus-with-missing_cost-for-#{Date.current}.csv"] = {mime_type: 'text/csv', content: skus_csv}
+    mail(to: get_to_address("sina@sales.support"), cc: get_to_address("steven@sales.support"), from: "info@sales.support", subject: "Skus with Missing Cost for #{Date.current}")
+  end
 
 end

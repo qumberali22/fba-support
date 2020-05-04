@@ -1,11 +1,13 @@
 import axios from 'axios';
-import { findIndex } from 'lodash';
+import { findIndex, round } from 'lodash';
 import { notification } from 'antd';
 
 export const getUsers = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().affiliate.pagination;
-  const { filters, sortOptions, affiliate_manager_id } = getState().affiliate;
+  const { filters, sortOptions, affiliate_manager_id, userGridDateRange } = getState().affiliate;
   dispatch({ type: 'GET_USERS_FOR_ADMIN_DASHBOARD_REQUEST' });
+
+  const { startDate, endDate } = userGridDateRange;
 
   return axios({
     method: 'get',
@@ -16,8 +18,10 @@ export const getUsers = () => (dispatch, getState) => {
       per_page: (pageSize || 25),
       filters_hash: {
         filters: (filters || []),
-        sortOptions: (sortOptions || {})
-      }
+        sortOptions: (sortOptions || {}),
+      },
+      start_date: startDate.format('DD/MM/YYYY'),
+      end_date: endDate.format('DD/MM/YYYY')
     }
   }).then(({ data }) => {
     const { status, message } = data;
@@ -41,6 +45,39 @@ export const getUsers = () => (dispatch, getState) => {
   });
 };
 
+export const getUsersForFilter = () => (dispatch, getState) => {
+  const { affiliate_manager_id } = getState().affiliate;
+  dispatch({ type: 'GET_USERS_FOR_ADMIN_DASHBOARD_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: '/api/v2/affiliates/all_users_of_affiliate',
+    params: {
+      affiliate_manager_id
+    }
+  }).then(({ data }) => {
+    const { status, message } = data;
+    if (status === 404) {
+      notification.error({
+        message: 'GET USERS',
+        description: message,
+        top: 65
+      });
+      return dispatch({ type: 'GET_USERS_FOR_ADMIN_DASHBOARD_FAILED' });
+    }
+
+    return dispatch({ type: 'GET_USERS_FOR_ADMIN_DASHBOARD_SUCCESS', payload: data });
+  }).catch((error) => {
+    notification.error({
+      message: 'GET USERS',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'GET_USERS_FOR_ADMIN_DASHBOARD_FAILED' });
+  });
+};
+
+
 export const setPageNumber = (pageNumber) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_ADMIN_USERS', payload: { pageNumber } });
 };
@@ -51,7 +88,51 @@ export const setPageSize = (pageSize) => (dispatch) => {
 
 export const setAffiliateManagerId = (affiliate_manager_id) => (dispatch) => {
   dispatch({ type: 'SET_AFFILIATE_ID', payload: { affiliate_manager_id } });
-}
+};
+
+export const getAffiliateGraphData = (id) => (dispatch) => {
+  dispatch({ type: 'GET_AFFILIATES_GRAPH_DATA_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/affiliates/${id}/affiliate_manager_graph_data`
+  }).then(({ data }) => {
+    const {
+      success,
+      message,
+      total_count,
+      active_count,
+      inactive_count,
+      avg_units_sold,
+      avg_profit,
+      sales_data,
+    } = data;
+
+    const affiliateStatsObj = {
+      total_count,
+      active_count,
+      inactive_count,
+      avg_units_sold,
+      avg_profit: (avg_profit ? `$${round(avg_profit, 2).toFixed(2)}` : '$0.00')
+    };
+    if (success) {
+      return dispatch({ type: 'GET_AFFILIATES_GRAPH_DATA_SUCCESS', payload: { affiliateStatsObj, sales_data } });
+    }
+    notification.error({
+      message: 'GET GRAPH DATA',
+      description: message,
+        top: 65
+    });
+    return dispatch({ type: 'GET_AFFILIATES_GRAPH_DATA_FAILED', success });
+  }).catch((error) => {
+    notification.error({
+      message: 'GET GRAPH DATA',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'GET_AFFILIATES_GRAPH_DATA_FAILED' });
+  });
+};
 
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   const { filters } = getState().affiliate;
@@ -107,13 +188,14 @@ export const getSaleStats = () => (dispatch, getState) => {
   });
   const { dateRange, selectedUser } = getState().affiliate;
   const { startDate, endDate } = dateRange;
+
   axios({
     method: 'get',
     url: '/api/v2/reports/sales_stats',
     params: {
       user_id: selectedUser,
-      start_date: startDate,
-      end_date: endDate
+      start_date: startDate.format('DD/MM/YYYY'),
+      end_date: endDate.format('DD/MM/YYYY')
     }
   })
     .then(({ data }) => {
@@ -147,6 +229,16 @@ export const setDateRange = (startDate, endDate) => (dispatch) => {
     }
   });
 };
+
+export const setUserDateRangeFilter = (startDate, endDate) => (dispatch) => {
+  dispatch({
+    type: 'SET_USERS_DATE_RANGE_FILTER',
+    payload: {
+      startDate,
+      endDate
+    }
+  });
+}
 
 export const getInventoryStats = () => (dispatch, getState) => {
   dispatch({

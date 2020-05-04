@@ -1,0 +1,39 @@
+import React from 'react';
+import { Provider } from 'react-redux';
+import { BrowserRouter, Switch,  Route } from 'react-router-dom'
+
+import configureStore from '../store/purchaseOrdersStore';
+import PendingPoIndicesContainer from '../containers/purchaseOrders/PendingPoIndicesContainer';
+import PendingPosContainer from '../containers/purchaseOrders/PendingPosContainer';
+import NewPurchaseOrderContainer from '../containers/purchaseOrders/NewPurchaseOrderContainer';
+import PurchaseOrderDetailsContainer from '../containers/purchaseOrders/newPurchaseOrderContainers/purchaseOrderDetailsContainer';
+
+import "ag-grid-community/dist/styles/ag-grid.css";
+import "ag-grid-community/dist/styles/ag-theme-balham.css";
+
+import { LicenseManager } from "ag-grid-enterprise";
+LicenseManager.setLicenseKey(null);
+
+// See documentation for https://github.com/reactjs/react-redux.
+// This is how you get props from the Rails view into the redux store.
+// This code here binds your smart component to the redux store.
+const PurchaseOrdersApp = (props) => (
+  <Provider store={configureStore(props)}>
+    <BrowserRouter>
+      <Switch>
+        <ContainerRoute exact path="/react/pending_po_indices" component={PendingPoIndicesContainer} />
+        <ContainerRoute path="/react/pending_po_indices/:id" component={PendingPosContainer} />
+        <ContainerRoute exact path="/react/po/list" component={NewPurchaseOrderContainer} />
+        <ContainerRoute exact path="/react/pos/:id" component={PurchaseOrderDetailsContainer} />
+      </Switch>
+    </BrowserRouter>
+  </Provider>
+);
+
+const ContainerRoute = ({ component: Component, ...rest }) => (
+  <Route {...rest} render={props => (
+    <Component {...props} />
+   )} />
+);
+
+export default PurchaseOrdersApp;

@@ -86,7 +86,7 @@ class TransportContent < ApplicationRecord
     if small_package_and_partnered? and packages.count == 0
       errors.add(:packages, 'Packages Should be present for Small Package and Partnered!')
     elsif small_package_and_not_partnered? and trackings.count == 0
-      errors.add(:trackings, 'At least 1 tracking shoule be present for Small Package and Non Partnered!')
+      errors.add(:trackings, 'At least 1 tracking should be present for Small Package and Non Partnered!')
     end
   end
 
@@ -150,6 +150,29 @@ class TransportContent < ApplicationRecord
 
   def formatted_estimate
     return "$#{amazon_estimate}" if amazon_estimate
+  end
+
+  def generate_label_request
+    response = {}
+    if (shipment_type == "LTL") && (delivery_by_amazon == true)
+      response = TransportContentService.new(id).get_package_labels
+    elsif (shipment_type == "LTL") && (delivery_by_amazon == false)
+      response = TransportContentService.new(id).get_package_labels_for_NPLTL("PackageLabel_Plain_Paper", box_count)
+    else
+      response = {error: "You can print label for only LTL and is Partnered shipment.", success: false}
+    end
+    response
+  end
+
+  def generate_transport_content_on_amazon
+    error_message  = check_plan_structure
+    if error_message.nil?
+      response = TransportContentService.new(id).upload_to_amazon
+      raise response[:error].to_s unless response[:success]
+    else
+      self.destroy
+      raise error_message.try(:first).presence || self.errors.full_messages
+    end
   end
 
 end

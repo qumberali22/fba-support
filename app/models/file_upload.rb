@@ -66,9 +66,9 @@ class FileUpload < ApplicationRecord
   require 'axlsx'
 
   scope :processable, -> { where(output_file_url: nil, error_message: nil) }
+  scope :finalizeable, -> { where(status: nil) }
 
-  has_many :file_upload_entries
-  has_many :entries, through: :file_upload_entries
+  has_many :entries
   belongs_to :user
   belongs_to :vendor
 
@@ -108,11 +108,13 @@ class FileUpload < ApplicationRecord
     return 100 if output_file_url.present?
 
     total = entries.count
-    done  = entries.where(service_status: "8").count
+    done  = entries.where(service_status: 8).count
     return 0 if total == 0 and done == 0
 
-    entry_percentage = 5
     percentage = ((done.to_f / total.to_f) * 100)
+    return 0 if percentage.infinite?
+
+    entry_percentage = 5
     percentage == 100 ? percentage : entry_percentage + percentage
     percentage == 100 ? (percentage - 10).to_i : percentage.to_i
   end
@@ -123,6 +125,58 @@ class FileUpload < ApplicationRecord
 
   def generate_xlsx
     GenerateFileOutputService.new(self).generate_catalog_output
+  end
+
+  def generate_vendor_items
+    columns = [:vendorasin_id, :asin, :cost, :vendortitle, :upc,
+                :vendorsku, :vendor_id, :item_description, :inbound_fee]
+    processed_entries = entries.processed.load
+    if processed_entries.count == 0
+      update(status: "errored", error_message: "No Valid Entries found")
+      return
+    end
+    total_arrays = processed_entries.find_in_batches(batch_size: 2000)
+    array_count = total_arrays.count
+    id_type = processed_entries.first.id_type
+
+    total_arrays.each_with_index do |list, index|
+      asins = list.map{|list_item| list_item.asin}.uniq
+      data_arr = []
+      list.each_with_index do |entry, entry_index|
+        next if entry.status == "error" || entry.id_value.blank?
+        current_vendor_asins = Vendorasin.where(entry.id_type.downcase => entry.id_value).or(Vendorasin.where(asin: entry.asin));
+        if current_vendor_asins.present?
+          current_vendor_asins.each do |vendor_asin|
+            data_arr << {
+              vendorasin_id: vendor_asin.id,
+              asin:          vendor_asin.asin,
+              cost:          entry.cost.to_f,
+              vendortitle:   vendor_asin.name,
+              upc:           vendor_asin.upc,
+              case_quantity: entry.pack_count || 1,
+              vendorsku:     entry.vendor_sku,
+              vendor_id:     vendor.id,
+              item_description: entry.item_description,
+              inbound_fee: inbound_fee
+            }
+          end
+        end
+      end
+
+      data_arr.each_slice(2000).each do |arr_item|
+        puts "TIME START IMPORTING #{Time.now} for #{id}"
+        puts arr_item.count
+        Vendoritem.import(columns,
+                          arr_item,
+                          on_duplicate_key_update: [:asin, :cost, :vendortitle,
+                                                    :upc, :vendorsku,
+                                                    :item_description, :inbound_fee])
+        puts "TIME END IMPORTING #{Time.now} #{id}"
+      end
+
+      puts "Processed #{index + 1} out of #{array_count} collections of total #{processed_entries.count} of file #{id}: #{file_name}"
+    end
+    generate_xlsx
   end
 
 end

@@ -77,7 +77,7 @@ class FiltersService
                         "vendorasins.commissionpct"
                       elsif key == "commissiionfee"
                         "vendorasins.commissiionfee"
-                      elsif key == "salespermonth"
+                      elsif key.include?"salespermonth"
                         "vendorasins.salespermonth"
                       elsif key == "review"
                         "vendorasins.review"
@@ -89,7 +89,7 @@ class FiltersService
                         "vendorasins.fbaoffers"
                       elsif key == "fbmoffers"
                         "vendorasins.fbmoffers"
-                      elsif key == "salesrank"
+                      elsif key.include?("salesrank")
                         "vendorasins.salesrank"
                       elsif key == "margin"
                         "(vendorasins.buyboxprice - cost * packcount - vendorasins.fbafee) / cost * 100"
@@ -143,26 +143,24 @@ class FiltersService
     order_string
   end
 
-  def self.make_aggregate_records_hash(inventories)
-    last1daysales = inventories.sum(:last1daysales)
-    last7daysales = inventories.sum(:last7daysales)
-    last30daysales = inventories.sum(:last30daysales)
-    last60daysales = inventories.sum(:last60daysales)
-    last90daysales = inventories.sum(:last90daysales)
-    last360daysales = inventories.sum(:last360daysales)
+  def self.make_aggregate_records_hash(inventories, user)
+    last_1_day_stats = FinancialStatsGenerator.call(user: user, start_date: Time.now - 1.day, end_date: Time.now, for_invoices: false, exclude_without_cost: false, seller_sku_ids: inventories.ids)
+    last_7_day_stats = FinancialStatsGenerator.call(user: user, start_date: Time.now - 7.day, end_date: Time.now, for_invoices: false, exclude_without_cost: false, seller_sku_ids: inventories.ids)
+    last_30_day_stats = FinancialStatsGenerator.call(user: user, start_date: Time.now - 30.day, end_date: Time.now, for_invoices: false, exclude_without_cost: false, seller_sku_ids: inventories.ids)
+    last_60_day_stats = FinancialStatsGenerator.call(user: user, start_date: Time.now - 60.day, end_date: Time.now, for_invoices: false, exclude_without_cost: false, seller_sku_ids: inventories.ids)
+    last_90_day_stats = FinancialStatsGenerator.call(user: user, start_date: Time.now - 90.day, end_date: Time.now, for_invoices: false, exclude_without_cost: false, seller_sku_ids: inventories.ids)
+    last_360_day_stats = FinancialStatsGenerator.call(user: user, start_date: Time.now - 360.day, end_date: Time.now, for_invoices: false, exclude_without_cost: false, seller_sku_ids: inventories.ids)
 
-    order_items = MwsOrderItem.where(sku: inventories.map(&:sku)).joins(:seller_sku)
-
-    order_items_of_1_days = order_items.records_within(1)
-    order_items_of_7_days = order_items.records_within(7)
-    order_items_of_30_days = order_items.records_within(30)
-    order_items_of_60_days = order_items.records_within(60)
-    order_items_of_90_days = order_items.records_within(90)
-    order_items_of_360_days = order_items.records_within(360)
+    last1daysales = last_1_day_stats[:total_units_sold]
+    last7daysales = last_7_day_stats[:total_units_sold]
+    last30daysales = last_30_day_stats[:total_units_sold]
+    last60daysales = last_60_day_stats[:total_units_sold]
+    last90daysales = last_90_day_stats[:total_units_sold]
+    last360daysales = last_360_day_stats[:total_units_sold]
 
     total_sellable_quantity =  inventories.sum(&:quantity_for_restocking)
     total_inbound_quantity =  inventories.sum(:inbound_quantity)
-    total_inventory_cost = inventories.sum(:cost)
+    total_inventory_cost = inventories.sum("seller_skus.cost * seller_skus.pack_count")
 
     return {
       sales_data: {
@@ -174,26 +172,26 @@ class FiltersService
         last360daysales: last360daysales,
       },
       income_data: {
-        last1dayincome:   order_items_of_1_days.sum(:item_price).to_f,
-        last7dayincome:   order_items_of_7_days.sum(:item_price).to_f,
-        last30dayincome:  order_items_of_30_days.sum(:item_price).to_f,
-        last60dayincome:  order_items_of_60_days.sum(:item_price).to_f,
-        last90dayincome:  order_items_of_90_days.sum(:item_price).to_f,
-        last360dayincome: order_items_of_360_days.sum(:item_price).to_f
+        last1dayincome:   last_1_day_stats[:total_sale_amount].to_f,
+        last7dayincome:   last_7_day_stats[:total_sale_amount].to_f,
+        last30dayincome:  last_30_day_stats[:total_sale_amount].to_f,
+        last60dayincome:  last_60_day_stats[:total_sale_amount].to_f,
+        last90dayincome:  last_90_day_stats[:total_sale_amount].to_f,
+        last360dayincome: last_360_day_stats[:total_sale_amount].to_f
       },
       inventory_cost_data: {
-        last1daycost: order_items_of_1_days.sum("quantity * seller_skus.cost").to_f,
-        last7daycost: order_items_of_7_days.sum("quantity * seller_skus.cost").to_f,
-        last30daycost: order_items_of_30_days.sum("quantity * seller_skus.cost").to_f,
-        last60daycost: order_items_of_60_days.sum("quantity * seller_skus.cost").to_f,
-        last90daycost: order_items_of_90_days.sum("quantity * seller_skus.cost").to_f,
-        last360daycost: order_items_of_360_days.sum("quantity * seller_skus.cost").to_f
+        last1daycost: last_1_day_stats[:total_sale_cost_price],
+        last7daycost: last_7_day_stats[:total_sale_cost_price],
+        last30daycost: last_30_day_stats[:total_sale_cost_price],
+        last60daycost: last_60_day_stats[:total_sale_cost_price],
+        last90daycost: last_90_day_stats[:total_sale_cost_price],
+        last360daycost: last_360_day_stats[:total_sale_cost_price]
       },
       total_inbound_quantity:  total_inbound_quantity,
       total_sellable_quantity:  total_sellable_quantity,
 
-      total_sellable_cost: inventories.sum('seller_skus.final_fullfillable_quantity * seller_skus.cost').to_f.round(2),
-      total_inbound_cost: inventories.sum('seller_skus.cost * seller_skus.inbound_quantity').to_f.round(2)
+      total_sellable_cost: inventories.sum('seller_skus.final_fullfillable_quantity * (seller_skus.cost * seller_skus.pack_count)').to_f.round(2),
+      total_inbound_cost: inventories.sum('(seller_skus.cost * seller_skus.pack_count) * seller_skus.inbound_quantity').to_f.round(2)
     }
   end
 
@@ -215,8 +213,10 @@ class FiltersService
     filters_hash[:filters].each do |filter|
       if filter[:operator] && filter[:operator] == '='
         search_query +=  " AND " + equal_query(filter[:field], filter[:value], type)
+      elsif filter[:operator] && ([">", "<"].include?filter[:operator])
+        search_query +=  " AND " + range_query(filter[:field], filter[:value], type, filter[:operator])
       else
-        if type == "storage_invoices"
+        if type == "storage_invoices" || type == "affiliate_invoices"
           search_query +=  " AND " + like_query_for_invoices(filter[:field], filter[:value], type)
         else
           search_query +=  " AND " + like_query(filter[:field], filter[:value], type)
@@ -228,10 +228,22 @@ class FiltersService
 
   def self.like_query(column, value, type)
     if column == 'keyword'
-      str = "( fnsku LIKE '%#{value}%') OR ( sku LIKE '%#{value}%') OR ( order_id LIKE '%#{value}%')"
-      str += " OR ( tracking_number LIKE '%#{value}%')" if type == "removal_shipment"
-      str = "( ( lower(sku) LIKE lower('%#{value}%') ) OR ( lower(asin) LIKE lower('%#{value}%')) OR ( lower(item_name) LIKE lower('%#{value}%')) )" if type == 'location_items'
-      str
+      case type
+      when 'pending_po_indices'
+        str = like_query_for_ppo_indices(value)
+      when 'storage_invoices'
+        str = like_query_for_invoices(column, value, type)
+      when 'vendors'
+        str = like_query_for_vendors(column, value, type)
+      when 'pos'
+        str = like_query_for_pos(column, value, type)
+      when 'pending_pos'
+        str = like_query_for_pending_pos(column, value, type)
+      else
+        str = "( fnsku LIKE '%#{value}%') OR ( sku LIKE '%#{value}%') OR ( order_id LIKE '%#{value}%')"
+        str += " OR ( tracking_number LIKE '%#{value}%')" if type == "removal_shipment"
+        str = "( ( lower(sku) LIKE lower('%#{value}%') ) OR ( lower(asin) LIKE lower('%#{value}%')) OR ( lower(item_name) LIKE lower('%#{value}%')) )" if type == 'location_items'
+      end
     else
       "( #{column} LIKE '%#{value}%')"
     end
@@ -248,8 +260,41 @@ class FiltersService
     end
   end
 
+  def self.like_query_for_vendors(column, value, type)
+    if column == 'keyword'
+      str = "( lower(vendoritems.vendorsku) LIKE '%#{value}%')"
+      str
+    elsif column == 'user_id'
+      "( #{column} = '#{value}')"
+    else
+      "( #{column} LIKE '%#{value}%')"
+    end
+  end
+
+  def self.like_query_for_pos(column, value, type)
+    "(lower(vendorasins.asin) LIKE '%#{value}%' OR lower(vendorasins.upc) LIKE '%#{value}%' OR lower(vendoritems.vendortitle) LIKE '%#{value}%')"
+  end
+
+  def self.like_query_for_pending_pos(column, value, type)
+    "lower(vendoritems.vendortitle) LIKE '%#{value}%' OR (lower(vendoritems.asin) LIKE '%#{value}%' OR lower(vendoritems.upc) LIKE '%#{value}%' OR lower(vendoritems.pre_defined_sku) LIKE '%#{value}%' OR lower(seller_skus.sku) LIKE '%#{value}%' OR seller_skus.fnsku LIKE '%#{value}%' OR lower(seller_skus.item_name) LIKE '%#{value}%') OR lower(pending_pos.order_id) LIKE '%#{value}%' OR lower(pending_po_indices.po_name) LIKE '%#{value}%' OR lower(pending_po_indices.tracking_number) LIKE '%#{value}%' OR lower(pending_po_indices.po_code) LIKE '%#{value}%'"
+  end
+
   def self.equal_query(column, value, type)
+    if column == 'created_at'
+      "( Date(#{type}.#{column}) = '#{Date.strptime(value, "%m-%d-%Y")}')"
+    elsif type == 'pending_pos' && ['user_id', 'vendor_id'].include?(column)
+      if column == 'vendor_id'
+        "( vendors.id = '#{value}')"
+      else
+        "( vendors.user_id = '#{value}')"
+      end
+    else
     "( #{type}.#{column} = '#{value}')"
+    end
+  end
+
+  def self.like_query_for_ppo_indices(value)
+    "( po_name LIKE '%#{value}%' OR users.first_name LIKE '%#{value}%' OR users.last_name LIKE '%#{value}%' OR customer_code LIKE '%#{value}%' OR tracking_number LIKE '%#{value}%' OR invoice_number LIKE '%#{value}%')"
   end
 
   def self.remove_special_characters str
@@ -267,6 +312,11 @@ class FiltersService
       order_string = "#{order_string} #{value.upcase} "
     end
     order_string
+  end
+
+  def self.range_query(column, value, type, operator)
+    value = "'#{value}'" if ["created_at", "updated_at"].include?(column)
+    "( #{type}.#{column} #{operator} #{value})"
   end
 
 end

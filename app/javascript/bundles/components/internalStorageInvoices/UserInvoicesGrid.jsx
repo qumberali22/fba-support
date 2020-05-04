@@ -151,7 +151,7 @@ class Grid extends React.Component {
                 size='small'
                 onClick={() => {
                   if (id){
-                    this.handleDownloadInvoice(locations, user_name, created_at, name);
+                    this.handleDownloadInvoice(data);
                   } else {
                     notification.error({
                       message: 'DOWNLOAD INVOICE',
@@ -168,12 +168,7 @@ class Grid extends React.Component {
         }
 
         const previewPDF = () => {
-          const [pdfDoc, previewPDF] = getStorageInvoicePDF({
-            locations,
-            userName: user_name,
-            createdAt: created_at,
-            invoiceName: name
-          });
+          const [pdfDoc, previewPDF] = getStorageInvoicePDF(data);
 
           this.setState({ previewPDF });
           this.pdfDoc = pdfDoc;
@@ -215,13 +210,8 @@ class Grid extends React.Component {
     }
   ];
 
-  handleDownloadInvoice = (locations, user_name, created_at, name) => {
-    downloadStorageInvoice({
-      locations,
-      userName: user_name,
-      createdAt: created_at,
-      invoiceName: name
-    });
+  handleDownloadInvoice = (invoice) => {
+    downloadStorageInvoice(invoice);
   }
 
   onPageSizeChange = (current, pageSize) => {
@@ -370,6 +360,7 @@ class Grid extends React.Component {
               columnDefs={this.columnDefinitions}
               rowData={invoices}
               rowHeight={30}
+              enableCellTextSelection={true}
               getRowNodeId={({ id }) => id}
               pagination={false}
               suppressRowClickSelection={true}
