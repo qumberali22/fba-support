@@ -79,12 +79,18 @@ class PendingPoIndex < ApplicationRecord
       hash[:confiremd_e_cost] = confiremd_e_cost
       hash[:received_quantity] = received_quantity
       hash[:total_shipped_pack] = total_shipped_pack
+      hash[:total_shipped_pack_to_amz] = total_shipped_pack_to_amz
       hash[:sku_count] = sku_count
       hash[:missing_quantity] = missing_quantity
       hash[:created_at] = created_at.strftime("%B %d, %Y")
+      hash[:first_received_48_hours_ago] = first_received_48_hours_ago?
       # hash[:pending_po] = pending_pos
       # hash[:invoices] = invoices
     end
+  end
+
+  def first_received_48_hours_ago?
+    pending_pos.joins(:outbound_shipments).where('outbound_shipments.created_at < ?', 2.days.ago).present?
   end
 
   def order_qty
@@ -113,6 +119,10 @@ class PendingPoIndex < ApplicationRecord
 
   def total_shipped_pack
     pending_pos.sum(&:shipped_packs)
+  end
+
+  def total_shipped_pack_to_amz
+    pending_pos.joins(work_orders: :inbound_shipment_item).uniq.sum(&:amz_shipped_quantity)
   end
 
   def missing_quantity

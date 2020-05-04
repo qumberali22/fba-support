@@ -90,6 +90,10 @@ class PendingPo < ApplicationRecord
     (received_quantity / vendoritem.packcount).to_i
   end
 
+  def amz_shipped_quantity
+    work_orders.sum(&:shipped_quantity)
+  end
+
   def confirmed_cost
     confirmed_qty * cost
   end
