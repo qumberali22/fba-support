@@ -537,7 +537,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
           quantity_shipped: shipping_quantity,
           prep_details_list: prep_details
         }
-        pending_pos << { seller_sku: pending_po.vendoritem.sellersku, pending_po_id: pending_po.id}
+        pending_pos << { seller_sku: pending_po.vendoritem.sellersku, pending_po_id: pending_po.id, available_quantity: pending_po.quantity_available_for_shipment}
         inbound_shipment_items << inbound_shipment_item
       else
         invalid_items << {seller_sku: sku, reason: "Prep Instructions are not present!", pending_po_id: pending_po[:pending_po_id]}
@@ -568,6 +568,10 @@ class Api::V2::InboundShipmentsController < ActionController::API
       inbound_shipment_item.quantity_shipped += item[:quantity_shipped]
       inbound_shipment_item.pending_po_id = pending_po[:pending_po_id]
       inbound_shipment_item.save
+
+      ppo = PendingPo.find(pending_po[:pending_po_id])
+      ppo.in_shipment_quantity += pending_po[:available_quantity]
+      ppo.save
     end
 
     message, status = invalid_items.count > 0 ? ["This operation may be partially successful, Please check the reason from invalid items list", 422] : ["Operation Completed.", 200]
