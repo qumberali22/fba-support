@@ -124,8 +124,8 @@ class User < ApplicationRecord
   scope :affiliate_managers, -> {where(is_affiliate_manager: true)}
   scope :active_users, -> {where(active: true)}
   scope :in_active_users, -> {where(active: false)}
-  scope :valid_users, -> {where(mws_key_valid: true)}
-  scope :invalid_users, -> {where(mws_key_valid: false)}
+  scope :valid_users, -> {where(mws_key_valid: true, valid_subscription: true)}
+  scope :invalid_users, -> {where('mws_key_valid = ? OR valid_subscription = ?', false, false)}
 
 
   after_save :validate_mws_credentials
