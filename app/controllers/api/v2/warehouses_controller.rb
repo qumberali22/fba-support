@@ -5,7 +5,7 @@ class Api::V2::WarehousesController < ActionController::API
   impersonates :user
 
   def index
-    @warehouses = Warehouse.owner_warehouses.or(Warehouse.where(id: current_user&.warehouse&.id))
+    @warehouses = Warehouse.owner_warehouses.or(Warehouse.where(user_id: current_user&.id))
     render json: {
       success: true,
       warehouse: @warehouses
