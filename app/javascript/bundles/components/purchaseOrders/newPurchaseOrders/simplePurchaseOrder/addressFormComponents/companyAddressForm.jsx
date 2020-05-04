@@ -18,9 +18,10 @@ class Grid extends React.Component {
         getWarehouses().then(({ payload: warehouse }) => {
 
           if (warehouse && warehouse.length){
-            const { id } = find(warehouse, { owner_warehouse: false })
+            const war = find(warehouse, { owner_warehouse: false });
             closeModalForCompanyAddress();
-            selectWarehouse(id);
+
+            if (war) selectWarehouse(war.id);
           } else {
             closeModalForCompanyAddress();
           }

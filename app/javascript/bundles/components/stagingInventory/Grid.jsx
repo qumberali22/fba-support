@@ -55,6 +55,11 @@ class Grid extends React.Component {
           width: 150,
           cellRenderer: ({ value }) => value || 'N/A'
         }, {
+            headerName: 'Received By',
+            field: 'received_by.full_name',
+            width: 150,
+            cellRenderer: ({ value }) => value || 'N/A'
+        }, {
           headerName: 'User',
           field: 'vendoritem.seller_sku.recent_vendor.user.full_name',
           width: 150,
