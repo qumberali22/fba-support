@@ -595,7 +595,11 @@ class Api::V2::InboundShipmentsController < ActionController::API
     if result[:status]
       result = updateshipment(shipment.id, params[:pending_po_id], quantity, true)
       if result[:status]
-        pending_po.in_shipment_quantity += (quantity - shipment_item.quantity_shipped)
+        increased_quantity = (quantity - shipment_item.quantity_shipped)
+        shipment_item.quantity_shipped += increased_quantity
+        shipment_item.save
+
+        pending_po.in_shipment_quantity += increased_quantity
         pending_po.save
         render json: {success: true, message: 'Shippment successfully updated.', pending_po: pending_po}, status: 200
       else
