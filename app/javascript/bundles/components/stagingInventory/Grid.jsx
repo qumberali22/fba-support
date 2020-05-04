@@ -50,6 +50,11 @@ class Grid extends React.Component {
       headerName: 'Product',
       children: [
         {
+          headerName: 'Warehouse',
+          field: 'workable.pending_po_index.warehouse.title',
+          width: 150,
+          cellRenderer: ({ value }) => value || 'N/A'
+        }, {
           headerName: 'User',
           field: 'vendoritem.seller_sku.recent_vendor.user.full_name',
           width: 150,
@@ -61,9 +66,11 @@ class Grid extends React.Component {
           cellRenderer: ({ value }) => value || 'N/A'
         }, {
           headerName: 'PO#',
-          field: 'workable.pending_po_index.po_name',
+          field: 'workable.pending_po_index.po_code',
           width: 120,
-          cellRenderer: ({ value }) => value || 'N/A'
+          cellRenderer: ({ value, data }) => {
+            return (value || data.workable.pending_po_index.po_name || 'N/A');
+          }
         }, {
           headerName: 'Title',
           field: 'vendoritem.seller_sku.item_name',
