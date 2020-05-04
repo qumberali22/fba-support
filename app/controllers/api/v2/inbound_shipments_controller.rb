@@ -379,6 +379,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
   def create_from_ppo_plan
     pending_po = PendingPo.find(params[:pending_po_id])
     pending_po_index_id = pending_po.pending_po_index.id
+    ((render json: {success: false, message: "No more quantity available for shipment!"}, status: 422);return) if pending_po.quantity_available_for_shipment <= 0
+
     ((render json: {success: false, message: "Doesn't exist any plan item!"}, status: 422);return) if pending_po.inbound_shipplan_items.blank?
 
     shipments = []

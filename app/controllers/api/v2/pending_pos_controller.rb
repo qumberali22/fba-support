@@ -203,6 +203,7 @@ class Api::V2::PendingPosController < ActionController::API
   def create_ship_plan
     pending_po = PendingPo.find_by(id: params[:id])
     ((render json: {status: false, message: 'Missing Parameters!'}, status: 422 );return) if params[:quantity].nil?
+    ((render json: {success: false, message: "No more quantity available for shipment!"}, status: 422);return) if pending_po.quantity_available_for_shipment <= 0
     qty = params[:quantity].to_i
     pending_po_index = pending_po.pending_po_index
 
