@@ -12,7 +12,6 @@
 #  company_address_id :integer
 #  vendor_address_id  :integer
 #  tracking_number    :string(255)
-#  invoice_number     :string(255)
 #  invoice_file       :string(255)
 #  customer_code      :string(255)
 #  po_code            :string(255)
@@ -20,7 +19,6 @@
 #
 # Indexes
 #
-#  index_pending_po_indices_on_invoice_number   (invoice_number)
 #  index_pending_po_indices_on_tracking_number  (tracking_number)
 #  index_pending_po_indices_on_vendor_id        (vendor_id)
 #
@@ -84,6 +82,7 @@ class PendingPoIndex < ApplicationRecord
       hash[:missing_quantity] = missing_quantity
       hash[:created_at] = created_at.strftime("%B %d, %Y")
       hash[:first_received_48_hours_ago] = first_received_48_hours_ago?
+      hash[:invoice_numbers] = pending_pos.where.not(invoice_number: nil).pluck(:invoice_number).compact
       # hash[:pending_po] = pending_pos
       # hash[:invoices] = invoices
     end
