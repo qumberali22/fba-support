@@ -298,6 +298,10 @@ export default class AddToShipmentModal extends Component {
     });
   }
 
+  handleCloseCreateShipmentModal = () => {
+    this.setState({ isCreateShipmentModalOpen: false });
+  }
+
   handleCloseAddToShipmentModal = () => {
     this.setState({ isModalOpenAddToShipment: false });
   }

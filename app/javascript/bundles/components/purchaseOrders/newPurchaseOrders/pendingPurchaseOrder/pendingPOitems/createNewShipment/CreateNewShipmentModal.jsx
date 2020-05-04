@@ -105,16 +105,11 @@ export default class CreateNewShipmentModal extends Component {
   }
 
   handleClose = () => {
-    const { handleAddToNewShipmentModelClose, resetPlans, setChoosePlanFalse, setCreatePlanFalse } = this.props;
-    const { resetFields } = this.currentForm || {};
+    const { onClose } = this.props;
     const { CREATE_PLAN } = stepTypes;
 
-    handleAddToNewShipmentModelClose();
-    resetPlans();
-    setChoosePlanFalse();
-    setCreatePlanFalse();
+    onClose();
     this.setState({ current: CREATE_PLAN });
-    if (resetFields) resetFields();
   }
 
   handleBack = () => {

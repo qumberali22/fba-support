@@ -459,3 +459,45 @@ export const deleteGatedPo = ({ poId }) => (dispatch) => {
       return { error };
     });
 };
+
+export const updateShipmentQty = ({ poId, shipmntId, qty }) => (dispatch) => {
+  dispatch({ type: 'UPDATE_SHIPMENT_QTY_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `/api/v2/inbound_shipments/update_shipment_item_by_ppo`,
+    data: {
+      shipment_item_id: shipmntId,
+      pending_po_id: poId,
+      quantity: qty
+    }
+  })
+    .then(() => {
+      dispatch({
+        type: 'UPDATE_SHIPMENT_QTY_FOR_PENDING_PURCHASE_ORDERS_SUCCESS',
+      });
+
+      notification.success({
+        message: 'UPDATE SHIPMENT QTY',
+        description: 'Gated item has been deleted successfully',
+        top: 65
+      });
+
+      return { isDeleted: true }
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'UPDATE SHIPMENT QTY',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'UPDATE_SHIPMENT_QTY_FOR_PENDING_PURCHASE_ORDERS_FAILED' });
+      
+      return { error };
+    });
+};

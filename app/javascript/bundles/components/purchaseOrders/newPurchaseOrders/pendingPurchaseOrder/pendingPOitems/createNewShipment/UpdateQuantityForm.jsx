@@ -2,6 +2,9 @@ import React, { Component, Fragment } from 'react'
 import { Input, notification, Spin, Descriptions, Button, Tooltip } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
+let ordered;
+let inShipped;
+let working;
 class UpdateQuantity extends Component {
   state = {
     qtyToBeUpdated: 1
@@ -25,60 +28,55 @@ class UpdateQuantity extends Component {
       field: 'inbound_shipment.destination_fulfillment_center_id',
       width: 120,
       cellRendererFramework: ({ value }) => <a target='_blank' href={`https://www.google.com/search?q=${value}`}>{value}</a>,
-    },
-    // {
-    //   colId: 'loose_qty',
-    //   headerName: 'Bundle(s)',
-    //   width: 100,
-    //   cellRendererFramework: ({ data }) => {
-    //     const { work_order } = data || {};
-    //     const { work_order_detail, inbound_shipment_item, id } = work_order || {};
-    //     const { total_received_quantity, total_in_shipment_quantity } = work_order_detail || {};
-    //     const { quantity_shipped, id: shipmentId } = inbound_shipment_item || {};
+    }, {
+      colId: 'loose_qty',
+      headerName: 'Bundle(s)',
+      width: 100,
+      cellRendererFramework: ({ data }) => {
+        const { inbound_shipment_id, id } = data || {};
 
-    //     const workingQty = total_received_quantity - total_in_shipment_quantity;
-    //     const max = workingQty + quantity_shipped;
-    //     let refvalue = null;
-    //     return (
-    //       <Input
-    //         size='small'
-    //         defaultValue={quantity_shipped}
-    //         ref={(ref) => refvalue = ref}
-    //         onPressEnter={({ target: { value }}) => this.handleUpdateQty({
-    //           value,
-    //           stageId: id,
-    //           shipmentId,
-    //           max
-    //         })}
-    //         style={{
-    //           width: '96px',
-    //           marginLeft: '-10px',
-    //           marginTop: '1px'
-    //         }}
-    //         suffix={
-    //           <Tooltip title='Update Quantity'>
-    //             <Button
-    //               type='primary'
-    //               style={{ marginRight: '-11px' }}
-    //               size='small'
-    //               icon='edit'
-    //               onClick={() => this.handleUpdateQty({
-    //                 value: refvalue.state.value,
-    //                 stageId: id,
-    //                 shipmentId,
-    //                 max
-    //               })}
-    //             />
-    //           </Tooltip>
-    //         }
-    //       />
-    //     );
-    //   }
-    // }
+        const max = working + inShipped;
+        let refvalue = null;
+        return (
+          <Input
+            size='small'
+            defaultValue={inShipped}
+            ref={(ref) => refvalue = ref}
+            onPressEnter={({ target: { value }}) => this.handleUpdateQty({
+              value,
+              id,
+              shipmentId: inbound_shipment_id,
+              max
+            })}
+            style={{
+              width: '96px',
+              marginLeft: '-10px',
+              marginTop: '1px'
+            }}
+            suffix={
+              <Tooltip title='Update Quantity'>
+                <Button
+                  type='primary'
+                  style={{ marginRight: '-11px' }}
+                  size='small'
+                  icon='edit'
+                  onClick={() => this.handleUpdateQty({
+                    value: refvalue.state.value,
+                    stageId: id,
+                    shipmentId: inbound_shipment_id,
+                    max
+                  })}
+                />
+              </Tooltip>
+            }
+          />
+        );
+      }
+    }
   ];
 
-  handleUpdateQty = ({ value, caseQty, shipmentId, stageId, max }) => {
-    const { isCasePack, updateQty, getStagingInventory } = this.props;
+  handleUpdateQty = ({ value, shipmentId, id, max }) => {
+    const { updateShipmentQty } = this.props;
     const isValid = value && !isNaN(value);
 
     if (!isValid) {
@@ -99,12 +97,7 @@ class UpdateQuantity extends Component {
       });
     }
 
-    if (isCasePack) {
-      qty = qty * caseQty;
-    }
-
-    updateQty({ stageId, shipmentItemsId: shipmentId, qty })
-      .then(() => getStagingInventory());
+    updateShipmentQty({ poId: id, shipmentId, qty });
   }
 
   gridReady = (params) => {
@@ -125,9 +118,9 @@ class UpdateQuantity extends Component {
     const { inbound_shipment_items, quantity_available_for_shipment, in_shipment_quantity, bundle_quantity, order_quantity } = pendingPo || {};
     
 
-    const ordered = order_quantity / bundle_quantity;
-    const inShipped = in_shipment_quantity;
-    const working = quantity_available_for_shipment;
+    ordered = order_quantity / bundle_quantity;
+    inShipped = in_shipment_quantity;
+    working = quantity_available_for_shipment;
 
     const descriptionItems = [
       { title: 'Total Purchase', value: ordered },

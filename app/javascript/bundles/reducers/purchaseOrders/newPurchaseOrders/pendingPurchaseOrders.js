@@ -90,6 +90,7 @@ const pendingPurchaseOrders = (state = initialState, action) => {
         }
       };
     }
+    case 'UPDATE_SHIPMENT_QTY_FOR_PENDING_PURCHASE_ORDERS_REQUEST':
     case 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_REQUEST':
     case 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_REQUEST': {
       return {
@@ -100,6 +101,8 @@ const pendingPurchaseOrders = (state = initialState, action) => {
         }
       }
     }
+    case 'UPDATE_SHIPMENT_QTY_FOR_PENDING_PURCHASE_ORDERS_FAILED':
+    case 'UPDATE_SHIPMENT_QTY_FOR_PENDING_PURCHASE_ORDERS_SUCCESS':
     case 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_FAILED':
     case 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_SUCCESS':
     case 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_FAILED':
