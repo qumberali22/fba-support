@@ -441,6 +441,9 @@ class Api::V2::InboundShipmentsController < ActionController::API
         inbound_shipment_item.pending_po_id = pending_po.id
         inbound_shipment_item.save
 
+        pending_po.in_shipment_quantity += new_qty
+        pending_po.save
+
         render json: {status: true, message: 'Operations successfully done.', pending_po: pending_po}, status: 200
       else
         render json: {status: false, message: 'Failed to add the quantity of shipment item.'}, status: 422
