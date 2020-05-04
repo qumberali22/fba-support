@@ -37,6 +37,7 @@
 #  attachment                        :string(255)
 #  tranport_content_tmp              :text(65535)
 #  sid_label_count                   :integer          default(0)
+#  pending_po_index_id               :integer
 #
 # Indexes
 #

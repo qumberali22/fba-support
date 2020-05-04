@@ -36,4 +36,29 @@ describe 'Storage Invoice Api' do
     end
   end
 
+  path "/api/v2/locations/{id}/add_items_to_storage" do
+    post "Add items to storage" do
+      tags 'Location'
+      consumes 'application/json', 'application/xml'
+      parameter name: :id, in: :path, type: :integer
+      parameter name: :store_items, in: :body,
+      schema: {
+        '$ref' => '#/additionalProperties/store_items'
+      }
+
+      response '200', "Items added successfully." do
+        schema '$ref' => '#/definitions/ErrorModel'
+        run_test!
+      end
+      response '401', 'Permission Denied' do
+        schema '$ref' => '#/definitions/ErrorModel'
+        run_test!
+      end
+      response '422', 'Permission Denied' do
+        schema '$ref' => '#/definitions/ErrorModel'
+        run_test!
+      end
+    end
+  end
+
 end

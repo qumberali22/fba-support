@@ -82,6 +82,25 @@ RSpec.configure do |config|
           properties:{
 
           }
+        },
+        store_items: {
+          type: :object,
+          properties: {
+            vendor_id: {type: :integer},
+            location_items: {
+              type: :array,
+              items: {
+                type: :object,
+                properties: {
+                  storeditem_id: {type: :integer},
+                  item_status: {type: :string},
+                  sellable_quantity: {type: :integer},
+                  unsellable_quantity: {type: :integer},
+                  item_ref: {type: :string}
+                }
+              }
+            }
+          }
         }
       },
       definitions: {
