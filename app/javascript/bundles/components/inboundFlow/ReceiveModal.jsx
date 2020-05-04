@@ -118,7 +118,7 @@ class ReceiveModal extends Component {
 
   handleOnChangePack = ({ id }) => {
     const { setUpdatePackcount } = this.props;
-    const { packcount } = this.state;
+    const packcount = this.packcountBox.state.value;
 
     if (!/^\d+$/.test(packcount)) {
       return notification.error({
@@ -380,14 +380,13 @@ class ReceiveModal extends Component {
                 <Input
                   size='small'
                   style={{ width: '117px' }}
-                  onChange={({ target: { value }}) => this.setState({ packcount: value })}
                   ref={(ref) => this.packcountBox = ref}
                   addonBefore='Pack of'
                   defaultValue={bundle_quantity}
                 />
                 <Button
                   size='small'
-                  icon='edit'
+                  icon={fetching ? 'loading' : 'edit'}
                   type='primary'
                   onClick={() => this.handleOnChangePack({ id })}
                 />
