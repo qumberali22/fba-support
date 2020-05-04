@@ -177,6 +177,7 @@ export default class AddToShipmentModal extends Component {
                 columnDefs={this.columnDefinitions}
                 rowData={shipments}
                 rowHeight={30}
+                enableCellTextSelection={true}
                 getRowNodeId={({ id }) => id}
                 pagination={false}
                 suppressRowClickSelection={true}

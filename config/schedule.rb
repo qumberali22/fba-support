@@ -85,6 +85,10 @@ when 'production'
     runner "GenerateFinancialDataWorker.new.perform()", :environment => :production
   end
 
+  every 1.day, at: '01:15 am' do
+    runner "GenerateReportsLog.new.perform()", :environment => :production
+  end
+
   every 1.hour do
     rake "MwsHourly.new.process()", :environment => :production
   end
@@ -121,7 +125,7 @@ when 'production'
     rake "pay_invoices:shipment_invoices", :environment => :production
   end
 
-  every 1.day, at: '11:30 pm' do
+  every 1.day, at: '10:00 am' do
     rake "reports:affiliates_stats_to_manager", :environment => :production
   end
 
@@ -143,6 +147,14 @@ when 'production'
 
   every 1.day, at: '09:00 am' do
     runner "ChargeFailedInvoicesWorker.perform_async", :environment => :production
+  end
+
+  every 1.day, at: '11:00 am' do
+    runner "NotifyAboutSkusWithMissingCostWorker.perform_async", :environment => :production
+  end
+
+  every 1.day, at: '10:00 am' do
+    runner "NotifyAboutSkusWithHighPackCountWorker.perform_async", :environment => :production
   end
 
 when 'staging'

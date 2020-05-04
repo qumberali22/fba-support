@@ -362,6 +362,7 @@ Rails.application.routes.draw do
         member do
           get :by_user
           get :generate_csv_for_affiliates
+          get :affiliate_manager_graph_data
         end
       end
       resources :pending_po_indices, only: [:index, :show, :update, :destroy] do
@@ -426,6 +427,7 @@ Rails.application.routes.draw do
           post :add_item_into_shipment
           get :users
           get :locations
+          post :generate_location
         end
         member do
           get :reset_transport_plan

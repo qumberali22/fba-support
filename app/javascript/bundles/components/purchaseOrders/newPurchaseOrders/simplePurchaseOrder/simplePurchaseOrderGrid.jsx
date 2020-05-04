@@ -190,7 +190,7 @@ class Grid extends React.Component {
   ];
 
   refreshGrid = () => {
-    const { getSimplePurchaseOrders } = this.props;
+    const { getSimplePurchaseOrders, getVendors } = this.props;
     getSimplePurchaseOrders();
     getVendors();
   }
@@ -238,6 +238,7 @@ class Grid extends React.Component {
               columnDefs={this.columnDefinitions}
               rowData={purchaseOrders}
               rowHeight={30}
+              enableCellTextSelection={true}
               getRowNodeId={({ id }) => id}
               pagination={false}
               suppressRowClickSelection={true}

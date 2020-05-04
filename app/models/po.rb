@@ -30,9 +30,10 @@ class Po < ApplicationRecord
   after_save :update_vendoritem_and_ssku
 
   def update_vendoritem_and_ssku
-    return unless vendoritem
-    vendoritem.update(packcount: bundle_quantity) if bundle_quantity_changed?
-    vendoritem.update_seller_sku
+    if vendoritem && !(automatic_generated)
+      vendoritem.update(packcount: bundle_quantity) if bundle_quantity_changed?
+      vendoritem.update_seller_sku
+    end
   end
 
   def order_cost
@@ -40,7 +41,7 @@ class Po < ApplicationRecord
   end
 
   def order_profit
-    [order_quantity.to_i, 1].max * vendoritem.profit
+    ([order_quantity.to_i, 1].max / [vendoritem.packcount.to_i, 1].max) * vendoritem.profit
   end
 
   # def as_json(*)
@@ -92,10 +93,11 @@ class Po < ApplicationRecord
       vendorasin_id: vendoritem.vendorasin_id,
       location_item_id: location_item_id,
       prep_fee_estimate: vendoritem.prep_fee,
-      suggested_order_quantity: [vendoritem.seller_sku&.re_order_quantity.to_i, 0].max,
+      suggested_order_quantity: [vendoritem.seller_sku&.re_order_quantity(90).to_i, 0].max,
       automatic_generated: automatic_generated,
       not_received: missing_quantity,
-      seller_sku_id: vendoritem.try(:seller_sku).try(:id)
+      seller_sku_id: vendoritem.try(:seller_sku).try(:id),
+      seller_sku: seller_sku_json
     }
   end
 
@@ -169,5 +171,9 @@ class Po < ApplicationRecord
   def formatted_sku_status
     seller_sku_status = vendoritem.try(:seller_sku).try(:sku_status)
     seller_sku_status.present? ? seller_sku_status : sku_status
+  end
+
+  def seller_sku_json
+    vendoritem&.seller_sku&.as_json({days_of_sale: 90})
   end
 end
