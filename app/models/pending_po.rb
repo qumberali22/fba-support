@@ -73,7 +73,7 @@ class PendingPo < ApplicationRecord
   }
 
   after_save :update_vendoritem_and_ssku
-  # after_save :update_shipment_invoice_items, if: -> { bundle_quantity_changed? || cost_changed? }
+  after_save :update_shipment_invoice_items, if: -> { bundle_quantity_changed? || cost_changed? }
 
   def bundle_quantity_changed_notification(old_bundle_quantity)
     UserMailer.bundle_quantity_changed(old_bundle_quantity, self, vendoritem).deliver_now
@@ -87,11 +87,9 @@ class PendingPo < ApplicationRecord
   end
 
   def update_shipment_invoice_items
-    invoice_items = ShipmentInvoiceItem.joins(:shipment_invoice).where('shipment_invoices.approval_date IS NULL AND shipment_invoices.paid_date IS NULL AND shipment_invoice_items.inbound_shipment_item_id IN (?)', inbound_shipment_item_ids).includes(:inbound_shipment_item)
+    invoice_items = ShipmentInvoiceItem.joins(:shipment_invoice).where('shipment_invoices.approval_date IS NULL AND shipment_invoices.paid_date IS NULL AND shipment_invoice_items.inbound_shipment_item_id IN (?)', inbound_shipment_item_ids).includes(:inbound_shipment_item).uniq
     invoice_items.each do |invoice_item|
-      ship_item = invoice_item.inbound_shipment_item
-      quantity_in_case = ship_item.quantity_in_case.zero? ? ship_item.quantity_from_item : ship_item.quantity_in_case
-      invoice_item.update(cost: ship_item.cost, quantity_in_case: quantity_in_case)
+      invoice_item.update(cost: cost, quantity_in_case: bundle_quantity)
     end
   end
 
