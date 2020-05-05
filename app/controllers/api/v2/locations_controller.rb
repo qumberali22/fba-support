@@ -20,6 +20,12 @@ class Api::V2::LocationsController < ActionController::API
     end
   end
 
+  def vendors
+    user = User.find_by_id(params[:user_id])
+    ((render json: {success: false, message: 'Invalid user id!'}, status: 422);return) if user.blank?
+    render json: user.vendors, status: 200
+  end
+
   def stored_items_by_user
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash], "location_items")
