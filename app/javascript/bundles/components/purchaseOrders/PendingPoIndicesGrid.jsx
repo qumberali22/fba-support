@@ -345,17 +345,17 @@ class Grid extends React.Component {
                   "text-align": "center"});
                 }
           },
-          cellRendererFramework: (params) => {
+          cellRenderer: (params) => {
             let { value, node } = params;
             const { data } = node;
             if (value || value >= 0) {
               const { first_received_48_hours_ago } = data;
               if(first_received_48_hours_ago === false){
-                return <div>{0}</div>;
+                return 0;
               }
-              return <div>{value}</div>;
+              return value;
             }
-            return <div>{"N/A"}</div>;
+            return "N/A";
           },
         },
       ],
