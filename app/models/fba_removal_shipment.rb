@@ -179,4 +179,12 @@ class FbaRemovalShipment < ApplicationRecord
     purchase_order.update(order_quantity: purchase_order.order_quantity - quantity_to_be_deducted)
   end
 
+  def sync_quantity(quantity)
+    if quantity > sellable_quantity.to_i
+      false
+    else
+      update(sellable_quantity: (sellable_quantity.to_i - quantity) )
+    end
+  end
+
 end

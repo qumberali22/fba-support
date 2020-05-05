@@ -237,14 +237,13 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
       return
     end
     if loose_box && (quantity > 0)
-      stag_qty = quantity * ppo_bundle_quantity
-      ((render json: {success: false, message: 'The quantity you want to ship should be less than or equal to sellable quantity!'}, status: 422);return) if stag_qty > @fba_removal_shipment.sellable_quantity.to_i
+      ((render json: {success: false, message: 'The quantity you want to ship should be less than or equal to sellable quantity!'}, status: 422);return) unless @fba_removal_shipment.sync_quantity(quantity)
       work_order = @fba_removal_shipment.work_orders.create({working_quantity: quantity, vendoritem_id: @fba_removal_shipment.vendoritem.id, loose_box: true, by_new_flow: true, cost: (quantity * @fba_removal_shipment.vendoritem.cost), on_create_box_status: "Loose", ppo_bundle_quantity: ppo_bundle_quantity })
       render json: {success: true, message: "Added to work order successfully!", fba_removal_shipment: @fba_removal_shipment}, status: 200
       return
     else
-      stag_qty = (box_qty * case_qty) * ppo_bundle_quantity
-      ((render json: {success: false, message: 'The quantity you want to ship should be less than or equal to sellable quantity!'}, status: 422);return) if stag_qty > @fba_removal_shipment.sellable_quantity.to_i
+      quantity = (box_qty * case_qty)
+      ((render json: {success: false, message: 'The quantity you want to ship should be less than or equal to sellable quantity!'}, status: 422);return) unless @fba_removal_shipment.sync_quantity(quantity)
       work_order = @fba_removal_shipment.work_orders.create([{box_qty: box_qty, case_qty: case_qty, show_case_qty: case_qty, vendoritem_id: @fba_removal_shipment.vendoritem.id, by_new_flow: true, cost: ((box_qty * case_qty) * @fba_removal_shipment.vendoritem.cost), on_create_box_status: "Complete", ppo_bundle_quantity: ppo_bundle_quantity }])
       render json: {success: true, message: "Added to work order successfully!", fba_removal_shipment: @fba_removal_shipment}, status: 200
       return
