@@ -1,6 +1,6 @@
 class Api::V2::WarehousesController < ActionController::API
   before_action :authenticate_user! unless Rails.env.development?
-  before_action :check_warehouse, only: [:add_user_to_warehouse, :users]
+  # before_action :check_warehouse, only: [:add_user_to_warehouse, :users]
   before_action :set_warehouse, only: [:add_user_to_warehouse, :users]
   impersonates :user
 
@@ -74,7 +74,7 @@ class Api::V2::WarehousesController < ActionController::API
     user = User.new(user_params)
     if user.save
       role = Role.find_or_create_by(name: "Worker")
-      user.update(role_id: role.id, warehouse_manager_id: current_user.id, warehouse_id: current_user&.warehouse&.id)
+      user.update(role_id: role.id, warehouse_manager_id: current_user.id)
       response = {
         success: true,
         user: user
