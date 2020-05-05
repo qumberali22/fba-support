@@ -138,6 +138,14 @@ export default class AddToShipmentModal extends Component {
         field: 'order_quantity',
         cellRenderer: ({ value }) => (value || 'N/A')
       }, {
+        headerName: 'In Shipment',
+        width: 100,
+        field: 'in_shipment_quantity'
+      }, {
+        headerName: 'Remaining',
+        width: 100,
+        field: 'quantity_available_for_shipment'
+      }, {
         headerName: 'Case',
         width: 100,
         field: 'case_quantity',
