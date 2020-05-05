@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { Tag } from 'antd';
 import React from 'react';
 import { isEmpty, findIndex } from 'lodash';
 import { notification } from 'antd';
@@ -14,7 +15,7 @@ export const getStagingInventory = () => (dispatch, getState) => {
       page_num: (pageNumber || 1),
       per_page: (pageSize || 25),
       filters_hash: {
-        filters: (filters || []),
+        filters: filters || [],
         sortOptions: (sortOptions || {})
       }
     }
@@ -697,7 +698,7 @@ export const setGatedFilter = ({ isGated }) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
 };
 
-export const removeFromBelt = ({ id }) => (dispatch) => {
+export const removeFromBelt = ({ id, location }) => (dispatch) => {
   dispatch({ type: 'REMOVE_WORKORDER_FROM_BELT_REQUEST' });
   return axios({
     method: 'PUT',
@@ -706,8 +707,18 @@ export const removeFromBelt = ({ id }) => (dispatch) => {
     .then(() => {
       notification.success({
         message: 'REMOVE FROM BELT',
-        description: 'Work Order has been removed from belt successfully',
-        top: 65
+        description: (
+          <div>
+            Please Place This Box in Location
+            {
+              location
+                ? <Tag color="red" style={{ marginLeft: '5px' }}><b>{location}</b></Tag>
+                : ' N/A'
+            }
+          </div>
+        ),
+        top: 65,
+        duration: 0
       });
 
       dispatch({ type: 'REMOVE_WORKORDER_FROM_BELT_SUCCESS' });
@@ -724,4 +735,38 @@ export const removeFromBelt = ({ id }) => (dispatch) => {
       });
       return dispatch({ type: 'REMOVE_WORKORDER_FROM_BELT_FAILED' });
     });
+};
+
+export const setScanFilter = ({ shipmentId, fnskus }) => (dispatch, getState) => {
+  const { filters } = getState().stagingInventory;
+  let filterIndex = findIndex(filters, { field: 'shipment_id' });
+  if (filterIndex === -1) {
+    if (shipmentId) {
+      filters.push({
+        field: 'shipment_id',
+        operator: '=',
+        value: shipmentId
+      });
+    }
+  } else if (shipmentId) {
+    filters[filterIndex].value = shipmentId;
+  } else if (!shipmentId) {
+    filters.splice(filterIndex, 1);
+  }
+
+  filterIndex = findIndex(filters, { field: 'fnsku' });
+  if (filterIndex === -1) {
+    if (fnskus && fnskus.length) {
+      filters.push({
+        field: 'fnsku',
+        operator: 'InList',
+        value: fnskus
+      });
+    }
+  } else if (fnskus && fnskus.length) {
+    filters[filterIndex].value = fnskus;
+  } else if (!fnskus || !fnskus.length) {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
 };

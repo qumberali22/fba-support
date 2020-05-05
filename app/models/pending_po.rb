@@ -120,15 +120,15 @@ class PendingPo < ApplicationRecord
     if vendoritem.seller_sku.is_type_of_prep(box_label) == "Yes"
       case box_label
       when "Labeling"
-        (shipped_packs * 0.18).round(2)
+        (shipped_packs * LABELING_CHARGES).round(2)
       when "Bubble"
-        (shipped_packs * 0.18).round(2)
+        (shipped_packs * BUBBLE_CHARGES).round(2)
       when "Polybag"
-        (shipped_packs * 0.18).round(2)
+        (shipped_packs * POLYBAG_CHARGES).round(2)
       when "Bundle"
         (shipped_packs * 0.79).round(2)
       when "Box"
-        1.5
+        BOX_CHARGES
       else
         0
       end

@@ -122,7 +122,7 @@ class Grid extends React.Component {
             <Button
               style={{ width: 35, marginRight: 5 }}
               size='small'
-              onClick={() => this.handleAttachLocation({ id })}>
+              onClick={() => this.handleAttachLocation({ data })}>
               <Icon type='tags-o' />
             </Button>
           </Tooltip>
@@ -132,12 +132,12 @@ class Grid extends React.Component {
   }
   ];
 
-  handleAttachLocation = ({ id }) => {
+  handleAttachLocation = ({ data }) => {
     const { showLocations } = this.props;
 
     this.setState({
       isChooseLocationModalOpen: true,
-      selectedInboundShipmentId: id
+      selectedRow: data
     });
     
     showLocations({ availableLocationsOnly: true });
@@ -269,12 +269,17 @@ class Grid extends React.Component {
     const { value: keyword } = filters[keywordIndex] || {};
     this.searchBox && (this.searchBox.state.value = keyword);
 
-    const usersOptions = users.map(({ id, full_name, email }) => (
-      <Option key={id} value={id} label={full_name}>
-        <div>{full_name}</div>
-        <div style={{ fontSize: '13px' }}>{email}</div>
-      </Option>
-    ));
+    const usersOptions = users.map(({ id, full_name, email }) => {
+      full_name = ((full_name === '' || full_name === ' ') ? null : full_name);
+      let label = email;
+      if (full_name) label = `${full_name}${email}`;
+      return (
+        <Option key={id} value={id} label={label}>
+          <div>{full_name}</div>
+          <div style={{ fontSize: "13px" }}>{email}</div>
+        </Option>
+      );
+    });
 
     return (
       <div id='mainDivForCustomerInvoices' style={{ height: '100%' }}>
@@ -332,6 +337,7 @@ class Grid extends React.Component {
               columnDefs={this.columnDefinitions}
               rowData={shipments}
               rowHeight={30}
+              enableCellTextSelection={true}
               // getRowNodeId={({ pending_po: { id } }) => id}
               pagination={false}
               suppressRowClickSelection={true}

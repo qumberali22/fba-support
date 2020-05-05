@@ -116,18 +116,19 @@ class ReceiveModal extends Component {
     }
   }
 
-  handleOnChangePack = _.debounce(({ target: { value } }, id) => {
+  handleOnChangePack = ({ id }) => {
     const { setUpdatePackcount } = this.props;
+    const packcount = this.packcountBox.state.value;
 
-    if (!/^\d+$/.test(value)) {
+    if (!/^\d+$/.test(packcount)) {
       return notification.error({
         message: 'PACK COUNT',
         description: 'Invalid pack count',
         top: 65
       });
     };
-    setUpdatePackcount({ id, packcount: Number(value) });
-  }, 1000);
+    setUpdatePackcount({ id, packcount: Number(packcount) });
+  };
 
   modalTitle = (user) => {
     return (
@@ -378,17 +379,16 @@ class ReceiveModal extends Component {
               <Group compact>
                 <Input
                   size='small'
-                  style={{ width: '150px' }}
-                  onChange={(e) => {
-                    e.persist();
-                    this.handleOnChangePack(e, id);
-                  }}
+                  style={{ width: '117px' }}
                   ref={(ref) => this.packcountBox = ref}
                   addonBefore='Pack of'
                   defaultValue={bundle_quantity}
-                  addonAfter={
-                    <Icon type='edit'/>
-                  }
+                />
+                <Button
+                  size='small'
+                  icon={fetching ? 'loading' : 'edit'}
+                  type='primary'
+                  onClick={() => this.handleOnChangePack({ id })}
                 />
               </Group>
             </div>

@@ -2,7 +2,7 @@
 
 class GraphDataService
   FINANCIALS_STATS_SQL = <<-SQL.squish
-    COUNT(financials_data.total_orders) AS total_orders_count,
+    SUM(financials_data.total_orders) AS total_orders_count,
     MAX(financials_data.purchase_date) AS purchase_date, SUM(financials_data.total_income) AS total_income_sum,
     SUM(financials_data.total_amazon_fee) AS total_amazon_fee_sum, SUM(financials_data.total_taxes) AS total_taxes_sum,
     SUM(financials_data.total_promotions) AS total_promotions_sum, SUM(financials_data.total_other_finances) AS total_other_finances_sum,
@@ -10,7 +10,7 @@ class GraphDataService
     SUM(financials_data.total_amazon_fee + financials_data.total_taxes + financials_data.total_promotions + financials_data.total_other_finances) AS total_fee_sum
   SQL
   FINANCIALS_WITH_SKU_STATS_SQL = <<-SQL.squish
-    SUM(financials_data.total_quantity * seller_skus.cost) AS total_sale_cost_price,
+    SUM(financials_data.total_quantity * seller_skus.pack_count * seller_skus.cost) AS total_sale_cost_price,
     MAX(financials_data.purchase_date) AS purchase_date
   SQL
 

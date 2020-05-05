@@ -307,6 +307,10 @@ class SellerSku < ApplicationRecord
   end
 
   def re_order_quantity(days = 30)
+    re_order_amount(days)# - already_ordered_amount
+  end
+
+  def re_order_quantity_for_po(days = 30)
     re_order_amount(days) - already_ordered_amount
   end
 
@@ -489,22 +493,22 @@ class SellerSku < ApplicationRecord
     fee = 0.0
     unless prepinstruction.nil?
       if prepinstruction.downcase.include? "Labeling".downcase
-        fee += 0.22
+        fee += LABELING_CHARGES
       end
       if prepinstruction.downcase.include? "Bubble".downcase
-        fee += 0.80
+        fee += BUBBLE_CHARGES
       end
       if prepinstruction.downcase.include? "Polybag".downcase
-        fee += 0.46
+        fee += POLYBAG_CHARGES
       end
       if prepinstruction.downcase.include? "Box".downcase
-        fee += 1.5
+        fee += BOX_CHARGES
       end
       if prepinstruction.downcase.include? "Taping".downcase
-        fee += 0.22
+        fee += TAPING_CHARGES
       end
       if pack_count > 1
-        fee += 0.46
+        fee += QUANTITY_IN_CASE_CHARGES
       end
     end
     fee
@@ -593,7 +597,7 @@ class SellerSku < ApplicationRecord
       'sold_units' => quantity_sold_between(start_date, end_date),
       'cost_of_sales' => pack_cost_of_sales(start_date, end_date),
       'sold_amount_for_sales' => sold_amount_between(start_date, end_date),
-      'total_cost' => (items_sold_between_value || items_sold_between(start_date, end_date).sum('quantity')) * cost,
+      'total_cost' => (items_sold_between_value || items_sold_between(start_date, end_date).sum('quantity')) * pack_cost,
       'percentage_profit' => (sale_price_profit(start_date, end_date) / sold_amount_between(start_date, end_date)) * 100,
       'return_on_investment' => (sale_price_profit(start_date, end_date) / pack_cost_of_sales(start_date, end_date)) * 100,
       'total_fees' => total_amazon_fee(start_date, end_date),

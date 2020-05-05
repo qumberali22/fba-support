@@ -342,6 +342,7 @@ const inboundFlow = (state = initialState, action) => {
         }
       };
     }
+    case 'CREATE_NEW_LOCATIONS_FOR_SHIPMENT_REQUEST':
     case 'REMOVE_FROM_LOCATIONS_FOR_SHIPMENT_REQUEST':
     case 'SHOW_ALL_LOCATIONS_FOR_SHIPMENT_REQUEST': {
       return {
@@ -352,6 +353,7 @@ const inboundFlow = (state = initialState, action) => {
         }
       }
     }
+    case 'CREATE_NEW_LOCATIONS_FOR_SHIPMENT_SUCCESS':
     case 'REMOVE_FROM_LOCATIONS_FOR_SHIPMENT_SUCCESS':
     case 'SHOW_ALL_LOCATIONS_FOR_SHIPMENT_SUCCESS': {
       return {
@@ -363,6 +365,7 @@ const inboundFlow = (state = initialState, action) => {
         }
       }
     }
+    case 'CREATE_NEW_LOCATIONS_FOR_SHIPMENT_FAILED':
     case 'REMOVE_FROM_LOCATIONS_FOR_SHIPMENT_FAILED':
     case 'SHOW_ALL_LOCATIONS_FOR_SHIPMENT_FAILED': {
       return {
