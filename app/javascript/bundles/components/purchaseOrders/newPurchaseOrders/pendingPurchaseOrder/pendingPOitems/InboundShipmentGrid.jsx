@@ -1,8 +1,13 @@
 import React, { Component } from 'react'
-import { PageHeader, Tag, Spin } from 'antd';
+import { PageHeader, Tag, Spin, Tooltip, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
+import ShipmentItemsModal from './ShipmentItemsModal';
+
 export default class InboundShipmentGrid extends Component {
+  state = {
+    isShipmentItemModalOpen: false
+  }
 
   columnDefinitions = [
     {
@@ -32,8 +37,38 @@ export default class InboundShipmentGrid extends Component {
         value
           ? <Tag color='red'>{value}</Tag>
           : <div>N/A</div>
+    },
+    {
+      headerName: 'Actions',
+      pinned: 'right',
+      width: 85,
+      cellRendererFramework: ({ data }) => {
+        return (
+          <div>
+            <Tooltip title='View Shipment Items'>
+              <Button
+                icon='bars'
+                onClick={() => this.handleShowShipmentItems({ data })}
+                size='small'>
+              </Button>
+            </Tooltip>
+          </div>
+        );
+      }
     }
   ];
+
+  handleShowShipmentItems = ({ data }) => {
+    const { getShipmentItems } = this.props;
+    const { id } = data || {};
+
+    getShipmentItems({ id });
+
+    this.setState({
+      isShipmentItemModalOpen: true,
+      selectedShipment: data
+    });
+  }
 
 
   gridReady = (params) => {
@@ -76,6 +111,12 @@ export default class InboundShipmentGrid extends Component {
             />
           </div>
         </Spin>
+
+        <ShipmentItemsModal
+          {...this.props}
+          {...this.state}
+          onClose={() => this.setState({ isShipmentItemModalOpen: false })}
+        />
       </div>
     );
   }

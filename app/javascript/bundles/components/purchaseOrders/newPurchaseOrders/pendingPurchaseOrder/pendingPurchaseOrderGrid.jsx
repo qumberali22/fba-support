@@ -450,7 +450,7 @@ class Grid extends React.Component {
               <Button
                 size='small'
                 icon='car'
-                onClick={() => this.handleOpenPOItemsDrawer({ id })}
+                onClick={() => this.handleOpenPOItemsDrawer({ data })}
               />
             </Tooltip>
 
@@ -469,12 +469,14 @@ class Grid extends React.Component {
     }
   ];
 
-  handleOpenPOItemsDrawer = ({ id }) => {
+  handleOpenPOItemsDrawer = ({ data }) => {
+    const { id } = data;
     const { getPoIndex, getLabelStatus } = this.props;
 
     this.setState({ isPendingItemsDrawerOpen: true });
-    getPoIndex({ poIndexId: id });
-    getLabelStatus({ poIndexId: id });
+
+    getPoIndex({ poIndexId: id })
+      .then(() => getLabelStatus({ poIndexId: id }));
   }
 
   handleClosePOItemsDrawer = () => {

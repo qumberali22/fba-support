@@ -4,7 +4,7 @@ import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
 
 import CreateShipmentModel from './createNewShipment/CreateNewShipmentModal';
-import AddPOToShipmentModal from './createShipment/AddPOToShipmentModal';
+import AddPOToShipmentModal from './createNewShipment/AddPOToShipmentModal';
 
 export default class AddToShipmentModal extends Component {
   state = {
@@ -214,7 +214,7 @@ export default class AddToShipmentModal extends Component {
       width: 100,
       cellRendererFramework: ({ node }) => {
         const { data } = node;
-        const { inbound_shipment_item, id } = data || {};
+        const { id, quantity_available_for_shipment } = data || {};
         const { deleteGatedPo, getPoIndex, poItems } = this.props;
         const { pendingPoIndex } = poItems || {};
         const { id: poIndexId } = pendingPoIndex || {};
@@ -222,9 +222,13 @@ export default class AddToShipmentModal extends Component {
           <div>
             <Tooltip title='Create Shipment'>
               <Button
-                disabled={inbound_shipment_item}
+                disabled={!quantity_available_for_shipment}
                 icon='car'
-                onClick={() => this.setState({ isModalOpenAddToShipment: true, selectedNode: node })}
+                onClick={() => this.setState({
+                  isModalOpenAddToShipment: true,
+                  selectedNode: node,
+                  addingMultipleItemsIntoShipment: false
+                })}
                 style={{
                   width: 35,
                   marginRight: 5

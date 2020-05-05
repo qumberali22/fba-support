@@ -348,7 +348,7 @@ export const getPoIndex = ({ poIndexId }) => (dispatch) => {
       const { message } = data || {};
 
       notification.error({
-        message: 'ADD INTO EXISTING SHIPMENT',
+        message: 'GET PO ITEMS',
         description: message || error.message,
         top: 65
       });
@@ -366,12 +366,8 @@ export const sendLabels = ({ poIndexId }) => (dispatch) => {
     method: 'POST',
     url: `/api/v2/pending_po_indices/${poIndexId}/generate_labels_for_shipments`
   })
-    .then(({ data }) => {
-
-      dispatch({
-        type: 'SEND_SHIPMENT_LABELS_FOR_PENDING_PURCHASE_ORDERS_SUCCESS',
-      });
-    
+    .then(() => {
+      dispatch({ type: 'SEND_SHIPMENT_LABELS_FOR_PENDING_PURCHASE_ORDERS_SUCCESS' });
     })
     .catch((error) => {
       const { response } = error || {};
@@ -379,7 +375,7 @@ export const sendLabels = ({ poIndexId }) => (dispatch) => {
       const { message } = data || {};
 
       notification.error({
-        message: 'ADD INTO EXISTING SHIPMENT',
+        message: 'SEND LABELS',
         description: message || error.message,
         top: 65
       });
@@ -412,7 +408,7 @@ export const getLabelStatus = ({ poIndexId }) => (dispatch) => {
       const { message } = data || {};
 
       notification.error({
-        message: 'ADD INTO EXISTING SHIPMENT',
+        message: 'GET LABEL STATUS',
         description: message || error.message,
         top: 65
       });
@@ -501,5 +497,30 @@ export const updateShipmentQty = ({ poId, shipmentId, qty }) => (dispatch) => {
       dispatch({ type: 'UPDATE_SHIPMENT_QTY_FOR_PENDING_PURCHASE_ORDERS_FAILED' });
       
       return { error };
+    });
+};
+
+export const getShipmentItems = ({ id }) => (dispatch) => {
+  dispatch({ type: 'GET_SHIPMENT_ITEMS_FOR_PENDING_PURCHASE_ITEMS_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/inbound_shipments/${id}/inbound_shipment_items`
+  })
+    .then(({ data }) => {
+      const { inbound_shipment_items: inboundShipmentItems } = data || {};
+      dispatch({
+        type: 'GET_SHIPMENT_ITEMS_FOR_PENDING_PURCHASE_ITEMS_SUCCESS',
+        payload: { inboundShipmentItems }
+      });
+    })
+    .catch((error) => {
+      notification.error({
+        message: 'GET SHIPMENT ITEMS',
+        description: error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'GET_SHIPMENT_ITEMS_FOR_PENDING_PURCHASE_ITEMS_FAILED' });
     });
 };

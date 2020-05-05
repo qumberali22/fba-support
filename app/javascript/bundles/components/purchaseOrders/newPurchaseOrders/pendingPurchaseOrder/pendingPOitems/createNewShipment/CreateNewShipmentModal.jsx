@@ -67,11 +67,15 @@ export default class CreateNewShipmentModal extends Component {
   }
 
   submitCreateShipment = () => {
-    const { createShipmentForPO, selectedNode } = this.props;
+    const { createShipmentForPO, selectedNode, getPoIndex, poItems } = this.props;
     const { data } = selectedNode || {};
     const { id } = data || {};
+
     const { transportContent } = this.state;
     const { UPDATE_QUANTITY } = stepTypes;
+
+    const { pendingPoIndex } = poItems || {}
+    const { id: poIndexId } = pendingPoIndex || {};
 
     createShipmentForPO({
       poId: id,
@@ -80,6 +84,7 @@ export default class CreateNewShipmentModal extends Component {
      .then(({ pendingPo }) => {
        if (!pendingPo) return;
        this.setState({ current: UPDATE_QUANTITY });
+       getPoIndex({ poIndexId })
      });
   }
 

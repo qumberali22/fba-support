@@ -27,6 +27,10 @@ const initialState = {
   },
   addIntoExistingShipment: {
     fetching: false
+  },
+  shipmentItems: {
+    fetching: false,
+    inboundShipmentItems: []
   }
 };
 
@@ -199,6 +203,26 @@ const pendingPurchaseOrders = (state = initialState, action) => {
           ...action.payload
         }
       }
+    }
+    case 'GET_SHIPMENT_ITEMS_FOR_PENDING_PURCHASE_ITEMS_REQUEST': {
+      return {
+        ...state,
+        shipmentItems: {
+          ...state.shipmentItems,
+          fetching: true
+        }
+      };
+    }
+    case 'GET_SHIPMENT_ITEMS_FOR_PENDING_PURCHASE_ITEMS_FAILED':
+    case 'GET_SHIPMENT_ITEMS_FOR_PENDING_PURCHASE_ITEMS_SUCCESS': {
+      return {
+        ...state,
+        shipmentItems: {
+          ...state.shipmentItems,
+          fetching: false,
+          ...action.payload
+        }
+      };
     }
     case 'GET_PENDING_PURCHASE_ORDERS_FAILED':
     default:

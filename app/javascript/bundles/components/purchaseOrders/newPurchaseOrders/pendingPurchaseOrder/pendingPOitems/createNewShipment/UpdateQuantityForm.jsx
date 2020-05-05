@@ -74,9 +74,12 @@ class UpdateQuantity extends Component {
   ];
 
   handleUpdateQty = ({ value, shipmentId, max }) => {
-    const { updateShipmentQty, createBulkShipment } = this.props;
+    const { updateShipmentQty, createBulkShipment, poItems, getPoIndex } = this.props;
     const { pendingPo } = createBulkShipment || {};
     const { id } =  pendingPo || {};
+
+    const { pendingPoIndex } = poItems || {}
+    const { id: poIndexId } = pendingPoIndex || {};
 
     const isValid = value && !isNaN(value);
 
@@ -98,7 +101,8 @@ class UpdateQuantity extends Component {
       });
     }
 
-    updateShipmentQty({ poId: id, shipmentId, qty });
+    updateShipmentQty({ poId: id, shipmentId, qty })
+      .then(() => getPoIndex({ poIndexId }));
   }
 
   gridReady = (params) => {
@@ -126,7 +130,7 @@ class UpdateQuantity extends Component {
     const descriptionItems = [
       { title: 'Total Purchase', value: ordered },
       { title: 'Total In Shipment', value: inShipped },
-      { title: 'Total Working', value: working },
+      { title: 'Total Working', value: working }
     ]
       .map(({ title, value }, key) => <Descriptions.Item key={key} label={title}>{value}</Descriptions.Item>);
     return (
