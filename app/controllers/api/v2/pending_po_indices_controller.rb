@@ -91,7 +91,9 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     data_by_shipments = []
     @pending_po_index.pending_pos.each do |pending_po|
       next if pending_po.case_quantity <= 1
-      data_by_shipments << {shipment_id: pending_po.inbound_shipment_item&.inbound_shipment&.shipment_id, asin: pending_po.vendoritem&.vendorasin&.asin, quantity_to_be_boxed: pending_po.order_quantity/pending_po.bundle_quantity, box_count: pending_po.order_quantity/pending_po.case_quantity}
+      pending_po.inbound_shipment_items.each do |inbound_shipment_item|
+        data_by_shipments << {shipment_id: inbound_shipment_item&.inbound_shipment&.shipment_id, asin: pending_po.vendoritem&.vendorasin&.asin, quantity_to_be_boxed: pending_po.order_quantity/pending_po.bundle_quantity, box_count: pending_po.order_quantity/pending_po.case_quantity}
+      end
     end
     @user = @pending_po_index.vendor.user
     po_name = @pending_po_index.po_code || @pending_po_index.po_name
