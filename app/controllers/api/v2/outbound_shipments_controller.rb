@@ -111,6 +111,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     sku = work_order.vendoritem.seller_sku
 
     ((render json: {status: false, message: 'Seller SKU information is not existed.'}, status: 422 );return) if sku.nil?
+    ((render json: {status: false, message: 'Can\'t create plan because Seller SKU is stranded.'}, status: 422 );return) if sku.stranded?
 
     ((render json: {status: false, message: "Can't create plan because Sku status is not ok, and it is#{sku.sku_status}!"}, status: 422);return) unless sku.sku_status == "OK"
 
