@@ -223,7 +223,7 @@ export const sendPurchaseOrderConfirmEmail = (pendingPoIndexId, purchaseOrderPDF
 
 export const createPurchaseOrder = (
   purchaseOrderItemIds,
-  defaultWarehouse,
+  defaultCompanyAddress,
   defaultVendorAddress,
   vendorId
 ) => (dispatch) => {
@@ -233,7 +233,7 @@ export const createPurchaseOrder = (
     url: '/api/v2/purchase_orders/skip_gated',
     params: {
       purchase_orders: JSON.stringify(purchaseOrderItemIds),
-      warehouse_id: defaultWarehouse,
+      ship_to_address_id: defaultCompanyAddress,
       ship_from_address_id: defaultVendorAddress,
       vendor_id: vendorId
     }
@@ -485,7 +485,7 @@ export const getVendorAddresses = (vendorId) => (dispatch) => {
   });
 };
 
-export const createWarehouse = ({
+export const saveCompanyAddress = ({
   companyId,
   title,
   city,
@@ -495,8 +495,8 @@ export const createWarehouse = ({
   stateProvince,
   country
 }) => (dispatch) => {
-  dispatch({ type: 'CREATE_WAREHOUSE_REQUEST' });
-  const warehouse = {
+  dispatch({ type: 'SAVE_COMPANY_ADDRESSES_REQUEST' });
+  const address = {
     title,
     address_line_1: addressOne,
     address_line_2: addressTwo,
@@ -507,36 +507,35 @@ export const createWarehouse = ({
   };
   return axios({
     method: 'post',
-    url: '/api/v2/warehouses',
+    url: '/api/v2/addresses/create_company_address',
     params: {
-      warehouse
+      id: companyId,
+      address
     }
   }).then(({ data }) => {
-    const { success, message } = data;
-
-    if (success) {
+    const { status, messages, message } = data;
+    if (status === 200) {
       notification.success({
-        message: 'Create Warehouse',
-        description: 'Warehouse created successfully !',
+        message: 'SAVE COMPANY ADDRESSES',
+        description: message,
         top: 65
       });
-      return dispatch({ type: 'CREATE_WAREHOUSE_SUCCESS' });
+      return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_SUCCESS' });
     }
-
-    notification.error({
-      message: 'Create Warehouse',
-      description: message,
+    notification.warning({
+      message: 'SAVE COMPANY ADDRESSES',
+      description: messages.toString(),
       top: 65
     });
-    return dispatch({ type: 'CREATE_WAREHOUSE_FAILED' });
+    return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_FAILED' });
   }).catch((error) => {
     notification.error({
-      message: 'Create Warehouse',
+      message: 'SAVE COMPANY ADDRESSES',
       description: error.message,
       top: 65
     });
 
-    return dispatch({ type: 'CREATE_WAREHOUSE_FAILED' });
+    return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_FAILED' });
   });
 };
 

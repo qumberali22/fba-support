@@ -139,7 +139,7 @@ class Grid extends React.Component {
   handleDownloadPurchaseOrderPDF = (purchaseOrder) => {
     const { getBase64Image } = this.props;
 
-    const { pending_pos, po_name, vendor, ship_from, ship_to, warehouse, company, customer_code, po_code } = purchaseOrder;
+    const { pending_pos, po_name, vendor, ship_from, ship_to, company, customer_code, po_code } = purchaseOrder;
     const { name } = vendor || {};
     const { name: companyName, logo } = company || {};
     const { url: logoUrl } = logo || {}; 
@@ -153,7 +153,7 @@ class Grid extends React.Component {
         vendor: name,
         date: moment().format('LL'),
         shipFrom: ship_from,
-        shipTo: (warehouse || ship_to),
+        shipTo: ship_to,
         companyName: companyName || 'N/A',
         imageUrl: base64Image
       };

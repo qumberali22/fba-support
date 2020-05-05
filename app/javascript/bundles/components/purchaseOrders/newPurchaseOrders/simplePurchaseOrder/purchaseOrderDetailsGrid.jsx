@@ -50,7 +50,7 @@ class Grid extends React.Component {
     const formattedQueryString = queryString.split('/');
     const vendorId = Number(formattedQueryString[3]);
 
-    const { getPurchaseOrderDetails, getWarehouses } = this.props;
+    const { getPurchaseOrderDetails } = this.props;
     getPurchaseOrderDetails(vendorId).then(({payload}) => {
       const { vendor_addresses, company_addresses } = payload;
       if (vendor_addresses && vendor_addresses.length){
@@ -59,8 +59,13 @@ class Grid extends React.Component {
           defaultVendorAddress: id
         });
       }
+      if (company_addresses && company_addresses.length) {
+        const { id } = company_addresses.find(({ default_address }) => default_address);
+        this.setState({
+          defaultCompanyAddress: id
+        });
+      }
     });
-    getWarehouses();
   }
 
   componentWillUnmount(){
@@ -77,7 +82,7 @@ class Grid extends React.Component {
     isModalForVendorAddressVisible: false,
     isDrawerVisibleForConfirmation: false,
     defaultVendorAddress: -1,
-    defaultWarehouse: -1,
+    defaultCompanyAddress: -1,
     isModalForCompanyAddressVisible: false
   }
 
@@ -659,7 +664,7 @@ class Grid extends React.Component {
     const { pendingPoIndex, clearValidatedOrderItems, clearPendingPoIndex, company, getBase64Image } = this.props;
     const { name: companyName, logo } = company || {};
     const { url: logoUrl } = logo || {}; 
-    const { po_name, vendor, customer_code, po_code, ship_from, ship_to, warehouse } = pendingPoIndex || {};
+    const { po_name, vendor, customer_code, po_code, ship_from, ship_to } = pendingPoIndex || {};
     const { validatedOrders } = this.props;
     let mappedList = [];
 
@@ -675,7 +680,7 @@ class Grid extends React.Component {
         po_code,
         date: moment().format('LL'),
         shipFrom: ship_from,
-        shipTo: (warehouse || ship_to),
+        shipTo: ship_to,
         companyName,
         imageUrl: base64Image
       };
@@ -727,7 +732,7 @@ class Grid extends React.Component {
     const { pendingPoIndex, sendPurchaseOrderConfirmEmail, company, getBase64Image } = this.props;
     const { name: companyName, logo } = company || {};
     const { url: logoUrl } = logo || {};
-    const { po_name, vendor, ship_from, ship_to, warehouse, id: pendingPoIndexId, customer_code, po_code } = pendingPoIndex || {};
+    const { po_name, vendor, ship_from, ship_to, id: pendingPoIndexId, customer_code, po_code } = pendingPoIndex || {};
     const { validatedOrders } = this.props;
     let mappedList = [];
 
@@ -743,7 +748,7 @@ class Grid extends React.Component {
         po_code,
         date: moment().format('LL'),
         shipFrom: ship_from,
-        shipTo: (warehouse || ship_to),
+        shipTo: ship_to,
         companyName,
         imageUrl: base64Image
       };
@@ -794,8 +799,8 @@ class Grid extends React.Component {
   }
 
   handleConfirm = () => {
-    const { defaultWarehouse, defaultVendorAddress, allowGatedProductList, holdForPictureIdList } = this.state;
-    const { createPurchaseOrder, getPurchaseOrderDetails, clearValidatedOrderItems, vendorId, validatedOrders, warehouse } = this.props;
+    const { defaultCompanyAddress, defaultVendorAddress, allowGatedProductList, holdForPictureIdList } = this.state;
+    const { createPurchaseOrder, getPurchaseOrderDetails, clearValidatedOrderItems, vendorId, validatedOrders } = this.props;
     let purchaseOrderItems = [];
     if (allowGatedProductList && allowGatedProductList.length) {
       purchaseOrderItems = validatedOrders.filter(( { id, sku_status }) => (id !== allowGatedProductList.includes(id) || sku_status === 'OK'));
@@ -808,7 +813,7 @@ class Grid extends React.Component {
       return { id, hold_for_pictures };
     });
 
-    createPurchaseOrder(purchaseOrderItems, defaultWarehouse, defaultVendorAddress, vendorId).then(({payload}) => {
+    createPurchaseOrder(purchaseOrderItems, defaultCompanyAddress, defaultVendorAddress, vendorId).then(({payload}) => {
       const { success } = payload;
       if (success) {
         this.setState({
@@ -836,9 +841,9 @@ class Grid extends React.Component {
     });
   }
 
-  selectWarehouse = (warehouseId) => {
+  selectCompanyAddress = (companyAddressId) => {
     this.setState({
-      defaultWarehouse: warehouseId
+      defaultCompanyAddress: companyAddressId
     });
   }
 
@@ -947,24 +952,9 @@ class Grid extends React.Component {
     }
   ];
 
-  showAddWarehouseOption = () => {
-    const { warehouse } = this.props;
-
-    const exist = find(warehouse, { owner_warehouse: false });
-    if (!exist) {
-      return (
-        <Tooltip title='Create your Own Warehouse'>
-          <Button onClick={() => this.setState({isModalForCompanyAddressVisible: true})} style={{ marginLeft: 5 }} type='primary' icon='plus'></Button>
-        </Tooltip>
-      );
-    }
-
-    return null;
-  };
-
   renderDrawerForOrderConfirmation = () => {
-    const { isDrawerVisibleForConfirmation, showDownloadPDFButton, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, defaultVendorAddress, defaultWarehouse } = this.state;
-    const { warehouse, vendorAddresses, fetchingForDrawer, validatedOrders, getPurchaseOrderDetails, vendorId, clearValidatedOrderItems, clearPendingPoIndex, clearSelectedItems, pendingPoIndex } = this.props;
+    const { isDrawerVisibleForConfirmation, showDownloadPDFButton, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, defaultVendorAddress, defaultCompanyAddress } = this.state;
+    const { companyAddresses, vendorAddresses, fetchingForDrawer, validatedOrders, getPurchaseOrderDetails, vendorId, clearValidatedOrderItems, clearPendingPoIndex, clearSelectedItems, pendingPoIndex } = this.props;
     const tableData = validatedOrders && validatedOrders.map(({asin, vendortitle, order_quantity, order_cost, id, sku_status}) => {
       return {
         key: id,
@@ -975,14 +965,11 @@ class Grid extends React.Component {
         status: sku_status
       };
     });
-    let warehouseList = [];
+    let companyAddressList = [];
     let vendorAddressList = [];
-    if (warehouse && warehouse.length) {
-      warehouseList = warehouse.map(({ id, title, owner_warehouse }) => {
-        if (owner_warehouse) {
-          return <Option key={id} value={id}>{title}(Sales.Support)</Option>;
-        }
-        return <Option key={id} value={id}>{title}(Own)</Option>;
+    if (companyAddresses && companyAddresses.length) {
+      companyAddressList = companyAddresses.map(({ id, title, default_address }) => {
+        return <Option key={id} value={id}>{default_address ? `${title} (DEFAULT)` : title}</Option>;
       });
     }
     if (vendorAddresses && vendorAddresses.length) {
@@ -1035,16 +1022,18 @@ class Grid extends React.Component {
                           </Tooltip>
                         </Col>
                         <Col span={12}>
-                          <h5>Ship To Warehouse:</h5>
+                          <h5>Ship To:</h5>
                           <Select
-                            value={(defaultWarehouse === -1) ? '' : defaultWarehouse}
+                            value={(defaultCompanyAddress === -1) ? '' : defaultCompanyAddress}
                             optionFilterProp='children'
                             showSearch
                             style={{ width: '80%' }}
-                            onChange={this.selectWarehouse}>
-                            {warehouseList}
+                            onChange={this.selectCompanyAddress}>
+                            {companyAddressList}
                           </Select>
-                          {this.showAddWarehouseOption()}
+                          <Tooltip title='Add a new Company Address'>
+                            <Button onClick={() => this.setState({isModalForCompanyAddressVisible: true})} style={{ marginLeft: 5 }} type='primary' icon='plus'></Button>
+                          </Tooltip>
                         </Col>
                       </Row>
                     </div>
@@ -1110,7 +1099,7 @@ class Grid extends React.Component {
               {...this.props} 
             />
             <CompanyAddressForm
-              selectWarehouse={this.selectWarehouse}
+              selectCompanyAddress={this.selectCompanyAddress}
               closeModalForCompanyAddress={this.closeModalForCompanyAddress}
               isModalForCompanyAddressVisible={isModalForCompanyAddressVisible}
               {...this.props}
@@ -1120,7 +1109,7 @@ class Grid extends React.Component {
   }
 
   showConfirmButton = () => {
-    const { defaultWarehouse, defaultVendorAddress, fetching, allowGatedProductList } = this.state;
+    const { defaultCompanyAddress, defaultVendorAddress, fetching, allowGatedProductList } = this.state;
     const { validatedOrders } = this.props;
 
     let validator = false;
@@ -1133,7 +1122,7 @@ class Grid extends React.Component {
     return (
       <div>
         {
-          (!(defaultWarehouse >= 0 && defaultVendorAddress >= 0)) ? 
+          (!(defaultCompanyAddress >= 0 && defaultVendorAddress >= 0)) ?
             <Tooltip placement='leftTop' title='Please specify both shipFrom and shipTo addresses !'>
               <Button
               style={{marginRight:'20px'}}

@@ -5,7 +5,6 @@ const initialState = {
   total_records: 0,
   validatedOrders: [],
   selectedItems: [],
-  warehouse: [],
   fetchingForDrawer: false,
   companyAddresses: [],
   vendorAddresses: [],
@@ -97,7 +96,6 @@ const purchaseOrderDetails = (state = initialState, action) => {
         fetchingForDrawer: false
       };
     }
-    case 'CREATE_WAREHOUSE_REQUEST':
     case 'PURCHASE_ORDER_CONFRIM_EMAIL_REQUEST':
     case 'UPDATE_PURCHASE_ORDER_ITEM_REQUEST':
     case 'CONFIRM_PURCHASE_ORDER_ITEMS_REQUEST':
@@ -149,12 +147,6 @@ const purchaseOrderDetails = (state = initialState, action) => {
         ...state,
         fetching: false,
         updatedPurchaseOrder
-      };
-    }
-    case 'GET_WAREHOUSES_SUCCESS': {
-      return {
-        ...state,
-        warehouse: [...action.payload]
       };
     }
     case 'GET_PURCHASE_ORDER_DETAILS_SUCCESS': {
@@ -209,8 +201,6 @@ const purchaseOrderDetails = (state = initialState, action) => {
         pendingPoIndex: {}
       };
     }
-    case 'CREATE_WAREHOUSE_SUCCESS':
-    case 'CREATE_WAREHOUSE_FAILED':
     case 'PURCHASE_ORDER_CONFRIM_EMAIL_FAILED':
     case 'PURCHASE_ORDER_CONFRIM_EMAIL_SUCCESS':
     case 'UPDATE_PURCHASE_ORDER_ITEM_FAILED':
