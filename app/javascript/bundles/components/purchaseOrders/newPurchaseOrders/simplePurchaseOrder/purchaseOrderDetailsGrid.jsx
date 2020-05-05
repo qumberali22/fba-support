@@ -84,7 +84,7 @@ class Grid extends React.Component {
     defaultVendorAddress: -1,
     defaultCompanyAddress: -1,
     isModalForCompanyAddressVisible: false,
-    sendEmail: false
+    sendEmail: true
   }
 
   formatAmount = (amount) => {
@@ -1126,7 +1126,7 @@ class Grid extends React.Component {
         {
           (!(defaultCompanyAddress >= 0 && defaultVendorAddress >= 0)) ? 
             <div>
-              <Checkbox disabled>Do you also want to send email.</Checkbox>
+              <Checkbox defaultChecked={true} disabled>Send Purchase Order Confirmation Email?</Checkbox>
               <Tooltip placement='leftTop' title='Please specify both shipFrom and shipTo addresses !'>
                 <Button
                 style={{marginRight:'20px'}}
@@ -1138,7 +1138,7 @@ class Grid extends React.Component {
             </div>
             : (validator) ?
             <div>
-              <Checkbox disabled>Do you also want to send email.</Checkbox>
+              <Checkbox defaultChecked={true} disabled>Send Purchase Order Confirmation Email?</Checkbox>
               <Tooltip placement="leftTop" title='You cannot confirm as all the products are gated. Please select Add gated to PO if you want.'>
                 <Button
                 style={{marginRight:'20px'}}
@@ -1149,7 +1149,7 @@ class Grid extends React.Component {
               </Tooltip>
             </div> :
             <div>
-              <Checkbox onChange={(e) => {this.setState({ sendEmail: e.target.checked })}}>Do you also want to send email.</Checkbox>
+              <Checkbox defaultChecked={true} onChange={(e) => {this.setState({ sendEmail: e.target.checked })}}>Send Purchase Order Confirmation Email?</Checkbox>
               <Button
                 style={{marginRight:'20px'}}
                 type='primary'
