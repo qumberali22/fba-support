@@ -302,6 +302,9 @@ class OutboundShipment < ApplicationRecord
       workable.sellable_quantity = (workable.sellable_quantity + returned_quantity) if (stage_status == "SHIPMENT")
       workable.staging_quantity = workable.staging_quantity - returned_quantity
       workable.save
+    elsif workable_type == "FbaRemovalShipment"
+      workable.sellable_quantity = (workable.sellable_quantity + received_quantity)
+      workable.save
     end
   end
 
