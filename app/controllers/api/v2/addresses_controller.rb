@@ -1,7 +1,7 @@
 class Api::V2::AddressesController < ActionController::API
   before_action :authenticate_user!
   impersonates :user
-  
+
   def index
 
   end
@@ -19,7 +19,7 @@ class Api::V2::AddressesController < ActionController::API
     if @company
       response = {
         status: 200,
-        addresses: @company.addresses,
+        addresses: Address.where(id: [@company.addresses.ids, Address.owner_addresses.ids].flatten),
       }
     else
       response = {

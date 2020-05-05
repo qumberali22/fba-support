@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200430074318) do
+ActiveRecord::Schema.define(version: 20200505103851) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
     t.string   "addressable_type"
@@ -25,6 +25,7 @@ ActiveRecord::Schema.define(version: 20200430074318) do
     t.boolean  "default_address",   default: false
     t.datetime "created_at",                        null: false
     t.datetime "updated_at",                        null: false
+    t.boolean  "owner_address",     default: false
     t.index ["address_line_1"], name: "index_addresses_on_address_line_1", using: :btree
     t.index ["address_line_2"], name: "index_addresses_on_address_line_2", using: :btree
     t.index ["addressable_id"], name: "index_addresses_on_addressable_id", using: :btree
@@ -1032,6 +1033,7 @@ ActiveRecord::Schema.define(version: 20200430074318) do
     t.integer  "final_fullfillable_quantity",                                                     default: 0
     t.integer  "pack_count",                                                                      default: 1
     t.boolean  "skip_from_calculation",                                                           default: false
+    t.boolean  "stranded",                                                                        default: false
     t.index ["cost"], name: "index_seller_skus_on_cost", using: :btree
     t.index ["margin"], name: "index_seller_skus_on_margin", using: :btree
     t.index ["profit"], name: "index_seller_skus_on_profit", using: :btree

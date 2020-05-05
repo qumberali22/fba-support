@@ -203,11 +203,27 @@ class Api::V2::PendingPosController < ActionController::API
   private
 
   def user_vendoritems
-    current_user.admin? ? Vendoritem.all : current_user.vendoritems
+    if current_user.admin?
+      if current_user.warehouse_worker?
+        current_user.warehouse_manager.vendoritems
+      else
+        Vendoritem.all
+      end
+    else
+      current_user.vendoritems
+    end
   end
 
   def user_pending_pos
-    current_user.admin? ? PendingPo.all : current_user.pending_pos
+    if current_user.admin?
+      if current_user.warehouse_worker?
+        current_user.warehouse_manager.pending_pos
+      else
+        PendingPo.all
+      end
+    else
+      current_user.pending_pos
+    end
   end
 
   def pending_pos_json(search:, page:, per_page:, user_id: nil, company_id: nil)

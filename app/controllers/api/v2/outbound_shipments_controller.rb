@@ -472,15 +472,39 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def user_work_orders
-    current_user.admin? ? OutboundShipment.where(removal_label_status: nil) : current_user.work_orders.where(removal_label_status: nil)
+    if current_user.admin?
+      if current_user.warehouse_worker?
+        current_user.warehouse_manager.work_orders.where(removal_label_status: nil)
+      else
+        OutboundShipment.where(removal_label_status: nil)
+      end
+    else
+      current_user.work_orders.where(removal_label_status: nil)
+    end
   end
 
   def user_vendoritems
-    current_user.admin? ? Vendoritem.all : current_user.vendoritems
+    if current_user.admin?
+      if current_user.warehouse_worker?
+        current_user.warehouse_manager.vendoritems
+      else
+        Vendoritem.all
+      end
+    else
+      current_user.vendoritems
+    end
   end
 
   def user_seller_skus
-    current_user.admin? ? SellerSku.all : current_user.seller_skus
+    if current_user.admin?
+      if current_user.warehouse_worker?
+        current_user.warehouse_manager.seller_skus
+      else
+        SellerSku.all
+      end
+    else
+      current_user.seller_skus
+    end
   end
 
   def generate_pdf(indexs)

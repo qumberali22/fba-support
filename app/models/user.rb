@@ -237,7 +237,7 @@ class User < ApplicationRecord
   end
 
   def manager?
-    role.name.include?("Manager") or role.name.include?("Warehouse")  or role.name.include?("Worker")
+    role.name.include?("Manager") or role.name.include?("Warehouse")
   end
 
   def worker?
@@ -511,5 +511,9 @@ class User < ApplicationRecord
 
   def has_affiliate?(affiliate_user)
     affiliates.find_by(id: affiliate_user.id).present?
+  end
+
+  def warehouse_worker?
+    warehouse_manager_id.present?
   end
 end

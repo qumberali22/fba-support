@@ -15,6 +15,7 @@
 #  default_address   :boolean          default(FALSE)
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
+#  owner_address     :boolean          default(FALSE)
 #
 # Indexes
 #
@@ -36,6 +37,8 @@ class Address < ApplicationRecord
 
   after_save :manage_default_address
   after_destroy :assign_default_address
+
+  scope :owner_addresses, -> {where(addressable_type: "Company", owner_address: true)}
 
   def manage_default_address
     return unless default_address
