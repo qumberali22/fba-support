@@ -83,7 +83,8 @@ class Grid extends React.Component {
     isDrawerVisibleForConfirmation: false,
     defaultVendorAddress: -1,
     defaultCompanyAddress: -1,
-    isModalForCompanyAddressVisible: false
+    isModalForCompanyAddressVisible: false,
+    sendEmail: false
   }
 
   formatAmount = (amount) => {
@@ -821,7 +822,7 @@ class Grid extends React.Component {
           showDownloadPDFButton: true
         });
 
-        this.sendPurchaseOrderEmailPDF();
+        if (this.state.sendEmail) this.sendPurchaseOrderEmailPDF();
       } else {
         getPurchaseOrderDetails(vendorId).then(() => {
           this.clearLocalState();
@@ -1124,30 +1125,39 @@ class Grid extends React.Component {
       <div>
         {
           (!(defaultCompanyAddress >= 0 && defaultVendorAddress >= 0)) ? 
-            <Tooltip placement='leftTop' title='Please specify both shipFrom and shipTo addresses !'>
-              <Button
-              style={{marginRight:'20px'}}
-              type='primary'
-              disabled>
-                Confirm
-              </Button>
-            </Tooltip>
+            <div>
+              <Checkbox disabled>Do you also want to send email.</Checkbox>
+              <Tooltip placement='leftTop' title='Please specify both shipFrom and shipTo addresses !'>
+                <Button
+                style={{marginRight:'20px'}}
+                type='primary'
+                disabled>
+                  Confirm
+                </Button>
+              </Tooltip>
+            </div>
             : (validator) ?
-            <Tooltip placement="leftTop" title='You cannot confirm as all the products are gated. Please select Add gated to PO if you want.'>
+            <div>
+              <Checkbox disabled>Do you also want to send email.</Checkbox>
+              <Tooltip placement="leftTop" title='You cannot confirm as all the products are gated. Please select Add gated to PO if you want.'>
+                <Button
+                style={{marginRight:'20px'}}
+                type='primary'
+                disabled>
+                  Confirm
+                </Button>
+              </Tooltip>
+            </div> :
+            <div>
+              <Checkbox onChange={(e) => {this.setState({ sendEmail: e.target.checked })}}>Do you also want to send email.</Checkbox>
               <Button
-              style={{marginRight:'20px'}}
-              type='primary'
-              disabled>
-                Confirm
+                style={{marginRight:'20px'}}
+                type='primary'
+                loading={fetching}
+                onClick={this.handleConfirm}>
+                {fetching ? 'Confirming': 'Confirm'}
               </Button>
-            </Tooltip> :
-            <Button
-              style={{marginRight:'20px'}}
-              type='primary'
-              loading={fetching}
-              onClick={this.handleConfirm}>
-              {fetching ? 'Confirming': 'Confirm'}
-            </Button>
+            </div>
         }
       </div>
     );
