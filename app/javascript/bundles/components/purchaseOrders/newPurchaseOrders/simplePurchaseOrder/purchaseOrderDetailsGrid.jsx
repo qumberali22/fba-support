@@ -3,8 +3,8 @@ import { Popover, Drawer, Spin, Row, Col, PageHeader, Pagination, Icon, Input, T
 import { AgGridReact } from "ag-grid-react";
 import { isEmpty, round, find } from 'lodash';
 import { downloadPurchaseOrderPDF, getPOPDF } from '../../../../actions/utils/generatePDF';
-import VendorAddressForm from '../simplePurchaseOrder/addressFormComponents/vendorAddressForm';
 import CompanyAddressForm from '../simplePurchaseOrder/addressFormComponents/companyAddressForm';
+import VendorAddressForm from '../simplePurchaseOrder/addressFormComponents/vendorAddressForm';
 
 const { confirm } = Modal;
 const { Option } = Select;
@@ -1092,16 +1092,16 @@ class Grid extends React.Component {
               </Spin>
             </div>
             </Drawer>
-            <VendorAddressForm
-              selectVendorAddress={this.selectVendorAddress}
-              closeModalForVendorAddress={this.closeModalForVendorAddress}
-              isModalForVendorAddressVisible={isModalForVendorAddressVisible}
-              {...this.props} 
-            />
             <CompanyAddressForm
               selectCompanyAddress={this.selectCompanyAddress}
               closeModalForCompanyAddress={this.closeModalForCompanyAddress}
               isModalForCompanyAddressVisible={isModalForCompanyAddressVisible}
+              {...this.props}
+            />
+            <VendorAddressForm
+              selectVendorAddress={this.selectVendorAddress}
+              closeModalForVendorAddress={this.closeModalForVendorAddress}
+              isModalForVendorAddressVisible={isModalForVendorAddressVisible}
               {...this.props}
             />
       </div>

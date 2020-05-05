@@ -429,34 +429,6 @@ export const getCompanyAddresses = (companyId) => (dispatch) => {
   });
 };
 
-export const getWarehouses = () => (dispatch) => {
-  dispatch({ type: 'GET_WAREHOUSES_REQUEST' });
-
-  return axios({
-    method: 'get',
-    url: '/api/v2/warehouses'
-  }).then(({ data }) => {
-    const { success, warehouse } = data;
-    if (success) {
-      return dispatch({ type: 'GET_WAREHOUSES_SUCCESS', payload: warehouse });
-    }
-    notification.warning({
-      message: 'GET WAREHOUSES',
-      description: 'Error in fetching Get Warehouses',
-      top: 65
-    });
-    return dispatch({ type: 'GET_WAREHOUSES_FAILED' });
-  }).catch((error) => {
-    notification.error({
-      message: 'GET WAREHOUSES',
-      description: error.message,
-      top: 65
-    });
-
-    return dispatch({ type: 'GET_WAREHOUSES_FAILED' });
-  });
-};
-
 export const getVendorAddresses = (vendorId) => (dispatch) => {
   dispatch({ type: 'GET_VENDOR_ADDRESSES_REQUEST' });
 

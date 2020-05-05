@@ -50,11 +50,6 @@ class Grid extends React.Component {
       headerName: 'Product',
       children: [
         {
-          headerName: 'Warehouse',
-          field: 'workable.pending_po_index.warehouse.title',
-          width: 150,
-          cellRenderer: ({ value }) => value || 'N/A'
-        }, {
             headerName: 'Received By',
             field: 'received_by.full_name',
             width: 150,

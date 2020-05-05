@@ -84,12 +84,6 @@ class Grid extends React.Component {
     checkboxSelection: true,
     sortable: false,
   }, {
-    headerName: 'Warehouse',
-    field: 'pending_po_index.warehouse.title',
-    width: 130,
-    sortable: true,
-    cellRenderer: ({ value }) => value || 'N/A'
-  }, {
       headerName: 'User',
       field: 'pending_po.vendoritem.seller_sku.user.full_name',
       width: 130,
