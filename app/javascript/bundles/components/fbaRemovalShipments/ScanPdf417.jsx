@@ -25,24 +25,22 @@ class ScanPDF417 extends React.Component {
     const { scanMode } = this.state;
     if (scanMode === 'live') {
       this.getReadyToStream();
-      // this.startStream();
+      setTimeout(
+        function() {
+          this.startStream();
+        }
+        .bind(this),
+        3000
+      );
     }
   }
-  
-  
+    
   getReadyToStream = () => {
     let selectedDeviceId;
-
-    setTimeout(
-      function() {
-        if(!this.codeReader) {
-          this.codeReader = new BrowserMultiFormatReader();
-        }
-        this.codeReader.reset();
-      }
-      .bind(this),
-      5000
-    );
+    if(!this.codeReader) {
+      this.codeReader = new BrowserMultiFormatReader();
+    }
+    this.codeReader.reset();
     
     console.log('ZXing code reader initialized');
     
@@ -50,6 +48,7 @@ class ScanPDF417 extends React.Component {
       this.codeReader.listVideoInputDevices()
         .then((videoInputDevices) => {
           selectedDeviceId = videoInputDevices[0].deviceId;
+          // if (videoInputDevices.length > 1) selectedDeviceId = videoInputDevices[1].deviceId;
           if (videoInputDevices.length >= 1) {
             const cameraOptions = videoInputDevices.map((element) => 
               <Option key={element.deviceId} value={element.deviceId}>{element.label}</Option>
@@ -59,9 +58,9 @@ class ScanPDF417 extends React.Component {
 
           this.codeReader.reset();
           this.codeReader.reset();
-          this.codeReader.reset();
-          this.codeReader.reset();
 
+          // setTimeout(
+          //   function() {
           this.codeReader.decodeFromVideoDevice(undefined, 'video', (result, err) => {
             if (result) {
               console.log(result);
@@ -71,41 +70,32 @@ class ScanPDF417 extends React.Component {
               console.error(err);
             }
           });
+          //   }
+          //   .bind(this),
+          //   5000
+          // );
+
           console.log(`Started continous decode from camera with id ${selectedDeviceId}`)
         })
         .catch((err) => {
           console.error(err);
-          notification.error({
-            placement: 'bottomRight',
-            message: 'Real Time Scan',
-            description: err,
-            top: 100
-          });
         });
     })
     .catch((err) => {
       console.error(err);
-      notification.error({
-        placement: 'bottomRight',
-        message: 'Real Time Scan',
-        description: err,
-        top: 100
-      });
     });
   }
 
   startStream = (selectedDeviceId) => {
-      this.codeReader.reset();
-      this.codeReader.reset();
-      this.codeReader.reset();
-      this.codeReader.reset();
-      this.codeReader.reset();
-      this.codeReader.reset();
-      this.codeReader.reset();
-      this.codeReader.reset();
-      this.codeReader.reset();
-
-      this.codeReader.decodeFromVideoDevice(selectedDeviceId, 'video', (result, err) => {
+    console.log('In startStream');
+    this.codeReader.reset();
+    this.codeReader.reset();
+    this.codeReader.reset();
+    this.codeReader.reset();
+    this.codeReader.reset();
+    this.codeReader.reset();
+    
+    this.codeReader.decodeFromVideoDevice(selectedDeviceId, 'video', (result, err) => {
       if (result) {
         console.log(result);
         this.setState({ decodedData: result.text });
@@ -124,9 +114,6 @@ class ScanPDF417 extends React.Component {
       img.src = e.target.result;
     }
     reader.readAsDataURL(result);
-    
-    // console.log({ resultSize: result.size/1024 });
-
     const codeReader = new BrowserPDF417Reader();
     codeReader.decodeFromImage(img).then((result) => {
       console.log(result)
@@ -142,9 +129,6 @@ class ScanPDF417 extends React.Component {
 
   handleFileChange = ({ fileList }) => {
     const file = fileList[0];
-    // console.log({ fileSize: file.size/1024 });
-    // this.compressFile
-
     const options = {
       strict: true,
       checkOrientation: true,
@@ -170,16 +154,22 @@ class ScanPDF417 extends React.Component {
 
     if (scanMode === 'live') {
       this.getReadyToStream();
-      // this.startLiveStreamQuaga();
+      setTimeout(
+        function() {
+          this.startStream();
+        }
+        .bind(this),
+        3000
+      );
     } else {
-      // this.clearQuaga();
+      this.codeReader.reset();
+      this.setState({ decodedData: null });
     }
   }
 
   render() {
     const { fileList, scanMode } = this.state;
     const { fetching } = this.props;
-
     const isFileScanMode = (scanMode === 'file');
 
     return (
@@ -224,14 +214,11 @@ class ScanPDF417 extends React.Component {
                     {this.state.cameraOptions}
                   </Select>
                   {/* <Button onClick={this.startStream(this.state.selectedDeviceId)}>Start</Button> */}
-                  <Button onClick={() => this.codeReader.reset()}>Reset</Button>
+                  <Button onClick={() => {this.codeReader.reset(); this.setState({ decodedData: null })}}>Reset</Button>
+                  <h4>{this.state.decodedData}</h4>
                 </Card>
               </div>
             }
-
-            <h4>{this.state.decodedData}</h4>
-            <div id="interactive" className={isFileScanMode ? 'viewport fileScanDiv' : 'viewport liveScanDiv' } ref={el => (this.container = el)} style={{ height: isFileScanMode ? 'calc(100% - 32px)' : '100%' }} >
-            </div>
           </div>
         </Spin>
       </div>
@@ -246,6 +233,9 @@ export default ScanPDF417;
 
 
 
+
+            {/* <div id="interactive" className={isFileScanMode ? 'viewport fileScanDiv' : 'viewport liveScanDiv' } ref={el => (this.container = el)} style={{ height: isFileScanMode ? 'calc(100% - 32px)' : '100%' }} >
+            </div> */}
 
           // const constraints = window.constraints = {
           //   audio: false,
@@ -277,142 +267,9 @@ export default ScanPDF417;
           // }
 
 
-
-
-  // startLiveStreamQuaga = () => {
-  //   this.setState({ scanMode: 'live' });
-
-  //   Quagga.init({
-  //     inputStream: {
-  //       type: 'LiveStream',
-  //       constraints: {
-  //         facingMode: "environment"
-  //       }
-  //     },
-  //     locator: {
-  //       patchSize: "medium",
-  //       halfSample: true
-  //     },
-  //     numOfWorkers: 2,
-  //     frequency: 10,
-  //     decoder: {
-  //       readers : [ "code_128_reader"]
-  //     },
-  //     locate: true,
-  //   }, (err) =>  {
-  //     if (err) {
-  //       return console.log(err);
-  //     }
-  //     Quagga.start();
-
-  //     this.scanning = true;
-  //   });
-
-  //   Quagga.onDetected(this.onDetectCallback);
-  //   Quagga.onProcessed(this.onProcessedCallback);
-  // }
-
-  // startFileStreamQuaga = (imageUrl) => {
-  //   this.setState({ scanMode: 'file' });
-
-  //   const screenWidth = this.container.offsetWidth;
-  //   const screenHeight = this.container.offsetHeight;
-
-  //   this.scanning = true;
-
-  //   Quagga.decodeSingle({
-  //     inputStream: {
-  //       constraints: {
-  //         width: screenWidth,
-  //         height: screenHeight
-  //       }
-  //     },
-  //     decoder: {
-  //       readers: ["code_128_reader"]
-  //     },
-  //     locate: true,
-  //     src: imageUrl
-  //   }, (result) => {
-  //     this.onDetectCallback(result);
-  //   });
-  // }
-
-  // clearQuaga = () => {
-  //   Quagga.offDetected();
-  //   Quagga.offProcessed();
-  //   document.getElementById('interactive').innerHTML = '';
-  //   Quagga.stop();
-  // }
-
-  // onProcessedCallback = (result, ctx, canvas) => {
-  //   let drawingCtx = ctx || Quagga.canvas.ctx.overlay;
-  //   let drawingCanvas = canvas || Quagga.canvas.dom.overlay;
-
-  //   if (result) {
-  //     if (result.boxes) {
-  //       drawingCtx.clearRect(0, 0, parseInt(drawingCanvas.getAttribute("width")), parseInt(drawingCanvas.getAttribute("height")));
-  //       result.boxes.filter(function (box) {
-  //           return box !== result.box;
-  //       }).forEach(function (box) {
-  //         Quagga.ImageDebug.drawPath(box, {x: 0, y: 1}, drawingCtx, {color: "green", lineWidth: 2});
-  //       });
-  //     }
-
-  //     if (result.box) {
-  //       Quagga.ImageDebug.drawPath(result.box, {x: 0, y: 1}, drawingCtx, {color: "#00F", lineWidth: 2});
-  //     }
-
-  //     if (result.codeResult && result.codeResult.code) {
-  //       Quagga.ImageDebug.drawPath(result.line, {x: 'x', y: 'y'}, drawingCtx, {color: 'red', lineWidth: 3});
-  //     }
-  //   }
-  // }
-
-  // onDetectCallback = (result) => {
-  //   const { getRemovalShipment } = this.props;
-  //   const { scanMode } = this.state;
-
-  //   const trackingId = (result && result.codeResult && result.codeResult.code);
-
-  //   if (!trackingId && (scanMode === 'file')) {
-  //     notification['error']({
-  //       placement: 'bottomRight',
-  //       message: 'Scan Image',
-  //       description: 'Unable to scan image !',
-  //       top: 100
-  //     });
-
-  //     this.scanning = false;
-  //     return;
-  //   }
-
-  //   const isValid = /^[a-zA-Z\d]+$/.test(trackingId);
-  //   if ((trackingId && [10, 18, 22].includes(trackingId.length) && isValid) || (scanMode === 'file')) {
-  //     this.setState({ result: trackingId });
-
-  //     if (scanMode === 'file') {
-  //       this.onProcessedCallback(result);
-  //     } else {
-  //       const canvas = Quagga.canvas.dom.image;
-  //       this.clearQuaga();
-  //       document.getElementById('interactive').innerHTML = `<embed class="imgBuffer" src=${canvas.toDataURL()}> </embed>`;
-  //     }
-
-  //     this.scanning = false;
-  //     getRemovalShipment(trackingId);
-  //   }
-  // };
-
-  // componentWillReceiveProps(nextProps, nextState) {
-  //   if (!this.scanning) {
-  //     const { fetched } = nextProps;
-  //     if (fetched === 'error') {
-  //       this.scanning = true;
-  //       const { scanMode } = this.state;
-  //       if (scanMode === 'live') {
-  //         document.getElementById('interactive').innerHTML = '';
-  //         this.startLiveStreamQuaga();
-  //       }
-  //     }
-  //   }
-  // }
+          // notification.error({
+          //   placement: 'bottomRight',
+          //   message: 'Real Time Scan',
+          //   description: err,
+          //   top: 100
+          // });
