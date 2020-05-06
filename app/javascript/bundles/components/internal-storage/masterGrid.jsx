@@ -1,5 +1,5 @@
 import React from "react";
-import { Tooltip, Spin, Row, Col, Tag, Select, PageHeader, Input, Icon, Pagination, Button, Modal, notification } from 'antd';
+import { Tooltip, Spin, Row, Col, Tag, Divider, Select, PageHeader, Input, Icon, Pagination, Button, Modal, notification } from 'antd';
 import { AgGridReact } from "ag-grid-react";
 import { isEmpty } from 'lodash';
 
@@ -34,10 +34,18 @@ class Grid extends React.Component {
   state = {
     quantityForPO: -1,
     isModalForReListVisible: false,
+    isNewItemModalOpen: false,
     selectedRow: {},
+    userId: null,
     asin: '',
     sku: '',
-    isAsinVefired: false
+    identifier: '',
+    isAsinVefired: false,
+    locationOptions: null,
+    vendorsList: null,
+    vendorId: null,
+    sellable_quantity: null,
+    unsellable_quantity: null
   }
 
   componentDidMount() {
@@ -644,7 +652,213 @@ class Grid extends React.Component {
     setPageNumber(1);
     getStorageLocationsItems();
   }, 500)
+  selectLocation = (selectedLocationId) => {
+    const { userLocations } = this.props;
+    const { pallet, row } = userLocations.find(({id}) => id === Number(selectedLocationId));
+    this.setState({
+      rowNumberForStorage: row,
+      palletNumberForStorage: pallet
+    })
+  }
 
+  populateVendorsDropdown = (vendors) => {
+    const vendorsList = vendors.map(({id, name}) => {
+      return <Option key={id} value={id}>{name}</Option>
+    });
+    this.setState({vendorsList});
+  }
+
+  populateLocationsDropdown = (locationOptions) => {
+    const { userLocations } = this.props;
+    if (userLocations && userLocations.length) {
+      locationOptions = userLocations.map(({id, pallet, row}) => {
+        return <Option key={id}>{`Row: ${row}, Pallet: ${pallet}`}</Option>;
+      });
+    }
+    this.setState({locationOptions});
+  }
+
+  selectVendor = (vendorId) => {
+    this.setState({ vendorId });
+  }
+
+  selectIdentifier = (identifier) => {
+    this.setState({ identifier });
+  }
+
+  selectUser = (userId) => {
+    this.setState({ userId });
+    const { getVendors, getAllLocationsForUser } = this.props;
+    getVendors(userId).then(({payload})=>{
+      this.populateVendorsDropdown(payload);
+    });
+    getAllLocationsForUser(userId).then(({payload})=>{
+      this.populateLocationsDropdown(payload);
+    });
+  }
+
+  createNewItem = () => {
+    const { sellable_quantity, unsellable_quantity, identifier, userId, vendorId } = this.state;
+    const { saveItemForStorage } = this.props;
+    saveItemForStorage({identifier, unSellableQuantity: unsellable_quantity, sellableQuantity: sellable_quantity, userID: userId, vendorItemId: vendorId}).then(({success}) => {
+      if (success){
+        notification.success({
+          top: 80,
+          message: 'Items added successfully!'
+        });
+      }
+      this.closeModalForStorage();
+    });
+  }
+  closeModalForStorage = () => {
+    this.setState({ isNewItemModalOpen: false, vendorsList: null })
+  }
+  openModalForItemCreation = () => {
+    const { isNewItemModalOpen, sellable_quantity, unsellable_quantity } = this.state;
+    const { users, userLocations } = this.props;
+    let locationOptions = [];
+    if (userLocations && userLocations.length) {
+      locationOptions = userLocations.map(({id, pallet, row}) => {
+        return <Option key={id}>{`Row: ${row}, Pallet: ${pallet}`}</Option>;
+      });
+    }
+    let usersList = [];
+    if (users && users.length) {
+      usersList = users.map(({ id, full_name }) => {
+        full_name = ((full_name === '' || full_name === ' ') ? null : full_name);
+        let user_name;
+        if (full_name){
+          user_name = full_name.trim();
+        } else {
+          user_name = 'N/A';
+        }
+        return (
+          <Option key={id} value={id}>
+            <div>{user_name}</div>
+          </Option>
+        );
+      });
+  }
+
+    return (
+      <Modal
+        title="New Item"
+        visible={isNewItemModalOpen}
+        closable={false}
+        destroyOnClose={true}
+        maskClosable={false}
+        onOk={this.createNewItem}
+        okText="Create"
+        // okButtonProps={(newVendorName && newVendorName.length)  ? { disabled: false } : { disabled: true }}
+        onCancel={this.closeModalForStorage}
+        cancelText="Close"
+      >
+        <div style={{ textAlign: "center" }}>
+          {/* <b><p>Select User:</p></b> */}
+          {/* <Input onChange={(e) => this.setState({newVendorName:e.target.value.trim()})}></Input> */}
+          <Row>
+            <Col span={12}>
+              <Select
+                size="small"
+                addonBefore="Sellable: "
+                style={{ width: "100px", paddingTop: 10 }}
+                placeholder="Select Identifier"
+                onChange={this.selectIdentifier}
+                style={{ width: "100%" }}
+              >
+                <Option key="upc" value="UPC">
+                  UPC
+                </Option>
+                <Option key="asin" value="ASIN">
+                  ASIN
+                </Option>
+              </Select>
+            </Col>
+            <Col span={12}>
+              <Select
+                size="small"
+                addonBefore="Sellable: "
+                style={{ width: "100px", paddingTop: 10 }}
+                placeholder="Select user"
+                onChange={this.selectUser}
+                style={{ width: "100%" }}
+              >
+                {usersList}
+              </Select>
+            </Col>
+          </Row>
+          <Row style={{ marginTop: 5 }}>
+            <Col span={24}>
+              <Select
+                size="small"
+                addonBefore="Sellable: "
+                placeholder="Select vendor"
+                style={{ width: "100px", paddingTop: 10 }}
+                onChange={this.selectVendor}
+                style={{ width: "100%" }}
+              >
+                {this.state.vendorsList}
+              </Select>
+            </Col>
+          </Row>
+          Choose a location from existing locations of{" "}
+          <strong>{/*full_name || user_email*/}</strong> account or create a new
+          one.
+          <Row>
+            <Col span={24}>
+              <Select
+                showSearch
+                optionFilterProp="children"
+                size="small"
+                addonBefore="Sellable: "
+                placeholder="Select location"
+                onChange={this.selectLocation}
+                style={{ width: "100%" }}
+              >
+                {this.state.locationOptions}
+              </Select>
+            </Col>
+          </Row>
+          <Row style={{ marginTop: 5 }}>
+            <Col span={11}>
+              <Input
+                size="small"
+                type="number"
+                addonBefore="Sellable: "
+                value={sellable_quantity}
+                onChange={({target}) => this.setState({sellable_quantity: target.value.trim()})}
+              />
+            </Col>
+            <Col span={2}></Col>
+            <Col span={11}>
+              <Input
+                size="small"
+                type="number"
+                addonBefore="Unsellable: "
+                value={unsellable_quantity}
+                onChange={({target}) => this.setState({unsellable_quantity: target.value.trim()})}
+              />
+            </Col>
+          </Row>
+          {/* <Divider style={{ marginTop: "10px", marginBottom: "10px" }} />
+          <Row>
+            <Col span={12} offset={6}>
+              <Button
+                size="small"
+                icon="plus-circle"
+                onClick={() =>
+                  this.setState({ isNewLocationNodeVisible: true })
+                }
+                type="primary"
+              >
+                New Location
+              </Button>
+            </Col>
+          </Row> */}
+        </div>
+      </Modal>
+    );
+  }
   render() {
     const { totalRecords, locationsItems, locations, fetching, pagination, users } = this.props;
     let locationsList = [];
@@ -680,6 +894,9 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title='Internal Storage'
           extra={[
+            <Tooltip title='Add a new item'>
+            <Button style={{marginLeft:5}} onClick={() => this.setState({isNewItemModalOpen: true})} type='primary' icon='plus'/>
+          </Tooltip>,
             <Select
               key='1'
               maxTagTextLength={10}
@@ -755,6 +972,7 @@ class Grid extends React.Component {
         </div>
         {this.renderModalForRelist()}
         {this.renderModalForPO()}
+        {this.openModalForItemCreation()}
       </div>
     );
   }

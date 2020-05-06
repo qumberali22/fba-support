@@ -1,9 +1,11 @@
 const initialState = {
   fetching: false,
   locationsItems: [],
+  userLocations: [],
   totalRecords: 0,
   filters: [],
   users: [],
+  vendors: [],
   relist_sku: '',
   updatedLocationItem: {},
   locations: [],
@@ -50,6 +52,20 @@ const masterInternalStorage = (state = initialState, action) => {
       return {
         ...state,
         users: action.payload,
+        fetching: false
+      };
+    }
+    case 'GET_ALL_VENDORS_FOR_ADDING_ITEM_SUCCESS': {
+      return {
+        ...state,
+        vendors: action.payload,
+        fetching: false
+      };
+    }
+    case 'GET_ALL_LOCATIONS_FOR_USER_SUCCESS': {
+      return {
+        ...state,
+        userLocations: action.payload,
         fetching: false
       };
     }
