@@ -822,7 +822,7 @@ class Grid extends React.Component {
       headerTooltip: "Margin",
       pinned: false,
       filter: false,
-      cellRenderer: (params) => formatAmount(params.value),
+      cellRenderer: (params) => formatPercent(params.value),
     }, {
       headerName: 'Net',
       field: 'net',
