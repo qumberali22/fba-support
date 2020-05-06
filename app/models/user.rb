@@ -255,6 +255,7 @@ class User < ApplicationRecord
       unless options[:for_drop_down]
         hash[:role] = role
         hash[:is_admin] = admin?
+        hash[:is_manager] = manager?
         hash[:last_sign_in_at] = last_sign_in_at
         hash[:payable_invoice] = payable_invoice?
         hash[:company] = company

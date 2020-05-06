@@ -91,7 +91,7 @@ class Api::V2::WarehousesController < ActionController::API
   end
 
   def users
-    @users = @warehouse.workers
+    @users = current_user.workers
     filter_records
     sort_records
 
