@@ -521,7 +521,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     pending_pos = []
 
     pending_po_index.pending_pos.each do |pending_po|
-      next if pending_po.inbound_shipment_items.where(inbound_shipment_id: inbound_shipment.id).present?
+      next if pending_po.quantity_available_for_shipment <= 0
 
       seller_sku = pending_po.vendoritem.seller_sku
       sku = seller_sku.sku
@@ -589,7 +589,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
       ppo.save
     end
 
-    message, status = invalid_items.count > 0 ? ["This operation may be partially successful, Please check the reason from invalid items list", 422] : ["Operation Completed.", 200]
+    message, status = invalid_items.count > 0 ? ["This operation may be partially successful, Please check the reason from invalid items list", 200] : ["Operation Completed.", 200]
     render json: {status: true, message: message, pending_po_index: pending_po_index.as_json(include_pending_po: true), invalid_items: invalid_items}, status: status
   end
 
