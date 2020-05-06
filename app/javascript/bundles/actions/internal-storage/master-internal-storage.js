@@ -349,30 +349,30 @@ export const getAllLocations = () => (dispatch) => {
 };
 
 export const saveItemForStorage = ({
-  identifier,
+  itemValue,
   sellableQuantity,
   unSellableQuantity,
   userID,
-  vendorItemId
+  vendorItemId,
+  locationId
 }) => (dispatch) => {
   dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_REQUEST' });
+
   let locationItems = [];
   locationItems = [{
     item_status: 'Excessive',
     sellable_quantity: sellableQuantity,
     unsellable_quantity: unSellableQuantity,
-    item_ref: identifier
+    item_ref: itemValue
   }];
 
   return axios({
     method: 'post',
-    url: '/api/v2/locations',
+    url: `/api/v2/locations/${locationId}/add_items_to_storage`,
     params: {
-      location: {
-        user_id: userID,
-        vendor_id: vendorItemId,
-        location_items: locationItems
-      }
+      user_id: userID,
+      vendor_id: vendorItemId,
+      location_items: JSON.stringify(locationItems)
     }
   }).then(({ data }) => {
     const { success, message } = data;

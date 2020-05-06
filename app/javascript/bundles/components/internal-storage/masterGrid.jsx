@@ -45,7 +45,9 @@ class Grid extends React.Component {
     vendorsList: null,
     vendorId: null,
     sellable_quantity: null,
-    unsellable_quantity: null
+    unsellable_quantity: null,
+    locationId: null,
+    item_value: null
   }
 
   componentDidMount() {
@@ -652,13 +654,10 @@ class Grid extends React.Component {
     setPageNumber(1);
     getStorageLocationsItems();
   }, 500)
-  selectLocation = (selectedLocationId) => {
-    const { userLocations } = this.props;
-    const { pallet, row } = userLocations.find(({id}) => id === Number(selectedLocationId));
+  selectAddItemLocation = (locationId) => {
     this.setState({
-      rowNumberForStorage: row,
-      palletNumberForStorage: pallet
-    })
+      locationId
+    });
   }
 
   populateVendorsDropdown = (vendors) => {
@@ -682,10 +681,6 @@ class Grid extends React.Component {
     this.setState({ vendorId });
   }
 
-  selectIdentifier = (identifier) => {
-    this.setState({ identifier });
-  }
-
   selectUser = (userId) => {
     this.setState({ userId });
     const { getVendors, getAllLocationsForUser } = this.props;
@@ -698,9 +693,9 @@ class Grid extends React.Component {
   }
 
   createNewItem = () => {
-    const { sellable_quantity, unsellable_quantity, identifier, userId, vendorId } = this.state;
+    const { sellable_quantity, unsellable_quantity, identifier, userId, vendorId, locationId, item_value } = this.state;
     const { saveItemForStorage } = this.props;
-    saveItemForStorage({identifier, unSellableQuantity: unsellable_quantity, sellableQuantity: sellable_quantity, userID: userId, vendorItemId: vendorId}).then(({success}) => {
+    saveItemForStorage({itemValue:item_value, unSellableQuantity: unsellable_quantity, sellableQuantity: sellable_quantity, userID: userId, vendorItemId: vendorId, locationId}).then(({success}) => {
       if (success){
         notification.success({
           top: 80,
@@ -711,10 +706,10 @@ class Grid extends React.Component {
     });
   }
   closeModalForStorage = () => {
-    this.setState({ isNewItemModalOpen: false, vendorsList: null })
+    this.setState({ isNewItemModalOpen: false, vendorsList: null, locationOptions: null, sellable_quantity:null, unsellable_quantity:null, item_value:null })
   }
   openModalForItemCreation = () => {
-    const { isNewItemModalOpen, sellable_quantity, unsellable_quantity } = this.state;
+    const { isNewItemModalOpen, sellable_quantity, unsellable_quantity, userId, vendorId, locationId, item_value } = this.state;
     const { users, userLocations } = this.props;
     let locationOptions = [];
     if (userLocations && userLocations.length) {
@@ -742,43 +737,34 @@ class Grid extends React.Component {
 
     return (
       <Modal
-        title="New Item"
+        title="Add Product to internal Storage"
         visible={isNewItemModalOpen}
         closable={false}
         destroyOnClose={true}
         maskClosable={false}
         onOk={this.createNewItem}
         okText="Create"
-        // okButtonProps={(newVendorName && newVendorName.length)  ? { disabled: false } : { disabled: true }}
+        okButtonProps={(sellable_quantity && unsellable_quantity && userId && vendorId && locationId)  ? { disabled: false } : { disabled: true }}
         onCancel={this.closeModalForStorage}
         cancelText="Close"
       >
         <div style={{ textAlign: "center" }}>
-          {/* <b><p>Select User:</p></b> */}
-          {/* <Input onChange={(e) => this.setState({newVendorName:e.target.value.trim()})}></Input> */}
-          <Row>
-            <Col span={12}>
-              <Select
-                size="small"
-                addonBefore="Sellable: "
-                style={{ width: "100px", paddingTop: 10 }}
-                placeholder="Select Identifier"
-                onChange={this.selectIdentifier}
-                style={{ width: "100%" }}
-              >
-                <Option key="upc" value="UPC">
-                  UPC
-                </Option>
-                <Option key="asin" value="ASIN">
-                  ASIN
-                </Option>
-              </Select>
+          <Row style={{ marginTop: 5 }}>
+          <Col span={24}>
+              <Input
+                size ="small"
+                placeholder="Enter ASIN/UPC"
+                value={item_value}
+                onChange={({target}) => this.setState({item_value: target.value.trim()})}
+              />
             </Col>
-            <Col span={12}>
+          </Row>
+          <Row style={{ marginTop: 5 }}>
+            <Col span={24}>
               <Select
                 size="small"
                 addonBefore="Sellable: "
-                style={{ width: "100px", paddingTop: 10 }}
+                style={{ marginTop: 5 }}
                 placeholder="Select user"
                 onChange={this.selectUser}
                 style={{ width: "100%" }}
@@ -792,6 +778,7 @@ class Grid extends React.Component {
               <Select
                 size="small"
                 addonBefore="Sellable: "
+                disabled={!userId}
                 placeholder="Select vendor"
                 style={{ width: "100px", paddingTop: 10 }}
                 onChange={this.selectVendor}
@@ -801,18 +788,16 @@ class Grid extends React.Component {
               </Select>
             </Col>
           </Row>
-          Choose a location from existing locations of{" "}
-          <strong>{/*full_name || user_email*/}</strong> account or create a new
-          one.
-          <Row>
+          <Row style={{ marginTop: 5 }}>
             <Col span={24}>
               <Select
                 showSearch
                 optionFilterProp="children"
+                disabled={!userId}
                 size="small"
                 addonBefore="Sellable: "
                 placeholder="Select location"
-                onChange={this.selectLocation}
+                onChange={this.selectAddItemLocation}
                 style={{ width: "100%" }}
               >
                 {this.state.locationOptions}
@@ -840,21 +825,6 @@ class Grid extends React.Component {
               />
             </Col>
           </Row>
-          {/* <Divider style={{ marginTop: "10px", marginBottom: "10px" }} />
-          <Row>
-            <Col span={12} offset={6}>
-              <Button
-                size="small"
-                icon="plus-circle"
-                onClick={() =>
-                  this.setState({ isNewLocationNodeVisible: true })
-                }
-                type="primary"
-              >
-                New Location
-              </Button>
-            </Col>
-          </Row> */}
         </div>
       </Modal>
     );
@@ -894,7 +864,7 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title='Internal Storage'
           extra={[
-            <Tooltip title='Add a new item'>
+            <Tooltip title='Add Product To Storage'>
             <Button style={{marginLeft:5}} onClick={() => this.setState({isNewItemModalOpen: true})} type='primary' icon='plus'/>
           </Tooltip>,
             <Select
