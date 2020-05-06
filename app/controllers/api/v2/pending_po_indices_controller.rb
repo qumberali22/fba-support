@@ -125,7 +125,6 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     params.require(:pending_po_index).permit(
       :po_name,
       :tracking_number,
-      :invoice_number,
       :order_id
     )
   end
