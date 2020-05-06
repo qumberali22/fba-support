@@ -3,7 +3,7 @@ module SellerSkusHelper
   $mws_developer_id = ENV['AWS_ACCESS_KEY_ID']
   $mws_developer_secret = ENV['AWS_SECRET_ACCESS_KEY']
 
-  def remove_sku_from_vendor(ids)
+  def remove_sku_from_vendor(ids, delete_locally = true)
     success = true
     result = {
       :status => true,
@@ -133,11 +133,13 @@ module SellerSkusHelper
     if success
         delete_list.each do |item|
           unless error_list.include? item[:sku_title]
+            if delete_locally
               user.seller_skus.where(:sku => item[:sku_title], :vendorasin_id => item[:asin_id]).destroy_all
               user.vendoritems.where(:vendorasin_id => item[:asin_id]).each do |vi|
                 vi.seller_sku_id = nil
                 vi.save
               end
+            end
           end
         end
     end
@@ -276,7 +278,7 @@ module SellerSkusHelper
       :error_message => "",
       :msg => "OK"
     }
-    vendoritems = Vendoritem.where(id: ids).left_outer_joins(:seller_sku).where("seller_skus.id is null")
+    vendoritems = Vendoritem.where(id: ids).left_outer_joins(:seller_sku).where("seller_skus.id is null OR seller_skus.status = 'Archived' OR seller_skus.status IS NULL")
     if vendoritems.count  == 0
       result[:status] = 200
       result[:error_message] = "Please select the valid items."
@@ -303,22 +305,26 @@ module SellerSkusHelper
     sku_titles = []
 
     vendoritems.each do |vendoritem|
-      sku_title = "#{user.first_name[0..2]}_#{vendoritem.vendorsku}"
-      sku_title = vendoritem.pre_defined_sku unless vendoritem.pre_defined_sku.blank?
+      if vendoritem.seller_sku.present?
+        sku_title = vendoritem.seller_sku.sku
+      else
+        sku_title = "#{user.first_name[0..2]}_#{vendoritem.vendorsku}"
+        sku_title = vendoritem.pre_defined_sku unless vendoritem.pre_defined_sku.blank?
 
-      sku_title = "#{sku_title}_#{[*('a'..'z'),*('0'..'9')].shuffle[0,3].join}" if recreate
-      sku = user.seller_skus.find_by(:vendorasin_id => vendoritem.vendorasin.id)
-      unless sku.nil?
-        vendoritem.update(seller_sku_id: sku.id)
-        next
-      end
-      count = SellerSku.where('sku like ? or sku = ?', "#{sku_title}-%","#{sku_title}").count + sku_titles.count(sku_title)
-      sku_titles << sku_title
+        sku_title = "#{sku_title}_#{[*('a'..'z'),*('0'..'9')].shuffle[0,3].join}" if recreate
+        sku = user.seller_skus.valid.find_by(:vendorasin_id => vendoritem.vendorasin.id)
+        unless sku.nil?
+          vendoritem.update(seller_sku_id: sku.id)
+          next
+        end
+        count = SellerSku.where('sku like ? or sku = ?', "#{sku_title}-%","#{sku_title}").count + sku_titles.count(sku_title)
+        sku_titles << sku_title
 
-      if count > 0
-        sku_title = "#{sku_title}-#{count}"
-        unless SellerSku.find_by(sku: sku_title).nil?
-          sku_title = "#{sku_title}-#{[*('a'..'z'),*('0'..'9')].shuffle[0,4].join}"
+        if count > 0
+          sku_title = "#{sku_title}-#{count}"
+          unless SellerSku.find_by(sku: sku_title).nil?
+            sku_title = "#{sku_title}-#{[*('a'..'z'),*('0'..'9')].shuffle[0,4].join}"
+          end
         end
       end
 
@@ -392,8 +398,12 @@ module SellerSkusHelper
                           error_type = records[3].to_s
                           error_msg = records[4].to_s
                           if error_type == "Error"
-                              error_message = "#{error_message}#{sku}: #{error_msg}\n"
-                              puts "sku_feed#{error_message}"
+                            error_asin_id = creating_list.select{|item| item[:sku_title] == sku}.first[:asin_id]
+                            item = Vendoritem.where(id: ids).find_by(vendorasin_id: error_asin_id)
+                            item.po.update(sku_status: error_msg) if item && item.po
+                            item.seller_sku.update(sku_status: error_msg) if item.seller_sku.present?
+                            error_message = "#{error_message}#{sku}: #{error_msg}\n"
+                            puts "sku_feed#{error_message}"
                           end
                           error_list << sku
                       end
@@ -432,6 +442,167 @@ module SellerSkusHelper
       end
     end
     result[:error_message] = error_message
+    return result
+  end
+
+  def recreate_skus_from_vendor(ids, recreate=false)
+    success = true
+    result = {
+      :status => 200,
+      :error_message => "",
+      :msg => "OK"
+    }
+    vendoritems = Vendoritem.where(id: ids).left_outer_joins(:seller_sku)
+    if vendoritems.count  == 0
+      result[:status] = 200
+      result[:error_message] = "Please select the valid items."
+      return result
+    end
+    feed = ""
+
+    user = vendoritems.first.vendor.user
+
+    unless user.mws_key_valid
+      result[:status] = 400
+      result[:error_message] = "Please connect your Amazon Account."
+      return result
+    end
+
+    header = ['sku','product-id',  'product-id-type', 'price',   'minimum-seller-allowed-price',    'maximum-seller-allowed-price',    'item-condition',   'add-delete',  'fulfillment-center-id', 'batteries_required','supplier_declared_dg_hz_regulation','item_weight','item_weight_unit_of_measure']
+    header.each do |head|
+        feed = "#{feed}#{head}\t"
+    end
+    feed = "#{feed}\n"
+
+    id_type = 1
+    creating_list = []
+    sku_titles = []
+
+    vendoritems.each do |vendoritem|
+      sku_title = "#{user.first_name[0..2]}_#{vendoritem.vendorsku.to_s[0..5]}"
+      sku_title = vendoritem.pre_defined_sku unless vendoritem.pre_defined_sku.blank?
+
+      sku_title = "#{sku_title}_#{[*('a'..'z'),*('0'..'9')].shuffle[0,3].join}" if recreate
+      sku = user.seller_skus.find_by(:vendorasin_id => vendoritem.vendorasin.id)
+
+      count = SellerSku.where('sku like ? or sku = ?', "#{sku_title}-%","#{sku_title}").count + sku_titles.count(sku_title)
+      sku_titles << sku_title
+
+      if count > 0
+        sku_title = "#{sku_title}-#{count}"
+        unless SellerSku.find_by(sku: sku_title).nil?
+          sku_title = "#{sku_title}-#{[*('a'..'z'),*('0'..'9')].shuffle[0,4].join}"
+        end
+      end
+
+      creating_list << {sku_title: sku_title, asin_id: vendoritem.vendorasin.id, seller_sku: vendoritem.seller_sku}
+
+      bbp = vendoritem.vendorasin.buyboxprice.to_f
+      bbp = sku.price if bbp == 0 and sku.present?
+      bbp = vendoritem.vendorasin.reference_offer.to_f if bbp == 0
+      bbp = vendoritem.vendorasin.lowestfbaoffer.to_f if bbp == 0
+      bbp = vendoritem.vendorasin.lowestfbmoffer.to_f if bbp == 0
+      bbp = 9999 if bbp == 0
+
+      weight = vendoritem.vendorasin.packageweight.nil? ? 0 : vendoritem.vendorasin.packageweight
+      asin = vendoritem.asin.presence || vendoritem.vendorasin.asin
+      feed = "#{feed}#{sku_title}\t#{asin}\t#{id_type}\t#{bbp}\t#{bbp-0.1}\t#{bbp+1000}\t11\ta\tAMAZON_NA\tFALSE\tunknown\t#{weight}\tKG\t\n"
+    end
+
+    if creating_list.count == 0
+        result[:status] = 200
+        result[:msg] = "There is no  new SellerSku."
+        return result
+    end
+    if (Rails.env.production? || Rails.env.staging?)
+      client = MWS.feeds(marketplace: user.mws_market_place_id,
+      merchant_id: user.seller_id,
+      aws_access_key_id: ENV['AWS_ACCESS_KEY_ID'],
+      auth_token: user.mws_access_token,
+      aws_secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'])
+
+      begin
+        submit_result = client.submit_feed(feed, '_POST_FLAT_FILE_INVLOADER_DATA_').parse
+      rescue Peddler::Errors::AccessDenied => error
+        result[:status] = 503;
+        result[:error_message] = "Access to Feeds.SubmitFeed is denied."
+        return result
+      rescue Exception => error
+        result[:status] = 500;
+        result[:error_message] = error.to_s
+        return result
+      end
+
+      feed_submission_id = submit_result["FeedSubmissionInfo"]["FeedSubmissionId"]
+      puts "feed_submission_id"
+      puts feed_submission_id
+      tried = 1
+      retries = 5
+      error_list = []
+      error_message = ""
+      success = false
+      loop do
+          begin
+              break if tried > 5 || success
+              feed_result = client.get_feed_submission_result(feed_submission_id)
+              if feed_result.valid?
+                  success = true
+                  summary = feed_result.summary
+                  lines = summary.split("\n")
+
+                  records = lines[1].split("\t")
+                  total = records.last.to_i
+
+                  records = lines[2].split("\t")
+                  successful = records.last.to_i
+
+                  if total > successful
+                      contents = feed_result.content
+                      lines = contents.split("\n")
+                      lines[1..-1].each do |line|
+                          records = line.split("\t")
+                          sku = records[1].to_s
+                          error_type = records[3].to_s
+                          error_msg = records[4].to_s
+                          if error_type == "Error"
+                              error_message = "#{error_message}#{sku}: #{error_msg}\n"
+                              puts "sku_feed#{error_message}"
+                          end
+                          error_list << sku unless (error_message.include? 'seller account is not approved to offer seller-fulfilled')
+                      end
+                  end
+
+                  break
+              else
+                  sleep(tried * 30)
+                  tried = tried + 1
+              end
+          rescue => error
+            tried += 1
+            if tried < retries
+              puts tried
+              sleep(tried * 30)
+              retry
+            end
+            result[:status] = 500;
+            error_message = error.to_s
+            return result
+          end
+      end
+    else
+        error_list = []
+    end
+
+    if success
+      creating_list.each do |item|
+        unless error_list.include? item[:sku_title]
+          seller_sku = item[:seller_sku]
+          seller_sku.update(sku: item[:sku_title])
+        end
+      end
+    end
+    result[:error_message] = error_message
+    result[:message] = error_message
     return result
   end
 
@@ -505,23 +676,25 @@ module SellerSkusHelper
           end
 
           sku_offer_list = []
+          skus_for_asin_prep = []
           list.each do |item|
             seller_sku = item["SellerSKU"]
             if item["ErrorReason"] == "DoesNotExist"
-              skus = user.seller_skus.where(sku: item["SellerSKU"])
-              SavePrepInstructionsByAsinService.new(skus, user).get_instructions
+              skus_for_asin_prep << item["SellerSKU"]
               issue_sku = user.seller_skus.find_by(sku: seller_sku)
               sku_offer_list << issue_sku.id unless issue_sku.nil?
             else
               user.seller_skus.where(sku: seller_sku).update_all(is_invalid: true)
             end
           end
+          SavePrepInstructionsByAsinService.new(user.seller_skus.where(sku: skus_for_asin_prep), user).get_instructions
+
 
           if sku_offer_list.count > 0 && first_time_try
             result = set_offer_of_sku(sku_offer_list)
             puts "request_offer_#{sku_offer_list}"
             if result[:status]
-              result = update_prepinstructions(sku_offer_list, false)
+              SavePrepInstructionsByAsinService.new(user.seller_skus.where(id: sku_offer_list), user).get_instructions
             end
           end
         end

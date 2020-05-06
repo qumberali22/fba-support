@@ -26,7 +26,7 @@ class StripeController < ApplicationController
     cards = Stripe::Customer.list_sources(current_user.stripe_id)
     if cards.data.length == 0
       redirect_to react_payments_path, flash: {
-        error: "Please add a valid card to re-subscribe"
+        error: "Please add a valid payment information to re-subscribe"
       }
       return
     else

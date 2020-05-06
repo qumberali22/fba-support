@@ -109,6 +109,7 @@ class User < ApplicationRecord
   has_many :subscription_invoices
   has_many :affiliate_invoices
   has_many :invoice_references
+  has_many :shipment_invoices, through: :inbound_shipments
 
   has_many  :report_logs
   validates :email, presence: true, uniqueness: true
@@ -121,6 +122,11 @@ class User < ApplicationRecord
   has_many :file_uploads
 
   scope :affiliate_managers, -> {where(is_affiliate_manager: true)}
+  scope :active_users, -> {where(active: true)}
+  scope :in_active_users, -> {where(active: false)}
+  scope :valid_users, -> {where(mws_key_valid: true, valid_subscription: true)}
+  scope :invalid_users, -> {where('mws_key_valid = ? OR valid_subscription = ?', false, false)}
+
 
   after_save :validate_mws_credentials
   after_destroy :cancel_subscription
@@ -259,7 +265,9 @@ class User < ApplicationRecord
         hash[:total_sales] = sales_data[:total_sale_amount]
         hash[:total_cost_of_inventory] = sales_data[:total_sale_cost_price]
         hash[:prep_fee] = sales_data[:prep_fee]
+        hash[:beta_prep_fee] = sales_data[:beta_prep_fee]
         hash[:sale_price_profit] = sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] - sales_data[:total_amazon_fee].to_f.abs - sales_data[:total_promotions].to_f.abs - sales_data[:others_amazon_financials].to_f.abs - sales_data[:prep_fee]
+        hash[:beta_sale_price_profit] = sales_data[:total_sale_amount] - sales_data[:total_sale_cost_price] - sales_data[:total_amazon_fee].to_f.abs - sales_data[:total_promotions].to_f.abs - sales_data[:others_amazon_financials].to_f.abs - sales_data[:beta_prep_fee]
         hash[:profit_without_missing_cost] = sales_data_without_cost[:total_sale_amount] - sales_data_without_cost[:total_sale_cost_price] - sales_data_without_cost[:total_amazon_fee].to_f.abs - sales_data_without_cost[:total_promotions].to_f.abs - sales_data_without_cost[:others_amazon_financials].to_f.abs - sales_data_without_cost[:prep_fee]
       end
     end
@@ -444,6 +452,10 @@ class User < ApplicationRecord
     "#{directory_path}/#{full_name.first(25)} - bqool.csv"
   end
 
+  def current_subscription
+    SubscriptionPlansManagementService.new(self).get_subscription
+  end
+
   def cancel_subscription
     begin
       if stripe_subscription_id.present?
@@ -453,6 +465,38 @@ class User < ApplicationRecord
     rescue => e
       puts e
     end
+  end
+
+  def surcharge_according_to_total sub_total
+    begin
+      surcharge = (sub_total * 3.5 * 0.01)
+      surcharge =  default_source_bank? ? 0 : surcharge
+    rescue => e
+    end
+    surcharge
+  end
+
+  def all_sources
+    begin
+      customer_object = Stripe::Customer.retrieve(stripe_id)
+      customer_object.sources.data
+    rescue => e
+      []
+    end
+  end
+
+  def default_source
+    begin
+      customer_object = Stripe::Customer.retrieve(stripe_id)
+      default_source_id = customer_object.default_source
+      default_source = all_sources.select{|source| source.id == default_source_id }.first
+    rescue => e
+      nil
+    end
+  end
+
+  def default_source_bank?
+    default_source.present? && default_source.object == "bank_account"
   end
 
   def has_affiliate?(affiliate_user)

@@ -275,6 +275,7 @@ Rails.application.routes.draw do
         collection do
           post :add_vendor
           delete :remove_account
+          get :all_users
         end
       end
       resources :charges do
@@ -293,6 +294,13 @@ Rails.application.routes.draw do
       resources :companies do
         collection do
           get :my_company
+        end
+      end
+
+      resources :plaid do
+        collection do
+          post :generate_access_token
+          post :generate_bank_account
         end
       end
 
@@ -354,14 +362,16 @@ Rails.application.routes.draw do
         member do
           get :by_user
           get :generate_csv_for_affiliates
+          get :affiliate_manager_graph_data
         end
       end
-      resources :pending_po_indices, only: [:index] do
+      resources :pending_po_indices, only: [:index, :show, :update, :destroy] do
         collection do
           get :vendors
         end
         member do
           post :send_email
+          post :upload_invoice_file
         end
       end
 
@@ -404,6 +414,7 @@ Rails.application.routes.draw do
           post :recreate_sku
           post  :receive
           post :complete
+          put :update_bundle_quantity
         end
       end
 
@@ -416,6 +427,7 @@ Rails.application.routes.draw do
           post :add_item_into_shipment
           get :users
           get :locations
+          post :generate_location
         end
         member do
           get :reset_transport_plan
@@ -429,6 +441,7 @@ Rails.application.routes.draw do
           get :print_mix_fba_labels
           post :add_location
           put :release_locations
+          put :un_assign_locations
         end
       end
       resources :inbound_shipplans, only: [:index]
@@ -475,6 +488,7 @@ Rails.application.routes.draw do
       resources :pos, only: [:create] do
         collection do
           get :presiged_url
+          get :vendors
         end
       end
     end
@@ -613,7 +627,9 @@ Rails.application.routes.draw do
   get '/react/transport_plans' => 'react/shipments#index'
 
   get '/react/pending_po_indices' => 'react/purchase_orders#pending_po_indices'
+  get '/react/pending_po_indices/:id' => 'react/purchase_orders#pending_pos'
   get '/react/po/list' => 'react/purchase_orders#new_purchase_order'
+  get '/react/all_orders' => 'react/all_orders#index'
   get '/react/pos/:id' => 'react/purchase_orders#purchase_order_detail'
   get '/react/profit_calculation_manager/dashboard' => 'react/profit_calculation_managers#dashboard'
   get '/react/profit_calculation_manager/invoices' => 'react/profit_calculation_managers#invoices'

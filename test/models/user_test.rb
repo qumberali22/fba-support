@@ -56,8 +56,8 @@
 #  is_affiliate_manager             :boolean          default(FALSE)
 #  stripe_subscription_id           :string(255)
 #  valid_subscription               :boolean          default(TRUE)
-#  bqool_file_path                  :string(255)
 #  coupon_code                      :string(255)
+#  bqool_file_path                  :string(255)
 #
 # Indexes
 #

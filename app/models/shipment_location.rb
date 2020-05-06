@@ -27,10 +27,14 @@ class ShipmentLocation < ApplicationRecord
       name: name,
       location_number: location_number,
       inbound_shipment_id: inbound_shipment_id,
+      created_at: created_at,
+      updated_at: updated_at,
       shipment_name: inbound_shipment&.name,
       shipment_id: inbound_shipment&.shipment_id,
       shipment_destination: inbound_shipment&.destination_fulfillment_center_id,
-      items_count: inbound_shipment&.inbound_shipment_items&.count
+      items_count: inbound_shipment&.inbound_shipment_items&.count,
+      processing_remaining: inbound_shipment&.outbound_shipments&.where(removal_label_status: nil)&.count,
+      user: inbound_shipment&.user
     }
   end
 end

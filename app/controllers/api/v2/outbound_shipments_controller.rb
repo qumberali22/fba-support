@@ -82,7 +82,8 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     locations = ShipmentLocation.where(inbound_shipment_id: nil)
 
     shipplans.each_with_index do |plan, index|
-      plan.expected_location = locations[index]
+      locations_count = ShipmentLocation.count
+      plan.expected_location = (locations[index].present?) ? locations[index] : ShipmentLocation.where(location_number: (locations_count+1)).first_or_create
     end
 
     ((render json: {success: false, message: 'Shipplan is not created.'}, status: 422);return) if shipplans.count == 0
@@ -229,6 +230,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   def map_filters(filters_hash)
     return if filters_hash.blank? || filters_hash[:filters].blank?
     filters_hash[:filters].each do |filter|
+
       case filter[:field]
       when "keyword"
         @search = filter[:value]
@@ -242,6 +244,8 @@ class Api::V2::OutboundShipmentsController < ActionController::API
         @workable_id = filter[:value]
       when "gated"
         @sku_status = filter[:value]
+      when "fnsku"
+        @fnsku_in_list = in_list_query(filter[:value])
       end
     end
   end
@@ -398,6 +402,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   def destroy
     if @work_order.shipment_id.present?
       shipment = InboundShipment.find_by_shipment_id(@work_order.shipment_id)
+      ((render json: {status: false, message: 'You can remove item from working shipment only!'}, status: 422);return) unless shipment.shipment_status == "WORKING"
       in_shipment_quantity = @work_order.in_shipment_quantity
       shipment_item = @work_order.inbound_shipment_item
       new_qty = shipment_item.quantity_shipped - in_shipment_quantity.to_i
@@ -417,6 +422,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def remove_from_belt
+    ((render json: {success: true, message: "Work Order is not valid!"}, status: 422);return) if @work_order.shipment_id.blank?
     @work_order.update(removal_label_status: "HIDDEN")
     render json: {success: true, message: "Updated Successfully!", work_order: @work_order}, status: 200
   end
@@ -428,16 +434,22 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   private
-    # Use callbacks to share common setup or constraints between actions.
+
+  def in_list_query(value)
+    (["seller_skus.fnsku = '%s'"] * value.size).join(' OR ') % value.collect(&:strip)
+  end
+
+  # Use callbacks to share common setup or constraints between actions.
   def set_outbound_shipment
     @work_order = OutboundShipment.find(params[:id])
   end
 
   def work_orders_json(search:, page:, per_page:, user_id: nil)
-    work_orders = user_work_orders.where(by_new_flow: true).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]).where('seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{search}%")
+    work_orders = user_work_orders.where(by_new_flow: true).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]).where('outbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{search}%")
     work_orders = work_orders.where(users: { id: user_id }) if user_id.present?
     work_orders = work_orders.where(loose_box: @loose_box) if @loose_box.present?
     work_orders = work_orders.where(shipment_id: @shipment_id) if @shipment_id.present?
+    work_orders = work_orders.where(@fnsku_in_list) if @fnsku_in_list.present?
     work_orders = work_orders.where(workable_type: 'PendingPo', workable_id: @workable_id) if @workable_id.present?
     if @sku_status
       work_orders = work_orders.where.not(seller_skus: {sku_status: "OK"})

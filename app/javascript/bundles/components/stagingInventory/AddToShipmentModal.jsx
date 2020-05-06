@@ -47,6 +47,23 @@ export default class AddToShipmentModal extends Component {
       field: 'sku_count',
       width: 90
     }, {
+      headerName: 'Location',
+      width: 120,
+      cellRenderer: ({ data }) => {
+        const { locations } = data || {};
+        if (!locations || !locations.length) {
+          return 'N/A';
+        }
+  
+        let location = ''
+        locations.forEach(({ location_number }, index) => {
+          location += location_number;
+          if (index !== locations.length - 1) location += ', ';
+        });
+  
+        return location
+      }
+    }, {
       headerName: 'Actions',
       pinned: 'right',
       width: 90,
@@ -160,6 +177,7 @@ export default class AddToShipmentModal extends Component {
                 columnDefs={this.columnDefinitions}
                 rowData={shipments}
                 rowHeight={30}
+                enableCellTextSelection={true}
                 getRowNodeId={({ id }) => id}
                 pagination={false}
                 suppressRowClickSelection={true}

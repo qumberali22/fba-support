@@ -47,6 +47,12 @@ class Api::V2::UsersController < ActionController::API
     }), status: 200
   end
 
+  def all_users
+    ((render json: {success: false, message: "You are not allowed to do this action"}, status: 422);return) unless current_user.admin?
+    users = User.select("id, first_name, last_name")
+    render json: {success: true, users: users.as_json({for_drop_down: true})}
+  end
+
   private
 
   def vendor_params

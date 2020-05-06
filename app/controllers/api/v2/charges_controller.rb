@@ -106,7 +106,7 @@ class Api::V2::ChargesController < ActionController::API
         else
           render json: {
             success: false,
-            error: 'Unable to remove credit card!'
+            error: 'Unable to remove payment details!'
           }
         end
       else
@@ -131,7 +131,7 @@ class Api::V2::ChargesController < ActionController::API
       else
         render json: {
           success: false,
-          message: 'User has not added the card details!'
+          message: 'User has not added the valid payment details!'
         }
         UserMailer.send_invalid_card_notification(user).deliver_now
         return
@@ -170,6 +170,19 @@ class Api::V2::ChargesController < ActionController::API
         return
       end
 
+      if invoice_object.payment_requested_at.present?
+        response = {
+          success: false,
+          message: "Invoice has already been requested! It may take upto 5 business days for payment to confirm!",
+          invoice: invoice_object
+        }
+        render json: response
+        return
+      end
+
+      if invoice_object.chargeable_total.present? && (invoice_object.grand_total != invoice_object.chargeable_total.to_f.round(2))
+        UserMailer.notify_total_mismatch(invoice_object, invoice_object.chargeable_total.to_f).deliver_now
+      end
       charge = Stripe::Charge.create(customer: user.stripe_id,
         amount: (invoice_object.total * 100).to_i,
         currency: "usd",
@@ -181,7 +194,12 @@ class Api::V2::ChargesController < ActionController::API
           name: invoice_object.name
         }
       )
-      invoice_object.set_charge(charge.id)
+      if charge.status == "pending"
+        invoice_object.update(payment_requested_at: Time.current, stripe_charge_id: charge.id,
+                       default_source_bank: charge.source.object == "bank_account", source_last_four: charge.source.last4)
+      else
+        invoice_object.set_charge(charge.id)
+      end
       response = {
         success: true,
         charge: charge

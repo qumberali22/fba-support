@@ -26,7 +26,6 @@
 # Indexes
 #
 #  index_vendoritems_on_asin_and_upc                 (asin,upc)
-#  index_vendoritems_on_case_quantity                (case_quantity)
 #  index_vendoritems_on_seller_sku_id                (seller_sku_id)
 #  index_vendoritems_on_vendor_id                    (vendor_id)
 #  index_vendoritems_on_vendorasin_id                (vendorasin_id)
@@ -82,12 +81,8 @@ class Vendoritem < ApplicationRecord
   end
 
   def title
-    title = vendortitle || vendorasin.name
-    unless title.nil?
-      title
-    else
-      "Missing Name"
-    end
+    title = vendortitle || vendorasin.name || seller_sku&.item_name
+    title.presence || "Missing Name"
   end
 
   def as_json(options={})
@@ -191,29 +186,29 @@ class Vendoritem < ApplicationRecord
     unless seller_sku.nil?
       unless seller_sku.prepinstruction.nil?
         if seller_sku.prepinstruction.downcase.include? "Labeling".downcase
-          fee += 0.22
+          fee += LABELING_CHARGES
         end
         if seller_sku.prepinstruction.downcase.include? "Bubble".downcase
-          fee += 0.80
+          fee += BUBBLE_CHARGES
         end
         if seller_sku.prepinstruction.downcase.include? "Polybag".downcase
-          fee += 0.46
+          fee += POLYBAG_CHARGES
         end
         if seller_sku.prepinstruction.downcase.include? "Box".downcase
-          fee += 1.5
+          fee += BOX_CHARGES
         end
         if seller_sku.prepinstruction.downcase.include? "Taping".downcase
-          fee += 0.22
+          fee += TAPING_CHARGES
         end
         if packcount > 1
-          fee += 0.46
+          fee += QUANTITY_IN_CASE_CHARGES
         end
       end
     end
     fee
   end
 
-  def update_seller_sku
+  def update_seller_sku(update_vendor = false)
     if seller_sku.present?
       formatted_margin = margin.infinite? ? 0.0 : margin
       seller_sku.update(cost: cost,
@@ -221,8 +216,8 @@ class Vendoritem < ApplicationRecord
                         margin: formatted_margin,
                         min_price: min_price.to_f,
                         max_price: max_price.to_f,
-                        vendor_id: vendor.try(:id).presence,
                         pack_count: packcount)
+      seller_sku.update(vendor_id: vendor.id) if update_vendor
     end
   end
 

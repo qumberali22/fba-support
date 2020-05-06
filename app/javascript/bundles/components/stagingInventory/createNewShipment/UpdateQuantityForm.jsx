@@ -217,6 +217,7 @@ class UpdateQuantity extends Component {
               animateRows={true}
               columnDefs={this.columnDefinitions}
               rowHeight={30}
+              enableCellTextSelection={true}
               rowData={workOrders}
               pagination={false}
               suppressRowClickSelection={true}
