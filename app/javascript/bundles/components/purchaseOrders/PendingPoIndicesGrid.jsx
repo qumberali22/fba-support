@@ -374,7 +374,7 @@ class Grid extends React.Component {
         !value || value.length === 0
           ? {
               "background-color": "red",
-              color: "white",
+              color: "black",
               "text-align": "center",
             }
           : {
