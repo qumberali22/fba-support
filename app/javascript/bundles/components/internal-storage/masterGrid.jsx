@@ -744,7 +744,7 @@ class Grid extends React.Component {
         maskClosable={false}
         onOk={this.createNewItem}
         okText="Create"
-        okButtonProps={(sellable_quantity && unsellable_quantity && userId && vendorId && locationId)  ? { disabled: false } : { disabled: true }}
+        okButtonProps={(item_value && sellable_quantity && unsellable_quantity && userId && vendorId && locationId)  ? { disabled: false } : { disabled: true }}
         onCancel={this.closeModalForStorage}
         cancelText="Close"
       >
