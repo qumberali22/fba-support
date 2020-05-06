@@ -26,6 +26,7 @@
 #  bundle_quantity              :integer
 #  case_quantity                :integer
 #  order_id                     :string(255)
+#  in_shipment_quantity         :integer          default(0)
 #  invoice_number               :string(255)
 #
 # Indexes
@@ -93,7 +94,7 @@ class PendingPo < ApplicationRecord
   end
 
   def amz_shipped_quantity
-    work_orders.sum(&:shipped_quantity)
+    work_orders.joins(:inbound_shipment_item).uniq.sum(&:shipped_quantity)
   end
 
   def confirmed_cost
