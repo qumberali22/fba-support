@@ -118,7 +118,7 @@ class Grid extends React.Component {
           updateObj: pending_po_index,
         }).then(({ payload }) => {
           if (payload) {
-            node.data = data.pending_po_index;
+            node.data = payload.pending_po_index;
             this.gridApi.redrawRows({
               rowNodes: [node]
             });
@@ -137,7 +137,7 @@ class Grid extends React.Component {
             updateObj: pending_po_index,
           }).then(({ payload }) => {
             if (payload) {
-              node.data = data.pending_po_index;
+              node.data = payload.pending_po_index;
               this.gridApi.redrawRows({
                 rowNodes: [node]
               });
