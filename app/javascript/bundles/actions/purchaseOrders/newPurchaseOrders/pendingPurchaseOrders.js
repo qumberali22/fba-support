@@ -477,7 +477,7 @@ export const updateShipmentQty = ({ poId, shipmentId, qty }) => (dispatch) => {
 
       notification.success({
         message: 'UPDATE SHIPMENT QTY',
-        description: 'Gated item has been deleted successfully',
+        description: 'Shipment quantity has been updated successfully.',
         top: 65
       });
 

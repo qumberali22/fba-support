@@ -1,7 +1,7 @@
 import React from 'react'
 import { Drawer } from 'antd';
 
-import PendingItemsGrid from './PendingItemsGrid';
+import PendingItemsGrid from './PendingItems/PendingItemsGrid';
 import InboundShipmentGrid from './InboundShipmentGrid';
 
 export default (props) => {
