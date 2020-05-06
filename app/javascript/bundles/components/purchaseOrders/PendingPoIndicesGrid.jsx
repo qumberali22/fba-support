@@ -116,18 +116,34 @@ class Grid extends React.Component {
         updatePendingPoIndices({
           id,
           updateObj: pending_po_index,
+        }).then(({ payload }) => {
+          if (payload) {
+            node.data = data.pending_po_index;
+            this.gridApi.redrawRows({
+              rowNodes: [node]
+            });
+          }
         });
       }
-      newValue = parseInt(newValue, 10);
-      oldValue = parseInt(oldValue, 10);
-
-      if (newValue >= 0 && newValue !== oldValue) {
-        params.data[field] = newValue;
-        isValueChanged = true;
-        updatePendingPoIndices({
-          id,
-          updateObj: pending_po_index,
-        });
+      else{
+        newValue = parseInt(newValue, 10);
+        oldValue = parseInt(oldValue, 10);
+  
+        if (newValue >= 0 && newValue !== oldValue) {
+          params.data[field] = newValue;
+          isValueChanged = true;
+          updatePendingPoIndices({
+            id,
+            updateObj: pending_po_index,
+          }).then(({ payload }) => {
+            if (payload) {
+              node.data = data.pending_po_index;
+              this.gridApi.redrawRows({
+                rowNodes: [node]
+              });
+            }
+          });
+        }
       }
     }
 
