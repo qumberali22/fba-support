@@ -139,6 +139,7 @@ class SellerSku < ApplicationRecord
     vendoritems.update_all(packcount: pack_count)
     Po.where(vendoritem_id: vendoritems.pluck(:id)).update_all(bundle_quantity: pack_count)
     PendingPo.where(vendoritem_id: vendoritems.pluck(:id)).update_all(bundle_quantity: pack_count)
+    ShipmentInvoiceItem.joins(:shipment_invoice,:inbound_shipment_item).where("shipment_invoices.approval_date IS NULL AND shipment_invoices.paid_date IS NULL AND inbound_shipment_items.seller_sku = ?", sku).update_all(quantity_in_case: bundle_quantity)
   end
 
   # has_and_belongs_to_many :vendoritems, association_foreign_key: 'vendorasin_id', join_table: 'vendorasins'
