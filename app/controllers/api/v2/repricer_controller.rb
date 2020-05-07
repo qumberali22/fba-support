@@ -184,7 +184,7 @@ class Api::V2::RepricerController < ActionController::API
   end
 
   def update_product_with_sellersku
-    url = action_url  + "update-single-product-with-sellersku/" + params[:id]
+    url = action_url  + "products/update_with_sku/" + params[:id]
     begin
       response = HTTParty.patch(url, body: params[:product].to_json)
 
@@ -207,9 +207,9 @@ class Api::V2::RepricerController < ActionController::API
   end
 
   def bulk_update_products
-    url = action_url  + "bulk-update-products"
+    url = action_url  + "products/bulk-update"
     begin
-      response = HTTParty.post(url, body: params[:bulk].to_json)
+      response = HTTParty.post(url, body: params[:bulk])
 
       if response['error']
         render json: {
@@ -219,6 +219,82 @@ class Api::V2::RepricerController < ActionController::API
       else
         render json: {
           success: true
+        }
+      end
+    rescue => e
+      render json: {
+        success: false,
+        error: e.to_s
+      }
+    end
+  end
+
+  def get_repricer_status
+    request_url = request.original_fullpath
+    query_params = request_url.split('/get_repricer_status')[1]
+
+    url = action_url + "users/repricer-status/" + query_params
+
+    begin
+      response = HTTParty.get(url)
+
+      if response['error']
+        render json: {
+          success: false,
+          error: response['error']
+        }
+      else
+        render json: {
+          success: true,
+          user: response['user']
+        }
+      end
+    rescue => e
+      render json: {
+        success: false,
+        error: e.to_s
+      }
+    end
+  end
+
+  def subscribe_repricer
+    url = action_url  + "users/subscribe-to-repricer"
+    begin
+      response = HTTParty.post(url, body: params[:user])
+      if response['error']
+        render json: {
+          success: false,
+          error: response['error']
+        }
+      else
+        render json: {
+          success: true,
+          user: response['user']
+        }
+      end
+    rescue => e
+      render json: {
+        success: false,
+        error: e.to_s
+      }
+    end
+  end
+
+  def unsubscribe_repricer
+    url = action_url  + "users/unsubscribe-to-repricer/" + params[:id]
+
+    begin
+      response = HTTParty.delete(url)
+
+      if response['error']
+        render json: {
+          success: false,
+          error: response['error']
+        }
+      else
+        render json: {
+          success: true,
+          userId: response['userId']
         }
       end
     rescue => e
