@@ -7,6 +7,7 @@ import CreateShipmentModel from './createNewShipment/CreateNewShipmentModal';
 import AddPOToShipmentModal from './createNewShipment/AddPOToShipmentModal';
 import ShipmentContent from './ShipmentContent';
 import RecipientFormModal from './RecipientFormModal';
+import { wholeNumber } from '../../../../../../../utils/regex';
 
 export default class AddToShipmentModal extends Component {
   state = {
@@ -19,6 +20,32 @@ export default class AddToShipmentModal extends Component {
 
   columnDefinitions = [
     {
+      colId: 'error',
+      headerName: 'Reason',
+      field: 'reason',
+      width: 200,
+      cellStyle: ({ value }) => {
+        let style = {
+          color: 'white'
+        };
+
+        if (value) {
+          style = {
+            ...style,
+            backgroundColor: 'red',
+            border: 'red 1px solid'
+          }
+        } else {
+          style = {
+            ...style,
+            backgroundColor: '#2BAE66FF',
+            border: '#2BAE66FF 1px solid'
+          }
+        }
+        return style;
+      },
+      cellRenderer: ({ value }) => value || 'Status OK'
+    }, {
       headerName: 'Product',
       children: [
         {
@@ -124,19 +151,20 @@ export default class AddToShipmentModal extends Component {
         width: 100,
         field: 'in_shipment_quantity'
       }, {
-        headerName: 'Remaining',
+        headerName: 'Remaining  Bundle',
         width: 100,
         field: 'quantity_available_for_shipment'
       }, {
         headerName: 'Case',
         width: 100,
         field: 'case_quantity',
-        cellRenderer: ({ value }) => (value || 'N/A')
+        editable: true,
+        cellRendererFramework: ({ value }) => <div>{value || 'N/A'} <Icon type='edit'/></div>
       }, {
         headerName: 'Bundle',
+        field: 'bundle_quantity',
         width: 100,
         sortable: true,
-        field: 'bundle_quantity',
         cellRenderer: ({ value }) => (value || 'N/A')
       }]
     },
@@ -287,6 +315,22 @@ export default class AddToShipmentModal extends Component {
   gridReady = (params) => {
     this.gridApi = params.api;
     this.columnApi = params.columnApi;
+
+    this.columnApi.setColumnVisible('error', false);
+  }
+
+  handlePostGetPoIndex = () => {
+    const { addIntoExistingShipment } = this.props;
+    const { invalidItems = [] } = addIntoExistingShipment || {};
+
+    const nodes = invalidItems.map(({ seller_sku, reason }) => {
+      const node = this.gridApi.getRowNode(seller_sku);
+      node.data.reason = reason;
+      return node;
+    });
+
+    this.gridApi.refreshCells({ rowNodes: nodes });
+    this.columnApi.setColumnVisible('error', true);
   }
 
   defaultColDef = {
@@ -302,6 +346,31 @@ export default class AddToShipmentModal extends Component {
       value = `$${value}`;
     }
     return value;
+  }
+
+  handleOnCellValueChanged = ({ colDef, oldValue, newValue, node }) => {
+    const { updateCaseQty } = this.props;
+    if (oldValue == newValue) return;
+    const { field } = colDef;
+    const { data } = node;
+    const { id } = data || {};
+
+    if (!wholeNumber.test(newValue)) {
+      node.data[field] = oldValue;
+      return this.gridApi.refreshCells({ rowNodes: [node] });
+    }
+
+    node.data.isCaseQtyUpdating = true;
+    this.gridApi.refreshCells({ rowNodes: [node] });
+
+    updateCaseQty({ id, key: field, value: newValue })
+      .then(({ isUpdated }) => {
+        if (!isUpdated) {
+          node.data[field] = oldValue;
+        }
+        node.data.isCaseQtyUpdating = false; 
+        this.gridApi.refreshCells({ rowNodes: [node] });
+      });
   }
 
   render() {
@@ -360,11 +429,12 @@ export default class AddToShipmentModal extends Component {
               columnDefs={this.columnDefinitions}
               rowData={pendingPos}
               rowHeight={30}
-              getRowNodeId={({ id }) => id}
+              getRowNodeId={({ vendoritem }) => vendoritem.seller_sku.sku}
               pagination={false}
               suppressRowClickSelection={true}
               suppressPaginationPanel={true}
               suppressScrollOnNewData={true}
+              onCellValueChanged={this.handleOnCellValueChanged}
               defaultColDef={this.defaultColDef}
             />
           </div>
@@ -381,6 +451,7 @@ export default class AddToShipmentModal extends Component {
           {...this.state}
           onClose={this.handleCloseAddToShipmentModal}
           openCreateShipmnetModal={this.handleOpenCreateShipmentModal}
+          handlePostGetPoIndex={this.handlePostGetPoIndex}
         />
 
         <RecipientFormModal

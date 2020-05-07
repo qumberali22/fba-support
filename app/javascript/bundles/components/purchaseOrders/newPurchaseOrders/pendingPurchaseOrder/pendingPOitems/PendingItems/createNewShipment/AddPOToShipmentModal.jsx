@@ -86,7 +86,7 @@ export default class AddToShipmentModal extends Component {
   }
 
   handleAddMultipleIntoExistingShipment = ({ id }) => {
-    const { poItems, addRemainingToShipment, onClose, getPoIndex } = this.props;
+    const { poItems, addRemainingToShipment, onClose, getPoIndex, handlePostGetPoIndex } = this.props;
     const { pendingPoIndex } = poItems || {};
     const { id: poIndexId } = pendingPoIndex || {};
 
@@ -95,7 +95,8 @@ export default class AddToShipmentModal extends Component {
         if (!isAddedIntoShipment) return;
 
         onClose();
-        getPoIndex({ poIndexId });
+        getPoIndex({ poIndexId })
+          .then(() => handlePostGetPoIndex());
       });
   }
 

@@ -245,11 +245,17 @@ export const addRemainingToShipment = ({ poIndexId, shipmentId }) => (dispatch) 
       "pending_po_index_id": poIndexId
     }
   })
-    .then(() => {
+    .then(({ data }) => {
+      const { invalid_items } = data || {};
+
+      dispatch({
+        type: 'ADD_REMAINING_PO_TO_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_SUCCESS',
+        payload: { invalidItems: invalid_items }
+      })
 
       notification.success({
         message: 'ADD REMAINING PO TO SHIPMENT',
-        description: 'Items has been added successfully into existing Shipmen',
+        description: 'Items has been added successfully into existing Shipment',
         top: 65
       });
 
@@ -534,5 +540,46 @@ export const getShipmentItems = ({ id }) => (dispatch) => {
       });
 
       return dispatch({ type: 'GET_SHIPMENT_ITEMS_FOR_PENDING_PURCHASE_ITEMS_FAILED' });
+    });
+};
+
+export const updateCaseQty = ({ id, key, value }) => (dispatch) => {
+  dispatch({ type: 'UPDATE_CASE_QTY_FOR_PENDING_PURCHASE_ORDER_REQUEST' });
+
+  return axios({
+    method: 'put',
+    url: `/api/v2/pending_pos/${id}/update_case_quantit`,
+    data: {
+      pending_po: JSON.stringify({
+        [key]: value
+      })
+    }
+  })
+    .then(({ data }) => {
+      dispatch({
+        type: 'UPDATE_CASE_QTY_FOR_PENDING_PURCHASE_ORDER_SUCCESS'
+      });
+
+      notification.success({
+        message: 'UPDATE CASE QUANTITY',
+        description: 'Case quantity has been updated successfully',
+        top: 65
+      });
+
+      return { isUpdated: true };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'UPDATE CASE QUANTITY',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'UPDATE_CASE_QTY_FOR_PENDING_PURCHASE_ORDER_FAILED' });
+      return { isUpdated: false };
     });
 };
