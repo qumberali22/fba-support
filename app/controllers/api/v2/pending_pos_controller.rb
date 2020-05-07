@@ -41,6 +41,12 @@ class Api::V2::PendingPosController < ActionController::API
     render json: {success: true, pending_po: pending_po_json(pending_po)}
   end
 
+  def update_case_quantity
+    pending_po = PendingPo.find(params[:id])
+    pending_po.update(pending_po_params)
+    render json: {success: true, pending_po: pending_po_json(pending_po)}
+  end
+
   def destroy
     pending_po = PendingPo.find(params[:id])
     ((render json: {success: false, message: "You cannot delete this pending po as some quantity already received against it."}, status: 422);return) if pending_po.received_quantity > 0
@@ -385,7 +391,7 @@ class Api::V2::PendingPosController < ActionController::API
 
   def pending_po_params
     params[:pending_po] = JSON.parse(params[:pending_po])
-    params.require(:pending_po).permit(:bundle_quantity, :order_quantity, :received_quantity, :confirmed_qty, :paid_qty, :cost, :status, :order_id)
+    params.require(:pending_po).permit(:bundle_quantity, :case_quantity, :order_quantity, :received_quantity, :confirmed_qty, :paid_qty, :cost, :status, :order_id)
   end
 
 end

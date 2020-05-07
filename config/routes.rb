@@ -419,6 +419,7 @@ Rails.application.routes.draw do
           post :complete
           post :create_ship_plan
           put :update_bundle_quantity
+          put :update_case_quantity
         end
       end
 
