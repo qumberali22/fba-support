@@ -1,18 +1,20 @@
 import React, { Component } from 'react'
-import { PageHeader, Spin, Tooltip, Button, Tag, Popover, Popconfirm } from 'antd';
+import { PageHeader, Spin, Tooltip, Button, Tag, Popover, Popconfirm, Icon } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
 
 import CreateShipmentModel from './createNewShipment/CreateNewShipmentModal';
 import AddPOToShipmentModal from './createNewShipment/AddPOToShipmentModal';
 import ShipmentContent from './ShipmentContent';
+import RecipientFormModal from './RecipientFormModal';
 
 export default class AddToShipmentModal extends Component {
   state = {
     isCreateShipmentModalOpen: false,
     selectedNode: {},
     isModalOpenAddToShipment: false,
-    addingMultipleItemsIntoShipment: false
+    addingMultipleItemsIntoShipment: false,
+    isRecipientModalOpen: false
   }
 
   columnDefinitions = [
@@ -103,7 +105,11 @@ export default class AddToShipmentModal extends Component {
         const { inbound_shipment_items } = data;
 
         return inbound_shipment_items && inbound_shipment_items.length
-          ? <Popover placement='left' content={<ShipmentContent {...data} />}>{inbound_shipment_items.length}</Popover>
+          ? <Popover
+              placement='left'
+              content={<ShipmentContent {...data} />}>
+                {inbound_shipment_items.length} <Icon type='bars'/>
+            </Popover>
           : <div>N/A</div>;
       }
     }, {
@@ -224,7 +230,7 @@ export default class AddToShipmentModal extends Component {
             <Popconfirm
               placement="left"
               title="Do you want to Delete this Item?"
-              disabled={quantity_available_for_shipment}
+              disabled={!quantity_available_for_shipment}
               onConfirm={() => {
                 deleteGatedPo({ poId: id})
                   .then(({ isDeleted }) => {
@@ -242,7 +248,7 @@ export default class AddToShipmentModal extends Component {
               }}>
               <Tooltip title='Delete'>
                 <Button
-                  disabled={quantity_available_for_shipment}
+                  disabled={!quantity_available_for_shipment}
                   type='danger'
                   style={{
                     width: 35,
@@ -299,8 +305,8 @@ export default class AddToShipmentModal extends Component {
   }
 
   render() {
-    const { poItems, sendLabels, getLabelStatus } = this.props;
-    const { pendingPos, fetching, pendingPoIndex, fetchingLabels, fetchingStatus, labelsStatus } = poItems || {};
+    const { poItems, getLabelStatus } = this.props;
+    const { pendingPos, fetching, pendingPoIndex, fetchingStatus, labelsStatus } = poItems || {};
     const { inbound_shipments, id } = pendingPoIndex || {};
 
     return (
@@ -325,11 +331,10 @@ export default class AddToShipmentModal extends Component {
               onClick={() => getLabelStatus({ poIndexId: id })}
             />,
             <Button
-              loading={fetchingLabels}
               disabled={!inbound_shipments || !inbound_shipments.length}
               key="3"
               size='small'
-              onClick={() => sendLabels({ poIndexId: id })}
+              onClick={() => this.setState({ isRecipientModalOpen: true })}
               type='primary'>
               Send Labels
             </Button>,
@@ -376,6 +381,12 @@ export default class AddToShipmentModal extends Component {
           {...this.state}
           onClose={this.handleCloseAddToShipmentModal}
           openCreateShipmnetModal={this.handleOpenCreateShipmentModal}
+        />
+
+        <RecipientFormModal
+          {...this.props}
+          {...this.state}
+          onClose={() => this.setState({ isRecipientModalOpen: false })}
         />
       </div>
     );

@@ -227,16 +227,15 @@ class CreatePlan extends Component {
     const deliveredByAmazon = getFieldValue('isDeliveredByAmazon');
 
     const { data } = selectedNode  || {};
-    const { bundle_quantity, order_quantity, quantity_available_for_shipment } = data || {};
+    const { quantity_available_for_shipment } = data || {};
 
-    const maxPlanQty = order_quantity / bundle_quantity;
     return (
       <Fragment>
         <Form {...formItemLayout}>
         <Form.Item label="Shipment Type" {...formItemConfig}>
           {getFieldDecorator('isSingle')(
             <Switch
-              onChange={(isSingleShipment) => this.handleOnChange({ isSingleShipment, quantity_available_for_shipment })}
+              onChange={(isSingleShipment) => this.handleOnChange({ isSingleShipment, maxPlanQty: quantity_available_for_shipment })}
               defaultChecked={isSingleShipment}
               checkedChildren="Create Single"
               unCheckedChildren="Create Multiple"

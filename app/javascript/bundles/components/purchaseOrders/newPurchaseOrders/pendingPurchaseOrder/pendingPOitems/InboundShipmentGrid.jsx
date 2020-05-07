@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { PageHeader, Tag, Spin, Tooltip, Button } from 'antd';
+import { PageHeader, Tag, Spin, Tooltip, Button, Icon } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 import ShipmentItemsModal from './ShipmentItemsModal';
@@ -84,13 +84,23 @@ export default class InboundShipmentGrid extends Component {
   }
 
   render() {
-    const { poItems } = this.props;
+    const { poItems, getPoIndex } = this.props;
     const { pendingPoIndex, fetching } = poItems || {};
-    const { inbound_shipments } = pendingPoIndex || {};
+    const { inbound_shipments, id } = pendingPoIndex || {};
 
     return (
       <div style={{ height: '100%' }}>
-        <PageHeader title="Shipments" />
+        <PageHeader title="Shipments"
+          extra={[
+            <Button
+              key={1}
+              icon='reload'
+              style={{ marginRight: '-25px' }}
+              type='primary'
+              onClick={() => getPoIndex({ poIndexId: id })}
+            />
+          ]}
+        />
         <Spin tip='Loading...' spinning={fetching}>
           <div className='ag-theme-balham' style={{ height: '100%' }}>
             <AgGridReact
