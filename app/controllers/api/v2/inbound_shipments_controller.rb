@@ -383,6 +383,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
       shipment.generate_invoice
       shipment.generate_shipment_invoice
       shipment.shipment_locations.update(inbound_shipment_id: nil)
+      shipment.outbound_shipments.update(removal_label_status: "HIDDEN")
       UserMailer.shipment_mark_as_shipped_notification(user, sku_count, total_units, shipment.shipment_id).deliver_now
       render json: {success: true, message: "Shipment mark as SHIPPED and Locations have been released!"}, status: 200
     else
