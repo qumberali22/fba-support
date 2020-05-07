@@ -710,7 +710,7 @@ class Grid extends React.Component {
   }
   openModalForItemCreation = () => {
     const { isNewItemModalOpen, sellable_quantity, unsellable_quantity, userId, vendorId, locationId, item_value } = this.state;
-    const { users, userLocations } = this.props;
+    const { users, userLocations, fetching } = this.props;
     let locationOptions = [];
     if (userLocations && userLocations.length) {
       locationOptions = userLocations.map(({id, pallet, row}) => {
@@ -743,8 +743,8 @@ class Grid extends React.Component {
         destroyOnClose={true}
         maskClosable={false}
         onOk={this.createNewItem}
-        okText="Create"
-        okButtonProps={(item_value && sellable_quantity && unsellable_quantity && userId && vendorId && locationId)  ? { disabled: false } : { disabled: true }}
+        okText={fetching ? 'Creating' : 'Create'}
+        okButtonProps={(item_value && userId && vendorId && locationId )  ? { disabled: false, loading: fetching} : { disabled: true }}
         onCancel={this.closeModalForStorage}
         cancelText="Close"
       >
@@ -752,7 +752,6 @@ class Grid extends React.Component {
           <Row style={{ marginTop: 5 }}>
           <Col span={24}>
               <Input
-                size ="small"
                 placeholder="Enter ASIN/UPC"
                 value={item_value}
                 onChange={({target}) => this.setState({item_value: target.value.trim()})}
@@ -762,7 +761,6 @@ class Grid extends React.Component {
           <Row style={{ marginTop: 5 }}>
             <Col span={24}>
               <Select
-                size="small"
                 addonBefore="Sellable: "
                 style={{ marginTop: 5 }}
                 placeholder="Select user"
@@ -776,7 +774,6 @@ class Grid extends React.Component {
           <Row style={{ marginTop: 5 }}>
             <Col span={24}>
               <Select
-                size="small"
                 addonBefore="Sellable: "
                 disabled={!userId}
                 placeholder="Select vendor"
@@ -794,7 +791,6 @@ class Grid extends React.Component {
                 showSearch
                 optionFilterProp="children"
                 disabled={!userId}
-                size="small"
                 addonBefore="Sellable: "
                 placeholder="Select location"
                 onChange={this.selectAddItemLocation}
@@ -807,7 +803,6 @@ class Grid extends React.Component {
           <Row style={{ marginTop: 5 }}>
             <Col span={11}>
               <Input
-                size="small"
                 type="number"
                 addonBefore="Sellable: "
                 value={sellable_quantity}
@@ -817,7 +812,6 @@ class Grid extends React.Component {
             <Col span={2}></Col>
             <Col span={11}>
               <Input
-                size="small"
                 type="number"
                 addonBefore="Unsellable: "
                 value={unsellable_quantity}

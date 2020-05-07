@@ -19,6 +19,7 @@ const initialState = {
 const masterInternalStorage = (state = initialState, action) => {
   switch (action.type) {
     case 'SAVE_RELISTING_MASTERS_INTERNAL_STORAGE_REQUEST':
+    case 'SAVE_ITEM_FOR_STORAGE_REQUEST':
     case 'SEARCH_RELIST_ASIN_INTERNAL_LOCAITON_REQUEST':
     case 'ADD_LOCATION_ITEM_FOR_PO_MASTER_USER_REQUEST':
     case 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_REQUEST':
@@ -45,6 +46,12 @@ const masterInternalStorage = (state = initialState, action) => {
         ...state,
         locationsItems: locations,
         totalRecords,
+        fetching: false
+      };
+    }
+    case 'SAVE_ITEM_FOR_STORAGE_SUCCESS': {
+      return {
+        ...state,
         fetching: false
       };
     }
@@ -110,7 +117,8 @@ const masterInternalStorage = (state = initialState, action) => {
     case 'GET_ALL_USERS_LOCATIONS_FAILED':
     case 'REMOVE_STORED_ITEM_SUCCESS':
     case 'REMOVE_STORED_ITEM_FAILED':
-    case 'GET_STORAGE_LOCATIONS_FOR_MASTERS_FAILED': {
+    case 'GET_STORAGE_LOCATIONS_FOR_MASTERS_FAILED':
+    case 'SAVE_ITEM_FOR_STORAGE_FAILED': {
       return {
         ...state,
         fetching: false
