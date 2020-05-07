@@ -275,7 +275,7 @@ class Grid extends React.Component {
       headerName: 'Margin',
       field: 'margin',
       width: 110,
-      cellRenderer: ({ value }) => this.formatAmount(value)
+      cellRenderer: ({ value }) => this.formatPercent(value)
     },
     {
       headerName: 'FBAfee',

@@ -30,12 +30,12 @@ namespace :pay_invoices do
             invoice.update(paid_date: Time.current, stripe_charge_id: charge.id,
                            default_source_bank: charge.source.object == "bank_account", source_last_four: charge.source.last4)
             success_paid << {amount: amount, shipment_id:  invoice.inbound_shipment.shipment_id, invoice_name: invoice.name}
-            invoices_hash << { status: true, message: "Charged successfully.", amount: amount.round(2), shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user}
+            invoices_hash << { status: true, message: "Charged successfully.", amount: amount.round(2), shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user, prep_fee: invoice.prep_total}
           elsif charge.status == "pending"
             invoice.update(payment_requested_at: Time.current, stripe_charge_id: charge.id,
                            default_source_bank: charge.source.object == "bank_account", source_last_four: charge.source.last4)
             requested_invoices << {amount: amount, shipment_id:  invoice.inbound_shipment.shipment_id, invoice_name: invoice.name}
-            invoices_hash << { status: true, message: "Invoice Charged requsted.", amount: amount.round(2), shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user}
+            invoices_hash << { status: true, message: "Invoice Charged requsted.", amount: amount.round(2), shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user, prep_fee: invoice.prep_total}
           else
             invoices_hash << { status: false, message: "Payment Failed.", amount: amount.round(2), shipment_id: invoice.inbound_shipment.shipment_id, invoice_name: invoice.name, user: user }
             failed_paid << {amount: amount, shipment_id:  invoice.inbound_shipment.shipment_id, invoice_name: invoice.name}

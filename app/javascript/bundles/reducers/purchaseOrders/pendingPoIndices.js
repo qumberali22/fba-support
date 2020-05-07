@@ -22,6 +22,7 @@ const pendingPoIndices = (state = initialState, action) => {
       };
     }
     case 'GET_BASE_64_IMAGE_FOR_PENDING_PO_INDICES_REQUEST':
+    case 'UPDATE_PENDING_PO_INDICES_REQUEST':
     case 'GET_VENDORS_FOR_PENDING_PO_INDICES_REQUEST':
     case 'GET_PENDING_PO_INDICES_REQUEST': {
       return {
@@ -38,6 +39,12 @@ const pendingPoIndices = (state = initialState, action) => {
         purchaseOrders: pending_po_indices
       };
     }
+    case 'UPDATE_PENDING_PO_INDICES_SUCCESS': {
+      return {
+        ...state,
+        fetching: false,
+      };
+    }
     case 'SET_PAGINATION_PENDING_PO_INDICES': {
       return {
         ...state,
@@ -49,6 +56,7 @@ const pendingPoIndices = (state = initialState, action) => {
     }
     case 'GET_BASE_64_IMAGE_FOR_PENDING_PO_INDICES_SUCCESS':
     case 'GET_BASE_64_IMAGE_FOR_PENDING_PO_INDICES_FAILED':
+    case 'UPDATE_PENDING_PO_INDICES_FAILED':
     case 'GET_PENDING_PO_INDICES_FAILED':
     case 'GET_VENDORS_FOR_PENDING_PO_INDICES_FAILED': {
       return {

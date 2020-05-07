@@ -34,6 +34,7 @@ class ShipmentInvoiceItem < ApplicationRecord
       hash[:title] = shipment_item_json[:title]
       hash[:cost] = cost
       hash[:upc] = shipment_item_json[:upc]
+      hash[:vendor_name] = vendor_name
     end
   end
 
@@ -67,6 +68,10 @@ class ShipmentInvoiceItem < ApplicationRecord
       prep_fee_total += QUANTITY_IN_CASE_CHARGES * pack_quantity
     end
     prep_fee_total
+  end
+
+  def vendor_name
+    inbound_shipment_item.vendoritem.vendor.name rescue "N/A"
   end
 
 end
