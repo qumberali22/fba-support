@@ -31,7 +31,7 @@
             email: current_user.email,
             mws: {
                 authToken: current_user.mws_access_token,
-                marketplaceId: [current_user.mws_market_place_id],
+                marketplaceId: current_user.mws_market_place_id,
                 sellerId: current_user.seller_id
             },
             isAdmin: current_user.admin?}
