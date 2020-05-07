@@ -25,12 +25,16 @@
 #  hold_for_pictures            :boolean          default(FALSE)
 #  bundle_quantity              :integer
 #  case_quantity                :integer
+#  order_id                     :string(255)
+#  invoice_number               :string(255)
 #
 # Indexes
 #
 #  index_pending_pos_on_customer_invoice_id  (customer_invoice_id)
 #  index_pending_pos_on_invoice_id           (invoice_id)
+#  index_pending_pos_on_invoice_number       (invoice_number)
 #  index_pending_pos_on_location_item_id     (location_item_id)
+#  index_pending_pos_on_order_id             (order_id)
 #  index_pending_pos_on_pending_po_index_id  (pending_po_index_id)
 #  index_pending_pos_on_vendoritem_id        (vendoritem_id)
 #

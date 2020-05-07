@@ -89,7 +89,7 @@ class FiltersService
                         "vendorasins.fbaoffers"
                       elsif key == "fbmoffers"
                         "vendorasins.fbmoffers"
-                      elsif key == "salesrank"
+                      elsif key.include?("salesrank")
                         "vendorasins.salesrank"
                       elsif key == "margin"
                         "(vendorasins.buyboxprice - cost * packcount - vendorasins.fbafee) / cost * 100"
@@ -213,6 +213,8 @@ class FiltersService
     filters_hash[:filters].each do |filter|
       if filter[:operator] && filter[:operator] == '='
         search_query +=  " AND " + equal_query(filter[:field], filter[:value], type)
+      elsif filter[:operator] && ([">", "<"].include?filter[:operator])
+        search_query +=  " AND " + range_query(filter[:field], filter[:value], type, filter[:operator])
       else
         if type == "storage_invoices" || type == "affiliate_invoices"
           search_query +=  " AND " + like_query_for_invoices(filter[:field], filter[:value], type)
@@ -274,7 +276,7 @@ class FiltersService
   end
 
   def self.like_query_for_pending_pos(column, value, type)
-    "lower(vendoritems.vendortitle) LIKE '%#{value}%' OR (lower(vendoritems.asin) LIKE '%#{value}%' OR lower(vendoritems.upc) LIKE '%#{value}%' OR lower(vendoritems.pre_defined_sku) LIKE '%#{value}%' OR lower(seller_skus.sku) LIKE '%#{value}%' OR seller_skus.fnsku LIKE '%#{value}%' OR lower(seller_skus.item_name) LIKE '%#{value}%') OR lower(pending_pos.order_id) LIKE '%#{value}%' OR lower(pending_po_indices.po_name) LIKE '%#{value}%' OR lower(pending_po_indices.tracking_number) LIKE '%#{value}%' OR lower(pending_po_indices.po_code) LIKE '%#{value}%'"
+    "lower(vendoritems.vendortitle) LIKE '%#{value}%' OR (lower(vendoritems.asin) LIKE '%#{value}%' OR lower(vendoritems.upc) LIKE '%#{value}%' OR lower(vendoritems.pre_defined_sku) LIKE '%#{value}%' OR lower(seller_skus.sku) LIKE '%#{value}%' OR seller_skus.fnsku LIKE '%#{value}%' OR lower(seller_skus.item_name) LIKE '%#{value}%') OR lower(pending_pos.order_id) LIKE '%#{value}%' OR lower(pending_pos.invoice_number) LIKE '%#{value}%' OR lower(pending_po_indices.po_name) LIKE '%#{value}%' OR lower(pending_po_indices.tracking_number) LIKE '%#{value}%' OR lower(pending_po_indices.po_code) LIKE '%#{value}%'"
   end
 
   def self.equal_query(column, value, type)
@@ -292,7 +294,7 @@ class FiltersService
   end
 
   def self.like_query_for_ppo_indices(value)
-    "( po_name LIKE '%#{value}%' OR users.first_name LIKE '%#{value}%' OR users.last_name LIKE '%#{value}%' OR customer_code LIKE '%#{value}%' OR tracking_number LIKE '%#{value}%' OR invoice_number LIKE '%#{value}%')"
+    "( po_name LIKE '%#{value}%' OR users.first_name LIKE '%#{value}%' OR users.last_name LIKE '%#{value}%' OR customer_code LIKE '%#{value}%' OR tracking_number LIKE '%#{value}%')"
   end
 
   def self.remove_special_characters str
@@ -310,6 +312,11 @@ class FiltersService
       order_string = "#{order_string} #{value.upcase} "
     end
     order_string
+  end
+
+  def self.range_query(column, value, type, operator)
+    value = "'#{value}'" if ["created_at", "updated_at"].include?(column)
+    "( #{type}.#{column} #{operator} #{value})"
   end
 
 end

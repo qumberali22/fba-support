@@ -16,7 +16,7 @@ class Api::V2::PendingPosController < ActionController::API
   end
 
   def index
-    # params[:filters_hash] = "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"order\"}, {\"field\": \"status\",\"operator\": \"=\",\"value\": 1}, {\"field\": \"user_id\",\"operator\": \"=\",\"value\": 8}, {\"field\": \"user_id\",\"operator\": \"=\",\"value\": 8}] }"
+    # params[:filters_hash] = "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"order\"}, {\"field\": \"status\",\"operator\": \"=\",\"value\": 1}, {\"field\": \"user_id\",\"operator\": \"=\",\"value\": 8}, {\"field\": \"user_id\",\"operator\": \"=\",\"value\": 8}, {\"field\": \"created_at\",\"operator\": \">\",\"value\": \"2020-03-04 00:00:00\"}, {\"field\": \"created_at\",\"operator\": \"<\",\"value\": \"2020-03-04 23:59:59\"}] }"
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash], "pending_pos")
     per_page   = params[:per] || 10
@@ -259,7 +259,7 @@ class Api::V2::PendingPosController < ActionController::API
 
   def pending_po_params
     params[:pending_po] = JSON.parse(params[:pending_po])
-    params.require(:pending_po).permit(:bundle_quantity, :order_quantity, :received_quantity, :confirmed_qty, :paid_qty, :cost, :status, :order_id)
+    params.require(:pending_po).permit(:bundle_quantity, :order_quantity, :received_quantity, :confirmed_qty, :paid_qty, :cost, :status, :order_id, :invoice_number)
   end
 
 end

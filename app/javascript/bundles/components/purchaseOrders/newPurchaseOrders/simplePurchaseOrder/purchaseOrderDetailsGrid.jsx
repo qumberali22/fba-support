@@ -16,7 +16,6 @@ const formatValue = (value) => {
 
 const defaultColDef = {
   singleClickEdit: true,
-  restockModalVisible: false,
   resizable: true,
   sortable: false
 }
@@ -84,7 +83,8 @@ class Grid extends React.Component {
     isDrawerVisibleForConfirmation: false,
     defaultVendorAddress: -1,
     defaultCompanyAddress: -1,
-    isModalForCompanyAddressVisible: false
+    isModalForCompanyAddressVisible: false,
+    sendEmail: true
   }
 
   formatAmount = (amount) => {
@@ -379,6 +379,30 @@ class Grid extends React.Component {
         return <div>No</div>;
       }
     }, {
+      headerName: 'Restock',
+      children: [{
+        headerName: 'Unit Sold(90 Days)',
+        field: 'seller_sku.sold_units',
+        width: 140
+      }, {
+        headerName: 'In Stock Days',
+        field: 'seller_sku.days_of_sale',
+        width: 130
+      }, {
+        headerName: 'Available Units',
+        field: 'seller_sku.fulfillable_quantity',
+        width: 130
+      }, {
+        headerName: 'Sale Velocity',
+        field: 'seller_sku.sales_velocity_for',
+        width: 130
+      }, {
+        headerName: 'Suggested Order',
+        field: 'seller_sku.reorder_quantity',
+        width: 140,
+        editable: true
+      }]
+    }, {
       headerName: 'Quantity',
       children: [{
         headerName: 'Order (Singles)',
@@ -395,47 +419,6 @@ class Grid extends React.Component {
               {value}
               <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
             </div>
-          );
-        }
-      }, {
-        headerName: 'Suggested Order',
-        field: 'suggested_order_quantity',
-        width: 140,
-        cellRendererFramework: ({ value, data }) => {
-          const { getRestockSatistic } = this.props;
-          const { seller_sku_id } = data;
-
-          const handleClick = () => {
-            this.setState({
-              restockModalVisible: true
-            });
-
-            getRestockSatistic(seller_sku_id);
-          }
-
-          if (seller_sku_id) {
-            return (
-              <div>
-                {value}
-                <Icon
-                  type="info-circle"
-                  style={{ float: 'right', fontSize: '16px', marginTop: '5px' }}
-                  onClick={handleClick}
-                />
-              </div>
-            );
-          }
-
-          return (
-            <div>
-                {value}
-                <Tooltip title="No SKU attached to it yet.">
-                  <Icon
-                    type="info-circle"
-                    style={{ float: 'right', fontSize: '16px', marginTop: '5px' }}
-                  />
-                </Tooltip>
-              </div>
           );
         }
       }, {
@@ -839,7 +822,7 @@ class Grid extends React.Component {
           showDownloadPDFButton: true
         });
 
-        this.sendPurchaseOrderEmailPDF();
+        if (this.state.sendEmail) this.sendPurchaseOrderEmailPDF();
       } else {
         getPurchaseOrderDetails(vendorId).then(() => {
           this.clearLocalState();
@@ -1142,30 +1125,39 @@ class Grid extends React.Component {
       <div>
         {
           (!(defaultCompanyAddress >= 0 && defaultVendorAddress >= 0)) ? 
-            <Tooltip placement='leftTop' title='Please specify both shipFrom and shipTo addresses !'>
-              <Button
-              style={{marginRight:'20px'}}
-              type='primary'
-              disabled>
-                Confirm
-              </Button>
-            </Tooltip>
+            <div>
+              <Checkbox defaultChecked={true} disabled>Send Purchase Order Confirmation Email?</Checkbox>
+              <Tooltip placement='leftTop' title='Please specify both shipFrom and shipTo addresses !'>
+                <Button
+                style={{marginRight:'20px'}}
+                type='primary'
+                disabled>
+                  Confirm
+                </Button>
+              </Tooltip>
+            </div>
             : (validator) ?
-            <Tooltip placement="leftTop" title='You cannot confirm as all the products are gated. Please select Add gated to PO if you want.'>
+            <div>
+              <Checkbox defaultChecked={true} disabled>Send Purchase Order Confirmation Email?</Checkbox>
+              <Tooltip placement="leftTop" title='You cannot confirm as all the products are gated. Please select Add gated to PO if you want.'>
+                <Button
+                style={{marginRight:'20px'}}
+                type='primary'
+                disabled>
+                  Confirm
+                </Button>
+              </Tooltip>
+            </div> :
+            <div>
+              <Checkbox defaultChecked={true} onChange={(e) => {this.setState({ sendEmail: e.target.checked })}}>Send Purchase Order Confirmation Email?</Checkbox>
               <Button
-              style={{marginRight:'20px'}}
-              type='primary'
-              disabled>
-                Confirm
+                style={{marginRight:'20px'}}
+                type='primary'
+                loading={fetching}
+                onClick={this.handleConfirm}>
+                {fetching ? 'Confirming': 'Confirm'}
               </Button>
-            </Tooltip> :
-            <Button
-              style={{marginRight:'20px'}}
-              type='primary'
-              loading={fetching}
-              onClick={this.handleConfirm}>
-              {fetching ? 'Confirming': 'Confirm'}
-            </Button>
+            </div>
         }
       </div>
     );
@@ -1240,61 +1232,6 @@ class Grid extends React.Component {
     });
   }
 
-  clearRestockState = () => {
-    const { clearRestockObj } = this.props;
-
-    this.setState({
-      restockModalVisible: false
-    });
-
-    clearRestockObj();
-  }
-
-  renderModalForRelist = () => {
-    const { restockModalVisible } = this.state;
-    const { restockObj, restockLoading } = this.props;
-
-    const {
-      sku,
-      sold_units,
-      days_of_sale,
-      sales_velocity,
-      reorder_quantity,
-      fulfillable_quantity,
-      already_ordered_amount
-    } = restockObj || {};
-
-    const title = `Suggested Order Quanity Details -> ${sku}`;
-
-    return (
-      <div>
-        <Modal
-          title={title}
-          visible={restockModalVisible}
-          closable={false}
-          destroyOnClose={true}
-          maskClosable={false}
-          onOk={() => this.clearRestockState()}
-          cancelButtonProps={{ style: { display: 'none' } }}
-          >
-            <Spin tip='Loading...' spinning={restockLoading}>
-              <div>
-                <p>Available Units on Amazon: {fulfillable_quantity}</p>
-                <p>Already Ordered Units: {already_ordered_amount}</p>
-
-                <p>Units Sold in Last 30 Days: {sold_units} </p>
-                <p>Days in which product was available for sale: {days_of_sale}</p>
-                <p>Sale Velocity (Average Per Day Sale): {sales_velocity}</p>
-
-                <p>Suggested Order Quantity = Sale Velocity * 30 - Available Units - Already Ordered</p>
-                <p>Suggested Order Quantity: {sales_velocity} * 30 - {fulfillable_quantity} - {already_ordered_amount} = {reorder_quantity} </p>
-              </div>
-            </Spin>
-        </Modal>
-      </div>
-    );
-  }
-
   render() {
     const { selectedItems, clearSelectedItems } = this.props;
     const { purchaseOrders, pagination, total_records, fetching, vendorName } = this.props;
@@ -1329,6 +1266,7 @@ class Grid extends React.Component {
               columnDefs={this.columnDefinitions}
               rowData={purchaseOrders}
               rowHeight={30}
+              enableCellTextSelection={true}
               getRowNodeId={({ id }) => id}
               pagination={false}
               suppressRowClickSelection={true}
@@ -1367,7 +1305,6 @@ class Grid extends React.Component {
           </Row>
         </div>
         {this.renderDrawerForOrderConfirmation()}
-        {this.renderModalForRelist()}
       </div>
     );
   }

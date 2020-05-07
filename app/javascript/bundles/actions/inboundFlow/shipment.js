@@ -634,3 +634,32 @@ export const setUserFilterForShipmentLocations = (userId) => (dispatch, getState
 
   dispatch({ type: 'SET_FILTER_FOR_SHIPMENT_LOCATIONS', payload: { filters } });
 };
+
+export const AddNewShipmentLocation = () => (dispatch) => {
+  dispatch({ type: 'CREATE_NEW_LOCATIONS_FOR_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'POST',
+    url: `/api/v2/inbound_shipments/generate_location`
+  })
+    .then(() => {
+      notification.success({
+        message: 'CREATE NEW LOCATION',
+        description: 'Location has been created successfully',
+        top: 65
+      });
+
+      dispatch({ type: 'CREATE_NEW_LOCATIONS_FOR_SHIPMENT_SUCCESS' });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'CREATE NEW LOCATION',
+        description: message || error.message,
+        top: 65
+      });
+      return dispatch({ type: 'CREATE_NEW_LOCATIONS_FOR_SHIPMENT_FAILED' });
+    });
+};

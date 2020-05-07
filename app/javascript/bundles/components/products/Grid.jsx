@@ -822,7 +822,7 @@ class Grid extends React.Component {
       headerTooltip: "Margin",
       pinned: false,
       filter: false,
-      cellRenderer: (params) => formatAmount(params.value),
+      cellRenderer: (params) => formatPercent(params.value),
     }, {
       headerName: 'Net',
       field: 'net',
@@ -1316,6 +1316,7 @@ class Grid extends React.Component {
               columnDefs={this.columnDefinitions}
               rowData={items}
               rowHeight={30}
+              enableCellTextSelection={true}
               getRowNodeId={({ id }) => id}
               pagination={false}
               suppressRowClickSelection={true}
