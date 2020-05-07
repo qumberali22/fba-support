@@ -359,15 +359,27 @@ export const getPoIndex = ({ poIndexId }) => (dispatch) => {
     });
 };
 
-export const sendLabels = ({ poIndexId }) => (dispatch) => {
+export const sendLabels = ({ poIndexId, to, cc }) => (dispatch) => {
   dispatch({ type: 'SEND_SHIPMENT_LABELS_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
 
   return axios({
     method: 'POST',
-    url: `/api/v2/pending_po_indices/${poIndexId}/generate_labels_for_shipments`
+    url: `/api/v2/pending_po_indices/${poIndexId}/generate_labels_for_shipments`,
+    data: {
+      to_emails: [to],
+      cc_emails: cc
+    }
   })
     .then(() => {
       dispatch({ type: 'SEND_SHIPMENT_LABELS_FOR_PENDING_PURCHASE_ORDERS_SUCCESS' });
+      
+      notification.success({
+        message: 'SEND LABELS',
+        description: 'Lebels has been sent successfully.',
+        top: 65
+      });
+
+      return { sentLabels: true };
     })
     .catch((error) => {
       const { response } = error || {};

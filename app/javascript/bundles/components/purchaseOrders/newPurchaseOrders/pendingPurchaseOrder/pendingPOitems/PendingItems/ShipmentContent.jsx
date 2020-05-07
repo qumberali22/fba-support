@@ -29,11 +29,14 @@ const columns = [
         props: {}
       }
     }
+  },
+  {
+    title: 'Quantity Shipped',
+    dataIndex: 'quantity_shipped'
   }
 ];
 
 const ShipmentContent = ({ inbound_shipment_items }) => {
-
   return (
     <Table
       columns={columns}
