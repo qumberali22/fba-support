@@ -9,7 +9,7 @@ class Settings extends React.Component {
   }
 
   componentDidMount() {
-    this.props.getRepricerStatus(this.props.currentUser._id);
+    this.props.getRepricerStatus();
   }
  
   handleDeleteStrategy = () => {
@@ -29,7 +29,7 @@ class Settings extends React.Component {
 
   handleRepricerStatusChange = (value) => {
     if (value === 'disable') {
-      this.props.disableRepricer(this.props.currentUser._id);
+      this.props.disableRepricer();
     } else if (value === 'enable') {
       this.props.enableRepricer(this.props.currentUser);
     }

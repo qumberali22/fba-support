@@ -2,11 +2,10 @@ import axios from 'axios';
 import { notification } from 'antd';
 import { findIndex } from 'lodash';
 
-const USER_ID = (process.env.USER_ID || '5e6651ad4388368051bd9e91');
-
 export const getStrategies = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().Strategies.pagination;
   const { filters, sortOptions } = getState().Strategies;
+  const { id: USER_ID } = getState().currentUser;
   dispatch({ type: 'GET_STRATEGIES_REQUEST' });
 
   return axios({
@@ -125,6 +124,7 @@ export const deleteStrategy = (id) => (dispatch) => {
 export const getProducts = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().Products.pagination;
   const { filters, sortOptions } = getState().Products;
+  const { id: USER_ID } = getState().currentUser;
   dispatch({ type: 'GET_PRODUCTS_REQUEST' });
 
   return axios({
@@ -225,6 +225,8 @@ export const updateProduct = ({
 };
 
 export const getStrategiesForDropdown = () => (dispatch, getState) => {
+  const { id: USER_ID } = getState().currentUser;
+
   dispatch({ type: 'GET_STRATEGIES_FOR_DROPDOWN_REQUEST' });
 
   return axios({
@@ -248,6 +250,7 @@ export const getStrategiesForDropdown = () => (dispatch, getState) => {
 export const getPriceHistories = () => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().History.pagination;
   const { filters, sortOptions } = getState().History;
+  const { id: USER_ID } = getState().currentUser;
   dispatch({ type: 'GET_PRICE_HISTORY_REQUEST' });
 
   return axios({
@@ -272,8 +275,9 @@ export const getPriceHistories = () => (dispatch, getState) => {
   });
 };
 
-export const getRepricerStatus = (id) => (dispatch) => {
+export const getRepricerStatus = () => (dispatch, getState) => {
   dispatch({ type: 'GET_REPRICER_STATUS_REQUEST' });
+  const { id } = getState().currentUser;
 
   return axios({
     method: 'get',
@@ -332,8 +336,10 @@ export const enableRepricer = (user) => (dispatch) => {
   });
 };
 
-export const disableRepricer = (id) => (dispatch) => {
+export const disableRepricer = () => (dispatch, getState) => {
   dispatch({ type: 'DISABLE_REPRICER_REQUEST' });
+  const { id } = getState().currentUser;
+
   return axios({
     method: 'delete',
     url: `/api/v2/repricer/${id}/unsubscribe_repricer`
