@@ -79,10 +79,11 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   def generate_labels_for_shipments
     @pending_po_index = PendingPoIndex.find_by_id(params[:id])
     ((render json: {success: false, message: "Pending Po Index is not valid."}, status: 404);return) if @pending_po_index.nil?
+    ((render json: {success: false, message: "Missing Paramters!"}, status: 404);return) if [params[:to_emails], params[:cc_emails]].any?(&:blank?)
     begin
       process_labels()
     rescue => e
-      @pending_po_index.update(labels_status: e.message)
+      @pending_po_index.update(labels_status: "Error", labels_error_message: e.message)
     end
     render json: {success: true, message: "Labels are in progress!"}, status: 200
   end
@@ -92,7 +93,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     @pending_po_index.pending_pos.each do |pending_po|
       next if pending_po.case_quantity <= 1
       pending_po.inbound_shipment_items.each do |inbound_shipment_item|
-        data_by_shipments << {shipment_id: inbound_shipment_item&.inbound_shipment&.shipment_id, asin: pending_po.vendoritem&.vendorasin&.asin, quantity_to_be_boxed: pending_po.order_quantity/pending_po.bundle_quantity, box_count: pending_po.order_quantity/pending_po.case_quantity}
+        data_by_shipments << {shipment_name: inbound_shipment_item&.inbound_shipment&.shipment_name, shipment_id: inbound_shipment_item&.inbound_shipment&.shipment_id, asin: pending_po.vendoritem&.vendorasin&.asin, quantity_to_be_boxed: pending_po.order_quantity/pending_po.bundle_quantity, box_count: pending_po.order_quantity/pending_po.case_quantity}
       end
     end
     @user = @pending_po_index.vendor.user
@@ -104,6 +105,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       @quantity = 0
       @box_count = 0
       @shipment_id = shipment_id
+      @shipment_name = raw_data.first[:shipment_name] if raw_data.first.present?
       raw_data.group_by { |d| d[:asin] }.each do |asin, pending_pos|
         next if asin.blank?
         quantity_by_asin = pending_pos.map { |pending_po| pending_po[:quantity_to_be_boxed].to_i }.sum
@@ -133,7 +135,9 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       fba_labels_raw_data << {shipment_id: shipment_id, dir: dir}
     end
     @pending_po_index.update(labels_status: "In Progress")
-    GenerateFbaLabels.perform_async(@pending_po_index.id, Rails.root.join('public', 'pdfs', po_name), fba_labels_raw_data, @user.id)
+    po_folder_path = Rails.root.join('public', 'pdfs', po_name)
+    FileUtils.mkdir_p(po_folder_path)
+    GenerateFbaLabels.perform_async(@pending_po_index.id, po_folder_path, fba_labels_raw_data, @user.id, params[:to_emails], params[:cc_emails])
   end
 
   def update

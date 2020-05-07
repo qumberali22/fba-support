@@ -220,10 +220,10 @@ class UserMailer < ApplicationMailer
     mail(to: user.email, from: "noreply@sales.support", subject: "Purchase Order confirmed!")
 	end
 
-  def shipment_labels_notification(user, file_path)
+  def shipment_labels_notification(user, file_path, to_emails, cc_emails)
     @user = user
-	attachments["shipment-labels.zip"] = File.read(file_path)
-    mail(to: get_to_address(@user.email), from: "noreply@sales.support", subject: "Shipment Labels")
+    attachments["shipment-labels.zip"] = File.read(file_path)
+    mail(to: to_emails, cc: cc_emails, from: "noreply@sales.support", subject: "Shipment Labels")
   end
 
   def affiliates_stats_for_manager(manager, affiliates_data)

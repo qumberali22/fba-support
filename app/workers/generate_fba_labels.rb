@@ -7,26 +7,29 @@ class GenerateFbaLabels
 
   sidekiq_options retry: false, backtrace: true, queue: :critical
 
-  def perform(pending_poi_id, po_folder_path, fba_labels_raw_data, user_id)
+  def perform(pending_poi_id, po_folder_path, fba_labels_raw_data, user_id, to_emails, cc_emails)
     pending_poi = PendingPoIndex.find(pending_poi_id)
     po_name = pending_poi.po_code || pending_poi.po_name
     begin
       user = User.find(user_id)
       fba_labels_raw_data.each do |shipment_fba_label|
-        shipment = InboundShipment.find_by_shipment_id(shipment_fba_label["shipment_id"])
-        print_fba_labels(shipment, shipment_fba_label["dir"])
+        if Rails.env.production?
+          shipment = InboundShipment.find_by_shipment_id(shipment_fba_label["shipment_id"])
+          print_fba_labels(shipment, shipment_fba_label["dir"])
+        end
       end
       pending_poi.pending_pos.each do |pending_po|
         fnsku = pending_po.vendoritem&.seller_sku&.fnsku
-        next if pending_po.case_quantity <= 1 || fnsku.blank?
+        next if fnsku.blank?
         print_product_label(pending_po, po_folder_path, fnsku, user)
       end
 
       zip_filepath = generate_zip_file(po_name, po_folder_path)
-      UserMailer.shipment_labels_notification(user, zip_filepath).deliver_now
+      UserMailer.shipment_labels_notification(user, zip_filepath, to_emails, cc_emails).deliver_now
+      FileUtils.remove_dir(po_folder_path)
       pending_poi.update(labels_status: "Completed")
     rescue => e
-      pending_poi.update(labels_status: e.message)
+      pending_poi.update(labels_status: "Error", labels_error_message: e.message)
     end
   end
 
