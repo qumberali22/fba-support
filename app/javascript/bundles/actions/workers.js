@@ -23,7 +23,7 @@ export const getWorkers = () => (dispatch, getState) => {
     return dispatch({ type: 'GET_WORKERS_SUCCESS', payload: { users, total_records } });
   }).catch((error) => {
     notification.error({
-      message: 'Get Workers',
+      message: 'Get Users',
       description: error.message,
       top: 65
     });
@@ -45,10 +45,10 @@ export const createWorker = (createObj) => (dispatch) => {
       user: createObject
     }
   }).then(({ data }) => {
-    const { status, message } = data;
-    if (status === 404) {
+    const { success, message } = data;
+    if (!success) {
       notification.error({
-        message: 'Add Worker',
+        message: 'Add User',
         description: message,
         top: 65
       });
@@ -56,15 +56,15 @@ export const createWorker = (createObj) => (dispatch) => {
     }
 
     notification.success({
-      message: 'Add Worker',
-      description: (message || 'Worker added successfully !'),
+      message: 'Add User',
+      description: (message || 'User added successfully !'),
       top: 65
     });
 
     return dispatch({ type: 'ADD_WORKER_SUCCESS' });
   }).catch((error) => {
     notification.error({
-      message: 'Add Worker',
+      message: 'Add User',
       description: error.message,
       top: 65
     });
@@ -112,19 +112,19 @@ export const deleteWorker = (id) => (dispatch) => {
   })
     .then(({ data }) => {
       notification.success({
-        message: 'DELETE WORKERS',
+        message: 'DELETE User',
         description: 'worker deleted successfully',
         top: 65
       });
 
       dispatch({
-        type: 'DELETE WORKER',
+        type: 'DELETE User',
         payload: data
       });
     })
     .catch((error) => {
       notification.error({
-        message: 'DELETE WORKER',
+        message: 'DELETE User',
         description: error.message,
         top: 65
       });

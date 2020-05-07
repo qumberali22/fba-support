@@ -219,6 +219,11 @@ class User < ApplicationRecord
     end
   end
 
+  def company
+    current_company = super
+    warehouse_worker? ? warehouse_manager.company : current_company
+  end
+
   def full_name
     "#{first_name} #{last_name}"
   end
