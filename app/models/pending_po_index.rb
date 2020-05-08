@@ -85,6 +85,7 @@ class PendingPoIndex < ApplicationRecord
       hash[:warehouse] = warehouse
       hash[:first_received_48_hours_ago] = first_received_48_hours_ago?
       hash[:invoice_numbers] = pending_pos.where.not(invoice_number: nil).pluck(:invoice_number).compact
+      hash[:ship_to_addresses] = current_ship_to_addresses
       # hash[:pending_po] = pending_pos
       # hash[:invoices] = invoices
     end
@@ -177,5 +178,14 @@ class PendingPoIndex < ApplicationRecord
 
   def generate_po_code
     vendor.user.id.to_s.rjust(4, '0')
+  end
+
+  def company
+    vendor&.user&.company
+  end
+
+  def current_ship_to_addresses
+    company_addresses = company ? company.addresses.ids : []
+    Address.where(id: [company_addresses, Address.owner_addresses.ids].flatten)
   end
 end
