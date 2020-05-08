@@ -51,8 +51,7 @@ class Grid extends React.Component {
     const vendorId = Number(formattedQueryString[3]);
 
     const { getPurchaseOrderDetails } = this.props;
-    const { suggestion_day } = this.state;
-    getPurchaseOrderDetails(vendorId, suggestion_day).then(({payload}) => {
+    getPurchaseOrderDetails(vendorId).then(({payload}) => {
       const { vendor_addresses, company_addresses } = payload;
       if (vendor_addresses && vendor_addresses.length){
         const { id } = vendor_addresses.find(({ default_address }) => default_address);
@@ -83,7 +82,6 @@ class Grid extends React.Component {
     isModalForVendorAddressVisible: false,
     isDrawerVisibleForConfirmation: false,
     defaultVendorAddress: -1,
-    suggestion_day: 30,
     defaultCompanyAddress: -1,
     isModalForCompanyAddressVisible: false,
     sendEmail: true
@@ -399,7 +397,7 @@ class Grid extends React.Component {
         field: 'seller_sku.sales_velocity_for',
         width: 130
       }, {
-        headerName: 'Suggested Order(Singles)',
+        headerName: 'Suggested Order',
         field: 'seller_sku.reorder_quantity',
         width: 140,
         editable: true
@@ -1209,16 +1207,6 @@ class Grid extends React.Component {
     }
   }
 
-  selectSuggestionDay = (suggestionDay) => {
-    const { getPurchaseOrderDetails, setPageNumber } = this.props;
-    const queryString = location.pathname;
-    const formattedQueryString = queryString.split('/');
-    const vendorId = Number(formattedQueryString[3]);
-    this.setState({ suggestion_day: suggestionDay });
-    setPageNumber(1);
-    getPurchaseOrderDetails(vendorId, suggestionDay);
-  }
-
   handleSelectedConfirm = () => {
     const { validateOrderItemsForConfirmation, clearSelectedItems, selectedItems } = this.props;
     const isInvalid = selectedItems.filter(({ poItem }) => (!poItem.order_quantity || poItem.order_quantity <= 0));
@@ -1247,7 +1235,6 @@ class Grid extends React.Component {
   render() {
     const { selectedItems, clearSelectedItems } = this.props;
     const { purchaseOrders, pagination, total_records, fetching, vendorName } = this.props;
-    const { suggestion_day } = this.state;
     return (
       <div id="mainDivForPurchaseOrderDetails" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
@@ -1265,23 +1252,7 @@ class Grid extends React.Component {
               icon='login'>
               Confirm
             </Button>,
-            <Tooltip  title="Reorder Suggestion Days:">
-              <Select
-              key='5'
-              defaultValue={suggestion_day}
-              allowClear
-              style={{
-                width: '200px', marginRight: 10
-              }}
-              placeholder='Select Reorder Suggestion Days'
-              onChange={this.selectSuggestionDay}>
-              <Option value={15}>15 Days</Option>
-              <Option value={30}>30 Days</Option>
-              <Option value={60}>60 Days</Option>
-              <Option value={90}>90 Days</Option>
-            </Select>
-          </Tooltip>,
-            <Input key='6' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by ASIN/UPC/Vendor title" style={{ width: 240 }} />,
+            <Input key='5' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by ASIN/UPC/Vendor title" style={{ width: 240 }} />,
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
