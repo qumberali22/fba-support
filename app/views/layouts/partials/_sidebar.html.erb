@@ -254,12 +254,15 @@
                      </li>
                   </ul>
                  </li>
-                 <li class="<%= 'active' if controller?('react/users') && action?('index') %>">
-                 <%= link_to react_users_path do  %>
-                    <em class="fa fa-user"></em>
-                    <span>Users</span>
-                 <% end %>
-                 </li>
+
+                 <% unless current_user.worker? %>
+                     <li class="<%= 'active' if controller?('react/users') && action?('index') %>">
+                        <%= link_to react_users_path do  %>
+                           <em class="fa fa-user"></em>
+                           <span>Users</span>
+                        <% end %>
+                     </li>
+                  <% end %>
                <% elsif current_user.admin? %>
                  <li class="link">
                      <%= link_to companies_path do %>
