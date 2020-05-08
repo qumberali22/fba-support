@@ -312,10 +312,6 @@ class OutboundShipment < ApplicationRecord
     OutboundShipment.where(id: work_orders.pluck(:id))
   end
 
-  def shipped_quantity
-    inbound_shipment_item.quantity_shipped
-  end
-
     # def as_json(options={})
     # {
     #     id: id,
