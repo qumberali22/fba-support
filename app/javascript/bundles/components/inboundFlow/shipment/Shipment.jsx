@@ -261,7 +261,9 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { users = [], pagination, total, shipments, fetching, filters = [] } = this.props;
+    const { users = [], pagination, total, shipments, fetching, filters = [], current_user } = this.props;
+    const isAdmin = current_user && current_user.is_admin;
+
     const filterIndex = findIndex(filters, { field: 'user_id' });
     const { value } = filters[filterIndex] || {};
 
@@ -287,7 +289,9 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title='Shipments'
           extra={[
-            <Select
+            isAdmin
+            ? (
+              <Select
               value={value}
               key='1'
               maxTagTextLength={10}
@@ -302,7 +306,8 @@ class Grid extends React.Component {
               placeholder='Search by Users'
               onChange={this.selectUserFilter}>
               {usersOptions}
-            </Select>,
+            </Select>)
+            : null,
             <Input
               key='2'
               ref={(ref) => this.searchBox = ref}
@@ -313,16 +318,20 @@ class Grid extends React.Component {
               placeholder="Shipment ID"
               style={{ width: '150px' }}
             />,
-            <Tooltip
-              title='Show Locations'
-              placement='topRight'>
-              <Button
-                type='primary'
-                icon='inbox'
-                style={{ marginRight: '-10px' }}
-                onClick={() => this.handleOpenLocstionOpen()}
-              />
-            </Tooltip>
+            isAdmin
+            ? (
+              <Tooltip
+                title='Show Locations'
+                placement='topRight'>
+                <Button
+                  type='primary'
+                  icon='inbox'
+                  style={{ marginRight: '-10px' }}
+                  onClick={() => this.handleOpenLocstionOpen()}
+                />
+              </Tooltip>
+            )
+            : null
           ]}>
         </PageHeader>
         <Spin tip='Loading...' spinning={fetching}>
@@ -405,8 +414,9 @@ class Grid extends React.Component {
   }
 }
 
-const mapStateToProps = ({ shipment }) => ({
-  ...shipment
+const mapStateToProps = ({ shipment, current_user }) => ({
+  ...shipment,
+  current_user
 });
 
 const mapActionsToProps = {

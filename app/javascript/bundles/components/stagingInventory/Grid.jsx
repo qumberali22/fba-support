@@ -659,7 +659,9 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { pagination, total, workOrders, fetching, users = [], filters } = this.props;
+    const { pagination, total, workOrders, fetching, users = [], filters, current_user } = this.props;
+    const isAdmin = current_user && current_user.is_admin;
+
     const { isBeltMode } = this.state;
     const { pageNumber, pageSize } = pagination || {};
     const userFilterIndex = findIndex(filters, { field: 'user_id' });
@@ -748,7 +750,7 @@ class Grid extends React.Component {
         content: scanFilterTag
       },
       {
-        isVisble: true,
+        isVisble: isAdmin,
         content: (
           <Select
             value={value}
@@ -877,8 +879,9 @@ class Grid extends React.Component {
   }
 }
 
-const mapStateToProps = ({ stagingInventory }) => ({
-  ...stagingInventory
+const mapStateToProps = ({ stagingInventory, current_user }) => ({
+  ...stagingInventory,
+  current_user
 });
 
 const mapActionsToProps = {
