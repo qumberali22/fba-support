@@ -300,7 +300,7 @@ class Grid extends React.Component {
         const maxLabels = box_qty - printed_labels_count;
         let userBoxQty = maxLabels;
 
-        const { GetFBALabel } = this.props;
+        const { GetFBALabel, getStagingInventory } = this.props;
 
         const popover2D = () => (
           <Popover
@@ -347,6 +347,9 @@ class Grid extends React.Component {
                       GetFBALabel({
                         stageId: id,
                         noOfLabels: userBoxQty
+                      }).then(({ isDownloaded }) => {
+                        if (!isDownloaded) return;
+                        getStagingInventory();
                       });
                     }}
                       size="small">
@@ -373,6 +376,9 @@ class Grid extends React.Component {
                     GetFBALabel({
                       stageId: id,
                       noOfLabels: null
+                    }).then(({ isDownloaded }) => {
+                      if (!isDownloaded) return;
+                      getStagingInventory();
                     });
                   }}
                     size="small">
