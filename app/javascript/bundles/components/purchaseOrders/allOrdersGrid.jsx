@@ -242,6 +242,16 @@ class allOrdersGrid extends React.Component {
             }
             return 'N/A';
           }
+        }, {
+          headerName: 'Shipped Packs',
+          field: 'shipped_to_amz',
+          width: 100,
+          cellRenderer: ({ value }) => {
+            if (value || value >= 0){
+              return value;
+            }
+            return 'N/A';
+          }
         },{
           headerName: 'Paid',
           field: 'paid_qty',
@@ -325,16 +335,6 @@ class allOrdersGrid extends React.Component {
           }
         }
       ]
-    }, {
-      headerName: 'Shipped Packs',
-      field: 'shipped_packs',
-      width: 110,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
-        }
-        return 'N/A';
-      }
     }, {
       headerName: 'Date',
       field: 'created_at',

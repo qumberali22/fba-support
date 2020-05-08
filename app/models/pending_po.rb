@@ -93,10 +93,6 @@ class PendingPo < ApplicationRecord
     (received_quantity / vendoritem.packcount).to_i
   end
 
-  def amz_shipped_quantity
-    work_orders.joins(:inbound_shipment_item).uniq.sum(&:shipped_quantity)
-  end
-
   def confirmed_cost
     confirmed_qty * cost
   end
@@ -210,6 +206,7 @@ class PendingPo < ApplicationRecord
       hash["product_groups_id"] = vendoritem.vendorasin&.product_groups_id
       hash["order_quantity"] = order_quantity
       hash["shipped_packs"] = shipped_packs
+      hash["shipped_to_amz"] = shipped_to_amz
       hash["bundle_margin"] = bundle_margin
       hash["bundle_profit"] = bundle_profit
     end
@@ -284,5 +281,9 @@ class PendingPo < ApplicationRecord
       staging_inventory.vendoritem_id = vendoritem.id
       staging_inventory.save
     end
+  end
+
+  def shipped_to_amz
+    work_orders.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).select("COALESCE(SUM(inbound_shipment_items.quantity_shipped), 0) AS final_quantity").first.final_quantity
   end
 end
