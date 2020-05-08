@@ -149,6 +149,30 @@ class Grid extends React.Component {
 
     return isValueChanged;
   };
+
+  onShipToAddressChange = (id, company_address_id) => {
+    const { updatePendingPoIndices } = this.props;
+
+    if (company_address_id) {
+      updatePendingPoIndices({
+        id,
+        updateObj: { company_address_id }
+      }).then(({ payload }) => {
+        if (payload) {
+          notification.success({
+            message: "Address",
+            description: 'Ship To Address updated successfully.',
+            top: 65,
+          })
+          node.data = payload.pending_po_index;
+          this.gridApi.redrawRows({
+            rowNodes: [node]
+          });
+        }
+      });
+    }
+  }
+
   handleDeletePoIndices = (data) => {
     const { deletePendingPoIndices, getPendingPoIndices } = this.props;
     const { id } = data;
@@ -222,7 +246,7 @@ class Grid extends React.Component {
     {
       headerName: "PO #",
       field: "po_code",
-      width: 210,
+      width: 160,
       filter: false,
       cellRendererFramework: ({ value, data }) => {
         const { id, po_name } = data;
@@ -239,6 +263,36 @@ class Grid extends React.Component {
           </div>
         );
       },
+    },
+    {
+      headerName: "Ship To",
+      field: "company_address_id",
+      width: 200,
+      cellRendererFramework: ({ value, data }) => {
+        const { ship_to_addresses, id } = data;
+
+        let addressList = [];
+        if (ship_to_addresses && ship_to_addresses.length) {
+          addressList = ship_to_addresses.map(({ id, title }) => {
+            return (
+              <Option key={id} value={id}> {title} </Option>
+            );
+          });
+        }
+
+        return (
+          <Select
+            key='3'
+            maxTagTextLength={10}
+            style={{ width: '170px' }}
+            placeholder='Select Ship To'
+            defaultValue={value}
+            onChange={(company_address_id) => this.onShipToAddressChange(id, company_address_id)}
+            >
+            {addressList}
+          </Select>
+        )
+      }
     },
     {
       headerName: "Created",
