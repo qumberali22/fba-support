@@ -1,6 +1,6 @@
 import React from 'react';
 import { round, findIndex } from 'lodash';
-import { Spin, Pagination, Tag, PageHeader, Checkbox, Input, Row, Col, Select, Button, Tooltip, Icon, Popconfirm, Switch } from 'antd';
+import { Spin, Pagination, Tag, PageHeader, Checkbox, Input, Select, Button, Tooltip, Icon, Popconfirm, Switch, InputNumber, Popover } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
 import moment from 'moment';
@@ -13,6 +13,7 @@ import AddToNewShipmentDrawer from './createNewShipment/AddToNewShipmentDrawer';
 import mix2DLabel from '../../actions/utils/mix2DLablePdf';
 
 const { Option } = Select;
+const { Group } = Input;
 
 class Grid extends React.Component {
   componentDidMount() {
@@ -281,7 +282,8 @@ class Grid extends React.Component {
           box_qty,
           case_qty,
           work_order_detail,
-          inbound_shipment_item
+          inbound_shipment_item,
+          printed_labels_count
         } = data;
         const { seller_sku, full_name: userName, vendorasin, vendortitle } = vendoritem || {};
         const { fnsku } = seller_sku || {};
@@ -290,6 +292,8 @@ class Grid extends React.Component {
 
         const { inbound_shipment } = inbound_shipment_item || {};
         const { shipment_id: shipmentId, shipment_name } = inbound_shipment || {};
+        const maxLabels = box_qty - printed_labels_count;
+        let userBoxQty = maxLabels;
 
         return (
           <div>
@@ -315,24 +319,78 @@ class Grid extends React.Component {
               </Tooltip>
             </Popconfirm>
 
-            <Tooltip title='2D Label'>
-              <Button
-                disabled={!shipmentId || looseBox}
-                onClick={() => this.handleBoxCententLabel({
-                  shipmentId,
-                  fnsku,
-                  boxQty: box_qty,
-                  qtyInBox: case_qty,
-                  userName,
-                  id,
-                  shipmentName: shipment_name,
-                  title: name || value || vendortitle
-                })}
-                style={{ width: 35, marginRight: 5 }}
-                size='small'>
-                2D
-              </Button>
-            </Tooltip>
+            <Popover
+              placement="left"
+              trigger="click"
+              content={
+                <div style={{ display: 'flex', flexDirection: 'row' }}>
+                  <div>
+                    <span
+                      style={{
+                        marginRight: '5px',
+                        position: 'relative',
+                        top: '3px'
+                      }}>
+                      Number of Labels
+                    </span>
+                  </div>
+                  <div>
+                    <Group compact>
+                      <InputNumber
+                        autoFocus={true}
+                        min={1}
+                        max={maxLabels}
+                        onChange={(qty) => userBoxQty = qty}
+                        defaultValue={maxLabels}
+                        size="small"
+                        style={{ width: '60px' }}
+                      />
+                      <Button
+                        type='primary'
+                        onClick={() => this.handleBoxCententLabel({
+                          shipmentId,
+                          fnsku,
+                          numberOfBox: userBoxQty,
+                          qtyInBox: case_qty,
+                          userName,
+                          id,
+                          shipmentName: shipment_name,
+                          title: name || value || vendortitle
+                        })}
+                        size="small">
+                        Get
+                      </Button>
+                    </Group>
+                  </div>
+                  <div>
+                    <Button
+                      type='primary'
+                      style={{ marginLeft: '10px' }}
+                      onClick={() => this.handleBoxCententLabel({
+                        shipmentId,
+                        fnsku,
+                        numberOfBox: box_qty,
+                        qtyInBox: case_qty,
+                        userName,
+                        id,
+                        shipmentName: shipment_name,
+                        title: name || value || vendortitle
+                      })}
+                      size="small">
+                      Get All
+                    </Button>
+                  </div>
+                </div>
+              }>
+              <Tooltip title='2D Label'>
+                <Button
+                  disabled={!shipmentId || looseBox}
+                  style={{ width: 35, marginRight: 5 }}
+                  size='small'>
+                  2D
+                </Button>
+              </Tooltip>
+            </Popover>
 
             <Tooltip title='Mix 2D Label'>
               <Button
@@ -451,14 +509,22 @@ class Grid extends React.Component {
     setSelectedValuesForAddToShipment({ selectedWorkOrder: data });
   }
 
-  handleBoxCententLabel = ({ shipmentId, fnsku, boxQty, qtyInBox, userName, id, shipmentName, title }) => {
+  handleBoxCententLabel = ({ shipmentId, fnsku, numberOfBox, qtyInBox, userName, id, shipmentName, title }) => {
     const { GetFBALabel } = this.props;
     const items = [
       { fnsku, qty: qtyInBox }
     ];
     
-    GetFBALabel({ stageId: id });
-    mix2DLabel({ shipmentId, items, userName, numberOfBox: boxQty, shipmentName, title, is2D: true });
+    GetFBALabel({ stageId: id, noOfLabels: numberOfBox });
+    mix2DLabel({
+      shipmentId,
+      items,
+      userName,
+      numberOfBox,
+      shipmentName,
+      title,
+      is2D: true
+    });
   }
 
   handleModalOpen = ({ id, isCasePack = false, hasDetails = false }) => {
