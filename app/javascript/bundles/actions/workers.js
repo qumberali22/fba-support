@@ -46,6 +46,7 @@ export const createWorker = (createObj) => (dispatch) => {
     }
   }).then(({ data }) => {
     const { success, message } = data;
+
     if (!success) {
       notification.error({
         message: 'Add User',
@@ -63,9 +64,14 @@ export const createWorker = (createObj) => (dispatch) => {
 
     return dispatch({ type: 'ADD_WORKER_SUCCESS' });
   }).catch((error) => {
+    let errorMessage = error.message;
+    if (error.response && error.response.data && error.response.data.message) {
+      errorMessage = error.response.data.message || '';
+    }
+
     notification.error({
       message: 'Add User',
-      description: error.message,
+      description: errorMessage,
       top: 65
     });
     return dispatch({ type: 'ADD_WORKER_FAILED' });
