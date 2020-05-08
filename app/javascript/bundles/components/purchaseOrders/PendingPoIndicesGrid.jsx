@@ -99,15 +99,19 @@ class Grid extends React.Component {
     let { newValue, oldValue, colDef, node } = params;
     let { field } = colDef;
     const { id } = params.data;
+    if(newValue == 'N/A'){
+      newValue= '';
+    }
     const pending_po_index = {};
     pending_po_index[field] = newValue;
     let isValueChanged = false;
-    if (newValue) {
+    if (newValue || newValue == '') {
       if (
         field == "po_name" ||
         field == "order_id" ||
         field == "tracking_number" ||
-        field == "invoice_number"
+        field == "invoice_number" ||
+        field == "pending_status"
       ) {
         newValue = newValue;
         oldValue = oldValue;
@@ -261,13 +265,18 @@ class Grid extends React.Component {
         }
         return "N/A";
       },
-    },
-    {
-      headerName: "Status",
+    },{
+      headerName: "PO Status",
       field: "pending_status",
-      width: 100,
-      cellRendererFramework: ({ value }) => {
-        if (value) {
+      width: 120,
+      editable: true,
+      cellEditor: 'agSelectCellEditor',
+      cellEditorParams: {
+        values: ['N/A','Sent', 'Confirmed', 'Payment', 'Inbound', 'Invoice', 'Rep Payout', 'Completed'],
+       },
+      cellRendererFramework: (params) => {
+        const { value } = params;
+        if (value && value !== 'N/A') {
           return (
             <div>
               <Tag
@@ -294,6 +303,7 @@ class Grid extends React.Component {
         }
         return <div>N/A</div>;
       },
+      valueSetter: this.pendingPoUpdate,
     },
     {
       headerName: "Quantity",
