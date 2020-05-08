@@ -1275,7 +1275,7 @@ class Grid extends React.Component {
               }}
               placeholder='Select Reorder Suggestion Days'
               onChange={this.selectSuggestionDay}>
-              <Option value={16}>16 Days</Option>
+              <Option value={15}>15 Days</Option>
               <Option value={30}>30 Days</Option>
               <Option value={60}>60 Days</Option>
               <Option value={90}>90 Days</Option>
