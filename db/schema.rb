@@ -757,6 +757,7 @@ ActiveRecord::Schema.define(version: 20200504101420) do
     t.string   "invoice_file"
     t.string   "customer_code"
     t.string   "po_code"
+    t.string   "labels_error_message"
     t.index ["tracking_number"], name: "index_pending_po_indices_on_tracking_number", using: :btree
     t.index ["vendor_id"], name: "index_pending_po_indices_on_vendor_id", using: :btree
   end
