@@ -47,7 +47,8 @@ class Address < ApplicationRecord
 
   def assign_default_address
     return if !(default_address)
-    owner.addresses.where.not(id: id).first.update(default_address: true)
+    current_address = owner.addresses.where.not(id: id).first
+    current_address.update(default_address: true) if current_address
   end
 
   def owner
