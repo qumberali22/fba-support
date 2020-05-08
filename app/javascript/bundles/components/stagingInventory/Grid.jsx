@@ -231,7 +231,12 @@ class Grid extends React.Component {
           field: 'workable_quantity',
           width: 110,
           cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-        }
+        }, {
+          headerName: 'Printed Labels',
+          field: 'printed_labels_count',
+          width: 110,
+          cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
+        },
       ]
     }, {
       headerName: 'Cost',
@@ -295,6 +300,81 @@ class Grid extends React.Component {
         const maxLabels = box_qty - printed_labels_count;
         let userBoxQty = maxLabels;
 
+        const popover2D = () => (
+          <Popover
+            placement="left"
+            trigger="click"
+            content={
+              <div style={{ display: 'flex', flexDirection: 'row' }}>
+                <div>
+                  <span
+                    style={{
+                      marginRight: '5px',
+                      position: 'relative',
+                      top: '3px'
+                    }}>
+                    Number of Labels
+                    </span>
+                </div>
+                <div>
+                  <Group compact>
+                    <InputNumber
+                      autoFocus={true}
+                      min={1}
+                      max={maxLabels}
+                      onChange={(qty) => userBoxQty = qty}
+                      defaultValue={maxLabels}
+                      size="small"
+                      style={{ width: '60px' }}
+                    />
+                    <Button
+                      type='primary'
+                      onClick={() => this.handleBoxCententLabel({
+                        shipmentId,
+                        fnsku,
+                        numberOfBox: userBoxQty,
+                        qtyInBox: case_qty,
+                        userName,
+                        id,
+                        shipmentName: shipment_name,
+                        title: name || value || vendortitle
+                      })}
+                      size="small">
+                      Get
+                      </Button>
+                  </Group>
+                </div>
+                <div>
+                  <Button
+                    type='primary'
+                    style={{ marginLeft: '10px' }}
+                    onClick={() => this.handleBoxCententLabel({
+                      shipmentId,
+                      fnsku,
+                      numberOfBox: box_qty,
+                      qtyInBox: case_qty,
+                      userName,
+                      id,
+                      shipmentName: shipment_name,
+                      title: name || value || vendortitle
+                    })}
+                    size="small">
+                    Get All
+                    </Button>
+                </div>
+              </div>
+            }>
+            <Tooltip title='2D Label'>
+              <Button
+                disabled={!shipmentId || looseBox}
+                style={{ width: 35, marginRight: 5 }}
+                size='small'>
+                2D
+                </Button>
+            </Tooltip>
+          </Popover>
+        );
+
         return (
           <div>
             <Popconfirm
@@ -319,78 +399,20 @@ class Grid extends React.Component {
               </Tooltip>
             </Popconfirm>
 
-            <Popover
-              placement="left"
-              trigger="click"
-              content={
-                <div style={{ display: 'flex', flexDirection: 'row' }}>
-                  <div>
-                    <span
-                      style={{
-                        marginRight: '5px',
-                        position: 'relative',
-                        top: '3px'
-                      }}>
-                      Number of Labels
-                    </span>
-                  </div>
-                  <div>
-                    <Group compact>
-                      <InputNumber
-                        autoFocus={true}
-                        min={1}
-                        max={maxLabels}
-                        onChange={(qty) => userBoxQty = qty}
-                        defaultValue={maxLabels}
-                        size="small"
-                        style={{ width: '60px' }}
-                      />
-                      <Button
-                        type='primary'
-                        onClick={() => this.handleBoxCententLabel({
-                          shipmentId,
-                          fnsku,
-                          numberOfBox: userBoxQty,
-                          qtyInBox: case_qty,
-                          userName,
-                          id,
-                          shipmentName: shipment_name,
-                          title: name || value || vendortitle
-                        })}
-                        size="small">
-                        Get
-                      </Button>
-                    </Group>
-                  </div>
-                  <div>
+            {
+              !shipmentId || looseBox
+                ? (
+                  <Tooltip title='2D Label'>
                     <Button
-                      type='primary'
-                      style={{ marginLeft: '10px' }}
-                      onClick={() => this.handleBoxCententLabel({
-                        shipmentId,
-                        fnsku,
-                        numberOfBox: box_qty,
-                        qtyInBox: case_qty,
-                        userName,
-                        id,
-                        shipmentName: shipment_name,
-                        title: name || value || vendortitle
-                      })}
-                      size="small">
-                      Get All
+                      disabled={!shipmentId || looseBox}
+                      style={{ width: 35, marginRight: 5 }}
+                      size='small'>
+                      2D
                     </Button>
-                  </div>
-                </div>
-              }>
-              <Tooltip title='2D Label'>
-                <Button
-                  disabled={!shipmentId || looseBox}
-                  style={{ width: 35, marginRight: 5 }}
-                  size='small'>
-                  2D
-                </Button>
-              </Tooltip>
-            </Popover>
+                  </Tooltip>
+                )
+                : popover2D()
+            }
 
             <Tooltip title='Mix 2D Label'>
               <Button
