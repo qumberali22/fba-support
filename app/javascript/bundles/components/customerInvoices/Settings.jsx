@@ -6,11 +6,11 @@ const data = [
   {header:'Taping', value:'0.22'},
   {header:'Bundle', value:'0.46'},
   {header:'Bubble Wrap', value:'0.80'},
-  {header:'Labelling', value:'0.22'},
+  {header:'Labelling', value:'0.34'},
   {header:'Pallete Charges', value:'15'},
-  {header:'Pallete Label Charges', value:'(4 * 0.18)'},
-  {header:'Box Label Charges', value:'0.22'},
-  {header:'Mix 2D Label Charges', value:'0.22'},
+  {header:'Pallete Label Charges', value:'(4 * 0.34)'},
+  {header:'Box Label Charges', value:'0.34'},
+  {header:'Mix 2D Label Charges', value:'0.34'},
   {header:'Warehouse Charges', value:'2'},
   {header:'Sold As Set Charges', value:'0.18'}
 ];

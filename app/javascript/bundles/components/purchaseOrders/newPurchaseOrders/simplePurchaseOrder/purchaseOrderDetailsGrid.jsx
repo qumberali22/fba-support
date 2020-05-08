@@ -8,6 +8,7 @@ import VendorAddressForm from '../simplePurchaseOrder/addressFormComponents/vend
 
 const { confirm } = Modal;
 const { Option } = Select;
+const ButtonGroup = Button.Group;
 
 const formatValue = (value) => {
   value = (value || 0);
@@ -50,21 +51,27 @@ class Grid extends React.Component {
     const formattedQueryString = queryString.split('/');
     const vendorId = Number(formattedQueryString[3]);
 
-    const { getPurchaseOrderDetails } = this.props;
-    getPurchaseOrderDetails(vendorId).then(({payload}) => {
-      const { vendor_addresses, company_addresses } = payload;
+    const { getPurchaseOrderDetails, getCompanyAddresses } = this.props;
+    getPurchaseOrderDetails(vendorId).then(({ payload }) => {
+      const { vendor_addresses, company } = payload;
       if (vendor_addresses && vendor_addresses.length){
         const { id } = vendor_addresses.find(({ default_address }) => default_address);
         this.setState({
           defaultVendorAddress: id
         });
       }
-      if (company_addresses && company_addresses.length) {
-        const { id } = company_addresses.find(({ default_address }) => default_address);
-        this.setState({
-          defaultCompanyAddress: id
-        });
-      }
+
+      getCompanyAddresses(company.id).then(({ payload }) => {
+        const company_addresses = payload;
+        if (company_addresses && company_addresses.length) {
+          if (company_addresses && company_addresses.length) {
+            const { id } = company_addresses.find(({ owner_address }) => owner_address);
+            this.setState({
+              defaultCompanyAddress: id
+            });
+          }
+        }
+      });
     });
   }
 
@@ -83,7 +90,9 @@ class Grid extends React.Component {
     isDrawerVisibleForConfirmation: false,
     defaultVendorAddress: -1,
     defaultCompanyAddress: -1,
-    isModalForCompanyAddressVisible: false
+    isModalForCompanyAddressVisible: false,
+    appWarehouses: true,
+    sendEmail: true
   }
 
   formatAmount = (amount) => {
@@ -820,7 +829,7 @@ class Grid extends React.Component {
           showDownloadPDFButton: true
         });
 
-        this.sendPurchaseOrderEmailPDF();
+        if (this.state.sendEmail) this.sendPurchaseOrderEmailPDF();
       } else {
         getPurchaseOrderDetails(vendorId).then(() => {
           this.clearLocalState();
@@ -952,9 +961,59 @@ class Grid extends React.Component {
     }
   ];
 
+  showButtonGroups = () => {
+    const { appWarehouses } = this.state;
+    const { companyAddresses } = this.props;
+    return (
+      <div style={{ marginBottom: '5px'}}>
+        <strong>Ship To:</strong>
+        <ButtonGroup style={{float: 'right', marginRight: '20%'}}>
+          <Button
+            type={appWarehouses ? 'primary' : ''}
+            onClick={() => {
+              const warehouse = companyAddresses.filter(({ owner_address }) => (owner_address));
+              if (warehouse[0]) {
+                this.setState({
+                  appWarehouses: true,
+                  defaultCompanyAddress: warehouse[0].id
+                })
+              } else {
+                this.setState({ appWarehouses: true, defaultCompanyAddress: null })
+              }
+            }}
+            size='small'
+            >
+              Sales.Support Prep & Pack Warehouses
+          </Button>
+          <Button
+            type={appWarehouses ? '' : 'primary'}
+            onClick={() => {
+              let warehouse = companyAddresses.filter(({ owner_address }) => (!owner_address));
+              const isDefault = warehouse.filter(({ default_address }) => (default_address))
+              warehouse = isDefault.length ? isDefault[0] : warehouse[0];
+
+              if (warehouse) {
+                this.setState({
+                  appWarehouses: false,
+                  defaultCompanyAddress: warehouse.id
+                })
+              } else {
+                this.setState({ appWarehouses: false, defaultCompanyAddress: null })
+              }
+            }}
+            size='small'
+            >
+              Your Prep & Pack Warehouses
+          </Button>
+        </ButtonGroup>
+    </div>
+    )
+  }
+
   renderDrawerForOrderConfirmation = () => {
-    const { isDrawerVisibleForConfirmation, showDownloadPDFButton, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, defaultVendorAddress, defaultCompanyAddress } = this.state;
+    const { isDrawerVisibleForConfirmation, showDownloadPDFButton, isModalForVendorAddressVisible, isModalForCompanyAddressVisible, defaultVendorAddress, defaultCompanyAddress, appWarehouses } = this.state;
     const { companyAddresses, vendorAddresses, fetchingForDrawer, validatedOrders, getPurchaseOrderDetails, vendorId, clearValidatedOrderItems, clearPendingPoIndex, clearSelectedItems, pendingPoIndex } = this.props;
+
     const tableData = validatedOrders && validatedOrders.map(({asin, vendortitle, order_quantity, order_cost, id, sku_status}) => {
       return {
         key: id,
@@ -968,7 +1027,23 @@ class Grid extends React.Component {
     let companyAddressList = [];
     let vendorAddressList = [];
     if (companyAddresses && companyAddresses.length) {
-      companyAddressList = companyAddresses.map(({ id, title, default_address }) => {
+      if (appWarehouses) {
+        companyAddressList = companyAddresses.filter(({ owner_address }) => (owner_address));
+      } else {
+        companyAddressList = companyAddresses.filter(({ owner_address }) => (!owner_address));
+      }
+
+      companyAddressList = companyAddressList.map(({ id, title, address_line_1, city, state_or_province, zipcode, default_address, owner_address }) => {
+        if (owner_address) {
+          return (
+            <Option key={id} value={id}>
+              <div>{title}</div>
+              <div>{address_line_1}</div>
+              <div>{city}, {state_or_province} {zipcode}</div>
+              <div style={{ fontSize: "13px" }}>(Current turnaround under 72 HRS)</div>
+            </Option>
+          );
+        }
         return <Option key={id} value={id}>{default_address ? `${title} (DEFAULT)` : title}</Option>;
       });
     }
@@ -981,7 +1056,7 @@ class Grid extends React.Component {
       <div>
         <Drawer
           title='Purchase Order Summary'
-          width='75%'
+          width='80%'
           style={{marginTop:'55px'}}
           closable={fetchingForDrawer ? false : true}
           onClose={() => {
@@ -1004,10 +1079,10 @@ class Grid extends React.Component {
             <div id='divForDrawer' style={{height:'100%'}}>
               <Spin tip='Loading...' spinning={fetchingForDrawer}>
                 <div style={{height: 'calc(100% - 90px)'}}>
-                  <div style={{ textAlign: 'center', height: '100%' }}>
+                  <div style={{ height: '100%' }}>
                     <div style={{ height: 'calc(100% - 80% - 5px)', overflowY: 'auto' }}>
                       <Row>
-                        <Col span={12}>
+                        <Col span={8}>
                           <h5>Vendor Ship From:</h5>
                           <Select
                             value={(defaultVendorAddress === -1) ? '' : defaultVendorAddress}
@@ -1021,8 +1096,8 @@ class Grid extends React.Component {
                             <Button onClick={() => this.setState({isModalForVendorAddressVisible: true})} style={{ marginLeft: 5 }} type='primary' icon='plus'></Button>
                           </Tooltip>
                         </Col>
-                        <Col span={12}>
-                          <h5>Ship To:</h5>
+                        <Col span={16}>
+                          {this.showButtonGroups()}
                           <Select
                             value={(defaultCompanyAddress === -1) ? '' : defaultCompanyAddress}
                             optionFilterProp='children'
@@ -1031,9 +1106,13 @@ class Grid extends React.Component {
                             onChange={this.selectCompanyAddress}>
                             {companyAddressList}
                           </Select>
-                          <Tooltip title='Add a new Company Address'>
-                            <Button onClick={() => this.setState({isModalForCompanyAddressVisible: true})} style={{ marginLeft: 5 }} type='primary' icon='plus'></Button>
-                          </Tooltip>
+                          {!appWarehouses
+                          ? (
+                            <Tooltip title='Add a new warehouse Address'>
+                              <Button onClick={() => this.setState({isModalForCompanyAddressVisible: true})} style={{ marginLeft: 5 }} type='primary' icon='plus'></Button>
+                            </Tooltip>
+                          )
+                          : null}
                         </Col>
                       </Row>
                     </div>
@@ -1122,31 +1201,40 @@ class Grid extends React.Component {
     return (
       <div>
         {
-          (!(defaultCompanyAddress >= 0 && defaultVendorAddress >= 0)) ?
-            <Tooltip placement='leftTop' title='Please specify both shipFrom and shipTo addresses !'>
-              <Button
-              style={{marginRight:'20px'}}
-              type='primary'
-              disabled>
-                Confirm
-              </Button>
-            </Tooltip>
+          (!(defaultCompanyAddress >= 0 && defaultVendorAddress >= 0)) ? 
+            <div>
+              <Checkbox defaultChecked={true} disabled>Send Purchase Order Confirmation Email?</Checkbox>
+              <Tooltip placement='leftTop' title='Please specify both shipFrom and shipTo addresses !'>
+                <Button
+                style={{marginRight:'20px'}}
+                type='primary'
+                disabled>
+                  Confirm
+                </Button>
+              </Tooltip>
+            </div>
             : (validator) ?
-            <Tooltip placement="leftTop" title='You cannot confirm as all the products are gated. Please select Add gated to PO if you want.'>
+            <div>
+              <Checkbox defaultChecked={true} disabled>Send Purchase Order Confirmation Email?</Checkbox>
+              <Tooltip placement="leftTop" title='You cannot confirm as all the products are gated. Please select Add gated to PO if you want.'>
+                <Button
+                style={{marginRight:'20px'}}
+                type='primary'
+                disabled>
+                  Confirm
+                </Button>
+              </Tooltip>
+            </div> :
+            <div>
+              <Checkbox defaultChecked={true} onChange={(e) => {this.setState({ sendEmail: e.target.checked })}}>Send Purchase Order Confirmation Email?</Checkbox>
               <Button
-              style={{marginRight:'20px'}}
-              type='primary'
-              disabled>
-                Confirm
+                style={{marginRight:'20px'}}
+                type='primary'
+                loading={fetching}
+                onClick={this.handleConfirm}>
+                {fetching ? 'Confirming': 'Confirm'}
               </Button>
-            </Tooltip> :
-            <Button
-              style={{marginRight:'20px'}}
-              type='primary'
-              loading={fetching}
-              onClick={this.handleConfirm}>
-              {fetching ? 'Confirming': 'Confirm'}
-            </Button>
+            </div>
         }
       </div>
     );

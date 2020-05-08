@@ -298,7 +298,7 @@ class Grid extends React.Component {
         </div>
         <Modal
           width="50%"
-          title="Add an Worker"
+          title="Add User"
           visible={isModalForWorkersOpen}
           closable={false}
           destroyOnClose={true}
