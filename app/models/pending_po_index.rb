@@ -2,20 +2,21 @@
 #
 # Table name: pending_po_indices
 #
-#  id                 :integer          not null, primary key
-#  po_index           :integer
-#  po_name            :string(255)
-#  vendor_id          :integer
-#  created_at         :datetime         not null
-#  updated_at         :datetime         not null
-#  pending_status     :integer          default("")
-#  company_address_id :integer
-#  vendor_address_id  :integer
-#  tracking_number    :string(255)
-#  invoice_file       :string(255)
-#  customer_code      :string(255)
-#  po_code            :string(255)
-#  warehouse_id       :integer
+#  id                   :integer          not null, primary key
+#  po_index             :integer
+#  po_name              :string(255)
+#  vendor_id            :integer
+#  created_at           :datetime         not null
+#  updated_at           :datetime         not null
+#  pending_status       :integer          default("")
+#  company_address_id   :integer
+#  vendor_address_id    :integer
+#  tracking_number      :string(255)
+#  invoice_file         :string(255)
+#  customer_code        :string(255)
+#  po_code              :string(255)
+#  labels_status        :string(255)
+#  labels_error_message :string(255)
 #
 # Indexes
 #
@@ -124,7 +125,7 @@ class PendingPoIndex < ApplicationRecord
   end
 
   def total_shipped_pack_to_amz
-    pending_pos.joins(work_orders: :inbound_shipment_item).uniq.sum(&:amz_shipped_quantity)
+    pending_pos.joins(work_orders: {inbound_shipment_item: :inbound_shipment}).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).select("COALESCE(SUM(inbound_shipment_items.quantity_shipped), 0) AS final_quantity").first.final_quantity
   end
 
   def missing_quantity
