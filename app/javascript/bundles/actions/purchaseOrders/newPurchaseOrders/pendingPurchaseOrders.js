@@ -548,7 +548,7 @@ export const updateCaseQty = ({ id, key, value }) => (dispatch) => {
 
   return axios({
     method: 'put',
-    url: `/api/v2/pending_pos/${id}/update_case_quantit`,
+    url: `/api/v2/pending_pos/${id}/update_case_quantity`,
     data: {
       pending_po: JSON.stringify({
         [key]: value

@@ -157,9 +157,20 @@ export default class AddToShipmentModal extends Component {
       }, {
         headerName: 'Case',
         width: 100,
-        field: 'case_quantity',
-        editable: true,
-        cellRendererFramework: ({ value }) => <div>{value || 'N/A'} <Icon type='edit'/></div>
+          field: 'case_quantity',
+          editable: ({ data }) => {
+            const { inbound_shipment_items } = data || {};
+            return !inbound_shipment_items || !inbound_shipment_items.length;
+          },
+          cellRendererFramework: ({ data }) => {
+            const { case_quantity, isCaseQtyUpdating, inbound_shipment_items } = data || {};
+            return (
+              <div>
+                {case_quantity}
+                {(!inbound_shipment_items || !inbound_shipment_items.length) && <Icon type={isCaseQtyUpdating ? 'loading' : 'edit'} />}
+              </div>
+            );
+          }
       }, {
         headerName: 'Bundle',
         field: 'bundle_quantity',
@@ -368,8 +379,11 @@ export default class AddToShipmentModal extends Component {
         if (!isUpdated) {
           node.data[field] = oldValue;
         }
-        node.data.isCaseQtyUpdating = false; 
-        this.gridApi.refreshCells({ rowNodes: [node] });
+        node.data.isCaseQtyUpdating = false;
+        this.gridApi.refreshCells({
+          rowNodes: [node],
+          force: true
+        });
       });
   }
 
