@@ -647,6 +647,7 @@ export const GetFBALabel = ({ stageId, noOfLabels }) => (dispatch) => {
       });
 
       dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_SUCCESS' });
+      return { isDownloaded: true };
     })
     .catch((error) => {
       const { response } = error || {};
@@ -682,6 +683,7 @@ export const GetFBALabel = ({ stageId, noOfLabels }) => (dispatch) => {
         });
       }
       dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_FAILED' });
+      return { error };
     });
 };
 
