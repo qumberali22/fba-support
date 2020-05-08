@@ -21,7 +21,6 @@
 #
 # Indexes
 #
-#  index_pending_po_indices_on_invoice_number   (invoice_number)
 #  index_pending_po_indices_on_tracking_number  (tracking_number)
 #  index_pending_po_indices_on_vendor_id        (vendor_id)
 #
