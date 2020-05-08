@@ -301,7 +301,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
     if params[:labels_to_print].to_i > 0
       p_l_count = @work_order.printed_labels_count + params[:labels_to_print].to_i
-      l_to_b_p = (@work_order.label_index + p_l_count)
+      l_to_b_p = ((@work_order.label_index + p_l_count) - 1)
       end_index = @work_order.label_index + @work_order.box_qty
 
       end_index = (l_to_b_p > end_index) ? @work_order.label_index + @work_order.box_qty : l_to_b_p
