@@ -33,9 +33,8 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash], "pos")
     pos = pos.where(query)
-    days_of_sale = params[:days_of_sale] || 30
     render json: {
-      purchase_orders: pos.page(params[:page] || 1).per(params[:per] || 10).includes(vendoritem: [:seller_sku,:vendor, :vendorasin]).as_json(days_of_sale),
+      purchase_orders: pos.page(params[:page] || 1).per(params[:per] || 10).includes(vendoritem: [:seller_sku,:vendor, :vendorasin]),
       company_addresses: @vendor.user.try(:company).try(:addresses),
       vendor_addresses: @vendor.addresses,
       vendor: @vendor.as_json,
@@ -134,7 +133,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     errored_shipment_items = []
     sku_ids = po_items.map{|item| item&.vendoritem&.seller_sku&.id}.reject(&:blank?)
     update_prepinstructions(sku_ids)
-
+    
     po_items.each do |po_item|
       next if po_item.vendoritem.nil? || po_item.vendoritem.seller_sku.nil?
 
