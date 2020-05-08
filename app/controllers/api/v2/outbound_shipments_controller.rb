@@ -298,10 +298,20 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     ((render json: {success: true, message: "This operation is only available on production!"}, status: 422);return) unless Rails.env.production?
 
     start_and_end_indexes = @work_order.setup_label_index(shipment)
-    printed_labels_count = (@work_order.printed_labels_count + params[:labels_to_print].to_i)
-    if params[:labels_to_print].to_i > 0 && (printed_labels_count <= @work_order.box_qty)
-      start_and_end_indexes = [(@work_order.label_index + @work_order.printed_labels_count), printed_labels_count]
-      @work_order.update(printed_labels_count: printed_labels_count)
+
+    if params[:labels_to_print].to_i > 0
+      p_l_count = @work_order.printed_labels_count + params[:labels_to_print].to_i
+      l_to_b_p = (@work_order.label_index + p_l_count)
+      end_index = @work_order.label_index + @work_order.box_qty
+
+      end_index = (l_to_b_p > end_index) ? @work_order.label_index + @work_order.box_qty : l_to_b_p
+      start_index = (@work_order.label_index + @work_order.printed_labels_count)
+      p_l_count = (p_l_count >= @work_order.box_qty) ? @work_order.box_qty : p_l_count
+
+      start_and_end_indexes = [start_index, end_index]
+      @work_order.update(printed_labels_count: p_l_count)
+    else
+      @work_order.update(printed_labels_count: @work_order.box_qty)
     end
 
     transport_content.update(box_count: shipment.shipment_label_box_count() )
