@@ -300,6 +300,8 @@ class Grid extends React.Component {
         const maxLabels = box_qty - printed_labels_count;
         let userBoxQty = maxLabels;
 
+        const { GetFBALabel } = this.props;
+
         const popover2D = () => (
           <Popover
             placement="left"
@@ -329,7 +331,9 @@ class Grid extends React.Component {
                     />
                     <Button
                       type='primary'
-                      onClick={() => this.handleBoxCententLabel({
+                      disabled={printed_labels_count == box_qty}
+                      onClick={() => {
+                        this.handleBoxCententLabel({
                         shipmentId,
                         fnsku,
                         numberOfBox: userBoxQty,
@@ -338,7 +342,13 @@ class Grid extends React.Component {
                         id,
                         shipmentName: shipment_name,
                         title: name || value || vendortitle
-                      })}
+                      });
+
+                      GetFBALabel({
+                        stageId: id,
+                        noOfLabels: userBoxQty
+                      });
+                    }}
                       size="small">
                       Get
                       </Button>
@@ -348,7 +358,8 @@ class Grid extends React.Component {
                   <Button
                     type='primary'
                     style={{ marginLeft: '10px' }}
-                    onClick={() => this.handleBoxCententLabel({
+                    onClick={() => {
+                      this.handleBoxCententLabel({
                       shipmentId,
                       fnsku,
                       numberOfBox: box_qty,
@@ -357,7 +368,13 @@ class Grid extends React.Component {
                       id,
                       shipmentName: shipment_name,
                       title: name || value || vendortitle
-                    })}
+                    });
+
+                    GetFBALabel({
+                      stageId: id,
+                      noOfLabels: null
+                    });
+                  }}
                     size="small">
                     Get All
                     </Button>
@@ -532,12 +549,10 @@ class Grid extends React.Component {
   }
 
   handleBoxCententLabel = ({ shipmentId, fnsku, numberOfBox, qtyInBox, userName, id, shipmentName, title }) => {
-    const { GetFBALabel } = this.props;
     const items = [
       { fnsku, qty: qtyInBox }
     ];
-    
-    GetFBALabel({ stageId: id, noOfLabels: numberOfBox });
+
     mix2DLabel({
       shipmentId,
       items,
