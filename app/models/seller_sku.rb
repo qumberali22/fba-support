@@ -261,7 +261,7 @@ class SellerSku < ApplicationRecord
 
     return 0.0 if (days - (days - item_available_in_inventory_for(days))) == 0
 
-    velocity = quantity_sold_between(Time.now - days.day, Time.now).to_f / (days - (days - item_available_in_inventory_for(days)))
+    velocity = units_sold_between(Time.now - days.day, Time.now).to_f / (days - (days - item_available_in_inventory_for(days)))
     @sales_velocity_for_hash[days] = velocity.to_f.nan? || velocity.infinite? ? 0.0 : velocity
   end
 
@@ -594,7 +594,7 @@ class SellerSku < ApplicationRecord
       'sale_price_profit' => sale_price_profit.to_f,
       'pack_sale_price_profit' => pack_sale_price_profit.to_f,
       'fulfillable_quantity' => quantity_for_restocking,
-      'sold_units' => quantity_sold_between(start_date, end_date),
+      'sold_units' => units_sold_between(start_date, end_date),
       'cost_of_sales' => pack_cost_of_sales(start_date, end_date),
       'sold_amount_for_sales' => sold_amount_between(start_date, end_date),
       'total_cost' => (items_sold_between_value || items_sold_between(start_date, end_date).sum('quantity')) * pack_cost,
@@ -604,14 +604,18 @@ class SellerSku < ApplicationRecord
       'others' => others_amazon_financials(start_date, end_date),
       'promotions' => amazon_promotions(start_date, end_date),
       'bundle_cost' => pack_cost,
-      "last1daysales" => quantity_sold_between(Time.now - 1.day, Time.now),
-      "last7daysales" => quantity_sold_between(Time.now - 7.days, Time.now),
-      "last30daysales" => quantity_sold_between(Time.now - 30.days, Time.now),
-      "last60daysales" => quantity_sold_between(Time.now - 60.days, Time.now),
-      "last90daysales" => quantity_sold_between(Time.now - 90.days, Time.now),
-      "last360daysales" => quantity_sold_between(Time.now - 360.days, Time.now),
+      "last1daysales" => units_sold_between(Time.now - 1.day, Time.now),
+      "last7daysales" => units_sold_between(Time.now - 7.days, Time.now),
+      "last30daysales" => units_sold_between(Time.now - 30.days, Time.now),
+      "last60daysales" => units_sold_between(Time.now - 60.days, Time.now),
+      "last90daysales" => units_sold_between(Time.now - 90.days, Time.now),
+      "last360daysales" => units_sold_between(Time.now - 360.days, Time.now),
       "sku_status" => sku_status
     )
+  end
+
+  def units_sold_between(start_date, end_date)
+    quantity_sold_between(start_date, end_date) / pack_count
   end
 
 end
