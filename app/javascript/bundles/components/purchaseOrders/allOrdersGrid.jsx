@@ -61,11 +61,14 @@ class allOrdersGrid extends React.Component {
     let { newValue, oldValue , colDef, node } = params;
     let { field } = colDef;
     const { id } = params.data;
+    if(newValue == 'N/A'){
+      newValue= '';
+    }
     const pending_pos_index = {
     }
     pending_pos_index[field] = newValue;
     let isValueChanged = false;
-    if (newValue && newValue != 'N/A') {
+    if (newValue || newValue == '') {
       if(field == "order_id" || field == "status"){
         newValue = newValue;
         oldValue = oldValue;
@@ -205,7 +208,7 @@ class allOrdersGrid extends React.Component {
                     ? "#3033F7"
                     : value === "Cancelled"
                     ? "#E53838"
-                    : value === "Payment"
+                    : value === "Confirmed"
                     ? "#9A34EA"
                     : value === "Mismatch"
                     ? "#EF62DE"

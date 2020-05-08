@@ -99,10 +99,13 @@ class Grid extends React.Component {
     let { newValue, oldValue, colDef, node } = params;
     let { field } = colDef;
     const { id } = params.data;
+    if(newValue == 'N/A'){
+      newValue= '';
+    }
     const pending_po_index = {};
     pending_po_index[field] = newValue;
     let isValueChanged = false;
-    if (newValue && newValue != 'N/A') {
+    if (newValue || newValue == '') {
       if (
         field == "po_name" ||
         field == "order_id" ||
