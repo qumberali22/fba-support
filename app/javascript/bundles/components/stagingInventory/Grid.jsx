@@ -291,7 +291,7 @@ class Grid extends React.Component {
           printed_labels_count
         } = data;
         const { seller_sku, full_name: userName, vendorasin, vendortitle } = vendoritem || {};
-        const { fnsku } = seller_sku || {};
+        const { fnsku, item_name } = seller_sku || {};
         const hasDetails = work_order_detail != null;
         const { small_image, name } = vendorasin || {};
 
@@ -341,7 +341,7 @@ class Grid extends React.Component {
                         userName,
                         id,
                         shipmentName: shipment_name,
-                        title: name || value || vendortitle
+                        title: name || item_name || vendortitle
                       });
 
                       GetFBALabel({
@@ -370,7 +370,7 @@ class Grid extends React.Component {
                       userName,
                       id,
                       shipmentName: shipment_name,
-                      title: name || value || vendortitle
+                      title: name || item_name || vendortitle
                     });
 
                     GetFBALabel({
