@@ -83,6 +83,28 @@ class Grid extends React.Component {
     width: 170,
     cellRendererFramework: ({ data }) => {
       const { id, shipment_id: shipmentId, are_cases_required } = data;
+      const { current_user } = this.props;
+      const isAdmin = current_user && current_user.is_admin;
+
+      const showAttachLocation = () => {
+        if (isAdmin) {
+          return (
+            <Tooltip
+              title='Attach Location'
+              placement='topRight'>
+              <Button
+                style={{ width: 35, marginRight: 5 }}
+                size='small'
+                onClick={() => this.handleAttachLocation({ data })}>
+                <Icon type='tags-o' />
+              </Button>
+            </Tooltip>
+          )
+        }
+
+        return null;
+      }
+
       return (
         <div>
           <Tooltip title='View Items'>
@@ -116,16 +138,7 @@ class Grid extends React.Component {
             </Button>
           </Tooltip>
 
-          <Tooltip
-            title='Attach Location'
-            placement='topRight'>
-            <Button
-              style={{ width: 35, marginRight: 5 }}
-              size='small'
-              onClick={() => this.handleAttachLocation({ data })}>
-              <Icon type='tags-o' />
-            </Button>
-          </Tooltip>
+          {showAttachLocation()}
         </div>
       );
     }
