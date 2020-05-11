@@ -40,7 +40,7 @@ class PullStrandedInventoryWorker
         }
       end
 
-      SellerSku.import(columns, data_set, validate: true, on_duplicate_key_update: [:item_name, :item_condition, :fnsku, :price, :vendorasin_id, :fulfillment_channel])
+      SellerSku.import(columns, data_set, validate: true, on_duplicate_key_update: [:item_name, :item_condition, :fnsku, :price, :vendorasin_id, :fulfillment_channel, :stranded])
       user.seller_skus.where(stranded: true).where.not(sku: data_set.map{|x| x[:sku]}).update_all(stranded: false)
 
       reports.update_all(report_read_status: 'read')
