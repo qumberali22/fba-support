@@ -102,25 +102,8 @@ export const getUsers = () => (dispatch) => {
   });
 };
 
-export const setSortOptions = (options) => (dispatch, getState) => {
-  const { sortOptions } = getState().allOrders;
-  let sortObject = {};
-  const key = Object.keys(options);
-  let sortIndex = get(sortOptions, key);
-  const keyValue = get(options, key);
-
-  if (sortIndex) {
-    sortIndex = get(options, key);
-    sortOptions[key] = sortIndex;
-    sortObject = sortOptions;
-  } else if (key && keyValue) {
-    sortOptions[key] = sortIndex;
-    sortObject = extend(sortOptions, options);
-  } else if (!keyValue) {
-    sortObject = {};
-  }
-
-  dispatch({ type: 'SET_SORT_OPTIONS_PENDING_POS_DETAILS', payload: { sortOptions: sortObject } });
+export const setSortOptions = (sortOptions) => (dispatch, getState) => {
+  dispatch({ type: 'SET_SORT_OPTIONS_PENDING_POS_DETAILS', payload: { sortOptions } });
 };
 
 export const setVendorNameFilter = (vendorId) => (dispatch, getState) => {
