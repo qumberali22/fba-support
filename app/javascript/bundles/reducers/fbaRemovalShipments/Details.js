@@ -2,7 +2,10 @@ import { combineReducers } from 'redux';
 
 const initialState = {
   fetching: false,
-  userLocations: []
+  userLocations: [],
+  addToWorkOrder: {
+    fetching: false
+  }
 };
 
 const removalDetails = (state = initialState, action) => {
@@ -98,6 +101,25 @@ const removalDetails = (state = initialState, action) => {
         ...state,
         fetching: false
       };
+    }
+    case 'ADD_TO_WORK_ORDER_FOR_SHIMENT_REMOVAL_REQUEST': {
+      return {
+        ...state,
+        addToWorkOrder: {
+          ...state.addToWorkOrder,
+          fetching: true
+        }
+      }
+    }
+    case 'ADD_TO_WORK_ORDER_FOR_SHIMENT_REMOVAL_SUCCESS':
+    case 'ADD_TO_WORK_ORDER_FOR_SHIMENT_REMOVAL_FAILED': {
+      return {
+        ...state,
+        addToWorkOrder: {
+          ...state.addToWorkOrder,
+          fetching: false
+        }
+      }
     }
     default:
       return state;

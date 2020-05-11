@@ -21,6 +21,7 @@ import {
 import moment from 'moment';
 import { CONDITION_TYPE } from '../../constants/products';
 import printFnskuLabels from '../../../utils/utils';
+import AddToWorkOrderModal from './AddToWorkOrderModal';
 
 const { Option } = Select;
 
@@ -71,7 +72,8 @@ class FbaRemovalShipmentDetails extends React.Component {
     palletNumberForStorage: '',
     newRowNumberForStorage: '',
     newPalletNumberForStorage: '',
-    isNewLocationNodeVisible: false
+    isNewLocationNodeVisible: false,
+    isAddToWorkOrderModalOpen: false
   }
 
   updateReceivedData = (e, column) => {
@@ -343,6 +345,12 @@ class FbaRemovalShipmentDetails extends React.Component {
               Label
             </Button>
           )}
+          <Button
+            type='primary'
+            style={{ marginLeft: '5px' }}
+            onClick={() => this.setState({ isAddToWorkOrderModalOpen: true })}>
+            Add to Work Order
+          </Button>
         </div>
       );
     } else if (!inventory_action || inventory_action === 'PUT_TO_STORAGE') {
@@ -754,6 +762,11 @@ class FbaRemovalShipmentDetails extends React.Component {
                 {this.renderStorageModal()}
               </div>
             </Spin>
+            <AddToWorkOrderModal
+              {...this.props}
+              {...this.state}
+              onClose={() => this.setState({ isAddToWorkOrderModalOpen: false })}
+            />
         </div>
     );
   }

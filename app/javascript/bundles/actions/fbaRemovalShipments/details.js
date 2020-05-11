@@ -236,3 +236,43 @@ export const uploadImagesToS3 = (base64ImageList) => (dispatch) => {
     return dispatch({ type: 'UPLOAD_IMAGES_FAILED' });
   });
 };
+
+export const submitAddToWorkOrder = ({
+  id,
+  isLooseQty,
+  looseQty,
+  boxQty,
+  boxInQty,
+  bundleQuantity
+}) => (dispatch) => {
+  dispatch({ type: 'ADD_TO_WORK_ORDER_FOR_SHIMENT_REMOVAL_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `/api/v2/fba_removal_shipments/${id}/generate_work_order`,
+    data: {
+      quantity: looseQty,
+      bundle_quantity: bundleQuantity,
+      box_qty: boxQty,
+      case_qty: boxInQty,
+      loose_box: isLooseQty
+    }
+  })
+    .then(({ data }) => {
+      dispatch({ type: 'ADD_TO_WORK_ORDER_FOR_SHIMENT_REMOVAL_SUCCESS'})
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'ADD TO WORK ORDER FOR',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'ADD_TO_WORK_ORDER_FOR_SHIMENT_REMOVAL_FAILED' });
+      return { error }
+    });
+};
