@@ -29,6 +29,9 @@ class Po < ApplicationRecord
 
   after_save :update_related_seller_sku
 
+  scope :vendor_pos, -> {where(automatic_generated: false)}
+  scope :auto_generated, -> {where(automatic_generated: true)}
+
   def update_related_seller_sku
     vendoritem.update_seller_sku if vendoritem and !(automatic_generated)
   end
