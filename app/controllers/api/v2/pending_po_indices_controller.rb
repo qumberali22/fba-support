@@ -133,7 +133,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     params.require(:pending_po_index).permit(
       :po_name,
       :tracking_number,
-      :company_address_id
+      :company_address_id,
       :order_id,
       :pending_status
     )
