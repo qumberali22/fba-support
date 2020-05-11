@@ -303,13 +303,13 @@ export const getPriceHistories = () => (dispatch, getState) => {
 
 export const getRepricerStatus = () => (dispatch, getState) => {
   dispatch({ type: 'GET_REPRICER_STATUS_REQUEST' });
-  const { id } = getState().currentUser;
+  const { _id } = getState().currentUser;
 
   return axios({
     method: 'get',
     url: '/api/v2/repricer/get_repricer_status',
     params: {
-      _id: id
+      _id
     }
   }).then(({ data }) => {
     const { success, error, user } = data;
