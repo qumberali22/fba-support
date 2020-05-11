@@ -15,10 +15,10 @@ class StatsForReOrderSkusWorker
         user = seller_sku.user
         sku_data = seller_sku.as_json({days_of_sale: 30})
         reorder_quantity = seller_sku.re_order_quantity_for_po
-        next if reorder_quantity == 0
+        next if reorder_quantity < 1
         csv << [user.full_name, user.email, sku_data["sku"], sku_data["asin"], sku_data["sold_units"], sku_data["stock_days_remaining"], sku_data["sales_velocity_for"], reorder_quantity]
       end
     end
-    UserMailer.send_reorder_stats
+    UserMailer.send_reorder_stats(output_file_url).deliver_now
   end
 end
