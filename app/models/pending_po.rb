@@ -26,11 +26,14 @@
 #  bundle_quantity              :integer
 #  case_quantity                :integer
 #  order_id                     :string(255)
+#  in_shipment_quantity         :integer          default(0)
+#  invoice_number               :string(255)
 #
 # Indexes
 #
 #  index_pending_pos_on_customer_invoice_id  (customer_invoice_id)
 #  index_pending_pos_on_invoice_id           (invoice_id)
+#  index_pending_pos_on_invoice_number       (invoice_number)
 #  index_pending_pos_on_location_item_id     (location_item_id)
 #  index_pending_pos_on_order_id             (order_id)
 #  index_pending_pos_on_pending_po_index_id  (pending_po_index_id)
@@ -78,7 +81,7 @@ class PendingPo < ApplicationRecord
   end
 
   def update_related_seller_sku
-    vendoritem.update_seller_sku  if vendoritem
+    vendoritem.update_seller_sku(true) if vendoritem
   end
 
   def order_cost
@@ -203,6 +206,7 @@ class PendingPo < ApplicationRecord
       hash["product_groups_id"] = vendoritem.vendorasin&.product_groups_id
       hash["order_quantity"] = order_quantity
       hash["shipped_packs"] = shipped_packs
+      hash["shipped_to_amz"] = shipped_to_amz
       hash["bundle_margin"] = bundle_margin
       hash["bundle_profit"] = bundle_profit
     end
@@ -277,5 +281,9 @@ class PendingPo < ApplicationRecord
       staging_inventory.vendoritem_id = vendoritem.id
       staging_inventory.save
     end
+  end
+
+  def shipped_to_amz
+    work_orders.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).select("COALESCE(SUM(inbound_shipment_items.quantity_shipped), 0) AS final_quantity").first.final_quantity
   end
 end
