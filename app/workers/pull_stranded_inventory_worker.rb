@@ -22,7 +22,7 @@ class PullStrandedInventoryWorker
 
       response = client.get_report(report.report_id).parse
       data_set = []
-      columns = [:sku, :item_name, :item_condition, :fnsku, :price, :vendorasin_id, :fulfillment_channel, :stranded]
+      columns = [:sku, :item_name, :item_condition, :fnsku, :price, :vendorasin_id, :fulfillment_channel, :stranded, :user_id]
       response.each  do |line|
         asin =  Vendorasin.find_by(:asin => line["asin"].to_s)
         asin = Vendorasin.create({asin: line["asin"].to_s, fetched: 0}) if asin.nil?
@@ -36,16 +36,17 @@ class PullStrandedInventoryWorker
           vendorasin_id: asin.id,
           fulfillment_channel: fulfillment_channel,
           stranded: true,
+          user_id: user.id
         }
       end
 
       SellerSku.import(columns, data_set, validate: true, on_duplicate_key_update: [:item_name, :item_condition, :fnsku, :price, :vendorasin_id, :fulfillment_channel])
-      user.seller_skus.where(stranded: true).where.not(sku: skus_hash.pluck(:sku)).update_all(stranded: false)
+      user.seller_skus.where(stranded: true).where.not(sku: data_set.map{|x| x[:sku]}).update_all(stranded: false)
 
       # report.report_read_status = 'read'
       report.save
 
-      # reports.update_all(report_read_status: 'read')
+      reports.update_all(report_read_status: 'read')
     rescue Exception => error
       puts error
     end

@@ -41,10 +41,6 @@ when 'production'
     runner "GlobalReadReportWorker.perform_async()", :environment => :production
   end
 
-  every 1.day, at: '9:00 am' do
-    runner "PullStrandedInventoryWorker.perform_async()", :environment => :production
-  end
-
   every '30 */4 * * *' do
     runner "PullInventoryOrderWorker.new.perform()", :environment => :production
   end
@@ -173,10 +169,6 @@ when 'staging'
 
   every 1.day, at: '7:00 am' do
     runner "GlobalReadReportWorker.perform_async()", :environment => :staging
-  end
-
-  every 1.day, at: '9:00 am' do
-    runner "PullStrandedInventoryWorker.perform_async()", :environment => :staging
   end
 
   every '30 */4 * * *' do
