@@ -233,8 +233,10 @@ class Api::V2::PendingPosController < ActionController::API
                                     'vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search OR '\
                                     'vendoritems.vendorsku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR seller_skus.sku LIKE :search OR  seller_skus.fnsku LIKE :search OR lower(seller_skus.item_name) LIKE lower(:search) OR pending_po_indices.po_name LIKE :search OR lower(vendors.name) LIKE lower(:search) OR lower(pending_po_indices.customer_code) LIKE lower(:search) OR lower(order_id) LIKE lower(:search) OR lower(pending_po_indices.po_code) LIKE lower(:search)',
                                     search: "%#{search}%"
-                                  ).where(pending_po_indices: {company_address_id: address_ids}).includes({ vendoritem: [{ vendorasin: :asin_sellers }, { seller_sku: { user: :company } }, :vendor] },
+                                  ).includes({ vendoritem: [{ vendorasin: :asin_sellers }, { seller_sku: { user: :company } }, :vendor] },
                                     :pending_po_index)
+
+    pending_pos = pending_pos.where(pending_po_indices: {company_address_id: address_ids}) unless current_user.is_owner?
     pending_pos = pending_pos.where(users: { id: user_id }) if user_id.present?
     pending_pos = pending_pos.where(companies: { id: company_id }) if company_id.present?
     total_pending_pos = pending_pos.count
