@@ -2,7 +2,7 @@ import axios from 'axios';
 import { findIndex } from 'lodash';
 import { notification } from 'antd';
 
-export const getPurchaseOrderDetails = (vendorId, suggestionDay) => (dispatch, getState) => {
+export const getPurchaseOrderDetails = (vendorId) => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().purchaseOrderDetails.pagination;
   const { filters, sortOptions } = getState().purchaseOrderDetails;
   dispatch({ type: 'GET_PURCHASE_ORDER_DETAILS_REQUEST' });
@@ -13,7 +13,6 @@ export const getPurchaseOrderDetails = (vendorId, suggestionDay) => (dispatch, g
     params: {
       page: (pageNumber || 1),
       per: (pageSize || 25),
-      days_of_sale: suggestionDay,
       filters_hash: {
         filters: (filters || []),
         sortOptions: (sortOptions || {})
