@@ -17,6 +17,7 @@
 #  updated_at               :datetime         not null
 #  inbound_shipment_item_id :integer
 #  single                   :integer          default(0)
+#  include_prep_fee         :boolean          default(TRUE)
 #
 
 class ShipmentInvoiceItem < ApplicationRecord
@@ -27,7 +28,13 @@ class ShipmentInvoiceItem < ApplicationRecord
 
   def as_json(attrs = {})
     super.tap do |hash|
-      hash[:prep_instructions] = inbound_shipment_item.as_json[:prep_instruction] if inbound_shipment_item
+      next unless inbound_shipment_item
+      shipment_item_json = inbound_shipment_item.as_json
+      hash[:prep_instructions] = shipment_item_json[:prep_instruction]
+      hash[:title] = shipment_item_json[:title]
+      hash[:cost] = cost
+      hash[:upc] = shipment_item_json[:upc]
+      hash[:vendor_name] = vendor_name
     end
   end
 
@@ -38,29 +45,33 @@ class ShipmentInvoiceItem < ApplicationRecord
 
   def prep_fee_total
     prep_fee_total = 0
-    sku = inbound_shipment_item&.vendoritem&.seller_sku
+    sku = inbound_shipment_item.item_sku
 
     unless sku&.prepinstruction.nil?
       if sku.prepinstruction.downcase.include?("Labeling".downcase)
-        prep_fee_total += 0.22 * pack_quantity
+        prep_fee_total += shipment_invoice.labeling_charges * pack_quantity
       end
       if sku.prepinstruction.downcase.include?("Bubble".downcase)
-        prep_fee_total += 0.80 * pack_quantity
+        prep_fee_total += BUBBLE_CHARGES * pack_quantity
       end
-      if sku.prepinstruction.downcase.include?("Polybag".downcase) && inbound_shipment_item&.pending_po&.vendoritem&.packcount.to_i <= 1
-        prep_fee_total += 0.46 * pack_quantity
+      if sku.prepinstruction.downcase.include?("Polybag".downcase) && quantity_in_case.to_i <= 1
+        prep_fee_total += POLYBAG_CHARGES * pack_quantity
       end
       if sku.prepinstruction.downcase.include?("Box".downcase)
-        prep_fee_total += 1.5 * pack_quantity
+        prep_fee_total += BOX_CHARGES * pack_quantity
       end
       if sku.prepinstruction.downcase.include?("Taping".downcase)
-        prep_fee_total += 0.22 * pack_quantity
+        prep_fee_total += TAPING_CHARGES * pack_quantity
       end
     end
     if quantity_in_case.to_i > 1
-      prep_fee_total += 0.46 * pack_quantity
+      prep_fee_total += QUANTITY_IN_CASE_CHARGES * pack_quantity
     end
     prep_fee_total
+  end
+
+  def vendor_name
+    inbound_shipment_item.vendoritem.vendor.name rescue "N/A"
   end
 
 end

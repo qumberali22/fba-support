@@ -116,40 +116,41 @@ class ReceiveModal extends Component {
     }
   }
 
-  handleOnChangePack = _.debounce(({ target: { value }}, id) => {
+  handleOnChangePack = ({ id }) => {
     const { setUpdatePackcount } = this.props;
+    const packcount = this.packcountBox.state.value;
 
-    if (!/^\d+$/.test(value)) {
+    if (!/^\d+$/.test(packcount)) {
       return notification.error({
         message: 'PACK COUNT',
         description: 'Invalid pack count',
         top: 65
       });
     };
-    setUpdatePackcount({ id, packcount: Number(value) });
-  }, 1000);
+    setUpdatePackcount({ id, packcount: Number(packcount) });
+  };
 
-  modalTitle = (
-    <div>
-      <span>Receive</span>
-      <span
-        style={{
-          marginLeft: '20px',
-          fontSize: '12px'
-        }}>
-      </span>
-      <Switch
-        checkedChildren="Loose Box"
-        unCheckedChildren='Complete Box'
-        onChange={(isLooseQty) => this.setState({ isLooseQty })}
-        defaultChecked={this.state.isLooseQty}
-        style={{
-          marginLeft: '5px',
-          width: '113px'
-        }}
-      />
-    </div>
-  );
+  modalTitle = (user) => {
+    return (
+      <div>
+        <span>Receive</span>
+        <Switch
+          checkedChildren="Loose Box"
+          unCheckedChildren='Complete Box'
+          onChange={(isLooseQty) => this.setState({ isLooseQty })}
+          defaultChecked={this.state.isLooseQty}
+          style={{
+            marginLeft: '5px',
+            marginRight: '7px',
+            width: '113px'
+          }}
+        />
+        <span style={{ fontSize: '13px', color: 'gray' }}>
+          <Icon type='user' /> {user}
+        </span>
+      </div>
+    );
+  }
 
   fixQtyFormItems = (getFieldDecorator, packcount) => (
     <React.Fragment>
@@ -341,19 +342,20 @@ class ReceiveModal extends Component {
     const { isModalOpen, selectedId, receiving = [], updatePackcount } = this.props;
 
     const selectedReceiving = receiving.find(({ pending_po: { id } }) => id === selectedId);
-    const { pending_po } = selectedReceiving || {};
-    const { id, vendoritem, bundle_quantity = 1 } = pending_po || {};
-    const { vendorasin, asin, seller_sku } = vendoritem || {};
-    const { small_image, name  } = vendorasin || {};
-    const imgURL = small_image || '/assets/no-image.png';
-    const { item_name, prepinstruction } = seller_sku || {};
+    const { pending_po }                                            = selectedReceiving || {};
+    const { id, vendoritem, bundle_quantity = 1 }                   = pending_po || {};
+    const { vendorasin, asin, seller_sku }                          = vendoritem || {};
+    const { small_image, name  }                                    = vendorasin || {};
+    const imgURL                                                    = small_image || '/assets/no-image.png';
+    const { item_name, prepinstruction, user }                      = seller_sku || {};
+    const { full_name }                                             = user || {};
 
     const { fetching } = updatePackcount || {};
     (this.packcountBox && !fetching) && (this.packcountBox.state.value = bundle_quantity);
 
     return (
       <Modal
-        title={this.modalTitle}
+        title={this.modalTitle(full_name)}
         visible={isModalOpen}
         footer={this.footerContent()}
         onCancel={this.handleClose}
@@ -377,17 +379,16 @@ class ReceiveModal extends Component {
               <Group compact>
                 <Input
                   size='small'
-                  style={{ width: '150px' }}
-                  onChange={(e) => {
-                    e.persist();
-                    this.handleOnChangePack(e, id);
-                  }}
+                  style={{ width: '117px' }}
                   ref={(ref) => this.packcountBox = ref}
                   addonBefore='Pack of'
                   defaultValue={bundle_quantity}
-                  addonAfter={
-                    <Icon type='edit'/>
-                  }
+                />
+                <Button
+                  size='small'
+                  icon={fetching ? 'loading' : 'edit'}
+                  type='primary'
+                  onClick={() => this.handleOnChangePack({ id })}
                 />
               </Group>
             </div>

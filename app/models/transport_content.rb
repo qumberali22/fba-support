@@ -86,7 +86,7 @@ class TransportContent < ApplicationRecord
     if small_package_and_partnered? and packages.count == 0
       errors.add(:packages, 'Packages Should be present for Small Package and Partnered!')
     elsif small_package_and_not_partnered? and trackings.count == 0
-      errors.add(:trackings, 'At least 1 tracking shoule be present for Small Package and Non Partnered!')
+      errors.add(:trackings, 'At least 1 tracking should be present for Small Package and Non Partnered!')
     end
   end
 

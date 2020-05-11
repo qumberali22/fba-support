@@ -1,9 +1,11 @@
 import { combineReducers } from 'redux';
 import pendingPoIndices from './pendingPoIndices';
+import allOrders from './allOrders';
 import { uploadPurchaseOrder, currentUser } from './newPurchaseOrders/uploadPurchaseOrders';
 import simplePurchaseOrders from './newPurchaseOrders/simplePurchaseOrders';
 import pendingPurchaseOrders from './newPurchaseOrders/pendingPurchaseOrders';
 import purchaseOrderDetails from './newPurchaseOrders/purchaseOrderDetails';
+import pendingPos from './newPurchaseOrders/pendingPos';
 
 export default combineReducers({
   pendingPoIndices,
@@ -11,5 +13,7 @@ export default combineReducers({
   currentUser,
   simplePurchaseOrders,
   pendingPurchaseOrders,
-  purchaseOrderDetails
+  purchaseOrderDetails,
+  pendingPos,
+  allOrders
 });

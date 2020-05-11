@@ -534,14 +534,22 @@ class Grid extends React.Component {
       });
     }
     if (users && users.length) {
-      usersList = users.map(({id, full_name}) => {
+      usersList = users.map(({ id, full_name, email }) => {
+        full_name = ((full_name === '' || full_name === ' ') ? null : full_name);
+        let label = email;
         let user_name;
         if (full_name){
           user_name = full_name.trim();
+          label = `${user_name}${email}`;
         } else {
           user_name = 'N/A';
         }
-        return <Option key={id}>{user_name ? user_name : 'N/A'}</Option>;
+        return (
+          <Option key={id} value={id} label={label}>
+            <div>{user_name}</div>
+            <div style={{ fontSize: "13px" }}>{email}</div>
+          </Option>
+        );
       });
     }
     return (
@@ -566,7 +574,7 @@ class Grid extends React.Component {
               maxTagTextLength={10}
               showSearch
               allowClear
-              optionFilterProp='children'
+              optionFilterProp='label'
               style={{ width: '200px', marginRight: 10 }}
               placeholder='Search by Users'
               onChange={this.selectUserFilter}>
@@ -586,6 +594,7 @@ class Grid extends React.Component {
               columnDefs={this.columnDefinitions}
               rowData={locationsItems}
               rowHeight={30}
+              enableCellTextSelection={true}
               getRowNodeId={({ id }) => id}
               pagination={false}
               // alwaysShowVerticalScroll

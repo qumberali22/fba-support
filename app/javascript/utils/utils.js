@@ -18,7 +18,7 @@ const genrateFNSkuBarCode = (sku) => {
 
 const formatpdf = (pdfDoc, barcode, fnsku, packageQuantity, condition, expiryDate, title) => {
   pdfDoc.setFontSize(8);
-  pdfDoc.text(7, 12, 'Thank you for shopping with FBA.Support');
+  pdfDoc.text(7, 12, 'Thank you for shopping with Sales.Support');
   pdfDoc.addImage(barcode, 'PNG', 18, 18, 126, 40);
   pdfDoc.setFontSize(7);
   pdfDoc.text(`${fnsku},Pack of ${packageQuantity},${condition},EXP. ${expiryDate}`, 7, 70);

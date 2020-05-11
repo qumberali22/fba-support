@@ -38,6 +38,8 @@ class InboundShipplan < ApplicationRecord
     has_many    :inbound_shipplan_items, dependent: :destroy
     belongs_to  :user
 
+    attr_accessor :expected_location
+
     scope :search_on, -> (txt) { joins(:inbound_shipplan_items).where('inbound_shipplans.destination_fulfillment_center_id LIKE ? OR inbound_shipplans.shipplan_id LIKE ? ', "%#{txt}%", "%#{txt}%") }
 
     def as_json(option={})
@@ -51,7 +53,8 @@ class InboundShipplan < ApplicationRecord
         destination_fulfillment_center_id: destination_fulfillment_center_id,
         sku_count: sku_count,
         ship_qty: ship_qty,
-        inbound_shipplan_items: inbound_shipplan_items.as_json
+        inbound_shipplan_items: inbound_shipplan_items.as_json,
+        expected_location: expected_location
     }
     end
 

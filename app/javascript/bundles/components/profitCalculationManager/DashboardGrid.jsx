@@ -31,14 +31,32 @@ const sideBar = {
 };
 class Grid extends React.Component {
   componentDidMount() {
+    const params = window.location.search;
+
+    let affiliateId = null;
+    let userId = null;
+    if (params) {
+      ([affiliateId, userId] = params.split('&'));
+
+      affiliateId = affiliateId.split('=')[1];
+      affiliateId = parseInt(affiliateId, 10);
+
+      userId = userId.split('=')[1];
+      userId = parseInt(userId, 10);
+    }
+
     const { getUsers, currentUser } = this.props;
 
     if (currentUser.isOwner) {
       getUsers().then(({ payload }) => {
         const { affiliate_managers } = payload;
         if (affiliate_managers.length) {
-          const affiliate_manager_id = affiliate_managers[0].id
-          this.onAffiliateManagerChange(affiliate_manager_id);
+          if (affiliateId && userId) {
+            this.onQueryAffiliateManagerChange(affiliateId, userId);
+          } else {
+            const affiliate_manager_id = affiliate_managers[0].id
+            this.onAffiliateManagerChange(affiliate_manager_id);
+          }
         }
       })
     } else {
@@ -46,7 +64,12 @@ class Grid extends React.Component {
         const { users } = payload;
         if (users.length) {
           const user_id = users[0].id;
-          this.onUserDropDownChange(user_id);
+
+          if (userId) {
+            this.onUserDropDownChange(userId);
+          } else {
+            this.onUserDropDownChange(user_id);
+          }
         } else {
           this.onUserDropDownChange(null);
         }
@@ -245,6 +268,20 @@ class Grid extends React.Component {
     });
   }
 
+  onQueryAffiliateManagerChange = (affiliate_manager_id, user_id) => {
+    const { getUsers, setAffiliateManagerId, setPageNumber } = this.props;
+    setAffiliateManagerId(affiliate_manager_id);
+    setPageNumber(1);
+    getUsers().then(({ payload }) => {
+      const { users } = payload;
+      if (users.length) {
+        this.onUserDropDownChange(user_id);
+      } else {
+        this.onUserDropDownChange(null);
+      }
+    });
+  }
+
   showAffiliateManagerDropdown = () => {
     let { affiliate_managers, affiliate_manager_id, currentUser, fetchingUsers } = this.props;
     const { isOwner } = currentUser;
@@ -253,7 +290,14 @@ class Grid extends React.Component {
 
     const managerOptions = affiliate_managers.map(({ id, name, email }) => {
       name = ((name === '' || name === ' ') ? null : name);
-      return (<Option key={id} value={id}>{name || email}</Option>);
+
+      let label = email;
+      if (name) label = `${name}${email}`;
+
+      return (<Option label={label} key={id} value={id}>
+        <div>{name}</div>
+        <div style={{ fontSize: '13px' }}>{email}</div>
+      </Option>);
     });
 
     if (isOwner) {
@@ -263,6 +307,7 @@ class Grid extends React.Component {
             loading={fetchingUsers}
             key='affiliate_manager'
             showSearch
+            optionFilterProp="label"
             style={{ width: '200px', marginRight: 10 }}
             placeholder='Select Affiliate Manager'
             onChange={this.onAffiliateManagerChange}
@@ -372,7 +417,14 @@ class Grid extends React.Component {
     const { pagination, total_records, skus, fetching, users, selectedUser, fetchingUsers, selectedItems }  = this.props;;
     const userOptions = users && users.map(({ id, name, email }) => {
       name = ((name === '' || name === ' ') ? null : name);
-      return (<Option key={id} value={id}>{name || email}</Option>);
+
+      let label = email;
+      if (name) label = `${name}${email}`;
+
+      return (<Option label={label} key={id} value={id}>
+        <div>{name}</div>
+        <div style={{ fontSize: '13px' }}>{email}</div>
+      </Option>);
     });
     return (
       <div id='mainDivForProfitCalculationManagersModule' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
@@ -385,6 +437,8 @@ class Grid extends React.Component {
             this.showAffiliateManagerDropdown(),
             <Tooltip key={4} title='Select User:'>
               <Select
+                showSearch
+                optionFilterProp="label"
                 loading={fetchingUsers}
                 placeholder="Select a User"
                 style={{ width: '200px', marginRight: 5 }}
@@ -409,6 +463,7 @@ class Grid extends React.Component {
               columnDefs={this.columnDefinitions}
               rowData={skus}
               rowHeight={30}
+              enableCellTextSelection={true}
               getRowNodeId={({ id }) => id}
               pagination={false}
               suppressRowClickSelection={true}

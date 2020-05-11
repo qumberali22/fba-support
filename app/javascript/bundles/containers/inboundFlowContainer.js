@@ -1,7 +1,7 @@
 import React, { Component } from 'react'
 
 import GridReceiving from '../components/inboundFlow/Receiving';
-import GridShipment from '../components/inboundFlow/Shipment';
+import GridShipment from '../components/inboundFlow/shipment/Shipment';
 import GridWorkOrder from '../components/stagingInventory/Grid';
 
 class inboundFlowContainer extends Component {

@@ -19,7 +19,12 @@ const initialState = {
     qtyUpdated: false,
     searchedlooseItems: []
   },
-  isMix2DModalOpen: false
+  isMix2DModalOpen: false,
+  shipmentLocataions: {
+    fetching: false,
+    locations: [],
+    filters: []
+  }
 };
 
 const inboundFlow = (state = initialState, action) => {
@@ -256,6 +261,60 @@ const inboundFlow = (state = initialState, action) => {
         ...action.payload
       };
     }
+    case 'ATTACH_LOCATION_FOR_SHIPMENT_REQUEST': {
+      return {
+        ...state,
+        shipmentLocataions: {
+          ...state.shipmentLocataions,
+          fetching: true
+        }
+      };
+    }
+    case 'ATTACH_LOCATION_FOR_SHIPMENT_SUCCESS': {
+      return {
+        ...state,
+        shipmentLocataions: {
+          ...state.shipmentLocataions,
+          fetching: false
+        }
+      };
+    }
+    case 'ATTACH_LOCATION_FOR_SHIPMENT_FAILED': {
+      return {
+        ...state,
+        shipmentLocataions: {
+          ...state.shipmentLocataions,
+          fetching: false
+        }
+      };
+    }
+    case 'MARK_AS_SHIPPED_FOR_SHIPMENT_REQUEST': {
+      return {
+        ...state,
+        shipmentLocataions: {
+          ...state.shipmentLocataions,
+          fetching: true
+        }
+      };
+    }
+    case 'MARK_AS_SHIPPED_FOR_SHIPMENT_SUCCESS': {
+      return {
+        ...state,
+        shipmentLocataions: {
+          ...state.shipmentLocataions,
+          fetching: false
+        }
+      };
+    }
+    case 'MARK_AS_SHIPPED_FOR_SHIPMENT_FAILED': {
+      return {
+        ...state,
+        shipmentLocataions: {
+          ...state.shipmentLocataions,
+          fetching: false
+        }
+      };
+    }
     case 'GET_FBA_LABEL_FOR_SHIPMENT_REQUEST': {
       return {
         ...state,
@@ -282,6 +341,49 @@ const inboundFlow = (state = initialState, action) => {
           fetching: false
         }
       };
+    }
+    case 'CREATE_NEW_LOCATIONS_FOR_SHIPMENT_REQUEST':
+    case 'REMOVE_FROM_LOCATIONS_FOR_SHIPMENT_REQUEST':
+    case 'SHOW_ALL_LOCATIONS_FOR_SHIPMENT_REQUEST': {
+      return {
+        ...state,
+        shipmentLocataions: {
+          ...state.shipmentLocataions,
+          fetching: true
+        }
+      }
+    }
+    case 'CREATE_NEW_LOCATIONS_FOR_SHIPMENT_SUCCESS':
+    case 'REMOVE_FROM_LOCATIONS_FOR_SHIPMENT_SUCCESS':
+    case 'SHOW_ALL_LOCATIONS_FOR_SHIPMENT_SUCCESS': {
+      return {
+        ...state,
+        shipmentLocataions: {
+          ...state.shipmentLocataions,
+          fetching: false,
+          ...action.payload
+        }
+      }
+    }
+    case 'CREATE_NEW_LOCATIONS_FOR_SHIPMENT_FAILED':
+    case 'REMOVE_FROM_LOCATIONS_FOR_SHIPMENT_FAILED':
+    case 'SHOW_ALL_LOCATIONS_FOR_SHIPMENT_FAILED': {
+      return {
+        ...state,
+        shipmentLocataions: {
+          ...state.shipmentLocataions,
+          fetching: false
+        }
+      }
+    }
+    case 'SET_FILTER_FOR_SHIPMENT_LOCATIONS': {
+      return {
+        ...state,
+        shipmentLocataions: {
+          ...state.shipmentLocataions,
+          ...action.payload
+        }
+      }
     }
     default:
       return state;

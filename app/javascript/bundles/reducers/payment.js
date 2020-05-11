@@ -116,6 +116,29 @@ const payment = (state = initialState, action) => {
         loading: false
       };
     }
+    case 'ADD_USER_ACCOUNT_FOR_PAYMENT_REQUEST': {
+      return {
+        ...state,
+        loading: true
+      };
+    }
+    case 'ADD_USER_ACCOUNT_FOR_PAYMENT_SUCCESS': {
+      const { success, response } = action.payload;
+      const { cards } = state;
+      cards.push(response);
+      return {
+        ...state,
+        cards,
+        success,
+        loading: false
+      };
+    }
+    case 'ADD_USER_ACCOUNT_FOR_PAYMENT_FAILED': {
+      return {
+        ...state,
+        loading: false
+      };
+    }
     case 'GET_SUBSCRIPTION_REQUEST': {
       return {
         ...state,

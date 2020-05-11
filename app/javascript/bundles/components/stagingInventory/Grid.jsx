@@ -1,16 +1,19 @@
 import React from 'react';
 import { round, findIndex } from 'lodash';
-import { Spin, Pagination, Tag, PageHeader, Switch, Input, Row, Col, Select, Button, Tooltip, Icon, Popconfirm } from 'antd';
+import { Spin, Pagination, Tag, PageHeader, Checkbox, Input, Select, Button, Tooltip, Icon, Popconfirm, Switch, InputNumber, Popover } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
+import moment from 'moment';
 
 import * as actions from '../../actions/stagingInventory';
 import { openMix2DModal, getLooseItemsByShipment, getShipments, setShipmentFilterForMix2DLabel, setShipmentSelectedId, openShipmentDrawer, getShipmentItems } from '../../actions/inboundFlow/shipment';
+import { getReceivings } from '../../actions/inboundFlow/inboundFlow';
 import AddToShipmentModal from './AddToShipmentModal';
 import AddToNewShipmentDrawer from './createNewShipment/AddToNewShipmentDrawer';
 import mix2DLabel from '../../actions/utils/mix2DLablePdf';
 
 const { Option } = Select;
+const { Group } = Input;
 
 class Grid extends React.Component {
   componentDidMount() {
@@ -21,7 +24,8 @@ class Grid extends React.Component {
 
   state = {
     isAddToNewShipmentDrawerOpen: false,
-    isBoxContentModelOpen: false
+    isBoxContentModelOpen: false,
+    isBeltMode: false
   }
 
   formatAmount = (amount) => {
@@ -67,9 +71,9 @@ class Grid extends React.Component {
           width: 270,
           cellRenderer: ({ data, value }) => {
             const { vendoritem } = data || {};
-            const { vendorasin } = vendoritem || {};
+            const { vendorasin, vendortitle } = vendoritem || {};
             const { small_image, name } = vendorasin || {};
-            return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${name || value}`;
+            return `<img style='margin-right:10px' width='30px' height='30px' src='${small_image ? small_image : '/assets/no-image.png'}' />${name || value || vendortitle}`;
           }
         }, {
           headerName: 'ASIN',
@@ -99,20 +103,20 @@ class Grid extends React.Component {
           width: 110,
           sortable: true,
           cellRenderer: ({ value }) => value || 'N/A'
+        }, {
+          headerName: 'Seller SKU',
+          field: 'vendoritem.seller_sku.sku',
+          width: 110,
+          sortable: true,
+          cellRenderer: ({ value }) => value || 'N/A'
         }
       ]
     }, {
       headerName: 'Shipment',
       children: [
         {
-          headerName: 'Dest',
-          field: 'vendoritem.seller_sku.inbound_destination',
-          width: 80,
-          sortable: true,
-          cellRenderer: ({ value }) => value || 'N/A'
-        }, {
           headerName: 'ID',
-          field: 'shipment_id',
+          field: 'inbound_shipment_item.inbound_shipment.shipment_id',
           width: 120,
           sortable: true,
           cellRenderer: ({ value }) => value || 'N/A'
@@ -123,11 +127,42 @@ class Grid extends React.Component {
           sortable: true,
           cellRenderer: ({ value }) => value || 'N/A'
         }, {
+          headerName: 'Dest',
+          field: 'inbound_shipment_item.inbound_shipment.destination_fulfillment_center_id',
+          width: 80,
+          sortable: true,
+          cellRendererFramework: ({ value }) =>
+            value
+              ? <a target='_blank' href={`https://www.google.com/search?q=${value}`}>{value}</a>
+              : <div>N/A</div>
+        }, {
           headerName: 'Status',
           field: 'inbound_shipment_item.inbound_shipment.status',
           width: 90,
           sortable: true,
-          cellRendererFramework: ({ value }) => value ? <Tag color='red'>{value}</Tag> : 'N/A'
+          cellRendererFramework: ({ value }) => 
+            value
+              ? <Tag color='red'>{value}</Tag>
+              : <div>N/A</div>
+        }, {
+          headerName: 'Location',
+          width: 120,
+          cellRenderer: ({ data }) => {
+            const { inbound_shipment_item } = data || {};
+            const { inbound_shipment } = inbound_shipment_item || {};
+            const { locations } = inbound_shipment || {};
+            if (!locations || !locations.length) {
+              return 'N/A';
+            }
+      
+            let location = ''
+            locations.forEach(({ location_number }, index) => {
+              location += location_number;
+              if (index !== locations.length - 1) location += ', ';
+            });
+      
+            return location
+          }
         }, {
           headerName: 'Bundle Quantity',
           field: 'ppo_bundle_quantity',
@@ -149,7 +184,6 @@ class Grid extends React.Component {
           }
         }, {
           headerName: 'Number of Box',
-          field: 'shipment_id',
           width: 140,
           sortable: true,
           cellRenderer: ({ data }) => {
@@ -198,36 +232,11 @@ class Grid extends React.Component {
           width: 110,
           cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
         }, {
-          headerName: 'Buy',
-          field: 'workable.order_quantity',
+          headerName: 'Printed Labels',
+          field: 'printed_labels_count',
           width: 110,
           cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-        }, {
-          headerName: 'Confirmed',
-          field: 'workable.confirmed_qty',
-          width: 110,
-          cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-        }, {
-          headerName: 'Damaged',
-          field: 'workable.damaged_qty',
-          width: 110,
-          cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-        }, {
-          headerName: 'Mispick',
-          field: 'workable.mispick_qty',
-          width: 110,
-          cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-        }, {
-          headerName: 'Paid',
-          field: 'workable.paid_qty',
-          width: 110,
-          cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-        }, {
-          headerName: 'Remained',
-          field: 'workable.remained',
-          width: 110,
-          cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-        }
+        },
       ]
     }, {
       headerName: 'Cost',
@@ -245,21 +254,6 @@ class Grid extends React.Component {
       width: 210,
       cellRenderer: ({ value }) => this.formatAmount(value)
     }, {
-      headerName: 'Status',
-      field: 'workable.status',
-      width: 80,
-      cellRenderer: ({ value }) => (value ? value : 'N/A')
-    }, {
-      headerName: 'Data type',
-      field: 'workable.datatype',
-      width: 140,
-      ellRenderer: ({ value }) => {
-        if (value) {
-          return value;
-        }
-        return 'N/A';
-      }
-    }, {
       headerName: 'Stage status',
       field: 'workable.stage_status',
       width: 150,
@@ -276,11 +270,12 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
       headerName: 'Created at',
-      field: 'workable.created_at',
+      field: 'created_at',
       width: 170,
       sortable: true,
-      cellRenderer: ({ value }) => (value ? value : 'N/A')
+      cellRenderer: ({ value }) => (value ? moment(value).format('LL') : 'N/A')
     }, {
+      colId: 'workorderModeActions',
       headerName: 'Actions',
       pinned: 'right',
       width: 170,
@@ -288,15 +283,120 @@ class Grid extends React.Component {
         const {
           id,
           loose_box: looseBox,
-          shipment_id: shipmentId,
           vendoritem,
           box_qty,
           case_qty,
-          work_order_detail
+          work_order_detail,
+          inbound_shipment_item,
+          printed_labels_count
         } = data;
-        const { seller_sku, full_name: userName } = vendoritem || {};
-        const { fnsku } = seller_sku || {};
+        const { seller_sku, full_name: userName, vendorasin, vendortitle } = vendoritem || {};
+        const { fnsku, item_name } = seller_sku || {};
         const hasDetails = work_order_detail != null;
+        const { small_image, name } = vendorasin || {};
+
+        const { inbound_shipment } = inbound_shipment_item || {};
+        const { shipment_id: shipmentId, shipment_name } = inbound_shipment || {};
+        const maxLabels = box_qty - printed_labels_count;
+        let userBoxQty = maxLabels;
+
+        const { GetFBALabel, getStagingInventory } = this.props;
+
+        const popover2D = () => (
+          <Popover
+            placement="left"
+            trigger="click"
+            content={
+              <div style={{ display: 'flex', flexDirection: 'row' }}>
+                <div>
+                  <span
+                    style={{
+                      marginRight: '5px',
+                      position: 'relative',
+                      top: '3px'
+                    }}>
+                    Number of Labels
+                    </span>
+                </div>
+                <div>
+                  <Group compact>
+                    <InputNumber
+                      autoFocus={true}
+                      min={1}
+                      max={maxLabels}
+                      onChange={(qty) => userBoxQty = qty}
+                      defaultValue={maxLabels}
+                      size="small"
+                      style={{ width: '60px' }}
+                    />
+                    <Button
+                      type='primary'
+                      disabled={printed_labels_count == box_qty}
+                      onClick={() => {
+                        this.handleBoxCententLabel({
+                        shipmentId,
+                        fnsku,
+                        numberOfBox: userBoxQty,
+                        qtyInBox: case_qty,
+                        userName,
+                        id,
+                        shipmentName: shipment_name,
+                        title: name || item_name || vendortitle
+                      });
+
+                      GetFBALabel({
+                        stageId: id,
+                        noOfLabels: userBoxQty
+                      }).then(({ isDownloaded }) => {
+                        if (!isDownloaded) return;
+                        getStagingInventory();
+                      });
+                    }}
+                      size="small">
+                      Get
+                      </Button>
+                  </Group>
+                </div>
+                <div>
+                  <Button
+                    type='primary'
+                    style={{ marginLeft: '10px' }}
+                    onClick={() => {
+                      this.handleBoxCententLabel({
+                      shipmentId,
+                      fnsku,
+                      numberOfBox: box_qty,
+                      qtyInBox: case_qty,
+                      userName,
+                      id,
+                      shipmentName: shipment_name,
+                      title: name || item_name || vendortitle
+                    });
+
+                    GetFBALabel({
+                      stageId: id,
+                      noOfLabels: null
+                    }).then(({ isDownloaded }) => {
+                      if (!isDownloaded) return;
+                      getStagingInventory();
+                    });
+                  }}
+                    size="small">
+                    Get All
+                    </Button>
+                </div>
+              </div>
+            }>
+            <Tooltip title='2D Label'>
+              <Button
+                disabled={!shipmentId || looseBox}
+                style={{ width: 35, marginRight: 5 }}
+                size='small'>
+                2D
+                </Button>
+            </Tooltip>
+          </Popover>
+        );
 
         return (
           <div>
@@ -310,8 +410,7 @@ class Grid extends React.Component {
                 <Icon type="question-circle" />
               }
               okText="Case Pack"
-              cancelText="Loose Pack"
-            >
+              cancelText="Loose Pack">
               <Tooltip title='Add to Shipment'>
                 <Button
                   disabled={shipmentId}
@@ -323,27 +422,25 @@ class Grid extends React.Component {
               </Tooltip>
             </Popconfirm>
 
-            <Tooltip title='2D Label'>
-              <Button
-                disabled={!shipmentId || looseBox}
-                onClick={() => this.handleBoxCententLabel({
-                  shipmentId,
-                  fnsku,
-                  boxQty: box_qty,
-                  qtyInBox: case_qty,
-                  userName,
-                  id
-                })}
-                style={{ width: 35, marginRight: 5 }}
-                size='small'>
-                2D
-              </Button>
-            </Tooltip>
+            {
+              !shipmentId || looseBox
+                ? (
+                  <Tooltip title='2D Label'>
+                    <Button
+                      disabled={!shipmentId || looseBox}
+                      style={{ width: 35, marginRight: 5 }}
+                      size='small'>
+                      2D
+                    </Button>
+                  </Tooltip>
+                )
+                : popover2D()
+            }
 
             <Tooltip title='Mix 2D Label'>
               <Button
                 disabled={!shipmentId || !looseBox}
-                onClick={() => this.handleMix2DLabel({ shipmentId })}
+                onClick={() => this.handleMix2DLabel({ shipmentId, data })}
                 style={{ width: 35, marginRight: 5 }}
                 size='small'>
                 <Icon type='barcode' />
@@ -351,10 +448,10 @@ class Grid extends React.Component {
             </Tooltip>
 
             <Popconfirm
-              disabled={shipmentId}
               placement="left"
-              title="Are you sure to delete this Work Order?"
-              onConfirm={() => shipmentId ? null : this.handleDeleteWorkOrder({ id })}
+              disabled={!shipmentId}
+              title="This product is already added to a shipment. Are you sure you want to remove it from the shipment?"
+              onConfirm={() => this.handleDeleteWorkOrder({ id })}
               okText='Delete'
               okButtonProps={{
                 type: 'danger',
@@ -366,46 +463,111 @@ class Grid extends React.Component {
             >
               <Tooltip title='Delete'>
                 <Button
-                  disabled={shipmentId}
                   type='danger'
                   style={{
                     width: 35,
                     marginRight: 5
                   }}
-                  size='small'>
-                  <Icon type='delete' />
-                </Button>
+                  icon='delete'
+                  size='small'
+                  onClick={() => shipmentId ? null : this.handleDeleteWorkOrder({ id })}
+                />
               </Tooltip>
             </Popconfirm>
           </div>
         );
       }
+    }, {
+      colId: 'beltModeActions',
+      headerName: 'Actions',
+      pinned: 'right',
+      width: 85,
+      cellRendererFramework: ({ data }) => {
+        const { removeFromBelt, getStagingInventory } = this.props;
+        const { id, inbound_shipment_item } = data;
+
+        const { inbound_shipment } = inbound_shipment_item || {};
+        const { shipment_id, locations } = inbound_shipment || {};
+
+        let location = ''
+        if (locations && locations.length) {
+          locations.forEach(({ location_number }, index) => {
+            location += location_number;
+            if (index !== locations.length - 1) location += ', ';
+          });
+        }
+
+        return (
+          <Popconfirm
+            placement="left"
+            disabled={!shipment_id}
+            title={
+              <div>
+                Do you want to remove from Belt and place to the location(s) #
+                <Tag color="red" style={{ marginLeft: '5px' }}><b>{location}</b></Tag>
+              </div>
+            }
+            onConfirm={() => removeFromBelt({ id, location }).then(() => getStagingInventory())}
+            okText='Remove from Belt'
+            okButtonProps={{
+              type: 'danger',
+              style: {
+                backgroundColor: '#f5222d',
+                color: '#fff'
+              }
+            }}
+          >
+            <Tooltip title='Remove from Belt'>
+              <Button
+                disabled={!shipment_id}
+                type='danger'
+                style={{
+                  width: 35,
+                  marginRight: 5
+                }}
+                icon='close-circle'
+                size='small'
+              />
+            </Tooltip>
+          </Popconfirm>
+        )
+      }
     }
   ];
 
   handleDeleteWorkOrder = ({ id }) => {
-    const { deleteWorkOrder, getStagingInventory } = this.props;
+    const { deleteWorkOrder, getStagingInventory, getReceivings } = this.props;
 
     deleteWorkOrder({ id })
-      .then(() => getStagingInventory());
+      .then(() => {
+        getStagingInventory();
+        getReceivings();
+      });
   }
 
-  handleMix2DLabel = ({ shipmentId }) => {
-    const { getLooseItemsByShipment, openMix2DModal, setShipmentFilterForMix2DLabel } = this.props;
+  handleMix2DLabel = ({ shipmentId, data }) => {
+    const { getLooseItemsByShipment, openMix2DModal, setShipmentFilterForMix2DLabel, setSelectedValuesForAddToShipment} = this.props;
     
     setShipmentFilterForMix2DLabel({ shipmentId });
     getLooseItemsByShipment();
     openMix2DModal();
+    setSelectedValuesForAddToShipment({ selectedWorkOrder: data });
   }
 
-  handleBoxCententLabel = ({ shipmentId, fnsku, boxQty, qtyInBox, userName, id }) => {
-    const { GetFBALabel } = this.props;
+  handleBoxCententLabel = ({ shipmentId, fnsku, numberOfBox, qtyInBox, userName, id, shipmentName, title }) => {
     const items = [
       { fnsku, qty: qtyInBox }
     ];
-    
-    GetFBALabel({ stageId: id });
-    mix2DLabel({ shipmentId, items, userName, numberOfBox: boxQty });
+
+    mix2DLabel({
+      shipmentId,
+      items,
+      userName,
+      numberOfBox,
+      shipmentName,
+      title,
+      is2D: true
+    });
   }
 
   handleModalOpen = ({ id, isCasePack = false, hasDetails = false }) => {
@@ -496,6 +658,7 @@ class Grid extends React.Component {
     this.columnApi = params.columnApi;
 
     this.columnApi.setColumnVisible('received_quantity', false);
+    this.handleOnChangeMode();
   }
 
   selectStageableType = (stageableType) => {
@@ -515,12 +678,43 @@ class Grid extends React.Component {
   }
 
   setKeywordFilter = _.debounce(({ target: { value: keyword } }) => {
-    const { setKeywordFilter, setPageNumber, getStagingInventory } = this.props;
+    const { setKeywordFilter, setPageNumber, getStagingInventory, setScanFilter } = this.props;
+
+    if (/AMZN,PO:(\w{12}),((FNSKU:(\w{10}),QTY:\d+,*))+/.test(keyword)) {
+      return this.handleSetScanFilter({ encodedString: keyword });
+    }
 
     setKeywordFilter({ keyword });
+    setScanFilter({});
     setPageNumber(1);
     getStagingInventory();
   }, 500)
+
+  handleSetScanFilter = ({ encodedString }) => {
+    const { getStagingInventory, setScanFilter, setKeywordFilter, setPageNumber } = this.props;
+  
+    this.handleOnChangeMode(true);
+    const shipmentId = encodedString
+      .replace(/,((FNSKU:(\w{10}),QTY:\d+,*))+/, '')
+      .split(':')[1];
+
+    const fnskus = encodedString
+      .replace(/AMZN,PO:(\w{12}),/, '')
+      .split(/,QTY:\d,*/)
+      .map((fnsku) => fnsku.split(':')[1])
+      .filter((fnsku) => fnsku);
+
+    setPageNumber(1);
+    setScanFilter({ shipmentId, fnskus });
+    setKeywordFilter({});
+    getStagingInventory();
+  }
+
+  handleRemoveScanFilter = () => {
+    const { setScanFilter, getStagingInventory } = this.props;
+    setScanFilter({});
+    getStagingInventory();
+  }
 
   setLooseBoxFilter = (isLooseBox) => {
     const { setBoxFilter, getStagingInventory, setPageNumber } = this.props;
@@ -538,8 +732,37 @@ class Grid extends React.Component {
     getStagingInventory();
   }
 
+  handleGatedFilter = ({ target: { checked }}) => {
+    const { setGatedFilter, setPageNumber, getStagingInventory } = this.props;
+
+    setGatedFilter({ isGated: checked ? checked : null });
+    setPageNumber(1);
+    getStagingInventory();
+  }
+
+  handleOnChangeMode = (isBeltMode = false) => {
+    const { setScanFilter, getStagingInventory, filters } = this.props;
+    [
+      { id: 'beltModeActions', value: isBeltMode },
+      { id: 'workorderModeActions', value: !isBeltMode }
+    ]
+      .forEach(({ id, value }) =>
+        this.columnApi.setColumnVisible(id, value));
+
+    this.setState({ isBeltMode });
+
+    if (!isBeltMode) {
+      const isScanFilterApplied = filters.some(({ field }) => field === 'shipment_id');
+      if (isScanFilterApplied) {
+        setScanFilter({});
+        getStagingInventory();
+      }
+    }
+  }
+
   render() {
     const { pagination, total, workOrders, fetching, users = [], filters } = this.props;
+    const { isBeltMode } = this.state;
     const { pageNumber, pageSize } = pagination || {};
     const userFilterIndex = findIndex(filters, { field: 'user_id' });
     const { value } = filters[userFilterIndex] || {};
@@ -561,67 +784,129 @@ class Grid extends React.Component {
       subTitle = <Tag closable onClose={this.removePoFilter}>{`${po_name} | ${fnsku}`}</Tag>;
     }
 
-    const usersOptions = users.map(({ full_name, id }) => <Option key={id} value={id}>{full_name}</Option>);
+    const isScanFilterApplied = filters.some(({ field }) => field === 'shipment_id');
+    let scanFilterTag;
+    if (isScanFilterApplied) {
+      scanFilterTag = <Tag key={6} color="#87d068" closable onClose={this.handleRemoveScanFilter}>2D Scan Filter Applied</Tag>
+    }
+
+    const usersOptions = users.map(({ id, full_name, email }) => {
+      full_name = full_name === "" || full_name === " " ? null : full_name;
+      let label = email;
+      if (full_name) label = `${full_name}${email}`;
+      return (
+        <Option key={id} value={id} label={label}>
+          <div>{full_name}</div>
+          <div style={{ fontSize: "13px" }}>{email}</div>
+        </Option>
+      );
+    });
+
+    const filtersContent = [
+      {
+        isVisble: !isBeltMode,
+        content: (
+          <Checkbox
+            onChange={this.handleGatedFilter}
+            key='1'>
+            Only Gated
+          </Checkbox>
+        )
+      },
+      {
+        isVisble: !isBeltMode,
+        content: (
+          <Select
+            key='2'
+            disabled={fetching}
+            allowClear
+            placeholder="Select Box Type"
+            onChange={this.setLooseBoxFilter}
+            style={{
+              marginLeft: '5px',
+              width: '150px'
+            }}>
+            <Option key='false'>Complete Box</Option>
+            <Option key='true'>Loose Box</Option>
+          </Select>
+        )
+      },
+      {
+        isVisble: !isBeltMode,
+        content: (
+          <Select
+            key='3'
+            disabled={fetching}
+            allowClear
+            style={{ width: '200px' }}
+            placeholder='Select stageable type'
+            onChange={this.selectStageableType}>
+            <Option value='PendingPo'>Pending PO</Option>
+          </Select>
+        )
+      },
+      {
+        isVisble: isBeltMode,
+        content: scanFilterTag
+      },
+      {
+        isVisble: true,
+        content: (
+          <Select
+            value={value}
+            disabled={fetching}
+            key='4'
+            optionFilterProp='label'
+            showSearch
+            allowClear
+            style={{ width: '200px', height: '30px' }}
+            placeholder='Select User'
+            onChange={this.selectUser}>
+            {usersOptions}
+          </Select>
+        )
+      },
+      {
+        isVisble: true,
+        content: (
+          <Input
+            key='5'
+            ref={(ref) => this.searchBox = ref}
+            suffix={
+              <Tooltip key='1' title="UPC/ASIN/SKU/Product Name/PO Name/FNSKU/Shipment ID">
+                <Icon type="question-circle" />
+              </Tooltip>
+            }
+            onChange={(e) => {
+              e.persist();
+              this.setKeywordFilter(e);
+            }}
+            placeholder="Search/Scan 2D/Mix2D"
+            style={{ width: '200px', marginLeft: '5px' }}
+          />
+        )
+      },
+    ]
+
     return (
       <div id='mainDivForStagingInventoriesApp' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
-          style={{ height: '54px' }}
-          title='Work Order'
+          style={{ height: '65px' }}
+          title={
+            <div>
+              <div>Work Order </div>
+              <Switch
+                style={{ width: '160px' }}
+                checkedChildren='Complete Work Order'
+                unCheckedChildren='Work Order Mode'
+                size='small'
+                checked={isBeltMode}
+                onChange={this.handleOnChangeMode}
+              />
+            </div>
+          }
           subTitle={subTitle}
-          extra={[
-            <Select
-              key='1'
-              disabled={fetching}
-              allowClear
-              placeholder="Select Box Type"
-              onChange={this.setLooseBoxFilter}
-              style={{
-                marginLeft: '5px',
-                width: '150px'
-              }}
-            >
-              <Option key='false'>Complete Box</Option>
-              <Option key='true'>Loose Box</Option>
-            </Select>,
-            <Select
-              key='2'
-              disabled={fetching}
-              allowClear
-              style={{ width: '200px' }}
-              placeholder='Select stageable type'
-              onChange={this.selectStageableType}>
-              <Option value='PendingPo'>Pending PO</Option>
-            </Select>,
-            <Select
-              value={value}
-              disabled={fetching}
-              key='3'
-              optionFilterProp='children'
-              showSearch
-              allowClear
-              style={{ width: '200px' }}
-              placeholder='Select User'
-              onChange={this.selectUser}>
-              {usersOptions}
-            </Select>,
-            <Input
-              key='4'
-              disabled={fetching}
-              ref={(ref) => this.searchBox = ref}
-              suffix={
-                <Tooltip title="UPC/ASIN/SKU/Product Name/PO Name">
-                  <Icon type="question-circle" />
-                </Tooltip>
-              }
-              key='5'
-              onChange={(e) => {
-                e.persist();
-                this.setKeywordFilter(e);
-              }}
-              placeholder="Search"
-              style={{ width: '200px', marginLeft: '5px' }}
-            />
-          ]}
+          extra={filtersContent.map(({ content, isVisble }) => isVisble && content)}
         />
         <Spin tip='Loading...' spinning={fetching}>
           <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
@@ -634,6 +919,7 @@ class Grid extends React.Component {
               columnDefs={this.columnDefinitions}
               rowData={workOrders}
               rowHeight={30}
+              enableCellTextSelection={true}
               getRowNodeId={({ id }) => id}
               pagination={false}
               suppressRowClickSelection={true}
@@ -651,8 +937,7 @@ class Grid extends React.Component {
             display: 'flex',
             flexDirection: 'row',
             float: 'right'
-          }}
-        >
+          }}>
           <div>
             <Pagination
               disabled={fetching}
@@ -706,7 +991,8 @@ const mapActionsToProps = {
   setShipmentFilterForMix2DLabel,
   setShipmentSelectedId,
   openShipmentDrawer,
-  getShipmentItems
+  getShipmentItems,
+  getReceivings
 };
 
 export default connect(mapStateToProps, mapActionsToProps, null, { forwardRef: true })(Grid);

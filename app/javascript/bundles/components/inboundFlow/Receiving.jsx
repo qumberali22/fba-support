@@ -14,7 +14,8 @@ import {
   getShipmentsForWorkOrder,
   setCasePackFilter,
   setUserFilterForWorkOrderFromReceiving,
-  setKeywordFilter as setKeywordFilterWorkorder
+  setKeywordFilter as setKeywordFilterWorkorder,
+  setScanFilter
 } from '../../actions/stagingInventory';
 
 import {
@@ -31,7 +32,7 @@ const { Option } = Select;
 
 class Grid extends React.Component {
   componentDidMount() {
-    const { getReceivings, getUsers, getCompanies } = this.props;
+    const { getUsers, getCompanies, getReceivings } = this.props;
     getReceivings().then(() => {
       getUsers();
       getCompanies();
@@ -92,13 +93,27 @@ class Grid extends React.Component {
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
       headerName: 'Missing',
-      field: 'missing',
+      field: 'pending_po.missing',
       width: 85,
       sortable: true,
     }, {
       headerName: 'PO#',
-      field: 'pending_po.pending_po_index.po_name',
+      field: 'pending_po.pending_po_index.po_code',
       width: 110,
+      cellRenderer: ({ value, data }) => {
+        const po_name = data.pending_po.pending_po_index.po_name;
+
+        return (value || po_name || 'N/A');
+      }
+    }, {
+      headerName: 'Customer Code',
+      field: 'pending_po.pending_po_index.customer_code',
+      width: 170,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Order ID',
+      field: 'pending_po.order_id',
+      width: 170,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
       headerName: 'Date Created',
@@ -112,9 +127,9 @@ class Grid extends React.Component {
       cellRenderer: ({ value, data }) => {
         const { pending_po } = data || {};
         const { vendoritem } = pending_po || {};
-        const { seller_sku } = vendoritem || {};
+        const { seller_sku, vendortitle } = vendoritem || {};
         const { item_name } = seller_sku || {};
-        return item_name || value;
+        return item_name || value || vendortitle;
       }
     }, {
       headerName: 'ASIN',
@@ -130,6 +145,12 @@ class Grid extends React.Component {
     }, {
       headerName: 'Vendor SKU',
       field: 'pending_po.vendoritem.vendorsku',
+      width: 150,
+      sortable: true,
+      cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Seller SKU',
+      field: 'pending_po.vendoritem.seller_sku.sku',
       width: 150,
       sortable: true,
       cellRenderer: ({ value }) => value || 'N/A'
@@ -161,18 +182,8 @@ class Grid extends React.Component {
       width: 100,
       sortable: true
     }, {
-      headerName: 'Confirmed Qty',
-      field: 'pending_po.confirmed_qty',
-      width: 100,
-      sortable: true
-    }, {
       headerName: 'Damage',
       field: 'pending_po.damaged_qty',
-      width: 100,
-      sortable: true
-    }, {
-      headerName: 'MisPack',
-      field: 'pending_po.mispick_qty',
       width: 100,
       sortable: true
     }, {
@@ -378,13 +389,14 @@ class Grid extends React.Component {
   }
 
   setKeywordFilter = _.debounce(({ target: { value }}) => {
-    const { setKeywordFilter, setPageNumber, getReceivings, setKeywordFilterWorkorder, getStagingInventory, setWorkOrderPage, setKeywordFilterShipment, getShipments, setPageForShipment } = this.props;
+    const { setKeywordFilter, setPageNumber, getReceivings, setKeywordFilterWorkorder, getStagingInventory, setWorkOrderPage, setKeywordFilterShipment, getShipments, setPageForShipment, setScanFilter } = this.props;
     const keyword = value;
 
     setKeywordFilter(keyword);
     setPageNumber(1);
     getReceivings();
 
+    setScanFilter({});
     setKeywordFilterWorkorder({ keyword });
     setWorkOrderPage(1);
     getStagingInventory();
@@ -450,18 +462,18 @@ class Grid extends React.Component {
 
     const CompanyOptions = companies.map(({ id, name }) => <Option key={id}>{name}</Option>)
 
-    let usersList = [];
-    if (users && users.length) {
-      usersList = users.map(({ id, full_name }) => {
-        let user_name;
-        if (full_name) {
-          user_name = full_name.trim();
-        } else {
-          user_name = 'N/A';
-        }
-        return <Option key={id}>{user_name ? user_name : 'N/A'}</Option>;
-      });
-    }
+    const usersList = users.map(({ id, full_name, email }) => {
+      full_name = ((full_name === '' || full_name === ' ') ? null : full_name);
+      let label = email;
+      if (full_name) label = `${full_name}${email}`;
+      return (
+        <Option key={id} value={id} label={label}>
+          <div>{full_name}</div>
+          <div style={{ fontSize: "13px" }}>{email}</div>
+        </Option>
+      );
+    });
+
     return (
       <div id='mainDivForCustomerInvoices' style={{ height: '100%' }}>
         <PageHeader
@@ -484,15 +496,19 @@ class Grid extends React.Component {
               maxTagTextLength={10}
               showSearch
               allowClear
-              optionFilterProp='children'
-              style={{ width: '200px', marginRight: 10 }}
+              optionFilterProp="label"
+              style={{
+                width: '200px',
+                marginRight: 10,
+                height: '30px'
+              }}
               placeholder='Search by Users'
               onChange={this.selectUserFilter}>
               {usersList && usersList}
             </Select>,
             <Input
               suffix={
-                <Tooltip title="UPC/ASIN/SKU/Product Name/PO Name">
+                <Tooltip title="UPC/ASIN/SKU/Product Name/Customer Code/PO #/Order ID">
                   <Icon type="question-circle" />
                 </Tooltip>
               }
@@ -517,6 +533,7 @@ class Grid extends React.Component {
               columnDefs={this.columnDefinitions}
               rowData={receiving}
               rowHeight={30}
+              enableCellTextSelection={true}
               onRowSelected={this.handleRowSelected}
               getRowNodeId={({ pending_po: { id } }) => id}
               pagination={false}
@@ -591,7 +608,8 @@ const mapActionsToProps = {
   setUserFilterForWorkOrderFromReceiving,
   setPageForShipment,
   setKeywordFilterWorkorder,
-  setKeywordFilterShipment
+  setKeywordFilterShipment,
+  setScanFilter
 }
 
 export default connect(mapStateToProps, mapActionsToProps)(Grid);

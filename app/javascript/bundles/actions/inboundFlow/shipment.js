@@ -1,4 +1,5 @@
 import axios from 'axios';
+import React from 'react';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { findIndex, isEmpty } from 'lodash';
 import { notification } from 'antd';
@@ -409,6 +410,67 @@ export const setShipmentSelectedId = ({ id }) => (dispatch) => {
   dispatch({ type: 'SET_SELECTED_SHIPMENT_ID_FOR_SHIPMENT', payload: { selectedShipmentId: id } });
 };
 
+export const attachLocation = ({ id, locationId }) => (dispatch) => {
+  dispatch({ type: 'ATTACH_LOCATION_FOR_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'post',
+    url: `/api/v2/inbound_shipments/${id}/add_location`,
+    data: {
+      shipment_location_id: locationId
+    }
+  })
+    .then(() => {
+      notification.success({
+        message: 'SHIPMENT LOCATION',
+        description: 'Location has been attached successfully',
+        top: 65
+      });
+
+      dispatch({ type: 'ATTACH_LOCATION_FOR_SHIPMENT_SUCCESS' });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'SHIPMENT LOCATION',
+        description: message || error.message,
+        top: 65
+      });
+      return dispatch({ type: 'ATTACH_LOCATION_FOR_SHIPMENT_FAILED' });
+    });
+};
+
+export const markAsShipped = ({ id }) => (dispatch) => {
+  dispatch({ type: 'MARK_AS_SHIPPED_FOR_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'put',
+    url: `/api/v2/inbound_shipments/${id}/release_locations`
+  })
+    .then(() => {
+      notification.success({
+        message: 'SHIPMENT LOCATION',
+        description: 'Shipment has been marked as shipped successfully',
+        top: 65
+      });
+
+      dispatch({ type: 'MARK_AS_SHIPPED_FOR_SHIPMENT_SUCCESS' });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'SHIPMENT LOCATION',
+        description: message || error.message,
+        top: 65
+      });
+      return dispatch({ type: 'MARK_AS_SHIPPED_FOR_SHIPMENT_FAILED' });
+    });
+};
+
 export const GetFBALabel = ({ inboundShipmentId }) => (dispatch) => {
   dispatch({ type: 'GET_FBA_LABEL_FOR_SHIPMENT_REQUEST' });
   return axios({
@@ -440,11 +502,16 @@ export const GetFBALabel = ({ inboundShipmentId }) => (dispatch) => {
         reader.onload = () => {
           let { result } = reader || {};
           result = JSON.parse(result);
-          const { message } = result || {};
+          const { message, link } = result || {};
 
           notification.error({
             message: 'GET FBA LABEL',
-            description: message || error.message,
+            description: (
+              <div>
+                {message || error.message}
+                {link && <a href={`${window.location.origin}${link}`} target='_blank' > Click Here</a>}
+              </div>
+            ),
             top: 65
           });
         };
@@ -457,5 +524,142 @@ export const GetFBALabel = ({ inboundShipmentId }) => (dispatch) => {
         });
       }
       return dispatch({ type: 'GET_FBA_LABEL_FOR_SHIPMENT_FAILED' });
+    });
+};
+
+export const showLocations = ({ availableLocationsOnly }) => (dispatch, getState) => {
+  const { shipmentLocataions } = getState().shipment;
+  const { filters } = shipmentLocataions || {};
+  dispatch({ type: 'SHOW_ALL_LOCATIONS_FOR_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'get',
+    url: '/api/v2/inbound_shipments/locations',
+    params: {
+      available_locations_only: availableLocationsOnly,
+      filters_hash: {
+        filters
+      }
+    }
+  })
+    .then(({ data }) => {
+      const { locations } = data || {};
+      dispatch({
+        type: 'SHOW_ALL_LOCATIONS_FOR_SHIPMENT_SUCCESS',
+        payload: { locations }
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'SHIPMENT LOCATION',
+        description: message || error.message,
+        top: 65
+      });
+      return dispatch({ type: 'SHOW_ALL_LOCATIONS_FOR_SHIPMENT_FAILED' });
+    });
+};
+
+export const setKeywordFilterForShipmentLocations = ({ keyword }) => (dispatch, getState) => {
+  const { shipmentLocataions } = getState().shipment;
+  const { filters } = shipmentLocataions || {};
+
+  const filterIndex = findIndex(filters, { field: 'keyword' });
+  if (filterIndex === -1) {
+    if (keyword) {
+      filters.push({
+        field: 'keyword',
+        operator: 'contains',
+        value: keyword
+      });
+    }
+  } else if (keyword) {
+    filters[filterIndex].value = keyword;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTER_FOR_SHIPMENT_LOCATIONS', payload: { filters } });
+};
+
+export const removeFromLocations = ({ id }) => (dispatch) => {
+  dispatch({ type: 'REMOVE_FROM_LOCATIONS_FOR_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'PUT',
+    url: `/api/v2/inbound_shipments/${id}/un_assign_locations`
+  })
+    .then(() => {
+      notification.success({
+        message: 'REMOVE FROM LOCATION',
+        description: 'Shipment has been removed from location',
+        top: 65
+      });
+
+      dispatch({ type: 'REMOVE_FROM_LOCATIONS_FOR_SHIPMENT_SUCCESS' });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'SHIPMENT LOCATION',
+        description: message || error.message,
+        top: 65
+      });
+      return dispatch({ type: 'REMOVE_FROM_LOCATIONS_FOR_SHIPMENT_FAILED' });
+    });
+};
+
+export const setUserFilterForShipmentLocations = (userId) => (dispatch, getState) => {
+  const { shipmentLocataions } = getState().shipment;
+  const { filters } = shipmentLocataions || {};
+
+  const filterIndex = findIndex(filters, { field: 'user_id' });
+  if (filterIndex === -1) {
+    if (userId) {
+      filters.push({
+        field: 'user_id',
+        operator: 'contains',
+        value: userId
+      });
+    }
+  } else if (userId) {
+    filters[filterIndex].value = userId;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTER_FOR_SHIPMENT_LOCATIONS', payload: { filters } });
+};
+
+export const AddNewShipmentLocation = () => (dispatch) => {
+  dispatch({ type: 'CREATE_NEW_LOCATIONS_FOR_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'POST',
+    url: `/api/v2/inbound_shipments/generate_location`
+  })
+    .then(() => {
+      notification.success({
+        message: 'CREATE NEW LOCATION',
+        description: 'Location has been created successfully',
+        top: 65
+      });
+
+      dispatch({ type: 'CREATE_NEW_LOCATIONS_FOR_SHIPMENT_SUCCESS' });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'CREATE NEW LOCATION',
+        description: message || error.message,
+        top: 65
+      });
+      return dispatch({ type: 'CREATE_NEW_LOCATIONS_FOR_SHIPMENT_FAILED' });
     });
 };

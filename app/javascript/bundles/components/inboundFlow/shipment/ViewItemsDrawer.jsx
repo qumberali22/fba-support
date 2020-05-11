@@ -54,8 +54,7 @@ export default class AddToShipmentModal extends Component {
                   backgroundColor: '#f5222d',
                   color: '#fff'
                 }
-              }}
-            >
+              }}>
               <Tooltip title='Remove'>
                 <Button
                   type='danger'
@@ -75,11 +74,13 @@ export default class AddToShipmentModal extends Component {
   ];
 
   handleRemoveItem = ({ id }) => {
-    const { removeItemFromShiment, getShipmentItems, selectedShipmentId } = this.props;
+    const { removeItemFromShiment, getShipmentItems, getStagingInventory, selectedShipmentId } = this.props;
 
     removeItemFromShiment({ id })
-      .then(() =>
-        getShipmentItems({ id: selectedShipmentId }));
+      .then(() => {
+        getShipmentItems({ id: selectedShipmentId })
+        getStagingInventory();
+      });
   }
 
   gridReady = (params) => {
@@ -95,11 +96,25 @@ export default class AddToShipmentModal extends Component {
   }
 
   render() {
-    const { fetching, isShipmentDrawerOpen, inboundShipmentItems = [], closeShipmentDrawer } = this.props;
+    const { fetching, isShipmentDrawerOpen, inboundShipmentItems = [], closeShipmentDrawer, selectedRow } = this.props;
+    const { user } = selectedRow || {};
+    const { full_name } = user || {};
     return (
       <Drawer
         width={850}
-        title='Shipment Items'
+        title={
+          <div>
+            <span>Shipment Items</span>
+            <span style={{
+                fontSize: '13px',
+                color: 'gray',
+                marginLeft: '7px',
+                fontWeight: 'normal'
+              }}>
+              <Icon type='user' /> {full_name}
+            </span>
+          </div>
+        }
         visible={isShipmentDrawerOpen}
         onClose={closeShipmentDrawer}
         style={{
@@ -118,6 +133,7 @@ export default class AddToShipmentModal extends Component {
                 columnDefs={this.columnDefinitions}
                 rowData={inboundShipmentItems}
                 rowHeight={30}
+                enableCellTextSelection={true}
                 getRowNodeId={({ id }) => id}
                 pagination={false}
                 suppressRowClickSelection={true}

@@ -822,7 +822,7 @@ class Grid extends React.Component {
       headerTooltip: "Margin",
       pinned: false,
       filter: false,
-      cellRenderer: (params) => formatAmount(params.value),
+      cellRenderer: (params) => formatPercent(params.value),
     }, {
       headerName: 'Net',
       field: 'net',
@@ -1292,7 +1292,7 @@ class Grid extends React.Component {
             <Input key='6' onChange={(e) => { e.persist(); this.onKeywordFilterChange(e); }} placeholder="Search by Title/ASIN/SKU/FNSKU" style={{ width: 240 }} />
           ]}
         />
-        <h5 style={{ marginLeft: '25px', marginRight: '25px', height: '15px', marginTop: 10 }}>If you just recently created skus on Amazon.com, Please allow up to 20 minutes for them to sync with FBA.support
+        <h5 style={{ marginLeft: '25px', marginRight: '25px', height: '15px', marginTop: 10 }}>If you just recently created skus on Amazon.com, Please allow up to 20 minutes for them to sync with Sales.support
           <span style={{ marginTop: '-7px', float: 'right' }}>
             <Popconfirm
               key='4'
@@ -1316,6 +1316,7 @@ class Grid extends React.Component {
               columnDefs={this.columnDefinitions}
               rowData={items}
               rowHeight={30}
+              enableCellTextSelection={true}
               getRowNodeId={({ id }) => id}
               pagination={false}
               suppressRowClickSelection={true}

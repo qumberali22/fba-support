@@ -2,19 +2,26 @@
 #
 # Table name: pending_po_indices
 #
-#  id                 :integer          not null, primary key
-#  po_index           :integer
-#  po_name            :string(255)
-#  vendor_id          :integer
-#  created_at         :datetime         not null
-#  updated_at         :datetime         not null
-#  pending_status     :integer          default("")
-#  company_address_id :integer
-#  vendor_address_id  :integer
+#  id                   :integer          not null, primary key
+#  po_index             :integer
+#  po_name              :string(255)
+#  vendor_id            :integer
+#  created_at           :datetime         not null
+#  updated_at           :datetime         not null
+#  pending_status       :integer          default("")
+#  company_address_id   :integer
+#  vendor_address_id    :integer
+#  tracking_number      :string(255)
+#  invoice_file         :string(255)
+#  customer_code        :string(255)
+#  po_code              :string(255)
+#  labels_status        :string(255)
+#  labels_error_message :string(255)
 #
 # Indexes
 #
-#  index_pending_po_indices_on_vendor_id  (vendor_id)
+#  index_pending_po_indices_on_tracking_number  (tracking_number)
+#  index_pending_po_indices_on_vendor_id        (vendor_id)
 #
 
 class PendingPoIndex < ApplicationRecord
@@ -26,6 +33,22 @@ class PendingPoIndex < ApplicationRecord
   belongs_to :vendor_address, class_name: "Address", foreign_key: "vendor_address_id"
   enum pending_status: ["","Sent", "Confirmed", "Payment", "Inbound", "Invoice","Rep Payout", "Completed","All"]
   before_save :verify_addresses
+  before_save :generate_customer_code, unless: :customer_code
+  mount_uploader :invoice_file, AttachmentUploader
+
+  after_update :tracking_attached_notification, if: :tracking_number_changed?
+  after_update :invoice_attached_notification, if: :invoice_file_changed?
+
+  def tracking_attached_notification
+    return if tracking_number.blank?
+    # return UserMailer.tracking_number_notification(vendor, self, "Tracking Number has been removed").deliver_now if tracking_number.blank?
+    return UserMailer.tracking_number_notification(vendor.user, self, "tracking number has been attached to ").deliver_now if tracking_number_was.blank?
+    return UserMailer.tracking_number_notification(vendor.user, self, "tracking number has been changed for").deliver_now
+  end
+
+  def invoice_attached_notification
+    UserMailer.invoice_attached_notification(vendor.user, self).deliver_later(wait: 1.minute) unless invoice_file.blank?
+  end
 
   scope :per_status, ->(status) {
     if status == "" || status == nil
@@ -38,7 +61,7 @@ class PendingPoIndex < ApplicationRecord
 
   def set_po_index
     self.po_index = (PendingPoIndex.where(:vendor_id => vendor_id).maximum('po_index') || 9999) + 1
-    self.po_name = "#{vendor.name}_#{po_index}"
+    self.po_name = "#{customer_code}_#{po_code}"
     self.save
   end
 
@@ -51,15 +74,23 @@ class PendingPoIndex < ApplicationRecord
       hash[:order_qty] = order_qty
       hash[:order_e_cost] = order_e_cost
       hash[:confirmed_qty] = confirmed_qty
+      hash[:paid_qty] = paid_qty
       hash[:confiremd_e_cost] = confiremd_e_cost
       hash[:received_quantity] = received_quantity
       hash[:total_shipped_pack] = total_shipped_pack
+      hash[:total_shipped_pack_to_amz] = total_shipped_pack_to_amz
       hash[:sku_count] = sku_count
       hash[:missing_quantity] = missing_quantity
       hash[:created_at] = created_at.strftime("%B %d, %Y")
+      hash[:first_received_48_hours_ago] = first_received_48_hours_ago?
+      hash[:invoice_numbers] = pending_pos.where.not(invoice_number: nil).pluck(:invoice_number).compact
       # hash[:pending_po] = pending_pos
       # hash[:invoices] = invoices
     end
+  end
+
+  def first_received_48_hours_ago?
+    pending_pos.joins(:outbound_shipments).where('outbound_shipments.created_at < ?', 2.days.ago).present?
   end
 
   def order_qty
@@ -74,6 +105,10 @@ class PendingPoIndex < ApplicationRecord
     pending_pos.sum(:confirmed_qty)
   end
 
+  def paid_qty
+    pending_pos.sum(:paid_qty)
+  end
+
   def confiremd_e_cost
     pending_pos.sum("confirmed_qty * cost")
   end
@@ -84,6 +119,10 @@ class PendingPoIndex < ApplicationRecord
 
   def total_shipped_pack
     pending_pos.sum(&:shipped_packs)
+  end
+
+  def total_shipped_pack_to_amz
+    pending_pos.joins(work_orders: {inbound_shipment_item: :inbound_shipment}).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).select("COALESCE(SUM(inbound_shipment_items.quantity_shipped), 0) AS final_quantity").first.final_quantity
   end
 
   def missing_quantity
@@ -125,5 +164,17 @@ class PendingPoIndex < ApplicationRecord
       errors.add(:vendor_address, 'Invalid Vendor Address!')
       throw(:abort)
     end
+  end
+
+  def generate_customer_code
+    possibilities = [('A'..'Z'), (1..9)].map(&:to_a).flatten
+    random_str = (0...6).map { possibilities[rand(possibilities.length)] }.join
+
+    self.customer_code = generate_po_code
+    self.po_code = random_str
+  end
+
+  def generate_po_code
+    vendor.user.id.to_s.rjust(4, '0')
   end
 end

@@ -21,86 +21,214 @@
     </div>
   </div>
 </div>
-
-<div class="how-it-works" id="how-it-works-section">
-  <div class="custom-container">
-    <h2>How it Works</h2>
-    <ol>
-      <li>
-        <div class="count"></div>
-        <div class="works-info">
-          <div class="title">Educational Training</div>
-          <p>
-            Learn the ins & outs of the Amazon Wholesale business to set you on the right path to success.
-          </p>
-        </div>
-        <div class="learn-more">
-          <%= link_to new_user_registration_path do  %>
-            <button type="button" class="outline-btn">Learn more</button>
-          <% end  %>
-        </div>
-      </li>
-      <li>
-        <div class="count"></div>
-        <div class="works-info">
-          <div class="title">Access Exclusive Product Catalogs</div>
-          <p>
-            Get insider information on top-selling products & access to the catalogs so you can start gettings sales right away.
-          </p>
-        </div>
-        <div class="learn-more">
-          <%= link_to new_user_registration_path do  %>
-            <button type="button" class="outline-btn">Learn more</button>
-          <% end %>
-        </div>
-      </li>
-      <li>
-        <div class="count"></div>
-        <div class="works-info">
-          <div class="title">Get Your Stock `Amazon-Ready`</div>
-          <p>
-            Send your products to the Prep & Pack Warehouse where we get your products ready for the Amazon Warehouse.
-          </p>
-        </div>
-        <div class="learn-more">
-          <%= link_to new_user_registration_path do  %>
-            <button type="button" class="outline-btn">Learn more</button>
-          <% end %>
-        </div>
-      </li>
-      <li>
-        <div class="count"></div>
-        <div class="works-info">
-          <div class="title">Automate Inventory Management</div>
-          <p>
-            Don’t try to do it blindly, use out product research & inventory management tool to give you the insights you need.
-          </p>
-        </div>
-        <div class="learn-more">
-          <%= link_to new_user_registration_path do  %>
-            <button type="button" class="outline-btn">Learn more</button>
-            <% end %>
-        </div>
-      </li>
-      <li>
-        <div class="count"></div>
-        <div class="works-info">
-          <div class="title">Hire the Right Experts</div>
-          <p>
-            It’s hard to do everything by yourself, but hiring the right people is not always that easy, so we provide you Amazon expert virtual assistants.
-          </p>
-        </div>
-        <div class="learn-more">
-          <%= link_to new_user_registration_path do  %>
-            <button type="button" class="outline-btn">Learn more</button>
-          <% end %>
-        </div>
-      </li>
-    </ol>
-    <div class="try-wrapper">
-      <%= link_to new_user_registration_path do  %>
-        <button type="button" class="purple-btn">Try Now</button>
-      <% end %>
+<div class="right-section">
+  <div class="text-center">
+    <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+      <h2>Sales.Support Dashboard</h2>
+      <p>Check out the complete toolkit you get when you sign up for our program</p>
     </div>
   </div>
+  <div class="clearfix"></div>
+  <div class="section-outer mt-20">
+    <div class="support-screen f-right hidden-xs">
+      <%= image_tag "sales-management.svg" %>
+    </div>
+
+    <div class="custom-container">
+      <div class="text-section">
+        <div class="support-text">
+          <div class="heading-wrapper">
+            <div class="heading-icon">
+              <%= image_tag "supplier-icon.svg" %>
+            </div>
+            <h2>Supplier Management</h2>
+          </div>
+          <p>
+            Manage your wholesale vendor list here in real-time to get a bird’s eye view of the business activity.
+            You can also manage sales & products by suppliers to track down exactly where your sales are coming from.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="left-section">
+  <div class="section-outer">
+    <div class="support-screen f-left hidden-xs">
+      <%= image_tag "wholesale-analyzer.svg" %>
+    </div>
+    <div class="custom-container">
+      <div class="text-section">
+        <div class="support-text">
+          <div class="heading-wrapper">
+            <div class="heading-icon">
+              <%= image_tag "whosale-icon.svg" %>
+            </div>
+            <h2>Wholesale List Analyzer</h2>
+          </div>
+          <p>
+            Using our aggregated data points, you can now analyze any catalog you have to determine the profitability of a wide range of
+            products without having to do any research yourself. Simply upload the catalog file you have from any distributor account to
+            instantly get information on which items are profitable & which ones are not.You can now make sound business
+            decisions based on data analytics.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="right-section large-img">
+  <div class="section-outer">
+    <div class="support-screen f-right hidden-xs">
+      <%= image_tag "inventory-manager.svg" %>
+    </div>
+
+    <div class="custom-container">
+      <div class="text-section">
+        <div class="support-text">
+          <div class="heading-wrapper">
+            <div class="heading-icon">
+              <%= image_tag "inventory-icon.svg" %>
+            </div>
+            <h2>Inventory Manager</h2>
+          </div>
+          <p>
+            Keep track of all of the inventory that your business is handling. See your products’ inventory stock
+            and sales in real-time right here. If you see a product is selling well & inventory is low, hit the
+            re-order button right inside this section of the dashboard.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="left-section large-img">
+  <div class="section-outer">
+    <div class="support-screen f-left hidden-xs">
+      <%= image_tag "warehouse-automation.svg" %>
+    </div>
+    <div class="custom-container">
+      <div class="text-section">
+        <div class="support-text">
+          <div class="heading-wrapper">
+            <div class="heading-icon">
+              <%= image_tag "warehouse-icon.svg" %>
+            </div>
+            <h2>Warehouse Automation </h2>
+          </div>
+          <p>
+            Once you’ve determined what products you want to sell, you can keep track of all orders here in this
+            section of the dashboard. Manage all of your fulfilled purchases & upcoming orders all in one spot with
+            this 3PL automation. Our 3PL system also connects to the warehouse so that when you upload a purchase
+            order, it is automatically sent to the warehouse so the order can be shipped.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="right-section large-img">
+  <div class="section-outer">
+    <div class="support-screen f-right hidden-xs">
+      <%= image_tag "sale-profit.svg" %>
+    </div>
+
+    <div class="custom-container">
+      <div class="text-section">
+        <div class="support-text">
+          <div class="heading-wrapper">
+            <div class="heading-icon">
+              <%= image_tag "sale-profit-icon.svg" %>
+            </div>
+            <h2>Sales & Profit Analysis</h2>
+          </div>
+          <p>
+            Beyond getting a summary of your sales, our dashboard also breaks down the details for you so
+            you can understand exactly how much profit you are making. In this section, you will obtain key
+            information such as how much products cost you, what you are paying in Amazon fees, and how much
+            you are spending on promotions, among other information.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="left-section large-img">
+  <div class="section-outer">
+    <div class="support-screen f-left hidden-xs">
+      <%= image_tag "automate-fba.svg" %>
+    </div>
+    <div class="custom-container">
+      <div class="text-section">
+        <div class="support-text">
+          <div class="heading-wrapper">
+            <div class="heading-icon">
+              <%= image_tag "automate-icon.svg" %>
+            </div>
+            <h2>Automate FBA Shipments into Amazon</h2>
+          </div>
+          <p>
+            Get a full overview of the inbound shipment of your goods to Amazon. Most importantly you can set
+            your shipping plans to see what the best options there are for you when sending goods, in order to
+            save money on transportation.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="right-section large-img">
+  <div class="section-outer">
+    <div class="support-screen f-right hidden-xs">
+      <%= image_tag "removel-reimbursement.svg" %>
+    </div>
+  </div>
+  <div class="custom-container">
+    <div class="text-section">
+      <div class="support-text">
+        <div class="heading-wrapper">
+          <div class="heading-icon">
+            <%= image_tag "removel-icon.svg" %>
+          </div>
+          <h2>Removal Reimbursements</h2>
+        </div>
+        <p>
+          Removed goods on Amazon are often inevitable, so we want to make it as easy as possible for you.
+          The more units you sell the more returns you are prone to which is a time consuming & costly issue.
+          We will take photos, make the required claims and ship it back to Amazon to claim your reimbursement.
+          With this tool, you can make the removal process much smoother and keep your margin higher than if you
+          would have to do it on your own.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="pro-sold-section">
+  <div class="custom-container">
+    <a class="sold-btn" href="#">64M products sold</a>
+    <div class="amazon-section">
+      <div class="kick-amazon">
+        Ready to kick your Amazon Warehouse business into high gear?
+      </div>
+      <div class="try">
+        <%= link_to 'Try Now', new_user_registration_path  %>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="clearfix"></div>
+<div class="custom-container">
+  <footer>
+    <div class="copyright">© <%= Date.today.year %>-All Rights reserved. Support.Sales</div>
+    <div class="footer-link">
+      <a href="#">Still have questions?</a>
+      <%= link_to "CONTACT US", contact_us_pages_path, class: "contact-link" %>
+    </div>
+  </footer>
 </div>

@@ -43,11 +43,10 @@ export const getUsers = () => (dispatch) => {
 };
 
 export const getReceivings = () => (dispatch, getState) => {
-  dispatch({ type: 'GET_RECEIVING_REQUEST' });
-
   const { filters, pagination } = getState().inboundFlow;
   const { pageNumber, pageSize } = pagination;
 
+  dispatch({ type: 'GET_RECEIVING_REQUEST' });
   return axios({
     method: 'get',
     url: '/api/v2/pending_pos/list_pending',
@@ -279,8 +278,8 @@ export const setUpdatePackcount = ({ id, packcount }) => (dispatch, getState) =>
   dispatch({ type: 'UPDATE_PACK_COUNT_FOR_RECEIVING_REQUEST' });
 
   return axios({
-    method: 'patch',
-    url: `/api/v2/pending_pos/${id}`,
+    method: 'put',
+    url: `/api/v2/pending_pos/${id}/update_bundle_quantity`,
     data: {
       pending_po: JSON.stringify({
         bundle_quantity: packcount
@@ -309,7 +308,7 @@ export const setUpdatePackcount = ({ id, packcount }) => (dispatch, getState) =>
 
       notification.success({
         message: 'UPDATE PACK COUNT',
-        description: 'Pack count has benn updated successfully',
+        description: 'Pack count has been updated successfully',
         top: 65
       });
     })

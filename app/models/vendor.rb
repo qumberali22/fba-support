@@ -88,10 +88,12 @@ class Vendor < ApplicationRecord
     outbound_shipments.blank? && pending_pos.blank? && pos.blank?
   end
 
-  def as_json(option={})
+  def as_json(option={all_fields: true})
     super.except("created_at", "updated_at").tap do |hash|
-      hash[:user] = user
-      hash[:warehouse_vendor] = warehouse_vendor
+      if option[:all_fields]
+        hash[:user] = user
+        hash[:warehouse_vendor] = warehouse_vendor
+      end
     end
   end
 end

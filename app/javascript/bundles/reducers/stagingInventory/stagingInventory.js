@@ -39,6 +39,7 @@ const initialState = {
 
 const stagingInventory = (state = initialState, action) => {
   switch (action.type) {
+    case 'REMOVE_WORKORDER_FROM_BELT_REQUEST':
     case 'GET_STAGING_INVENTORY_REQUEST': {
       return {
         ...state,
@@ -51,6 +52,7 @@ const stagingInventory = (state = initialState, action) => {
         ...action.payload
       };
     }
+    case 'REMOVE_WORKORDER_FROM_BELT_SUCCESS':
     case 'GET_STAGING_INVENTORY_SUCCESS': {
       return {
         ...state,
@@ -58,6 +60,7 @@ const stagingInventory = (state = initialState, action) => {
         ...action.payload
       };
     }
+    case 'REMOVE_WORKORDER_FROM_BELT_FAILED':
     case 'GET_STAGING_INVENTORY_FAILED': {
       return {
         ...state,
