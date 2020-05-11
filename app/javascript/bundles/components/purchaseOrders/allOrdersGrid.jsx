@@ -301,6 +301,18 @@ class allOrdersGrid extends React.Component {
           sortable: true,
           width: 100,
           editable: true,
+          comparator: function (number1, number2) { 
+            if (number1 === null && number2 === null) {
+                return 0;
+            }
+            if (number1 === null) {
+              return -1;
+            }
+            if (number2 === null) {
+                return 1;
+            }
+            return number1 - number2;
+          },
           cellRendererFramework: (params) => {
             let { value } = params;
 
@@ -320,6 +332,18 @@ class allOrdersGrid extends React.Component {
           field: 'order_cost',
           sortable: true,
           width: 100,
+          comparator: function (number1, number2) { 
+            if (number1 === null && number2 === null) {
+                return 0;
+            }
+            if (number1 === null) {
+              return -1;
+            }
+            if (number2 === null) {
+                return 1;
+            }
+            return number1 - number2;
+          },
           cellRenderer: ({ value }) => {
             return this.formatAmount(value);
           }
@@ -329,6 +353,18 @@ class allOrdersGrid extends React.Component {
           field: 'confirmed_cost',
           sortable: true,
           width: 100,
+          comparator: function (number1, number2) { 
+            if (number1 === null && number2 === null) {
+                return 0;
+            }
+            if (number1 === null) {
+              return -1;
+            }
+            if (number2 === null) {
+                return 1;
+            }
+            return number1 - number2;
+          },
           cellRenderer: ({ value }) => {
             return this.formatAmount(value);
           }
@@ -337,7 +373,6 @@ class allOrdersGrid extends React.Component {
     }, {
       headerName: 'Shipped Packs',
       field: 'shipped_packs',
-      sortable: true,
       width: 110,
       cellRenderer: ({ value }) => {
         if (value || value >= 0){
