@@ -47,8 +47,10 @@ class Po < ApplicationRecord
   #     hash["vendoritem"] = vendoritem
   #   end
   # end
-  def as_json(days_of_sale = 30)
+  def as_json(attrs = {})
+    days_of_sale = (attrs[:days_of_sale].presence || 30).to_i
     {
+      days_of_sale: days_of_sale,
       id: id,
       created_at: created_at.strftime("%B %d, %Y"),
       bundle_quantity: bundle_quantity,
