@@ -58,6 +58,8 @@
 #  valid_subscription               :boolean          default(TRUE)
 #  coupon_code                      :string(255)
 #  bqool_file_path                  :string(255)
+#  warehouse_manager_id             :integer
+#  warehouse_id                     :integer
 #
 # Indexes
 #

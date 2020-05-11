@@ -476,7 +476,8 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { users, pagination, total, receiving, fetching, companies = [] } = this.props;
+    const { users, pagination, total, receiving, fetching, companies = [], current_user } = this.props;
+    const isAdmin = current_user && current_user.is_admin;
 
     const CompanyOptions = companies.map(({ id, name }) => <Option key={id}>{name}</Option>)
 
@@ -498,32 +499,38 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title='Receiving'
           extra={[
-            <Select
-              key='1'
-              maxTagTextLength={10}
-              showSearch
-              allowClear
-              optionFilterProp='children'
-              style={{ width: '200px', marginRight: 5 }}
-              placeholder='Search by Company'
-              onChange={this.selectCompanyFilter}>
-                {CompanyOptions}
-            </Select>,
-            <Select
-              key='2'
-              maxTagTextLength={10}
-              showSearch
-              allowClear
-              optionFilterProp="label"
-              style={{
-                width: '200px',
-                marginRight: 10,
-                height: '30px'
-              }}
-              placeholder='Search by Users'
-              onChange={this.selectUserFilter}>
-              {usersList && usersList}
-            </Select>,
+            isAdmin
+            ? (
+              <Select
+                key='1'
+                maxTagTextLength={10}
+                showSearch
+                allowClear
+                optionFilterProp='children'
+                style={{ width: '200px', marginRight: 5 }}
+                placeholder='Search by Company'
+                onChange={this.selectCompanyFilter}>
+                  {CompanyOptions}
+              </Select>)
+            : null,
+            isAdmin
+            ? (
+              <Select
+                key='2'
+                maxTagTextLength={10}
+                showSearch
+                allowClear
+                optionFilterProp="label"
+                style={{
+                  width: '200px',
+                  marginRight: 10,
+                  height: '30px'
+                }}
+                placeholder='Search by Users'
+                onChange={this.selectUserFilter}>
+                {usersList && usersList}
+              </Select>)
+            : null,
             <Input
               suffix={
                 <Tooltip title="UPC/ASIN/SKU/Product Name/Customer Code/PO #/Order ID">
@@ -604,12 +611,10 @@ class Grid extends React.Component {
 
 const mapStateToProps = ({
   inboundFlow,
-  current_user_role,
-  current_user_id
+  current_user
 }) => ({
   ...inboundFlow,
-  current_user_role,
-  current_user_id
+  current_user
 });
 
 const mapActionsToProps = {
