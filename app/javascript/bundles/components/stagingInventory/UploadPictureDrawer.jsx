@@ -83,15 +83,27 @@ export default class AddToNewShipmentDrawer extends Component {
   };
 
   handleOnChange = ({ fileList = [] }) => {
-    const urls = fileList.map(({ response }) => response) || [];
-    this.setState({ urls, fileList: [ ...fileList] });
+    const { urls } = this.state;
+    const newUrls = [];
+    fileList.forEach(({ response }) => {
+      if (response) newUrls.push({ ...response });
+    });
+
+    this.setState({
+      urls: [ ...urls, ...newUrls ],
+      fileList
+    });
   }
 
   handleOnSubmit = () => {
     const { submitGatedPitcure, selectedWorkOrder, getStagingInventory } = this.props;
     const { id } = selectedWorkOrder || {};
-    let { urls } = this.state;
-    urls = urls.filter(({ url, name }) => url && name );
+    let { fileList } = this.state;
+
+    const urls = [];
+    fileList.forEach(({ response }) => {
+      if (response) urls.push({ ...response });
+    });
 
     submitGatedPitcure({
       imageUrls: urls,
@@ -142,7 +154,6 @@ export default class AddToNewShipmentDrawer extends Component {
               accept='image/*'
               beforeUpload={(e, f) => console.log('Before Uploading', e, f)}
               onChange={this.handleOnChange}
-              //listType='picture-card'
               customRequest={this.handleUploadImages}
               fileList={fileList}>
               <div className="ant-upload-drag-icon">
@@ -165,7 +176,7 @@ export default class AddToNewShipmentDrawer extends Component {
             <Button
               type='primary'
               loading={fetching}
-              disabled={!fileList || !fileList.length}
+              disabled={!fileList || !fileList.length || !fileList.some(({ response }) => response )}
               onClick={this.handleOnSubmit}
               style={{ marginTop: '20px' }}>
               Submit
