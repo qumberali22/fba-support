@@ -259,7 +259,16 @@ export const submitAddToWorkOrder = ({
     }
   })
     .then(({ data }) => {
-      dispatch({ type: 'ADD_TO_WORK_ORDER_FOR_SHIMENT_REMOVAL_SUCCESS'})
+      const { fba_removal_shipment: removal, message } = data || {};
+      dispatch({ type: 'ADD_TO_WORK_ORDER_FOR_SHIMENT_REMOVAL_SUCCESS' });
+
+      notification.success({
+        message: 'ADD TO WORK ORDER',
+        description: message,
+        top: 65
+      });
+
+      return { removal };
     })
     .catch((error) => {
       const { response } = error || {};
@@ -267,7 +276,7 @@ export const submitAddToWorkOrder = ({
       const { message } = data || {};
 
       notification.error({
-        message: 'ADD TO WORK ORDER FOR',
+        message: 'ADD TO WORK ORDER',
         description: message || error.message,
         top: 65
       });

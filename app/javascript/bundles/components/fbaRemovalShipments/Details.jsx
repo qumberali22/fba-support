@@ -766,6 +766,7 @@ class FbaRemovalShipmentDetails extends React.Component {
               {...this.props}
               {...this.state}
               onClose={() => this.setState({ isAddToWorkOrderModalOpen: false })}
+              onAddedIntoWorkOrder={() => this.componentDidMount()}
             />
         </div>
     );

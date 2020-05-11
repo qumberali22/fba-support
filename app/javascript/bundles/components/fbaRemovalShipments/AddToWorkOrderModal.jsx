@@ -28,10 +28,10 @@ class AddToWorkOrderModal extends Component {
   handleAddToWorkOrder = (e) => {
     e.preventDefault();
 
-    const { form, submitAddToWorkOrder, selectedRow } = this.props;
+    const { form, submitAddToWorkOrder, selectedSKU, onAddedIntoWorkOrder } = this.props;
     const { isLooseQty } = this.state;
 
-    const { id, vendoritem } = selectedRow || {};
+    const { id, vendoritem } = selectedSKU || {};
     const { packcount: bundleQuantity } = vendoritem || {};
 
     form.validateFieldsAndScroll((err, values) => {
@@ -47,12 +47,12 @@ class AddToWorkOrderModal extends Component {
           id,
           bundleQuantity
         })
-          // .then((data) => {
-          //   const { locationItem } = data || {};
-          //   if (!locationItem) return;
+          .then(({ removal }) => {
+            if (!removal) return;
 
-          //   this.handleClose();
-          // });
+            this.handleClose();
+            onAddedIntoWorkOrder();
+          });
       }
     });
   }
