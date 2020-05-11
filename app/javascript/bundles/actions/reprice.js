@@ -370,11 +370,11 @@ export const enableRepricer = (user) => (dispatch) => {
 
 export const disableRepricer = () => (dispatch, getState) => {
   dispatch({ type: 'DISABLE_REPRICER_REQUEST' });
-  const { id } = getState().currentUser;
+  const { _id } = getState().currentUser;
 
   return axios({
     method: 'delete',
-    url: `/api/v2/repricer/${id}/unsubscribe_repricer`
+    url: `/api/v2/repricer/${_id}/unsubscribe_repricer`
   }).then(({ data }) => {
     const { success, error } = data;
     if (success) {
