@@ -601,6 +601,22 @@ class Grid extends React.Component {
         }
       ]
     }, {
+      headerName: 'Stranded',
+      field: 'stranded',
+      width: 100,
+      cellRendererFramework: ({ value }) => {
+        if (value === true) {
+          return (
+            <div>Yes</div>
+          );
+        } else if (value === false){
+          return (
+            <div>No</div>
+          );
+        }
+        return <div>N/A</div>;
+      }
+    }, {
       headerName: 'Expected Fees',
       children: [
         {
@@ -900,6 +916,7 @@ class Grid extends React.Component {
     isInventoryRendered: false,
     isReStockRendered: false,
     isSalesRendered: false,
+    isStrandedRendered: false,
     missingCostText: 'Show Missing Cost Only'
   }
 
@@ -994,8 +1011,22 @@ class Grid extends React.Component {
     this.renderGridForInventory();
   }
 
+  renderGridForStranded = () => {
+    this.setState({ isInventoryRendered: false, isSalesRendered: false, isReStockRendered: false, isStrandedRendered: true });
+    const { setStrandedFilter, setPageNumber, getProducts, getAggregateDataForProducts } = this.props;
+    setStrandedFilter(true);
+    const columnsListForRestocks = this.completeColumnsList.filter(columns => columns.colId === 'actions' || columns.colId === 'inbound_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'fulfillable_quantity' || columns.colId === 'unsellable_quantity' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'stranded' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'last30daysales')
+    this.columnApi.setColumnState(columnsListForRestocks);
+    this.gridApi.setSortModel([{
+      colId: 'stranded',
+      sort: 'desc'
+    }]);
+  }
+
   renderGridForRestocks = () => {
-    this.setState({ isInventoryRendered: false, isSalesRendered: false, isReStockRendered: true });
+    this.setState({ isInventoryRendered: false, isSalesRendered: false, isStrandedRendered:false, isReStockRendered: true });
+    const { setStrandedFilter } = this.props;
+    setStrandedFilter(false);
     const columnsListForRestocks = this.completeColumnsList.filter(columns => columns.colId === 'actions' || columns.colId === 'estimated_profit_for_7_days' || columns.colId === 'estimated_profit_for_30_days' || columns.colId === 'estimated_profit_for_60_days' || columns.colId === 'inbound_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'fulfillable_quantity' || columns.colId === 'unsellable_quantity' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'sales_velocity_for' || columns.colId === 'stock_days_remaining' || columns.colId === 'excess_units' || columns.colId === 'reorder_quantity' || columns.colId === 'days_of_sale' || columns.colId === 'last30daysales')
     this.columnApi.setColumnState(columnsListForRestocks);
     this.columnApi.setColumnsPinned(['estimated_profit_for_7_days', 'estimated_profit_for_30_days', 'estimated_profit_for_60_days'], 'right');
@@ -1007,14 +1038,18 @@ class Grid extends React.Component {
 
   renderGridForSales = () => {
     this.gridApi.setSortModel([{}]);
-    this.setState({ isInventoryRendered: false, isSalesRendered: true, isReStockRendered: false });
+    this.setState({ isInventoryRendered: false, isSalesRendered: true, isStrandedRendered:false, isReStockRendered: false });
+    const { setStrandedFilter } = this.props;
+    setStrandedFilter(false);
     const columnsListForSales = this.completeColumnsList.filter(columns => columns.colId === 'break_even' || columns.colId === 'sale_price_profit' || columns.colId === 'buy_box_profit' || columns.colId === 'margin' || columns.colId === 'net' || columns.colId === 'estimated_profit_for_7_days' || columns.colId === 'estimated_profit_for_30_days' || columns.colId === 'estimated_profit_for_60_days' || columns.colId === 'max_price' || columns.colId === 'min_price' || columns.colId === 'lowest_fbm_offer' || columns.colId === 'lowest_fba_offer' || columns.colId === 'buy_box_price' || columns.colId === 'price' || columns.colId === 'cost' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'last1daysales' || columns.colId === 'last7daysales' || columns.colId === 'last30daysales' || columns.colId === 'last90daysales' || columns.colId === 'sales_rank' || columns.colId === 'last360daysales' || columns.colId === 'bundle_cost' || columns.colId === 'pack_count')
     this.columnApi.setColumnState(columnsListForSales);
   }
 
   renderGridForInventory = () => {
     this.gridApi.setSortModel([{}]);
-    this.setState({ isInventoryRendered: true, isSalesRendered: false, isReStockRendered: false });
+    this.setState({ isInventoryRendered: true, isSalesRendered: false, isStrandedRendered: false, isReStockRendered: false });
+    const { setStrandedFilter } = this.props;
+    setStrandedFilter(false);
     const columnsListForInventory = this.completeColumnsList.filter(columns => columns.colId === 'recent_vendor.name' || columns.colId === 'amazon_selling' || columns.colId === 'total_fba_fee' || columns.colId === 'expected_weight_handling_fee' || columns.colId === 'expected_referral_fee' || columns.colId === 'expected_pick_pack_fee' || columns.colId === 'expected_order_handling_fee' || columns.colId === 'expected_fullfillment_fee' || columns.colId === 'fulfillment_channel' || columns.colId === 'item_condition' || columns.colId === 'status' || columns.colId === 'updated_at' || columns.colId === 'created_at' || columns.colId === 'open_date' || columns.colId === 'unsellable_quantity' || columns.colId === 'break_even' || columns.colId === 'fulfillable_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'inbound_quantity' || columns.colId === 'buy_box_profit' || columns.colId === 'sale_price_profit' || columns.colId === 'margin' || columns.colId === 'net' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'age_365_plus' || columns.colId === 'age_271_360' || columns.colId === 'age_181_270' || columns.colId === 'age_91_180' || columns.colId === 'age_0_90')
     this.columnApi.setColumnState(columnsListForInventory);
   }
@@ -1166,7 +1201,7 @@ class Grid extends React.Component {
   render() {
     const { vendor_items, fetchingDataForPO, items, fetching, fetchingAggregateData, pagination, total, net_total, margin, aggregateData, vendors } = this.props;
     const { income_data, inventory_cost_data, sales_data, total_inbound_cost, total_inbound_quantity, total_sellable_cost, total_sellable_quantity } = aggregateData;
-    const { isInventoryRendered, isReStockRendered, isSalesRendered, isModalVisible, selectedVendor, reorder_quantity, selectedVendorId, missingCostText } = this.state;
+    const { isInventoryRendered, isReStockRendered, isSalesRendered, isStrandedRendered, isModalVisible, selectedVendor, reorder_quantity, selectedVendorId, missingCostText } = this.state;
     let vendorNamesList = [];
 
     let headerTitle = '';
@@ -1270,9 +1305,10 @@ class Grid extends React.Component {
           style={{ height: '54px', marginTop: '-15px' }}
           title={headerTitle}
           extra={[
-            <Button key='1' onClick={this.renderGridForRestocks} style={{ marginRight: 10 }} type={isReStockRendered ? "primary" : "default"}>Restock</Button>,
-            <Button key='2' onClick={this.renderGridForSales} style={{ marginRight: 10 }} type={isSalesRendered ? "primary" : "default"}>Sales</Button>,
-            <Button key='3' onClick={this.renderGridForInventory} style={{ marginRight: 1 }} type={isInventoryRendered ? "primary" : "default"}>Inventory</Button>,
+            <Button key='1' onClick={this.renderGridForStranded} style={{ marginRight: 10 }} type={isStrandedRendered ? "primary" : "default"}>Stranded</Button>,
+            <Button key='2' onClick={this.renderGridForRestocks} style={{ marginRight: 10 }} type={isReStockRendered ? "primary" : "default"}>Restock</Button>,
+            <Button key='3' onClick={this.renderGridForSales} style={{ marginRight: 10 }} type={isSalesRendered ? "primary" : "default"}>Sales</Button>,
+            <Button key='4' onClick={this.renderGridForInventory} style={{ marginRight: 1 }} type={isInventoryRendered ? "primary" : "default"}>Inventory</Button>,
             <Text key='missingCostText' strong style={{marginRight:10}}>{missingCostText}:</Text>,
             <Switch key='missingCost' style={{marginRight:5}} onChange={this.toggleMissingCost}/>,
             <Select
