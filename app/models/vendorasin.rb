@@ -118,8 +118,8 @@ class Vendorasin < ApplicationRecord
      packageheight.present? && packagewidth.present? && packagelength.present? && packageweight.present?
   end
 
-  def update_bundle_quantity_to_roots(pack_count)
-    seller_skus.each do |ssku|
+  def update_bundle_quantity_to_roots(pack_count, user_id)
+    seller_skus.where(user_id: user_id).each do |ssku|
       ssku.update_column(pack_count: pack_count)
       ssku.update_vendoritems_pos_and_pending_pos
     end
