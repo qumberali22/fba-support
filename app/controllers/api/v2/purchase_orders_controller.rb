@@ -14,7 +14,8 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   end
 
   def vendors_with_pos
-    vendors = current_user.vendors.joins(pos: :vendoritem).uniq
+    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    vendors = user.vendors.joins(pos: :vendoritem).uniq
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash], "vendors")
     vendors = vendors.where(query)

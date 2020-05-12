@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200504101420) do
+ActiveRecord::Schema.define(version: 20200505103851) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
     t.string   "addressable_type"
@@ -25,6 +25,7 @@ ActiveRecord::Schema.define(version: 20200504101420) do
     t.boolean  "default_address",   default: false
     t.datetime "created_at",                        null: false
     t.datetime "updated_at",                        null: false
+    t.boolean  "owner_address",     default: false
     t.index ["address_line_1"], name: "index_addresses_on_address_line_1", using: :btree
     t.index ["address_line_2"], name: "index_addresses_on_address_line_2", using: :btree
     t.index ["addressable_id"], name: "index_addresses_on_addressable_id", using: :btree
@@ -175,7 +176,7 @@ ActiveRecord::Schema.define(version: 20200504101420) do
     t.index ["vendorasin_id"], name: "index_entries_on_vendorasin_id", using: :btree
   end
 
-  create_table "fba_fulfillment_removal_order_details", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+  create_table "fba_fulfillment_removal_order_details", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.datetime "request_date"
     t.string   "order_id"
     t.string   "order_type"
@@ -292,6 +293,9 @@ ActiveRecord::Schema.define(version: 20200504101420) do
     t.datetime "updated_at",                                      null: false
     t.string   "reconcile_status",            default: "pending"
     t.integer  "user_id"
+    t.index ["amazon_order_id"], name: "index_financial_events_on_amazon_order_id", using: :btree
+    t.index ["amount_type"], name: "index_financial_events_on_amount_type", using: :btree
+    t.index ["posted_date"], name: "index_financial_events_on_posted_date", using: :btree
     t.index ["seller_sku_id"], name: "index_financial_events_on_seller_sku_id", using: :btree
     t.index ["user_id"], name: "index_financial_events_on_user_id", using: :btree
   end
@@ -543,7 +547,6 @@ ActiveRecord::Schema.define(version: 20200504101420) do
     t.integer  "sellable_quantity",   default: 0
     t.integer  "unsellable_quantity", default: 0
     t.integer  "staging_quantity",    default: 0
-    t.string   "item_status"
     t.index ["location_id"], name: "index_location_items_on_location_id", using: :btree
     t.index ["storeditem_id"], name: "index_location_items_on_storeditem_id", using: :btree
     t.index ["user_id"], name: "index_location_items_on_user_id", using: :btree
@@ -654,7 +657,7 @@ ActiveRecord::Schema.define(version: 20200504101420) do
     t.index ["pending_po_id"], name: "index_out_stages_on_pending_po_id", using: :btree
   end
 
-  create_table "outbound_shipmemt_packages", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+  create_table "outbound_shipmemt_packages", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.integer  "outbound_shipment_id"
     t.integer  "package_id"
     t.datetime "created_at",           null: false
@@ -703,6 +706,7 @@ ActiveRecord::Schema.define(version: 20200504101420) do
     t.integer  "ppo_bundle_quantity",                 default: 1
     t.integer  "removed_from_belt",                   default: 0
     t.string   "removal_label_status"
+    t.integer  "receiver_id"
     t.index ["inbound_shipment_item_id"], name: "index_outbound_shipments_on_inbound_shipment_item_id", using: :btree
     t.index ["pending_po_id"], name: "index_outbound_shipments_on_pending_po_id", using: :btree
     t.index ["vendoritem_id"], name: "index_outbound_shipments_on_vendoritem_id", using: :btree
@@ -757,6 +761,8 @@ ActiveRecord::Schema.define(version: 20200504101420) do
     t.string   "invoice_file"
     t.string   "customer_code"
     t.string   "po_code"
+    t.integer  "warehouse_id"
+    t.index ["invoice_number"], name: "index_pending_po_indices_on_invoice_number", using: :btree
     t.string   "labels_error_message"
     t.index ["tracking_number"], name: "index_pending_po_indices_on_tracking_number", using: :btree
     t.index ["vendor_id"], name: "index_pending_po_indices_on_vendor_id", using: :btree
@@ -1029,6 +1035,7 @@ ActiveRecord::Schema.define(version: 20200504101420) do
     t.integer  "final_fullfillable_quantity",                                                     default: 0
     t.integer  "pack_count",                                                                      default: 1
     t.boolean  "skip_from_calculation",                                                           default: false
+    t.boolean  "stranded",                                                                        default: false
     t.index ["cost"], name: "index_seller_skus_on_cost", using: :btree
     t.index ["margin"], name: "index_seller_skus_on_margin", using: :btree
     t.index ["profit"], name: "index_seller_skus_on_profit", using: :btree
@@ -1097,7 +1104,7 @@ ActiveRecord::Schema.define(version: 20200504101420) do
     t.float    "chargeable_total",      limit: 24
   end
 
-  create_table "shipment_locations", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|
+  create_table "shipment_locations", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.string   "name"
     t.integer  "location_number"
     t.integer  "inbound_shipment_id"
@@ -1334,8 +1341,10 @@ ActiveRecord::Schema.define(version: 20200504101420) do
     t.boolean  "is_affiliate_manager",                        default: false
     t.string   "stripe_subscription_id"
     t.boolean  "valid_subscription",                          default: true
-    t.string   "bqool_file_path"
     t.string   "coupon_code"
+    t.string   "bqool_file_path"
+    t.integer  "warehouse_manager_id"
+    t.integer  "warehouse_id"
     t.index ["affiliate_manager_id"], name: "index_users_on_affiliate_manager_id", using: :btree
     t.index ["company_id"], name: "index_users_on_company_id", using: :btree
     t.index ["email"], name: "index_users_on_email", unique: true, using: :btree
@@ -1453,7 +1462,6 @@ ActiveRecord::Schema.define(version: 20200504101420) do
     t.integer  "case_quantity"
     t.float    "inbound_fee",      limit: 24
     t.index ["asin", "upc"], name: "index_vendoritems_on_asin_and_upc", using: :btree
-    t.index ["case_quantity"], name: "index_vendoritems_on_case_quantity", using: :btree
     t.index ["seller_sku_id"], name: "index_vendoritems_on_seller_sku_id", using: :btree
     t.index ["vendor_id"], name: "index_vendoritems_on_vendor_id", using: :btree
     t.index ["vendorasin_id", "vendor_id"], name: "index_vendoritems_on_vendorasin_id_and_vendor_id", unique: true, using: :btree
@@ -1520,6 +1528,20 @@ ActiveRecord::Schema.define(version: 20200504101420) do
     t.datetime "updated_at",                                                    null: false
     t.index ["name"], name: "index_warehouse_vendors_on_name", unique: true, using: :btree
     t.index ["user_id"], name: "index_warehouse_vendors_on_user_id", using: :btree
+  end
+
+  create_table "warehouses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
+    t.string   "address_line_1"
+    t.string   "address_line_2"
+    t.string   "city"
+    t.datetime "created_at",                        null: false
+    t.datetime "updated_at",                        null: false
+    t.integer  "user_id"
+    t.string   "zipcode"
+    t.string   "state_or_province"
+    t.boolean  "owner_warehouse",   default: false
+    t.string   "title"
+    t.string   "country"
   end
 
   create_table "work_order_details", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" do |t|

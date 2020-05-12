@@ -462,7 +462,11 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def work_orders_json(search:, page:, per_page:, user_id: nil)
-    work_orders = user_work_orders.where(by_new_flow: true).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]).where('outbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{search}%")
+    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    address_ids = user.company.addresses.where(addressable_type: "Company").ids
+    warehouse_po_ids = user.pending_pos.joins(:pending_po_index).where(pending_po_indices: {company_address_id: address_ids}).uniq.ids
+    work_orders = user_work_orders.where(by_new_flow: true).where(workable_type: 'PendingPo').joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]).where('outbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{search}%")
+    work_orders = work_orders.where(workable_id: warehouse_po_ids) unless user.is_owner?
     work_orders = work_orders.where(users: { id: user_id }) if user_id.present?
     work_orders = work_orders.where(loose_box: @loose_box) if @loose_box.present?
     work_orders = work_orders.where(shipment_id: @shipment_id) if @shipment_id.present?
@@ -489,15 +493,39 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def user_work_orders
-    current_user.admin? ? OutboundShipment.where(removal_label_status: nil) : current_user.work_orders.where(removal_label_status: nil)
+    if current_user.admin?
+      if current_user.warehouse_worker?
+        current_user.warehouse_manager.work_orders.where(removal_label_status: nil)
+      else
+        OutboundShipment.where(removal_label_status: nil)
+      end
+    else
+      current_user.work_orders.where(removal_label_status: nil)
+    end
   end
 
   def user_vendoritems
-    current_user.admin? ? Vendoritem.all : current_user.vendoritems
+    if current_user.admin?
+      if current_user.warehouse_worker?
+        current_user.warehouse_manager.vendoritems
+      else
+        Vendoritem.all
+      end
+    else
+      current_user.vendoritems
+    end
   end
 
   def user_seller_skus
-    current_user.admin? ? SellerSku.all : current_user.seller_skus
+    if current_user.admin?
+      if current_user.warehouse_worker?
+        current_user.warehouse_manager.seller_skus
+      else
+        SellerSku.all
+      end
+    else
+      current_user.seller_skus
+    end
   end
 
   def generate_pdf(indexs)

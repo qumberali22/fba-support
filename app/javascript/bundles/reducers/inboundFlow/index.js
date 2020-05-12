@@ -7,8 +7,7 @@ const inbountFlowReducer = combineReducers({
   stagingInventory,
   inboundFlow,
   shipment,
-  current_user_role: (state = {}) => state,
-  current_user_id: (state = {}) => state
+  current_user: (state = {}) => state,
 });
 
 export default inbountFlowReducer;

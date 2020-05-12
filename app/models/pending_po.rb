@@ -283,6 +283,10 @@ class PendingPo < ApplicationRecord
     end
   end
 
+  def warehouse
+    pending_po_index.warehouse
+  end
+
   def shipped_to_amz
     work_orders.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).select("COALESCE(SUM(inbound_shipment_items.quantity_shipped), 0) AS final_quantity").first.final_quantity
   end
