@@ -52,7 +52,8 @@ class Grid extends React.Component {
     const vendorId = Number(formattedQueryString[3]);
 
     const { getPurchaseOrderDetails, getCompanyAddresses } = this.props;
-    getPurchaseOrderDetails(vendorId).then(({ payload }) => {
+    const { suggestion_day } = this.state;
+    getPurchaseOrderDetails(vendorId, suggestion_day).then(({payload}) => {
       const { vendor_addresses, company } = payload;
       if (vendor_addresses && vendor_addresses.length){
         const { id } = vendor_addresses.find(({ default_address }) => default_address);
@@ -91,6 +92,7 @@ class Grid extends React.Component {
     defaultVendorAddress: -1,
     defaultCompanyAddress: -1,
     isModalForCompanyAddressVisible: false,
+    suggestion_day: 30,
     appWarehouses: true,
     sendEmail: true
   }
@@ -405,8 +407,8 @@ class Grid extends React.Component {
         field: 'seller_sku.sales_velocity_for',
         width: 130
       }, {
-        headerName: 'Suggested Order',
-        field: 'seller_sku.reorder_quantity',
+        headerName: 'Suggested Order(Singles)',
+        field: 'seller_sku.re_order_quantity_in_units',
         width: 140,
         editable: true
       }]
@@ -564,6 +566,16 @@ class Grid extends React.Component {
   refreshGrid = () => {
     const { vendorId, getPurchaseOrderDetails } = this.props;
     getPurchaseOrderDetails(vendorId);
+  }
+
+  selectSuggestionDay = (suggestionDay) => {
+    const { getPurchaseOrderDetails, setPageNumber } = this.props;
+    const queryString = location.pathname;
+    const formattedQueryString = queryString.split('/');
+    const vendorId = Number(formattedQueryString[3]);
+    this.setState({ suggestion_day: suggestionDay });
+    setPageNumber(1);
+    getPurchaseOrderDetails(vendorId, suggestionDay);
   }
 
   onPageSizeChange = (current, pageSize) => {
@@ -1312,12 +1324,29 @@ class Grid extends React.Component {
   render() {
     const { selectedItems, clearSelectedItems } = this.props;
     const { purchaseOrders, pagination, total_records, fetching, vendorName } = this.props;
+    const { suggestion_day } = this.state;
     return (
       <div id="mainDivForPurchaseOrderDetails" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
           title={vendorName}
           extra={[
+            <Tooltip  title="Reorder Suggestion Days:">
+              <Select
+                key='6'
+                defaultValue={suggestion_day}
+                allowClear
+                style={{
+                  width: '200px', marginRight: 10
+                }}
+                placeholder='Select Reorder Suggestion Days'
+                onChange={this.selectSuggestionDay}>
+                <Option value={15}>15 Days</Option>
+                <Option value={30}>30 Days</Option>
+                <Option value={60}>60 Days</Option>
+                <Option value={90}>90 Days</Option>
+              </Select>
+            </Tooltip>,
             <Button key='1' type='danger' icon='delete' onClick={this.showDeleteConfirm} disabled={!(selectedItems.length)}>Delete</Button>,
             <Button key='2' type='primary' disabled={!(selectedItems.length)} onClick={this.handleRefresh} icon='reload'>Refresh</Button>,
             <Button 
