@@ -1013,8 +1013,9 @@ class Grid extends React.Component {
 
   renderGridForStranded = () => {
     this.setState({ isInventoryRendered: false, isSalesRendered: false, isReStockRendered: false, isStrandedRendered: true });
-    const { setStrandedFilter, setPageNumber, getProducts, getAggregateDataForProducts } = this.props;
+    const { setStrandedFilter, setPageNumber } = this.props;
     setStrandedFilter(true);
+    setPageNumber(1);
     const columnsListForRestocks = this.completeColumnsList.filter(columns => columns.colId === 'actions' || columns.colId === 'inbound_quantity' || columns.colId === 'reserved_quantity' || columns.colId === 'fulfillable_quantity' || columns.colId === 'unsellable_quantity' || columns.colId === 'asin' || columns.colId === 'fnsku' || columns.colId === 'stranded' || columns.colId === 'sku' || columns.colId === 'item_name' || columns.colId === 'last30daysales')
     this.columnApi.setColumnState(columnsListForRestocks);
     this.gridApi.setSortModel([{
@@ -1305,7 +1306,7 @@ class Grid extends React.Component {
           style={{ height: '54px', marginTop: '-15px' }}
           title={headerTitle}
           extra={[
-            <Button key='1' onClick={this.renderGridForStranded} style={{ marginRight: 10 }} type={isStrandedRendered ? "primary" : "default"}>Stranded</Button>,
+            <Button key='1' onClick={this.renderGridForStranded} disabled={fetching} style={{ marginRight: 10 }} type={isStrandedRendered ? "primary" : "default"}>Stranded</Button>,
             <Button key='2' onClick={this.renderGridForRestocks} style={{ marginRight: 10 }} type={isReStockRendered ? "primary" : "default"}>Restock</Button>,
             <Button key='3' onClick={this.renderGridForSales} style={{ marginRight: 10 }} type={isSalesRendered ? "primary" : "default"}>Sales</Button>,
             <Button key='4' onClick={this.renderGridForInventory} style={{ marginRight: 1 }} type={isInventoryRendered ? "primary" : "default"}>Inventory</Button>,
