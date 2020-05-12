@@ -121,10 +121,8 @@ class Api::V2::PendingPosController < ActionController::API
         seller_sku.reload
       end
 
-      if seller_sku.fnsku.blank? || !seller_sku.is_valid_fnsku
-        update_shipplaninformation(seller_sku.id)
-        seller_sku.reload
-      end
+      update_shipplaninformation(seller_sku.id)
+      seller_sku.reload
 
       unless seller_sku.is_valid_fnsku
         render json: {status: false, msg: 'FNSKU is not created successfully. Please recreate the SKU after enable Amazon Barcode.'}, status: 422

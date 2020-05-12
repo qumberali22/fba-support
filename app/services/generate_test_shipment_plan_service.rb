@@ -75,6 +75,13 @@ class GenerateTestShipmentPlanService
           break
         end
       end
+
+      if @seller_sku.blank?
+        sku = extract_string(error_message, "sku=", ",")
+        @seller_sku = @user.seller_skus.find_by(sku: sku)
+        @reason = extract_string(error_message, "reason=", "]").delete(")")
+      end
+
       if @seller_sku.present?
         if error_message.downcase.include? "reason HAZMAT".downcase
           @seller_sku.update(sku_status: "HAZMAT")
@@ -82,11 +89,17 @@ class GenerateTestShipmentPlanService
           @seller_sku.update(sku_status: "ITEM_INELIGIBLE")
         elsif error_message.downcase.include? "reason ITEM_STRANDED".downcase
           @seller_sku.update(sku_status: "ITEM_STRANDED")
+        elsif @reason.present?
+          @seller_sku.update(sku_status: @reason)
         else
           @seller_sku.update(sku_status: error_message)
         end
       end
     end
     @seller_sku
+  end
+
+  def extract_string(string, start_f, end_t)
+    string[/#{start_f}(.*?)#{end_t}/m, 1]
   end
 end
