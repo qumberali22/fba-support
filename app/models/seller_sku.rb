@@ -133,7 +133,11 @@ class SellerSku < ApplicationRecord
   scope :skip_for_profit, -> { where(skip_from_calculation: true) }
 
   after_save :update_filterable_data
-  after_update :update_vendoritems_pos_and_pending_pos, if: :pack_count_changed?
+  after_update :update_sibling_skus, if: :pack_count_changed?
+
+  def update_sibling_skus
+    vendorasin.update_bundle_quantity_to_roots(pack_count)
+  end
 
   def update_vendoritems_pos_and_pending_pos
     vendoritems.update_all(packcount: pack_count)

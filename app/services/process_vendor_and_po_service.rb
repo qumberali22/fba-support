@@ -7,7 +7,8 @@ class ProcessVendorAndPoService
     vendor_asin = Vendorasin.where(vendor_hash['identityType'] => vendor_hash['identityColumn']).first
     vendor_asin = Vendorasin.create(vendor_hash['identityType'] => vendor_hash['identityColumn'], fetched: 0) unless vendor_asin
     user = vendor.user
-    seller_sku = user.seller_skus.valid.find_by(sku: vendor_hash['sellerSku'])
+    seller_sku = user.seller_skus.find_by(sku: vendor_hash['sellerSku'])
+    seller_sku = user.seller_skus.find_by(vendorasin_id: vendor_asin.id) if seller_sku.nil?
     seller_sku.update(pack_count: vendor_hash['bundleQuantity'].to_i) if seller_sku.present?
     vendoritem = vendor.vendoritems.find_or_create_by(vendorasin_id: vendor_asin.id)
     vendoritem.update(asin: vendor_asin.asin, vendorsku: vendor_hash['vendorSku'], cost: normalize_currency(vendor_hash['unitCost']) || vendoritem.cost,

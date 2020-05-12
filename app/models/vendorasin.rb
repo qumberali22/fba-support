@@ -118,6 +118,13 @@ class Vendorasin < ApplicationRecord
      packageheight.present? && packagewidth.present? && packagelength.present? && packageweight.present?
   end
 
+  def update_bundle_quantity_to_roots(pack_count)
+    seller_skus.each do |ssku|
+      ssku.update_column(pack_count: pack_count)
+      ssku.update_vendoritems_pos_and_pending_pos
+    end
+  end
+
   def cubic_feet
     return nil unless all_dimensions_present?
     ((packagelength * packagewidth * packageheight) / 1728).to_f.round(4)
