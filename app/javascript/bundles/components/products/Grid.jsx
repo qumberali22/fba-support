@@ -2,7 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 import { round, find } from 'lodash';
 import moment from 'moment';
-import { notification, Spin, Typography, Switch, Popconfirm, Pagination, Modal, Icon, PageHeader, InputNumber, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
+import { notification, Spin, Typography, Switch, Popconfirm, Pagination, Modal, Icon, PageHeader, InputNumber, Tag, Input, Row, Col, Select, Checkbox, Button, Table } from 'antd';
 import ReactOnRails from 'react-on-rails';
 import axios from 'axios';
 import { AgGridReact } from 'ag-grid-react';
@@ -369,6 +369,22 @@ class Grid extends React.Component {
       width: 120,
       filter: false,
     }, {
+      headerName: 'Stranded',
+      field: 'stranded',
+      width: 120,
+      cellRendererFramework: ({ value }) => {
+        if (value === true) {
+          return (
+            <div><Tag color='#FF4848'>Yes</Tag></div>
+          );
+        } else if (value === false){
+          return (
+            <div><Tag color='#00FF00'>No</Tag></div>
+          );
+        }
+        return <div>N/A</div>;
+      }
+    }, {
       headerName: 'Vendor Name',
       field: 'recent_vendor.name',
       width: 140,
@@ -600,22 +616,6 @@ class Grid extends React.Component {
           width: 60,
         }
       ]
-    }, {
-      headerName: 'Stranded',
-      field: 'stranded',
-      width: 100,
-      cellRendererFramework: ({ value }) => {
-        if (value === true) {
-          return (
-            <div>Yes</div>
-          );
-        } else if (value === false){
-          return (
-            <div>No</div>
-          );
-        }
-        return <div>N/A</div>;
-      }
     }, {
       headerName: 'Expected Fees',
       children: [
