@@ -392,7 +392,7 @@ class OutboundShipmentsController < ApplicationController
       return
     end
     @pending_po = PendingPo.find(pending_po_id)
-    @sticker_page = box_qty.to_i * case_qty.to_i / (@pending_po.vendoritem.packcount || 1)
+    @sticker_page = box_qty.to_i * case_qty.to_i / (@pending_po.bundle_quantity || 1)
     # @barcode = Barby::Code128B.new(sku.fnsku || '').to_image.to_data_url
     # br = Barby::Code128B.new(sku.fnsku || '')
     barcode = Barby::Code128B.new(sku.fnsku || '')
@@ -599,7 +599,7 @@ class OutboundShipmentsController < ApplicationController
           quantity = item["member"]["Quantity"].to_i
           plan_item = outbound_stage.inbound_shipplan_items.create(
             inbound_shipplan_id: shipplan.id,
-            box_qty: quantity * outbound_stage.pending_po.vendoritem.packcount / outbound_stage.case_qty,
+            box_qty: quantity * outbound_stage.bundle_quantity / outbound_stage.case_qty,
             case_qty: outbound_stage.case_qty,
             ship_qty: quantity,
           )

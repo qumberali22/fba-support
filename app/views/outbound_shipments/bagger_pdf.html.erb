@@ -8,7 +8,7 @@
     <div style="text-align:center;font-size:8px;">
         <%= stage.pending_po.vendoritem.vendorasin.name %>
         <br>
-        Pack of <%= stage.pending_po.vendoritem.packcount %>
+        Pack of <%= stage.bundle_quantity %>
     </div>
     <div style="text-align:center;font-size:12px;">
         <% if stage.pending_po.vendoritem.seller_sku.snl %>
@@ -32,7 +32,7 @@
         </div>
         <div style="text-align:center;font-size:12px;">
             <%= stage.pending_po.vendoritem.seller_sku.fnsku %>,
-            Pack of <%= stage.pending_po.vendoritem.packcount %>,
+            Pack of <%= stage.bundle_quantity %>,
             NEW
             <% unless stage.expired_date.blank? %>
             , EXP. <%= stage.expired_date %>,

@@ -198,7 +198,7 @@ class InboundShipmentsController < ApplicationController
         return
       end
       sku = stage_item.pending_po.vendoritem.seller_sku.sku
-      shipped_qty = (qty * stage_item.case_qty / stage_item.pending_po.vendoritem.packcount).to_i
+      shipped_qty = (qty * stage_item.case_qty / stage_item.bundle_quantity).to_i
       shipment = InboundShipment.where(:shipment_id => shipment_id).first
       result = updateshipment(shipment.id, stage_id,0)
       if result[:status]

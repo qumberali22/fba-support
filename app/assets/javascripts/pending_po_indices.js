@@ -53,7 +53,7 @@ function loadpendingpo_summary_table(){
         scrollX: true,
         scrollCollapse: true,
         deferRender: true,
-        orderCellsTop: true,  
+        orderCellsTop: true,
         sAjaxSource: '/pending_po_indices/loadsummary?filter_status=' + filter_status,
         aoColumns: [
             { mData: 'po_name', render: function (data, type, full, meta) {
@@ -82,8 +82,8 @@ function loadpendingpo_summary_table(){
             { mData: 'confiremd_e_cost' },
         ],
         rowId: 'id',
-        aoColumnDefs: [ 
-          { className:"number_cell", "targets": "_all"} 
+        aoColumnDefs: [
+          { className:"number_cell", "targets": "_all"}
         ],
         initComplete: function () {
             this.api().columns().every( function (i) {
@@ -99,7 +99,7 @@ function loadpendingpo_summary_table(){
                     var select = $('<span>' + 'Reset' + ' <i class="fa fa-times"></i></span>')
                         .appendTo(  $("#datatable_pending_po_summary_wrapper thead tr:eq(1) th").eq(column.index()).empty() )
                         .on( 'click', function () {
-                            
+
                             var val = $(this).val();
                             column
                                 .search( val ? '' : '', true, false )
@@ -122,8 +122,8 @@ function loadpendingpo_summary_table(){
 
                     select.append( option_value );
                 }
-                
-                
+
+
             } );
         },
         // "createdRow": function ( row, data, index ) {
@@ -131,19 +131,20 @@ function loadpendingpo_summary_table(){
         // dom: '<"bottom"l>rtip',
         dom: 'rt<"bottom"lp><"clear"><"bottom"i>',
         // buttons: [
-           
+
         // ],
         // order: [[1, 'asc']]
     });
     $('#datatable_pending_po_summary_wrapper thead tr#filterrow th').each( function (i) {
         // if(i!=0){
           var title = $(this).text();
-          $(this).html('' );    
+          $(this).html('' );
         // }
     } );
 }
 
 function loadpendingpotable(pending_po_id){
+
     if ( $.fn.dataTable.isDataTable( '#datable_pending_po' ) ) {
         pending_po_table = $('#datable_pending_po').dataTable();
         pending_po_table.fnDestroy();
@@ -158,7 +159,7 @@ function loadpendingpotable(pending_po_id){
         "serverSide": true,
         "iDisplayLength" : 25,
         deferRender: true,
-        orderCellsTop: true,  
+        orderCellsTop: true,
         sAjaxSource: '/pending_po/load?pending_po='+pending_po_id,
         aoColumns: [
           // { mData: null},
@@ -186,7 +187,7 @@ function loadpendingpotable(pending_po_id){
           { mData: 'order_cost' ,render: $.fn.dataTable.render.number( ',', '.', 2, '$' )},
           { mData: 'confirmed_cost' ,render: $.fn.dataTable.render.number( ',', '.', 2, '$' )},
           { mData: 'cost' ,render: $.fn.dataTable.render.number( ',', '.', 2, '$' )},
-          { mData: 'vendoritem.packcount' },
+          { mData: 'bundle_quantity' },
           { mData: 'vendoritem.packcost', render: $.fn.dataTable.render.number( ',', '.', 2, '$' ) },
           { mData: 'status', 'className': status_class },
           { mData: 'status_date_string' },
@@ -204,12 +205,12 @@ function loadpendingpotable(pending_po_id){
           {mData: 'item_id'},
         ],
         rowId: 'id',
-        aoColumnDefs: [ 
+        aoColumnDefs: [
           {
               targets: [24],
               "visible": false,
           },
-          { className:"number_cell", "targets": [1,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28]} 
+          { className:"number_cell", "targets": [1,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28]}
         ],
         "createdRow": function ( row, data, index ) {
             if ( data['vendoritem']['profit'] > 0 ) {
@@ -218,7 +219,7 @@ function loadpendingpotable(pending_po_id){
                 $('td', row).eq(19).addClass('negative_profit');
             }
             $('td', row).eq(2).addClass('abbr_cell');
-            
+
         },
         dom: 'Blfrtip',
         // select: true,
@@ -231,19 +232,19 @@ function loadpendingpotable(pending_po_id){
             {
                 text: 'Refresh',
                 action: function ( e, dt, node, config ) {
-                    
+
                     var sData = pending_po_table.rows( { selected: true } ).data();
                     if(sData.length == 0){
                       swal("Please select the Items to refresh");
                       return;
                     }
-                    var sIds = []; 
+                    var sIds = [];
                     for (var i = 0; i < sData.length; i++) {
                       sIds.push(sData[i].vendoritem.vendorasin.id);
                     }
                     $.ajax({
-                      url: '/api/refreshitems', 
-                      dataType: 'json',  
+                      url: '/api/refreshitems',
+                      dataType: 'json',
                       data: {'ids': sIds},
                       type: 'post',
                       beforeSend: function(){
@@ -258,9 +259,9 @@ function loadpendingpotable(pending_po_id){
                       }
                    });
                 }
-                
+
             },
-           
+
            'selectAll',
            'selectNone',
            {    extend: 'collection',
@@ -278,8 +279,8 @@ function loadpendingpotable(pending_po_id){
                     },
                 ],
            },
-            
-           
+
+
         ],
         order: [[1, 'asc']]
     });
@@ -298,7 +299,7 @@ function initComplete () {
         else if(title == 'EST' || title == 'Profit' || title == 'Margin' || title == 'SalesRank'){
             $(this).html( '<input type="hidden" data-toggle="tooltip" data-placement="top" title="Search '+title+'" data-index="'+i+'" name="'+title+'" id="txt_'+title+'"/><a class="btn btn-primary" data-toggle="tooltip" data-placement="top" title="Search '+title+'" href="javascript:showfilter(\''+title+'\')">'+'<em class="fa fa-search"></em>'+'</a>' );
         }else{
-            $(this).html( '<input type="text" onclick="stopPropagation(event);" data-toggle="tooltip" data-placement="top" title="Search '+title+'" data-index="'+i+'" />' );  
+            $(this).html( '<input type="text" onclick="stopPropagation(event);" data-toggle="tooltip" data-placement="top" title="Search '+title+'" data-index="'+i+'" />' );
         }
     } );
 }
@@ -324,7 +325,7 @@ $(document).ready(function(){
             $('#txt_'+column).attr('value',search_string);
             $('#txt_'+column).trigger("change");
         }
-        
+
     })
 
     $('.btn-filter-reset').click(function () {
@@ -335,15 +336,15 @@ $(document).ready(function(){
 
     $('.filter-status').click(function() {
         filter_status = $(this).find('input').val();
-        
+
         pending_po_summary_table.ajax.url('/pending_po_indices/loadsummary?filter_status=' + filter_status).load();
     })
 
     $(".add-skill").click(function(){
         var column = $(this).data('column');
-        
+
         // Finding total number of elements added
-        
+
         // last <div> with element class id
         var lastid = $(".element_"+column+":last").attr("id");
         var split_id = lastid.split("_");
@@ -352,7 +353,7 @@ $(document).ready(function(){
         // Check total number elements
         // Adding new div container after last occurance of element class
         $(".element_"+column+":last").after("<div class='element_"+column+"' id='div_"+column+"_"+ nextindex +"'></div>");
-        
+
         // Adding element to <div>
         $("#div_" +column+"_"+ nextindex).append("<select name='slt_expression_"+column+"_"+nextindex+"' id='slt_expression_"+column+"_"+nextindex+"'> \
             <option value='eq'>=</option>\
@@ -363,7 +364,7 @@ $(document).ready(function(){
         </select>\
       <input type='number' name='txt_comparevalue_"+column+"_"+nextindex+"' id='txt_comparevalue_"+column+"_"+nextindex+"'>\
       <a id='remove_" +column+'_'+ nextindex + "' class='btn btn-primary btn-sm editable-submit remove_filter' ><i class='fa fa-fw fa-remove'></i></a>");
-        
+
     });
 
         // Remove element
@@ -425,8 +426,8 @@ function initPendigPoItemEditor(){
                 label: "Confirmed",
                 name: "confirmed_qty",
             },
-            
-            
+
+
         ]
     } );
 }
