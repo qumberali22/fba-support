@@ -97,6 +97,7 @@
 #  final_fullfillable_quantity              :integer          default(0)
 #  pack_count                               :integer          default(1)
 #  skip_from_calculation                    :boolean          default(FALSE)
+#  stranded                                 :boolean          default(FALSE)
 #
 # Indexes
 #
@@ -610,8 +611,13 @@ class SellerSku < ApplicationRecord
       "last60daysales" => quantity_sold_between(Time.now - 60.days, Time.now),
       "last90daysales" => quantity_sold_between(Time.now - 90.days, Time.now),
       "last360daysales" => quantity_sold_between(Time.now - 360.days, Time.now),
-      "sku_status" => sku_status
+      "sku_status" => sku_status,
+      're_order_quantity_in_units' => ([re_order_quantity(days_for_data), 0].max * pack_count.to_i),
     )
+  end
+
+  def units_sold_between(start_date, end_date)
+    quantity_sold_between(start_date, end_date) * pack_count
   end
 
 end

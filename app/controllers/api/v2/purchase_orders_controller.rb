@@ -14,7 +14,8 @@ class Api::V2::PurchaseOrdersController < ActionController::API
   end
 
   def vendors_with_pos
-    vendors = current_user.vendors.joins(pos: :vendoritem).uniq
+    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    vendors = user.vendors.joins(pos: :vendoritem).uniq
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash], "vendors")
     vendors = vendors.where(query)
@@ -35,8 +36,9 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash], "pos")
     pos = pos.where(query)
+    days_of_sale = (params[:days_of_sale].presence || 30).to_i
     render json: {
-      purchase_orders: pos.page(params[:page] || 1).per(params[:per] || 10).includes(vendoritem: [:seller_sku,:vendor, :vendorasin]),
+      purchase_orders: pos.page(params[:page] || 1).per(params[:per] || 10).includes(vendoritem: [:seller_sku,:vendor, :vendorasin]).as_json({days_of_sale: days_of_sale}),
       company_addresses: @vendor.user.try(:company).try(:addresses),
       vendor_addresses: @vendor.addresses,
       vendor: @vendor.as_json,
