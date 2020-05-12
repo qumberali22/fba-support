@@ -112,8 +112,6 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
     ((render json: {status: false, message: 'Seller SKU information is not existed.'}, status: 422 );return) if sku.nil?
 
-    ((render json: {status: false, message: "Can't create plan because Sku status is not ok, and it is#{sku.sku_status}!"}, status: 422);return) unless sku.sku_status == "OK"
-
     user = sku.user
     ((render json: {status: false, message: 'Customer\'s API KEY is not valid.'}, status: 422);return) if user.nil? || user.mws_key_valid == false
 
@@ -154,8 +152,42 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     begin
       result = client.create_inbound_shipment_plan(warehouse_address, inbound_shipment_plan_request_items,opts).parse
     rescue Exception => error
-      render json: {status: false, message: error.message}, status: 422
-      return
+      error_message = error.message
+      message_words = error_message.split(" ")
+      error_sku = ""
+      message_words.each_with_index do |m, index|
+        if m == "MSKU" && message_words[index + 2] == "with"
+          error_sku = message_words[index + 1]
+          error_sku = user.seller_skus.find_by(:sku => error_sku)
+          break
+        end
+      end
+
+      if error_sku.blank?
+        sku_n = extract_string(error_message, "sku=", ",")
+        error_sku = user.seller_skus.find_by(sku: sku_n)
+        @reason = extract_string(error_message, "reason=", "]").delete(")")
+      end
+
+      if error_sku.present?
+        if error_message.downcase.include? "reason HAZMAT".downcase
+          error_sku.sku_status = "HAZMAT"
+        elsif error_message.downcase.include? "reason ITEM_INELIGIBLE".downcase
+          error_sku.sku_status = "ITEM_INELIGIBLE"
+        elsif error_message.downcase.include? "reason ITEM_STRANDED".downcase
+          error_sku.sku_status = "ITEM_STRANDED"
+        elsif @reason.present?
+          error_sku.sku_status = @reason
+        else
+          error_sku.sku_status = error_message
+        end
+        error_sku.save
+        error_sku.reload
+      else
+        sku.update(sku_status: error_message)
+        sku.reload
+      end
+      ((render json: {status: false, message: error.message, work_order: work_order}, status: 422);return)
     end
     unless result["InboundShipmentPlans"]["member"].nil?
       members = Array.wrap result["InboundShipmentPlans"]["member"]
@@ -203,13 +235,14 @@ class Api::V2::OutboundShipmentsController < ActionController::API
           unless sku.nil?
             sku.fnsku = fnsku
             sku.inbound_destination = destination_fulfillment_center_id
+            sku.sku_status = "OK"
             sku.save
           end
         end
       end
     end
 
-    render json: {status: true, message: 'Shipment plan created successfully.'}, status: 200
+    render json: {status: true, message: 'Shipment plan created successfully.', work_order: work_order}, status: 200
   end
 
   def get_previous_address
@@ -297,6 +330,22 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     ((render json: {success: true, message: "This operation is only available on production!"}, status: 422);return) unless Rails.env.production?
 
     start_and_end_indexes = @work_order.setup_label_index(shipment)
+
+    if params[:labels_to_print].to_i > 0
+      p_l_count = @work_order.printed_labels_count + params[:labels_to_print].to_i
+      l_to_b_p = ((@work_order.label_index + p_l_count) - 1)
+      end_index = @work_order.label_index + @work_order.box_qty
+
+      end_index = (l_to_b_p > end_index) ? @work_order.label_index + @work_order.box_qty : l_to_b_p
+      start_index = (@work_order.label_index + @work_order.printed_labels_count)
+      p_l_count = (p_l_count >= @work_order.box_qty) ? @work_order.box_qty : p_l_count
+
+      start_and_end_indexes = [start_index, end_index]
+      @work_order.update(printed_labels_count: p_l_count)
+    else
+      @work_order.update(printed_labels_count: @work_order.box_qty)
+    end
+
     transport_content.update(box_count: shipment.shipment_label_box_count() )
     begin
       transport_content.generate_transport_content_on_amazon()
@@ -445,7 +494,11 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def work_orders_json(search:, page:, per_page:, user_id: nil)
-    work_orders = user_work_orders.where(by_new_flow: true).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]).where('outbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{search}%")
+    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    address_ids = user.company.addresses.where(addressable_type: "Company").ids
+    warehouse_po_ids = user.pending_pos.joins(:pending_po_index).where(pending_po_indices: {company_address_id: address_ids}).uniq.ids
+    work_orders = user_work_orders.where(by_new_flow: true).where(workable_type: 'PendingPo').joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]).where('outbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{search}%")
+    work_orders = work_orders.where(workable_id: warehouse_po_ids) unless user.is_owner?
     work_orders = work_orders.where(users: { id: user_id }) if user_id.present?
     work_orders = work_orders.where(loose_box: @loose_box) if @loose_box.present?
     work_orders = work_orders.where(shipment_id: @shipment_id) if @shipment_id.present?
@@ -472,15 +525,39 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def user_work_orders
-    current_user.admin? ? OutboundShipment.where(removal_label_status: nil) : current_user.work_orders.where(removal_label_status: nil)
+    if current_user.admin?
+      if current_user.warehouse_worker?
+        current_user.warehouse_manager.work_orders.where(removal_label_status: nil)
+      else
+        OutboundShipment.where(removal_label_status: nil)
+      end
+    else
+      current_user.work_orders.where(removal_label_status: nil)
+    end
   end
 
   def user_vendoritems
-    current_user.admin? ? Vendoritem.all : current_user.vendoritems
+    if current_user.admin?
+      if current_user.warehouse_worker?
+        current_user.warehouse_manager.vendoritems
+      else
+        Vendoritem.all
+      end
+    else
+      current_user.vendoritems
+    end
   end
 
   def user_seller_skus
-    current_user.admin? ? SellerSku.all : current_user.seller_skus
+    if current_user.admin?
+      if current_user.warehouse_worker?
+        current_user.warehouse_manager.seller_skus
+      else
+        SellerSku.all
+      end
+    else
+      current_user.seller_skus
+    end
   end
 
   def generate_pdf(indexs)

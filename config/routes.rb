@@ -491,6 +491,12 @@ Rails.application.routes.draw do
           get :vendors
         end
       end
+      resources :warehouses do
+        collection do
+          post :add_user_to_warehouse
+          get :users
+        end
+      end
     end
   end
 
@@ -630,6 +636,7 @@ Rails.application.routes.draw do
   get '/react/pending_po_indices/:id' => 'react/purchase_orders#pending_pos'
   get '/react/po/list' => 'react/purchase_orders#new_purchase_order'
   get '/react/all_orders' => 'react/all_orders#index'
+  get '/react/users' => 'react/users#index'
   get '/react/pos/:id' => 'react/purchase_orders#purchase_order_detail'
   get '/react/profit_calculation_manager/dashboard' => 'react/profit_calculation_managers#dashboard'
   get '/react/profit_calculation_manager/invoices' => 'react/profit_calculation_managers#invoices'
@@ -662,6 +669,7 @@ Rails.application.routes.draw do
     resources :subscription_invoices
     resources :inbound_flow
     resources :vendors
+    resources :workers
   end
 
   resources :stripe do

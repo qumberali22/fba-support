@@ -10,6 +10,7 @@
 #  ship_qty             :integer          default(0), not null
 #  created_at           :datetime         not null
 #  updated_at           :datetime         not null
+#  pending_po_id        :integer
 #
 # Indexes
 #
