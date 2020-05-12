@@ -158,34 +158,84 @@ class Grid extends React.Component {
       }
     }, {
       headerName: 'SKU',
-      field: 'po_order_skus',
-      width: 170,
-      cellRenderer: ({ value }) => {
-        if (value >= 0) {
-          return value;
+      children: [
+        {
+          headerName: 'Uploaded',
+          field: 'po_order_skus',
+          width: 100,
+          cellRenderer: ({ value }) => {
+            if (value >= 0) {
+              return value;
+            }
+            return 'N/A';
+          }
+        }, {
+          headerName: 'Auto Generated',
+          field: 'auto_po_order_skus',
+          width: 135,
+          cellRenderer: ({ value }) => {
+            if (value >= 0) {
+              return value;
+            }
+            return 'N/A';
+          }
         }
-        return 'N/A';
-      }
+      ],
     }, {
       headerName: 'Quantity',
-      field: 'po_order_qty',
-      width: 180,
-      cellRenderer: ({ value }) => {
-        if (value >= 0) {
-          return value;
+      children: [
+        {
+          headerName: 'Uploaded',
+          field: 'po_order_qty',
+          width: 100,
+          cellRenderer: ({ value }) => {
+            if (value >= 0) {
+              return value;
+            }
+            return 'N/A';
+          }
+        }, {
+          headerName: 'Auto Generated',
+          field: 'auto_po_order_qty',
+          width: 135,
+          cellRenderer: ({ value }) => {
+            if (value >= 0) {
+              return value;
+            }
+            return 'N/A';
+          }
         }
-        return 'N/A';
-      }
+      ],
     }, {
       headerName: 'Cost',
-      field: 'po_order_costs',
-      width: 180,
-      cellRenderer: ({ value }) => this.formatAmount(value)
+      children: [
+        {
+          headerName: 'Uploaded',
+          field: 'po_order_costs',
+          width: 100,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        }, {
+          headerName: 'Auto Generated',
+          field: 'auto_po_order_costs',
+          width: 135,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        }
+      ],
     }, {
       headerName: 'Profit',
-      field: 'po_order_profit',
-      width: 160,
-      cellRenderer: ({ value }) => this.formatAmount(value)
+      children: [
+        {
+          headerName: 'Uploaded',
+          field: 'po_order_profit',
+          width: 100,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        }, {
+          headerName: 'Auto Generated',
+          field: 'auto_po_order_profit',
+          width: 135,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        }
+      ],
     }
   ];
 

@@ -22,7 +22,9 @@ class Api::V2::PurchaseOrdersController < ActionController::API
     render json:
     {
       vendors: vendors.page(params[:page] || 1).per(params[:per] || 10).as_json(
-        methods: [:po_order_costs, :po_order_skus, :po_order_qty, :po_order_profit],
+        methods: [:po_order_costs, :po_order_skus, :po_order_qty,
+                  :po_order_profit, :auto_po_order_qty, :auto_po_order_costs,
+                  :auto_po_order_profit, :auto_po_order_skus],
       ),
       total_records: vendors.count
     }

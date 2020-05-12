@@ -29,6 +29,9 @@ class Po < ApplicationRecord
 
   after_save :update_related_seller_sku
 
+  scope :vendor_pos, -> {where(automatic_generated: false)}
+  scope :auto_generated, -> {where(automatic_generated: true)}
+
   def update_related_seller_sku
     vendoritem.update_seller_sku if vendoritem and !(automatic_generated)
   end
@@ -92,7 +95,7 @@ class Po < ApplicationRecord
       vendorasin_id: vendoritem.vendorasin_id,
       location_item_id: location_item_id,
       prep_fee_estimate: vendoritem.prep_fee,
-      suggested_order_quantity: [vendoritem.seller_sku&.re_order_quantity(days_of_sale).to_i, 0].max,
+      suggested_order_quantity: ([vendoritem.seller_sku&.re_order_quantity(days_of_sale).to_i, 0].max  * vendoritem&.packcount.to_i),
       automatic_generated: automatic_generated,
       not_received: missing_quantity,
       seller_sku_id: vendoritem.try(:seller_sku).try(:id),
