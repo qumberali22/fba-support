@@ -408,7 +408,7 @@ class Grid extends React.Component {
         width: 130
       }, {
         headerName: 'Suggested Order(Singles)',
-        field: 'seller_sku.re_order_quantity_in_units',
+        field: 'suggested_order_quantity',
         width: 140,
         editable: true
       }]
