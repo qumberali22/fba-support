@@ -5,7 +5,7 @@ class PullStrandedInventoryWorker
   def perform(user_id = nil)
     mws_developer_id = ENV["AWS_ACCESS_KEY_ID"]
     mws_developer_secret = ENV["AWS_SECRET_ACCESS_KEY"]
-    user = User.where(id: user_id, mws_key_valid: true).last
+    user = User.find_by(id: user_id)
     return unless user
 
     stranded_skus = []
