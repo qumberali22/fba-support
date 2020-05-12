@@ -228,7 +228,6 @@ export const createPurchaseOrder = (
   vendorId
 ) => (dispatch) => {
   dispatch({ type: 'SEND_UNGATED_ORDER_ITEMS_REQUEST' });
-
   return axios({
     method: 'post',
     url: '/api/v2/purchase_orders/skip_gated',
@@ -240,6 +239,7 @@ export const createPurchaseOrder = (
     }
   }).then(({ data }) => {
     const { success, pending_po_index: pendingPoIndex } = data;
+
     if (success) {
       notification.success({
         message: 'CREATE PURCHASE ORDER',

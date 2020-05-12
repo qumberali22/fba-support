@@ -51,6 +51,11 @@ class Grid extends React.Component {
       headerName: 'Product',
       children: [
         {
+            headerName: 'Received By',
+            field: 'received_by.full_name',
+            width: 150,
+            cellRenderer: ({ value }) => value || 'N/A'
+        }, {
           headerName: 'User',
           field: 'vendoritem.seller_sku.recent_vendor.user.full_name',
           width: 150,
@@ -62,9 +67,11 @@ class Grid extends React.Component {
           cellRenderer: ({ value }) => value || 'N/A'
         }, {
           headerName: 'PO#',
-          field: 'workable.pending_po_index.po_name',
+          field: 'workable.pending_po_index.po_code',
           width: 120,
-          cellRenderer: ({ value }) => value || 'N/A'
+          cellRenderer: ({ value, data }) => {
+            return (value || data.workable.pending_po_index.po_name || 'N/A');
+          }
         }, {
           headerName: 'Title',
           field: 'vendoritem.seller_sku.item_name',
@@ -779,7 +786,9 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { pagination, total, workOrders, fetching, users = [], filters } = this.props;
+    const { pagination, total, workOrders, fetching, users = [], filters, current_user } = this.props;
+    const isAdmin = current_user && current_user.is_admin;
+
     const { isBeltMode } = this.state;
     const { pageNumber, pageSize } = pagination || {};
     const userFilterIndex = findIndex(filters, { field: 'user_id' });
@@ -868,7 +877,7 @@ class Grid extends React.Component {
         content: scanFilterTag
       },
       {
-        isVisble: true,
+        isVisble: isAdmin,
         content: (
           <Select
             value={value}
@@ -997,8 +1006,9 @@ class Grid extends React.Component {
   }
 }
 
-const mapStateToProps = ({ stagingInventory }) => ({
-  ...stagingInventory
+const mapStateToProps = ({ stagingInventory, current_user }) => ({
+  ...stagingInventory,
+  current_user
 });
 
 const mapActionsToProps = {

@@ -30,11 +30,12 @@ class Api::V2::SellerSkusController < ApplicationController
   end
 
   def aggregate_records
-    @inventories = current_user.seller_skus.valid.joins(:vendorasin)
+    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    @inventories = user.seller_skus.valid.joins(:vendorasin)
     filter_records
     sort_records
 
-    data_hash = FiltersService.make_aggregate_records_hash(@inventories, current_user)
+    data_hash = FiltersService.make_aggregate_records_hash(@inventories, user)
     render json: data_hash
   end
 
@@ -180,6 +181,7 @@ class Api::V2::SellerSkusController < ApplicationController
   end
 
   def set_inventories user, for_profit_calculation=false
+    user = user.warehouse_worker? ? user.warehouse_manager : user
     if for_profit_calculation
       @inventories = user.seller_skus.joins(:vendorasin)
     else
