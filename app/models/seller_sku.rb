@@ -136,7 +136,7 @@ class SellerSku < ApplicationRecord
   after_update :update_sibling_skus, if: :pack_count_changed?
 
   def update_sibling_skus
-    vendorasin.update_bundle_quantity_to_roots(pack_count, user_id)
+    vendorasin.update_bundle_quantity_to_roots(pack_count, user_id) if vendorasin
   end
 
   def update_vendoritems_pos_and_pending_pos
