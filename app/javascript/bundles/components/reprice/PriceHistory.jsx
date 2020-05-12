@@ -131,6 +131,7 @@ class PriceHistory extends React.Component {
 
   viewDrawerForPriceHistoryDetail = () => {
     const { isDrawerVisible, hashForDrawer } = this.state;
+
     return hashForDrawer ? (
       <div>
         <Drawer
@@ -179,7 +180,7 @@ class PriceHistory extends React.Component {
             <h2>${hashForDrawer.currentPrice} => ${hashForDrawer.newPrice} </h2>
 
             <h5>
-              Your price was set to <b>${hashForDrawer.newPrice}</b> depending on <b>{getChangeType(REPRICE_CHANGE_TREE_CODES, hashForDrawer.changeType)}</b> to compete against the seller <b>{hashForDrawer.competitionInsights.sellerId}</b> at <b>${hashForDrawer.newPrice}</b>.
+              Your price was set to <b>${hashForDrawer.newPrice}</b> depending on <b>{getChangeType(REPRICE_CHANGE_TREE_CODES, hashForDrawer.changeType)}</b> to compete against the seller <b>{hashForDrawer.competitionInsights && hashForDrawer.competitionInsights.sellerId || 'N/A'}</b> at <b>${hashForDrawer.newPrice}</b>.
             </h5>
 
             <div style={{ padding: '10px' }}/>
