@@ -70,7 +70,7 @@ class Products extends React.Component {
     if (newValue) {
       newValue = parseFloat(newValue);
       oldValue = parseFloat(oldValue);
-      if (newValue >= 0 && newValue !== oldValue) {
+      if (newValue > 0 && newValue !== oldValue) {
         // save node
         rowNodeToBeRemembered = params.node;
 
@@ -97,7 +97,7 @@ class Products extends React.Component {
     if (newValue) {
       newValue = parseFloat(newValue);
       oldValue = parseFloat(oldValue);
-      if (newValue >= 0 && newValue !== oldValue) {
+      if (newValue > 0 && newValue !== oldValue) {
         // save node
         rowNodeToBeRemembered = params.node;
 
@@ -158,44 +158,45 @@ class Products extends React.Component {
 
   columnDefinitions = [
     {
-      headerName: '',
-      field: '',
-      menuTabs: [],
-      pinned: 'left',
-      width: 40,
-      checkboxSelection: true,
-      headerCheckboxSelection: true,
-      sortable: false,
-      cellRenderer: (params) => {
-        if (find(this.props.Products.selectedItems, { sellerSku: params.data.sellerSku })) {
-          params.node.setSelected(true);
-        }
-      }
-    }, {
+    //   headerName: '',
+    //   field: '',
+    //   menuTabs: [],
+    //   pinned: 'left',
+    //   width: 40,
+    //   checkboxSelection: true,
+    //   headerCheckboxSelection: true,
+    //   sortable: false,
+    //   cellRenderer: (params) => {
+    //     if (find(this.props.Products.selectedItems, { sellerSku: params.data.sellerSku })) {
+    //       params.node.setSelected(true);
+    //     }
+    //   }
+    // }, {
       headerName: 'Title',
       field: 'title',
-      width: 250,
+      width: 230,
       sortable: false,
       cellRenderer: ({ data, value }) => {
-        const { imageUrl } = data;
-        return `<img style='margin-right:10px' width='30px' height='30px' src='${imageUrl ? `https://images-na.ssl-images-amazon.com/images/I/${imageUrl}` : '/images/no-image.png'}' />${value}`;
+        // const { imageUrl } = data;
+        // return `<img style='margin-right:10px' width='30px' height='30px' src='${imageUrl ? `https://images-na.ssl-images-amazon.com/images/I/${imageUrl}` : '/images/no-image.png'}' />${value}`;
+        return value;
       }
     }, {
       headerName: 'ASIN',
       field: 'asin',
-      width: 150,
+      width: 120,
       filter: false,
       sortable: false,
       cellRenderer: ({ value }) => `<a target="_blank" href='https://www.amazon.com/gp/product/${value}'>${value}</a>`
     }, {
       headerName: 'Seller SKU',
       field: 'sellerSku',
-      width: 130,
+      width: 120,
       filter: false,
       sortable: false
     }, {
       headerName: 'Quantity',
-      field: 'quantity',
+      field: 'afnFulfillableQuantity',
       width: 100,
       filter: false,
       sortable: false,
@@ -203,7 +204,7 @@ class Products extends React.Component {
         return value ? value : 'N/A';
       }
     }, {
-      headerName: 'List Price',
+      headerName: 'Sell Price',
       field: 'listPrice',
       width: 120,
       sortable: false,
@@ -215,38 +216,26 @@ class Products extends React.Component {
         )
       }
     }, {
-      headerName: 'Profit',
-      field: 'profit',
-      width: 120,
+      headerName: 'Unit Cost',
+      field: 'costPrice',
+      width: 100,
+      filter: false,
       sortable: false,
-      cellRendererFramework: ({ value }) => {
-        return (
-          <div>
-            {this.formatAmount(value)}
-          </div>
-        )
+      cellRenderer: ({ value }) => {
+        return value ? value : 'N/A';
+      }
+    }, {
+      headerName: 'Bundle Quantity',
+      field: 'bundleQuantity',
+      width: 130,
+      filter: false,
+      sortable: false,
+      cellRenderer: ({ value }) => {
+        return value ? value : 'N/A';
       }
     }, {
       headerName: 'Price',
       children: [{
-        headerName: 'Cost',
-        field: 'costPrice',
-        width: 110,
-        filter: false,
-        sortable: true,
-        hide: true,
-        pinned:'right',
-        editable: true,
-        valueSetter: this.costPriceSetter,
-        cellRendererFramework: ({ value }) => {
-          return (
-            <div>
-              {this.formatAmount(value)}
-              <Icon type='edit' style={{ float: 'left', fontSize: '16px', marginTop: '5px', paddingRight: '15px' }} />
-            </div>
-          );
-        }
-      }, {
         headerName: 'Min',
         field: 'reprice.minimumSellPrice',
         width: 110,
