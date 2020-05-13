@@ -83,7 +83,7 @@ class PendingPo < ApplicationRecord
   end
 
   def update_related_seller_sku
-    vendoritem.update_seller_sku  if vendoritem
+    vendoritem.update_seller_sku(true) if vendoritem
   end
 
   def order_cost
@@ -93,6 +93,10 @@ class PendingPo < ApplicationRecord
   def shipped_packs
     return 0 if vendoritem.blank?
     (received_quantity / vendoritem.packcount).to_i
+  end
+
+  def amz_shipped_quantity
+    work_orders.joins(:inbound_shipment_item).uniq.sum(&:shipped_quantity)
   end
 
   def confirmed_cost

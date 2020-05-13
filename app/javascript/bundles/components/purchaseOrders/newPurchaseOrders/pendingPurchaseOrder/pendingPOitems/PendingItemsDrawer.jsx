@@ -4,6 +4,8 @@ import { Drawer } from 'antd';
 import PendingItemsGrid from './PendingItems/PendingItemsGrid';
 import InboundShipmentGrid from './InboundShipmentGrid';
 
+let refPendingItemsGrid;
+
 export default (props) => {
   const { isPendingItemsDrawerOpen, onClose } = props;
 
@@ -11,7 +13,10 @@ export default (props) => {
     <Drawer
       width={'80%'}
       visible={isPendingItemsDrawerOpen}
-      onClose={onClose}
+      onClose={() => {
+        onClose();
+        refPendingItemsGrid.columnApi.setColumnVisible('error', false);
+      }}
       style={{ marginTop: '50px' }}>
       <div
         style={{
@@ -20,7 +25,7 @@ export default (props) => {
           height: 'calc(100% - 40px)'
         }}>
         <div style={{ height: '70%' }}>
-          <PendingItemsGrid {...props} />
+          <PendingItemsGrid {...props} ref={(ref) => refPendingItemsGrid = ref}/>
         </div>
         <div style={{ height: '30%' }}>
           <InboundShipmentGrid {...props} />

@@ -757,7 +757,6 @@ ActiveRecord::Schema.define(version: 20200513081041) do
     t.integer  "vendor_address_id"
     t.string   "labels_status"
     t.string   "tracking_number"
-    t.string   "invoice_number"
     t.string   "invoice_file"
     t.string   "customer_code"
     t.string   "po_code"
@@ -793,8 +792,10 @@ ActiveRecord::Schema.define(version: 20200513081041) do
     t.integer  "case_quantity"
     t.string   "order_id"
     t.integer  "in_shipment_quantity",                                   default: 0
+    t.string   "invoice_number"
     t.index ["customer_invoice_id"], name: "index_pending_pos_on_customer_invoice_id", using: :btree
     t.index ["invoice_id"], name: "index_pending_pos_on_invoice_id", using: :btree
+    t.index ["invoice_number"], name: "index_pending_pos_on_invoice_number", using: :btree
     t.index ["location_item_id"], name: "index_pending_pos_on_location_item_id", using: :btree
     t.index ["order_id"], name: "index_pending_pos_on_order_id", using: :btree
     t.index ["pending_po_index_id"], name: "index_pending_pos_on_pending_po_index_id", using: :btree

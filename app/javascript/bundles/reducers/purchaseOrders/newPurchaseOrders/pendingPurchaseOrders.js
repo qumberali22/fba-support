@@ -26,11 +26,15 @@ const initialState = {
     pendingPo: {}
   },
   addIntoExistingShipment: {
-    fetching: false
+    fetching: false,
+    invalidItems: []
   },
   shipmentItems: {
     fetching: false,
     inboundShipmentItems: []
+  },
+  editCaseQty: {
+    fetching: false
   }
 };
 
@@ -138,7 +142,8 @@ const pendingPurchaseOrders = (state = initialState, action) => {
         ...state,
         addIntoExistingShipment: {
           ...state.addIntoExistingShipment,
-          fetching: false
+          fetching: false,
+          ...action.payload
         }
       }
     }
@@ -223,6 +228,25 @@ const pendingPurchaseOrders = (state = initialState, action) => {
           ...action.payload
         }
       };
+    }
+    case 'UPDATE_CASE_QTY_FOR_PENDING_PURCHASE_ORDER_REQUEST': {
+      return {
+        ...state,
+        editCaseQty : {
+          ...state.editCaseQty,
+          fetching: true
+        }
+      }
+    }
+    case 'UPDATE_CASE_QTY_FOR_PENDING_PURCHASE_ORDER_FAILED':
+    case 'UPDATE_CASE_QTY_FOR_PENDING_PURCHASE_ORDER_SUCCESS': {
+      return {
+        ...state,
+        editCaseQty : {
+          ...state.editCaseQty,
+          fetching: false
+        }
+      }
     }
     case 'GET_PENDING_PURCHASE_ORDERS_FAILED':
     default:

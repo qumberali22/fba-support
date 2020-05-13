@@ -193,7 +193,7 @@ class Grid extends React.Component {
     {
       headerName: "Item Description",
       field: "title",
-      width: 190,
+      width: 170,
       pinned: 'left',
       filter: "agTextColumnFilter",
       filterParams: {
@@ -208,6 +208,16 @@ class Grid extends React.Component {
       filterParams: {
         filterOptions:['contains']
       }
+    },
+    {
+      headerName: "Vendor",
+      field: "vendor_name",
+      width: 100,
+      filter: false,
+      cellRenderer: ({ value }) => {
+        value = value || 'N/A';
+        return value;
+      },
     },
     {
       headerName: "Shipped Packs",
