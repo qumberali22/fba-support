@@ -1,7 +1,7 @@
 import React from "react";
-import { Empty, Tooltip, Spin, Row, Col, PageHeader, Divider, Icon, Input, InputNumber, Checkbox, Button, Modal, notification } from 'antd';
+import { Empty, Tooltip, Spin, Row, Col, Drawer, PageHeader, Divider, Icon, Input, InputNumber, Checkbox, Button, Modal, notification } from 'antd';
 import { AgGridReact } from "ag-grid-react";
-import { findIndex } from 'lodash';
+import { round, findIndex } from 'lodash';
 import moment from 'moment';
 import { getCustomerInvoicePDF } from '../../actions/utils/generatePDF';
 
@@ -17,7 +17,18 @@ const formatValue = (value) => {
 class Grid extends React.Component {
   state = {
     showChargeModal: false,
-    prepChecked: false
+    isDrawerVisible: false,
+    selectedPackQuantity: null,
+    prepChecked: false,
+    outboundShipments: []
+  }
+  formatAmount = (amount) => {
+    let value = 'N/A';
+    if (amount || amount === 0) {
+      value = round(amount, 2).toFixed(2);
+      value = `$${value}`;
+    }
+    return value;
   }
 
   componentDidMount() {
@@ -189,6 +200,11 @@ class Grid extends React.Component {
     updateInvoice();
   }
 
+  handleShowDrawer = (data) => {
+    const { pack_quantity, outbound_shipments } = data;
+    this.setState ({ isDrawerVisible: true, selectedPackQuantity: pack_quantity, outboundShipments:outbound_shipments });
+  }
+
   columnDefinitions = [
     {
       headerName: "Item Description",
@@ -208,6 +224,16 @@ class Grid extends React.Component {
       filterParams: {
         filterOptions:['contains']
       }
+    },
+    {
+      headerName: "Seller Sku",
+      field: "seller_sku",
+      width: 100,
+      filter: false,
+      cellRenderer: ({ value }) => {
+        value = value || 'N/A';
+        return value;
+      },
     },
     {
       headerName: "Vendor",
@@ -313,6 +339,30 @@ class Grid extends React.Component {
           </div>
         );
       }
+    },
+    {
+      headerName: "Actions",
+      width: 100,
+      filter: false,
+      pinned: 'right',
+      cellRendererFramework: (params) => {
+        const { data } = params;
+
+        return (
+          <div style={{ textAlign: 'center' }}>
+            <Tooltip title= "Show Outbound Shipments">
+              <Button
+                key="show"
+                className="primary"
+                style={{ height: '25px', padding: '5px', paddingTop: '2px' }}
+                onClick={() => this.handleShowDrawer(data)}
+                >
+                <Icon type="info-circle" theme="filled"/>
+              </Button>
+            </Tooltip>
+          </div>
+        );
+      },
     }
   ];
 
@@ -396,6 +446,55 @@ class Grid extends React.Component {
         );
       },
     }
+  ];
+
+  shipmentColumnDefinitions = [
+      {
+        headerName: 'PO#',
+        field: 'workable.pending_po_index.po_code',
+        width: 150,
+        filter: false,
+        cellRenderer: ({ value, data }) => {
+          return (value || data.workable.pending_po_index.po_name || 'N/A');
+        }
+      },
+      {
+        headerName: "Vendor",
+        field: "vendoritem.vendor",
+        width: 140,
+        filter: false,
+        cellRenderer: ({ value }) => {
+          value = value || 'N/A';
+          return value;
+        },
+      },
+      {
+        headerName: "Seller Sku",
+        field: "vendoritem.seller_sku.sku",
+        width: 140,
+        filter: false,
+        cellRenderer: ({ value }) => {
+          value = value || 'N/A';
+          return value;
+        },
+      },
+      {
+        headerName: "Shipped Quantity",
+        field: "in_shipment_quantity",
+        width: 140,
+        filter: false,
+        cellRenderer: ({ value }) => {
+          value = value || 'N/A';
+          return value;
+        },
+      },
+      {
+        headerName: "Cost",
+        field: "workable.cost",
+        width: 140,
+        filter: false,
+        cellRenderer: ({ value }) => this.formatAmount(value)
+      }
   ];
 
   handleRemoveCharge = (charge_type) => {
@@ -499,6 +598,75 @@ class Grid extends React.Component {
     }
   };
 
+  clearLocalState = () => {
+    this.setState({
+      isDrawerVisible: false
+    });
+  }
+
+  viewDrawerForInvoiceView = () => {
+    const { isDrawerVisible, selectedPackQuantity, outboundShipments } = this.state;
+    const title = 'Shipped Packs: '
+    return (
+      <div>
+        <Drawer
+          title={title.concat(selectedPackQuantity)}
+          width='50%'
+          bodyStyle={{height:'calc(100% - 56px - 110px)'}}
+          style={{marginTop:'55px'}}
+          placement='right'
+          closable={true}
+          mask={false}
+          onClose={this.clearLocalState}
+          maskClosable={false}
+          destroyOnClose={true}
+          visible={isDrawerVisible}>
+            <div
+            className="ag-theme-balham"
+            style={{ height: "calc(100% - 56px - 35px - 40%)", padding: "5px" }}
+            >
+            <AgGridReact
+              reactNext={true}
+              rowSelection="multiple"
+              floatingFilter="true"
+              deltaRowDataMode={false}
+              animateRows={true}
+              columnDefs={this.shipmentColumnDefinitions}
+              rowData={outboundShipments}
+              rowHeight={30}
+              enableCellTextSelection={true}
+              getRowNodeId={({ id }) => (id)}
+              pagination={false}
+              suppressRowClickSelection={true}
+              suppressPaginationPanel={true}
+              suppressScrollOnNewData={true}
+              defaultColDef={this.defaultColDef}
+            />
+            </div>
+            <div
+              style={{
+                height: '110px',
+                position: 'absolute',
+                bottom: 0,
+                width: '100%',
+                borderTop: '1px solid #e8e8e8',
+                padding: '10px 16px',
+                textAlign: 'right',
+                left: 0,
+                background: '#fff',
+                borderRadius: '0 0 4px 4px',
+              }}>
+              <Button
+                style={{marginRight:'20px'}}
+                type='primary'
+                onClick={this.clearLocalState}>
+                Close
+              </Button>
+            </div>
+        </Drawer>
+      </div>
+    );
+  }
   handleCancel = (e) => {
     this.setState({ showChargeModal: false });
   };
@@ -853,6 +1021,7 @@ class Grid extends React.Component {
             </Col>
           </Row>
         </Spin>
+        {this.viewDrawerForInvoiceView()}
       </div>
     );
   }
