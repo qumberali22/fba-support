@@ -195,6 +195,12 @@ class Products extends React.Component {
       filter: false,
       sortable: false
     }, {
+      headerName: 'Status',
+      field: 'status',
+      width: 90,
+      filter: false,
+      sortable: false
+    }, {
       headerName: 'Quantity',
       field: 'afnFulfillableQuantity',
       width: 100,
@@ -222,7 +228,7 @@ class Products extends React.Component {
       filter: false,
       sortable: false,
       cellRenderer: ({ value }) => {
-        return value ? value : 'N/A';
+        return this.formatAmount(value);
       }
     }, {
       headerName: 'Bundle Quantity',
@@ -240,7 +246,7 @@ class Products extends React.Component {
         field: 'reprice.minimumSellPrice',
         width: 110,
         filter: false,
-        sortable: true,
+        // sortable: true,
         pinned:'right',
         editable: true,
         valueSetter: this.minimumSellPriceSetter,
@@ -257,7 +263,7 @@ class Products extends React.Component {
         field: 'reprice.maximumSellPrice',
         width: 110,
         filter: false,
-        sortable: true,
+        // sortable: true,
         pinned:'right',
         editable: true,
         valueSetter: this.maximumSellPriceSetter,
@@ -407,16 +413,25 @@ class Products extends React.Component {
 
   handleKeywordFilterChange = (key) => {
     this.props.setProductsKeywordFilter(key);
+    this.props.setProductsPageNumber(1);
     this.props.getProducts();
   }
 
   handleStrategyFilter = (key) => {
     this.props.setStrategyFilter(key);
+    this.props.setProductsPageNumber(1);
     this.props.getProducts();
   }
 
   handleRepriceFilter = (key) => {
     this.props.setRepriceFilter(key);
+    this.props.setProductsPageNumber(1);
+    this.props.getProducts();
+  }
+
+  handleStatusFilter = (key) => {
+    this.props.setStatusFilter(key);
+    this.props.setProductsPageNumber(1);
     this.props.getProducts();
   }
 
@@ -426,31 +441,45 @@ class Products extends React.Component {
       <div id="mainDivForRepriceModule" style={{ height: 'calc(100% - 15px)', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '54px' }}
-          title='Repricer -> Products'
+          title='Repricer/Products'
           extra={[
             <Select
               key='strategy'
-              style={{ width: '300px' }}
+              style={{ width: '200px' }}
               placeholder='Select Strategy'
               bordered={false}
+              allowClear={true}
               onChange={(value) => this.handleStrategyFilter(value)}
             >
               {this.getOptions()}
             </Select>,
             <Select
               key='reprice'
-              style={{ width: '300px', padding: '0px 8px' }}
+              style={{ width: '200px', padding: '0px 8px' }}
               placeholder='Repricer Filter'
               bordered={false}
+              allowClear={true}
               onChange={(value) => this.handleRepriceFilter(value)}
             >
               <Option value='true'>Enabled</Option>
               <Option value='false'>Disabled</Option>
             </Select>,
+            <Select
+              key='reprice'
+              style={{ width: '200px', padding: '0px 8px' }}
+              placeholder='Product Status'
+              bordered={false}
+              allowClear={true}
+              onChange={(value) => this.handleStatusFilter(value)}
+            >
+              <Option value='Active'>Active</Option>
+              <Option value='Inactive'>InActive</Option>
+            </Select>,
             <Input
               key='filter'
               style={{ borderRadius: '8px'}}
               placeholder='Search Products'
+              style={{width: '200px'}}
               onChange={(e) => this.handleKeywordFilterChange(e.target.value) }
             />
           ]}

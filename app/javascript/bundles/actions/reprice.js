@@ -505,6 +505,23 @@ export const setRepriceFilter = (key) => (dispatch, getState) => {
   dispatch({ type: 'SET_KEYWORD_FILTER_FOR_PRODUCTS', payload: { filters } });
 };
 
+export const setStatusFilter = (key) => (dispatch, getState) => {
+  const { filters } = getState().Products;
+  const filterIndex = findIndex(filters, { field: 'status' });
+  if (filterIndex === -1 && key) {
+    filters.push({
+      field: 'status',
+      operator: '=',
+      value: key
+    });
+  } else if (key) {
+    filters[filterIndex].value = key;
+  } else {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_KEYWORD_FILTER_FOR_PRODUCTS', payload: { filters } });
+}
+
 export const setPriceHistoryKeywordFilter = (key) => (dispatch) => {
   dispatch({ type: 'SET_KEYWORD_FILTER_FOR_PRICE_HISTORY', payload: { key } });
 };
