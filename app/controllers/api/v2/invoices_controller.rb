@@ -26,7 +26,7 @@ class Api::V2::InvoicesController < ActionController::API
       shipment_invoice: @shipment_invoice.as_json(
         methods: [:current_default_source_bank, :account_last_four]
       ),
-      shipment_invoice_items: @shipment_invoice_items.as_json
+      shipment_invoice_items: @shipment_invoice_items.as_json(methods: :outbound_shipments)
     }
   end
 
