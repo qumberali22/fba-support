@@ -256,6 +256,10 @@ class User < ApplicationRecord
     role.name == "Affiliate"
   end
 
+  def is_owner_repricer?
+    email == 'steven@dailydistro.com'
+  end
+
   def as_json(options={for_drop_down: false})
     super.except("updated_at").tap do |hash|
       hash[:full_name] = full_name

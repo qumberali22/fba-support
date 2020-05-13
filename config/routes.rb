@@ -491,6 +491,30 @@ Rails.application.routes.draw do
           get :vendors
         end
       end
+
+      resources :repricer, except: [:index, :show, :new, :create, :edit, :update, :destroy] do
+        collection do
+          get :strategies
+          get :get_strategies
+          post :create_strategy
+          delete :delete_strategy
+
+          get :list_products
+          get :list_price_history
+          get :get_repricer_status
+          post :bulk_update_products
+          post :subscribe_repricer
+        end
+
+        member do
+          patch :update_strategy
+          patch :update_product
+          patch :update_product_with_sellersku
+          delete :delete_strategy
+          delete :unsubscribe_repricer
+        end
+      end
+      
       resources :warehouses do
         collection do
           post :add_user_to_warehouse
@@ -640,6 +664,12 @@ Rails.application.routes.draw do
   get '/react/pos/:id' => 'react/purchase_orders#purchase_order_detail'
   get '/react/profit_calculation_manager/dashboard' => 'react/profit_calculation_managers#dashboard'
   get '/react/profit_calculation_manager/invoices' => 'react/profit_calculation_managers#invoices'
+
+  get '/react/reprice/strategy/new-strategy' => 'react/reprice#repricing_strategy_listing'
+  get '/react/reprice/strategy/listing' => 'react/reprice#repricing_strategy_listing'
+  get '/react/reprice/products' => 'react/reprice#repricing_products_listing'
+  get '/react/reprice/price-history' => 'react/reprice#repricing_price_history'
+  get '/react/reprice/settings' => 'react/reprice#repricing_settings'
 
   namespace :react do
     resources :seller_skus do

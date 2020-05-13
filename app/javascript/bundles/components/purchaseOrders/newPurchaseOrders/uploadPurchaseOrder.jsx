@@ -26,8 +26,8 @@ class Grid extends React.Component {
   }
 
   uploadPoFileWithOnlyValidItems = () => {
-    const { uploadedFileData } = this.state;
-    const { uploadFileOnS3, saveFileName } = this.props;
+    const { uploadedFileData, identityType } = this.state;
+    const { uploadFileOnS3, saveFileName, updateServerlessDB } = this.props;
     const fileName = this.constructFileName();
     this.setState({
       showModalForInvalidUploadedItems: false
@@ -38,9 +38,12 @@ class Grid extends React.Component {
           this.clearFieldsAndFileData();
         }).catch(() => {
           this.clearFieldsAndFileData();
-        }).catch(() => {
-          this.clearFieldsAndFileData();
         });
+        if(identityType === 'asin') {
+          updateServerlessDB(fileName);
+        }
+      }).catch(() => {
+        this.clearFieldsAndFileData();
       });
     } else {
       notification.warning({
@@ -96,7 +99,8 @@ class Grid extends React.Component {
     uploadedFileData: [],
     fileColumns: [],
     fileData: [],
-    columnOptions: []
+    columnOptions: [],
+    identityType: null
   }
 
   downloadSampleTemplate = () => {
@@ -193,7 +197,8 @@ class Grid extends React.Component {
       fileData: [],
       fileColumns: [],
       columnOptions: [],
-      showModalForInvalidUploadedItems: false
+      showModalForInvalidUploadedItems: false,
+      identityType: null
     });
   }
 
@@ -344,19 +349,23 @@ class Grid extends React.Component {
           this.setState({
             invalidItems,
             uploadedFileData,
+            identityType: values.identityType,
             showModalForInvalidUploadedItems: true
           });
         } else {
-          const { uploadFileOnS3, saveFileName } = this.props;
+          const { uploadFileOnS3, saveFileName, updateServerlessDB } = this.props;
           const fileName = this.constructFileName();
           uploadFileOnS3(uploadedFileData, fileName).then(() => {
             saveFileName(fileName).then(() => {
               this.clearFieldsAndFileData();
             }).catch(() => {
               this.clearFieldsAndFileData();
-            }).catch(() => {
-              this.clearFieldsAndFileData();
             });
+            if(values.identityType === 'asin') {
+              updateServerlessDB(fileName);
+            }
+          }).catch(() => {
+            this.clearFieldsAndFileData();
           });
         }
       }
