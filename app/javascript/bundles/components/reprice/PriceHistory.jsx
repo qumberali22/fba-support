@@ -55,25 +55,41 @@ class PriceHistory extends React.Component {
 
   columnDefinitions = [
     {
-      headerName: '',
-      field: '',
-      menuTabs: [],
-      pinned: true,
-      width: 40,
-      checkboxSelection: true,
-      headerCheckboxSelection: true,
-      sortable: false,
+      // headerName: '',
+      // field: '',
+      // menuTabs: [],
+      // pinned: true,
+      // width: 40,
+      // checkboxSelection: true,
+      // headerCheckboxSelection: true,
+      // sortable: false,
     // }, {
     //   headerName: 'Name',
     //   field: 'name',
     //   filter: true,
     //   width: 600,
     //   cellRenderer: ({ value }) => value
-    }, {
+    // }, {
       headerName: 'Asin',
       field: 'asin',
-      width: 180,
+      width: 120,
       cellRenderer: ({ value }) => value
+    }, {
+      headerName: 'Reprice Type',
+      field: 'type',
+      width: 130,
+      cellRenderer: ({ value }) => value
+    }, {
+      headerName: 'Feed Status',
+      field: 'feedStatus',
+      width: 130,
+      cellRenderer: ({ value, data }) => {
+        if (data.type !== 'suggestion') {
+          return value;
+        }
+
+        return 'N/A';
+      }
     }, {
       headerName: 'Current Price',
       field: 'currentPrice',
@@ -101,11 +117,11 @@ class PriceHistory extends React.Component {
         )
       }
     }, {
-      headerName: 'Last Modified',
-      field: 'timeOfOfferChange',
+      headerName: 'Date',
+      field: 'updatedAt',
       filter: true,
-      width: 150,
-      cellRenderer: ({ value }) => moment(value).format('LL')
+      width: 190,
+      cellRenderer: ({ value }) => moment(value).format('MM/DD/YYYY HH:mm:ss')
     }, {
       headerName: "Actions",
       width: 120,
@@ -129,6 +145,10 @@ class PriceHistory extends React.Component {
     }
   ];
 
+  defaultColDef = {
+    resizable: true,
+  }
+
   viewDrawerForPriceHistoryDetail = () => {
     const { isDrawerVisible, hashForDrawer } = this.state;
 
@@ -136,7 +156,7 @@ class PriceHistory extends React.Component {
       <div>
         <Drawer
           title='Summary'
-          width='50%'
+          width='70%'
           bodyStyle={{height:'calc(100% - 56px - 110px)'}}
           style={{marginTop:'55px'}}
           placement='right'
@@ -149,14 +169,14 @@ class PriceHistory extends React.Component {
         >
           <div>
             <Row gutter={24}>
-              <Col span={8}>
+              {/* <Col span={8}>
                 <Avatar shape="square" size={100} icon="user" />
-              </Col>
-              <Col span={16}>
-                <Row>
+              </Col> */}
+              <Col span={24}>
+                {/* <Row>
                   <Statistic style={{ padding: '7px' }} value='Product Title' />
                 </Row>
-                <Divider style={{ margin: '1px 0px' }}/>
+                <Divider style={{ margin: '1px 0px' }}/> */}
                 <Row gutter={24}>
                   <Col span={8}>
                     <Statistic title="Asin" value={hashForDrawer.asin} />
@@ -180,7 +200,7 @@ class PriceHistory extends React.Component {
             <h2>${hashForDrawer.currentPrice} => ${hashForDrawer.newPrice} </h2>
 
             <h5>
-              Your price was set to <b>${hashForDrawer.newPrice}</b> depending on <b>{getChangeType(REPRICE_CHANGE_TREE_CODES, hashForDrawer.changeType)}</b> to compete against the seller <b>{hashForDrawer.competitionInsights && hashForDrawer.competitionInsights.sellerId || 'N/A'}</b> at <b>${hashForDrawer.newPrice}</b>.
+              Your price was set to <b>${hashForDrawer.newPrice}</b> depending on <b>{getChangeType(REPRICE_CHANGE_TREE_CODES, hashForDrawer.changeType)}</b> to compete against the seller <b>{hashForDrawer.competitionInsights && hashForDrawer.competitionInsights.sellerId || 'N/A'}</b> at <b>${hashForDrawer.competitionInsights.costPrice}</b>.
             </h5>
 
             <div style={{ padding: '10px' }}/>
@@ -204,7 +224,7 @@ class PriceHistory extends React.Component {
                   },
                   {
                     title: 'Change Amount',
-                    value: `$${hashForDrawer.newPrice - hashForDrawer.currentPrice}`
+                    value: `$${(hashForDrawer.newPrice - hashForDrawer.currentPrice).toFixed(2)}`
                   },
                   {
                     title: 'Marketplace',
@@ -341,6 +361,7 @@ class PriceHistory extends React.Component {
 
   handleKeywordFilterChange = (key) => {
     this.props.setPriceHistoryKeywordFilter(key);
+    this.props.setHistoryPageNumber(1);
     this.props.getPriceHistories();
   }
 
@@ -351,9 +372,9 @@ class PriceHistory extends React.Component {
 
         <PageHeader
           style={{ height: '54px' }}
-          title='Reprice -> PriceHistory'
+          title='Reprice/PriceHistory'
           extra={[
-            <Input key='filter' style={{ borderRadius: '10px'}} placeholder='Search Price History' onChange={(e) => this.handleKeywordFilterChange(e.target.value) }/>
+            <Input key='filter' style={{ borderRadius: '10px'}} placeholder='Search by ASIN' onChange={(e) => this.handleKeywordFilterChange(e.target.value) }/>
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
@@ -366,6 +387,7 @@ class PriceHistory extends React.Component {
               animateRows={true}
               columnDefs={this.columnDefinitions}
               rowData={priceHistories}
+              enableCellTextSelection={true}
               rowHeight={30}
               getRowNodeId={({ id }) => id}
               pagination={false}
@@ -373,6 +395,7 @@ class PriceHistory extends React.Component {
               suppressPaginationPanel={true}
               suppressScrollOnNewData={true}
               sideBar={sideBar}
+              defaultColDef={this.defaultColDef}
             />
           </div>
         </Spin>

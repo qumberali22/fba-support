@@ -435,6 +435,10 @@ class Products extends React.Component {
     this.props.getProducts();
   }
 
+  defaultColDef = {
+    resizable: true,
+  }
+
   render() {
     const { pagination, fetching, products, totalProducts, strategies } = this.props.Products;
     return (
@@ -493,6 +497,7 @@ class Products extends React.Component {
               deltaRowDataMode={false}
               animateRows={true}
               columnDefs={this.columnDefinitions}
+              enableCellTextSelection={true}
               rowData={products}
               rowHeight={30}
               getRowNodeId={({ _id }) => _id}
@@ -503,6 +508,7 @@ class Products extends React.Component {
               sideBar={sideBar}
               singleClickEdit={true}
               onSelectionChanged={this.handleSelectionChange}
+              defaultColDef={this.defaultColDef}
             />
           </div>
         </Spin>
