@@ -19,4 +19,7 @@
         height: calc(100% - 54px - 23px);
     }
 </style>
-<%= react_component("InboundFlowApp", prerender: false, id: "InboundFlowApp-parent-component") %>
+<%= react_component("InboundFlowApp",
+    props: { current_user: current_user },
+    prerender: false,
+    id: "InboundFlowApp-parent-component") %>

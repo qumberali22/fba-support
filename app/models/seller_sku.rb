@@ -97,6 +97,7 @@
 #  final_fullfillable_quantity              :integer          default(0)
 #  pack_count                               :integer          default(1)
 #  skip_from_calculation                    :boolean          default(FALSE)
+#  stranded                                 :boolean          default(FALSE)
 #
 # Indexes
 #
@@ -133,6 +134,19 @@ class SellerSku < ApplicationRecord
   scope :skip_for_profit, -> { where(skip_from_calculation: true) }
 
   after_save :update_filterable_data
+  after_update :update_sibling_skus, if: :pack_count_changed?
+
+  def update_sibling_skus
+    vendorasin.update_bundle_quantity_to_roots(pack_count, user_id) if vendorasin
+  end
+
+  def update_vendoritems_pos_and_pending_pos
+    vendoritems.update_all(packcount: pack_count)
+    Po.where(vendoritem_id: vendoritems.pluck(:id)).update_all(bundle_quantity: pack_count)
+    PendingPo.where(vendoritem_id: vendoritems.pluck(:id)).update_all(bundle_quantity: pack_count)
+    ShipmentInvoiceItem.joins(:shipment_invoice,:inbound_shipment_item).where("shipment_invoices.approval_date IS NULL AND shipment_invoices.paid_date IS NULL AND inbound_shipment_items.seller_sku = ?", sku).update_all(quantity_in_case: bundle_quantity)
+  end
+
   # has_and_belongs_to_many :vendoritems, association_foreign_key: 'vendorasin_id', join_table: 'vendorasins'
   # has_many    :vendoritems, -> { joins(:vendors).where('vendors.user_id = ?', 2 )}, through: :vendorasin
 
@@ -481,6 +495,10 @@ class SellerSku < ApplicationRecord
     (cost.to_f * pack_count.to_f)
   end
 
+  def bundle_quantity
+    pack_count
+  end
+
   def margin
     if vendorasin.nil? || vendorasin.buyboxprice.nil? || cost.nil? || vendorasin.fbafee.nil?
       return 0
@@ -610,8 +628,13 @@ class SellerSku < ApplicationRecord
       "last60daysales" => quantity_sold_between(Time.now - 60.days, Time.now),
       "last90daysales" => quantity_sold_between(Time.now - 90.days, Time.now),
       "last360daysales" => quantity_sold_between(Time.now - 360.days, Time.now),
-      "sku_status" => sku_status
+      "sku_status" => sku_status,
+      're_order_quantity_in_units' => ([re_order_quantity(days_for_data), 0].max * pack_count.to_i),
     )
+  end
+
+  def units_sold_between(start_date, end_date)
+    quantity_sold_between(start_date, end_date) * pack_count
   end
 
 end

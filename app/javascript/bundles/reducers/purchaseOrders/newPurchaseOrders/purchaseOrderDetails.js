@@ -153,9 +153,8 @@ const purchaseOrderDetails = (state = initialState, action) => {
       const {
         total_records,
         purchase_orders,
-        company_addresses,
-        vendor_addresses,
         vendor,
+        vendor_addresses,
         company
       } = action.payload;
       const { id: vendorId, name: vendorName } = vendor;
@@ -167,7 +166,6 @@ const purchaseOrderDetails = (state = initialState, action) => {
         vendorId,
         vendorName,
         purchaseOrders: purchase_orders,
-        companyAddresses: company_addresses,
         vendorAddresses: vendor_addresses,
         company: { id, name, logo }
       };

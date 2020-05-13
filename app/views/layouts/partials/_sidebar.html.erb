@@ -260,7 +260,6 @@
                       <em class="icon-people"></em>
                       <span>Company Setting</span>
                    </a>
-
                    <ul id="company" class="nav sidebar-subnav collapse">
                      <% if current_user.company.present? %>
                         <li class="<%= 'active' if controller?('companies') && action?('show') %>" >
@@ -292,6 +291,15 @@
                      <%= link_to react_companies_path do  %>
                         <em class="fa fa-user"></em>
                         <span>Company</span>
+                     <% end %>
+                  </li>
+               <% end %>
+
+               <% unless current_user.worker? %>
+                  <li class="<%= 'active' if controller?('react/users') && action?('index') %>">
+                     <%= link_to react_users_path do  %>
+                        <em class="fa fa-user"></em>
+                        <span>Users</span>
                      <% end %>
                   </li>
                <% end %>

@@ -44,7 +44,11 @@ class Api::V2::PosController < ActionController::API
 
   def vendors
     vendors = if current_user.admin?
-                Vendor.joins(:pos).distinct.select("vendors.id, vendors.name")
+                if current_user.warehouse_worker?
+                  current_user.warehouse_manager.vendors.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name")
+                else
+                  Vendor.joins(:pos).distinct.select("vendors.id, vendors.name")
+                end
               else
                 current_user.vendors.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name")
               end
@@ -67,6 +71,7 @@ class Api::V2::PosController < ActionController::API
       po.order_quantity = buy_qty_data[id].to_i unless buy_qty_data[id].blank?
       po.bundle_quantity = bundle_quantity_data[id].to_i
       po.case_quantity = case_quantity_data[id].to_i if case_quantity_data[id]
+      po.automatic_generated = false
       po.save
     end
     return {result: true, vendor_id: vendor_id, msg: 'Successfully created vendoritems and pos.'}
