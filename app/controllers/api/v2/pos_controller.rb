@@ -44,11 +44,9 @@ class Api::V2::PosController < ActionController::API
 
   def vendors
     vendors = if current_user.admin?
-                if current_user.warehouse_worker?
-                  current_user.warehouse_manager.vendors.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name")
-                else
-                  Vendor.joins(:pos).distinct.select("vendors.id, vendors.name")
-                end
+                Vendor.joins(:pos).distinct.select("vendors.id, vendors.name")
+              elsif current_user.warehouse_worker?
+                current_user.warehouse_manager.vendors.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name")
               else
                 current_user.vendors.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name")
               end
