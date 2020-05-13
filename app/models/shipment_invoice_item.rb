@@ -35,6 +35,7 @@ class ShipmentInvoiceItem < ApplicationRecord
       hash[:cost] = cost
       hash[:upc] = shipment_item_json[:upc]
       hash[:vendor_name] = vendor_name
+      hash[:outbound_shipments] = shipment_item_json[:outbound_shipments]
     end
   end
 

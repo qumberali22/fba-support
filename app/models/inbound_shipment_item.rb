@@ -135,6 +135,7 @@ class InboundShipmentItem < ApplicationRecord
       hash[:cost_price] = cost_price
       hash[:asin] = vendoritem&.vendorasin&.asin || item_sku&.vendorasin&.asin
       hash[:fnsku] = item_sku&.fnsku
+      hash[:outbound_shipments] = outbound_shipments.as_json
       next if vendoritem.nil?
 
       hash[:vendor_sku] = vendoritem&.vendorsku
