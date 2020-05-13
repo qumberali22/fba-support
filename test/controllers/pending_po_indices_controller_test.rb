@@ -17,6 +17,8 @@
 #  po_code              :string(255)
 #  labels_status        :string(255)
 #  labels_error_message :string(255)
+#  for_bulk_shipment    :boolean          default(FALSE)
+#  warehouse_id         :integer
 #
 # Indexes
 #

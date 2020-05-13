@@ -58,6 +58,8 @@
 #  valid_subscription               :boolean          default(TRUE)
 #  bqool_file_path                  :string(255)
 #  coupon_code                      :string(255)
+#  warehouse_manager_id             :integer
+#  warehouse_id                     :integer
 #
 # Indexes
 #
@@ -100,6 +102,7 @@ class User < ApplicationRecord
   has_many  :locations
   has_many  :location_histories
   has_many  :inventory_supply_lists
+  has_many  :shipment_locations
 
   has_many :affiliates, class_name: "User", foreign_key: "affiliate_manager_id"
   belongs_to :affiliate_manager, class_name: "User", optional: true

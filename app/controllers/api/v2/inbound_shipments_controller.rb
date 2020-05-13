@@ -1,4 +1,5 @@
 class Api::V2::InboundShipmentsController < ActionController::API
+  include ::SellerSkusHelper
   before_action :authenticate_user!
   impersonates :user
   # before_action :check_environment, only: [:add_item_into_shipment, :update_shipment_item, :create_from_plan]
@@ -336,9 +337,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
   def locations
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = map_filters(params[:filters_hash])
-    locations = ShipmentLocation.left_outer_joins(inbound_shipment: :user).where("shipment_locations.location_number LIKE '%#{@search}%' OR inbound_shipments.destination_fulfillment_center_id LIKE '%#{@search}%' OR inbound_shipments.shipment_id LIKE '%#{@search}%'")
+    locations = end_user.shipment_locations.left_outer_joins(inbound_shipment: :user).where("shipment_locations.location_number LIKE '%#{@search}%' OR inbound_shipments.destination_fulfillment_center_id LIKE '%#{@search}%' OR inbound_shipments.shipment_id LIKE '%#{@search}%'")
     locations = locations.where(inbound_shipment_id: nil) if params[:available_locations_only] == "true"
-    locations = locations.where(users: { id: @user_id }) if @user_id.present?
 
     render json: {locations: locations}, status: 200
   end
@@ -347,7 +347,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     shipment = InboundShipment.find_by_id(params[:id])
     ((render json: {success: false, message: 'Shipment Not Found!'}, status: 404);return) if shipment.blank?
     ((render json: {success: false, message: 'Only working shipment can be assign to a location!'}, status: 422);return) unless shipment.shipment_status == 'WORKING'
-    location = ShipmentLocation.find_by_id(params[:shipment_location_id])
+    location = end_user.shipment_locations.find_by_id(params[:shipment_location_id])
     ((render json: {success: false, message: 'Shipment Location Not Found!'}, status: 404);return) if location.blank?
     ((render json: {success: false, message: 'Already assigned to other shipment!'}, status: 422);return) if location.inbound_shipment_id.present?
 
@@ -360,7 +360,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
   end
 
   def generate_location
-    ShipmentLocation.where(location_number: (ShipmentLocation.count+1)).first_or_create
+    end_user.shipment_locations.where(location_number: (end_user.shipment_locations.count+1)).first_or_create
     render json: {success: true, message: "Location created successfully!"}, status: 200
   end
 
@@ -554,9 +554,9 @@ class Api::V2::InboundShipmentsController < ActionController::API
       unless shipment_id.blank?
         @shipment = user.inbound_shipments.find_or_create_by(shipment_id: shipment_id)
         @shipment.copy_from_plan(ship_plan)
-        location = ShipmentLocation.latest_available_location
-        locations_count = ShipmentLocation.count
-        location = (location.present?) ? location : ShipmentLocation.where(location_number: (locations_count+1)).first_or_create
+        location = end_user.shipment_locations.latest_available_location
+        locations_count = end_user.shipment_locations.count
+        location = (location.present?) ? location : end_user.shipment_locations.where(location_number: (locations_count+1)).first_or_create
         location.update(inbound_shipment_id: @shipment.id)
         ship_plan.inbound_shipplan_items.each do |item|
           item_sku = item.try(:outbound_shipment).try(:vendoritem).try(:seller_sku).try(:sku)

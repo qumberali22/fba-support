@@ -79,11 +79,11 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     ((render json: {success: false, message: "Shipment is already created."}, status: 422);return) if work_order.stage_status == "SHIPMENT"
 
     shipplans = InboundShipplan.joins(:inbound_shipplan_items).where(inbound_shipplan_items: {outbound_shipment_id: work_order.id})
-    locations = ShipmentLocation.where(inbound_shipment_id: nil)
+    locations = end_user.shipment_locations.where(inbound_shipment_id: nil)
 
     shipplans.each_with_index do |plan, index|
-      locations_count = ShipmentLocation.count
-      plan.expected_location = (locations[index].present?) ? locations[index] : ShipmentLocation.where(location_number: (locations_count+1)).first_or_create
+      locations_count = end_user.shipment_locations.count
+      plan.expected_location = (locations[index].present?) ? locations[index] : end_user.shipment_locations.where(location_number: (locations_count+1)).first_or_create
     end
 
     ((render json: {success: false, message: 'Shipplan is not created.'}, status: 422);return) if shipplans.count == 0
