@@ -397,6 +397,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     ((render json: {success: false, message: "No more quantity available for shipment!"}, status: 422);return) if pending_po.quantity_available_for_shipment <= 0
 
     ((render json: {success: false, message: "Doesn't exist any plan item!"}, status: 422);return) if pending_po.inbound_shipplan_items.blank?
+    pending_po.pending_po_index.update(for_bulk_shipment: true)
 
     shipments = []
     pending_po.inbound_shipplan_items.each do |plan_item|

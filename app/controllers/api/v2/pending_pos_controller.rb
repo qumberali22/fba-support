@@ -350,6 +350,7 @@ class Api::V2::PendingPosController < ActionController::API
                                     search: "%#{search}%"
                                   ).includes({ vendoritem: [{ vendorasin: :asin_sellers }, { seller_sku: { user: :company } }, :vendor] },
                                     :pending_po_index)
+    pending_pos = pending_pos.where(pending_po_indices: { for_bulk_shipment: false })
     pending_pos = pending_pos.where(users: { id: user_id }) if user_id.present?
     pending_pos = pending_pos.where(companies: { id: company_id }) if company_id.present?
     total_pending_pos = pending_pos.count
