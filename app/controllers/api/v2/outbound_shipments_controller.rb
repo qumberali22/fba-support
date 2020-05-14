@@ -527,11 +527,9 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
   def user_work_orders
     if current_user.admin?
-      if current_user.warehouse_worker?
-        current_user.warehouse_manager.work_orders.where(removal_label_status: nil)
-      else
-        OutboundShipment.where(removal_label_status: nil)
-      end
+      OutboundShipment.where(removal_label_status: nil)
+    elsif current_user.warehouse_worker?
+      current_user.warehouse_manager.work_orders.where(removal_label_status: nil)
     else
       current_user.work_orders.where(removal_label_status: nil)
     end
@@ -539,11 +537,9 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
   def user_vendoritems
     if current_user.admin?
-      if current_user.warehouse_worker?
-        current_user.warehouse_manager.vendoritems
-      else
-        Vendoritem.all
-      end
+      Vendoritem.all
+    elsif current_user.warehouse_worker?
+      current_user.warehouse_manager.vendoritems
     else
       current_user.vendoritems
     end
@@ -551,11 +547,9 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
   def user_seller_skus
     if current_user.admin?
-      if current_user.warehouse_worker?
-        current_user.warehouse_manager.seller_skus
-      else
-        SellerSku.all
-      end
+      SellerSku.all
+    elsif current_user.warehouse_worker?
+      current_user.warehouse_manager.seller_skus
     else
       current_user.seller_skus
     end

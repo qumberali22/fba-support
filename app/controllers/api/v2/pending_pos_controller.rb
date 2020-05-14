@@ -203,11 +203,9 @@ class Api::V2::PendingPosController < ActionController::API
 
   def user_vendoritems
     if current_user.admin?
-      if current_user.warehouse_worker?
+      Vendoritem.all
+    elsif current_user.warehouse_worker?
         current_user.warehouse_manager.vendoritems
-      else
-        Vendoritem.all
-      end
     else
       current_user.vendoritems
     end
@@ -215,11 +213,9 @@ class Api::V2::PendingPosController < ActionController::API
 
   def user_pending_pos
     if current_user.admin?
-      if current_user.warehouse_worker?
-        current_user.warehouse_manager.pending_pos
-      else
-        PendingPo.all
-      end
+      PendingPo.all
+    elsif current_user.warehouse_worker?
+      current_user.warehouse_manager.pending_pos
     else
       current_user.pending_pos
     end

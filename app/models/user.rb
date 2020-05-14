@@ -241,7 +241,7 @@ class User < ApplicationRecord
 
   def admin?
     return false if role.blank?
-    role.name == Role::WAREHOUSE_MANAGER or role.name == "Manager" or role.name == "Warehouse" or role.name == "Worker"
+    role.name == Role::WAREHOUSE_MANAGER or role.name == "Manager" or role.name == "Warehouse"
   end
 
   def manager?
