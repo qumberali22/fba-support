@@ -74,6 +74,21 @@ export const saveFileName = (fileName) => (dispatch) => {
   });
 };
 
+export const updateServerlessDB = (fileName) => (dispatch) => {
+  dispatch({ type: 'SYNC_SERVERLESS_DB_REQUEST' });
+  return axios({
+    method: 'post',
+    url: '/api/v2/repricer/bulk_update_products',
+    params: {
+      bulk: { fileURL: `https://s3.us-west-1.amazonaws.com/fba.support-dev/${fileName}` }
+    }
+  }).then(() => {
+    return dispatch({ type: 'SYNC_SERVERLESS_DB_SUCCESS' });
+  }).catch(() => {
+    return dispatch({ type: 'SYNC_SERVERLESS_DB_FAILED' });
+  });
+};
+
 export const saveCompanyAddress = ({
   title,
   city,

@@ -314,6 +314,50 @@ class FiltersService
     order_string
   end
 
+  def self.get_order_string_new( sort_options, model_name=nil)
+    if model_name == 'pending_pos'
+      sort_string_for_pending_pos(sort_options)
+    else
+      ""
+    end
+  end
+
+  def self.sort_string_for_pending_pos sort_options
+    order_string = ""
+    index = 0
+    sort_options.each do |key, value|
+      if key == "created_at"
+        order_string += "pending_pos.created_at"
+      elsif key == "bundle_quantity"
+        order_string += "pending_pos.bundle_quantity"
+      elsif key == "order_quantity"
+        order_string += "pending_pos.order_quantity"
+      elsif key == "received_quantity"
+        order_string += "pending_pos.received_quantity"
+      elsif key == "paid_qty"
+        order_string += "pending_pos.paid_qty"
+      elsif key == "confirmed_qty"
+        order_string += "pending_pos.confirmed_qty"
+      elsif key == "cost"
+        order_string += "pending_pos.cost"
+      elsif key == "order_cost"
+        order_string += "(pending_pos.cost * pending_pos.order_quantity)"
+      elsif key == "confirmed_cost"
+        order_string += "(pending_pos.cost * pending_pos.confirmed_qty)"
+      elsif key == "shipped_packs"
+        order_string += "(pending_pos.received_quantity / vendoritems.packcount)"
+      elsif key == "remained"
+        order_string += "(pending_pos.order_quantity - pending_pos.received_quantity)"
+      else
+        order_string += "#{key}"
+      end
+      index = index + 1
+      order_string = " #{order_string} #{value.upcase}"
+      order_string += ", " if index < sort_options.count
+    end
+    order_string
+  end
+
   def self.range_query(column, value, type, operator)
     value = "'#{value}'" if ["created_at", "updated_at"].include?(column)
     "( #{type}.#{column} #{operator} #{value})"

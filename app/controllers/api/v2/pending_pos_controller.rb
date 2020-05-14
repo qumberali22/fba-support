@@ -16,12 +16,13 @@ class Api::V2::PendingPosController < ActionController::API
   end
 
   def index
-    # params[:filters_hash] = "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"order\"}, {\"field\": \"status\",\"operator\": \"=\",\"value\": 1}, {\"field\": \"user_id\",\"operator\": \"=\",\"value\": 8}, {\"field\": \"user_id\",\"operator\": \"=\",\"value\": 8}, {\"field\": \"created_at\",\"operator\": \">\",\"value\": \"2020-03-04 00:00:00\"}, {\"field\": \"created_at\",\"operator\": \"<\",\"value\": \"2020-03-04 23:59:59\"}] }"
+    # params[:filters_hash] = "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"order\"}, {\"field\": \"status\",\"operator\": \"=\",\"value\": 1}, {\"field\": \"user_id\",\"operator\": \"=\",\"value\": 8}, {\"field\": \"user_id\",\"operator\": \"=\",\"value\": 8}, {\"field\": \"created_at\",\"operator\": \">\",\"value\": \"2020-03-04 00:00:00\"}, {\"field\": \"created_at\",\"operator\": \"<\",\"value\": \"2020-03-04 23:59:59\"}], \"sortOptions\":{\"created_at\": \"DESC\", \"order_quantity\": \"ASC\"} }"
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash], "pending_pos")
+    order_string = FiltersService.get_order_string_new(params[:filters_hash][:sortOptions], "pending_pos")
     per_page   = params[:per] || 10
     page_num   = params[:page] || 1
-    pending_pos = PendingPo.joins(:pending_po_index, vendoritem: [:seller_sku, :vendor]).where(query)
+    pending_pos = PendingPo.joins(:pending_po_index, vendoritem: [:seller_sku, :vendor]).where(query).order(order_string)
     total_records = pending_pos.count
 
     render json: {success: true, total_records: total_records, pending_pos: pending_pos.page(page_num).per(per_page).as_json({ all_info: true })}
@@ -143,7 +144,7 @@ class Api::V2::PendingPosController < ActionController::API
           return
         end
       else
-        pending_po.received_quantity = pending_po.received_quantity + ((box_qty * case_qty)* pending_po.bundle_quantity.to_i)
+        pending_po.received_quantity = pending_po.received_quantity + ((box_qty * case_qty) * pending_po.bundle_quantity.to_i)
 
         if pending_po.save
           if box_qty > 0 && case_qty > 0

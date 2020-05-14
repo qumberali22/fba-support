@@ -57,7 +57,7 @@ function load_all_pendingpotable(){
                 } },
             { mData: 'cost','className': 'editable number_cell'},
             { mData: 'order_cost' },
-            { mData: 'vendoritem.packcount', 'className': 'editable number_cell' },
+            { mData: 'bundle_quantity', 'className': 'editable number_cell' },
             { mData: 'confirmed_qty', 'className': 'editable number_cell'},
             { mData: 'confiremd_pack_qty'},
             { mData: 'vendoritem.asin', render: function (data) {
@@ -472,7 +472,7 @@ function initEditor(){
                 },
                 {
                     label: "PACK",
-                    name: "vendoritem.packcount",
+                    name: "bundle_quantity",
                 },
                 {
                     label: "Date",

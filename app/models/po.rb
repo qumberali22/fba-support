@@ -27,13 +27,16 @@ class Po < ApplicationRecord
   belongs_to :location_item, optional: true
   belongs_to :vendorasin
 
-  after_save :update_related_seller_sku
+  after_save :update_vendoritem_and_ssku
 
   scope :vendor_pos, -> {where(automatic_generated: false)}
   scope :auto_generated, -> {where(automatic_generated: true)}
 
-  def update_related_seller_sku
-    vendoritem.update_seller_sku if vendoritem and !(automatic_generated)
+  def update_vendoritem_and_ssku
+    if vendoritem && !(automatic_generated)
+      vendoritem.update(packcount: bundle_quantity) if bundle_quantity_changed?
+      vendoritem.update_seller_sku
+    end
   end
 
   def order_cost
