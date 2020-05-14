@@ -32,6 +32,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
 
   def by_vendor
     @vendor = Vendor.find_by(id: params[:id])
+    PoRefreshService.new(@vendor.id).refresh_current_po
     pos = Po.joins(vendoritem: :vendorasin).where("vendoritems.vendor_id =?", @vendor.id).joins("LEFT JOIN seller_skus ON vendoritems.seller_sku_id = seller_skus.id")
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash], "pos")
