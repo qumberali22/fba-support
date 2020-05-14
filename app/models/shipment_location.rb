@@ -8,12 +8,10 @@
 #  inbound_shipment_id :integer
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
-#  user_id             :integer
 #
 # Indexes
 #
 #  index_shipment_locations_on_inbound_shipment_id  (inbound_shipment_id)
-#  index_shipment_locations_on_user_id              (user_id)
 #
 
 class ShipmentLocation < ApplicationRecord
