@@ -271,8 +271,42 @@ class Api::V2::PendingPosController < ActionController::API
     begin
       result = client.create_inbound_shipment_plan(warehouse_address, inbound_shipment_plan_request_items,opts).parse
     rescue Exception => error
-      render json: {status: false, message: error.message}, status: 422
-      return
+      error_message = error.message
+      message_words = error_message.split(" ")
+      error_sku = ""
+      message_words.each_with_index do |m, index|
+        if m == "MSKU" && message_words[index + 2] == "with"
+          error_sku = message_words[index + 1]
+          error_sku = user.seller_skus.find_by(:sku => error_sku)
+          break
+        end
+      end
+
+      if error_sku.blank?
+        sku_n = extract_string(error_message, "sku=", ",")
+        error_sku = user.seller_skus.find_by(sku: sku_n)
+        @reason = extract_string(error_message, "reason=", "]").delete(")")
+      end
+
+      if error_sku.present?
+        if error_message.downcase.include? "reason HAZMAT".downcase
+          error_sku.sku_status = "HAZMAT"
+        elsif error_message.downcase.include? "reason ITEM_INELIGIBLE".downcase
+          error_sku.sku_status = "ITEM_INELIGIBLE"
+        elsif error_message.downcase.include? "reason ITEM_STRANDED".downcase
+          error_sku.sku_status = "ITEM_STRANDED"
+        elsif @reason.present?
+          error_sku.sku_status = @reason
+        else
+          error_sku.sku_status = error_message
+        end
+        error_sku.save
+        error_sku.reload
+      else
+        sku.update(sku_status: error_message)
+        sku.reload
+      end
+      ((render json: {status: false, message: error.message, pending_po: pending_po}, status: 422);return)
     end
     unless result["InboundShipmentPlans"]["member"].nil?
       members = Array.wrap result["InboundShipmentPlans"]["member"]
