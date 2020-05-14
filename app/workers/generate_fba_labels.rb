@@ -36,8 +36,8 @@ class GenerateFbaLabels
   def print_product_label(pending_po, po_folder_path, fnsku, user)
     pdf = WickedPdf.new.pdf_from_string(
       ActionController::Base.new.render_to_string(:template => 'outbound_shipments/fnsku_label.html.erb', :layout => 'layouts/pdf_email.html.erb', locals: {pending_po: pending_po, user: user}),
-      :page_height => 15,
-      :page_width => 15,
+      :page_height => 60,
+      :page_width => 60,
       :margin => {
         top: 1,
           bottom:0,
