@@ -223,15 +223,19 @@ class Api::V2::PendingPosController < ActionController::API
 
   def pending_pos_json(search:, page:, per_page:, user_id: nil, company_id: nil)
     address_ids = current_user.company.addresses.where(addressable_type: "Company").ids
-    pending_pos = user_pending_pos.joins(:pending_po_index, vendoritem: [{ seller_sku: :user }, :vendorasin, :vendor])
+    total_pos = user_pending_pos.joins(:pending_po_index, vendoritem: [{ seller_sku: :user }, :vendorasin, :vendor])
                                   .where(
                                     'vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search OR '\
                                     'vendoritems.vendorsku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR seller_skus.sku LIKE :search OR  seller_skus.fnsku LIKE :search OR lower(seller_skus.item_name) LIKE lower(:search) OR pending_po_indices.po_name LIKE :search OR lower(vendors.name) LIKE lower(:search) OR lower(pending_po_indices.customer_code) LIKE lower(:search) OR lower(order_id) LIKE lower(:search) OR lower(pending_po_indices.po_code) LIKE lower(:search)',
                                     search: "%#{search}%"
                                   ).includes({ vendoritem: [{ vendorasin: :asin_sellers }, { seller_sku: { user: :company } }, :vendor] },
-                                    :pending_po_index)
+                                    :pending_po_index);
 
-    pending_pos = pending_pos.where(pending_po_indices: {company_address_id: address_ids}) unless current_user.is_owner?
+    pending_pos = total_pos.where(pending_po_indices: {company_address_id: address_ids})
+    if current_user.is_owner?
+      po_ids = [total_pos.where('pending_pos.created_at < ?', "14 May 2020".to_date).ids, pending_pos.ids].flatten
+      pending_pos = PendingPo.where(id: po_ids).joins(:pending_po_index, vendoritem: [{ seller_sku: :user }, :vendorasin, :vendor])
+    end
     pending_pos = pending_pos.where(users: { id: user_id }) if user_id.present?
     pending_pos = pending_pos.where(companies: { id: company_id }) if company_id.present?
     total_pending_pos = pending_pos.count
