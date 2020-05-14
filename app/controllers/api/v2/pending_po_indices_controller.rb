@@ -7,9 +7,9 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     pending_po_indices =  if current_user.admin?
                             PendingPoIndex.where(query).joins(vendor: :user)
                           elsif current_user.warehouse_worker?
-                              current_user.warehouse_manager.pending_po_indices.where(query).joins(vendor: :user)
+                            current_user.warehouse_manager.pending_po_indices.where(query).joins(vendor: :user)
                           else
-                            PendingPoIndex.where(query).joins(vendor: :user)
+                            current_user.pending_po_indices.where(query).joins(vendor: :user)
                           end
 
     total_records = pending_po_indices.count
