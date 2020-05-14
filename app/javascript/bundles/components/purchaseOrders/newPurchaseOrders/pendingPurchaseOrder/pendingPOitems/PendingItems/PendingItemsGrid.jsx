@@ -1,5 +1,5 @@
 import React, { Component } from 'react'
-import { PageHeader, Spin, Tooltip, Button, Tag, Popover, Popconfirm, Icon } from 'antd';
+import { PageHeader, Spin, Tooltip, Button, Tag, Popover, Popconfirm, Icon, notification, Input } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
 
@@ -8,6 +8,8 @@ import AddPOToShipmentModal from './createNewShipment/AddPOToShipmentModal';
 import ShipmentContent from './ShipmentContent';
 import RecipientFormModal from './RecipientFormModal';
 import { wholeNumber } from '../../../../../../../utils/regex';
+
+const { Group } = Input;
 
 export default class AddToShipmentModal extends Component {
   state = {
@@ -243,61 +245,63 @@ export default class AddToShipmentModal extends Component {
       width: 100,
       cellRendererFramework: ({ node }) => {
         const { data } = node;
-        const { id, quantity_available_for_shipment } = data || {};
+        const { id, quantity_available_for_shipment, inbound_shipment_items } = data || {};
         const { deleteGatedPo, getPoIndex, poItems } = this.props;
         const { pendingPoIndex } = poItems || {};
         const { id: poIndexId } = pendingPoIndex || {};
-        return (
-          <div>
-            <Tooltip title='Create Shipment'>
+
+        const BtnDelete = () => (
+          <Popconfirm
+            placement="left"
+            title="Do you want to Delete this Item?"
+            disabled={!quantity_available_for_shipment}
+            onConfirm={() => {
+              deleteGatedPo({ poId: id }).then(({ isDeleted }) => {
+                if (!isDeleted) return;
+                getPoIndex({ poIndexId })
+              })
+            }}
+            okText='Delete'
+            okButtonProps={{
+              type: 'danger',
+              style: {
+                backgroundColor: '#f5222d',
+                color: '#fff'
+              }
+            }}>
+            <Tooltip title='Delete'>
               <Button
                 disabled={!quantity_available_for_shipment}
-                icon='car'
-                onClick={() => this.setState({
-                  isModalOpenAddToShipment: true,
-                  selectedNode: node,
-                  addingMultipleItemsIntoShipment: false
-                })}
+                type='danger'
                 style={{
                   width: 35,
                   marginRight: 5
                 }}
-                size='small'>
-              </Button>
+                icon='delete'
+                size='small'
+              />
             </Tooltip>
+          </Popconfirm>
+        );
 
-            <Popconfirm
-              placement="left"
-              title="Do you want to Delete this Item?"
-              disabled={!quantity_available_for_shipment}
-              onConfirm={() => {
-                deleteGatedPo({ poId: id})
-                  .then(({ isDeleted }) => {
-                    if (!isDeleted) return;
-                    getPoIndex({ poIndexId })
-                  })
-              }}
-              okText='Delete'
-              okButtonProps={{
-                type: 'danger',
-                style: {
-                  backgroundColor: '#f5222d',
-                  color: '#fff'
-                }
-              }}>
-              <Tooltip title='Delete'>
+        return (
+          <div>
+            <Group compact>
+              <Tooltip title='Create Shipment'>
                 <Button
                   disabled={!quantity_available_for_shipment}
-                  type='danger'
-                  style={{
-                    width: 35,
-                    marginRight: 5
-                  }}
-                  icon='delete'
-                  size='small'
-                />
+                  icon='car'
+                  onClick={() => this.setState({
+                    isModalOpenAddToShipment: true,
+                    selectedNode: node,
+                    addingMultipleItemsIntoShipment: false
+                  })}
+                  style={{ width: 35 }}
+                  size='small'>
+                </Button>
               </Tooltip>
-            </Popconfirm>
+              {(!inbound_shipment_items || inbound_shipment_items.length == 0) && <BtnDelete />}
+            </Group>
           </div>
         );
       }
@@ -364,9 +368,21 @@ export default class AddToShipmentModal extends Component {
     if (oldValue == newValue) return;
     const { field } = colDef;
     const { data } = node;
-    const { id } = data || {};
+    const { id, bundle_quantity } = data || {};
 
-    if (!wholeNumber.test(newValue)) {
+    if (!wholeNumber.test(newValue) || Number(newValue) <= 0) {
+      node.data[field] = oldValue;
+      return this.gridApi.refreshCells({ rowNodes: [node] });
+    }
+
+    if ((Number(newValue) % bundle_quantity) > 0) {
+
+      notification.error({
+        message: 'UPDATE CASE QUANTITY',
+        description: `Quantity must be divisible by ${bundle_quantity}.`,
+        top: '65'
+      });
+
       node.data[field] = oldValue;
       return this.gridApi.refreshCells({ rowNodes: [node] });
     }
@@ -374,7 +390,11 @@ export default class AddToShipmentModal extends Component {
     node.data.isCaseQtyUpdating = true;
     this.gridApi.refreshCells({ rowNodes: [node] });
 
-    updateCaseQty({ id, key: field, value: newValue })
+    updateCaseQty({
+      id,
+      key: field,
+      value: newValue
+    })
       .then(({ isUpdated }) => {
         if (!isUpdated) {
           node.data[field] = oldValue;

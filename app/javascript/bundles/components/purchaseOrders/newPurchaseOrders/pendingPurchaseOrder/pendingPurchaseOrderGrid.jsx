@@ -9,6 +9,7 @@ import { downloadPurchaseOrderPDF } from '../../../../actions/utils/generatePDF'
 import PendingItemsDrawer from './pendingPOitems/PendingItemsDrawer';
 
 const { Option } = Select;
+const { Group } = Input;
 
 const defaultColDef = {
   singleClickEdit: true,
@@ -442,41 +443,58 @@ class Grid extends React.Component {
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
-        const { data } = params;
-        const { id } = data || {};
+        const { node } = params;
+        const { data } = node;
+        const { isGettingPendingPo } = data;
         return (
-          <div style={{textAlign:'center'}}>
-            <Tooltip title="Create Bulk Shipment">
-              <Button
-                size='small'
-                icon='car'
-                onClick={() => this.handleOpenPOItemsDrawer({ data })}
-              />
-            </Tooltip>
-
-            <Tooltip placement='left' title='Download Purchase Order PDF'>
-              <Button
-                style={{ width:35,marginRight:5 }}
-                size='small'
-                onClick={() => this.handleDownloadPDF(data)}
-                >
-                <Icon type='download' />
-              </Button>
-            </Tooltip>
+          <div style={{ textAlign: 'center' }}>
+            <Group compact>
+              <Tooltip title="Create Bulk Shipment">
+                <Button
+                  size='small'
+                  icon={isGettingPendingPo ? 'loading' : 'car'}
+                  onClick={() => this.handleOpenPOItemsDrawer({ node })}
+                />
+              </Tooltip>
+              <Tooltip placement='left' title='Download Purchase Order PDF'>
+                <Button
+                  style={{ width: 35, marginRight: 5 }}
+                  size='small'
+                  onClick={() => this.handleDownloadPDF(data)}>
+                  <Icon type='download' />
+                </Button>
+              </Tooltip>
+            </Group>
           </div>
         );
       }
     }
   ];
 
-  handleOpenPOItemsDrawer = ({ data }) => {
+  handleOpenPOItemsDrawer = ({ node }) => {
+    const { data } = node;
     const { id } = data;
     const { getPoIndex, getLabelStatus } = this.props;
 
-    this.setState({ isPendingItemsDrawerOpen: true });
+    node.data.isGettingPendingPo = true;
+    this.gridApi.refreshCells({
+      rowNodes: [node],
+      force: true
+    });
 
-    getPoIndex({ poIndexId: id })
-      .then(() => getLabelStatus({ poIndexId: id }));
+    getPoIndex({ poIndexId: id }).then(({ pendingPos }) => {
+
+      node.data.isGettingPendingPo = false;
+      this.gridApi.refreshCells({
+        rowNodes: [node],
+        force: true
+      });
+
+      if (!pendingPos || !pendingPos.length) return;
+
+      this.setState({ isPendingItemsDrawerOpen: true });
+      getLabelStatus({ poIndexId: id });
+    });
   }
 
   handleClosePOItemsDrawer = () => {
