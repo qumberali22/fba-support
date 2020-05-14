@@ -35,6 +35,7 @@ class ShipmentInvoiceItem < ApplicationRecord
       hash[:cost] = cost
       hash[:upc] = shipment_item_json[:upc]
       hash[:vendor_name] = vendor_name
+      hash[:seller_sku] = inbound_shipment_item["seller_sku"]
     end
   end
 
@@ -72,6 +73,10 @@ class ShipmentInvoiceItem < ApplicationRecord
 
   def vendor_name
     inbound_shipment_item.vendoritem.vendor.name rescue "N/A"
+  end
+
+  def outbound_shipments
+    inbound_shipment_item.outbound_shipments if inbound_shipment_item
   end
 
 end
