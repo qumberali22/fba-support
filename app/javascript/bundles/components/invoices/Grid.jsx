@@ -342,7 +342,7 @@ class Grid extends React.Component {
     },
     {
       headerName: "Actions",
-      width: 100,
+      width: 90,
       filter: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
@@ -350,7 +350,7 @@ class Grid extends React.Component {
 
         return (
           <div style={{ textAlign: 'center' }}>
-            <Tooltip title= "Show Outbound Shipments">
+            <Tooltip title= "Show Related Pending Pos">
               <Button
                 key="show"
                 className="primary"
@@ -606,12 +606,11 @@ class Grid extends React.Component {
 
   viewDrawerForInvoiceView = () => {
     const { isDrawerVisible, selectedPackQuantity, outboundShipments } = this.state;
-    const title = 'Shipped Packs: '
     return (
       <div>
         <Drawer
-          title={title.concat(selectedPackQuantity)}
-          width='50%'
+          title={'Pending POs'}
+          width='60%'
           bodyStyle={{height:'calc(100% - 56px - 110px)'}}
           style={{marginTop:'55px'}}
           placement='right'
@@ -621,6 +620,7 @@ class Grid extends React.Component {
           maskClosable={false}
           destroyOnClose={true}
           visible={isDrawerVisible}>
+            <strong> Total Shipped Packs: {selectedPackQuantity} </strong>
             <div
             className="ag-theme-balham"
             style={{ height: "calc(100% - 56px - 35px - 40%)", padding: "5px" }}
@@ -862,7 +862,7 @@ class Grid extends React.Component {
     const antIcon = <Icon type="warning" style={{ fontSize: 40, color: 'red' }}/>;
 
     return (
-      <Col span={13} style={{ height: '100%', overflowY: 'auto' }}>
+      <Col span={15} style={{ height: '100%', overflowY: 'auto' }}>
         <Spin id="editInvoiceTemplate" size="large" tip='You cannot edit approved invoice!' indicator={antIcon} spinning={!showSpinner}>
         <PageHeader
           style={{ border: '1px solid rgb(235, 237, 240)', marginTop: '-9px', marginRight: '-20px', height:'56px' }}
@@ -1002,7 +1002,7 @@ class Grid extends React.Component {
         <Spin tip='Loading...' spinning={showLoading}>
           <Row gutter={16} style={{ height: '100%', backgroundColor: '#FAFAFA' }}>
             {this.invoiceEditTemplate()}
-            <Col span={11} style={{ height: '100%', overflowY: 'auto' }}>
+            <Col span={9} style={{ height: '100%', overflowY: 'auto' }}>
               <PageHeader
                 style={{ border: '1px solid rgb(235, 237, 240)', marginTop: '-9px', backgroundColor: '#FAFAFA' }}
                 title="Preview"
