@@ -234,7 +234,7 @@ class Api::V2::PendingPosController < ActionController::API
     pending_pos = total_pos.where(pending_po_indices: {company_address_id: address_ids})
     if current_user.is_owner?
       po_ids = [total_pos.where('pending_pos.created_at < ?', "14 May 2020".to_date).ids, pending_pos.ids].flatten
-      pending_pos = PendingPo.where(id: po_ids).joins(:pending_po_index, vendoritem: [{ seller_sku: :user }, :vendorasin, :vendor])
+      pending_pos = PendingPo.where(id: po_ids).joins(:pending_po_index, vendoritem: [{ seller_sku: :user }, :vendorasin, :vendor]).includes({ vendoritem: [{ vendorasin: :asin_sellers }, { seller_sku: { user: :company } }, :vendor] }, :pending_po_index);
     end
     pending_pos = pending_pos.where(users: { id: user_id }) if user_id.present?
     pending_pos = pending_pos.where(companies: { id: company_id }) if company_id.present?
