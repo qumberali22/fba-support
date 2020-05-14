@@ -285,7 +285,7 @@ export default class AddToShipmentModal extends Component {
         );
 
         return (
-          <div style={{ textAlign: 'center' }}>
+          <div>
             <Group compact>
               <Tooltip title='Create Shipment'>
                 <Button
