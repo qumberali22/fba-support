@@ -80,8 +80,9 @@ class Grid extends React.Component {
 
   displayHeaderInfoForPendingPO = () => {
     return (
-      <div style={{ height: '80px' }}>
-        <h4>Pending</h4>
+      <div style={{ height: '80px', overflowY: 'auto' }}>
+        <h4>Step 3<p style={{textAlign: 'center'}}>Pending</p></h4>
+
         <p style={{textAlign: 'center', marginTop: '20px'}}>
           This is the confirmed PO. Once you have clicked <b>Send </b> in previous table, it will show here.
         </p>

@@ -63,8 +63,9 @@ class Grid extends React.Component {
 
   displayHeaderInfoForSimplePO = () => {
     return (
-      <div style={{ height: '80px' }}>
-        <h4>Purchase Order Review (This will not be visible to Warehouse for Prep & Pack)</h4>
+      <div style={{ height: '80px', overflowY: 'auto' }}>
+        <h4>Step 2<p style={{textAlign: 'center'}}>Purchase Order Review (This will not be visible to Warehouse for Prep & Pack)</p></h4>
+
         <p style={{textAlign: 'center', marginTop: '20px'}}>
           Once you finish your upload, click on the vendor name below to view your PO.
           You can review here your PO
