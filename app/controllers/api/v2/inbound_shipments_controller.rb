@@ -581,7 +581,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     inbound_shipment_items.each do |item|
       pending_po = pending_pos.find {|ppo| ppo[:seller_sku] == item[:seller_sku] }
       inbound_shipment_item = inbound_shipment.inbound_shipment_items.where(seller_sku:  item[:seller_sku]).first_or_create
-      inbound_shipment_item.quantity_shipped += item[:quantity_shipped]
+      inbound_shipment_item.quantity_shipped = item[:quantity_shipped]
       inbound_shipment_item.pending_po_id = pending_po[:pending_po_id]
       inbound_shipment_item.save
 
