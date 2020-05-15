@@ -303,9 +303,17 @@ class Grid extends React.Component {
         const { small_image, name } = vendorasin || {};
 
         const { inbound_shipment } = inbound_shipment_item || {};
-        const { shipment_id: shipmentId, shipment_name } = inbound_shipment || {};
+        const { shipment_id: shipmentId, shipment_name, locations } = inbound_shipment || {};
         const maxLabels = box_qty - printed_labels_count;
         let userBoxQty = maxLabels;
+
+        let location = ''
+        if (locations && locations.length) {
+          locations.forEach(({ location_number }, index) => {
+            location += location_number;
+            if (index !== locations.length - 1) location += ', ';
+          });
+        }
 
         const { GetFBALabel, getStagingInventory } = this.props;
 
@@ -348,7 +356,8 @@ class Grid extends React.Component {
                         userName,
                         id,
                         shipmentName: shipment_name,
-                        title: name || item_name || vendortitle
+                        title: name || item_name || vendortitle,
+                        locations: location
                       });
 
                       GetFBALabel({
@@ -561,7 +570,17 @@ class Grid extends React.Component {
     setSelectedValuesForAddToShipment({ selectedWorkOrder: data });
   }
 
-  handleBoxCententLabel = ({ shipmentId, fnsku, numberOfBox, qtyInBox, userName, id, shipmentName, title }) => {
+  handleBoxCententLabel = ({
+    shipmentId,
+    fnsku,
+    numberOfBox,
+    qtyInBox,
+    userName,
+    shipmentName,
+    title,
+    locations,
+    dateCreated
+  }) => {
     const items = [
       { fnsku, qty: qtyInBox }
     ];
@@ -573,7 +592,9 @@ class Grid extends React.Component {
       numberOfBox,
       shipmentName,
       title,
-      is2D: true
+      is2D: true,
+      locations,
+      dateCreated
     });
   }
 
