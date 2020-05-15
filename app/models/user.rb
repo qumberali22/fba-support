@@ -271,6 +271,7 @@ class User < ApplicationRecord
         hash[:last_sign_in_at] = last_sign_in_at
         hash[:payable_invoice] = payable_invoice?
         hash[:company] = company
+        hash[:owner_worker] = owner_worker?
       end
       if options[:affiliates].present?
         user_affiliates = affiliates.load
