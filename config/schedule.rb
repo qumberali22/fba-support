@@ -167,6 +167,10 @@ when 'staging'
     runner "GlobalRequestListReportWorker.perform_async()", :environment => :staging
   end
 
+  every 30.minutes do
+    rake "reports:process_stranded_reports", :environment => :staging
+  end
+
   every 1.day, at: '7:00 am' do
     runner "GlobalReadReportWorker.perform_async()", :environment => :staging
   end
