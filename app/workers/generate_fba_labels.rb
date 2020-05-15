@@ -7,17 +7,27 @@ class GenerateFbaLabels
 
   sidekiq_options retry: false, backtrace: true, queue: :critical
 
-  def perform(pending_poi_id, po_folder_path, fba_labels_raw_data, user_id, to_emails, cc_emails)
+  def perform(pending_poi_id, po_folder_path, user_id, to_emails, cc_emails)
     pending_poi = PendingPoIndex.find(pending_poi_id)
     po_name = pending_poi.po_code || pending_poi.po_name
     begin
       user = User.find(user_id)
-      fba_labels_raw_data.each do |shipment_fba_label|
-        if Rails.env.production?
-          shipment = InboundShipment.find_by_shipment_id(shipment_fba_label["shipment_id"])
-          print_fba_labels(shipment, shipment_fba_label["dir"])
+      pending_poi.inbound_shipments.each do |inbound_shipment|
+        inbound_shipment.inbound_shipment_items.each do |inbound_shipment_item|
+          fnsku = inbound_shipment_item.pending_po.vendoritem&.seller_sku&.fnsku
+          next if (fnsku.blank?) || (inbound_shipment_item.pending_po.case_quantity.to_i <= 1)
+          product_2d_label(inbound_shipment_item, po_folder_path, fnsku, user)
         end
       end
+
+      pending_poi.inbound_shipments.each do |inbound_shipment|
+        if Rails.env.production?
+          dir = Rails.root.join('public', 'pdfs', po_name, inbound_shipment.shipment_id)
+          FileUtils.mkdir_p(dir)
+          print_fba_labels(inbound_shipment, dir)
+        end
+      end
+
       pending_poi.pending_pos.each do |pending_po|
         fnsku = pending_po.vendoritem&.seller_sku&.fnsku
         next if fnsku.blank?
@@ -31,6 +41,35 @@ class GenerateFbaLabels
     rescue => e
       pending_poi.update(labels_status: "Error", labels_error_message: e.message)
     end
+  end
+
+  def product_2d_label(inbound_shipment_item, po_folder_path, fnsku, user)
+    shipment_str = ""
+    label_data = ""
+    pending_po = inbound_shipment_item.pending_po
+    inbound_shipment = inbound_shipment_item.inbound_shipment
+    in_a_box = (pending_po.case_quantity.presence || 1) / (pending_po.bundle_quantity.presence || 1)
+    box_count = inbound_shipment_item.quantity_shipped/in_a_box
+    title = pending_po.vendoritem.seller_sku.item_name || pending_po.vendoritem.vendorasin.name || pending_po.vendoritem.vendortitle
+    shipment_str = "AMZN,PO:#{inbound_shipment.shipment_id},"
+    label_data += shipment_str
+    label_data += "FNSKU:#{fnsku},QTY:#{in_a_box},"
+
+    pdf = WickedPdf.new.pdf_from_string(
+      ActionController::Base.new.render_to_string(:template => 'outbound_shipments/2d_label_for_bulk.html.erb', :layout => 'layouts/pdf_email.html.erb', locals: {shipment_id: inbound_shipment.shipment_id, shipment_name: inbound_shipment.shipment_name, user: user, label_data: label_data, fnsku: fnsku, box_count: box_count, title: title, in_a_box: in_a_box}),
+      :page_height => 60,
+      :page_width => 60,
+      :margin => {
+        top: 1,
+          bottom:0,
+          left:0,
+          right:0
+        },
+    )
+
+    dir = Rails.root.join(po_folder_path, inbound_shipment.shipment_id, "2d_labels")
+    FileUtils.mkdir_p(dir)
+    File.open("#{dir}/#{fnsku}.pdf", 'wb') {|f| f.write pdf }
   end
 
   def print_product_label(pending_po, po_folder_path, fnsku, user)

@@ -79,7 +79,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   def generate_labels_for_shipments
     @pending_po_index = PendingPoIndex.find_by_id(params[:id])
     ((render json: {success: false, message: "Pending Po Index is not valid."}, status: 404);return) if @pending_po_index.nil?
-    ((render json: {success: false, message: "Missing Paramters!"}, status: 404);return) if [params[:to_emails], params[:cc_emails]].any?(&:blank?)
+    ((render json: {success: false, message: "Missing Paramters!"}, status: 404);return) if params[:to_emails].blank?
     begin
       process_labels()
     rescue => e
@@ -89,55 +89,12 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   end
 
   def process_labels
-    data_by_shipments = []
-    @pending_po_index.pending_pos.each do |pending_po|
-      next if pending_po.case_quantity <= 1
-      pending_po.inbound_shipment_items.each do |inbound_shipment_item|
-        data_by_shipments << {shipment_name: inbound_shipment_item&.inbound_shipment&.shipment_name, shipment_id: inbound_shipment_item&.inbound_shipment&.shipment_id, asin: pending_po.vendoritem&.vendorasin&.asin, quantity_to_be_boxed: pending_po.order_quantity/pending_po.bundle_quantity, box_count: pending_po.order_quantity/pending_po.case_quantity}
-      end
-    end
-    @user = @pending_po_index.vendor.user
+    user = @pending_po_index.vendor.user
     po_name = @pending_po_index.po_code || @pending_po_index.po_name
-    fba_labels_raw_data = []
-    data_by_shipments.group_by { |d| d[:shipment_id] }.each do |shipment_id, raw_data|
-      @label_data = ""
-      @asin_info = []
-      @quantity = 0
-      @box_count = 0
-      @shipment_id = shipment_id
-      @shipment_name = raw_data.first[:shipment_name] if raw_data.first.present?
-      raw_data.group_by { |d| d[:asin] }.each do |asin, pending_pos|
-        next if asin.blank?
-        quantity_by_asin = pending_pos.map { |pending_po| pending_po[:quantity_to_be_boxed].to_i }.sum
-        @box_count += pending_pos.map { |pending_po| pending_po[:box_count].to_i }.sum
-        shipment_str = "AMZN,PO:#{shipment_id},"
-        @label_data += shipment_str
-        @label_data += "ASIN:#{asin},QTY:#{quantity_by_asin},"
-        @asin_info << {asin: asin, quantity: quantity_by_asin}
-        @quantity += quantity_by_asin.to_i
-      end
-
-      pdf = WickedPdf.new.pdf_from_string(
-        render_to_string(:template => 'outbound_shipments/2d_label_for_bulk.html.erb', :layout => 'layouts/pdf_email.html.erb'),
-        page_size: 'Letter',
-        :page_height => 60,
-        :page_width => 60,
-        :margin => {
-          top: 1,
-            bottom:0,
-            left:0,
-            right:0
-          },
-      )
-      dir = Rails.root.join('public', 'pdfs', po_name, shipment_id)
-      FileUtils.mkdir_p(dir)
-      File.open("#{dir}/2d-labels.pdf", 'wb') {|f| f.write pdf }
-      fba_labels_raw_data << {shipment_id: shipment_id, dir: dir}
-    end
     @pending_po_index.update(labels_status: "In Progress")
     po_folder_path = Rails.root.join('public', 'pdfs', po_name)
     FileUtils.mkdir_p(po_folder_path)
-    GenerateFbaLabels.perform_async(@pending_po_index.id, po_folder_path, fba_labels_raw_data, @user.id, params[:to_emails], params[:cc_emails])
+    GenerateFbaLabels.perform_async(@pending_po_index.id, po_folder_path, user.id, params[:to_emails], params[:cc_emails])
   end
 
   def update
