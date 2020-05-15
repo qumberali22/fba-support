@@ -111,6 +111,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     sku = work_order.vendoritem.seller_sku
 
     ((render json: {status: false, message: 'Seller SKU information is not existed.'}, status: 422 );return) if sku.nil?
+    ((render json: {status: false, message: 'Can\'t create plan because Seller SKU is stranded.'}, status: 422 );return) if sku.stranded?
 
     user = sku.user
     ((render json: {status: false, message: 'Customer\'s API KEY is not valid.'}, status: 422);return) if user.nil? || user.mws_key_valid == false
@@ -507,7 +508,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     work_orders = work_orders.where(@fnsku_in_list) if @fnsku_in_list.present?
     work_orders = work_orders.where(workable_type: 'PendingPo', workable_id: @workable_id) if @workable_id.present?
     if @sku_status
-      work_orders = work_orders.where.not(seller_skus: {sku_status: "OK"})
+      work_orders = work_orders.where.not(seller_skus: {sku_status: "OK"}).or(work_orders.where(seller_skus: {stranded: true}))
     elsif @sku_status == false
       work_orders = work_orders.where(seller_skus: {sku_status: "OK"})
     end
