@@ -303,15 +303,19 @@ class Grid extends React.Component {
         const { small_image, name } = vendorasin || {};
 
         const { inbound_shipment } = inbound_shipment_item || {};
-        const { shipment_id: shipmentId, shipment_name, locations } = inbound_shipment || {};
+        const { shipment_id: shipmentId, shipment_name, locations, created_at } = inbound_shipment || {};
         const maxLabels = box_qty - printed_labels_count;
         let userBoxQty = maxLabels;
 
         let location = ''
         if (locations && locations.length) {
-          locations.forEach(({ location_number }, index) => {
+          let firstTwoLocation = locations
+          if (locations.length > 2) {
+            firstTwoLocation = firstTwoLocation.slice(0, 2);
+          } 
+          firstTwoLocation.forEach(({ location_number }, index) => {
             location += location_number;
-            if (index !== locations.length - 1) location += ', ';
+            if (index !== firstTwoLocation.length - 1) location += ', ';
           });
         }
 
@@ -357,7 +361,8 @@ class Grid extends React.Component {
                         id,
                         shipmentName: shipment_name,
                         title: name || item_name || vendortitle,
-                        locations: location
+                        locations: location,
+                        dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY')
                       });
 
                       GetFBALabel({
@@ -386,7 +391,9 @@ class Grid extends React.Component {
                       userName,
                       id,
                       shipmentName: shipment_name,
-                      title: name || item_name || vendortitle
+                      title: name || item_name || vendortitle,
+                      locations: location,
+                      dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY')
                     });
 
                     GetFBALabel({

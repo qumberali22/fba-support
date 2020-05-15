@@ -3,6 +3,7 @@ import { Modal, PageHeader, Spin, Button, Icon, InputNumber, Input, Tag, notific
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
 import { debounce } from 'lodash';
+import moment from 'moment';
 
 import mix2DLabel from '../../../actions/utils/mix2DLablePdf';
 import * as actions from '../../../actions/inboundFlow/shipment';
@@ -156,6 +157,8 @@ class Mix2DLabelModal extends Component {
     let userName;
     let inboundShipmentId;
     let shipmentName;
+    let location;
+    let dateCreated;
 
     if (selectedRows && selectedRows.length) {
       selectedRows.forEach(({
@@ -166,13 +169,15 @@ class Mix2DLabelModal extends Component {
       }) => {
         const { asin, seller_sku, full_name } = vendoritem || {};
         const { inbound_shipment_id, inbound_shipment } = inbound_shipment_item || {};
-        const { shipment_id, shipment_name } = inbound_shipment || {};
+        const { shipment_id, shipment_name, locations, created_at } = inbound_shipment || {};
         const { fnsku } = seller_sku || {};
 
         shipmentId = shipment_id;
         userName = full_name;
         inboundShipmentId = inbound_shipment_id;
         shipmentName = shipment_name;
+        location = locations;
+        dateCreated = moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY');
 
         const { quantity_to_be_boxed } = boxesToBeUpdated.find(({ id }) => id === stageId) || {};
         const qty = quantity_to_be_boxed || boxableQuantity;
@@ -189,8 +194,20 @@ class Mix2DLabelModal extends Component {
         items.push({ fnsku, qty });
       });
 
+      let stringLocation = ''
+        if (location && location.length) {
+          let firstTwoLocation = location
+          if (location.length > 2) {
+            firstTwoLocation = firstTwoLocation.slice(0, 2);
+          } 
+          firstTwoLocation.forEach(({ location_number }, index) => {
+            stringLocation += location_number;
+            if (index !== firstTwoLocation.length - 1) stringLocation += ', ';
+          });
+        }
+
       Promise.all([
-        new Promise((resolve) => resolve(mix2DLabel({ shipmentId, items, userName, shipmentName }))),
+        new Promise((resolve) => resolve(mix2DLabel({ shipmentId, items, userName, shipmentName, locations: stringLocation, dateCreated }))),
         GetFBALabel({ inboundShipmentId }),
         updateQtyMix2D({
           boxCount: numberOfBox,

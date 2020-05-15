@@ -1,6 +1,5 @@
 import JsPDF from 'jspdf';
 import { findIndex } from 'lodash';
-import moment from 'moment';
 
 import { mix2DBarcode } from './barcode';
 
@@ -57,19 +56,18 @@ const generateMix2DLabelPdf = ({
     pdfDoc = handleFnskuMix2D({ list, pdfDoc, x, y, centerX });
   }
 
-  pdfDoc.line(x, 81, width - 1, 81);
   pdfDoc.setFontSize(10);
-  pdfDoc.text('Thank you for shipping with Sales.Support', centerX, height - 17, 'center');
+  pdfDoc.text('Thank you for shipping with Sales.Support', centerX, height - 38.5, 'center');
 
-  pdfDoc.line(x, height - 15, width - 1, height - 15);
+  pdfDoc.line(x, height - 37, width - 1, height - 37);
 
-  pdfDoc.setFontSize(20);
+  pdfDoc.setFontSize(70);
   pdfDoc.setFontStyle('bold');
-  pdfDoc.text('15, 16, 17', centerX, height - 9, 'center');
+  pdfDoc.text(locations, centerX, height - 15, 'center');
 
   pdfDoc.setFontStyle('normal');
-  pdfDoc.setFontSize(10);
-  pdfDoc.text(moment().format('DD/MM/YY'), centerX, height - 4, 'center');
+  pdfDoc.setFontSize(20);
+  pdfDoc.text(dateCreated, centerX, height - 5, 'center');
 
   return pdfDoc;
 };
@@ -123,7 +121,7 @@ export default ({
   dateCreated
 }) => {
   const width = 227;
-  const height = 298;
+  const height = 335;
 
   let pdfDoc = new JsPDF('p', 'mm', [height, width]);
   const barcode = mix2DBarcode({ shipmentId, items });
