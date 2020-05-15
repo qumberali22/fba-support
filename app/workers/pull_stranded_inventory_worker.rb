@@ -8,7 +8,6 @@ class PullStrandedInventoryWorker
     user = User.find_by(id: user_id)
     return unless user
 
-    stranded_skus = []
     reports = user.mws_report_requests.readable_listed.where(report_type: '_GET_STRANDED_INVENTORY_UI_DATA_')
     return if reports.blank?
     report = reports.last
@@ -24,7 +23,7 @@ class PullStrandedInventoryWorker
       data_set = []
       columns = [:sku, :item_name, :item_condition, :fnsku, :price, :vendorasin_id, :fulfillment_channel, :stranded, :user_id]
       response.each  do |line|
-        asin =  Vendorasin.find_by(:asin => line["asin"].to_s)
+        asin =  Vendorasin.find_by(asin: line["asin"].to_s)
         asin = Vendorasin.create({asin: line["asin"].to_s, fetched: 0}) if asin.nil?
         fulfillment_channel = line["fulfilled-by"].to_s == 'Amazon' ? 'AMAZON_NA' : 'DEFAULT'
         data_set << {
