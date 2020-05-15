@@ -459,7 +459,7 @@ class Grid extends React.Component {
 
   render() {
     const { users, pagination, total, receiving, fetching, companies = [], current_user } = this.props;
-    const isAdmin = current_user && current_user.owner_worker;
+    const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin);
 
     const CompanyOptions = companies.map(({ id, name }) => <Option key={id}>{name}</Option>)
 
