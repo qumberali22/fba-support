@@ -84,7 +84,7 @@ class Grid extends React.Component {
     cellRendererFramework: ({ data }) => {
       const { id, shipment_id: shipmentId, are_cases_required } = data;
       const { current_user } = this.props;
-      const isAdmin = current_user && current_user.is_admin;
+      const isAdmin = current_user && current_user.owner_worker;
 
       const showAttachLocation = () => {
         if (isAdmin) {
@@ -275,7 +275,7 @@ class Grid extends React.Component {
 
   render() {
     const { users = [], pagination, total, shipments, fetching, filters = [], current_user } = this.props;
-    const isAdmin = current_user && current_user.is_admin;
+    const isAdmin = current_user && current_user.owner_worker;
 
     const filterIndex = findIndex(filters, { field: 'user_id' });
     const { value } = filters[filterIndex] || {};
