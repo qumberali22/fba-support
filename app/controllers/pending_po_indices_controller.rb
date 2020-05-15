@@ -82,7 +82,8 @@ class PendingPoIndicesController < ApplicationController
     if current_user.admin? || current_user.owner_worker?
       pending_po_indices = PendingPoIndex.all
     else
-      pending_po_indices = current_user.pending_po_indices.all
+      user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+      pending_po_indices = user.pending_po_indices.all
     end
 
     pending_po_indices = pending_po_indices.joins(:vendor)
