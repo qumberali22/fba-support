@@ -184,7 +184,7 @@ class Api::V2::PendingPosController < ActionController::API
   end
 
   def users
-    if current_user.admin?
+    if current_user.admin? || current_user.owner_worker?
       @users = User.joins(:pending_pos).distinct
       response = {
         users: @users
