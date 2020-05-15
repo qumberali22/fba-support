@@ -9,7 +9,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = map_filters(params[:filters_hash])
 
-    if current_user.admin?
+    if current_user.admin? || current_user.owner_worker?
       inbound_shipments = InboundShipment.all
     else
       inbound_shipments = current_user.inbound_shipments

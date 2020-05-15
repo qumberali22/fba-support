@@ -529,4 +529,8 @@ class User < ApplicationRecord
   def warehouse_worker?
     warehouse_manager_id.present?
   end
+
+  def owner_worker?
+    warehouse_manager.present? && warehouse_manager.is_owner?
+  end
 end

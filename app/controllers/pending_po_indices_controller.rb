@@ -79,7 +79,7 @@ class PendingPoIndicesController < ApplicationController
     limit = params[:iDisplayLength].to_i
     filter_status = params[:filter_status]
 
-    if current_user.admin?
+    if current_user.admin? || current_user.owner_worker?
       pending_po_indices = PendingPoIndex.all
     else
       pending_po_indices = current_user.pending_po_indices.all
