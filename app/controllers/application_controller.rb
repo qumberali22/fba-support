@@ -96,19 +96,19 @@ class ApplicationController < ActionController::Base
   end
 
   def authenticate_manager
-    unless (current_user && current_user.admin?)
+    unless current_user && current_user.admin?
       redirect_to destroy_user_session_path, :method => :delete
     end
   end
 
   def authenticate_admin
-    unless (current_user && current_user.admin?)
+    unless current_user && current_user.admin?
       redirect_to react_catalog_jobs_path, notice: "You are not allowed to do this action"
     end
   end
 
   def authenticate_owner
-    unless (current_user &&current_user.is_owner?)
+    unless current_user &&current_user.is_owner?
       redirect_to react_catalog_jobs_path, notice: "You are not allowed to do this action"
     end
   end
