@@ -495,9 +495,15 @@ export const saveCompanyAddress = ({
       });
       return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_SUCCESS' });
     }
+
+    let description = message;
+    if (messages && messages.length) {
+      description = messages.toString();
+    }
+
     notification.warning({
       message: 'SAVE COMPANY ADDRESSES',
-      description: messages.toString(),
+      description,
       top: 65
     });
     return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_FAILED' });
