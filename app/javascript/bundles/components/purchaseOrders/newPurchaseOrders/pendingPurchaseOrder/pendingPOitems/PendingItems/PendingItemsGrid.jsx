@@ -182,32 +182,51 @@ export default class AddToShipmentModal extends Component {
       }]
     },
     {
-      headerName: 'No. of Boxes',
-      width: 130,
-      sortable: true,
-      cellRenderer: ({ data }) => {
-        const { case_quantity, order_quantity } = data || {};
+      headerName: 'To Shipment Quantity',
+      children: [
+        {
+          headerName: 'No. of Bundles',
+          width: 130,
+          sortable: true,
+          cellRenderer: ({ data }) => {
+            const { case_quantity, order_quantity, bundle_quantity } = data || {};
 
-        if (case_quantity) {
-          return (order_quantity || 1) / (case_quantity || 1)
+            if (case_quantity == 1) {
+              return (order_quantity / bundle_quantity);
+            }
+
+            return 'N/A';
+          }
+        },
+        {
+          headerName: 'No. of Boxes',
+          width: 130,
+          sortable: true,
+          cellRenderer: ({ data }) => {
+            const { case_quantity, order_quantity } = data || {};
+
+            if (case_quantity > 1) {
+              return (order_quantity || 1) / (case_quantity || 1)
+            }
+
+            return 'N/A';
+          }
+        },
+        {
+          headerName: 'In a Box',
+          width: 100,
+          sortable: true,
+          cellRenderer: ({ data }) => {
+            const { case_quantity, bundle_quantity } = data || {};
+
+            if (case_quantity > 1) {
+              return (case_quantity || 1) / (bundle_quantity || 1)
+            }
+
+            return 'N/A';
+          }
         }
-
-        return 'N/A';
-      }
-    },
-    {
-      headerName: 'In a Box',
-      width: 100,
-      sortable: true,
-      cellRenderer: ({ data }) => {
-        const { case_quantity, bundle_quantity } = data || {};
-
-        if (case_quantity) {
-          return (case_quantity || 1) / (bundle_quantity || 1)
-        }
-
-        return 'N/A';
-      }
+      ]
     },
     {
       headerName: 'Total Units',
@@ -368,18 +387,18 @@ export default class AddToShipmentModal extends Component {
     if (oldValue == newValue) return;
     const { field } = colDef;
     const { data } = node;
-    const { id, bundle_quantity } = data || {};
+    const { id, bundle_quantity, order_quantity } = data || {};
 
     if (!wholeNumber.test(newValue) || Number(newValue) <= 0) {
       node.data[field] = oldValue;
       return this.gridApi.refreshCells({ rowNodes: [node] });
     }
 
-    if ((Number(newValue) % bundle_quantity) > 0) {
+    if ((Number(newValue) % bundle_quantity) > 0 || order_quantity % Number(newValue)) {
 
       notification.error({
         message: 'UPDATE CASE QUANTITY',
-        description: `Quantity must be divisible by ${bundle_quantity}.`,
+        description: `Quantity must be divisible by ${bundle_quantity}(Case quantity) or ${order_quantity}(Order Quantity).`,
         top: '65'
       });
 
