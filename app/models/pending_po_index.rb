@@ -86,12 +86,9 @@ class PendingPoIndex < ApplicationRecord
       hash[:sku_count] = sku_count
       hash[:missing_quantity] = missing_quantity
       hash[:created_at] = created_at.strftime("%B %d, %Y")
-<<<<<<< HEAD
       hash[:inbound_shipments] = inbound_shipments
       hash[:pending_pos] = pending_pos.as_json({all_info: true}) if opt[:include_pending_po]
-=======
       hash[:warehouse] = warehouse
->>>>>>> d86deed8e3a34cff03c1763ed702290374b9b2ae
       hash[:first_received_48_hours_ago] = first_received_48_hours_ago?
       hash[:invoice_numbers] = pending_pos.where.not(invoice_number: nil).pluck(:invoice_number).compact
       hash[:ship_to_addresses] = current_ship_to_addresses
