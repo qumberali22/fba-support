@@ -1,4 +1,5 @@
 class AffiliateInvoiceService
+  require 'axlsx'
   TOTAL_AMOUNT_FINANCIAL_EVENTS = FinancialEvent::TOTAL_AMOUNT_FINANCIAL_EVENTS.map { |s| "'#{s}'" }.join(', ').freeze
   OTHERS_FINANCIAL_EVENTS = FinancialEvent::OTHERS_FINANCIAL_EVENTS.map { |s| "'#{s}'" }.join(', ').freeze
   FINANCIALS_EVENTS_STATS_SQL = <<-SQL.squish
@@ -37,17 +38,25 @@ class AffiliateInvoiceService
     end_date = date.end_of_month
     s3_csv_object = nil
     FileUtils::mkdir_p 'public/affiliate_data/csvs' unless File.directory?('public/affiliate_data/csvs')
-    save_path = Rails.root.join("public/affiliate_data/csvs","#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.csv")
-    csv = CSV.open(save_path, "w") do |csv|
-      csv << ["Order Id", "Sales Units", "Sales Amount", "Pack Cost", "Amazon Finalcials Total", "Amazon Promotions Total", "Amazon Fee Total", "Prep Fee","Profit", "30\% profit"]
+    save_path = Rails.root.join("public/affiliate_data/csvs","#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.xlsx")
+    xlsx_package = Axlsx::Package.new
+    xlsx_package.use_autowidth = true
+    work_book = xlsx_package.workbook
+
+    work_book.add_worksheet(name: "#{affiliate.full_name}") do |sheet|
+      work_book.styles.fonts.first.name = 'Calibri'
+      headers = ["Order Id", "Sales Units", "Sales Amount", "Pack Cost", "Amazon Finalcials Total", "Amazon Promotions Total", "Amazon Fee Total", "Prep Fee","Profit", "30\% profit"]
+      header_row = sheet.add_row headers, height: 15, b: true, sz: 10, a: true
       user_skus = skus_data(affiliate, start_date, end_date)
+
       user_skus.each do |skue|
-        csv << [skue[:sku], '', '', '', '', '', '', '', '']
+        sheet.add_row [skue[:sku], '', '', '', '', '', '', '', '']
         skue[:orders].each do |order|
-          csv << [order[:amazon_order_id], order[:sales_units], order[:sales_amount], order[:total_pack_cost], order[:amazon_finalcials_total], order[:amazon_promotions_total], order[:amazon_fee_total], order[:prep_fee], order[:sales_price_profit], order[:sales_price_profit].to_f * 0.3]
+           sheet.add_row [order[:amazon_order_id], order[:sales_units], order[:sales_amount], order[:total_pack_cost], order[:amazon_finalcials_total], order[:amazon_promotions_total], order[:amazon_fee_total], order[:prep_fee], order[:sales_price_profit], order[:sales_price_profit].to_f * 0.3]
         end
       end
     end
+    File.write(save_path, xlsx_package.to_stream.read)
     s3_csv_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.csv", body: open(save_path, 'rb'), acl: 'public-read'})
     s3_csv_object
   end
