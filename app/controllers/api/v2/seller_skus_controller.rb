@@ -52,6 +52,7 @@ class Api::V2::SellerSkusController < ApplicationController
       @inventories = @inventories.where(status: filter[:value]) if filter[:field] == "status" and filter[:value].present?
       @inventories = @inventories.where(item_condition: filter[:value]) if filter[:field] == "item_condition" and filter[:value].present?
       @inventories = @inventories.where(cost: [0, nil]) if filter[:field] == "missing_cost" and filter[:value].present?
+      @inventories = @inventories.where(stranded: filter[:value]) if filter[:field] == "stranded" and filter[:value].present?
       @inventories = @inventories.joins(vendoritems: :vendor).where(vendoritems: {vendors: {id: filter[:value]}}) if filter[:field] == "vendor_id" and filter[:value].present?
       @days_of_sale = filter[:value] if filter[:field] == "days_of_sale"
     end

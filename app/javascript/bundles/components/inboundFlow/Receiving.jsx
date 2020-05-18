@@ -1,5 +1,5 @@
 import React from 'react';
-import { Spin, Tooltip, Popconfirm, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, InputNumber, Popover } from 'antd';
+import { Spin, Tooltip, Popconfirm, Pagination, Icon, PageHeader, Input, Tag, Row, Col, Select, Button, InputNumber, Popover } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { findKey } from 'lodash';
 import { connect } from 'react-redux';
@@ -160,6 +160,24 @@ class Grid extends React.Component {
       width: 100,
       sortable: true,
       cellRenderer: ({ value }) => value || 'N/A'
+    }, {
+      headerName: 'Stranded',
+      field: 'pending_po.vendoritem.seller_sku.stranded',
+      width: 100,
+      cellRendererFramework: ({ value }) => {
+        if (value === true) {
+          return (
+            <div>
+              <Tag color='#FF4848'>Yes</Tag>
+            </div>
+          );
+        } else if (value === false){
+          return (
+            <div>No</div>
+          );
+        }
+        return <div>N/A</div>;
+      }
     }, {
       headerName: 'FNSKU',
       field: 'pending_po.vendoritem.seller_sku.fnsku',

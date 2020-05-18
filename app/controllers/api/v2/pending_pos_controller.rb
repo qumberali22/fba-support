@@ -16,12 +16,13 @@ class Api::V2::PendingPosController < ActionController::API
   end
 
   def index
-    # params[:filters_hash] = "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"order\"}, {\"field\": \"status\",\"operator\": \"=\",\"value\": 1}, {\"field\": \"user_id\",\"operator\": \"=\",\"value\": 8}, {\"field\": \"user_id\",\"operator\": \"=\",\"value\": 8}, {\"field\": \"created_at\",\"operator\": \">\",\"value\": \"2020-03-04 00:00:00\"}, {\"field\": \"created_at\",\"operator\": \"<\",\"value\": \"2020-03-04 23:59:59\"}] }"
+    # params[:filters_hash] = "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"order\"}, {\"field\": \"status\",\"operator\": \"=\",\"value\": 1}, {\"field\": \"user_id\",\"operator\": \"=\",\"value\": 8}, {\"field\": \"user_id\",\"operator\": \"=\",\"value\": 8}, {\"field\": \"created_at\",\"operator\": \">\",\"value\": \"2020-03-04 00:00:00\"}, {\"field\": \"created_at\",\"operator\": \"<\",\"value\": \"2020-03-04 23:59:59\"}], \"sortOptions\":{\"created_at\": \"DESC\", \"order_quantity\": \"ASC\"} }"
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash], "pending_pos")
+    order_string = FiltersService.get_order_string_new(params[:filters_hash][:sortOptions], "pending_pos")
     per_page   = params[:per] || 10
     page_num   = params[:page] || 1
-    pending_pos = PendingPo.joins(:pending_po_index, vendoritem: [:seller_sku, :vendor]).where(query)
+    pending_pos = PendingPo.joins(:pending_po_index, vendoritem: [:seller_sku, :vendor]).where(query).order(order_string)
     total_records = pending_pos.count
 
     render json: {success: true, total_records: total_records, pending_pos: pending_pos.page(page_num).per(per_page).as_json({ all_info: true })}
@@ -202,11 +203,9 @@ class Api::V2::PendingPosController < ActionController::API
 
   def user_vendoritems
     if current_user.admin?
-      if current_user.warehouse_worker?
+      Vendoritem.all
+    elsif current_user.warehouse_worker?
         current_user.warehouse_manager.vendoritems
-      else
-        Vendoritem.all
-      end
     else
       current_user.vendoritems
     end
@@ -214,11 +213,9 @@ class Api::V2::PendingPosController < ActionController::API
 
   def user_pending_pos
     if current_user.admin?
-      if current_user.warehouse_worker?
-        current_user.warehouse_manager.pending_pos
-      else
-        PendingPo.all
-      end
+      PendingPo.all
+    elsif current_user.warehouse_worker?
+      current_user.warehouse_manager.pending_pos
     else
       current_user.pending_pos
     end
@@ -226,15 +223,19 @@ class Api::V2::PendingPosController < ActionController::API
 
   def pending_pos_json(search:, page:, per_page:, user_id: nil, company_id: nil)
     address_ids = current_user.company.addresses.where(addressable_type: "Company").ids
-    pending_pos = user_pending_pos.joins(:pending_po_index, vendoritem: [{ seller_sku: :user }, :vendorasin, :vendor])
+    total_pos = user_pending_pos.joins(:pending_po_index, vendoritem: [{ seller_sku: :user }, :vendorasin, :vendor])
                                   .where(
                                     'vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search OR '\
                                     'vendoritems.vendorsku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR seller_skus.sku LIKE :search OR  seller_skus.fnsku LIKE :search OR lower(seller_skus.item_name) LIKE lower(:search) OR pending_po_indices.po_name LIKE :search OR lower(vendors.name) LIKE lower(:search) OR lower(pending_po_indices.customer_code) LIKE lower(:search) OR lower(order_id) LIKE lower(:search) OR lower(pending_po_indices.po_code) LIKE lower(:search)',
                                     search: "%#{search}%"
                                   ).includes({ vendoritem: [{ vendorasin: :asin_sellers }, { seller_sku: { user: :company } }, :vendor] },
-                                    :pending_po_index)
+                                    :pending_po_index);
 
-    pending_pos = pending_pos.where(pending_po_indices: {company_address_id: address_ids}) unless current_user.is_owner?
+    pending_pos = total_pos.where(pending_po_indices: {company_address_id: address_ids})
+    if current_user.is_owner?
+      po_ids = [total_pos.where('pending_pos.created_at < ?', "14 May 2020".to_date).ids, pending_pos.ids].flatten
+      pending_pos = PendingPo.where(id: po_ids).joins(:pending_po_index, vendoritem: [{ seller_sku: :user }, :vendorasin, :vendor]).includes({ vendoritem: [{ vendorasin: :asin_sellers }, { seller_sku: { user: :company } }, :vendor] }, :pending_po_index);
+    end
     pending_pos = pending_pos.where(users: { id: user_id }) if user_id.present?
     pending_pos = pending_pos.where(companies: { id: company_id }) if company_id.present?
     total_pending_pos = pending_pos.count

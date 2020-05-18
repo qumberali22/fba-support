@@ -111,6 +111,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     sku = work_order.vendoritem.seller_sku
 
     ((render json: {status: false, message: 'Seller SKU information is not existed.'}, status: 422 );return) if sku.nil?
+    ((render json: {status: false, message: 'Can\'t create plan because Seller SKU is stranded.'}, status: 422 );return) if sku.stranded?
 
     user = sku.user
     ((render json: {status: false, message: 'Customer\'s API KEY is not valid.'}, status: 422);return) if user.nil? || user.mws_key_valid == false
@@ -496,16 +497,18 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   def work_orders_json(search:, page:, per_page:, user_id: nil)
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     address_ids = user.company.addresses.where(addressable_type: "Company").ids
-    warehouse_po_ids = user.pending_pos.joins(:pending_po_index).where(pending_po_indices: {company_address_id: address_ids}).uniq.ids
-    work_orders = user_work_orders.where(by_new_flow: true).where(workable_type: 'PendingPo').joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]).where('outbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{search}%")
-    work_orders = work_orders.where(workable_id: warehouse_po_ids) unless user.is_owner?
+    pending_pos = user.is_owner? ? PendingPo.all : user.pending_pos
+    warehouse_po_ids = pending_pos.joins(:pending_po_index).where(pending_po_indices: {company_address_id: address_ids}).uniq.ids
+    total_orders = user_work_orders.where(by_new_flow: true).where(workable_type: 'PendingPo').joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]).where('outbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{search}%")
+    work_orders = total_orders.where(workable_id: warehouse_po_ids)
+    work_orders = work_orders.or(total_orders.where('outbound_shipments.created_at < ?', "14 May 2020".to_date.beginning_of_day)) if user.is_owner?
     work_orders = work_orders.where(users: { id: user_id }) if user_id.present?
     work_orders = work_orders.where(loose_box: @loose_box) if @loose_box.present?
     work_orders = work_orders.where(shipment_id: @shipment_id) if @shipment_id.present?
     work_orders = work_orders.where(@fnsku_in_list) if @fnsku_in_list.present?
     work_orders = work_orders.where(workable_type: 'PendingPo', workable_id: @workable_id) if @workable_id.present?
     if @sku_status
-      work_orders = work_orders.where.not(seller_skus: {sku_status: "OK"})
+      work_orders = work_orders.where.not(seller_skus: {sku_status: "OK"}).or(work_orders.where(seller_skus: {stranded: true}))
     elsif @sku_status == false
       work_orders = work_orders.where(seller_skus: {sku_status: "OK"})
     end
@@ -526,11 +529,9 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
   def user_work_orders
     if current_user.admin?
-      if current_user.warehouse_worker?
-        current_user.warehouse_manager.work_orders.where(removal_label_status: nil)
-      else
-        OutboundShipment.where(removal_label_status: nil)
-      end
+      OutboundShipment.where(removal_label_status: nil)
+    elsif current_user.warehouse_worker?
+      current_user.warehouse_manager.work_orders.where(removal_label_status: nil)
     else
       current_user.work_orders.where(removal_label_status: nil)
     end
@@ -538,11 +539,9 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
   def user_vendoritems
     if current_user.admin?
-      if current_user.warehouse_worker?
-        current_user.warehouse_manager.vendoritems
-      else
-        Vendoritem.all
-      end
+      Vendoritem.all
+    elsif current_user.warehouse_worker?
+      current_user.warehouse_manager.vendoritems
     else
       current_user.vendoritems
     end
@@ -550,11 +549,9 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
   def user_seller_skus
     if current_user.admin?
-      if current_user.warehouse_worker?
-        current_user.warehouse_manager.seller_skus
-      else
-        SellerSku.all
-      end
+      SellerSku.all
+    elsif current_user.warehouse_worker?
+      current_user.warehouse_manager.seller_skus
     else
       current_user.seller_skus
     end

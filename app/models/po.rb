@@ -27,7 +27,7 @@ class Po < ApplicationRecord
   belongs_to :location_item, optional: true
   belongs_to :vendorasin
 
-  after_save :update_vendoritem_and_ssku
+  after_update :update_vendoritem_and_ssku
 
   scope :vendor_pos, -> {where(automatic_generated: false)}
   scope :auto_generated, -> {where(automatic_generated: true)}

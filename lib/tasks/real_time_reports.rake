@@ -3,4 +3,11 @@ namespace :reports do
   task run_real_time: :environment do
     GlobalRequestReportWorker.perform_async('REAL_TIME')
   end
+
+  desc "Run Stranded Reports"
+  task process_stranded_reports: :environment do
+    User.where(mws_key_valid: true).each do |user|
+      ProcessStrandedReportWorker.perform_async(user.id)
+    end
+  end
 end
