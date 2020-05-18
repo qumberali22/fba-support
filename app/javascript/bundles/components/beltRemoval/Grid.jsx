@@ -156,6 +156,13 @@ class Grid extends React.Component {
         )
       });
     }
+    else{
+      return (
+        <div style={{ textAlign:'center', padding:'20px', height:'70px', maxHeight: '100px', backgroundColor: 'grey'}}>
+          <b><h4>NO PRODUCT TO SHOW</h4></b>
+        </div>
+      )
+    }
 
     return null;
   }
