@@ -3,7 +3,7 @@
         <%= @pending_po.vendoritem.seller_sku.item_name || @pending_po.vendoritem.vendortitle %>
     </div>
     <div class="fnsku">
-        <%= @pending_po.vendoritem.seller_sku.fnsku || '' %>, Pack Of <%= @pending_po.vendoritem.packcount%>
+        <%= @pending_po.vendoritem.seller_sku.fnsku || '' %>, Pack Of <%= @pending_po.bundle_quantity%>
     </div>
     <div class="labeling">
         <%= @pending_po.vendoritem.seller_sku.prepinstruction || ''%>
@@ -16,7 +16,7 @@
             <img src="<%= barcode_url %>" />
         </div>
         <div class="fnsku">
-            <%= @pending_po.vendoritem.seller_sku.fnsku || '' %>, Pack Of <%= @pending_po.vendoritem.packcount%>
+            <%= @pending_po.vendoritem.seller_sku.fnsku || '' %>, Pack Of <%= @pending_po.bundle_quantity%>
         </div>
         <div class="title" style="font-size: 10px;max-height: 10mm;
     overflow: hidden;

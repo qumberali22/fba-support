@@ -109,18 +109,18 @@
                 <% if ship_item&.pending_po&.vendoritem.nil? %>
                     <% next %>
                 <% end %>
-                <% subtotal = subtotal + ship_item&.pending_po&.cost.to_f  * ship_item.quantity_shipped * ship_item&.pending_po&.vendoritem&.packcount %>
+                <% subtotal = subtotal + ship_item&.pending_po&.cost.to_f  * ship_item.quantity_shipped * ship_item&.pending_po&.bundle_quantity %>
                 <% prep_total = prep_total + ship_item.prep_fee_total %>
                 <tr>
                     <td width="50%"><%= ship_item&.pending_po&.vendoritem&.vendorasin&.name %> </td>
                     <td style="text-align:center" width="20%"><%= ship_item&.pending_po&.vendoritem&.vendorsku %></td>
                     <td style="text-align:center" width="20%"><%= ship_item&.pending_po&.vendoritem&.upc %></td>
                     <td style="text-align:center" width="10%"><%= ship_item&.pending_po&.received_quantity %></td>
-                    <td style="text-align:center" width="10%"><%= ship_item&.pending_po&.vendoritem&.packcount %></td>
+                    <td style="text-align:center" width="10%"><%= ship_item&.pending_po&.bundle_quantity %></td>
                     <td style="text-align:center" width="16%"><%= ship_item.quantity_shipped %></td>
                     <td style="text-align:right" width="16%"><%= number_to_currency(ship_item&.pending_po&.cost) %></td>
                     <td style="text-align:right" width="16%">--</td>
-                    <td style="text-align:right" width="12%"><%= number_to_currency(ship_item&.pending_po&.cost.to_f * ship_item.quantity_shipped * ship_item&.pending_po&.vendoritem&.packcount) %></td>
+                    <td style="text-align:right" width="12%"><%= number_to_currency(ship_item&.pending_po&.cost.to_f * ship_item.quantity_shipped * ship_item&.pending_po&.bundle_quantity) %></td>
                 </tr>
                 <tr>
                     <td style="text-align:center">Prep and Pack fees</td>

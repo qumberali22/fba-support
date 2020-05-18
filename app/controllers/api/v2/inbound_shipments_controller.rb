@@ -113,6 +113,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     seller_sku = work_order.vendoritem.seller_sku
     sku = seller_sku.sku
 
+    ((render json: {status: false, message: 'Can\'t add to a shipment because Seller SKU is stranded.'}, status: 422 );return) if seller_sku.stranded?
     ((render json: {status: false, message: "Can't add to existing because Sku status is not ok, and it is #{seller_sku.sku_status}!"}, status: 422);return) unless seller_sku.sku_status == "OK"
 
     same_product = inbound_shipment.inbound_shipment_items.where(seller_sku:  sku).first

@@ -51,6 +51,7 @@ class PendingPo < ApplicationRecord
 
   has_many  :invoice_items
   has_many  :invoices, through: :invoice_items
+  has_many  :inbound_shipment_items
 
   has_many  :outbound_shipments, dependent: :destroy
   has_one :staging_inventory, as: :stageable
@@ -74,15 +75,26 @@ class PendingPo < ApplicationRecord
     end
   }
 
-  after_save :update_related_seller_sku
+  after_save :update_vendoritem_and_ssku
+  # after_save :update_shipment_invoice_items, if: -> { bundle_quantity_changed? || cost_changed? }
 
   def bundle_quantity_changed_notification(old_bundle_quantity)
     UserMailer.bundle_quantity_changed(old_bundle_quantity, self, vendoritem).deliver_now
   end
 
-  def update_related_seller_sku
-    vendoritem.update_seller_sku(true) if vendoritem
+  def update_vendoritem_and_ssku
+    return unless vendoritem
+    vendoritem.update(packcount: bundle_quantity) if bundle_quantity_changed?
+    vendoritem.update(cost: cost) if cost_changed?
+    vendoritem.update_seller_sku
   end
+
+  # def update_shipment_invoice_items
+  #   invoice_items = ShipmentInvoiceItem.joins(:shipment_invoice).where('shipment_invoices.approval_date IS NULL AND shipment_invoices.paid_date IS NULL AND shipment_invoice_items.inbound_shipment_item_id IN (?)', inbound_shipment_item_ids).includes(:inbound_shipment_item).uniq
+  #   invoice_items.each do |invoice_item|
+  #     invoice_item.update(cost: cost, quantity_in_case: bundle_quantity)
+  #   end
+  # end
 
   def order_cost
     order_quantity.to_i * cost
@@ -90,7 +102,7 @@ class PendingPo < ApplicationRecord
 
   def shipped_packs
     return 0 if vendoritem.blank?
-    (received_quantity / vendoritem.packcount).to_i
+    (received_quantity / ( bundle_quantity || vendoritem.packcount)).to_i
   end
 
   def confirmed_cost
@@ -98,7 +110,7 @@ class PendingPo < ApplicationRecord
   end
 
   def confiremd_pack_qty
-    (confirmed_qty / vendoritem.packcount).to_i
+    (confirmed_qty / ( bundle_quantity || vendoritem.packcount)).to_i
   end
 
   def received_cost
@@ -283,7 +295,11 @@ class PendingPo < ApplicationRecord
     end
   end
 
+  def warehouse
+    pending_po_index.warehouse
+  end
+
   def shipped_to_amz
-    work_orders.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).select("COALESCE(SUM(inbound_shipment_items.quantity_shipped), 0) AS final_quantity").first.final_quantity
+    work_orders.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).distinct.sum(:in_shipment_quantity)
   end
 end
