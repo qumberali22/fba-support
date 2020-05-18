@@ -99,6 +99,10 @@ class ScanPDF417 extends React.Component {
       if (result) {
         console.log(result);
         this.setState({ decodedData: result.text });
+        const { decodedData } = this.state;
+        const shipmentId = decodedData.replace(/,((FNSKU:(\w{10}),QTY:\d+,*))+/, '').split(':')[1];
+        const fnskus = decodedData.replace(/AMZN,PO:(\w{12}),/, '').split(/,QTY:\d,*/).map((fnsku) => fnsku.split(':')[1]).filter((fnsku) => fnsku);
+        window.open(`/react/belt_removal/${shipmentId}/${fnskus}`);
       }
       if (err && !(err instanceof NotFoundException)) {
         console.error(err);
@@ -118,6 +122,10 @@ class ScanPDF417 extends React.Component {
     codeReader.decodeFromImage(img).then((result) => {
       console.log(result)
       this.setState({ decodedData: result.text });
+      const { decodedData } = this.state;
+      const shipmentId = decodedData.replace(/,((FNSKU:(\w{10}),QTY:\d+,*))+/, '').split(':')[1];
+      const fnskus = decodedData.replace(/AMZN,PO:(\w{12}),/, '').split(/,QTY:\d,*/).map((fnsku) => fnsku.split(':')[1]).filter((fnsku) => fnsku);
+      window.open(`/react/belt_removal/${shipmentId}/${fnskus}`);
     }).catch((err) => {
       console.error(err)
     })

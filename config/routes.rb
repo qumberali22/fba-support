@@ -626,6 +626,8 @@ Rails.application.routes.draw do
   # get '/react/payments/card_information' => 'react/payments#card_information'
   get '/react/transport_plans' => 'react/shipments#index'
 
+  get '/react/belt_removal/:shipmentid/:fnskus' => 'react/belt_removal#index'
+
   get '/react/pending_po_indices' => 'react/purchase_orders#pending_po_indices'
   get '/react/pending_po_indices/:id' => 'react/purchase_orders#pending_pos'
   get '/react/po/list' => 'react/purchase_orders#new_purchase_order'

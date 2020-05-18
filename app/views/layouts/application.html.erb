@@ -113,6 +113,10 @@
       <%= javascript_pack_tag 'vendors-bundle' %>
     <% end %>
 
+    <% if controller?("react/belt_removal") %>
+    <%= javascript_pack_tag 'belt-removal-bundle' %>
+    <% end %>
+
     <% if controller?("react/profit_calculation_managers") %>
       <%= javascript_pack_tag 'profit-calculation-manager-bundle' %>
       <% end %>
