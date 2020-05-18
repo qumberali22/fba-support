@@ -1,5 +1,5 @@
 import React from 'react';
-import { Input, Tooltip, List, PageHeader, Avatar, Row, Col, Drawer, Divider, Button, Pagination, Card, Statistic, Spin } from 'antd';
+import { Input, Tooltip, List, PageHeader, Tag, Row, Col, Drawer, Divider, Button, Pagination, Card, Statistic, Spin } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
 import moment from 'moment';
@@ -83,12 +83,29 @@ class PriceHistory extends React.Component {
       headerName: 'Feed Status',
       field: 'feedStatus',
       width: 130,
-      cellRenderer: ({ value, data }) => {
+      cellRendererFramework: ({ value, data }) => {
         if (data.type !== 'suggestion') {
-          return value;
+          if (value === 'Done') {
+            return (<Tag color={'teal'}>{value}</Tag>);
+          } else if (value === 'Error') {
+            return (<Tag color={'red'}>{value}</Tag>);
+          }
+
+          return (<Tag color={'blue'}>{value}</Tag>);
         }
 
-        return 'N/A';
+        return (<div>N/A</div>);
+      }
+    }, {
+      headerName: 'Error',
+      field: 'error',
+      width: 130,
+      cellRendererFramework: ({ value }) => {
+        if (value) {
+          return (<Tooltip placement="leftBottom" title={value}>{value}</Tooltip>)
+        }
+
+        return (<div>N/A</div>);
       }
     }, {
       headerName: 'Current Price',
@@ -149,6 +166,22 @@ class PriceHistory extends React.Component {
     resizable: true,
   }
 
+  priceBreakdownString = (hashForDrawer) => {
+    if (hashForDrawer.competitionInsights) {
+      return (
+        <h5>
+          Your price was set to <b>${hashForDrawer.newPrice}</b> depending on <b>{getChangeType(REPRICE_CHANGE_TREE_CODES, hashForDrawer.changeType)}</b> to compete against the seller <b>{hashForDrawer.competitionInsights && hashForDrawer.competitionInsights.sellerId || 'N/A'}</b> at <b>${hashForDrawer.competitionInsights && hashForDrawer.competitionInsights.costPrice || 'N/A'}</b>.
+        </h5>
+      );
+    }
+
+    return (
+      <h5>
+        Your price was set to <b>${hashForDrawer.newPrice}</b> depending on <b>{getChangeType(REPRICE_CHANGE_TREE_CODES, hashForDrawer.changeType)}</b>.
+      </h5>
+    );
+  }
+
   viewDrawerForPriceHistoryDetail = () => {
     const { isDrawerVisible, hashForDrawer } = this.state;
 
@@ -199,9 +232,7 @@ class PriceHistory extends React.Component {
 
             <h2>${hashForDrawer.currentPrice} => ${hashForDrawer.newPrice} </h2>
 
-            <h5>
-              Your price was set to <b>${hashForDrawer.newPrice}</b> depending on <b>{getChangeType(REPRICE_CHANGE_TREE_CODES, hashForDrawer.changeType)}</b> to compete against the seller <b>{hashForDrawer.competitionInsights && hashForDrawer.competitionInsights.sellerId || 'N/A'}</b> at <b>${hashForDrawer.competitionInsights.costPrice}</b>.
-            </h5>
+            {this.priceBreakdownString(hashForDrawer)}
 
             <div style={{ padding: '10px' }}/>
 
