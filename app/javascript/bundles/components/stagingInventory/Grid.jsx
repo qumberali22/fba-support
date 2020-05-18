@@ -306,6 +306,7 @@ class Grid extends React.Component {
         const { shipment_id: shipmentId, shipment_name, locations, created_at } = inbound_shipment || {};
         const maxLabels = box_qty - printed_labels_count;
         let userBoxQty = maxLabels;
+        let printLocation = true;
 
         let location = ''
         if (locations && locations.length) {
@@ -324,6 +325,17 @@ class Grid extends React.Component {
         const popover2D = () => (
           <Popover
             placement="left"
+            title={
+              <div>
+                <span>2D Label</span>
+                <Checkbox
+                  defaultChecked={printLocation}
+                  onChange={({ target: { checked } }) => printLocation = checked}
+                  style={{ marginLeft: '5px', fontWeight: 'normal' }}>
+                  Print Location
+                </Checkbox>
+              </div>
+            }
             trigger="click"
             content={
               <div style={{ display: 'flex', flexDirection: 'row' }}>
@@ -362,7 +374,8 @@ class Grid extends React.Component {
                         shipmentName: shipment_name,
                         title: name || item_name || vendortitle,
                         locations: location,
-                        dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY')
+                        dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
+                        printLocation
                       });
 
                       GetFBALabel({
@@ -393,7 +406,8 @@ class Grid extends React.Component {
                       shipmentName: shipment_name,
                       title: name || item_name || vendortitle,
                       locations: location,
-                      dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY')
+                      dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
+                      printLocation
                     });
 
                     GetFBALabel({
@@ -586,7 +600,8 @@ class Grid extends React.Component {
     shipmentName,
     title,
     locations,
-    dateCreated
+    dateCreated,
+    printLocation
   }) => {
     const items = [
       { fnsku, qty: qtyInBox }
@@ -601,7 +616,8 @@ class Grid extends React.Component {
       title,
       is2D: true,
       locations,
-      dateCreated
+      dateCreated,
+      printLocation
     });
   }
 

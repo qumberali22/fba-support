@@ -14,7 +14,8 @@ const generateMix2DLabelPdf = ({
   title,
   is2D,
   locations,
-  dateCreated
+  dateCreated,
+  printLocation
 }) => {
   let y = 0;
   const x = 1;
@@ -57,17 +58,24 @@ const generateMix2DLabelPdf = ({
   }
 
   pdfDoc.setFontSize(10);
-  pdfDoc.text('Thank you for shipping with Sales.Support', centerX, height - 38.5, 'center');
+  pdfDoc.text(
+    'Thank you for shipping with Sales.Support',
+    centerX,
+    height - (printLocation ? 38.5 : 3),
+    'center'
+  );
 
-  pdfDoc.line(x, height - 37, width - 1, height - 37);
+  if (printLocation) {
+    pdfDoc.line(x, height - 37, width - 1, height - 37);
 
-  pdfDoc.setFontSize(70);
-  pdfDoc.setFontStyle('bold');
-  pdfDoc.text(locations, centerX, height - 15, 'center');
+    pdfDoc.setFontSize(70);
+    pdfDoc.setFontStyle('bold');
+    pdfDoc.text(locations, centerX, height - 15, 'center');
 
-  pdfDoc.setFontStyle('normal');
-  pdfDoc.setFontSize(20);
-  pdfDoc.text(dateCreated, centerX, height - 5, 'center');
+    pdfDoc.setFontStyle('normal');
+    pdfDoc.setFontSize(20);
+    pdfDoc.text(dateCreated, centerX, height - 5, 'center');
+  }
 
   return pdfDoc;
 };
@@ -118,10 +126,11 @@ export default ({
   title,
   is2D = false,
   locations,
-  dateCreated
+  dateCreated,
+  printLocation
 }) => {
   const width = 227;
-  const height = 335;
+  const height = printLocation ? 335 : 227;
 
   let pdfDoc = new JsPDF('p', 'mm', [height, width]);
   const barcode = mix2DBarcode({ shipmentId, items });
@@ -155,7 +164,8 @@ export default ({
       title,
       is2D,
       locations,
-      dateCreated
+      dateCreated,
+      printLocation
     });
 
     if (page < numberOfBox) {
