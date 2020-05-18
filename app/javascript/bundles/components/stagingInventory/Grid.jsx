@@ -111,6 +111,24 @@ class Grid extends React.Component {
           sortable: true,
           cellRenderer: ({ value }) => value || 'N/A'
         }, {
+          headerName: 'Stranded',
+          field: 'vendoritem.seller_sku.stranded',
+          width: 100,
+          cellRendererFramework: ({ value }) => {
+            if (value === true) {
+              return (
+                <div>
+                  <Tag color='#FF4848'>Yes</Tag>
+                </div>
+              );
+            } else if (value === false){
+              return (
+                <div>No</div>
+              );
+            }
+            return <div>N/A</div>;
+          }
+        }, {
           headerName: 'Seller SKU',
           field: 'vendoritem.seller_sku.sku',
           width: 110,

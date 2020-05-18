@@ -114,8 +114,8 @@ class Grid extends React.Component {
 
   displayHeaderInfoForUploadPO = () => {
     return (
-      <div style={{ height: '125px', overflowY: 'auto' }}>
-        <h4>Upload PO</h4>
+      <div style={{ height: '140px', overflowY: 'auto' }}>
+        <h4>Step 1: Please use this box to upload a New Purchase Order</h4>
         <p style={{textAlign: 'center'}}>
           Download Template <Button type='link' onClick={this.downloadSampleTemplate} style={{ marginRight: '-13px', marginLeft: '-13px' }}>Here</Button>. Paste your PO details into this sheet
           then upload it here. Choose your identity column such as asin.

@@ -452,16 +452,25 @@ class Grid extends React.Component {
       {
         headerName: 'PO#',
         field: 'workable.pending_po_index.po_code',
-        width: 150,
+        width: 120,
         filter: false,
         cellRenderer: ({ value, data }) => {
           return (value || data.workable.pending_po_index.po_name || 'N/A');
         }
       },
       {
+        headerName: 'Order ID',
+        field: 'workable.order_id',
+        width: 120,
+        filter: false,
+        cellRenderer: ({ value }) => {
+          return (value || 'N/A');
+        }
+      },
+      {
         headerName: "Vendor",
         field: "vendoritem.vendor",
-        width: 140,
+        width: 120,
         filter: false,
         cellRenderer: ({ value }) => {
           value = value || 'N/A';
@@ -471,7 +480,7 @@ class Grid extends React.Component {
       {
         headerName: "Seller Sku",
         field: "vendoritem.seller_sku.sku",
-        width: 140,
+        width: 120,
         filter: false,
         cellRenderer: ({ value }) => {
           value = value || 'N/A';
@@ -536,18 +545,23 @@ class Grid extends React.Component {
     }
   };
 
-  handleInvoiceDataUpdate = (event, key) => {
+  handleInvoiceDataUpdate = _.debounce((event, key) => {
     const { updateInvoiceData } =  this.props;
 
     let value = event.target.value;
     if (value === '') value = null;
 
-    if ((value === null) || (value && parseFloat(value) >= 0)) {
+    if ((value === null) || (value === 0) || (value && parseFloat(value) >= 0)) {
       const payload = {};
-      payload[key] = (value && parseFloat(value)) || null;
+
+      payload[key] = null;
+      if (value !== null) {
+        payload[key] = parseFloat(value);
+      }
+
       updateInvoiceData(payload);
     }
-  }
+  }, 500);
 
   handleOk = (e) => {
     let name = this.nameInput.current.state.value;
@@ -855,6 +869,60 @@ class Grid extends React.Component {
     );
   }
 
+  showInputs = () => {
+    const { invoice } = this.props;
+
+    if (invoice && invoice.id) {
+      const discount = ((invoice.discount === 0) ? '0.00' : invoice.discount);
+      const tax_rate = ((invoice.tax_rate === 0) ? '0.00' : invoice.tax_rate);
+      const shipping_handling_fee = ((invoice.shipping_handling_fee === 0) ? '0.00' : invoice.shipping_handling_fee);
+
+      return (
+        <Row gutter={16}>
+          <Col span={8}>
+            <Input
+              type='number'
+              key='discount'
+              addonBefore="Discount: "
+              addonAfter="$"
+              onChange={(e) => {
+                e.persist();
+                this.handleInvoiceDataUpdate(e, 'discount')
+              }}
+              defaultValue={discount} />
+          </Col>
+
+          <Col span={8}>
+            <Input
+              type='number'
+              key='taxRate'
+              addonBefore="Tax Rate: "
+              addonAfter="%"
+              onChange={(e) => {
+                e.persist();
+                this.handleInvoiceDataUpdate(e, 'tax_rate')
+              }}
+              defaultValue={tax_rate} />
+          </Col>
+
+          <Col span={8}>
+            <Input
+              type='number'
+              key='shippingFee'
+              addonBefore="Shipping Fee: "
+              onChange={(e) => {
+                e.persist();
+                this.handleInvoiceDataUpdate(e, 'shipping_handling_fee')
+              }}
+              defaultValue={shipping_handling_fee} />
+          </Col>
+        </Row>
+      );
+    }
+
+    return null;
+  }
+
   invoiceEditTemplate = () => {
     const { invoice, invoiceItems, chargeList } = this.props;
     const showSpinner = !invoice.approval_date;
@@ -935,34 +1003,7 @@ class Grid extends React.Component {
 
         <Divider style={{ marginTop: '5px', marginBottom: '5px' }} />
 
-        <Row gutter={16}>
-          <Col span={8}>
-            <Input
-              key='discount'
-              addonBefore="Discount: "
-              addonAfter="$"
-              onChange={(e) => this.handleInvoiceDataUpdate(e, 'discount')}
-              value={invoice.discount || ''} />
-          </Col>
-
-          <Col span={8}>
-            <Input
-              type='number'
-              key='taxRate'
-              addonBefore="Tax Rate: "
-              addonAfter="%"
-              onChange={(e) => this.handleInvoiceDataUpdate(e, 'tax_rate')}
-              value={invoice.tax_rate || ''} />
-          </Col>
-
-          <Col span={8}>
-            <Input
-              key='shippingFee'
-              addonBefore="Shipping Fee: "
-              onChange={(e) => this.handleInvoiceDataUpdate(e, 'shipping_handling_fee')}
-              value={invoice.shipping_handling_fee || ''} />
-          </Col>
-        </Row>
+        {this.showInputs()}
 
         {this.state.showChargeModal
           ? (<Modal
