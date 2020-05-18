@@ -30,20 +30,20 @@ export const getWorkOrders = () => (dispatch, getState) => {
   });
 };
 
-export const setScanFilter = ({ shipment_id, fnskus }) => (dispatch, getState) => {
+export const setScanFilter = (shipmentId, fnskus) => (dispatch, getState) => {
   const { filters } = getState().beltRemovals;
   let filterIndex = findIndex(filters, { field: 'shipment_id' });
   if (filterIndex === -1) {
-    if (shipment_id) {
+    if (shipmentId) {
       filters.push({
         field: 'shipment_id',
         operator: '=',
-        value: shipment_id
+        value: shipmentId
       });
     }
-  } else if (shipment_id) {
+  } else if (shipmentId) {
     filters[filterIndex].value = shipment_id;
-  } else if (!shipment_id) {
+  } else if (!shipmentId) {
     filters.splice(filterIndex, 1);
   }
   filterIndex = findIndex(filters, { field: 'fnsku' });
