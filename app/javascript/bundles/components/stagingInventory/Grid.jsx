@@ -625,11 +625,14 @@ class Grid extends React.Component {
   handleAddToNewShipmentModelOpen = () => {
     const { getWarehouses, selectedWorkOrder } = this.props;
 
-    const { vendoritem } = selectedWorkOrder || {};
-    const { seller_sku: sellerSKU } = vendoritem || {};
-    const { recent_vendor: recentVendor } = sellerSKU || {};
-    const { user } = recentVendor || {};
-    const { company_id: companyId } = user || {};
+    const { workable } = selectedWorkOrder || {};
+    const { pending_po_index } = workable || {};
+    const { vendor } = pending_po_index || {};
+    const { user } = vendor || {};
+
+    const companyId = user && user.company && user.company.id;
+
+    console.log('Company ID: ', companyId);
 
     getWarehouses({ companyId });
     this.setState({ isAddToNewShipmentDrawerOpen: true });
