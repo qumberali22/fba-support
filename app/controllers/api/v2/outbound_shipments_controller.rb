@@ -537,7 +537,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def user_vendoritems
-    if current_user.admin?
+    if current_user.admin? || current_user.owner_worker?
       Vendoritem.all
     elsif current_user.warehouse_worker?
       current_user.warehouse_manager.vendoritems
@@ -547,7 +547,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   end
 
   def user_seller_skus
-    if current_user.admin?
+    if current_user.admin? || current_user.owner_worker?
       SellerSku.all
     elsif current_user.warehouse_worker?
       current_user.warehouse_manager.seller_skus

@@ -43,7 +43,7 @@ class Api::V2::PosController < ActionController::API
   end
 
   def vendors
-    vendors = if current_user.admin?
+    vendors = if current_user.admin?  || current_user.owner_worker?
                 Vendor.joins(:pos).distinct.select("vendors.id, vendors.name")
               elsif current_user.warehouse_worker?
                 current_user.warehouse_manager.vendors.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name")
