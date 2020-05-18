@@ -34,6 +34,7 @@ class PendingPoIndex < ApplicationRecord
   after_create :set_po_index
   belongs_to :company_address, class_name: "Address", foreign_key: "company_address_id"
   belongs_to :vendor_address, class_name: "Address", foreign_key: "vendor_address_id"
+  belongs_to :warehouse
   enum pending_status: ["","Sent", "Confirmed", "Payment", "Inbound", "Invoice","Rep Payout", "Completed","All"]
   before_save :verify_addresses
   before_save :generate_customer_code, unless: :customer_code
@@ -85,10 +86,15 @@ class PendingPoIndex < ApplicationRecord
       hash[:sku_count] = sku_count
       hash[:missing_quantity] = missing_quantity
       hash[:created_at] = created_at.strftime("%B %d, %Y")
+<<<<<<< HEAD
       hash[:inbound_shipments] = inbound_shipments
       hash[:pending_pos] = pending_pos.as_json({all_info: true}) if opt[:include_pending_po]
+=======
+      hash[:warehouse] = warehouse
+>>>>>>> d86deed8e3a34cff03c1763ed702290374b9b2ae
       hash[:first_received_48_hours_ago] = first_received_48_hours_ago?
       hash[:invoice_numbers] = pending_pos.where.not(invoice_number: nil).pluck(:invoice_number).compact
+      hash[:ship_to_addresses] = current_ship_to_addresses
       # hash[:pending_po] = pending_pos
       # hash[:invoices] = invoices
     end
@@ -127,7 +133,7 @@ class PendingPoIndex < ApplicationRecord
   end
 
   def total_shipped_pack_to_amz
-    pending_pos.joins(work_orders: :inbound_shipment_item).uniq.sum(&:amz_shipped_quantity)
+    pending_pos.joins(work_orders: {inbound_shipment_item: :inbound_shipment}).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).select("COALESCE(SUM(inbound_shipment_items.quantity_shipped), 0) AS final_quantity").first.final_quantity
   end
 
   def missing_quantity
@@ -181,5 +187,14 @@ class PendingPoIndex < ApplicationRecord
 
   def generate_po_code
     vendor.user.id.to_s.rjust(4, '0')
+  end
+
+  def company
+    vendor&.user&.company
+  end
+
+  def current_ship_to_addresses
+    company_addresses = company ? company.addresses.ids : []
+    Address.where(id: [company_addresses, Address.owner_addresses.ids].flatten)
   end
 end

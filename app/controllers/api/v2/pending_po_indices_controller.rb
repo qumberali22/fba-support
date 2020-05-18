@@ -6,6 +6,8 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     query = FiltersService.generate_query(params[:filters_hash], "pending_po_indices")
     pending_po_indices =  if current_user.admin?
                             PendingPoIndex.where(query).joins(vendor: :user)
+                          elsif current_user.warehouse_worker?
+                            current_user.warehouse_manager.pending_po_indices.where(query).joins(vendor: :user)
                           else
                             current_user.pending_po_indices.where(query).joins(vendor: :user)
                           end
@@ -43,6 +45,8 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   def vendors
     vendors = if current_user.admin?
                 Vendor.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name")
+              elsif current_user.warehouse_worker?
+                current_user.warehouse_manager.vendors.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name")
               else
                 current_user.vendors.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name")
               end
@@ -161,7 +165,9 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     params.require(:pending_po_index).permit(
       :po_name,
       :tracking_number,
-      :order_id
+      :company_address_id,
+      :order_id,
+      :pending_status
     )
   end
 

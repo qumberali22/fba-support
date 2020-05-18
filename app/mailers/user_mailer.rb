@@ -284,4 +284,10 @@ class UserMailer < ApplicationMailer
     mail(to: get_to_address("sina@sales.support"), cc: get_to_address("steven@sales.support"), from: "info@sales.support", subject: "Skus with Missing Cost for #{Date.current}")
   end
 
+  def send_reorder_stats(file_path)
+    attachments["re-order-stats-for-#{Date.current.to_s}.csv"] = File.read(file_path)
+    attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
+    mail(to: get_to_address("steven@sales.support"), cc: get_to_address(["sina@sales.support", "wesley@valiantfamily.co"]), from: "info@sales.support", subject: "#{Date.current.to_s} SKUs for reorder")
+  end
+
 end

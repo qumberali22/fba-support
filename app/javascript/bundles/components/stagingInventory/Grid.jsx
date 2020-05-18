@@ -1,6 +1,6 @@
 import React from 'react';
 import { round, findIndex } from 'lodash';
-import { Spin, Pagination, Tag, PageHeader, Checkbox, Input, Row, Col, Select, Button, Tooltip, Icon, Popconfirm, Switch } from 'antd';
+import { Spin, Pagination, Tag, PageHeader, Checkbox, Input, Select, Button, Tooltip, Icon, Popconfirm, Switch, InputNumber, Popover } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
 import moment from 'moment';
@@ -13,6 +13,7 @@ import AddToNewShipmentDrawer from './createNewShipment/AddToNewShipmentDrawer';
 import mix2DLabel from '../../actions/utils/mix2DLablePdf';
 
 const { Option } = Select;
+const { Group } = Input;
 
 class Grid extends React.Component {
   componentDidMount() {
@@ -50,6 +51,11 @@ class Grid extends React.Component {
       headerName: 'Product',
       children: [
         {
+            headerName: 'Received By',
+            field: 'received_by.full_name',
+            width: 150,
+            cellRenderer: ({ value }) => value || 'N/A'
+        }, {
           headerName: 'User',
           field: 'vendoritem.seller_sku.recent_vendor.user.full_name',
           width: 150,
@@ -61,9 +67,11 @@ class Grid extends React.Component {
           cellRenderer: ({ value }) => value || 'N/A'
         }, {
           headerName: 'PO#',
-          field: 'workable.pending_po_index.po_name',
+          field: 'workable.pending_po_index.po_code',
           width: 120,
-          cellRenderer: ({ value }) => value || 'N/A'
+          cellRenderer: ({ value, data }) => {
+            return (value || data.workable.pending_po_index.po_name || 'N/A');
+          }
         }, {
           headerName: 'Title',
           field: 'vendoritem.seller_sku.item_name',
@@ -102,6 +110,24 @@ class Grid extends React.Component {
           width: 110,
           sortable: true,
           cellRenderer: ({ value }) => value || 'N/A'
+        }, {
+          headerName: 'Stranded',
+          field: 'vendoritem.seller_sku.stranded',
+          width: 100,
+          cellRendererFramework: ({ value }) => {
+            if (value === true) {
+              return (
+                <div>
+                  <Tag color='#FF4848'>Yes</Tag>
+                </div>
+              );
+            } else if (value === false){
+              return (
+                <div>No</div>
+              );
+            }
+            return <div>N/A</div>;
+          }
         }, {
           headerName: 'Seller SKU',
           field: 'vendoritem.seller_sku.sku',
@@ -230,7 +256,12 @@ class Grid extends React.Component {
           field: 'workable_quantity',
           width: 110,
           cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
-        }
+        }, {
+          headerName: 'Printed Labels',
+          field: 'printed_labels_count',
+          width: 110,
+          cellRenderer: ({ value }) => (value || value >= 0 ? value : 'N/A')
+        },
       ]
     }, {
       headerName: 'Cost',
@@ -281,15 +312,116 @@ class Grid extends React.Component {
           box_qty,
           case_qty,
           work_order_detail,
-          inbound_shipment_item
+          inbound_shipment_item,
+          printed_labels_count
         } = data;
         const { seller_sku, full_name: userName, vendorasin, vendortitle } = vendoritem || {};
-        const { fnsku } = seller_sku || {};
+        const { fnsku, item_name } = seller_sku || {};
         const hasDetails = work_order_detail != null;
         const { small_image, name } = vendorasin || {};
 
         const { inbound_shipment } = inbound_shipment_item || {};
         const { shipment_id: shipmentId, shipment_name } = inbound_shipment || {};
+        const maxLabels = box_qty - printed_labels_count;
+        let userBoxQty = maxLabels;
+
+        const { GetFBALabel, getStagingInventory } = this.props;
+
+        const popover2D = () => (
+          <Popover
+            placement="left"
+            trigger="click"
+            content={
+              <div style={{ display: 'flex', flexDirection: 'row' }}>
+                <div>
+                  <span
+                    style={{
+                      marginRight: '5px',
+                      position: 'relative',
+                      top: '3px'
+                    }}>
+                    Number of Labels
+                    </span>
+                </div>
+                <div>
+                  <Group compact>
+                    <InputNumber
+                      autoFocus={true}
+                      min={1}
+                      max={maxLabels}
+                      onChange={(qty) => userBoxQty = qty}
+                      defaultValue={maxLabels}
+                      size="small"
+                      style={{ width: '60px' }}
+                    />
+                    <Button
+                      type='primary'
+                      disabled={printed_labels_count == box_qty}
+                      onClick={() => {
+                        this.handleBoxCententLabel({
+                        shipmentId,
+                        fnsku,
+                        numberOfBox: userBoxQty,
+                        qtyInBox: case_qty,
+                        userName,
+                        id,
+                        shipmentName: shipment_name,
+                        title: name || item_name || vendortitle
+                      });
+
+                      GetFBALabel({
+                        stageId: id,
+                        noOfLabels: userBoxQty
+                      }).then(({ isDownloaded }) => {
+                        if (!isDownloaded) return;
+                        getStagingInventory();
+                      });
+                    }}
+                      size="small">
+                      Get
+                      </Button>
+                  </Group>
+                </div>
+                <div>
+                  <Button
+                    type='primary'
+                    style={{ marginLeft: '10px' }}
+                    onClick={() => {
+                      this.handleBoxCententLabel({
+                      shipmentId,
+                      fnsku,
+                      numberOfBox: box_qty,
+                      qtyInBox: case_qty,
+                      userName,
+                      id,
+                      shipmentName: shipment_name,
+                      title: name || item_name || vendortitle
+                    });
+
+                    GetFBALabel({
+                      stageId: id,
+                      noOfLabels: null
+                    }).then(({ isDownloaded }) => {
+                      if (!isDownloaded) return;
+                      getStagingInventory();
+                    });
+                  }}
+                    size="small">
+                    Get All
+                    </Button>
+                </div>
+              </div>
+            }>
+            <Tooltip title='2D Label'>
+              <Button
+                disabled={!shipmentId || looseBox}
+                style={{ width: 35, marginRight: 5 }}
+                size='small'>
+                2D
+                </Button>
+            </Tooltip>
+          </Popover>
+        );
 
         return (
           <div>
@@ -315,24 +447,20 @@ class Grid extends React.Component {
               </Tooltip>
             </Popconfirm>
 
-            <Tooltip title='2D Label'>
-              <Button
-                disabled={!shipmentId || looseBox}
-                onClick={() => this.handleBoxCententLabel({
-                  shipmentId,
-                  fnsku,
-                  boxQty: box_qty,
-                  qtyInBox: case_qty,
-                  userName,
-                  id,
-                  shipmentName: shipment_name,
-                  title: name || value || vendortitle
-                })}
-                style={{ width: 35, marginRight: 5 }}
-                size='small'>
-                2D
-              </Button>
-            </Tooltip>
+            {
+              !shipmentId || looseBox
+                ? (
+                  <Tooltip title='2D Label'>
+                    <Button
+                      disabled={!shipmentId || looseBox}
+                      style={{ width: 35, marginRight: 5 }}
+                      size='small'>
+                      2D
+                    </Button>
+                  </Tooltip>
+                )
+                : popover2D()
+            }
 
             <Tooltip title='Mix 2D Label'>
               <Button
@@ -451,14 +579,20 @@ class Grid extends React.Component {
     setSelectedValuesForAddToShipment({ selectedWorkOrder: data });
   }
 
-  handleBoxCententLabel = ({ shipmentId, fnsku, boxQty, qtyInBox, userName, id, shipmentName, title }) => {
-    const { GetFBALabel } = this.props;
+  handleBoxCententLabel = ({ shipmentId, fnsku, numberOfBox, qtyInBox, userName, id, shipmentName, title }) => {
     const items = [
       { fnsku, qty: qtyInBox }
     ];
-    
-    GetFBALabel({ stageId: id });
-    mix2DLabel({ shipmentId, items, userName, numberOfBox: boxQty, shipmentName, title, is2D: true });
+
+    mix2DLabel({
+      shipmentId,
+      items,
+      userName,
+      numberOfBox,
+      shipmentName,
+      title,
+      is2D: true
+    });
   }
 
   handleModalOpen = ({ id, isCasePack = false, hasDetails = false }) => {
@@ -652,7 +786,9 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { pagination, total, workOrders, fetching, users = [], filters } = this.props;
+    const { pagination, total, workOrders, fetching, users = [], filters, current_user } = this.props;
+    const isAdmin = current_user && current_user.is_admin;
+
     const { isBeltMode } = this.state;
     const { pageNumber, pageSize } = pagination || {};
     const userFilterIndex = findIndex(filters, { field: 'user_id' });
@@ -741,7 +877,7 @@ class Grid extends React.Component {
         content: scanFilterTag
       },
       {
-        isVisble: true,
+        isVisble: isAdmin,
         content: (
           <Select
             value={value}
@@ -870,8 +1006,9 @@ class Grid extends React.Component {
   }
 }
 
-const mapStateToProps = ({ stagingInventory }) => ({
-  ...stagingInventory
+const mapStateToProps = ({ stagingInventory, current_user }) => ({
+  ...stagingInventory,
+  current_user
 });
 
 const mapActionsToProps = {
