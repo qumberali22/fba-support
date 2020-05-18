@@ -49,7 +49,8 @@ class GenerateFbaLabels
     pending_po = inbound_shipment_item.pending_po
     inbound_shipment = inbound_shipment_item.inbound_shipment
     in_a_box = (pending_po.case_quantity.presence || 1) / (pending_po.bundle_quantity.presence || 1)
-    box_count = inbound_shipment_item.quantity_shipped/in_a_box
+    box_count = (inbound_shipment_item.quantity_shipped/in_a_box).to_i
+    return if box_count <= 0
     title = pending_po.vendoritem.seller_sku.item_name || pending_po.vendoritem.vendorasin.name || pending_po.vendoritem.vendortitle
     shipment_str = "AMZN,PO:#{inbound_shipment.shipment_id},"
     label_data += shipment_str
