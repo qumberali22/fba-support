@@ -7,14 +7,15 @@ class PendingPoIndicesController < ApplicationController
   # GET /pending_po_indices.json
   def index
     @pending_po_index_status = PendingPoIndex.status_list
-    if current_user.admin?
+    if current_user.admin? || current_user.owner_worker?
       @user_option = User.where(id: PendingPoIndex.joins(vendor: :user).pluck("users.id"))
       @po_option = PendingPoIndex.all
       @vendor_option = Vendor.where(id: PendingPoIndex.all.pluck("vendor_id"))
     else
-      @user_option = [current_user]
-      @po_option = current_user.pending_po_indices
-		  @vendor_option = current_user.vendors.where(id: PendingPoIndex.all.pluck("vendor_id"))
+      user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+      @user_option = [user]
+      @po_option = user.pending_po_indices
+		  @vendor_option = user.vendors.where(id: PendingPoIndex.all.pluck("vendor_id"))
     end
 
   end
