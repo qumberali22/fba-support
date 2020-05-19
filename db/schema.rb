@@ -176,7 +176,7 @@ ActiveRecord::Schema.define(version: 20200513081041) do
     t.index ["vendorasin_id"], name: "index_entries_on_vendorasin_id", using: :btree
   end
 
-  create_table "fba_fulfillment_removal_order_details", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci" do |t|
+  create_table "fba_fulfillment_removal_order_details", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
     t.datetime "request_date"
     t.string   "order_id"
     t.string   "order_type"
@@ -293,6 +293,9 @@ ActiveRecord::Schema.define(version: 20200513081041) do
     t.datetime "updated_at",                                      null: false
     t.string   "reconcile_status",            default: "pending"
     t.integer  "user_id"
+    t.index ["amazon_order_id"], name: "index_financial_events_on_amazon_order_id", using: :btree
+    t.index ["amount_type"], name: "index_financial_events_on_amount_type", using: :btree
+    t.index ["posted_date"], name: "index_financial_events_on_posted_date", using: :btree
     t.index ["seller_sku_id"], name: "index_financial_events_on_seller_sku_id", using: :btree
     t.index ["user_id"], name: "index_financial_events_on_user_id", using: :btree
   end
@@ -786,6 +789,7 @@ ActiveRecord::Schema.define(version: 20200513081041) do
     t.integer  "warehouse_id"
     t.string   "labels_error_message"
     t.boolean  "for_bulk_shipment",    default: false
+    t.index ["invoice_number"], name: "index_pending_po_indices_on_invoice_number", using: :btree
     t.index ["tracking_number"], name: "index_pending_po_indices_on_tracking_number", using: :btree
     t.index ["vendor_id"], name: "index_pending_po_indices_on_vendor_id", using: :btree
   end
@@ -1057,6 +1061,7 @@ ActiveRecord::Schema.define(version: 20200513081041) do
     t.integer  "final_fullfillable_quantity",                                                     default: 0
     t.integer  "pack_count",                                                                      default: 1
     t.boolean  "skip_from_calculation",                                                           default: false
+    t.boolean  "stranded",                                                                        default: false
     t.index ["cost"], name: "index_seller_skus_on_cost", using: :btree
     t.index ["margin"], name: "index_seller_skus_on_margin", using: :btree
     t.index ["profit"], name: "index_seller_skus_on_profit", using: :btree

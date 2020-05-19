@@ -2,7 +2,7 @@ import axios from 'axios';
 import { findIndex } from 'lodash';
 import { notification } from 'antd';
 
-export const getPurchaseOrderDetails = (vendorId) => (dispatch, getState) => {
+export const getPurchaseOrderDetails = (vendorId, suggestionDay) => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().purchaseOrderDetails.pagination;
   const { filters, sortOptions } = getState().purchaseOrderDetails;
   dispatch({ type: 'GET_PURCHASE_ORDER_DETAILS_REQUEST' });
@@ -13,6 +13,7 @@ export const getPurchaseOrderDetails = (vendorId) => (dispatch, getState) => {
     params: {
       page: (pageNumber || 1),
       per: (pageSize || 25),
+      days_of_sale: suggestionDay,
       filters_hash: {
         filters: (filters || []),
         sortOptions: (sortOptions || {})
@@ -228,7 +229,6 @@ export const createPurchaseOrder = (
   vendorId
 ) => (dispatch) => {
   dispatch({ type: 'SEND_UNGATED_ORDER_ITEMS_REQUEST' });
-
   return axios({
     method: 'post',
     url: '/api/v2/purchase_orders/skip_gated',
@@ -240,6 +240,7 @@ export const createPurchaseOrder = (
     }
   }).then(({ data }) => {
     const { success, pending_po_index: pendingPoIndex } = data;
+
     if (success) {
       notification.success({
         message: 'CREATE PURCHASE ORDER',
@@ -494,9 +495,15 @@ export const saveCompanyAddress = ({
       });
       return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_SUCCESS' });
     }
+
+    let description = message;
+    if (messages && messages.length) {
+      description = messages.toString();
+    }
+
     notification.warning({
       message: 'SAVE COMPANY ADDRESSES',
-      description: messages.toString(),
+      description,
       top: 65
     });
     return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_FAILED' });

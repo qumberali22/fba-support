@@ -175,7 +175,7 @@ class Grid extends React.Component {
     return (
       <div>
         <Modal
-        title='Create a New Company Address'
+        title='Add new Company Address'
         visible={isModalForCompanyAddressVisible}
         maskClosable={false}
         footer={null}

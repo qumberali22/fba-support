@@ -59,6 +59,9 @@
     <% if controller?("react/sales") %>
       <%= javascript_pack_tag 'sales-bundle' %>
     <% end %>
+    <% if controller?("react/reprice") %>
+      <%= javascript_pack_tag 'reprice-bundle' %>
+    <% end %>
     <% if controller?("react/invoices") %>
       <%= javascript_pack_tag 'invoices-bundle' %>
     <% end %>
@@ -111,6 +114,10 @@
 
     <% if controller?("react/vendors") %>
       <%= javascript_pack_tag 'vendors-bundle' %>
+    <% end %>
+
+    <% if controller?("react/users") %>
+      <%= javascript_pack_tag 'workers-bundle' %>
     <% end %>
 
     <% if controller?("react/profit_calculation_managers") %>

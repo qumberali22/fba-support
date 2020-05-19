@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { findIndex } from 'lodash';
+import { findIndex, findKey, extend, get } from 'lodash';
 import { notification } from 'antd';
 
 
@@ -100,6 +100,10 @@ export const getUsers = () => (dispatch) => {
 
     return dispatch({ type: 'GET_USERS_FOR_PENDING_POS_FAILED' });
   });
+};
+
+export const setSortOptions = (sortOptions) => (dispatch, getState) => {
+  dispatch({ type: 'SET_SORT_OPTIONS_PENDING_POS_DETAILS', payload: { sortOptions } });
 };
 
 export const setVendorNameFilter = (vendorId) => (dispatch, getState) => {

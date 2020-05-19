@@ -38,6 +38,8 @@ class Address < ApplicationRecord
   after_save :manage_default_address
   after_destroy :assign_default_address
 
+  scope :owner_addresses, -> {where(addressable_type: "Company", owner_address: true)}
+
   def manage_default_address
     return unless default_address
     owner.addresses.where(addressable_type: addressable_type).where.not(id: id).update_all(default_address: false)
@@ -45,7 +47,8 @@ class Address < ApplicationRecord
 
   def assign_default_address
     return if !(default_address)
-    owner.addresses.where.not(id: id).first.update(default_address: true)
+    current_address = owner.addresses.where.not(id: id).first
+    current_address.update(default_address: true) if current_address
   end
 
   def owner

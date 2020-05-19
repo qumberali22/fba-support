@@ -129,7 +129,7 @@
             </a>
             <ul id="react-pos" class="nav sidebar-subnav collapse">
                <li class="<%= 'active' if controller?('react/purchase_orders') && action?('new_purchase_order') %>">
-                  <%= link_to 'New PO', react_po_list_path %>
+                  <%= link_to 'New PO Plan', react_po_list_path %>
                </li>
                <li class="<%= 'active' if controller?('react/purchase_orders') && action?('pending_po_indices') %>">
                   <%= link_to 'My Orders [Beta]', react_pending_po_indices_path %>
@@ -156,6 +156,29 @@
                <span>Sales</span>
             <% end %>
          </li>
+
+         <% if current_user.is_owner_repricer? %>
+            <li class="<%= 'active' if controller?('react/reprice') %>">
+               <a href='#react-rp' data-toggle="collapse">
+                  <em class="fa fa-tags"></em>
+                  <span>Repricer [Beta]</span>
+               </a>
+               <ul id="react-rp" class="nav sidebar-subnav collapse">
+                  <li class="<%= 'active' if controller?('react/reprice') && action?('repricing_products_listing') %>">
+                     <%= link_to 'Products', react_reprice_products_path %>
+                  </li>
+                  <li class="<%= 'active' if controller?('react/reprice') && action?('repricing_strategy_listing') %>">
+                     <%= link_to 'Strategies', react_reprice_strategy_listing_path %>
+                  </li>
+                  <li class="<%= 'active' if controller?('react/reprice') && action?('repricing_price_history') %>">
+                     <%= link_to 'Price History', react_reprice_price_history_path %>
+                  </li>
+                  <li class="<%= 'active' if controller?('react/reprice') && action?('repricing_settings') %>">
+                     <%= link_to 'Settings', react_reprice_settings_path %>
+                  </li>
+               </ul>
+            </li>
+         <% end %>
 
          <li class="<%= 'active' if controller?('inbound_flow') %>">
             <a href="#inbound_flow" title="Layouts" data-toggle="collapse">
@@ -237,7 +260,6 @@
                       <em class="icon-people"></em>
                       <span>Company Setting</span>
                    </a>
-
                    <ul id="company" class="nav sidebar-subnav collapse">
                      <% if current_user.company.present? %>
                         <li class="<%= 'active' if controller?('companies') && action?('show') %>" >
@@ -269,6 +291,15 @@
                      <%= link_to react_companies_path do  %>
                         <em class="fa fa-user"></em>
                         <span>Company</span>
+                     <% end %>
+                  </li>
+               <% end %>
+
+               <% unless current_user.worker? %>
+                  <li class="<%= 'active' if controller?('react/users') && action?('index') %>">
+                     <%= link_to react_users_path do  %>
+                        <em class="fa fa-user"></em>
+                        <span>Users</span>
                      <% end %>
                   </li>
                <% end %>
