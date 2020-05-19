@@ -193,6 +193,9 @@
                <li class="<%= 'active' if controller?('inbound_flow') && action?('index') %>">
                   <%= link_to 'Start', react_inbound_flow_index_path %>
                </li>
+               <li class="<%= 'active' if controller?('belt_removal') && action?('scan') %>">
+                  <%= link_to 'Scan 2D/Mix 2D', react_belt_removal_scan_path %>
+               </li>
             </ul>
          </li>
 

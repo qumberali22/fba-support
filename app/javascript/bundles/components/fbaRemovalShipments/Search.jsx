@@ -193,16 +193,19 @@ class Search extends React.Component {
       <div className="scanParent" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <Spin tip='Searching...' spinning={fetching} style={{ height: '100%' }}>
           <PageHeader
-            style={{ backgroundColor: '#07070833', marginTop: '-2px', height:'56px' }}
-            title="Scan Mode:"
-            subTitle={<Radio.Group onChange={this.handleScanModeChange} defaultValue={scanMode}>
-                <Radio value={"live"}>Live Scan</Radio>
-                <Radio value={"file"}>Image</Radio>
-              </Radio.Group>
+            style={{ backgroundColor: '#07070833', marginTop: '-2px', height:'100px' }}
+            title="Removal SCAN"
+            subTitle={
+              <span>
+                <Radio.Group onChange={this.handleScanModeChange} defaultValue={scanMode}>
+                  <Radio value={"live"}>Live Scan</Radio>
+                  <Radio value={"file"}>Image</Radio>
+                </Radio.Group>
+                <a href="/react/belt_removal/scan" key='1'> <Icon type="caret-right" /> 2D SCAN</a>
+              </span>
             }
           />
-
-          <div style={{ height: "calc(100% - 56px)"}}>
+          <div style={{ height: "calc(100% - 100px)"}}>
             {
               isFileScanMode
               ? (<div style={{ height: '32px' }}>
