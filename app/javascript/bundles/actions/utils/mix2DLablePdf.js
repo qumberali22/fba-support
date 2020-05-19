@@ -70,7 +70,7 @@ const generateMix2DLabelPdf = ({
 
     pdfDoc.setFontSize(70);
     pdfDoc.setFontStyle('bold');
-    pdfDoc.text(locations, centerX, height - 15, 'center');
+    pdfDoc.text(locations || 'N/A', centerX, height - 15, 'center');
 
     pdfDoc.setFontStyle('normal');
     pdfDoc.setFontSize(20);
