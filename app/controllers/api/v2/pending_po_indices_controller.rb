@@ -4,7 +4,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   def index
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash], "pending_po_indices")
-    pending_po_indices =  if current_user.admin?
+    pending_po_indices =  if current_user.admin? || current_user.owner_worker?
                             PendingPoIndex.where(query).joins(vendor: :user)
                           elsif current_user.warehouse_worker?
                             current_user.warehouse_manager.pending_po_indices.where(query).joins(vendor: :user)
@@ -34,7 +34,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   end
 
   def vendors
-    vendors = if current_user.admin?
+    vendors = if current_user.admin? || current_user.owner_worker?
                 Vendor.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name")
               elsif current_user.warehouse_worker?
                 current_user.warehouse_manager.vendors.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name")
