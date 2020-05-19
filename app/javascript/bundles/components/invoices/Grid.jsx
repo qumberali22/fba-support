@@ -1,7 +1,7 @@
 import React from "react";
-import { Empty, Tooltip, Spin, Row, Col, PageHeader, Divider, Icon, Input, InputNumber, Checkbox, Button, Modal, notification } from 'antd';
+import { Empty, Tooltip, Spin, Row, Col, Drawer, PageHeader, Divider, Icon, Input, InputNumber, Checkbox, Button, Modal, notification } from 'antd';
 import { AgGridReact } from "ag-grid-react";
-import { findIndex } from 'lodash';
+import { round, findIndex } from 'lodash';
 import moment from 'moment';
 import { getCustomerInvoicePDF } from '../../actions/utils/generatePDF';
 
@@ -17,7 +17,18 @@ const formatValue = (value) => {
 class Grid extends React.Component {
   state = {
     showChargeModal: false,
-    prepChecked: false
+    isDrawerVisible: false,
+    selectedPackQuantity: null,
+    prepChecked: false,
+    outboundShipments: []
+  }
+  formatAmount = (amount) => {
+    let value = 'N/A';
+    if (amount || amount === 0) {
+      value = round(amount, 2).toFixed(2);
+      value = `$${value}`;
+    }
+    return value;
   }
 
   componentDidMount() {
@@ -189,11 +200,16 @@ class Grid extends React.Component {
     updateInvoice();
   }
 
+  handleShowDrawer = (data) => {
+    const { pack_quantity, outbound_shipments } = data;
+    this.setState ({ isDrawerVisible: true, selectedPackQuantity: pack_quantity, outboundShipments:outbound_shipments });
+  }
+
   columnDefinitions = [
     {
       headerName: "Item Description",
       field: "title",
-      width: 190,
+      width: 170,
       pinned: 'left',
       filter: "agTextColumnFilter",
       filterParams: {
@@ -208,6 +224,26 @@ class Grid extends React.Component {
       filterParams: {
         filterOptions:['contains']
       }
+    },
+    {
+      headerName: "Seller Sku",
+      field: "seller_sku",
+      width: 100,
+      filter: false,
+      cellRenderer: ({ value }) => {
+        value = value || 'N/A';
+        return value;
+      },
+    },
+    {
+      headerName: "Vendor",
+      field: "vendor_name",
+      width: 100,
+      filter: false,
+      cellRenderer: ({ value }) => {
+        value = value || 'N/A';
+        return value;
+      },
     },
     {
       headerName: "Shipped Packs",
@@ -303,6 +339,30 @@ class Grid extends React.Component {
           </div>
         );
       }
+    },
+    {
+      headerName: "Actions",
+      width: 90,
+      filter: false,
+      pinned: 'right',
+      cellRendererFramework: (params) => {
+        const { data } = params;
+
+        return (
+          <div style={{ textAlign: 'center' }}>
+            <Tooltip title= "Show Related Pending Pos">
+              <Button
+                key="show"
+                className="primary"
+                style={{ height: '25px', padding: '5px', paddingTop: '2px' }}
+                onClick={() => this.handleShowDrawer(data)}
+                >
+                <Icon type="info-circle" theme="filled"/>
+              </Button>
+            </Tooltip>
+          </div>
+        );
+      },
     }
   ];
 
@@ -388,6 +448,64 @@ class Grid extends React.Component {
     }
   ];
 
+  shipmentColumnDefinitions = [
+      {
+        headerName: 'PO#',
+        field: 'workable.pending_po_index.po_code',
+        width: 120,
+        filter: false,
+        cellRenderer: ({ value, data }) => {
+          return (value || data.workable.pending_po_index.po_name || 'N/A');
+        }
+      },
+      {
+        headerName: 'Order ID',
+        field: 'workable.order_id',
+        width: 120,
+        filter: false,
+        cellRenderer: ({ value }) => {
+          return (value || 'N/A');
+        }
+      },
+      {
+        headerName: "Vendor",
+        field: "vendoritem.vendor",
+        width: 120,
+        filter: false,
+        cellRenderer: ({ value }) => {
+          value = value || 'N/A';
+          return value;
+        },
+      },
+      {
+        headerName: "Seller Sku",
+        field: "vendoritem.seller_sku.sku",
+        width: 120,
+        filter: false,
+        cellRenderer: ({ value }) => {
+          value = value || 'N/A';
+          return value;
+        },
+      },
+      {
+        headerName: "Shipped Quantity",
+        field: "in_shipment_quantity",
+        width: 140,
+        filter: false,
+        cellRenderer: ({ value }) => {
+          value = value || 'N/A';
+          return value;
+        },
+      },
+      {
+        headerName: "Cost",
+        field: "workable.cost",
+        width: 140,
+        filter: false,
+        cellRenderer: ({ value }) => this.formatAmount(value)
+      }
+  ];
+
   handleRemoveCharge = (charge_type) => {
     const { removeCharge } = this.props;
 
@@ -427,18 +545,23 @@ class Grid extends React.Component {
     }
   };
 
-  handleInvoiceDataUpdate = (event, key) => {
+  handleInvoiceDataUpdate = _.debounce((event, key) => {
     const { updateInvoiceData } =  this.props;
 
     let value = event.target.value;
     if (value === '') value = null;
 
-    if ((value === null) || (value && parseFloat(value) >= 0)) {
+    if ((value === null) || (value === 0) || (value && parseFloat(value) >= 0)) {
       const payload = {};
-      payload[key] = (value && parseFloat(value)) || null;
+
+      payload[key] = null;
+      if (value !== null) {
+        payload[key] = parseFloat(value);
+      }
+
       updateInvoiceData(payload);
     }
-  }
+  }, 500);
 
   handleOk = (e) => {
     let name = this.nameInput.current.state.value;
@@ -489,6 +612,75 @@ class Grid extends React.Component {
     }
   };
 
+  clearLocalState = () => {
+    this.setState({
+      isDrawerVisible: false
+    });
+  }
+
+  viewDrawerForInvoiceView = () => {
+    const { isDrawerVisible, selectedPackQuantity, outboundShipments } = this.state;
+    return (
+      <div>
+        <Drawer
+          title={'Pending POs'}
+          width='60%'
+          bodyStyle={{height:'calc(100% - 56px - 110px)'}}
+          style={{marginTop:'55px'}}
+          placement='right'
+          closable={true}
+          mask={false}
+          onClose={this.clearLocalState}
+          maskClosable={false}
+          destroyOnClose={true}
+          visible={isDrawerVisible}>
+            <strong> Total Shipped Packs: {selectedPackQuantity} </strong>
+            <div
+            className="ag-theme-balham"
+            style={{ height: "calc(100% - 56px - 35px - 40%)", padding: "5px" }}
+            >
+            <AgGridReact
+              reactNext={true}
+              rowSelection="multiple"
+              floatingFilter="true"
+              deltaRowDataMode={false}
+              animateRows={true}
+              columnDefs={this.shipmentColumnDefinitions}
+              rowData={outboundShipments}
+              rowHeight={30}
+              enableCellTextSelection={true}
+              getRowNodeId={({ id }) => (id)}
+              pagination={false}
+              suppressRowClickSelection={true}
+              suppressPaginationPanel={true}
+              suppressScrollOnNewData={true}
+              defaultColDef={this.defaultColDef}
+            />
+            </div>
+            <div
+              style={{
+                height: '110px',
+                position: 'absolute',
+                bottom: 0,
+                width: '100%',
+                borderTop: '1px solid #e8e8e8',
+                padding: '10px 16px',
+                textAlign: 'right',
+                left: 0,
+                background: '#fff',
+                borderRadius: '0 0 4px 4px',
+              }}>
+              <Button
+                style={{marginRight:'20px'}}
+                type='primary'
+                onClick={this.clearLocalState}>
+                Close
+              </Button>
+            </div>
+        </Drawer>
+      </div>
+    );
+  }
   handleCancel = (e) => {
     this.setState({ showChargeModal: false });
   };
@@ -677,6 +869,60 @@ class Grid extends React.Component {
     );
   }
 
+  showInputs = () => {
+    const { invoice } = this.props;
+
+    if (invoice && invoice.id) {
+      const discount = ((invoice.discount === 0) ? '0.00' : invoice.discount);
+      const tax_rate = ((invoice.tax_rate === 0) ? '0.00' : invoice.tax_rate);
+      const shipping_handling_fee = ((invoice.shipping_handling_fee === 0) ? '0.00' : invoice.shipping_handling_fee);
+
+      return (
+        <Row gutter={16}>
+          <Col span={8}>
+            <Input
+              type='number'
+              key='discount'
+              addonBefore="Discount: "
+              addonAfter="$"
+              onChange={(e) => {
+                e.persist();
+                this.handleInvoiceDataUpdate(e, 'discount')
+              }}
+              defaultValue={discount} />
+          </Col>
+
+          <Col span={8}>
+            <Input
+              type='number'
+              key='taxRate'
+              addonBefore="Tax Rate: "
+              addonAfter="%"
+              onChange={(e) => {
+                e.persist();
+                this.handleInvoiceDataUpdate(e, 'tax_rate')
+              }}
+              defaultValue={tax_rate} />
+          </Col>
+
+          <Col span={8}>
+            <Input
+              type='number'
+              key='shippingFee'
+              addonBefore="Shipping Fee: "
+              onChange={(e) => {
+                e.persist();
+                this.handleInvoiceDataUpdate(e, 'shipping_handling_fee')
+              }}
+              defaultValue={shipping_handling_fee} />
+          </Col>
+        </Row>
+      );
+    }
+
+    return null;
+  }
+
   invoiceEditTemplate = () => {
     const { invoice, invoiceItems, chargeList } = this.props;
     const showSpinner = !invoice.approval_date;
@@ -684,7 +930,7 @@ class Grid extends React.Component {
     const antIcon = <Icon type="warning" style={{ fontSize: 40, color: 'red' }}/>;
 
     return (
-      <Col span={13} style={{ height: '100%', overflowY: 'auto' }}>
+      <Col span={15} style={{ height: '100%', overflowY: 'auto' }}>
         <Spin id="editInvoiceTemplate" size="large" tip='You cannot edit approved invoice!' indicator={antIcon} spinning={!showSpinner}>
         <PageHeader
           style={{ border: '1px solid rgb(235, 237, 240)', marginTop: '-9px', marginRight: '-20px', height:'56px' }}
@@ -757,34 +1003,7 @@ class Grid extends React.Component {
 
         <Divider style={{ marginTop: '5px', marginBottom: '5px' }} />
 
-        <Row gutter={16}>
-          <Col span={8}>
-            <Input
-              key='discount'
-              addonBefore="Discount: "
-              addonAfter="$"
-              onChange={(e) => this.handleInvoiceDataUpdate(e, 'discount')}
-              value={invoice.discount || ''} />
-          </Col>
-
-          <Col span={8}>
-            <Input
-              type='number'
-              key='taxRate'
-              addonBefore="Tax Rate: "
-              addonAfter="%"
-              onChange={(e) => this.handleInvoiceDataUpdate(e, 'tax_rate')}
-              value={invoice.tax_rate || ''} />
-          </Col>
-
-          <Col span={8}>
-            <Input
-              key='shippingFee'
-              addonBefore="Shipping Fee: "
-              onChange={(e) => this.handleInvoiceDataUpdate(e, 'shipping_handling_fee')}
-              value={invoice.shipping_handling_fee || ''} />
-          </Col>
-        </Row>
+        {this.showInputs()}
 
         {this.state.showChargeModal
           ? (<Modal
@@ -824,7 +1043,7 @@ class Grid extends React.Component {
         <Spin tip='Loading...' spinning={showLoading}>
           <Row gutter={16} style={{ height: '100%', backgroundColor: '#FAFAFA' }}>
             {this.invoiceEditTemplate()}
-            <Col span={11} style={{ height: '100%', overflowY: 'auto' }}>
+            <Col span={9} style={{ height: '100%', overflowY: 'auto' }}>
               <PageHeader
                 style={{ border: '1px solid rgb(235, 237, 240)', marginTop: '-9px', backgroundColor: '#FAFAFA' }}
                 title="Preview"
@@ -843,6 +1062,7 @@ class Grid extends React.Component {
             </Col>
           </Row>
         </Spin>
+        {this.viewDrawerForInvoiceView()}
       </div>
     );
   }

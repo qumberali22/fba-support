@@ -9,10 +9,11 @@ class Api::V2::InboundShipmentsController < ActionController::API
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = map_filters(params[:filters_hash])
 
-    if current_user.admin?
+    if current_user.admin? || current_user.owner_worker?
       inbound_shipments = InboundShipment.all
     else
-      inbound_shipments = current_user.inbound_shipments
+      user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+      inbound_shipments = user.inbound_shipments
     end
 
     inbound_shipments = inbound_shipments.left_outer_joins(outbound_shipments: {vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]}).distinct.where('inbound_shipments.destination_fulfillment_center_id LIKE :search OR inbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{@search}%")
@@ -112,6 +113,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     seller_sku = work_order.vendoritem.seller_sku
     sku = seller_sku.sku
 
+    ((render json: {status: false, message: 'Can\'t add to a shipment because Seller SKU is stranded.'}, status: 422 );return) if seller_sku.stranded?
     ((render json: {status: false, message: "Can't add to existing because Sku status is not ok, and it is #{seller_sku.sku_status}!"}, status: 422);return) unless seller_sku.sku_status == "OK"
 
     same_product = inbound_shipment.inbound_shipment_items.where(seller_sku:  sku).first
@@ -383,7 +385,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
       shipment.generate_invoice
       shipment.generate_shipment_invoice
       shipment.shipment_locations.update(inbound_shipment_id: nil)
-      UserMailer.shipment_mark_as_shipped_notification(user, sku_count, total_units).deliver_now
+      shipment.outbound_shipments.update(removal_label_status: "HIDDEN")
+      UserMailer.shipment_mark_as_shipped_notification(user, sku_count, total_units, shipment.shipment_id).deliver_now
       render json: {success: true, message: "Shipment mark as SHIPPED and Locations have been released!"}, status: 200
     else
       render json: {success: false, message: response[:error].to_s}, status: 422

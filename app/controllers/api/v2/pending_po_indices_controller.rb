@@ -4,8 +4,10 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   def index
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash], "pending_po_indices")
-    pending_po_indices =  if current_user.admin?
+    pending_po_indices =  if current_user.admin? || current_user.owner_worker?
                             PendingPoIndex.where(query).joins(vendor: :user)
+                          elsif current_user.warehouse_worker?
+                            current_user.warehouse_manager.pending_po_indices.where(query).joins(vendor: :user)
                           else
                             current_user.pending_po_indices.where(query).joins(vendor: :user)
                           end
@@ -32,8 +34,10 @@ class Api::V2::PendingPoIndicesController < ActionController::API
   end
 
   def vendors
-    vendors = if current_user.admin?
+    vendors = if current_user.admin? || current_user.owner_worker?
                 Vendor.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name")
+              elsif current_user.warehouse_worker?
+                current_user.warehouse_manager.vendors.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name")
               else
                 current_user.vendors.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name")
               end
@@ -46,9 +50,9 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     user = pending_po_index.vendor.user
     file_name = "#{pending_po_index.vendor.name}-#{pending_po_index.po_index}"
     csv_is = CSV.generate do |csv|
-      csv << ["Product Name", "Vendor SKU", "UPC", "Total Case Buy", "Total Unit Buy", "Unit Cost", "Subtotal"]
+      csv << ["Product Name", "Vendor SKU", "UPC", "Total Case Buy", "Total Unit Buy", "Unit Cost", "Subtotal", "Profit", "BuyBox Price", "Fba Fee", "Prep Fee", "Commission Fee", "Storage Fee"]
       pending_po_index.pending_pos.each do |pending_po|
-        csv << [pending_po.vendoritem.title, pending_po.vendoritem.vendorsku, pending_po.vendoritem.upc,  pending_po.order_quantity / [pending_po.case_quantity.to_i, 1].max, pending_po.order_quantity, pending_po.cost, (pending_po.order_quantity * pending_po.cost )]
+        csv << [pending_po.vendoritem.title, pending_po.vendoritem.vendorsku, pending_po.vendoritem.upc,  pending_po.order_quantity / [pending_po.case_quantity.to_i, 1].max, pending_po.order_quantity, pending_po.cost, (pending_po.order_quantity * pending_po.cost), pending_po.bundle_profit, pending_po.vendoritem.vendorasin.try(:buyboxprice).to_f, pending_po.vendoritem.vendorasin.try(:fbafee).to_f, pending_po.vendoritem.prep_fee, pending_po.vendoritem.vendorasin.try(:commissiionfee).to_f, pending_po.vendoritem.current_storage_fee]
       end
     end
 
@@ -125,8 +129,9 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     params.require(:pending_po_index).permit(
       :po_name,
       :tracking_number,
-      :invoice_number,
-      :order_id
+      :company_address_id,
+      :order_id,
+      :pending_status
     )
   end
 

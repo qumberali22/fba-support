@@ -30,11 +30,12 @@ class Api::V2::SellerSkusController < ApplicationController
   end
 
   def aggregate_records
-    @inventories = current_user.seller_skus.valid.joins(:vendorasin)
+    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    @inventories = user.seller_skus.valid.joins(:vendorasin)
     filter_records
     sort_records
 
-    data_hash = FiltersService.make_aggregate_records_hash(@inventories, current_user)
+    data_hash = FiltersService.make_aggregate_records_hash(@inventories, user)
     render json: data_hash
   end
 
@@ -51,6 +52,7 @@ class Api::V2::SellerSkusController < ApplicationController
       @inventories = @inventories.where(status: filter[:value]) if filter[:field] == "status" and filter[:value].present?
       @inventories = @inventories.where(item_condition: filter[:value]) if filter[:field] == "item_condition" and filter[:value].present?
       @inventories = @inventories.where(cost: [0, nil]) if filter[:field] == "missing_cost" and filter[:value].present?
+      @inventories = @inventories.where(stranded: filter[:value]) if filter[:field] == "stranded" and filter[:value].present?
       @inventories = @inventories.joins(vendoritems: :vendor).where(vendoritems: {vendors: {id: filter[:value]}}) if filter[:field] == "vendor_id" and filter[:value].present?
       @days_of_sale = filter[:value] if filter[:field] == "days_of_sale"
     end
@@ -100,7 +102,8 @@ class Api::V2::SellerSkusController < ApplicationController
   end
 
   def vendors
-    render json: { status: 200, message: current_user.vendors.includes(:warehouse_vendor).as_json }
+    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    render json: { status: 200, message: user.vendors.includes(:warehouse_vendor).as_json }
   end
 
   def sync
@@ -180,6 +183,7 @@ class Api::V2::SellerSkusController < ApplicationController
   end
 
   def set_inventories user, for_profit_calculation=false
+    user = user.warehouse_worker? ? user.warehouse_manager : user
     if for_profit_calculation
       @inventories = user.seller_skus.joins(:vendorasin)
     else

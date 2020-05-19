@@ -1,7 +1,7 @@
 import React from 'react';
 import { round } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, DatePicker, Popconfirm, Pagination, Range, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
+import { Spin, Tooltip, DatePicker, Tag, Popconfirm, Pagination, Range, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import pendingPosStatus from '../../constants/posStatuses';
 
@@ -61,12 +61,15 @@ class allOrdersGrid extends React.Component {
     let { newValue, oldValue , colDef, node } = params;
     let { field } = colDef;
     const { id } = params.data;
+    if(newValue == 'N/A'){
+      newValue= '';
+    }
     const pending_pos_index = {
     }
     pending_pos_index[field] = newValue;
     let isValueChanged = false;
-    if (newValue) {
-      if(field == "order_id"){
+    if (newValue || newValue == '') {
+      if(field == "order_id" || field == "status"){
         newValue = newValue;
         oldValue = oldValue;
           params.data[field]= newValue;
@@ -182,8 +185,48 @@ class allOrdersGrid extends React.Component {
         return 'Inactive';
       }
     }, {
+      headerName: "PO Status",
+      field: "status",
+      width: 120,
+      editable: true,
+      cellEditor: 'agSelectCellEditor',
+      cellEditorParams: {
+        values: ['N/A', 'Backorder', 'Mismatch', 'Confirmed', 'Discontinued', 'Cancelled', 'Completed'],
+       },
+      cellRendererFramework: (params) => {
+        const { value } = params;
+        if (value) {
+          return (
+            <div>
+              <Tag
+                color={
+                  value === "Completed"
+                    ? "#23C220"
+                    : value === "Backorder"
+                    ? "#EA9604"
+                    : value === "Discontinued"
+                    ? "#3033F7"
+                    : value === "Cancelled"
+                    ? "#E53838"
+                    : value === "Confirmed"
+                    ? "#9A34EA"
+                    : value === "Mismatch"
+                    ? "#EF62DE"
+                    : "#40A2FF"
+                }
+              >
+                {value}
+              </Tag>
+            </div>
+          );
+        }
+        return <div>N/A</div>;
+      },
+      valueSetter: this.pendingPosUpdate,
+    }, {
       headerName: 'Created',
       field: 'created_at',
+      sortable: true,
       width: 150,
       cellRenderer: ({ value }) => {
         if (value) {
@@ -207,6 +250,7 @@ class allOrdersGrid extends React.Component {
         {
           headerName: 'Bundle',
           field: 'bundle_quantity',
+          sortable: true,
           width: 100,
           editable: true,
           cellRendererFramework: (params) => {
@@ -224,6 +268,7 @@ class allOrdersGrid extends React.Component {
         {
           headerName: 'Ordered',
           field: 'order_quantity',
+          sortable: true,
           width: 100,
           cellRenderer: ({ value }) => {
             if (value || value >= 0){
@@ -235,6 +280,17 @@ class allOrdersGrid extends React.Component {
         {
           headerName: 'Received',
           field: 'received_quantity',
+          sortable: true,
+          width: 100,
+          cellRenderer: ({ value }) => {
+            if (value || value >= 0){
+              return value;
+            }
+            return 'N/A';
+          }
+        }, {
+          headerName: 'Shipped Packs',
+          field: 'shipped_to_amz',
           width: 100,
           cellRenderer: ({ value }) => {
             if (value || value >= 0){
@@ -245,6 +301,7 @@ class allOrdersGrid extends React.Component {
         },{
           headerName: 'Paid',
           field: 'paid_qty',
+          sortable: true,
           width: 100,
           cellRenderer: ({ value }) => {
             if (value || value >= 0){
@@ -255,6 +312,7 @@ class allOrdersGrid extends React.Component {
         }, {
           headerName: 'Confirmed',
           field: 'confirmed_qty',
+          sortable: true,
           width: 110,
           editable: true,
           cellRendererFramework: (params) => {
@@ -292,8 +350,21 @@ class allOrdersGrid extends React.Component {
         {
           headerName: 'Unit',
           field: 'cost',
+          sortable: true,
           width: 100,
           editable: true,
+          comparator: function (number1, number2) { 
+            if (number1 === null && number2 === null) {
+                return 0;
+            }
+            if (number1 === null) {
+              return -1;
+            }
+            if (number2 === null) {
+                return 1;
+            }
+            return number1 - number2;
+          },
           cellRendererFramework: (params) => {
             let { value } = params;
 
@@ -311,7 +382,20 @@ class allOrdersGrid extends React.Component {
         {
           headerName: 'Order',
           field: 'order_cost',
+          sortable: true,
           width: 100,
+          comparator: function (number1, number2) { 
+            if (number1 === null && number2 === null) {
+                return 0;
+            }
+            if (number1 === null) {
+              return -1;
+            }
+            if (number2 === null) {
+                return 1;
+            }
+            return number1 - number2;
+          },
           cellRenderer: ({ value }) => {
             return this.formatAmount(value);
           }
@@ -319,22 +403,25 @@ class allOrdersGrid extends React.Component {
         {
           headerName: 'Confirmed',
           field: 'confirmed_cost',
+          sortable: true,
           width: 100,
+          comparator: function (number1, number2) { 
+            if (number1 === null && number2 === null) {
+                return 0;
+            }
+            if (number1 === null) {
+              return -1;
+            }
+            if (number2 === null) {
+                return 1;
+            }
+            return number1 - number2;
+          },
           cellRenderer: ({ value }) => {
             return this.formatAmount(value);
           }
         }
       ]
-    }, {
-      headerName: 'Shipped Packs',
-      field: 'shipped_packs',
-      width: 110,
-      cellRenderer: ({ value }) => {
-        if (value || value >= 0){
-          return value;
-        }
-        return 'N/A';
-      }
     }, {
       headerName: 'Date',
       field: 'created_at',
@@ -427,6 +514,7 @@ class allOrdersGrid extends React.Component {
     }, {
       headerName: 'Remaining',
       field: 'remained',
+      sortable: true,
       width: 100,
       cellRenderer: ({ value }) => {
         if (value || value >= 0){

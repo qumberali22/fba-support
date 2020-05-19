@@ -50,16 +50,6 @@ namespace :deploy do
   after :finishing, :'passenger:restart'
 end
 
-after 'deploy:publishing', 'systemd:sidekiq_restart:reload-or-restart'
-after 'deploy:publishing', 'systemd:matching_product:reload-or-restart'
-after 'deploy:publishing', 'systemd:lowest_price:reload-or-restart'
-after 'deploy:publishing', 'systemd:jungle_scout:reload-or-restart'
-after 'deploy:publishing', 'systemd:finalize_file_upload:reload-or-restart'
-after 'deploy:publishing', 'systemd:fee_estimate:reload-or-restart'
-after 'deploy:publishing', 'systemd:competitive_price:reload-or-restart'
-after 'deploy:publishing', 'systemd:amazon_offers:reload-or-restart'
-after 'deploy:publishing', 'systemd:categories_by_api:reload-or-restart'
-after 'deploy:publishing', 'systemd:prep_fee_estimate:reload-or-restart'
 #
 # namespace :flock_assets do
 #   desc "npm install"

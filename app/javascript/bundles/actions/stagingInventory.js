@@ -496,9 +496,15 @@ export const saveCompanyAddress = ({
       });
       return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_STAGING_INVENTORY_SUCCESS' });
     }
+
+    let description = message;
+    if (messages && messages.length) {
+      description = messages.toString();
+    }
+
     notification.warning({
       message: 'SAVE COMPANY ADDRESSES',
-      description: messages.toString(),
+      description,
       top: 65
     });
     return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_STAGING_INVENTORY_FAILED' });
@@ -623,11 +629,14 @@ export const setUserFilterForWorkOrderFromReceiving = ({ user }) => (dispatch, g
   dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters, users } });
 };
 
-export const GetFBALabel = ({ stageId }) => (dispatch) => {
+export const GetFBALabel = ({ stageId, noOfLabels }) => (dispatch) => {
   dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_REQUEST' });
   return axios({
     method: 'GET',
     url: `/api/v2/outbound_shipments/${stageId}/print_fba_labels`,
+    params: {
+      labels_to_print: noOfLabels
+    },
     responseType: 'blob'
   })
     .then(({ data }) => {
@@ -644,6 +653,7 @@ export const GetFBALabel = ({ stageId }) => (dispatch) => {
       });
 
       dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_SUCCESS' });
+      return { isDownloaded: true };
     })
     .catch((error) => {
       const { response } = error || {};
@@ -678,7 +688,8 @@ export const GetFBALabel = ({ stageId }) => (dispatch) => {
           top: 65
         });
       }
-      return dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_FAILED' });
+      dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_FAILED' });
+      return { error };
     });
 };
 

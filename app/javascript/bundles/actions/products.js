@@ -215,6 +215,28 @@ export const setVendorNameFilter = (vendorIds) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTERS_PRODUCTS', payload: { filters } });
 }
 
+export const setStrandedFilter = (stranded) => (dispatch, getState) => {
+  const { filters } = getState().products;
+  const filterIndex = findIndex(filters, { field: 'stranded' });
+  if (filterIndex === -1) {
+    if (stranded === true) {
+      filters.push({
+        field: 'stranded',
+        operator: '=',
+        value: stranded
+      });
+    }
+  } else {
+      if (stranded === false) {
+        filters.splice(filterIndex, 1);
+      } else if (!stranded) {
+        filters.splice(filterIndex, 1);
+      }
+  }
+
+  dispatch({ type: 'SET_FILTERS_PRODUCTS', payload: { filters } });
+}
+
 export const setKeywordFilter = (keyword) => (dispatch, getState) => {
   const { filters } = getState().products;
   
