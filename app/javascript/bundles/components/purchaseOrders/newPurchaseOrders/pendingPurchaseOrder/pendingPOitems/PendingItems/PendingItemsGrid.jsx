@@ -191,11 +191,11 @@ export default class AddToShipmentModal extends Component {
           cellRenderer: ({ data }) => {
             const { case_quantity, order_quantity, bundle_quantity } = data || {};
 
-            if (case_quantity == 1) {
-              return (order_quantity / bundle_quantity);
-            }
+            if (case_quantity > 1) {
+              return 'N/A'
+            } 
 
-            return 'N/A';
+            return (order_quantity / bundle_quantity);
           }
         },
         {
