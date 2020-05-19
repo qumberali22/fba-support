@@ -667,11 +667,14 @@ class Grid extends React.Component {
   handleAddToNewShipmentModelOpen = () => {
     const { getWarehouses, selectedWorkOrder } = this.props;
 
-    const { vendoritem } = selectedWorkOrder || {};
-    const { seller_sku: sellerSKU } = vendoritem || {};
-    const { recent_vendor: recentVendor } = sellerSKU || {};
-    const { user } = recentVendor || {};
-    const { company_id: companyId } = user || {};
+    const { workable } = selectedWorkOrder || {};
+    const { pending_po_index } = workable || {};
+    const { vendor } = pending_po_index || {};
+    const { user } = vendor || {};
+
+    const companyId = user && user.company && user.company.id;
+
+    console.log('Company ID: ', companyId);
 
     getWarehouses({ companyId });
     this.setState({ isAddToNewShipmentDrawerOpen: true });
@@ -829,7 +832,7 @@ class Grid extends React.Component {
 
   render() {
     const { pagination, total, workOrders, fetching, users = [], filters, current_user } = this.props;
-    const isAdmin = current_user && current_user.is_admin;
+    const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin);
 
     const { isBeltMode } = this.state;
     const { pageNumber, pageSize } = pagination || {};
