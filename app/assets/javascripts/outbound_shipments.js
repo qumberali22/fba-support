@@ -492,7 +492,7 @@ $('#datatable_autobagger_list tbody').on('click', 'tr', function () {
           $("#img_product").attr('src',data.vendoritem.vendorasin.large_image);
           $("#div_single_unit").text(data.received_quantity);
           $("#div_bag_no").text("Bag "+data.vendoritem.seller_sku.bagger_number);
-          $("#div_pack").text("Pack of "+data.vendoritem.packcount);
+          $("#div_pack").text("Pack of "+data.bundle_quantity);
           $("#div_box_qty").text(data.shipped_packs);
           $("#div_itemname").text(data.name);
 

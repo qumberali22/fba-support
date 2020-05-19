@@ -278,7 +278,7 @@ module SellerSkusHelper
       :error_message => "",
       :msg => "OK"
     }
-    vendoritems = Vendoritem.where(id: ids).left_outer_joins(:seller_sku).where("seller_skus.id is null")
+    vendoritems = Vendoritem.where(id: ids).left_outer_joins(:seller_sku).where("seller_skus.id is null OR seller_skus.status = 'Archived' OR seller_skus.status IS NULL")
     if vendoritems.count  == 0
       result[:status] = 200
       result[:error_message] = "Please select the valid items."
@@ -305,22 +305,26 @@ module SellerSkusHelper
     sku_titles = []
 
     vendoritems.each do |vendoritem|
-      sku_title = "#{user.first_name[0..2]}_#{vendoritem.vendorsku}"
-      sku_title = vendoritem.pre_defined_sku unless vendoritem.pre_defined_sku.blank?
+      if vendoritem.seller_sku.present?
+        sku_title = vendoritem.seller_sku.sku
+      else
+        sku_title = "#{user.first_name[0..2]}_#{vendoritem.vendorsku}"
+        sku_title = vendoritem.pre_defined_sku unless vendoritem.pre_defined_sku.blank?
 
-      sku_title = "#{sku_title}_#{[*('a'..'z'),*('0'..'9')].shuffle[0,3].join}" if recreate
-      sku = user.seller_skus.find_by(:vendorasin_id => vendoritem.vendorasin.id)
-      unless sku.nil?
-        vendoritem.update(seller_sku_id: sku.id)
-        next
-      end
-      count = SellerSku.where('sku like ? or sku = ?', "#{sku_title}-%","#{sku_title}").count + sku_titles.count(sku_title)
-      sku_titles << sku_title
+        sku_title = "#{sku_title}_#{[*('a'..'z'),*('0'..'9')].shuffle[0,3].join}" if recreate
+        sku = user.seller_skus.valid.find_by(:vendorasin_id => vendoritem.vendorasin.id)
+        unless sku.nil?
+          vendoritem.update(seller_sku_id: sku.id)
+          next
+        end
+        count = SellerSku.where('sku like ? or sku = ?', "#{sku_title}-%","#{sku_title}").count + sku_titles.count(sku_title)
+        sku_titles << sku_title
 
-      if count > 0
-        sku_title = "#{sku_title}-#{count}"
-        unless SellerSku.find_by(sku: sku_title).nil?
-          sku_title = "#{sku_title}-#{[*('a'..'z'),*('0'..'9')].shuffle[0,4].join}"
+        if count > 0
+          sku_title = "#{sku_title}-#{count}"
+          unless SellerSku.find_by(sku: sku_title).nil?
+            sku_title = "#{sku_title}-#{[*('a'..'z'),*('0'..'9')].shuffle[0,4].join}"
+          end
         end
       end
 
@@ -397,6 +401,7 @@ module SellerSkusHelper
                             error_asin_id = creating_list.select{|item| item[:sku_title] == sku}.first[:asin_id]
                             item = Vendoritem.where(id: ids).find_by(vendorasin_id: error_asin_id)
                             item.po.update(sku_status: error_msg) if item && item.po
+                            item.seller_sku.update(sku_status: error_msg) if item.seller_sku.present?
                             error_message = "#{error_message}#{sku}: #{error_msg}\n"
                             puts "sku_feed#{error_message}"
                           end
@@ -764,20 +769,26 @@ module SellerSkusHelper
           break
         end
       end
+
+      if error_sku.blank?
+        sku = extract_string(error_message, "sku=", ",")
+        error_sku = user.seller_skus.find_by(sku: sku)
+        @reason = extract_string(error_message, "reason=", "]").delete(")")
+      end
+
       if error_sku.present?
         if error_message.downcase.include? "reason HAZMAT".downcase
           error_sku.sku_status = "HAZMAT"
-          error_sku.save
         elsif error_message.downcase.include? "reason ITEM_INELIGIBLE".downcase
           error_sku.sku_status = "ITEM_INELIGIBLE"
-          error_sku.save
         elsif error_message.downcase.include? "reason ITEM_STRANDED".downcase
           error_sku.sku_status = "ITEM_STRANDED"
-          error_sku.save
+        elsif @reason.present?
+          error_sku.sku_status = @reason
         else
           error_sku.sku_status = error_message
-          error_sku.save
         end
+        error_sku.save
       end
       return {message: error_message, status: false}
     rescue Exception => error
@@ -821,6 +832,10 @@ module SellerSkusHelper
       end
     end
     return {message: "OK", status: true}
+  end
+
+  def extract_string(string, start_f, end_t)
+    string[/#{start_f}(.*?)#{end_t}/m, 1]
   end
 
 end

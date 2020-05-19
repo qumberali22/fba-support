@@ -112,6 +112,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     seller_sku = work_order.vendoritem.seller_sku
     sku = seller_sku.sku
 
+    ((render json: {status: false, message: 'Can\'t add to a shipment because Seller SKU is stranded.'}, status: 422 );return) if seller_sku.stranded?
     ((render json: {status: false, message: "Can't add to existing because Sku status is not ok, and it is #{seller_sku.sku_status}!"}, status: 422);return) unless seller_sku.sku_status == "OK"
 
     same_product = inbound_shipment.inbound_shipment_items.where(seller_sku:  sku).first
@@ -383,7 +384,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
       shipment.generate_invoice
       shipment.generate_shipment_invoice
       shipment.shipment_locations.update(inbound_shipment_id: nil)
-      UserMailer.shipment_mark_as_shipped_notification(user, sku_count, total_units).deliver_now
+      shipment.outbound_shipments.update(removal_label_status: "HIDDEN")
+      UserMailer.shipment_mark_as_shipped_notification(user, sku_count, total_units, shipment.shipment_id).deliver_now
       render json: {success: true, message: "Shipment mark as SHIPPED and Locations have been released!"}, status: 200
     else
       render json: {success: false, message: response[:error].to_s}, status: 422

@@ -27,6 +27,7 @@
 # Indexes
 #
 #  index_vendoritems_on_asin_and_upc                 (asin,upc)
+#  index_vendoritems_on_case_quantity                (case_quantity)
 #  index_vendoritems_on_seller_sku_id                (seller_sku_id)
 #  index_vendoritems_on_vendor_id                    (vendor_id)
 #  index_vendoritems_on_vendorasin_id                (vendorasin_id)
@@ -49,6 +50,18 @@ class Vendoritem < ApplicationRecord
   accepts_nested_attributes_for :vendorasin, reject_if: proc { |attributes| attributes['name'].blank? }
   validates :packcount, numericality: { greater_than: 0 }
 
+  after_update :update_pos_and_pending_pos, if: :packcount_changed?
+  after_update :update_ssku_cost, if: :cost_changed?
+
+  def update_ssku_cost
+    seller_sku.update(cost: cost) if seller_sku
+  end
+
+  def update_pos_and_pending_pos
+    pending_pos.update_all(bundle_quantity: packcount) if packcount_changed?
+    po.update_column(:bundle_quantity, packcount) if po.present? && packcount_changed?
+  end
+
 
   belongs_to :vendor
 
@@ -69,12 +82,12 @@ class Vendoritem < ApplicationRecord
     if vendorasin.nil? || vendorasin.buyboxprice.nil? || cost.nil? || vendorasin.fbafee.nil?
       return 0
     else
-      return (profit / cost / packcount * 100).to_f.round(2)
+      return (profit / cost / [packcount.to_i, 1].max * 100).to_f.round(2)
     end
   end
 
   def packcost
-    (packcount || 1) *cost
+    ([packcount.to_i, 1].max || 1) *cost
   end
 
   def self.sorted_by_margin
@@ -82,12 +95,8 @@ class Vendoritem < ApplicationRecord
   end
 
   def title
-    title = vendortitle || vendorasin.name
-    unless title.nil?
-      title
-    else
-      "Missing Name"
-    end
+    title = vendortitle || vendorasin.name || seller_sku&.item_name
+    title.presence || "Missing Name"
   end
 
   def as_json(options={})
@@ -205,7 +214,7 @@ class Vendoritem < ApplicationRecord
         if seller_sku.prepinstruction.downcase.include? "Taping".downcase
           fee += TAPING_CHARGES
         end
-        if packcount > 1
+        if [packcount.to_i, 1].max  > 1
           fee += QUANTITY_IN_CASE_CHARGES
         end
       end
@@ -213,16 +222,15 @@ class Vendoritem < ApplicationRecord
     fee
   end
 
-  def update_seller_sku
+  def update_seller_sku(update_vendor = false)
     if seller_sku.present?
       formatted_margin = margin.infinite? ? 0.0 : margin
-      seller_sku.update(cost: cost,
-                        profit: profit,
+      seller_sku.update(profit: profit,
                         margin: formatted_margin,
                         min_price: min_price.to_f,
                         max_price: max_price.to_f,
-                        vendor_id: vendor.try(:id).presence,
-                        pack_count: packcount)
+                        pack_count: [packcount.to_i, 1].max)
+      seller_sku.update(vendor_id: vendor.id) if update_vendor
     end
   end
 

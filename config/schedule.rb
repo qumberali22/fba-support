@@ -25,6 +25,10 @@ when 'production'
     rake "reports:run_real_time", :environment => :production
   end
 
+  every 30.minutes do
+    rake "reports:process_stranded_reports", :environment => :production
+  end
+
   every 1.day, at: "01:00 am" do
     rake "reports:run_daily", :environment => :production
   end
@@ -35,10 +39,6 @@ when 'production'
 
   every 1.day, at: '7:00 am' do
     runner "GlobalReadReportWorker.perform_async()", :environment => :production
-  end
-
-  every 1.day, at: '9:00 am' do
-    runner "PullStrandedInventoryWorker.perform_async()", :environment => :production
   end
 
   every '30 */4 * * *' do
@@ -125,7 +125,7 @@ when 'production'
     rake "pay_invoices:shipment_invoices", :environment => :production
   end
 
-  every 1.day, at: '11:30 pm' do
+  every 1.day, at: '10:00 am' do
     rake "reports:affiliates_stats_to_manager", :environment => :production
   end
 
@@ -149,6 +149,18 @@ when 'production'
     runner "ChargeFailedInvoicesWorker.perform_async", :environment => :production
   end
 
+  every 1.day, at: '11:00 am' do
+    runner "NotifyAboutSkusWithMissingCostWorker.perform_async", :environment => :production
+  end
+
+  every 1.day, at: '10:00 am' do
+    runner "NotifyAboutSkusWithHighPackCountWorker.perform_async", :environment => :production
+  end
+
+  every 1.day, at: '12:00 pm' do
+    runner "StatsForReOrderSkusWorker.perform_async", :environment => :production
+  end
+
 when 'staging'
 
   every 6.hours do
@@ -159,12 +171,12 @@ when 'staging'
     runner "GlobalRequestListReportWorker.perform_async()", :environment => :staging
   end
 
-  every 1.day, at: '7:00 am' do
-    runner "GlobalReadReportWorker.perform_async()", :environment => :staging
+  every 30.minutes do
+    rake "reports:process_stranded_reports", :environment => :staging
   end
 
-  every 1.day, at: '9:00 am' do
-    runner "PullStrandedInventoryWorker.perform_async()", :environment => :staging
+  every 1.day, at: '7:00 am' do
+    runner "GlobalReadReportWorker.perform_async()", :environment => :staging
   end
 
   every '30 */4 * * *' do

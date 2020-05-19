@@ -1,0 +1,194 @@
+export const REPRICE_CHANGE_TREE_CODES = {
+  onlyLowest: {
+    default: 1,
+    belowMinimum: {
+      dontReprice: 2,
+      setMinimum: 3,
+      byCompetition: 4
+    },
+    aboveMaximum: {
+      dontReprice: 5,
+      setMaximum: 6,
+      byCompetition: 7
+    },
+    noCompetitor: {
+      dontReprice: 8,
+      setMaximum: 9,
+      byCompetition: 10
+    },
+    ifYouAreOnlySeller: {
+      dontReprice: 70,
+      setMaximum: 71
+    }
+  },
+  onlyBuyBox: {
+    default: 11,
+    belowMinimum: {
+      dontReprice: 12,
+      setMinimum: 13,
+      byCompetition: 14
+    },
+    aboveMaximum: {
+      dontReprice: 15,
+      setMaximum: 16,
+      byCompetition: 17
+    },
+    noCompetitor: {
+      dontReprice: 18,
+      setMaximum: 19,
+      byCompetition: 20
+    },
+    ifYouAreOnlySeller: {
+      dontReprice: 72,
+      setMaximum: 73
+    }
+  },
+  buyBoxThenLowest: {
+    onlyBuyBox: {
+      default: 21,
+      belowMinimum: {
+        dontReprice: 22,
+        setMinimum: 23,
+        byCompetition: 24
+      },
+      aboveMaximum: {
+        dontReprice: 25,
+        setMaximum: 26,
+        byCompetition: 27
+      },
+      noCompetitor: {
+        dontReprice: 28,
+        setMaximum: 29,
+        byCompetition: 30
+      },
+      ifYouAreOnlySeller: {
+        dontReprice: 74,
+        setMaximum: 75
+      }
+    },
+    onlyLowest: {
+      default: 31,
+      belowMinimum: {
+        dontReprice: 32,
+        setMinimum: 33,
+        byCompetition: 34
+      },
+      aboveMaximum: {
+        dontReprice: 35,
+        setMaximum: 36,
+        byCompetition: 37
+      },
+      noCompetitor: {
+        dontReprice: 38,
+        setMaximum: 39,
+        byCompetition: 40
+      },
+      ifYouAreOnlySeller: {
+        dontReprice: 76,
+        setMaximum: 77
+      }
+    }
+  },
+  lowestThenBuyBox: {
+    onlyBuyBox: {
+      default: 41,
+      belowMinimum: {
+        dontReprice: 42,
+        setMinimum: 43,
+        byCompetition: 44
+      },
+      aboveMaximum: {
+        dontReprice: 45,
+        setMaximum: 46,
+        byCompetition: 47
+      },
+      noCompetitor: {
+        dontReprice: 48,
+        setMaximum: 49,
+        byCompetition: 50
+      },
+      ifYouAreOnlySeller: {
+        dontReprice: 78,
+        setMaximum: 79
+      }
+    },
+    onlyLowest: {
+      default: 51,
+      belowMinimum: {
+        dontReprice: 52,
+        setMinimum: 53,
+        byCompetition: 54
+      },
+      aboveMaximum: {
+        dontReprice: 55,
+        setMaximum: 56,
+        byCompetition: 57
+      },
+      noCompetitor: {
+        dontReprice: 58,
+        setMaximum: 59,
+        byCompetition: 60
+      },
+      ifYouAreOnlySeller: {
+        dontReprice: 80,
+        setMaximum: 81
+      }
+    }
+  },
+  buyBoxWinner: {
+    dontReprice: 61,
+    byCompetition: {
+      competitionBelowBuyBoxExists: 62,
+      competitionBelowBuyBoxNotExists: 63
+    },
+    ifYouAreOnlySeller: {
+      dontReprice: 82,
+      setMaximum: 83
+    }
+  },
+  productOutOfStockSetMaximum: 64,
+  setToMinimum: 65,
+  setToMaximum: 66,
+  setToMaximumForSleepMode: 67
+};
+
+const REPRICE_MAPPING = {
+  buyBoxThenLowest: 'Competition type buybox then lowest',
+  lowestThenBuyBox: 'Competition type lowest then buybox',
+  onlyBuyBox: 'Competition type BuyBox',
+  onlyLowest: 'Competition type Lowest',
+  default: 'Price calculation according to Strategy',
+  belowMinimum: 'Competitor price is below minimum',
+  aboveMaximum: 'Competitor price is above maximum',
+  noCompetitor: 'No competitor found',
+  ifYouAreOnlySeller: 'You are only seller',
+  dontReprice: 'Do not reprice',
+  setMinimum: 'Set price to minimum',
+  setMaximum: 'Set price to maximum',
+  byCompetition: 'Reprice by competiton',
+  buyBoxWinner: 'You are buybox winner',
+  competitionBelowBuyBoxExists: 'If offers below or equal buybox exist',
+  competitionBelowBuyBoxNotExists: 'If offers below or equal buybox not exist',
+  productOutOfStockSetMaximum: 'Set price to maximum because Out of stock',
+  setToMinimum: 'Set price to minimum as price is below minimum',
+  setToMaximum: 'Set price to maximum as price is above maximum',
+  setToMaximumForSleepMode: 'set price to maximum during sleep mode of repricer'
+};
+
+export const getChangeType = (obj, endValue) => {
+  const keys = Object.keys(obj);
+  const totalKeys = keys.length;
+  for (let i = 0; i < totalKeys; i += 1) {
+    const key = keys[i];
+    const v = obj[key];
+    if (typeof v === 'object') {
+      const childKey = getChangeType(v, endValue);
+      if (childKey) {
+        return (`${REPRICE_MAPPING[key]} , ${childKey}`);
+      }
+    } else if (v === endValue) {
+      return REPRICE_MAPPING[key];
+    }
+  }
+  return false;
+};
