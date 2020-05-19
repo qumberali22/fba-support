@@ -1,7 +1,7 @@
 import axios from 'axios';
 import ReactOnRails from 'react-on-rails';
 import { findIndex, find } from 'lodash';
-import { notification } from 'antd';
+import { notification, Tag } from 'antd';
 
 export const getWorkOrders = () => (dispatch, getState) => {
 
@@ -69,13 +69,18 @@ export const removeFromBelt = (id) => (dispatch) => {
     method: 'PUT',
     url: `/api/v2/outbound_shipments/${id}/remove_from_belt`
   })
-    .then(() => {
-      notification.success({
+    .then(({ data }) => {
+      const { success, message, work_order } = data;
+      if (success) {
+        return dispatch({ type: 'REMOVE_WORKORDER_FROM_BELT_SUCCESS', payload: { success } });
+      }
+
+      notification.error({
         message: 'REMOVE FROM BELT',
-        description: 'Sucessfully Removed From Belt'
+        description: message
       });
 
-      dispatch({ type: 'REMOVE_WORKORDER_FROM_BELT_SUCCESS' });
+      return dispatch({ type: 'REMOVE_WORKORDER_FROM_BELT_FAILED' });
     })
     .catch((error) => {
       const { response } = error || {};

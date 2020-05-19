@@ -16,114 +16,233 @@ import {
   Avatar,
   Modal,
   DatePicker,
+  Tag,
   notification
 } from "antd";
 import moment from 'moment';
 
+const { confirm } = Modal;
+
 class Grid extends React.Component {
   constructor(props) {
     super(props);
-    this.carousel = React.createRef();
   }
 
   componentDidMount(){
     const { pathname } = location;
     const pathName = pathname.split('/');
     const shipment_id = pathName[3];
+    this.shipmentId = shipment_id
+
     let fnskus = pathName[4];
-    fnskus = fnskus.split();
+    fnskus = fnskus.split(',');
     const { setScanFilter, getWorkOrders } = this.props;
     setScanFilter(shipment_id, fnskus);
-    getWorkOrders().then(({payload})=>{
-      const { work_orders } = payload;
-
-      if (work_orders && work_orders.length){
-      const selectedWorkOrder = work_orders[0];
-      const { id }  = selectedWorkOrder;
-
-      this.setState({
-        selectedWorkOrder,
-        workOrderId: id,
-        shipmentId: shipment_id
-      });
-    }
+    getWorkOrders().then(({ payload }) => {
+      this.selectWorkOrder();
     });
   }
+
   state = {
     selectedWorkOrder: {},
     workOrderId: null,
     shipmentId: null
   }
+
   handleWorkOrderSelection = (workOrder) => {
     const { id } = workOrder;
-    this.setState({ workOrderId: id , selectedWorkOrder: workOrder });
+    this.setState({
+      workOrderId: id,
+      selectedWorkOrder: workOrder
+    });
   }
+
+  getLocations = (work_order) => {
+    let locations = work_order.inbound_shipment_item.inbound_shipment.locations || [];
+    locations = locations.map(({ location_number }) => (location_number));
+    return locations.toString();
+  }
+
+  selectWorkOrder = () => {
+    const { work_orders } = this.props;
+    if (work_orders && work_orders.length) {
+      const work_order = work_orders[0];
+      this.setState({
+        selectedWorkOrder: work_order,
+        workOrderId: work_order.id
+      });
+    } else {
+      this.setState({
+        selectedWorkOrder: null,
+        workOrderId: null
+      });
+    }
+  }
+
   handleRemoveBelt = () => {
-    const { removeFromBelt } = this.props;
-    const { workOrderId } = this.state;
-    removeFromBelt(workOrderId);
+    const { removeFromBelt, getWorkOrders } = this.props;
+    const { workOrderId, selectedWorkOrder } = this.state;
+
+    const locations = this.getLocations(selectedWorkOrder);
+    const ref = this;
+    confirm({
+      title: 'Do you want remove Work Order from Belt ?',
+      onOk() {
+        removeFromBelt(workOrderId).then(({ payload }) => {
+          if (payload && payload.success) {
+            notification.success({
+              message: 'REMOVE FROM BELT',
+              description: (
+                <div>
+                  Please Place This Box in Location
+                  {
+                    locations
+                      ? <Tag color="red" style={{ marginLeft: '5px' }}><b>{locations}</b></Tag>
+                      : ' N/A'
+                  }
+                </div>
+              ),
+              top: 90,
+              duration: 0
+            });
+            getWorkOrders().then(() => {
+              ref.selectWorkOrder();
+            });
+          }
+        });
+      },
+      onCancel() {
+      },
+    })
   }
+
   showListOfWorkOrders = () => {
     const { selectedWorkOrder } = this.state;
-    // var selectedOrder = [];
-    // selectedOrder.push(selectedWorkOrder["0"]);
-    // console.log("selectedOrder", selectedOrder);
-    //    return(
-    //     <List
-    //       size="small"
-    //       header={<div>Header</div>}
-    //       footer={<div>Footer</div>}
-    //       bordered
-    //       dataSource={selectedOrder}
-    //       renderItem={item =>  <List.Item>
-    //         <List.Item.Meta
-    //         title={<b>NAME OF ITEM:</b>}
-    //         description={<b>{item.sku ? item.sku : 'N/A'}</b>}
-    //       />
-    //         <List.Item.Meta
-    //         title={<b>FNSKU:</b>}
-    //         description={<b>{item.vendoritem.seller_sku.fnsku ? item.vendoritem.seller_sku.fnsku : 'N/A'}</b>}
-    //       />
-    //       <List.Item.Meta
-    //         title={<b>CLIENT NAME:</b>}
-    //         description={<b>{item.sku ? item.sku : 'N/A'}</b>}
-    //       />
-    //       <List.Item.Meta
-    //         title={<b>DESTINATION:</b>}
-    //         description={<b>{item.sku}</b>}
-    //       />
 
-    //       <List.Item.Meta
-    //         title={<b>ShipmentID:</b>}
-    //         description={<b>{item.shipment_id ? item.shipment_id : 'N/A' }</b>}
-    //       />
-    //       <List.Item.Meta
-    //         title={<b># in Box</b>}
-    //         description={<b>{item.ppo_bundle_quantity ? item.ppo_bundle_quantity : 'N/A'}</b>}
-    //       />
-    //       <List.Item.Meta
-    //         title={<b>Bundle Quantity</b>}
-    //         description={<b>{item.sku ? item.sku : 'N/A'}</b>}
-    //       />
-    //       <List.Item.Meta
-    //         title={<b>Add To Location</b>}
-    //         description={<b>{item.sku ? item.sku : 'N/A'}</b>}
-    //       />
-    //       <List.Item.Meta
-    //         title={<b># of Boxes</b>}
-    //         description={<b>{item.boxed_quantity ? item.boxed_quantity : 'N/A'}</b>}
-    //       />
-    //       <List.Item.Meta
-    //         title={<b>Date Created</b>}
-    //         description={<b>{item.created_at ? item.created_at : 'N/A'}</b>}
-    //       />
-    //   </List.Item>}
-    //     />
-    //    ); 
+    if (!selectedWorkOrder) {
+      return (
+        <List
+        size="small"
+        bordered>
+          <List.Item>
+            <List.Item.Meta
+              title={<b>No Records Found:</b>}
+            />
+            <div><b>{title}</b></div>
+          </List.Item>
+        </List>
+      );
+    }
+
+    const {
+      vendoritem,
+      inbound_shipment_item,
+      box_qty,
+      case_qty,
+      loose_box,
+      ppo_bundle_quantity,
+      created_at,
+      received_quantity
+    } = selectedWorkOrder || {};
+    const { seller_sku } = vendoritem || {};
+
+    const title = (seller_sku && seller_sku.item_name || 'N/A');
+    const fnsku = (seller_sku && seller_sku.fnsku || 'N/A');
+
+    let shipmentName = 'N/A';
+    let shipmentId = 'N/A';
+    let destination = 'N/A';
+    let locations = 'N/A';
+
+    if (inbound_shipment_item && inbound_shipment_item.inbound_shipment) {
+      shipmentName = inbound_shipment_item.inbound_shipment.shipment_name;
+      shipmentId = inbound_shipment_item.inbound_shipment.shipment_id;
+      destination = inbound_shipment_item.inbound_shipment.destination_fulfillment_center_id;
+
+      let loc = inbound_shipment_item.inbound_shipment.locations || [];
+      loc = loc.map(({ location_number }) => (location_number));
+      locations = loc.toString();
+    }
+
+    return(
+    <List
+      size="small"
+      bordered>
+
+      <List.Item>
+        <List.Item.Meta
+          title={<b>TITLE:</b>}
+        />
+        <div><b>{title}</b></div>
+      </List.Item>
+      <List.Item>
+        <List.Item.Meta
+          title={<b>FNSKU:</b>}
+        />
+        <div><b>{fnsku}</b></div>
+      </List.Item>
+      <List.Item>
+        <List.Item.Meta
+          title={<b>Shipment ID:</b>}
+        />
+        <div><b>{shipmentId}</b></div>
+      </List.Item>
+      <List.Item>
+        <List.Item.Meta
+          title={<b>Shipment Name:</b>}
+        />
+        <div><b>{shipmentName}</b></div>
+      </List.Item>
+      <List.Item>
+        <List.Item.Meta
+          title={<b>Destination:</b>}
+        />
+        <div><b>{destination}</b></div>
+      </List.Item>
+      <List.Item>
+        <List.Item.Meta
+          title={<b>Locations:</b>}
+        />
+        <div><b>{locations}</b></div>
+      </List.Item>
+      <List.Item>
+        <List.Item.Meta
+          title={<b>No. Of Boxes</b>}
+        />
+        <div><b>{loose_box ? 'N/A' : box_qty}</b></div>
+      </List.Item>
+      <List.Item>
+        <List.Item.Meta
+          title={<b>In a Box</b>}
+        />
+        <div><b>{loose_box ? 'N/A' : case_qty}</b></div>
+      </List.Item>
+      <List.Item>
+        <List.Item.Meta
+          title={<b>No. Of Bundles</b>}
+        />
+        <div><b>{loose_box ? received_quantity : 'N/A'}</b></div>
+      </List.Item>
+
+      <List.Item>
+        <List.Item.Meta
+          title={<b>Bundle Quantity</b>}
+        />
+        <div><b>{ppo_bundle_quantity}</b></div>
+      </List.Item>
+
+      <List.Item>
+        <List.Item.Meta
+          title={<b>Date Created</b>}
+        />
+        <div><b>{moment(created_at).format('LL')}</b></div>
+      </List.Item>
+    </List>);
   }
 
   showListOfProducts = (work_orders) => {
-    const { workOrderId } = this.state;
+    const { workOrderId, selectedWorkOrder } = this.state;
+
     if (work_orders && work_orders.length) {
       return work_orders.map((workOrder) => {
         const { vendoritem } = workOrder;
@@ -142,14 +261,14 @@ class Grid extends React.Component {
         return (
           <Button
             key={workOrder.id}
-            type={workOrderId ? 'primary' : 'default'}
+            type={(workOrderId === workOrder.id) ? 'primary' : 'default'}
             onClick={() => this.handleWorkOrderSelection(workOrder)}
             style={{marginRight:5, height: '60px'}}>
               <List.Item>
                 <List.Item.Meta
                   avatar={<Avatar style={{borderRadius: '0px'}} src={imageUrl} />}
                   title={<div>{title}</div>}
-                  description={<div  style={{ marginTop: '-5px' }}> {seller_sku ? `SKU: ${seller_sku.sku}` : 'N/A'} </div> }
+                  description={<div  style={{ marginTop: '-5px' }}> {seller_sku ? `FNSKU: ${seller_sku.fnsku}` : 'N/A'} </div> }
                 />
               </List.Item>
           </Button>
@@ -168,38 +287,37 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { selectedWorkOrder, workOrderId, shipmentId } = this.state;
-    const { vendoritem, inbound_shipment_item } = selectedWorkOrder;
+    const { selectedWorkOrder, workOrderId } = this.state;
+    const { inbound_shipment_item } = selectedWorkOrder || {};
     const { inbound_shipment } = inbound_shipment_item || {};
     const { user } = inbound_shipment || {};
-    const { seller_sku } = vendoritem || {};
-    const { item_name } = seller_sku || {};
     const { work_orders, fetching } = this.props;
 
     return (
-        <div id='mainDivForFbaRemovalDetails' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px', overflowY: 'auto' }}>
+        <div id='mainDivForBeltRemovalDetails' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px', overflowY: 'auto' }}>
             <Spin tip='Loading...' spinning={fetching} style={{ height: '100%' }}>
               <PageHeader
                 title="Work Order /"
-                subTitle={shipmentId ? shipmentId : 'N/A'}
+                subTitle={this.shipmentId ? this.shipmentId : 'N/A'}
                 style={{ height: '90px', marginTop: '-10px', backgroundColor: '#07070833' }}>
                 <div style={{ marginTop: '-12px', marginBottom: '-20px' }}>
                   <Row type='flex' justify='center'>
                   <Col span={24}><b>Customer:</b>{user ? user.full_name : 'N/A'}</Col> 
-                    <Col style={{textAlign:'center'}} span={24}><b>Email: </b>{user ? user.email : 'N/A'}</Col>
+                  <Col span={24}><b>Email: </b>{user ? user.email : 'N/A'}</Col>
                   </Row>
                 </div>
               </PageHeader>
 
-              <Divider style={{ marginTop: '5px', marginBottom: '5px'}}>Select Product</Divider>
+              <Divider style={{ marginTop: '5px', marginBottom: '5px'}}>Select Work Order</Divider>
               <div style={{textAlign:'center',whiteSpace:'nowrap',overflowX:'auto'}}>
                 {this.showListOfProducts(work_orders)}
               </div>
-              <Divider style={{ marginTop: '5px', marginBottom: '5px'}}>Work Orders</Divider>
+              <Divider style={{ marginTop: '5px', marginBottom: '5px'}}>Details</Divider>
+              <div style={{ height:'calc(100% - 50px - 90px - 60px - 70px)', overflowY: 'auto' }}>
                 {this.showListOfWorkOrders()}
-              <Divider style={{ marginTop: '5px', marginBottom: '5px'}}></Divider>
-              <div style={{textAlign:'center',whiteSpace:'nowrap',overflowX:'auto'}}>
-                <Button type="primary" disabled={!workOrderId} onClick={this.handleRemoveBelt}>Remove Belt</Button>
+              </div>
+              <div style={{textAlign:'center'}}>
+                <Button type="primary" disabled={!workOrderId} onClick={this.handleRemoveBelt}>Remove From Belt</Button>
               </div>
             </Spin>
 
