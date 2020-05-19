@@ -27,7 +27,8 @@ class ReceiveModal extends Component {
   state = {
     isLooseQty: false,
     noOfStecker: 1,
-    packcount: ''
+    packcount: '',
+    expiryDate: ''
   }
   componentDidMount() {
     const { handleChildInstance } = this.props;
@@ -37,13 +38,13 @@ class ReceiveModal extends Component {
   componentWillReceiveProps(nextProps) {
     const { newReceived, isReceivedForShipment, newWorkOrder, setUpdatePackcount } = nextProps;
     const { clearNewReceived, getSticker, openAddToShipmentModal, setSelectedValuesForAddToShipment, getShipmentsForWorkOrder, form, setCasePackFilter } = this.props;
-    const { noOfStecker, isLooseQty } = this.state;
+    const { noOfStecker, isLooseQty, expiryDate } = this.state;
 
     if (newReceived) {
       const { pending_po: pendingPo, } = newReceived;
       const { id } = pendingPo || {};
 
-      getSticker(id, noOfStecker);
+      getSticker(id, noOfStecker, expiryDate);
       clearNewReceived();
       
       if (!isReceivedForShipment) {
@@ -95,7 +96,7 @@ class ReceiveModal extends Component {
         });
 
         const noOfStecker = isLooseQty ? looseQty : (boxQty * boxInQty);
-        this.setState({ noOfStecker });
+        this.setState({ noOfStecker, expiryDate: expiry });
       }
     });
   }

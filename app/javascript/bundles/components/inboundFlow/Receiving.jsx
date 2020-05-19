@@ -1,8 +1,9 @@
 import React from 'react';
-import { Spin, Tooltip, Popconfirm, Pagination, Icon, PageHeader, Input, Tag, Row, Col, Select, Button, InputNumber, Popover } from 'antd';
+import { Spin, Tooltip, Popconfirm, Pagination, Icon, PageHeader, Input, Tag, Row, Col, Select, Button, InputNumber, Popover, DatePicker } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { findKey } from 'lodash';
 import { connect } from 'react-redux';
+import moment from 'moment';
 
 import * as actions from '../../actions/inboundFlow/inboundFlow';
 import {
@@ -73,8 +74,7 @@ class Grid extends React.Component {
   state = {
     isModalOpen: false,
     selectedId: '',
-    selectedNode: '',
-    noOfStickers: 1
+    selectedNode: ''
   }
 
   columnDefinitions = [{
@@ -224,7 +224,9 @@ class Grid extends React.Component {
         const { id, vendoritem, bundle_quantity } = pending_po || {};
         const { seller_sku } = vendoritem || {};
         const { fnsku } = seller_sku || {};
-        const { noOfStickers } = this.state;
+
+        let expiryDate;
+        let qty = 1;
         return (
           <div>
             <Tooltip
@@ -271,21 +273,30 @@ class Grid extends React.Component {
                     autoFocus={true}
                     min={1}
                     size="small"
-                    defaultValue={noOfStickers}
-                    onChange={this.onChangeNoOfSticker}
+                    defaultValue={qty}
+                    onChange={(noOfLabel) => qty = noOfLabel}
                     style={{ width: '50px' }}
                   />
-                  <Button
-                    type='primary'
-                    disabled={!fnsku}
-                    onClick={() => this.handleGetSticker(id)}
+                  <DatePicker
+                    size='small'
+                    placeholder='Expiry date(optional)'
+                    format='LL'
+                    onChange={(date) => expiryDate = date}
                     style={{
                       marginLeft: '8px',
                       marginTop: '-1px'
                     }}
-                    size="small">
-                    <Icon type="download" />
-                  </Button>
+                  />
+                  <Button
+                    type='primary'
+                    disabled={!fnsku}
+                    onClick={() => this.handleGetSticker(id, qty, expiryDate)}
+                    icon='download'
+                    style={{
+                      marginLeft: '8px',
+                      marginTop: '-1px'
+                    }}
+                    size="small"/>
                 </div>
               }>
               <Tooltip
@@ -307,10 +318,6 @@ class Grid extends React.Component {
       }
     }
   ];
-
-  onChangeNoOfSticker = (number) => {
-    this.setState({ noOfStickers: number });
-  }
 
   handleChildInstance = ({ instance }) => {
     this.receiveModal = instance;
@@ -366,7 +373,7 @@ class Grid extends React.Component {
     getReceivings();
   }
 
-  handleGetSticker = (id, stickerCount) => {
+  handleGetSticker = (id, stickerCount, expiryDate) => {
     const { receiving } = this.props;
     const { pending_po } = receiving.find(({ pending_po }) => pending_po.id === id) || {};
     if (!pending_po) return;
@@ -378,7 +385,6 @@ class Grid extends React.Component {
 
     const conditationKey = findKey(CONDITION_TYPE, ({ value }) => value == item_condition );
     const { label } = CONDITION_TYPE[conditationKey] || {};
-    const { noOfStickers } = this.state;
 
     if (!fnsku) return;
 
@@ -386,9 +392,9 @@ class Grid extends React.Component {
       fnsku: fnsku,
       title: title,
       condition: label,
-      expiryDate: 'N/A',
+      expiryDate: expiryDate ? expiryDate.format('MM/DD/YY') : 'N/A',
       packageQuantity: bundle_quantity,
-      numberOfLabels: (stickerCount || noOfStickers || 1) / bundle_quantity,
+      numberOfLabels: (stickerCount || 1) / bundle_quantity,
       username: full_name,
       prepInstruction: prepinstruction
     });
