@@ -337,12 +337,10 @@ class allOrdersGrid extends React.Component {
         let { value } = params;
 
         return (
-          <Tooltip title="You can add comma seperated values as well">
-            <div>
-                {value ? value : 'N/A'}
-                <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
-            </div>
-          </Tooltip>
+          <div>
+            {value ? value : 'N/A'}
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+          </div>
         );
       },
       valueSetter: this.pendingPosUpdate
