@@ -15,64 +15,26 @@ class ScanPDF417 extends React.Component {
   state = {
     fileList: [],
     result: '',
-    scanMode: 'file'
+    scanMode: 'live'
   }
 
   componentDidMount() {
     this.codeReader = new BrowserMultiFormatReader();
-    this.codeReader.reset();
-
-    const { scanMode } = this.state;
-    if (scanMode === 'live') {
-      this.getReadyToStream();
-      setTimeout(
-        function() {
-          this.startStream();
-        }
-        .bind(this),
-        3000
-      );
-    }
+    this.getReadyToStream();
   }
     
   getReadyToStream = () => {
-    let selectedDeviceId;
-    if(!this.codeReader) {
-      this.codeReader = new BrowserMultiFormatReader();
-    }
-    this.codeReader.reset();
-        
-    navigator.mediaDevices.getUserMedia({video: true}).then(() => {
+    navigator.mediaDevices.getUserMedia({ video: true }).then(() => {
       this.codeReader.listVideoInputDevices()
         .then((videoInputDevices) => {
-          selectedDeviceId = videoInputDevices[0].deviceId;
-          // if (videoInputDevices.length > 1) selectedDeviceId = videoInputDevices[1].deviceId;
-          if (videoInputDevices.length >= 1) {
-            const cameraOptions = videoInputDevices.map((element) => 
-              <Option key={element.deviceId} value={element.deviceId}>{element.label}</Option>
-            );
-            this.setState({ cameraOptions, selectedDeviceId });
+          if (videoInputDevices.length) {
+            let selectedDeviceId = videoInputDevices[0].deviceId;
+            const cameraOptions = videoInputDevices.map((element) => {
+              return (<Option key={element.deviceId} value={element.deviceId}>{element.label}</Option>);
+            });
+            this.setState({ cameraOptions });
+            this.startStream(selectedDeviceId);
           }
-
-          this.codeReader.reset();
-
-          // setTimeout(
-          //   function() {
-          this.codeReader.decodeFromVideoDevice(undefined, 'video', (result, err) => {
-            if (result) {
-              console.log(result);
-              this.setState({ decodedData: result.text });
-            }
-            if (err && !(err instanceof NotFoundException)) {
-              console.error(err);
-            }
-          });
-          //   }
-          //   .bind(this),
-          //   5000
-          // );
-
-          console.log(`Started continous decode from camera with id ${selectedDeviceId}`)
         })
         .catch((err) => {
           console.error(err);
@@ -82,10 +44,10 @@ class ScanPDF417 extends React.Component {
       console.error(err);
     });
   }
-
   startStream = (selectedDeviceId) => {
     this.codeReader.reset();
-    
+    this.setState({ selectedDeviceId });
+    console.log(`Started continous decode from camera with id ${selectedDeviceId}`)
     this.codeReader.decodeFromVideoDevice(selectedDeviceId, 'video', (result, err) => {
       if (result) {
         console.log(result);
@@ -99,6 +61,16 @@ class ScanPDF417 extends React.Component {
         console.error(err);
       }
     });
+  }
+
+  handleScanModeChange = (e) => {
+    const scanMode = e.target.value;
+    this.codeReader.reset();
+    this.setState({ scanMode, decodedData: null });
+    const { selectedDeviceId } = this.state;
+    if (scanMode === 'live') {
+      this.startStream(selectedDeviceId);
+    }
   }
 
   compressionFileSuccess = (result) => {
@@ -151,30 +123,8 @@ class ScanPDF417 extends React.Component {
     new Compressor(file.originFileObj, options);
   }
 
-  handleScanModeChange = (e) => {
-    const scanMode = e.target.value;
-    this.setState({ scanMode });
-
-    if (scanMode === 'live') {
-      this.codeReader.reset();
-      this.setState({ decodedData: null });
-
-      this.getReadyToStream();
-      setTimeout(
-        function() {
-          this.startStream();
-        }
-        .bind(this),
-        3000
-      );
-    } else {
-      this.codeReader.reset();
-      this.setState({ decodedData: null });
-    }
-  }
-
   render() {
-    const { fileList, scanMode } = this.state;
+    const { fileList, scanMode, selectedDeviceId } = this.state;
     const isFileScanMode = (scanMode === 'file');
 
     return (
@@ -212,13 +162,12 @@ class ScanPDF417 extends React.Component {
               </div>
               <Card>
                 <Select 
-                  onChange={(val) => this.startStream(val) }
+                  onChange={(val) => { this.startStream(val)} }
                   style={{ width: '170px' }}
+                  value={selectedDeviceId}
                 >
                   {this.state.cameraOptions}
                 </Select>
-                {/* <Button onClick={this.startStream(this.state.selectedDeviceId)}>Start</Button> */}
-                <Button onClick={() => {this.codeReader.reset(); this.setState({ decodedData: null })}}>Reset</Button>
                 <b>{this.state.decodedData}</b>
               </Card>
             </div>
