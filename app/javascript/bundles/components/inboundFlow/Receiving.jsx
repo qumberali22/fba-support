@@ -228,6 +228,7 @@ class Grid extends React.Component {
         const { noOfStickers } = this.state;
 
         let expiryDate;
+        let qty;
         return (
           <div>
             <Tooltip
@@ -275,14 +276,14 @@ class Grid extends React.Component {
                     min={1}
                     size="small"
                     defaultValue={noOfStickers}
-                    onChange={this.onChangeNoOfSticker}
+                    onChange={(noOfLabel) => qty = noOfLabel}
                     style={{ width: '50px' }}
                   />
                   <DatePicker
                     size='small'
                     placeholder='Expiry date(optional)'
                     format='LL'
-                    onChange={(date) => console.log('................', date)}
+                    onChange={(date) => expiryDate = date}
                     style={{
                       marginLeft: '8px',
                       marginTop: '-1px'
@@ -291,7 +292,7 @@ class Grid extends React.Component {
                   <Button
                     type='primary'
                     disabled={!fnsku}
-                    onClick={() => this.handleGetSticker(id)}
+                    onClick={() => this.handleGetSticker(id, qty, expiryDate)}
                     icon='download'
                     style={{
                       marginLeft: '8px',
@@ -390,7 +391,6 @@ class Grid extends React.Component {
 
     const conditationKey = findKey(CONDITION_TYPE, ({ value }) => value == item_condition );
     const { label } = CONDITION_TYPE[conditationKey] || {};
-    const { noOfStickers } = this.state;
 
     if (!fnsku) return;
 
@@ -400,7 +400,7 @@ class Grid extends React.Component {
       condition: label,
       expiryDate: expiryDate.format('MM/DD/YY'),
       packageQuantity: bundle_quantity,
-      numberOfLabels: (stickerCount || noOfStickers || 1) / bundle_quantity,
+      numberOfLabels: (stickerCount || 1) / bundle_quantity,
       username: full_name,
       prepInstruction: prepinstruction
     });
