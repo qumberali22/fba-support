@@ -102,7 +102,8 @@ class Api::V2::SellerSkusController < ApplicationController
   end
 
   def vendors
-    render json: { status: 200, message: current_user.vendors.includes(:warehouse_vendor).as_json }
+    user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
+    render json: { status: 200, message: user.vendors.includes(:warehouse_vendor).as_json }
   end
 
   def sync

@@ -12,16 +12,16 @@ class FiltersService
       elsif key == "lowest_fba_offer"
         order_string += "vendorasins.lowestfbaoffer"
       elsif key == "sale_price_profit"
-        order_string += "price - cost - total_fba_fee"
+        order_string += "price - seller_skus.cost - total_fba_fee"
       elsif key == "buy_box_profit"
-        order_string += "vendorasins.buyboxprice - cost - total_fba_fee"
+        order_string += "vendorasins.buyboxprice - seller_skus.cost - total_fba_fee"
       elsif key == "net"
-        order_string += "price - cost - vendorasins.fbafee"
+        order_string += "price - seller_skus.cost - vendorasins.fbafee"
       elsif key == "stock_days_remaining"
         order_string += "stock_days_remaining_for_#{days_of_sale}_days"
       elsif key.include?("estimated_profit_for")
         day = key.split("_")[-2]
-        order_string += "(sales_velocity_for_#{day}_days * #{day} * (vendorasins.buyboxprice - cost - total_fba_fee))"
+        order_string += "(sales_velocity_for_#{day}_days * #{day} * (vendorasins.buyboxprice - seller_skus.cost - total_fba_fee))"
       elsif key.include?("days_of_sale")
         order_string += "item_available_in_inventory_for_#{days_of_sale}_days"
       elsif key.include?("sales_velocity_for")
@@ -33,7 +33,7 @@ class FiltersService
       elsif key == "fulfillable_quantity"
         order_string += "final_fullfillable_quantity"
       elsif key == "total_cost"
-        order_string += "cost * item_quantity #{value.upcase}";
+        order_string += "seller_skus.cost * item_quantity #{value.upcase}";
       else
         order_string += "#{key}"
       end
