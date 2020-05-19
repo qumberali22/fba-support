@@ -56,7 +56,7 @@ class AffiliateInvoiceService
         end
       end
 
-      pallet_charges = PreparationCharge.where(charge_type: "Pallets").joins(shipment_invoice: {inbound_shipment: :user}).where('users.id = ? AND inbound_shipments.created_at between ? AND ?', affiliate.id, start_date, end_date).pluck("preparation_charges.units * preparation_charges.unit_price")
+      pallet_charges = PreparationCharge.where(charge_type: "Pallets").joins(shipment_invoice: {inbound_shipment: :user}).where('users.id = ? AND inbound_shipments.created_at between ? AND ?', affiliate.id, start_date, end_date).sum("preparation_charges.units * preparation_charges.unit_price")
       shipping_handling_charges = ShipmentInvoice.joins(inbound_shipment: :user).where('users.id = ? AND inbound_shipments.created_at between ? AND ?', affiliate.id, start_date, end_date).sum(:shipping_handling_fee)
 
       sheet.add_row ["", "", "", ""]
