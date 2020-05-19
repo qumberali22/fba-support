@@ -74,8 +74,7 @@ class Grid extends React.Component {
   state = {
     isModalOpen: false,
     selectedId: '',
-    selectedNode: '',
-    noOfStickers: 1
+    selectedNode: ''
   }
 
   columnDefinitions = [{
@@ -225,10 +224,9 @@ class Grid extends React.Component {
         const { id, vendoritem, bundle_quantity } = pending_po || {};
         const { seller_sku } = vendoritem || {};
         const { fnsku } = seller_sku || {};
-        const { noOfStickers } = this.state;
 
         let expiryDate;
-        let qty;
+        let qty = 1;
         return (
           <div>
             <Tooltip
@@ -275,7 +273,7 @@ class Grid extends React.Component {
                     autoFocus={true}
                     min={1}
                     size="small"
-                    defaultValue={noOfStickers}
+                    defaultValue={qty}
                     onChange={(noOfLabel) => qty = noOfLabel}
                     style={{ width: '50px' }}
                   />
@@ -320,10 +318,6 @@ class Grid extends React.Component {
       }
     }
   ];
-
-  onChangeNoOfSticker = (number) => {
-    this.setState({ noOfStickers: number });
-  }
 
   handleChildInstance = ({ instance }) => {
     this.receiveModal = instance;
@@ -398,7 +392,7 @@ class Grid extends React.Component {
       fnsku: fnsku,
       title: title,
       condition: label,
-      expiryDate: expiryDate.format('MM/DD/YY'),
+      expiryDate: expiryDate ? expiryDate.format('MM/DD/YY') : 'N/A',
       packageQuantity: bundle_quantity,
       numberOfLabels: (stickerCount || 1) / bundle_quantity,
       username: full_name,
