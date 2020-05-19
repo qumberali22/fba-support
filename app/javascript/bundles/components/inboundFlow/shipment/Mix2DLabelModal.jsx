@@ -281,7 +281,7 @@ class Mix2DLabelModal extends Component {
                 checked={printLocation}
                 onChange={({ target: { checked }}) => this.setState({ printLocation: checked })}
                 key='1'>
-                Print Location
+                Print Location on Label
               </Checkbox>,
               <Input
                 key='2'x
