@@ -41,9 +41,7 @@ class ScanPDF417 extends React.Component {
       this.codeReader = new BrowserMultiFormatReader();
     }
     this.codeReader.reset();
-    
-    console.log('ZXing code reader initialized');
-    
+        
     navigator.mediaDevices.getUserMedia({video: true}).then(() => {
       this.codeReader.listVideoInputDevices()
         .then((videoInputDevices) => {
@@ -56,7 +54,6 @@ class ScanPDF417 extends React.Component {
             this.setState({ cameraOptions, selectedDeviceId });
           }
 
-          this.codeReader.reset();
           this.codeReader.reset();
 
           // setTimeout(
@@ -87,12 +84,6 @@ class ScanPDF417 extends React.Component {
   }
 
   startStream = (selectedDeviceId) => {
-    console.log('In startStream');
-    this.codeReader.reset();
-    this.codeReader.reset();
-    this.codeReader.reset();
-    this.codeReader.reset();
-    this.codeReader.reset();
     this.codeReader.reset();
     
     this.codeReader.decodeFromVideoDevice(selectedDeviceId, 'video', (result, err) => {
@@ -108,7 +99,6 @@ class ScanPDF417 extends React.Component {
         console.error(err);
       }
     });
-    console.log(`Started continous decode from camera with id ${selectedDeviceId}`);
   }
 
   compressionFileSuccess = (result) => {
@@ -120,14 +110,19 @@ class ScanPDF417 extends React.Component {
     reader.readAsDataURL(result);
     const codeReader = new BrowserPDF417Reader();
     codeReader.decodeFromImage(img).then((result) => {
-      console.log(result)
+
       this.setState({ decodedData: result.text });
+
       const { decodedData } = this.state;
       const shipmentId = decodedData.replace(/,((FNSKU:(\w{10}),QTY:\d+,*))+/, '').split(':')[1];
       const fnskus = decodedData.replace(/AMZN,PO:(\w{12}),/, '').split(/,QTY:\d,*/).map((fnsku) => fnsku.split(':')[1]).filter((fnsku) => fnsku);
       window.open(`/react/belt_removal/${shipmentId}/${fnskus}`);
     }).catch((err) => {
-      console.error(err)
+      notification.error({
+        top: 90,
+        message: 'SCAN',
+        description: 'Unable to Parse SCAN. Please try again.',
+      });
     })
   };
 
@@ -161,6 +156,9 @@ class ScanPDF417 extends React.Component {
     this.setState({ scanMode });
 
     if (scanMode === 'live') {
+      this.codeReader.reset();
+      this.setState({ decodedData: null });
+
       this.getReadyToStream();
       setTimeout(
         function() {
@@ -177,107 +175,58 @@ class ScanPDF417 extends React.Component {
 
   render() {
     const { fileList, scanMode } = this.state;
-    const { fetching } = this.props;
     const isFileScanMode = (scanMode === 'file');
 
     return (
       <div className="scanParent" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
-        <Spin tip='Searching...' spinning={fetching} style={{ height: '100%' }}>
-          <PageHeader
-            style={{ backgroundColor: '#07070833', marginTop: '-2px', height:'56px' }}
-            title="Scan PDF417 Labels:"
-            subTitle={<Radio.Group onChange={this.handleScanModeChange} defaultValue={scanMode}>
-                <Radio value={"live"}>Live Scan</Radio>
-                <Radio value={"file"}>Image</Radio>
-              </Radio.Group>
-            }
-          />
+        <PageHeader
+          style={{ backgroundColor: '#07070833', height: '100px', marginTop: '-10px' }}
+          title="Scan 2D/Mix 2D Labels:"
+          subTitle={<Radio.Group onChange={this.handleScanModeChange} defaultValue={scanMode}>
+              <Radio value={"live"}>Live Scan</Radio>
+              <Radio value={"file"}>Image</Radio>
+            </Radio.Group>
+          }
+        />
 
-          <div style={{ height: "calc(100% - 56px)"}}>
-            {
-              isFileScanMode
-              ? (<div style={{ height: '32px' }}>
-                  <Upload
-                    listType='picture'
-                    className="upload-list-inline"
-                    fileList={fileList}
-                    onChange={this.handleFileChange}
-                    beforeUpload={() => (false)}
-                    showUploadList={false}
-                    >
-                    <Button block>
-                      <Icon type="upload" /> Upload Image
-                    </Button>
-                  </Upload>
-                </div>)
-              : <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <div>
-                  <video id='video' width="300" height="200" style={{ border: '1px solid gray' }}></video>
-                </div>
-                <Card>
-                  <Select 
-                    onChange={(val) => this.startStream(val) }
-                    style={{ width: '170px' }}
+        <div style={{ height: "calc(100% - 100px)"}}>
+          {
+            isFileScanMode
+            ? (<div style={{ textAlign: 'center', height: '32px' }}>
+                <Upload
+                  listType='picture'
+                  className="upload-list-inline"
+                  fileList={fileList}
+                  onChange={this.handleFileChange}
+                  beforeUpload={() => (false)}
+                  showUploadList={false}
                   >
-                    {this.state.cameraOptions}
-                  </Select>
-                  {/* <Button onClick={this.startStream(this.state.selectedDeviceId)}>Start</Button> */}
-                  <Button onClick={() => {this.codeReader.reset(); this.setState({ decodedData: null })}}>Reset</Button>
-                  <h4>{this.state.decodedData}</h4>
-                </Card>
+                  <Button block>
+                    <Icon type="upload" /> Upload Image
+                  </Button>
+                </Upload>
+              </div>)
+            : <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <div>
+                <video id='video' width="300" height="200" style={{ border: '1px solid gray' }}></video>
               </div>
-            }
-          </div>
-        </Spin>
+              <Card>
+                <Select 
+                  onChange={(val) => this.startStream(val) }
+                  style={{ width: '170px' }}
+                >
+                  {this.state.cameraOptions}
+                </Select>
+                {/* <Button onClick={this.startStream(this.state.selectedDeviceId)}>Start</Button> */}
+                <Button onClick={() => {this.codeReader.reset(); this.setState({ decodedData: null })}}>Reset</Button>
+                <b>{this.state.decodedData}</b>
+              </Card>
+            </div>
+          }
+        </div>
       </div>
     );
   }
 }
 
 export default ScanPDF417;
-
-
-
-
-
-
-
-            {/* <div id="interactive" className={isFileScanMode ? 'viewport fileScanDiv' : 'viewport liveScanDiv' } ref={el => (this.container = el)} style={{ height: isFileScanMode ? 'calc(100% - 32px)' : '100%' }} >
-            </div> */}
-
-          // const constraints = window.constraints = {
-          //   audio: false,
-          //   video: { facingMode: { exact: 'environment' } }
-          // }
-
-          // const constraints = window.constraints = {
-          //   audio: false,
-          //   video: {
-          //     facingMode: { exact: 'environment' },
-          //     width: { 
-          //       max: 1080
-          //     },
-          //     height: {
-          //       max: 720
-          //     }
-          //   }
-          // };
-
-          // {
-          //   video: {
-          //     // aspectRatio,
-          //     facingMode: 'environment',
-          //     focusMode: 'continuous',
-          //     frameRate: { ideal: 10, max: 15 },
-          //     width: { min: 640, ideal: 800, max: 1080 },
-          //   },
-          //   audio: false,
-          // }
-
-
-          // notification.error({
-          //   placement: 'bottomRight',
-          //   message: 'Real Time Scan',
-          //   description: err,
-          //   top: 100
-          // });

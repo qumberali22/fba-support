@@ -1,5 +1,5 @@
 import { connect } from 'react-redux';
-import Search from '../../components/fbaRemovalShipments/ScanPdf417';
+import Search from '../../components/fbaRemovalShipments/Search';
 import * as actions from '../../actions/fbaRemovalShipments/grid';
 
 const mapStateToProps = ({ fbaremovalshipments }) => (fbaremovalshipments);

@@ -235,7 +235,7 @@ class Grid extends React.Component {
         <List.Item.Meta
           title={<b>Date Created</b>}
         />
-        <div><b>{moment(created_at).format('LL')}</b></div>
+        <div><b>{moment(created_at).format('LL HH:mm')}</b></div>
       </List.Item>
     </List>);
   }
