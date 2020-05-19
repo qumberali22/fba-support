@@ -1,5 +1,5 @@
 import React from "react";
-import { Spin, PageHeader, Icon, Radio, Button, Alert, notification, Upload, Card, Modal, Select } from 'antd';
+import { Divider, Spin, PageHeader, Icon, Radio, Button, Alert, notification, Upload, Card, Modal, Select } from 'antd';
 import { BrowserPDF417Reader, BrowserMultiFormatReader, NotFoundException } from '@zxing/library';
 import Compressor from 'compressorjs';
 import adapter from 'webrtc-adapter';
@@ -131,15 +131,20 @@ class ScanPDF417 extends React.Component {
       <div className="scanParent" style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ backgroundColor: '#07070833', height: '100px', marginTop: '-10px' }}
-          title="Scan 2D/Mix 2D Labels:"
-          subTitle={<Radio.Group onChange={this.handleScanModeChange} defaultValue={scanMode}>
-              <Radio value={"live"}>Live Scan</Radio>
-              <Radio value={"file"}>Image</Radio>
-            </Radio.Group>
+          title="SCAN 2D:"
+          subTitle={
+            <span>
+              <Radio.Group onChange={this.handleScanModeChange} defaultValue={scanMode}>
+                <Radio value={"live"}>Live Scan</Radio>
+                <Radio value={"file"}>Image</Radio>
+              </Radio.Group>
+              <a href="/react/fba_removal_shipments/search" key='1'> <Icon type="caret-right" /> Removal SCAN</a>
+            </span>
           }
         />
+        <Divider/>
 
-        <div style={{ height: "calc(100% - 100px)"}}>
+        <div style={{ height: "calc(100% - 120px)"}}>
           {
             isFileScanMode
             ? (<div style={{ textAlign: 'center', height: '32px' }}>
