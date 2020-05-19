@@ -1461,6 +1461,7 @@ ActiveRecord::Schema.define(version: 20200505103851) do
     t.text     "item_description", limit: 16777215
     t.integer  "case_quantity"
     t.float    "inbound_fee",      limit: 24
+    t.float    "catalog_cost",     limit: 24,                                default: 0.0
     t.index ["asin", "upc"], name: "index_vendoritems_on_asin_and_upc", using: :btree
     t.index ["seller_sku_id"], name: "index_vendoritems_on_seller_sku_id", using: :btree
     t.index ["vendor_id"], name: "index_vendoritems_on_vendor_id", using: :btree
