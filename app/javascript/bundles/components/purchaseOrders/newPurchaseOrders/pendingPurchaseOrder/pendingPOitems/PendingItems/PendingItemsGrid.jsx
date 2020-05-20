@@ -51,15 +51,6 @@ export default class AddToShipmentModal extends Component {
       headerName: 'Product',
       children: [
         {
-          headerName: 'PO#',
-          field: 'pending_po_index.po_code',
-          width: 120,
-          cellRenderer: ({ data, value }) => {
-            const { po_name } = ((data && data.pendingPoIndex) || {});
-
-            return (value || po_name || 'N/A');
-          }
-        }, {
           headerName: 'Title',
           field: 'vendoritem.seller_sku.item_name',
           width: 270,
@@ -429,12 +420,13 @@ export default class AddToShipmentModal extends Component {
   render() {
     const { poItems, getLabelStatus } = this.props;
     const { pendingPos, fetching, pendingPoIndex, fetchingStatus, labelsStatus } = poItems || {};
-    const { inbound_shipments, id } = pendingPoIndex || {};
+    const { inbound_shipments, id, po_code, po_name } = pendingPoIndex || {};
 
     return (
       <div style={{ height: '100%' }}>
         <PageHeader
           title="Pending PO Items"
+          subTitle={po_code || po_name}
           extra={[
             <Tag
               key='1'
