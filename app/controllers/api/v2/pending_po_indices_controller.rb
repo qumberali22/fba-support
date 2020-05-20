@@ -44,11 +44,11 @@ class Api::V2::PendingPoIndicesController < ActionController::API
 
   def vendors
     vendors = if current_user.admin? || current_user.owner_worker?
-                Vendor.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name")
+                Vendor.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name, vendors.user_id")
               elsif current_user.warehouse_worker?
-                current_user.warehouse_manager.vendors.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name")
+                current_user.warehouse_manager.vendors.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name, vendors.user_id")
               else
-                current_user.vendors.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name")
+                current_user.vendors.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name, vendors.user_id")
               end
 
     render json: { vendors: vendors.as_json({all_fields: false}), total_records: vendors.count }, status: 200
