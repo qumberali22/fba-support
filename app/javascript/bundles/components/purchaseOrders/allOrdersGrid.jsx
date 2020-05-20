@@ -649,12 +649,21 @@ class allOrdersGrid extends React.Component {
   selectVendorFilter = (vendorId) => {
     const { setVendorNameFilter, setPageNumber, getPendingPos } = this.props;
     const { vendors } = this.props;
-    let filteredVendors = vendors.filter(({ id }) => id == vendorId);
-    const { name } = filteredVendors[0];
-    this.setState({ selectedVendor: name });
-    setVendorNameFilter(Number(vendorId));
-    setPageNumber(1);
-    getPendingPos();
+    if(vendorId){
+      let filteredVendors = vendors.filter(({ id }) => id == vendorId);
+      const { name } = filteredVendors[0];
+      this.setState({ selectedVendor: name });
+      setVendorNameFilter(Number(vendorId));
+      setPageNumber(1);
+      getPendingPos();
+    }
+    else {
+      this.setState({ selectedVendor: null });
+      setVendorNameFilter(Number(vendorId));
+      setPageNumber(1);
+      getPendingPos();
+    }
+
   }
   selectUserFilter = (userId) => {
     this.setState({ selectedVendor: null });
