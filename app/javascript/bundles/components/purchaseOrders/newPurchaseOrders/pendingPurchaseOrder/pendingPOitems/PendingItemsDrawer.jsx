@@ -13,6 +13,7 @@ export default (props) => {
     <Drawer
       width={'80%'}
       visible={isPendingItemsDrawerOpen}
+      closable={false}
       onClose={() => {
         onClose();
         refPendingItemsGrid.columnApi.setColumnVisible('error', false);
