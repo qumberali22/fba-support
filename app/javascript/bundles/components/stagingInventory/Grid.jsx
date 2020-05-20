@@ -426,7 +426,7 @@ class Grid extends React.Component {
         return (
           <div>
             <Popconfirm
-              disabled={looseBox}
+              disabled={true}
               placement="left"
               title="Please select the type of shipment you want to create?"
               onCancel={() => this.handleModalOpen({ id, hasDetails })}
@@ -439,7 +439,7 @@ class Grid extends React.Component {
               <Tooltip title='Add to Shipment'>
                 <Button
                   disabled={shipmentId}
-                  onClick={() => looseBox ? this.handleModalOpen({ id, hasDetails }) : null}
+                  onClick={() => this.handleModalOpen({ id, hasDetails, isCasePack: false })}
                   style={{ width: 35, marginRight: 5 }}
                   size='small'>
                   <Icon type='car' />
@@ -609,13 +609,13 @@ class Grid extends React.Component {
     if (hasDetails) {
       resetWorkOrder({ stageId: id })
         .then(() => {
-          setCasePackFilter({ isCasePack });
+          // setCasePackFilter({ isCasePack });
           getShipmentsForWorkOrder({ stageId: id });
           openAddToShipmentModal();
           setSelectedValuesForAddToShipment({ selectedWorkOrder: workOrder, isCasePack });
         });
     } else {
-      setCasePackFilter({ isCasePack });
+      // setCasePackFilter({ isCasePack });
       getShipmentsForWorkOrder({ stageId: id });
       openAddToShipmentModal();
       setSelectedValuesForAddToShipment({ selectedWorkOrder: workOrder, isCasePack });
