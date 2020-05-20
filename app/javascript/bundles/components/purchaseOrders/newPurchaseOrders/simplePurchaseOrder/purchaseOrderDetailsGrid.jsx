@@ -181,7 +181,7 @@ class Grid extends React.Component {
   updateOrderQuantity = (params) => {
     const { updatePOItem, clearSelectedItems } = this.props;
     let { newValue, oldValue, node } = params;
-    const { id, case_quantity } = params.data;
+    const { id, case_quantity, bundle_quantity } = params.data;
 
     let isValueChanged = false;
     let error = null;
@@ -192,6 +192,8 @@ class Grid extends React.Component {
       if (newValue > 0 && newValue !== oldValue) {
         if (case_quantity && ((newValue % case_quantity) !== 0)) {
           error = 'Order Quantity must be divisible by Case Quantity!';
+        } else if (bundle_quantity && (newValue % bundle_quantity) !== 0) {
+          error = 'Order Quantity must be divisible by Bundle Quantity!';
         } else {
           params.data.order_quantity = newValue;
           isValueChanged = true;
