@@ -306,7 +306,7 @@ class Grid extends React.Component {
           onOk={this.addWorker}
           okText={fetching ? "Adding" : "ADD"}
           okButtonProps={
-            /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(workerEmail)
+            /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,7})+$/.test(workerEmail)
               ? { disabled: false }
               : { disabled: true }
           }
