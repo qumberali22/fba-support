@@ -371,7 +371,10 @@ Rails.application.routes.draw do
         end
         member do
           post :send_email
+          post :generate_labels_for_shipments
+          get :check_labels_status
           post :upload_invoice_file
+          get :get_ppoi
         end
       end
 
@@ -414,7 +417,9 @@ Rails.application.routes.draw do
           post :recreate_sku
           post  :receive
           post :complete
+          post :create_ship_plan
           put :update_bundle_quantity
+          put :update_case_quantity
         end
       end
 
@@ -423,10 +428,13 @@ Rails.application.routes.draw do
         collection do
           post :create_from_plan
           put :update_shipment_item
+          put :update_shipment_item_by_ppo
           get :working_shipments
           post :add_item_into_shipment
           get :users
           get :locations
+          post :create_from_ppo_plan
+          post :add_item_into_shipment_by_ppo
           post :generate_location
         end
         member do
@@ -441,6 +449,8 @@ Rails.application.routes.draw do
           get :print_mix_fba_labels
           post :add_location
           put :release_locations
+          get :print_bulk_items_fba_labels
+          post :add_items_into_shipment_by_ppoi
           put :un_assign_locations
         end
       end
@@ -667,6 +677,7 @@ Rails.application.routes.draw do
   get '/react/pos/:id' => 'react/purchase_orders#purchase_order_detail'
   get '/react/profit_calculation_manager/dashboard' => 'react/profit_calculation_managers#dashboard'
   get '/react/profit_calculation_manager/invoices' => 'react/profit_calculation_managers#invoices'
+  get '/react/bulk_shipment/:id' => 'react/purchase_orders#bulk_shipment'
 
   get '/react/reprice/strategy/new-strategy' => 'react/reprice#repricing_strategy_listing'
   get '/react/reprice/strategy/listing' => 'react/reprice#repricing_strategy_listing'

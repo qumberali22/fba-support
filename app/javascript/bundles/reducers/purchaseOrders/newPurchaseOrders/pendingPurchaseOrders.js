@@ -10,6 +10,31 @@ const initialState = {
   pagination: {
     pageNumber: 1,
     pageSize: 25
+  },
+  poItems: {
+    fetching: true,
+    pendingPos: [],
+    pendingPoIndex: {},
+    newPendingPo: {},
+    fetchingLabels: false,
+    fetchingStatus: false,
+    labelsStatus: ''
+  },
+  createBulkShipment: {
+    fetching: false,
+    shipplan: [],
+    pendingPo: {}
+  },
+  addIntoExistingShipment: {
+    fetching: false,
+    invalidItems: []
+  },
+  shipmentItems: {
+    fetching: false,
+    inboundShipmentItems: []
+  },
+  editCaseQty: {
+    fetching: false
   }
 };
 
@@ -72,6 +97,156 @@ const pendingPurchaseOrders = (state = initialState, action) => {
           ...action.payload
         }
       };
+    }
+    case 'UPDATE_SHIPMENT_QTY_FOR_PENDING_PURCHASE_ORDERS_REQUEST':
+    case 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_REQUEST':
+    case 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_REQUEST': {
+      return {
+        ...state,
+        createBulkShipment: {
+          ...state.createBulkShipment,
+          fetching: true
+        }
+      }
+    }
+    case 'UPDATE_SHIPMENT_QTY_FOR_PENDING_PURCHASE_ORDERS_FAILED':
+    case 'UPDATE_SHIPMENT_QTY_FOR_PENDING_PURCHASE_ORDERS_SUCCESS':
+    case 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_FAILED':
+    case 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_SUCCESS':
+    case 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_FAILED':
+    case 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_SUCCESS': {
+      return {
+        ...state,
+        createBulkShipment: {
+          ...state.createBulkShipment,
+          fetching: false,
+          ...action.payload
+        }
+      }
+    }
+    case 'ADD_REMAINING_PO_TO_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_REQUEST':
+    case 'ADD_INTO_EXISTING_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_REQUEST': {
+      return {
+        ...state,
+        addIntoExistingShipment: {
+          ...state.addIntoExistingShipment,
+          fetching: true
+        }
+      }
+    }
+    case 'ADD_REMAINING_PO_TO_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_FAILED':
+    case 'ADD_REMAINING_PO_TO_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_SUCCESS':
+    case 'ADD_INTO_EXISTING_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_FAILED':
+    case 'ADD_INTO_EXISTING_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_SUCCESS': {
+      return {
+        ...state,
+        addIntoExistingShipment: {
+          ...state.addIntoExistingShipment,
+          fetching: false,
+          ...action.payload
+        }
+      }
+    }
+    case 'DELETE_GATED_FOR_PENDING_PURCHASE_ORDERS_REQUEST':
+    case 'GET_PO_INDEX_FOR_PENDING_PURCHASE_ORDERS_REQUEST': {
+      return {
+        ...state,
+        poItems: {
+          ...state.poItems,
+          fetching: true
+        }
+      }
+    }
+    case 'DELETE_GATED_FOR_PENDING_PURCHASE_ORDERS_FAILED':
+    case 'DELETE_GATED_FOR_PENDING_PURCHASE_ORDERS_SUCCESS':
+    case 'GET_PO_INDEX_FOR_PENDING_PURCHASE_ORDERS_FAILED':
+    case 'GET_PO_INDEX_FOR_PENDING_PURCHASE_ORDERS_SUCCESS': {
+      return {
+        ...state,
+        poItems: {
+          ...state.poItems,
+          fetching: false,
+          ...action.payload
+        }
+      }
+    }
+    case 'SEND_SHIPMENT_LABELS_FOR_PENDING_PURCHASE_ORDERS_REQUEST': {
+      return {
+        ...state,
+        poItems: {
+          ...state.poItems,
+          fetchingLabels: true
+        }
+      };
+    }
+    case 'SEND_SHIPMENT_LABELS_FOR_PENDING_PURCHASE_ORDERS_FAILED':
+    case 'SEND_SHIPMENT_LABELS_FOR_PENDING_PURCHASE_ORDERS_SUCCESS': {
+      return {
+        ...state,
+        poItems: {
+          ...state.poItems,
+          fetchingLabels: false
+        }
+      };
+    }
+    case 'GET_LABEL_STATUS_FOR_PENDING_PURCHASE_ORDERS_REQUEST': {
+      return {
+        ...state,
+        poItems: {
+          ...state.poItems,
+          fetchingStatus: true
+        }
+      }
+    }
+    case 'GET_LABEL_STATUS_FOR_PENDING_PURCHASE_ORDERS_SUCCESS':
+    case 'GET_LABEL_STATUS_FOR_PENDING_PURCHASE_ORDERS_FAILED': {
+      return {
+        ...state,
+        poItems: {
+          ...state.poItems,
+          fetchingStatus: false,
+          ...action.payload
+        }
+      }
+    }
+    case 'GET_SHIPMENT_ITEMS_FOR_PENDING_PURCHASE_ITEMS_REQUEST': {
+      return {
+        ...state,
+        shipmentItems: {
+          ...state.shipmentItems,
+          fetching: true
+        }
+      };
+    }
+    case 'GET_SHIPMENT_ITEMS_FOR_PENDING_PURCHASE_ITEMS_FAILED':
+    case 'GET_SHIPMENT_ITEMS_FOR_PENDING_PURCHASE_ITEMS_SUCCESS': {
+      return {
+        ...state,
+        shipmentItems: {
+          ...state.shipmentItems,
+          fetching: false,
+          ...action.payload
+        }
+      };
+    }
+    case 'UPDATE_CASE_QTY_FOR_PENDING_PURCHASE_ORDER_REQUEST': {
+      return {
+        ...state,
+        editCaseQty : {
+          ...state.editCaseQty,
+          fetching: true
+        }
+      }
+    }
+    case 'UPDATE_CASE_QTY_FOR_PENDING_PURCHASE_ORDER_FAILED':
+    case 'UPDATE_CASE_QTY_FOR_PENDING_PURCHASE_ORDER_SUCCESS': {
+      return {
+        ...state,
+        editCaseQty : {
+          ...state.editCaseQty,
+          fetching: false
+        }
+      }
     }
     case 'GET_PENDING_PURCHASE_ORDERS_FAILED':
     default:
