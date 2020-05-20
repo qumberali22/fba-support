@@ -35,11 +35,12 @@ class Api::V2::PendingPoIndicesController < ActionController::API
 
   def get_ppoi
     ppo_index = PendingPoIndex.find_by(id: params[:id])
+    pending_pos = ppo_index.pending_pos.joins(vendoritem: :seller_sku)
     ((render json: {success: false, message: "Invalid Pending Po Index."}, status: 404);return) unless ppo_index
-    ((render json: {success: false, message: "Buy Quantity(Singles) must be divisible by Case Quantity!"}, status: 422);return) if ppo_index.pending_pos.map(&:boxes).sum > 0
-    ((render json: {success: false, message: "Buy Quantity(Singles) must be divisible by Bundle Quantity!"}, status: 422);return) if ppo_index.pending_pos.map(&:bundles).sum > 0
-    ((render json: {success: false, message: "Case Quantity must be divisible by Bundle Quantity!"}, status: 422);return) if ppo_index.pending_pos.map(&:packs).sum > 0
-    render json: {success: true, pending_po_index: ppo_index, pending_pos: ppo_index.pending_pos.as_json({ all_info: true })}, status: 200
+    ((render json: {success: false, message: "Buy Quantity(Singles) must be divisible by Case Quantity!"}, status: 422);return) if pending_pos.map(&:boxes).sum > 0
+    ((render json: {success: false, message: "Buy Quantity(Singles) must be divisible by Bundle Quantity!"}, status: 422);return) if pending_pos.map(&:bundles).sum > 0
+    ((render json: {success: false, message: "Case Quantity must be divisible by Bundle Quantity!"}, status: 422);return) if pending_pos.map(&:packs).sum > 0
+    render json: {success: true, pending_po_index: ppo_index, pending_pos: pending_pos.joins(vendoritem: :seller_sku).as_json({ all_info: true })}, status: 200
   end
 
   def vendors
