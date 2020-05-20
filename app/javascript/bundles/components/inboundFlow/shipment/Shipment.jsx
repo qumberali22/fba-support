@@ -1,7 +1,7 @@
 import React from 'react';
 import { round, findIndex } from 'lodash';
 
-import { Spin, Tooltip, Tag, Typography, Popconfirm, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
+import { Spin, Tooltip, Tag, Typography, Popconfirm, Pagination, Icon, PageHeader, Input, Row, Col, Select, Button, Checkbox } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
 
@@ -273,6 +273,13 @@ class Grid extends React.Component {
     showLocations({ availableLocationsOnly: false });
   }
 
+  handleStatusFilter = ({ target: { checked }}) => {
+    const { setStatusFilter, getShipments } = this.props;
+
+    setStatusFilter({ status: checked ? 'WORKING' : '' });
+    getShipments();
+  }
+
   render() {
     const { users = [], pagination, total, shipments, fetching, filters = [], current_user } = this.props;
     const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin);
@@ -299,8 +306,18 @@ class Grid extends React.Component {
     return (
       <div id='mainDivForCustomerInvoices' style={{ height: '100%' }}>
         <PageHeader
-          style={{ height: '54px' }}
+          style={{ height: '70px' }}
           title='Shipments'
+          title={
+            <div>
+              <div>Shipments</div>
+              <Checkbox
+                onChange={this.handleStatusFilter}
+                style={{ marginTop: '10px' }}>
+                Only Working
+              </Checkbox>
+            </div>
+          }
           extra={[
             isAdmin
             ? (
@@ -348,7 +365,7 @@ class Grid extends React.Component {
           ]}>
         </PageHeader>
         <Spin tip='Loading...' spinning={fetching}>
-          <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
+          <div className='ag-theme-balham' style={{ height: 'calc(100% - 16px)', padding: '10px' }}>
             <AgGridReact
               reactNext={true}
               rowSelection='single'
@@ -373,13 +390,12 @@ class Grid extends React.Component {
         </Spin>
         <div
           style={{
-            margin: '5px 10px 3px 10px',
+            margin: '-10px 10px 3px 10px',
             height: '23px',
             display: 'flex',
             flexDirection: 'row',
             float: 'right'
-          }}
-        >
+          }}>
           <div>
             <Pagination
               style={{ float: 'right', marginRight: '20px' }}
