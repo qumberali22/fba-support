@@ -183,7 +183,7 @@ class PendingPo < ApplicationRecord
       hash["datatype"] = "pending_po_item"
       hash["stage_status"] = ""
       hash["shipment_id"] = ""
-      hash["pending_po_index"] = pending_po_index unless options[:all_info]
+      hash["pending_po_index"] = pending_po_index
       hash["inbound_shipment_items"] = inbound_shipment_items.as_json
       hash["inbound_shipplan_items"] = inbound_shipplan_items
       hash["vendoritem"] = vendoritem if options[:all_info]
