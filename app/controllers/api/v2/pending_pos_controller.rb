@@ -190,7 +190,7 @@ class Api::V2::PendingPosController < ActionController::API
   end
 
   def users
-    if current_user.admin?
+    if current_user.admin? || current_user.owner_worker?
       @users = User.joins(:pending_pos).distinct
       response = {
         users: @users
@@ -367,7 +367,7 @@ class Api::V2::PendingPosController < ActionController::API
   private
 
   def user_vendoritems
-    if current_user.admin?
+    if current_user.admin? || current_user.owner_worker?
       Vendoritem.all
     elsif current_user.warehouse_worker?
         current_user.warehouse_manager.vendoritems
@@ -377,7 +377,7 @@ class Api::V2::PendingPosController < ActionController::API
   end
 
   def user_pending_pos
-    if current_user.admin?
+    if current_user.admin? || current_user.owner_worker?
       PendingPo.all
     elsif current_user.warehouse_worker?
       current_user.warehouse_manager.pending_pos
@@ -397,7 +397,7 @@ class Api::V2::PendingPosController < ActionController::API
                                     :pending_po_index)
     pending_pos = total_pos.where(pending_po_indices: { for_bulk_shipment: false })
     pending_pos = total_pos.where(pending_po_indices: {company_address_id: address_ids})
-    if current_user.is_owner?
+    if current_user.is_owner? || current_user.owner_worker?
       po_ids = [total_pos.where('pending_pos.created_at < ?', "14 May 2020".to_date).ids, pending_pos.ids].flatten
       pending_pos = PendingPo.where(id: po_ids).joins(:pending_po_index, vendoritem: [{ seller_sku: :user }, :vendorasin, :vendor]).includes({ vendoritem: [{ vendorasin: :asin_sellers }, { seller_sku: { user: :company } }, :vendor] }, :pending_po_index);
     end

@@ -51,10 +51,10 @@ class Grid extends React.Component {
       headerName: 'Product',
       children: [
         {
-            headerName: 'Received By',
-            field: 'received_by.full_name',
-            width: 150,
-            cellRenderer: ({ value }) => value || 'N/A'
+          headerName: 'Received By',
+          field: 'received_by.full_name',
+          width: 150,
+          cellRenderer: ({ value }) => value || 'N/A'
         }, {
           headerName: 'User',
           field: 'vendoritem.seller_sku.recent_vendor.user.full_name',
@@ -121,7 +121,7 @@ class Grid extends React.Component {
                   <Tag color='#FF4848'>Yes</Tag>
                 </div>
               );
-            } else if (value === false){
+            } else if (value === false) {
               return (
                 <div>No</div>
               );
@@ -165,7 +165,7 @@ class Grid extends React.Component {
           field: 'inbound_shipment_item.inbound_shipment.status',
           width: 90,
           sortable: true,
-          cellRendererFramework: ({ value }) => 
+          cellRendererFramework: ({ value }) =>
             value
               ? <Tag color='red'>{value}</Tag>
               : <div>N/A</div>
@@ -179,13 +179,13 @@ class Grid extends React.Component {
             if (!locations || !locations.length) {
               return 'N/A';
             }
-      
+
             let location = ''
             locations.forEach(({ location_number }, index) => {
               location += location_number;
               if (index !== locations.length - 1) location += ', ';
             });
-      
+
             return location
           }
         }, {
@@ -321,94 +321,122 @@ class Grid extends React.Component {
         const { small_image, name } = vendorasin || {};
 
         const { inbound_shipment } = inbound_shipment_item || {};
-        const { shipment_id: shipmentId, shipment_name } = inbound_shipment || {};
+        const { shipment_id: shipmentId, shipment_name, locations, created_at } = inbound_shipment || {};
         const maxLabels = box_qty - printed_labels_count;
         let userBoxQty = maxLabels;
+        let printLocation = true;
+
+        let location = ''
+        if (locations && locations.length) {
+          let firstTwoLocation = locations
+          if (locations.length > 2) {
+            firstTwoLocation = firstTwoLocation.slice(0, 2);
+          }
+          firstTwoLocation.forEach(({ location_number }, index) => {
+            location += location_number;
+            if (index !== firstTwoLocation.length - 1) location += ', ';
+          });
+        }
 
         const { GetFBALabel, getStagingInventory } = this.props;
 
         const popover2D = () => (
           <Popover
             placement="left"
+            title="2D Label"
             trigger="click"
             content={
-              <div style={{ display: 'flex', flexDirection: 'row' }}>
-                <div>
-                  <span
-                    style={{
-                      marginRight: '5px',
-                      position: 'relative',
-                      top: '3px'
-                    }}>
-                    Number of Labels
+              <div>
+                <Checkbox
+                  defaultChecked={printLocation}
+                  onChange={({ target: { checked } }) => printLocation = checked}
+                  style={{ marginBottom: '5px', fontWeight: 'normal' }}>
+                  Print Location on Label
+                </Checkbox>
+                <div style={{ display: 'flex', flexDirection: 'row' }}>
+                  <div>
+                    <span
+                      style={{
+                        marginRight: '5px',
+                        position: 'relative',
+                        top: '3px'
+                      }}>
+                      Number of Labels
                     </span>
-                </div>
-                <div>
-                  <Group compact>
-                    <InputNumber
-                      autoFocus={true}
-                      min={1}
-                      max={maxLabels}
-                      onChange={(qty) => userBoxQty = qty}
-                      defaultValue={maxLabels}
-                      size="small"
-                      style={{ width: '60px' }}
-                    />
+                  </div>
+                  <div>
+                    <Group compact>
+                      <InputNumber
+                        autoFocus={true}
+                        min={1}
+                        max={maxLabels}
+                        onChange={(qty) => userBoxQty = qty}
+                        defaultValue={maxLabels}
+                        size="small"
+                        style={{ width: '60px' }}
+                      />
+                      <Button
+                        type='primary'
+                        disabled={printed_labels_count == box_qty}
+                        onClick={() => {
+                          this.handleBoxCententLabel({
+                            shipmentId,
+                            fnsku,
+                            numberOfBox: userBoxQty,
+                            qtyInBox: case_qty,
+                            userName,
+                            id,
+                            shipmentName: shipment_name,
+                            title: name || item_name || vendortitle,
+                            locations: location,
+                            dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
+                            printLocation
+                          });
+
+                          GetFBALabel({
+                            stageId: id,
+                            noOfLabels: userBoxQty
+                          }).then(({ isDownloaded }) => {
+                            if (!isDownloaded) return;
+                            getStagingInventory();
+                          });
+                        }}
+                        size="small">
+                        Get
+                      </Button>
+                    </Group>
+                  </div>
+                  <div>
                     <Button
                       type='primary'
-                      disabled={printed_labels_count == box_qty}
+                      style={{ marginLeft: '10px' }}
                       onClick={() => {
                         this.handleBoxCententLabel({
-                        shipmentId,
-                        fnsku,
-                        numberOfBox: userBoxQty,
-                        qtyInBox: case_qty,
-                        userName,
-                        id,
-                        shipmentName: shipment_name,
-                        title: name || item_name || vendortitle
-                      });
+                          shipmentId,
+                          fnsku,
+                          numberOfBox: box_qty,
+                          qtyInBox: case_qty,
+                          userName,
+                          id,
+                          shipmentName: shipment_name,
+                          title: name || item_name || vendortitle,
+                          locations: location,
+                          dateCreated: moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY'),
+                          printLocation
+                        });
 
-                      GetFBALabel({
-                        stageId: id,
-                        noOfLabels: userBoxQty
-                      }).then(({ isDownloaded }) => {
-                        if (!isDownloaded) return;
-                        getStagingInventory();
-                      });
-                    }}
+                        GetFBALabel({
+                          stageId: id,
+                          noOfLabels: null
+                        }).then(({ isDownloaded }) => {
+                          if (!isDownloaded) return;
+                          getStagingInventory();
+                        });
+                      }}
                       size="small">
-                      Get
-                      </Button>
-                  </Group>
-                </div>
-                <div>
-                  <Button
-                    type='primary'
-                    style={{ marginLeft: '10px' }}
-                    onClick={() => {
-                      this.handleBoxCententLabel({
-                      shipmentId,
-                      fnsku,
-                      numberOfBox: box_qty,
-                      qtyInBox: case_qty,
-                      userName,
-                      id,
-                      shipmentName: shipment_name,
-                      title: name || item_name || vendortitle
-                    });
-
-                    GetFBALabel({
-                      stageId: id,
-                      noOfLabels: null
-                    }).then(({ isDownloaded }) => {
-                      if (!isDownloaded) return;
-                      getStagingInventory();
-                    });
-                  }}
-                    size="small">
-                    Get All
+                      Get All
                     </Button>
+                  </div>
                 </div>
               </div>
             }>
@@ -571,15 +599,26 @@ class Grid extends React.Component {
   }
 
   handleMix2DLabel = ({ shipmentId, data }) => {
-    const { getLooseItemsByShipment, openMix2DModal, setShipmentFilterForMix2DLabel, setSelectedValuesForAddToShipment} = this.props;
-    
+    const { getLooseItemsByShipment, openMix2DModal, setShipmentFilterForMix2DLabel, setSelectedValuesForAddToShipment } = this.props;
+
     setShipmentFilterForMix2DLabel({ shipmentId });
     getLooseItemsByShipment();
     openMix2DModal();
     setSelectedValuesForAddToShipment({ selectedWorkOrder: data });
   }
 
-  handleBoxCententLabel = ({ shipmentId, fnsku, numberOfBox, qtyInBox, userName, id, shipmentName, title }) => {
+  handleBoxCententLabel = ({
+    shipmentId,
+    fnsku,
+    numberOfBox,
+    qtyInBox,
+    userName,
+    shipmentName,
+    title,
+    locations,
+    dateCreated,
+    printLocation
+  }) => {
     const items = [
       { fnsku, qty: qtyInBox }
     ];
@@ -591,7 +630,10 @@ class Grid extends React.Component {
       numberOfBox,
       shipmentName,
       title,
-      is2D: true
+      is2D: true,
+      locations,
+      dateCreated,
+      printLocation
     });
   }
 
@@ -625,11 +667,14 @@ class Grid extends React.Component {
   handleAddToNewShipmentModelOpen = () => {
     const { getWarehouses, selectedWorkOrder } = this.props;
 
-    const { vendoritem } = selectedWorkOrder || {};
-    const { seller_sku: sellerSKU } = vendoritem || {};
-    const { recent_vendor: recentVendor } = sellerSKU || {};
-    const { user } = recentVendor || {};
-    const { company_id: companyId } = user || {};
+    const { workable } = selectedWorkOrder || {};
+    const { pending_po_index } = workable || {};
+    const { vendor } = pending_po_index || {};
+    const { user } = vendor || {};
+
+    const companyId = user && user.company && user.company.id;
+
+    console.log('Company ID: ', companyId);
 
     getWarehouses({ companyId });
     this.setState({ isAddToNewShipmentDrawerOpen: true });
@@ -717,7 +762,7 @@ class Grid extends React.Component {
 
   handleSetScanFilter = ({ encodedString }) => {
     const { getStagingInventory, setScanFilter, setKeywordFilter, setPageNumber } = this.props;
-  
+
     this.handleOnChangeMode(true);
     const shipmentId = encodedString
       .replace(/,((FNSKU:(\w{10}),QTY:\d+,*))+/, '')
@@ -757,7 +802,7 @@ class Grid extends React.Component {
     getStagingInventory();
   }
 
-  handleGatedFilter = ({ target: { checked }}) => {
+  handleGatedFilter = ({ target: { checked } }) => {
     const { setGatedFilter, setPageNumber, getStagingInventory } = this.props;
 
     setGatedFilter({ isGated: checked ? checked : null });
@@ -787,7 +832,7 @@ class Grid extends React.Component {
 
   render() {
     const { pagination, total, workOrders, fetching, users = [], filters, current_user } = this.props;
-    const isAdmin = current_user && current_user.is_admin;
+    const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin);
 
     const { isBeltMode } = this.state;
     const { pageNumber, pageSize } = pagination || {};
