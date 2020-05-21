@@ -473,6 +473,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
   def remove_from_belt
     ((render json: {success: true, message: "Work Order is not valid!"}, status: 422);return) if @work_order.shipment_id.blank?
+    @work_order.loose_box ? @work_order.box_qty -= params[:quantity] : @work_order.working_quantity -= params[:quantity]
     @work_order.update(removal_label_status: "HIDDEN")
     render json: {success: true, message: "Updated Successfully!", work_order: @work_order}, status: 200
   end
