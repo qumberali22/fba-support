@@ -14,6 +14,7 @@
 #  case_quantity       :integer
 #  sku_status          :string(255)
 #  automatic_generated :boolean          default(FALSE)
+#  additional_cost     :float(24)        default(0.0)
 #
 # Indexes
 #
