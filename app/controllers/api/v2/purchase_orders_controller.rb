@@ -165,7 +165,7 @@ class Api::V2::PurchaseOrdersController < ActionController::API
           order_quantity: po_item.order_quantity,
           cost: po_item.vendoritem.cost, hold_for_pictures: hold_for_pictures,
           location_item_id: po_item.location_item_id, bundle_quantity: po_item.bundle_quantity,
-          case_quantity: po_item.case_quantity
+          case_quantity: po_item.case_quantity, additional_cost: po_item.additional_cost
         }])
       po_item.destroy
     end
