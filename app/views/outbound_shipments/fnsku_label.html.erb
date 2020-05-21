@@ -20,11 +20,14 @@
       </div>
     </div>
     <div class="barcode" >
-      <img src="https://barcode.tec-it.com/barcode.ashx?data=<%= local_assigns[:pending_po].vendoritem.seller_sku.fnsku %>&code=PDF417&dpi=96&dataseparator=">
+      <img src="https://barcode.tec-it.com/barcode.ashx?data=<%= local_assigns[:pending_po].vendoritem.seller_sku.fnsku %>&dpi=96&dataseparator=">
     </div>
     <div class="title">
-      Pack of <%= local_assigns[:pending_po].vendoritem.packcount %>, <%= local_assigns[:pending_po].vendoritem.seller_sku.item_name || local_assigns[:pending_po].vendoritem.vendortitle %>
+    <%= local_assigns[:pending_po].vendoritem.seller_sku.fnsku %>, Pack of <%= local_assigns[:pending_po].vendoritem.packcount %>, <%= local_assigns[:pending_po].vendoritem.seller_sku.formatted_condition %>, EXP.N/A
+      <br>
+      <%= local_assigns[:pending_po].vendoritem.seller_sku.item_name || local_assigns[:pending_po].vendoritem.vendortitle %>
     </div>
+
   </div>
 
 <% end %>
