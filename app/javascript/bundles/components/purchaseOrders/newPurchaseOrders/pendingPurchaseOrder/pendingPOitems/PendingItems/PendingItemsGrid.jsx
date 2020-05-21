@@ -156,6 +156,7 @@ export default class AddToShipmentModal extends Component {
         width: 100,
         field: 'case_quantity',
         pinned: 'right',
+        editable: true,
         cellStyle: ({ value }) => {
           const qty = value || null;
           if (qty < 2) {
@@ -399,7 +400,7 @@ export default class AddToShipmentModal extends Component {
 
     if (!wholeNumber.test(newValue) || Number(newValue) <= 0) {
       node.data[field] = oldValue;
-      return this.gridApi.refreshCells({ rowNodes: [node] });
+      return this.gridApi.redrawRows({ rowNodes: [node] });
     }
 
     if ((Number(newValue) % bundle_quantity) > 0 || order_quantity % Number(newValue)) {
@@ -411,11 +412,11 @@ export default class AddToShipmentModal extends Component {
       });
 
       node.data[field] = oldValue;
-      return this.gridApi.refreshCells({ rowNodes: [node] });
+      return this.gridApi.redrawRows({ rowNodes: [node] });
     }
 
     node.data.isCaseQtyUpdating = true;
-    this.gridApi.refreshCells({ rowNodes: [node] });
+    this.gridApi.redrawRows({ rowNodes: [node] });
 
     updateCaseQty({
       id,
