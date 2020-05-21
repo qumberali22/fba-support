@@ -1,0 +1,30 @@
+<div class="content_page alwaysbreak">
+  <div class="text-center" >
+    <div class="fnsku">
+    <strong style="font-size: 20px;"><%= local_assigns[:user].full_name %></strong>
+    </div>
+  </div>
+  <div class="title">
+    <strong>Prep. Instructions: <%= local_assigns[:pending_po].vendoritem.seller_sku.prepinstruction || ''%></strong>
+    <br>
+    <br>
+    <p> Pack of <%= local_assigns[:pending_po].vendoritem.packcount %>, <%= local_assigns[:pending_po].vendoritem.seller_sku.item_name || local_assigns[:pending_po].vendoritem.vendortitle %></p>
+  </div>
+</div>
+
+<% (1..1).each do |i| %>
+  <div class = "content_page alwaysbreak">
+    <div class="text-center">
+      <div class="fnsku text">
+        <p style="font-size: 10px;">Thank you for shipping with Sales.Support</p>
+      </div>
+    </div>
+    <div class="barcode" >
+      <img src="https://barcode.tec-it.com/barcode.ashx?data=<%= local_assigns[:pending_po].vendoritem.seller_sku.fnsku %>&code=PDF417&dpi=96&dataseparator=">
+    </div>
+    <div class="title">
+      Pack of <%= local_assigns[:pending_po].vendoritem.packcount %>, <%= local_assigns[:pending_po].vendoritem.seller_sku.item_name || local_assigns[:pending_po].vendoritem.vendortitle %>
+    </div>
+  </div>
+
+<% end %>

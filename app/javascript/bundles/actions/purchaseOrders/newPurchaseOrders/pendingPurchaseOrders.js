@@ -150,3 +150,436 @@ export const setKeywordFilter = (keyword) => (dispatch, getState) => {
 
   dispatch({ type: 'SET_FILTERS_PENDING_PURCHASE_ORDERS', payload: { filters } });
 };
+
+export const getShipplan = ({
+  id,
+  qty
+}) => (dispatch) => {
+  dispatch({ type: 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `/api/v2/pending_pos/${id}/create_ship_plan`,
+    data: {
+      quantity: qty
+    }
+  })
+    .then(({ data }) => {
+      const { pending_po } = data || {};
+      const { inbound_shipplan_items } = pending_po || {};
+
+      dispatch({
+        type: 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_SUCCESS',
+        payload: { shipplan: inbound_shipplan_items }
+      });
+
+      return { shipplan: inbound_shipplan_items };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'GET SHIPPLANE',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'GET_SHIPPLAN_FOR_PENDING_PURCHASE_ORDERS_FAILED' });
+      
+      return { error };
+    });
+};
+
+export const createShipmentForPO = ({ poId, transportContent }) => (dispatch) => {
+  dispatch({ type: 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `/api/v2/inbound_shipments/create_from_ppo_plan`,
+    data: {
+      pending_po_id: poId,
+      tranport_content_tmp: transportContent
+    }
+  })
+    .then(({ data }) => {
+      const { pending_po: pendingPo } = data || {};
+
+      dispatch({
+        type: 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_SUCCESS',
+        payload: { pendingPo }
+      });
+
+      notification.success({
+        message: 'CREATE BULK SHIPMENT',
+        description: 'Shipment has been created successfully.',
+        top: 65
+      });
+
+      return { pendingPo };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'CREATE BULK SHIPMENT',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'CREATE_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_FAILED' });
+      return { error };
+    });
+};
+
+export const addRemainingToShipment = ({ poIndexId, shipmentId }) => (dispatch) => {
+  dispatch({ type: 'ADD_REMAINING_PO_TO_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `/api/v2/inbound_shipments/${shipmentId}/add_items_into_shipment_by_ppoi`,
+    data  : {
+      "pending_po_index_id": poIndexId
+    }
+  })
+    .then(({ data }) => {
+      const { invalid_items } = data || {};
+
+      dispatch({
+        type: 'ADD_REMAINING_PO_TO_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_SUCCESS',
+        payload: { invalidItems: invalid_items }
+      })
+
+      notification.success({
+        message: 'ADD REMAINING PO TO SHIPMENT',
+        description: 'Items has been added successfully into existing Shipment',
+        top: 65
+      });
+
+      return { isAddedIntoShipment: true };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'ADD REMAINING PO TO SHIPMENT',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'ADD_REMAINING_PO_TO_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_FAILED' });
+      
+      return { error };
+    });
+};
+
+export const addToExistingShipment = ({ poItemId, shipmentId }) => (dispatch) => {
+  dispatch({ type: 'ADD_INTO_EXISTING_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `/api/v2/inbound_shipments/add_item_into_shipment_by_ppo`,
+    data: {
+      pending_po_id: poItemId,
+      shipment_id: shipmentId
+    }
+  })
+    .then(() => {
+      dispatch({
+        type: 'ADD_INTO_EXISTING_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_SUCCESS'
+      });
+
+      notification.success({
+        message: 'ADD INTO EXISTING SHIPMENT',
+        description: 'Item has been added successfully into existing Shipment.',
+        top: 65
+      });
+
+      return { isAddedIntoShipment: true };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'ADD INTO EXISTING SHIPMENT',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'ADD_INTO_EXISTING_SHIPMENT_FOR_PENDING_PURCHASE_ORDERS_FAILED' });
+      
+      return { error };
+    });
+};
+
+export const getPoIndex = ({ poIndexId }) => (dispatch) => {
+  dispatch({ type: 'GET_PO_INDEX_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
+
+  return axios({
+    method: 'GET',
+    url: `/api/v2/pending_po_indices/${poIndexId}/get_ppoi`,
+    params: {
+      filters_hash: {
+        filters: []
+      },
+      page_num: 1,
+      per_page: 500
+    }
+  })
+    .then(({ data }) => {
+      const { pending_po_index, pending_pos } = data || {};
+      dispatch({
+        type: 'GET_PO_INDEX_FOR_PENDING_PURCHASE_ORDERS_SUCCESS',
+        payload: {
+          pendingPos: pending_pos,
+          pendingPoIndex: pending_po_index
+        }
+      });
+      
+      return {
+        pendingPos: pending_pos,
+        pendingPoIndex: pending_po_index
+      };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'GET PO ITEMS',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'GET_PO_INDEX_FOR_PENDING_PURCHASE_ORDERS_FAILED' });
+      
+      return { error };
+    });
+};
+
+export const sendLabels = ({ poIndexId, to, cc }) => (dispatch) => {
+  dispatch({ type: 'SEND_SHIPMENT_LABELS_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: `/api/v2/pending_po_indices/${poIndexId}/generate_labels_for_shipments`,
+    data: {
+      to_emails: [to],
+      cc_emails: cc
+    }
+  })
+    .then(() => {
+      dispatch({ type: 'SEND_SHIPMENT_LABELS_FOR_PENDING_PURCHASE_ORDERS_SUCCESS' });
+      
+      notification.success({
+        message: 'SEND LABELS',
+        description: 'Lebels has been sent successfully.',
+        top: 65
+      });
+
+      return { sentLabels: true };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'SEND LABELS',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'SEND_SHIPMENT_LABELS_FOR_PENDING_PURCHASE_ORDERS_FAILED' });
+      
+      return { error };
+    });
+};
+
+export const getLabelStatus = ({ poIndexId }) => (dispatch) => {
+  dispatch({ type: 'GET_LABEL_STATUS_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
+
+  return axios({
+    method: 'GET',
+    url: `/api/v2/pending_po_indices/${poIndexId}/check_labels_status`
+  })
+    .then(({ data }) => {
+      const { pending_po_index } = data || {};
+      const { labels_status: labelsStatus } = pending_po_index || {};
+      dispatch({
+        type: 'GET_LABEL_STATUS_FOR_PENDING_PURCHASE_ORDERS_SUCCESS',
+        payload: { labelsStatus }
+      });
+    
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'GET LABEL STATUS',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'GET_LABEL_STATUS_FOR_PENDING_PURCHASE_ORDERS_FAILED' });
+      
+      return { error };
+    });
+};
+
+export const deleteGatedPo = ({ poId }) => (dispatch) => {
+  dispatch({ type: 'DELETE_GATED_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
+
+  return axios({
+    method: 'DELETE',
+    url: `/api/v2/pending_pos/${poId}`
+  })
+    .then(() => {
+      dispatch({
+        type: 'DELETE_GATED_FOR_PENDING_PURCHASE_ORDERS_SUCCESS',
+      });
+
+      notification.success({
+        message: 'DELETE GATED ITEM',
+        description: 'Gated item has been deleted successfully',
+        top: 65
+      });
+
+      return { isDeleted: true }
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'DELETE GATED ITEM',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'DELETE_GATED_FOR_PENDING_PURCHASE_ORDERS_FAILED' });
+      
+      return { error };
+    });
+};
+
+export const updateShipmentQty = ({ poId, shipmentId, qty }) => (dispatch) => {
+  dispatch({ type: 'UPDATE_SHIPMENT_QTY_FOR_PENDING_PURCHASE_ORDERS_REQUEST' });
+
+  return axios({
+    method: 'PUT',
+    url: `/api/v2/inbound_shipments/update_shipment_item_by_ppo`,
+    data: {
+      shipment_item_id: shipmentId,
+      pending_po_id: poId,
+      quantity: qty
+    }
+  })
+    .then(({ data }) => {
+      const { pending_po: pendingPo } = data || {};
+      dispatch({
+        type: 'UPDATE_SHIPMENT_QTY_FOR_PENDING_PURCHASE_ORDERS_SUCCESS',
+        payload: { pendingPo }
+      });
+
+      notification.success({
+        message: 'UPDATE SHIPMENT QTY',
+        description: 'Shipment quantity has been updated successfully.',
+        top: 65
+      });
+
+      return { pendingPo }
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'UPDATE SHIPMENT QTY',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'UPDATE_SHIPMENT_QTY_FOR_PENDING_PURCHASE_ORDERS_FAILED' });
+      
+      return { error };
+    });
+};
+
+export const getShipmentItems = ({ id }) => (dispatch) => {
+  dispatch({ type: 'GET_SHIPMENT_ITEMS_FOR_PENDING_PURCHASE_ITEMS_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/inbound_shipments/${id}/inbound_shipment_items`
+  })
+    .then(({ data }) => {
+      const { inbound_shipment_items: inboundShipmentItems } = data || {};
+      dispatch({
+        type: 'GET_SHIPMENT_ITEMS_FOR_PENDING_PURCHASE_ITEMS_SUCCESS',
+        payload: { inboundShipmentItems }
+      });
+    })
+    .catch((error) => {
+      notification.error({
+        message: 'GET SHIPMENT ITEMS',
+        description: error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'GET_SHIPMENT_ITEMS_FOR_PENDING_PURCHASE_ITEMS_FAILED' });
+    });
+};
+
+export const updateCaseQty = ({ id, key, value }) => (dispatch) => {
+  dispatch({ type: 'UPDATE_CASE_QTY_FOR_PENDING_PURCHASE_ORDER_REQUEST' });
+
+  return axios({
+    method: 'put',
+    url: `/api/v2/pending_pos/${id}/update_case_quantity`,
+    data: {
+      pending_po: JSON.stringify({
+        [key]: value
+      })
+    }
+  })
+    .then(({ data }) => {
+      dispatch({
+        type: 'UPDATE_CASE_QTY_FOR_PENDING_PURCHASE_ORDER_SUCCESS'
+      });
+
+      notification.success({
+        message: 'UPDATE CASE QUANTITY',
+        description: 'Case quantity has been updated successfully',
+        top: 65
+      });
+
+      return { isUpdated: true };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'UPDATE CASE QUANTITY',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'UPDATE_CASE_QTY_FOR_PENDING_PURCHASE_ORDER_FAILED' });
+      return { isUpdated: false };
+    });
+};

@@ -12,12 +12,16 @@ const generateMix2DLabelPdf = ({
   totalQuantity,
   shipmentName,
   title,
-  is2D
+  is2D,
+  locations,
+  dateCreated,
+  printLocation
 }) => {
   let y = 0;
   const x = 1;
-  
+
   const width = pdfDoc.internal.pageSize.getWidth();
+  const height = pdfDoc.internal.pageSize.getHeight();
   const centerX = width / 2;
 
   pdfDoc.setFont('sans-serif');
@@ -48,47 +52,67 @@ const generateMix2DLabelPdf = ({
   pdfDoc.text(shipmentName, centerX, y, 'center');
 
   if (is2D) {
-    return handleFnsku2D({ title, pdfDoc, list, x, y, width, centerX });
-  }
-
-  y += 5;
-  pdfDoc.setFontSize(10);
-  let count = list.length;
-
-  if (count > 6) {
-    const leftList = list.splice(0, 6);
-    pdfDoc.text(leftList, x + 1, y);
-
-    count = list.length;
-    if (count > 6) {
-      const rightList = list.splice(0, 5);
-      rightList.push(`${count - 5} more items`);
-      pdfDoc.text(rightList, centerX, y);
-    } else {
-      pdfDoc.text(list, centerX, y);
-    }
+    pdfDoc = handleFnsku2D({ title, pdfDoc, list, x, y, width });
   } else {
-    pdfDoc.text(list, x + 1, y);
+    pdfDoc = handleFnskuMix2D({ list, pdfDoc, x, y, centerX });
   }
 
-  y += 26;
-  pdfDoc.text('Thank you for shipping with Sales.Support', centerX, y, 'center');
+  pdfDoc.setFontSize(10);
+  pdfDoc.text(
+    'Thank you for shipping with Sales.Support',
+    centerX,
+    height - (printLocation ? 38.5 : 3),
+    'center'
+  );
+
+  if (printLocation) {
+    pdfDoc.line(x, height - 37, width - 1, height - 37);
+
+    pdfDoc.setFontSize(70);
+    pdfDoc.setFontStyle('bold');
+    pdfDoc.text(locations || 'N/A', centerX, height - 15, 'center');
+
+    pdfDoc.setFontStyle('normal');
+    pdfDoc.setFontSize(20);
+    pdfDoc.text(dateCreated, centerX, height - 5, 'center');
+  }
 
   return pdfDoc;
 };
 
-const handleFnsku2D = ({ title, list, pdfDoc, x, y, width, centerX }) => {
+const handleFnskuMix2D = ({ list, pdfDoc, x, y, centerX }) => {
+  y += 5;
+    pdfDoc.setFontSize(10);
+    let count = list.length;
+
+    if (count > 6) {
+      const leftList = list.splice(0, 6);
+      pdfDoc.text(leftList, x + 1, y);
+
+      count = list.length;
+      if (count > 6) {
+        const rightList = list.splice(0, 5);
+        rightList.push(`${count - 5} more items`);
+        pdfDoc.text(rightList, centerX, y);
+      } else {
+        pdfDoc.text(list, centerX, y);
+      }
+    } else {
+      pdfDoc.text(list, x + 1, y);
+    }
+
+    return pdfDoc;
+}
+
+const handleFnsku2D = ({ title, list, pdfDoc, x, y, width }) => {
   y += 8;
   const strArr = pdfDoc.splitTextToSize(title, width - 2);
   pdfDoc.setFontStyle('normal');
   pdfDoc.text(strArr, x + 1, y);
 
-  y += 10;
+  y += 11;
   pdfDoc.setFontSize(10);
   pdfDoc.text(list, x + 1, y);
-
-  y += 13;
-  pdfDoc.text('Thank you for shipping with Sales.Support', centerX, y, 'center');
 
   return pdfDoc;
 }
@@ -100,10 +124,13 @@ export default ({
   numberOfBox = 1,
   shipmentName,
   title,
-  is2D = false
+  is2D = false,
+  locations,
+  dateCreated,
+  printLocation
 }) => {
   const width = 227;
-  const height = 227;
+  const height = printLocation ? 335 : 227;
 
   let pdfDoc = new JsPDF('p', 'mm', [height, width]);
   const barcode = mix2DBarcode({ shipmentId, items });
@@ -135,7 +162,10 @@ export default ({
       list,
       shipmentName,
       title,
-      is2D
+      is2D,
+      locations,
+      dateCreated,
+      printLocation
     });
 
     if (page < numberOfBox) {

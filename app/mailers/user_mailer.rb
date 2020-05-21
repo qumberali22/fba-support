@@ -218,6 +218,12 @@ class UserMailer < ApplicationMailer
     attachments["#{file_name}.csv"] = {mime_type: 'text/csv', content: csv}
     attachments["#{file_name}.pdf"] = File.read(Rails.root + "public/po_received/#{file_name}.pdf")
     mail(to: user.email, from: "noreply@sales.support", subject: "Purchase Order confirmed!")
+	end
+
+  def shipment_labels_notification(user, file_path, to_emails, cc_emails)
+    @user = user
+    attachments["shipment-labels.zip"] = File.read(file_path)
+    mail(to: to_emails, cc: cc_emails, from: "noreply@sales.support", subject: "Shipment Labels")
   end
 
   def affiliates_stats_for_manager(manager, affiliates_data)
@@ -269,7 +275,7 @@ class UserMailer < ApplicationMailer
   def high_packcount_skus_notification(skus_csv)
     attachments.inline["logo.png"] = File.read("#{Rails.root}/app/assets/images/logo-scroll.png")
     attachments["high-packcount-skus-for-#{Date.current}.csv"] = {mime_type: 'text/csv', content: skus_csv}
-    mail(to: get_to_address("sina@sales.support"), cc: get_to_address("steven@sales.support"), from: "info@sales.support", subject: "Skus with High Pack Count for #{Date.current}")
+    mail(to: get_to_address("sina@sales.support"), cc: get_to_address("steven@sales.support"), bcc: get_to_address("asad.ur.rehman@qbatch.com"), from: "info@sales.support", subject: "Skus with High Pack Count for #{Date.current}")
   end
 
   def missing_cost_skus_notification(skus_csv)

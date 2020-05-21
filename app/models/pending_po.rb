@@ -45,6 +45,8 @@ class PendingPo < ApplicationRecord
   belongs_to  :vendoritem
   belongs_to  :customer_invoice
   belongs_to  :location_item, optional: true
+  has_many    :inbound_shipment_items, dependent: :destroy
+  has_many    :inbound_shipplan_items, dependent: :destroy
 
   # changed to through pending_po
   # belongs_to  :invoice
@@ -121,6 +123,10 @@ class PendingPo < ApplicationRecord
     order_quantity.to_i - received_quantity
   end
 
+  def quantity_available_for_shipment
+    (order_quantity/bundle_quantity).to_i - in_shipment_quantity
+  end
+
   def fee_per_label(box_label)
     if vendoritem.seller_sku.nil?
       return ''
@@ -169,14 +175,18 @@ class PendingPo < ApplicationRecord
     [bundle_quantity.to_i, 1].max * cost
   end
 
-  def as_json(options={ all_info: false })
+  def as_json(options={all_info: false })
     super.except("created_at", "updated_at", "status_date").tap do |hash|
       hash["remained"] = remained
+      hash["quantity_available_for_shipment"] = quantity_available_for_shipment
       hash["created_at"] = created_at.strftime("%B %d, %Y")
       hash["datatype"] = "pending_po_item"
       hash["stage_status"] = ""
       hash["shipment_id"] = ""
       hash["pending_po_index"] = pending_po_index
+      hash["inbound_shipment_items"] = inbound_shipment_items.as_json
+      hash["inbound_shipplan_items"] = inbound_shipplan_items
+      hash["vendoritem"] = vendoritem if options[:all_info]
       next unless options[:all_info]
       hash["sku"] = vendoritem.sellersku
       hash["vendortitle"] = vendoritem.title
@@ -293,6 +303,22 @@ class PendingPo < ApplicationRecord
       staging_inventory.vendoritem_id = vendoritem.id
       staging_inventory.save
     end
+  end
+
+  def ppo_box_qty
+    case_quantity.to_i > 0 ? order_quantity.to_i/case_quantity.to_i : 0
+  end
+
+  def bundles
+    (order_quantity && bundle_quantity) ? (order_quantity.to_i%bundle_quantity.to_i) : 0
+  end
+
+  def boxes
+    (order_quantity && case_quantity) ? (order_quantity.to_i%case_quantity.to_i) : 0
+  end
+
+  def packs
+    (case_quantity && bundle_quantity && case_quantity > 1) ?  (case_quantity.to_i%bundle_quantity.to_i) : 0
   end
 
   def warehouse

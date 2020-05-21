@@ -671,10 +671,7 @@ export const GetFBALabel = ({ stageId, noOfLabels }) => (dispatch) => {
             description: (
               <div>
                 {message || error.message}
-                {
-                  link
-                  && <a href={`${window.location.origin}${link}`} target='_blank'> Click Here</a>
-                }
+                {link && <a href={`${window.location.origin}${link}`} target='_blank'> Click Here</a>}
               </div>
             ),
             top: 65

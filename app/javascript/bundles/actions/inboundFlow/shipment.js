@@ -663,3 +663,23 @@ export const AddNewShipmentLocation = () => (dispatch) => {
       return dispatch({ type: 'CREATE_NEW_LOCATIONS_FOR_SHIPMENT_FAILED' });
     });
 };
+
+export const setStatusFilter = ({ status }) => (dispatch, getState) => {
+  const { filters } = getState().shipment;
+  const filterIndex = findIndex(filters, { field: 'shipment_status' });
+  if (filterIndex === -1) {
+    if (status) {
+      filters.push({
+        field: 'shipment_status',
+        operator: 'in',
+        value: status
+      });
+    }
+  } else if (status) {
+    filters[filterIndex].value = status;
+  } else if (!status) {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTERS_SHIPMENT', payload: { filters } });
+};
