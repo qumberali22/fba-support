@@ -165,17 +165,13 @@ export default class AddToShipmentModal extends Component {
             }
           }
         },
-        editable: ({ data }) => {
-          const { inbound_shipment_items } = data || {};
-          return !inbound_shipment_items || !inbound_shipment_items.length;
-        },
         cellRendererFramework: ({ data }) => {
-          const { case_quantity, isCaseQtyUpdating, inbound_shipment_items } = data || {};
+          const { case_quantity, isCaseQtyUpdating } = data || {};
           const qty = case_quantity || null;
           return (
             <div>
               {case_quantity}
-              {(!inbound_shipment_items || !inbound_shipment_items.length) && <Icon type={isCaseQtyUpdating ? 'loading' : 'edit'} />}
+              <Icon type={isCaseQtyUpdating ? 'loading' : 'edit'} />
               {qty < 2
                 && (
                   <Tooltip title='Please add Case Quantity otherwise you will not be able to print 2D and FBA Labels'>
