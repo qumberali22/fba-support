@@ -468,13 +468,15 @@ class Grid extends React.Component {
         let { value } = params;
 
         return (
-          <div>
-            {value ? value : "N/A"}
-            <Icon
-              type="edit"
-              style={{ float: "right", fontSize: "16px", marginTop: "5px" }}
-            />
-          </div>
+          <Tooltip title="You can add multiple Tracking IDs as comma separated">
+            <div>
+              {value ? value : "N/A"}
+              <Icon
+                type="edit"
+                style={{ float: "right", fontSize: "16px", marginTop: "5px" }}
+              />
+            </div>
+          </Tooltip>
         );
       },
       valueSetter: this.pendingPoUpdate,
