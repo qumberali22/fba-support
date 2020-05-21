@@ -34,15 +34,13 @@ class allOrdersGrid extends React.Component {
   componentDidMount() {
     const { getPendingPos, getVendors, getUsers } = this.props;
     getPendingPos();
-    getVendors().then(({payload}) => {
-      this.setState({ vendorsList: payload });
-    });
+    getVendors();
     getUsers();
   }
 
   state = {
-    vendorsList: [],
-    selectedVendor: null
+    selectedVendor: null,
+    userId: null
   }
 
   formatAmount = (amount) => {
@@ -650,9 +648,7 @@ class allOrdersGrid extends React.Component {
     const { setVendorNameFilter, setPageNumber, getPendingPos } = this.props;
     const { vendors } = this.props;
     if(vendorId){
-      let filteredVendors = vendors.filter(({ id }) => id == vendorId);
-      const { name } = filteredVendors[0];
-      this.setState({ selectedVendor: name });
+      this.setState({ selectedVendor: vendorId });
       setVendorNameFilter(Number(vendorId));
       setPageNumber(1);
       getPendingPos();
@@ -668,14 +664,7 @@ class allOrdersGrid extends React.Component {
   selectUserFilter = (userId) => {
     this.setState({ selectedVendor: null });
     const { setUserNameFilter, setPageNumber, getPendingPos } = this.props;
-    const { vendors } = this.props;
-    if(userId){
-      let filteredVendors = vendors.filter(({ user_id }) => user_id == userId);
-      this.setState({ vendorsList: filteredVendors });
-    }
-    else{
-      this.setState({ vendorsList: vendors });
-    }
+    this.setState({ userId: (userId || null) });
     setUserNameFilter(Number(userId));
     setPageNumber(1);
     getPendingPos();
@@ -691,16 +680,19 @@ class allOrdersGrid extends React.Component {
   };
   render() {
     const { pagination, vendors, total_records, pendingPos, users, fetching } = this.props;
-    const { vendorsList, selectedVendor } = this.state;
+    const { selectedVendor, userId } = this.state;
     let vendorNamesList = [];
     const statuses = pendingPosStatus.map(({ key, value }) => {
       return <Option key={key}>{value}</Option>;
     });
-
-    if (vendorsList && vendorsList.length) {
-        vendorNamesList = vendorsList.map(({id, name}) => {
-          return <Option key={id}>{name}</Option>;
-        });
+    if (vendors && vendors.length) {
+      let filteredVendors = vendors;
+      if(userId){
+        filteredVendors = vendors.filter(({ user_id }) => user_id == userId);
+      }
+      vendorNamesList = filteredVendors.map(({id, name}) => {
+        return <Option key={id}>{name}</Option>;
+      });
     }
     
     let usersList = [];
