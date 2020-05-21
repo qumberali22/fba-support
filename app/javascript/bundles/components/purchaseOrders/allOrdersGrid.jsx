@@ -664,12 +664,7 @@ class allOrdersGrid extends React.Component {
   selectUserFilter = (userId) => {
     this.setState({ selectedVendor: null });
     const { setUserNameFilter, setPageNumber, getPendingPos } = this.props;
-    if(userId){
-      this.setState({ userId });
-    }
-    else{
-      this.setState({ userId: null });
-    }
+    this.setState({ userId: (userId || null) });
     setUserNameFilter(Number(userId));
     setPageNumber(1);
     getPendingPos();
@@ -691,17 +686,13 @@ class allOrdersGrid extends React.Component {
       return <Option key={key}>{value}</Option>;
     });
     if (vendors && vendors.length) {
+      let filteredVendors = vendors;
       if(userId){
-        let filteredVendors = vendors.filter(({ user_id }) => user_id == userId);
-        vendorNamesList = filteredVendors.map(({id, name}) => {
-          return <Option key={id}>{name}</Option>;
-        });
+        filteredVendors = vendors.filter(({ user_id }) => user_id == userId);
       }
-      else{
-        vendorNamesList = vendors.map(({id, name}) => {
-          return <Option key={id}>{name}</Option>;
-        });
-      }
+      vendorNamesList = filteredVendors.map(({id, name}) => {
+        return <Option key={id}>{name}</Option>;
+      });
     }
     
     let usersList = [];
