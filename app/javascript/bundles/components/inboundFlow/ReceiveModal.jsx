@@ -56,13 +56,13 @@ class ReceiveModal extends Component {
 
       if (isLooseQty) {
         setSelectedValuesForAddToShipment({ selectedWorkOrder: workOrder, isCasePack: false });
-        setCasePackFilter({ isCasePack: false });
+        // setCasePackFilter({ isCasePack: false });
       }
 
       const isCasePack = form.getFieldValue('shipmentType');
       if (isCasePack) {
         setSelectedValuesForAddToShipment({ selectedWorkOrder: workOrder, isCasePack: isCasePack === '1' });
-        setCasePackFilter({ isCasePack: isCasePack === '1'})
+        // setCasePackFilter({ isCasePack: isCasePack === '1'})
       }
 
       openAddToShipmentModal();
