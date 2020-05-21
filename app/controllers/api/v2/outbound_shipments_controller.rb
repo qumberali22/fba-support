@@ -87,7 +87,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     end
 
     ((render json: {success: false, message: 'Shipplan is not created.'}, status: 422);return) if shipplans.count == 0
-    render json: {shipplans: shipplans}, status: 200
+    render json: {shipplans: shipplans.as_json(current_user: current_user)}, status: 200
   end
 
   def create_ship_plan

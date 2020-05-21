@@ -42,7 +42,7 @@ class InboundShipplan < ApplicationRecord
 
     scope :search_on, -> (txt) { joins(:inbound_shipplan_items).where('inbound_shipplans.destination_fulfillment_center_id LIKE ? OR inbound_shipplans.shipplan_id LIKE ? ', "%#{txt}%", "%#{txt}%") }
 
-    def as_json(option={})
+    def as_json(option={current_user: current_user})
     {
         id: id,
         name: name,
@@ -54,7 +54,7 @@ class InboundShipplan < ApplicationRecord
         sku_count: sku_count,
         ship_qty: ship_qty,
         inbound_shipplan_items: inbound_shipplan_items.as_json,
-        expected_location: expected_location
+        expected_location: (option[:current_user] && option[:current_user].is_owner?) ? expected_location : nil
     }
     end
 
