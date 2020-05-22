@@ -807,7 +807,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
         @shipment = user.inbound_shipments.find_or_create_by(shipment_id: shipment_id)
         @shipment.update(pending_po_index_id: pending_po_index_id) if pending_po_index_id
         @shipment.copy_from_plan(ship_plan)
-        if (current_user.is_owner?) && (by_ppo == false)
+        if (current_user.worker_of_owner?) && (by_ppo == false)
           location = ShipmentLocation.latest_available_location
           locations_count = ShipmentLocation.count
           location = (location.present?) ? location : ShipmentLocation.where(location_number: (locations_count+1)).first_or_create
