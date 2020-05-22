@@ -240,7 +240,7 @@ class User < ApplicationRecord
   end
 
   def worker_of_owner?
-    (is_owner?) || (workers.pluck(:email).include? email)
+    is_owner? || warehouse_manager&.is_owner?
   end
 
   def admin?
