@@ -1,4 +1,5 @@
 class Api::V2::PendingPoIndicesController < ActionController::API
+  before_action :authenticate_user!
   impersonates :user
 
   def index
