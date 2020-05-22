@@ -2,6 +2,9 @@ import React, { Component } from 'react'
 import { PageHeader, Spin, Tooltip, Button, Tag, Popover, Popconfirm, Icon, notification, Input } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { round } from 'lodash';
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import { faExclamationTriangle } from "@fortawesome/free-solid-svg-icons";
 
 import CreateShipmentModel from './createNewShipment/CreateNewShipmentModal';
 import AddPOToShipmentModal from './createNewShipment/AddPOToShipmentModal';
@@ -10,6 +13,7 @@ import RecipientFormModal from './RecipientFormModal';
 import { wholeNumber } from '../../../../../../../utils/regex';
 
 const { Group } = Input;
+library.add(faExclamationTriangle);
 
 export default class AddToShipmentModal extends Component {
   state = {
@@ -128,7 +132,7 @@ export default class AddToShipmentModal extends Component {
           ? <Popover
               placement='left'
               content={<ShipmentContent {...data} />}>
-                {inbound_shipment_items.length} <Icon type='bars'/>
+              {inbound_shipment_items.length} <Icon type='bars'/>
             </Popover>
           : <div>N/A</div>;
       }
@@ -150,20 +154,34 @@ export default class AddToShipmentModal extends Component {
       }, {
         headerName: 'Case',
         width: 100,
-          field: 'case_quantity',
-          editable: ({ data }) => {
-            const { inbound_shipment_items } = data || {};
-            return !inbound_shipment_items || !inbound_shipment_items.length;
-          },
-          cellRendererFramework: ({ data }) => {
-            const { case_quantity, isCaseQtyUpdating, inbound_shipment_items } = data || {};
-            return (
-              <div>
-                {case_quantity}
-                {(!inbound_shipment_items || !inbound_shipment_items.length) && <Icon type={isCaseQtyUpdating ? 'loading' : 'edit'} />}
-              </div>
-            );
+        field: 'case_quantity',
+        pinned: 'right',
+        editable: true,
+        cellStyle: ({ value }) => {
+          const qty = value || null;
+          if (qty < 2) {
+            return {
+              backgroundColor: '#ffcccb',
+              border: 'red 1px solid'
+            }
           }
+        },
+        cellRendererFramework: ({ data }) => {
+          const { case_quantity, isCaseQtyUpdating } = data || {};
+          const qty = case_quantity || null;
+          return (
+            <div>
+              {case_quantity}
+              <Icon type={isCaseQtyUpdating ? 'loading' : 'edit'} />
+              {qty < 2
+                && (
+                  <Tooltip title='Please add Case Quantity otherwise you will not be able to print 2D and FBA Labels'>
+                    <FontAwesomeIcon icon='exclamation-triangle' style={{ color: 'gray', marginLeft: '5px' }} />
+                  </Tooltip>
+                )}
+            </div>
+          );
+        }
       }, {
         headerName: 'Bundle',
         field: 'bundle_quantity',
@@ -184,7 +202,7 @@ export default class AddToShipmentModal extends Component {
 
             if (case_quantity > 1) {
               return 'N/A'
-            } 
+            }
 
             return (order_quantity / bundle_quantity);
           }
@@ -382,7 +400,7 @@ export default class AddToShipmentModal extends Component {
 
     if (!wholeNumber.test(newValue) || Number(newValue) <= 0) {
       node.data[field] = oldValue;
-      return this.gridApi.refreshCells({ rowNodes: [node] });
+      return this.gridApi.redrawRows({ rowNodes: [node] });
     }
 
     if ((Number(newValue) % bundle_quantity) > 0 || order_quantity % Number(newValue)) {
@@ -394,11 +412,11 @@ export default class AddToShipmentModal extends Component {
       });
 
       node.data[field] = oldValue;
-      return this.gridApi.refreshCells({ rowNodes: [node] });
+      return this.gridApi.redrawRows({ rowNodes: [node] });
     }
 
     node.data.isCaseQtyUpdating = true;
-    this.gridApi.refreshCells({ rowNodes: [node] });
+    this.gridApi.redrawRows({ rowNodes: [node] });
 
     updateCaseQty({
       id,
@@ -410,9 +428,8 @@ export default class AddToShipmentModal extends Component {
           node.data[field] = oldValue;
         }
         node.data.isCaseQtyUpdating = false;
-        this.gridApi.refreshCells({
-          rowNodes: [node],
-          force: true
+        this.gridApi.redrawRows({
+          rowNodes: [node]
         });
       });
   }
@@ -440,7 +457,7 @@ export default class AddToShipmentModal extends Component {
               key="2"
               disabled={!inbound_shipments || !inbound_shipments.length}
               shape='circle-outline'
-              icon={ fetchingStatus ? 'loading' : 'sync' }
+              icon={fetchingStatus ? 'loading' : 'sync'}
               size='small'
               onClick={() => getLabelStatus({ poIndexId: id })}
             />,

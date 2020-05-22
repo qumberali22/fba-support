@@ -1,8 +1,9 @@
 import React, { Component } from 'react'
-import { PageHeader, Tag, Spin, Tooltip, Button, Icon } from 'antd';
+import { PageHeader, Tag, Spin, Tooltip, Button, Icon, Input } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 
 import ShipmentItemsModal from './ShipmentItemsModal';
+const { Group } = Input;
 
 export default class InboundShipmentGrid extends Component {
   state = {
@@ -41,17 +42,30 @@ export default class InboundShipmentGrid extends Component {
     {
       headerName: 'Actions',
       pinned: 'right',
-      width: 85,
+      width: 100,
       cellRendererFramework: ({ data }) => {
         return (
           <div>
-            <Tooltip title='View Shipment Items'>
-              <Button
-                icon='bars'
-                onClick={() => this.handleShowShipmentItems({ data })}
-                size='small'>
-              </Button>
-            </Tooltip>
+            <Group compact>
+              <Tooltip title='View Shipment Items'>
+                <Button
+                  icon='bars'
+                  onClick={() => this.handleShowShipmentItems({ data })}
+                  size='small'>
+                </Button>
+              </Tooltip>
+              <Tooltip title='Transport Plan'>
+                <Button
+                  style={{ width: 35 }}
+                  onClick={() => {
+                    const { origin } = window.location;
+                    window.open(`${origin}/inbound_shipments/${data.id}`)
+                  }}
+                  size='small'>
+                  <Icon type='link' />
+                </Button>
+              </Tooltip>
+            </Group>
           </div>
         );
       }

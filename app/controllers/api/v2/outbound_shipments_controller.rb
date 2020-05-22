@@ -232,7 +232,6 @@ class Api::V2::OutboundShipmentsController < ActionController::API
             work_order.stage_status = "SHIPPLAN"
             work_order.save
           end
-          sku = SellerSku.find_by sku: seller_sku
           unless sku.nil?
             sku.fnsku = fnsku
             sku.inbound_destination = destination_fulfillment_center_id
