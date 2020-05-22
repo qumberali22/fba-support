@@ -48,13 +48,15 @@ class Api::V2::PendingPosController < ActionController::API
     render json: {success: true, pending_po: pending_po_json(pending_po)}
   end
 
-  def destroy
-    pending_po = PendingPo.find(params[:id])
+   def destroy
+    pending_po = PendingPo.find_by_id(params[:id])
+    ((render json: {success: false, message: "Pending Po is not valid."}, status: 404);return) if pending_po.nil?
+    ((render json: {success: false, message: "Can't remove this Pending Po,it is attached to a shipment."}, status: 422);return) if pending_po.inbound_shipment_items.present?
     ((render json: {success: false, message: "You cannot delete this pending po as some quantity already received against it."}, status: 422);return) if pending_po.received_quantity > 0
     pending_po_index = pending_po.pending_po_index
     pending_po.destroy
     pending_po_index.destroy unless pending_po_index.pending_pos.exists?
-    render json: ({success: true, pending_po: pending_po}), status: 200
+    render json: {success: true, message: 'Deleted successfully.'}, status: 200
   end
 
   def companies
@@ -353,16 +355,6 @@ class Api::V2::PendingPosController < ActionController::API
     end
 
     render json: {status: true, message: 'Shipment plan created successfully.', pending_po: pending_po}, status: 200
-  end
-
-  def destroy
-    @pending_po = PendingPo.find_by_id(params[:id])
-    ((render json: {success: false, message: "Pending Po is not valid."}, status: 404);return) if @pending_po.nil?
-    ((render json: {success: false, message: "Can't remove this Pending Po,it is attached to a shipment."}, status: 422);return) if @pending_po.inbound_shipment_items.present?
-    sku_status = @pending_po.vendoritem.seller_sku.sku_status
-    ((render json: {success: false, message: "Cannot remove a valid product!"}, status: 422);return) if sku_status == "OK"
-    @pending_po.destroy
-    render json: {success: true, message: 'Deleted successfully.'}, status: 200
   end
 
   private
