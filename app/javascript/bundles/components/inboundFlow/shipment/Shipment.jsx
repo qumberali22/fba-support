@@ -83,20 +83,26 @@ class Grid extends React.Component {
     width: 170,
     cellRendererFramework: ({ data }) => {
       const { id, shipment_id: shipmentId, are_cases_required } = data;
+      const { current_user } = this.props;
+      const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin);
 
       const showAttachLocation = () => {
-        return (
-          <Tooltip
-            title='Attach Location'
-            placement='topRight'>
-            <Button
-              style={{ width: 35, marginRight: 5 }}
-              size='small'
-              onClick={() => this.handleAttachLocation({ data })}>
-              <Icon type='tags-o' />
-            </Button>
-          </Tooltip>
-        )
+        if (isAdmin) {
+          return (
+            <Tooltip
+              title='Attach Location'
+              placement='topRight'>
+              <Button
+                style={{ width: 35, marginRight: 5 }}
+                size='small'
+                onClick={() => this.handleAttachLocation({ data })}>
+                <Icon type='tags-o' />
+              </Button>
+            </Tooltip>
+          )
+        }
+
+        return null;
       }
 
       return (
@@ -342,16 +348,20 @@ class Grid extends React.Component {
               placeholder="Shipment ID"
               style={{ width: '150px' }}
             />,
-            <Tooltip
-              title='Show Locations'
-              placement='topRight'>
-              <Button
-                type='primary'
-                icon='inbox'
-                style={{ marginRight: '-10px' }}
-                onClick={() => this.handleOpenLocstionOpen()}
-              />
-            </Tooltip>
+            isAdmin
+            ? (
+              <Tooltip
+                title='Show Locations'
+                placement='topRight'>
+                <Button
+                  type='primary'
+                  icon='inbox'
+                  style={{ marginRight: '-10px' }}
+                  onClick={() => this.handleOpenLocstionOpen()}
+                />
+              </Tooltip>
+            )
+            : null
           ]}>
         </PageHeader>
         <Spin tip='Loading...' spinning={fetching}>
