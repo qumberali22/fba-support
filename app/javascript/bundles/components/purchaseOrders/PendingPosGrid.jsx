@@ -84,9 +84,10 @@ class Grid extends React.Component {
               });
             }
           });
-      }else {
+      } else {
         if(field == "additional_cost" || field == "cost"){
-          if (!(isNaN(newValue)) && (!isEmpty(newValue)) && (!(newValue.trim() === ''))){
+          var isNumber = /^-?\d+\.?\d*$/.test(newValue);
+          if (isNumber && !(isNaN(newValue)) && (!isEmpty(newValue)) && (!(newValue.trim() === ''))){
             newValue = parseFloat(newValue, 10);
             oldValue = parseFloat(oldValue, 10);
               if (newValue >= 0 && newValue !== oldValue) {
@@ -105,26 +106,27 @@ class Grid extends React.Component {
                 });
             }
         }
+      } else {
+          newValue = parseInt(newValue, 10);
+          oldValue = parseInt(oldValue, 10);
+          if (newValue >= 0 && newValue !== oldValue) {
+            params.data[field]= newValue;
+            isValueChanged = true;
+            updatePendingPo({
+              id,
+              updateObj: pending_po_index
+            }).then(({ payload }) => {
+              if (payload) {
+                node.data = payload.pending_po;
+                this.gridApi.redrawRows({
+                  rowNodes: [node]
+                });
+              }
+            });
+          }
+        }
     }
-        newValue = parseInt(newValue, 10);
-        oldValue = parseInt(oldValue, 10);
-        if (newValue >= 0 && newValue !== oldValue) {
-          params.data[field]= newValue;
-          isValueChanged = true;
-          updatePendingPo({
-            id,
-            updateObj: pending_po_index
-          }).then(({ payload }) => {
-            if (payload) {
-              node.data = payload.pending_po;
-              this.gridApi.redrawRows({
-                rowNodes: [node]
-              });
-            }
-          });
-       }
-      }
-    }
+   }
     return isValueChanged;
   }
 
@@ -445,9 +447,7 @@ class Grid extends React.Component {
       getPendingPoDetails(id).then(({payload}) => {
        const { pending_pos } = payload;
        if(!pending_pos || !pending_pos.length){
-        this.props.history.push({
-          pathname: '/react/pending_po_indices',
-        });
+        window.open('/react/pending_po_indices', "_self");
        }
       });
     });
