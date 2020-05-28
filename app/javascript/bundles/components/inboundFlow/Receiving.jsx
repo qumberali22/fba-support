@@ -327,7 +327,7 @@ class Grid extends React.Component {
       pinned: 'right',
       width: 90,
       cellRendererFramework: ({ node, data }) => {
-        const { complete, recreateSku } = this.props;
+        const { markAsIncomplete, getReceivings } = this.props;
         const { pending_po } = data;
         const { id, vendoritem, bundle_quantity } = pending_po || {};
         const { seller_sku } = vendoritem || {};
@@ -340,11 +340,11 @@ class Grid extends React.Component {
             <Group compact>
               <Popconfirm
                 placement="left"
-                title='Do you want to complete'
-                onConfirm={() => this.handleComplete({ node })}
+                title='Do you want to mark as incomplete'
+                onConfirm={() => markAsIncomplete({ id }).then(() => getReceivings())}
                 okText="Yes"
                 cancelText="No">
-                <Tooltip title='Uncomplete'>
+                <Tooltip title='Mark as Incomplete'>
                   <Button
                     style={{ width: 35 }}
                     icon='rollback'
@@ -620,7 +620,7 @@ class Grid extends React.Component {
     getStagingInventory();
   }
 
-  handleSetFilterCompleted = ({ target: { checked = false } = {}} = {}) => {
+  handleSetFilterCompleted = ({ target: { checked }}) => {
     const { setFilter, getReceivings, setPageNumber } = this.props;
     [
       { id: 'allActions', value: !checked },
@@ -631,7 +631,7 @@ class Grid extends React.Component {
 
     setFilter({
       field: 'only_completed',
-      value,
+      value: checked,
       operator: 'equal'
     });
     setPageNumber(1);

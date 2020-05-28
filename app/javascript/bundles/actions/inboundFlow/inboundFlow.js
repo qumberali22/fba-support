@@ -352,3 +352,34 @@ export const setFilter = ({ field, value, operator }) => (dispatch, getState) =>
 
   dispatch({ type: 'SET_FILTERS_RECEIVING', payload: { filters } });
 };
+
+export const markAsIncomplete = ({ id }) => (dispatch) => {
+  dispatch({ type: 'MARK_AS_INCOMPLETE_REQUEST' });
+
+  return axios({
+    method: 'post',
+    url: `/api/v2/pending_pos/${id}/incomplete`
+  })
+    .then(() => {
+      notification.success({
+        message: 'MARK AS INCOMPLETE',
+        description: 'Item has been marked as incompleted successfully',
+        top: 65
+      });
+
+      dispatch({ type: 'MARK_AS_INCOMPLETE_SUCCESS' });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'MARK AS INCOMPLETE',
+        description: message || error.message,
+        top: 65
+      });
+
+      return dispatch({ type: 'MARK_AS_INCOMPLETE_FAILED' });
+    });
+};
