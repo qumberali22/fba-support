@@ -145,6 +145,44 @@ class Grid extends React.Component {
       }
     }
   }
+  updateAdditionalCost = (params) => {
+    if (params.newValue !== params.oldValue) {
+      if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
+        const additionalCost = Number(params.newValue);
+        if (additionalCost >= 0){
+          const { data, node } = params;
+          const { id } = data;
+          const { updatePOItem, clearSelectedItems } = this.props;
+          nodeToBeUpdated = node;
+
+          updatePOItem({
+            purchaseOrderItemId: id,
+            columnName: 'ship_fee',
+            updatedValue: params.newValue
+          });
+
+          clearSelectedItems();
+          this.gridApi.deselectAll();
+
+          return true;
+        } else {
+          notification.warning({
+            message: 'Please enter a valid cost!',
+            duration: 3,
+            top: 60
+          });
+          return false;
+        }
+      } else {
+        notification.warning({
+          message: 'Please enter a valid cost!',
+          duration: 3,
+          top: 60
+        });
+      }
+    }
+    return false;
+  }
 
   updateCost = (params) => {
     if (params.newValue !== params.oldValue) {
@@ -485,6 +523,22 @@ class Grid extends React.Component {
             </div>
           );
         }
+      }, {
+        headerName: 'Ship Fee',
+        field: 'ship_fee',
+        width: 100,
+        editable: true,
+        filter: false,
+        cellRendererFramework: (params) => {
+          let { value } = params;
+          return (
+            <div>
+              {this.formatAmount(value)}
+              <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+            </div>
+          );
+        },
+        valueSetter: this.updateAdditionalCost
       }, {
         headerName: 'Order',
         field: 'order_cost',
