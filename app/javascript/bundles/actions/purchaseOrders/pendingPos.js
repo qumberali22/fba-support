@@ -13,8 +13,8 @@ export const getPendingPoDetails = (poId) => (dispatch, getState) => {
       method: 'get',
       url: `/api/v2/pending_po_indices/${poId}`,
       params: {
-        page: (pageNumber || 1),
-        per: (pageSize || 25),
+        page_num: (pageNumber || 1),
+        per_page: (pageSize || 25),
         filters_hash: {
           filters: (filters || []),
           sortOptions: (sortOptions || {})
