@@ -28,7 +28,7 @@
 #  order_id                     :string(255)
 #  in_shipment_quantity         :integer          default(0)
 #  invoice_number               :string(255)
-#  additional_cost              :float(24)        default(0.0)
+#  ship_fee                     :float(24)        default(0.0)
 #
 # Indexes
 #
