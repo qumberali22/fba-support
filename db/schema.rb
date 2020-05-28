@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200513081041) do
+ActiveRecord::Schema.define(version: 20200528103649) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -731,6 +731,8 @@ ActiveRecord::Schema.define(version: 20200513081041) do
     t.string   "removal_label_status"
     t.integer  "receiver_id"
     t.integer  "printed_labels_count",                default: 0
+    t.string   "po_name"
+    t.string   "order_id"
     t.index ["inbound_shipment_item_id"], name: "index_outbound_shipments_on_inbound_shipment_item_id", using: :btree
     t.index ["pending_po_id"], name: "index_outbound_shipments_on_pending_po_id", using: :btree
     t.index ["vendoritem_id"], name: "index_outbound_shipments_on_vendoritem_id", using: :btree
