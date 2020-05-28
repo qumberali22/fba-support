@@ -85,7 +85,7 @@ class Grid extends React.Component {
             }
           });
       } else {
-        if(field == "additional_cost" || field == "cost"){
+        if(field == "ship_fee" || field == "cost"){
           var isNumber = /^-?\d+\.?\d*$/.test(newValue);
           if (isNumber && !(isNaN(newValue)) && (!isEmpty(newValue)) && (!(newValue.trim() === ''))){
             newValue = parseFloat(newValue, 10);
@@ -251,7 +251,7 @@ class Grid extends React.Component {
         valueSetter: this.pendingPoUpdate
       }, {
         headerName: 'Ship Fee',
-        field: 'additional_cost',
+        field: 'ship_fee',
         width: 100,
         editable: true,
         filter: false,

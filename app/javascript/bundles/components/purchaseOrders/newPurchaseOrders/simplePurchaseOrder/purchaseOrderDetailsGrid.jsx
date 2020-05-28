@@ -157,7 +157,7 @@ class Grid extends React.Component {
 
           updatePOItem({
             purchaseOrderItemId: id,
-            columnName: 'additional_cost',
+            columnName: 'ship_fee',
             updatedValue: params.newValue
           });
 
@@ -525,7 +525,7 @@ class Grid extends React.Component {
         }
       }, {
         headerName: 'Ship Fee',
-        field: 'additional_cost',
+        field: 'ship_fee',
         width: 100,
         editable: true,
         filter: false,
