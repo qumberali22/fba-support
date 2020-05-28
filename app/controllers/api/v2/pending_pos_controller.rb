@@ -69,6 +69,11 @@ class Api::V2::PendingPosController < ActionController::API
     render json: { success: true, message: "Updated Successfully!"}, status: 200
   end
 
+  def incomplete
+    PendingPo.find(params[:id]).update(status: nil)
+    render json: { success: true, message: "Updated Successfully!"}, status: 200
+  end
+
   def recreate_sku
     pending_po = PendingPo.find(params[:id])
     seller_sku = pending_po.try(:vendoritem).try(:seller_sku)
@@ -187,6 +192,8 @@ class Api::V2::PendingPosController < ActionController::API
         @user_id = filter[:value]
       when "company_id"
         @company_id = filter[:value]
+      when "only_completed"
+        @only_completed = filter[:value]
       end
     end
   end
@@ -380,7 +387,8 @@ class Api::V2::PendingPosController < ActionController::API
 
   def pending_pos_json(search:, page:, per_page:, user_id: nil, company_id: nil)
     address_ids = current_user.company.addresses.where(addressable_type: "Company").ids
-    total_pos = user_pending_pos.where.not(status: "Completed").joins(:pending_po_index, vendoritem: [{ seller_sku: :user }, :vendorasin, :vendor])
+    total_pos = @only_completed.present? ? user_pending_pos.where(status: "Completed") : user_pending_pos.where.not(status: "Completed")
+    total_pos = total_pos.joins(:pending_po_index, vendoritem: [{ seller_sku: :user }, :vendorasin, :vendor])
                                   .where(
                                     'vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search OR '\
                                     'vendoritems.vendorsku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR seller_skus.sku LIKE :search OR  seller_skus.fnsku LIKE :search OR lower(seller_skus.item_name) LIKE lower(:search) OR pending_po_indices.po_name LIKE :search OR lower(vendors.name) LIKE lower(:search) OR lower(pending_po_indices.customer_code) LIKE lower(:search) OR lower(order_id) LIKE lower(:search) OR lower(pending_po_indices.po_code) LIKE lower(:search)',
