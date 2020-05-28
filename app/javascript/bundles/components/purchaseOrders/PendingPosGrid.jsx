@@ -250,7 +250,7 @@ class Grid extends React.Component {
         },
         valueSetter: this.pendingPoUpdate
       }, {
-        headerName: 'Additional',
+        headerName: 'Ship Fee',
         field: 'additional_cost',
         width: 100,
         editable: true,
@@ -390,68 +390,8 @@ class Grid extends React.Component {
         }
         return 'N/A';
       }
-    }, {
-      headerName: 'Actions',
-      width: 85,
-      sortable: false,
-      pinned: 'right',
-      cellRendererFramework: ({
-        data: {
-          id, received_quantity
-        }
-      }) => {
-        const showDeleteButton = () => {
-          if(received_quantity > 0){
-            return (
-              
-              <Tooltip title="You cannot delete as some quantity has already been recieved">
-              <Button style={{ width: 35, marginRight: 5 }} size="small" disabled>
-                <Icon type="delete" />
-              </Button>
-            </Tooltip>
-            );
-          }
-          else {
-            return(
-              <Popconfirm
-                placement="left"
-                title="Do you want to delete this pending po?"
-                onConfirm={() => this.handleDeletePO(id)}
-                okText="Yes"
-                cancelText="No"
-              >
-                <Tooltip title="Delete Pending Po">
-                  <Button style={{ width: 35, marginRight: 5 }} size="small">
-                    <Icon type="delete" />
-                  </Button>
-                </Tooltip>
-              </Popconfirm>
-            );
-          }
-        }
-        return (
-          <div style={{ textAlign: "center" }}>
-            {showDeleteButton()}
-          </div>
-        );
-      }
-     
     }
   ];
-
-  handleDeletePO = (poId) => {
-    const { deletePendingPO, getPendingPoDetails } = this.props;
-    const { pending_PoIndex } = this.props;
-    const { id } = pending_PoIndex;
-    deletePendingPO(poId).then(() => {
-      getPendingPoDetails(id).then(({payload}) => {
-       const { pending_pos } = payload;
-       if(!pending_pos || !pending_pos.length){
-        window.open('/react/pending_po_indices', "_self");
-       }
-      });
-    });
-  }
 
   onPageSizeChange = (current, pageSize) => {
     const { setPageNumber, setPageSize, getPendingPoDetails } = this.props;

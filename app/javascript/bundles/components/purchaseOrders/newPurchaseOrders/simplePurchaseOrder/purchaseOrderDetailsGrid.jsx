@@ -524,7 +524,7 @@ class Grid extends React.Component {
           );
         }
       }, {
-        headerName: 'Additional',
+        headerName: 'Ship Fee',
         field: 'additional_cost',
         width: 100,
         editable: true,
