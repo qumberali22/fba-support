@@ -152,7 +152,7 @@ class Grid extends React.Component {
       isChooseLocationModalOpen: true,
       selectedRow: data
     });
-    
+
     showLocations({ availableLocationsOnly: true });
   }
 
@@ -160,7 +160,7 @@ class Grid extends React.Component {
     this.setState({ isChooseLocationModalOpen: false });
   }
 
-  handleMix2DLabel  = ({ shipmentId, data }) => {
+  handleMix2DLabel = ({ shipmentId, data }) => {
     const { getLooseItemsByShipment, openMix2DModal, setShipmentFilterForMix2DLabel } = this.props;
     setShipmentFilterForMix2DLabel({ shipmentId });
     getLooseItemsByShipment();
@@ -170,7 +170,7 @@ class Grid extends React.Component {
 
   handleOpenDrawer = ({ id, data }) => {
     const { getShipmentItems, openShipmentDrawer, setShipmentSelectedId } = this.props;
-    
+
     getShipmentItems({ id });
     setShipmentSelectedId({ id });
     openShipmentDrawer();
@@ -273,12 +273,24 @@ class Grid extends React.Component {
     showLocations({ availableLocationsOnly: false });
   }
 
-  handleStatusFilter = ({ target: { checked }}) => {
+  handleStatusFilter = ({ target: { checked } }) => {
     const { setStatusFilter, getShipments } = this.props;
 
     setStatusFilter({ status: checked ? 'WORKING' : '' });
     getShipments();
   }
+
+  setSmartKeywordFilter = _.debounce(({ target: { value }}) => {
+    const { setFilter, setPageNumber, getShipments } = this.props;
+
+    setFilter({
+      field: 'smart_keyword',
+      value,
+      operator: 'contains'
+    });
+    setPageNumber(1);
+    getShipments();
+  }, 500)
 
   render() {
     const { users = [], pagination, total, shipments, fetching, filters = [], current_user } = this.props;
@@ -287,9 +299,13 @@ class Grid extends React.Component {
     const filterIndex = findIndex(filters, { field: 'user_id' });
     const { value } = filters[filterIndex] || {};
 
-    const keywordIndex = findIndex(filters, { field: 'keyword' });
+    let keywordIndex = findIndex(filters, { field: 'keyword' });
     const { value: keyword } = filters[keywordIndex] || {};
     this.searchBox && (this.searchBox.state.value = keyword);
+
+    keywordIndex = findIndex(filters, { field: 'smart_keyword' });
+    const { value: smartkeyword } = filters[keywordIndex] || {};
+    this.searchBox && (this.smartSearchBox.state.value = smartkeyword);
 
     const usersOptions = users.map(({ id, full_name, email }) => {
       full_name = ((full_name === '' || full_name === ' ') ? null : full_name);
@@ -320,24 +336,24 @@ class Grid extends React.Component {
           }
           extra={[
             isAdmin
-            ? (
-              <Select
-              value={value}
-              key='1'
-              maxTagTextLength={10}
-              showSearch
-              allowClear
-              optionFilterProp='label'
-              style={{
-                width: '150px',
-                marginRight: 10,
-                height: '30px'
-              }}
-              placeholder='Search by Users'
-              onChange={this.selectUserFilter}>
-              {usersOptions}
-            </Select>)
-            : null,
+              ? (
+                <Select
+                  value={value}
+                  key='1'
+                  maxTagTextLength={10}
+                  showSearch
+                  allowClear
+                  optionFilterProp='label'
+                  style={{
+                    width: '150px',
+                    marginRight: 10,
+                    height: '30px'
+                  }}
+                  placeholder='Search by Users'
+                  onChange={this.selectUserFilter}>
+                  {usersOptions}
+                </Select>)
+              : null,
             <Input
               key='2'
               ref={(ref) => this.searchBox = ref}
@@ -348,20 +364,35 @@ class Grid extends React.Component {
               placeholder="Shipment ID"
               style={{ width: '150px' }}
             />,
+            <Input
+              suffix={
+                <Tooltip title="UPC/ASIN/SKU/Product Name/Customer Code/PO #/Order ID">
+                  <Icon type="question-circle" />
+                </Tooltip>
+              }
+              key='6'
+              onChange={(e) => {
+                e.persist();
+                this.setSmartKeywordFilter(e);
+              }}
+              placeholder="Search"
+              ref={(ref) => this.smartSearchBox = ref}
+              style={{ width: '200px', marginLeft: '5px' }}
+            />,
             isAdmin
-            ? (
-              <Tooltip
-                title='Show Locations'
-                placement='topRight'>
-                <Button
-                  type='primary'
-                  icon='inbox'
-                  style={{ marginRight: '-10px' }}
-                  onClick={() => this.handleOpenLocstionOpen()}
-                />
-              </Tooltip>
-            )
-            : null
+              ? (
+                <Tooltip
+                  title='Show Locations'
+                  placement='topRight'>
+                  <Button
+                    type='primary'
+                    icon='inbox'
+                    style={{ marginRight: '-10px' }}
+                    onClick={() => this.handleOpenLocstionOpen()}
+                  />
+                </Tooltip>
+              )
+              : null
           ]}>
         </PageHeader>
         <Spin tip='Loading...' spinning={fetching}>
@@ -420,22 +451,22 @@ class Grid extends React.Component {
         </div>
 
         <ViewItemsDrawer
-          { ...this.props }
-          { ...this.state }
+          {...this.props}
+          {...this.state}
           handleDrawerClose={this.handleDrawerClose}
         />
 
-        <Mix2DModel {...this.state}/>
+        <Mix2DModel {...this.state} />
 
         <LocationModal
-          { ...this.props}
-          { ...this.state}
+          {...this.props}
+          {...this.state}
           onClose={this.handleLocationModalClose}
         />
 
         <ChooseLocationModal
-          { ...this.props}
-          { ...this.state}
+          {...this.props}
+          {...this.state}
           onClose={this.handleCloseChooseShipmwntModal}
         />
       </div>

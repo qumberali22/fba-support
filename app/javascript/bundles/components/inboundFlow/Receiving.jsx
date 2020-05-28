@@ -1,5 +1,5 @@
 import React from 'react';
-import { Spin, Tooltip, Popconfirm, Pagination, Icon, PageHeader, Input, Tag, Select, Button, InputNumber, Popover, DatePicker } from 'antd';
+import { Spin, Tooltip, Popconfirm, Pagination, Icon, PageHeader, Input, Tag, Select, Button, InputNumber, Popover, DatePicker, Checkbox } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { findKey } from 'lodash';
 import { connect } from 'react-redux';
@@ -15,13 +15,15 @@ import {
   setCasePackFilter,
   setUserFilterForWorkOrderFromReceiving,
   setKeywordFilter as setKeywordFilterWorkorder,
-  setScanFilter
+  setScanFilter,
+  setFilter as setWorkOrderFilter
 } from '../../actions/stagingInventory';
 
 import {
   setUserFilterFromReceiving,
   getShipments, setPageNumber as setPageForShipment,
-  setKeywordFilter as setKeywordFilterShipment
+  setKeywordFilter as setKeywordFilterShipment,
+  setFilter as setShipmentFilter
 } from '../../actions/inboundFlow/shipment';
 
 import generateFnskuLabels from '../../../utils/utils';
@@ -215,6 +217,7 @@ class Grid extends React.Component {
       width: 150,
       cellRenderer: ({ value }) => value || 'N/A'
     }, {
+      colId: 'allActions',
       headerName: 'Actions',
       pinned: 'right',
       width: 160,
@@ -259,6 +262,92 @@ class Grid extends React.Component {
                   <Button
                     style={{ width: 35 }}
                     icon='check'
+                    size='small'
+                  />
+                </Tooltip>
+              </Popconfirm>
+
+              <Popover
+                placement="left"
+                trigger="click"
+                content={
+                  <div>
+                    <span style={{ marginRight: '10px' }}>Number of Stickers</span>
+                    <InputNumber
+                      autoFocus={true}
+                      min={1}
+                      size="small"
+                      defaultValue={qty}
+                      onChange={(noOfLabel) => qty = noOfLabel}
+                      style={{ width: '50px' }}
+                    />
+                    <DatePicker
+                      size='small'
+                      placeholder='Expiry date(optional)'
+                      format='LL'
+                      onChange={(date) => expiryDate = date}
+                      style={{
+                        marginLeft: '8px',
+                        marginTop: '-1px'
+                      }}
+                    />
+                    <Button
+                      type='primary'
+                      disabled={!fnsku}
+                      onClick={() => this.handleGetSticker(id, qty, expiryDate)}
+                      icon='download'
+                      style={{
+                        marginLeft: '8px',
+                        marginTop: '-1px'
+                      }}
+                      size="small" />
+                  </div>
+                }>
+                <Tooltip
+                  title={
+                    fnsku
+                      ? 'Print Additional Units'
+                      : 'FNSKU Missing...!'
+                  }>
+                  <Button
+                    disabled={!fnsku}
+                    style={{ width: 35 }}
+                    size='small'>
+                    <Icon type='barcode' />
+                  </Button>
+                </Tooltip>
+              </Popover>
+            </Group>
+          </div>
+        );
+      }
+    }, {
+      colId: 'completedActions',
+      headerName: 'Actions',
+      pinned: 'right',
+      width: 90,
+      cellRendererFramework: ({ node, data }) => {
+        const { complete, recreateSku } = this.props;
+        const { pending_po } = data;
+        const { id, vendoritem, bundle_quantity } = pending_po || {};
+        const { seller_sku } = vendoritem || {};
+        const { fnsku } = seller_sku || {};
+
+        let expiryDate;
+        let qty = 1;
+        return (
+          <div>
+            <Group compact>
+              <Popconfirm
+                placement="left"
+                title='Do you want to complete'
+                onConfirm={() => this.handleComplete({ node })}
+                okText="Yes"
+                cancelText="No">
+                <Tooltip title='Uncomplete'>
+                  <Button
+                    style={{ width: 35 }}
+                    icon='rollback'
                     size='small'
                   />
                 </Tooltip>
@@ -424,6 +513,13 @@ class Grid extends React.Component {
     window.grid = params;
     this.gridApi = params.api;
     this.columnApi = params.columnApi;
+
+    [
+      { id: 'allActions', value: true },
+      { id: 'completedActions', value: false }
+    ]
+      .forEach(({ id, value }) =>
+        this.columnApi.setColumnVisible(id, value));
   }
 
   setKeywordFilter = _.debounce(({ target: { value }}) => {
@@ -440,6 +536,35 @@ class Grid extends React.Component {
     getStagingInventory();
 
     setKeywordFilterShipment(keyword);
+    setPageForShipment(1);
+    getShipments();
+  }, 500)
+
+  setSmartKeywordFilter = _.debounce(({ target: { value }}) => {
+    const { setFilter, setPageNumber, getReceivings, setWorkOrderFilter, getStagingInventory, setWorkOrderPage, setShipmentFilter, getShipments, setPageForShipment } = this.props;
+    const keyword = value;
+
+    setFilter({
+      field: 'smart_keyword',
+      value,
+      operator: 'contains'
+    });
+    setPageNumber(1);
+    getReceivings();
+
+    setWorkOrderFilter({
+      field: 'smart_keyword',
+      value,
+      operator: 'contains'
+    });
+    setWorkOrderPage(1);
+    getStagingInventory();
+
+    setShipmentFilter({
+      field: 'smart_keyword',
+      value,
+      operator: 'contains'
+    });
     setPageForShipment(1);
     getShipments();
   }, 500)
@@ -495,6 +620,24 @@ class Grid extends React.Component {
     getStagingInventory();
   }
 
+  handleSetFilterCompleted = ({ target: { checked = false } = {}} = {}) => {
+    const { setFilter, getReceivings, setPageNumber } = this.props;
+    [
+      { id: 'allActions', value: !checked },
+      { id: 'completedActions', value: checked }
+    ]
+      .forEach(({ id, value }) =>
+        this.columnApi.setColumnVisible(id, value));
+
+    setFilter({
+      field: 'only_completed',
+      value,
+      operator: 'equal'
+    });
+    setPageNumber(1);
+    getReceivings();
+  }
+
   render() {
     const { users, pagination, total, receiving, fetching, companies = [], current_user } = this.props;
     const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin);
@@ -516,8 +659,17 @@ class Grid extends React.Component {
     return (
       <div id='mainDivForCustomerInvoices' style={{ height: '100%' }}>
         <PageHeader
-          style={{ height: '54px' }}
-          title='Receiving'
+          style={{ height: '70px' }}
+          title={
+            <div>
+              <div>Receiving</div>
+              <Checkbox
+                onChange={this.handleSetFilterCompleted}
+                style={{ marginTop: '10px' }}>
+                Only Completed
+              </Checkbox>
+            </div>
+          }
           extra={[
             isAdmin
             ? (
@@ -563,12 +715,26 @@ class Grid extends React.Component {
                 this.setKeywordFilter(e);
               }}
               placeholder="Search"
+              style={{ width: '200px', marginRight: 10 }}
+            />,
+            <Input
+              suffix={
+                <Tooltip title="UPC/ASIN/SKU/Product Name/Customer Code/PO #/Order ID">
+                  <Icon type="question-circle" />
+                </Tooltip>
+              }
+              key='4'
+              onChange={(e) => {
+                e.persist();
+                this.setSmartKeywordFilter(e);
+              }}
+              placeholder="Search"
               style={{ width: '200px' }}
             />
           ]}>
         </PageHeader>
         <Spin tip='Loading...' spinning={fetching}>
-          <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
+          <div className='ag-theme-balham' style={{ height: 'calc(100% - 16px)', padding: '10px' }}>
             <AgGridReact
               reactNext={true}
               rowSelection='single'
@@ -593,7 +759,7 @@ class Grid extends React.Component {
         </Spin>
         <div
           style={{
-            margin: '5px 10px 3px 10px',
+            margin: '-10px 10px 3px 10px',
             height: '23px',
             display: 'flex',
             flexDirection: 'row',
@@ -652,7 +818,9 @@ const mapActionsToProps = {
   setPageForShipment,
   setKeywordFilterWorkorder,
   setKeywordFilterShipment,
-  setScanFilter
+  setScanFilter,
+  setShipmentFilter,
+  setWorkOrderFilter
 }
 
 export default connect(mapStateToProps, mapActionsToProps)(Grid);
