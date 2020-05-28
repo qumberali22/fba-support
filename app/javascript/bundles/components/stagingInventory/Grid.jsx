@@ -961,7 +961,7 @@ class Grid extends React.Component {
             key='5'
             ref={(ref) => this.searchBox = ref}
             suffix={
-              <Tooltip key='1' title="UPC/ASIN/SKU/Product Name/PO Name/FNSKU/Shipment ID">
+              <Tooltip key='1' title="UPC/ASIN/SKU/Product Name/FNSKU/Shipment ID">
                 <Icon type="question-circle" />
               </Tooltip>
             }
@@ -979,7 +979,7 @@ class Grid extends React.Component {
         content: (
           <Input
             suffix={
-              <Tooltip title="UPC/ASIN/SKU/Product Name/Customer Code/PO #/Order ID">
+              <Tooltip title="PO#/Order ID">
                 <Icon type="question-circle" />
               </Tooltip>
             }
@@ -988,7 +988,7 @@ class Grid extends React.Component {
               e.persist();
               this.setSmartKeywordFilter(e);
             }}
-            placeholder="Search"
+            placeholder="PO#/Order ID"
             ref={(ref) => this.smartSearchBox = ref}
             style={{ width: '200px', marginLeft: '5px' }}
           />
