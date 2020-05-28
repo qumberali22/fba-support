@@ -45,33 +45,28 @@ class AffiliateInvoiceService
 
     work_book.add_worksheet(name: "#{affiliate.full_name}") do |sheet|
       work_book.styles.fonts.first.name = 'Calibri'
-      headers = ["Order Id", "Sales Units", "Sales Amount", "Pack Cost", "Amazon Finalcials Total", "Amazon Promotions Total", "Amazon Fee Total", "Prep Fee","Profit", "30\% profit"]
-      header_row = sheet.add_row headers, b: true, sz: 15, a: true
       user_skus = skus_data(affiliate, start_date, end_date)
 
+      pallet_charges = PreparationCharge.where(charge_type: "Pallets").joins(shipment_invoice: {inbound_shipment: :user}).where('users.id = ? AND inbound_shipments.created_at between ? AND ?', affiliate.id, start_date, end_date).sum("preparation_charges.units * preparation_charges.unit_price")
+      shipping_handling_charges = ShipmentInvoice.joins(inbound_shipment: :user).where('users.id = ? AND inbound_shipments.created_at between ? AND ?', affiliate.id, start_date, end_date).sum(:shipping_handling_fee)
+      total_stats = user_skus.sum{|a| a[:orders].map{|b| [b[:sales_amount], b[:total_pack_cost], b[:amazon_fee_total], b[:amazon_finalcials_total], b[:amazon_promotions_total], b[:sales_price_profit] ]} }.transpose.map {|x| x.reduce(:+)}
+
+      sheet.add_row ["Total Sales", total_stats[0]], b: true, sz: 15, a: true
+      sheet.add_row ["Total Product Cost", total_stats[1]], b: true, sz: 15, a: true
+      sheet.add_row ["Total Amazon Fees", total_stats[2] + total_stats[3] + total_stats[4] ], b: true, sz: 15, a: true
+      sheet.add_row ["Total Sales.Support Fees", pallet_charges + shipping_handling_charges], b: true, sz: 15, a: true
+      sheet.add_row ["Total Profit", total_stats[5]], b: true, sz: 15, a: true
+      sheet.add_row ["Valiant Share", total_stats[5] * 0.3], b: true, sz: 15, a: true
+      sheet.add_row ["", "", "", ""]
+
+      headers = ["Order Id", "Sales Units", "Sales Amount", "Pack Cost", "Amazon Finalcials Total", "Amazon Promotions Total", "Amazon Fee Total", "Prep Fee","Profit", "30\% profit"]
+      header_row = sheet.add_row headers, b: true, sz: 15, a: true
       user_skus.each do |skue|
         sheet.add_row [skue[:sku], '', '', '', '', '', '', '', '']
         skue[:orders].each do |order|
            sheet.add_row [order[:amazon_order_id], order[:sales_units], order[:sales_amount], order[:total_pack_cost], order[:amazon_finalcials_total], order[:amazon_promotions_total], order[:amazon_fee_total], order[:prep_fee], order[:sales_price_profit], order[:sales_price_profit].to_f * 0.3]
         end
       end
-
-      pallet_charges = PreparationCharge.where(charge_type: "Pallets").joins(shipment_invoice: {inbound_shipment: :user}).where('users.id = ? AND inbound_shipments.created_at between ? AND ?', affiliate.id, start_date, end_date).sum("preparation_charges.units * preparation_charges.unit_price")
-      shipping_handling_charges = ShipmentInvoice.joins(inbound_shipment: :user).where('users.id = ? AND inbound_shipments.created_at between ? AND ?', affiliate.id, start_date, end_date).sum(:shipping_handling_fee)
-
-      sheet.add_row ["", "", "", ""]
-      sheet.add_row ["", "", "", ""]
-      sheet.add_row ["", "", "", ""]
-      pallet_charges_row = sheet.add_row ["Pallet Charges", pallet_charges], b: true, sz: 15, a: true
-      shipping_charges_row = sheet.add_row ["Shipping Charges", shipping_handling_charges], b: true, sz: 15, a: true
-      sheet.add_row ["", "", "", ""]
-      sheet.add_row ["", "", "", ""]
-      charges_row = sheet.add_row ["Toal Charges", pallet_charges + shipping_handling_charges], b: true, sz: 15, a: true
-
-      charges_style = work_book.styles.add_style({alignment: {horizontal: :center, vertical: :top}, bg_color: "3CB371"})
-      pallet_charges_row.style = charges_style
-      shipping_charges_row.style = charges_style
-      charges_row.style = charges_style
     end
     File.write(save_path, xlsx_package.to_stream.read)
     s3_csv_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.csv", body: open(save_path, 'rb'), acl: 'public-read'})
@@ -102,8 +97,8 @@ class AffiliateInvoiceService
       financial_events.group(:amazon_order_id).select(FINANCIALS_EVENTS_STATS_SQL).each do |e|
         total_pack_cost = (seller_sku.pack_cost * e[:principal_quantity_sum].to_i)
         prep_fee, work_orders_quantity = order_prep_fee(e[:principal_quantity_sum].to_i, work_orders_quantity, seller_sku.prep_fee)
-        sales_price_profit = (e[:principal_amount_sum].to_f - total_pack_cost - e[:amazon_fee_sum].to_f.abs -  e[:amazon_promotions_sum].to_f.abs - e[:amazon_financials_sum].to_f.abs - prep_fee)
-        sku_data[:orders] << {amazon_order_id: e[:amazon_order_id], sales_units: e[:principal_quantity_sum].to_i, sales_amount: e[:principal_amount_sum].to_f.round(2), total_pack_cost: total_pack_cost.to_f.round(2), sales_price_profit: sales_price_profit.to_f.round(2), amazon_finalcials_total: e[:amazon_financials_sum].to_f.abs.round(2), amazon_promotions_total: e[:amazon_promotions_sum].to_f.abs.round(2), amazon_fee_total: e[:amazon_fee_sum].to_f.abs.round(2), prep_fee: prep_fee, work_orders_quantity: work_orders_quantity}
+        sales_price_profit = (e[:principal_amount_sum].to_f - total_pack_cost + e[:amazon_fee_sum].to_f + e[:amazon_promotions_sum].to_f + e[:amazon_financials_sum].to_f - prep_fee)
+        sku_data[:orders] << {amazon_order_id: e[:amazon_order_id], sales_units: e[:principal_quantity_sum].to_i, sales_amount: e[:principal_amount_sum].to_f.round(2), total_pack_cost: total_pack_cost.to_f.round(2), sales_price_profit: sales_price_profit.to_f.round(2), amazon_finalcials_total: e[:amazon_financials_sum].to_f.round(2), amazon_promotions_total: e[:amazon_promotions_sum].to_f.round(2), amazon_fee_total: e[:amazon_fee_sum].to_f.round(2), prep_fee: prep_fee, work_orders_quantity: work_orders_quantity}
       end
       skus << sku_data
     end

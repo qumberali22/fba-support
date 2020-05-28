@@ -56,13 +56,13 @@ class ReceiveModal extends Component {
 
       if (isLooseQty) {
         setSelectedValuesForAddToShipment({ selectedWorkOrder: workOrder, isCasePack: false });
-        setCasePackFilter({ isCasePack: false });
+        // setCasePackFilter({ isCasePack: false });
       }
 
       const isCasePack = form.getFieldValue('shipmentType');
       if (isCasePack) {
         setSelectedValuesForAddToShipment({ selectedWorkOrder: workOrder, isCasePack: isCasePack === '1' });
-        setCasePackFilter({ isCasePack: isCasePack === '1'})
+        // setCasePackFilter({ isCasePack: isCasePack === '1'})
       }
 
       openAddToShipmentModal();
@@ -220,8 +220,8 @@ class ReceiveModal extends Component {
           (
             <Select
               style={{ width: '100%' }}
-              placeholder="Select the type of Shipment"
-            >
+              disabled={true}
+              placeholder="Select the type of Shipment">
               <Option value='1'>Case Pack</Option>
               <Option value='0'>Loose Pack</Option>
             </Select>
@@ -229,27 +229,6 @@ class ReceiveModal extends Component {
       }
     </Form.Item>
   );
-
-  shipmentTypeConfirmation = () => {
-    return (
-      <div style={{ height: '70px' }}>
-        <Alert message="Please select the type of shipment you want to create?" type="info" />
-        <div
-          style={{
-          float: "right",
-          margin: '10px 0px'
-        }}>
-          <Button>Loose Pack</Button>
-          <Button
-            type="primary"
-            style={{ marginLeft: '10px' }}
-          >
-            Case Pack
-          </Button>
-        </div>
-      </div>
-    );
-  }
 
   receiveForm = ({ packcount }) => {
     const { form } = this.props;

@@ -48,7 +48,7 @@ class Api::V2::PendingPosController < ActionController::API
     render json: {success: true, pending_po: pending_po_json(pending_po)}
   end
 
-   def destroy
+  def destroy
     pending_po = PendingPo.find_by_id(params[:id])
     ((render json: {success: false, message: "Pending Po is not valid."}, status: 404);return) if pending_po.nil?
     ((render json: {success: false, message: "Can't remove this Pending Po,it is attached to a shipment."}, status: 422);return) if pending_po.inbound_shipment_items.present?
@@ -343,7 +343,6 @@ class Api::V2::PendingPosController < ActionController::API
           quantity = item["member"]["Quantity"].to_i
           inbound_shipplan_item = {inbound_shipplan_id: shipplan.id, ship_qty: quantity, pending_po_id: pending_po.id}
           plan_item = InboundShipplanItem.create(inbound_shipplan_item)
-          sku = SellerSku.find_by sku: seller_sku
           unless sku.nil?
             sku.fnsku = fnsku
             sku.inbound_destination = destination_fulfillment_center_id
@@ -381,7 +380,7 @@ class Api::V2::PendingPosController < ActionController::API
 
   def pending_pos_json(search:, page:, per_page:, user_id: nil, company_id: nil)
     address_ids = current_user.company.addresses.where(addressable_type: "Company").ids
-    total_pos = user_pending_pos.joins(:pending_po_index, vendoritem: [{ seller_sku: :user }, :vendorasin, :vendor])
+    total_pos = user_pending_pos.where.not(status: "Completed").joins(:pending_po_index, vendoritem: [{ seller_sku: :user }, :vendorasin, :vendor])
                                   .where(
                                     'vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search OR '\
                                     'vendoritems.vendorsku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR seller_skus.sku LIKE :search OR  seller_skus.fnsku LIKE :search OR lower(seller_skus.item_name) LIKE lower(:search) OR pending_po_indices.po_name LIKE :search OR lower(vendors.name) LIKE lower(:search) OR lower(pending_po_indices.customer_code) LIKE lower(:search) OR lower(order_id) LIKE lower(:search) OR lower(pending_po_indices.po_code) LIKE lower(:search)',

@@ -63,6 +63,21 @@ class GenerateTestShipmentPlanService
     begin
       result = client.create_inbound_shipment_plan(@user.warehouse_address, inbound_shipment_plan_request_items,opts).parse
       @seller_sku.update(sku_status: "OK")
+      unless result["InboundShipmentPlans"]["member"].nil?
+        members = Array.wrap result["InboundShipmentPlans"]["member"]
+        members.each do |shipment|
+          destination_fulfillment_center_id = shipment["DestinationFulfillmentCenterId"]
+          items = Array.wrap (shipment["Items"])
+          items.each do |item|
+            fnsku = item["member"]["FulfillmentNetworkSKU"]
+
+            @seller_sku.fnsku = fnsku
+            @seller_sku.inbound_destination = destination_fulfillment_center_id
+            @seller_sku.sku_status = "OK"
+            @seller_sku.save
+          end
+        end
+      end
     rescue Exception => error
       puts error.message
       error_message = error.message

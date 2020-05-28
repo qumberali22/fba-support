@@ -87,7 +87,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     end
 
     ((render json: {success: false, message: 'Shipplan is not created.'}, status: 422);return) if shipplans.count == 0
-    render json: {shipplans: shipplans}, status: 200
+    render json: {shipplans: shipplans.as_json(current_user: current_user)}, status: 200
   end
 
   def create_ship_plan
@@ -232,7 +232,6 @@ class Api::V2::OutboundShipmentsController < ActionController::API
             work_order.stage_status = "SHIPPLAN"
             work_order.save
           end
-          sku = SellerSku.find_by sku: seller_sku
           unless sku.nil?
             sku.fnsku = fnsku
             sku.inbound_destination = destination_fulfillment_center_id
@@ -497,11 +496,11 @@ class Api::V2::OutboundShipmentsController < ActionController::API
   def work_orders_json(search:, page:, per_page:, user_id: nil)
     user = current_user.warehouse_worker? ? current_user.warehouse_manager : current_user
     address_ids = user.company.addresses.where(addressable_type: "Company").ids
-    pending_pos = (user.is_owner? || user.owner_worker?) ? PendingPo.all : user.pending_pos
+    pending_pos = (user.is_owner? || user.owner_worker? || user.admin?) ? PendingPo.all : user.pending_pos
     warehouse_po_ids = pending_pos.joins(:pending_po_index).where(pending_po_indices: {company_address_id: address_ids}).uniq.ids
-    total_orders = user_work_orders.where(by_new_flow: true).where(workable_type: 'PendingPo').joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]).where('outbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{search}%")
+    total_orders = user_work_orders.where(by_new_flow: true).where(workable_type: 'PendingPo').joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin, :pending_pos]).where('outbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{search}%")
     work_orders = total_orders.where(workable_id: warehouse_po_ids)
-    work_orders = work_orders.or(total_orders.where('outbound_shipments.created_at < ?', "14 May 2020".to_date.beginning_of_day)) if user.is_owner?
+    work_orders = work_orders.or(total_orders.where('pending_pos.created_at < ?', "14 May 2020".to_date.beginning_of_day)) if user.is_owner?
     work_orders = work_orders.where(users: { id: user_id }) if user_id.present?
     work_orders = work_orders.where(loose_box: @loose_box) if @loose_box.present?
     work_orders = work_orders.where(shipment_id: @shipment_id) if @shipment_id.present?
@@ -516,7 +515,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     work_orders = work_orders.page(page.to_i).per(per_page.to_i)
 
     {
-      work_orders: work_orders.as_json(
+      work_orders: work_orders.distinct.as_json(
         methods: %i[received_quantity received_quantity_pack],
         include: [{
           vendoritem: { include: [:vendor, { seller_sku: { include: { user: { methods: :full_name, include: :company } } } }], methods: [:title]
