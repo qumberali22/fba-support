@@ -326,6 +326,6 @@ class PendingPo < ApplicationRecord
   end
 
   def shipped_to_amz
-    work_orders.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).distinct.sum(:in_shipment_quantity)
+    work_orders.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum(:in_shipment_quantity)
   end
 end
