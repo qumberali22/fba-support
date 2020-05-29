@@ -997,7 +997,7 @@ class Grid extends React.Component {
     ]
 
     return (
-      <div id='mainDivForStagingInventoriesApp' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+      <div id='inbound-flow-workorder' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '65px' }}
           title={
