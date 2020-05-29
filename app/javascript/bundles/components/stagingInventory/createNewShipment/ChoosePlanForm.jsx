@@ -60,7 +60,6 @@ const completeBoxCols = (caseQty) => ([
 
 const ChoosePlanForm = ({ current_user, createNewShipment, isCasePack, selectedWorkOrder }) => {
   const { plans = [] } = createNewShipment || {};
-  const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin);
 
   const { case_qty: caseQty } = selectedWorkOrder || {};
   
@@ -69,18 +68,13 @@ const ChoosePlanForm = ({ current_user, createNewShipment, isCasePack, selectedW
   if (isCasePack) {
     computedCols = [
       ...columns,
-      ...completeBoxCols(caseQty)
+      ...completeBoxCols(caseQty),
+      ...showLocation
     ]
   } else {
     computedCols = [
       ...columns, 
-      ...looseBoxCol
-    ]
-  }
-
-  if (isAdmin) {
-    computedCols = [
-      ...computedCols,
+      ...looseBoxCol,
       ...showLocation
     ]
   }
