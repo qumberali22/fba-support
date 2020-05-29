@@ -62,7 +62,7 @@ class Po < ApplicationRecord
       created_at: created_at.strftime("%B %d, %Y"),
       bundle_quantity: bundle_quantity,
       case_quantity: case_quantity,
-
+      ship_fee: ship_fee,
 
       asin: vendoritem.vendorasin.asin,
       vendortitle: vendoritem.title,
@@ -83,7 +83,7 @@ class Po < ApplicationRecord
       fbmoffers: vendoritem.vendorasin.fbmoffers,
       margin: vendoritem.margin,
       bundle_margin: bundle_margin,
-      profit: vendoritem.profit,
+      profit: vendoritem.profit - ship_fee_bundle_cost,
       bundle_profit: bundle_profit,
       packcount: vendoritem.packcount,
       packcost: vendoritem.packcost,
@@ -134,7 +134,11 @@ class Po < ApplicationRecord
   end
 
   def bundle_profit
-    (vendoritem.vendorasin.try(:buyboxprice).to_f - vendoritem.cost.to_f * bundle_quantity.to_i - vendoritem.vendorasin.try(:fbafee).to_f - bundle_prep_fee - vendoritem.vendorasin.try(:commissiionfee).to_f - vendoritem.current_storage_fee).to_f.round(2)
+    (vendoritem.vendorasin.try(:buyboxprice).to_f - vendoritem.cost.to_f * bundle_quantity.to_i - ship_fee_bundle_cost - vendoritem.vendorasin.try(:fbafee).to_f - bundle_prep_fee - vendoritem.vendorasin.try(:commissiionfee).to_f - vendoritem.current_storage_fee).to_f.round(2)
+  end
+
+  def ship_fee_bundle_cost
+    ship_fee * [bundle_quantity.to_i, 1].max
   end
 
   def bundle_prep_fee

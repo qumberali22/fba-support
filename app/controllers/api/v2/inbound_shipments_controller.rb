@@ -195,7 +195,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     shipments.each do |shipment|
       if shipment[:status]
         shipment[:shipment].inbound_shipment_items.each do |is_item|
-          work_order.sync_quantities_on_create_shipment(shipment, is_item, work_order_detail, shipments.count)
+          work_order.sync_quantities_on_create_shipment(shipment, is_item, work_order_detail, shipments.count, current_user)
         end
         shipment.delete(:shipment)
       end

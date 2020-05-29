@@ -823,6 +823,7 @@ ActiveRecord::Schema.define(version: 20200529103832) do
     t.integer  "in_shipment_quantity",                                   default: 0
     t.string   "invoice_number"
     t.boolean  "completed",                                              default: false
+    t.float    "ship_fee",              limit: 24,                           default: 0.0
     t.index ["customer_invoice_id"], name: "index_pending_pos_on_customer_invoice_id", using: :btree
     t.index ["invoice_id"], name: "index_pending_pos_on_invoice_id", using: :btree
     t.index ["location_item_id"], name: "index_pending_pos_on_location_item_id", using: :btree
@@ -847,6 +848,7 @@ ActiveRecord::Schema.define(version: 20200529103832) do
     t.integer  "case_quantity"
     t.string   "sku_status"
     t.boolean  "automatic_generated", default: false
+    t.float    "ship_fee",     limit: 24, default: 0.0
     t.index ["location_item_id"], name: "index_pos_on_location_item_id", using: :btree
     t.index ["po_status_id"], name: "index_pos_on_po_status_id", using: :btree
     t.index ["vendoritem_id"], name: "index_pos_on_vendoritem_id", using: :btree

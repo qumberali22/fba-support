@@ -33,6 +33,7 @@ export const uploadFileOnS3 = (products, fileName) => (dispatch) => {
   }).then(({ data }) => {
     const { url } = data;
     const signedRequest = url;
+
     const options = {
       headers: {
         'Content-Type': 'application/json'

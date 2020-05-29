@@ -196,7 +196,7 @@ class PendingPo < ApplicationRecord
       hash["vendor_sku"] = vendoritem.vendorsku
       hash["upc"] = vendoritem.upc
       hash["sales_rank"] = vendoritem.vendorasin&.salesrank
-      hash["profit"] = vendoritem.profit #not final
+      hash["profit"] = vendoritem.profit - ship_fee_bundle_cost #not final
       hash["margin"] = vendoritem.margin #not_final
       hash["buy_box_price"] = vendoritem.vendorasin&.buyboxprice
       hash["fba_fee"] = vendoritem.vendorasin&.fbafee
@@ -238,7 +238,11 @@ class PendingPo < ApplicationRecord
 
 
   def bundle_profit
-    (vendoritem.vendorasin.try(:buyboxprice).to_f - vendoritem.cost.to_f * bundle_quantity.to_i - vendoritem.vendorasin.try(:fbafee).to_f - vendoritem.prep_fee - vendoritem.vendorasin.try(:commissiionfee).to_f - vendoritem.current_storage_fee).to_f.round(2)
+    (vendoritem.vendorasin.try(:buyboxprice).to_f - vendoritem.cost.to_f * bundle_quantity.to_i - ship_fee_bundle_cost - vendoritem.vendorasin.try(:fbafee).to_f - vendoritem.prep_fee - vendoritem.vendorasin.try(:commissiionfee).to_f - vendoritem.current_storage_fee).to_f.round(2)
+  end
+
+  def ship_fee_bundle_cost
+    ship_fee * [bundle_quantity.to_i, 1].max
   end
 
   def bundle_margin
@@ -328,6 +332,6 @@ class PendingPo < ApplicationRecord
   end
 
   def shipped_to_amz
-    work_orders.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).distinct.sum(:in_shipment_quantity)
+    work_orders.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum(:in_shipment_quantity)
   end
 end
