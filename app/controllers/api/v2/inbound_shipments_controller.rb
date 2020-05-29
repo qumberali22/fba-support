@@ -354,6 +354,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
     ((render json: {success: false, message: 'Shipment Not Found!'}, status: 404);return) if shipment.blank?
     ((render json: {success: false, message: 'Only working shipment can be assign to a location!'}, status: 422);return) unless shipment.shipment_status == 'WORKING'
     location = end_user.shipment_locations.find_by_id(params[:shipment_location_id])
+    user_ids = shipment.shipment_locations.pluck(:user_id)
+    ((render json: {success: false, message: 'Shipment is already attached to location by other wearhouse!'}, status: 422);return) if (user_ids.present? && [current_user.id] != user_ids)
     ((render json: {success: false, message: 'Shipment Location Not Found!'}, status: 404);return) if location.blank?
     ((render json: {success: false, message: 'Already assigned to other shipment!'}, status: 422);return) if location.inbound_shipment_id.present?
 
@@ -807,7 +809,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
         @shipment = user.inbound_shipments.find_or_create_by(shipment_id: shipment_id)
         @shipment.update(pending_po_index_id: pending_po_index_id) if pending_po_index_id
         @shipment.copy_from_plan(ship_plan)
-        if (current_user.worker_of_owner?) && (by_ppo == false)
+        if (by_ppo == false)
           location = end_user.shipment_locations.latest_available_location
           locations_count = end_user.shipment_locations.count
           location = (location.present?) ? location : end_user.shipment_locations.where(location_number: (locations_count+1)).first_or_create
