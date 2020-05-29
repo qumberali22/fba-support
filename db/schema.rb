@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20200528103649) do
+ActiveRecord::Schema.define(version: 20200529103832) do
 
   create_table "addresses", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci" do |t|
     t.string   "addressable_type"
@@ -822,6 +822,7 @@ ActiveRecord::Schema.define(version: 20200528103649) do
     t.string   "order_id"
     t.integer  "in_shipment_quantity",                                   default: 0
     t.string   "invoice_number"
+    t.boolean  "completed",                                              default: false
     t.index ["customer_invoice_id"], name: "index_pending_pos_on_customer_invoice_id", using: :btree
     t.index ["invoice_id"], name: "index_pending_pos_on_invoice_id", using: :btree
     t.index ["location_item_id"], name: "index_pending_pos_on_location_item_id", using: :btree

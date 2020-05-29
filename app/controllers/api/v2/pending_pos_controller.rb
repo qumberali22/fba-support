@@ -65,12 +65,12 @@ class Api::V2::PendingPosController < ActionController::API
   end
 
   def complete
-    PendingPo.find(params[:id]).update(status: "Completed")
+    PendingPo.find(params[:id]).update(completed: true)
     render json: { success: true, message: "Updated Successfully!"}, status: 200
   end
 
   def incomplete
-    PendingPo.find(params[:id]).update(status: nil)
+    PendingPo.find(params[:id]).update(completed: false)
     render json: { success: true, message: "Updated Successfully!"}, status: 200
   end
 
@@ -391,7 +391,7 @@ class Api::V2::PendingPosController < ActionController::API
 
   def pending_pos_json(search:, page:, per_page:, user_id: nil, company_id: nil)
     address_ids = current_user.company.addresses.where(addressable_type: "Company").ids
-    total_pos = @only_completed.present? ? user_pending_pos.where(status: "Completed") : user_pending_pos.where.not(status: "Completed")
+    total_pos = @only_completed.present? ? user_pending_pos.where(completed: true) : user_pending_pos.where(completed: false)
     total_pos = total_pos.joins(:pending_po_index, vendoritem: [{ seller_sku: :user }, :vendorasin, :vendor])
                                   .where(
                                     'vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search OR '\
