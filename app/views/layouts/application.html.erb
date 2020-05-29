@@ -15,13 +15,13 @@
     <title>Sales Support</title>
     <script src="https://js.stripe.com/v3/"></script>
     <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/select/1.2.7/css/select.dataTables.min.css">
-    <!-- Global site tag (gtag.js) - Google AdWords: 935748330 -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-935748330"></script>
+    <!-- Global site tag (gtag.js) - Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-167493013-1"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
-      gtag('config', 'AW-935748330');
+      gtag('config', 'UA-167493013-1');
     </script>
     <!-- =============== VENDOR STYLES ===============-->
     <%= stylesheet_link_tag 'base' %>
@@ -114,6 +114,10 @@
 
     <% if controller?("react/vendors") %>
       <%= javascript_pack_tag 'vendors-bundle' %>
+    <% end %>
+
+    <% if controller?("react/belt_removal") %>
+      <%= javascript_pack_tag 'belt-removal-bundle' %>
     <% end %>
 
     <% if controller?("react/users") %>

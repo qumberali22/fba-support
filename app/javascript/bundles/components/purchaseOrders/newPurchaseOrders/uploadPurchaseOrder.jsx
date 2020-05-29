@@ -68,7 +68,7 @@ class Grid extends React.Component {
       <div>
         <Modal
           width='60%'
-          title={`${fileName ? fileName : 'N/A'} contains following invalid data!`} 
+          title={`${fileName ? fileName : 'N/A'} contains following invalid data!`}
           visible={showModalForInvalidUploadedItems}
           destroyOnClose={true}
           maskClosable={false}
@@ -79,11 +79,11 @@ class Grid extends React.Component {
           onCancel={() => this.setState({showModalForInvalidUploadedItems: false})}>
             <div>
               <h5>Are you sure you want to upload this file and skip the following invalid data?</h5>
-              <Table 
-                pagination={false} 
+              <Table
+                pagination={false}
                 size='small'
                 bordered
-                columns={this.tableColumns} 
+                columns={this.tableColumns}
                 dataSource={list}
               />
             </div>
@@ -260,6 +260,16 @@ class Grid extends React.Component {
         break;
       }
 
+      if (bundleQuantity && buyQuantity && !(buyQuantity % bundleQuantity === 0)) {
+        error = 'Buy Quantity(Singles) must be divisible by Bundle Quantity (If both provided)';
+        break;
+      }
+
+      if (caseQuantity && bundleQuantity && caseQuantity > 1 && !(caseQuantity % bundleQuantity === 0)) {
+        error = 'Case Quantity must be divisible by Bundle Quantity (If both provided)';
+        break;
+      }
+
       if (!bundleQuantity) {
         error = 'Please provide a Valid Bundle Quantity for each record!';
         break;
@@ -304,11 +314,11 @@ class Grid extends React.Component {
       invalidItem.identityType = identityType;
       invalidItem.reason = 'UPC must always be a 12-digit bar code';
     }
-    else if (['minPrice', 'maxPrice', 'unitCost'].includes(actualKey) && typeof(value) === 'string'){
+    else if (['minPrice', 'maxPrice', 'unitCost', 'shipFee'].includes(actualKey) && typeof(value) === 'string'){
       parsedValue = value.replace(/[$]/g, "");
       parsedValue = trim(parsedValue);
       parsedValue = (/^[.0-9]*$/.test(parsedValue) ? (Number(parsedValue) || null) : null);
-    } 
+    }
     else if (['buyQuantity', 'caseQuantity', 'bundleQuantity'].includes(actualKey) && typeof(value) === 'string'){
       parsedValue = trim(parsedValue);
       parsedValue = (/^\d+$/.test(parsedValue) ? (Number(parsedValue) || null) : null);
@@ -468,6 +478,22 @@ class Grid extends React.Component {
     });
   }
 
+  selectShipFee = (columnName) => {
+    const { form } = this.props;
+    const formValuesHash = form.getFieldsValue();
+    const { fileColumns } = this.state;
+    const formValue = formValuesHash['shipFee'];
+    let excludedList = [];
+    excludedList = fileColumns.filter((col) => col !== columnName);
+
+    if (formValue){
+      excludedList.push(formValue);
+    }
+    this.setState({
+      fileColumns: excludedList
+    });
+  }
+
   selectVendorSku = (columnName) => {
     const { form } = this.props;
     const formValuesHash = form.getFieldsValue();
@@ -595,14 +621,14 @@ class Grid extends React.Component {
           <Upload
             fileList={fileList}
             onRemove={this.clearFieldsAndFileData}
-            onChange={this.uploadFile} 
+            onChange={this.uploadFile}
             beforeUpload={this.checkMultipleFileSelection}
             {...this.uploadFileProps}>
             <Button>
               <Icon type='upload' /> Click to Upload Vendor File
             </Button>
           </Upload>
-        </div>  
+        </div>
         <div style={{ textAlign: 'center', marginTop: '20px' }}>
           <Form layout='inline'>
             <Row>
@@ -638,7 +664,7 @@ class Grid extends React.Component {
                 <Form.Item style={{width: '90%'}}>
                   {getFieldDecorator('sellerSku')(
                     <Select
-                      allowClear 
+                      allowClear
                       showSearch
                       optionFilterProp='children'
                       onChange={this.selectSellerSku}>
@@ -667,7 +693,7 @@ class Grid extends React.Component {
                 <h5>Case Quantity</h5>
                 <Form.Item style={{width: '90%'}}>
                   {getFieldDecorator('caseQuantity')(
-                    <Select 
+                    <Select
                       allowClear
                       showSearch
                       optionFilterProp='children'
@@ -694,15 +720,29 @@ class Grid extends React.Component {
               </Col>
             </Row>
             <Row style={{ marginTop: '21px' }}>
-              <Col span={4}>
+              <Col span={3}>
                 <h5>Unit Cost <span style={{color:'red'}}>*</span></h5>
                 <Form.Item style={{width: '90%'}}>
                   {getFieldDecorator('unitCost')(
                     <Select
                       allowClear
                       showSearch
-                      optionFilterProp='children' 
+                      optionFilterProp='children'
                       onChange={this.selectUnitCost}>
+                      {columnOptions}
+                    </Select>
+                  )}
+                </Form.Item>
+              </Col>
+              <Col span={3}>
+                <h5>Ship Fee</h5>
+                <Form.Item style={{width: '90%'}}>
+                  {getFieldDecorator('shipFee')(
+                    <Select
+                      allowClear
+                      showSearch
+                      optionFilterProp='children'
+                      onChange={this.selectShipFee}>
                       {columnOptions}
                     </Select>
                   )}
@@ -722,7 +762,7 @@ class Grid extends React.Component {
                   )}
                 </Form.Item>
               </Col>
-    
+
               <Col span={4}>
                 <h5>Vendor SKU</h5>
                 <Form.Item style={{width: '90%'}}>
@@ -737,12 +777,12 @@ class Grid extends React.Component {
                   )}
                 </Form.Item>
               </Col>
-              
+
               <Col span={4}>
                 <h5>Product Title</h5>
                 <Form.Item style={{width: '90%'}}>
                   {getFieldDecorator('productTitle')(
-                    <Select 
+                    <Select
                       allowClear
                       showSearch
                       optionFilterProp='children'
@@ -752,8 +792,8 @@ class Grid extends React.Component {
                   )}
                 </Form.Item>
               </Col>
-          
-              <Col span={4}>
+
+              <Col span={3}>
                 <h5>Min Price</h5>
                 <Form.Item style={{width: '90%'}}>
                   {getFieldDecorator('minPrice')(
@@ -768,12 +808,12 @@ class Grid extends React.Component {
                 </Form.Item>
               </Col>
 
-              <Col span={4}>
+              <Col span={3}>
                 <h5>Max Price</h5>
                 <Form.Item style={{width: '90%'}}>
                   {getFieldDecorator('maxPrice')(
                     <Select
-                      allowClear 
+                      allowClear
                       showSearch
                       optionFilterProp='children'
                       onChange={this.selectMaxPrice}>

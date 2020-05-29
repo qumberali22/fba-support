@@ -190,6 +190,7 @@ export const complete = ({ id }) => (dispatch) => {
       });
 
       dispatch({ type: 'MARK_AS_COMPLETE_SUCCESS' });
+      return { isCompleted: true };
     })
     .catch((error) => {
       notification.error({
@@ -198,7 +199,8 @@ export const complete = ({ id }) => (dispatch) => {
         top: 65
       });
 
-      return dispatch({ type: 'MARK_AS_COMPLETE_FAILED' });
+      dispatch({ type: 'MARK_AS_COMPLETE_FAILED' });
+      return { error };
     });
 };
 

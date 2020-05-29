@@ -13,8 +13,8 @@ export const getPendingPoDetails = (poId) => (dispatch, getState) => {
       method: 'get',
       url: `/api/v2/pending_po_indices/${poId}`,
       params: {
-        page: (pageNumber || 1),
-        per: (pageSize || 25),
+        page_num: (pageNumber || 1),
+        per_page: (pageSize || 25),
         filters_hash: {
           filters: (filters || []),
           sortOptions: (sortOptions || {})
@@ -30,6 +30,35 @@ export const getPendingPoDetails = (poId) => (dispatch, getState) => {
       return dispatch({ type: 'GET_PENDING_PO_FAILED' });
     });
   };
+  
+export const deletePendingPO = (id) => (dispatch) => {
+  dispatch({ type: 'DELETE_PENDING_POS_REQUEST' });
+
+  return axios({
+    method: 'delete',
+    url: `/api/v2/pending_pos/${id}`
+  }).then(({ data }) => {
+    notification.success({
+      message: 'DELETE PENDING PO',
+      description: 'pending pos deleted successfully',
+      top: 65
+    });
+
+    dispatch({
+      type: 'DELETE_PENDING_POS_SUCCESS',
+      payload: data
+    });
+  })
+    .catch((error) => {
+      notification.error({
+        message: 'DELETE PENDING PO',
+        description: error.message,
+        top: 65
+      });
+      return dispatch({ type: 'DELETE_PENDING_POS_FAILED' });
+    });
+};
+
   export const updatePendingPo = ({ id, updateObj }) => (dispatch) => {
     dispatch({ type: 'UPDATE_PENDING_PO_REQUEST' });
     return axios({

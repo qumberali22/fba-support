@@ -145,6 +145,44 @@ class Grid extends React.Component {
       }
     }
   }
+  updateAdditionalCost = (params) => {
+    if (params.newValue !== params.oldValue) {
+      if (params.newValue && (!(isNaN(params.newValue))) && (!isEmpty(params.newValue)) && (!(params.newValue.trim() === ''))){
+        const additionalCost = Number(params.newValue);
+        if (additionalCost >= 0){
+          const { data, node } = params;
+          const { id } = data;
+          const { updatePOItem, clearSelectedItems } = this.props;
+          nodeToBeUpdated = node;
+
+          updatePOItem({
+            purchaseOrderItemId: id,
+            columnName: 'ship_fee',
+            updatedValue: params.newValue
+          });
+
+          clearSelectedItems();
+          this.gridApi.deselectAll();
+
+          return true;
+        } else {
+          notification.warning({
+            message: 'Please enter a valid cost!',
+            duration: 3,
+            top: 60
+          });
+          return false;
+        }
+      } else {
+        notification.warning({
+          message: 'Please enter a valid cost!',
+          duration: 3,
+          top: 60
+        });
+      }
+    }
+    return false;
+  }
 
   updateCost = (params) => {
     if (params.newValue !== params.oldValue) {
@@ -181,7 +219,7 @@ class Grid extends React.Component {
   updateOrderQuantity = (params) => {
     const { updatePOItem, clearSelectedItems } = this.props;
     let { newValue, oldValue, node } = params;
-    const { id, case_quantity } = params.data;
+    const { id, case_quantity, bundle_quantity } = params.data;
 
     let isValueChanged = false;
     let error = null;
@@ -192,6 +230,8 @@ class Grid extends React.Component {
       if (newValue > 0 && newValue !== oldValue) {
         if (case_quantity && ((newValue % case_quantity) !== 0)) {
           error = 'Order Quantity must be divisible by Case Quantity!';
+        } else if (bundle_quantity && (newValue % bundle_quantity) !== 0) {
+          error = 'Order Quantity must be divisible by Bundle Quantity!';
         } else {
           params.data.order_quantity = newValue;
           isValueChanged = true;
@@ -483,6 +523,22 @@ class Grid extends React.Component {
             </div>
           );
         }
+      }, {
+        headerName: 'Ship Fee',
+        field: 'ship_fee',
+        width: 100,
+        editable: true,
+        filter: false,
+        cellRendererFramework: (params) => {
+          let { value } = params;
+          return (
+            <div>
+              {this.formatAmount(value)}
+              <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+            </div>
+          );
+        },
+        valueSetter: this.updateAdditionalCost
       }, {
         headerName: 'Order',
         field: 'order_cost',

@@ -240,6 +240,10 @@ class User < ApplicationRecord
     email == 'steven@wraithco.com'
   end
 
+  def worker_of_owner?
+    is_owner? || warehouse_manager&.is_owner?
+  end
+
   def admin?
     return false if role.blank?
     role.name == Role::WAREHOUSE_MANAGER or role.name == "Manager" or role.name == "Warehouse"
@@ -264,6 +268,7 @@ class User < ApplicationRecord
   def as_json(options={for_drop_down: false})
     super.except("updated_at").tap do |hash|
       hash[:full_name] = full_name
+      hash[:worker_of_owner] = worker_of_owner?
       hash[:warehouse] = warehouse
       unless options[:for_drop_down]
         hash[:role] = role
@@ -272,6 +277,7 @@ class User < ApplicationRecord
         hash[:last_sign_in_at] = last_sign_in_at
         hash[:payable_invoice] = payable_invoice?
         hash[:company] = company
+        hash[:owner_worker] = owner_worker?
       end
       if options[:affiliates].present?
         user_affiliates = affiliates.load
@@ -529,5 +535,9 @@ class User < ApplicationRecord
 
   def warehouse_worker?
     warehouse_manager_id.present?
+  end
+
+  def owner_worker?
+    warehouse_manager.present? && warehouse_manager.is_owner?
   end
 end

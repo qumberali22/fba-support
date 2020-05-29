@@ -1,8 +1,9 @@
 import React, { Component } from 'react'
-import { Modal, PageHeader, Spin, Button, Icon, InputNumber, Input, Tag, notification } from 'antd';
+import { Modal, PageHeader, Spin, Button, Icon, InputNumber, Input, Tag, notification, Checkbox } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { connect } from 'react-redux';
 import { debounce } from 'lodash';
+import moment from 'moment';
 
 import mix2DLabel from '../../../actions/utils/mix2DLablePdf';
 import * as actions from '../../../actions/inboundFlow/shipment';
@@ -12,7 +13,8 @@ const initialState = {
   boxesToBeUpdated: [],
   selectedRows: [],
   numberOfBox: 1,
-  selectedNodes: []
+  selectedNodes: [],
+  printLocation: true
 }
 
 class Mix2DLabelModal extends Component {
@@ -149,13 +151,15 @@ class Mix2DLabelModal extends Component {
 
   handleGetMix2D = () => {
     const { updateQtyMix2D, getLooseItemsByShipment, GetFBALabel } = this.props;
-    const { boxesToBeUpdated = [], selectedRows, numberOfBox } = this.state;
+    const { boxesToBeUpdated = [], selectedRows, numberOfBox, printLocation } = this.state;
 
     const items = []
     let shipmentId;
     let userName;
     let inboundShipmentId;
     let shipmentName;
+    let location;
+    let dateCreated;
 
     if (selectedRows && selectedRows.length) {
       selectedRows.forEach(({
@@ -166,13 +170,15 @@ class Mix2DLabelModal extends Component {
       }) => {
         const { asin, seller_sku, full_name } = vendoritem || {};
         const { inbound_shipment_id, inbound_shipment } = inbound_shipment_item || {};
-        const { shipment_id, shipment_name } = inbound_shipment || {};
+        const { shipment_id, shipment_name, locations, created_at } = inbound_shipment || {};
         const { fnsku } = seller_sku || {};
 
         shipmentId = shipment_id;
         userName = full_name;
         inboundShipmentId = inbound_shipment_id;
         shipmentName = shipment_name;
+        location = locations;
+        dateCreated = moment(created_at, 'MMMM DD, YYYY').format('DD/MM/YY');
 
         const { quantity_to_be_boxed } = boxesToBeUpdated.find(({ id }) => id === stageId) || {};
         const qty = quantity_to_be_boxed || boxableQuantity;
@@ -189,8 +195,20 @@ class Mix2DLabelModal extends Component {
         items.push({ fnsku, qty });
       });
 
+      let stringLocation = ''
+      if (location && location.length) {
+        let firstTwoLocation = location
+        if (location.length > 2) {
+          firstTwoLocation = firstTwoLocation.slice(0, 2);
+        }
+        firstTwoLocation.forEach(({ location_number }, index) => {
+          stringLocation += location_number;
+          if (index !== firstTwoLocation.length - 1) stringLocation += ', ';
+        });
+      }
+
       Promise.all([
-        new Promise((resolve) => resolve(mix2DLabel({ shipmentId, items, userName, shipmentName }))),
+        new Promise((resolve) => resolve(mix2DLabel({ shipmentId, items, userName, shipmentName, locations: stringLocation, dateCreated, printLocation }))),
         GetFBALabel({ inboundShipmentId }),
         updateQtyMix2D({
           boxCount: numberOfBox,
@@ -236,7 +254,7 @@ class Mix2DLabelModal extends Component {
   render() {
     const { isMix2DModalOpen, mix2DLabel, stagingInventory, selectedRow } = this.props;
     const { looseItems, fetching } = mix2DLabel || {};
-    const { selectedRows } = this.state;
+    const { selectedRows, printLocation } = this.state;
     const { selectedWorkOrder } = stagingInventory || {};
     const { vendoritem } = selectedWorkOrder || {};
 
@@ -259,8 +277,14 @@ class Mix2DLabelModal extends Component {
               </span>
             }
             extra={[
+              <Checkbox
+                checked={printLocation}
+                onChange={({ target: { checked }}) => this.setState({ printLocation: checked })}
+                key='1'>
+                Print Location on Label
+              </Checkbox>,
               <Input
-                key='1'
+                key='2'x
                 onChange={(e) => {
                   e.persist();
                   this.setKeywordFilter(e)
@@ -272,11 +296,11 @@ class Mix2DLabelModal extends Component {
               />,
               <Button
                 disabled={!selectedRows || !selectedRows.length}
-                key='2'
+                key='3'
                 onClick={this.handleGetMix2D}
+                icon='barcode'
                 type="primary">
-                <Icon type="barcode" />
-                <span> Get Mix 2D Label</span>
+                Get Mix 2D Label
               </Button>
             ]}
           />

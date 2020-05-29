@@ -28,6 +28,7 @@
 #  order_id                     :string(255)
 #  in_shipment_quantity         :integer          default(0)
 #  invoice_number               :string(255)
+#  ship_fee                     :float(24)        default(0.0)
 #
 # Indexes
 #
@@ -45,6 +46,8 @@ class PendingPo < ApplicationRecord
   belongs_to  :vendoritem
   belongs_to  :customer_invoice
   belongs_to  :location_item, optional: true
+  has_many    :inbound_shipment_items, dependent: :destroy
+  has_many    :inbound_shipplan_items, dependent: :destroy
 
   # changed to through pending_po
   # belongs_to  :invoice
@@ -121,6 +124,10 @@ class PendingPo < ApplicationRecord
     order_quantity.to_i - received_quantity
   end
 
+  def quantity_available_for_shipment
+    (order_quantity/bundle_quantity).to_i - in_shipment_quantity
+  end
+
   def fee_per_label(box_label)
     if vendoritem.seller_sku.nil?
       return ''
@@ -169,14 +176,18 @@ class PendingPo < ApplicationRecord
     [bundle_quantity.to_i, 1].max * cost
   end
 
-  def as_json(options={ all_info: false })
+  def as_json(options={all_info: false })
     super.except("created_at", "updated_at", "status_date").tap do |hash|
       hash["remained"] = remained
+      hash["quantity_available_for_shipment"] = quantity_available_for_shipment
       hash["created_at"] = created_at.strftime("%B %d, %Y")
       hash["datatype"] = "pending_po_item"
       hash["stage_status"] = ""
       hash["shipment_id"] = ""
       hash["pending_po_index"] = pending_po_index
+      hash["inbound_shipment_items"] = inbound_shipment_items.as_json
+      hash["inbound_shipplan_items"] = inbound_shipplan_items
+      hash["vendoritem"] = vendoritem if options[:all_info]
       next unless options[:all_info]
       hash["sku"] = vendoritem.sellersku
       hash["vendortitle"] = vendoritem.title
@@ -184,7 +195,7 @@ class PendingPo < ApplicationRecord
       hash["vendor_sku"] = vendoritem.vendorsku
       hash["upc"] = vendoritem.upc
       hash["sales_rank"] = vendoritem.vendorasin&.salesrank
-      hash["profit"] = vendoritem.profit #not final
+      hash["profit"] = vendoritem.profit - ship_fee_bundle_cost #not final
       hash["margin"] = vendoritem.margin #not_final
       hash["buy_box_price"] = vendoritem.vendorasin&.buyboxprice
       hash["fba_fee"] = vendoritem.vendorasin&.fbafee
@@ -226,7 +237,11 @@ class PendingPo < ApplicationRecord
 
 
   def bundle_profit
-    (vendoritem.vendorasin.try(:buyboxprice).to_f - vendoritem.cost.to_f * bundle_quantity.to_i - vendoritem.vendorasin.try(:fbafee).to_f - vendoritem.prep_fee - vendoritem.vendorasin.try(:commissiionfee).to_f - vendoritem.current_storage_fee).to_f.round(2)
+    (vendoritem.vendorasin.try(:buyboxprice).to_f - vendoritem.cost.to_f * bundle_quantity.to_i - ship_fee_bundle_cost - vendoritem.vendorasin.try(:fbafee).to_f - vendoritem.prep_fee - vendoritem.vendorasin.try(:commissiionfee).to_f - vendoritem.current_storage_fee).to_f.round(2)
+  end
+
+  def ship_fee_bundle_cost
+    ship_fee * [bundle_quantity.to_i, 1].max
   end
 
   def bundle_margin
@@ -295,11 +310,27 @@ class PendingPo < ApplicationRecord
     end
   end
 
+  def ppo_box_qty
+    case_quantity.to_i > 0 ? order_quantity.to_i/case_quantity.to_i : 0
+  end
+
+  def bundles
+    (order_quantity && bundle_quantity) ? (order_quantity.to_i%bundle_quantity.to_i) : 0
+  end
+
+  def boxes
+    (order_quantity && case_quantity) ? (order_quantity.to_i%case_quantity.to_i) : 0
+  end
+
+  def packs
+    (case_quantity && bundle_quantity && case_quantity > 1) ?  (case_quantity.to_i%bundle_quantity.to_i) : 0
+  end
+
   def warehouse
     pending_po_index.warehouse
   end
 
   def shipped_to_amz
-    work_orders.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).distinct.sum(:in_shipment_quantity)
+    work_orders.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum(:in_shipment_quantity)
   end
 end

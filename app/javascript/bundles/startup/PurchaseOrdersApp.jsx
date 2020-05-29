@@ -25,6 +25,7 @@ const PurchaseOrdersApp = (props) => (
         <ContainerRoute path="/react/pending_po_indices/:id" component={PendingPosContainer} />
         <ContainerRoute exact path="/react/po/list" component={NewPurchaseOrderContainer} />
         <ContainerRoute exact path="/react/pos/:id" component={PurchaseOrderDetailsContainer} />
+        <ContainerRoute exact path="/react/bulk_shipment/:id" component={PurchaseOrderDetailsContainer} />
       </Switch>
     </BrowserRouter>
   </Provider>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Spin, Tooltip, Popconfirm, Pagination, Icon, PageHeader, Input, Tag, Row, Col, Select, Button, InputNumber, Popover } from 'antd';
+import { Spin, Tooltip, Popconfirm, Pagination, Icon, PageHeader, Input, Tag, Select, Button, InputNumber, Popover, DatePicker } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { findKey } from 'lodash';
 import { connect } from 'react-redux';
@@ -29,6 +29,7 @@ import { CONDITION_TYPE } from '../../constants/products';
 import ReceiveModal from './ReceiveModal';
 
 const { Option } = Select;
+const { Group } = Input;
 
 class Grid extends React.Component {
   componentDidMount() {
@@ -73,8 +74,7 @@ class Grid extends React.Component {
   state = {
     isModalOpen: false,
     selectedId: '',
-    selectedNode: '',
-    noOfStickers: 1
+    selectedNode: ''
   }
 
   columnDefinitions = [{
@@ -217,99 +217,120 @@ class Grid extends React.Component {
     }, {
       headerName: 'Actions',
       pinned: 'right',
-      width: 180,
+      width: 160,
       cellRendererFramework: ({ node, data }) => {
         const { complete, recreateSku } = this.props;
         const { pending_po } = data;
         const { id, vendoritem, bundle_quantity } = pending_po || {};
         const { seller_sku } = vendoritem || {};
         const { fnsku } = seller_sku || {};
-        const { noOfStickers } = this.state;
+
+        let expiryDate;
+        let qty = 1;
         return (
           <div>
-            <Tooltip
-              title='Receive'>
-              <Button
-                style={{ width: 35, marginRight: 5 }}
-                onClick={() => this.handleModalOpen({ id, node, packcount: bundle_quantity ? bundle_quantity : 1 })}
-                size='small'>
-                <Icon type='inbox' />
-              </Button>
-            </Tooltip>
-
-            <Tooltip title='Re-Create SKU'>
-              <Button
-                style={{ width: 35, marginRight: 5 }}
-                onClick={() => recreateSku({ id })}
-                size='small'>
-                <Icon type='rollback' />
-              </Button>
-            </Tooltip>
-
-            <Popconfirm
-              placement="left"
-              title='Do you want to complete'
-              onConfirm={() => complete({ id })}
-              okText="Yes"
-              cancelText="No">
-              <Tooltip title='Complete'>
-                <Button
-                  style={{ width: 35, marginRight: 5 }}
-                  size='small'>
-                  <Icon type='check' />
-                </Button>
-              </Tooltip>
-            </Popconfirm>
-
-            <Popover
-              placement="left"
-              trigger="click"
-              content={
-                <div>
-                  <span style={{ marginRight: '10px' }}>Number of Stickers</span>
-                  <InputNumber
-                    autoFocus={true}
-                    min={1}
-                    size="small"
-                    defaultValue={noOfStickers}
-                    onChange={this.onChangeNoOfSticker}
-                    style={{ width: '50px' }}
-                  />
-                  <Button
-                    type='primary'
-                    disabled={!fnsku}
-                    onClick={() => this.handleGetSticker(id)}
-                    style={{
-                      marginLeft: '8px',
-                      marginTop: '-1px'
-                    }}
-                    size="small">
-                    <Icon type="download" />
-                  </Button>
-                </div>
-              }>
+            <Group compact>
               <Tooltip
-                title={
-                  fnsku
-                    ? 'Print Additional Units'
-                    : 'FNSKU Missing...!'
-                }>
+                title='Receive'>
                 <Button
-                  disabled={!fnsku}
-                  style={{ width: 35, marginRight: 5 }}
+                  style={{ width: 35 }}
+                  onClick={() => this.handleModalOpen({ id, node, packcount: bundle_quantity ? bundle_quantity : 1 })}
                   size='small'>
-                  <Icon type='barcode' />
+                  <Icon type='inbox' />
                 </Button>
               </Tooltip>
-            </Popover>
+
+              <Tooltip title='Re-Create SKU'>
+                <Button
+                  style={{ width: 35 }}
+                  onClick={() => recreateSku({ id })}
+                  size='small'>
+                  <Icon type='rollback' />
+                </Button>
+              </Tooltip>
+
+              <Popconfirm
+                placement="left"
+                title='Do you want to complete'
+                onConfirm={() => this.handleComplete({ node })}
+                okText="Yes"
+                cancelText="No">
+                <Tooltip title='Complete'>
+                  <Button
+                    style={{ width: 35 }}
+                    icon='check'
+                    size='small'
+                  />
+                </Tooltip>
+              </Popconfirm>
+
+              <Popover
+                placement="left"
+                trigger="click"
+                content={
+                  <div>
+                    <span style={{ marginRight: '10px' }}>Number of Stickers</span>
+                    <InputNumber
+                      autoFocus={true}
+                      min={1}
+                      size="small"
+                      defaultValue={qty}
+                      onChange={(noOfLabel) => qty = noOfLabel}
+                      style={{ width: '50px' }}
+                    />
+                    <DatePicker
+                      size='small'
+                      placeholder='Expiry date(optional)'
+                      format='LL'
+                      onChange={(date) => expiryDate = date}
+                      style={{
+                        marginLeft: '8px',
+                        marginTop: '-1px'
+                      }}
+                    />
+                    <Button
+                      type='primary'
+                      disabled={!fnsku}
+                      onClick={() => this.handleGetSticker(id, qty, expiryDate)}
+                      icon='download'
+                      style={{
+                        marginLeft: '8px',
+                        marginTop: '-1px'
+                      }}
+                      size="small" />
+                  </div>
+                }>
+                <Tooltip
+                  title={
+                    fnsku
+                      ? 'Print Additional Units'
+                      : 'FNSKU Missing...!'
+                  }>
+                  <Button
+                    disabled={!fnsku}
+                    style={{ width: 35 }}
+                    size='small'>
+                    <Icon type='barcode' />
+                  </Button>
+                </Tooltip>
+              </Popover>
+            </Group>
           </div>
         );
       }
     }
   ];
 
-  onChangeNoOfSticker = (number) => {
-    this.setState({ noOfStickers: number });
+  handleComplete = ({ node }) => {
+    const { complete, getReceivings } = this.props;
+    const { data } = node;
+    const { pending_po } = data || {};
+    const { id } = pending_po || {};
+
+    complete({ id }).then(({ isCompleted }) => {
+      if (!isCompleted) return;
+      getReceivings();
+    });
   }
 
   handleChildInstance = ({ instance }) => {
@@ -366,7 +387,7 @@ class Grid extends React.Component {
     getReceivings();
   }
 
-  handleGetSticker = (id, stickerCount) => {
+  handleGetSticker = (id, stickerCount, expiryDate) => {
     const { receiving } = this.props;
     const { pending_po } = receiving.find(({ pending_po }) => pending_po.id === id) || {};
     if (!pending_po) return;
@@ -378,7 +399,6 @@ class Grid extends React.Component {
 
     const conditationKey = findKey(CONDITION_TYPE, ({ value }) => value == item_condition );
     const { label } = CONDITION_TYPE[conditationKey] || {};
-    const { noOfStickers } = this.state;
 
     if (!fnsku) return;
 
@@ -386,9 +406,9 @@ class Grid extends React.Component {
       fnsku: fnsku,
       title: title,
       condition: label,
-      expiryDate: 'N/A',
+      expiryDate: expiryDate ? expiryDate.format('MM/DD/YY') : 'N/A',
       packageQuantity: bundle_quantity,
-      numberOfLabels: (stickerCount || noOfStickers || 1) / bundle_quantity,
+      numberOfLabels: (stickerCount || 1) / bundle_quantity,
       username: full_name,
       prepInstruction: prepinstruction
     });
@@ -477,7 +497,7 @@ class Grid extends React.Component {
 
   render() {
     const { users, pagination, total, receiving, fetching, companies = [], current_user } = this.props;
-    const isAdmin = current_user && current_user.is_admin;
+    const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin);
 
     const CompanyOptions = companies.map(({ id, name }) => <Option key={id}>{name}</Option>)
 
@@ -560,7 +580,7 @@ class Grid extends React.Component {
               rowHeight={30}
               enableCellTextSelection={true}
               onRowSelected={this.handleRowSelected}
-              getRowNodeId={({ pending_po: { id } }) => id}
+              getRowNodeId={({ pending_po: { id } = {} }) => id}
               pagination={false}
               suppressRowClickSelection={true}
               suppressPaginationPanel={true}
