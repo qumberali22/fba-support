@@ -1,14 +1,14 @@
 import React, { Component } from 'react'
 
-import GridReceiving from '../components/inboundFlow/Receiving';
-import GridShipment from '../components/inboundFlow/shipment/Shipment';
-import GridWorkOrder from '../components/stagingInventory/Grid';
+import GridReceiving from '../../components/inboundFlow/Receiving';
+import GridShipment from '../../components/inboundFlow/shipment/Shipment';
+import GridWorkOrder from '../../components/stagingInventory/Grid';
 
 class inboundFlowContainer extends Component {
   render() {
     return (
       <div style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
-        <div style={{ height: 'calc(100% - 24px)' }}>
+        <div style={{ height: '100%' }}>
           <div
             style={{
               display: 'flex',

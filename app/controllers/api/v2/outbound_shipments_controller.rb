@@ -279,6 +279,8 @@ class Api::V2::OutboundShipmentsController < ActionController::API
         @sku_status = filter[:value]
       when "fnsku"
         @fnsku_in_list = in_list_query(filter[:value])
+      when "smart_keyword"
+        @smart_keyword = filter[:value]
       end
     end
   end
@@ -499,6 +501,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     pending_pos = (user.is_owner? || user.owner_worker? || user.admin?) ? PendingPo.all : user.pending_pos
     warehouse_po_ids = pending_pos.joins(:pending_po_index).where(pending_po_indices: {company_address_id: address_ids}).uniq.ids
     total_orders = user_work_orders.where(by_new_flow: true).where(workable_type: 'PendingPo').joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin, :pending_pos]).where('outbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{search}%")
+    total_orders = total_orders.where('lower(outbound_shipments.order_id) LIKE lower(:search) OR lower(outbound_shipments.po_name) LIKE lower(:search)', search: "%#{@smart_keyword}%") if @smart_keyword.present?
     work_orders = total_orders.where(workable_id: warehouse_po_ids)
     work_orders = work_orders.or(total_orders.where('pending_pos.created_at < ?', "14 May 2020".to_date.beginning_of_day)) if user.is_owner?
     work_orders = work_orders.where(users: { id: user_id }) if user_id.present?

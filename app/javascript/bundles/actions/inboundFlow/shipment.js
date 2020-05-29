@@ -683,3 +683,23 @@ export const setStatusFilter = ({ status }) => (dispatch, getState) => {
 
   dispatch({ type: 'SET_FILTERS_SHIPMENT', payload: { filters } });
 };
+
+export const setFilter = ({ field, value, operator }) => (dispatch, getState) => {
+  const { filters } = getState().inboundFlow;
+  const filterIndex = findIndex(filters, { field });
+  if (filterIndex === -1) {
+    if (value) {
+      filters.push({
+        field,
+        operator,
+        value
+      });
+    }
+  } else if (value) {
+    filters[filterIndex].value = value;
+  } else if (!value) {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTERS_SHIPMENT', payload: { filters } });
+};

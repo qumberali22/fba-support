@@ -1,5 +1,5 @@
 import React from 'react';
-import { Spin, Tooltip, Popconfirm, Pagination, Icon, PageHeader, Input, Tag, Select, Button, InputNumber, Popover, DatePicker } from 'antd';
+import { Spin, Tooltip, Popconfirm, Pagination, Icon, PageHeader, Input, Tag, Select, Button, InputNumber, Popover, DatePicker, Checkbox } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { findKey } from 'lodash';
 import { connect } from 'react-redux';
@@ -15,13 +15,15 @@ import {
   setCasePackFilter,
   setUserFilterForWorkOrderFromReceiving,
   setKeywordFilter as setKeywordFilterWorkorder,
-  setScanFilter
+  setScanFilter,
+  setFilter as setWorkOrderFilter
 } from '../../actions/stagingInventory';
 
 import {
   setUserFilterFromReceiving,
   getShipments, setPageNumber as setPageForShipment,
-  setKeywordFilter as setKeywordFilterShipment
+  setKeywordFilter as setKeywordFilterShipment,
+  setFilter as setShipmentFilter
 } from '../../actions/inboundFlow/shipment';
 
 import generateFnskuLabels from '../../../utils/utils';
@@ -86,239 +88,326 @@ class Grid extends React.Component {
     checkboxSelection: true,
     sortable: false,
   }, {
-      headerName: 'User',
-      field: 'pending_po.vendoritem.seller_sku.user.full_name',
-      width: 130,
-      sortable: true,
-      cellRenderer: ({ value }) => value || 'N/A'
-    }, {
-      headerName: 'Missing',
-      field: 'pending_po.missing',
-      width: 85,
-      sortable: true,
-    }, {
-      headerName: 'PO#',
-      field: 'pending_po.pending_po_index.po_code',
-      width: 110,
-      cellRenderer: ({ value, data }) => {
-        const po_name = data.pending_po.pending_po_index.po_name;
+    headerName: 'User',
+    field: 'pending_po.vendoritem.seller_sku.user.full_name',
+    width: 130,
+    sortable: true,
+    cellRenderer: ({ value }) => value || 'N/A'
+  }, {
+    headerName: 'Missing',
+    field: 'pending_po.missing',
+    width: 85,
+    sortable: true,
+  }, {
+    headerName: 'PO#',
+    field: 'pending_po.pending_po_index.po_code',
+    width: 110,
+    cellRenderer: ({ value, data }) => {
+      const po_name = data.pending_po.pending_po_index.po_name;
 
-        return (value || po_name || 'N/A');
-      }
-    }, {
-      headerName: 'Customer Code',
-      field: 'pending_po.pending_po_index.customer_code',
-      width: 170,
-      cellRenderer: ({ value }) => value || 'N/A'
-    }, {
-      headerName: 'Order ID',
-      field: 'pending_po.order_id',
-      width: 170,
-      cellRenderer: ({ value }) => value || 'N/A'
-    }, {
-      headerName: 'Date Created',
-      field: 'created_at',
-      width: 130,
-      cellRenderer: ({ value }) => value || 'N/A'
-    }, {
-      headerName: 'Title',
-      field: 'pending_po.vendoritem.vendorasin.name',
-      width: 180,
-      cellRenderer: ({ value, data }) => {
-        const { pending_po } = data || {};
-        const { vendoritem } = pending_po || {};
-        const { seller_sku, vendortitle } = vendoritem || {};
-        const { item_name } = seller_sku || {};
-        return item_name || value || vendortitle;
-      }
-    }, {
-      headerName: 'ASIN',
-      field: 'pending_po.vendoritem.asin',
-      width: 110,
-      cellRendererFramework: ({ value }) =>
-        <a href={`https://www.amazon.com/gp/product/${value}`} target="_blank">{value}</a>
-    }, {
-      headerName: 'Vendor',
-      field: 'pending_po.vendoritem.vendor.name',
-      width: 80,
-      cellRenderer: ({ value }) => value || 'N/A'
-    }, {
-      headerName: 'Vendor SKU',
-      field: 'pending_po.vendoritem.vendorsku',
-      width: 150,
-      sortable: true,
-      cellRenderer: ({ value }) => value || 'N/A'
-    }, {
-      headerName: 'Seller SKU',
-      field: 'pending_po.vendoritem.seller_sku.sku',
-      width: 150,
-      sortable: true,
-      cellRenderer: ({ value }) => value || 'N/A'
-    }, {
-      headerName: 'SKU Status',
-      field: 'pending_po.vendoritem.seller_sku.sku_status',
-      width: 100,
-      sortable: true,
-      cellRenderer: ({ value }) => value || 'N/A'
-    }, {
-      headerName: 'Stranded',
-      field: 'pending_po.vendoritem.seller_sku.stranded',
-      width: 100,
-      cellRendererFramework: ({ value }) => {
-        if (value === true) {
-          return (
-            <div>
-              <Tag color='#FF4848'>Yes</Tag>
-            </div>
-          );
-        } else if (value === false){
-          return (
-            <div>No</div>
-          );
-        }
-        return <div>N/A</div>;
-      }
-    }, {
-      headerName: 'FNSKU',
-      field: 'pending_po.vendoritem.seller_sku.fnsku',
-      width: 160,
-      sortable: true
-    }, {
-      headerName: 'UPC',
-      field: 'pending_po.vendoritem.upc',
-      width: 160,
-      sortable: true,
-      cellRenderer: ({ value }) => value || 'N/A'
-    }, {
-      headerName: 'Received',
-      field: 'pending_po.received_quantity',
-      width: 100,
-      sortable: true
-    }, {
-      headerName: 'Buy Qty',
-      field: 'pending_po.order_quantity',
-      width: 100,
-      sortable: true
-    }, {
-      headerName: 'Damage',
-      field: 'pending_po.damaged_qty',
-      width: 100,
-      sortable: true
-    }, {
-      headerName: 'Bundle Quantity',
-      field: 'pending_po.bundle_quantity',
-      width: 150,
-      sortable: true
-    }, {
-      headerName: 'Prep Instruction',
-      field: 'pending_po.vendoritem.seller_sku.prepinstruction',
-      width: 150,
-      cellRenderer: ({ value }) => value || 'N/A'
-    }, {
-      headerName: 'Actions',
-      pinned: 'right',
-      width: 160,
-      cellRendererFramework: ({ node, data }) => {
-        const { complete, recreateSku } = this.props;
-        const { pending_po } = data;
-        const { id, vendoritem, bundle_quantity } = pending_po || {};
-        const { seller_sku } = vendoritem || {};
-        const { fnsku } = seller_sku || {};
-
-        let expiryDate;
-        let qty = 1;
+      return (value || po_name || 'N/A');
+    }
+  }, {
+    headerName: 'Customer Code',
+    field: 'pending_po.pending_po_index.customer_code',
+    width: 170,
+    cellRenderer: ({ value }) => value || 'N/A'
+  }, {
+    headerName: 'Order ID',
+    field: 'pending_po.order_id',
+    width: 170,
+    cellRenderer: ({ value }) => value || 'N/A'
+  }, {
+    headerName: 'Date Created',
+    field: 'created_at',
+    width: 130,
+    cellRenderer: ({ value }) => value || 'N/A'
+  }, {
+    headerName: 'Title',
+    field: 'pending_po.vendoritem.vendorasin.name',
+    width: 180,
+    cellRenderer: ({ value, data }) => {
+      const { pending_po } = data || {};
+      const { vendoritem } = pending_po || {};
+      const { seller_sku, vendortitle } = vendoritem || {};
+      const { item_name } = seller_sku || {};
+      return item_name || value || vendortitle;
+    }
+  }, {
+    headerName: 'ASIN',
+    field: 'pending_po.vendoritem.asin',
+    width: 110,
+    cellRendererFramework: ({ value }) =>
+      <a href={`https://www.amazon.com/gp/product/${value}`} target="_blank">{value}</a>
+  }, {
+    headerName: 'Vendor',
+    field: 'pending_po.vendoritem.vendor.name',
+    width: 80,
+    cellRenderer: ({ value }) => value || 'N/A'
+  }, {
+    headerName: 'Vendor SKU',
+    field: 'pending_po.vendoritem.vendorsku',
+    width: 150,
+    sortable: true,
+    cellRenderer: ({ value }) => value || 'N/A'
+  }, {
+    headerName: 'Seller SKU',
+    field: 'pending_po.vendoritem.seller_sku.sku',
+    width: 150,
+    sortable: true,
+    cellRenderer: ({ value }) => value || 'N/A'
+  }, {
+    headerName: 'SKU Status',
+    field: 'pending_po.vendoritem.seller_sku.sku_status',
+    width: 100,
+    sortable: true,
+    cellRenderer: ({ value }) => value || 'N/A'
+  }, {
+    headerName: 'Stranded',
+    field: 'pending_po.vendoritem.seller_sku.stranded',
+    width: 100,
+    cellRendererFramework: ({ value }) => {
+      if (value === true) {
         return (
           <div>
-            <Group compact>
-              <Tooltip
-                title='Receive'>
-                <Button
-                  style={{ width: 35 }}
-                  onClick={() => this.handleModalOpen({ id, node, packcount: bundle_quantity ? bundle_quantity : 1 })}
-                  size='small'>
-                  <Icon type='inbox' />
-                </Button>
-              </Tooltip>
-
-              <Tooltip title='Re-Create SKU'>
-                <Button
-                  style={{ width: 35 }}
-                  onClick={() => recreateSku({ id })}
-                  size='small'>
-                  <Icon type='rollback' />
-                </Button>
-              </Tooltip>
-
-              <Popconfirm
-                placement="left"
-                title='Do you want to complete'
-                onConfirm={() => this.handleComplete({ node })}
-                okText="Yes"
-                cancelText="No">
-                <Tooltip title='Complete'>
-                  <Button
-                    style={{ width: 35 }}
-                    icon='check'
-                    size='small'
-                  />
-                </Tooltip>
-              </Popconfirm>
-
-              <Popover
-                placement="left"
-                trigger="click"
-                content={
-                  <div>
-                    <span style={{ marginRight: '10px' }}>Number of Stickers</span>
-                    <InputNumber
-                      autoFocus={true}
-                      min={1}
-                      size="small"
-                      defaultValue={qty}
-                      onChange={(noOfLabel) => qty = noOfLabel}
-                      style={{ width: '50px' }}
-                    />
-                    <DatePicker
-                      size='small'
-                      placeholder='Expiry date(optional)'
-                      format='LL'
-                      onChange={(date) => expiryDate = date}
-                      style={{
-                        marginLeft: '8px',
-                        marginTop: '-1px'
-                      }}
-                    />
-                    <Button
-                      type='primary'
-                      disabled={!fnsku}
-                      onClick={() => this.handleGetSticker(id, qty, expiryDate)}
-                      icon='download'
-                      style={{
-                        marginLeft: '8px',
-                        marginTop: '-1px'
-                      }}
-                      size="small" />
-                  </div>
-                }>
-                <Tooltip
-                  title={
-                    fnsku
-                      ? 'Print Additional Units'
-                      : 'FNSKU Missing...!'
-                  }>
-                  <Button
-                    disabled={!fnsku}
-                    style={{ width: 35 }}
-                    size='small'>
-                    <Icon type='barcode' />
-                  </Button>
-                </Tooltip>
-              </Popover>
-            </Group>
+            <Tag color='#FF4848'>Yes</Tag>
           </div>
         );
+      } else if (value === false) {
+        return (
+          <div>No</div>
+        );
       }
+      return <div>N/A</div>;
     }
+  }, {
+    headerName: 'FNSKU',
+    field: 'pending_po.vendoritem.seller_sku.fnsku',
+    width: 160,
+    sortable: true
+  }, {
+    headerName: 'UPC',
+    field: 'pending_po.vendoritem.upc',
+    width: 160,
+    sortable: true,
+    cellRenderer: ({ value }) => value || 'N/A'
+  }, {
+    headerName: 'Received',
+    field: 'pending_po.received_quantity',
+    width: 100,
+    sortable: true
+  }, {
+    headerName: 'Buy Qty',
+    field: 'pending_po.order_quantity',
+    width: 100,
+    sortable: true
+  }, {
+    headerName: 'Damage',
+    field: 'pending_po.damaged_qty',
+    width: 100,
+    sortable: true
+  }, {
+    headerName: 'Bundle Quantity',
+    field: 'pending_po.bundle_quantity',
+    width: 150,
+    sortable: true
+  }, {
+    headerName: 'Prep Instruction',
+    field: 'pending_po.vendoritem.seller_sku.prepinstruction',
+    width: 150,
+    cellRenderer: ({ value }) => value || 'N/A'
+  }, {
+    colId: 'allActions',
+    headerName: 'Actions',
+    pinned: 'right',
+    width: 160,
+    cellRendererFramework: ({ node, data }) => {
+      const { complete, recreateSku } = this.props;
+      const { pending_po } = data;
+      const { id, vendoritem, bundle_quantity } = pending_po || {};
+      const { seller_sku } = vendoritem || {};
+      const { fnsku } = seller_sku || {};
+
+      let expiryDate;
+      let qty = 1;
+      return (
+        <div>
+          <Group compact>
+            <Tooltip
+              title='Receive'>
+              <Button
+                style={{ width: 35 }}
+                onClick={() => this.handleModalOpen({ id, node, packcount: bundle_quantity ? bundle_quantity : 1 })}
+                size='small'>
+                <Icon type='inbox' />
+              </Button>
+            </Tooltip>
+
+            <Tooltip title='Re-Create SKU'>
+              <Button
+                style={{ width: 35 }}
+                onClick={() => recreateSku({ id })}
+                size='small'>
+                <Icon type='rollback' />
+              </Button>
+            </Tooltip>
+
+            <Popconfirm
+              placement="left"
+              title='Do you want to complete'
+              onConfirm={() => this.handleComplete({ node })}
+              okText="Yes"
+              cancelText="No">
+              <Tooltip title='Complete'>
+                <Button
+                  style={{ width: 35 }}
+                  icon='check'
+                  size='small'
+                />
+              </Tooltip>
+            </Popconfirm>
+
+            <Popover
+              placement="left"
+              trigger="click"
+              content={
+                <div>
+                  <span style={{ marginRight: '10px' }}>Number of Stickers</span>
+                  <InputNumber
+                    autoFocus={true}
+                    min={1}
+                    size="small"
+                    defaultValue={qty}
+                    onChange={(noOfLabel) => qty = noOfLabel}
+                    style={{ width: '50px' }}
+                  />
+                  <DatePicker
+                    size='small'
+                    placeholder='Expiry date(optional)'
+                    format='LL'
+                    onChange={(date) => expiryDate = date}
+                    style={{
+                      marginLeft: '8px',
+                      marginTop: '-1px'
+                    }}
+                  />
+                  <Button
+                    type='primary'
+                    disabled={!fnsku}
+                    onClick={() => this.handleGetSticker(id, qty, expiryDate)}
+                    icon='download'
+                    style={{
+                      marginLeft: '8px',
+                      marginTop: '-1px'
+                    }}
+                    size="small" />
+                </div>
+              }>
+              <Tooltip
+                title={
+                  fnsku
+                    ? 'Print Additional Units'
+                    : 'FNSKU Missing...!'
+                }>
+                <Button
+                  disabled={!fnsku}
+                  style={{ width: 35 }}
+                  size='small'>
+                  <Icon type='barcode' />
+                </Button>
+              </Tooltip>
+            </Popover>
+          </Group>
+        </div>
+      );
+    }
+  }, {
+    colId: 'completedActions',
+    headerName: 'Actions',
+    pinned: 'right',
+    width: 90,
+    cellRendererFramework: ({ node, data }) => {
+      const { markAsIncomplete, getReceivings } = this.props;
+      const { pending_po } = data;
+      const { id, vendoritem, bundle_quantity } = pending_po || {};
+      const { seller_sku } = vendoritem || {};
+      const { fnsku } = seller_sku || {};
+
+      let expiryDate;
+      let qty = 1;
+      return (
+        <div>
+          <Group compact>
+            <Popconfirm
+              placement="left"
+              title='Do you want to mark as incomplete'
+              onConfirm={() => markAsIncomplete({ id }).then(() => getReceivings())}
+              okText="Yes"
+              cancelText="No">
+              <Tooltip title='Mark as Incomplete'>
+                <Button
+                  style={{ width: 35 }}
+                  icon='rollback'
+                  size='small'
+                />
+              </Tooltip>
+            </Popconfirm>
+
+            <Popover
+              placement="left"
+              trigger="click"
+              content={
+                <div>
+                  <span style={{ marginRight: '10px' }}>Number of Stickers</span>
+                  <InputNumber
+                    autoFocus={true}
+                    min={1}
+                    size="small"
+                    defaultValue={qty}
+                    onChange={(noOfLabel) => qty = noOfLabel}
+                    style={{ width: '50px' }}
+                  />
+                  <DatePicker
+                    size='small'
+                    placeholder='Expiry date(optional)'
+                    format='LL'
+                    onChange={(date) => expiryDate = date}
+                    style={{
+                      marginLeft: '8px',
+                      marginTop: '-1px'
+                    }}
+                  />
+                  <Button
+                    type='primary'
+                    disabled={!fnsku}
+                    onClick={() => this.handleGetSticker(id, qty, expiryDate)}
+                    icon='download'
+                    style={{
+                      marginLeft: '8px',
+                      marginTop: '-1px'
+                    }}
+                    size="small" />
+                </div>
+              }>
+              <Tooltip
+                title={
+                  fnsku
+                    ? 'Print Additional Units'
+                    : 'FNSKU Missing...!'
+                }>
+                <Button
+                  disabled={!fnsku}
+                  style={{ width: 35 }}
+                  size='small'>
+                  <Icon type='barcode' />
+                </Button>
+              </Tooltip>
+            </Popover>
+          </Group>
+        </div>
+      );
+    }
+  }
   ];
 
   handleComplete = ({ node }) => {
@@ -397,7 +486,7 @@ class Grid extends React.Component {
     const { fnsku, prepinstruction, user, item_condition } = seller_sku || {};
     const { full_name } = user || {};
 
-    const conditationKey = findKey(CONDITION_TYPE, ({ value }) => value == item_condition );
+    const conditationKey = findKey(CONDITION_TYPE, ({ value }) => value == item_condition);
     const { label } = CONDITION_TYPE[conditationKey] || {};
 
     if (!fnsku) return;
@@ -424,9 +513,16 @@ class Grid extends React.Component {
     window.grid = params;
     this.gridApi = params.api;
     this.columnApi = params.columnApi;
+
+    [
+      { id: 'allActions', value: true },
+      { id: 'completedActions', value: false }
+    ]
+      .forEach(({ id, value }) =>
+        this.columnApi.setColumnVisible(id, value));
   }
 
-  setKeywordFilter = _.debounce(({ target: { value }}) => {
+  setKeywordFilter = _.debounce(({ target: { value } }) => {
     const { setKeywordFilter, setPageNumber, getReceivings, setKeywordFilterWorkorder, getStagingInventory, setWorkOrderPage, setKeywordFilterShipment, getShipments, setPageForShipment, setScanFilter } = this.props;
     const keyword = value;
 
@@ -440,6 +536,35 @@ class Grid extends React.Component {
     getStagingInventory();
 
     setKeywordFilterShipment(keyword);
+    setPageForShipment(1);
+    getShipments();
+  }, 500)
+
+  setSmartKeywordFilter = _.debounce(({ target: { value } }) => {
+    const { setFilter, setPageNumber, getReceivings, setWorkOrderFilter, getStagingInventory, setWorkOrderPage, setShipmentFilter, getShipments, setPageForShipment } = this.props;
+    const keyword = value;
+
+    setFilter({
+      field: 'smart_keyword',
+      value,
+      operator: 'contains'
+    });
+    setPageNumber(1);
+    getReceivings();
+
+    setWorkOrderFilter({
+      field: 'smart_keyword',
+      value,
+      operator: 'contains'
+    });
+    setWorkOrderPage(1);
+    getStagingInventory();
+
+    setShipmentFilter({
+      field: 'smart_keyword',
+      value,
+      operator: 'contains'
+    });
     setPageForShipment(1);
     getShipments();
   }, 500)
@@ -495,6 +620,24 @@ class Grid extends React.Component {
     getStagingInventory();
   }
 
+  handleSetFilterCompleted = ({ target: { checked } }) => {
+    const { setFilter, getReceivings, setPageNumber } = this.props;
+    [
+      { id: 'allActions', value: !checked },
+      { id: 'completedActions', value: checked }
+    ]
+      .forEach(({ id, value }) =>
+        this.columnApi.setColumnVisible(id, value));
+
+    setFilter({
+      field: 'only_completed',
+      value: checked,
+      operator: 'equal'
+    });
+    setPageNumber(1);
+    getReceivings();
+  }
+
   render() {
     const { users, pagination, total, receiving, fetching, companies = [], current_user } = this.props;
     const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin);
@@ -514,58 +657,91 @@ class Grid extends React.Component {
     });
 
     return (
-      <div id='mainDivForCustomerInvoices' style={{ height: '100%' }}>
+      <div id='inbound-flow-receiving' style={{ height: '100%' }}>
         <PageHeader
-          style={{ height: '54px' }}
-          title='Receiving'
-          extra={[
-            isAdmin
-            ? (
-              <Select
-                key='1'
-                maxTagTextLength={10}
-                showSearch
-                allowClear
-                optionFilterProp='children'
-                style={{ width: '200px', marginRight: 5 }}
-                placeholder='Search by Company'
-                onChange={this.selectCompanyFilter}>
-                  {CompanyOptions}
-              </Select>)
-            : null,
-            isAdmin
-            ? (
-              <Select
-                key='2'
-                maxTagTextLength={10}
-                showSearch
-                allowClear
-                optionFilterProp="label"
-                style={{
-                  width: '200px',
-                  marginRight: 10,
-                  height: '30px'
-                }}
-                placeholder='Search by Users'
-                onChange={this.selectUserFilter}>
-                {usersList && usersList}
-              </Select>)
-            : null,
-            <Input
-              suffix={
-                <Tooltip title="UPC/ASIN/SKU/Product Name/Customer Code/PO #/Order ID">
-                  <Icon type="question-circle" />
-                </Tooltip>
+          style={{ height: '85px' }}
+          title={
+            <div>
+              <div>Receiving</div>
+              <Checkbox
+                onChange={this.handleSetFilterCompleted}
+                style={{ marginTop: '10px' }}>
+                Only Completed
+              </Checkbox>
+            </div>
+          }
+          extra={
+            <div style={{ marginRight: '-13px' }}>
+              {
+                isAdmin
+                && (
+                  <Select
+                    key='1'
+                    maxTagTextLength={10}
+                    showSearch
+                    allowClear
+                    optionFilterProp='children'
+                    style={{ width: '200px', marginRight: 5 }}
+                    placeholder='Search by Company'
+                    onChange={this.selectCompanyFilter}>
+                    {CompanyOptions}
+                  </Select>
+                )
               }
-              key='3'
-              onChange={(e) => {
-                e.persist();
-                this.setKeywordFilter(e);
-              }}
-              placeholder="Search"
-              style={{ width: '200px' }}
-            />
-          ]}>
+              {
+                isAdmin
+                && (
+                  <Select
+                    key='2'
+                    maxTagTextLength={10}
+                    showSearch
+                    allowClear
+                    optionFilterProp="label"
+                    style={{
+                      width: '200px',
+                      marginRight: 10,
+                      height: '30px'
+                    }}
+                    placeholder='Search by Users'
+                    onChange={this.selectUserFilter}>
+                    {usersList && usersList}
+                  </Select>
+                )
+              }
+              <Input
+                suffix={
+                  <Tooltip title="UPC/ASIN/SKU/Product Name/Customer Code">
+                    <Icon type="question-circle" />
+                  </Tooltip>
+                }
+                key='3'
+                onChange={(e) => {
+                  e.persist();
+                  this.setKeywordFilter(e);
+                }}
+                placeholder="Search"
+                style={{ width: '200px' }}
+              />
+              <div style={{ marginTop: '5px'}}>
+                <div style={{ float: 'right' }}>
+                  <Input
+                    suffix={
+                      <Tooltip title="PO#/Order ID">
+                        <Icon type="question-circle" />
+                      </Tooltip>
+                    }
+                    key='4'
+                    onChange={(e) => {
+                      e.persist();
+                      this.setSmartKeywordFilter(e);
+                    }}
+                    placeholder="PO#/Order ID"
+                    style={{ width: '200px' }}
+                  />
+                </div>
+              </div>
+            </div>
+          }>
         </PageHeader>
         <Spin tip='Loading...' spinning={fetching}>
           <div className='ag-theme-balham' style={{ height: '100%', padding: '10px' }}>
@@ -593,7 +769,7 @@ class Grid extends React.Component {
         </Spin>
         <div
           style={{
-            margin: '5px 10px 3px 10px',
+            margin: '10px 10px 3px 10px',
             height: '23px',
             display: 'flex',
             flexDirection: 'row',
@@ -611,11 +787,11 @@ class Grid extends React.Component {
               onChange={this.onPageChange}
               showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} items`}
             />
-            </div>
-            <div>
-              <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
-            </div>
           </div>
+          <div>
+            <Button onClick={this.refreshGrid} key="2" type="primary" icon="reload"></Button>
+          </div>
+        </div>
 
         <ReceiveModal
           {...this.props}
@@ -652,7 +828,9 @@ const mapActionsToProps = {
   setPageForShipment,
   setKeywordFilterWorkorder,
   setKeywordFilterShipment,
-  setScanFilter
+  setScanFilter,
+  setShipmentFilter,
+  setWorkOrderFilter
 }
 
 export default connect(mapStateToProps, mapActionsToProps)(Grid);

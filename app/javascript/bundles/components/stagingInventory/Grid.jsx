@@ -830,6 +830,18 @@ class Grid extends React.Component {
     }
   }
 
+  setSmartKeywordFilter = _.debounce(({ target: { value }}) => {
+    const { setFilter, setPageNumber, getStagingInventory } = this.props;
+
+    setFilter({
+      field: 'smart_keyword',
+      value,
+      operator: 'contains'
+    });
+    setPageNumber(1);
+    getStagingInventory();
+  }, 500)
+
   render() {
     const { pagination, total, workOrders, fetching, users = [], filters, current_user } = this.props;
     const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin);
@@ -839,9 +851,13 @@ class Grid extends React.Component {
     const userFilterIndex = findIndex(filters, { field: 'user_id' });
     const { value } = filters[userFilterIndex] || {};
 
-    const keywordIndex = findIndex(filters, { field: 'keyword' });
+    let keywordIndex = findIndex(filters, { field: 'keyword' });
     const { value: keyword } = filters[keywordIndex] || {};
     this.searchBox && (this.searchBox.state.value = keyword);
+
+    keywordIndex = findIndex(filters, { field: 'smart_keyword' });
+    const { value: smartkeyword } = filters[keywordIndex] || {};
+    this.searchBox && (this.smartSearchBox.state.value = smartkeyword);
 
     let subTitle = '';
     const filterIndex = findIndex(filters, { field: 'workable_id' });
@@ -945,7 +961,7 @@ class Grid extends React.Component {
             key='5'
             ref={(ref) => this.searchBox = ref}
             suffix={
-              <Tooltip key='1' title="UPC/ASIN/SKU/Product Name/PO Name/FNSKU/Shipment ID">
+              <Tooltip key='1' title="UPC/ASIN/SKU/Product Name/FNSKU/Shipment ID">
                 <Icon type="question-circle" />
               </Tooltip>
             }
@@ -958,10 +974,30 @@ class Grid extends React.Component {
           />
         )
       },
+      {
+        isVisble: true,
+        content: (
+          <Input
+            suffix={
+              <Tooltip title="PO#/Order ID">
+                <Icon type="question-circle" />
+              </Tooltip>
+            }
+            key='6'
+            onChange={(e) => {
+              e.persist();
+              this.setSmartKeywordFilter(e);
+            }}
+            placeholder="PO#/Order ID"
+            ref={(ref) => this.smartSearchBox = ref}
+            style={{ width: '200px', marginLeft: '5px' }}
+          />
+        )
+      }
     ]
 
     return (
-      <div id='mainDivForStagingInventoriesApp' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+      <div id='inbound-flow-workorder' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '65px' }}
           title={
