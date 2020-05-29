@@ -106,7 +106,7 @@ class InboundShipment < ApplicationRecord
         transport_plan: latest_transport_plan,
         created_at: created_at.strftime("%B %d, %Y"),
         tranport_content_tmp: tranport_content_tmp.presence || latest_transport_plan,
-        locations: shipment_locations
+        locations: (option[:current_user] && option[:current_user].id == user_id) ? shipment_locations : nil
       }
   end
 

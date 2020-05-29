@@ -24,7 +24,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     total = inbound_shipments.count
     inbound_shipments = inbound_shipments.page(page_num.to_i).per(per_page.to_i)
 
-    render json: {inbound_shipments: inbound_shipments, total_records: total}, status: 200
+    render json: {inbound_shipments: inbound_shipments.as_json(current_user: current_user), total_records: total}, status: 200
   end
 
   def working_shipments
@@ -76,7 +76,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
         status: shipment.shipment_status,
         created_at: shipment.created_at.strftime("%B %d, %Y"),
         tranport_content_tmp: shipment.tranport_content_tmp.presence || shipment.latest_transport_plan,
-        locations: shipment.shipment_locations
+        locations: (current_user.id == shipment.user_id) ? shipment.shipment_locations : nil
       }
       data[:operation] = 'add'
       if selected_status == "SHIPMENT"
