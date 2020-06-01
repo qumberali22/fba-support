@@ -64,7 +64,8 @@ class Grid extends React.Component {
   displayHeaderInfoForSimplePO = () => {
     return (
       <div style={{ height: '80px' }}>
-        <h4>Purchase Order Review (This will not be visible to Warehouse for Prep & Pack)</h4>
+        <h4>Step 2: Purchase Order Review (This will not be visible to Warehouse for Prep & Pack)</h4>
+
         <p style={{textAlign: 'center', marginTop: '20px'}}>
           Once you finish your upload, click on the vendor name below to view your PO.
           You can review here your PO
@@ -158,39 +159,89 @@ class Grid extends React.Component {
       }
     }, {
       headerName: 'SKU',
-      field: 'po_order_skus',
-      width: 170,
-      cellRenderer: ({ value }) => {
-        if (value >= 0) {
-          return value;
+      children: [
+        {
+          headerName: 'Uploaded',
+          field: 'po_order_skus',
+          width: 100,
+          cellRenderer: ({ value }) => {
+            if (value >= 0) {
+              return value;
+            }
+            return 'N/A';
+          }
+        }, {
+          headerName: 'Auto Generated',
+          field: 'auto_po_order_skus',
+          width: 135,
+          cellRenderer: ({ value }) => {
+            if (value >= 0) {
+              return value;
+            }
+            return 'N/A';
+          }
         }
-        return 'N/A';
-      }
+      ],
     }, {
       headerName: 'Quantity',
-      field: 'po_order_qty',
-      width: 180,
-      cellRenderer: ({ value }) => {
-        if (value >= 0) {
-          return value;
+      children: [
+        {
+          headerName: 'Uploaded',
+          field: 'po_order_qty',
+          width: 100,
+          cellRenderer: ({ value }) => {
+            if (value >= 0) {
+              return value;
+            }
+            return 'N/A';
+          }
+        }, {
+          headerName: 'Auto Generated',
+          field: 'auto_po_order_qty',
+          width: 135,
+          cellRenderer: ({ value }) => {
+            if (value >= 0) {
+              return value;
+            }
+            return 'N/A';
+          }
         }
-        return 'N/A';
-      }
+      ],
     }, {
       headerName: 'Cost',
-      field: 'po_order_costs',
-      width: 180,
-      cellRenderer: ({ value }) => this.formatAmount(value)
+      children: [
+        {
+          headerName: 'Uploaded',
+          field: 'po_order_costs',
+          width: 100,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        }, {
+          headerName: 'Auto Generated',
+          field: 'auto_po_order_costs',
+          width: 135,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        }
+      ],
     }, {
       headerName: 'Profit',
-      field: 'po_order_profit',
-      width: 160,
-      cellRenderer: ({ value }) => this.formatAmount(value)
+      children: [
+        {
+          headerName: 'Uploaded',
+          field: 'po_order_profit',
+          width: 100,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        }, {
+          headerName: 'Auto Generated',
+          field: 'auto_po_order_profit',
+          width: 135,
+          cellRenderer: ({ value }) => this.formatAmount(value)
+        }
+      ],
     }
   ];
 
   refreshGrid = () => {
-    const { getSimplePurchaseOrders } = this.props;
+    const { getSimplePurchaseOrders, getVendors } = this.props;
     getSimplePurchaseOrders();
     getVendors();
   }
@@ -238,6 +289,7 @@ class Grid extends React.Component {
               columnDefs={this.columnDefinitions}
               rowData={purchaseOrders}
               rowHeight={30}
+              enableCellTextSelection={true}
               getRowNodeId={({ id }) => id}
               pagination={false}
               suppressRowClickSelection={true}

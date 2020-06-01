@@ -68,11 +68,16 @@ export default class AddToShipmentModal extends Component {
       pinned: 'right',
       width: 90,
       cellRendererFramework: ({ data }) => {
-        const { id } = data || {};
+        const { id, are_cases_required } = data || {};
         return (
           <div>
-            <Tooltip title='Add to Shipment'>
+            <Tooltip title={
+              are_cases_required
+              ? 'Loose item is not allowed to add in case pack shipment.'
+              : 'Add to Shipment'
+            }>
               <Button
+                disabled={are_cases_required}
                 onClick={() => this.handleAddToExistingShipment({ id })}
                 style={{ width: 35, marginRight: 5 }}
                 size='small'>
@@ -177,6 +182,7 @@ export default class AddToShipmentModal extends Component {
                 columnDefs={this.columnDefinitions}
                 rowData={shipments}
                 rowHeight={30}
+                enableCellTextSelection={true}
                 getRowNodeId={({ id }) => id}
                 pagination={false}
                 suppressRowClickSelection={true}

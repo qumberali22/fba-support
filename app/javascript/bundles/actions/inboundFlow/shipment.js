@@ -634,3 +634,72 @@ export const setUserFilterForShipmentLocations = (userId) => (dispatch, getState
 
   dispatch({ type: 'SET_FILTER_FOR_SHIPMENT_LOCATIONS', payload: { filters } });
 };
+
+export const AddNewShipmentLocation = () => (dispatch) => {
+  dispatch({ type: 'CREATE_NEW_LOCATIONS_FOR_SHIPMENT_REQUEST' });
+  return axios({
+    method: 'POST',
+    url: `/api/v2/inbound_shipments/generate_location`
+  })
+    .then(() => {
+      notification.success({
+        message: 'CREATE NEW LOCATION',
+        description: 'Location has been created successfully',
+        top: 65
+      });
+
+      dispatch({ type: 'CREATE_NEW_LOCATIONS_FOR_SHIPMENT_SUCCESS' });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'CREATE NEW LOCATION',
+        description: message || error.message,
+        top: 65
+      });
+      return dispatch({ type: 'CREATE_NEW_LOCATIONS_FOR_SHIPMENT_FAILED' });
+    });
+};
+
+export const setStatusFilter = ({ status }) => (dispatch, getState) => {
+  const { filters } = getState().shipment;
+  const filterIndex = findIndex(filters, { field: 'shipment_status' });
+  if (filterIndex === -1) {
+    if (status) {
+      filters.push({
+        field: 'shipment_status',
+        operator: 'in',
+        value: status
+      });
+    }
+  } else if (status) {
+    filters[filterIndex].value = status;
+  } else if (!status) {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTERS_SHIPMENT', payload: { filters } });
+};
+
+export const setFilter = ({ field, value, operator }) => (dispatch, getState) => {
+  const { filters } = getState().inboundFlow;
+  const filterIndex = findIndex(filters, { field });
+  if (filterIndex === -1) {
+    if (value) {
+      filters.push({
+        field,
+        operator,
+        value
+      });
+    }
+  } else if (value) {
+    filters[filterIndex].value = value;
+  } else if (!value) {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTERS_SHIPMENT', payload: { filters } });
+};

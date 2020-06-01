@@ -32,6 +32,11 @@
 #  ppo_bundle_quantity      :integer          default(1)
 #  removed_from_belt        :integer          default(0)
 #  removal_label_status     :string(255)
+#  printed_labels_count     :integer          default(0)
+#  receiver_id              :integer
+#  removed_quantity         :integer          default(0)
+#  po_name                  :string(255)
+#  order_id                 :string(255)
 #
 # Indexes
 #
@@ -52,6 +57,7 @@ class OutboundShipment < ApplicationRecord
     has_many   :packages, through: :outbound_shipmemt_packages
     has_many :images
     accepts_nested_attributes_for :images, allow_destroy: true
+    belongs_to :receiver, class_name: "User", foreign_key: "receiver_id"
 
     after_update :update_storage
 
@@ -96,17 +102,17 @@ class OutboundShipment < ApplicationRecord
     end
 
     def received_quantity_pack
-      (received_quantity / (vendoritem.present? ? vendoritem : pending_po.vendoritem).packcount).to_i
+      (received_quantity / bundle_quantity).to_i
     end
 
     def update_pending_po_receive(changed_qty)
-        self.pending_po.received_quantity = self.pending_po.received_quantity + (changed_qty * self.case_qty / self.pending_po.vendoritem.packcount).to_i
+        self.pending_po.received_quantity = self.pending_po.received_quantity + (changed_qty * self.case_qty / bundle_quantity).to_i
         self.pending_po.save
     end
 
     def wo_update_pending_po_receive(changed_qty)
       if workable_type == 'PendingPo'
-        workable.received_quantity = workable.received_quantity + (changed_qty * self.case_qty / vendoritem.packcount).to_i
+        workable.received_quantity = workable.received_quantity + (changed_qty * self.case_qty / bundle_quantity).to_i
         workable.save
       end
     end
@@ -119,6 +125,10 @@ class OutboundShipment < ApplicationRecord
     end
 
     def update_staging_receive(changed_qty)
+    end
+
+    def bundle_quantity
+      ppo_bundle_quantity
     end
 
     def as_json(*)
@@ -140,6 +150,7 @@ class OutboundShipment < ApplicationRecord
             hash["workable_quantity"] = workable_quantity
             hash["in_shipment_quantity"] = in_shipment_quantity
             hash["boxable_quantity"] = boxable_quantity
+            hash["bundle_quantity"] = bundle_quantity
 
             hash["datatype"] =  'stage_item'
             # hash["item_id"] =  pending_po.vendoritem.id
@@ -147,6 +158,8 @@ class OutboundShipment < ApplicationRecord
             hash["work_order_detail"] =  work_order_detail
             hash["images"] = images
 
+            hash["received_by"] = receiver
+            hash["warehouse"] = receiver&.warehouse
         end
     end
 
@@ -172,7 +185,7 @@ class OutboundShipment < ApplicationRecord
                           case_qty: outbound_shipment.case_qty,
                           boxable_quantity: outbound_shipment.boxable_quantity,
                           received_quantity: shipment["received_quantity"],
-                          packed_quantity: shipment["vendoritem"]["packcount"],
+                          packed_quantity: outbound_shipment.bundle_quantity,
                           case_quantity: shipment["shipped_packs"],
                           vendor: shipment["vendoritem"]["vendor"],
                           vendoritem: shipment["vendoritem"]}
@@ -199,7 +212,7 @@ class OutboundShipment < ApplicationRecord
                           case_qty: outbound_shipment.case_qty,
                           boxable_quantity: outbound_shipment.boxable_quantity,
                           received_quantity: shipment["received_quantity"],
-                          packed_quantity: shipment["vendoritem"]["packcount"],
+                          packed_quantity: outbound_shipment.bundle_quantity,
                           case_quantity: shipment["shipped_packs"],
                           vendor: shipment["vendoritem"]["vendor"],
                           vendoritem: shipment["vendoritem"]}
@@ -251,14 +264,18 @@ class OutboundShipment < ApplicationRecord
     work_order_detail.update(in_shipment_quantity: (work_order_detail.in_shipment_quantity + increased_quantity))
   end
 
-  def sync_quantities_on_create_shipment(shipment, is_item, wo_detail, shipments_count)
+  def sync_quantities_on_create_shipment(shipment, is_item, wo_detail, shipments_count, current_user)
+    if workable_type == "PendingPo"
+      @po_name = workable.pending_po_index.po_code || workable.pending_po_index.po_name
+      @order_id = workable.order_id
+    end
     if loose_box
-      new_wo = is_item.outbound_shipments.create(box_qty: is_item.quantity_shipped, show_case_qty: 1, workable_id: workable_id, workable_type: workable_type, vendoritem_id: vendoritem_id, work_order_detail_id: wo_detail.id, in_shipment_quantity: is_item.quantity_shipped, loose_box: loose_box, by_new_flow: true, shipment_id: is_item.inbound_shipment.shipment_id, on_create_box_status: on_create_box_status, ppo_bundle_quantity: ppo_bundle_quantity)
+      new_wo = is_item.outbound_shipments.create(box_qty: is_item.quantity_shipped, show_case_qty: 1, workable_id: workable_id, workable_type: workable_type, vendoritem_id: vendoritem_id, work_order_detail_id: wo_detail.id, in_shipment_quantity: is_item.quantity_shipped, loose_box: loose_box, by_new_flow: true, shipment_id: is_item.inbound_shipment.shipment_id, on_create_box_status: on_create_box_status, ppo_bundle_quantity: ppo_bundle_quantity, receiver_id: current_user.id, po_name: @po_name, order_id: @order_id)
       per_uniq_cost = cost/working_quantity
       new_wo.update(working_quantity: is_item.quantity_shipped, cost: is_item.quantity_shipped * per_uniq_cost)
     else
       new_box_qty = is_item.quantity_shipped/case_qty
-      new_wo = is_item.outbound_shipments.create(box_qty: new_box_qty, case_qty: case_qty, show_case_qty: case_qty, workable_id: workable_id, workable_type: workable_type, vendoritem_id: vendoritem_id, work_order_detail_id: wo_detail.id, in_shipment_quantity: is_item.quantity_shipped, loose_box: loose_box, by_new_flow: true, shipment_id: is_item.inbound_shipment.shipment_id, on_create_box_status: on_create_box_status, ppo_bundle_quantity: ppo_bundle_quantity)
+      new_wo = is_item.outbound_shipments.create(box_qty: new_box_qty, case_qty: case_qty, show_case_qty: case_qty, workable_id: workable_id, workable_type: workable_type, vendoritem_id: vendoritem_id, work_order_detail_id: wo_detail.id, in_shipment_quantity: is_item.quantity_shipped, loose_box: loose_box, by_new_flow: true, shipment_id: is_item.inbound_shipment.shipment_id, on_create_box_status: on_create_box_status, ppo_bundle_quantity: ppo_bundle_quantity, receiver_id: current_user.id, po_name: @po_name, order_id: @order_id)
       per_uniq_cost = cost/(box_qty * case_qty)
       new_wo.update(cost: (box_qty * case_qty) * per_uniq_cost)
     end
@@ -338,14 +355,14 @@ class OutboundShipment < ApplicationRecord
     #     fbmoffers: pending_po.vendoritem.vendorasin.fbmoffers,
     #     margin: pending_po.vendoritem.margin,
     #     profit: pending_po.vendoritem.profit,
-    #     packcount: pending_po.vendoritem.packcount,
+    #     packcount: pending_po.bundle_quantity,
     #     packcost: pending_po.vendoritem.packcost,
     #     vendorsku: pending_po.vendoritem.vendorsku,
     #     salesrank: pending_po.vendoritem.vendorasin.salesrank,
     #     product_groups_id: pending_po.vendoritem.vendorasin.product_groups_id,
     #     item_id: pending_po.vendoritem.id,
     #     order_quantity: pending_po.order_quantity,
-    #     single: pending_po.order_quantity * pending_po.vendoritem.packcount,
+    #     single: pending_po.order_quantity * pending_po.bundle_quantity,
     #     missing: pending_po.missing,
     #     order_cost: pending_po.order_cost,
     #     received_quantity:  received_quantity_pack,

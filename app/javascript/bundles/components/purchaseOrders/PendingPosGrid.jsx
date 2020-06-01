@@ -1,8 +1,8 @@
 import PropTypes from 'prop-types';
 import React from 'react';
-import { round } from 'lodash';
+import { round, isEmpty } from 'lodash';
 import moment from 'moment';
-import { Spin, Tooltip, notification, Tag, Switch, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker } from 'antd';
+import { Spin, Tooltip, notification, Tag, Switch, Popconfirm, Pagination, Icon, PageHeader, Input, Row, Col, List, Select, Checkbox, Button, Table, DatePicker } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
 import { downloadPurchaseOrderPDF } from '../../actions/utils/generatePDF';
 import pendingPoStatus from '../../constants/poStatuses';
@@ -67,9 +67,10 @@ class Grid extends React.Component {
     }
     pending_po_index[field] = newValue;
     let isValueChanged = false;
-        newValue = parseInt(newValue, 10);
-        oldValue = parseInt(oldValue, 10);
-        if (newValue >= 0 && newValue !== oldValue) {
+    if (newValue) {
+      if(field == "invoice_number"){
+        newValue = newValue;
+        oldValue = oldValue;
           params.data[field]= newValue;
           isValueChanged = true;
           updatePendingPo({
@@ -83,7 +84,49 @@ class Grid extends React.Component {
               });
             }
           });
+      } else {
+        if(field == "ship_fee" || field == "cost"){
+          var isNumber = /^-?\d+\.?\d*$/.test(newValue);
+          if (isNumber && !(isNaN(newValue)) && (!isEmpty(newValue)) && (!(newValue.trim() === ''))){
+            newValue = parseFloat(newValue, 10);
+            oldValue = parseFloat(oldValue, 10);
+              if (newValue >= 0 && newValue !== oldValue) {
+                params.data[field]= newValue;
+                isValueChanged = true;
+                updatePendingPo({
+                  id,
+                  updateObj: pending_po_index
+                }).then(({ payload }) => {
+                  if (payload) {
+                    node.data = payload.pending_po;
+                    this.gridApi.redrawRows({
+                      rowNodes: [node]
+                    });
+                  }
+                });
+            }
+        }
+      } else {
+          newValue = parseInt(newValue, 10);
+          oldValue = parseInt(oldValue, 10);
+          if (newValue >= 0 && newValue !== oldValue) {
+            params.data[field]= newValue;
+            isValueChanged = true;
+            updatePendingPo({
+              id,
+              updateObj: pending_po_index
+            }).then(({ payload }) => {
+              if (payload) {
+                node.data = payload.pending_po;
+                this.gridApi.redrawRows({
+                  rowNodes: [node]
+                });
+              }
+            });
+          }
+        }
     }
+   }
     return isValueChanged;
   }
 
@@ -194,7 +237,35 @@ class Grid extends React.Component {
         headerName: 'Unit',
         field: 'cost',
         width: 100,
-        cellRenderer: ({ value }) => this.formatAmount(value)
+        editable: true,
+        cellRendererFramework: (params) => {
+          let { value } = params;
+     
+          return (
+            <div>
+              { this.formatAmount(value) }
+              <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+            </div>
+          );
+        },
+        valueSetter: this.pendingPoUpdate
+      }, {
+        headerName: 'Ship Fee',
+        field: 'ship_fee',
+        width: 100,
+        editable: true,
+        filter: false,
+        cellRendererFramework: (params) => {
+          let { value } = params;
+  
+          return (
+            <div>
+              { this.formatAmount(value) }
+              <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+            </div>
+          );
+        },
+        valueSetter: this.pendingPoUpdate
       }, {
         headerName: 'Order',
         field: 'order_cost',
@@ -206,8 +277,24 @@ class Grid extends React.Component {
         width: 100,
         cellRenderer: ({ value }) => this.formatAmount(value)
       }]
-    },
-    {
+    },{
+      headerName: "Invoice #",
+      field: "invoice_number",
+      width: 130,
+      editable: true,
+      filter: false,
+      cellRendererFramework: (params) => {
+        let { value } = params;
+
+        return (
+          <div>
+            {value ? value : 'N/A'}
+            <Icon type="edit" style={{ float: 'right', fontSize: '16px', marginTop: '5px' }} />
+          </div>
+        );
+      },
+      valueSetter: this.pendingPoUpdate
+    },{
       headerName: 'Date',
       field: 'created_at',
       width: 130,
@@ -240,7 +327,7 @@ class Grid extends React.Component {
       headerName: 'Margin',
       field: 'margin',
       width: 110,
-      cellRenderer: ({ value }) => this.formatAmount(value)
+      cellRenderer: ({ value }) => this.formatPercent(value)
     },
     {
       headerName: 'FBAfee',
@@ -391,6 +478,7 @@ class Grid extends React.Component {
               columnDefs={this.columnDefinitions}
               rowData={pendingPos}
               rowHeight={30}
+              enableCellTextSelection={true}
               getRowNodeId={({ id }) => id}
               pagination={false}
               suppressRowClickSelection={true}

@@ -9,7 +9,7 @@ namespace :reports do
     User.affiliate_managers.includes(:affiliates).each do |manager|
       affiliates_data = []
       manager.affiliates.each do |affiliate|
-        sales_data = affiliate.sales_data(Date.current, Date.current)
+        sales_data = affiliate.sales_data(Date.yesterday, Date.yesterday)
         affiliates_data << {full_name: affiliate.full_name, email: affiliate.email, sales_data: sales_data} if sales_data[:sales_unit] > 0
       end
       UserMailer.affiliates_stats_for_manager(manager, affiliates_data).deliver_now

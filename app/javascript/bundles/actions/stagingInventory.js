@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { Tag } from 'antd';
 import React from 'react';
 import { isEmpty, findIndex } from 'lodash';
 import { notification } from 'antd';
@@ -14,7 +15,7 @@ export const getStagingInventory = () => (dispatch, getState) => {
       page_num: (pageNumber || 1),
       per_page: (pageSize || 25),
       filters_hash: {
-        filters: (filters || []),
+        filters: filters || [],
         sortOptions: (sortOptions || {})
       }
     }
@@ -495,9 +496,15 @@ export const saveCompanyAddress = ({
       });
       return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_STAGING_INVENTORY_SUCCESS' });
     }
+
+    let description = message;
+    if (messages && messages.length) {
+      description = messages.toString();
+    }
+
     notification.warning({
       message: 'SAVE COMPANY ADDRESSES',
-      description: messages.toString(),
+      description,
       top: 65
     });
     return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_STAGING_INVENTORY_FAILED' });
@@ -622,11 +629,14 @@ export const setUserFilterForWorkOrderFromReceiving = ({ user }) => (dispatch, g
   dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters, users } });
 };
 
-export const GetFBALabel = ({ stageId }) => (dispatch) => {
+export const GetFBALabel = ({ stageId, noOfLabels }) => (dispatch) => {
   dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_REQUEST' });
   return axios({
     method: 'GET',
     url: `/api/v2/outbound_shipments/${stageId}/print_fba_labels`,
+    params: {
+      labels_to_print: noOfLabels
+    },
     responseType: 'blob'
   })
     .then(({ data }) => {
@@ -643,6 +653,7 @@ export const GetFBALabel = ({ stageId }) => (dispatch) => {
       });
 
       dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_SUCCESS' });
+      return { isDownloaded: true };
     })
     .catch((error) => {
       const { response } = error || {};
@@ -660,10 +671,7 @@ export const GetFBALabel = ({ stageId }) => (dispatch) => {
             description: (
               <div>
                 {message || error.message}
-                {
-                  link
-                  && <a href={`${window.location.origin}${link}`} target='_blank'> Click Here</a>
-                }
+                {link && <a href={`${window.location.origin}${link}`} target='_blank'> Click Here</a>}
               </div>
             ),
             top: 65
@@ -677,7 +685,8 @@ export const GetFBALabel = ({ stageId }) => (dispatch) => {
           top: 65
         });
       }
-      return dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_FAILED' });
+      dispatch({ type: 'GET_FBA_LABEL_FOR_WORKORDER_FAILED' });
+      return { error };
     });
 };
 
@@ -700,7 +709,7 @@ export const setGatedFilter = ({ isGated }) => (dispatch, getState) => {
   dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
 };
 
-export const removeFromBelt = ({ id }) => (dispatch) => {
+export const removeFromBelt = ({ id, location }) => (dispatch) => {
   dispatch({ type: 'REMOVE_WORKORDER_FROM_BELT_REQUEST' });
   return axios({
     method: 'PUT',
@@ -709,8 +718,18 @@ export const removeFromBelt = ({ id }) => (dispatch) => {
     .then(() => {
       notification.success({
         message: 'REMOVE FROM BELT',
-        description: 'Work Order has been removed from belt successfully',
-        top: 65
+        description: (
+          <div>
+            Please Place This Box in Location
+            {
+              location
+                ? <Tag color="red" style={{ marginLeft: '5px' }}><b>{location}</b></Tag>
+                : ' N/A'
+            }
+          </div>
+        ),
+        top: 65,
+        duration: 0
       });
 
       dispatch({ type: 'REMOVE_WORKORDER_FROM_BELT_SUCCESS' });
@@ -793,4 +812,58 @@ export const checkSKU = ({ id }) => (dispatch) => {
       });
       return dispatch({ type: 'CHECK_SKU_FOR_GATED_ITEMS_FAILED' });
     });
+}
+
+export const setScanFilter = ({ shipmentId, fnskus }) => (dispatch, getState) => {
+  const { filters } = getState().stagingInventory;
+  let filterIndex = findIndex(filters, { field: 'shipment_id' });
+  if (filterIndex === -1) {
+    if (shipmentId) {
+      filters.push({
+        field: 'shipment_id',
+        operator: '=',
+        value: shipmentId
+      });
+    }
+  } else if (shipmentId) {
+    filters[filterIndex].value = shipmentId;
+  } else if (!shipmentId) {
+    filters.splice(filterIndex, 1);
+  }
+
+  filterIndex = findIndex(filters, { field: 'fnsku' });
+  if (filterIndex === -1) {
+    if (fnskus && fnskus.length) {
+      filters.push({
+        field: 'fnsku',
+        operator: 'InList',
+        value: fnskus
+      });
+    }
+  } else if (fnskus && fnskus.length) {
+    filters[filterIndex].value = fnskus;
+  } else if (!fnskus || !fnskus.length) {
+    filters.splice(filterIndex, 1);
+  }
+  dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
+};
+
+export const setFilter = ({ field, value, operator }) => (dispatch, getState) => {
+  const { filters } = getState().inboundFlow;
+  const filterIndex = findIndex(filters, { field });
+  if (filterIndex === -1) {
+    if (value) {
+      filters.push({
+        field,
+        operator,
+        value
+      });
+    }
+  } else if (value) {
+    filters[filterIndex].value = value;
+  } else if (!value) {
+    filters.splice(filterIndex, 1);
+  }
+
+  dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
 };

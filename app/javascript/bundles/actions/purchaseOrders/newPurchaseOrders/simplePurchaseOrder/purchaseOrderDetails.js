@@ -2,7 +2,7 @@ import axios from 'axios';
 import { findIndex } from 'lodash';
 import { notification } from 'antd';
 
-export const getPurchaseOrderDetails = (vendorId) => (dispatch, getState) => {
+export const getPurchaseOrderDetails = (vendorId, suggestionDay) => (dispatch, getState) => {
   const { pageSize, pageNumber } = getState().purchaseOrderDetails.pagination;
   const { filters, sortOptions } = getState().purchaseOrderDetails;
   dispatch({ type: 'GET_PURCHASE_ORDER_DETAILS_REQUEST' });
@@ -13,6 +13,7 @@ export const getPurchaseOrderDetails = (vendorId) => (dispatch, getState) => {
     params: {
       page: (pageNumber || 1),
       per: (pageSize || 25),
+      days_of_sale: suggestionDay,
       filters_hash: {
         filters: (filters || []),
         sortOptions: (sortOptions || {})
@@ -27,26 +28,6 @@ export const getPurchaseOrderDetails = (vendorId) => (dispatch, getState) => {
 
     return dispatch({ type: 'GET_PURCHASE_ORDER_DETAILS_FAILED' });
   });
-};
-
-export const getRestockSatistic = (seller_sku_id) => (dispatch, getState) => {
-  dispatch({ type: 'GET_RESTOCK_STATISTIC_REQUEST' });
-  return axios({
-    method: 'get',
-    url: `/api/v2/seller_skus/${seller_sku_id}`
-  }).then(({ data }) => {
-    const { sku, sold_units, days_of_sale, sales_velocity_for, reorder_quantity, fulfillable_quantity, already_ordered_amount } = data.seller_sku;
-
-    const payload = {
-      sku, sold_units, days_of_sale, sales_velocity: sales_velocity_for, reorder_quantity, fulfillable_quantity, already_ordered_amount
-    };
-
-    return dispatch({ type: 'GET_RESTOCK_STATISTIC_SUCCESS', payload });
-  }).catch(() => dispatch({ type: 'GET_RESTOCK_STATISTIC_FAILED' }));
-}
-
-export const clearRestockObj = () => (dispatch) => {
-  dispatch({ type: 'CLEAR_RESTOCK_OBJ' });
 };
 
 export const getBase64Image = (imageUrl) => (dispatch) => {
@@ -248,7 +229,6 @@ export const createPurchaseOrder = (
   vendorId
 ) => (dispatch) => {
   dispatch({ type: 'SEND_UNGATED_ORDER_ITEMS_REQUEST' });
-
   return axios({
     method: 'post',
     url: '/api/v2/purchase_orders/skip_gated',
@@ -260,6 +240,7 @@ export const createPurchaseOrder = (
     }
   }).then(({ data }) => {
     const { success, pending_po_index: pendingPoIndex } = data;
+
     if (success) {
       notification.success({
         message: 'CREATE PURCHASE ORDER',
@@ -514,9 +495,15 @@ export const saveCompanyAddress = ({
       });
       return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_SUCCESS' });
     }
+
+    let description = message;
+    if (messages && messages.length) {
+      description = messages.toString();
+    }
+
     notification.warning({
       message: 'SAVE COMPANY ADDRESSES',
-      description: messages.toString(),
+      description,
       top: 65
     });
     return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_FAILED' });

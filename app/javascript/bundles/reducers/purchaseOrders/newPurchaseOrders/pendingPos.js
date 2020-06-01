@@ -28,11 +28,11 @@ const pendingPos = (state = initialState, action) => {
       };
     }
     case "GET_PENDING_PO_DETAILS_SUCCESS": {
-      const { pendin_pos, pending_po_index, total_records } = action.payload;
+      const { pending_pos, pending_po_index, total_records } = action.payload;
       return {
         ...state,
         fetching: false,
-        pendingPos: pendin_pos,
+        pendingPos: pending_pos,
         pending_PoIndex: pending_po_index,
         total_records
       };

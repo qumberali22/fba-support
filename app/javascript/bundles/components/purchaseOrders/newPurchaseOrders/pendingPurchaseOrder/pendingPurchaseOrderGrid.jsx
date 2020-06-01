@@ -3,11 +3,13 @@ import React from 'react';
 import moment from 'moment';
 import { round } from 'lodash';
 import { AgGridReact } from 'ag-grid-react';
-import { Tooltip, Drawer, Tag, Table, Input, Spin, Pagination, Button, Select, notification, DatePicker, Divider, Upload, message, Icon, Col, Row } from 'antd';
-import pendingPoStatus from '../../../constants/poStatuses';
-import { downloadPurchaseOrderPDF } from '../../../actions/utils/generatePDF';
+import { Drawer, Tag, Table, Input, Spin, Pagination, Button, Select, notification, DatePicker, Divider, Upload, message, Icon, Col, Row, Tooltip } from 'antd';
+import pendingPoStatus from '../../../../constants/poStatuses';
+import { downloadPurchaseOrderPDF } from '../../../../actions/utils/generatePDF';
+import PendingItemsDrawer from './pendingPOitems/PendingItemsDrawer';
 
 const { Option } = Select;
+const { Group } = Input;
 
 const defaultColDef = {
   singleClickEdit: true,
@@ -45,6 +47,9 @@ class Grid extends React.Component {
   }
 
   state = {
+    pendingPoItem: {},
+    showDrawerForPos: false,
+    isPendingItemsDrawerOpen: false
   }
 
   formatAmount = (amount) => {
@@ -81,7 +86,8 @@ class Grid extends React.Component {
   displayHeaderInfoForPendingPO = () => {
     return (
       <div style={{ height: '80px' }}>
-        <h4>Pending</h4>
+        <h4>Step 3: Pending</h4>
+
         <p style={{textAlign: 'center', marginTop: '20px'}}>
           This is the confirmed PO. Once you have clicked <b>Send </b> in previous table, it will show here.
         </p>
@@ -283,6 +289,54 @@ class Grid extends React.Component {
     }
   }
 
+
+  displayDrawerForPos = () => {
+    const { fetching } = this.props;
+    const { showDrawerForPos, pendingPoItem } = this.state;
+    const { po_name: poName, pending_pos: pendingPos } = pendingPoItem;
+    let tableData = pendingPos && pendingPos.map(({order_quantity, case_quantity, vendoritem_id, vendoritem, cost, id}) => {
+      const { vendortitle, upc } = vendoritem || {};
+      return {
+        key: id,
+        cost: this.formatAmount(cost),
+        vendorItemId: vendoritem_id,
+        totalUnitBuy: order_quantity,
+        title: vendortitle || 'N/A',
+        caseUpc: 'N/A',
+        subTotal: this.formatAmount(Number(cost) * Number(order_quantity)),
+        totalCaseBuy: (order_quantity / (case_quantity || 1)),
+        upc: upc || 'N/A'
+      };
+    });
+    return (
+      <div>
+        <Drawer
+          title={`Pending PO Items for ${poName}`}
+          width='75%'
+          style={{marginTop:'55px'}}
+          closable={true}
+          onClose={this.clearLocalState}
+          maskClosable={false}
+          destroyOnClose={true}
+          visible={showDrawerForPos}>
+            <div style={{height: '100%'}}>
+              <Button onClick={this.handleDownloadPDF} loading={fetching} type='primary' style={{marginBottom: '10px'}} icon='file-pdf'>Download Order PDF</Button>
+              <div style={{height:'80%', overflowY: 'auto'}}>
+                <Table
+                  style={{border: '2px solid'}}
+                  pagination={false}
+                  bordered
+                  size='small'
+                  dataSource={tableData}
+                  columns={this.tableColumns}
+                />
+              </div>
+            </div>
+        </Drawer>
+      </div>
+    );
+  }
+
   gridReady = (params) => {
     window.grid = params;
     this.gridApi = params.api;
@@ -390,26 +444,66 @@ class Grid extends React.Component {
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
-        const { data } = params;
+        const { node } = params;
+        const { data } = node;
+        const { isGettingPendingPo } = data;
         return (
-          <div style={{textAlign:'center'}}>
-            <Tooltip placement='left' title='Download Purchase Order PDF'>
-              <Button
-                style={{ width:35,marginRight:5 }}
-                size='small'
-                onClick={() => this.handleDownloadPDF(data)}
-                >
-                <Icon type='download' />
-              </Button>
-            </Tooltip>
+          <div style={{ textAlign: 'center' }}>
+            <Group compact>
+              <Tooltip title="Create Bulk Shipment">
+                <Button
+                  size='small'
+                  icon={isGettingPendingPo ? 'loading' : 'car'}
+                  onClick={() => this.handleOpenPOItemsDrawer({ node })}
+                />
+              </Tooltip>
+              <Tooltip placement='left' title='Download Purchase Order PDF'>
+                <Button
+                  style={{ width: 35, marginRight: 5 }}
+                  size='small'
+                  onClick={() => this.handleDownloadPDF(data)}>
+                  <Icon type='download' />
+                </Button>
+              </Tooltip>
+            </Group>
           </div>
         );
       }
     }
   ];
 
+  handleOpenPOItemsDrawer = ({ node }) => {
+    const { data } = node;
+    const { id } = data;
+    const { getPoIndex, getLabelStatus } = this.props;
+
+    node.data.isGettingPendingPo = true;
+    this.gridApi.refreshCells({
+      rowNodes: [node],
+      force: true
+    });
+
+    getPoIndex({ poIndexId: id }).then(({ pendingPos }) => {
+
+      node.data.isGettingPendingPo = false;
+      this.gridApi.refreshCells({
+        rowNodes: [node],
+        force: true
+      });
+
+      if (!pendingPos || !pendingPos.length) return;
+
+      this.setState({ isPendingItemsDrawerOpen: true });
+      getLabelStatus({ poIndexId: id });
+    });
+  }
+
+  handleClosePOItemsDrawer = () => {
+    this.setState({ isPendingItemsDrawerOpen: false });
+  }
+
   refreshGrid = () => {
-    const { getPendingPurchaseOrders } = this.props;
+    const { getVendors, getPendingPurchaseOrders } = this.props;
     getPendingPurchaseOrders();
     getVendors();
   }
@@ -429,6 +523,7 @@ class Grid extends React.Component {
               columnDefs={this.columnDefinitions}
               rowData={purchaseOrders}
               rowHeight={30}
+              enableCellTextSelection={true}
               getRowNodeId={({ id }) => id}
               pagination={false}
               suppressRowClickSelection={true}
@@ -475,6 +570,11 @@ class Grid extends React.Component {
         <div style={{ height: '100%', paddingLeft: '20px', paddingRight: '20px' }}>
           {this.renderGridContentForPendingPO()}
         </div>
+        <PendingItemsDrawer
+          {...this.props}
+          {...this.state}
+          onClose={this.handleClosePOItemsDrawer}
+        />
       </div>
     );
   }

@@ -49,7 +49,7 @@ class Api::V2::UsersController < ActionController::API
 
   def all_users
     ((render json: {success: false, message: "You are not allowed to do this action"}, status: 422);return) unless current_user.admin?
-    users = User.select("id, first_name, last_name")
+    users = User.all
     render json: {success: true, users: users.as_json({for_drop_down: true})}
   end
 

@@ -9,11 +9,14 @@ class Grid extends React.Component {
     const { warehousesProp, form } = this.props;
     const { saveCompanyAddress, getWarehouses, selectedWorkOrder } = warehousesProp || {};
 
-    const { vendoritem } = selectedWorkOrder || {};
-    const { seller_sku: sellerSKU } = vendoritem || {};
-    const { recent_vendor: recentVendor } = sellerSKU || {};
-    const { user } = recentVendor || {};
-    const { company_id: companyId } = user || {};
+    const { workable } = selectedWorkOrder || {};
+    const { pending_po_index } = workable || {};
+    const { vendor } = pending_po_index || {};
+    const { user } = vendor || {};
+
+    const companyId = user && user.company && user.company.id;
+
+    console.log('Company ID: ', companyId);
 
     form.validateFieldsAndScroll((err, values) => {
       const { closeModalForCompanyAddress } = this.props;

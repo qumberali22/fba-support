@@ -83,7 +83,14 @@ class Stats extends React.Component {
 
     const managerOptions = affiliate_managers.map(({ id, name, email }) => {
       name = ((name === '' || name === ' ') ? null : name);
-      return (<Option key={id} value={id}>{name || email}</Option>);
+
+      let label = email;
+      if (name) label = `${name}${email}`;
+
+      return (<Option label={label} key={id} value={id}>
+        <div>{name}</div>
+        <div style={{ fontSize: '13px' }}>{email}</div>
+      </Option>);
     });
 
     if (isOwner) {
@@ -92,6 +99,7 @@ class Stats extends React.Component {
           <Select
             key='affiliate_manager'
             showSearch
+            optionFilterProp="label"
             style={{ width: '200px', marginRight: 10 }}
             placeholder='Select Affiliate Manager'
             onChange={this.onAffiliateManagerChange}
@@ -147,7 +155,14 @@ class Stats extends React.Component {
 
     const userOptions = users.map(({ id, name, email }) => {
       name = ((name === '' || name === ' ') ? null : name);
-      return (<Option key={id} value={id}>{name || email}</Option>);
+
+      let label = email;
+      if (name) label = `${name}${email}`;
+
+      return (<Option label={label} key={id} value={id}>
+        <div>{name}</div>
+        <div style={{ fontSize: '13px' }}>{email}</div>
+      </Option>);
     });
 
     return (
@@ -160,6 +175,8 @@ class Stats extends React.Component {
                   this.showAffiliateManagerDropdown(),
                   <Tooltip key={1} title='Select User:'>
                     <Select
+                      showSearch
+                      optionFilterProp="label"
                       placeholder="Select a User"
                       style={{ width: '200px' }}
                       defaultActiveFirstOption={true}

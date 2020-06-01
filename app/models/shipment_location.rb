@@ -8,10 +8,12 @@
 #  inbound_shipment_id :integer
 #  created_at          :datetime         not null
 #  updated_at          :datetime         not null
+#  user_id             :integer
 #
 # Indexes
 #
 #  index_shipment_locations_on_inbound_shipment_id  (inbound_shipment_id)
+#  index_shipment_locations_on_user_id              (user_id)
 #
 
 class ShipmentLocation < ApplicationRecord
@@ -33,6 +35,7 @@ class ShipmentLocation < ApplicationRecord
       shipment_id: inbound_shipment&.shipment_id,
       shipment_destination: inbound_shipment&.destination_fulfillment_center_id,
       items_count: inbound_shipment&.inbound_shipment_items&.count,
+      processing_remaining: inbound_shipment&.outbound_shipments&.where(removal_label_status: nil)&.count,
       user: inbound_shipment&.user
     }
   end

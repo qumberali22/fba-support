@@ -155,7 +155,7 @@ export const updatePendingPoIndices = ({ id, updateObj }) => (dispatch) => {
   }).then(({ data }) => {
     const { success } = data;
     if (success) {
-      return dispatch({ type: 'UPDATE_PENDING_PO_INDICES_SUCCESS' });
+      return dispatch({ type: 'UPDATE_PENDING_PO_INDICES_SUCCESS', payload: data });
     }
     return dispatch({ type: 'UPDATE_PENDING_PO_INDICES_FAILED' });
   }).catch((error) => {

@@ -1,20 +1,19 @@
 import React, { Component } from 'react'
-import { Modal, PageHeader, Spin, Button, Tooltip, Select } from 'antd';
+import { Modal, Spin, Button, Select, Input, Tag } from 'antd';
 
 const { Option } = Select;
+const { Group } = Input;
 class ChooseLocationModal extends Component {
   state = {
     locationId: ''
   }
 
   handleAttachLocation = () => {
-    const { selectedInboundShipmentId, attachLocation, getShipments } = this.props;
+    const { selectedRow, attachLocation, getShipments } = this.props;
     const { locationId } = this.state;
+    const { id } = selectedRow || {};
 
-    attachLocation({
-      id: selectedInboundShipmentId,
-      locationId
-    })
+    attachLocation({ id, locationId })
       .then(() => {
         this.handleClose();
         getShipments();
@@ -33,15 +32,24 @@ class ChooseLocationModal extends Component {
   }
 
   render() {
-    const { isChooseLocationModalOpen, onClose, shipmentLocataions } = this.props;
+    const { isChooseLocationModalOpen, shipmentLocataions, AddNewShipmentLocation, showLocations, selectedRow } = this.props;
     const { fetching, locations = [] } = shipmentLocataions || {};
     const { locationId } = this.state;
 
-    const locationOption = locations.map(({ id, location_number}) => <Option key={id}>{location_number}</Option>);
+    const { shipment_id, shipment_name, locations: attachedLocation } = selectedRow || {};
+
+    const locationOption = locations.map(({ id, location_number }) => <Option key={id}>{location_number}</Option>);
     return (
       <Modal
         visible={isChooseLocationModalOpen}
-        title='Choose a Location'
+        title={
+          <div>
+            <span>Choose a Location</span>
+            <span style={{ fontSize: '13px', color: 'gray', marginLeft: '7px', fontWeight: 'normal' }}>
+              {shipment_id} | {shipment_name}
+            </span>
+          </div>
+        }
         onCancel={this.handleClose}
         onOk={this.handleAttachLocation}
         okButtonProps={{
@@ -49,16 +57,24 @@ class ChooseLocationModal extends Component {
         }}
         destroyOnClose={true}>
         <div>
+          {(attachedLocation && attachedLocation.length > 0) && <Tag color='red' style={{ marginBottom: '10px'}}>Location already attached</Tag>}
           <Spin tip='Loading...' spinning={fetching}>
-            <Select
-              allowClear
-              showSearch
-              notFoundContent='All shipment locations have been occupied'
-              placeholder='Select location'
-              onChange={this.setLocationId}
-              style={{ width: '100%' }}>
-              {locationOption}
-            </Select>
+            <Group compact>
+              <Select
+                allowClear
+                showSearch
+                notFoundContent='All shipment locations have been occupied'
+                placeholder='Select location'
+                onChange={this.setLocationId}
+                style={{ width: 'calc(100% - 32px)' }}>
+                {locationOption}
+              </Select>
+              <Button
+                type='primary'
+                icon='plus'
+                onClick={() => AddNewShipmentLocation().then(() => showLocations({ availableLocationsOnly: true }))}
+              />
+            </Group>
           </Spin>
         </div>
       </Modal>

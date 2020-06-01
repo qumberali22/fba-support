@@ -13,53 +13,53 @@
 
     .fileScanDiv .drawingBuffer {
       position: absolute;
-      height: calc(100% - 66px - 32px - 6px);
+      height: calc(100% - 110px - 32px - 6px);
     }
 
     .liveScanDiv .drawingBuffer, video {
       position: absolute;
-      height: calc(100% - 66px - 6px);
+      height: calc(100% - 110px - 6px);
     }
 
     .liveScanDiv .imgBuffer {
       position: absolute;
-      height: calc(100% - 66px - 6px);
+      height: calc(100% - 110px - 6px);
     }
 
     .fileScanDiv .imgBuffer {
       position: absolute;
-      height: calc(100% - 66px - 32px - 6px);
+      height: calc(100% - 110px - 32px - 6px);
     }
 
     @media (min-width: 451px) {
       .liveScanDiv .imgBuffer,
       .liveScanDiv .drawingBuffer, video {
-        top: 60px;
+        top: 100px;
       }
 
       .fileScanDiv .imgBuffer,
       .fileScanDiv .drawingBuffer {
-        top: 100px;
+        top: 150px;
       }
     }
 
     @media (max-width: 450px) {
       .liveScanDiv .drawingBuffer, video {
-        top: 60px;
+        top: 110px;
         width: 100%;
       }
 
       .fileScanDiv .drawingBuffer {
-        top: 95px;
+        top: 150px;
       }
 
       .liveScanDiv .imgBuffer {
-        top: 60px;
+        top: 100px;
         width: 100%;
       }
 
       .fileScanDiv .imgBuffer {
-        top: 95px;
+        top: 150px;
       }
     }
 

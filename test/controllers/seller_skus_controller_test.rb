@@ -95,6 +95,7 @@
 #  final_fullfillable_quantity              :integer          default(0)
 #  pack_count                               :integer          default(1)
 #  skip_from_calculation                    :boolean          default(FALSE)
+#  stranded                                 :boolean          default(FALSE)
 #
 # Indexes
 #

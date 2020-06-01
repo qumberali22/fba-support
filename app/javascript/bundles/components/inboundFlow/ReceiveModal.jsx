@@ -27,7 +27,8 @@ class ReceiveModal extends Component {
   state = {
     isLooseQty: false,
     noOfStecker: 1,
-    packcount: ''
+    packcount: '',
+    expiryDate: ''
   }
   componentDidMount() {
     const { handleChildInstance } = this.props;
@@ -37,13 +38,13 @@ class ReceiveModal extends Component {
   componentWillReceiveProps(nextProps) {
     const { newReceived, isReceivedForShipment, newWorkOrder, setUpdatePackcount } = nextProps;
     const { clearNewReceived, getSticker, openAddToShipmentModal, setSelectedValuesForAddToShipment, getShipmentsForWorkOrder, form, setCasePackFilter } = this.props;
-    const { noOfStecker, isLooseQty } = this.state;
+    const { noOfStecker, isLooseQty, expiryDate } = this.state;
 
     if (newReceived) {
       const { pending_po: pendingPo, } = newReceived;
       const { id } = pendingPo || {};
 
-      getSticker(id, noOfStecker);
+      getSticker(id, noOfStecker, expiryDate);
       clearNewReceived();
       
       if (!isReceivedForShipment) {
@@ -55,13 +56,13 @@ class ReceiveModal extends Component {
 
       if (isLooseQty) {
         setSelectedValuesForAddToShipment({ selectedWorkOrder: workOrder, isCasePack: false });
-        setCasePackFilter({ isCasePack: false });
+        // setCasePackFilter({ isCasePack: false });
       }
 
       const isCasePack = form.getFieldValue('shipmentType');
       if (isCasePack) {
         setSelectedValuesForAddToShipment({ selectedWorkOrder: workOrder, isCasePack: isCasePack === '1' });
-        setCasePackFilter({ isCasePack: isCasePack === '1'})
+        // setCasePackFilter({ isCasePack: isCasePack === '1'})
       }
 
       openAddToShipmentModal();
@@ -95,7 +96,7 @@ class ReceiveModal extends Component {
         });
 
         const noOfStecker = isLooseQty ? looseQty : (boxQty * boxInQty);
-        this.setState({ noOfStecker });
+        this.setState({ noOfStecker, expiryDate: expiry });
       }
     });
   }
@@ -116,18 +117,19 @@ class ReceiveModal extends Component {
     }
   }
 
-  handleOnChangePack = _.debounce(({ target: { value } }, id) => {
+  handleOnChangePack = ({ id }) => {
     const { setUpdatePackcount } = this.props;
+    const packcount = this.packcountBox.state.value;
 
-    if (!/^\d+$/.test(value)) {
+    if (!/^\d+$/.test(packcount)) {
       return notification.error({
         message: 'PACK COUNT',
         description: 'Invalid pack count',
         top: 65
       });
     };
-    setUpdatePackcount({ id, packcount: Number(value) });
-  }, 1000);
+    setUpdatePackcount({ id, packcount: Number(packcount) });
+  };
 
   modalTitle = (user) => {
     return (
@@ -218,8 +220,8 @@ class ReceiveModal extends Component {
           (
             <Select
               style={{ width: '100%' }}
-              placeholder="Select the type of Shipment"
-            >
+              disabled={true}
+              placeholder="Select the type of Shipment">
               <Option value='1'>Case Pack</Option>
               <Option value='0'>Loose Pack</Option>
             </Select>
@@ -227,27 +229,6 @@ class ReceiveModal extends Component {
       }
     </Form.Item>
   );
-
-  shipmentTypeConfirmation = () => {
-    return (
-      <div style={{ height: '70px' }}>
-        <Alert message="Please select the type of shipment you want to create?" type="info" />
-        <div
-          style={{
-          float: "right",
-          margin: '10px 0px'
-        }}>
-          <Button>Loose Pack</Button>
-          <Button
-            type="primary"
-            style={{ marginLeft: '10px' }}
-          >
-            Case Pack
-          </Button>
-        </div>
-      </div>
-    );
-  }
 
   receiveForm = ({ packcount }) => {
     const { form } = this.props;
@@ -378,17 +359,16 @@ class ReceiveModal extends Component {
               <Group compact>
                 <Input
                   size='small'
-                  style={{ width: '150px' }}
-                  onChange={(e) => {
-                    e.persist();
-                    this.handleOnChangePack(e, id);
-                  }}
+                  style={{ width: '117px' }}
                   ref={(ref) => this.packcountBox = ref}
                   addonBefore='Pack of'
                   defaultValue={bundle_quantity}
-                  addonAfter={
-                    <Icon type='edit'/>
-                  }
+                />
+                <Button
+                  size='small'
+                  icon={fetching ? 'loading' : 'edit'}
+                  type='primary'
+                  onClick={() => this.handleOnChangePack({ id })}
                 />
               </Group>
             </div>

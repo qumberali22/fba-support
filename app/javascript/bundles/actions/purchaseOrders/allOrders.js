@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { findIndex } from 'lodash';
+import { findIndex, findKey, extend, get } from 'lodash';
 import { notification } from 'antd';
 
 
@@ -28,7 +28,40 @@ export const getPendingPos = () => (dispatch, getState) => {
     return dispatch({ type: 'GET_PENDING_POS_DETAILS_FAILED' });
   });
 };
+export const setPosDateRangeFilter = (startDate, endDate) => (dispatch, getState) => {
+  const { filters } = getState().allOrders;
+  const startIndex = findIndex(filters, { field: 'created_at', operator: '>' });
+  const endIndex = findIndex(filters, { field: 'created_at', operator: '<' });
+  if (!startDate && !endDate) {
+    filters.splice(startIndex, 1);
+    const index = findIndex(filters, { field: 'created_at', operator: '<' });
+    filters.splice(index, 1);
 
+    return dispatch({ type: 'SET_FILTERS_PENDING_POS_DETAILS', payload: { filters } });
+  }
+  const startdate = startDate.format('YYYY-MM-DD 00:00:00');
+  const enddate = endDate.format('YYYY-MM-DD 23:59:59');
+  if (startIndex === -1) {
+    if (startDate) {
+      filters.push({
+        field: 'created_at',
+        operator: '>',
+        value: startdate
+      });
+    }
+    if (endDate) {
+      filters.push({
+        field: 'created_at',
+        operator: '<',
+        value: enddate
+      });
+    }
+  } else if (startDate && endDate) {
+    filters[startIndex].value = startdate;
+    filters[endIndex].value = enddate;
+  }
+  dispatch({ type: 'SET_FILTERS_PENDING_POS_DETAILS', payload: { filters } });
+};
 export const getVendors = () => (dispatch) => {
   dispatch({ type: 'GET_VENDORS_FOR_PENDING_POS_REQUEST' });
 
@@ -69,6 +102,10 @@ export const getUsers = () => (dispatch) => {
   });
 };
 
+export const setSortOptions = (sortOptions) => (dispatch, getState) => {
+  dispatch({ type: 'SET_SORT_OPTIONS_PENDING_POS_DETAILS', payload: { sortOptions } });
+};
+
 export const setVendorNameFilter = (vendorId) => (dispatch, getState) => {
   const { filters } = getState().allOrders;
   const filterIndex = findIndex(filters, { field: 'vendor_id' });
@@ -98,11 +135,23 @@ export const setUserNameFilter = (userId) => (dispatch, getState) => {
         operator: '=',
         value: userId
       });
+      const filterVendor = findIndex(filters, { field: 'vendor_id' });
+      if (filterVendor !== -1) {
+        filters.splice(filterVendor, 1);
+      }
     }
   } else if (userId) {
     filters[filterIndex].value = userId;
+    const filterVendor = findIndex(filters, { field: 'vendor_id' });
+    if (filterVendor !== -1) {
+      filters.splice(filterVendor, 1);
+    }
   } else if (!userId) {
     filters.splice(filterIndex, 1);
+    const filterVendor = findIndex(filters, { field: 'vendor_id' });
+    if (filterVendor !== -1) {
+      filters.splice(filterVendor, 1);
+    }
   }
   dispatch({ type: 'SET_FILTERS_PENDING_POS_DETAILS', payload: { filters } });
 };
