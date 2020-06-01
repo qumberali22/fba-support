@@ -519,7 +519,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     work_orders = work_orders.page(page.to_i).per(per_page.to_i)
 
     {
-      work_orders: work_orders.distinct.as_json(
+      work_orders: work_orders.as_json(
         methods: %i[received_quantity received_quantity_pack],
         include: [{
           vendoritem: { include: [:vendor, { seller_sku: { include: { user: { methods: :full_name, include: :company } } } }], methods: [:title]
