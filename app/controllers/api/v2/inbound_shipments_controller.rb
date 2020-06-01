@@ -345,6 +345,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     query = map_filters(params[:filters_hash])
     locations = end_user.shipment_locations.left_outer_joins(inbound_shipment: :user).where("shipment_locations.location_number LIKE '%#{@search}%' OR inbound_shipments.destination_fulfillment_center_id LIKE '%#{@search}%' OR inbound_shipments.shipment_id LIKE '%#{@search}%'")
     locations = locations.where(inbound_shipment_id: nil) if params[:available_locations_only] == "true"
+    locations = locations.where(user_id: @user_id) if @user_id.present?
 
     render json: {locations: locations}, status: 200
   end
