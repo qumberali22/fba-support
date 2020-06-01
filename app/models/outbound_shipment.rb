@@ -307,14 +307,14 @@ class OutboundShipment < ApplicationRecord
     if workable_type == "LocationItem"
       returned_quantity = received_quantity * ppo_bundle_quantity
       workable.sellable_quantity = (workable.sellable_quantity + returned_quantity) if (stage_status == "SHIPMENT")
-      workable.staging_quantity = workable.staging_quantity - returned_quantity
+      workable.staging_quantity = workable.staging_quantity - returned_quantity unless (stage_status == "SHIPMENT")
       workable.save
     elsif workable_type == "FbaRemovalShipment"
       workable.sellable_quantity = (workable.sellable_quantity + received_quantity)
       workable.save
     end
   end
-  
+
   def self.mix_2d_removal_update(work_orders)
     work_orders.each do |work_order|
       wo = OutboundShipment.find(work_order[:id])
