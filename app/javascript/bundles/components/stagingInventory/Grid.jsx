@@ -875,7 +875,7 @@ class Grid extends React.Component {
     const isScanFilterApplied = filters.some(({ field }) => field === 'shipment_id');
     let scanFilterTag;
     if (isScanFilterApplied) {
-      scanFilterTag = <Tag key={6} color="#87d068" closable onClose={this.handleRemoveScanFilter}>2D Scan Filter Applied</Tag>
+      scanFilterTag = <Tag key={7} color="#87d068" closable onClose={this.handleRemoveScanFilter}>2D Scan Filter Applied</Tag>
     }
 
     const usersOptions = users.map(({ id, full_name, email }) => {
