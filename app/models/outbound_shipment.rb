@@ -129,7 +129,7 @@ class OutboundShipment < ApplicationRecord
       ppo_bundle_quantity
     end
 
-    def as_json(*)
+    def as_json(options = {})
         super.except("updated_at").tap do |hash|
             # hash["pending_po"] = pending_po
             # hash["pending_po_index"] = pending_po.pending_po_index
@@ -152,11 +152,12 @@ class OutboundShipment < ApplicationRecord
 
             hash["datatype"] =  'stage_item'
             # hash["item_id"] =  pending_po.vendoritem.id
-            hash["inbound_shipment_item"] =  inbound_shipment_item
+            hash["inbound_shipment_item"] =  inbound_shipment_item.as_json(current_user: options[:current_user])
             hash["work_order_detail"] =  work_order_detail
             hash["received_by"] = receiver
             hash["warehouse"] = receiver&.warehouse
         end
+
     end
 
     def boxable_quantity

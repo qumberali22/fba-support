@@ -247,7 +247,10 @@ export const getWarehouses = ({ companyId }) => (dispatch) => {
     url: `/api/v2/addresses/${companyId}/company_addresses`
   })
     .then(({ data }) => {
-      const { addresses: warehouses } = data || {};
+      let { addresses: warehouses } = data || {};
+
+      warehouses = warehouses.filter(({ addressable_id }) => (addressable_id === companyId));
+
       dispatch({
         type: 'GET_WAREHOUSES_FOR_NEW_SHIPMENT_SUCCESS',
         payload: { warehouses }

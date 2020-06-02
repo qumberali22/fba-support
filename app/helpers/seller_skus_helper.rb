@@ -838,4 +838,13 @@ module SellerSkusHelper
     string[/#{start_f}(.*?)#{end_t}/m, 1]
   end
 
+  def end_user
+    case current_user.role.name
+    when "Buyer", "Manager", "Warehouse"
+      current_user
+    when "Worker"
+      current_user.warehouse_manager
+    end
+  end
+
 end
