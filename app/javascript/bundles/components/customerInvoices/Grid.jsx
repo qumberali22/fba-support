@@ -227,7 +227,7 @@ class Grid extends React.Component {
       }, {
         headerName: 'State',
         field: 'inbound_shipment.state_or_province_code',
-        width: 100
+        width: 80
       }, {
         headerName: 'Zip Code',
         field: 'inbound_shipment.postal_code',
@@ -277,21 +277,21 @@ class Grid extends React.Component {
     }, {
       headerName: 'Total Product Cost',
       field: 'ship_cost',
-      width: 100,
+      width: 150,
       cellRenderer: ({ value }) => {
         return this.formatAmount(value);
       }
     }, {
       headerName: 'Total Prep Cost',
       field: 'prep_total',
-      width: 100,
+      width: 150,
       cellRenderer: ({ value }) => {
         return this.formatAmount(value);
       }
     }, {
       headerName: 'Total Invoice',
       field: 'total',
-      width: 100,
+      width: 120,
       cellRenderer: ({ value }) => {
         return this.formatAmount(value);
       }
