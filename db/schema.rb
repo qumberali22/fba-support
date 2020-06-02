@@ -1141,7 +1141,9 @@ ActiveRecord::Schema.define(version: 20200529103832) do
     t.integer  "inbound_shipment_id"
     t.datetime "created_at",          null: false
     t.datetime "updated_at",          null: false
+    t.integer  "user_id"
     t.index ["inbound_shipment_id"], name: "index_shipment_locations_on_inbound_shipment_id", using: :btree
+    t.index ["user_id"], name: "index_shipment_locations_on_user_id", using: :btree
   end
 
   create_table "skynet_id_types", force: :cascade, options: "ENGINE=InnoDB DEFAULT CHARSET=utf8" do |t|
