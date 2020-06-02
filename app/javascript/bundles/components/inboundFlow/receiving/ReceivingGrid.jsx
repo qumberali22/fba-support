@@ -4,7 +4,7 @@ import { AgGridReact } from 'ag-grid-react';
 import { findKey } from 'lodash';
 import { connect } from 'react-redux';
 
-import * as actions from '../../actions/inboundFlow/inboundFlow';
+import * as actions from '../../../actions/inboundFlow/inboundFlow';
 import {
   getStagingInventory,
   setPoFilter,
@@ -17,18 +17,19 @@ import {
   setKeywordFilter as setKeywordFilterWorkorder,
   setScanFilter,
   setFilter as setWorkOrderFilter
-} from '../../actions/stagingInventory';
+} from '../../../actions/stagingInventory';
 
 import {
   setUserFilterFromReceiving,
   getShipments, setPageNumber as setPageForShipment,
   setKeywordFilter as setKeywordFilterShipment,
   setFilter as setShipmentFilter
-} from '../../actions/inboundFlow/shipment';
+} from '../../../actions/inboundFlow/shipment';
 
-import generateFnskuLabels from '../../../utils/utils';
-import { CONDITION_TYPE } from '../../constants/products';
+import generateFnskuLabels from '../../../../utils/utils';
+import { CONDITION_TYPE } from '../../../constants/products';
 import ReceiveModal from './ReceiveModal';
+import InternalStorageModal from './InternalStorageModal';
 
 const { Option } = Select;
 const { Group } = Input;
@@ -800,6 +801,8 @@ class Grid extends React.Component {
           getSticker={this.handleGetSticker}
           handleChildInstance={this.handleChildInstance}
         />
+
+        <InternalStorageModal/>
       </div>
     );
   }
