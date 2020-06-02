@@ -308,7 +308,7 @@ class Grid extends React.Component {
       headerName: 'Actions',
       pinned: 'right',
       width: 170,
-      cellRendererFramework: ({ data }) => {
+      cellRendererFramework: ({ data, node }) => {
         const {
           id,
           vendoritem,
