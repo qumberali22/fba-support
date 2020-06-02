@@ -1,5 +1,5 @@
-import React from 'react';
-import { Modal, Select, InputNumber, Input, Form } from 'antd';
+import React, { Fragment, useState } from 'react';
+import { Modal, Select, InputNumber, Input, Form, Button, Divider, Tooltip } from 'antd';
 const { Option } = Select;
 const { Group } = Input;
 
@@ -18,47 +18,77 @@ const formItemStyle = {
   }
 };
 
+const NewLocation = ({ form }) => {
+  const { getFieldDecorator, getFieldValue } = form;
+  return (
+    <div style={{ textAlign: "center" }}>
+      <Divider />
+      <div
+        className='ant-modal-title'
+        style={{ marginBottom: '10px' }}>
+        New Location
+      </div>
+      <Form
+        {...formItemLayout}
+        layout="vertical"
+        colon={false}
+        hideRequiredMark={true}>
+        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+          <div style={{ width: '45%' }}>
+            <Form.Item {...formItemStyle}>
+              {getFieldDecorator('row')(
+                <Input
+                  addonBefore='Row No.'
+                />
+              )}
+            </Form.Item>
+          </div>
+          <div style={{ width: '45%' }}>
+            <Form.Item {...formItemStyle}>
+              {getFieldDecorator('pallet')(
+                <Input
+                  addonBefore='Pallet No.'
+                />
+              )}
+            </Form.Item>
+          </div>
+        </div>
+        <div>
+          <Button
+            disabled={!getFieldValue('row') || !getFieldValue('pallet')}
+            type='primary'>
+            Add Location
+          </Button>
+        </div>
+      </Form>
+    </div>
+  );
+}
+
+const NewLocationForm = Form.create({ name: 'internalStorageForm' })(NewLocation);
+
+
 const InternalStorageModal = ({
   isInternalStorageModalOpen = true,
   onClose,
-  sellable_quantity,
-  unsellable_quantity,
-  userId,
-  vendorId,
-  locationId,
   item_value,
-  users,
-  userLocations,
+  users = [],
+  vendors = [],
+  locations = [],
   fetching,
-  form
+  form,
+  onChangeUser,
+  onChangeVendor,
+  onChangeLocation
 }) => {
-  const { getFieldDecorator } = form;
-  let locationOptions = [];
-  if (userLocations && userLocations.length) {
-    locationOptions = userLocations.map(({ id, pallet, row }) => {
-      return <Option key={id}>{`Row: ${row}, Pallet: ${pallet}`}</Option>;
-    });
-  }
+  /////////////////////////// REACT HOOKS ///////////////////////////
+  const [isLocationPanelOpen, setIsLocationPanelOpen] = useState(false);
 
-  let usersList = [];
-  if (users && users.length) {
-    usersList = users.map(({ id, full_name }) => {
-      full_name = ((full_name === '' || full_name === ' ') ? null : full_name);
-      let user_name;
-      if (full_name) {
-        user_name = full_name.trim();
-      } else {
-        user_name = 'N/A';
-      }
-      return (
-        <Option key={id} value={id}>
-          <div>{user_name}</div>
-        </Option>
-      );
-    });
-  }
+  const { getFieldDecorator, validateFieldsAndScroll, getFieldValue } = form;
+  const locationOptions = locations.map(({ id, pallet, row }) => <Option key={id}>{`Row: ${row}, Pallet: ${pallet}`}</Option>);
+  const usersList = users.map(({ id, full_name }) => <Option key={id} value={id}>{full_name}</Option>);
 
-  
+
   return (
     <Modal
       title="Add Product to internal Storage"
@@ -67,99 +97,134 @@ const InternalStorageModal = ({
       destroyOnClose={true}
       maskClosable={false}
       okText={fetching ? 'Creating' : 'Create'}
+      onOk={() => validateFieldsAndScroll()}
       onCancel={onClose}
       cancelText="Close">
-      <Form
-        {...formItemLayout}
-        layout="vertical"
-        colon={false}
-        hideRequiredMark={true}>
-        <Form.Item {...formItemStyle}>
-          {getFieldDecorator('expiry')(
-            <Input
-              style={{ width: '100%' }}
-              placeholder='Enter ASIN/UPC'
-            />
-          )}
-        </Form.Item>
-        <Form.Item {...formItemStyle}>
-          {getFieldDecorator('expiry')(
-            <Select
-              placeholder="Select user"
-              style={{ width: "100%" }}>
-              {usersList}
-            </Select>
-          )}
-        </Form.Item>
-        <Form.Item {...formItemStyle}>
-          {getFieldDecorator('expiry')(
-            <Select
-              placeholder="Select vendor">
-              {/* {this.state.vendorsList} */}
-            </Select>
-          )}
-        </Form.Item>
-        <Form.Item {...formItemStyle}>
-          {getFieldDecorator('expiry')(
-            <Select
-              showSearch
-              optionFilterProp="children"
-              disabled={!userId}
-              addonBefore="Sellable: "
-              placeholder="Select location"
-              style={{ width: "100%" }}>
-              {/* {this.state.locationOptions} */}
-            </Select>
-          )}
-        </Form.Item>
-        <div style={{ display: 'flex' }}>
-          <div style={{ width: '50%' }}>
-            <Form.Item {...formItemStyle}>
-              <Group compact>
-                <Input
-                  disabled
-                  style={{
-                    width: '95px',
-                    color: '#000',
-                    cursor: 'default'
-                  }}
-                  value='Sellable: '
+      <Fragment>
+        <Form
+          {...formItemLayout}
+          layout="vertical"
+          colon={false}
+          hideRequiredMark={true}>
+          <Form.Item {...formItemStyle}>
+            {getFieldDecorator('identity', {
+              rules: [
+                { required: true, message: 'Enter ASIN or UPC' }
+              ]
+            })(
+              <Input
+                style={{ width: '100%' }}
+                placeholder='Enter ASIN/UPC'
+              />
+            )}
+          </Form.Item>
+          <Form.Item {...formItemStyle}>
+            {getFieldDecorator('user', {
+              rules: [
+                { required: true, message: 'Select user' }
+              ]
+            })(
+              <Select
+                placeholder="Select user"
+                onChange={onChangeUser}
+                style={{ width: "100%" }}>
+                {usersList}
+              </Select>
+            )}
+          </Form.Item>
+          <Form.Item {...formItemStyle}>
+            {getFieldDecorator('vendor', {
+              rules: [
+                { required: true, message: 'Select Vendor' }
+              ]
+            })(
+              <Select
+                disabled={!getFieldValue('user')}
+                placeholder="Select vendor">
+                {/* {this.state.vendorsList} */}
+              </Select>
+            )}
+          </Form.Item>
+          <Form.Item {...formItemStyle}>
+            <Group compact>
+              {getFieldDecorator('location', {
+                rules: [
+                  { required: true, message: 'Select storage location' }
+                ]
+              })(
+                <Select
+                  disabled={!getFieldValue('user')}
+                  showSearch
+                  optionFilterProp="children"
+                  addonBefore="Sellable: "
+                  placeholder="Select location"
+                  style={{ width: "calc(100% - 33px)" }}>
+                  {/* {this.state.locationOptions} */}
+                </Select>
+              )}
+              <Tooltip title='Add Location'>
+                <Button
+                  disabled={!getFieldValue('user')}
+                  icon='plus'
+                  onClick={() => setIsLocationPanelOpen(true)}
                 />
-                {getFieldDecorator('expiry')(
-                  <InputNumber
-                    style={{ width: 'calc(100% - 95px)' }}
-                    // value={unsellable_quantity}
-                    // onChange={({ target }) => this.setState({ unsellable_quantity: target.value.trim() })}
+              </Tooltip>
+            </Group>
+          </Form.Item>
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <div style={{ width: '45%' }}>
+              <Form.Item {...formItemStyle}>
+                <Group compact>
+                  <Input
+                    disabled
+                    style={{
+                      width: '95px',
+                      color: '#000',
+                      cursor: 'default'
+                    }}
+                    value='Sellable: '
                   />
-                )}
-              </Group>
-            </Form.Item>
-          </div>
-          <div style={{ width: '50%' }}>
-            <Form.Item {...formItemStyle}>
-              <Group compact>
-                <Input
-                  disabled
-                  style={{
-                    width: '95px',
-                    color: '#000',
-                    cursor: 'default'
-                  }}
-                  value='Unsellable: '
-                />
-                {getFieldDecorator('expiry')(
-                  <InputNumber
-                    style={{ width: 'calc(100% - 95px)' }}
-                    addonBefore="Unsellable: "
-                    // value={unsellable_quantity}
-                    // onChange={({ target }) => this.setState({ unsellable_quantity: target.value.trim() })}
+                  {getFieldDecorator('sellable', {
+                    rules: [
+                      { required: true, message: 'Enter Sellable Quantity' }
+                    ]
+                  })(
+                    <InputNumber
+                      style={{ width: 'calc(100% - 95px)' }}
+                    />
+                  )}
+                </Group>
+              </Form.Item>
+            </div>
+            <div style={{ width: '45%' }}>
+              <Form.Item {...formItemStyle}>
+                <Group compact>
+                  <Input
+                    disabled
+                    style={{
+                      width: '95px',
+                      color: '#000',
+                      cursor: 'default'
+                    }}
+                    value='Unsellable: '
                   />
-                )}
-              </Group>
-            </Form.Item>
+                  {getFieldDecorator('unsellable', {
+                    rules: [
+                      { required: true, message: 'Enter Unsellable Quantity' }
+                    ]
+                  })(
+                    <InputNumber
+                      style={{ width: 'calc(100% - 95px)' }}
+                      addonBefore="Unsellable: "
+                    />
+                  )}
+                </Group>
+              </Form.Item>
+            </div>
           </div>
-        </div>
-      </Form>
+        </Form>
+        {isLocationPanelOpen && <NewLocationForm />}
+      </Fragment>
     </Modal>
   );
 }

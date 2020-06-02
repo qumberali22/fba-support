@@ -383,3 +383,33 @@ export const markAsIncomplete = ({ id }) => (dispatch) => {
       return dispatch({ type: 'MARK_AS_INCOMPLETE_FAILED' });
     });
 };
+
+export const getVendors = ({ userId }) => (dispatch) => {
+  dispatch({ type: 'GET_VENFORS_BY_USER_FOR_RECEIVING_REQUEST' });
+  return axios({
+    method: 'get',
+    url: '/api/v2/locations/vendors',
+    params: {
+      user_id: userId
+    }
+  })
+    .then(({ data }) => {
+      dispatch({
+        type: 'GET_VENFORS_BY_USER_FOR_RECEIVING_SUCCESS',
+        payload: data
+      });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'MARK AS INCOMPLETE',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'GET_VENFORS_BY_USER_FOR_RECEIVING_FAILED' });
+    });
+};
