@@ -28,6 +28,8 @@
 #  order_id                     :string(255)
 #  in_shipment_quantity         :integer          default(0)
 #  invoice_number               :string(255)
+#  ship_fee                     :float(24)        default(0.0)
+#  completed                    :boolean          default(FALSE)
 #
 # Indexes
 #
@@ -45,12 +47,15 @@ class PendingPo < ApplicationRecord
   belongs_to  :vendoritem
   belongs_to  :customer_invoice
   belongs_to  :location_item, optional: true
+  has_many    :inbound_shipment_items, dependent: :destroy
+  has_many    :inbound_shipplan_items, dependent: :destroy
 
   # changed to through pending_po
   # belongs_to  :invoice
 
   has_many  :invoice_items
   has_many  :invoices, through: :invoice_items
+  has_many  :inbound_shipment_items
 
   has_many  :outbound_shipments, dependent: :destroy
   has_one :staging_inventory, as: :stageable
@@ -74,15 +79,26 @@ class PendingPo < ApplicationRecord
     end
   }
 
-  after_save :update_related_seller_sku
+  after_save :update_vendoritem_and_ssku
+  # after_save :update_shipment_invoice_items, if: -> { bundle_quantity_changed? || cost_changed? }
 
   def bundle_quantity_changed_notification(old_bundle_quantity)
     UserMailer.bundle_quantity_changed(old_bundle_quantity, self, vendoritem).deliver_now
   end
 
-  def update_related_seller_sku
-    vendoritem.update_seller_sku(true) if vendoritem
+  def update_vendoritem_and_ssku
+    return unless vendoritem
+    vendoritem.update(packcount: bundle_quantity) if bundle_quantity_changed?
+    vendoritem.update(cost: cost) if cost_changed?
+    vendoritem.update_seller_sku
   end
+
+  # def update_shipment_invoice_items
+  #   invoice_items = ShipmentInvoiceItem.joins(:shipment_invoice).where('shipment_invoices.approval_date IS NULL AND shipment_invoices.paid_date IS NULL AND shipment_invoice_items.inbound_shipment_item_id IN (?)', inbound_shipment_item_ids).includes(:inbound_shipment_item).uniq
+  #   invoice_items.each do |invoice_item|
+  #     invoice_item.update(cost: cost, quantity_in_case: bundle_quantity)
+  #   end
+  # end
 
   def order_cost
     order_quantity.to_i * cost
@@ -90,7 +106,7 @@ class PendingPo < ApplicationRecord
 
   def shipped_packs
     return 0 if vendoritem.blank?
-    (received_quantity / vendoritem.packcount).to_i
+    (received_quantity / ( bundle_quantity || vendoritem.packcount)).to_i
   end
 
   def confirmed_cost
@@ -98,7 +114,7 @@ class PendingPo < ApplicationRecord
   end
 
   def confiremd_pack_qty
-    (confirmed_qty / vendoritem.packcount).to_i
+    (confirmed_qty / ( bundle_quantity || vendoritem.packcount)).to_i
   end
 
   def received_cost
@@ -107,6 +123,10 @@ class PendingPo < ApplicationRecord
 
   def remained
     order_quantity.to_i - received_quantity
+  end
+
+  def quantity_available_for_shipment
+    (order_quantity/bundle_quantity).to_i - in_shipment_quantity
   end
 
   def fee_per_label(box_label)
@@ -157,14 +177,18 @@ class PendingPo < ApplicationRecord
     [bundle_quantity.to_i, 1].max * cost
   end
 
-  def as_json(options={ all_info: false })
+  def as_json(options={all_info: false })
     super.except("created_at", "updated_at", "status_date").tap do |hash|
       hash["remained"] = remained
+      hash["quantity_available_for_shipment"] = quantity_available_for_shipment
       hash["created_at"] = created_at.strftime("%B %d, %Y")
       hash["datatype"] = "pending_po_item"
       hash["stage_status"] = ""
       hash["shipment_id"] = ""
       hash["pending_po_index"] = pending_po_index
+      hash["inbound_shipment_items"] = inbound_shipment_items.as_json
+      hash["inbound_shipplan_items"] = inbound_shipplan_items
+      hash["vendoritem"] = vendoritem if options[:all_info]
       next unless options[:all_info]
       hash["sku"] = vendoritem.sellersku
       hash["vendortitle"] = vendoritem.title
@@ -172,7 +196,7 @@ class PendingPo < ApplicationRecord
       hash["vendor_sku"] = vendoritem.vendorsku
       hash["upc"] = vendoritem.upc
       hash["sales_rank"] = vendoritem.vendorasin&.salesrank
-      hash["profit"] = vendoritem.profit #not final
+      hash["profit"] = vendoritem.profit - ship_fee_bundle_cost #not final
       hash["margin"] = vendoritem.margin #not_final
       hash["buy_box_price"] = vendoritem.vendorasin&.buyboxprice
       hash["fba_fee"] = vendoritem.vendorasin&.fbafee
@@ -214,7 +238,11 @@ class PendingPo < ApplicationRecord
 
 
   def bundle_profit
-    (vendoritem.vendorasin.try(:buyboxprice).to_f - vendoritem.cost.to_f * bundle_quantity.to_i - vendoritem.vendorasin.try(:fbafee).to_f - vendoritem.prep_fee - vendoritem.vendorasin.try(:commissiionfee).to_f - vendoritem.current_storage_fee).to_f.round(2)
+    (vendoritem.vendorasin.try(:buyboxprice).to_f - vendoritem.cost.to_f * bundle_quantity.to_i - ship_fee_bundle_cost - vendoritem.vendorasin.try(:fbafee).to_f - vendoritem.prep_fee - vendoritem.vendorasin.try(:commissiionfee).to_f - vendoritem.current_storage_fee).to_f.round(2)
+  end
+
+  def ship_fee_bundle_cost
+    ship_fee * [bundle_quantity.to_i, 1].max
   end
 
   def bundle_margin
@@ -283,7 +311,27 @@ class PendingPo < ApplicationRecord
     end
   end
 
+  def ppo_box_qty
+    case_quantity.to_i > 0 ? order_quantity.to_i/case_quantity.to_i : 0
+  end
+
+  def bundles
+    (order_quantity && bundle_quantity) ? (order_quantity.to_i%bundle_quantity.to_i) : 0
+  end
+
+  def boxes
+    (order_quantity && case_quantity) ? (order_quantity.to_i%case_quantity.to_i) : 0
+  end
+
+  def packs
+    (case_quantity && bundle_quantity && case_quantity > 1) ?  (case_quantity.to_i%bundle_quantity.to_i) : 0
+  end
+
+  def warehouse
+    pending_po_index.warehouse
+  end
+
   def shipped_to_amz
-    work_orders.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).select("COALESCE(SUM(inbound_shipment_items.quantity_shipped), 0) AS final_quantity").first.final_quantity
+    work_orders.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum(:in_shipment_quantity)
   end
 end

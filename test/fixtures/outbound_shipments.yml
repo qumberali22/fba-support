@@ -33,6 +33,10 @@
 #  removed_from_belt        :integer          default(0)
 #  removal_label_status     :string(255)
 #  printed_labels_count     :integer          default(0)
+#  receiver_id              :integer
+#  removed_quantity         :integer          default(0)
+#  po_name                  :string(255)
+#  order_id                 :string(255)
 #
 # Indexes
 #

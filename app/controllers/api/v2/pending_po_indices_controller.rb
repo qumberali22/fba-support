@@ -1,11 +1,14 @@
 class Api::V2::PendingPoIndicesController < ActionController::API
+  before_action :authenticate_user!
   impersonates :user
 
   def index
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash], "pending_po_indices")
-    pending_po_indices =  if current_user.admin?
+    pending_po_indices =  if current_user.admin? || current_user.owner_worker?
                             PendingPoIndex.where(query).joins(vendor: :user)
+                          elsif current_user.warehouse_worker?
+                            current_user.warehouse_manager.pending_po_indices.where(query).joins(vendor: :user)
                           else
                             current_user.pending_po_indices.where(query).joins(vendor: :user)
                           end
@@ -15,7 +18,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
       total_records: total_records,
       pending_po_indices: pending_po_indices.page(params[:page_num] || 1).per(params[:per_page] || 10)
                           .as_json(methods: [:order_qty, :order_e_cost, :confirmed_qty, :confiremd_e_cost, :received_quantity, :total_shipped_pack, :sku_count, :missing_quantity],
-                          include: [{pending_pos: {include: :vendoritem}}, {vendor: {include: [:warehouse_vendor, user: {methods: :full_name}]}}])
+                          include: [{pending_pos: {include: [:vendoritem, :inbound_shipment_items, :inbound_shipplan_items]}}, {vendor: {include: [:warehouse_vendor, user: {methods: :full_name}]}}])
     }
   end
 
@@ -27,15 +30,31 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     ((render json: {success: false, message: "Invalid Pending Po Index."}, status: 404);return) unless ppo_index
     ppos = ppo_index.pending_pos.joins(:pending_po_index, vendoritem: :seller_sku).where(query)
     total_records = ppos.count
-    ppos = ppos.page(params[:page] || 1).per(params[:per] || 10)
-    render json: {success: true, pending_po_index: ppo_index, pendin_pos: ppos.as_json({ all_info: true }), total_records: total_records}
+    ppos = ppos.page(params[:page_num] || 1).per(params[:per_page] || 10)
+    render json: {success: true, pending_po_index: ppo_index, pending_pos: ppos.as_json({ all_info: true }), total_records: total_records}
+  end
+
+  def get_ppoi
+    ppo_index = PendingPoIndex.find_by(id: params[:id])
+    address = ppo_index.vendor_address
+    pending_pos = ppo_index.pending_pos.joins(vendoritem: :seller_sku)
+    ((render json: {success: false, message: "Invalid Pending Po Index."}, status: 404);return) unless ppo_index
+    ((render json: {status: false, message: 'Vendor address not provided!'}, status: 404 );return) if address.blank?
+
+    ((render json: {success: false, message: "The Pending Pos under this Pending Po Index are being used in receive grid."}, status: 422);return) if pending_pos.joins(:work_orders).present?
+    ((render json: {success: false, message: "Buy Quantity(Singles) must be divisible by Case Quantity!"}, status: 422);return) if pending_pos.map(&:boxes).sum > 0
+    ((render json: {success: false, message: "Buy Quantity(Singles) must be divisible by Bundle Quantity!"}, status: 422);return) if pending_pos.map(&:bundles).sum > 0
+    ((render json: {success: false, message: "Case Quantity must be divisible by Bundle Quantity!"}, status: 422);return) if pending_pos.map(&:packs).sum > 0
+    render json: {success: true, pending_po_index: ppo_index, pending_pos: pending_pos.as_json({ all_info: true })}, status: 200
   end
 
   def vendors
-    vendors = if current_user.admin?
-                Vendor.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name")
+    vendors = if current_user.admin? || current_user.owner_worker?
+                Vendor.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name, vendors.user_id")
+              elsif current_user.warehouse_worker?
+                current_user.warehouse_manager.vendors.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name, vendors.user_id")
               else
-                current_user.vendors.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name")
+                current_user.vendors.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name, vendors.user_id")
               end
 
     render json: { vendors: vendors.as_json({all_fields: false}), total_records: vendors.count }, status: 200
@@ -59,6 +78,33 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     end
     UserMailer.order_received_notification(user, csv_is, file_name).deliver_now
     render json: {success: true, message: "Email notification sent successfully."}
+  end
+
+  def check_labels_status
+    @pending_po_index = PendingPoIndex.find_by_id(params[:id])
+    ((render json: {success: false, message: "Pending Po Index is not valid."}, status: 404);return) if @pending_po_index.nil?
+    render json: {success: true, message: "Labels are in progress!", pending_po_index: {labels_status: @pending_po_index.labels_status}}, status: 200
+  end
+
+  def generate_labels_for_shipments
+    @pending_po_index = PendingPoIndex.find_by_id(params[:id])
+    ((render json: {success: false, message: "Pending Po Index is not valid."}, status: 404);return) if @pending_po_index.nil?
+    ((render json: {success: false, message: "Missing Paramters!"}, status: 404);return) if params[:to_emails].blank?
+    begin
+      process_labels()
+    rescue => e
+      @pending_po_index.update(labels_status: "Error", labels_error_message: e.message)
+    end
+    render json: {success: true, message: "Labels are in progress!"}, status: 200
+  end
+
+  def process_labels
+    user = @pending_po_index.vendor.user
+    po_name = @pending_po_index.po_code || @pending_po_index.po_name
+    @pending_po_index.update(labels_status: "In Progress")
+    po_folder_path = Rails.root.join('public', 'pdfs', po_name)
+    FileUtils.mkdir_p(po_folder_path)
+    GenerateFbaLabels.perform_async(@pending_po_index.id, po_folder_path, user.id, params[:to_emails], params[:cc_emails])
   end
 
   def update
@@ -125,6 +171,7 @@ class Api::V2::PendingPoIndicesController < ActionController::API
     params.require(:pending_po_index).permit(
       :po_name,
       :tracking_number,
+      :company_address_id,
       :order_id,
       :pending_status
     )

@@ -371,7 +371,10 @@ Rails.application.routes.draw do
         end
         member do
           post :send_email
+          post :generate_labels_for_shipments
+          get :check_labels_status
           post :upload_invoice_file
+          get :get_ppoi
         end
       end
 
@@ -414,7 +417,10 @@ Rails.application.routes.draw do
           post :recreate_sku
           post  :receive
           post :complete
+          post :incomplete
+          post :create_ship_plan
           put :update_bundle_quantity
+          put :update_case_quantity
         end
       end
 
@@ -423,10 +429,13 @@ Rails.application.routes.draw do
         collection do
           post :create_from_plan
           put :update_shipment_item
+          put :update_shipment_item_by_ppo
           get :working_shipments
           post :add_item_into_shipment
           get :users
           get :locations
+          post :create_from_ppo_plan
+          post :add_item_into_shipment_by_ppo
           post :generate_location
         end
         member do
@@ -441,6 +450,8 @@ Rails.application.routes.draw do
           get :print_mix_fba_labels
           post :add_location
           put :release_locations
+          get :print_bulk_items_fba_labels
+          post :add_items_into_shipment_by_ppoi
           put :un_assign_locations
         end
       end
@@ -489,6 +500,36 @@ Rails.application.routes.draw do
         collection do
           get :presiged_url
           get :vendors
+        end
+      end
+
+      resources :repricer, except: [:index, :show, :new, :create, :edit, :update, :destroy] do
+        collection do
+          get :strategies
+          get :get_strategies
+          post :create_strategy
+          delete :delete_strategy
+
+          get :list_products
+          get :list_price_history
+          get :get_repricer_status
+          post :bulk_update_products
+          post :subscribe_repricer
+        end
+
+        member do
+          patch :update_strategy
+          patch :update_product
+          patch :update_product_with_sellersku
+          delete :delete_strategy
+          delete :unsubscribe_repricer
+        end
+      end
+
+      resources :warehouses do
+        collection do
+          post :add_user_to_warehouse
+          get :users
         end
       end
     end
@@ -626,13 +667,24 @@ Rails.application.routes.draw do
   # get '/react/payments/card_information' => 'react/payments#card_information'
   get '/react/transport_plans' => 'react/shipments#index'
 
+  get '/react/belt_removal/:shipmentid/:fnskus' => 'react/belt_removal#index'
+  get '/react/belt_removal/scan' => 'react/belt_removal#scan'
+
   get '/react/pending_po_indices' => 'react/purchase_orders#pending_po_indices'
   get '/react/pending_po_indices/:id' => 'react/purchase_orders#pending_pos'
   get '/react/po/list' => 'react/purchase_orders#new_purchase_order'
   get '/react/all_orders' => 'react/all_orders#index'
+  get '/react/users' => 'react/users#index'
   get '/react/pos/:id' => 'react/purchase_orders#purchase_order_detail'
   get '/react/profit_calculation_manager/dashboard' => 'react/profit_calculation_managers#dashboard'
   get '/react/profit_calculation_manager/invoices' => 'react/profit_calculation_managers#invoices'
+  get '/react/bulk_shipment/:id' => 'react/purchase_orders#bulk_shipment'
+
+  get '/react/reprice/strategy/new-strategy' => 'react/reprice#repricing_strategy_listing'
+  get '/react/reprice/strategy/listing' => 'react/reprice#repricing_strategy_listing'
+  get '/react/reprice/products' => 'react/reprice#repricing_products_listing'
+  get '/react/reprice/price-history' => 'react/reprice#repricing_price_history'
+  get '/react/reprice/settings' => 'react/reprice#repricing_settings'
 
   namespace :react do
     resources :seller_skus do
@@ -662,6 +714,7 @@ Rails.application.routes.draw do
     resources :subscription_invoices
     resources :inbound_flow
     resources :vendors
+    resources :workers
   end
 
   resources :stripe do

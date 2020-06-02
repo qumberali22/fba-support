@@ -33,6 +33,7 @@ export const uploadFileOnS3 = (products, fileName) => (dispatch) => {
   }).then(({ data }) => {
     const { url } = data;
     const signedRequest = url;
+
     const options = {
       headers: {
         'Content-Type': 'application/json'
@@ -74,6 +75,21 @@ export const saveFileName = (fileName) => (dispatch) => {
   });
 };
 
+export const updateServerlessDB = (fileName) => (dispatch) => {
+  dispatch({ type: 'SYNC_SERVERLESS_DB_REQUEST' });
+  return axios({
+    method: 'post',
+    url: '/api/v2/repricer/bulk_update_products',
+    params: {
+      bulk: { fileURL: `https://s3.us-west-1.amazonaws.com/fba.support-dev/${fileName}` }
+    }
+  }).then(() => {
+    return dispatch({ type: 'SYNC_SERVERLESS_DB_SUCCESS' });
+  }).catch(() => {
+    return dispatch({ type: 'SYNC_SERVERLESS_DB_FAILED' });
+  });
+};
+
 export const saveCompanyAddress = ({
   title,
   city,
@@ -101,7 +117,7 @@ export const saveCompanyAddress = ({
       address
     }
   }).then(({ data }) => {
-    const { status, message } = data;
+    const { status, message, messages } = data;
     if (status === 200) {
       notification.success({
         message: 'SAVE COMPANY ADDRESSES',
@@ -110,9 +126,15 @@ export const saveCompanyAddress = ({
       });
       return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_SUCCESS' });
     }
+
+    let description = message;
+    if (messages && messages.length) {
+      description = messages.toString();
+    }
+
     notification.warning({
       message: 'SAVE COMPANY ADDRESSES',
-      description: message,
+      description,
       top: 65
     });
     return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_FAILED' });

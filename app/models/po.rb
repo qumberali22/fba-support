@@ -14,6 +14,7 @@
 #  case_quantity       :integer
 #  sku_status          :string(255)
 #  automatic_generated :boolean          default(FALSE)
+#  ship_fee            :float(24)        default(0.0)
 #
 # Indexes
 #
@@ -27,10 +28,16 @@ class Po < ApplicationRecord
   belongs_to :location_item, optional: true
   belongs_to :vendorasin
 
-  after_save :update_related_seller_sku
+  after_update :update_vendoritem_and_ssku
 
-  def update_related_seller_sku
-    vendoritem.update_seller_sku if vendoritem and !(automatic_generated)
+  scope :vendor_pos, -> {where(automatic_generated: false)}
+  scope :auto_generated, -> {where(automatic_generated: true)}
+
+  def update_vendoritem_and_ssku
+    if vendoritem && !(automatic_generated)
+      vendoritem.update(packcount: bundle_quantity) if bundle_quantity_changed?
+      vendoritem.update_seller_sku
+    end
   end
 
   def order_cost
@@ -47,13 +54,15 @@ class Po < ApplicationRecord
   #     hash["vendoritem"] = vendoritem
   #   end
   # end
-  def as_json(options={})
+  def as_json(attrs = {})
+    days_of_sale = (attrs[:days_of_sale].presence || 30).to_i
     {
+      days_of_sale: days_of_sale,
       id: id,
       created_at: created_at.strftime("%B %d, %Y"),
       bundle_quantity: bundle_quantity,
       case_quantity: case_quantity,
-
+      ship_fee: ship_fee,
 
       asin: vendoritem.vendorasin.asin,
       vendortitle: vendoritem.title,
@@ -74,7 +83,7 @@ class Po < ApplicationRecord
       fbmoffers: vendoritem.vendorasin.fbmoffers,
       margin: vendoritem.margin,
       bundle_margin: bundle_margin,
-      profit: vendoritem.profit,
+      profit: vendoritem.profit - ship_fee_bundle_cost,
       bundle_profit: bundle_profit,
       packcount: vendoritem.packcount,
       packcost: vendoritem.packcost,
@@ -90,11 +99,11 @@ class Po < ApplicationRecord
       vendorasin_id: vendoritem.vendorasin_id,
       location_item_id: location_item_id,
       prep_fee_estimate: vendoritem.prep_fee,
-      suggested_order_quantity: [vendoritem.seller_sku&.re_order_quantity(90).to_i, 0].max,
+      suggested_order_quantity: ([vendoritem.seller_sku&.re_order_quantity(days_of_sale).to_i, 0].max  * vendoritem&.packcount.to_i),
       automatic_generated: automatic_generated,
       not_received: missing_quantity,
       seller_sku_id: vendoritem.try(:seller_sku).try(:id),
-      seller_sku: seller_sku_json
+      seller_sku: seller_sku_json(90)
     }
   end
 
@@ -125,7 +134,11 @@ class Po < ApplicationRecord
   end
 
   def bundle_profit
-    (vendoritem.vendorasin.try(:buyboxprice).to_f - vendoritem.cost.to_f * bundle_quantity.to_i - vendoritem.vendorasin.try(:fbafee).to_f - bundle_prep_fee - vendoritem.vendorasin.try(:commissiionfee).to_f - vendoritem.current_storage_fee).to_f.round(2)
+    (vendoritem.vendorasin.try(:buyboxprice).to_f - vendoritem.cost.to_f * bundle_quantity.to_i - ship_fee_bundle_cost - vendoritem.vendorasin.try(:fbafee).to_f - bundle_prep_fee - vendoritem.vendorasin.try(:commissiionfee).to_f - vendoritem.current_storage_fee).to_f.round(2)
+  end
+
+  def ship_fee_bundle_cost
+    ship_fee * [bundle_quantity.to_i, 1].max
   end
 
   def bundle_prep_fee
@@ -170,7 +183,7 @@ class Po < ApplicationRecord
     seller_sku_status.present? ? seller_sku_status : sku_status
   end
 
-  def seller_sku_json
-    vendoritem&.seller_sku&.as_json({days_of_sale: 90})
+  def seller_sku_json(days_of_sale = 90)
+    vendoritem&.seller_sku&.as_json({days_of_sale: days_of_sale})
   end
 end

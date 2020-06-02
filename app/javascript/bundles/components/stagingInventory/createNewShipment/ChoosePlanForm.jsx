@@ -15,18 +15,19 @@ const columns = [
         props: {}
       }
     }
-  },
-  {
-    title: 'Estimated Location',
-    dataIndex: 'expected_location.location_number',
-    render: (text) => {
-      return {
-        children: text || <Tooltip title='All the available shipment locations are occupied. So we will create shipment without a location'><Icon type='close-circle'/> </Tooltip>,
-        props: {}
-      }
-    }
   }
 ];
+
+const showLocation = [{
+  title: 'Estimated Location',
+  dataIndex: 'expected_location.location_number',
+  render: (text) => {
+    return {
+      children: text || <Tooltip title='All the available shipment locations are occupied. So we will create shipment without a location'><Icon type='close-circle'/> </Tooltip>,
+      props: {}
+    }
+  }
+}]
 
 const looseBoxCol = [
   {
@@ -57,7 +58,7 @@ const completeBoxCols = (caseQty) => ([
   }
 ]);
 
-const ChoosePlanForm = ({ createNewShipment, isCasePack, selectedWorkOrder }) => {
+const ChoosePlanForm = ({ current_user, createNewShipment, isCasePack, selectedWorkOrder }) => {
   const { plans = [] } = createNewShipment || {};
 
   const { case_qty: caseQty } = selectedWorkOrder || {};
@@ -67,12 +68,14 @@ const ChoosePlanForm = ({ createNewShipment, isCasePack, selectedWorkOrder }) =>
   if (isCasePack) {
     computedCols = [
       ...columns,
-      ...completeBoxCols(caseQty)
+      ...completeBoxCols(caseQty),
+      ...showLocation
     ]
   } else {
     computedCols = [
       ...columns, 
-      ...looseBoxCol
+      ...looseBoxCol,
+      ...showLocation
     ]
   }
 

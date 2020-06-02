@@ -16,10 +16,7 @@ const initialState = {
     addedToExistingShipment: false,
     shipments: [],
     total: 0,
-    filters: [{
-      field: 'are_cases_required',
-      value: false
-    }],
+    filters: [],
     pagination: {
       pageNumber: 1,
       pageSize: 25

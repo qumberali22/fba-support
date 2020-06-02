@@ -769,20 +769,26 @@ module SellerSkusHelper
           break
         end
       end
+
+      if error_sku.blank?
+        sku = extract_string(error_message, "sku=", ",")
+        error_sku = user.seller_skus.find_by(sku: sku)
+        @reason = extract_string(error_message, "reason=", "]").delete(")")
+      end
+
       if error_sku.present?
         if error_message.downcase.include? "reason HAZMAT".downcase
           error_sku.sku_status = "HAZMAT"
-          error_sku.save
         elsif error_message.downcase.include? "reason ITEM_INELIGIBLE".downcase
           error_sku.sku_status = "ITEM_INELIGIBLE"
-          error_sku.save
         elsif error_message.downcase.include? "reason ITEM_STRANDED".downcase
           error_sku.sku_status = "ITEM_STRANDED"
-          error_sku.save
+        elsif @reason.present?
+          error_sku.sku_status = @reason
         else
           error_sku.sku_status = error_message
-          error_sku.save
         end
+        error_sku.save
       end
       return {message: error_message, status: false}
     rescue Exception => error
@@ -826,6 +832,19 @@ module SellerSkusHelper
       end
     end
     return {message: "OK", status: true}
+  end
+
+  def extract_string(string, start_f, end_t)
+    string[/#{start_f}(.*?)#{end_t}/m, 1]
+  end
+
+  def end_user
+    case current_user.role.name
+    when "Buyer", "Manager", "Warehouse"
+      current_user
+    when "Worker"
+      current_user.warehouse_manager
+    end
   end
 
 end

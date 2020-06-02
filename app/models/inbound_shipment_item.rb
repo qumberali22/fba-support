@@ -49,7 +49,7 @@ class InboundShipmentItem < ApplicationRecord
       if sku&.prepinstruction.downcase.include? "Taping".downcase
         prep_fee_summary = prep_fee_summary + "Taping $#{number_to_currency(TAPING_CHARGES * quantity_shipped)}, "
       end
-      if vendoritem&.packcount > 1
+      if bundle_quantity > 1
         prep_fee_summary = prep_fee_summary + "Pack $#{number_to_currency(QUANTITY_IN_CASE_CHARGES * quantity_shipped)}, "
       end
     end
@@ -78,7 +78,7 @@ class InboundShipmentItem < ApplicationRecord
         prep_fee_total += TAPING_CHARGES * quantity_shipped
       end
     end
-    if vendoritem&.packcount.to_i > 1
+    if bundle_quantity > 1
       prep_fee_total += QUANTITY_IN_CASE_CHARGES * quantity_shipped
     end
     prep_fee_total
@@ -86,7 +86,16 @@ class InboundShipmentItem < ApplicationRecord
 
   def item_cost
     return 0.0 if vendoritem.blank?
-    quantity_shipped * vendoritem.packcount * cost
+    quantity_shipped * bundle_quantity * cost
+  end
+
+  def related_model
+    outbound_shipments.last.presence || pending_po.presence || vendoritem&.seller_sku
+  end
+
+  def bundle_quantity
+    return 1 unless related_model
+    [related_model.bundle_quantity.to_i, 1].max
   end
 
   def cost
@@ -117,7 +126,7 @@ class InboundShipmentItem < ApplicationRecord
 
   def as_json(option={})
     super.except("created_at", "updated_at", "outbound_shipment_id").tap do |hash|
-      hash[:inbound_shipment] = inbound_shipment
+      hash[:inbound_shipment] = inbound_shipment.as_json(current_user: option[:current_user])
       hash[:quantity] = quantity_shipped
       hash[:quantity_in_case] = (quantity_in_case.zero? ? quantity_from_item : quantity_in_case)
       hash[:pack_count] = pack_count == 0 ? 1 : pack_count
@@ -130,8 +139,12 @@ class InboundShipmentItem < ApplicationRecord
 
       hash[:vendor_sku] = vendoritem&.vendorsku
       hash[:upc] = vendoritem&.upc
-      hash[:total_price] = cost_price.to_f * quantity_shipped.to_f * vendoritem.try(:packcount)
-      hash[:pack_count] = vendoritem.packcount
+      hash[:cost_price] = cost
+      hash[:total_price] = hash[:cost_price].to_f * quantity_shipped.to_f * bundle_quantity
+      hash[:prep_instruction] = vendoritem.try(:seller_sku).try(:prepinstruction)
+      hash[:fnsku] = vendoritem.try(:seller_sku).try(:fnsku)
+      hash[:asin] = vendoritem&.vendorasin&.asin
+      hash[:pack_count] = bundle_quantity
     end
   end
 
@@ -144,11 +157,11 @@ class InboundShipmentItem < ApplicationRecord
   end
 
   def quantity_for_invoice
-    quantity_shipped * pending_po.try(:vendoritem).try(:packcount).to_i
+    quantity_shipped * bundle_quantity
   end
 
   def quantity_from_item
-    vendoritem.present? ? vendoritem.packcount : 1
+    bundle_quantity
   end
 
   def item_sku

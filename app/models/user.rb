@@ -56,8 +56,10 @@
 #  is_affiliate_manager             :boolean          default(FALSE)
 #  stripe_subscription_id           :string(255)
 #  valid_subscription               :boolean          default(TRUE)
-#  bqool_file_path                  :string(255)
 #  coupon_code                      :string(255)
+#  bqool_file_path                  :string(255)
+#  warehouse_manager_id             :integer
+#  warehouse_id                     :integer
 #
 # Indexes
 #
@@ -100,6 +102,7 @@ class User < ApplicationRecord
   has_many  :locations
   has_many  :location_histories
   has_many  :inventory_supply_lists
+  has_many  :shipment_locations
 
   has_many :affiliates, class_name: "User", foreign_key: "affiliate_manager_id"
   belongs_to :affiliate_manager, class_name: "User", optional: true
@@ -110,6 +113,12 @@ class User < ApplicationRecord
   has_many :affiliate_invoices
   has_many :invoice_references
   has_many :shipment_invoices, through: :inbound_shipments
+  has_one :warehouse
+  belongs_to :works_for, class_name: "Warehouse", foreign_key: "warehouse_id"
+  has_many :received_work_orders, class_name: "OutboundShipment", foreign_key: "receiver_id"
+
+  has_many :workers, class_name: "User", foreign_key: "warehouse_manager_id"
+  belongs_to :warehouse_manager, class_name: "User", optional: true
 
   has_many  :report_logs
   validates :email, presence: true, uniqueness: true
@@ -214,6 +223,11 @@ class User < ApplicationRecord
     end
   end
 
+  def company
+    current_company = super
+    warehouse_worker? ? warehouse_manager.company : current_company
+  end
+
   def full_name
     "#{first_name} #{last_name}"
   end
@@ -235,19 +249,30 @@ class User < ApplicationRecord
     role.name.include?("Manager") or role.name.include?("Warehouse")
   end
 
+  def worker?
+    role.name.include?("Worker")
+  end
+
   def affiliate?
     role.name == "Affiliate"
+  end
+
+  def is_owner_repricer?
+    email == 'steven@dailydistro.com'
   end
 
   def as_json(options={for_drop_down: false})
     super.except("updated_at").tap do |hash|
       hash[:full_name] = full_name
+      hash[:warehouse] = warehouse
       unless options[:for_drop_down]
         hash[:role] = role
         hash[:is_admin] = admin?
+        hash[:is_manager] = manager?
         hash[:last_sign_in_at] = last_sign_in_at
         hash[:payable_invoice] = payable_invoice?
         hash[:company] = company
+        hash[:owner_worker] = owner_worker?
       end
       if options[:affiliates].present?
         user_affiliates = affiliates.load
@@ -501,5 +526,13 @@ class User < ApplicationRecord
 
   def has_affiliate?(affiliate_user)
     affiliates.find_by(id: affiliate_user.id).present?
+  end
+
+  def warehouse_worker?
+    warehouse_manager_id.present?
+  end
+
+  def owner_worker?
+    warehouse_manager.present? && warehouse_manager.is_owner?
   end
 end

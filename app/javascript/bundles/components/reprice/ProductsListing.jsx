@@ -1,0 +1,534 @@
+import React from 'react';
+import { Icon, PageHeader, Tooltip, Select, Input, Spin, Pagination } from 'antd';
+import { AgGridReact } from 'ag-grid-react';
+import { round, find } from 'lodash';
+
+const { Option } = Select;
+let rowNodeToBeRemembered;
+const sideBar = {
+  toolPanels: [{
+    id: 'columns',
+    labelDefault: 'Columns',
+    labelKey: 'columns',
+    iconKey: 'columns',
+    toolPanel: 'agColumnsToolPanel',
+    toolPanelParams: {
+      suppressPivots: true,
+      suppressPivotMode: true,
+      suppressValues: true
+    }
+  }, {
+    id: 'filters',
+    labelDefault: 'Filters',
+    labelKey: 'filters',
+    iconKey: 'filter',
+    toolPanel: 'agFiltersToolPanel'
+  }],
+  defaultToolPanel: false
+};
+
+class Products extends React.Component {
+  state = {
+  }
+
+  componentDidMount() {
+    this.props.getStrategiesForDropdown();
+    this.props.getProducts();
+  }
+
+  costPriceSetter = (params) => {
+    let { data, newValue, oldValue } = params;
+    let { _id } = data;
+    let isValueChanged = false;
+    if (newValue) {
+      newValue = parseFloat(newValue);
+      oldValue = parseFloat(oldValue);
+      if (newValue >= 0 && newValue !== oldValue) {
+        // save node
+        rowNodeToBeRemembered = params.node;
+        
+        params.data.costPrice = newValue;
+        isValueChanged = true;
+        this.props.updateProduct({ _id, costPrice: newValue })
+          .then(() => {
+            const product = find(this.props.Products.products, { _id });
+            rowNodeToBeRemembered.data = product;
+            this.gridApi.redrawRows({
+              rowNodes: [rowNodeToBeRemembered]
+            });
+            rowNodeToBeRemembered = undefined;
+          });
+      }
+    }
+    return isValueChanged;
+  }
+
+  minimumSellPriceSetter = (params) => {
+    let { data, newValue, oldValue } = params;
+    let { _id } = data;
+    let isValueChanged = false;
+    if (newValue) {
+      newValue = parseFloat(newValue);
+      oldValue = parseFloat(oldValue);
+      if (newValue > 0 && newValue !== oldValue) {
+        // save node
+        rowNodeToBeRemembered = params.node;
+
+        params.data.reprice.minimumSellPrice = newValue;
+        isValueChanged = true;
+        this.props.updateProduct({ _id, minimumSellPrice: newValue })
+          .then(() => {
+            const product = find(this.props.Products.products, { _id });
+            rowNodeToBeRemembered.data = product;
+            this.gridApi.redrawRows({
+              rowNodes: [rowNodeToBeRemembered]
+            });
+            rowNodeToBeRemembered = undefined;
+          });
+      }
+    }
+    return isValueChanged;
+  }
+
+  maximumSellPriceSetter = (params) => {
+    let { data, newValue, oldValue } = params;
+    let { _id } = data;
+    let isValueChanged = false;
+    if (newValue) {
+      newValue = parseFloat(newValue);
+      oldValue = parseFloat(oldValue);
+      if (newValue > 0 && newValue !== oldValue) {
+        // save node
+        rowNodeToBeRemembered = params.node;
+
+        params.data.reprice.maximumSellPrice = newValue;
+        isValueChanged = true;
+        this.props.updateProduct({ _id, maximumSellPrice: newValue })
+          .then(() => {
+            const product = find(this.props.Products.products, { _id });
+            rowNodeToBeRemembered.data = product;
+            this.gridApi.redrawRows({
+              rowNodes: [rowNodeToBeRemembered]
+            });
+            rowNodeToBeRemembered = undefined;
+          });
+      }
+    }
+    return isValueChanged;
+  }
+
+  strategySetter = (_id, strategyId, params) => {
+    // save node
+    rowNodeToBeRemembered = params.node;
+
+    this.props.updateProduct({ _id, strategyId })
+      .then(() => {
+        const product = find(this.props.Products.products, { _id });
+        rowNodeToBeRemembered.data = product;
+        this.gridApi.redrawRows({
+          rowNodes: [rowNodeToBeRemembered]
+        });
+        rowNodeToBeRemembered = undefined;
+      });
+  }
+
+  repriceStatusSetter = (newValue, params) => {
+    let { _id } = params.data;
+    rowNodeToBeRemembered = params.node;
+
+    this.props.updateProduct({ _id, active: newValue })
+      .then(() => {
+        const product = find(this.props.Products.products, { _id });        
+        rowNodeToBeRemembered.data = product;
+        this.gridApi.redrawRows({
+          rowNodes: [rowNodeToBeRemembered]
+        });
+        rowNodeToBeRemembered = undefined;
+      });
+  }
+
+  formatAmount = (amount) => {
+    let value = 'N/A';
+    if (amount || amount === 0) {
+      value = round(amount, 2).toFixed(2);
+      value = `$${value}`;
+    }
+    return value;
+  }
+
+  columnDefinitions = [
+    {
+    //   headerName: '',
+    //   field: '',
+    //   menuTabs: [],
+    //   pinned: 'left',
+    //   width: 40,
+    //   checkboxSelection: true,
+    //   headerCheckboxSelection: true,
+    //   sortable: false,
+    //   cellRenderer: (params) => {
+    //     if (find(this.props.Products.selectedItems, { sellerSku: params.data.sellerSku })) {
+    //       params.node.setSelected(true);
+    //     }
+    //   }
+    // }, {
+      headerName: 'Title',
+      field: 'title',
+      width: 230,
+      sortable: false,
+      cellRenderer: ({ data, value }) => {
+        // const { imageUrl } = data;
+        // return `<img style='margin-right:10px' width='30px' height='30px' src='${imageUrl ? `https://images-na.ssl-images-amazon.com/images/I/${imageUrl}` : '/images/no-image.png'}' />${value}`;
+        return value;
+      }
+    }, {
+      headerName: 'ASIN',
+      field: 'asin',
+      width: 120,
+      filter: false,
+      sortable: false,
+      cellRenderer: ({ value }) => `<a target="_blank" href='https://www.amazon.com/gp/product/${value}'>${value}</a>`
+    }, {
+      headerName: 'Seller SKU',
+      field: 'sellerSku',
+      width: 120,
+      filter: false,
+      sortable: false
+    }, {
+      headerName: 'Status',
+      field: 'status',
+      width: 90,
+      filter: false,
+      sortable: false
+    }, {
+      headerName: 'Quantity',
+      field: 'afnFulfillableQuantity',
+      width: 100,
+      filter: false,
+      sortable: false,
+      cellRenderer: ({ value }) => {
+        return value ? value : 'N/A';
+      }
+    }, {
+      headerName: 'Sell Price',
+      field: 'listPrice',
+      width: 120,
+      sortable: false,
+      cellRendererFramework: ({ value }) => {
+        return (
+          <div>
+            {this.formatAmount(value)}
+          </div>
+        )
+      }
+    }, {
+      headerName: 'Unit Cost',
+      field: 'costPrice',
+      width: 100,
+      filter: false,
+      sortable: false,
+      cellRenderer: ({ value }) => {
+        return this.formatAmount(value);
+      }
+    }, {
+      headerName: 'Bundle Quantity',
+      field: 'bundleQuantity',
+      width: 130,
+      filter: false,
+      sortable: false,
+      cellRenderer: ({ value }) => {
+        return value ? value : 'N/A';
+      }
+    }, {
+      headerName: 'Price',
+      children: [{
+        headerName: 'Min',
+        field: 'reprice.minimumSellPrice',
+        width: 110,
+        filter: false,
+        // sortable: true,
+        pinned:'right',
+        editable: true,
+        valueSetter: this.minimumSellPriceSetter,
+        cellRendererFramework: ({ value }) => {
+          return (
+            <div>
+              {this.formatAmount(value)}
+              <Icon type='edit' style={{ float: 'left', fontSize: '16px', marginTop: '5px', paddingRight: '15px' }} />
+            </div>
+          );
+        }
+      }, {
+        headerName: 'Max',
+        field: 'reprice.maximumSellPrice',
+        width: 110,
+        filter: false,
+        // sortable: true,
+        pinned:'right',
+        editable: true,
+        valueSetter: this.maximumSellPriceSetter,
+        cellRendererFramework: ({ value }) => {
+          return (
+            <div>
+              <Icon type='edit' style={{ float: 'left', fontSize: '16px', marginTop: '5px', paddingRight: '15px' }} />
+              {this.formatAmount(value)}
+            </div>
+          );
+        }
+      }]
+    }, {
+      headerName: 'Strategy',
+      field: 'reprice.strategyId',
+      width: 170,
+      filter: true,
+      filterParams: {
+        // values: this.props.Products.strategiesNames,
+        cellHeight: 20,
+        newRowsAction: 'keep'
+      },
+      sortable: false,
+      pinned:'right',
+      cellRendererFramework: (params) => {
+        const { _id, reprice } = params.data;
+        return (
+          <Select
+            key='1'
+            defaultValue={(reprice && reprice.strategyId) ? reprice.strategyId : 'N/A'}
+            style={{width: '100%'}}
+            bordered={false}
+            onChange={(value) => this.strategySetter(_id, value, params)}
+          >
+            {this.getOptions()}
+          </Select>
+        );
+      }
+    }, {
+      headerName: 'Reprice',
+      field: 'reprice.active',
+      width: 150,
+      filter: true,
+      filterParams: {
+        cellHeight: 20,
+        newRowsAction: 'keep'
+      },
+      sortable: false,
+      pinned:'right',
+      cellRendererFramework: (params) => {
+        const { reprice } = params.data;
+        if(reprice && reprice.minimumSellPrice && reprice.maximumSellPrice && reprice.strategyId && reprice.strategyId !== 'N/A') {
+          return (
+            <Select
+              key='1'
+              defaultValue={(reprice && reprice.active) ? reprice.active.toString() : 'false'}
+              style={{width: '100%'}}
+              bordered={false}
+              onChange={(value) => this.repriceStatusSetter(value, params)}
+            >
+              <Option
+                value='true'
+              >
+                Enable
+              </Option>
+              <Option
+                value='false'
+              >
+                Disable
+              </Option>
+            </Select>
+          );
+        } else {
+          return (
+            <Tooltip placement="left" title='Please attach Min, Max and Strategy to Enable Repricer.'>
+              <Select
+                key='1'
+                disabled={true}
+                defaultValue='false'
+                style={{width: '100%'}}
+                bordered={false}
+              >
+                <Option value='false'>Disabled</Option>
+              </Select>
+            </Tooltip>
+          );
+        }
+      }
+    }
+  ];
+
+  getOptions = () => {
+    const { strategies } = this.props.Products;
+      if (strategies && strategies.length > 0) {
+        const options = strategies.map(strg => (
+          <Option key={strg._id} value={strg._id}>{strg.name}</Option>
+        ));
+        options.push(<Option key='N/A' value='N/A'>N/A</Option>);
+        return options;
+      }
+      return (<Option key='N/A' value='N/A'>N/A</Option>);
+  }
+
+  gridReady = (params) => {
+    this.gridApi = params.api;
+    this.columnApi = params.columnApi;
+  }
+
+  handleViewStrategy = () => {
+    this.props.setViewingFlag(true);
+    this.props.history.push('/react/reprice/strategy');
+  }
+
+  handleEditStrategy = () => {
+    this.props.setEditStrategy(true);
+    this.props.history.push('/react/reprice/strategy');
+  }
+
+  clearLocalState = () => {
+    this.setState({
+      isDrawerVisible: false
+    });
+  }
+
+  onPageSizeChange = (current, pageSize) => {
+    const { setProductsPageSize } = this.props;
+    setProductsPageSize(pageSize);
+    this.props.getProducts();
+  }
+
+  onPageChange = (pageNumber) => {
+    const { setProductsPageNumber } = this.props;
+    setProductsPageNumber(pageNumber);
+    this.props.getProducts();
+  }
+  
+  handleSelectionChange = () => {
+    if (this.gridApi) {
+      const selectedItemsThisPage = this.gridApi.getSelectedNodes().map((row) => {
+        return {
+          sellerSku: row.data.sellerSku
+        };
+      });
+      this.props.setSelectedItems(selectedItemsThisPage);
+    }
+  }
+
+  handleKeywordFilterChange = (key) => {
+    this.props.setProductsKeywordFilter(key);
+    this.props.setProductsPageNumber(1);
+    this.props.getProducts();
+  }
+
+  handleStrategyFilter = (key) => {
+    this.props.setStrategyFilter(key);
+    this.props.setProductsPageNumber(1);
+    this.props.getProducts();
+  }
+
+  handleRepriceFilter = (key) => {
+    this.props.setRepriceFilter(key);
+    this.props.setProductsPageNumber(1);
+    this.props.getProducts();
+  }
+
+  handleStatusFilter = (key) => {
+    this.props.setStatusFilter(key);
+    this.props.setProductsPageNumber(1);
+    this.props.getProducts();
+  }
+
+  defaultColDef = {
+    resizable: true,
+  }
+
+  render() {
+    const { pagination, fetching, products, totalProducts, strategies } = this.props.Products;
+    return (
+      <div id="mainDivForRepriceModule" style={{ height: 'calc(100% - 15px)', marginLeft: '-20px', marginRight: '-20px' }}>
+        <PageHeader
+          style={{ height: '54px' }}
+          title='Repricer/Products'
+          extra={[
+            <Select
+              key='strategy'
+              style={{ width: '200px' }}
+              placeholder='Select Strategy'
+              bordered={false}
+              allowClear={true}
+              onChange={(value) => this.handleStrategyFilter(value)}
+            >
+              {this.getOptions()}
+            </Select>,
+            <Select
+              key='reprice'
+              style={{ width: '200px', padding: '0px 8px' }}
+              placeholder='Repricer Filter'
+              bordered={false}
+              allowClear={true}
+              onChange={(value) => this.handleRepriceFilter(value)}
+            >
+              <Option value='true'>Enabled</Option>
+              <Option value='false'>Disabled</Option>
+            </Select>,
+            <Select
+              key='reprice'
+              style={{ width: '200px', padding: '0px 8px' }}
+              placeholder='Product Status'
+              bordered={false}
+              allowClear={true}
+              onChange={(value) => this.handleStatusFilter(value)}
+            >
+              <Option value='Active'>Active</Option>
+              <Option value='Inactive'>InActive</Option>
+            </Select>,
+            <Input
+              key='filter'
+              style={{ borderRadius: '8px'}}
+              placeholder='Search Products'
+              style={{width: '200px'}}
+              onChange={(e) => this.handleKeywordFilterChange(e.target.value) }
+            />
+          ]}
+        />
+        <Spin tip='Loading...' spinning={fetching}>
+          <div className='ag-theme-balham' style={{ height: '100%', padding: '10px', marginBottom: '10px' }}>
+            <AgGridReact
+              reactNext={true}
+              onGridReady={this.gridReady}
+              rowSelection='multiple'
+              deltaRowDataMode={false}
+              animateRows={true}
+              columnDefs={this.columnDefinitions}
+              enableCellTextSelection={true}
+              rowData={products}
+              rowHeight={30}
+              getRowNodeId={({ _id }) => _id}
+              pagination={false}
+              suppressRowClickSelection={true}
+              suppressPaginationPanel={true}
+              suppressScrollOnNewData={true}
+              sideBar={sideBar}
+              singleClickEdit={true}
+              onSelectionChanged={this.handleSelectionChange}
+              defaultColDef={this.defaultColDef}
+            />
+          </div>
+        </Spin>
+        <div>
+          <Pagination
+            style={{ float: 'right' }}
+            current={pagination.pageNumber}
+            defaultPageSize={pagination.pageSize}
+            pageSizeOptions={['25', '50', '100']}
+            showSizeChanger
+            onShowSizeChange={this.onPageSizeChange}
+            // showQuickJumper
+            total={totalProducts}
+            onChange={this.onPageChange}
+            showTotal={(total, range) => `${range[0]}-${range[1]} of ${total} Strategies`}
+          />
+        </div>
+      </div>
+    )
+  }
+}
+
+export default Products;

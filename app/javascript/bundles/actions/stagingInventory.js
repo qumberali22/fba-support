@@ -247,7 +247,10 @@ export const getWarehouses = ({ companyId }) => (dispatch) => {
     url: `/api/v2/addresses/${companyId}/company_addresses`
   })
     .then(({ data }) => {
-      const { addresses: warehouses } = data || {};
+      let { addresses: warehouses } = data || {};
+
+      warehouses = warehouses.filter(({ addressable_id }) => (addressable_id === companyId));
+
       dispatch({
         type: 'GET_WAREHOUSES_FOR_NEW_SHIPMENT_SUCCESS',
         payload: { warehouses }
@@ -496,9 +499,15 @@ export const saveCompanyAddress = ({
       });
       return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_STAGING_INVENTORY_SUCCESS' });
     }
+
+    let description = message;
+    if (messages && messages.length) {
+      description = messages.toString();
+    }
+
     notification.warning({
       message: 'SAVE COMPANY ADDRESSES',
-      description: messages.toString(),
+      description,
       top: 65
     });
     return dispatch({ type: 'SAVE_COMPANY_ADDRESSES_STAGING_INVENTORY_FAILED' });
@@ -665,10 +674,7 @@ export const GetFBALabel = ({ stageId, noOfLabels }) => (dispatch) => {
             description: (
               <div>
                 {message || error.message}
-                {
-                  link
-                  && <a href={`${window.location.origin}${link}`} target='_blank'> Click Here</a>
-                }
+                {link && <a href={`${window.location.origin}${link}`} target='_blank'> Click Here</a>}
               </div>
             ),
             top: 65
@@ -776,5 +782,25 @@ export const setScanFilter = ({ shipmentId, fnskus }) => (dispatch, getState) =>
   } else if (!fnskus || !fnskus.length) {
     filters.splice(filterIndex, 1);
   }
+  dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
+};
+
+export const setFilter = ({ field, value, operator }) => (dispatch, getState) => {
+  const { filters } = getState().inboundFlow;
+  const filterIndex = findIndex(filters, { field });
+  if (filterIndex === -1) {
+    if (value) {
+      filters.push({
+        field,
+        operator,
+        value
+      });
+    }
+  } else if (value) {
+    filters[filterIndex].value = value;
+  } else if (!value) {
+    filters.splice(filterIndex, 1);
+  }
+
   dispatch({ type: 'SET_FILTERS_STAGING_INVENTORY', payload: { filters } });
 };

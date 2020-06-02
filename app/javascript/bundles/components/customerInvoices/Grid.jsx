@@ -211,6 +211,30 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
+      headerName: 'Ship From Location',
+      children: [{
+        headerName: 'Name',
+        field: 'inbound_shipment.name',
+        width: 100
+      }, {
+        headerName: ' Address Line 1',
+        field: 'inbound_shipment.address_line1',
+        width: 100
+      }, {
+        headerName: 'City',
+        field: 'inbound_shipment.city',
+        width: 100
+      }, {
+        headerName: 'State',
+        field: 'inbound_shipment.state_or_province_code',
+        width: 80
+      }, {
+        headerName: 'Zip Code',
+        field: 'inbound_shipment.postal_code',
+        width: 100
+      }
+    ]
+    }, {
       headerName: 'Shipment ID',
       field: 'shipment_id',
       width: 150,
@@ -251,9 +275,23 @@ class Grid extends React.Component {
         return 'N/A';
       }
     }, {
-      headerName: 'Total Cost',
+      headerName: 'Total Product Cost',
       field: 'ship_cost',
-      width: 100,
+      width: 150,
+      cellRenderer: ({ value }) => {
+        return this.formatAmount(value);
+      }
+    }, {
+      headerName: 'Total Prep Cost',
+      field: 'prep_total',
+      width: 150,
+      cellRenderer: ({ value }) => {
+        return this.formatAmount(value);
+      }
+    }, {
+      headerName: 'Total Invoice',
+      field: 'total',
+      width: 120,
       cellRenderer: ({ value }) => {
         return this.formatAmount(value);
       }

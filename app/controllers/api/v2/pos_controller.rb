@@ -28,7 +28,7 @@ class Api::V2::PosController < ActionController::API
     ((render json: {status: false, message: "Invalid file."}, status: 422);return) unless params[:file_path]
     vendors_json = JSON.parse open(URI.escape(params[:file_path])) {|f| f.read }
     vendoritem_ids = []
-    sku_data, buy_qty_data, bundle_quantity_data, case_quantity_data =  {}, {}, {}, {}
+    sku_data, buy_qty_data, bundle_quantity_data, case_quantity_data, ship_fee_data =  {}, {}, {}, {}, {}
     vendors_json.each do |v|
       vendoritem_id  = ProcessVendorAndPoService.new.get_vendoritem_new(v)
       next if vendoritem_id.nil?
@@ -37,14 +37,17 @@ class Api::V2::PosController < ActionController::API
       buy_qty_data[vendoritem_id] = v['buyQuantity']
       bundle_quantity_data[vendoritem_id] = v['bundleQuantity']
       case_quantity_data[vendoritem_id] = v['caseQuantity']
+      ship_fee_data[vendoritem_id] = v['shipFee'].to_f
     end
-    response = send_vendoritem_to_po(vendoritem_ids, sku_data, buy_qty_data, bundle_quantity_data, case_quantity_data)
+    response = send_vendoritem_to_po(vendoritem_ids, sku_data, buy_qty_data, bundle_quantity_data, case_quantity_data, ship_fee_data)
     render json: {status: response[:result], message: response[:msg] }
   end
 
   def vendors
-    vendors = if current_user.admin?
+    vendors = if current_user.admin?  || current_user.owner_worker?
                 Vendor.joins(:pos).distinct.select("vendors.id, vendors.name")
+              elsif current_user.warehouse_worker?
+                current_user.warehouse_manager.vendors.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name")
               else
                 current_user.vendors.joins(:pending_po_indices).distinct.select("vendors.id, vendors.name")
               end
@@ -54,7 +57,7 @@ class Api::V2::PosController < ActionController::API
 
   private
 
-  def send_vendoritem_to_po(ids, sku_data={}, buy_qty_data={}, bundle_quantity_data={}, case_quantity_data={})
+  def send_vendoritem_to_po(ids, sku_data={}, buy_qty_data={}, bundle_quantity_data={}, case_quantity_data={}, ship_fee_data={})
     vendoritems = Vendoritem.where(id: ids)
     return {success: false, msg: 'There is no valid items.'} if vendoritems.length == 0
     vendor_id = vendoritems[0].vendor_id
@@ -67,6 +70,8 @@ class Api::V2::PosController < ActionController::API
       po.order_quantity = buy_qty_data[id].to_i unless buy_qty_data[id].blank?
       po.bundle_quantity = bundle_quantity_data[id].to_i
       po.case_quantity = case_quantity_data[id].to_i if case_quantity_data[id]
+      po.automatic_generated = false
+      po.ship_fee = ship_fee_data[id].to_f
       po.save
     end
     return {result: true, vendor_id: vendor_id, msg: 'Successfully created vendoritems and pos.'}
