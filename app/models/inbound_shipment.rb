@@ -106,7 +106,13 @@ class InboundShipment < ApplicationRecord
         transport_plan: latest_transport_plan,
         created_at: created_at.strftime("%B %d, %Y"),
         tranport_content_tmp: tranport_content_tmp.presence || latest_transport_plan,
-        locations: shipment_locations
+        locations: shipment_locations,
+        postal_code: postal_code,
+        country_code: country_code,
+        state_or_province_code: state_or_province_code,
+        address_line1: address_line1,
+        address_line2: address_line2,
+        city: city,
       }
   end
 
