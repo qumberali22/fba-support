@@ -126,7 +126,7 @@ class InboundShipmentItem < ApplicationRecord
 
   def as_json(option={})
     super.except("created_at", "updated_at", "outbound_shipment_id").tap do |hash|
-      hash[:inbound_shipment] = inbound_shipment
+      hash[:inbound_shipment] = inbound_shipment.as_json(current_user: option[:current_user])
       hash[:quantity] = quantity_shipped
       hash[:quantity_in_case] = (quantity_in_case.zero? ? quantity_from_item : quantity_in_case)
       hash[:pack_count] = pack_count == 0 ? 1 : pack_count

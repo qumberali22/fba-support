@@ -547,7 +547,6 @@ class Grid extends React.Component {
         const { invoice_file, received_quantity } = data;
         const { fileList } = this.state;
         const disableUploadInvoicePdf = () => {
-          if (!invoice_file.url) {
             return (
               <Upload
                 fileList={fileList}
@@ -557,7 +556,7 @@ class Grid extends React.Component {
                 }}
                 {...this.uploadFileProps}
               >
-                <Tooltip title="Upload Vendor Invoice">
+                <Tooltip title="Upload/Replace Vendor Invoice">
                   <Button
                     style={{ width: 35, marginRight: "5px" }}
                     size="small"
@@ -567,21 +566,6 @@ class Grid extends React.Component {
                 </Tooltip>
               </Upload>
             );
-          } else {
-            return (
-              <Upload disabled>
-                <Tooltip title="You already uploaded the invoice.">
-                  <Button
-                    style={{ width: 35, marginRight: "5px" }}
-                    size="small"
-                    disabled
-                  >
-                    <Icon type="upload" />
-                  </Button>
-                </Tooltip>
-              </Upload>
-            );
-          }
         };
 
         const showDeleteButton = () => {
