@@ -1,35 +1,24 @@
 <style>
-    #InboundFlowApp-parent-component{
+    #InboundFlowApp-parent-component { 
+        height: calc(100% - 24px);
+    }
+
+    #inbound-flow-receiving .ant-spin-nested-loading{
+        height: calc(100% - 117px);
+    }
+
+    #inbound-flow-shipment .ant-spin-nested-loading{
+        height: calc(100% - 117px);
+    }
+
+    #inbound-flow-workorder .ant-spin-nested-loading{
+        height: calc(100% - 92px);
+    }
+
+    .ant-spin-nested-loading .ant-spin-container{
         height: 100%;
     }
 
-    #mainDivForCustomerInvoices .ant-spin-container{
-        height: 100%;
-    }
-
-    #editInvoiceTemplate .ant-spin-container {
-        height: 100%;
-    }
-
-    #editInvoiceTemplate .ant-spin-text {
-        font-size: 20px;
-    }
-
-    #mainDivForCustomerInvoices .ant-spin-nested-loading{
-        height: calc(100% - 54px - 23px);
-    }
-
-    #StagingInventoriesApp-parent-component{
-        height: 100%;
-    }
-
-    #mainDivForStagingInventoriesApp .ant-spin-container{
-        height: 100%;
-    }
-
-    #mainDivForStagingInventoriesApp .ant-spin-nested-loading{
-        height: calc(100% - 54px - 23px);
-    }
 </style>
 <%= react_component("InboundFlowApp",
     props: { current_user: current_user },

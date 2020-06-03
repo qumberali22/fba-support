@@ -102,6 +102,7 @@ class User < ApplicationRecord
   has_many  :locations
   has_many  :location_histories
   has_many  :inventory_supply_lists
+  has_many  :shipment_locations
 
   has_many :affiliates, class_name: "User", foreign_key: "affiliate_manager_id"
   belongs_to :affiliate_manager, class_name: "User", optional: true

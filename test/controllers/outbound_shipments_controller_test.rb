@@ -35,6 +35,8 @@
 #  printed_labels_count     :integer          default(0)
 #  receiver_id              :integer
 #  removed_quantity         :integer          default(0)
+#  po_name                  :string(255)
+#  order_id                 :string(255)
 #
 # Indexes
 #

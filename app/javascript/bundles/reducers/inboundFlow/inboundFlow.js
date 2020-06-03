@@ -49,12 +49,14 @@ const inboundFlow = (state = initialState, action) => {
         ...action.payload
       };
     }
+    case 'MARK_AS_INCOMPLETE_REQUEST':
     case 'GET_RECEIVING_REQUEST': {
       return {
         ...state,
         fetching: true
       };
     }
+    case 'MARK_AS_INCOMPLETE_SUCCESS':
     case 'GET_RECEIVING_SUCCESS': {
       return {
         ...state,
@@ -62,6 +64,7 @@ const inboundFlow = (state = initialState, action) => {
         ...action.payload
       };
     }
+    case 'MARK_AS_INCOMPLETE_FAILED':
     case 'GET_RECEIVING_FAILED': {
       return {
         ...state,

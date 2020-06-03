@@ -135,11 +135,23 @@ export const setUserNameFilter = (userId) => (dispatch, getState) => {
         operator: '=',
         value: userId
       });
+      const filterVendor = findIndex(filters, { field: 'vendor_id' });
+      if (filterVendor !== -1) {
+        filters.splice(filterVendor, 1);
+      }
     }
   } else if (userId) {
     filters[filterIndex].value = userId;
+    const filterVendor = findIndex(filters, { field: 'vendor_id' });
+    if (filterVendor !== -1) {
+      filters.splice(filterVendor, 1);
+    }
   } else if (!userId) {
     filters.splice(filterIndex, 1);
+    const filterVendor = findIndex(filters, { field: 'vendor_id' });
+    if (filterVendor !== -1) {
+      filters.splice(filterVendor, 1);
+    }
   }
   dispatch({ type: 'SET_FILTERS_PENDING_POS_DETAILS', payload: { filters } });
 };

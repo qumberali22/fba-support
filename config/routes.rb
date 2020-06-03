@@ -417,6 +417,7 @@ Rails.application.routes.draw do
           post :recreate_sku
           post  :receive
           post :complete
+          post :incomplete
           post :create_ship_plan
           put :update_bundle_quantity
           put :update_case_quantity
@@ -524,7 +525,7 @@ Rails.application.routes.draw do
           delete :unsubscribe_repricer
         end
       end
-      
+
       resources :warehouses do
         collection do
           post :add_user_to_warehouse

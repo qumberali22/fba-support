@@ -25,6 +25,32 @@
   </tbody>
 </table>
 
+<% if @stats_by_receivers.length > 0 %>
+  <h4>Received Quantity Stats(By Users)</h4>
+  <table style="width:80%; border-collapse: collapse; border-spacing: 0; text-align: center; margin: 0 auto" border="1">
+    <tbody>
+      <tr style="background-color: rgb(37, 229, 255); ">
+        <th>S.No</th>
+        <th>User Name</th>
+        <th>Email</th>
+        <th>Received Units</th>
+        <th>Received Packs</th>
+        <th>Received Prep Fee</th>
+      </tr>
+      <% @stats_by_receivers.each_with_index do |h, index|%>
+        <tr>
+          <td><%= index + 1 %></td>
+          <td><%= h[:full_name] %></td>
+          <td><%= h[:email] %></td>
+          <td><%= h[:received_in_units] %></td>
+          <td><%= h[:received_in_packs] %></td>
+          <td><%= h[:prep_fee] %></td>
+        </tr>
+      <% end %>
+    <tbody>
+  </table>
+<% end %>
+
 <h3 style="margin: auto;">Shipment Invoices Stats</h3>
 <% if @success_charged.present? %>
   <h4>Successfull Charged Invoices</h4>

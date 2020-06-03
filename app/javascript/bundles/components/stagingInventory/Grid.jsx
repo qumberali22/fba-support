@@ -454,7 +454,7 @@ class Grid extends React.Component {
         return (
           <div>
             <Popconfirm
-              disabled={looseBox}
+              disabled={true}
               placement="left"
               title="Please select the type of shipment you want to create?"
               onCancel={() => this.handleModalOpen({ id, hasDetails })}
@@ -467,7 +467,7 @@ class Grid extends React.Component {
               <Tooltip title='Add to Shipment'>
                 <Button
                   disabled={shipmentId}
-                  onClick={() => looseBox ? this.handleModalOpen({ id, hasDetails }) : null}
+                  onClick={() => this.handleModalOpen({ id, hasDetails, isCasePack: false })}
                   style={{ width: 35, marginRight: 5 }}
                   size='small'>
                   <Icon type='car' />
@@ -651,13 +651,13 @@ class Grid extends React.Component {
     if (hasDetails) {
       resetWorkOrder({ stageId: id })
         .then(() => {
-          setCasePackFilter({ isCasePack });
+          // setCasePackFilter({ isCasePack });
           getShipmentsForWorkOrder({ stageId: id });
           openAddToShipmentModal();
           setSelectedValuesForAddToShipment({ selectedWorkOrder: workOrder, isCasePack });
         });
     } else {
-      setCasePackFilter({ isCasePack });
+      // setCasePackFilter({ isCasePack });
       getShipmentsForWorkOrder({ stageId: id });
       openAddToShipmentModal();
       setSelectedValuesForAddToShipment({ selectedWorkOrder: workOrder, isCasePack });
@@ -665,16 +665,8 @@ class Grid extends React.Component {
   }
 
   handleAddToNewShipmentModelOpen = () => {
-    const { getWarehouses, selectedWorkOrder } = this.props;
-
-    const { workable } = selectedWorkOrder || {};
-    const { pending_po_index } = workable || {};
-    const { vendor } = pending_po_index || {};
-    const { user } = vendor || {};
-
-    const companyId = user && user.company && user.company.id;
-
-    console.log('Company ID: ', companyId);
+    const { getWarehouses, current_user } = this.props;
+    const companyId = current_user && current_user.company && current_user.company.id;
 
     getWarehouses({ companyId });
     this.setState({ isAddToNewShipmentDrawerOpen: true });
@@ -830,6 +822,18 @@ class Grid extends React.Component {
     }
   }
 
+  setSmartKeywordFilter = _.debounce(({ target: { value }}) => {
+    const { setFilter, setPageNumber, getStagingInventory } = this.props;
+
+    setFilter({
+      field: 'smart_keyword',
+      value,
+      operator: 'contains'
+    });
+    setPageNumber(1);
+    getStagingInventory();
+  }, 500)
+
   render() {
     const { pagination, total, workOrders, fetching, users = [], filters, current_user } = this.props;
     const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin);
@@ -839,9 +843,13 @@ class Grid extends React.Component {
     const userFilterIndex = findIndex(filters, { field: 'user_id' });
     const { value } = filters[userFilterIndex] || {};
 
-    const keywordIndex = findIndex(filters, { field: 'keyword' });
+    let keywordIndex = findIndex(filters, { field: 'keyword' });
     const { value: keyword } = filters[keywordIndex] || {};
     this.searchBox && (this.searchBox.state.value = keyword);
+
+    keywordIndex = findIndex(filters, { field: 'smart_keyword' });
+    const { value: smartkeyword } = filters[keywordIndex] || {};
+    this.searchBox && (this.smartSearchBox.state.value = smartkeyword);
 
     let subTitle = '';
     const filterIndex = findIndex(filters, { field: 'workable_id' });
@@ -859,7 +867,7 @@ class Grid extends React.Component {
     const isScanFilterApplied = filters.some(({ field }) => field === 'shipment_id');
     let scanFilterTag;
     if (isScanFilterApplied) {
-      scanFilterTag = <Tag key={6} color="#87d068" closable onClose={this.handleRemoveScanFilter}>2D Scan Filter Applied</Tag>
+      scanFilterTag = <Tag key={7} color="#87d068" closable onClose={this.handleRemoveScanFilter}>2D Scan Filter Applied</Tag>
     }
 
     const usersOptions = users.map(({ id, full_name, email }) => {
@@ -945,7 +953,7 @@ class Grid extends React.Component {
             key='5'
             ref={(ref) => this.searchBox = ref}
             suffix={
-              <Tooltip key='1' title="UPC/ASIN/SKU/Product Name/PO Name/FNSKU/Shipment ID">
+              <Tooltip key='1' title="UPC/ASIN/SKU/Product Name/FNSKU/Shipment ID">
                 <Icon type="question-circle" />
               </Tooltip>
             }
@@ -958,10 +966,30 @@ class Grid extends React.Component {
           />
         )
       },
+      {
+        isVisble: true,
+        content: (
+          <Input
+            suffix={
+              <Tooltip title="PO#/Order ID">
+                <Icon type="question-circle" />
+              </Tooltip>
+            }
+            key='6'
+            onChange={(e) => {
+              e.persist();
+              this.setSmartKeywordFilter(e);
+            }}
+            placeholder="PO#/Order ID"
+            ref={(ref) => this.smartSearchBox = ref}
+            style={{ width: '200px', marginLeft: '5px' }}
+          />
+        )
+      }
     ]
 
     return (
-      <div id='mainDivForStagingInventoriesApp' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
+      <div id='inbound-flow-workorder' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px' }}>
         <PageHeader
           style={{ height: '65px' }}
           title={

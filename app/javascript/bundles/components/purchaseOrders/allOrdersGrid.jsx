@@ -1,5 +1,5 @@
 import React from 'react';
-import { round } from 'lodash';
+import { round, filter } from 'lodash';
 import moment from 'moment';
 import { Spin, Tooltip, DatePicker, Tag, Popconfirm, Pagination, Range, Icon, PageHeader, Input, Row, Col, Select, Button } from 'antd';
 import { AgGridReact } from 'ag-grid-react';
@@ -36,6 +36,11 @@ class allOrdersGrid extends React.Component {
     getPendingPos();
     getVendors();
     getUsers();
+  }
+
+  state = {
+    selectedVendor: null,
+    userId: null
   }
 
   formatAmount = (amount) => {
@@ -641,12 +646,25 @@ class allOrdersGrid extends React.Component {
 
   selectVendorFilter = (vendorId) => {
     const { setVendorNameFilter, setPageNumber, getPendingPos } = this.props;
-    setVendorNameFilter(Number(vendorId));
-    setPageNumber(1);
-    getPendingPos();
+    const { vendors } = this.props;
+    if(vendorId){
+      this.setState({ selectedVendor: vendorId });
+      setVendorNameFilter(Number(vendorId));
+      setPageNumber(1);
+      getPendingPos();
+    }
+    else {
+      this.setState({ selectedVendor: null });
+      setVendorNameFilter(Number(vendorId));
+      setPageNumber(1);
+      getPendingPos();
+    }
+
   }
   selectUserFilter = (userId) => {
+    this.setState({ selectedVendor: null });
     const { setUserNameFilter, setPageNumber, getPendingPos } = this.props;
+    this.setState({ userId: (userId || null) });
     setUserNameFilter(Number(userId));
     setPageNumber(1);
     getPendingPos();
@@ -662,17 +680,21 @@ class allOrdersGrid extends React.Component {
   };
   render() {
     const { pagination, vendors, total_records, pendingPos, users, fetching } = this.props;
+    const { selectedVendor, userId } = this.state;
     let vendorNamesList = [];
     const statuses = pendingPosStatus.map(({ key, value }) => {
       return <Option key={key}>{value}</Option>;
     });
-
     if (vendors && vendors.length) {
-      vendorNamesList = vendors.map(({id, name}) => {
+      let filteredVendors = vendors;
+      if(userId){
+        filteredVendors = vendors.filter(({ user_id }) => user_id == userId);
+      }
+      vendorNamesList = filteredVendors.map(({id, name}) => {
         return <Option key={id}>{name}</Option>;
       });
     }
-
+    
     let usersList = [];
     if (users && users.length) {
       usersList = users.map(({id, full_name}) => {
@@ -709,6 +731,7 @@ class allOrdersGrid extends React.Component {
               key="2"
               allowClear
               showSearch
+              value={ selectedVendor || undefined }
               optionFilterProp="children"
               style={{ width: "200px", marginRight: 5 }}
               placeholder="Search by Vendors"

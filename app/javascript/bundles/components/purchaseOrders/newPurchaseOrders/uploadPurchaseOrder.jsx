@@ -314,7 +314,7 @@ class Grid extends React.Component {
       invalidItem.identityType = identityType;
       invalidItem.reason = 'UPC must always be a 12-digit bar code';
     }
-    else if (['minPrice', 'maxPrice', 'unitCost'].includes(actualKey) && typeof(value) === 'string'){
+    else if (['minPrice', 'maxPrice', 'unitCost', 'shipFee'].includes(actualKey) && typeof(value) === 'string'){
       parsedValue = value.replace(/[$]/g, "");
       parsedValue = trim(parsedValue);
       parsedValue = (/^[.0-9]*$/.test(parsedValue) ? (Number(parsedValue) || null) : null);
@@ -467,6 +467,22 @@ class Grid extends React.Component {
     const formValuesHash = form.getFieldsValue();
     const { fileColumns } = this.state;
     const formValue = formValuesHash['unitCost'];
+    let excludedList = [];
+    excludedList = fileColumns.filter((col) => col !== columnName);
+
+    if (formValue){
+      excludedList.push(formValue);
+    }
+    this.setState({
+      fileColumns: excludedList
+    });
+  }
+
+  selectShipFee = (columnName) => {
+    const { form } = this.props;
+    const formValuesHash = form.getFieldsValue();
+    const { fileColumns } = this.state;
+    const formValue = formValuesHash['shipFee'];
     let excludedList = [];
     excludedList = fileColumns.filter((col) => col !== columnName);
 
@@ -704,7 +720,7 @@ class Grid extends React.Component {
               </Col>
             </Row>
             <Row style={{ marginTop: '21px' }}>
-              <Col span={4}>
+              <Col span={3}>
                 <h5>Unit Cost <span style={{color:'red'}}>*</span></h5>
                 <Form.Item style={{width: '90%'}}>
                   {getFieldDecorator('unitCost')(
@@ -713,6 +729,20 @@ class Grid extends React.Component {
                       showSearch
                       optionFilterProp='children'
                       onChange={this.selectUnitCost}>
+                      {columnOptions}
+                    </Select>
+                  )}
+                </Form.Item>
+              </Col>
+              <Col span={3}>
+                <h5>Ship Fee</h5>
+                <Form.Item style={{width: '90%'}}>
+                  {getFieldDecorator('shipFee')(
+                    <Select
+                      allowClear
+                      showSearch
+                      optionFilterProp='children'
+                      onChange={this.selectShipFee}>
                       {columnOptions}
                     </Select>
                   )}
@@ -763,7 +793,7 @@ class Grid extends React.Component {
                 </Form.Item>
               </Col>
 
-              <Col span={4}>
+              <Col span={3}>
                 <h5>Min Price</h5>
                 <Form.Item style={{width: '90%'}}>
                   {getFieldDecorator('minPrice')(
@@ -778,7 +808,7 @@ class Grid extends React.Component {
                 </Form.Item>
               </Col>
 
-              <Col span={4}>
+              <Col span={3}>
                 <h5>Max Price</h5>
                 <Form.Item style={{width: '90%'}}>
                   {getFieldDecorator('maxPrice')(

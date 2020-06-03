@@ -1,4 +1,5 @@
 class Api::V2::InboundShipmentsController < ActionController::API
+  include ::SellerSkusHelper
   before_action :authenticate_user!
   impersonates :user
   # before_action :check_environment, only: [:add_item_into_shipment, :update_shipment_item, :create_from_plan]
@@ -18,12 +19,13 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
     inbound_shipments = inbound_shipments.where(shipment_status: @shipment_status) if @shipment_status.present?
     inbound_shipments = inbound_shipments.left_outer_joins(outbound_shipments: {vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]}).distinct.where('inbound_shipments.destination_fulfillment_center_id LIKE :search OR inbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{@search}%")
+    inbound_shipments = inbound_shipments.where('lower(outbound_shipments.order_id) LIKE lower(:search) OR lower(outbound_shipments.po_name) LIKE lower(:search)', search: "%#{@smart_keyword}%") if @smart_keyword.present?
     inbound_shipments = inbound_shipments.where(user_id: @user_id) if @user_id.present?
 
     total = inbound_shipments.count
     inbound_shipments = inbound_shipments.page(page_num.to_i).per(per_page.to_i)
 
-    render json: {inbound_shipments: inbound_shipments, total_records: total}, status: 200
+    render json: {inbound_shipments: inbound_shipments.as_json(current_user: current_user), total_records: total}, status: 200
   end
 
   def working_shipments
@@ -35,7 +37,6 @@ class Api::V2::InboundShipmentsController < ActionController::API
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     map_filters(params[:filters_hash])
 
-    ((render json: {success: false, message: 'Missing Are Cases Required filter!'}, status: 422);return) unless @are_cases_required == true || @are_cases_required == false
     work_order = OutboundShipment.find(params[:stage_id])
     user = work_order.try(:vendoritem).try(:vendor).try(:user)
     if user.nil?
@@ -54,8 +55,10 @@ class Api::V2::InboundShipmentsController < ActionController::API
     #   inbound_shipments = current_user.inbound_shipments.all
     # end
 
-    inbound_shipments = user.inbound_shipments.where("shipment_status = 'WORKING'").where(are_cases_required: @are_cases_required)
+    inbound_shipments = user.inbound_shipments.where("shipment_status = 'WORKING'")
+    inbound_shipments = inbound_shipments.where(are_cases_required: @are_cases_required) if @are_cases_required == true || @are_cases_required == false
     inbound_shipments = inbound_shipments.left_outer_joins(outbound_shipments: {vendoritem: [:vendor, { seller_sku: :user }, :vendorasin]}).distinct.where('inbound_shipments.destination_fulfillment_center_id LIKE :search OR inbound_shipments.shipment_id LIKE :search OR seller_skus.item_name LIKE :search OR seller_skus.fnsku LIKE :search OR seller_skus.sku LIKE :search OR lower(vendoritems.vendortitle) LIKE lower(:search) OR lower(vendorasins.name) LIKE lower(:search) OR vendoritems.asin LIKE :search OR vendoritems.upc LIKE :search  OR lower(vendors.name) LIKE lower(:search)', search: "%#{@search}%")
+    inbound_shipments = inbound_shipments.where('lower(outbound_shipments.order_id) LIKE lower(:search) OR lower(outbound_shipments.po_name) LIKE lower(:search)', search: "%#{@smart_keyword}%") if @smart_keyword.present?
 
     inbound_shipments = inbound_shipments.where(user_id: @user_id) if @user_id.present?
     total = inbound_shipments.count
@@ -75,7 +78,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
         status: shipment.shipment_status,
         created_at: shipment.created_at.strftime("%B %d, %Y"),
         tranport_content_tmp: shipment.tranport_content_tmp.presence || shipment.latest_transport_plan,
-        locations: shipment.shipment_locations
+        locations: shipment.shipment_locations.where(user_id: current_user.id)
       }
       data[:operation] = 'add'
       if selected_status == "SHIPMENT"
@@ -193,7 +196,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
     shipments.each do |shipment|
       if shipment[:status]
         shipment[:shipment].inbound_shipment_items.each do |is_item|
-          work_order.sync_quantities_on_create_shipment(shipment, is_item, work_order_detail, shipments.count)
+          work_order.sync_quantities_on_create_shipment(shipment, is_item, work_order_detail, shipments.count, current_user)
         end
         shipment.delete(:shipment)
       end
@@ -260,6 +263,8 @@ class Api::V2::InboundShipmentsController < ActionController::API
       when "shipment_status"
         @shipment_status = filter[:value]
         search_query +=  " AND " + "shipment_status = %#{filter[:value]}%"
+      when "smart_keyword"
+        @smart_keyword = filter[:value]
       end
     end
     search_query
@@ -342,9 +347,9 @@ class Api::V2::InboundShipmentsController < ActionController::API
   def locations
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = map_filters(params[:filters_hash])
-    locations = ShipmentLocation.left_outer_joins(inbound_shipment: :user).where("shipment_locations.location_number LIKE '%#{@search}%' OR inbound_shipments.destination_fulfillment_center_id LIKE '%#{@search}%' OR inbound_shipments.shipment_id LIKE '%#{@search}%'")
+    locations = end_user.shipment_locations.left_outer_joins(inbound_shipment: :user).where("shipment_locations.location_number LIKE '%#{@search}%' OR inbound_shipments.destination_fulfillment_center_id LIKE '%#{@search}%' OR inbound_shipments.shipment_id LIKE '%#{@search}%'")
     locations = locations.where(inbound_shipment_id: nil) if params[:available_locations_only] == "true"
-    locations = locations.where(users: { id: @user_id }) if @user_id.present?
+    locations = locations.where(user_id: @user_id) if @user_id.present?
 
     render json: {locations: locations}, status: 200
   end
@@ -353,7 +358,9 @@ class Api::V2::InboundShipmentsController < ActionController::API
     shipment = InboundShipment.find_by_id(params[:id])
     ((render json: {success: false, message: 'Shipment Not Found!'}, status: 404);return) if shipment.blank?
     ((render json: {success: false, message: 'Only working shipment can be assign to a location!'}, status: 422);return) unless shipment.shipment_status == 'WORKING'
-    location = ShipmentLocation.find_by_id(params[:shipment_location_id])
+    location = end_user.shipment_locations.find_by_id(params[:shipment_location_id])
+    user_ids = shipment.shipment_locations.pluck(:user_id)
+    ((render json: {success: false, message: 'Shipment is already attached to location by other wearhouse!'}, status: 422);return) if (user_ids.present? && [current_user.id] != user_ids)
     ((render json: {success: false, message: 'Shipment Location Not Found!'}, status: 404);return) if location.blank?
     ((render json: {success: false, message: 'Already assigned to other shipment!'}, status: 422);return) if location.inbound_shipment_id.present?
 
@@ -366,7 +373,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
   end
 
   def generate_location
-    ShipmentLocation.where(location_number: (ShipmentLocation.count+1)).first_or_create
+    end_user.shipment_locations.where(location_number: (end_user.shipment_locations.count+1)).first_or_create
     render json: {success: true, message: "Location created successfully!"}, status: 200
   end
 
@@ -807,10 +814,12 @@ class Api::V2::InboundShipmentsController < ActionController::API
         @shipment = user.inbound_shipments.find_or_create_by(shipment_id: shipment_id)
         @shipment.update(pending_po_index_id: pending_po_index_id) if pending_po_index_id
         @shipment.copy_from_plan(ship_plan)
-        location = ShipmentLocation.latest_available_location
-        locations_count = ShipmentLocation.count
-        location = (location.present?) ? location : ShipmentLocation.where(location_number: (locations_count+1)).first_or_create
-        location.update(inbound_shipment_id: @shipment.id)
+        if (by_ppo == false)
+          location = end_user.shipment_locations.latest_available_location
+          locations_count = end_user.shipment_locations.count
+          location = (location.present?) ? location : end_user.shipment_locations.where(location_number: (locations_count+1)).first_or_create
+          location.update(inbound_shipment_id: @shipment.id)
+        end
         ship_plan.inbound_shipplan_items.each do |item|
           if by_ppo
             item_sku = item.try(:pending_po).try(:vendoritem).try(:seller_sku).try(:sku)
