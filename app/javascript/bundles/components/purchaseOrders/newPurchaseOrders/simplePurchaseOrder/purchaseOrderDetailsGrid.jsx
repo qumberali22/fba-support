@@ -568,7 +568,7 @@ class Grid extends React.Component {
       cellStyle: ({ value, data }) => {
         value = data.buyboxprice || value;
         if (!value) {
-          return ({'background-color': 'red', color: 'white', 'text-align': 'center'})
+          return ({'background-color': 'red', color: 'black', 'text-align': 'center'})
         }
 
         return ({'text-align': 'center'})
