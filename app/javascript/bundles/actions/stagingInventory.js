@@ -53,11 +53,11 @@ export const getStagingInventory = () => (dispatch, getState) => {
 
 export const setStageableType = (stageableType) => (dispatch, getState) => {
   const { filters } = getState().stagingInventory;
-  const filterIndex = findIndex(filters, { field: 'stageable_type' });
+  const filterIndex = findIndex(filters, { field: 'workable_type' });
   if (filterIndex === -1) {
     if (stageableType) {
       filters.push({
-        field: 'stageable_type',
+        field: 'workable_type',
         operator: '=',
         value: stageableType
       });
