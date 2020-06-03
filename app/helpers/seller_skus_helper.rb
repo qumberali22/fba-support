@@ -431,7 +431,6 @@ module SellerSkusHelper
         error_list = []
     end
 
-binding.pry
     if success
       creating_list.each do |item|
         unless error_list.include? item[:sku_title]
