@@ -640,7 +640,7 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { users, pagination, total, receiving, fetching, companies = [], current_user, getVendors } = this.props;
+    const { users, pagination, total, receiving, fetching, companies = [], current_user, getVendors, getLocations, internalStorage } = this.props;
     const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin);
 
     const CompanyOptions = companies.map(({ id, name }) => <Option key={id}>{name}</Option>)
@@ -656,6 +656,8 @@ class Grid extends React.Component {
         </Option>
       );
     });
+
+    const { fetchingVendors, fetchingLocations, vendors, locations } = internalStorage || {};
 
     return (
       <div id='inbound-flow-receiving' style={{ height: '100%' }}>
@@ -804,7 +806,12 @@ class Grid extends React.Component {
 
         <InternalStorageModal
           users={users}
-          onChangeUser={(userId) => getVendors({ userId })}
+          onChangeUser={(userId) => {
+            getVendors({ userId })
+            getLocations({ userId })
+          }}
+          loadingVendor={fetchingVendors}
+          loadingLocation={fetchingLocations}
         />
       </div>
     );

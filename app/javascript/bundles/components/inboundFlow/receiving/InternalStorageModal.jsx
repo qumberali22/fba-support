@@ -79,7 +79,9 @@ const InternalStorageModal = ({
   form,
   onChangeUser,
   onChangeVendor,
-  onChangeLocation
+  onChangeLocation,
+  loadingVendor = false,
+  loadingLocation = false
 }) => {
   /////////////////////////// REACT HOOKS ///////////////////////////
   const [isLocationPanelOpen, setIsLocationPanelOpen] = useState(false);
@@ -91,7 +93,7 @@ const InternalStorageModal = ({
 
   return (
     <Modal
-      title="Add Product to internal Storage"
+      title="Add Product to Internal Storage"
       visible={isInternalStorageModalOpen}
       closable={true}
       destroyOnClose={true}
@@ -139,6 +141,7 @@ const InternalStorageModal = ({
               ]
             })(
               <Select
+                loading={loadingVendor}
                 disabled={!getFieldValue('user')}
                 placeholder="Select vendor">
                 {/* {this.state.vendorsList} */}
@@ -154,6 +157,7 @@ const InternalStorageModal = ({
               })(
                 <Select
                   disabled={!getFieldValue('user')}
+                  loading={loadingLocation}
                   showSearch
                   optionFilterProp="children"
                   addonBefore="Sellable: "
@@ -179,7 +183,7 @@ const InternalStorageModal = ({
                     disabled
                     style={{
                       width: '95px',
-                      color: '#000',
+                      color: 'rgba(0, 0, 0, .65)',
                       cursor: 'default'
                     }}
                     value='Sellable: '
@@ -203,7 +207,7 @@ const InternalStorageModal = ({
                     disabled
                     style={{
                       width: '95px',
-                      color: '#000',
+                      color: 'rgba(0, 0, 0, .65)',
                       cursor: 'default'
                     }}
                     value='Unsellable: '

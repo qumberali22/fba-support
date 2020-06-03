@@ -16,6 +16,12 @@ const initialState = {
   updatePackcount: {
     fetching: false,
     newPackcountReceived: {}
+  },
+  internalStorage: {
+    fetchingVendors: false,
+    fetchingLocations: false,
+    vendors: [],
+    locations: []
   }
 };
 
@@ -193,6 +199,29 @@ const inboundFlow = (state = initialState, action) => {
           newPackcountReceived: {}
         }
       }
+    }
+    case 'GET_LOCATIONS_BY_USER_FOR_RECEIVING_REQUEST':
+    case 'GET_VENDORS_BY_USER_FOR_RECEIVING_REQUEST': {
+      return {
+        ...state,
+        internalStorage: {
+          ...state.internalStorage,
+          fetchingLocations: true,
+          fetchingVendors: true
+        }
+      };
+    }
+    case 'GET_VENDORS_BY_USER_FOR_RECEIVING_SUCCESS':
+    case 'GET_LOCATIONS_BY_USER_FOR_RECEIVING_SUCCESS': {
+      return {
+        ...state,
+        internalStorage: {
+          ...state.internalStorage,
+          fetchingLocations: false,
+          fetchingVendors: false,
+          ...action.payload
+        }
+      };
     }
     default:
       return state;
