@@ -477,7 +477,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     @work_order.removed_quantity += params[:quantity].to_i
     @work_order.save
 
-    if ((@work_order.loose_box) && (@work_order.removed_quantity >= @work_order.box_qty))  || ((@work_order.loose_box == false) && (@work_order.removed_quantity >= @work_order.working_quantity))
+    if ((@work_order.loose_box == false) && (@work_order.removed_quantity >= @work_order.box_qty))  || ((@work_order.loose_box) && (@work_order.removed_quantity >= @work_order.working_quantity))
       @work_order.update(removal_label_status: "HIDDEN")
     end
     render json: {success: true, message: "Updated Successfully!", work_order: @work_order}, status: 200

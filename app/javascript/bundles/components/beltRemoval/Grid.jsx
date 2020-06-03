@@ -162,17 +162,28 @@ class Grid extends React.Component {
         cancelText="Close"
       >
         <div style={{ textAlign: "center" }}>
-
-          <Descriptions>
-            <Descriptions.Item label={loose_box ? `Total Bundles` : `Total Boxes`}>{loose_box ? received_quantity : box_qty}</Descriptions.Item>
-            <Descriptions.Item label="Already Removed">{removed_quantity}</Descriptions.Item>
-          </Descriptions>
+          <List
+            size="small"
+            bordered>
+            <List.Item>
+              <List.Item.Meta
+                title={loose_box ? `Total No. of Bundles` : `Total No. of Boxes`}
+              />
+              <div><b>{loose_box ? received_quantity : box_qty}</b></div>
+            </List.Item>
+            <List.Item>
+            <List.Item.Meta
+                title="Already Removed From Belt"
+              />
+              <div><b>{removed_quantity}</b></div>
+            </List.Item>
+          </List>
           <Form layout="vertical">
             <Row style={{ marginTop: 5 }}>
               <Col span={24}>
                 <Form.Item
                   label={loose_box ? `Enter No of Bundles to Remove:` : `Enter No of Boxes to Remove:`}
-                  help={(removeQuantity > quantityLeftToRemove)? `Cannot Remove more than Total` : null}
+                  help={(removeQuantity > quantityLeftToRemove)? `You can remove maximum ${quantityLeftToRemove}` : null}
                 >
                   <Input
                     size="small"
