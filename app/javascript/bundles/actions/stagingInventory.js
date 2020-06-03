@@ -751,6 +751,72 @@ export const removeFromBelt = ({ id, location }) => (dispatch) => {
     });
 };
 
+export const submitGatedPitcure = ({ id, imageUrls }) => (dispatch) => {
+  dispatch({ type: 'UPLOAD_IMAGE_FOR_GATED_ITEMS_REQUEST' });
+  return axios({
+    method: 'PUT',
+    url: `/api/v2/outbound_shipments/${id}`,
+    data: {
+      outbound_shipment: JSON.stringify({
+        images_attributes: imageUrls
+      })
+    }
+  })
+    .then(() => {
+      notification.success({
+        message: 'UPLOAD PICTURES',
+        description: 'Pictures have been uploaded succeessfully.',
+        top: 65
+      });
+
+      dispatch({ type: 'UPLOAD_IMAGE_FOR_GATED_ITEMS_SUCCESS' });
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'UPLOAD PICTURES',
+        description: message || error.message,
+        top: 65
+      });
+      return dispatch({ type: 'UPLOAD_IMAGE_FOR_GATED_ITEMS_FAILED' });
+    });
+};
+
+export const checkSKU = ({ id }) => (dispatch) => {
+  dispatch({ type: 'CHECK_SKU_FOR_GATED_ITEMS_REQUEST' });
+  return axios({
+    method: 'GET',
+    url: `/api/v2/outbound_shipments/${id}/check_sku`
+  })
+    .then(({ data }) => {
+      const { work_order, message } = data || {};
+      notification.success({
+        message: 'Recheck SKU',
+        description: message,
+        top: 65
+      });
+
+      dispatch({ type: 'CHECK_SKU_FOR_GATED_ITEMS_SUCCESS' });
+
+      return { workOrder: work_order };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'Recheck SKU',
+        description: message || error.message,
+        top: 65
+      });
+      return dispatch({ type: 'CHECK_SKU_FOR_GATED_ITEMS_FAILED' });
+    });
+}
+
 export const setScanFilter = ({ shipmentId, fnskus }) => (dispatch, getState) => {
   const { filters } = getState().stagingInventory;
   let filterIndex = findIndex(filters, { field: 'shipment_id' });
