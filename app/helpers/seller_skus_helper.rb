@@ -25,7 +25,7 @@ module SellerSkusHelper
       return result
     end
 
-    header = ['sku','product-id',  'product-id-type', 'price',   'minimum-seller-allowed-price',    'maximum-seller-allowed-price',    'item-condition',   'add-delete',  'fulfillment-center-id', 'batteries_required','supplier_declared_dg_hz_regulation','item_weight','item_weight_unit_of_measure']
+    header = ['sku','product-id',  'product-id-type', 'price',   'item-condition',   'add-delete',  'fulfillment-center-id', 'batteries_required','supplier_declared_dg_hz_regulation','item_weight','item_weight_unit_of_measure']
     header.each do |head|
         feed = "#{feed}#{head}\t"
     end
@@ -41,11 +41,10 @@ module SellerSkusHelper
         delete_list << {sku_title: sku_title, asin_id: vendoritem.vendorasin.id}
 
         bbp = vendoritem.vendorasin.buyboxprice
-        if bbp == 0
-            bbp = 9999.99
-        end
+        bbp = vendoritem.po&.list_price.to_f if bbp == 0
+        bbp = 9999.99 if bbp == 0
         weight = vendoritem.vendorasin.packageweight.nil? ? vendoritem.vendorasin.packageweight : 0
-        feed = "#{feed}#{sku_title}\t#{vendoritem.asin}\t#{id_type}\t#{bbp}\t\t\11\tx\tAMAZON_NA\tFALSE\tunknown\t#{weight}\tKG\t\n"
+        feed = "#{feed}#{sku_title}\t#{vendoritem.asin}\t#{id_type}\t#{bbp}\t11\tx\tAMAZON_NA\tFALSE\tunknown\t#{weight}\tKG\t\n"
     end
 
     if Rails.env.production?
@@ -294,7 +293,7 @@ module SellerSkusHelper
       return result
     end
 
-    header = ['sku','product-id',  'product-id-type', 'price',   'minimum-seller-allowed-price',    'maximum-seller-allowed-price',    'item-condition',   'add-delete',  'fulfillment-center-id', 'batteries_required','supplier_declared_dg_hz_regulation','item_weight','item_weight_unit_of_measure']
+    header = ['sku','product-id',  'product-id-type', 'price',  'item-condition',   'add-delete',  'fulfillment-center-id', 'batteries_required','supplier_declared_dg_hz_regulation','item_weight','item_weight_unit_of_measure']
     header.each do |head|
         feed = "#{feed}#{head}\t"
     end
@@ -336,11 +335,13 @@ module SellerSkusHelper
       bbp = vendoritem.vendorasin.reference_offer.to_f if bbp == 0
       bbp = vendoritem.vendorasin.lowestfbaoffer.to_f if bbp == 0
       bbp = vendoritem.vendorasin.lowestfbmoffer.to_f if bbp == 0
+      bbp = vendoritem.po&.list_price.to_f if bbp == 0
+      bbp = vendoritem.po&.list_price.to_f if bbp == 0
       bbp = 9999 if bbp == 0
 
       weight = vendoritem.vendorasin.packageweight.nil? ? 0 : vendoritem.vendorasin.packageweight
       asin = vendoritem.asin.presence || vendoritem.vendorasin.asin
-      feed = "#{feed}#{sku_title}\t#{asin}\t#{id_type}\t#{bbp}\t#{bbp-0.1}\t#{bbp+1000}\t11\ta\tAMAZON_NA\tFALSE\tunknown\t#{weight}\tKG\t\n"
+      feed = "#{feed}#{sku_title}\t#{asin}\t#{id_type}\t#{bbp}\t11\ta\tAMAZON_NA\tFALSE\tunknown\t#{weight}\tKG\t\n"
     end
 
     if creating_list.count == 0
@@ -468,7 +469,7 @@ module SellerSkusHelper
       return result
     end
 
-    header = ['sku','product-id',  'product-id-type', 'price',   'minimum-seller-allowed-price',    'maximum-seller-allowed-price',    'item-condition',   'add-delete',  'fulfillment-center-id', 'batteries_required','supplier_declared_dg_hz_regulation','item_weight','item_weight_unit_of_measure']
+    header = ['sku','product-id',  'product-id-type', 'price', 'item-condition',   'add-delete',  'fulfillment-center-id', 'batteries_required','supplier_declared_dg_hz_regulation','item_weight','item_weight_unit_of_measure']
     header.each do |head|
         feed = "#{feed}#{head}\t"
     end
@@ -502,11 +503,12 @@ module SellerSkusHelper
       bbp = vendoritem.vendorasin.reference_offer.to_f if bbp == 0
       bbp = vendoritem.vendorasin.lowestfbaoffer.to_f if bbp == 0
       bbp = vendoritem.vendorasin.lowestfbmoffer.to_f if bbp == 0
+      bbp = vendoritem.po&.list_price.to_f if bbp == 0
       bbp = 9999 if bbp == 0
 
       weight = vendoritem.vendorasin.packageweight.nil? ? 0 : vendoritem.vendorasin.packageweight
       asin = vendoritem.asin.presence || vendoritem.vendorasin.asin
-      feed = "#{feed}#{sku_title}\t#{asin}\t#{id_type}\t#{bbp}\t#{bbp-0.1}\t#{bbp+1000}\t11\ta\tAMAZON_NA\tFALSE\tunknown\t#{weight}\tKG\t\n"
+      feed = "#{feed}#{sku_title}\t#{asin}\t#{id_type}\t#{bbp}\t11\ta\tAMAZON_NA\tFALSE\tunknown\t#{weight}\tKG\t\n"
     end
 
     if creating_list.count == 0
