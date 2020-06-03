@@ -75,7 +75,8 @@ const columnsForPO = [
   {
     title: 'Bundle Cost',
     dataIndex: 'packcost',
-    width: 100
+    width: 100,
+    sortable: false
   },
   {
     title: 'Bundle Quantity',
@@ -510,6 +511,7 @@ class Grid extends React.Component {
           width: 105,
           suppressMenu: true,
           headerTooltip: "Bundle Cost",
+          sortable: false,
           cellRenderer: (params) => formatAmount(params.value),
         },
         {
