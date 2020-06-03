@@ -521,7 +521,7 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     elsif @sku_status == false
       work_orders = work_orders.where(seller_skus: {sku_status: "OK"})
     end
-    work_orders = work_orders.distinct
+    work_orders = work_orders.uniq
     total_work_orders = work_orders.count
     work_orders = work_orders.page(page.to_i).per(per_page.to_i)
 
