@@ -508,9 +508,6 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
     work_orders = total_orders.where(workable_id: warehouse_po_ids).or(total_orders.where(workable_type: ['LocationItem', 'FbaRemovalShipment']))
 
-    orders_with_pendings = user_work_orders.where(by_new_flow: true).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin, :pending_pos]).where('pending_pos.created_at < ?', "14 May 2020".to_date.beginning_of_day) if user.is_owner?
-    work_orders += orders_with_pendings if orders_with_pendings.present?
-
     work_orders = work_orders.where(users: { id: user_id }) if user_id.present?
     work_orders = work_orders.where(loose_box: @loose_box) if @loose_box.present?
     work_orders = work_orders.where(shipment_id: @shipment_id) if @shipment_id.present?
@@ -521,7 +518,9 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     elsif @sku_status == false
       work_orders = work_orders.where(seller_skus: {sku_status: "OK"})
     end
-    work_orders = work_orders.uniq
+    orders_with_pendings = user_work_orders.where(by_new_flow: true).joins(vendoritem: [:vendor, { seller_sku: :user }, :vendorasin, :pending_pos]).where('pending_pos.created_at < ?', "14 May 2020".to_date.beginning_of_day) if user.is_owner?
+    ids = orders_with_pendings.present? ? (orders_with_pendings.ids + work_orders.ids) : work_orders.ids
+    work_orders = OutboundShipment.where(id: ids)
     total_work_orders = work_orders.count
     work_orders = work_orders.page(page.to_i).per(per_page.to_i)
 
