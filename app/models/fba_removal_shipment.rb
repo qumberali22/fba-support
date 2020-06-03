@@ -70,7 +70,7 @@ class FbaRemovalShipment < ApplicationRecord
     end
   end
 
-  def self.generate_presigned_urls(current_user, params)
+  def self.generate_presigned_urls(current_user, params, images_for = "fba_removal_images")
     Aws.config[:s3] = {
       region: 'us-west-1',
       credentials: Aws::Credentials.new(

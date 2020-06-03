@@ -31,6 +31,9 @@ const initialState = {
     warehouses: [],
     plans: [],
     updatingQty: false
+  },
+  gatedActions: {
+    fetching: false
   }
 };
 
@@ -446,6 +449,29 @@ const stagingInventory = (state = initialState, action) => {
         ...state,
         fetching: false
       };
+    }
+    case 'CHECK_SKU_FOR_GATED_ITEMS_REQUEST':
+    case 'UPLOAD_IMAGE_FOR_GATED_ITEMS_REQUEST': {
+      return {
+        ...state,
+        gatedActions: {
+          ...state.gatedActions,
+          fetching: true
+        }
+      }
+    }
+    case 'CHECK_SKU_FOR_GATED_ITEMS_FAILED':
+    case 'CHECK_SKU_FOR_GATED_ITEMS_SUCCESS':
+    case 'UPLOAD_IMAGE_FOR_GATED_ITEMS_FAILED':
+    case 'UPLOAD_IMAGE_FOR_GATED_ITEMS_SUCCESS': {
+      return {
+        ...state,
+        gatedActions: {
+          ...state.gatedActions,
+          fetching: false,
+          ...action.payload
+        }
+      }
     }
     default:
       return state;
