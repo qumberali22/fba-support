@@ -328,7 +328,7 @@ module SellerSkusHelper
       end
 
 
-      creating_list << {sku_title: sku_title, asin_id: vendoritem.vendorasin.id}
+      creating_list << {sku_title: sku_title, asin_id: vendoritem.vendorasin.id, seller_sku: vendoritem.seller_sku}
 
       bbp = vendoritem.vendorasin.buyboxprice.to_f
       bbp = sku.price if bbp == 0 and sku.present?
@@ -431,9 +431,11 @@ module SellerSkusHelper
         error_list = []
     end
 
+binding.pry
     if success
       creating_list.each do |item|
         unless error_list.include? item[:sku_title]
+          item[:seller_sku].update(sku: item[:sku_title]) if item[:seller_sku]
           new_sku = user.seller_skus.where(:sku => item[:sku_title], :vendorasin_id => item[:asin_id]).first_or_create
           user.vendoritems.where(:vendorasin_id => item[:asin_id]).each do |vi|
             vi.seller_sku_id = new_sku.id
