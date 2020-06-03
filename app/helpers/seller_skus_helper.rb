@@ -304,7 +304,7 @@ module SellerSkusHelper
     sku_titles = []
 
     vendoritems.each do |vendoritem|
-      if vendoritem.seller_sku.present?
+      if vendoritem.seller_sku.present? && vendoritem.seller_sku.sku_status != "This SKU is currently not in your FBA Catalog. Please try confirming again!"
         sku_title = vendoritem.seller_sku.sku
       else
         sku_title = "#{user.first_name[0..2]}_#{vendoritem.vendorsku}"
