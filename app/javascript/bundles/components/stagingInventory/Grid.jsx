@@ -922,6 +922,8 @@ class Grid extends React.Component {
             placeholder='Select stageable type'
             onChange={this.selectStageableType}>
             <Option value='PendingPo'>Pending PO</Option>
+            <Option value='LocationItem'>Internal Storage</Option>
+            <Option value='FbaRemovalShipment'>Fba Removal Shipment</Option>
           </Select>
         )
       },
