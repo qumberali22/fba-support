@@ -15,8 +15,27 @@ class Api::V2::OutboundShipmentsController < ActionController::API
 
   include ::SellerSkusHelper
   before_action :authenticate_user!
-  before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order, :destroy, :print_fba_labels, :remove_from_belt]
+  before_action :set_outbound_shipment, only: [:get_previous_address, :reset_work_order, :destroy, :print_fba_labels, :remove_from_belt, :check_sku]
   impersonates :user
+
+  def update
+    work_order = OutboundShipment.find_by_id(params[:id])
+    ((render json: {success: false, message: "Work order id is not valid."}, status: 404);return) if work_order.nil?
+
+    if work_order.update(outbound_shipment_params)
+      render json: {success: true, message: 'Updated Successfully!'}, status: 200
+    else
+      render json: {success: false, message: work_order.errors.full_messages}, status: 422
+    end
+  end
+
+  def presigned_urls
+    params[:file_list] = JSON.parse(params[:file_list])
+    ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if params[:file_list].blank?
+    render json: {
+      urls: FbaRemovalShipment.generate_presigned_urls(current_user, params, "gated_item_images")
+    }
+  end
 
   def list_work_order
     per_page   = params[:per_page] || 10
@@ -489,7 +508,26 @@ class Api::V2::OutboundShipmentsController < ActionController::API
     render json: {success: true, message: "Updated Successfully!", work_orders: work_orders}, status: 200
   end
 
+  def check_sku
+    seller_sku = @work_order.vendoritem.seller_sku
+    user = @work_order.vendoritem.seller_sku.user
+    GenerateTestShipmentPlanService.new(user, seller_sku, 1).generate_shipment_plan
+    render json: {success: true, message: "Sku Status refreshed Successfully!", work_order: @work_order.reload}, status: 200
+  end
+
   private
+
+  def outbound_shipment_params
+    params[:outbound_shipment] = JSON.parse(params[:outbound_shipment])
+    params.require(:outbound_shipment).permit(
+      images_attributes: [
+        :id,
+        :name,
+        :url,
+        :_destroy
+      ]
+    )
+  end
 
   def in_list_query(value)
     (["seller_skus.fnsku = '%s'"] * value.size).join(' OR ') % value.collect(&:strip)
