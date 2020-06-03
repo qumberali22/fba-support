@@ -17,7 +17,8 @@ import {
   Modal,
   DatePicker,
   Tag,
-  notification
+  notification,
+  Form
 } from "antd";
 import moment from 'moment';
 
@@ -26,6 +27,7 @@ const { confirm } = Modal;
 class Grid extends React.Component {
   constructor(props) {
     super(props);
+    this.removeQuantityChange = this.removeQuantityChange.bind(this);
   }
 
   componentDidMount(){
@@ -46,7 +48,10 @@ class Grid extends React.Component {
   state = {
     selectedWorkOrder: {},
     workOrderId: null,
-    shipmentId: null
+    shipmentId: null,
+    isRemoveModalOpen: false,
+    removeQuantity: null,
+    quantityLeftToRemove: null
   }
 
   handleWorkOrderSelection = (workOrder) => {
@@ -78,42 +83,110 @@ class Grid extends React.Component {
       });
     }
   }
+  closeModalForStorage = () => {
+    this.setState({ isRemoveModalOpen: false, removeQuantity: null })
+  }
 
-  handleRemoveBelt = () => {
+  removeBeltConfirm = () => {
     const { removeFromBelt, getWorkOrders } = this.props;
-    const { workOrderId, selectedWorkOrder } = this.state;
-
+    const { workOrderId, selectedWorkOrder,removeQuantity } = this.state;
+    
     const locations = this.getLocations(selectedWorkOrder);
     const ref = this;
-    confirm({
-      title: 'Do you want remove Work Order from Belt ?',
-      onOk() {
-        removeFromBelt(workOrderId).then(({ payload }) => {
-          if (payload && payload.success) {
-            notification.success({
-              message: 'REMOVE FROM BELT',
-              description: (
-                <div>
-                  Please Place This Box in Location
-                  {
-                    locations
-                      ? <Tag color="red" style={{ marginLeft: '5px' }}><b>{locations}</b></Tag>
-                      : ' N/A'
-                  }
-                </div>
-              ),
-              top: 90,
-              duration: 0
-            });
-            getWorkOrders().then(() => {
-              ref.selectWorkOrder();
-            });
-          }
+
+    removeFromBelt(workOrderId, removeQuantity).then(({ payload }) => {
+        if (payload && payload.success) {
+          notification.success({
+            message: 'REMOVE FROM BELT',
+            description: (
+              <div>
+                Please Place This Box in Location
+                {
+                  locations
+                    ? <Tag color="red" style={{ marginLeft: '5px' }}><b>{locations}</b></Tag>
+                    : ' N/A'
+                }
+              </div>
+            ),
+            top: 90,
+            duration: 0
+          });
+          getWorkOrders().then(() => {
+            ref.selectWorkOrder();
         });
-      },
-      onCancel() {
-      },
-    })
+        }
+    });
+    this.closeModalForStorage();
+  }
+  removeQuantityChange = (e) => {
+    const { selectedWorkOrder } = this.state;
+    const {
+      removed_quantity,
+      loose_box,
+      received_quantity,
+      box_qty
+    } = selectedWorkOrder || {};
+    const removing = e.target.value.trim();
+    let quantityLeftToRemove;
+    if (loose_box){
+      quantityLeftToRemove = received_quantity - removed_quantity;
+         this.setState({ removeQuantity: removing, quantityLeftToRemove });
+    }
+    else{
+      quantityLeftToRemove = box_qty - removed_quantity;
+         this.setState({ removeQuantity: removing, quantityLeftToRemove });
+    }
+  }
+  handleRemoveBelt = () => {
+
+    const { isRemoveModalOpen, selectedWorkOrder, removeQuantity, quantityLeftToRemove } = this.state;
+
+    const {
+      removed_quantity,
+      box_qty,
+      loose_box,
+      received_quantity
+    } = selectedWorkOrder || {};
+
+    return (
+      <Modal
+        title="Remove From Belt"
+        visible={isRemoveModalOpen}
+        closable={false}
+        destroyOnClose={true}
+        maskClosable={false}
+        onOk={this.removeBeltConfirm}
+        okText="Remove From Belt"
+        okButtonProps={(removeQuantity && removeQuantity > 0 && removeQuantity <= quantityLeftToRemove) ? { disabled: false } : { disabled: true }}
+        onCancel={this.closeModalForStorage}
+        cancelText="Close"
+      >
+        <div style={{ textAlign: "center" }}>
+
+          <Descriptions>
+            <Descriptions.Item label={loose_box ? `Total Bundles` : `Total Boxes`}>{loose_box ? received_quantity : box_qty}</Descriptions.Item>
+            <Descriptions.Item label="Already Removed">{removed_quantity}</Descriptions.Item>
+          </Descriptions>
+          <Form layout="vertical">
+            <Row style={{ marginTop: 5 }}>
+              <Col span={24}>
+                <Form.Item
+                  label={loose_box ? `Enter No of Bundles to Remove:` : `Enter No of Boxes to Remove:`}
+                  help={(removeQuantity > quantityLeftToRemove)? `Cannot Remove more than Total` : null}
+                >
+                  <Input
+                    size="small"
+                    type="number"
+                    onChange={this.removeQuantityChange}
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={2}></Col>
+            </Row>
+          </Form>
+        </div>
+      </Modal>
+      );
   }
 
   showListOfWorkOrders = () => {
@@ -142,7 +215,8 @@ class Grid extends React.Component {
       loose_box,
       ppo_bundle_quantity,
       created_at,
-      received_quantity
+      received_quantity,
+      removed_quantity
     } = selectedWorkOrder || {};
     const { seller_sku } = vendoritem || {};
 
@@ -233,6 +307,13 @@ class Grid extends React.Component {
 
       <List.Item>
         <List.Item.Meta
+          title={<b>Already Removed From Belt</b>}
+        />
+        <div><b>{removed_quantity}</b></div>
+      </List.Item>
+
+      <List.Item>
+        <List.Item.Meta
           title={<b>Date Created</b>}
         />
         <div><b>{moment(created_at).format('LL HH:mm')}</b></div>
@@ -287,12 +368,11 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { selectedWorkOrder, workOrderId } = this.state;
+    const { selectedWorkOrder, workOrderId, quantityLeftToRemove, removeQuantity} = this.state;
     const { inbound_shipment_item } = selectedWorkOrder || {};
     const { inbound_shipment } = inbound_shipment_item || {};
     const { user } = inbound_shipment || {};
     const { work_orders, fetching } = this.props;
-
     return (
         <div id='mainDivForBeltRemovalDetails' style={{ height: '100%', marginLeft: '-20px', marginRight: '-20px', overflowY: 'auto' }}>
             <Spin tip='Loading...' spinning={fetching} style={{ height: '100%' }}>
@@ -317,10 +397,10 @@ class Grid extends React.Component {
                 {this.showListOfWorkOrders()}
               </div>
               <div style={{textAlign:'center'}}>
-                <Button type="primary" disabled={!workOrderId} onClick={this.handleRemoveBelt}>Remove From Belt</Button>
+                <Button type="primary" disabled={!workOrderId} onClick={() => this.setState({isRemoveModalOpen: true})}>Remove From Belt</Button>
               </div>
             </Spin>
-
+            {this.handleRemoveBelt()}
         </div>
     );
   }
