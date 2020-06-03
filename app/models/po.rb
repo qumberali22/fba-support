@@ -64,6 +64,7 @@ class Po < ApplicationRecord
       bundle_quantity: bundle_quantity,
       case_quantity: case_quantity,
       ship_fee: ship_fee,
+      list_price: list_price,
 
       asin: vendoritem.vendorasin.asin,
       vendortitle: vendoritem.title,
