@@ -38,7 +38,6 @@ export const getStorageLocationsItems = () => (dispatch, getState) => {
       return dispatch({ type: 'GET_STORAGE_LOCATIONS_FOR_MASTERS_FAILED' });
     });
 };
-
 export const updateLocationItems = (
   locationId,
   userId,
@@ -349,6 +348,77 @@ export const getAllLocations = () => (dispatch) => {
   });
 };
 
+export const saveItemForStorage = ({
+  itemValue,
+  sellableQuantity,
+  unSellableQuantity,
+  userID,
+  vendorItemId,
+  locationId
+}) => (dispatch) => {
+  dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_REQUEST' });
+
+  let locationItems = [];
+  locationItems = [{
+    item_status: 'Excessive',
+    sellable_quantity: sellableQuantity,
+    unsellable_quantity: unSellableQuantity,
+    item_ref: itemValue
+  }];
+
+  return axios({
+    method: 'post',
+    url: `/api/v2/locations/${locationId}/add_items_to_storage`,
+    params: {
+      user_id: userID,
+      vendor_id: vendorItemId,
+      location_items: JSON.stringify(locationItems)
+    }
+  }).then(({ data }) => {
+    const { success, message } = data;
+    if (success) {
+      return dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_SUCCESS', success });
+    }
+    notification.warning({
+      top: 80,
+      message
+    });
+    return dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_FAILED', success });
+  }).catch(({ response, message }) => {
+    const { data } = response || {};
+    notification.error({
+      top: 80,
+      message: (data && data.message) ? data.message : message
+    });
+    return dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_FAILED', success: false });
+  });
+};
+
+export const getAllLocationsForUser = (id) => (dispatch) => {
+  dispatch({ type: 'GET_ALL_LOCATIONS_FOR_USER_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/locations?user_id=${id}`
+  }).then(({ data }) => dispatch({ type: 'GET_ALL_LOCATIONS_FOR_USER_SUCCESS', payload: data })).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    if (!(isEmpty(data))) {
+      notification.error({
+        message: 'GET ALL LOCATIONS FOR USER',
+        description: data.message,
+        top: 65
+      });
+      return dispatch({ type: 'GET_ALL_LOCATIONS_FOR_USER_FAILED' });
+    }
+    notification.error({
+      message: 'GET ALL LOCATIONS FOR USER',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'GET_ALL_LOCATIONS_FOR_USER_FAILED' });
+  });
+};
 export const getUsers = () => (dispatch) => {
   dispatch({ type: 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_REQUEST' });
 
@@ -372,6 +442,32 @@ export const getUsers = () => (dispatch) => {
       top: 65
     });
     return dispatch({ type: 'GET_ALL_USERS_FOR_FILTER_LOCATIONS_FAILED' });
+  });
+};
+
+export const getVendors = (id) => (dispatch) => {
+  dispatch({ type: 'GET_ALL_VENDORS_FOR_ADDING_ITEM_REQUEST' });
+
+  return axios({
+    method: 'get',
+    url: `/api/v2/locations/vendors?user_id=${id}`
+  }).then(({ data }) => dispatch({ type: 'GET_ALL_VENDORS_FOR_ADDING_ITEM_SUCCESS', payload: data })).catch((error) => {
+    const { response } = error || {};
+    const { data } = response || {};
+    if (!(isEmpty(data))) {
+      notification.error({
+        message: 'GET ALL VENDORS',
+        description: data.message,
+        top: 65
+      });
+      return dispatch({ type: 'GET_ALL_VENDORS_FOR_ADDING_ITEM_FAILED' });
+    }
+    notification.error({
+      message: 'GET ALL VENDORS',
+      description: error.message,
+      top: 65
+    });
+    return dispatch({ type: 'GET_ALL_VENDORS_FOR_ADDING_ITEM_FAILED' });
   });
 };
 

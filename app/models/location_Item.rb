@@ -40,13 +40,14 @@ class LocationItem < ApplicationRecord
       sellable_quantity: sellable_quantity,
       unsellable_quantity: unsellable_quantity,
       staging_quantity: staging_quantity,
-      location: location,
-      user: user,
-      stored_item: storeditem,
+      item_status: item_status,
       relist_status: relist_status,
       relist_message: relist_message,
       relist_sku: relist_sku,
       relist_asin: relist_asin,
+      location: location,
+      stored_item: storeditem,
+      user: user
     }
   end
 

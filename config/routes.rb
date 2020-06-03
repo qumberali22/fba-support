@@ -306,17 +306,20 @@ Rails.application.routes.draw do
 
       post '/location_items/:id/relist' => 'locations#relist'
       post '/location_items/:id/add_to_po' => 'locations#add_to_po'
+      put '/location_items/:id/update_storeditem_quantity' => 'locations#update_storeditem_quantity'
       post '/location_items/:id/generate_work_order' => 'locations#generate_work_order'
       resources :locations, only: [:index, :create, :update] do
         collection do
           get :stored_items_by_user
           get :stored_items
           get :users
+          get :vendors
         end
         member do
           delete :remove_items
           post :location_removal_request
           post :un_assing_location
+          post :add_items_to_storage
         end
       end
 

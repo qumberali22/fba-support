@@ -4,7 +4,7 @@ describe 'Work Order Api' do
 
   path '/api/v2/outbound_shipments/list_work_order' do
     get 'List work order' do
-      tags 'Work Order Api Tag'
+      tags 'Work Order'
       consumes 'application/json', 'application/xml'
       parameter name: :filters_hash, in: :query, required: true, type: :string, description: "{\"filters\":[{\"field\": \"keyword\",\"operator\": \"like\",\"value\": \"4w\"}] }"
       parameter name: :user_id, in: :query, type: :string, required: false
@@ -25,7 +25,7 @@ describe 'Work Order Api' do
 
   path '/api/v2/outbound_shipments/{id}/send_bagger' do
     post 'Send bagger' do
-      tags 'Work Order Api Tag'
+      tags 'Work Order'
       consumes 'application/json', 'application/xml'
       parameter name: :id, in: :path, type: :string, required: true
 

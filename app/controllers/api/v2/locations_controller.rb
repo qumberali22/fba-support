@@ -1,7 +1,8 @@
 class Api::V2::LocationsController < ActionController::API
   before_action :authenticate_user!
   before_action :set_user, only: [:create, :update, :remove_items]
-  before_action :check_authorise_user, only: [:stored_items, :create, :update, :remove_items, :index, :users, :un_assing_location]
+  before_action :setup_user, only: [:add_items_to_storage]
+  before_action :check_authorise_user, only: [:stored_items, :create, :update, :remove_items, :index, :users, :un_assing_location, :add_items_to_storage]
   before_action :check_location_availability, only: [:create]
   after_action  :update_log_history, only: [:remove_items]
   before_action :set_location_item, only: [:relist, :add_to_po, :generate_work_order]
@@ -17,6 +18,12 @@ class Api::V2::LocationsController < ActionController::API
     else
       render json: Location.all.as_json, status: 200
     end
+  end
+
+  def vendors
+    user = User.find_by_id(params[:user_id])
+    ((render json: {success: false, message: 'Invalid user id!'}, status: 422);return) if user.blank?
+    render json: user.vendors, status: 200
   end
 
   def stored_items_by_user
@@ -41,10 +48,24 @@ class Api::V2::LocationsController < ActionController::API
     render json: {success: true, message: @location.add_items(location_params["location_items"])}, status: 200
   end
 
+  def add_items_to_storage
+    params[:location_items] = JSON.parse(params[:location_items])
+    @location = Location.find(params[:id])
+    ((render json: {success: false, message: 'Location is already in use by other user!'}, status: 422);return) if @location && @location.user_id && @location.user_id != @user.id
+    render json: {success: true, message: @location.insert_items(params[:location_items], params[:vendor_id])}, status: 200
+  end
+
   def update
     item = location_params["location_item"]
     ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [item["storeditem_id"]].any?(&:blank?)
     render json: {location_item: Location.find(params[:id]).update_or_add_location(item), success: true}, status: 200
+  end
+
+  def update_storeditem_quantity
+    location_item = LocationItem.find(params[:id])
+    location_item.update(sellable_quantity: params[:sellable_quantity].to_i) if params[:sellable_quantity].present?
+    location_item.update(unsellable_quantity: params[:unsellable_quantity].to_i) if params[:unsellable_quantity].present?
+    render json: {success: true, location_item: location_item}, status: 200
   end
 
   def remove_items
@@ -161,6 +182,11 @@ class Api::V2::LocationsController < ActionController::API
   def set_user
     ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [location_params["user_id"]].any?(&:blank?)
     @user = User.find(location_params["user_id"])
+  end
+
+  def setup_user
+    ((render json: {success: false, message: 'Missing Parameters!'}, status: 422);return) if [params[:user_id]].any?(&:blank?)
+    @user = User.find(params[:user_id])
   end
 
   def validate_new_sku
