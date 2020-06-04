@@ -3,6 +3,9 @@ import { Spin, Tooltip, Popconfirm, Pagination, Icon, PageHeader, Input, Tag, Se
 import { AgGridReact } from 'ag-grid-react';
 import { findKey } from 'lodash';
 import { connect } from 'react-redux';
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import { faWarehouse } from "@fortawesome/free-solid-svg-icons";
 
 import * as actions from '../../../actions/inboundFlow/inboundFlow';
 import {
@@ -33,6 +36,7 @@ import InternalStorageModal from './InternalStorageModal';
 
 const { Option } = Select;
 const { Group } = Input;
+library.add(faWarehouse);
 
 class Grid extends React.Component {
   componentDidMount() {
@@ -77,7 +81,8 @@ class Grid extends React.Component {
   state = {
     isModalOpen: false,
     selectedId: '',
-    selectedNode: ''
+    selectedNode: '',
+    isInternalStorageModalOpen: false
   }
 
   columnDefinitions = [{
@@ -640,9 +645,23 @@ class Grid extends React.Component {
   }
 
   render() {
-    const { users, pagination, total, receiving, fetching, companies = [], current_user, getVendors, getLocations, internalStorage } = this.props;
-    const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin);
+    const {
+      users,
+      pagination,
+      total,
+      receiving,
+      fetching,
+      companies = [],
+      current_user,
+      getVendors,
+      getLocations,
+      internalStorage,
+      saveNewLocation,
+      addIntoInternalStorage
+    } = this.props;
 
+    const { isInternalStorageModalOpen } = this.state;
+    const isAdmin = current_user && (current_user.owner_worker || current_user.is_admin);
     const CompanyOptions = companies.map(({ id, name }) => <Option key={id}>{name}</Option>)
 
     const usersList = users.map(({ id, full_name, email }) => {
@@ -657,7 +676,14 @@ class Grid extends React.Component {
       );
     });
 
-    const { fetchingVendors, fetchingLocations, vendors, locations } = internalStorage || {};
+    const {
+      fetchingVendors,
+      fetchingLocations,
+      vendors,
+      locations,
+      fetchingNewLocation,
+      fetchingNewStorage
+    } = internalStorage || {};
 
     return (
       <div id='inbound-flow-receiving' style={{ height: '100%' }}>
@@ -725,6 +751,16 @@ class Grid extends React.Component {
                 placeholder="Search"
                 style={{ width: '200px' }}
               />
+              <Tooltip title='Add to Internal Storage'>
+                <Button
+                  style={{ marginLeft: '5px' }}
+                  onClick={() => this.setState({ isInternalStorageModalOpen: true })}
+                  type='primary'>
+                  <FontAwesomeIcon
+                    icon='warehouse'
+                  />
+                </Button>
+              </Tooltip>
               <div style={{ marginTop: '5px'}}>
                 <div style={{ float: 'right' }}>
                   <Input
@@ -805,13 +841,33 @@ class Grid extends React.Component {
         />
 
         <InternalStorageModal
+          isVisible={isInternalStorageModalOpen}
+          onClose={() => this.setState({ isInternalStorageModalOpen: false})}
           users={users}
           onChangeUser={(userId) => {
-            getVendors({ userId })
-            getLocations({ userId })
+            getVendors({ userId });
+            getLocations({ userId });
           }}
           loadingVendor={fetchingVendors}
           loadingLocation={fetchingLocations}
+          onSubmitNewLocation={({ userId, setIsLocationPanelOpen, ...rest }) => {
+            saveNewLocation({ userId, ...rest }).then(({ isAdded }) => {
+              if (!isAdded) return;
+              getLocations({ userId });
+              setIsLocationPanelOpen(false);
+            });
+          }}
+          locations={locations}
+          loadingNewLocation={fetchingNewLocation}
+          vendors={vendors}
+          loadingNewStorage={fetchingNewStorage}
+          onSubmitNewStorage={({ resetFields, ...rest }) => {
+            addIntoInternalStorage(rest).then(({ isAdded }) => {
+              if (!isAdded) return;
+              resetFields();
+              this.setState({ isInternalStorageModalOpen: false });
+            });
+          }}
         />
       </div>
     );

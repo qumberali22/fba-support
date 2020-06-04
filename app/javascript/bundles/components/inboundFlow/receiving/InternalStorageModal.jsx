@@ -18,8 +18,25 @@ const formItemStyle = {
   }
 };
 
-const NewLocation = ({ form }) => {
-  const { getFieldDecorator, getFieldValue } = form;
+const NewLocation = ({
+  form,
+  onSubmitNewLocation,
+  getParentFild,
+  loadingNewLocation = false,
+  setIsLocationPanelOpen
+}) => {
+  const { getFieldDecorator, validateFieldsAndScroll } = form;
+
+  const handleNewLocation = (e) => {
+    e.preventDefault();
+    validateFieldsAndScroll((err, values) => {
+      if (!err) {
+        const userId = getParentFild('user');
+        onSubmitNewLocation({ ...values, userId, setIsLocationPanelOpen });
+      }
+    });
+  }
+
   return (
     <div style={{ textAlign: "center" }}>
       <Divider />
@@ -36,26 +53,31 @@ const NewLocation = ({ form }) => {
         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
           <div style={{ width: '45%' }}>
             <Form.Item {...formItemStyle}>
-              {getFieldDecorator('row')(
-                <Input
-                  addonBefore='Row No.'
-                />
+              {getFieldDecorator('row', {
+              rules: [
+                { required: true, message: 'Enter row number' }
+              ]
+            })(
+                <Input addonBefore='Row No.'/>
               )}
             </Form.Item>
           </div>
           <div style={{ width: '45%' }}>
             <Form.Item {...formItemStyle}>
-              {getFieldDecorator('pallet')(
-                <Input
-                  addonBefore='Pallet No.'
-                />
+              {getFieldDecorator('pallet',  {
+              rules: [
+                { required: true, message: 'Enter pallet number' }
+              ]
+            })(
+                <Input addonBefore='Pallet No.' />
               )}
             </Form.Item>
           </div>
         </div>
         <div>
           <Button
-            disabled={!getFieldValue('row') || !getFieldValue('pallet')}
+            onClick={handleNewLocation}
+            loading={loadingNewLocation}
             type='primary'>
             Add Location
           </Button>
@@ -69,38 +91,51 @@ const NewLocationForm = Form.create({ name: 'internalStorageForm' })(NewLocation
 
 
 const InternalStorageModal = ({
-  isInternalStorageModalOpen = true,
+  isVisible,
   onClose,
-  item_value,
   users = [],
   vendors = [],
   locations = [],
-  fetching,
   form,
   onChangeUser,
   onChangeVendor,
   onChangeLocation,
   loadingVendor = false,
-  loadingLocation = false
+  loadingLocation = false,
+  onSubmitNewStorage,
+  loadingNewStorage = false,
+  ...rest
 }) => {
   /////////////////////////// REACT HOOKS ///////////////////////////
   const [isLocationPanelOpen, setIsLocationPanelOpen] = useState(false);
 
-  const { getFieldDecorator, validateFieldsAndScroll, getFieldValue } = form;
+  const { getFieldDecorator, validateFieldsAndScroll, getFieldValue, resetFields } = form;
+
   const locationOptions = locations.map(({ id, pallet, row }) => <Option key={id}>{`Row: ${row}, Pallet: ${pallet}`}</Option>);
   const usersList = users.map(({ id, full_name }) => <Option key={id} value={id}>{full_name}</Option>);
+  const vendorList = vendors.map(({ id, name }) => <Option key={id} value={id}>{name}</Option>);
 
+  const handleSubmitNewLocation = () => {
+    validateFieldsAndScroll((err, values) => {
+      if (!err) onSubmitNewStorage({ ...values, resetFields });
+    });
+  };
 
   return (
     <Modal
       title="Add Product to Internal Storage"
-      visible={isInternalStorageModalOpen}
+      visible={isVisible}
       closable={true}
+      confirmLoading={loadingNewStorage}
       destroyOnClose={true}
       maskClosable={false}
-      okText={fetching ? 'Creating' : 'Create'}
-      onOk={() => validateFieldsAndScroll()}
-      onCancel={onClose}
+      okText='Add To Internal Storage'
+      onOk={handleSubmitNewLocation}
+      onCancel={() => {
+        onClose();
+        resetFields();
+        setIsLocationPanelOpen(false);
+      }}
       cancelText="Close">
       <Fragment>
         <Form
@@ -128,7 +163,10 @@ const InternalStorageModal = ({
             })(
               <Select
                 placeholder="Select user"
-                onChange={onChangeUser}
+                onChange={(userId) => {
+                  onChangeUser(userId);
+                  resetFields(['location', 'vendor']);
+                }}
                 style={{ width: "100%" }}>
                 {usersList}
               </Select>
@@ -144,7 +182,7 @@ const InternalStorageModal = ({
                 loading={loadingVendor}
                 disabled={!getFieldValue('user')}
                 placeholder="Select vendor">
-                {/* {this.state.vendorsList} */}
+                {vendorList}
               </Select>
             )}
           </Form.Item>
@@ -163,7 +201,7 @@ const InternalStorageModal = ({
                   addonBefore="Sellable: "
                   placeholder="Select location"
                   style={{ width: "calc(100% - 33px)" }}>
-                  {/* {this.state.locationOptions} */}
+                  {locationOptions}
                 </Select>
               )}
               <Tooltip title='Add Location'>
@@ -194,6 +232,7 @@ const InternalStorageModal = ({
                     ]
                   })(
                     <InputNumber
+                      min={1}
                       style={{ width: 'calc(100% - 95px)' }}
                     />
                   )}
@@ -218,8 +257,8 @@ const InternalStorageModal = ({
                     ]
                   })(
                     <InputNumber
+                      min={1}
                       style={{ width: 'calc(100% - 95px)' }}
-                      addonBefore="Unsellable: "
                     />
                   )}
                 </Group>
@@ -227,7 +266,14 @@ const InternalStorageModal = ({
             </div>
           </div>
         </Form>
-        {isLocationPanelOpen && <NewLocationForm />}
+        {isLocationPanelOpen
+          && (
+            <NewLocationForm
+              {...rest}
+              getParentFild={getFieldValue}
+              setIsLocationPanelOpen={setIsLocationPanelOpen}
+            />
+          )}
       </Fragment>
     </Modal>
   );

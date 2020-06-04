@@ -21,7 +21,9 @@ const initialState = {
     fetchingVendors: false,
     fetchingLocations: false,
     vendors: [],
-    locations: []
+    locations: [],
+    fetchingNewLocation: false,
+    fetchingNewStorage: false
   }
 };
 
@@ -220,6 +222,44 @@ const inboundFlow = (state = initialState, action) => {
           fetchingLocations: false,
           fetchingVendors: false,
           ...action.payload
+        }
+      };
+    }
+    case 'SAVE_NEW_INTERNAL_LOCATION_FOR_RECEIVING_REQUEST': {
+      return {
+        ...state,
+        internalStorage: {
+          ...state.internalStorage,
+          fetchingNewLocation: true
+        }
+      };
+    }
+    case 'SAVE_NEW_INTERNAL_LOCATION_FOR_RECEIVING_FAILED':
+    case 'SAVE_NEW_INTERNAL_LOCATION_FOR_RECEIVING_SUCCESS': {
+      return {
+        ...state,
+        internalStorage: {
+          ...state.internalStorage,
+          fetchingNewLocation: false
+        }
+      };
+    }
+    case 'SAVE_STORAGE_ITEM_FOR_RECEIVING_REQUEST': {
+      return {
+        ...state,
+        internalStorage: {
+          ...state.internalStorage,
+          fetchingNewStorage: true
+        }
+      };
+    }
+    case 'SAVE_STORAGE_ITEM_FOR_RECEIVING_FAILED':
+    case 'SAVE_STORAGE_ITEM_FOR_RECEIVING_SUCCESS': {
+      return {
+        ...state,
+        internalStorage: {
+          ...state.internalStorage,
+          fetchingNewStorage: false
         }
       };
     }
