@@ -34,10 +34,10 @@ class Location < ApplicationRecord
     lh.update(end_time: nil) if lh.present? && location_items.sum(:quantity) < 1
     items.to_a.each do |item|
       item[:storeditem_id] = get_storeditem_id(item, vendor_id)
-      return "Missing Parameters!" if [item[:storeditem_id]].any?(&:blank?)
+      return ["Missing Parameters!", 422] if [item[:storeditem_id]].any?(&:blank?)
       add_location_item(item)
     end
-    'Items Added/Updated successfully!'
+    ['Items Added/Updated successfully!', 200]
   end
 
   def add_location_item(item)
