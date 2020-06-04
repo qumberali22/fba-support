@@ -30,6 +30,8 @@
 #  invoice_number               :string(255)
 #  ship_fee                     :float(24)        default(0.0)
 #  completed                    :boolean          default(FALSE)
+#  quantity_on_invoice          :integer
+#  reimbursed                   :integer
 #
 # Indexes
 #
@@ -80,6 +82,7 @@ class PendingPo < ApplicationRecord
   }
 
   after_save :update_vendoritem_and_ssku
+  before_update :update_order_quantity
   # after_save :update_shipment_invoice_items, if: -> { bundle_quantity_changed? || cost_changed? }
 
   def bundle_quantity_changed_notification(old_bundle_quantity)
@@ -91,6 +94,10 @@ class PendingPo < ApplicationRecord
     vendoritem.update(packcount: bundle_quantity) if bundle_quantity_changed?
     vendoritem.update(cost: cost) if cost_changed?
     vendoritem.update_seller_sku
+  end
+
+  def update_order_quantity
+    self.order_quantity = quantity_on_invoice if quantity_on_invoice_changed?
   end
 
   # def update_shipment_invoice_items
