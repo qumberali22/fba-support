@@ -406,7 +406,7 @@ module SellerSkusHelper
                             error_message = "#{error_message}#{sku}: #{error_msg}\n"
                             puts "sku_feed#{error_message}"
                           end
-                          error_list << sku
+                          error_list << sku unless (error_message.include? 'seller account is not approved to offer seller-fulfilled')
                       end
                   end
 
