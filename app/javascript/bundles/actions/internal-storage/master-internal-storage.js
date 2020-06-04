@@ -361,15 +361,15 @@ export const saveItemForStorage = ({
   return axios({
     method: 'POST',
     url: `/api/v2/locations/${location}/add_items_to_storage`,
-    params: {
+    data: {
       user_id: user,
       vendor_id: vendor,
-      location_items: JSON.stringify([{
+      location_items: [{
         item_status: 'Excessive',
         sellable_quantity: sellable,
         unsellable_quantity: unsellable,
         item_ref: identity
-      }])
+      }]
     }
   })
   .then(() => {
