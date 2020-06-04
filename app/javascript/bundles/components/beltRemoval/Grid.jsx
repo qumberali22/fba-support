@@ -161,7 +161,7 @@ class Grid extends React.Component {
         onCancel={this.closeModalForStorage}
         cancelText="Close"
       >
-        <div style={{ textAlign: "center" }}>
+        <div>
           <List
             size="small"
             bordered>
