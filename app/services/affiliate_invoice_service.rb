@@ -44,19 +44,20 @@ class AffiliateInvoiceService
     work_book = xlsx_package.workbook
 
     work_book.add_worksheet(name: "#{affiliate.full_name}") do |sheet|
+      total_stats = []
       work_book.styles.fonts.first.name = 'Calibri'
       user_skus = skus_data(affiliate, start_date, end_date)
 
       pallet_charges = PreparationCharge.where(charge_type: "Pallets").joins(shipment_invoice: {inbound_shipment: :user}).where('users.id = ? AND inbound_shipments.created_at between ? AND ?', affiliate.id, start_date, end_date).sum("preparation_charges.units * preparation_charges.unit_price")
       shipping_handling_charges = ShipmentInvoice.joins(inbound_shipment: :user).where('users.id = ? AND inbound_shipments.created_at between ? AND ?', affiliate.id, start_date, end_date).sum(:shipping_handling_fee)
-      total_stats = user_skus.sum{|a| a[:orders].map{|b| [b[:sales_amount], b[:total_pack_cost], b[:amazon_fee_total], b[:amazon_finalcials_total], b[:amazon_promotions_total], b[:sales_price_profit] ]} }.transpose.map {|x| x.reduce(:+)}
+      total_stats = user_skus.sum{|a| a[:orders].map{|b| [b[:sales_amount], b[:total_pack_cost], b[:amazon_fee_total], b[:amazon_finalcials_total], b[:amazon_promotions_total], b[:sales_price_profit] ]} }.transpose.map {|x| x.reduce(:+)} if user_skus.present?
 
-      sheet.add_row ["Total Sales", total_stats[0]], b: true, sz: 15, a: true
-      sheet.add_row ["Total Product Cost", total_stats[1]], b: true, sz: 15, a: true
-      sheet.add_row ["Total Amazon Fees", total_stats[2] + total_stats[3] + total_stats[4] ], b: true, sz: 15, a: true
+      sheet.add_row ["Total Sales", total_stats[0].to_f], b: true, sz: 15, a: true
+      sheet.add_row ["Total Product Cost", total_stats[1].to_f], b: true, sz: 15, a: true
+      sheet.add_row ["Total Amazon Fees", total_stats[2].to_f + total_stats[3].to_f + total_stats[4].to_f ], b: true, sz: 15, a: true
       sheet.add_row ["Total Sales.Support Fees", pallet_charges + shipping_handling_charges], b: true, sz: 15, a: true
-      sheet.add_row ["Total Profit", total_stats[5]], b: true, sz: 15, a: true
-      sheet.add_row ["Valiant Share", total_stats[5] * 0.3], b: true, sz: 15, a: true
+      sheet.add_row ["Total Profit", total_stats[5].to_f], b: true, sz: 15, a: true
+      sheet.add_row ["Valiant Share", total_stats[5].to_f * 0.3], b: true, sz: 15, a: true
       sheet.add_row ["", "", "", ""]
 
       headers = ["Order Id", "Sales Units", "Sales Amount", "Pack Cost", "Amazon Finalcials Total", "Amazon Promotions Total", "Amazon Fee Total", "Prep Fee","Profit", "30\% profit"]
