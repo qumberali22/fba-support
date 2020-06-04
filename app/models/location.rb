@@ -61,7 +61,7 @@ class Location < ApplicationRecord
     if item[:item_ref].length == 10
       vendorasin = Vendorasin.find_or_create_by(asin: item[:item_ref])
       ReListSkuWorker.new.fill_vendorasin([vendorasin.id])
-      Vendor.find(vendor_id).vendoritems.where(vendorasin_id: vendorasin.id).first_or_create
+      Vendor.find(vendor_id).vendoritems.where(vendorasin_id: vendorasin.id).first_or_create.id
     elsif item[:item_ref].length == 12
       vendorasin = Vendorasin.where(upc: item[:item_ref]).first
       if vendorasin.present?
@@ -69,7 +69,7 @@ class Location < ApplicationRecord
       else
         parse_product_data(item[:item_ref])
       end
-      ReListSkuWorker.new.fill_vendorasin([vendorasin.id])
+      ReListSkuWorker.new.fill_vendorasin([vendorasin.id]).id
     else
 
     end
