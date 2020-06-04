@@ -349,48 +349,51 @@ export const getAllLocations = () => (dispatch) => {
 };
 
 export const saveItemForStorage = ({
-  itemValue,
-  sellableQuantity,
-  unSellableQuantity,
-  userID,
-  vendorItemId,
-  locationId
+  identity,
+  sellable,
+  unsellable,
+  user,
+  vendor,
+  location
 }) => (dispatch) => {
   dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_REQUEST' });
 
-  let locationItems = [];
-  locationItems = [{
-    item_status: 'Excessive',
-    sellable_quantity: sellableQuantity,
-    unsellable_quantity: unSellableQuantity,
-    item_ref: itemValue
-  }];
-
   return axios({
-    method: 'post',
-    url: `/api/v2/locations/${locationId}/add_items_to_storage`,
+    method: 'POST',
+    url: `/api/v2/locations/${location}/add_items_to_storage`,
     params: {
-      user_id: userID,
-      vendor_id: vendorItemId,
-      location_items: JSON.stringify(locationItems)
+      user_id: user,
+      vendor_id: vendor,
+      location_items: JSON.stringify([{
+        item_status: 'Excessive',
+        sellable_quantity: sellable,
+        unsellable_quantity: unsellable,
+        item_ref: identity
+      }])
     }
-  }).then(({ data }) => {
-    const { success, message } = data;
-    if (success) {
-      return dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_SUCCESS', success });
-    }
-    notification.warning({
-      top: 80,
-      message
+  })
+  .then(() => {
+    notification.success({
+      message: 'SAVE STORAGE',
+      description: 'Item has been added successfully into internal storage',
+      top: 65
     });
-    return dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_FAILED', success });
-  }).catch(({ response, message }) => {
+
+    dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_SUCCESS' });
+    return { isAdded: true };
+  })
+  .catch((error) => {
+    const { response } = error || {};
     const { data } = response || {};
+    const { message } = data || {};
+
     notification.error({
-      top: 80,
-      message: (data && data.message) ? data.message : message
+      message: 'SAVE STORAGE',
+      description: message || error.message,
+      top: 65
     });
-    return dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_FAILED', success: false });
+    dispatch({ type: 'SAVE_ITEM_FOR_STORAGE_FAILED' });
+    return { error };
   });
 };
 
@@ -496,4 +499,43 @@ export const setPageNumber = (pageNumber) => (dispatch) => {
 
 export const setPageSize = (pageSize) => (dispatch) => {
   dispatch({ type: 'SET_PAGINATION_LOCATIONS_FOR_MASTER', payload: { pageSize } });
+};
+
+export const saveNewLocation = ({ row, pallet, userId }) => (dispatch) => {
+  dispatch({ type: 'SAVE_NEW_INTERNAL_LOCATION_FOR_MASTER_STORAGE_REQUEST' });
+
+  return axios({
+    method: 'POST',
+    url: '/api/v2/locations',
+    params: {
+      location: {
+        pallet,
+        row,
+        user_id: userId
+      }
+    }
+  })
+    .then(() => {
+      notification.success({
+        message: 'SAVE NEW LOCATION',
+        description: 'New location has been added successfully',
+        top: 65
+      });
+      dispatch({ type: 'SAVE_NEW_INTERNAL_LOCATION_FOR_MASTER_STORAGE_SUCCESS' });
+      return { isAdded: true };
+    })
+    .catch((error) => {
+      const { response } = error || {};
+      const { data } = response || {};
+      const { message } = data || {};
+
+      notification.error({
+        message: 'SAVE NEW LOCATION',
+        description: message || error.message,
+        top: 65
+      });
+
+      dispatch({ type: 'SAVE_NEW_INTERNAL_LOCATION_FOR_MASTER_STORAGE_FAILED' });
+      return { error };
+    });
 };

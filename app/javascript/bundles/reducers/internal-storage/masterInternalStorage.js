@@ -10,6 +10,7 @@ const initialState = {
   updatedLocationItem: {},
   locations: [],
   sortOptions: {},
+  fetchingNewLocation: false,
   pagination: {
     pageNumber: 1,
     pageSize: 25
@@ -144,6 +145,19 @@ const masterInternalStorage = (state = initialState, action) => {
           ...action.payload
         }
       };
+    }
+    case 'SAVE_NEW_INTERNAL_LOCATION_FOR_MASTER_STORAGE_REQUEST': {
+      return {
+        ...state,
+        fetchingNewLocation: true,
+      }
+    }
+    case 'SAVE_NEW_INTERNAL_LOCATION_FOR_MASTER_STORAGE_FAILED':
+    case 'SAVE_NEW_INTERNAL_LOCATION_FOR_MASTER_STORAGE_SUCCESS': {
+      return {
+        ...state,
+        fetchingNewLocation: false,
+      }
     }
     default:
       return state;

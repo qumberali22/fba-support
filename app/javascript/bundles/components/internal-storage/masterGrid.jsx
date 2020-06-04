@@ -2,9 +2,15 @@ import React from "react";
 import { Tooltip, Spin, Row, Col, Tag, Divider, Select, PageHeader, Input, Icon, Pagination, Button, Modal, notification } from 'antd';
 import { AgGridReact } from "ag-grid-react";
 import { isEmpty } from 'lodash';
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import { faWarehouse } from "@fortawesome/free-solid-svg-icons";
+
+import InternalStorageModal from '../inboundFlow/receiving/InternalStorageModal';
 
 const { confirm } = Modal;
 const { Option } = Select;
+library.add(faWarehouse);
 
 const sideBar = {
   toolPanels: [{
@@ -713,7 +719,7 @@ class Grid extends React.Component {
     const { users, userLocations, fetching } = this.props;
     let locationOptions = [];
     if (userLocations && userLocations.length) {
-      locationOptions = userLocations.map(({id, pallet, row}) => {
+      locationOptions = userLocations.map(({ id, pallet, row }) => {
         return <Option key={id}>{`Row: ${row}, Pallet: ${pallet}`}</Option>;
       });
     }
@@ -722,7 +728,7 @@ class Grid extends React.Component {
       usersList = users.map(({ id, full_name }) => {
         full_name = ((full_name === '' || full_name === ' ') ? null : full_name);
         let user_name;
-        if (full_name){
+        if (full_name) {
           user_name = full_name.trim();
         } else {
           user_name = 'N/A';
@@ -733,28 +739,28 @@ class Grid extends React.Component {
           </Option>
         );
       });
-  }
+    }
 
     return (
       <Modal
         title="Add Product to internal Storage"
-        visible={isNewItemModalOpen}
+        //visible={isNewItemModalOpen}
         closable={false}
         destroyOnClose={true}
         maskClosable={false}
         onOk={this.createNewItem}
         okText={fetching ? 'Creating' : 'Create'}
-        okButtonProps={(item_value && userId && vendorId && locationId )  ? { disabled: false, loading: fetching} : { disabled: true }}
+        okButtonProps={(item_value && userId && vendorId && locationId) ? { disabled: false, loading: fetching } : { disabled: true }}
         onCancel={this.closeModalForStorage}
         cancelText="Close"
       >
         <div style={{ textAlign: "center" }}>
           <Row style={{ marginTop: 5 }}>
-          <Col span={24}>
+            <Col span={24}>
               <Input
                 placeholder="Enter ASIN/UPC"
                 value={item_value}
-                onChange={({target}) => this.setState({item_value: target.value.trim()})}
+                onChange={({ target }) => this.setState({ item_value: target.value.trim() })}
               />
             </Col>
           </Row>
@@ -806,7 +812,7 @@ class Grid extends React.Component {
                 type="number"
                 addonBefore="Sellable: "
                 value={sellable_quantity}
-                onChange={({target}) => this.setState({sellable_quantity: target.value.trim()})}
+                onChange={({ target }) => this.setState({ sellable_quantity: target.value.trim() })}
               />
             </Col>
             <Col span={2}></Col>
@@ -815,7 +821,7 @@ class Grid extends React.Component {
                 type="number"
                 addonBefore="Unsellable: "
                 value={unsellable_quantity}
-                onChange={({target}) => this.setState({unsellable_quantity: target.value.trim()})}
+                onChange={({ target }) => this.setState({ unsellable_quantity: target.value.trim() })}
               />
             </Col>
           </Row>
@@ -823,8 +829,25 @@ class Grid extends React.Component {
       </Modal>
     );
   }
+
   render() {
-    const { totalRecords, locationsItems, locations, fetching, pagination, users } = this.props;
+    const {
+      totalRecords,
+      locationsItems,
+      locations,
+      fetching,
+      pagination,
+      users,
+      getVendors,
+      getAllLocationsForUser,
+      vendors,
+      userLocations,
+      saveItemForStorage,
+      saveNewLocation,
+      fetchingNewLocation
+    } = this.props;
+    const { isNewItemModalOpen } = this.state;
+
     let locationsList = [];
     let usersList = [];
 
@@ -858,11 +881,20 @@ class Grid extends React.Component {
           style={{ height: '54px' }}
           title='Internal Storage'
           extra={[
-            <Tooltip title='Add Product To Storage'>
-            <Button style={{marginLeft:5}} onClick={() => this.setState({isNewItemModalOpen: true})} type='primary' icon='plus'/>
-          </Tooltip>,
+            <Tooltip
+              title='Add to Internal Storage'
+              key='1'>
+              <Button
+                style={{ marginLeft: '5px' }}
+                onClick={() => this.setState({ isNewItemModalOpen: true })}
+                type='primary'>
+                <FontAwesomeIcon
+                  icon='warehouse'
+                />
+              </Button>
+            </Tooltip>,
             <Select
-              key='1'
+              key='2'
               maxTagTextLength={10}
               showSearch
               allowClear
@@ -873,7 +905,7 @@ class Grid extends React.Component {
                 {locationsList}
             </Select>,
             <Select
-              key='2'
+              key='3'
               maxTagTextLength={10}
               showSearch
               allowClear
@@ -883,7 +915,7 @@ class Grid extends React.Component {
               onChange={this.selectUserFilter}>
                 {usersList}
             </Select>,
-            <Input key='3' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by ASIN/SKU/TITLE" style={{ width: 250 }} />,
+            <Input key='4' onChange={(e) => { e.persist(); this.setKeywordFilter(e); }} placeholder="Search by ASIN/SKU/TITLE" style={{ width: 250 }} />,
           ]}
         />
         <Spin tip='Loading...' spinning={fetching}>
@@ -937,6 +969,37 @@ class Grid extends React.Component {
         {this.renderModalForRelist()}
         {this.renderModalForPO()}
         {this.openModalForItemCreation()}
+
+
+        <InternalStorageModal
+          isVisible={isNewItemModalOpen}
+          onClose={() => this.setState({ isNewItemModalOpen: false })}
+          users={users}
+          onChangeUser={(userId) => {
+            getVendors(userId);
+            getAllLocationsForUser(userId);
+          }}
+          loadingVendor={fetching}
+          loadingLocation={fetching}
+          onSubmitNewLocation={({ userId, setIsLocationPanelOpen, ...rest }) => {
+            saveNewLocation({ userId, ...rest }).then(({ isAdded }) => {
+              if (!isAdded) return;
+              getAllLocationsForUser(userId);
+              setIsLocationPanelOpen(false);
+            });
+          }}
+          locations={userLocations}
+          loadingNewLocation={fetchingNewLocation}
+          vendors={vendors}
+          loadingNewStorage={fetching}
+          onSubmitNewStorage={({ resetFields, ...rest }) => {
+            saveItemForStorage(rest).then(({ isAdded }) => {
+              if (!isAdded) return;
+              resetFields();
+              this.setState({ isNewItemModalOpen: false });
+            });
+          }}
+        />
       </div>
     );
   }
