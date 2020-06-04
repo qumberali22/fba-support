@@ -77,8 +77,7 @@ class Location < ApplicationRecord
 
 
     def parse_product_data upc
-      matching_products = client.get_matching_product_for_id('UPC', upc).parse
-
+      matching_products = user.set_client.get_matching_product_for_id('UPC', upc).parse
       asins = [product_data["Products"]["Product"]].flatten
       asins.each do |asin_data|
         asin = asin_data["Identifiers"]["MarketplaceASIN"]["ASIN"]
