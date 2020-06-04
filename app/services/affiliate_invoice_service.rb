@@ -70,7 +70,7 @@ class AffiliateInvoiceService
       end
     end
     File.write(save_path, xlsx_package.to_stream.read)
-    s3_csv_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.csv", body: open(save_path, 'rb'), acl: 'public-read'})
+    s3_csv_object = S3_BUCKET.put_object({ key: "#{month}_#{year}_#{affiliate.id}_#{affiliate.email}.xlsx", body: open(save_path, 'rb'), acl: 'public-read'})
     s3_csv_object
   end
 
