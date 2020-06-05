@@ -19,6 +19,14 @@ class Api::V2::LocationsController < ActionController::API
     end
   end
 
+  def get
+    if current_user.admin?
+      render json: Location.all.as_json, status: 200
+    else
+      render json: current_user.locations, status: 200
+    end
+  end
+
   def stored_items_by_user
     params[:filters_hash] = JSON.parse(params[:filters_hash])
     query = FiltersService.generate_query(params[:filters_hash], "location_items")

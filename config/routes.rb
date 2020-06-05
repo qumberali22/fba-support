@@ -312,6 +312,7 @@ Rails.application.routes.draw do
           get :stored_items_by_user
           get :stored_items
           get :users
+          get :get
         end
         member do
           delete :remove_items
