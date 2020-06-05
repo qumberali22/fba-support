@@ -168,6 +168,18 @@ class InboundShipmentItem < ApplicationRecord
     inbound_shipment.user.seller_skus.find_by(sku: seller_sku)
   end
 
+  def sync_internal_storage_quantity
+    outbound_shipments.each do |work_order|
+      if work_order.workable_type == 'LocationItem'
+        workable = work_order.workable
+        returned_quantity = work_order.in_shipment_quantity
+        workable.staging_quantity = workable.staging_quantity + returned_quantity
+        workable.sellable_quantity = workable.sellable_quantity + returned_quantity
+        workable.save
+      end
+    end
+  end
+
   private
   def number_to_currency(str)
     ActionController::Base.helpers.number_to_currency(str, delimiter: "", unit: "").to_f

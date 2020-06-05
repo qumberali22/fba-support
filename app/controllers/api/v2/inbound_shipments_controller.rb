@@ -298,6 +298,7 @@ class Api::V2::InboundShipmentsController < ActionController::API
 
     result = updateshipment(inbound_shipment.id, work_orders.first.id, 0)
     if result[:status]
+      inbound_shipment_item.sync_internal_storage_quantity
       inbound_shipment_item.destroy
       work_orders.update_all(shipment_id: "", stage_status: "RECEIVED", in_shipment_quantity: 0, work_order_detail_id: nil, inbound_shipment_item_id: nil, removal_label_status: nil)
       render json: {status: true, message: "Shipment Item destroyed successfully!"}, status: 200

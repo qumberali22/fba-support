@@ -1,4 +1,6 @@
 class Api::V2::LocationsController < ActionController::API
+  include ::SellerSkusHelper
+
   before_action :authenticate_user!
   before_action :set_user, only: [:create, :update, :remove_items]
   before_action :check_authorise_user, only: [:stored_items, :create, :update, :remove_items, :index, :users, :un_assing_location]
