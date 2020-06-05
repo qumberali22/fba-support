@@ -336,7 +336,6 @@ module SellerSkusHelper
       bbp = vendoritem.vendorasin.lowestfbaoffer.to_f if bbp == 0
       bbp = vendoritem.vendorasin.lowestfbmoffer.to_f if bbp == 0
       bbp = vendoritem.po&.list_price.to_f if bbp == 0
-      bbp = vendoritem.po&.list_price.to_f if bbp == 0
       bbp = 9999 if bbp == 0
 
       weight = vendoritem.vendorasin.packageweight.nil? ? 0 : vendoritem.vendorasin.packageweight
@@ -423,7 +422,7 @@ module SellerSkusHelper
               retry
             end
             result[:status] = 500;
-            error_message = error.to_s
+            error_message = error.to_s unless (error.to_s.include? 'seller account is not approved to offer seller-fulfilled')
             return result
           end
       end
