@@ -362,7 +362,7 @@ module SellerSkusHelper
         return result
       rescue Exception => error
         result[:status] = 500;
-        result[:error_message] = error.to_s
+        result[:error_message] = error.to_s unless (error.to_s.include? 'seller account is not approved to offer seller-fulfilled')
         return result
       end
 
@@ -402,7 +402,7 @@ module SellerSkusHelper
                             item = Vendoritem.where(id: ids).find_by(vendorasin_id: error_asin_id)
                             item.po.update(sku_status: error_msg) if item && item.po
                             item.seller_sku.update(sku_status: error_msg) if item.seller_sku.present?
-                            error_message = "#{error_message}#{sku}: #{error_msg}\n"
+                            error_message = "#{error_message}#{sku}: #{error_msg}\n" unless ((error_msg.include? 'seller account is not approved to offer seller-fulfilled') || (error_message.include? 'seller account is not approved to offer seller-fulfilled'))
                             puts "sku_feed#{error_message}"
                           end
                           error_list << sku unless (error_message.include? 'seller account is not approved to offer seller-fulfilled')
