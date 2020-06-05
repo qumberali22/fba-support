@@ -312,10 +312,7 @@ module SellerSkusHelper
 
         sku_title = "#{sku_title}_#{[*('a'..'z'),*('0'..'9')].shuffle[0,3].join}" if recreate
         sku = user.seller_skus.valid.find_by(:vendorasin_id => vendoritem.vendorasin.id)
-        unless sku.nil?
-          vendoritem.update(seller_sku_id: sku.id)
-          next
-        end
+
         count = SellerSku.where('sku like ? or sku = ?', "#{sku_title}-%","#{sku_title}").count + sku_titles.count(sku_title)
         sku_titles << sku_title
 
