@@ -670,7 +670,8 @@ class Grid extends React.Component {
       userLocations,
       saveItemForStorage,
       saveNewLocation,
-      fetchingNewLocation
+      fetchingNewLocation,
+      getStorageLocationsItems
     } = this.props;
     const { isNewItemModalOpen } = this.state;
 
@@ -822,6 +823,7 @@ class Grid extends React.Component {
               if (!isAdded) return;
               resetFields();
               this.setState({ isNewItemModalOpen: false });
+              getStorageLocationsItems();
             });
           }}
         />

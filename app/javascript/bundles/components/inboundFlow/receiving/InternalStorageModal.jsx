@@ -1,5 +1,7 @@
 import React, { Fragment, useState } from 'react';
 import { Modal, Select, InputNumber, Input, Form, Button, Divider, Tooltip } from 'antd';
+
+import { ASIN, UPC } from '../../../../utils/regex';
 const { Option } = Select;
 const { Group } = Input;
 
@@ -18,10 +20,18 @@ const formItemStyle = {
   }
 };
 
+const validateIdentity = (rule, value, callback) => {
+  if (value && !ASIN.test(value) && !UPC.test(value)) {
+    callback('Invalid ASIN or UPC');
+  } else {
+    callback();
+  }
+}
+
 const NewLocation = ({
   form,
   onSubmitNewLocation,
-  getParentFild,
+  getParentFields,
   loadingNewLocation = false,
   setIsLocationPanelOpen
 }) => {
@@ -31,7 +41,7 @@ const NewLocation = ({
     e.preventDefault();
     validateFieldsAndScroll((err, values) => {
       if (!err) {
-        const userId = getParentFild('user');
+        const userId = getParentFields('user');
         onSubmitNewLocation({ ...values, userId, setIsLocationPanelOpen });
       }
     });
@@ -146,7 +156,8 @@ const InternalStorageModal = ({
           <Form.Item {...formItemStyle}>
             {getFieldDecorator('identity', {
               rules: [
-                { required: true, message: 'Enter ASIN or UPC' }
+                { required: true, message: 'Enter ASIN or UPC' },
+                { validator: validateIdentity }
               ]
             })(
               <Input
@@ -251,13 +262,9 @@ const InternalStorageModal = ({
                     }}
                     value='Unsellable: '
                   />
-                  {getFieldDecorator('unsellable', {
-                    rules: [
-                      { required: true, message: 'Enter Unsellable Quantity' }
-                    ]
-                  })(
+                  {getFieldDecorator('unsellable')(
                     <InputNumber
-                      min={1}
+                      min={0}
                       style={{ width: 'calc(100% - 95px)' }}
                     />
                   )}
@@ -270,7 +277,7 @@ const InternalStorageModal = ({
           && (
             <NewLocationForm
               {...rest}
-              getParentFild={getFieldValue}
+              getParentFields={getFieldValue}
               setIsLocationPanelOpen={setIsLocationPanelOpen}
             />
           )}
