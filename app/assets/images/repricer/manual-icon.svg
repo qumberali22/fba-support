@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="117" height="103" viewBox="0 0 117 103">
+  <g fill="none" fill-rule="evenodd" transform="translate(.784 .87)">
+    <rect width="75" height="71" x="23.216" y="15.131" fill="#E68F21"/>
+    <rect width="4.634" height="4.634" x="5.102" y="63.427" fill="#51C733" fill-opacity=".2" fill-rule="nonzero" rx="2.317" transform="rotate(-48.062 7.42 65.744)"/>
+    <rect width="4.634" height="4.634" x="106.742" y="42.997" fill="#51C733" fill-opacity=".2" fill-rule="nonzero" rx="2.317" transform="rotate(86.938 109.06 45.314)"/>
+    <rect width="4.634" height="4.634" x="22.942" y="96.108" fill="#51C733" fill-opacity=".2" fill-rule="nonzero" rx="2.317" transform="rotate(-13.498 25.259 98.425)"/>
+    <rect width="4.634" height="4.634" x="57.469" y="1" fill="#51C733" fill-opacity=".2" fill-rule="nonzero" rx="2.317" transform="rotate(121.502 59.786 3.317)"/>
+    <rect width="4.634" height="4.634" x="19.506" y="50.572" fill="#51C733" fill-opacity=".2" fill-rule="nonzero" rx="2.317" transform="rotate(165.062 21.824 52.89)"/>
+    <rect width="4.634" height="4.634" x="98.939" y="14.606" fill="#51C733" fill-opacity=".2" fill-rule="nonzero" rx="2.317" transform="rotate(-59.938 101.256 16.923)"/>
+    <rect width="4.634" height="4.634" x="109.787" y="62.432" fill="#51C733" fill-opacity=".2" fill-rule="nonzero" rx="2.317" transform="rotate(-59.938 112.104 64.75)"/>
+    <rect width="4.634" height="4.634" x="38.809" y="85.34" fill="#51C733" fill-opacity=".2" fill-rule="nonzero" rx="2.317" transform="rotate(-160.375 41.127 87.657)"/>
+    <rect width="4.634" height="4.634" x="19.346" y="25.242" fill="#51C733" fill-opacity=".2" fill-rule="nonzero" rx="2.317" transform="rotate(-25.375 21.663 27.56)"/>
+    <rect width="6.106" height="6.106" x="17.14" y="74.064" fill="#51C733" fill-opacity=".2" fill-rule="nonzero" rx="1" transform="rotate(-48.062 20.193 77.117)"/>
+    <rect width="8.599" height="8.599" x="75.5" y="5.197" fill="#51C733" fill-opacity=".2" fill-rule="nonzero" rx="1" transform="rotate(86.938 79.8 9.496)"/>
+    <rect width="7.004" height="7.004" x="1" y="39.943" fill="#51C733" fill-opacity=".2" fill-rule="nonzero" rx="1" transform="rotate(165.062 4.502 43.445)"/>
+    <rect width="6.234" height="6.234" x="108.167" y="27.49" fill="#51C733" fill-opacity=".2" fill-rule="nonzero" rx="1" transform="rotate(-59.938 111.284 30.607)"/>
+    <rect width="7.359" height="7.359" x="56.373" y="91.171" fill="#51C733" fill-opacity=".2" fill-rule="nonzero" rx="1" transform="rotate(-59.938 60.053 94.85)"/>
+    <polygon fill="#E7CC2D" fill-rule="nonzero" points="38.494 55.495 38.494 25.495 15.208 25.495 15.208 .15 0 .15 0 55.495" transform="translate(23.216 23.13)"/>
+    <rect width="4" height="71" x="23.216" y="15.131" fill="#FAEA92" opacity=".3"/>
+  </g>
+</svg>

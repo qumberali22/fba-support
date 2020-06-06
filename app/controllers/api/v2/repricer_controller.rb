@@ -105,6 +105,31 @@ class Api::V2::RepricerController < ActionController::API
     end
   end
 
+  def min_max_pricing
+    url = action_url  + "strategies/min-max-pricing/" + params[:id]
+
+    begin
+      response = HTTParty.patch(url, body: params[:strategy])
+
+      if response['error']
+        render json: {
+          success: false,
+          error: response['error']
+        }
+      else
+        render json: {
+          success: true,
+          strategy: response['strategy']
+        }
+      end
+    rescue => e
+      render json: {
+        success: false,
+        error: e.to_s
+      }
+    end
+  end
+
   def delete_strategy
     url = action_url  + "strategies/" + params[:id]
 

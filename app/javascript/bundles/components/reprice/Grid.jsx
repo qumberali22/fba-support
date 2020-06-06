@@ -619,13 +619,16 @@ class Grid extends React.Component {
     const { form } = this.props;
     form.validateFieldsAndScroll((err, values) => {
       if (!err) {
+        console.log({ values });
         const hashForBackend = this.generateHashForBackend(values);
-        this.props.addStrategy(hashForBackend)
-          .then((move) => {
-            if (move) {
-              window.location.assign('/react/reprice/strategy/listing');
-            }
-          });
+        console.log({ hashForBackend });
+
+        // this.props.addStrategy(hashForBackend)
+        //   .then((move) => {
+        //     if (move) {
+        //       window.location.assign('/react/reprice/strategy/listing');
+        //     }
+        //   });
         form.resetFields();
         this.resetFormState();
       }
@@ -662,6 +665,237 @@ class Grid extends React.Component {
       return 'Editing Strategy'
     }
     return 'New Strategy Form'
+  }
+
+  updateValueAsPervious = (values) => {
+    console.log({ values });
+    return values;
+  }
+
+  hashFormationWithNewInput = () => {
+    const { form } = this.props;
+    form.validateFieldsAndScroll((err, values) => {
+      if (!err) {
+        const inputValuesToGenerateHash = this.updateValueAsPervious(values);
+        const hashForBackend = this.generateHashForBackend(inputValuesToGenerateHash);
+        this.props.addStrategy(hashForBackend)
+          .then((move) => {
+            // if (move) {
+            //   window.location.assign('/react/reprice/strategy/listing');
+            // }
+          });
+        form.resetFields();
+        this.resetFormState();
+      }
+    });
+  }
+
+
+  generateHashForBackendVersion2  = (values) => {
+    const hashForBackend = {
+      userId: this.props.currentUser.id,
+      companyId: this.props.currentUser.company_id,
+      name: values.strategyName,
+      competitionType: values.competitionType,
+    }
+    
+    // Competition
+    if(values.competitionType === 'onlyBuyBox') {
+      hashForBackend.onlyBuyBox = { buyBox: values.buyboxOffer };
+    // } else if(values.competitionType === 'onlyLowest') {
+    //   hashForBackend.onlyLowest = { lowest: values.lowestOffer };
+    // } else if(values.competitionType === 'buyBoxThenLowest') {
+    //   hashForBackend.buyBoxThenLowest = {
+    //     buyBox: values.buyboxOffer,
+    //     lowest: values.lowestOffer
+    //   }
+    }
+
+    // Particular Competition
+    const settings = {};
+    const defaults = {
+      operator: values.defaultRepricingStrategy
+    };
+
+    if(values.defaultRepricingStrategy !== '=') {
+      defaults.changePrice = parseFloat(values.defaultRepricingValue);
+      defaults.priceType = values.defaultRepricingUnit;
+    }
+    settings.default = { ...defaults };
+    if(values.amazonRepricingStrategy) {
+      const amazon = {
+        operator: values.amazonRepricingStrategy
+      }
+      if(values.amazonRepricingStrategy !== '=') {
+        amazon.changePrice = parseFloat(values.amazonRepricingValue);
+        amazon.priceType = values.amazonRepricingUnit;
+      }
+      settings.amazon = amazon;
+    }
+    if(values.fbaRepricingStrategy) {
+      const fba = {
+        operator: values.fbaRepricingStrategy
+      }
+      if(values.fbaRepricingStrategy !== '=') {
+        fba.changePrice = parseFloat(values.fbaRepricingValue);
+        fba.priceType = values.fbaRepricingUnit;
+      }
+      settings.fba = fba;
+    }
+    if(values.fbmRepricingStrategy) {
+      const fbm = {
+        operator: values.fbmRepricingStrategy
+      }
+      if(values.fbmRepricingStrategy !== '=') {
+        fbm.changePrice = parseFloat(values.fbmRepricingValue);
+        fbm.priceType = values.fbmRepricingUnit;
+      }
+      settings.fbm = fbm;
+    }
+    
+    hashForBackend.settings = settings;
+    
+    // Buy Box Winner
+    const buyBoxWinner = {
+      // type: values.competeWith
+      type: 'all'
+    };
+    if(values.competeWith !== 'dontReprice') {
+      const byCompetition = {};
+      const competitionBelowBuyBoxExists = {};
+      const competitionBelowBuyBoxNotExists = {};
+
+      // if(values.offerBelowEqualToBuyBoxStrategy === 'dontReprice') {
+      //   competitionBelowBuyBoxExists.dontReprice = true;
+      // } else if(values.offerBelowEqualToBuyBoxStrategy === 'competeToHigherCompetition') {
+      //   competitionBelowBuyBoxExists.competeAccordingToSeller = true;
+      // } else {
+      //   competitionBelowBuyBoxExists.operator = values.offerBelowEqualToBuyBoxStrategy;
+      //   if(values.offerBelowEqualToBuyBoxStrategy !== '=') {
+      //     competitionBelowBuyBoxExists.changePrice = parseFloat(values.offerBelowEqualToBuyBoxValue);
+      //     competitionBelowBuyBoxExists.priceType = values.offerBelowEqualToBuyBoxUnit;
+      //   }
+      // }
+
+      competitionBelowBuyBoxExists.dontReprice = true;
+      byCompetition.competitionBelowBuyBoxExists = competitionBelowBuyBoxExists;
+
+      if(values.noOfferBelowEqualToBuyBoxStrategy === 'dontReprice') {
+        competitionBelowBuyBoxNotExists.dontReprice = true;
+      } else if(values.noOfferBelowEqualToBuyBoxStrategy === 'competeToHigherCompetition') {
+        competitionBelowBuyBoxNotExists.competeAccordingToSeller = true;
+      } else {
+        competitionBelowBuyBoxNotExists.operator = values.noOfferBelowEqualToBuyBoxStrategy;
+        if(values.noOfferBelowEqualToBuyBoxStrategy !== '=') {
+          competitionBelowBuyBoxNotExists.changePrice = parseFloat(values.noOfferBelowEqualToBuyBoxValue);
+          competitionBelowBuyBoxNotExists.priceType = values.noOfferBelowEqualToBuyBoxUnit;
+        }
+      }
+      byCompetition.competitionBelowBuyBoxNotExists = competitionBelowBuyBoxNotExists;
+      buyBoxWinner.byCompetition = byCompetition;
+    }
+    hashForBackend.buyBoxWinner = buyBoxWinner;
+
+    // Exclude Sellers
+    const excludeSeller = {};
+    
+    if(values.sellerRating){
+      excludeSeller.ratingLessThan = parseFloat(values.sellerRating);
+    }
+    if(values.sellerFeedbackCount){
+      excludeSeller.feedbackCountLessThan = parseFloat(values.sellerFeedbackCount);
+    }
+    if(values.sellerIdWantToCompeteWith){
+      const splitedIds = values.sellerIdWantToCompeteWith.split(',');
+      const trimedIds = splitedIds.map((id) => id.trim());
+      const filteredIds = trimedIds.filter((id) => { if(id) return true; });
+      excludeSeller.byIds = filteredIds;
+    }
+    if(values.ifAmazon){
+      excludeSeller.ifAmazon = true;
+    }
+    if(values.amazonWarehouseDeals){
+      excludeSeller.ifAmazonWarehouse = true;
+    }
+    if(values.withFreeShipping){
+      excludeSeller.withFreeShipping = true;
+    }
+    if(values.ignoreBackordered){
+      excludeSeller.ignoreBackordered = true;
+    }
+    hashForBackend.excludeSeller = excludeSeller;
+
+    // Extremes
+    // belowMinimum
+    const belowMinimum = {
+      type: values.offerBelowYourMinimumPrice
+    };
+    if(values.offerBelowYourMinimumPrice === 'byCompetition') {
+      const byCompetition = {}
+      if(values.offerBelowYourMinimumPriceStrategy === 'competeAccordingToCompetitor') {
+        byCompetition.competeAccordingToSeller = true;
+      } else if(values.offerBelowYourMinimumPriceStrategy === '=') {
+        byCompetition.operator = values.offerBelowYourMinimumPriceStrategy;
+      } else {
+        byCompetition.operator = values.offerBelowYourMinimumPriceStrategy;
+        byCompetition.changePrice = parseFloat(values.offerBelowYourMinimumPriceValue);
+        byCompetition.priceType = values.offerBelowYourMinimumPriceUnit;
+      }
+      belowMinimum.byCompetition = byCompetition;
+    }
+    hashForBackend.belowMinimum = belowMinimum;
+
+    // aboveMaximum
+    const aboveMaximum = {
+      type: values.offerAboveYourMaximumPrice
+    };
+    if(values.offerAboveYourMaximumPrice === 'byCompetition') {
+      const byCompetition = {}
+      if(values.offerAboveYourMaximumPriceStrategy === 'competeAccordingToCompetitor') {
+        byCompetition.competeAccordingToSeller = true;
+      } else if(values.offerAboveYourMaximumPriceStrategy === '=') {
+        byCompetition.operator = values.offerAboveYourMaximumPriceStrategy;
+      } else {
+        byCompetition.operator = values.offerAboveYourMaximumPriceStrategy;
+        byCompetition.changePrice = parseFloat(values.offerAboveYourMaximumPriceValue);
+        byCompetition.priceType = values.offerAboveYourMaximumPriceUnit;
+      }
+      aboveMaximum.byCompetition = byCompetition;
+    }
+    hashForBackend.aboveMaximum = aboveMaximum;
+
+    // noCompetitor
+    const noCompetitor = {
+      type: values.extremeSectionNoCompetitor
+    };
+    if(values.extremeSectionNoCompetitor === 'byCompetition') {
+      const byCompetition = {}
+      if(values.noCompetitorPriceStrategy === 'competeAccordingToCompetitor') {
+        byCompetition.competeAccordingToSeller = true;
+      } else if(values.noCompetitorPriceStrategy === '=') {
+        byCompetition.operator = values.noCompetitorPriceStrategy;
+      } else {
+        byCompetition.operator = values.noCompetitorPriceStrategy;
+        byCompetition.changePrice = parseFloat(values.noCompetitorPriceValue);
+        byCompetition.priceType = values.noCompetitorPriceUnit;
+      }
+      noCompetitor.byCompetition = byCompetition;
+    }
+    hashForBackend.noCompetitor = noCompetitor;
+
+    // You Are Only Seller
+    hashForBackend.ifYouAreOnlySeller = values.extremeSectionOnlySeller;
+    
+
+    // Minimum Maximum Pricing Technique
+    const minMaxPricing = {
+      technique: values.minMaxPricingTechnique,
+      minFigure: values.minimumPricingFigure,
+      maxFigure: values.maximumPricingFigure
+    };
+    hashForBackend.minMaxPricing = minMaxPricing;
+
+    return hashForBackend;
   }
 
   render() {
