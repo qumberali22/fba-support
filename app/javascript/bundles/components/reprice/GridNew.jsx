@@ -335,8 +335,8 @@ class Grid extends React.Component {
             title='Strategy'
             onBack={() => window.history.back()}
             extra={[
-              <Button key='cancel' onClick={() => this.setState({ currentStep: currentStep + 1 })}>Cancel</Button>,
-              <Button key='submit' onClick={() => this.handleSubmit()}>Submit</Button>
+              // <Button key='cancel' onClick={() => this.setState({ currentStep: currentStep + 1 })}>Cancel</Button>,
+              // <Button key='submit' onClick={() => this.handleSubmit()}>Submit</Button>
             ]}
           />
           <Card>
