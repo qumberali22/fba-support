@@ -235,7 +235,9 @@ class OutboundShipment < ApplicationRecord
           changed_qty = (in_shipment_quantity_was - in_shipment_quantity).abs
           shipment_quantity = (changed_qty.to_i * ppo_bundle_quantity) > staging_quantity ? staging_quantity : (changed_qty.to_i * ppo_bundle_quantity)
         end
-        workable.update(sellable_quantity: (sellable_quantity - shipment_quantity), staging_quantity: (staging_quantity - shipment_quantity) )
+        sellable_quantity = sellable_quantity - shipment_quantity
+        staging_quantity = (staging_quantity - shipment_quantity)
+        workable.update(sellable_quantity: (sellable_quantity < 0) ? 0 : sellable_quantity , staging_quantity:  (staging_quantity < 0) ? 0 : staging_quantity)
       end
       update_columns(working_status: 'Completed')
     end
@@ -323,7 +325,7 @@ class OutboundShipment < ApplicationRecord
     if workable_type == "LocationItem"
       returned_quantity = received_quantity * ppo_bundle_quantity
       workable.sellable_quantity = (workable.sellable_quantity + returned_quantity) if (stage_status == "SHIPMENT")
-      workable.staging_quantity = workable.staging_quantity - returned_quantity unless (stage_status == "SHIPMENT")
+      workable.staging_quantity = ((workable.staging_quantity - returned_quantity) < 0) ? 0 : (workable.staging_quantity - returned_quantity) unless (stage_status == "SHIPMENT")
       workable.save
     elsif workable_type == "FbaRemovalShipment"
       workable.sellable_quantity = (workable.sellable_quantity + received_quantity)
