@@ -31,7 +31,6 @@
 #  ship_fee                     :float(24)        default(0.0)
 #  completed                    :boolean          default(FALSE)
 #  quantity_on_invoice          :integer
-#  reimbursed                   :integer
 #
 # Indexes
 #
@@ -238,6 +237,10 @@ class PendingPo < ApplicationRecord
       hash["order_quantity"] = order_quantity
       hash["shipped_packs"] = shipped_packs
       hash["shipped_to_amz"] = shipped_to_amz
+      hash["warehouse_received_quantity"] = warehouse_received_quantity
+      hash["warehouse_pending_quantity"] = warehouse_pending_quantity
+      hash["amz_received_quantity"] = amz_received_quantity
+      hash["amz_reimbursed_quantity"] = amz_reimbursed_quantity
       hash["bundle_margin"] = bundle_margin
       hash["bundle_profit"] = bundle_profit
     end
@@ -338,7 +341,26 @@ class PendingPo < ApplicationRecord
     pending_po_index.warehouse
   end
 
+  def warehouse_received_quantity
+    work_orders.sum(&:received_quantity)
+  end
+
+  def warehouse_pending_quantity
+    in_shipment_quantity = work_orders.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status NOT IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum(:in_shipment_quantity)
+    workable_quantity = work_orders.sum(&:workable_quantity)
+    in_shipment_quantity + workable_quantity
+  end
+
   def shipped_to_amz
     work_orders.joins(inbound_shipment_item: :inbound_shipment).where('inbound_shipments.shipment_status IN (?)', InboundShipment::FINAL_SHIPMENT_STATUS).sum(:in_shipment_quantity)
   end
+
+  def amz_received_quantity
+    work_orders.joins(inbound_shipment_item: :inbound_shipment).sum("inbound_shipment_items.quantity_received")
+  end
+
+  def amz_reimbursed_quantity
+    [shipped_to_amz - amz_received_quantity, 0].max
+  end
+
 end
