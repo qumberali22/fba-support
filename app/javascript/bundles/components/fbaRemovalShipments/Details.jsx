@@ -16,7 +16,8 @@ import {
   Avatar,
   Modal,
   DatePicker,
-  notification
+  notification,
+  InputNumber
 } from "antd";
 import moment from 'moment';
 import { CONDITION_TYPE } from '../../constants/products';
@@ -24,6 +25,7 @@ import printFnskuLabels from '../../../utils/utils';
 import InternalStorageModal from '../inboundFlow/receiving/InternalStorageModal';
 
 const { Option } = Select;
+const { Group } = Input;
 
 class FbaRemovalShipmentDetails extends React.Component {
   constructor(props) {
@@ -316,101 +318,48 @@ class FbaRemovalShipmentDetails extends React.Component {
   renderActionButtons = () => {
     const { selectedSKU, isReceivedQuantityEntered } = this.state;
     const { getLocationsForUser } = this.props;
+
     const { inventory_action, inventory_action_completed, user_id } = selectedSKU;
     let { sellable_quantity, unsellable_quantity } = selectedSKU;
 
-    sellable_quantity = (!sellable_quantity && sellable_quantity !== 0) ? '' : sellable_quantity;
-    unsellable_quantity = (!unsellable_quantity && unsellable_quantity !== 0) ? '' : unsellable_quantity;
-    const isDisable = (sellable_quantity === '') || (unsellable_quantity === '');
-
-    if (inventory_action === 'SHIP_BACK') {
-      return (
-        <div style={{ textAlign: 'center', marginTop: '10px', marginBottom: '25px', whiteSpace: 'nowrap', overflowX: 'auto' }}>
-          {(isDisable) ? (
-            <Button style={{ marginRight: 5 }} disabled type='primary'>
-              Submit
-            </Button>
-          ) : (
-              <Button onClick={this.saveShipmentForRemoval} style={{ marginRight: 5 }} type='primary'>
-                Submit
-              </Button>
-            )}
-          {isReceivedQuantityEntered ? (
-            <Button disabled icon="printer" type='primary'>
-              Label
-            </Button>
-          ) : (
-              <Button icon="printer" type='primary' onClick={() => this.setState({ isLabelsModalOpen: true })}>
-                Label
-              </Button>
-            )}
-        </div>
-      );
-    } else if (!inventory_action || inventory_action === 'PUT_TO_STORAGE') {
-      return (
-        <div style={{ textAlign: 'center', marginTop: '10px', marginBottom: '25px', whiteSpace: 'nowrap', overflowX: 'auto' }}>
-          {isDisable ? (
-            <Button style={{ marginRight: 5 }} disabled type='primary'>
-              Submit
-            </Button>
-          ) : (
-              <Button onClick={this.saveShipmentForRemoval} style={{ marginRight: 5 }} type='primary'>
-                Submit
-              </Button>
-            )}
-          {isReceivedQuantityEntered ? (
+    return (
+      <div
+        style={{
+          textAlign: 'center',
+          marginTop: '10px',
+          marginBottom: '25px',
+          whiteSpace: 'nowrap',
+          overflowX: 'auto'
+        }}>
+        <Button
+          onClick={this.saveShipmentForRemoval}
+          style={{ marginRight: 5 }}
+          type='primary'
+          disabled={!sellable_quantity || (!unsellable_quantity && unsellable_quantity !== 0)}>
+          Submit
+        </Button>
+        {
+          !inventory_action || inventory_action === 'PUT_TO_STORAGE'
+          && (
             <Button
-              disabled
+              disabled={isReceivedQuantityEntered}
+              onClick={() => getLocationsForUser(user_id)
+                .then(() => this.setState({ isModalForStorageOpen: true }))}
               type='primary'
               style={{ marginRight: 5 }}>
               PUT TO STORAGE
             </Button>
-          ) : (
-              <Button
-                onClick={() => {
-                  getLocationsForUser(user_id).then(() => {
-                    this.setState({
-                      isModalForStorageOpen: true
-                    });
-                  });
-                }}
-                type='primary'
-                style={{ marginRight: 5 }}>
-                PUT TO STORAGE
-              </Button>
-            )}
-          {isReceivedQuantityEntered ? (
-            <Button
-              disabled
-              icon="printer"
-              type='primary'>
-              Label
-            </Button>
-          ) : (
-              <Button
-                icon="printer"
-                type='primary'
-                onClick={() => this.setState({ isLabelsModalOpen: true })}>
-                Label
-              </Button>
-            )}
-        </div>
-      );
-    } else {
-      return (
-        <div style={{ textAlign: 'center', marginTop: '10px', marginBottom: '25px', whiteSpace: 'nowrap', overflowX: 'auto' }}>
-          {isDisable ? (
-            <Button style={{ marginRight: 5 }} disabled type='primary'>
-              Submit
-            </Button>
-          ) : (
-              <Button onClick={this.saveShipmentForRemoval} style={{ marginRight: 5 }} type='primary'>
-                Submit
-              </Button>
-            )}
-        </div>
-      );
-    }
+          )
+        }
+        <Button
+          icon="printer"
+          ype='primary'
+          onClick={() => this.setState({ isLabelsModalOpen: true })}
+          disabled={isReceivedQuantityEntered}>
+          Label
+        </Button>
+      </div>
+    );
   }
 
   showListOfProducts = (removal_shipments, seller_sku_id) => {
@@ -729,17 +678,17 @@ class FbaRemovalShipmentDetails extends React.Component {
                 onChange={this.handleChange}>
                 <Button>
                   <Icon type='upload' /> Upload
-                    </Button>
+                </Button>
               </Upload>
             </div>
             <div style={{ textAlign: 'center', marginTop: 10 }}>
             </div>
 
             <Row gutter={16}>
-              <Col span={2}></Col>
-              <Col span={9}>
+              <Col span={9} offset={2}>
                 <Input
                   key='sellable'
+                  name='sellable_quantity'
                   addonBefore="Sellable: "
                   value={sellable_quantity}
                   onPressEnter={this.handleEnter}
@@ -750,6 +699,7 @@ class FbaRemovalShipmentDetails extends React.Component {
               <Col span={11}>
                 <Input
                   key='unsellable'
+                  name='unsellable_quantity'
                   addonBefore="Unsellable: "
                   value={unsellable_quantity}
                   onPressEnter={this.handleEnter}
@@ -758,8 +708,7 @@ class FbaRemovalShipmentDetails extends React.Component {
               </Col>
             </Row>
             <Row gutter={16} style={{ marginTop: '5px' }}>
-              <Col span={4}></Col>
-              <Col span={16}>
+              <Col span={16} offset={4}>
                 <Input
                   key='note'
                   addonBefore="Note: "
