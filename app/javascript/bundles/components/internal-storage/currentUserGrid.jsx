@@ -38,9 +38,9 @@ class Grid extends React.Component {
   }
 
   componentDidMount() {
-    const { getCurrentUserLocationsItems, getUserLocations } = this.props;
+    const { currentUser, getCurrentUserLocationsItems, getUserLocations } = this.props;
     getCurrentUserLocationsItems();
-    getUserLocations();
+    getUserLocations(currentUser.id);
   }
 
   componentDidUpdate() {
