@@ -187,7 +187,7 @@ class Api::V2::SellerSkusController < ApplicationController
     if for_profit_calculation
       @inventories = user.seller_skus.joins(:vendorasin)
     else
-      @inventories = user.seller_skus.valid.joins(:vendorasin)
+      @inventories = user.seller_skus.valid.allowed_for_profit.joins(:vendorasin)
     end
 
     filter_records

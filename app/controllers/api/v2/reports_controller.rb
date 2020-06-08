@@ -36,7 +36,7 @@ class Api::V2::ReportsController < ApplicationController
         end_date: end_date
       },
       data: {
-        aggregate_data: FinancialStatsGenerator.call(user: current_user, start_date: start_date, end_date: end_date),
+        aggregate_data: FinancialStatsGenerator.call(user: current_user, start_date: start_date, end_date: end_date, for_invoices: true),
         graph_data: graph_data,
         skus_without_cost: current_user.seller_skus.valid.where(cost: 0.0).count
       }
@@ -48,8 +48,7 @@ class Api::V2::ReportsController < ApplicationController
   def products
     start_date = Date.strptime(params[:startDate], '%d/%m/%Y') rescue Date.today - 1.month
     end_date = Date.strptime(params[:endDate], '%d/%m/%Y') rescue Date.today
-
-    @inventories = current_user.seller_skus.valid.includes(
+    @inventories = current_user.seller_skus.valid.allowed_for_profit.includes(
       :inventory_histories, user: :role, vendorasin: :asin_sellers,
                             recent_vendor: [:warehouse_vendor, user: :role], vendoritems: :vendor
     ).joins(:financial_events).where(FiltersService.purchase_date_query_string_for_events(start_date, end_date)).uniq
