@@ -251,6 +251,7 @@ class Api::V2::FbaRemovalShipmentsController < ActionController::API
       render json: {success: true, message: "Added to work order successfully!", fba_removal_shipment: @fba_removal_shipment}, status: 200
       return
     end
+    @fba_removal_shipment.update(inventory_action_completed: true)
     render json: {success: false, msg: 'Error occured when generate work order.'}, status: 422
   end
 
