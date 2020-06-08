@@ -77,15 +77,12 @@ export const clearUpdatedLocationItem = () => (dispatch) => {
   dispatch({ type: 'CLEAR_UPDATED_LOCATION_ITEM_FOR_END_USER' });
 };
 
-export const getUserLocations = (userId) => (dispatch) => {
+export const getUserLocations = () => (dispatch) => {
   dispatch({ type: 'GET_CURRENT_USER_LOCATIONS_REQUEST' });
 
   return axios({
     method: 'get',
-    url: '/api/v2/locations',
-    params: {
-      user_id: userId
-    }
+    url: '/api/v2/locations/get'
   }).then(({ data }) => dispatch({ type: 'GET_CURRENT_USER_LOCATIONS_SUCCESS', payload: data })).catch(() => {
     notification.error({
       top: 80,

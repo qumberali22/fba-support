@@ -7,6 +7,7 @@ import AddToWorkOrderModal from './AddToWorkOrderModal';
 import RelabelModal from './RelabelModal';
 
 const { confirm } = Modal;
+const { Group } = Input;
 const { Option } = Select;
 
 const sideBar = {
@@ -37,14 +38,13 @@ class Grid extends React.Component {
   state = {
     quantityForPO: -1,
     selectedRow: {},
-    isModalForPoVisible: false,
     isModalForReListVisible: false
   }
 
   componentDidMount() {
-    const { currentUser, getCurrentUserLocationsItems, getUserLocations } = this.props;
+    const { getCurrentUserLocationsItems, getUserLocations } = this.props;
     getCurrentUserLocationsItems();
-    getUserLocations(currentUser.id);
+    getUserLocations();
   }
 
   componentDidUpdate() {
@@ -203,57 +203,42 @@ class Grid extends React.Component {
     {
       headerName: 'Actions',
       field: 'actions',
-      width: 180,
+      width: 140,
       sortable: false,
       pinned: 'right',
       cellRendererFramework: (params) => {
         const { node, data } = params;
-        const { sellable_quantity, staging_quantity, relist_status } = data || {};
+        const { relist_status } = data || {};
         return (
           <div>
-            <Tooltip title='Add to Work Order'>
+            <Group compact>
+              <Tooltip title='Add to Work Order'>
+                <Button
+                  size='small'
+                  icon='inbox'
+                  onClick={() => {
+                    nodeToBeUpdated = node;
+                    this.setState({
+                      isAddToWorkOrderOpen: true,
+                      selectedRow: data
+                    });
+                  }}>
+                </Button>
+              </Tooltip>
+
               <Button
-                style={{ marginRight: 5 }}
+                disabled={
+                  ['Completed', 'Pending', 'Error'].includes(relist_status)
+                }
                 size='small'
-                icon='inbox'
                 onClick={() => {
                   nodeToBeUpdated = node;
-                  this.setState({
-                    isAddToWorkOrderOpen: true,
-                    selectedRow: data
-                  });
-                }}>
-              </Button>
-            </Tooltip>
-
-            <Tooltip title='Add to PO'>
-              <Button
-                size='small'
-                onClick={() => {
-                  nodeToBeUpdated = node;
-                  this.setState({
-                    isModalForPoVisible: true,
-                    selectedRow: data,
-                    quantityForPO: (sellable_quantity - staging_quantity)
-                  });
-                }}>
-                <Icon type="shopping" />
-              </Button>
-            </Tooltip>
-
-            <Button
-              style={{ marginLeft: 5 }}
-              disabled={
-                ['Completed', 'Pending', 'Error'].includes(relist_status)
-              }
-              size='small'
-              onClick={() => {
-                nodeToBeUpdated = node;
-                this.showModalForReList(data)
-              }}
-              icon='retweet'>
-              Relabel
+                  this.showModalForReList(data)
+                }}
+                icon='retweet'>
+                Relabel
             </Button>
+            </Group>
           </div>
         );
       }
@@ -296,7 +281,6 @@ class Grid extends React.Component {
 
   clearLocalState = () => {
     this.setState({
-      isModalForPoVisible: false,
       quantityForPO: -1,
       selectedRow: {},
       isModalForReListVisible: false
@@ -318,59 +302,6 @@ class Grid extends React.Component {
     window.grid = params;
     this.gridApi = params.api;
     this.columnApi = params.columnApi;
-  }
-
-  addItemToPo = (locationItemId, quantity) => {
-    const { addItemForPO } = this.props;
-    const { selectedRow, quantityForPO } = this.state;
-    const { sellable_quantity } = selectedRow;
-    if (locationItemId){
-      if (quantityForPO <= sellable_quantity) {
-        addItemForPO(locationItemId, quantity).then(() => {
-          this.clearLocalState();
-        });
-      } else {
-        notification.warning({
-          message: 'ADD TO PO',
-          description: 'Entered quantity must be not greater than sellable quantity !',
-          top: 65
-        });
-        this.clearLocalState();
-      }
-    } else {
-      notification.warning({
-        message: 'ADD TO PO',
-        description: 'LocationItemID does not exist',
-        top: 65
-      });
-      this.clearLocalState();
-    }
-  }
-
-  renderModalForPO = () => {
-    const { selectedRow, isModalForPoVisible, quantityForPO } = this.state;
-    const { currentUserInternalStorage } = this.props;
-    const { fetching } = currentUserInternalStorage;
-    const { id } = selectedRow || {};
-    return (
-      <div>
-        <Modal
-          title='Add item to PO'
-          visible={isModalForPoVisible}
-          closable={false}
-          destroyOnClose={true}
-          onOk={() => this.addItemToPo(id, quantityForPO)}
-          okText={fetching ? 'Adding item for PO' : 'Add'}
-          okButtonProps={(quantityForPO > 0 && quantityForPO.toString().length) ? { loading: fetching, disabled: false } : {disabled: true}}
-          onCancel={() => this.clearLocalState()}
-          maskClosable={false}>
-            <Input 
-            addonBefore='Quantity'
-            value={quantityForPO}
-            onChange={({target}) => this.setState({quantityForPO: target.value.trim()})}/>
-        </Modal>
-      </div>
-    );
   }
 
 
@@ -466,7 +397,7 @@ class Grid extends React.Component {
             </Col>
           </Row>
         </div>
-        {this.renderModalForPO()}
+
         <AddToWorkOrderModal
           {...this.state}
           {...this.props}
