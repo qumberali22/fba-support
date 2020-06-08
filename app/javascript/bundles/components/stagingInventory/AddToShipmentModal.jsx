@@ -162,13 +162,24 @@ export default class AddToShipmentModal extends Component {
                 placeholder="Search by Shipment ID"
                 style={{ width: '200px' }}
               />,
-              <Button
+              <Popconfirm
+                title='Working shipments already exist. Do you want to create new Shipment?'
+                placement='left'
                 key={1}
-                onClick={this.handleAddToNewShipment}
-                type="primary">
-                <Icon type="plus" />
-                <span> New Shipment</span>
-              </Button>
+                okText='Yes'
+                disabled={!shipments || !shipments.length}
+                cancelText='No'
+                onConfirm={this.handleAddToNewShipment}>
+                <Button
+                  onClick={() => 
+                    shipments && shipments.length
+                      ? null
+                      : this.handleAddToNewShipment()}
+                  type="primary">
+                  <Icon type="plus" />
+                  <span> New Shipment</span>
+                </Button>
+              </Popconfirm>
             ]}
           />
           <Spin tip='Loading...' spinning={fetching}>
