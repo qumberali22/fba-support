@@ -197,24 +197,29 @@ const InternalStorageModal = ({
               </Select>
             )}
           </Form.Item>
-          <Form.Item {...formItemStyle}>
-            {getFieldDecorator('vendor', {
-              rules: [
-                { required: true, message: 'Select Vendor' }
-              ],
-              initialValue: vendor
-            })(
-              <Select
-                {...{
-                  disabled: !getFieldValue('user'),
-                  loading: loadingVendor,
-                  placeholder: 'Select vendor'
-                }}
-                {...vendorProps}>
-                {vendorList}
-              </Select>
-            )}
-          </Form.Item>
+          {
+            vendorProps && !vendorProps.hidden
+            && (
+              <Form.Item {...formItemStyle}>
+                {getFieldDecorator('vendor', {
+                  rules: [
+                    { required: true, message: 'Select Vendor' }
+                  ],
+                  initialValue: vendor
+                })(
+                  <Select
+                    {...{
+                      disabled: !getFieldValue('user'),
+                      loading: loadingVendor,
+                      placeholder: 'Select vendor'
+                    }}
+                    {...vendorProps}>
+                    {vendorList}
+                  </Select>
+                )}
+              </Form.Item>
+            )
+          }
           <Form.Item {...formItemStyle}>
             <Group compact>
               {getFieldDecorator('location', {

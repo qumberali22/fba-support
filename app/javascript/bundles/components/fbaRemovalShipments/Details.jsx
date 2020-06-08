@@ -646,7 +646,7 @@ class FbaRemovalShipmentDetails extends React.Component {
       vendoritem
     } = selectedSKU;
 
-    const { vendor_obj, asin } = vendoritem || {};
+    const { vendor_obj, asin, id: vendorItemId } = vendoritem || {};
     const { name: vendorName } = vendor_obj || {};
     const { full_name, id: userId } = user || {};
 
@@ -786,7 +786,7 @@ class FbaRemovalShipmentDetails extends React.Component {
               identityProps={{ disabled: true }}
               vendorProps={{
                 disabled: true,
-                
+                hidden: true
               }}
               userProps={{ disabled: true }}
               sellableProps={{ disabled: true }}
@@ -806,13 +806,22 @@ class FbaRemovalShipmentDetails extends React.Component {
                   });
               }}
               loadingNewStorage={fetching}
-              // onSubmitNewStorage={({ resetFields, ...rest }) => {
-              //   saveItemForStorage({ rowNumberForStorage, palletNumberForStorage, unSellableQuantity: unsellable_quantity, sellableQuantity: sellable_quantity, userID: user_id, vendorItemId: id }).then(({ success }) => {
-              //     if (!isAdded) return;
-              //     resetFields();
-              //     this.setState({ isModalForStorageOpen: false });
-              //   });
-              // }}
+              onSubmitNewStorage={({ resetFields, location, sellable, unsellable }) => {
+                const { row, pallet } = userLocations.find(({ id }) => id == location);
+                saveItemForStorage({
+                  rowNumberForStorage: row,
+                  palletNumberForStorage: pallet,
+                  unSellableQuantity: unsellable,
+                  sellableQuantity: sellable,
+                  userID: userId,
+                  vendorItemId: vendorItemId
+                })
+                  .then(({ success }) => {
+                    if (!success) return;
+                    resetFields();
+                    this.setState({ isModalForStorageOpen: false });
+                  });
+              }}
             />
           </div>
         </Spin>
