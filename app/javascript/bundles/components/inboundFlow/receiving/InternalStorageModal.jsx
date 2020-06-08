@@ -114,12 +114,20 @@ const InternalStorageModal = ({
   loadingLocation = false,
   onSubmitNewStorage,
   loadingNewStorage = false,
+  initialValues = {},
+  identityProps = {},
+  vendorProps = {},
+  locationProps = {},
+  userProps = {},
+  sellableProps = {},
+  unsellableProps = {},
   ...rest
 }) => {
   /////////////////////////// REACT HOOKS ///////////////////////////
   const [isLocationPanelOpen, setIsLocationPanelOpen] = useState(false);
 
   const { getFieldDecorator, validateFieldsAndScroll, getFieldValue, resetFields } = form;
+  const { sellable, unsellable, vendor, user, identity, location } = initialValues;
 
   const locationOptions = locations.map(({ id, pallet, row }) => <Option key={id}>{`Row: ${row}, Pallet: ${pallet}`}</Option>);
   const usersList = users.map(({ id, full_name }) => <Option key={id} value={id}>{full_name}</Option>);
@@ -158,11 +166,13 @@ const InternalStorageModal = ({
               rules: [
                 { required: true, message: 'Enter ASIN or UPC' },
                 { validator: validateIdentity }
-              ]
+              ],
+              initialValue: identity
             })(
               <Input
                 style={{ width: '100%' }}
                 placeholder='Enter ASIN/UPC'
+                {...identityProps}
               />
             )}
           </Form.Item>
@@ -170,15 +180,19 @@ const InternalStorageModal = ({
             {getFieldDecorator('user', {
               rules: [
                 { required: true, message: 'Select user' }
-              ]
+              ],
+              initialValue: user
             })(
               <Select
-                placeholder="Select user"
-                onChange={(userId) => {
-                  onChangeUser(userId);
-                  resetFields(['location', 'vendor']);
+                {...{
+                  placeholder: "Select user",
+                  onChange: (userId) => {
+                    onChangeUser(userId);
+                    resetFields(['location', 'vendor']);
+                  },
+                  style: { width: "100%" }
                 }}
-                style={{ width: "100%" }}>
+                {...userProps}>
                 {usersList}
               </Select>
             )}
@@ -187,12 +201,16 @@ const InternalStorageModal = ({
             {getFieldDecorator('vendor', {
               rules: [
                 { required: true, message: 'Select Vendor' }
-              ]
+              ],
+              initialValue: vendor
             })(
               <Select
-                loading={loadingVendor}
-                disabled={!getFieldValue('user')}
-                placeholder="Select vendor">
+                {...{
+                  disabled: !getFieldValue('user'),
+                  loading: loadingVendor,
+                  placeholder: 'Select vendor'
+                }}
+                {...vendorProps}>
                 {vendorList}
               </Select>
             )}
@@ -202,16 +220,20 @@ const InternalStorageModal = ({
               {getFieldDecorator('location', {
                 rules: [
                   { required: true, message: 'Select storage location' }
-                ]
+                ],
+                initialValue: location
               })(
                 <Select
-                  disabled={!getFieldValue('user')}
-                  loading={loadingLocation}
-                  showSearch
-                  optionFilterProp="children"
-                  addonBefore="Sellable: "
-                  placeholder="Select location"
-                  style={{ width: "calc(100% - 33px)" }}>
+                  {...{
+                    disabled: !getFieldValue('user'),
+                    loading: loadingLocation,
+                    showSearch: true,
+                    optionFilterProp: "children",
+                    addonBefore: "Sellable: ",
+                    placeholder: "Select location",
+                    style: { width: "calc(100% - 33px)" }
+                  }}
+                  {...locationProps}>
                   {locationOptions}
                 </Select>
               )}
@@ -240,11 +262,13 @@ const InternalStorageModal = ({
                   {getFieldDecorator('sellable', {
                     rules: [
                       { required: true, message: 'Enter Sellable Quantity' }
-                    ]
+                    ],
+                    initialValue: sellable
                   })(
                     <InputNumber
                       min={1}
                       style={{ width: 'calc(100% - 95px)' }}
+                      {...sellableProps}
                     />
                   )}
                 </Group>
@@ -262,10 +286,13 @@ const InternalStorageModal = ({
                     }}
                     value='Unsellable: '
                   />
-                  {getFieldDecorator('unsellable')(
+                  {getFieldDecorator('unsellable',{
+                    initialValue: unsellable
+                  })(
                     <InputNumber
                       min={0}
                       style={{ width: 'calc(100% - 95px)' }}
+                      {...unsellableProps}
                     />
                   )}
                 </Group>
